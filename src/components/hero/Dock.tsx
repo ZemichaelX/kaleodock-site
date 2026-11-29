@@ -225,7 +225,7 @@ export function Dock({ scrolled }: { scrolled: boolean }) {
                 <motion.div
                   key={`${scene.id}-${w}`}
                   layout="position"
-                  className={`${WIDGET_VIS[i]} widget-slot relative shrink-0 max-sm:max-w-[176px]`}
+                  className={`${WIDGET_VIS[i]} widget-slot relative shrink-0 overflow-hidden max-sm:max-w-[176px]`}
                   style={{ width: WIDGET_WIDTH[w] }}
                   initial={{ opacity: 0, y: reduced ? 0 : 14, filter: reduced ? "none" : "blur(4px)" }}
                   animate={{ opacity: 1, y: 0, filter: "blur(0px)", transition: { delay: reduced ? 0 : 0.08 + i * 0.07, duration: 0.36, ease: [0.2, 0.8, 0.2, 1] } }}

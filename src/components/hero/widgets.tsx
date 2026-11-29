@@ -16,7 +16,7 @@ const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export const WIDGET_WIDTH: Record<WidgetId, number> = {
   pomodoro: 150,
-  calendar: 176,
+  calendar: 184,
   weather: 120,
   system: 158,
   nowplaying: 212,

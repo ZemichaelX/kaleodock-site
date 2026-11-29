@@ -1,0 +1,23 @@
+# Kaleo Dock site - instructions for Claude
+
+This repo is the marketing site for Kaleo Dock, a paid Windows 10/11 app that replaces the taskbar with a dock, a morphing Island and five Scenes (Focus, Game, Stream, Chill, Night). Price: $6.99 one-time, lifetime, no trial, 14-day refund. Checkout: Paddle.
+
+## Read before you start
+- docs/hero-code-prototype.md - the current task: the interactive hero, in code.
+- docs/hero-v5.md and docs/hero-v5-notes.md - the layout to build (concept A, "the site is the desktop").
+- docs/hero-v3-notes.md - how the glass material was built in Figma, plus a CSS translation hint.
+- docs/decisions.md - product facts and decisions. Don't invent other facts.
+- docs/designer-brief.md - quality bar, banned patterns, copy rules.
+- docs/design-research.md - competitor notes on lumabar.xyz.
+Figma file (reference only): https://www.figma.com/design/z9CWaJptH31WsgsGn3m8hi (page "Hero v5").
+
+## Rules
+- Stack: Next.js (App Router), TypeScript, Tailwind, Framer Motion. Deploy previews on Vercel.
+- Fonts: Funnel Display (headings) + Funnel Sans (body/UI) via next/font. No Inter, Plus Jakarta Sans, Space Grotesk, Onest, Geist or Instrument Sans.
+- Never use pure white #FFFFFF. Use off-whites.
+- Default glass style is a clean, clear liquid glass with real refraction. Never call it "Liquid Glass" or "iOS" in UI or copy.
+- No fake testimonials, ratings, user counts or press logos. Only claim what's true at launch.
+- Copy: short, specific, human. No "unlock", "elevate", "seamless", "supercharge", no exclamation marks, no em dashes.
+- Respect prefers-reduced-motion. Keep it at 60fps on a mid laptop.
+- Assets: wallpapers go in public/wallpapers/, real app icons in public/icons/ (the owner supplies them). Use Microsoft Fluent UI System Icons (MIT) for Windows system glyphs.
+- Before calling work done, check every scene in a browser at 1440x900 and 1920x1080, then 390 wide, and fix anything clipped, crowded or misaligned.

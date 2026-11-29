@@ -24,5 +24,5 @@ export function GlassCanvas({ layer, className = "" }: { layer: GlassLayer; clas
     if (!ref.current) return;
     return engine.attach(ref.current, layer);
   }, [layer]);
-  return <canvas ref={ref} aria-hidden className={`pointer-events-none ${className}`} />;
+  return <canvas ref={ref} aria-hidden className={`gl pointer-events-none ${className}`} />;
 }

@@ -142,46 +142,54 @@ export function Island({
   const { scene, reduced, demo } = useScene();
   const ref = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
-  const [cardH, setCardH] = useState(320);
+  // Size corrections right after hydration snap instead of animating.
+  const [settled, setSettled] = useState(false);
+
+  useEffect(() => {
+    let id = requestAnimationFrame(() => {
+      id = requestAnimationFrame(() => setSettled(true));
+    });
+    return () => cancelAnimationFrame(id);
+  }, []);
 
   const narrow = deskWidth < 768;
   const cardW = Math.min(deskWidth >= 1800 ? 800 : 728, deskWidth - (narrow ? 24 : 48));
   const pillW = Math.min(scene.pillWidth, deskWidth - 24);
 
-  useGlass(ref, "desktop", { tint: expanded ? (scene.ink === "dark" ? 0.22 : 0.3) : 0.16, shadow: 0.24 });
+  // Clear glass: barely any tint, a little more on dark scenes to hold the text.
+  useGlass(ref, "desktop", { tint: expanded ? (scene.ink === "dark" ? 0.05 : 0.12) : 0.06, shadow: 0.24 });
 
   useLayoutEffect(() => {
     const el = cardRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => setCardH(el.offsetHeight));
+    const report = () => onHeight?.(el.offsetHeight);
+    const ro = new ResizeObserver(report);
     ro.observe(el);
-    setCardH(el.offsetHeight);
+    report();
     return () => ro.disconnect();
-  }, [cardW]);
+  }, [onHeight]);
 
-  useEffect(() => onHeight?.(cardH), [cardH, onHeight]);
-
-  const w = expanded ? cardW : pillW;
-  const h = expanded ? cardH : 40;
   const r = expanded ? (narrow ? 26 : 32) : 20;
 
   return (
     <motion.div
       ref={ref}
-      className="glass island relative overflow-hidden"
+      className={`glass island relative overflow-hidden ${reduced ? "" : "island-intro"}`}
       initial={false}
-      animate={{ width: w, height: h, borderRadius: r }}
-      style={{ borderRadius: r }}
-      transition={reduced ? { duration: 0 } : spring}
+      // The card is in the server HTML at full size, so the headline shows
+      // before any script runs. Only the pill morph is animated.
+      animate={{ width: expanded ? cardW : pillW, height: expanded ? "auto" : 40, borderRadius: r }}
+      style={{ borderRadius: r, maxWidth: "calc(100vw - 24px)" }}
+      transition={reduced || !settled ? { duration: 0 } : spring}
       onUpdate={() => engine.kick(120)}
     >
       {/* Pill */}
       <motion.button
         type="button"
         onClick={onPillClick}
-        aria-label="Kaleo Dock Island"
+        aria-label="Kaleo Dock Island, back to top"
         tabIndex={expanded ? -1 : 0}
-        className="absolute inset-x-0 top-0 flex h-10 items-center justify-center px-4 text-[13px]"
+        className="absolute inset-x-0 top-0 z-10 flex h-10 items-center justify-center px-4 text-[13px]"
         initial={false}
         animate={{ opacity: expanded ? 0 : 1, filter: expanded ? "blur(4px)" : "blur(0px)" }}
         transition={{ duration: expanded ? 0.12 : 0.28, delay: expanded ? 0 : 0.12 }}
@@ -200,24 +208,24 @@ export function Island({
         </AnimatePresence>
       </motion.button>
 
-      {/* Card */}
+      {/* Card: in normal flow, so the Island's auto height follows it. */}
       <motion.div
         ref={cardRef}
-        className="absolute left-0 top-0"
-        style={{ width: cardW, pointerEvents: expanded ? "auto" : "none" }}
+        className="relative"
+        style={{ width: cardW, maxWidth: "calc(100vw - 24px)", pointerEvents: expanded ? "auto" : "none" }}
         inert={!expanded}
         initial={false}
         animate={{ opacity: expanded ? 1 : 0, y: expanded ? 0 : -6 }}
-        transition={{ duration: expanded ? 0.42 : 0.14, delay: expanded && !reduced ? 0.16 : 0 }}
+        transition={{ duration: expanded ? 0.36 : 0.14, delay: expanded && !reduced ? 0.12 : 0 }}
       >
-        <div className={narrow ? "px-5 pb-5 pt-4" : "px-8 pb-7 pt-5"}>
+        <div className="island-text px-5 pb-5 pt-4 md:px-8 md:pb-7 md:pt-5">
           <div className="flex items-center justify-between gap-3 text-[13px]">
             <span className="flex items-center gap-2 whitespace-nowrap">
               <KaleoMark size={20} />
               <span className="font-semibold text-[var(--ink)]">Kaleo Dock</span>
               <span className="text-[var(--ink-3)]">now</span>
             </span>
-            <span className="island-live-chip flex h-7 items-center rounded-full px-3 text-[12.5px]">
+            <span className="island-live-chip flex h-7 min-w-0 items-center overflow-hidden rounded-full px-3 text-[12.5px]">
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.span
                   key={scene.id}
@@ -232,18 +240,14 @@ export function Island({
             </span>
           </div>
 
-          <h1
-            className={`font-display font-medium text-[var(--ink)] ${
-              narrow ? "mt-5 text-[38px] leading-[40px]" : "mt-6 text-[clamp(52px,4.4vw,66px)] leading-[1.02]"
-            } tracking-[-0.025em] [text-wrap:balance]`}
-          >
+          <h1 className="mt-5 font-display text-[38px] font-medium leading-[40px] tracking-[-0.025em] text-[var(--ink)] [text-wrap:balance] md:mt-6 md:text-[clamp(52px,4.4vw,66px)] md:leading-[1.02]">
             Windows finally feels like yours.
           </h1>
-          <p className={`${narrow ? "mt-3 text-[15px] leading-[22px]" : "mt-4 text-[17px] leading-[26px]"} max-w-[34em] text-[var(--ink-2)]`}>
+          <p className="mt-3 max-w-[34em] text-[15px] leading-[22px] text-[var(--ink-2)] md:mt-4 md:text-[17px] md:leading-[26px]">
             Kaleo Dock swaps the taskbar for a dock, a live Island and five Scenes. One key changes the whole desk.
           </p>
 
-          <div className={`flex flex-wrap items-center gap-x-5 gap-y-3 ${narrow ? "mt-5" : "mt-6"}`}>
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 md:mt-6">
             <div className="flex flex-wrap items-center gap-2">
               <a
                 href="#pricing"
@@ -257,7 +261,7 @@ export function Island({
                 See the five scenes
               </a>
             </div>
-            <SceneKeys className={demo ? "" : "ml-auto"} />
+            <SceneKeys className={demo ? "" : "md:ml-auto"} />
           </div>
         </div>
       </motion.div>

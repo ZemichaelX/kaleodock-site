@@ -13,16 +13,15 @@ const INK = {
 };
 
 function Shell() {
-  const { scene, ink, style, mode, reduced } = useScene();
+  const { scene, ink, style, reduced } = useScene();
   const [scrolled, setScrolled] = useState(false);
   const onScrolled = useCallback((v: boolean) => setScrolled(v), []);
   const narrow = useMedia("(max-width: 767px)");
 
   useEffect(() => {
     document.documentElement.style.background = scene.page;
-    document.documentElement.dataset.glass = mode;
     document.documentElement.dataset.scene = scene.id;
-  }, [scene, mode]);
+  }, [scene]);
 
   const vars = useMemo(() => {
     const i = INK[ink];

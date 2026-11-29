@@ -171,19 +171,23 @@ void main() {
       sdRoundRect(rel + vec2(0.0, e), R.zw, rad) - sdRoundRect(rel - vec2(0.0, e), R.zw, rad)
     );
     vec2 n = normalize(g + vec2(1e-5));
-    float bevel = max(min(min(R.z, R.w), 24.0 * sc), 1.0);
+    bool clearish = uStyle < 1.5; // Clear and Prism
+    // A wide, rounded bevel: the band where the glass bends light.
+    float bevel = max(min(min(R.z, R.w), (clearish ? 34.0 : 24.0) * sc), 1.0);
     float t = clamp(1.0 + d / bevel, 0.0, 1.0);
     // Circular edge profile: slope rises sharply at the rim.
     float prof = 1.0 - sqrt(max(1.0 - t * t, 0.0));
 
-    float strength = bevel * 1.1;
-    float chroma = 0.06;
+    float strength = bevel * 1.6;
+    float chroma = 0.1;
     float tintAmt = P.z;
-    if (uStyle > 0.5 && uStyle < 1.5) { chroma = 0.16; }
-    if (uStyle > 1.5 && uStyle < 2.5) { strength *= 0.45; chroma = 0.02; tintAmt = min(tintAmt + 0.22, 0.9); }
-    if (uStyle > 2.5) { strength *= 0.3; chroma = 0.0; tintAmt = 0.86; }
+    if (uStyle > 0.5 && uStyle < 1.5) { chroma = 0.2; }
+    if (uStyle > 1.5 && uStyle < 2.5) { strength *= 0.4; chroma = 0.02; tintAmt = min(tintAmt + 0.3, 0.9); }
+    if (uStyle > 2.5) { strength *= 0.25; chroma = 0.0; tintAmt = 0.86; }
 
-    vec2 disp = -n * prof * strength - rel * 0.035;
+    // Edge refraction pulls the wallpaper in from the rim; the body adds a
+    // very slight magnification, like a thick, flat lens.
+    vec2 disp = -n * prof * strength - rel * 0.025;
     if (uStyle > 1.5 && uStyle < 2.5) {
       disp += (vec2(hash(vp), hash(vp + 17.0)) - 0.5) * 16.0 * sc;
     }
@@ -197,10 +201,12 @@ void main() {
     }
     if (localDesk > 0.0) {
       if (chroma > 0.0) {
+        // Dispersion grows towards the rim.
+        float k = chroma * (0.35 + prof);
         refr = vec3(
-          wall(vp + disp * (1.0 - chroma)).r,
+          wall(vp + disp * (1.0 - k)).r,
           wall(vp + disp).g,
-          wall(vp + disp * (1.0 + chroma)).b
+          wall(vp + disp * (1.0 + k)).b
         );
       } else {
         refr = wall(vp + disp);
@@ -209,21 +215,24 @@ void main() {
       refr = uTint;
     }
 
-    vec3 col = refr * 1.03 + 0.012;
-    col = mix(col, uTint, tintAmt);
-    if (uStyle > 1.5 && uStyle < 2.5) col = mix(col, vec3(0.95, 0.94, 0.92), 0.1);
+    vec3 col = mix(refr, uTint, tintAmt);
+    if (uStyle > 1.5 && uStyle < 2.5) col = mix(col * 1.03 + 0.012, vec3(0.95, 0.94, 0.92), 0.1);
 
     float facing = dot(n, -uLight);
-    float rim = pow(t, 7.0);
-    float spec = pow(max(facing, 0.0), 2.0) * pow(t, 4.0);
+    float rim = pow(t, 9.0);
+    float spec = pow(max(facing, 0.0), 2.0) * pow(t, 5.0);
     float far = pow(max(-facing, 0.0), 2.0) * pow(t, 3.0);
+    // Glass is thicker where it curves: a faint shadow band inside the rim
+    // makes the edge readable even over a flat part of the wallpaper.
+    float body = smoothstep(0.25, 0.8, t) * (1.0 - smoothstep(0.86, 1.0, t));
     vec3 hiCol = vec3(0.985, 0.975, 0.955);
     if (uStyle > 0.5 && uStyle < 1.5) hiCol = mix(hiCol, uAccent, 0.55);
-    col += hiCol * (rim * 0.22 + spec * 0.32);
-    col *= 1.0 - far * 0.16;
-    // Soft specular wash from the light side.
+    col *= 1.0 - body * (clearish ? 0.07 : 0.03);
+    col += hiCol * (rim * 0.3 + spec * 0.34);
+    col *= 1.0 - far * 0.14;
+    // Soft specular wash from the light side, kept faint on clear glass.
     float wash = clamp(dot(-rel / max(R.zw, vec2(1.0)), uLight) * 0.5 + 0.5, 0.0, 1.0);
-    col += vec3(0.03) * wash * wash * (uStyle > 2.5 ? 0.4 : 1.0);
+    col += vec3(clearish ? 0.012 : 0.03) * wash * wash * (uStyle > 2.5 ? 0.4 : 1.0);
 
     float ga = mix(clamp(tintAmt * 0.55 + 0.1 + rim * 0.3 + spec * 0.3, 0.0, 1.0), 1.0, localDesk * deskA);
     if (uMaskOutside < 0.5) ga = 1.0;

@@ -1,5 +1,6 @@
 "use client";
 
+import { Drop16Regular } from "@fluentui/react-icons";
 import { AnimatePresence, motion, motionValue, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { GlassCanvas, useGlass } from "@/components/glass";
@@ -26,7 +27,7 @@ function useViewport(): [number, number] {
 
 function StickyNote({ className = "" }: { className?: string }) {
   return (
-    <div className={`sticky-note pointer-events-none absolute w-[212px] -rotate-2 select-none p-4 pb-5 ${className}`}>
+    <div className={`sticky-note intro-rise pointer-events-none absolute w-[212px] -rotate-2 select-none p-4 pb-5 ${className}`}>
       <p className="text-[14px] font-medium leading-[20px] text-[#3A3112]">
         One payment, Windows 10 and 11, 14-day refund, close it and your taskbar is back.
       </p>
@@ -34,20 +35,32 @@ function StickyNote({ className = "" }: { className?: string }) {
   );
 }
 
-function GlassTray({ className = "" }: { className?: string }) {
+function GlassTray({ className = "", vertical = false }: { className?: string; vertical?: boolean }) {
   const { style, setStyle } = useScene();
   const ref = useRef<HTMLDivElement>(null);
   const pillId = useId();
-  useGlass(ref, "desktop", { tint: 0.2, shadow: 0.18 });
+  useGlass(ref, "desktop", { tint: 0.08, shadow: 0.18 });
   return (
     <div
       ref={ref}
       role="radiogroup"
-      aria-label="Glass style"
-      className={`glass tray absolute flex h-9 items-center gap-0.5 px-1 text-[12px] font-semibold ${className}`}
+      aria-labelledby={`${pillId}-label`}
+      className={`glass tray intro-rise absolute items-center gap-0.5 text-[12px] font-semibold ${
+        vertical ? "w-[92px] flex-col items-stretch p-1" : "h-9 px-1"
+      } ${className}`}
       style={{ borderRadius: 18 }}
     >
-      <span className="px-2 text-[var(--ink-3)]">Glass</span>
+      {/* A label, not a control: small caps with an icon, set apart by a divider. */}
+      <span
+        id={`${pillId}-label`}
+        className={`flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[var(--ink-2)] ${
+          vertical ? "justify-center pb-0.5 pt-1.5" : "pl-2 pr-1"
+        }`}
+      >
+        <Drop16Regular style={{ width: 14, height: 14 }} aria-hidden />
+        <span className={vertical ? "" : "max-[1439px]:sr-only"}>Glass</span>
+      </span>
+      <span className={vertical ? "mx-2 my-1 h-px bg-[var(--ink-4)]" : "mx-1 h-4 w-px shrink-0 bg-[var(--ink-4)]"} aria-hidden />
       {GLASS_STYLES.map((g) => (
         <button
           key={g.id}
@@ -56,7 +69,7 @@ function GlassTray({ className = "" }: { className?: string }) {
           aria-checked={style === g.id}
           title={g.label}
           onClick={() => setStyle(g.id)}
-          className={`relative h-7 rounded-[14px] px-2.5 transition-colors ${style === g.id ? "text-[var(--accent-ink)]" : "text-[var(--ink-2)] hover:text-[var(--ink)]"}`}
+          className={`relative h-7 rounded-[14px] px-2.5 transition-colors ${style === g.id ? "text-[var(--accent-ink)]" : "text-[var(--ink)] hover:bg-[var(--chip)]"}`}
         >
           {style === g.id && <motion.span layoutId={`tray-pill-${pillId}`} className="absolute inset-0 rounded-[14px] bg-[var(--accent)]" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
           <span className="relative">{g.id === "solid" ? "Solid" : g.label}</span>
@@ -137,16 +150,10 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   const narrow = vw < 768;
   const stage = !reduced && !narrow;
 
-  const [loaded, setLoaded] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [cardH, setCardH] = useState(330);
   const [z, setZ] = useState<Record<string, number>>({});
   const zTop = useRef(10);
-
-  useEffect(() => {
-    const t = window.setTimeout(() => setLoaded(true), reduced ? 0 : 650);
-    return () => window.clearTimeout(t);
-  }, [reduced]);
 
   const { scrollYProgress } = useScroll({ target: wrap, offset: ["start start", "end end"] });
   const target = Math.min(0.62, Math.max(0.42, (vh - DOCK_RESERVE - 250) / vh));
@@ -171,7 +178,7 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   }, [onScrolled]);
 
   const cardBottom = 14 + cardH;
-  const expanded = loaded && !collapsed;
+  const expanded = !collapsed;
 
   const desktop = (
     <motion.div
@@ -196,9 +203,9 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
       </div>
 
       <GlassTray className="right-6 top-5 z-10 hidden xl:flex" />
-      <GlassTray className="bottom-[120px] left-6 z-10 hidden md:flex xl:hidden" />
+      <GlassTray vertical className="right-4 top-5 z-10 hidden lg:max-xl:flex" />
       <StickyNote className="left-8 top-10 z-10 hidden xl:block" />
-      <StickyNote className="bottom-[118px] right-3 z-30 w-[150px] p-2.5 md:right-5 md:w-[176px] md:p-3 xl:hidden [&_p]:text-[11.5px] [&_p]:leading-[15px] md:[&_p]:text-[12.5px] md:[&_p]:leading-[17px]" />
+      <StickyNote className="bottom-[118px] right-3 z-30 w-[150px] p-2.5 md:bottom-[170px] md:right-5 md:w-[176px] md:p-3 xl:hidden [&_p]:text-[11.5px] [&_p]:leading-[15px] md:[&_p]:text-[12.5px] md:[&_p]:leading-[17px]" />
 
       <Windows
         scene={scene}

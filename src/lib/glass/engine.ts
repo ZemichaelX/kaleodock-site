@@ -59,6 +59,8 @@ const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 
 
 class Engine {
   mode: GlassMode = "webgl";
+  /** True once the desktop canvas has drawn a frame. */
+  ready = false;
   reduced = false;
   style: GlassStyle = "clear";
   sceneA: SceneId = "focus";
@@ -104,10 +106,15 @@ class Engine {
     this.kick(1200);
   }
 
+  /** What the page should style for: CSS glass until WebGL has really drawn. */
+  get effective(): GlassMode {
+    return this.mode === "webgl" && this.ready ? "webgl" : "css";
+  }
+
   setMode(mode: GlassMode) {
     if (this.mode === mode) return;
     this.mode = mode;
-    document.documentElement.dataset.glass = mode;
+    document.documentElement.dataset.glass = this.effective;
     this.emit();
     this.kick(300);
   }
@@ -454,6 +461,13 @@ class Engine {
       gl.uniform4fv(loc.uRect, rects);
       gl.uniform4fv(loc.uRectP, params);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      // Canvases stay hidden until their first frame, so nothing flashes.
+      if (!canvas.dataset.drawn) canvas.dataset.drawn = "1";
+      if (!this.ready && s.layer === "desktop") {
+        this.ready = true;
+        document.documentElement.dataset.glass = this.effective;
+        this.emit();
+      }
     }
     this.boundA = this.sceneA;
     this.boundB = this.sceneB;

@@ -70,8 +70,8 @@ export function SceneProvider({
   const [style, setStyleState] = useState<GlassStyle>("clear");
   const mode = useSyncExternalStore(
     (cb) => engine.subscribe(cb),
-    () => engine.mode,
-    () => "webgl" as GlassMode,
+    () => engine.effective,
+    () => "css" as GlassMode,
   );
   const reduced = useReducedMotion();
   const demo = useIsDemo();

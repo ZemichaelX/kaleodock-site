@@ -26,7 +26,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable} antialiased`} data-glass="webgl">
+    <html lang="en" className={`${display.variable} ${sans.variable} antialiased`} data-glass="css">
       <body>{children}</body>
     </html>
   );

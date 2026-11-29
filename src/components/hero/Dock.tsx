@@ -158,7 +158,7 @@ export function Dock({ scrolled }: { scrolled: boolean }) {
   const { scene, reduced, mode } = useScene();
   const mouseX = useMotionValue(Infinity);
   const bar = useRef<HTMLDivElement>(null);
-  useGlass(bar, "dock", { tint: 0.14, shadow: 0.26 });
+  useGlass(bar, "dock", { tint: 0.07, shadow: 0.26 });
 
   return (
     <>

@@ -236,7 +236,7 @@ button.keycap:hover:not(.is-active) {
 }
 .site-group,
 .widget-strip {
-  background: rgb(var(--ink-rgb) / 0.06);
+  background: rgb(var(--ink-rgb) / 0.045);
   box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.07);
 }
 .widget-slot + .widget-slot::before {
@@ -464,4 +464,95 @@ button.keycap:hover:not(.is-active) {
   }
 }
 
+}
+
+@layer components {
+  /* WebGL canvases stay hidden until they have drawn a frame. */
+  .gl {
+    transition: opacity 0.35s ease;
+  }
+  .gl:not([data-drawn]) {
+    opacity: 0;
+  }
+
+  /* Before WebGL is ready the glass is CSS; fade between the two. */
+  .glass {
+    transition:
+      background-color 0.45s ease,
+      backdrop-filter 0.45s ease,
+      -webkit-backdrop-filter 0.45s ease;
+  }
+
+  /* Keep the headline readable on clear glass over a busy wallpaper. */
+  .experience[data-ink="light"] .island-text {
+    text-shadow: 0 1px 14px rgb(0 0 0 / 0.22);
+  }
+
+  /* Load: the card's text is there at once; light runs round its rim. */
+  .island-intro::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    border-radius: inherit;
+    padding: 1.5px;
+    pointer-events: none;
+    background: linear-gradient(
+      115deg,
+      transparent 38%,
+      rgb(255 253 248 / 0.95) 48%,
+      color-mix(in srgb, var(--accent) 70%, transparent) 52%,
+      transparent 62%
+    );
+    background-size: 300% 100%;
+    background-position: 120% 0;
+    opacity: 0;
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: rim-sweep 1.5s 0.15s cubic-bezier(0.3, 0.6, 0.2, 1) 1 both;
+  }
+  @keyframes rim-sweep {
+    0% {
+      opacity: 0;
+      background-position: 120% 0;
+    }
+    15% {
+      opacity: 1;
+    }
+    85% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      background-position: -20% 0;
+    }
+  }
+
+  /* Things around the card arrive just after it. Pure CSS, so it runs before hydration. */
+  .intro-rise {
+    animation: intro-rise 0.6s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .sticky-note.intro-rise {
+    animation-delay: 0.4s;
+  }
+  @keyframes intro-rise {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .island-intro::after,
+    .intro-rise {
+      animation: none;
+    }
+  }
 }

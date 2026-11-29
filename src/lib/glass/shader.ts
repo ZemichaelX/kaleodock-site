@@ -1,0 +1,237 @@
+/**
+ * One shader draws the wallpaper and every glass pane on top of it.
+ * Because the wallpaper is computed (or sampled) in the same pass, the glass
+ * can refract it for real: each glass pixel looks up the wallpaper at a
+ * displaced position, with a small per-channel split at the rim.
+ *
+ * Coordinates: everything is in viewport CSS pixels, y down.
+ */
+
+export const MAX_RECTS = 6;
+
+export const VERT = /* glsl */ `
+attribute vec2 aPos;
+void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
+`;
+
+export const FRAG = /* glsl */ `
+precision highp float;
+
+uniform vec2 uCanvasPx;     // canvas size in device px
+uniform vec2 uOrigin;       // canvas top-left, viewport css px
+uniform float uPx;          // device px per canvas css px
+uniform float uCanvasScale; // visual scale applied to the canvas element
+uniform vec4 uDesk;         // desktop visual rect: x, y, w, h (viewport css px)
+uniform float uDeskScale;
+uniform float uDeskRadius;
+uniform float uMaskOutside; // 1: transparent outside the desktop (dock canvas)
+uniform float uTime;
+uniform float uMix;
+
+uniform vec3 uColA[8];
+uniform vec3 uColB[8];
+uniform vec4 uLayA[4];
+uniform vec4 uLayB[4];
+uniform sampler2D uTexA;
+uniform sampler2D uTexB;
+uniform vec2 uTexInfoA;     // (has texture, image aspect)
+uniform vec2 uTexInfoB;
+
+uniform int uCount;
+uniform vec4 uRect[${MAX_RECTS}];  // cx, cy, half w, half h
+uniform vec4 uRectP[${MAX_RECTS}]; // radius, visual scale, tint amount, shadow
+uniform vec3 uTint;
+uniform vec3 uAccent;
+uniform vec2 uLight;
+uniform float uStyle;       // 0 clear, 1 prism, 2 frost, 3 solid
+
+float hash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
+vec3 screen(vec3 a, vec3 b) { return 1.0 - (1.0 - a) * (1.0 - b); }
+
+mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
+
+float sdRoundRect(vec2 p, vec2 b, float r) {
+  vec2 q = abs(p) - b + r;
+  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+}
+
+vec3 proc(vec2 uv, float aspect, vec3 c[8], vec4 L[4]) {
+  float t = uTime * L[3].z;
+  vec2 q = uv + 0.035 * vec2(sin(uv.y * 3.1 + t * 0.21), cos(uv.x * 2.3 - t * 0.17));
+
+  vec3 col = mix(c[0], c[1], smoothstep(-0.1, 1.1, q.y + 0.06 * sin(q.x * 1.3 + t * 0.05)));
+
+  vec2 bc = vec2(L[2].x * aspect, L[2].y);
+  for (int i = 0; i < 3; i++) {
+    float fi = float(i);
+    vec2 o = vec2(
+      cos(fi * 2.1 + L[2].w + t * 0.07 * (1.0 + fi * 0.3)),
+      sin(fi * 1.7 + L[2].w * 1.3 + t * 0.05 * (1.0 + fi * 0.2))
+    );
+    vec2 bp = bc + o * L[2].z * vec2(aspect * 0.45, 0.45);
+    float r = 0.34 + 0.13 * fi;
+    vec2 dv = q - bp;
+    float g = exp(-dot(dv, dv) / (r * r));
+    col = screen(col, c[2 + i] * g * 0.82);
+  }
+
+  for (int k = 0; k < 2; k++) {
+    vec4 R = L[k];
+    float fk = float(k);
+    vec2 rp = rot(R.x) * (q - vec2(aspect * 0.5, R.y));
+    float wave = R.w * sin(rp.x * R.z + t * 0.23 + fk * 1.7)
+               + R.w * 0.45 * sin(rp.x * R.z * 2.13 - t * 0.31 + fk);
+    float w0 = k == 0 ? L[3].x : L[3].y;
+    float wdt = w0 * (0.85 + 0.25 * sin(rp.x * 1.7 + t * 0.13 + fk * 2.0));
+    float d = (rp.y - wave) / wdt;
+    float band = exp(-d * d * 1.4);
+    float shade = smoothstep(1.4, -1.0, d);
+    vec3 rc = mix(c[5 + k] * 0.55, c[5 + k], shade);
+    float crest = exp(-pow((d + 0.45) * 3.2, 2.0));
+    rc += c[7] * crest * 0.5;
+    col = mix(col, rc, band * 0.9);
+    col = screen(col, c[5 + k] * exp(-d * d * 0.22) * 0.1);
+  }
+
+  vec2 vc = (uv - vec2(aspect * 0.5, 0.5)) / vec2(aspect, 1.0);
+  col *= 1.0 - L[3].w * dot(vc, vc) * 1.4;
+  return col;
+}
+
+vec2 coverUV(vec2 uv, float aspect, float ia) {
+  vec2 s = vec2(uv.x / aspect, uv.y) - 0.5;
+  if (aspect > ia) s.y *= ia / aspect; else s.x *= aspect / ia;
+  return s + 0.5;
+}
+
+vec3 wallA(vec2 uv, float aspect) {
+  if (uTexInfoA.x > 0.5) return texture2D(uTexA, coverUV(uv, aspect, uTexInfoA.y)).rgb;
+  return proc(uv, aspect, uColA, uLayA);
+}
+vec3 wallB(vec2 uv, float aspect) {
+  if (uTexInfoB.x > 0.5) return texture2D(uTexB, coverUV(uv, aspect, uTexInfoB.y)).rgb;
+  return proc(uv, aspect, uColB, uLayB);
+}
+
+vec3 wall(vec2 vp) {
+  vec2 w = (vp - uDesk.xy) / uDeskScale;
+  float H = uDesk.w / uDeskScale;
+  vec2 uv = w / H;
+  float aspect = uDesk.z / uDesk.w;
+  if (uMix <= 0.001) return wallA(uv, aspect);
+  if (uMix >= 0.999) return wallB(uv, aspect);
+  return mix(wallA(uv, aspect), wallB(uv, aspect), uMix);
+}
+
+void main() {
+  vec2 fc = vec2(gl_FragCoord.x, uCanvasPx.y - gl_FragCoord.y);
+  vec2 vp = uOrigin + fc / uPx * uCanvasScale;
+  float aa = uCanvasScale / uPx;
+
+  vec2 dc = uDesk.xy + uDesk.zw * 0.5;
+  float dd = sdRoundRect(vp - dc, uDesk.zw * 0.5, uDeskRadius);
+  float deskA = uMaskOutside > 0.5 ? 1.0 - smoothstep(-aa, aa, dd) : 1.0;
+
+  // The desktop canvas paints the wallpaper. The dock canvas is a strip over
+  // everything, so it only paints glass and shadows.
+  vec4 outc = vec4(0.0);
+  if (uMaskOutside < 0.5) outc = vec4(wall(vp), 1.0);
+
+  float dither = (hash(gl_FragCoord.xy) - 0.5) / 255.0 * 1.6;
+
+  for (int i = 0; i < ${MAX_RECTS}; i++) {
+    if (i >= uCount) break;
+    vec4 R = uRect[i];
+    vec4 P = uRectP[i];
+    vec2 rel = vp - R.xy;
+    float rad = min(P.x, min(R.z, R.w));
+    float sc = P.y;
+    float d = sdRoundRect(rel, R.zw, rad);
+
+    // Contact shadow, cast away from the light.
+    if (P.w > 0.0 && d > -2.0) {
+      float sd = sdRoundRect(rel - uLight * 9.0 * sc, R.zw, rad);
+      float s = (1.0 - smoothstep(-6.0 * sc, 26.0 * sc, sd)) * P.w;
+      s *= smoothstep(-aa, aa * 2.0, d);
+      outc.rgb *= 1.0 - s;
+      outc.a = outc.a * (1.0 - s) + s;
+    }
+
+    if (d > aa) continue;
+
+    float cover = 1.0 - smoothstep(-aa, aa, d);
+    float e = 0.75;
+    vec2 g = vec2(
+      sdRoundRect(rel + vec2(e, 0.0), R.zw, rad) - sdRoundRect(rel - vec2(e, 0.0), R.zw, rad),
+      sdRoundRect(rel + vec2(0.0, e), R.zw, rad) - sdRoundRect(rel - vec2(0.0, e), R.zw, rad)
+    );
+    vec2 n = normalize(g + vec2(1e-5));
+    float bevel = max(min(min(R.z, R.w), 24.0 * sc), 1.0);
+    float t = clamp(1.0 + d / bevel, 0.0, 1.0);
+    // Circular edge profile: slope rises sharply at the rim.
+    float prof = 1.0 - sqrt(max(1.0 - t * t, 0.0));
+
+    float strength = bevel * 1.1;
+    float chroma = 0.06;
+    float tintAmt = P.z;
+    if (uStyle > 0.5 && uStyle < 1.5) { chroma = 0.16; }
+    if (uStyle > 1.5 && uStyle < 2.5) { strength *= 0.45; chroma = 0.02; tintAmt = min(tintAmt + 0.22, 0.9); }
+    if (uStyle > 2.5) { strength *= 0.3; chroma = 0.0; tintAmt = 0.86; }
+
+    vec2 disp = -n * prof * strength - rel * 0.035;
+    if (uStyle > 1.5 && uStyle < 2.5) {
+      disp += (vec2(hash(vp), hash(vp + 17.0)) - 0.5) * 16.0 * sc;
+    }
+
+    vec3 refr;
+    float localDesk = 1.0;
+    if (uMaskOutside > 0.5) {
+      vec2 sp = vp + disp;
+      float sdd = sdRoundRect(sp - dc, uDesk.zw * 0.5, uDeskRadius);
+      localDesk = 1.0 - smoothstep(-2.0, 2.0, sdd);
+    }
+    if (localDesk > 0.0) {
+      if (chroma > 0.0) {
+        refr = vec3(
+          wall(vp + disp * (1.0 - chroma)).r,
+          wall(vp + disp).g,
+          wall(vp + disp * (1.0 + chroma)).b
+        );
+      } else {
+        refr = wall(vp + disp);
+      }
+    } else {
+      refr = uTint;
+    }
+
+    vec3 col = refr * 1.03 + 0.012;
+    col = mix(col, uTint, tintAmt);
+    if (uStyle > 1.5 && uStyle < 2.5) col = mix(col, vec3(0.95, 0.94, 0.92), 0.1);
+
+    float facing = dot(n, -uLight);
+    float rim = pow(t, 7.0);
+    float spec = pow(max(facing, 0.0), 2.0) * pow(t, 4.0);
+    float far = pow(max(-facing, 0.0), 2.0) * pow(t, 3.0);
+    vec3 hiCol = vec3(0.985, 0.975, 0.955);
+    if (uStyle > 0.5 && uStyle < 1.5) hiCol = mix(hiCol, uAccent, 0.55);
+    col += hiCol * (rim * 0.22 + spec * 0.32);
+    col *= 1.0 - far * 0.16;
+    // Soft specular wash from the light side.
+    float wash = clamp(dot(-rel / max(R.zw, vec2(1.0)), uLight) * 0.5 + 0.5, 0.0, 1.0);
+    col += vec3(0.03) * wash * wash * (uStyle > 2.5 ? 0.4 : 1.0);
+
+    float ga = mix(clamp(tintAmt * 0.55 + 0.1 + rim * 0.3 + spec * 0.3, 0.0, 1.0), 1.0, localDesk * deskA);
+    if (uMaskOutside < 0.5) ga = 1.0;
+    vec4 gp = vec4(col * ga, ga);
+    outc = outc * (1.0 - cover) + gp * cover;
+  }
+
+  outc.rgb += dither * outc.a;
+  gl_FragColor = outc;
+}
+`;

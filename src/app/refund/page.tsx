@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LegalPage, Todo } from "@/components/PageShell";
+import { LegalPage } from "@/components/PageShell";
 
 export const metadata: Metadata = {
   title: "Refund policy (draft) | Kaleo Dock",
@@ -15,7 +15,8 @@ export default function RefundPage() {
       updated="30 November 2026"
       intro={
         <p>
-          Kaleo Dock has no free trial. Instead, if it isn&rsquo;t right for you, you can get a full refund within 14 days of buying. You don&rsquo;t need to give a reason.
+          You can try every feature of Kaleo Dock free for 7 days before you buy, so you know what you&rsquo;re getting. If you buy and it isn&rsquo;t right for you, you can
+          get a full refund within 14 days of buying. You don&rsquo;t need to give a reason.
         </p>
       }
     >
@@ -26,7 +27,7 @@ export default function RefundPage() {
           Go to <a href="https://paddle.net">paddle.net</a>, find your order with the email you used, and ask for a refund there.
         </li>
         <li>
-          Or email me at <Todo>support email address</Todo> with the email you bought with. I&rsquo;ll ask Paddle to refund you.
+          Or email me at <a href="mailto:hello@kaleodock.com">hello@kaleodock.com</a> with the email you bought with. I&rsquo;ll ask Paddle to refund you.
         </li>
       </ul>
 
@@ -39,13 +40,13 @@ export default function RefundPage() {
 
       <h2>After 14 days</h2>
       <p>
-        <Todo>Decide what happens after 14 days. For example: refunds only for duplicate purchases or a fault I can&rsquo;t fix, otherwise at my discretion.</Todo>
+        After 14 days, I look at refund requests case by case, and refunds are at my discretion.
       </p>
       <p>This policy doesn&rsquo;t take away any rights you have under consumer law where you live.</p>
 
       <h2>Questions</h2>
       <p>
-        Write to me at <Todo>support email address</Todo>. The full <Link href="/terms">terms</Link> cover the rest of the purchase.
+        Write to me at <a href="mailto:hello@kaleodock.com">hello@kaleodock.com</a>. The full <Link href="/terms">terms</Link> cover the rest of the purchase.
       </p>
     </LegalPage>
   );

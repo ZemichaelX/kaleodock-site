@@ -42,7 +42,7 @@ export function LegalPage({ title, updated, intro, children }: { title: string; 
       <article className="legal mx-auto max-w-[680px]">
         <aside className="sticky-note relative mb-10 -rotate-1 p-5 text-[14.5px] leading-[21px] text-[#3A3112]" role="note">
           <strong className="font-semibold">Draft for review.</strong> This page was written for the owner to check before launch. It isn&rsquo;t final and
-          isn&rsquo;t legal advice. Highlighted parts still need a decision.
+          isn&rsquo;t legal advice.
         </aside>
         <h1 className="font-display text-[40px] font-medium leading-[1.05] tracking-[-0.025em] md:text-[56px]">{title}</h1>
         <p className="mt-3 text-[14px] text-[var(--page-ink-3)]">Draft, last updated {updated}</p>

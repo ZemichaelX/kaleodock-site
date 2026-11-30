@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LegalPage, Todo } from "@/components/PageShell";
+import { LegalPage } from "@/components/PageShell";
 
 export const metadata: Metadata = {
   title: "Terms (draft) | Kaleo Dock",
@@ -33,12 +33,18 @@ export default function TermsPage() {
       <ul>
         <li>A lifetime license for Kaleo Dock, for a one-time payment of $6.99. Tax is included in the price you see at checkout.</li>
         <li>No subscription and no renewals.</li>
-        <li>One license per purchase. <Todo>How many PCs can one license be used on at the same time?</Todo></li>
-        <li>
-          Updates: <Todo>Say which updates a lifetime license includes, for example all 1.x updates, or every future version.</Todo>
-        </li>
+        <li>One license per purchase. Each license works on up to 3 PCs.</li>
+        <li>All future updates, including new major versions.</li>
       </ul>
-      <p>There&rsquo;s no free trial. Instead, you can ask for a full refund within 14 days of buying. The <Link href="/refund">refund policy</Link> explains how.</p>
+
+      <h2>Free trial</h2>
+      <p>
+        You can try every feature free for 7 days before you buy. The trial is handled inside the app and starts when you first install Kaleo Dock. When it ends, you can buy a
+        license or activate one you already have.
+      </p>
+      <p>
+        If you buy and change your mind, you can ask for a full refund within 14 days of buying. The <Link href="/refund">refund policy</Link> explains how.
+      </p>
 
       <h2>What it runs on</h2>
       <p>
@@ -66,7 +72,7 @@ export default function TermsPage() {
 
       <h2>Support</h2>
       <p>
-        If something isn&rsquo;t working, email me at <Todo>support email address</Todo>. For questions about a payment, a receipt or a refund, you can also contact Paddle at{" "}
+        If something isn&rsquo;t working, email me at <a href="mailto:hello@kaleodock.com">hello@kaleodock.com</a>. For questions about a payment, a receipt or a refund, you can also contact Paddle at{" "}
         <a href="https://paddle.net">paddle.net</a>.
       </p>
 
@@ -90,13 +96,11 @@ export default function TermsPage() {
       </p>
 
       <h2>Which law applies</h2>
-      <p>
-        <Todo>Choose the governing law and where disputes are handled, for example the laws of Ethiopia and the courts of Addis Ababa, without overriding consumer protections where the buyer lives.</Todo>
-      </p>
+      <p>These terms are governed by the laws of Ethiopia. That doesn&rsquo;t take away protections you have under consumer law where you live.</p>
 
       <h2>Contact</h2>
       <p>
-        Zemichael Muluken Belay, Addis Ababa, Ethiopia. Email: <Todo>support email address</Todo>.
+        Zemichael Muluken Belay, Addis Ababa, Ethiopia. Email: <a href="mailto:hello@kaleodock.com">hello@kaleodock.com</a>.
       </p>
     </LegalPage>
   );

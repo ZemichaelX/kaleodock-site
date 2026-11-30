@@ -8,7 +8,7 @@
 - Later (show as "coming soon" at most): Theme Studio, setup codes.
 - Audience: students, gamers, creators, desk-setup people. Founder and trader widget packs exist.
 - Promises: no account, no telemetry, under 1% CPU idle, steps aside in fullscreen games, never modifies Windows.
-- Price: $6.99 one-time, lifetime license, no trial, 14-day refund. Checkout by Paddle.
+- Price: $6.99 one-time, lifetime license, 7-day free trial in the app, 14-day refund. Checkout by Paddle.
 
 ## Craft standards
 - Typography does the heavy lifting: real scale, tight headline tracking (about -2%), body measure 60 to 75 characters.

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LegalPage, Todo } from "@/components/PageShell";
+import { LegalPage } from "@/components/PageShell";
 
 export const metadata: Metadata = {
   title: "Privacy (draft) | Kaleo Dock",
@@ -28,19 +28,19 @@ export default function PrivacyPage() {
       <h2>Who is responsible</h2>
       <p>
         Kaleo Dock is made by Zemichael Muluken Belay, an individual developer based in Addis Ababa, Ethiopia. I&rsquo;m responsible for the personal data described here. You
-        can reach me at <Todo>support email address</Todo>.
+        can reach me at <a href="mailto:hello@kaleodock.com">hello@kaleodock.com</a>.
       </p>
 
       <h2>The app</h2>
       <p>
-        Kaleo Dock doesn&rsquo;t need an account, and it has no telemetry, analytics or ads. Your settings, Scenes and layouts are stored on your PC.
+        Kaleo Dock doesn&rsquo;t need an account, and it has no telemetry, analytics or ads. Your settings, Scenes and layouts are stored on your PC. The 7-day free trial is
+        handled inside the app and doesn&rsquo;t need an account either.
       </p>
       <p>The app connects to the internet in two cases only:</p>
       <ul>
         <li>
-          <strong>License check.</strong> Kaleo Dock checks your license key with my license server. That request includes your license key{" "}
-          <Todo>and anything else it sends, for example the app version or an anonymous device ID if you limit how many PCs a key works on</Todo>. I use this only to confirm your
-          license is valid.
+          <strong>License check.</strong> Kaleo Dock checks your license key with my license server. That request sends only your license key and an anonymous device
+          ID, which lets one license work on up to 3 PCs. I use it only to confirm your license is valid.
         </li>
         <li>
           <strong>Widgets you turn on.</strong> A widget that shows outside information connects to that information&rsquo;s service. For example, a weather widget asks a
@@ -56,14 +56,14 @@ export default function PrivacyPage() {
         <a href="https://www.paddle.com/legal/privacy">Paddle&rsquo;s privacy policy</a>. I never see your full card details.
       </p>
       <p>
-        Paddle shares order details with me, including your email address, country, what you bought and when. I use them to send your license key, answer support requests,
-        process refunds and keep the records that tax and accounting rules require.
+        Paddle shares order details with me, including your email address, country, what you bought and when. I use them to send your license key, answer support requests and
+        process refunds.
       </p>
 
       <h2>Emails</h2>
       <p>
-        I email you your license key and reply when you write to me. I don&rsquo;t send marketing emails. License emails are sent through <Todo>name of the email delivery service</Todo>,
-        which processes your email address only to deliver them.
+        I email you your license key and reply when you write to me. I don&rsquo;t send marketing emails. License emails are sent through Resend, which processes your
+        email address only to deliver them.
       </p>
 
       <h2>This website</h2>
@@ -81,8 +81,7 @@ export default function PrivacyPage() {
 
       <h2>How long I keep things</h2>
       <p>
-        I keep order and license records for as long as your license is active, and longer where tax or accounting law requires it. <Todo>Confirm how long records must be kept, for example 7 years.</Todo>{" "}
-        I keep support emails as long as they&rsquo;re useful for helping you, then delete them.
+        Paddle keeps the transaction records for your purchase, under its own policy. I keep license records while your license is active. I keep support emails as long as they&rsquo;re useful for helping you, then delete them.
       </p>
 
       <h2>Your choices</h2>

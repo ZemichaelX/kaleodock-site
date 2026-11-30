@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { WeatherMoon24Filled } from "@fluentui/react-icons";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useGlass } from "@/components/glass";
-import { BuyButton } from "@/components/BuyButton";
+import { BuyButton, TrialButton } from "@/components/BuyButton";
 import { KaleoMark } from "@/components/icons";
 import { engine } from "@/lib/glass/engine";
 import { TRACKS, fmtHms, fps, pomodoro, stream } from "@/lib/live";
@@ -257,7 +257,10 @@ export function Island({
                 Buy Kaleo Dock
                 <span className="rounded-full bg-[var(--accent-ink)]/15 px-2.5 py-1 text-[13px] tabular-nums">$6.99</span>
               </BuyButton>
-              <a href="#scenes" className="btn-ghost inline-flex h-11 items-center rounded-full px-4 text-[14.5px] font-semibold">
+              <TrialButton className="btn-ghost inline-flex h-11 items-center rounded-full px-4 text-[14.5px] font-semibold">
+                Download free trial
+              </TrialButton>
+              <a href="#scenes" className="inline-flex h-11 items-center px-2 text-[14.5px] font-semibold text-[var(--ink)] underline decoration-[var(--ink-4)] underline-offset-4 hover:decoration-[var(--ink)]">
                 See the five scenes
               </a>
             </div>

@@ -1,7 +1,11 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { openCheckout, useCheckoutStatus, warmCheckout } from "@/lib/checkout";
+import { DOWNLOAD_URL, noteMissingDownload, openCheckout, useCheckoutStatus, warmCheckout } from "@/lib/checkout";
+
+function showPricing() {
+  document.querySelector("#pricing .pricing-panel")?.scrollIntoView({ behavior: "smooth", block: "center" });
+}
 
 /**
  * Opens the Paddle overlay checkout. Without JavaScript, or before Paddle is
@@ -31,7 +35,7 @@ export function BuyButton({
         e.preventDefault();
         const opened = await openCheckout(theme);
         if (opened) onOpened?.();
-        else document.querySelector("#pricing .pricing-panel")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        else showPricing();
       }}
     >
       {children}
@@ -39,11 +43,36 @@ export function BuyButton({
   );
 }
 
-/** Shown near the main Buy button when checkout can't open. */
+/**
+ * Downloads the 7-day free trial. Until NEXT_PUBLIC_DOWNLOAD_URL is set it
+ * scrolls to Pricing, where a note says the download isn't live yet.
+ */
+export function TrialButton({ className = "", children, onClick }: { className?: string; children: ReactNode; onClick?: () => void }) {
+  return (
+    <a
+      href={DOWNLOAD_URL || "#pricing"}
+      className={className}
+      onClick={(e) => {
+        onClick?.();
+        if (DOWNLOAD_URL) return;
+        e.preventDefault();
+        noteMissingDownload();
+        showPricing();
+      }}
+    >
+      {children}
+    </a>
+  );
+}
+
+/** Shown near the main Buy button when checkout or the download can't open. */
 export function CheckoutNote({ className = "" }: { className?: string }) {
   const status = useCheckoutStatus();
   if (status === "unconfigured") {
     return <p className={className}>Checkout isn&rsquo;t connected yet. It opens here once Paddle is set up.</p>;
+  }
+  if (status === "nodownload") {
+    return <p className={className}>The free trial download goes live at launch.</p>;
   }
   if (status === "error") {
     return <p className={className}>Checkout didn&rsquo;t load. Check your connection or ad blocker, then try again.</p>;

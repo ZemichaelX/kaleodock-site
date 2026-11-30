@@ -155,8 +155,8 @@ void main() {
 
     // Contact shadow, cast away from the light.
     if (P.w > 0.0 && d > -2.0) {
-      float sd = sdRoundRect(rel - uLight * 9.0 * sc, R.zw, rad);
-      float s = (1.0 - smoothstep(-6.0 * sc, 26.0 * sc, sd)) * P.w;
+      float sd = sdRoundRect(rel - uLight * 6.0 * sc, R.zw, rad);
+      float s = (1.0 - smoothstep(-8.0 * sc, 30.0 * sc, sd)) * P.w * 0.8;
       s *= smoothstep(-aa, aa * 2.0, d);
       outc.rgb *= 1.0 - s;
       outc.a = outc.a * (1.0 - s) + s;
@@ -173,15 +173,15 @@ void main() {
     vec2 n = normalize(g + vec2(1e-5));
     bool clearish = uStyle < 1.5; // Clear and Prism
     // A wide, rounded bevel: the band where the glass bends light.
-    float bevel = max(min(min(R.z, R.w), (clearish ? 34.0 : 24.0) * sc), 1.0);
+    float bevel = max(min(min(R.z, R.w), (clearish ? 26.0 : 20.0) * sc), 1.0);
     float t = clamp(1.0 + d / bevel, 0.0, 1.0);
     // Circular edge profile: slope rises sharply at the rim.
     float prof = 1.0 - sqrt(max(1.0 - t * t, 0.0));
 
-    float strength = bevel * 1.6;
-    float chroma = 0.1;
+    float strength = bevel * 1.15;
+    float chroma = 0.05;
     float tintAmt = P.z;
-    if (uStyle > 0.5 && uStyle < 1.5) { chroma = 0.2; }
+    if (uStyle > 0.5 && uStyle < 1.5) { chroma = 0.12; }
     if (uStyle > 1.5 && uStyle < 2.5) { strength *= 0.4; chroma = 0.02; tintAmt = min(tintAmt + 0.3, 0.9); }
     if (uStyle > 2.5) { strength *= 0.25; chroma = 0.0; tintAmt = 0.86; }
 
@@ -219,20 +219,21 @@ void main() {
     if (uStyle > 1.5 && uStyle < 2.5) col = mix(col * 1.03 + 0.012, vec3(0.95, 0.94, 0.92), 0.1);
 
     float facing = dot(n, -uLight);
-    float rim = pow(t, 9.0);
-    float spec = pow(max(facing, 0.0), 2.0) * pow(t, 5.0);
-    float far = pow(max(-facing, 0.0), 2.0) * pow(t, 3.0);
+    // Only the outermost pixel or two catch light, so no thick inner rim.
+    float rim = pow(t, 26.0);
+    float spec = pow(max(facing, 0.0), 3.0) * pow(t, 10.0);
+    float far = pow(max(-facing, 0.0), 2.0) * pow(t, 5.0);
     // Glass is thicker where it curves: a faint shadow band inside the rim
     // makes the edge readable even over a flat part of the wallpaper.
     float body = smoothstep(0.25, 0.8, t) * (1.0 - smoothstep(0.86, 1.0, t));
     vec3 hiCol = vec3(0.985, 0.975, 0.955);
     if (uStyle > 0.5 && uStyle < 1.5) hiCol = mix(hiCol, uAccent, 0.55);
-    col *= 1.0 - body * (clearish ? 0.07 : 0.03);
-    col += hiCol * (rim * 0.3 + spec * 0.34);
-    col *= 1.0 - far * 0.14;
+    col *= 1.0 - body * (clearish ? 0.035 : 0.02);
+    col += hiCol * (rim * 0.12 + spec * 0.14);
+    col *= 1.0 - far * 0.07;
     // Soft specular wash from the light side, kept faint on clear glass.
     float wash = clamp(dot(-rel / max(R.zw, vec2(1.0)), uLight) * 0.5 + 0.5, 0.0, 1.0);
-    col += vec3(clearish ? 0.012 : 0.03) * wash * wash * (uStyle > 2.5 ? 0.4 : 1.0);
+    col += vec3(clearish ? 0.008 : 0.022) * wash * wash * (uStyle > 2.5 ? 0.4 : 1.0);
 
     float ga = mix(clamp(tintAmt * 0.55 + 0.1 + rim * 0.3 + spec * 0.3, 0.0, 1.0), 1.0, localDesk * deskA);
     if (uMaskOutside < 0.5) ga = 1.0;

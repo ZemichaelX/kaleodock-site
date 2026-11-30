@@ -71,6 +71,10 @@ export default function PrivacyPage() {
         <li>The site has no analytics, no ad trackers and no tracking cookies.</li>
         <li>The fonts are served from this site, not from a third party.</li>
         <li>
+          The weather widgets on this site show the weather in Addis Ababa, from Open-Meteo. Your browser asks Open-Meteo for it directly, so Open-Meteo sees your IP address. The
+          site never asks for your location.
+        </li>
+        <li>
           The site is hosted by Vercel. Like most hosts, Vercel processes technical request data, such as your IP address and browser, to deliver pages and keep the site secure.
         </li>
         <li>

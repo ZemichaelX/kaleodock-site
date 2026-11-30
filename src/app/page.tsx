@@ -5,7 +5,7 @@ import { SCENES, type SceneId } from "@/lib/scenes";
 
 /**
  * Real assets are picked up at build time:
- * - public/icons/<app>.svg|png (chrome, vscode, spotify, discord, steam, obs, notion, figma)
+ * - public/icons/<app>.svg|png (logos from svgl.app), plus <app>-on-dark for single-colour dark logos
  * - public/wallpapers/<scene>.avif|webp|jpg (focus, game, stream, chill, night)
  * Anything missing falls back to the coded placeholders.
  */
@@ -28,9 +28,12 @@ function pick(files: string[], name: string, exts: string[]) {
 export default function Page() {
   const iconFiles = listDir("icons");
   const icons: Record<string, string> = {};
-  for (const app of ["chrome", "vscode", "spotify", "discord", "steam", "obs", "notion", "figma"]) {
+  for (const app of ["chrome", "vscode", "spotify", "discord", "steam", "obs", "notion", "figma", "obsidian", "epic", "xbox", "twitch", "youtube", "netflix", "ytmusic", "firefox"]) {
     const f = pick(iconFiles, app, ["svg", "png", "webp"]);
     if (f) icons[app] = f;
+    // A light-coloured version for dark scenes, when the logo is a single dark colour.
+    const d = pick(iconFiles, `${app}-on-dark`, ["svg", "png", "webp"]);
+    if (d) icons[`${app}-on-dark`] = d;
   }
   const wallFiles = listDir("wallpapers");
   const wallpapers: Partial<Record<SceneId, string>> = {};

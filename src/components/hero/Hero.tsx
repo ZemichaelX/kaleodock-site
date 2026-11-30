@@ -10,7 +10,7 @@ import { useScene } from "@/lib/state";
 import { Island } from "./Island";
 import { AppWindow, WindowContent } from "./windows";
 
-const DOCK_RESERVE = 104;
+const DOCK_RESERVE = 80;
 
 function useViewport(): [number, number] {
   const size = useSyncExternalStore(
@@ -48,7 +48,7 @@ function GlassTray({ className = "", vertical = false }: { className?: string; v
       className={`glass tray intro-rise absolute items-center gap-0.5 text-[12px] font-semibold ${
         vertical ? "w-[92px] flex-col items-stretch p-1" : "h-9 px-1"
       } ${className}`}
-      style={{ borderRadius: 18 }}
+      style={{ borderRadius: 12 }}
     >
       {/* A label, not a control: small caps with an icon, set apart by a divider. */}
       <span
@@ -69,9 +69,9 @@ function GlassTray({ className = "", vertical = false }: { className?: string; v
           aria-checked={style === g.id}
           title={g.label}
           onClick={() => setStyle(g.id)}
-          className={`relative h-7 rounded-[14px] px-2.5 transition-colors ${style === g.id ? "text-[var(--accent-ink)]" : "text-[var(--ink)] hover:bg-[var(--chip)]"}`}
+          className={`relative h-7 rounded-[8px] px-2.5 transition-colors ${style === g.id ? "text-[var(--accent-ink)]" : "text-[var(--ink)] hover:bg-[var(--chip)]"}`}
         >
-          {style === g.id && <motion.span layoutId={`tray-pill-${pillId}`} className="absolute inset-0 rounded-[14px] bg-[var(--accent)]" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+          {style === g.id && <motion.span layoutId={`tray-pill-${pillId}`} className="absolute inset-0 rounded-[8px] bg-[var(--accent)]" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
           <span className="relative">{g.id === "solid" ? "Solid" : g.label}</span>
         </button>
       ))}
@@ -93,14 +93,14 @@ function SceneCard({ s, i, progress }: { s: Scene; i: number; progress?: MotionV
       onClick={() => setScene(s.id)}
       aria-pressed={active}
       style={progress ? { y, opacity } : undefined}
-      className={`scene-card group relative flex h-full min-h-[132px] flex-col justify-between overflow-hidden rounded-[18px] p-4 text-left ${active ? "is-active" : ""}`}
+      className={`scene-card group relative flex h-full min-h-[132px] flex-col justify-between overflow-hidden rounded-[16px] p-4 text-left ${active ? "is-active" : ""}`}
     >
       <span className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.04]" style={{ background: wallpaperCss(s) }} aria-hidden />
       <span className="relative flex items-center gap-1.5">
         <kbd className={`scene-kbd ${dark ? "is-dark" : ""}`}>Alt</kbd>
         <kbd className={`scene-kbd ${dark ? "is-dark" : ""}`}>{s.key}</kbd>
         {active && (
-          <span className={`ml-auto rounded-full px-2 py-0.5 text-[11px] font-semibold ${dark ? "bg-[#F4F1EA]/15 text-[#F4F1EA]" : "bg-[#1B1F1D]/10 text-[#1B1F1D]"}`}>On now</span>
+          <span className={`ml-auto rounded-[8px] px-2 py-0.5 text-[11px] font-semibold ${dark ? "bg-[#F4F1EA]/15 text-[#F4F1EA]" : "bg-[#1B1F1D]/10 text-[#1B1F1D]"}`}>On now</span>
         )}
       </span>
       <span className="relative">
@@ -125,7 +125,7 @@ const sceneIntro = {
 /** The scenes section used on phones and with reduced motion, without the scroll stage. */
 export function ScenesStatic() {
   return (
-    <section id="scenes" className="scroll-mt-6 px-4 pb-10 pt-16 md:px-[max(24px,4vw)]">
+    <section id="scenes" className="scroll-mt-6 px-4 pb-20 pt-12 md:px-[max(24px,4vw)]">
       <h2 className="font-display text-[34px] font-medium leading-[1.05] tracking-[-0.025em] text-[var(--page-ink)] md:text-[48px]">{sceneIntro.title}</h2>
       <p className="mt-3 max-w-[34em] text-[15px] leading-[23px] text-[var(--page-ink-2)]">{sceneIntro.body}</p>
       <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -160,7 +160,7 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   const topGap = Math.max(20, vh * 0.035);
   const scale = useTransform(scrollYProgress, [0, 0.7], [1, target]);
   const y = useTransform(scrollYProgress, [0, 0.7], [0, topGap]);
-  const radius = useTransform(scrollYProgress, [0, 0.3], [0, 20 / target]);
+  const radius = useTransform(scrollYProgress, [0, 0.3], [0, 16 / target]);
   const introTop = topGap + target * vh + Math.max(18, vh * 0.03);
   const introOpacity = useTransform(scrollYProgress, [0.4, 0.75], [0, 1]);
   const introY = useTransform(scrollYProgress, [0.4, 0.85], [40, 0]);
@@ -205,7 +205,7 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
       <GlassTray className="right-6 top-5 z-10 hidden xl:flex" />
       <GlassTray vertical className="right-4 top-5 z-10 hidden lg:max-xl:flex" />
       <StickyNote className="left-8 top-10 z-10 hidden xl:block" />
-      <StickyNote className="bottom-[118px] right-3 z-30 w-[150px] p-2.5 md:bottom-[170px] md:right-5 md:w-[176px] md:p-3 xl:hidden [&_p]:text-[11.5px] [&_p]:leading-[15px] md:[&_p]:text-[12.5px] md:[&_p]:leading-[17px]" />
+      <StickyNote className="bottom-[92px] right-3 z-30 w-[150px] p-2.5 md:bottom-[92px] md:right-5 md:w-[176px] md:p-3 xl:hidden [&_p]:text-[11.5px] [&_p]:leading-[15px] md:[&_p]:text-[12.5px] md:[&_p]:leading-[17px]" />
 
       <Windows
         scene={scene}

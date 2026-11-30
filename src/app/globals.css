@@ -6,6 +6,12 @@
   --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
 }
 
+/*
+ * Radius scale (owner, 2026-11-30): 8px chips, keycaps, small buttons;
+ * 12px buttons, inputs, widgets, icons; 16px cards, windows, dock, Island.
+ * No full pills. Dots and rings stay circular; bars 4px tall or less use 2px.
+ */
+
 /* Registered so scene changes can animate them. */
 @property --accent {
   syntax: "<color>";
@@ -26,6 +32,9 @@
 html {
   background: #ece8de;
   scroll-behavior: smooth;
+  /* Anchor jumps and focus scrolling stay clear of the pinned dock. */
+  scroll-padding-top: 24px;
+  scroll-padding-bottom: 96px;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -44,7 +53,7 @@ body {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: 8px;
 }
 
 @layer components {
@@ -95,12 +104,14 @@ body {
   isolation: isolate;
   color: var(--ink);
   background: transparent;
-  box-shadow:
-    inset calc(var(--lx) * 1px) calc(var(--ly) * 1px) 0 rgb(255 253 248 / 0.22),
-    inset calc(var(--lx) * -1px) calc(var(--ly) * -1px) 0 rgb(0 0 0 / 0.08);
 }
-/* Hairline rim: bright on the lit side, faint cool split on the far side. */
-.glass::before {
+/*
+ * 1px hairline. A soft highlight centred on the lit side fades out along the
+ * edge; a much fainter one sits opposite; the rest of the ring is barely there.
+ * --hlx/--hly place the highlight from the scene's light direction.
+ */
+.glass::before,
+.wcard::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -108,35 +119,32 @@ body {
   border-radius: inherit;
   padding: 1px;
   pointer-events: none;
-  background: linear-gradient(
-    var(--light-angle),
-    rgb(255 253 248 / 0.9),
-    rgb(255 253 248 / 0.22) 28%,
-    rgb(255 253 248 / 0.05) 55%,
-    rgb(var(--rim-cool) / 0.32) 82%,
-    rgb(255 253 248 / 0.42)
-  );
+  background:
+    radial-gradient(70% 90% at var(--hlx) var(--hly), rgb(255 253 248 / 0.62), rgb(255 253 248 / 0) 70%),
+    radial-gradient(60% 80% at calc(100% - var(--hlx)) calc(100% - var(--hly)), rgb(255 253 248 / 0.14), rgb(255 253 248 / 0) 70%),
+    linear-gradient(rgb(255 253 248 / 0.08), rgb(255 253 248 / 0.08));
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
 }
-.experience[data-style="prism"] .glass::before {
-  background: linear-gradient(
-    var(--light-angle),
-    rgb(255 253 248 / 0.92),
-    color-mix(in srgb, var(--accent) 80%, transparent) 30%,
-    rgb(255 253 248 / 0.08) 55%,
-    rgb(var(--rim-cool) / 0.5) 78%,
-    color-mix(in srgb, var(--accent) 70%, transparent)
-  );
+.experience[data-style="prism"] .glass::before,
+.experience[data-style="prism"] .wcard::before {
+  background:
+    radial-gradient(70% 90% at var(--hlx) var(--hly), rgb(255 253 248 / 0.6), rgb(255 253 248 / 0) 65%),
+    radial-gradient(80% 90% at calc(100% - var(--hlx)) calc(100% - var(--hly)), color-mix(in srgb, var(--accent) 55%, transparent), transparent 70%),
+    linear-gradient(color-mix(in srgb, var(--accent) 14%, transparent), color-mix(in srgb, var(--accent) 14%, transparent));
 }
-.experience[data-style="frost"] .glass::before {
-  opacity: 0.6;
+.experience[data-style="frost"] .glass::before,
+.experience[data-style="frost"] .wcard::before {
+  opacity: 0.7;
 }
-.experience[data-style="solid"] .glass::before {
-  background: linear-gradient(var(--light-angle), rgb(255 253 248 / 0.24), rgb(255 253 248 / 0.06) 40%, rgb(255 253 248 / 0.04));
+.experience[data-style="solid"] .glass::before,
+.experience[data-style="solid"] .wcard::before {
+  background:
+    radial-gradient(70% 90% at var(--hlx) var(--hly), rgb(255 253 248 / 0.22), rgb(255 253 248 / 0) 70%),
+    linear-gradient(rgb(255 253 248 / 0.06), rgb(255 253 248 / 0.06));
 }
 
 /* CSS glass: weak devices, reduced motion, or no WebGL. */
@@ -266,7 +274,7 @@ button.keycap:hover:not(.is-active) {
 
 .sticky-note {
   background: linear-gradient(176deg, #fbe98c, #f4d965 70%, #eecd52);
-  border-radius: 3px 3px 12px 3px;
+  border-radius: 12px;
   box-shadow:
     calc(var(--lx) * 6px) calc(var(--ly) * 10px) 22px -8px rgb(40 30 0 / 0.38),
     0 1px 2px rgb(40 30 0 / 0.2);
@@ -277,7 +285,7 @@ button.keycap:hover:not(.is-active) {
 }
 
 .app-window {
-  border-radius: 10px;
+  border-radius: 16px;
   background: var(--w-bg);
   color: var(--w-ink);
   box-shadow:
@@ -359,7 +367,7 @@ button.keycap:hover:not(.is-active) {
   height: 22px;
   min-width: 22px;
   padding: 0 6px;
-  border-radius: 6px;
+  border-radius: 8px;
   font-size: 11.5px;
   font-weight: 600;
   font-family: var(--font-sans);
@@ -495,13 +503,13 @@ button.keycap:hover:not(.is-active) {
     inset: 0;
     z-index: 4;
     border-radius: inherit;
-    padding: 1.5px;
+    padding: 1px;
     pointer-events: none;
     background: linear-gradient(
       115deg,
       transparent 38%,
-      rgb(255 253 248 / 0.95) 48%,
-      color-mix(in srgb, var(--accent) 70%, transparent) 52%,
+      rgb(255 253 248 / 0.6) 48%,
+      color-mix(in srgb, var(--accent) 45%, transparent) 52%,
       transparent 62%
     );
     background-size: 300% 100%;
@@ -538,13 +546,12 @@ button.keycap:hover:not(.is-active) {
   .sticky-note.intro-rise {
     animation-delay: 0.4s;
   }
+  /* Movement only: if the animation never runs, the element is still visible. */
   @keyframes intro-rise {
     from {
-      opacity: 0;
       translate: 0 12px;
     }
     to {
-      opacity: 1;
       translate: 0 0;
     }
   }
@@ -618,5 +625,133 @@ button.keycap:hover:not(.is-active) {
   }
   .btn-page-ghost:hover {
     background: color-mix(in srgb, var(--page-ink) 11%, transparent);
+  }
+}
+
+@layer components {
+  /* Widget cards on the Widgets panel: CSS glass that follows the chosen style. */
+  .wcard {
+    position: relative;
+    isolation: isolate;
+    color: var(--ink);
+    background: var(--glass-fb);
+    -webkit-backdrop-filter: blur(18px) saturate(1.4);
+    backdrop-filter: blur(18px) saturate(1.4);
+    box-shadow: 0 8px 24px -16px rgb(0 0 0 / 0.35);
+  }
+  .experience[data-style="clear"] .wcard {
+    background: color-mix(in srgb, var(--glass-fb) 70%, transparent);
+    -webkit-backdrop-filter: blur(10px) saturate(1.5);
+    backdrop-filter: blur(10px) saturate(1.5);
+  }
+  .battery-fill {
+    animation: charge 2.4s ease-in-out infinite;
+  }
+  @keyframes charge {
+    50% {
+      opacity: 0.72;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .battery-fill {
+      animation: none;
+    }
+  }
+}
+
+@layer components {
+  /* Static glass demos (Styles, Island and Before/after sections). */
+  .demo-glass {
+    position: relative;
+    isolation: isolate;
+    color: var(--ink);
+    box-shadow: 0 10px 28px -14px rgb(0 0 0 / 0.4);
+  }
+  .demo-glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background:
+      radial-gradient(70% 90% at 50% 0%, rgb(255 253 248 / 0.6), rgb(255 253 248 / 0) 70%),
+      linear-gradient(rgb(255 253 248 / 0.1), rgb(255 253 248 / 0.1));
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  .demo-glass.is-clear {
+    background: color-mix(in srgb, var(--glass-fb) 45%, transparent);
+    -webkit-backdrop-filter: blur(3px) saturate(1.6) brightness(1.04);
+    backdrop-filter: blur(3px) saturate(1.6) brightness(1.04);
+  }
+  .demo-glass.is-prism {
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+    -webkit-backdrop-filter: blur(3px) saturate(1.8);
+    backdrop-filter: blur(3px) saturate(1.8);
+  }
+  .demo-glass.is-prism::before {
+    background:
+      radial-gradient(70% 90% at 50% 0%, rgb(255 253 248 / 0.6), rgb(255 253 248 / 0) 65%),
+      radial-gradient(80% 90% at 50% 100%, color-mix(in srgb, var(--accent) 70%, transparent), transparent 70%),
+      linear-gradient(color-mix(in srgb, var(--accent) 20%, transparent), color-mix(in srgb, var(--accent) 20%, transparent));
+  }
+  .demo-glass.is-frost {
+    background: var(--glass-fb);
+    -webkit-backdrop-filter: blur(18px) saturate(1.3);
+    backdrop-filter: blur(18px) saturate(1.3);
+  }
+  .demo-glass.is-solid {
+    background: rgb(14 16 19 / 0.88);
+  }
+  .demo-glass.is-solid::before {
+    background:
+      radial-gradient(70% 90% at 50% 0%, rgb(255 253 248 / 0.22), rgb(255 253 248 / 0) 70%),
+      linear-gradient(rgb(255 253 248 / 0.06), rgb(255 253 248 / 0.06));
+  }
+
+  .setup-step {
+    background: color-mix(in srgb, var(--page-ink) 5%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 9%, transparent);
+  }
+  .install-bar {
+    width: 100%;
+    transform-origin: left;
+    animation: install 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+  @keyframes install {
+    0% {
+      transform: scaleX(0);
+    }
+    70%,
+    100% {
+      transform: scaleX(1);
+    }
+  }
+
+  /* Social logos: dark marks on light pages, light marks on dark pages. */
+  [data-page-tone="light"] .social-on-dark,
+  [data-page-tone="dark"] .social-on-light {
+    display: none;
+  }
+
+  .compare-range {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .compare-range:focus-visible {
+    opacity: 1;
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    background: transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .install-bar {
+      animation: none;
+    }
   }
 }

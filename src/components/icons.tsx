@@ -10,6 +10,8 @@ import {
   Notebook24Filled,
   Record24Filled,
   Chat24Filled,
+  BookOpen24Filled,
+  Grid24Filled,
 } from "@fluentui/react-icons";
 import type { ComponentType, SVGProps } from "react";
 import { useId } from "react";
@@ -95,7 +97,9 @@ type Placeholder = {
   fg: string;
 };
 
-const PLACEHOLDERS: Record<AppId, Placeholder> = {
+/** Tiles for apps without a logo file (Folio is made up, so it never has one). */
+const PLACEHOLDERS: Partial<Record<AppId, Placeholder>> = {
+  folio: { glyph: BookOpen24Filled, from: "#E9C98E", to: "#B9833F", fg: "#FFF7EA" },
   chrome: { glyph: Globe24Filled, from: "#F6D26A", to: "#E0553F", fg: "#FFF8EC" },
   vscode: { glyph: Code24Filled, from: "#45A6EA", to: "#1D5DAE", fg: "#F2F8FD" },
   spotify: { glyph: MusicNote224Filled, from: "#3FD574", to: "#15853F", fg: "#F1FBF4" },
@@ -105,29 +109,41 @@ const PLACEHOLDERS: Record<AppId, Placeholder> = {
   notion: { glyph: Notebook24Filled, from: "#F7F4EE", to: "#D8D2C6", fg: "#24221F" },
   figma: { glyph: DesignIdeas24Filled, from: "#F47B57", to: "#D9452F", fg: "#FFF4EF" },
 };
+const GENERIC: Placeholder = { glyph: Grid24Filled, from: "#9AA3B2", to: "#5E6778", fg: "#F4F1EA" };
 
 /**
- * App icon. Uses the owner's real icon from /public/icons when one exists
- * (chrome.svg, vscode.png, ...), otherwise a neutral placeholder tile.
+ * App icon: the real logo from /public/icons (from svgl.app). On dark
+ * backgrounds it switches to the light version of single-colour logos.
+ * Apps without a logo get a neutral tile.
  */
-export function AppIcon({ app, size = 44 }: { app: AppId; size?: number }) {
-  const { icons } = useScene();
-  const file = icons[app];
+export function AppIcon({ app, size = 44, onDark }: { app: AppId; size?: number; onDark?: boolean }) {
+  const { icons, ink } = useScene();
+  const dark = onDark ?? ink === "light";
+  const file = (dark && icons[`${app}-on-dark`]) || icons[app];
   if (file) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={`/icons/${file}`} alt="" width={size} height={size} draggable={false} className="block select-none" style={{ width: size, height: size }} />;
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={`/icons/${file}`}
+        alt=""
+        width={size}
+        height={size}
+        draggable={false}
+        className="app-logo block select-none object-contain"
+        style={{ width: size, height: size, padding: size * 0.06 }}
+      />
+    );
   }
-  const p = PLACEHOLDERS[app];
+  const p = PLACEHOLDERS[app] ?? GENERIC;
   const G = p.glyph;
   return (
     <span
-      className="relative grid place-items-center select-none"
+      className="relative grid place-items-center select-none rounded-[12px]"
       style={{
         width: size,
         height: size,
-        borderRadius: size * 0.27,
         background: `linear-gradient(160deg, ${p.from}, ${p.to})`,
-        boxShadow: "inset 0 1px 0 rgba(255,253,248,0.35), inset 0 -1px 0 rgba(0,0,0,0.18), 0 1px 2px rgba(0,0,0,0.18)",
+        boxShadow: "inset 0 1px 0 rgba(255,253,248,0.3), 0 1px 2px rgba(0,0,0,0.16)",
       }}
     >
       <G primaryFill={p.fg} style={{ width: size * 0.56, height: size * 0.56 }} />

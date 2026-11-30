@@ -17,10 +17,11 @@ import { AppIcon, ExplorerGlyph, KaleoMark, StartGlyph } from "@/components/icon
 import { engine } from "@/lib/glass/engine";
 import { APP_LABELS } from "@/lib/scenes";
 import { useScene } from "@/lib/state";
-import { WIDGET_WIDTH, Widget } from "./widgets";
+import { music } from "@/lib/widgetState";
+import { SCENE_TRACK, WIDGET_WIDTH, Widget } from "./widgets";
 
-const BASE = 46;
-const MAX = 64;
+const BASE = 36;
+const MAX = 50;
 const BOX = MAX; // icons render at max size and scale down, so they stay crisp
 
 function DockIcon({
@@ -55,7 +56,7 @@ function DockIcon({
   useEffect(() => size.on("change", () => engine.kick(90)), [size]);
 
   const bounce = () => {
-    if (!reduced) controls.start({ y: [0, -14, 0, -5, 0], transition: { duration: 0.6, ease: "easeOut" } });
+    if (!reduced) controls.start({ y: [0, -10, 0, -3, 0], transition: { duration: 0.55, ease: "easeOut" } });
     onClick?.();
   };
 
@@ -64,10 +65,10 @@ function DockIcon({
       <motion.span className="pointer-events-none absolute bottom-0 left-1/2 grid place-items-center" style={{ width: BOX, height: BOX, x: "-50%", scale, originY: 1 }} animate={controls}>
         {children}
       </motion.span>
-      <span className="dock-tip pointer-events-none absolute bottom-full left-1/2 mb-3 -translate-x-1/2 whitespace-nowrap rounded-lg px-2.5 py-1 text-[12px] font-medium">
+      <span className="dock-tip pointer-events-none absolute bottom-full left-1/2 mb-2.5 -translate-x-1/2 whitespace-nowrap rounded-[8px] px-2 py-1 text-[12px] font-medium">
         {label}
       </span>
-      {dot && <span className="absolute -bottom-[9px] left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[var(--ink)] opacity-70" aria-hidden />}
+      {dot && <span className="absolute -bottom-[6px] left-1/2 h-[3px] w-[3px] -translate-x-1/2 rounded-full bg-[var(--ink)] opacity-70" aria-hidden />}
     </>
   );
 
@@ -87,7 +88,7 @@ function DockIcon({
 }
 
 function Separator({ className = "" }: { className?: string }) {
-  return <span className={`mx-1.5 mb-[9px] h-8 w-px shrink-0 self-end bg-[var(--ink-4)] ${className}`} aria-hidden />;
+  return <span className={`mx-1 mb-[6px] h-6 w-px shrink-0 self-end bg-[var(--ink-4)] ${className}`} aria-hidden />;
 }
 
 const SITE = [
@@ -99,12 +100,12 @@ const SITE = [
 
 function SiteGroup() {
   return (
-    <nav aria-label="Site" className="site-group mb-2 hidden h-12 shrink-0 items-center gap-0.5 rounded-[16px] px-1.5 xl:flex">
-      <a href="#top" aria-label="Kaleo Dock, back to top" className="grid h-9 w-9 place-items-center rounded-[11px] hover:bg-[var(--chip)]">
-        <KaleoMark size={24} />
+    <nav aria-label="Site" className="site-group -mb-[2px] hidden h-10 shrink-0 items-center gap-0.5 self-end rounded-[12px] px-1 xl:flex">
+      <a href="#top" aria-label="Kaleo Dock, back to top" className="grid h-8 w-8 place-items-center rounded-[8px] hover:bg-[var(--chip)]">
+        <KaleoMark size={20} />
       </a>
       {SITE.map((s) => (
-        <a key={s.href} href={s.href} className="rounded-[10px] px-2.5 py-2 text-[13px] font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--chip)]">
+        <a key={s.href} href={s.href} className="rounded-[8px] px-2 py-1.5 text-[12.5px] font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--chip)]">
           {s.label}
         </a>
       ))}
@@ -115,15 +116,15 @@ function SiteGroup() {
 function SiteMenu() {
   const [open, setOpen] = useState(false);
   return (
-    <div className="relative mb-2 shrink-0 xl:hidden">
+    <div className="relative -mb-[2px] shrink-0 self-end xl:hidden">
       <button
         type="button"
         aria-expanded={open}
         aria-label="Site menu"
         onClick={() => setOpen((o) => !o)}
-        className="site-group grid h-12 w-12 place-items-center rounded-[16px]"
+        className="site-group grid h-10 w-10 place-items-center rounded-[12px]"
       >
-        <KaleoMark size={26} />
+        <KaleoMark size={22} />
       </button>
       <AnimatePresence>
         {open && (
@@ -133,17 +134,17 @@ function SiteMenu() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.97 }}
             transition={{ duration: 0.18 }}
-            className="menu-sheet absolute bottom-[calc(100%+14px)] left-1/2 w-[188px] -translate-x-1/2 rounded-2xl p-1.5"
+            className="menu-sheet absolute bottom-[calc(100%+12px)] left-1/2 w-[196px] -translate-x-1/2 rounded-[16px] p-1.5"
           >
             {SITE.map((s) => (
-              <a key={s.href} href={s.href} onClick={() => setOpen(false)} className="block rounded-xl px-3 py-2.5 text-[14px] font-semibold text-[var(--menu-ink)] hover:bg-[var(--menu-chip)]">
+              <a key={s.href} href={s.href} onClick={() => setOpen(false)} className="block rounded-[12px] px-3 py-2.5 text-[14px] font-semibold text-[var(--menu-ink)] hover:bg-[var(--menu-chip)]">
                 {s.label}
               </a>
             ))}
-            <BuyButton onOpened={() => setOpen(false)} theme="dark" className="mt-1 block rounded-xl bg-[var(--accent)] px-3 py-2.5 text-[14px] font-semibold text-[var(--accent-ink)]">
+            <BuyButton onOpened={() => setOpen(false)} theme="dark" className="mt-1 block rounded-[12px] bg-[var(--accent)] px-3 py-2.5 text-[14px] font-semibold text-[var(--accent-ink)]">
               Buy for $6.99
             </BuyButton>
-            <TrialButton onClick={() => setOpen(false)} className="mt-1 block rounded-xl px-3 py-2.5 text-[14px] font-semibold text-[var(--menu-ink)] hover:bg-[var(--menu-chip)]">
+            <TrialButton onClick={() => setOpen(false)} className="mt-1 block rounded-[12px] px-3 py-2.5 text-[14px] font-semibold text-[var(--menu-ink)] hover:bg-[var(--menu-chip)]">
               Download free trial
             </TrialButton>
           </motion.nav>
@@ -154,19 +155,22 @@ function SiteMenu() {
 }
 
 /** Which widget slots show at which width. Keeps the dock inside the screen. */
-const WIDGET_VIS = ["flex", "hidden sm:flex", "hidden min-[1420px]:flex", "hidden min-[1420px]:flex"];
+const WIDGET_VIS = ["flex", "hidden sm:flex", "hidden xl:flex", "hidden min-[1400px]:flex"];
 /** Which app slots show at which width. */
-const APP_VIS = ["flex", "flex", "hidden sm:flex", "hidden lg:flex"];
+const APP_VIS = ["flex", "flex", "hidden sm:flex", "hidden lg:flex", "hidden xl:flex"];
 
 export function Dock({ scrolled }: { scrolled: boolean }) {
   const { scene, reduced, mode } = useScene();
   const mouseX = useMotionValue(Infinity);
   const bar = useRef<HTMLDivElement>(null);
-  useGlass(bar, "dock", { tint: 0.07, shadow: 0.26 });
+  useGlass(bar, "dock", { tint: 0.07, shadow: 0.18 });
+
+  // The dock's music widget shows the scene's track.
+  useEffect(() => music.select(SCENE_TRACK[scene.id]), [scene.id]);
 
   return (
     <>
-      <GlassCanvas layer="dock" className="fixed inset-x-0 bottom-0 z-40 h-[150px] w-full" />
+      <GlassCanvas layer="dock" className="fixed inset-x-0 bottom-0 z-40 h-[120px] w-full" />
       <div className="pointer-events-none fixed inset-x-0 bottom-3 z-50 flex justify-center px-3">
         <motion.div
           ref={bar}
@@ -175,32 +179,32 @@ export function Dock({ scrolled }: { scrolled: boolean }) {
           onLayoutAnimationStart={() => engine.kick(600)}
           onMouseMove={(e) => mouseX.set(e.clientX)}
           onMouseLeave={() => mouseX.set(Infinity)}
-          className="dock glass pointer-events-auto relative flex h-[80px] max-w-full items-end gap-1 px-2.5 pb-2"
-          style={{ borderRadius: 26 }}
+          className="dock glass pointer-events-auto relative flex h-[56px] max-w-full items-end gap-1 px-2 pb-[10px]"
+          style={{ borderRadius: 16 }}
           aria-label="Dock"
           role="toolbar"
         >
           <span className={`dock-backdrop pointer-events-none absolute inset-0 -z-10 rounded-[inherit] ${scrolled || mode === "css" ? "is-on" : ""}`} aria-hidden />
 
-          <div className="hidden items-end gap-1 pb-2 sm:flex">
+          <div className="hidden items-end gap-1 sm:flex">
             <DockIcon mouseX={mouseX} label="Start">
-              <StartGlyph size={34} />
+              <StartGlyph size={30} />
             </DockIcon>
             <DockIcon mouseX={mouseX} label="Search">
-              <span className="grid h-[52px] w-[52px] place-items-center rounded-[15px] bg-[var(--chip)]">
-                <Search24Regular style={{ width: 30, height: 30, color: "var(--ink)" }} />
+              <span className="grid h-[42px] w-[42px] place-items-center rounded-[12px] bg-[var(--chip)]">
+                <Search24Regular style={{ width: 24, height: 24, color: "var(--ink)" }} />
               </span>
             </DockIcon>
-            <DockIcon mouseX={mouseX} label="File Explorer" dot className="hidden md:flex">
-              <ExplorerGlyph size={44} />
+            <DockIcon mouseX={mouseX} label="File Explorer" dot className="hidden md:block">
+              <ExplorerGlyph size={38} />
             </DockIcon>
-            <DockIcon mouseX={mouseX} label="Settings" className="hidden md:flex">
-              <Settings48Color style={{ width: 44, height: 44 }} />
+            <DockIcon mouseX={mouseX} label="Settings" className="hidden md:block">
+              <Settings48Color style={{ width: 38, height: 38 }} />
             </DockIcon>
-            <Separator />
           </div>
+          <Separator className="hidden sm:block" />
 
-          <div className="flex items-end gap-1 pb-2">
+          <div className="flex items-end gap-1">
             <AnimatePresence mode="popLayout" initial={false}>
               {scene.apps.map((app, i) => (
                 <motion.div
@@ -212,7 +216,7 @@ export function Dock({ scrolled }: { scrolled: boolean }) {
                   exit={{ opacity: 0, y: reduced ? 0 : 12, scale: 0.6, transition: { duration: 0.16 } }}
                 >
                   <DockIcon mouseX={mouseX} label={APP_LABELS[app]} dot={scene.open.includes(app)}>
-                    <AppIcon app={app} size={52} />
+                    <AppIcon app={app} size={42} />
                   </DockIcon>
                 </motion.div>
               ))}
@@ -223,13 +227,13 @@ export function Dock({ scrolled }: { scrolled: boolean }) {
           <SiteGroup />
           <SiteMenu />
 
-          <motion.div layout="position" className="widget-strip ml-1 flex h-16 shrink-0 items-stretch overflow-hidden rounded-[18px]">
+          <motion.div layout="position" className="widget-strip -mb-[4px] ml-0.5 flex h-11 shrink-0 items-stretch self-end overflow-hidden rounded-[12px]">
             <AnimatePresence mode="popLayout" initial={false}>
               {scene.widgets.slice(0, 4).map((w, i) => (
                 <motion.div
                   key={`${scene.id}-${w}`}
                   layout="position"
-                  className={`${WIDGET_VIS[i]} widget-slot relative shrink-0 overflow-hidden max-sm:max-w-[176px]`}
+                  className={`${WIDGET_VIS[i]} widget-slot relative shrink-0 overflow-hidden max-sm:max-w-[168px]`}
                   style={{ width: WIDGET_WIDTH[w] }}
                   initial={{ opacity: 0, y: reduced ? 0 : 14, filter: reduced ? "none" : "blur(4px)" }}
                   animate={{ opacity: 1, y: 0, filter: "blur(0px)", transition: { delay: reduced ? 0 : 0.08 + i * 0.07, duration: 0.36, ease: [0.2, 0.8, 0.2, 1] } }}

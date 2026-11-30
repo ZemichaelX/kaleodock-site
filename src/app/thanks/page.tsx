@@ -16,7 +16,7 @@ const STEPS = [
   },
   {
     title: "Install Kaleo Dock",
-    body: "It runs on Windows 10 and 11 and installs in about 30 seconds. It never modifies Windows.",
+    body: "It runs on Windows 10 and 11 and installs in about 30 seconds. Already using the free trial? Open Kaleo Dock and choose Activate.",
   },
   {
     title: "Press Alt + 1 to 5",

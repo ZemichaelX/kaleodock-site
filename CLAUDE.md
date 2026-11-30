@@ -1,6 +1,6 @@
 # Kaleo Dock site - instructions for Claude
 
-This repo is the marketing site for Kaleo Dock, a paid Windows 10/11 app that replaces the taskbar with a dock, a morphing Island and five Scenes (Focus, Game, Stream, Chill, Night). Price: $6.99 one-time, lifetime, no trial, 14-day refund. Checkout: Paddle.
+This repo is the marketing site for Kaleo Dock, a paid Windows 10/11 app that replaces the taskbar with a dock, a morphing Island and five Scenes (Focus, Game, Stream, Chill, Night). Price: $6.99 one-time, lifetime (all future updates, up to 3 PCs), 7-day free trial in the app, 14-day refund. Checkout: Paddle.
 
 ## Read before you start
 - docs/hero-code-prototype.md - the current task: the interactive hero, in code.

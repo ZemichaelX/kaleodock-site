@@ -12,7 +12,7 @@ import {
 } from "framer-motion";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { GlassCanvas, useGlass } from "@/components/glass";
-import { BuyButton } from "@/components/BuyButton";
+import { BuyButton, TrialButton } from "@/components/BuyButton";
 import { AppIcon, ExplorerGlyph, KaleoMark, StartGlyph } from "@/components/icons";
 import { engine } from "@/lib/glass/engine";
 import { APP_LABELS } from "@/lib/scenes";
@@ -143,6 +143,9 @@ function SiteMenu() {
             <BuyButton onOpened={() => setOpen(false)} theme="dark" className="mt-1 block rounded-xl bg-[var(--accent)] px-3 py-2.5 text-[14px] font-semibold text-[var(--accent-ink)]">
               Buy for $6.99
             </BuyButton>
+            <TrialButton onClick={() => setOpen(false)} className="mt-1 block rounded-xl px-3 py-2.5 text-[14px] font-semibold text-[var(--menu-ink)] hover:bg-[var(--menu-chip)]">
+              Download free trial
+            </TrialButton>
           </motion.nav>
         )}
       </AnimatePresence>

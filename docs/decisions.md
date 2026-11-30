@@ -3,7 +3,14 @@
 - Name: Kaleo Dock (from kaleidoscope). Domain kaleodock.com not bought yet.
 - Platform: Windows 10/11 only for v1.
 - Concept: Dock + Island + Scenes; Theme Studio and setup codes later.
-- Price: $6.99 one-time, lifetime, no trial, 14-day refund. Tax-inclusive. One license per purchase.
+- Price: $6.99 one-time, lifetime, 14-day refund. Tax-inclusive. One license per purchase.
+- 2026-11-30: 7-day free trial, handled inside the app: every feature for 7 days from first install, then Buy or Activate. Replaces "no trial".
+- License: one license covers 3 PCs. Lifetime includes all future updates, major versions too.
+- Support email: hello@kaleodock.com. Socials: @kaleodock on X, Instagram and TikTok.
+- Seller: Zemichael Muluken Belay (individual, Addis Ababa, Ethiopia). Paddle is Merchant of Record. Governing law: Ethiopia.
+- License key emails are sent with Resend. The license check sends only the license key and an anonymous device ID.
+- Records: Paddle keeps transaction records; we keep license records while the license is active.
+- Refunds after 14 days: case by case, at our discretion.
 - Payments: Paddle (live + sandbox). Sandbox product "Kaleo Dock", price $6.99 one-time.
 - Paddle verification needs the landing page plus terms, privacy and refund pages on the real domain.
 - Launch target: 1 to 2 weeks from 2026-11-29.

@@ -2,7 +2,7 @@
 
 import { Checkmark12Filled } from "@fluentui/react-icons";
 import Link from "next/link";
-import { BuyButton, CheckoutNote } from "@/components/BuyButton";
+import { BuyButton, CheckoutNote, TrialButton } from "@/components/BuyButton";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Widget, WIDGET_WIDTH } from "@/components/hero/widgets";
 import type { WidgetId } from "@/lib/scenes";
@@ -48,7 +48,9 @@ export function WidgetsSection() {
 }
 
 const INCLUDED = [
-  "Lifetime license, one license per purchase",
+  "7-day free trial with every feature",
+  "Lifetime license for up to 3 PCs",
+  "All future updates, major versions too",
   "Windows 10 and 11",
   "No account and no telemetry",
   "Under 1% CPU when idle",
@@ -69,14 +71,19 @@ export function PricingSection() {
             <span className="text-[15px] text-[var(--page-ink-2)]">one time, tax included</span>
           </p>
           <p className="mt-4 max-w-[28em] text-[15px] leading-[23px] text-[var(--page-ink-2)]">
-            There&rsquo;s no trial. If it isn&rsquo;t for you, ask for a refund within 14 days and you&rsquo;ll get it.
+            Try every feature free for 7 days first. If you buy and it isn&rsquo;t for you, ask for a refund within 14 days and you&rsquo;ll get it.
           </p>
-          <BuyButton
-            theme={scene.ink === "dark" ? "light" : "dark"}
-            className="btn-primary mt-7 inline-flex h-12 items-center rounded-full px-6 text-[15px] font-semibold"
-          >
-            Buy Kaleo Dock
-          </BuyButton>
+          <div className="mt-7 flex flex-wrap items-center gap-2">
+            <BuyButton
+              theme={scene.ink === "dark" ? "light" : "dark"}
+              className="btn-primary inline-flex h-12 items-center rounded-full px-6 text-[15px] font-semibold"
+            >
+              Buy Kaleo Dock
+            </BuyButton>
+            <TrialButton className="btn-page-ghost inline-flex h-12 items-center rounded-full px-5 text-[15px] font-semibold">
+              Download free trial
+            </TrialButton>
+          </div>
           <CheckoutNote className="mt-3 max-w-[28em] text-[13.5px] font-medium text-[var(--page-ink)]" />
           <p className="mt-3 text-[12.5px] text-[var(--page-ink-3)]">
             Checkout by Paddle, who handle payment, tax and refunds. See the{" "}
@@ -119,8 +126,16 @@ const FAQ = [
     a: "No. There's no account and no telemetry.",
   },
   {
-    q: "Is there a trial?",
-    a: "No trial. You have 14 days to ask for a refund if it isn't right for you.",
+    q: "Is there a free trial?",
+    a: "Yes. Every feature is free for 7 days from the day you install. When the trial ends, buy a license or activate one you already have. If you buy and change your mind, you have 14 days to ask for a refund.",
+  },
+  {
+    q: "How many PCs can I use it on?",
+    a: "One license works on up to 3 PCs.",
+  },
+  {
+    q: "Do I get updates?",
+    a: "Yes. A license includes all future updates, major versions too.",
   },
   {
     q: "What is a Scene?",

@@ -89,15 +89,15 @@ create table paddle_events (
 
 This is the "license check" the privacy policy describes.
 
-- The app sends the license id (not the email, and not the full key) plus the app version.
+- The app sends only the license key and an anonymous device ID (owner decision, 2026-11-30). The server verifies the key's signature and reads the license id from it.
 - The server replies with `{ status: "valid" | "revoked", checkedAt }`, signed with the same Ed25519 key, so a fake server can't answer "valid".
 - The app checks at most once a day. If it's offline, it keeps working on the last good answer for a grace period, for example 30 days, so travel or bad Wi-Fi never locks anyone out.
-- **Seat limits:** if the owner decides one key covers N PCs, the app also sends a random install id created at install time. This is not a hardware fingerprint. The server counts distinct install ids per license, and the privacy policy's highlighted line must then say so.
+- **Seat limit:** one key covers 3 PCs. The anonymous device ID is a random id created at install time, not a hardware fingerprint. The server counts distinct device IDs per license and refuses a fourth, with a way to free a seat (for example via the resend page). The privacy policy already says the check sends the key and an anonymous device ID.
 
 ## Email
 
-- **Provider:** Resend or Postmark. Both have simple Node APIs and good deliverability for transactional email. Put the API key in `EMAIL_API_KEY` (Sensitive).
-- **Sender:** `licenses@kaleodock.com` once the domain is bought, with SPF, DKIM and DMARC records set up. Until then, test with the provider's sandbox sender.
+- **Provider:** Resend. Put the API key in `EMAIL_API_KEY` (Sensitive).
+- **Sender:** `licenses@kaleodock.com` (replies go to `hello@kaleodock.com`) once the domain is bought, with SPF, DKIM and DMARC records set up. Until then, test with the provider's sandbox sender.
 - **Content (plain, matching the site):**
   - Subject: "Your Kaleo Dock license"
   - Body: thanks, the Activate button, the key with a copy button, the download link, "Press Alt + 1 to 5", and how refunds work, linking to `/refund`.
@@ -113,7 +113,7 @@ This is the "license check" the privacy policy describes.
 | `LICENSE_SIGNING_KEY` | the Ed25519 private key (PEM) |
 | `LICENSE_KEY_ID` | the key id byte for that key |
 | `DATABASE_URL` | Neon (or chosen database) |
-| `EMAIL_API_KEY` | Resend or Postmark |
+| `EMAIL_API_KEY` | Resend |
 
 Use separate sandbox and live values: Preview deployments get sandbox values, Production gets live values.
 
@@ -135,14 +135,20 @@ Vercel preview deployments may be protected by Vercel Authentication, which woul
 - No personal data in keys or logs.
 - Rate-limit `/api/license/check` and the resend page.
 
-## Decisions for the owner
+## Decisions (answered 2026-11-30)
 
-1. How many PCs one license covers, and whether to enforce it (needs install ids, see above).
-2. Which updates the lifetime license includes (all versions, or 1.x).
-3. Email provider (Resend or Postmark) and the support address.
-4. Database (Neon suggested).
-5. Offline grace period for the license check (30 days suggested).
-6. Where the download lives (for the email and `/thanks`).
+1. One license covers **3 PCs**. Enforce it with the anonymous device ID described under the license check (a random install id, not a hardware fingerprint).
+2. A lifetime license includes **all future updates, major versions too**.
+3. Email provider: **Resend**. Support address: **hello@kaleodock.com**.
+4. The license check sends **only the license key and an anonymous device ID**. That means the app sends the key (not just the license id) to `/api/license/check`; the server derives the license id from it after checking the signature.
+5. Records: Paddle keeps transaction records; we keep license records while the license is active.
+6. **Free trial:** 7 days with every feature, handled inside the app from first install, then Buy or Activate. The webhook isn't involved: the trial needs no key, and activating with a bought key ends it.
+
+Still open:
+- Database (Neon suggested).
+- Offline grace period for the license check (30 days suggested).
+- Where the installer lives, for the email, `/thanks` and `NEXT_PUBLIC_DOWNLOAD_URL`.
+- How the app stops a trial from restarting after a reinstall (for example a marker in the user profile). That's app-side, not part of this plan.
 
 ## Estimated build order
 

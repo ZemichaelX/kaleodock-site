@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { WeatherMoon24Filled } from "@fluentui/react-icons";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useGlass } from "@/components/glass";
+import { BuyButton } from "@/components/BuyButton";
 import { KaleoMark } from "@/components/icons";
 import { engine } from "@/lib/glass/engine";
 import { TRACKS, fmtHms, fps, pomodoro, stream } from "@/lib/live";
@@ -249,14 +250,13 @@ export function Island({
 
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 md:mt-6">
             <div className="flex flex-wrap items-center gap-2">
-              <a
-                href="#pricing"
-                data-paddle-checkout="placeholder"
+              <BuyButton
+                theme={scene.ink === "dark" ? "light" : "dark"}
                 className="btn-primary inline-flex h-11 items-center gap-2.5 rounded-full pl-5 pr-2 text-[14.5px] font-semibold"
               >
                 Buy Kaleo Dock
                 <span className="rounded-full bg-[var(--accent-ink)]/15 px-2.5 py-1 text-[13px] tabular-nums">$6.99</span>
-              </a>
+              </BuyButton>
               <a href="#scenes" className="btn-ghost inline-flex h-11 items-center rounded-full px-4 text-[14.5px] font-semibold">
                 See the five scenes
               </a>

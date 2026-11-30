@@ -1,6 +1,9 @@
 "use client";
 
 import { Checkmark12Filled } from "@fluentui/react-icons";
+import Link from "next/link";
+import { BuyButton, CheckoutNote } from "@/components/BuyButton";
+import { SiteFooter } from "@/components/SiteFooter";
 import { Widget, WIDGET_WIDTH } from "@/components/hero/widgets";
 import type { WidgetId } from "@/lib/scenes";
 import { useScene } from "@/lib/state";
@@ -55,6 +58,7 @@ const INCLUDED = [
 ];
 
 export function PricingSection() {
+  const { scene } = useScene();
   return (
     <section id="pricing" className="scroll-mt-6 px-4 py-20 md:px-[max(24px,4vw)] md:py-28">
       <div className="pricing-panel grid gap-10 rounded-[28px] p-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:p-12">
@@ -67,10 +71,20 @@ export function PricingSection() {
           <p className="mt-4 max-w-[28em] text-[15px] leading-[23px] text-[var(--page-ink-2)]">
             There&rsquo;s no trial. If it isn&rsquo;t for you, ask for a refund within 14 days and you&rsquo;ll get it.
           </p>
-          <a href="#pricing" data-paddle-checkout="placeholder" className="btn-primary mt-7 inline-flex h-12 items-center rounded-full px-6 text-[15px] font-semibold">
+          <BuyButton
+            theme={scene.ink === "dark" ? "light" : "dark"}
+            className="btn-primary mt-7 inline-flex h-12 items-center rounded-full px-6 text-[15px] font-semibold"
+          >
             Buy Kaleo Dock
-          </a>
-          <p className="mt-3 text-[12.5px] text-[var(--page-ink-3)]">Checkout by Paddle.</p>
+          </BuyButton>
+          <CheckoutNote className="mt-3 max-w-[28em] text-[13.5px] font-medium text-[var(--page-ink)]" />
+          <p className="mt-3 text-[12.5px] text-[var(--page-ink-3)]">
+            Checkout by Paddle, who handle payment, tax and refunds. See the{" "}
+            <Link href="/refund" className="underline underline-offset-4 hover:text-[var(--page-ink)]">
+              refund policy
+            </Link>
+            .
+          </p>
         </div>
         <ul className="space-y-3.5 self-center">
           {INCLUDED.map((t) => (
@@ -135,10 +149,7 @@ export function FaqSection() {
           ))}
         </div>
       </div>
-      <footer className="mt-20 flex flex-wrap items-center justify-between gap-4 text-[13px] text-[var(--page-ink-3)]">
-        <span>Kaleo Dock for Windows 10 and 11</span>
-        <span>Terms, privacy and refund policy coming with launch</span>
-      </footer>
+      <SiteFooter className="mt-20" />
     </section>
   );
 }

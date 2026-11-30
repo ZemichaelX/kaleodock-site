@@ -32,6 +32,9 @@
 html {
   background: #ece8de;
   scroll-behavior: smooth;
+  /* Anchor jumps and focus scrolling stay clear of the pinned dock. */
+  scroll-padding-top: 24px;
+  scroll-padding-bottom: 96px;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -543,13 +546,12 @@ button.keycap:hover:not(.is-active) {
   .sticky-note.intro-rise {
     animation-delay: 0.4s;
   }
+  /* Movement only: if the animation never runs, the element is still visible. */
   @keyframes intro-rise {
     from {
-      opacity: 0;
       translate: 0 12px;
     }
     to {
-      opacity: 1;
       translate: 0 0;
     }
   }

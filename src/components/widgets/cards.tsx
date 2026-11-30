@@ -167,37 +167,49 @@ export function MonthCard() {
 export function AgendaCard() {
   const now = useNow();
   const start = 9 * 60;
-  const end = 20 * 60;
+  const end = 21 * 60;
   const mins = now ? now.getHours() * 60 + now.getMinutes() : start;
-  const pct = (v: number) => `${((Math.min(Math.max(v, start), end) - start) / (end - start)) * 100}%`;
+  const pct = (v: number) => ((Math.min(Math.max(v, start), end) - start) / (end - start)) * 100;
+  const hours = Array.from({ length: 12 }, (_, i) => 9 + i);
   return (
     <Card title="Today" meta={<Tag>Sample events</Tag>}>
-      <div className="relative ml-11 flex-1 border-l border-[var(--ink-4)]" style={{ minHeight: 250 }}>
-        {[9, 12, 15, 18].map((h) => (
-          <span key={h} className="absolute -left-11 -translate-y-1/2 text-[10.5px] tabular-nums text-[var(--ink-3)]" style={{ top: pct(h * 60) }}>
-            {String(h).padStart(2, "0")}:00
-          </span>
-        ))}
-        {AGENDA.map((e) => {
-          const t = minutesOf(e.time);
-          const past = now && t + 45 < mins;
-          return (
-            <div
-              key={e.time}
-              className={`absolute left-2 right-0 -translate-y-1/2 rounded-[8px] bg-[var(--chip)] px-2.5 py-1 ${past ? "opacity-45" : ""}`}
-              style={{ top: pct(t) }}
-            >
-              <span className="text-[12.5px] font-semibold text-[var(--ink)]">{e.title}</span>
-              <span className="ml-2 text-[11px] tabular-nums text-[var(--ink-2)]">{e.time}</span>
-            </div>
-          );
-        })}
-        {now && mins >= start && mins <= end && (
-          <div className="absolute -left-[3px] right-0 flex items-center" style={{ top: pct(mins) }} aria-label="Now">
-            <span className="h-[5px] w-[5px] rounded-full bg-[var(--accent)]" />
-            <span className="h-px flex-1 bg-[var(--accent)]" />
+      <div className="relative flex-1" style={{ minHeight: 420 }}>
+        {hours.map((h) => (
+          <div key={h} className="absolute inset-x-0 flex items-center gap-2" style={{ top: `${pct(h * 60)}%` }}>
+            <span className="w-9 -translate-y-1/2 text-right text-[10.5px] tabular-nums text-[var(--ink-3)]">{String(h).padStart(2, "0")}:00</span>
+            <span className="h-px flex-1 -translate-y-1/2 bg-[var(--ink-4)] opacity-60" />
           </div>
-        )}
+        ))}
+        <div className="absolute inset-y-0 left-11 right-0">
+          {AGENDA.map((e) => {
+            const a = minutesOf(e.time);
+            const b = minutesOf(e.end);
+            const past = now && b <= mins;
+            const current = now && a <= mins && mins < b;
+            const short = b - a <= 60;
+            return (
+              <div
+                key={e.time}
+                className={`absolute inset-x-0 overflow-hidden rounded-[8px] px-2.5 ${short ? "flex items-center gap-2" : "py-1.5"} ${
+                  current ? "bg-[var(--accent)] text-[var(--accent-ink)]" : "bg-[var(--chip)] text-[var(--ink)]"
+                } ${past ? "opacity-50" : ""}`}
+                style={{ top: `calc(${pct(a)}% + 1px)`, height: `calc(${pct(b) - pct(a)}% - 2px)` }}
+              >
+                <span className="truncate text-[12.5px] font-semibold leading-[16px]">{e.title}</span>
+                <span className={`truncate text-[11px] leading-[14px] tabular-nums ${short ? "" : "block"} ${current ? "opacity-80" : "text-[var(--ink-2)]"}`}>
+                  {e.time} to {e.end}
+                  {!short && e.place ? `, ${e.place}` : ""}
+                </span>
+              </div>
+            );
+          })}
+          {now && mins >= start && mins <= end && (
+            <div className="pointer-events-none absolute -left-1 right-0 flex items-center" style={{ top: `${pct(mins)}%` }} aria-label="Now">
+              <span className="h-[7px] w-[7px] -translate-y-1/2 rounded-full bg-[var(--accent)]" />
+              <span className="h-[1.5px] flex-1 -translate-y-1/2 bg-[var(--accent)]" />
+            </div>
+          )}
+        </div>
       </div>
     </Card>
   );
@@ -446,11 +458,11 @@ export function NetworkCard() {
       <div className="grid grid-cols-2 gap-2">
         <div>
           <div className="text-[11px] text-[var(--ink-2)]">Down</div>
-          <div className={`${VALUE} text-[20px] font-medium`}>{(down[down.length - 1] * 120).toFixed(0)} Mb/s</div>
+          <div className={`${VALUE} whitespace-nowrap text-[20px] font-medium`}>{(down[down.length - 1] * 120).toFixed(0)} Mb/s</div>
         </div>
         <div>
           <div className="text-[11px] text-[var(--ink-2)]">Up</div>
-          <div className={`${VALUE} text-[20px] font-medium`}>{(up[up.length - 1] * 40).toFixed(0)} Mb/s</div>
+          <div className={`${VALUE} whitespace-nowrap text-[20px] font-medium`}>{(up[up.length - 1] * 40).toFixed(0)} Mb/s</div>
         </div>
       </div>
       <div className="relative mt-auto pt-3">
@@ -466,18 +478,25 @@ export function NetworkCard() {
 export function BatteryCard() {
   const tick = useTick();
   const level = Math.min(100, 78 + Math.floor(tick / 20));
+  const s = series(tick, 0.3, 0.2, 41);
   return (
     <Card title="Battery" meta={<Tag>Sample</Tag>}>
-      <div className="flex flex-1 flex-col justify-center gap-3">
-        <div className="flex items-center gap-1">
-          <span className="relative h-9 flex-1 overflow-hidden rounded-[8px] border-[1.5px] border-[var(--ink-3)] p-[3px]">
+      <div className="flex flex-1 flex-wrap items-center gap-x-6 gap-y-4">
+        <div className="flex min-w-[180px] flex-1 items-center gap-1">
+          <span className="relative h-12 flex-1 overflow-hidden rounded-[8px] border-[1.5px] border-[var(--ink-3)] p-[3px]">
             <span className="battery-fill block h-full rounded-[4px] bg-[var(--accent)]" style={{ width: `${level}%` }} />
           </span>
-          <span className="h-3.5 w-1 rounded-[2px] bg-[var(--ink-3)]" />
+          <span className="h-4 w-1 rounded-[2px] bg-[var(--ink-3)]" />
         </div>
-        <div>
-          <div className={`${VALUE} text-[24px] font-medium leading-none`}>{level}%</div>
-          <div className="mt-1 text-[12px] text-[var(--ink-2)]">Charging</div>
+        <div className="flex gap-6">
+          <div>
+            <div className={`${VALUE} text-[28px] font-medium leading-none`}>{level}%</div>
+            <div className="mt-1 text-[12px] text-[var(--ink-2)]">Charging</div>
+          </div>
+          <div>
+            <div className={`${VALUE} text-[28px] font-medium leading-none`}>{Math.round(18 + s[s.length - 1] * 10)} W</div>
+            <div className="mt-1 text-[12px] text-[var(--ink-2)]">Power draw</div>
+          </div>
         </div>
       </div>
     </Card>

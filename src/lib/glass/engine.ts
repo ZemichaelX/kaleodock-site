@@ -270,7 +270,12 @@ class Engine {
     if (!document.hidden) this.kick(200);
   };
   private onResize = () => this.kick(400);
-  private onScroll = () => this.kick(250);
+  // Scrolling only changes the glass while the desktop is on screen. Further down
+  // the page, re-rendering on every scroll event would keep the GPU busy for
+  // nothing and can starve the browser's own painting.
+  private onScroll = () => {
+    if (this.deskVisible) this.kick(250);
+  };
 
   private compile(gl: WebGLRenderingContext) {
     const sh = (type: number, src: string) => {
@@ -392,6 +397,8 @@ class Engine {
     const glassOn = this.mode === "webgl";
 
     for (const s of this.surfaces) {
+      // The desktop canvas is off screen: skip it (its last frame stays put).
+      if (s.layer === "desktop" && !this.deskVisible && s.w) continue;
       const { gl, canvas, loc } = s;
       const cssW = canvas.offsetWidth;
       const cssH = canvas.offsetHeight;

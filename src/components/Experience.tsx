@@ -71,7 +71,7 @@ function Shell() {
         <PricingSection />
         <FaqSection />
       </main>
-      <SiteFooter className="px-4 pb-28 pt-10 md:px-[max(24px,4vw)] md:pb-32" />
+      <SiteFooter className="border-t border-[var(--page-line)] px-4 pb-28 pt-12 md:px-[max(24px,4vw)] md:pb-32" />
       <Dock scrolled={scrolled} />
     </div>
   );

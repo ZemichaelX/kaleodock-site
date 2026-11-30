@@ -31,14 +31,14 @@ const CELLS: { el: React.ReactNode; span: string }[] = [
   { el: <ForecastCard />, span: "md:col-span-3 lg:col-span-4" },
   { el: <WorldClockCard />, span: "md:col-span-3 lg:col-span-4" },
   { el: <MetersCard />, span: "md:col-span-3 lg:col-span-4" },
-  { el: <NetworkCard />, span: "md:col-span-3 lg:col-span-2" },
-  { el: <BatteryCard />, span: "md:col-span-3 lg:col-span-2" },
+  { el: <NetworkCard />, span: "md:col-span-3 lg:col-span-6" },
+  { el: <BatteryCard />, span: "md:col-span-3 lg:col-span-6" },
 ];
 
 export function WidgetsSection() {
   const { scene } = useScene();
   return (
-    <section id="widgets" className="scroll-mt-6 px-4 py-20 md:px-[max(24px,4vw)] md:py-28">
+    <section id="widgets" className="scroll-mt-6 px-4 pb-20 pt-10 md:px-[max(24px,4vw)] md:pb-24 md:pt-12">
       <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-end lg:gap-16">
         <h2 className="font-display text-[34px] font-medium leading-[1.05] tracking-[-0.025em] text-[var(--page-ink)] md:text-[48px]">Widgets that earn their spot.</h2>
         <p className="max-w-[36em] text-[16px] leading-[25px] text-[var(--page-ink-2)]">

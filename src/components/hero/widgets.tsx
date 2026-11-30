@@ -120,13 +120,16 @@ export function useMusic() {
   return { ...m, track: t, pos, progress: pos / t.length };
 }
 
-/** A made-up day, so "next event" is always believable. */
+/** A made-up day, so "next event" is always believable. Shown as "Sample events". */
 export const AGENDA = [
-  { time: "09:30", title: "Standup", place: "Video call" },
-  { time: "11:00", title: "Design review", place: "Room 2.14" },
-  { time: "13:00", title: "Lunch with Sami", place: "Tomoca" },
-  { time: "15:30", title: "Seminar", place: "Room 1.02" },
-  { time: "19:30", title: "Dinner with Ana", place: "Home" },
+  { time: "09:00", end: "09:30", title: "Standup", place: "Video call" },
+  { time: "09:30", end: "11:00", title: "Deep work", place: "Focus scene" },
+  { time: "11:00", end: "12:00", title: "Design review", place: "Room 2.14" },
+  { time: "12:30", end: "13:30", title: "Lunch with Sami", place: "Tomoca" },
+  { time: "14:00", end: "14:30", title: "Reply to emails", place: "Inbox" },
+  { time: "15:00", end: "16:30", title: "Seminar", place: "Room 1.02" },
+  { time: "17:00", end: "18:00", title: "Gym", place: "Bole" },
+  { time: "19:30", end: "20:30", title: "Dinner with Ana", place: "Home" },
 ];
 
 export function minutesOf(time: string) {

@@ -20,7 +20,7 @@ const INCLUDED = [
 export function PricingSection() {
   const { scene } = useScene();
   return (
-    <section id="pricing" className="scroll-mt-6 px-4 py-20 md:px-[max(24px,4vw)] md:py-28">
+    <section id="pricing" className="scroll-mt-6 px-4 pb-20 pt-10 md:px-[max(24px,4vw)] md:pb-24 md:pt-12">
       <div className="pricing-panel grid gap-10 rounded-[16px] p-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:p-12">
         <div>
           <h2 className="font-display text-[34px] font-medium leading-[1.05] tracking-[-0.025em] text-[var(--page-ink)] md:text-[48px]">Pay once. Keep it.</h2>
@@ -107,7 +107,7 @@ const FAQ = [
 
 export function FaqSection() {
   return (
-    <section id="faq" className="scroll-mt-6 px-4 py-20 md:px-[max(24px,4vw)] md:py-28">
+    <section id="faq" className="scroll-mt-6 px-4 pb-20 pt-10 md:px-[max(24px,4vw)] md:pb-24 md:pt-12">
       <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <h2 className="font-display text-[34px] font-medium leading-[1.05] tracking-[-0.025em] text-[var(--page-ink)] md:text-[48px]">Questions</h2>
         <div className="divide-y divide-[var(--page-line)] border-y border-[var(--page-line)]">

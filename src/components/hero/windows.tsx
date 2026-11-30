@@ -246,6 +246,86 @@ export function PartyApp() {
 }
 
 /* Stream: studio */
+/** A frame of the made-up game "Saltline": sea cliffs at dusk with a light HUD. */
+function GameFrame() {
+  return (
+    <svg className="absolute inset-0 h-full w-full" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden>
+      <defs>
+        <linearGradient id="gf-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#0F3B3A" />
+          <stop offset="0.55" stopColor="#2E8C7A" />
+          <stop offset="1" stopColor="#E7C26A" />
+        </linearGradient>
+        <linearGradient id="gf-sea" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#1F6E68" />
+          <stop offset="1" stopColor="#0A2523" />
+        </linearGradient>
+        <radialGradient id="gf-sun" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#FFF1C2" />
+          <stop offset="1" stopColor="#FFD27A" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="320" height="180" fill="url(#gf-sky)" />
+      <circle cx="214" cy="104" r="44" fill="url(#gf-sun)" />
+      <circle cx="214" cy="104" r="11" fill="#FFE7A8" />
+      <rect y="108" width="320" height="72" fill="url(#gf-sea)" />
+      <path d="M0 108h320" stroke="#F4D48A" strokeOpacity="0.6" />
+      <path d="M150 118h128M176 128h80M196 138h44" stroke="#FFE7A8" strokeOpacity="0.35" strokeWidth="1.2" />
+      <path d="M0 64 L34 58 L58 76 L80 70 L104 96 L118 108 L0 108Z" fill="#0B2A27" />
+      <path d="M0 84 L22 80 L46 92 L70 104 L84 108 L0 108Z" fill="#071C1A" />
+      <path d="M320 82 L296 78 L276 96 L262 108 L320 108Z" fill="#0B2A27" />
+      <path d="M128 122 l18 -6 l22 6 l-20 4z" fill="#C6F24E" />
+      <path d="M146 116 v-14 l10 12z" fill="#EAF2EC" />
+      <g fill="#EAF2EC" fontFamily="ui-sans-serif, system-ui" fontSize="7" fontWeight="600">
+        <rect x="10" y="158" width="58" height="5" rx="2" fill="#081110" fillOpacity="0.6" />
+        <rect x="10" y="158" width="41" height="5" rx="2" fill="#C6F24E" />
+        <text x="10" y="153">HULL 72</text>
+        <circle cx="296" cy="154" r="15" fill="#081110" fillOpacity="0.55" stroke="#EAF2EC" strokeOpacity="0.4" />
+        <circle cx="299" cy="150" r="2" fill="#C6F24E" />
+        <path d="M296 154 l4 -8" stroke="#EAF2EC" strokeOpacity="0.7" />
+        <text x="160" y="16" textAnchor="middle">LAP 2 / 3</text>
+      </g>
+    </svg>
+  );
+}
+
+/** An illustrated webcam feed: a lit room and a person in headphones. */
+function Webcam() {
+  return (
+    <svg className="h-full w-full" viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice" aria-hidden>
+      <defs>
+        <linearGradient id="wc-room" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#2B3B44" />
+          <stop offset="1" stopColor="#15201F" />
+        </linearGradient>
+        <radialGradient id="wc-key" cx="0.3" cy="0.3" r="0.8">
+          <stop offset="0" stopColor="#2FD1A8" stopOpacity="0.35" />
+          <stop offset="1" stopColor="#2FD1A8" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="wc-skin" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#D9A27C" />
+          <stop offset="1" stopColor="#9C6A4E" />
+        </linearGradient>
+      </defs>
+      <rect width="120" height="90" fill="url(#wc-room)" />
+      <rect x="78" y="10" width="30" height="20" rx="3" fill="#C6F24E" fillOpacity="0.18" />
+      <rect x="84" y="36" width="22" height="3" rx="1" fill="#FF8A6B" fillOpacity="0.5" />
+      <rect width="120" height="90" fill="url(#wc-key)" />
+      <path d="M30 90 C32 70 44 63 60 63 C76 63 88 70 90 90Z" fill="#1E2A30" />
+      <path d="M50 64 h20 v6 a10 10 0 0 1 -20 0z" fill="url(#wc-skin)" />
+      <ellipse cx="60" cy="46" rx="13" ry="15" fill="url(#wc-skin)" />
+      <path d="M46 42 C46 28 74 28 74 42 C74 36 68 31 60 31 C52 31 46 36 46 42Z" fill="#2A1C16" />
+      <path d="M44 48 C44 26 76 26 76 48" fill="none" stroke="#0E1416" strokeWidth="3" />
+      <rect x="41" y="44" width="6" height="11" rx="3" fill="#0E1416" />
+      <rect x="73" y="44" width="6" height="11" rx="3" fill="#0E1416" />
+      <path d="M74 54 q-4 8 -12 9" fill="none" stroke="#0E1416" strokeWidth="1.5" />
+      <rect x="4" y="4" width="22" height="9" rx="2" fill="#081110" fillOpacity="0.7" />
+      <circle cx="9" cy="8.5" r="1.8" fill="#E5484D" />
+      <text x="13" y="11" fontSize="6" fontWeight="700" fill="#EAF2EC" fontFamily="ui-sans-serif, system-ui">CAM</text>
+    </svg>
+  );
+}
+
 export function StudioApp() {
   const tick = useTick();
   const s = stream(tick);
@@ -254,7 +334,7 @@ export function StudioApp() {
   return (
     <div className="flex h-full flex-col">
       <div className="relative m-2.5 mb-0 min-h-0 flex-1 overflow-hidden rounded-[8px]">
-        <span className="absolute inset-0 bg-[radial-gradient(50%_60%_at_70%_30%,#2FD1A8_0%,transparent_60%),radial-gradient(60%_70%_at_20%_90%,#C6F24E55_0%,transparent_70%),linear-gradient(160deg,#10302A,#081110)]" />
+        <GameFrame />
         <span className="absolute bottom-3 left-3 rounded-[8px] bg-[#081110]/70 px-2 py-1 text-[11px] font-medium text-[#EAF2EC]">{scenes[scene]}</span>
         <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-[8px] bg-[#E5484D] px-2 py-1 text-[11px] font-bold tracking-[0.05em] text-[#FFF5F3]">
           <span className="live-dot h-1.5 w-1.5 rounded-full bg-[#FFF5F3]" /> LIVE {fmtHms(s.live)}
@@ -262,7 +342,9 @@ export function StudioApp() {
         <span className="absolute right-3 top-3 flex items-center gap-1 rounded-[8px] bg-[#081110]/70 px-2 py-1 text-[11px] tabular-nums text-[#EAF2EC]">
           <Eye16Filled style={{ width: 12, height: 12 }} /> {s.viewers.toLocaleString("en-US")}
         </span>
-        <span className="absolute bottom-3 right-3 h-[34%] w-[26%] rounded-[8px] border border-[#EAF2EC]/20 bg-[radial-gradient(60%_60%_at_50%_40%,#3A4A46,#141C1B)]" />
+        <span className="absolute bottom-3 right-3 h-[38%] w-[28%] overflow-hidden rounded-[8px] border border-[#EAF2EC]/25 shadow-[0_6px_18px_rgb(0_0_0/0.4)]">
+          <Webcam />
+        </span>
       </div>
       <div className="grid shrink-0 grid-cols-[1.1fr_1fr] gap-2.5 p-2.5 text-[12px]">
         <div className="rounded-[8px] bg-[var(--w-chip)] p-1.5">
@@ -309,16 +391,35 @@ const CHAT = [
   { u: "ben_on_bass", c: "#8FB7E6", m: "gg, followed" },
   { u: "pixelfern", c: "#C6F24E", m: "run it back" },
   { u: "tamsin", c: "#F2B45A", m: "hi from Leeds" },
+  { u: "oskar", c: "#B9A7F0", m: "lap 2 already?" },
+  { u: "noor", c: "#7FD6C2", m: "that sunset level is unreal" },
+  { u: "doru_k", c: "#2FD1A8", m: "clip that" },
+  { u: "lenka", c: "#F2A0B8", m: "first time catching you live" },
+  { u: "ben_on_bass", c: "#8FB7E6", m: "the sound mix is great today" },
+  { u: "maya.exe", c: "#FF8A6B", m: "hydrate check" },
 ];
 
 export function ChatApp() {
   const tick = useTick();
-  const shown = Array.from({ length: 5 }, (_, i) => CHAT[(Math.floor(tick / 3) + i) % CHAT.length]);
+  const s = stream(tick);
+  const step = Math.floor(tick / 3);
+  // Enough lines to fill any window height; older ones are clipped at the top.
+  const shown = Array.from({ length: 12 }, (_, i) => CHAT[(step + i) % CHAT.length]);
   return (
     <div className="flex h-full flex-col">
-      <ul className="flex min-h-0 flex-1 flex-col justify-end gap-2 overflow-hidden px-3 pb-2 text-[12.5px] leading-[17px]">
+      <div className="flex shrink-0 items-center justify-between border-b border-[var(--w-line)] px-3 py-2 text-[11.5px]">
+        <span className="font-semibold uppercase tracking-[0.08em] text-[var(--w-ink-3)]">Stream chat</span>
+        <span className="flex items-center gap-1 tabular-nums text-[var(--w-ink-2)]">
+          <Eye16Filled style={{ width: 12, height: 12 }} /> {s.viewers.toLocaleString("en-US")}
+        </span>
+      </div>
+      <div className="mx-2.5 mt-2.5 shrink-0 rounded-[8px] bg-[var(--w-chip)] px-2.5 py-2 text-[12px] leading-[16px]">
+        <span className="block text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--w-ink-3)]">Pinned</span>
+        <span className="text-[var(--w-ink)]">New Saltline runs every Friday at 20:00. Be nice in chat.</span>
+      </div>
+      <ul className="flex min-h-0 flex-1 flex-col justify-end gap-2 overflow-hidden px-3 py-2 text-[12.5px] leading-[17px]">
         {shown.map((x, i) => (
-          <motion.li key={`${Math.floor(tick / 3) + i}`} layout="position" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
+          <motion.li key={`${step + i}`} layout="position" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
             <span className="font-semibold" style={{ color: x.c }}>
               {x.u}
             </span>{" "}

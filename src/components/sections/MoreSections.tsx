@@ -24,7 +24,7 @@ const SOLID_INK = { "--ink": "#F6F2EA", "--ink-rgb": "246 242 234" } as CSSPrope
 export function StylesSection() {
   const { scene, style, setStyle } = useScene();
   return (
-    <section id="styles" className="scroll-mt-6 px-4 py-20 md:px-[max(24px,4vw)] md:py-28">
+    <section id="styles" className="scroll-mt-6 px-4 pb-20 pt-10 md:px-[max(24px,4vw)] md:pb-24 md:pt-12">
       <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-end lg:gap-16">
         <h2 className={H2}>Four kinds of glass.</h2>
         <p className={LEAD}>The dock and the Island come in four finishes. Pick one here and the whole page switches to it.</p>
@@ -87,7 +87,7 @@ const PROMISES = [
 
 export function LightSection() {
   return (
-    <section id="light" className="scroll-mt-6 px-4 py-20 md:px-[max(24px,4vw)] md:py-28">
+    <section id="light" className="scroll-mt-6 px-4 pb-20 pt-10 md:px-[max(24px,4vw)] md:pb-24 md:pt-12">
       <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div>
           <h2 className={H2}>Light on your PC.</h2>
@@ -120,7 +120,7 @@ export function LightSection() {
 export function SetupSection() {
   const { scene, setScene } = useScene();
   return (
-    <section id="setup" className="scroll-mt-6 px-4 py-20 md:px-[max(24px,4vw)] md:py-28">
+    <section id="setup" className="scroll-mt-6 px-4 pb-20 pt-10 md:px-[max(24px,4vw)] md:pb-24 md:pt-12">
       <h2 className={H2}>Set up in a minute.</h2>
       <ol className="mt-10 grid gap-4 md:grid-cols-3">
         <li className="setup-step flex flex-col rounded-[16px] p-6">

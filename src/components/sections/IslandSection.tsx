@@ -128,7 +128,7 @@ export function IslandSection() {
 
   const s = STATES[i];
   return (
-    <section id="island" className="scroll-mt-6 px-4 py-20 md:px-[max(24px,4vw)] md:py-28">
+    <section id="island" className="scroll-mt-6 px-4 pb-20 pt-10 md:px-[max(24px,4vw)] md:pb-24 md:pt-12">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-16">
         <div>
           <h2 className="font-display text-[34px] font-medium leading-[1.05] tracking-[-0.025em] text-[var(--page-ink)] md:text-[48px]">One Island, many moments.</h2>
@@ -156,8 +156,9 @@ export function IslandSection() {
           </div>
         </div>
 
-        <div className="relative h-[280px] overflow-hidden rounded-[16px] md:h-[340px]" style={{ background: wallpaperCss(scene) }}>
-          <div className="absolute inset-x-0 top-6 flex justify-center px-3">
+        {/* Cropped tight around the Island, shown larger than life on desktop. */}
+        <div className="relative h-[180px] overflow-hidden rounded-[16px] md:h-[200px]" style={{ background: wallpaperCss(scene) }}>
+          <div className="absolute inset-0 flex origin-center items-center justify-center px-3 md:scale-[1.35]">
             <motion.div
               className="demo-glass is-clear flex items-center overflow-hidden px-3.5 text-[13px]"
               initial={false}

@@ -125,7 +125,7 @@ const sceneIntro = {
 /** The scenes section used on phones and with reduced motion, without the scroll stage. */
 export function ScenesStatic() {
   return (
-    <section id="scenes" className="scroll-mt-6 px-4 pb-10 pt-16 md:px-[max(24px,4vw)]">
+    <section id="scenes" className="scroll-mt-6 px-4 pb-20 pt-12 md:px-[max(24px,4vw)]">
       <h2 className="font-display text-[34px] font-medium leading-[1.05] tracking-[-0.025em] text-[var(--page-ink)] md:text-[48px]">{sceneIntro.title}</h2>
       <p className="mt-3 max-w-[34em] text-[15px] leading-[23px] text-[var(--page-ink-2)]">{sceneIntro.body}</p>
       <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">

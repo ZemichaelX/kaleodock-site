@@ -7,15 +7,48 @@ import { useGlass } from "@/components/glass";
 import { BuyButton, TrialButton } from "@/components/BuyButton";
 import { KaleoMark } from "@/components/icons";
 import { engine } from "@/lib/glass/engine";
-import { TRACKS, fmtHms, fps, pomodoro, stream } from "@/lib/live";
+import { fmtHms, fps, stream } from "@/lib/live";
 import { SCENES, type SceneId } from "@/lib/scenes";
 import { useScene, useTick } from "@/lib/state";
-import { AlbumArt, Ring, Waveform } from "./widgets";
+import { AlbumArt, Ring, Waveform, useMusic, usePomodoro } from "./widgets";
 
 const spring = { type: "spring" as const, stiffness: 230, damping: 28, mass: 0.9 };
 
 function Sep() {
   return <span className="h-3.5 w-px shrink-0 bg-[var(--ink-4)]" aria-hidden />;
+}
+
+const STRONG = "font-semibold text-[var(--ink)] tabular-nums";
+const SOFT = "text-[var(--ink-2)] tabular-nums";
+
+function IslandFocus({ compact }: { compact: boolean }) {
+  const p = usePomodoro();
+  return (
+    <span className="flex items-center gap-2.5 whitespace-nowrap">
+      <Ring progress={p.progress} size={20} stroke={2.6} />
+      <span className={STRONG}>
+        {p.running ? "Focus" : "Paused"} {p.label}
+      </span>
+      {!compact && (
+        <>
+          <Sep />
+          <span className={SOFT}>Notifications held</span>
+        </>
+      )}
+    </span>
+  );
+}
+
+function IslandMusic({ compact }: { compact: boolean }) {
+  const m = useMusic();
+  return (
+    <span className="flex items-center gap-2.5 whitespace-nowrap">
+      <AlbumArt track={m.index} size={22} radius={8} />
+      <span className={STRONG}>{m.track.title}</span>
+      {!compact && <span className={SOFT}>{m.track.artist}</span>}
+      <Waveform bars={9} height={14} playing={m.playing} />
+    </span>
+  );
 }
 
 /** The scene's live moment, as the Island shows it. */
@@ -24,21 +57,10 @@ export function IslandLive({ scene, compact = false }: { scene: SceneId; compact
   const strong = "font-semibold text-[var(--ink)] tabular-nums";
   const soft = "text-[var(--ink-2)] tabular-nums";
   switch (scene) {
-    case "focus": {
-      const p = pomodoro(tick);
-      return (
-        <span className="flex items-center gap-2.5 whitespace-nowrap">
-          <Ring progress={p.progress} size={20} stroke={2.6} />
-          <span className={strong}>Focus {p.label}</span>
-          {!compact && (
-            <>
-              <Sep />
-              <span className={soft}>Notifications held</span>
-            </>
-          )}
-        </span>
-      );
-    }
+    case "focus":
+      return <IslandFocus compact={compact} />;
+    case "chill":
+      return <IslandMusic compact={compact} />;
     case "game": {
       const f = fps(tick);
       return (
@@ -61,7 +83,7 @@ export function IslandLive({ scene, compact = false }: { scene: SceneId; compact
       const s = stream(tick);
       return (
         <span className="flex items-center gap-2.5 whitespace-nowrap">
-          <span className="flex items-center gap-1.5 rounded-full bg-[#E5484D] px-2 py-[2px] text-[11px] font-bold tracking-[0.06em] text-[#FFF5F3]">
+          <span className="flex items-center gap-1.5 rounded-[8px] bg-[#E5484D] px-2 py-[2px] text-[11px] font-bold tracking-[0.06em] text-[#FFF5F3]">
             <span className="live-dot h-1.5 w-1.5 rounded-full bg-[#FFF5F3]" />
             LIVE
           </span>
@@ -72,17 +94,6 @@ export function IslandLive({ scene, compact = false }: { scene: SceneId; compact
               <span className={soft}>{s.viewers.toLocaleString("en-US")} watching</span>
             </>
           )}
-        </span>
-      );
-    }
-    case "chill": {
-      const t = TRACKS.chill;
-      return (
-        <span className="flex items-center gap-2.5 whitespace-nowrap">
-          <AlbumArt scene="chill" size={22} radius={6} />
-          <span className={strong}>{t.title}</span>
-          {!compact && <span className={soft}>{t.artist}</span>}
-          <Waveform bars={9} height={14} />
         </span>
       );
     }
@@ -97,7 +108,7 @@ export function IslandLive({ scene, compact = false }: { scene: SceneId; compact
 }
 
 function Keycap({ children, active, onClick, title }: { children: React.ReactNode; active?: boolean; onClick?: () => void; title?: string }) {
-  const cls = `keycap grid h-[26px] min-w-[26px] place-items-center rounded-[7px] px-1.5 text-[12px] font-semibold tabular-nums transition-colors duration-200 ${
+  const cls = `keycap grid h-[26px] min-w-[26px] place-items-center rounded-[8px] px-1.5 text-[12px] font-semibold tabular-nums transition-colors duration-200 ${
     active ? "is-active" : ""
   }`;
   if (!onClick) return <kbd className={cls}>{children}</kbd>;
@@ -158,7 +169,7 @@ export function Island({
   const pillW = Math.min(scene.pillWidth, deskWidth - 24);
 
   // Clear glass: barely any tint, a little more on dark scenes to hold the text.
-  useGlass(ref, "desktop", { tint: expanded ? (scene.ink === "dark" ? 0.05 : 0.12) : 0.06, shadow: 0.24 });
+  useGlass(ref, "desktop", { tint: expanded ? (scene.ink === "dark" ? 0.05 : 0.12) : 0.06, shadow: 0.18 });
 
   useLayoutEffect(() => {
     const el = cardRef.current;
@@ -170,7 +181,8 @@ export function Island({
     return () => ro.disconnect();
   }, [onHeight]);
 
-  const r = expanded ? (narrow ? 26 : 32) : 20;
+  // Radius scale: the Island is a 16px surface in both states, never a full pill.
+  const r = 16;
 
   return (
     <motion.div
@@ -226,7 +238,7 @@ export function Island({
               <span className="font-semibold text-[var(--ink)]">Kaleo Dock</span>
               <span className="text-[var(--ink-3)]">now</span>
             </span>
-            <span className="island-live-chip flex h-7 min-w-0 items-center overflow-hidden rounded-full px-3 text-[12.5px]">
+            <span className="island-live-chip flex h-7 min-w-0 items-center overflow-hidden rounded-[8px] px-3 text-[12.5px]">
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.span
                   key={scene.id}
@@ -252,12 +264,12 @@ export function Island({
             <div className="flex flex-wrap items-center gap-2">
               <BuyButton
                 theme={scene.ink === "dark" ? "light" : "dark"}
-                className="btn-primary inline-flex h-11 items-center gap-2.5 rounded-full pl-5 pr-2 text-[14.5px] font-semibold"
+                className="btn-primary inline-flex h-11 items-center gap-2.5 rounded-[12px] pl-5 pr-2 text-[14.5px] font-semibold"
               >
                 Buy Kaleo Dock
-                <span className="rounded-full bg-[var(--accent-ink)]/15 px-2.5 py-1 text-[13px] tabular-nums">$6.99</span>
+                <span className="rounded-[8px] bg-[var(--accent-ink)]/15 px-2 py-1 text-[13px] tabular-nums">$6.99</span>
               </BuyButton>
-              <TrialButton className="btn-ghost inline-flex h-11 items-center rounded-full px-4 text-[14.5px] font-semibold">
+              <TrialButton className="btn-ghost inline-flex h-11 items-center rounded-[12px] px-4 text-[14.5px] font-semibold">
                 Download free trial
               </TrialButton>
               <a href="#scenes" className="inline-flex h-11 items-center px-2 text-[14.5px] font-semibold text-[var(--ink)] underline decoration-[var(--ink-4)] underline-offset-4 hover:decoration-[var(--ink)]">

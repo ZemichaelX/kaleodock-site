@@ -16,21 +16,21 @@ const vars = {
   "--page-ink-rgb": "27 34 32",
   "--lx": 0,
   "--ly": 1,
+  "--hlx": "50%",
+  "--hly": "0%",
 } as CSSProperties;
 
 export function PageShell({ children }: { children: ReactNode }) {
   return (
-    <div className="experience flex min-h-screen flex-col bg-[var(--page)] text-[var(--page-ink)]" data-ink="dark" style={vars}>
+    <div className="experience flex min-h-screen flex-col bg-[var(--page)] text-[var(--page-ink)]" data-ink="dark" data-page-tone="light" style={vars}>
       <header className="px-4 pt-6 md:px-[max(24px,4vw)]">
-        <Link href="/" className="inline-flex items-center gap-2.5 rounded-full py-1 pr-3 text-[15px] font-semibold">
+        <Link href="/" className="inline-flex items-center gap-2.5 rounded-[12px] py-1 pr-3 text-[15px] font-semibold">
           <KaleoMark size={26} />
           Kaleo Dock
         </Link>
       </header>
       <main className="flex-1 px-4 pb-16 pt-10 md:px-[max(24px,4vw)] md:pt-16">{children}</main>
-      <div className="px-4 pb-8 md:px-[max(24px,4vw)]">
-        <SiteFooter className="border-t border-[var(--page-line)] pt-6" />
-      </div>
+      <SiteFooter className="border-t border-[var(--page-line)] px-4 pb-10 pt-12 md:px-[max(24px,4vw)]" />
     </div>
   );
 }

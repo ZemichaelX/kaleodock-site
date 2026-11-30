@@ -19,10 +19,11 @@ import { motion, useDragControls } from "framer-motion";
 import { useState, type ReactNode, type RefObject } from "react";
 import { AppIcon } from "@/components/icons";
 import { engine } from "@/lib/glass/engine";
-import { TRACKS, fmt, fmtHms, stream } from "@/lib/live";
+import { fmt, fmtHms, stream } from "@/lib/live";
+import { music } from "@/lib/widgetState";
 import type { WindowSpec } from "@/lib/scenes";
 import { useScene, useTick } from "@/lib/state";
-import { AlbumArt, Waveform } from "./widgets";
+import { AlbumArt, Waveform, useMusic } from "./widgets";
 
 type Theme = "light" | "dark" | "sepia";
 
@@ -82,7 +83,7 @@ export function AppWindow({
         onPointerDown={(e) => draggable && controls.start(e)}
         style={{ touchAction: "none" }}
       >
-        <AppIcon app={spec.app} size={16} />
+        <AppIcon app={spec.app} size={18} onDark={theme !== "light"} />
         <span className="text-[12px] font-medium text-[var(--w-ink-2)]">{spec.title}</span>
         <span className="ml-auto flex h-full" aria-hidden>
           {[Subtract16Regular, Square16Regular, Dismiss16Regular].map((I, i) => (
@@ -107,7 +108,7 @@ export function NotesApp() {
       <aside className="hidden w-[150px] shrink-0 flex-col gap-0.5 border-r border-[var(--w-line)] p-2.5 text-[12px] text-[var(--w-ink-2)] xl:flex">
         <span className="px-2 pb-1.5 pt-1 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--w-ink-3)]">Thesis</span>
         {["Chapter 1", "Chapter 2", "Chapter 3", "Sources", "Reading list"].map((n, i) => (
-          <span key={n} className={`rounded-md px-2 py-1.5 ${i === 2 ? "bg-[var(--w-chip)] font-semibold text-[var(--w-ink)]" : ""}`}>
+          <span key={n} className={`rounded-[8px] px-2 py-1.5 ${i === 2 ? "bg-[var(--w-chip)] font-semibold text-[var(--w-ink)]" : ""}`}>
             {n}
           </span>
         ))}
@@ -115,14 +116,14 @@ export function NotesApp() {
       <div className="min-w-0 flex-1 overflow-hidden">
         <div className="h-[22%] min-h-[56px] bg-[radial-gradient(80%_120%_at_20%_0%,#F4C39A_0%,transparent_60%),radial-gradient(70%_120%_at_90%_100%,#78AF9F_0%,transparent_65%),linear-gradient(120deg,#E9DFC9,#BFD6CB)]" />
         <div className="px-6 pb-5">
-          <div className="-mt-5 grid h-10 w-10 place-items-center rounded-lg bg-[var(--w-bg)] text-[22px] shadow-sm">
+          <div className="-mt-5 grid h-10 w-10 place-items-center rounded-[12px] bg-[var(--w-bg)] text-[22px] shadow-sm">
             <span className="font-display text-[18px] font-semibold text-[#1F7A6B]">3</span>
           </div>
           <h3 className="mt-2 font-display text-[22px] font-medium leading-tight tracking-[-0.015em] text-[var(--w-ink)]">Chapter 3: Methods</h3>
           <p className="mt-1 text-[11.5px] text-[var(--w-ink-3)]">Edited 4 min ago</p>
           <div className="mt-4 flex items-center gap-3">
-            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--w-chip)]">
-              <motion.div className="h-full rounded-full bg-[#1F7A6B]" animate={{ width: `${(count / 4) * 100}%` }} />
+            <div className="h-1.5 flex-1 overflow-hidden rounded-[2px] bg-[var(--w-chip)]">
+              <motion.div className="h-full rounded-[2px] bg-[#1F7A6B]" animate={{ width: `${(count / 4) * 100}%` }} />
             </div>
             <span className="text-[11.5px] font-medium tabular-nums text-[var(--w-ink-2)]">{count} of 4</span>
           </div>
@@ -132,10 +133,10 @@ export function NotesApp() {
                 <button
                   type="button"
                   onClick={() => setDone((d) => d.map((v, j) => (j === i ? !v : v)))}
-                  className="flex w-full items-center gap-2.5 rounded-md px-1 py-1.5 text-left text-[13px] hover:bg-[var(--w-chip)]"
+                  className="flex w-full items-center gap-2.5 rounded-[8px] px-1 py-1.5 text-left text-[13px] hover:bg-[var(--w-chip)]"
                 >
                   <span
-                    className={`grid h-4 w-4 shrink-0 place-items-center rounded-[4px] border ${
+                    className={`grid h-4 w-4 shrink-0 place-items-center rounded-[8px] border ${
                       done[i] ? "border-[#1F7A6B] bg-[#1F7A6B] text-[#F4F1EA]" : "border-[var(--w-ink-3)]"
                     }`}
                   >
@@ -183,9 +184,9 @@ export function LibraryApp() {
             type="button"
             key={x.name}
             onClick={() => setSel(i)}
-            className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left ${i === sel ? "bg-[var(--w-chip)] text-[var(--w-ink)]" : "text-[var(--w-ink-2)] hover:bg-[var(--w-chip)]"}`}
+            className={`flex w-full items-center gap-2 rounded-[8px] px-2 py-1.5 text-left ${i === sel ? "bg-[var(--w-chip)] text-[var(--w-ink)]" : "text-[var(--w-ink-2)] hover:bg-[var(--w-chip)]"}`}
           >
-            <Art art={x.art} className="h-5 w-5 shrink-0 rounded-[4px]" />
+            <Art art={x.art} className="h-5 w-5 shrink-0 rounded-[8px]" />
             <span className="truncate">{x.name}</span>
           </button>
         ))}
@@ -197,10 +198,10 @@ export function LibraryApp() {
           <h3 className="font-display text-[clamp(24px,2.2vw,34px)] font-medium leading-none tracking-[-0.02em] text-[#F6EFE9]">{g.name}</h3>
           <p className="mt-2 text-[12px] text-[#F6EFE9]/70">Last played yesterday · {g.hours} total</p>
           <div className="mt-4 flex items-center gap-2">
-            <span className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[var(--accent)] px-4 text-[13px] font-semibold text-[var(--accent-ink)]">
+            <span className="inline-flex h-9 items-center gap-1.5 rounded-[8px] bg-[var(--accent)] px-4 text-[13px] font-semibold text-[var(--accent-ink)]">
               <Play24Filled style={{ width: 16, height: 16 }} /> Play
             </span>
-            <span className="inline-flex h-9 items-center rounded-md bg-[#F6EFE9]/10 px-3 text-[12.5px] text-[#F6EFE9]/85">Party of 3 online</span>
+            <span className="inline-flex h-9 items-center rounded-[8px] bg-[#F6EFE9]/10 px-3 text-[12.5px] text-[#F6EFE9]/85">Party of 3 online</span>
           </div>
         </div>
       </div>
@@ -224,8 +225,8 @@ export function PartyApp() {
       </div>
       <ul className="mt-2 space-y-0.5">
         {FRIENDS.map((f) => (
-          <li key={f.n} className="flex items-center gap-2.5 rounded-md px-1.5 py-1.5">
-            <span className={`relative grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[var(--w-chip)] text-[12px] font-semibold text-[var(--w-ink)] ${f.talking ? "ring-2 ring-[#3FD574]" : ""}`}>
+          <li key={f.n} className="flex items-center gap-2.5 rounded-[8px] px-1.5 py-1.5">
+            <span className={`relative grid h-8 w-8 shrink-0 place-items-center rounded-[8px] bg-[var(--w-chip)] text-[12px] font-semibold text-[var(--w-ink)] ${f.talking ? "ring-2 ring-[#3FD574]" : ""}`}>
               {f.n[0].toUpperCase()}
               <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[var(--w-bg)]" style={{ background: f.c }} />
             </span>
@@ -237,7 +238,7 @@ export function PartyApp() {
           </li>
         ))}
       </ul>
-      <div className="mt-auto flex items-center gap-2 rounded-md bg-[var(--w-chip)] px-2.5 py-2 text-[12px] text-[var(--w-ink-2)]">
+      <div className="mt-auto flex items-center gap-2 rounded-[8px] bg-[var(--w-chip)] px-2.5 py-2 text-[12px] text-[var(--w-ink-2)]">
         <span className="h-2 w-2 rounded-full bg-[#3FD574]" /> Voice connected, 24 ms
       </div>
     </div>
@@ -252,32 +253,32 @@ export function StudioApp() {
   const scenes = ["Starting soon", "Main cam", "Gameplay", "Be right back"];
   return (
     <div className="flex h-full flex-col">
-      <div className="relative m-2.5 mb-0 min-h-0 flex-1 overflow-hidden rounded-md">
+      <div className="relative m-2.5 mb-0 min-h-0 flex-1 overflow-hidden rounded-[8px]">
         <span className="absolute inset-0 bg-[radial-gradient(50%_60%_at_70%_30%,#2FD1A8_0%,transparent_60%),radial-gradient(60%_70%_at_20%_90%,#C6F24E55_0%,transparent_70%),linear-gradient(160deg,#10302A,#081110)]" />
-        <span className="absolute bottom-3 left-3 rounded-[4px] bg-[#081110]/70 px-2 py-1 text-[11px] font-medium text-[#EAF2EC]">{scenes[scene]}</span>
-        <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-[4px] bg-[#E5484D] px-2 py-1 text-[11px] font-bold tracking-[0.05em] text-[#FFF5F3]">
+        <span className="absolute bottom-3 left-3 rounded-[8px] bg-[#081110]/70 px-2 py-1 text-[11px] font-medium text-[#EAF2EC]">{scenes[scene]}</span>
+        <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-[8px] bg-[#E5484D] px-2 py-1 text-[11px] font-bold tracking-[0.05em] text-[#FFF5F3]">
           <span className="live-dot h-1.5 w-1.5 rounded-full bg-[#FFF5F3]" /> LIVE {fmtHms(s.live)}
         </span>
-        <span className="absolute right-3 top-3 flex items-center gap-1 rounded-[4px] bg-[#081110]/70 px-2 py-1 text-[11px] tabular-nums text-[#EAF2EC]">
+        <span className="absolute right-3 top-3 flex items-center gap-1 rounded-[8px] bg-[#081110]/70 px-2 py-1 text-[11px] tabular-nums text-[#EAF2EC]">
           <Eye16Filled style={{ width: 12, height: 12 }} /> {s.viewers.toLocaleString("en-US")}
         </span>
-        <span className="absolute bottom-3 right-3 h-[34%] w-[26%] rounded-md border border-[#EAF2EC]/20 bg-[radial-gradient(60%_60%_at_50%_40%,#3A4A46,#141C1B)]" />
+        <span className="absolute bottom-3 right-3 h-[34%] w-[26%] rounded-[8px] border border-[#EAF2EC]/20 bg-[radial-gradient(60%_60%_at_50%_40%,#3A4A46,#141C1B)]" />
       </div>
       <div className="grid shrink-0 grid-cols-[1.1fr_1fr] gap-2.5 p-2.5 text-[12px]">
-        <div className="rounded-md bg-[var(--w-chip)] p-1.5">
+        <div className="rounded-[8px] bg-[var(--w-chip)] p-1.5">
           <span className="block px-1.5 pb-1 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--w-ink-3)]">Scenes</span>
           {scenes.map((n, i) => (
             <button
               type="button"
               key={n}
               onClick={() => setScene(i)}
-              className={`block w-full rounded-[4px] px-1.5 py-1 text-left ${i === scene ? "bg-[var(--accent)] font-semibold text-[var(--accent-ink)]" : "text-[var(--w-ink-2)]"}`}
+              className={`block w-full rounded-[8px] px-1.5 py-1 text-left ${i === scene ? "bg-[var(--accent)] font-semibold text-[var(--accent-ink)]" : "text-[var(--w-ink-2)]"}`}
             >
               {n}
             </button>
           ))}
         </div>
-        <div className="space-y-2.5 rounded-md bg-[var(--w-chip)] p-2.5">
+        <div className="space-y-2.5 rounded-[8px] bg-[var(--w-chip)] p-2.5">
           <span className="block text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--w-ink-3)]">Audio</span>
           {[
             ["Mic", 0.72],
@@ -290,8 +291,8 @@ export function StudioApp() {
                   {n}
                 </span>
               </div>
-              <div className="meter mt-1 h-1.5 overflow-hidden rounded-full bg-[var(--w-line)]">
-                <span className="meter-fill block h-full rounded-full" style={{ width: `${(v as number) * 100}%` }} />
+              <div className="meter mt-1 h-1.5 overflow-hidden rounded-[2px] bg-[var(--w-line)]">
+                <span className="meter-fill block h-full rounded-[2px]" style={{ width: `${(v as number) * 100}%` }} />
               </div>
             </div>
           ))}
@@ -325,53 +326,50 @@ export function ChatApp() {
           </motion.li>
         ))}
       </ul>
-      <div className="m-2.5 mt-0 rounded-md border border-[var(--w-line)] px-3 py-2 text-[12px] text-[var(--w-ink-3)]">Send a message</div>
+      <div className="m-2.5 mt-0 rounded-[8px] border border-[var(--w-line)] px-3 py-2 text-[12px] text-[var(--w-ink-3)]">Send a message</div>
     </div>
   );
 }
 
-/* Chill: music player */
+/* Chill: music player, sharing state with the dock and the Widgets section */
 export function PlayerApp() {
-  const tick = useTick();
-  const t = TRACKS.chill;
-  const [playing, setPlaying] = useState(true);
-  const [offset, setOffset] = useState(0);
-  const pos = (t.start + (playing ? tick : 0) + offset) % t.length;
+  const m = useMusic();
+  const t = m.track;
   return (
     <div className="flex h-full flex-col p-4">
       <div className="flex min-h-0 flex-1 gap-4">
-        <div className="aspect-square h-full max-h-[200px] shrink-0 overflow-hidden rounded-lg shadow-[0_12px_30px_rgba(40,12,10,0.45)]">
-          <AlbumArt scene="chill" size={400} radius={0} />
+        <div className="aspect-square h-full max-h-[200px] shrink-0 overflow-hidden rounded-[12px] shadow-[0_12px_30px_rgba(40,12,10,0.45)]">
+          <AlbumArt track={m.index} size="100%" radius={0} />
         </div>
         <div className="flex min-w-0 flex-col justify-end pb-1">
           <span className="text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--w-ink-3)]">Playing from Slow Sundays</span>
           <h3 className="mt-1.5 truncate font-display text-[clamp(22px,2vw,30px)] font-medium leading-tight tracking-[-0.02em] text-[var(--w-ink)]">{t.title}</h3>
           <p className="text-[13px] text-[var(--w-ink-2)]">{t.artist}</p>
-          <Waveform bars={22} height={20} playing={playing} className="mt-3" />
+          <Waveform bars={22} height={20} playing={m.playing} className="mt-3" />
         </div>
       </div>
       <div className="mt-4">
-        <div className="h-1 overflow-hidden rounded-full bg-[var(--w-line)]">
-          <div className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-1000 ease-linear" style={{ width: `${(pos / t.length) * 100}%` }} />
+        <div className="h-1 overflow-hidden rounded-[2px] bg-[var(--w-line)]">
+          <div className="h-full rounded-[2px] bg-[var(--accent)] transition-[width] duration-1000 ease-linear" style={{ width: `${m.progress * 100}%` }} />
         </div>
         <div className="mt-1.5 flex justify-between text-[11px] tabular-nums text-[var(--w-ink-3)]">
-          <span>{fmt(pos)}</span>
+          <span>{fmt(m.pos)}</span>
           <span>{fmt(t.length)}</span>
         </div>
         <div className="mt-1 flex items-center justify-center gap-5 text-[var(--w-ink-2)]">
           <ArrowShuffle20Regular />
-          <button type="button" aria-label="Back 10 seconds" onClick={() => setOffset((o) => o - 10)}>
+          <button type="button" aria-label="Previous track" onClick={() => music.skip(-1)}>
             <Previous20Filled />
           </button>
           <button
             type="button"
-            aria-label={playing ? "Pause" : "Play"}
-            onClick={() => setPlaying((p) => !p)}
-            className="grid h-10 w-10 place-items-center rounded-full bg-[var(--w-ink)] text-[var(--w-bg)]"
+            aria-label={m.playing ? "Pause" : "Play"}
+            onClick={music.toggle}
+            className="grid h-10 w-10 place-items-center rounded-[12px] bg-[var(--w-ink)] text-[var(--w-bg)]"
           >
-            {playing ? <Pause24Filled style={{ width: 18, height: 18 }} /> : <Play24Filled style={{ width: 18, height: 18 }} />}
+            {m.playing ? <Pause24Filled style={{ width: 18, height: 18 }} /> : <Play24Filled style={{ width: 18, height: 18 }} />}
           </button>
-          <button type="button" aria-label="Forward 10 seconds" onClick={() => setOffset((o) => o + 10)}>
+          <button type="button" aria-label="Next track" onClick={() => music.skip(1)}>
             <Next20Filled />
           </button>
           <ArrowRepeatAll20Regular />
@@ -398,8 +396,8 @@ export function ReaderApp() {
       </div>
       <div className="flex shrink-0 items-center gap-3 border-t border-[var(--w-line)] px-5 py-2.5 text-[11px] text-[var(--w-ink-3)]">
         <span className="tabular-nums">64%</span>
-        <div className="h-1 flex-1 overflow-hidden rounded-full bg-[var(--w-line)]">
-          <div className="h-full w-[64%] rounded-full bg-[var(--accent)]" />
+        <div className="h-1 flex-1 overflow-hidden rounded-[2px] bg-[var(--w-line)]">
+          <div className="h-full w-[64%] rounded-[2px] bg-[var(--accent)]" />
         </div>
         <span>12 min left in chapter</span>
       </div>

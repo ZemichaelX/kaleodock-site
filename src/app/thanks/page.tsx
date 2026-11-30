@@ -33,7 +33,7 @@ export default function ThanksPage() {
         <ol className="mt-12 grid gap-8">
           {STEPS.map((s, i) => (
             <li key={s.title} className="grid grid-cols-[44px_1fr] gap-4">
-              <span className="grid h-11 w-11 place-items-center rounded-full bg-[var(--accent)] font-display text-[18px] font-medium text-[var(--accent-ink)]" aria-hidden>
+              <span className="grid h-11 w-11 place-items-center rounded-[12px] bg-[var(--accent)] font-display text-[18px] font-medium text-[var(--accent-ink)]" aria-hidden>
                 {i + 1}
               </span>
               <div>
@@ -43,7 +43,7 @@ export default function ThanksPage() {
             </li>
           ))}
         </ol>
-        <div className="mt-14 rounded-[22px] p-6 text-[15px] leading-[23px] text-[var(--page-ink-2)] [background:color-mix(in_srgb,var(--page-ink)_5%,transparent)]">
+        <div className="mt-14 rounded-[16px] p-6 text-[15px] leading-[23px] text-[var(--page-ink-2)] [background:color-mix(in_srgb,var(--page-ink)_5%,transparent)]">
           <p>
             <strong className="font-semibold text-[var(--page-ink)]">No key after 15 minutes?</strong> Check your spam folder first. Your receipt from Paddle has your order
             number if you need to get in touch.
@@ -56,7 +56,7 @@ export default function ThanksPage() {
             explains how.
           </p>
         </div>
-        <Link href="/" className="btn-primary mt-10 inline-flex h-12 items-center rounded-full px-6 text-[15px] font-semibold">
+        <Link href="/" className="btn-primary mt-10 inline-flex h-12 items-center rounded-[12px] px-6 text-[15px] font-semibold">
           Back to the site
         </Link>
       </div>

@@ -7,7 +7,16 @@ export type AppId =
   | "steam"
   | "obs"
   | "notion"
-  | "figma";
+  | "figma"
+  | "obsidian"
+  | "epic"
+  | "xbox"
+  | "twitch"
+  | "youtube"
+  | "netflix"
+  | "ytmusic"
+  | "firefox"
+  | "folio";
 export type WidgetId =
   | "pomodoro"
   | "calendar"
@@ -71,7 +80,7 @@ export type Scene = {
     [number, number, number, number],
     [number, number, number, number],
   ];
-  apps: [AppId, AppId, AppId, AppId];
+  apps: AppId[];
   /** Apps with an open window get a dot under their dock icon. */
   open: AppId[];
   widgets: WidgetId[];
@@ -109,14 +118,14 @@ export const SCENES: Scene[] = [
       [0.72, 0.08, 0.9, 1.3],
       [0.15, 0.11, 0.6, 0.18],
     ],
-    apps: ["chrome", "vscode", "notion", "spotify"],
+    apps: ["chrome", "vscode", "notion", "obsidian", "spotify"],
     open: ["notion", "spotify"],
     widgets: ["pomodoro", "calendar", "weather", "nowplaying"],
     windows: [
       {
         id: "notes",
         app: "notion",
-        title: "Margin",
+        title: "Notion",
         side: "left",
         x: "clamp(24px, 4.2vw, 96px)",
         y: "clamp(280px, 40vh, 440px)",
@@ -155,14 +164,14 @@ export const SCENES: Scene[] = [
       [1.05, 0.55, 0.8, 4.1],
       [0.13, 0.09, 0.7, 0.55],
     ],
-    apps: ["steam", "discord", "chrome", "spotify"],
+    apps: ["steam", "epic", "xbox", "discord", "spotify"],
     open: ["steam", "discord"],
     widgets: ["system", "nowplaying", "clock", "weather"],
     windows: [
       {
         id: "library",
         app: "steam",
-        title: "Hangar",
+        title: "Steam",
         side: "left",
         x: "clamp(24px, 3.4vw, 80px)",
         y: "clamp(270px, 39vh, 430px)",
@@ -172,7 +181,7 @@ export const SCENES: Scene[] = [
       {
         id: "party",
         app: "discord",
-        title: "Party",
+        title: "Discord",
         side: "right",
         x: "clamp(24px, 3.8vw, 88px)",
         y: "clamp(300px, 44vh, 480px)",
@@ -211,14 +220,14 @@ export const SCENES: Scene[] = [
       [0.5, -0.05, 1.1, 2.4],
       [0.12, 0.08, 0.9, 0.5],
     ],
-    apps: ["obs", "discord", "chrome", "spotify"],
-    open: ["obs", "discord"],
+    apps: ["obs", "twitch", "youtube", "discord", "chrome"],
+    open: ["obs", "twitch"],
     widgets: ["system", "calendar", "nowplaying", "clock"],
     windows: [
       {
         id: "studio",
         app: "obs",
-        title: "Relay Studio",
+        title: "OBS Studio",
         side: "left",
         x: "clamp(24px, 3.4vw, 80px)",
         y: "clamp(270px, 39vh, 430px)",
@@ -227,8 +236,8 @@ export const SCENES: Scene[] = [
       },
       {
         id: "chat",
-        app: "discord",
-        title: "Stream chat",
+        app: "twitch",
+        title: "Twitch chat",
         side: "right",
         x: "clamp(24px, 3.8vw, 88px)",
         y: "clamp(290px, 42vh, 460px)",
@@ -267,14 +276,14 @@ export const SCENES: Scene[] = [
       [1.1, 0.25, 0.9, 5.2],
       [0.16, 0.1, 0.55, 0.3],
     ],
-    apps: ["spotify", "chrome", "discord", "figma"],
+    apps: ["spotify", "netflix", "ytmusic", "chrome", "figma"],
     open: ["spotify"],
     widgets: ["nowplaying", "weather", "calendar", "clock"],
     windows: [
       {
         id: "player",
         app: "spotify",
-        title: "Lull",
+        title: "Spotify",
         side: "right",
         x: "clamp(24px, 4.4vw, 100px)",
         y: "clamp(280px, 40vh, 440px)",
@@ -313,13 +322,13 @@ export const SCENES: Scene[] = [
       [0.62, 1.15, 0.8, 0.7],
       [0.15, 0.08, 0.45, 0.6],
     ],
-    apps: ["chrome", "notion", "spotify", "discord"],
-    open: ["notion"],
+    apps: ["firefox", "obsidian", "notion", "spotify", "netflix"],
+    open: [],
     widgets: ["clock", "weather", "calendar", "nowplaying"],
     windows: [
       {
         id: "reader",
-        app: "notion",
+        app: "folio",
         title: "Folio",
         side: "left",
         x: "clamp(24px, 5vw, 110px)",
@@ -353,6 +362,15 @@ export const APP_LABELS: Record<AppId, string> = {
   obs: "OBS Studio",
   notion: "Notion",
   figma: "Figma",
+  obsidian: "Obsidian",
+  epic: "Epic Games",
+  xbox: "Xbox",
+  twitch: "Twitch",
+  youtube: "YouTube",
+  netflix: "Netflix",
+  ytmusic: "YouTube Music",
+  firefox: "Firefox",
+  folio: "Folio",
 };
 
 /** Text colour on glass for a scene and glass style. */

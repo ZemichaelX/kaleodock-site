@@ -3,49 +3,7 @@
 import { Checkmark12Filled } from "@fluentui/react-icons";
 import Link from "next/link";
 import { BuyButton, CheckoutNote, TrialButton } from "@/components/BuyButton";
-import { SiteFooter } from "@/components/SiteFooter";
-import { Widget, WIDGET_WIDTH } from "@/components/hero/widgets";
-import type { WidgetId } from "@/lib/scenes";
 import { useScene } from "@/lib/state";
-
-const WIDGETS: { id: WidgetId; name: string; note: string }[] = [
-  { id: "pomodoro", name: "Pomodoro", note: "A ring you can read without looking." },
-  { id: "calendar", name: "Calendar", note: "Today's date and what's next." },
-  { id: "weather", name: "Weather", note: "One icon, one number." },
-  { id: "system", name: "System", note: "CPU or GPU, with a live sparkline." },
-  { id: "nowplaying", name: "Now playing", note: "Art, title and a waveform. Click to pause." },
-  { id: "clock", name: "Clock", note: "Big, tabular, always on time." },
-];
-
-export function WidgetsSection() {
-  const { scene } = useScene();
-  return (
-    <section id="widgets" className="scroll-mt-6 px-4 py-20 md:px-[max(24px,4vw)] md:py-28">
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-        <div>
-          <h2 className="font-display text-[34px] font-medium leading-[1.05] tracking-[-0.025em] text-[var(--page-ink)] md:text-[48px]">
-            Widgets that earn their spot.
-          </h2>
-          <p className="mt-4 max-w-[30em] text-[16px] leading-[25px] text-[var(--page-ink-2)]">
-            Live widgets sit in the dock next to your apps, grouped in one strip. Each Scene picks up to four, so the dock never turns into a dashboard.
-          </p>
-        </div>
-        <ul className="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2">
-          {WIDGETS.map((w) => (
-            <li key={w.id}>
-              <div className="widget-showcase h-16 overflow-hidden rounded-[18px]" style={{ width: Math.min(WIDGET_WIDTH[w.id] + 24, 320) }}>
-                <Widget id={w.id} scene={scene.id} />
-              </div>
-              <p className="mt-3 text-[14.5px] leading-[21px] text-[var(--page-ink-2)]">
-                <span className="font-semibold text-[var(--page-ink)]">{w.name}.</span> {w.note}
-              </p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
 
 const INCLUDED = [
   "7-day free trial with every feature",
@@ -63,7 +21,7 @@ export function PricingSection() {
   const { scene } = useScene();
   return (
     <section id="pricing" className="scroll-mt-6 px-4 py-20 md:px-[max(24px,4vw)] md:py-28">
-      <div className="pricing-panel grid gap-10 rounded-[28px] p-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:p-12">
+      <div className="pricing-panel grid gap-10 rounded-[16px] p-7 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:p-12">
         <div>
           <h2 className="font-display text-[34px] font-medium leading-[1.05] tracking-[-0.025em] text-[var(--page-ink)] md:text-[48px]">Pay once. Keep it.</h2>
           <p className="mt-6 flex items-baseline gap-3">
@@ -76,11 +34,11 @@ export function PricingSection() {
           <div className="mt-7 flex flex-wrap items-center gap-2">
             <BuyButton
               theme={scene.ink === "dark" ? "light" : "dark"}
-              className="btn-primary inline-flex h-12 items-center rounded-full px-6 text-[15px] font-semibold"
+              className="btn-primary inline-flex h-12 items-center rounded-[12px] px-6 text-[15px] font-semibold"
             >
               Buy Kaleo Dock
             </BuyButton>
-            <TrialButton className="btn-page-ghost inline-flex h-12 items-center rounded-full px-5 text-[15px] font-semibold">
+            <TrialButton className="btn-page-ghost inline-flex h-12 items-center rounded-[12px] px-5 text-[15px] font-semibold">
               Download free trial
             </TrialButton>
           </div>
@@ -96,7 +54,7 @@ export function PricingSection() {
         <ul className="space-y-3.5 self-center">
           {INCLUDED.map((t) => (
             <li key={t} className="flex gap-3 text-[15.5px] leading-[23px] text-[var(--page-ink)]">
-              <span className="mt-[3px] grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full bg-[var(--accent)] text-[var(--accent-ink)]">
+              <span className="mt-[3px] grid h-[18px] w-[18px] shrink-0 place-items-center rounded-[8px] bg-[var(--accent)] text-[var(--accent-ink)]">
                 <Checkmark12Filled style={{ width: 11, height: 11 }} />
               </span>
               {t}
@@ -149,7 +107,7 @@ const FAQ = [
 
 export function FaqSection() {
   return (
-    <section id="faq" className="scroll-mt-6 px-4 pb-36 pt-10 md:px-[max(24px,4vw)] md:pb-44">
+    <section id="faq" className="scroll-mt-6 px-4 py-20 md:px-[max(24px,4vw)] md:py-28">
       <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <h2 className="font-display text-[34px] font-medium leading-[1.05] tracking-[-0.025em] text-[var(--page-ink)] md:text-[48px]">Questions</h2>
         <div className="divide-y divide-[var(--page-line)] border-y border-[var(--page-line)]">
@@ -164,7 +122,6 @@ export function FaqSection() {
           ))}
         </div>
       </div>
-      <SiteFooter className="mt-20" />
     </section>
   );
 }

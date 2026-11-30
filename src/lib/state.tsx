@@ -196,3 +196,14 @@ function nowSnapshot() {
 export function useNow(): Date | null {
   return useSyncExternalStore(subscribeTick, nowSnapshot, () => null);
 }
+
+let msCache = { tick: -1, ms: 0 };
+function msSnapshot() {
+  if (msCache.tick !== tick) msCache = { tick, ms: Date.now() };
+  return msCache.ms;
+}
+
+/** Milliseconds now, refreshed every second; 0 on the server and during hydration. */
+export function useNowMs(): number {
+  return useSyncExternalStore(subscribeTick, msSnapshot, () => 0);
+}

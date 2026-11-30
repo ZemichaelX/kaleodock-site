@@ -1,0 +1,198 @@
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
+import { engine, type GlassMode } from "./glass/engine";
+import { SCENES, SCENE_BY_ID, inkFor, type GlassStyle, type Scene, type SceneId } from "./scenes";
+
+type Ctx = {
+  scene: Scene;
+  setScene: (id: SceneId, opts?: { fromUser?: boolean }) => void;
+  style: GlassStyle;
+  setStyle: (s: GlassStyle) => void;
+  mode: GlassMode;
+  reduced: boolean;
+  /** Touch or narrow screen: no hotkeys, scenes play as a loop. */
+  demo: boolean;
+  ink: "dark" | "light";
+  icons: Record<string, string>;
+};
+
+const SceneCtx = createContext<Ctx | null>(null);
+
+export function useScene() {
+  const c = useContext(SceneCtx);
+  if (!c) throw new Error("useScene outside provider");
+  return c;
+}
+
+export function useMedia(q: string, fallback = false) {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia(q);
+      m.addEventListener("change", cb);
+      return () => m.removeEventListener("change", cb);
+    },
+    () => window.matchMedia(q).matches,
+    () => fallback,
+  );
+}
+
+export function useReducedMotion() {
+  return useMedia("(prefers-reduced-motion: reduce)");
+}
+
+export function useIsDemo() {
+  return useMedia("(max-width: 767px), (hover: none)");
+}
+
+const DEMO_INTERVAL = 4600;
+
+export function SceneProvider({
+  children,
+  icons,
+  wallpapers,
+}: {
+  children: ReactNode;
+  icons: Record<string, string>;
+  wallpapers: Partial<Record<SceneId, string>>;
+}) {
+  const [sceneId, setSceneId] = useState<SceneId>("focus");
+  const [style, setStyleState] = useState<GlassStyle>("clear");
+  const mode = useSyncExternalStore(
+    (cb) => engine.subscribe(cb),
+    () => engine.effective,
+    () => "css" as GlassMode,
+  );
+  const reduced = useReducedMotion();
+  const demo = useIsDemo();
+  const lastUserPick = useRef(0);
+
+  useEffect(() => {
+    engine.start();
+    engine.setWallpapers(wallpapers);
+  }, [wallpapers]);
+
+  useEffect(() => {
+    engine.setReduced(reduced);
+    if (reduced) engine.setMode("css");
+  }, [reduced]);
+
+  useEffect(() => {
+    // Weak devices go straight to CSS glass.
+    const nav = navigator as Navigator & { deviceMemory?: number };
+    const weak = (nav.hardwareConcurrency ?? 8) <= 2 || (nav.deviceMemory ?? 8) <= 2;
+    if (weak) engine.setMode("css");
+  }, []);
+
+  const setScene = useCallback((id: SceneId, opts?: { fromUser?: boolean }) => {
+    if (opts?.fromUser !== false) lastUserPick.current = Date.now();
+    setSceneId(id);
+    engine.setScene(id);
+  }, []);
+
+  const setStyle = useCallback((s: GlassStyle) => {
+    setStyleState(s);
+    engine.setStyle(s);
+  }, []);
+
+  // Alt + 1 to 5. e.code keeps it working with Option on a Mac keyboard.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!e.altKey || e.ctrlKey || e.metaKey) return;
+      const m = /^(?:Digit|Numpad)([1-5])$/.exec(e.code);
+      if (!m) return;
+      e.preventDefault();
+      setScene(SCENES[Number(m[1]) - 1].id);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [setScene]);
+
+  // On phones there is no hotkey: play the scenes as a loop.
+  useEffect(() => {
+    if (!demo) return;
+    const t = window.setInterval(() => {
+      if (document.hidden || window.scrollY > window.innerHeight * 0.8) return;
+      if (Date.now() - lastUserPick.current < 12000) return;
+      setSceneId((cur) => {
+        const i = SCENES.findIndex((s) => s.id === cur);
+        const next = SCENES[(i + 1) % SCENES.length].id;
+        engine.setScene(next);
+        return next;
+      });
+    }, DEMO_INTERVAL);
+    return () => window.clearInterval(t);
+  }, [demo]);
+
+  const scene = SCENE_BY_ID[sceneId];
+  const value = useMemo<Ctx>(
+    () => ({
+      scene,
+      setScene,
+      style,
+      setStyle,
+      mode,
+      reduced,
+      demo,
+      ink: inkFor(scene, style),
+      icons,
+    }),
+    [scene, setScene, style, setStyle, mode, reduced, demo, icons],
+  );
+
+  return <SceneCtx.Provider value={value}>{children}</SceneCtx.Provider>;
+}
+
+/* A one-second ticker that only re-renders the components that read it. */
+
+let tick = 0;
+let tickTimer: number | undefined;
+const tickListeners = new Set<() => void>();
+
+function subscribeTick(cb: () => void) {
+  tickListeners.add(cb);
+  if (tickTimer === undefined) {
+    tickTimer = window.setInterval(() => {
+      if (document.hidden) return;
+      tick++;
+      tickListeners.forEach((fn) => fn());
+    }, 1000);
+  }
+  return () => {
+    tickListeners.delete(cb);
+    if (!tickListeners.size && tickTimer !== undefined) {
+      window.clearInterval(tickTimer);
+      tickTimer = undefined;
+    }
+  };
+}
+
+/** Seconds since the page loaded. Starts at 0 on server and client. */
+export function useTick() {
+  return useSyncExternalStore(
+    subscribeTick,
+    () => tick,
+    () => 0,
+  );
+}
+
+let nowCache: { tick: number; d: Date } | null = null;
+function nowSnapshot() {
+  if (!nowCache || nowCache.tick !== tick) nowCache = { tick, d: new Date() };
+  return nowCache.d;
+}
+
+/** Real wall-clock time, or null on the server and during hydration. */
+export function useNow(): Date | null {
+  return useSyncExternalStore(subscribeTick, nowSnapshot, () => null);
+}

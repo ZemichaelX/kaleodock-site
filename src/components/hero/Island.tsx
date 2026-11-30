@@ -1,0 +1,270 @@
+"use client";
+
+import { AnimatePresence, motion } from "framer-motion";
+import { WeatherMoon24Filled } from "@fluentui/react-icons";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useGlass } from "@/components/glass";
+import { KaleoMark } from "@/components/icons";
+import { engine } from "@/lib/glass/engine";
+import { TRACKS, fmtHms, fps, pomodoro, stream } from "@/lib/live";
+import { SCENES, type SceneId } from "@/lib/scenes";
+import { useScene, useTick } from "@/lib/state";
+import { AlbumArt, Ring, Waveform } from "./widgets";
+
+const spring = { type: "spring" as const, stiffness: 230, damping: 28, mass: 0.9 };
+
+function Sep() {
+  return <span className="h-3.5 w-px shrink-0 bg-[var(--ink-4)]" aria-hidden />;
+}
+
+/** The scene's live moment, as the Island shows it. */
+export function IslandLive({ scene, compact = false }: { scene: SceneId; compact?: boolean }) {
+  const tick = useTick();
+  const strong = "font-semibold text-[var(--ink)] tabular-nums";
+  const soft = "text-[var(--ink-2)] tabular-nums";
+  switch (scene) {
+    case "focus": {
+      const p = pomodoro(tick);
+      return (
+        <span className="flex items-center gap-2.5 whitespace-nowrap">
+          <Ring progress={p.progress} size={20} stroke={2.6} />
+          <span className={strong}>Focus {p.label}</span>
+          {!compact && (
+            <>
+              <Sep />
+              <span className={soft}>Notifications held</span>
+            </>
+          )}
+        </span>
+      );
+    }
+    case "game": {
+      const f = fps(tick);
+      return (
+        <span className="flex items-center gap-2.5 whitespace-nowrap">
+          <span className={strong}>
+            {f.fps} <span className="text-[var(--ink-2)] font-medium">FPS</span>
+          </span>
+          <Sep />
+          <span className={soft}>1% low {f.low}</span>
+          {!compact && (
+            <>
+              <Sep />
+              <span className={soft}>GPU {f.gpu}°</span>
+            </>
+          )}
+        </span>
+      );
+    }
+    case "stream": {
+      const s = stream(tick);
+      return (
+        <span className="flex items-center gap-2.5 whitespace-nowrap">
+          <span className="flex items-center gap-1.5 rounded-full bg-[#E5484D] px-2 py-[2px] text-[11px] font-bold tracking-[0.06em] text-[#FFF5F3]">
+            <span className="live-dot h-1.5 w-1.5 rounded-full bg-[#FFF5F3]" />
+            LIVE
+          </span>
+          <span className={strong}>{fmtHms(s.live)}</span>
+          {!compact && (
+            <>
+              <Sep />
+              <span className={soft}>{s.viewers.toLocaleString("en-US")} watching</span>
+            </>
+          )}
+        </span>
+      );
+    }
+    case "chill": {
+      const t = TRACKS.chill;
+      return (
+        <span className="flex items-center gap-2.5 whitespace-nowrap">
+          <AlbumArt scene="chill" size={22} radius={6} />
+          <span className={strong}>{t.title}</span>
+          {!compact && <span className={soft}>{t.artist}</span>}
+          <Waveform bars={9} height={14} />
+        </span>
+      );
+    }
+    case "night":
+      return (
+        <span className="flex items-center gap-2 whitespace-nowrap">
+          <WeatherMoon24Filled primaryFill="var(--accent)" style={{ width: 18, height: 18 }} />
+          <span className={strong}>Quiet until 07:00</span>
+        </span>
+      );
+  }
+}
+
+function Keycap({ children, active, onClick, title }: { children: React.ReactNode; active?: boolean; onClick?: () => void; title?: string }) {
+  const cls = `keycap grid h-[26px] min-w-[26px] place-items-center rounded-[7px] px-1.5 text-[12px] font-semibold tabular-nums transition-colors duration-200 ${
+    active ? "is-active" : ""
+  }`;
+  if (!onClick) return <kbd className={cls}>{children}</kbd>;
+  return (
+    <button type="button" onClick={onClick} title={title} aria-label={title} aria-pressed={active} className={`${cls} cursor-pointer`}>
+      {children}
+    </button>
+  );
+}
+
+export function SceneKeys({ className = "" }: { className?: string }) {
+  const { scene, setScene, demo } = useScene();
+  return (
+    <div className={`flex items-center gap-1.5 text-[12.5px] text-[var(--ink-2)] ${className}`}>
+      {!demo && <span className="mr-0.5">Press</span>}
+      {!demo && (
+        <>
+          <Keycap>Alt</Keycap>
+          <span aria-hidden>+</span>
+        </>
+      )}
+      {demo && <span className="mr-0.5">Scenes</span>}
+      {SCENES.map((s) => (
+        <Keycap key={s.id} active={s.id === scene.id} onClick={() => setScene(s.id)} title={`${s.name} scene (Alt + ${s.key})`}>
+          {s.key}
+        </Keycap>
+      ))}
+    </div>
+  );
+}
+
+export function Island({
+  expanded,
+  deskWidth,
+  onPillClick,
+  onHeight,
+}: {
+  expanded: boolean;
+  deskWidth: number;
+  onPillClick?: () => void;
+  onHeight?: (h: number) => void;
+}) {
+  const { scene, reduced, demo } = useScene();
+  const ref = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  // Size corrections right after hydration snap instead of animating.
+  const [settled, setSettled] = useState(false);
+
+  useEffect(() => {
+    let id = requestAnimationFrame(() => {
+      id = requestAnimationFrame(() => setSettled(true));
+    });
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  const narrow = deskWidth < 768;
+  const cardW = Math.min(deskWidth >= 1800 ? 800 : 728, deskWidth - (narrow ? 24 : 48));
+  const pillW = Math.min(scene.pillWidth, deskWidth - 24);
+
+  // Clear glass: barely any tint, a little more on dark scenes to hold the text.
+  useGlass(ref, "desktop", { tint: expanded ? (scene.ink === "dark" ? 0.05 : 0.12) : 0.06, shadow: 0.24 });
+
+  useLayoutEffect(() => {
+    const el = cardRef.current;
+    if (!el) return;
+    const report = () => onHeight?.(el.offsetHeight);
+    const ro = new ResizeObserver(report);
+    ro.observe(el);
+    report();
+    return () => ro.disconnect();
+  }, [onHeight]);
+
+  const r = expanded ? (narrow ? 26 : 32) : 20;
+
+  return (
+    <motion.div
+      ref={ref}
+      className={`glass island relative overflow-hidden ${reduced ? "" : "island-intro"}`}
+      initial={false}
+      // The card is in the server HTML at full size, so the headline shows
+      // before any script runs. Only the pill morph is animated.
+      animate={{ width: expanded ? cardW : pillW, height: expanded ? "auto" : 40, borderRadius: r }}
+      style={{ borderRadius: r, maxWidth: "calc(100vw - 24px)" }}
+      transition={reduced || !settled ? { duration: 0 } : spring}
+      onUpdate={() => engine.kick(120)}
+    >
+      {/* Pill */}
+      <motion.button
+        type="button"
+        onClick={onPillClick}
+        aria-label="Kaleo Dock Island, back to top"
+        tabIndex={expanded ? -1 : 0}
+        className="absolute inset-x-0 top-0 z-10 flex h-10 items-center justify-center px-4 text-[13px]"
+        initial={false}
+        animate={{ opacity: expanded ? 0 : 1, filter: expanded ? "blur(4px)" : "blur(0px)" }}
+        transition={{ duration: expanded ? 0.12 : 0.28, delay: expanded ? 0 : 0.12 }}
+        style={{ pointerEvents: expanded ? "none" : "auto" }}
+      >
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.span
+            key={scene.id}
+            initial={{ opacity: 0, y: 8, filter: "blur(3px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            exit={{ opacity: 0, y: -8, filter: "blur(3px)" }}
+            transition={{ duration: reduced ? 0 : 0.32 }}
+          >
+            <IslandLive scene={scene.id} />
+          </motion.span>
+        </AnimatePresence>
+      </motion.button>
+
+      {/* Card: in normal flow, so the Island's auto height follows it. */}
+      <motion.div
+        ref={cardRef}
+        className="relative"
+        style={{ width: cardW, maxWidth: "calc(100vw - 24px)", pointerEvents: expanded ? "auto" : "none" }}
+        inert={!expanded}
+        initial={false}
+        animate={{ opacity: expanded ? 1 : 0, y: expanded ? 0 : -6 }}
+        transition={{ duration: expanded ? 0.36 : 0.14, delay: expanded && !reduced ? 0.12 : 0 }}
+      >
+        <div className="island-text px-5 pb-5 pt-4 md:px-8 md:pb-7 md:pt-5">
+          <div className="flex items-center justify-between gap-3 text-[13px]">
+            <span className="flex items-center gap-2 whitespace-nowrap">
+              <KaleoMark size={20} />
+              <span className="font-semibold text-[var(--ink)]">Kaleo Dock</span>
+              <span className="text-[var(--ink-3)]">now</span>
+            </span>
+            <span className="island-live-chip flex h-7 min-w-0 items-center overflow-hidden rounded-full px-3 text-[12.5px]">
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.span
+                  key={scene.id}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: reduced ? 0 : 0.3 }}
+                >
+                  <IslandLive scene={scene.id} compact />
+                </motion.span>
+              </AnimatePresence>
+            </span>
+          </div>
+
+          <h1 className="mt-5 font-display text-[38px] font-medium leading-[40px] tracking-[-0.025em] text-[var(--ink)] [text-wrap:balance] md:mt-6 md:text-[clamp(52px,4.4vw,66px)] md:leading-[1.02]">
+            Windows finally feels like yours.
+          </h1>
+          <p className="mt-3 max-w-[34em] text-[15px] leading-[22px] text-[var(--ink-2)] md:mt-4 md:text-[17px] md:leading-[26px]">
+            Kaleo Dock swaps the taskbar for a dock, a live Island and five Scenes. One key changes the whole desk.
+          </p>
+
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 md:mt-6">
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href="#pricing"
+                data-paddle-checkout="placeholder"
+                className="btn-primary inline-flex h-11 items-center gap-2.5 rounded-full pl-5 pr-2 text-[14.5px] font-semibold"
+              >
+                Buy Kaleo Dock
+                <span className="rounded-full bg-[var(--accent-ink)]/15 px-2.5 py-1 text-[13px] tabular-nums">$6.99</span>
+              </a>
+              <a href="#scenes" className="btn-ghost inline-flex h-11 items-center rounded-full px-4 text-[14.5px] font-semibold">
+                See the five scenes
+              </a>
+            </div>
+            <SceneKeys className={demo ? "" : "md:ml-auto"} />
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}

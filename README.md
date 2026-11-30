@@ -20,4 +20,12 @@ Drop real files in and rebuild. Anything missing falls back to the coded placeho
 - `public/wallpapers/<scene>.avif|webp|jpg|png` for `focus`, `game`, `stream`, `chill`, `night`. The shader samples them instead of the animated gradient, so the glass still refracts them.
 - `public/icons/<app>.svg|png|webp` for `chrome`, `vscode`, `spotify`, `discord`, `steam`, `obs`, `notion`, `figma`.
 
-The buy buttons are placeholders (`data-paddle-checkout="placeholder"`) until Paddle is wired up.
+## Checkout
+
+Buy buttons open Paddle's overlay checkout (Paddle.js, sandbox by default) and send buyers to `/thanks`. Copy `.env.example` to `.env.local` and fill in the client-side token and price ID; in Vercel, add the same variables and redeploy. Until both are set, the buttons scroll to Pricing and say checkout isn't connected yet.
+
+Licensing (webhook, Ed25519 keys, email) is planned in `docs/licensing.md`.
+
+## Pages
+
+`/terms`, `/privacy` and `/refund` are drafts for the owner to review. Highlighted text marks decisions still to make. They're set to `noindex` until they're final.

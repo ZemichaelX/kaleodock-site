@@ -1,0 +1,65 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { PageShell } from "@/components/PageShell";
+import { SentTo } from "./SentTo";
+
+export const metadata: Metadata = {
+  title: "Thanks | Kaleo Dock",
+  description: "Your Kaleo Dock license is on its way.",
+  robots: { index: false, follow: false },
+};
+
+const STEPS = [
+  {
+    title: "Check your email",
+    body: "Paddle sends your receipt. Your license key follows in a separate email from Kaleo Dock within a few minutes.",
+  },
+  {
+    title: "Install Kaleo Dock",
+    body: "It runs on Windows 10 and 11 and installs in about 30 seconds. It never modifies Windows.",
+  },
+  {
+    title: "Press Alt + 1 to 5",
+    body: "Switch between Focus, Game, Stream, Chill and Night. Each Scene changes the wallpaper, dock, widgets and Do Not Disturb at once.",
+  },
+];
+
+export default function ThanksPage() {
+  return (
+    <PageShell>
+      <div className="mx-auto max-w-[760px]">
+        <h1 className="font-display text-[44px] font-medium leading-[1.02] tracking-[-0.025em] md:text-[72px] [text-wrap:balance]">Thanks. Kaleo Dock is yours.</h1>
+        <SentTo />
+        <ol className="mt-12 grid gap-8">
+          {STEPS.map((s, i) => (
+            <li key={s.title} className="grid grid-cols-[44px_1fr] gap-4">
+              <span className="grid h-11 w-11 place-items-center rounded-full bg-[var(--accent)] font-display text-[18px] font-medium text-[var(--accent-ink)]" aria-hidden>
+                {i + 1}
+              </span>
+              <div>
+                <h2 className="font-display text-[22px] font-medium tracking-[-0.015em]">{s.title}</h2>
+                <p className="mt-1 max-w-[36em] text-[16px] leading-[25px] text-[var(--page-ink-2)]">{s.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-14 rounded-[22px] p-6 text-[15px] leading-[23px] text-[var(--page-ink-2)] [background:color-mix(in_srgb,var(--page-ink)_5%,transparent)]">
+          <p>
+            <strong className="font-semibold text-[var(--page-ink)]">No key after 15 minutes?</strong> Check your spam folder first. Your receipt from Paddle has your order
+            number if you need to get in touch.
+          </p>
+          <p className="mt-3">
+            Changed your mind? You can get a full refund within 14 days. The{" "}
+            <Link href="/refund" className="text-[var(--page-ink)] underline underline-offset-4">
+              refund policy
+            </Link>{" "}
+            explains how.
+          </p>
+        </div>
+        <Link href="/" className="btn-primary mt-10 inline-flex h-12 items-center rounded-full px-6 text-[15px] font-semibold">
+          Back to the site
+        </Link>
+      </div>
+    </PageShell>
+  );
+}

@@ -132,7 +132,7 @@ export function Kai({ mood, act = "idle", size = 72, className = "" }: { mood: K
   // Idle: breathe and bob 2.5px every 3.2s; cheering hops instead.
   const lift = reduced ? undefined : cheering ? { y: [0, -9, 0, 0], scaleY: [1, 1.04, 0.94, 1] } : { y: [0, -2.5, 0], scaleY: [1, 1.015, 1] };
   const liftT = cheering ? { duration: 0.9, repeat: Infinity, repeatDelay: 0.5, ease: "easeOut" as const } : { duration: 3.2, repeat: Infinity, ease: "easeInOut" as const };
-  const shadow = reduced ? undefined : cheering ? { scaleX: [1, 0.7, 1, 1], opacity: [0.45, 0.25, 0.45, 0.45] } : { scaleX: [1, 0.9, 1], opacity: [0.45, 0.36, 0.45] };
+  const shadow = reduced ? undefined : cheering ? { scaleX: [1, 0.7, 1, 1], opacity: [1, 0.55, 1, 1] } : { scaleX: [1, 0.9, 1], opacity: [1, 0.8, 1] };
   // Looking around: the face slides left, right, then back.
   const look = act === "looking" && !reduced ? { x: [0, -5, -5, 5, 5, 0], transition: { duration: 4.2, repeat: Infinity, times: [0, 0.12, 0.38, 0.5, 0.78, 0.9] } } : undefined;
 
@@ -158,21 +158,19 @@ export function Kai({ mood, act = "idle", size = 72, className = "" }: { mood: K
           <stop offset="0" stopColor={PAPER} stopOpacity=".95" />
           <stop offset="1" stopColor={PAPER} stopOpacity="0" />
         </radialGradient>
+        <filter id={`${id}-blur`} x="-20%" y="-200%" width="140%" height="500%">
+          <feGaussianBlur stdDeviation="1.6" />
+        </filter>
         <clipPath id={`${id}-c`}>
           <path d={CAPSULE} />
         </clipPath>
       </defs>
-      <motion.ellipse
-        cx="50"
-        cy="82"
-        rx="24"
-        ry="3.4"
-        fill="#05060A"
-        opacity={0.45}
-        style={{ originX: 0.5, originY: 0.5 }}
-        animate={shadow}
-        transition={liftT}
-      />
+      {/* Shadow: near-black on light surfaces; on dark ones the Scene accent at
+          about 30%, blurred, so it still reads. CSS picks one by page tone. */}
+      <motion.g style={{ originX: 0.5, originY: 0.5 }} animate={shadow} transition={liftT}>
+        <ellipse className="kai-shadow-light" cx="50" cy="82" rx="24" ry="3.4" fill="#05060A" opacity={0.45} />
+        <ellipse className="kai-shadow-dark" cx="50" cy="82" rx="25" ry="4" fill="var(--accent, #1F7A6B)" opacity={0.3} filter={`url(#${id}-blur)`} />
+      </motion.g>
       <motion.g style={{ originX: 0.5, originY: 1 }} animate={lift} transition={liftT}>
         <motion.g style={{ originX: 0.5, originY: 1 }} animate={body} initial={false}>
           <path d={CAPSULE} fill={`url(#${id}-b)`} />

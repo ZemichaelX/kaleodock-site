@@ -12,6 +12,7 @@ import { LightSection, SetupSection, StylesSection } from "@/components/sections
 import { FaqSection, PricingSection } from "@/components/sections/Sections";
 import { WidgetsSection } from "@/components/sections/WidgetsSection";
 import { SiteFooter } from "@/components/SiteFooter";
+import { ArtContext, type ArtName } from "@/components/hero/art";
 import type { SceneId } from "@/lib/scenes";
 import { SceneProvider, useMedia, useScene } from "@/lib/state";
 
@@ -83,10 +84,20 @@ function Shell() {
   );
 }
 
-export function Experience({ icons, wallpapers }: { icons: Record<string, string>; wallpapers: Partial<Record<SceneId, string>> }) {
+export function Experience({
+  icons,
+  wallpapers,
+  art = {},
+}: {
+  icons: Record<string, string>;
+  wallpapers: Partial<Record<SceneId, string>>;
+  art?: Partial<Record<ArtName, string>>;
+}) {
   return (
     <SceneProvider icons={icons} wallpapers={wallpapers}>
-      <Shell />
+      <ArtContext.Provider value={art}>
+        <Shell />
+      </ArtContext.Provider>
     </SceneProvider>
   );
 }

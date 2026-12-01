@@ -33,6 +33,8 @@ import {
 import { useId, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
 import { FanAppIcon } from "@/components/brand/Fan";
 import { AppIcon } from "@/components/icons";
+import { CaptionButtons } from "./apps";
+import { Painted, paintCover } from "./art";
 
 type Glyph = ComponentType<SVGProps<SVGSVGElement> & { primaryFill?: string }>;
 
@@ -73,15 +75,7 @@ export function TabBar({ icon, title, onPointerDown, draggable }: { icon: ReactN
       <span className="mb-1.5 grid h-6 w-6 place-items-center rounded-[8px] text-[var(--w-ink-2)]">
         <Add16Regular />
       </span>
-      <span className="ml-auto flex h-full self-start" aria-hidden>
-        {["M2 8h10", "M2.5 2.5h9v9h-9z", "M3 3l8 8M11 3l-8 8"].map((d, i) => (
-          <span key={i} className={`caption-btn grid h-9 w-[42px] place-items-center ${i === 2 ? "is-close" : ""}`}>
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1">
-              <path d={d} />
-            </svg>
-          </span>
-        ))}
-      </span>
+      <CaptionButtons />
     </header>
   );
 }
@@ -224,14 +218,39 @@ export function BrowserApp() {
         </span>
         <Star16Regular className="shrink-0" />
       </div>
-      <article className="min-h-0 flex-1 overflow-hidden px-5 pt-4">
-        <p className="text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[var(--w-ink-3)]">Field notes</p>
-        <h3 className="mt-1 font-display text-[20px] font-medium leading-[24px] tracking-[-0.01em] text-[var(--w-ink)]">The quiet desk</h3>
-        <div className="mt-3 h-[72px] rounded-[8px] bg-[radial-gradient(60%_90%_at_30%_30%,#F1D9BC,transparent_70%),linear-gradient(160deg,#9DB3C9,#4A6782)]" />
-        <p className="mt-3 text-[12.5px] leading-[19px] text-[var(--w-ink-2)]">
-          A tidy screen won&rsquo;t write the chapter for you, but it does stop the little things asking for attention every ninety seconds.
-        </p>
-      </article>
+      {/* Bookmarks bar */}
+      <div className="flex h-7 shrink-0 items-center gap-3 border-b border-[var(--w-line)] px-3 text-[11px] text-[var(--w-ink-2)]">
+        {["Inbox", "Calendar", "Thesis drive", "Library proxy"].map((b, k) => (
+          <span key={b} className="flex items-center gap-1.5 truncate">
+            <span className="h-3 w-3 shrink-0 rounded-[2px]" style={{ background: ["#D9534F", "#3B82C4", "#E0A030", "#6A8F5B"][k] }} />
+            {b}
+          </span>
+        ))}
+      </div>
+      <div className="relative min-h-0 flex-1 overflow-hidden">
+        <header className="flex items-center justify-between border-b border-[var(--w-line)] px-5 py-2 text-[11.5px] text-[var(--w-ink-2)]">
+          <span className="font-semibold text-[var(--w-ink)]">Field Notes</span>
+          <span className="flex gap-3">
+            <span>Essays</span>
+            <span>Tools</span>
+            <span>About</span>
+          </span>
+        </header>
+        <article className="px-5 pt-3">
+          <p className="text-[11px] text-[var(--w-ink-3)]">Essay · 6 min read · 27 Nov 2026</p>
+          <h3 className="mt-1 text-[17px] font-semibold leading-[22px] tracking-[-0.01em] text-[var(--w-ink)]">The quiet desk</h3>
+          <div className="mt-2.5 h-[64px] overflow-hidden rounded-[4px]">
+            <Painted paint={paintCover({ style: "dunes", colors: ["#C9D6E2", "#6F8CA8", "#F1D9BC"], seed: 52 })} seed={52} />
+          </div>
+          <div className="mt-2.5 space-y-2 text-[12px] leading-[18px] text-[var(--w-ink-2)]">
+            <p>A tidy screen won&rsquo;t write the chapter for you, but it does stop the little things asking for attention every ninety seconds.</p>
+            <p>I keep three windows open when I write: the draft, the sources, and one browser tab I&rsquo;m allowed to look at. Everything else waits for the break.</p>
+          </div>
+        </article>
+        <span className="pointer-events-none absolute bottom-1 right-[3px] top-1 w-[3px]" aria-hidden>
+          <span className="absolute top-[4%] h-[28%] w-full rounded-[2px] bg-[rgb(30_34_32/0.3)]" />
+        </span>
+      </div>
     </div>
   );
 }

@@ -7,6 +7,7 @@ import { ALL_SCENES, type SceneId } from "@/lib/scenes";
  * Real assets are picked up at build time:
  * - public/icons/<app>.svg|png (logos from svgl.app), plus <app>-on-dark for single-colour dark logos
  * - public/wallpapers/<scene>.avif|webp|jpg (desktop, focus, game, stream, chill, night)
+ * - public/hero-art/<name>.jpg|webp|png (game-1, album-1, stream-frame, webcam) for the app windows
  * Anything missing falls back to the coded placeholders.
  */
 function listDir(dir: string) {
@@ -41,5 +42,11 @@ export default function Page() {
     const f = pick(wallFiles, s.id, ["avif", "webp", "jpg", "png"]);
     if (f) wallpapers[s.id] = `/wallpapers/${f}`;
   }
-  return <Experience icons={icons} wallpapers={wallpapers} />;
+  const artFiles = listDir("hero-art");
+  const art: Record<string, string> = {};
+  for (const name of ["game-1", "album-1", "stream-frame", "webcam"]) {
+    const f = pick(artFiles, name, ["jpg", "jpeg", "webp", "png", "avif"]);
+    if (f) art[name] = `/hero-art/${f}`;
+  }
+  return <Experience icons={icons} wallpapers={wallpapers} art={art} />;
 }

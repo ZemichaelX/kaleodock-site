@@ -58,7 +58,7 @@ export function fps(tick: number) {
 }
 
 export function stream(tick: number) {
-  return { live: 4328 + tick, viewers: 1284 + Math.round(Math.sin(tick / 7) * 9 + noise(tick) * 6) };
+  return { live: 4345 + tick, viewers: 1284 + Math.round(Math.sin(tick / 7) * 9 + noise(tick) * 6) };
 }
 
 /** Last 24 samples of a load series in [0, 1]. */

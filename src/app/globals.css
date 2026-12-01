@@ -677,6 +677,11 @@ button.keycap:hover:not(.is-active) {
   [data-page-tone="dark"] .social-on-light {
     display: none;
   }
+  /* Kai's shadow: near-black on light pages, the accent glow on dark ones. */
+  [data-page-tone="light"] .kai-shadow-dark,
+  [data-page-tone="dark"] .kai-shadow-light {
+    display: none;
+  }
   /* !important: these sit on elements that also carry a display utility. */
   [data-page-tone="light"] .tone-dark,
   [data-page-tone="dark"] .tone-light {

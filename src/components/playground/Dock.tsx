@@ -4,7 +4,8 @@ import { Checkmark16Regular, Edit16Regular, Search24Regular, Subtract12Filled } 
 import { AnimatePresence, motion, useAnimationControls, useMotionValue, useSpring, useTransform, type MotionValue } from "framer-motion";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 import { BuyButton, TrialButton } from "@/components/BuyButton";
-import { useRefraction } from "@/components/glass/refraction";
+import { usePageStill, useRefraction } from "@/components/glass/refraction";
+import { engine } from "@/lib/glass/engine";
 import { FanLockup, FanMark } from "@/components/brand/Fan";
 import { AppIcon, StartGlyph } from "@/components/icons";
 import { SCENE_TRACK, WIDGET_WIDTH, Widget } from "@/components/hero/widgets";
@@ -449,7 +450,16 @@ export function Dock({ scrolled }: { scrolled: boolean }) {
   const solid = style === "solid";
   const strength = style === "prism" ? 44 : style === "frost" ? 24 : 32;
   const blur = style === "frost" ? 7 : scrolled ? 5 : 0;
-  const glass = useRefraction(bar, { radius: 16, bevel: 16, strength, blur, enabled: !solid });
+  // Only while everything is still: no scrolling, no magnification, no editing.
+  // Moving backdrops make Chromium re-run the filter every frame.
+  const still = usePageStill();
+  const [hover, setHover] = useState(false);
+  const glass = useRefraction(bar, { radius: 16, bevel: 16, strength, blur, enabled: !solid && still && !hover && !editing && !drag });
+  // While the dock refracts, hold the wallpaper drift so the backdrop stays static.
+  useEffect(() => {
+    engine.holdDrift(glass.active);
+    return () => engine.holdDrift(false);
+  }, [glass.active]);
 
   // Build the rendered list with a drop gap at the target slot.
   const nodes: ReactNode[] = [];
@@ -502,7 +512,11 @@ export function Dock({ scrolled }: { scrolled: boolean }) {
           layout
           transition={{ layout: reduced ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 30 } }}
           onMouseMove={(e) => pos.set(vertical ? e.clientY : e.clientX)}
-          onMouseLeave={() => pos.set(Infinity)}
+          onMouseEnter={() => setHover(true)}
+          onMouseLeave={() => {
+            pos.set(Infinity);
+            setHover(false);
+          }}
           className={`kdock pointer-events-auto relative flex max-w-full ${glass.active ? "is-refracting" : ""} ${scrolled ? "is-over-page" : ""} ${
             vertical ? `flex-col py-2 ${edge === "left" ? "items-start" : "items-end"}` : "items-end px-2"
           }`}

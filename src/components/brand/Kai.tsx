@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useAnimationControls } from "framer-motion";
+import { motion, useAnimationControls, useInView } from "framer-motion";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useReducedMotion } from "@/lib/state";
 
@@ -91,6 +91,10 @@ export function Kai({ mood, act = "idle", size = 72, className = "" }: { mood: K
   const [shown, setShown] = useState(mood);
   const body = useAnimationControls();
   const prev = useRef(mood);
+  // Loops (bob, blink, looking around) run only while Kai is on screen.
+  const svgRef = useRef<SVGSVGElement>(null);
+  const inView = useInView(svgRef, { margin: "80px" });
+  const idle = !reduced && inView;
 
   // Scene change: squash, swap face and colour, stretch back (0.35s).
   useEffect(() => {
@@ -112,7 +116,7 @@ export function Kai({ mood, act = "idle", size = 72, className = "" }: { mood: K
   // Blink every 4 to 6 seconds.
   const [blink, setBlink] = useState(false);
   useEffect(() => {
-    if (reduced || !BLINKS[shown]) return;
+    if (!idle || !BLINKS[shown]) return;
     let t: number;
     const loop = () => {
       t = window.setTimeout(() => {
@@ -123,21 +127,22 @@ export function Kai({ mood, act = "idle", size = 72, className = "" }: { mood: K
     };
     loop();
     return () => window.clearTimeout(t);
-  }, [reduced, shown]);
+  }, [idle, shown]);
 
   // Reduced motion: no squash, the new mood shows at once.
   const face = reduced ? mood : shown;
   const [top, bottom] = BODY[face];
-  const cheering = act === "cheering" && !reduced;
+  const cheering = act === "cheering" && idle;
   // Idle: breathe and bob 2.5px every 3.2s; cheering hops instead.
-  const lift = reduced ? undefined : cheering ? { y: [0, -9, 0, 0], scaleY: [1, 1.04, 0.94, 1] } : { y: [0, -2.5, 0], scaleY: [1, 1.015, 1] };
-  const liftT = cheering ? { duration: 0.9, repeat: Infinity, repeatDelay: 0.5, ease: "easeOut" as const } : { duration: 3.2, repeat: Infinity, ease: "easeInOut" as const };
-  const shadow = reduced ? undefined : cheering ? { scaleX: [1, 0.7, 1, 1], opacity: [1, 0.55, 1, 1] } : { scaleX: [1, 0.9, 1], opacity: [1, 0.8, 1] };
+  const lift = !idle ? { y: 0, scaleY: 1 } : cheering ? { y: [0, -9, 0, 0], scaleY: [1, 1.04, 0.94, 1] } : { y: [0, -2.5, 0], scaleY: [1, 1.015, 1] };
+  const liftT = !idle ? { duration: reduced ? 0 : 0.3 } : cheering ? { duration: 0.9, repeat: Infinity, repeatDelay: 0.5, ease: "easeOut" as const } : { duration: 3.2, repeat: Infinity, ease: "easeInOut" as const };
+  const shadow = !idle ? { scaleX: 1, opacity: 1 } : cheering ? { scaleX: [1, 0.7, 1, 1], opacity: [1, 0.55, 1, 1] } : { scaleX: [1, 0.9, 1], opacity: [1, 0.8, 1] };
   // Looking around: the face slides left, right, then back.
-  const look = act === "looking" && !reduced ? { x: [0, -5, -5, 5, 5, 0], transition: { duration: 4.2, repeat: Infinity, times: [0, 0.12, 0.38, 0.5, 0.78, 0.9] } } : undefined;
+  const look = act === "looking" && idle ? { x: [0, -5, -5, 5, 5, 0], transition: { duration: 4.2, repeat: Infinity, times: [0, 0.12, 0.38, 0.5, 0.78, 0.9] } } : undefined;
 
   return (
     <svg
+      ref={svgRef}
       width={size}
       height={(size * KAI_BOX.h) / KAI_BOX.w}
       viewBox={`${KAI_BOX.x} ${KAI_BOX.y} ${KAI_BOX.w} ${KAI_BOX.h}`}

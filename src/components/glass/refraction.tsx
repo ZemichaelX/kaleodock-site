@@ -1,17 +1,25 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type RefObject } from "react";
+import { debugFlag } from "@/lib/debugFlags";
 
 /**
- * True refraction of whatever sits behind an element (wallpaper, windows,
- * page content), using an SVG displacement map as a backdrop filter.
+ * True refraction of whatever sits behind the dock (wallpaper, windows, page
+ * content), using an SVG displacement map as a backdrop filter.
  *
  * The map encodes a rounded-rect bevel: near the edge, each pixel samples the
- * backdrop from further inside, like light bent by a thick, curved rim. Three
- * passes at slightly different strengths give a faint RGB split at the edge.
+ * backdrop from further inside, like light bent by a thick, curved rim. The
+ * edge highlight comes from the CSS hairline, not from extra filter passes.
  *
- * Only Chromium renders SVG filters in backdrop-filter, so other browsers get
- * the CSS blur fallback from the caller's class.
+ * Backdrop SVG filters are expensive in Chromium, so this is guarded:
+ * - one displacement pass, applied to the dock's own box only;
+ * - the caller turns it off while the page scrolls or the dock animates;
+ * - a frame-time probe after it first turns on: if the first 30 frames
+ *   average over 20ms (or one frame takes over 250ms), it stays off for the
+ *   rest of the session and the CSS blur glass is used instead;
+ * - ?norefract=1 (or ?safe=1) turns it off.
+ * Only Chromium renders SVG filters in backdrop-filter; other browsers always
+ * get the CSS blur.
  */
 
 let supported: boolean | null = null;
@@ -22,8 +30,106 @@ function detect(): boolean {
   const brands = nav.userAgentData?.brands?.map((b) => b.brand).join(" ") ?? "";
   // userAgentData is missing on insecure pages, so fall back to the UA string.
   const chromium = /Chromium|Google Chrome|Microsoft Edge/.test(brands) || /\b(Chrome|Chromium|Edg)\//.test(navigator.userAgent);
-  supported = chromium && CSS.supports("backdrop-filter", "url(#x)");
+  supported = chromium && CSS.supports("backdrop-filter", "url(#x)") && !debugFlag("norefract");
   return supported;
+}
+
+/* ---------- Frame-time probe ---------- */
+
+const SLOW_KEY = "kd-refract-slow";
+let slow: boolean | null = null;
+let probing = false;
+const slowListeners = new Set<() => void>();
+
+function isSlow() {
+  if (slow === null) {
+    try {
+      slow = sessionStorage.getItem(SLOW_KEY) === "1";
+    } catch {
+      slow = false;
+    }
+  }
+  return slow;
+}
+
+function markSlow(reason: string) {
+  slow = true;
+  try {
+    sessionStorage.setItem(SLOW_KEY, "1");
+  } catch {
+    // storage blocked: still off for this page view
+  }
+  console.info(`[kaleo] dock refraction off for this session (${reason})`);
+  slowListeners.forEach((fn) => fn());
+}
+
+/** Measures 30 frames once refraction is on, after the page settles. */
+function probe() {
+  if (probing || isSlow()) return;
+  probing = true;
+  window.setTimeout(() => {
+    const times: number[] = [];
+    let last = performance.now();
+    const step = (t: number) => {
+      const dt = t - last;
+      last = t;
+      if (document.hidden) {
+        // A hidden tab doesn't paint: start over when it comes back.
+        probing = false;
+        return;
+      }
+      if (times.length && dt > 250) return markSlow(`one frame took ${Math.round(dt)}ms`);
+      times.push(dt);
+      if (times.length <= 30) requestAnimationFrame(step);
+      else {
+        const avg = times.slice(1).reduce((a, b) => a + b, 0) / (times.length - 1);
+        if (avg > 20) markSlow(`frames averaged ${avg.toFixed(1)}ms`);
+      }
+    };
+    requestAnimationFrame((t) => {
+      last = t;
+      requestAnimationFrame(step);
+    });
+  }, 1200);
+}
+
+function useSlow() {
+  return useSyncExternalStore(
+    (cb) => {
+      slowListeners.add(cb);
+      return () => slowListeners.delete(cb);
+    },
+    isSlow,
+    () => false,
+  );
+}
+
+/** False while the page scrolls (and briefly after), so a filter can step aside. */
+export function usePageStill(delay = 220) {
+  const [still, setStill] = useState(true);
+  useEffect(() => {
+    let t: number | undefined;
+    let moving = false;
+    const onScroll = () => {
+      if (!moving) {
+        moving = true;
+        setStill(false);
+      }
+      window.clearTimeout(t);
+      t = window.setTimeout(() => {
+        moving = false;
+        setStill(true);
+      }, delay);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("wheel", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("wheel", onScroll);
+      window.clearTimeout(t);
+    };
+  }, [delay]);
+  return still;
 }
 
 export function useRefractionSupported() {
@@ -86,7 +192,8 @@ type Opts = { radius: number; bevel?: number; strength?: number; blur?: number; 
  * The map is rebuilt when the size changes noticeably; in between it stretches.
  */
 export function useRefraction(ref: RefObject<HTMLElement | null>, { radius, bevel = 18, strength = 28, blur = 0, enabled = true }: Opts) {
-  const ok = useRefractionSupported() && enabled;
+  const tooSlow = useSlow();
+  const ok = useRefractionSupported() && enabled && !tooSlow;
   const id = `kd-refract-${useId().replace(/:/g, "")}`;
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [map, setMap] = useState("");
@@ -121,20 +228,18 @@ export function useRefraction(ref: RefObject<HTMLElement | null>, { radius, beve
   }, [ok, ref, radius, bevel]);
 
   const active = ok && !!map && size.w > 0;
+  // Start the frame-time probe the first time the filter is really on.
+  useEffect(() => {
+    if (active) probe();
+  }, [active]);
   const filter = active ? (
     <svg width="0" height="0" className="pointer-events-none absolute" aria-hidden focusable="false">
       <filter id={id} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
         <feImage href={map} x="0" y="0" width={size.w} height={size.h} preserveAspectRatio="none" result="map" />
         {blur > 0 && <feGaussianBlur in="SourceGraphic" stdDeviation={blur} result="soft" />}
-        <feDisplacementMap in={blur > 0 ? "soft" : "SourceGraphic"} in2="map" scale={strength} xChannelSelector="R" yChannelSelector="G" result="dr" />
-        <feColorMatrix in="dr" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r" />
-        <feDisplacementMap in={blur > 0 ? "soft" : "SourceGraphic"} in2="map" scale={strength * 0.93} xChannelSelector="R" yChannelSelector="G" result="dg" />
-        <feColorMatrix in="dg" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g" />
-        <feDisplacementMap in={blur > 0 ? "soft" : "SourceGraphic"} in2="map" scale={strength * 0.86} xChannelSelector="R" yChannelSelector="G" result="db" />
-        <feColorMatrix in="db" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b" />
-        <feBlend in="r" in2="g" mode="screen" result="rg" />
-        <feBlend in="rg" in2="b" mode="screen" result="rgb" />
-        <feColorMatrix in="rgb" type="saturate" values="1.2" />
+        {/* One pass: no RGB split, which tripled the cost. */}
+        <feDisplacementMap in={blur > 0 ? "soft" : "SourceGraphic"} in2="map" scale={strength} xChannelSelector="R" yChannelSelector="G" result="bent" />
+        <feColorMatrix in="bent" type="saturate" values="1.15" />
       </filter>
     </svg>
   ) : null;

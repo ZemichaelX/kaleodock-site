@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, type CSSProperties } from "react";
+import { debugFlag } from "@/lib/debugFlags";
 
 /**
  * Painted artwork for the hero's app windows: a game banner, an in-game
@@ -506,27 +507,41 @@ export function Painted({ paint, seed = 1, className = "", style, label }: { pai
   useEffect(() => {
     const c = ref.current;
     if (!c) return;
+    // ?noart=1: no painting, just a flat tone where the picture would be.
+    if (debugFlag("noart")) {
+      c.style.background = "rgb(128 128 128 / 0.25)";
+      return;
+    }
     let last = "";
     const draw = () => {
       const w = c.clientWidth;
       const h = c.clientHeight;
       if (!w || !h) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const key = `${Math.round(w * dpr)}x${Math.round(h * dpr)}`;
+      // At most 1.5x and about one megapixel per painting, whatever the screen.
+      const scale = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(1e6 / (w * h)));
+      const key = `${Math.round(w * scale)}x${Math.round(h * scale)}`;
       if (key === last) return;
       last = key;
-      c.width = Math.round(w * dpr);
-      c.height = Math.round(h * dpr);
+      c.width = Math.round(w * scale);
+      c.height = Math.round(h * scale);
       const ctx = c.getContext("2d", { willReadFrequently: true });
       if (!ctx) return;
       painter.current(ctx, c.width, c.height, rng(seed));
     };
     draw();
-    // Repaint after resizes settle; scaling by CSS transforms doesn't trigger this.
+    // Repaint only after a resize settles, and only if the size changed by more
+    // than a quarter (CSS transforms, like the hero's scroll scale, don't count).
     let t: number | undefined;
+    let painted = { w: c.clientWidth, h: c.clientHeight };
     const ro = new ResizeObserver(() => {
       window.clearTimeout(t);
-      t = window.setTimeout(draw, 150);
+      t = window.setTimeout(() => {
+        const w = c.clientWidth;
+        const h = c.clientHeight;
+        if (painted.w && Math.abs(w - painted.w) / painted.w < 0.25 && Math.abs(h - painted.h) / painted.h < 0.25) return;
+        painted = { w, h };
+        draw();
+      }, 250);
     });
     ro.observe(c);
     return () => {

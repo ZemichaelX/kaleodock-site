@@ -119,6 +119,14 @@ class Engine {
     this.kick(300);
   }
 
+  /** The dock's refraction holds the drift so the backdrop behind it is static. */
+  private driftHeld = false;
+  holdDrift(on: boolean) {
+    if (this.driftHeld === on) return;
+    this.driftHeld = on;
+    if (!on) this.kick(100);
+  }
+
   setReduced(r: boolean) {
     this.reduced = r;
     this.kick(300);
@@ -335,7 +343,7 @@ class Engine {
     this.raf = 0;
     const active = now < this.kickUntil;
     const transitioning = this.mix < 1;
-    const drifting = !this.reduced && this.mode === "webgl" && this.deskVisible && !document.hidden;
+    const drifting = !this.reduced && !this.driftHeld && this.mode === "webgl" && this.deskVisible && !document.hidden;
 
     if (transitioning) {
       const t = Math.min((now - this.mixStart) / this.mixDur, 1);

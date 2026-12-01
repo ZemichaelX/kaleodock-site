@@ -2,7 +2,7 @@
 
 import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import { ArrowDownload16Filled, CalendarClock16Filled } from "@fluentui/react-icons";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useInView } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { AlbumArt, ProgressBar, Ring, Waveform, useMusic, usePomodoro } from "@/components/hero/widgets";
 import { fps } from "@/lib/live";
@@ -118,18 +118,21 @@ export function IslandSection() {
   const [i, setI] = useState(0);
   const pausedUntil = useRef(0);
 
+  // Cycle the moments only while the section is on screen and the tab is visible.
+  const sectionRef = useRef<HTMLElement>(null);
+  const inView = useInView(sectionRef, { margin: "100px" });
   useEffect(() => {
-    if (reduced) return;
+    if (reduced || !inView) return;
     const t = window.setInterval(() => {
-      if (Date.now() < pausedUntil.current) return;
+      if (document.hidden || Date.now() < pausedUntil.current) return;
       setI((n) => (n + 1) % STATES.length);
     }, 2800);
     return () => window.clearInterval(t);
-  }, [reduced]);
+  }, [reduced, inView]);
 
   const s = STATES[i];
   return (
-    <section id="island" className={SECTION}>
+    <section id="island" ref={sectionRef} className={SECTION}>
       <SectionHeader
         title="One Island, many moments."
         sub={<>The Island floats at the top of your screen and changes shape for what&rsquo;s happening now: a song, a timer, a download, your next meeting, charging, your frame rate.</>}

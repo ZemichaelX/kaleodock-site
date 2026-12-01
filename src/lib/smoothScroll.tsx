@@ -3,6 +3,7 @@
 import { cancelFrame, frame, type FrameData } from "framer-motion";
 import Lenis from "lenis";
 import { useEffect } from "react";
+import { debugFlag } from "./debugFlags";
 import { useReducedMotion } from "./state";
 
 /**
@@ -17,7 +18,7 @@ let locked = false;
 export function SmoothScroll() {
   const reduced = useReducedMotion();
   useEffect(() => {
-    if (reduced || window.matchMedia("(hover: none)").matches) return;
+    if (reduced || window.matchMedia("(hover: none)").matches || debugFlag("nolenis")) return;
     const l = new Lenis({
       autoRaf: false,
       lerp: 0.12,

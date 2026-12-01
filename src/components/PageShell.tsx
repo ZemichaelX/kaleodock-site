@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { KaleoMark } from "@/components/icons";
+import { FanLockup } from "@/components/brand/Fan";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SCENE_BY_ID } from "@/lib/scenes";
 
@@ -24,9 +24,8 @@ export function PageShell({ children }: { children: ReactNode }) {
   return (
     <div className="experience flex min-h-screen flex-col bg-[var(--page)] text-[var(--page-ink)]" data-ink="dark" data-page-tone="light" style={vars}>
       <header className="px-4 pt-6 md:px-[max(24px,4vw)]">
-        <Link href="/" className="inline-flex items-center gap-2.5 rounded-[12px] py-1 pr-3 text-[15px] font-semibold">
-          <KaleoMark size={26} />
-          Kaleo Dock
+        <Link href="/" aria-label="Kaleo Dock home" className="inline-flex rounded-[12px] py-1 pr-3">
+          <FanLockup fontSize={23} tone="light" intro />
         </Link>
       </header>
       <main className="flex-1 px-4 pb-16 pt-10 md:px-[max(24px,4vw)] md:pt-16">{children}</main>

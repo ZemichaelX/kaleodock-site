@@ -18,37 +18,6 @@ import { useId } from "react";
 import type { AppId } from "@/lib/scenes";
 import { useScene } from "@/lib/state";
 
-/** Kaleo mark: three overlapping lenses, like a kaleidoscope turn. */
-export function KaleoMark({ size = 24, className }: { size?: number; className?: string }) {
-  const id = useId();
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32" className={className} aria-hidden>
-      <defs>
-        <linearGradient id={`${id}-a`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="var(--accent)" stopOpacity="0.95" />
-          <stop offset="1" stopColor="var(--accent)" stopOpacity="0.55" />
-        </linearGradient>
-      </defs>
-      {[0, 60, 120].map((r) => (
-        <ellipse
-          key={r}
-          cx="16"
-          cy="16"
-          rx="6.2"
-          ry="13"
-          transform={`rotate(${r} 16 16)`}
-          fill={`url(#${id}-a)`}
-          fillOpacity="0.5"
-          stroke="var(--accent)"
-          strokeOpacity="0.9"
-          strokeWidth="1.1"
-        />
-      ))}
-      <circle cx="16" cy="16" r="2.4" fill="#FBF8F2" />
-    </svg>
-  );
-}
-
 /** Start: four rounded panes in the scene accent. */
 export function StartGlyph({ size = 26 }: { size?: number }) {
   const id = useId();

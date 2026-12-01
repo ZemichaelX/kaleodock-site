@@ -5,7 +5,8 @@ import { AnimatePresence, motion, useAnimationControls, useMotionValue, useSprin
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 import { BuyButton, TrialButton } from "@/components/BuyButton";
 import { useRefraction } from "@/components/glass/refraction";
-import { AppIcon, KaleoMark, StartGlyph } from "@/components/icons";
+import { FanLockup, FanMark } from "@/components/brand/Fan";
+import { AppIcon, StartGlyph } from "@/components/icons";
 import { SCENE_TRACK, WIDGET_WIDTH, Widget } from "@/components/hero/widgets";
 import { WidgetTile } from "@/components/widgets/Widgets";
 import { DOCK_SIZES, dock, layoutOf, loadSetup, useSetup, type DockItem, type Edge } from "@/lib/dockSetup";
@@ -295,10 +296,11 @@ const SITE = [
 ];
 
 function SiteGroup() {
+  const { ink } = useScene();
   return (
     <nav aria-label="Site" className="site-group -mb-[2px] flex h-10 shrink-0 items-center gap-0.5 self-end rounded-[12px] px-1">
-      <a href="#top" aria-label="Kaleo Dock, back to top" className="grid h-8 w-8 place-items-center rounded-[8px] hover:bg-[var(--chip)]">
-        <KaleoMark size={20} />
+      <a href="#top" aria-label="Kaleo Dock, back to top" className="flex h-8 items-center rounded-[8px] px-2 hover:bg-[var(--chip)]">
+        <FanLockup fontSize={15} tone={ink === "dark" ? "light" : "dark"} intro />
       </a>
       {SITE.map((s) => (
         <a key={s.href} href={s.href} className="rounded-[8px] px-2 py-1.5 text-[12.5px] font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--chip)]">
@@ -311,6 +313,7 @@ function SiteGroup() {
 
 function SiteMenu({ edge }: { edge: Edge }) {
   const [open, setOpen] = useState(false);
+  const { ink } = useScene();
   const place =
     edge === "bottom" ? "bottom-[calc(100%+12px)] left-1/2 -translate-x-1/2" : edge === "left" ? "left-[calc(100%+12px)] bottom-0" : "right-[calc(100%+12px)] bottom-0";
   return (
@@ -322,7 +325,7 @@ function SiteMenu({ edge }: { edge: Edge }) {
         onClick={() => setOpen((o) => !o)}
         className="site-group grid h-10 w-10 place-items-center rounded-[12px]"
       >
-        <KaleoMark size={22} />
+        <FanMark size={24} tone={ink === "dark" ? "light" : "dark"} intro />
       </button>
       <AnimatePresence>
         {open && (

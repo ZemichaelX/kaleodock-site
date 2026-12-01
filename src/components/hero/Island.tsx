@@ -5,7 +5,7 @@ import { CalendarLtr16Regular, WeatherMoon24Filled } from "@fluentui/react-icons
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useGlass } from "@/components/glass";
 import { BuyButton, TrialButton } from "@/components/BuyButton";
-import { KaleoMark } from "@/components/icons";
+import { FanMark } from "@/components/brand/Fan";
 import { engine } from "@/lib/glass/engine";
 import { fmtHms, fps, stream } from "@/lib/live";
 import { SCENES, type SceneId } from "@/lib/scenes";
@@ -182,7 +182,7 @@ export function Island({
   onPillClick?: () => void;
   onHeight?: (h: number) => void;
 }) {
-  const { scene, reduced, demo } = useScene();
+  const { scene, reduced, demo, ink } = useScene();
   const ref = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   // Size corrections right after hydration snap instead of animating.
@@ -265,7 +265,7 @@ export function Island({
         <div className="island-text px-5 pb-5 pt-4 md:px-8 md:pb-7 md:pt-5">
           <div className="flex items-center justify-between gap-3 text-[13px]">
             <span className="flex items-center gap-2 whitespace-nowrap">
-              <KaleoMark size={20} />
+              <FanMark size={18} tone={ink === "dark" ? "light" : "dark"} />
               <span className="font-semibold text-[var(--ink)]">Kaleo Dock</span>
               <span className="text-[var(--ink-3)]">now</span>
             </span>

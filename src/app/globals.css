@@ -677,6 +677,11 @@ button.keycap:hover:not(.is-active) {
   [data-page-tone="dark"] .social-on-light {
     display: none;
   }
+  /* !important: these sit on elements that also carry a display utility. */
+  [data-page-tone="light"] .tone-dark,
+  [data-page-tone="dark"] .tone-light {
+    display: none !important;
+  }
 
   .compare-range {
     -webkit-appearance: none;

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { KaleoMark } from "@/components/icons";
+import { FanLockup } from "@/components/brand/Fan";
 
 const PRODUCT = [
   { href: "/#scenes", label: "Scenes" },
@@ -30,9 +30,10 @@ export function SiteFooter({ className = "" }: { className?: string }) {
     <footer className={`site-footer text-[var(--page-ink)] ${className}`}>
       <div className="grid gap-10 md:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
         <div>
-          <Link href="/" className="inline-flex items-center gap-2.5 text-[17px] font-semibold">
-            <KaleoMark size={28} />
-            Kaleo Dock
+          <Link href="/" aria-label="Kaleo Dock home" className="inline-flex">
+            {/* The page can be light or dark (it follows the Scene): one lockup for each. */}
+            <FanLockup fontSize={23} tone="light" className="tone-light" />
+            <FanLockup fontSize={23} tone="dark" className="tone-dark" />
           </Link>
           <p className="mt-3 max-w-[24em] text-[14.5px] leading-[22px] text-[var(--page-ink-2)]">
             Windows finally feels like yours. For Windows 10 and 11. Sold through Paddle.

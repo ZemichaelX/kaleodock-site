@@ -6,7 +6,21 @@ import Link from "next/link";
 import { useId, useState } from "react";
 import { BuyButton, CheckoutNote, TrialButton } from "@/components/BuyButton";
 import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
+import { KAI_BOX, KAI_FOOT, Kai } from "@/components/brand/Kai";
+import { moodOf } from "@/components/brand/SceneKai";
 import { useScene } from "@/lib/state";
+
+/** Kai on the FAQ's "still stuck" line, in the current Scene's mood. */
+function StuckKai() {
+  const { scene } = useScene();
+  const size = 48;
+  const h = (size * KAI_BOX.h) / KAI_BOX.w;
+  return (
+    <span className="shrink-0" style={{ marginBottom: -h * KAI_FOOT }}>
+      <Kai mood={moodOf(scene.id)} size={size} />
+    </span>
+  );
+}
 
 const INCLUDED = [
   "7-day free trial with every feature",
@@ -152,12 +166,16 @@ export function FaqSection() {
       <div className="grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-16">
         <div className="lg:sticky lg:top-24 lg:self-start">
           <SectionHeader className="!mb-0" title="Questions" sub="Short answers about buying, using and trusting Kaleo Dock." />
-          <p className="mt-6 text-[15px] text-[var(--page-ink-2)]">
-            Still stuck?{" "}
-            <a href="mailto:hello@kaleodock.com" className="font-semibold text-[var(--page-ink)] underline decoration-[var(--page-line)] underline-offset-4 hover:decoration-[var(--page-ink)]">
-              hello@kaleodock.com
-            </a>
-          </p>
+          {/* Kai stands on the rule under the line, his shadow on it. */}
+          <div className="mt-6 flex items-end gap-3 border-b border-[var(--page-line)]">
+            <StuckKai />
+            <p className="pb-2.5 text-[15px] text-[var(--page-ink-2)]">
+              Still stuck?{" "}
+              <a href="mailto:hello@kaleodock.com" className="font-semibold text-[var(--page-ink)] underline decoration-[var(--page-line)] underline-offset-4 hover:decoration-[var(--page-ink)]">
+                hello@kaleodock.com
+              </a>
+            </p>
+          </div>
         </div>
         <div className="space-y-10">
           {GROUPS.map((g) => (

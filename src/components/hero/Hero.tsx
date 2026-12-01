@@ -11,6 +11,7 @@ import { DesktopWidgets } from "@/components/playground/Layers";
 import { DOCK_SIZES, useSetup } from "@/lib/dockSetup";
 import { useEdit, zones } from "@/lib/editMode";
 import { scrollToY } from "@/lib/smoothScroll";
+import { ScenesWithKai } from "@/components/brand/SceneKai";
 import { Island } from "./Island";
 import { DesktopIcons } from "./desktopApps";
 import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
@@ -133,11 +134,11 @@ export function ScenesStatic() {
   return (
     <section id="scenes" className={SECTION}>
       <SectionHeader title={sceneIntro.title} sub={sceneIntro.body} />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <ScenesWithKai gridClass="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {SCENES.map((s, i) => (
           <SceneCard key={s.id} s={s} i={i} />
         ))}
-      </div>
+      </ScenesWithKai>
     </section>
   );
 }
@@ -169,7 +170,8 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   const zTop = useRef(10);
 
   const { scrollYProgress } = useScroll({ target: wrap, offset: ["start start", "end end"] });
-  const target = Math.min(0.58, Math.max(0.4, (vh - DOCK_RESERVE - 300) / vh));
+  // Room under the shrunk desktop: heading, subtext, Kai standing on the cards, the cards.
+  const target = Math.min(0.56, Math.max(0.38, (vh - DOCK_RESERVE - 364) / vh));
   const topGap = Math.max(20, vh * 0.035);
   const scale = useTransform(scrollYProgress, [0, 0.7], [1, target]);
   const y = useTransform(scrollYProgress, [0, 0.7], [0, topGap]);
@@ -274,11 +276,11 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
               <h2 className="font-display text-[clamp(30px,2.8vw,48px)] font-medium leading-[1.04] tracking-[-0.02em] text-[var(--page-ink)]">{sceneIntro.title}</h2>
               <p className="mt-3 max-w-[56ch] text-[15px] leading-[23px] text-[var(--page-ink-2)]">{sceneIntro.body}</p>
             </div>
-            <div className="mt-[clamp(16px,3vh,40px)] grid min-h-0 flex-1 grid-cols-5 gap-3 pb-1">
+            <ScenesWithKai className="mt-[clamp(0px,1vh,16px)] flex min-h-0 flex-1 flex-col" gridClass="grid min-h-0 flex-1 grid-cols-5 gap-3 pb-1" progress={scrollYProgress}>
               {SCENES.map((s, i) => (
                 <SceneCard key={s.id} s={s} i={i} progress={scrollYProgress} />
               ))}
-            </div>
+            </ScenesWithKai>
           </div>
         </motion.div>
       </div>

@@ -31,7 +31,8 @@ import {
   Delete24Filled,
 } from "@fluentui/react-icons";
 import { useId, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
-import { AppIcon, KaleoMark } from "@/components/icons";
+import { FanAppIcon } from "@/components/brand/Fan";
+import { AppIcon } from "@/components/icons";
 
 type Glyph = ComponentType<SVGProps<SVGSVGElement> & { primaryFill?: string }>;
 
@@ -247,11 +248,7 @@ const ICONS: { label: string; icon: ReactNode }[] = [
   { label: "Documents", icon: <GradientIcon {...FOLDER} size={36} /> },
   {
     label: "Kaleo Dock",
-    icon: (
-      <span className="grid h-9 w-9 place-items-center rounded-[8px] bg-[rgb(250_247_240/0.9)]">
-        <KaleoMark size={26} />
-      </span>
-    ),
+    icon: <FanAppIcon size={36} />,
   },
 ];
 

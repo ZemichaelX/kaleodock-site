@@ -1,5 +1,6 @@
 "use client";
 
+import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import { ArrowDownload16Filled, CalendarClock16Filled } from "@fluentui/react-icons";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
@@ -128,14 +129,13 @@ export function IslandSection() {
 
   const s = STATES[i];
   return (
-    <section id="island" className="scroll-mt-6 px-4 pb-20 pt-10 md:px-[max(24px,4vw)] md:pb-24 md:pt-12">
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-16">
-        <div>
-          <h2 className="font-display text-[34px] font-medium leading-[1.05] tracking-[-0.025em] text-[var(--page-ink)] md:text-[48px]">One Island, many moments.</h2>
-          <p className="mt-4 max-w-[30em] text-[16px] leading-[25px] text-[var(--page-ink-2)]">
-            The Island floats at the top of your screen and changes shape for what&rsquo;s happening now: a song, a timer, a download, your next meeting, charging, your frame rate.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Island moments">
+    <section id="island" className={SECTION}>
+      <SectionHeader
+        title="One Island, many moments."
+        sub={<>The Island floats at the top of your screen and changes shape for what&rsquo;s happening now: a song, a timer, a download, your next meeting, charging, your frame rate.</>}
+      />
+      <div className="flex flex-col gap-4">
+          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Island moments">
             {STATES.map((x, n) => (
               <button
                 key={x.id}
@@ -154,7 +154,6 @@ export function IslandSection() {
               </button>
             ))}
           </div>
-        </div>
 
         {/* Cropped tight around the Island, shown larger than life on desktop. */}
         <div className="relative h-[180px] overflow-hidden rounded-[16px] md:h-[200px]" style={{ background: wallpaperCss(scene) }}>

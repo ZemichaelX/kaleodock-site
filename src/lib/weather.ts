@@ -90,7 +90,14 @@ async function load() {
   }
 }
 
-/** Weather for Addis Ababa. Fetches once per page view, on first use. */
+/** Try again after a failed request. */
+export function retryWeather() {
+  if (state.status !== "error") return;
+  state = { status: "idle", data: null };
+  load();
+}
+
+/** Weather for the default city. Fetches once per page view, on first use. */
 export function useWeather(): State {
   const s = useSyncExternalStore(
     (cb) => {

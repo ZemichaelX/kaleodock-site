@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { WeatherMoon24Filled } from "@fluentui/react-icons";
+import { CalendarLtr16Regular, WeatherMoon24Filled } from "@fluentui/react-icons";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useGlass } from "@/components/glass";
 import { BuyButton, TrialButton } from "@/components/BuyButton";
@@ -9,8 +9,8 @@ import { KaleoMark } from "@/components/icons";
 import { engine } from "@/lib/glass/engine";
 import { fmtHms, fps, stream } from "@/lib/live";
 import { SCENES, type SceneId } from "@/lib/scenes";
-import { useScene, useTick } from "@/lib/state";
-import { AlbumArt, Ring, Waveform, useMusic, usePomodoro } from "./widgets";
+import { useNow, useScene, useTick } from "@/lib/state";
+import { AlbumArt, Ring, Waveform, nextEvent, useMusic, usePomodoro } from "./widgets";
 
 const spring = { type: "spring" as const, stiffness: 230, damping: 28, mass: 0.9 };
 
@@ -39,6 +39,25 @@ function IslandFocus({ compact }: { compact: boolean }) {
   );
 }
 
+/** Your desktop: the next thing on today's (sample) calendar. */
+function IslandNext({ compact }: { compact: boolean }) {
+  const now = useNow();
+  const e = now ? nextEvent(now) : null;
+  return (
+    <span className="flex items-center gap-2.5 whitespace-nowrap">
+      <CalendarLtr16Regular style={{ width: 16, height: 16, color: "var(--accent)" }} />
+      <span className={STRONG}>{e?.title ?? "Standup"}</span>
+      <span className={SOFT}>{e?.when ?? ""}</span>
+      {!compact && e?.place && (
+        <>
+          <Sep />
+          <span className={SOFT}>{e.place}</span>
+        </>
+      )}
+    </span>
+  );
+}
+
 function IslandMusic({ compact }: { compact: boolean }) {
   const m = useMusic();
   return (
@@ -57,6 +76,8 @@ export function IslandLive({ scene, compact = false }: { scene: SceneId; compact
   const strong = "font-semibold text-[var(--ink)] tabular-nums";
   const soft = "text-[var(--ink-2)] tabular-nums";
   switch (scene) {
+    case "desktop":
+      return <IslandNext compact={compact} />;
     case "focus":
       return <IslandFocus compact={compact} />;
     case "chill":
@@ -122,7 +143,17 @@ function Keycap({ children, active, onClick, title }: { children: React.ReactNod
 export function SceneKeys({ className = "" }: { className?: string }) {
   const { scene, setScene, demo } = useScene();
   return (
-    <div className={`flex items-center gap-1.5 text-[12.5px] text-[var(--ink-2)] ${className}`}>
+    <div className={`flex flex-wrap items-center gap-1.5 text-[12.5px] text-[var(--ink-2)] ${className}`}>
+      <button
+        type="button"
+        onClick={() => setScene("desktop")}
+        aria-pressed={scene.id === "desktop"}
+        title="Your desktop (Alt + 0)"
+        className={`keycap h-[26px] rounded-[8px] px-2 text-[12px] font-semibold ${scene.id === "desktop" ? "is-active" : ""}`}
+      >
+        Desktop
+      </button>
+      <span className="mx-1 h-4 w-px bg-[var(--ink-4)]" aria-hidden />
       {!demo && <span className="mr-0.5">Press</span>}
       {!demo && (
         <>

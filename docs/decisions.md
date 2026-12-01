@@ -8,6 +8,8 @@
 - License: one license covers 3 PCs. Lifetime includes all future updates, major versions too.
 - Support email: hello@kaleodock.com. Socials: @kaleodock on X, Instagram and TikTok.
 - Seller: Zemichael Muluken Belay (individual, Addis Ababa, Ethiopia). Paddle is Merchant of Record. Governing law: Ethiopia.
+- 2026-12-01: on the site and in legal pages the seller is named "Kaleo Dock". No personal name or city anywhere public. Governing law stays Ethiopia.
+- Planned (not built yet): setup codes. The site's "Build your dock" playground makes a short code for a dock setup; the Windows app will import the same code. Until the app ships it, the site says "coming to the app".
 - License key emails are sent with Resend. The license check sends only the license key and an anonymous device ID.
 - Records: Paddle keeps transaction records; we keep license records while the license is active.
 - Refunds after 14 days: case by case, at our discretion.

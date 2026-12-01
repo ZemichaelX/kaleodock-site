@@ -11,8 +11,9 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { edit } from "./editMode";
 import { engine, type GlassMode } from "./glass/engine";
-import { SCENES, SCENE_BY_ID, inkFor, type GlassStyle, type Scene, type SceneId } from "./scenes";
+import { ALL_SCENES, SCENES, SCENE_BY_ID, inkFor, type GlassStyle, type Scene, type SceneId } from "./scenes";
 
 type Ctx = {
   scene: Scene;
@@ -66,7 +67,8 @@ export function SceneProvider({
   icons: Record<string, string>;
   wallpapers: Partial<Record<SceneId, string>>;
 }) {
-  const [sceneId, setSceneId] = useState<SceneId>("focus");
+  // "Your desktop" is the default hero state.
+  const [sceneId, setSceneId] = useState<SceneId>("desktop");
   const [style, setStyleState] = useState<GlassStyle>("clear");
   const mode = useSyncExternalStore(
     (cb) => engine.subscribe(cb),
@@ -109,10 +111,11 @@ export function SceneProvider({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!e.altKey || e.ctrlKey || e.metaKey) return;
-      const m = /^(?:Digit|Numpad)([1-5])$/.exec(e.code);
+      const m = /^(?:Digit|Numpad)([0-5])$/.exec(e.code);
       if (!m) return;
       e.preventDefault();
-      setScene(SCENES[Number(m[1]) - 1].id);
+      // Alt + 1 to 5 are the Scenes; Alt + 0 goes back to your desktop.
+      setScene(m[1] === "0" ? "desktop" : SCENES[Number(m[1]) - 1].id);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -122,11 +125,11 @@ export function SceneProvider({
   useEffect(() => {
     if (!demo) return;
     const t = window.setInterval(() => {
-      if (document.hidden || window.scrollY > window.innerHeight * 0.8) return;
+      if (document.hidden || window.scrollY > window.innerHeight * 0.8 || edit.get().editing) return;
       if (Date.now() - lastUserPick.current < 12000) return;
       setSceneId((cur) => {
-        const i = SCENES.findIndex((s) => s.id === cur);
-        const next = SCENES[(i + 1) % SCENES.length].id;
+        const i = ALL_SCENES.findIndex((s) => s.id === cur);
+        const next = ALL_SCENES[(i + 1) % ALL_SCENES.length].id;
         engine.setScene(next);
         return next;
       });

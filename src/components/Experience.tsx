@@ -1,7 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
-import { Dock } from "@/components/hero/Dock";
+import { Dock } from "@/components/playground/Dock";
+import { EditTray } from "@/components/playground/EditTray";
+import { DragLayer } from "@/components/playground/Layers";
+import { SmoothScroll } from "@/lib/smoothScroll";
 import { Hero, ScenesStatic } from "@/components/hero/Hero";
 import { BeforeAfter } from "@/components/sections/BeforeAfter";
 import { IslandSection } from "@/components/sections/IslandSection";
@@ -73,6 +76,9 @@ function Shell() {
       </main>
       <SiteFooter className="border-t border-[var(--page-line)] px-4 pb-28 pt-12 md:px-[max(24px,4vw)] md:pb-32" />
       <Dock scrolled={scrolled} />
+      <EditTray />
+      <DragLayer />
+      <SmoothScroll />
     </div>
   );
 }

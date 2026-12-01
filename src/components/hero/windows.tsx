@@ -24,6 +24,8 @@ import { music } from "@/lib/widgetState";
 import type { WindowSpec } from "@/lib/scenes";
 import { useScene, useTick } from "@/lib/state";
 import { AlbumArt, Waveform, useMusic } from "./widgets";
+import { BrowserApp, BrowserTabIcon, ExplorerApp, GradientIcon, TabBar } from "./desktopApps";
+import { Folder24Filled } from "@fluentui/react-icons";
 
 type Theme = "light" | "dark" | "sepia";
 
@@ -35,6 +37,8 @@ const THEME: Record<WindowSpec["id"], Theme> = {
   chat: "dark",
   player: "dark",
   reader: "sepia",
+  explorer: "light",
+  browser: "light",
 };
 
 export function AppWindow({
@@ -78,6 +82,14 @@ export function AppWindow({
       animate={{ opacity: 1, y: 0, scale: 1, transition: { duration: reduced ? 0.15 : 0.45, delay: reduced ? 0 : 0.14, ease: [0.2, 0.8, 0.2, 1] } }}
       exit={{ opacity: 0, y: reduced ? 0 : 10, scale: reduced ? 1 : 0.98, transition: { duration: 0.22 } }}
     >
+      {spec.id === "explorer" || spec.id === "browser" ? (
+        <TabBar
+          draggable={draggable}
+          onPointerDown={(e) => draggable && controls.start(e)}
+          title={spec.id === "explorer" ? "Documents" : "The quiet desk"}
+          icon={spec.id === "explorer" ? <GradientIcon icon={Folder24Filled} from="#FFD97A" to="#F0A92A" size={16} /> : <BrowserTabIcon />}
+        />
+      ) : (
       <header
         className={`flex h-9 shrink-0 items-center gap-2 pl-3 ${draggable ? "cursor-grab active:cursor-grabbing" : ""}`}
         onPointerDown={(e) => draggable && controls.start(e)}
@@ -93,6 +105,7 @@ export function AppWindow({
           ))}
         </span>
       </header>
+      )}
       <div className="relative min-h-0 flex-1">{children}</div>
     </motion.section>
   );
@@ -522,5 +535,9 @@ export function WindowContent({ id }: { id: WindowSpec["id"] }) {
       return <PlayerApp />;
     case "reader":
       return <ReaderApp />;
+    case "explorer":
+      return <ExplorerApp />;
+    case "browser":
+      return <BrowserApp />;
   }
 }

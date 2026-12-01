@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { Experience } from "@/components/Experience";
-import { SCENES, type SceneId } from "@/lib/scenes";
+import { ALL_SCENES, type SceneId } from "@/lib/scenes";
 
 /**
  * Real assets are picked up at build time:
  * - public/icons/<app>.svg|png (logos from svgl.app), plus <app>-on-dark for single-colour dark logos
- * - public/wallpapers/<scene>.avif|webp|jpg (focus, game, stream, chill, night)
+ * - public/wallpapers/<scene>.avif|webp|jpg (desktop, focus, game, stream, chill, night)
  * Anything missing falls back to the coded placeholders.
  */
 function listDir(dir: string) {
@@ -37,7 +37,7 @@ export default function Page() {
   }
   const wallFiles = listDir("wallpapers");
   const wallpapers: Partial<Record<SceneId, string>> = {};
-  for (const s of SCENES) {
+  for (const s of ALL_SCENES) {
     const f = pick(wallFiles, s.id, ["avif", "webp", "jpg", "png"]);
     if (f) wallpapers[s.id] = `/wallpapers/${f}`;
   }

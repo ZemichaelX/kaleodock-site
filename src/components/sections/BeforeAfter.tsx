@@ -1,5 +1,6 @@
 "use client";
 
+import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import {
   ArrowBidirectionalLeftRight16Regular,
   Battery820Regular,
@@ -209,15 +210,13 @@ export function BeforeAfter() {
   const offset = (width - stripW * scale) / 2;
 
   return (
-    <section id="compare" className="scroll-mt-6 px-4 pb-20 pt-10 md:px-[max(24px,4vw)] md:pb-24 md:pt-12">
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-end lg:gap-16">
-        <h2 className="font-display text-[34px] font-medium leading-[1.05] tracking-[-0.025em] text-[var(--page-ink)] md:text-[48px]">Before and after.</h2>
-        <p className="max-w-[36em] text-[16px] leading-[25px] text-[var(--page-ink-2)]">
-          The stock Windows 11 taskbar on the left, Kaleo Dock on the right, both at real size. Drag to compare. Close Kaleo Dock any time and the taskbar is back.
-        </p>
-      </div>
+    <section id="compare" className={SECTION}>
+      <SectionHeader
+        title="Before and after."
+        sub="The stock Windows 11 taskbar on the left, Kaleo Dock on the right, both at real size. Drag to compare. Close Kaleo Dock any time and the taskbar is back."
+      />
 
-      <div ref={box} className="relative mt-8 select-none overflow-hidden rounded-[16px]" style={{ height: H * scale }}>
+      <div ref={box} className="relative select-none overflow-hidden rounded-[16px]" style={{ height: H * scale }}>
         <Strip scale={scale} offset={offset} width={stripW}>
           <Windows11Taskbar />
         </Strip>

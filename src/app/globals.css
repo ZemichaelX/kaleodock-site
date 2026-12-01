@@ -110,8 +110,7 @@ body {
  * edge; a much fainter one sits opposite; the rest of the ring is barely there.
  * --hlx/--hly place the highlight from the scene's light direction.
  */
-.glass::before,
-.wcard::before {
+.glass::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -129,19 +128,16 @@ body {
   -webkit-mask-composite: xor;
   mask-composite: exclude;
 }
-.experience[data-style="prism"] .glass::before,
-.experience[data-style="prism"] .wcard::before {
+.experience[data-style="prism"] .glass::before {
   background:
     radial-gradient(70% 90% at var(--hlx) var(--hly), rgb(255 253 248 / 0.6), rgb(255 253 248 / 0) 65%),
     radial-gradient(80% 90% at calc(100% - var(--hlx)) calc(100% - var(--hly)), color-mix(in srgb, var(--accent) 55%, transparent), transparent 70%),
     linear-gradient(color-mix(in srgb, var(--accent) 14%, transparent), color-mix(in srgb, var(--accent) 14%, transparent));
 }
-.experience[data-style="frost"] .glass::before,
-.experience[data-style="frost"] .wcard::before {
+.experience[data-style="frost"] .glass::before {
   opacity: 0.7;
 }
-.experience[data-style="solid"] .glass::before,
-.experience[data-style="solid"] .wcard::before {
+.experience[data-style="solid"] .glass::before {
   background:
     radial-gradient(70% 90% at var(--hlx) var(--hly), rgb(255 253 248 / 0.22), rgb(255 253 248 / 0) 70%),
     linear-gradient(rgb(255 253 248 / 0.06), rgb(255 253 248 / 0.06));
@@ -153,25 +149,7 @@ html[data-glass="css"] .glass {
   -webkit-backdrop-filter: blur(18px) saturate(1.5);
   backdrop-filter: blur(18px) saturate(1.5);
 }
-html[data-glass="css"] .dock.glass {
-  background: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
 
-.dock-backdrop {
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-.dock-backdrop.is-on {
-  opacity: 1;
-  background: var(--glass-fb);
-  -webkit-backdrop-filter: blur(20px) saturate(1.5);
-  backdrop-filter: blur(20px) saturate(1.5);
-}
-html[data-glass="webgl"] .dock-backdrop.is-on {
-  background: color-mix(in srgb, var(--glass-fb) 50%, transparent);
-}
 
 .island-live-chip {
   background: rgb(var(--ink-rgb) / 0.07);
@@ -387,32 +365,9 @@ button.keycap:hover:not(.is-active) {
 
 /* ---------- Sections ---------- */
 
-.widget-showcase {
-  background: color-mix(in srgb, var(--page-ink) 6%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 9%, transparent);
-}
 .pricing-panel {
   background: color-mix(in srgb, var(--page-ink) 5%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 9%, transparent);
-}
-.faq-plus::before,
-.faq-plus::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 1.5px;
-  margin-top: -0.75px;
-  border-radius: 2px;
-  background: var(--page-ink);
-  transition: transform 0.25s ease;
-}
-.faq-plus::after {
-  transform: rotate(90deg);
-}
-.faq[open] .faq-plus::after {
-  transform: rotate(0deg);
 }
 
 /* ---------- Small motion ---------- */
@@ -629,21 +584,6 @@ button.keycap:hover:not(.is-active) {
 }
 
 @layer components {
-  /* Widget cards on the Widgets panel: CSS glass that follows the chosen style. */
-  .wcard {
-    position: relative;
-    isolation: isolate;
-    color: var(--ink);
-    background: var(--glass-fb);
-    -webkit-backdrop-filter: blur(18px) saturate(1.4);
-    backdrop-filter: blur(18px) saturate(1.4);
-    box-shadow: 0 8px 24px -16px rgb(0 0 0 / 0.35);
-  }
-  .experience[data-style="clear"] .wcard {
-    background: color-mix(in srgb, var(--glass-fb) 70%, transparent);
-    -webkit-backdrop-filter: blur(10px) saturate(1.5);
-    backdrop-filter: blur(10px) saturate(1.5);
-  }
   .battery-fill {
     animation: charge 2.4s ease-in-out infinite;
   }
@@ -754,4 +694,368 @@ button.keycap:hover:not(.is-active) {
       animation: none;
     }
   }
+}
+
+@layer components {
+  /* FAQ +/- : the vertical bar turns flat when the row is open. */
+  .faq-icon::before,
+  .faq-icon::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1.5px;
+    margin-top: -0.75px;
+    background: var(--page-ink);
+    transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .faq-icon::after {
+    transform: rotate(90deg);
+  }
+  .faq-icon[data-open]::after {
+    transform: rotate(0deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .faq-icon::before,
+    .faq-icon::after {
+      transition: none;
+    }
+  }
+}
+
+@layer components {
+  /* Widgets: the same glass family as the dock, without a backdrop filter so
+     they stay cheap while the page scrolls. Depth from a layered shadow. */
+  .experience[data-ink="dark"],
+  .on-page {
+    --chip-solid: rgb(250 247 240);
+  }
+  .experience[data-ink="light"] {
+    --chip-solid: rgb(28 30 34);
+  }
+  .kwidget {
+    --event: color-mix(in srgb, var(--accent) 16%, rgb(var(--ink-rgb) / 0.05));
+    position: relative;
+    isolation: isolate;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--glass-fb) 78%, transparent);
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.06),
+      0 14px 34px -16px rgb(0 0 0 / 0.32);
+    transition:
+      transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 0.25s ease;
+  }
+  .experience[data-style="clear"] .kwidget {
+    background: color-mix(in srgb, var(--glass-fb) 62%, transparent);
+  }
+  .experience[data-style="solid"] .kwidget {
+    background: rgb(18 20 24 / 0.9);
+  }
+  .kwidget::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background:
+      radial-gradient(70% 90% at 50% 0%, rgb(255 253 248 / 0.55), rgb(255 253 248 / 0) 70%),
+      linear-gradient(rgb(255 253 248 / 0.1), rgb(255 253 248 / 0.1));
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  .experience[data-style="prism"] .kwidget::before {
+    background:
+      radial-gradient(70% 90% at 50% 0%, rgb(255 253 248 / 0.55), rgb(255 253 248 / 0) 65%),
+      radial-gradient(80% 90% at 50% 100%, color-mix(in srgb, var(--accent) 60%, transparent), transparent 70%),
+      linear-gradient(color-mix(in srgb, var(--accent) 16%, transparent), color-mix(in srgb, var(--accent) 16%, transparent));
+  }
+  .kwidget:hover {
+    transform: translateY(-1px);
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.06),
+      0 20px 40px -16px rgb(0 0 0 / 0.38);
+  }
+
+  /* Loading shimmer, transform only. */
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    background: rgb(var(--ink-rgb) / 0.08);
+  }
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgb(var(--ink-rgb) / 0.08), transparent);
+    transform: translateX(-100%);
+    animation: shimmer 1.4s ease-in-out infinite;
+  }
+  @keyframes shimmer {
+    to {
+      transform: translateX(100%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton::after {
+      animation: none;
+    }
+    .kwidget,
+    .kwidget:hover {
+      transition: none;
+      transform: none;
+    }
+  }
+}
+
+@layer components {
+  /* ---------- The dock: refracting glass ---------- */
+  .kdock {
+    isolation: isolate;
+    color: var(--ink);
+    /* Fallback (no SVG backdrop filters): soft blur. */
+    background: color-mix(in srgb, var(--glass-fb) 70%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
+    box-shadow:
+      inset 0 1px 0 rgb(255 253 248 / 0.22),
+      inset 0 -1px 0 rgb(0 0 0 / 0.06),
+      calc(var(--lx) * 8px) calc(var(--ly) * 14px) 34px -14px rgb(0 0 0 / 0.38),
+      0 1px 3px rgb(0 0 0 / 0.12);
+  }
+  /* Refracting: the glass is clear, with only a whisper of tint so icons read. */
+  .kdock.is-refracting {
+    background: color-mix(in srgb, var(--glass-fb) 22%, transparent);
+  }
+  /* Over page text a light frost keeps the icons readable. */
+  .kdock.is-refracting.is-over-page {
+    background: color-mix(in srgb, var(--glass-fb) 58%, transparent);
+  }
+  .experience[data-style="frost"] .kdock.is-refracting {
+    background: color-mix(in srgb, var(--glass-fb) 62%, transparent);
+  }
+  .experience[data-style="prism"] .kdock.is-refracting {
+    background: color-mix(in srgb, var(--accent) 9%, color-mix(in srgb, var(--glass-fb) 16%, transparent));
+  }
+  .experience[data-style="prism"] .kdock.is-refracting.is-over-page {
+    background: color-mix(in srgb, var(--accent) 9%, color-mix(in srgb, var(--glass-fb) 52%, transparent));
+  }
+  .experience[data-style="solid"] .kdock {
+    background: rgb(16 18 22 / 0.9);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .kdock::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background:
+      radial-gradient(70% 90% at var(--hlx) var(--hly), rgb(255 253 248 / 0.7), rgb(255 253 248 / 0) 70%),
+      radial-gradient(60% 80% at calc(100% - var(--hlx)) calc(100% - var(--hly)), rgb(255 253 248 / 0.18), rgb(255 253 248 / 0) 70%),
+      linear-gradient(rgb(255 253 248 / 0.1), rgb(255 253 248 / 0.1));
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  .experience[data-style="prism"] .kdock::before {
+    background:
+      radial-gradient(70% 90% at var(--hlx) var(--hly), rgb(255 253 248 / 0.66), rgb(255 253 248 / 0) 65%),
+      radial-gradient(80% 90% at calc(100% - var(--hlx)) calc(100% - var(--hly)), color-mix(in srgb, var(--accent) 60%, transparent), transparent 70%),
+      linear-gradient(color-mix(in srgb, var(--accent) 16%, transparent), color-mix(in srgb, var(--accent) 16%, transparent));
+  }
+  .experience[data-style="solid"] .kdock::before {
+    background:
+      radial-gradient(70% 90% at var(--hlx) var(--hly), rgb(255 253 248 / 0.22), rgb(255 253 248 / 0) 70%),
+      linear-gradient(rgb(255 253 248 / 0.06), rgb(255 253 248 / 0.06));
+  }
+
+  .widget-chip {
+    background: rgb(var(--ink-rgb) / 0.05);
+    box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.08);
+  }
+  .edit-btn {
+    color: var(--ink);
+    background: rgb(var(--ink-rgb) / 0.06);
+    box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.1);
+    transition: background 0.2s;
+  }
+  .edit-btn:hover {
+    background: rgb(var(--ink-rgb) / 0.12);
+  }
+  .edit-btn.is-on {
+    color: var(--accent-ink);
+    background: var(--accent);
+    box-shadow: inset 0 1px 0 rgb(255 253 248 / 0.25);
+  }
+  .remove-badge {
+    color: #f4f1ea;
+    width: 16px;
+    height: 16px;
+    background: rgb(28 30 34 / 0.9);
+    box-shadow:
+      0 0 0 1px rgb(255 253 248 / 0.25),
+      0 2px 6px rgb(0 0 0 / 0.3);
+  }
+  .remove-badge:hover {
+    background: #c42b1c;
+  }
+  .drop-gap {
+    background: rgb(var(--ink-rgb) / 0.1);
+    box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.16);
+  }
+  .wiggle {
+    animation: wiggle 0.36s ease-in-out infinite alternate;
+  }
+  @keyframes wiggle {
+    from {
+      rotate: -1.4deg;
+    }
+    to {
+      rotate: 1.4deg;
+    }
+  }
+  html[data-dragging],
+  html[data-dragging] * {
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grabbing;
+  }
+
+  /* ---------- Edit tray ---------- */
+  .edit-tray {
+    --tray-ink: #f4f1ea;
+    --tray-ink-2: rgb(244 241 234 / 0.72);
+    --tray-ink-3: rgb(244 241 234 / 0.5);
+    --tray-chip: rgb(244 241 234 / 0.08);
+    --tray-line: rgb(244 241 234 / 0.1);
+    --tray-error: #ffb4a8;
+    --ink: #f4f1ea;
+    --ink-rgb: 244 241 234;
+    --ink-2: rgb(244 241 234 / 0.72);
+    --ink-3: rgb(244 241 234 / 0.5);
+    --ink-4: rgb(244 241 234 / 0.18);
+    --chip: rgb(244 241 234 / 0.08);
+    color: var(--tray-ink);
+    background: rgb(20 22 26 / 0.9);
+    -webkit-backdrop-filter: blur(24px) saturate(1.4);
+    backdrop-filter: blur(24px) saturate(1.4);
+    box-shadow:
+      inset 0 1px 0 rgb(255 253 248 / 0.1),
+      0 0 0 1px rgb(255 253 248 / 0.08),
+      0 24px 60px -20px rgb(0 0 0 / 0.6);
+  }
+  .tray-tile {
+    transition: background 0.15s;
+    cursor: grab;
+  }
+  .tray-tile:hover:not(.is-in) {
+    background: var(--tray-chip);
+  }
+  .tray-tile.is-in:not(.can-drag) {
+    cursor: default;
+  }
+  .tray-tile.is-in > :first-child {
+    opacity: 0.4;
+  }
+  .tray-check {
+    color: var(--accent-ink);
+    background: var(--accent);
+  }
+  .seg {
+    background: var(--tray-chip);
+  }
+  .tray-btn {
+    color: var(--tray-ink);
+    background: var(--tray-chip);
+    box-shadow: inset 0 0 0 1px var(--tray-line);
+    transition: background 0.15s;
+  }
+  .tray-btn:hover:not(:disabled) {
+    background: rgb(244 241 234 / 0.14);
+  }
+  .code-field {
+    background: rgb(0 0 0 / 0.28);
+    box-shadow: inset 0 0 0 1px var(--tray-line);
+  }
+  input.code-field:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+    border-radius: 12px;
+  }
+  .scene-swatch {
+    box-shadow: inset 0 0 0 1px rgb(255 253 248 / 0.2);
+    transition: transform 0.15s;
+  }
+  .scene-swatch:hover {
+    transform: translateY(-1px);
+  }
+  .scene-swatch.is-on {
+    box-shadow:
+      0 0 0 2px rgb(20 22 26),
+      0 0 0 4px var(--accent);
+  }
+
+  /* ---------- Desktop widgets in edit mode ---------- */
+  .overlay-editing {
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--accent) 80%, transparent);
+  }
+  .resize-handle::after {
+    content: "";
+    position: absolute;
+    right: 7px;
+    bottom: 7px;
+    width: 10px;
+    height: 10px;
+    border-right: 2px solid var(--accent);
+    border-bottom: 2px solid var(--accent);
+    border-bottom-right-radius: 4px;
+  }
+  .size-tag {
+    color: var(--accent-ink);
+    background: var(--accent);
+  }
+  .snap-grid {
+    background-image: radial-gradient(circle at 1px 1px, rgb(255 253 248 / 0.28) 1px, transparent 1.2px);
+    background-size: 8px 8px;
+  }
+  .drag-ghost {
+    filter: drop-shadow(0 14px 24px rgb(0 0 0 / 0.35));
+  }
+  .poof {
+    background: rgb(244 241 234 / 0.9);
+    box-shadow: 0 0 8px rgb(244 241 234 / 0.5);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wiggle {
+      animation: none;
+    }
+  }
+}
+
+/* Lenis smooth scrolling (only mounted without reduced motion). */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+html.lenis {
+  scroll-behavior: auto;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
 }

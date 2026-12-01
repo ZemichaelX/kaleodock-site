@@ -7,7 +7,13 @@ import { GlassCanvas, useGlass } from "@/components/glass";
 import { engine } from "@/lib/glass/engine";
 import { GLASS_STYLES, SCENES, wallpaperCss, type Scene } from "@/lib/scenes";
 import { useScene } from "@/lib/state";
+import { DesktopWidgets } from "@/components/playground/Layers";
+import { DOCK_SIZES, useSetup } from "@/lib/dockSetup";
+import { useEdit, zones } from "@/lib/editMode";
+import { scrollToY } from "@/lib/smoothScroll";
 import { Island } from "./Island";
+import { DesktopIcons } from "./desktopApps";
+import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import { AppWindow, WindowContent } from "./windows";
 
 const DOCK_RESERVE = 80;
@@ -125,10 +131,9 @@ const sceneIntro = {
 /** The scenes section used on phones and with reduced motion, without the scroll stage. */
 export function ScenesStatic() {
   return (
-    <section id="scenes" className="scroll-mt-6 px-4 pb-20 pt-12 md:px-[max(24px,4vw)]">
-      <h2 className="font-display text-[34px] font-medium leading-[1.05] tracking-[-0.025em] text-[var(--page-ink)] md:text-[48px]">{sceneIntro.title}</h2>
-      <p className="mt-3 max-w-[34em] text-[15px] leading-[23px] text-[var(--page-ink-2)]">{sceneIntro.body}</p>
-      <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+    <section id="scenes" className={SECTION}>
+      <SectionHeader title={sceneIntro.title} sub={sceneIntro.body} />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {SCENES.map((s, i) => (
           <SceneCard key={s.id} s={s} i={i} />
         ))}
@@ -139,6 +144,8 @@ export function ScenesStatic() {
 
 export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   const { scene, reduced, demo } = useScene();
+  const { editing } = useEdit();
+  const setup = useSetup();
   const wrap = useRef<HTMLDivElement>(null);
   const constraintsRef = useRef<HTMLDivElement>(null);
   // The desktop remounts when the layout switches between phone and desktop,
@@ -149,6 +156,12 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   const [vw, vh] = useViewport();
   const narrow = vw < 768;
   const stage = !reduced && !narrow;
+  // A dock on the left or right edge pushes the desktop's contents aside.
+  const side = !narrow && setup.edge !== "bottom" ? setup.edge : null;
+  const sideInset = side ? DOCK_SIZES[setup.size].bar + 24 : 0;
+  const setWork = useCallback((el: HTMLDivElement | null) => {
+    zones.desktop = el;
+  }, []);
 
   const [collapsed, setCollapsed] = useState(false);
   const [cardH, setCardH] = useState(330);
@@ -156,7 +169,7 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   const zTop = useRef(10);
 
   const { scrollYProgress } = useScroll({ target: wrap, offset: ["start start", "end end"] });
-  const target = Math.min(0.62, Math.max(0.42, (vh - DOCK_RESERVE - 250) / vh));
+  const target = Math.min(0.58, Math.max(0.4, (vh - DOCK_RESERVE - 300) / vh));
   const topGap = Math.max(20, vh * 0.035);
   const scale = useTransform(scrollYProgress, [0, 0.7], [1, target]);
   const y = useTransform(scrollYProgress, [0, 0.7], [0, topGap]);
@@ -178,7 +191,11 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   }, [onScrolled]);
 
   const cardBottom = 14 + cardH;
-  const expanded = !collapsed;
+  const expanded = !collapsed && !editing;
+  // The open Island card, in work-area coordinates, for desktop widgets to keep clear of.
+  const cardW = Math.min(vw >= 1800 ? 800 : 728, vw - (narrow ? 24 : 48));
+  const workLeft = side === "left" ? sideInset : 0;
+  const avoid = expanded ? { x0: (vw - cardW) / 2 - workLeft - 16, x1: (vw + cardW) / 2 - workLeft + 16, bottom: cardBottom + 16 } : null;
 
   const desktop = (
     <motion.div
@@ -189,7 +206,6 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
       <div className="absolute inset-0 transition-opacity duration-500" style={{ background: wallpaperCss(scene) }} aria-hidden />
       <GlassCanvas layer="desktop" className="absolute inset-0 h-full w-full" />
 
-      <div ref={constraintsRef} className="pointer-events-none absolute inset-x-3 top-3 md:inset-x-6" style={{ bottom: DOCK_RESERVE + 8 }} />
 
       <div className="pointer-events-none absolute inset-x-0 top-3.5 z-20 flex justify-center">
         <div className="pointer-events-auto">
@@ -197,25 +213,41 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
             expanded={expanded}
             deskWidth={vw}
             onHeight={setCardH}
-            onPillClick={() => window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" })}
+            onPillClick={() => scrollToY(0)}
           />
         </div>
       </div>
 
-      <GlassTray className="right-6 top-5 z-10 hidden xl:flex" />
-      <GlassTray vertical className="right-4 top-5 z-10 hidden lg:max-xl:flex" />
-      <StickyNote className="left-8 top-10 z-10 hidden xl:block" />
-      <StickyNote className="bottom-[92px] right-3 z-30 w-[150px] p-2.5 md:bottom-[92px] md:right-5 md:w-[176px] md:p-3 xl:hidden [&_p]:text-[11.5px] [&_p]:leading-[15px] md:[&_p]:text-[12.5px] md:[&_p]:leading-[17px]" />
+      {/* The work area: everything but the wallpaper and the Island. Moves aside for a side dock. */}
+      <div
+        ref={setWork}
+        className="absolute inset-y-0 transition-[left,right] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
+        style={{ left: side === "left" ? sideInset : 0, right: side === "right" ? sideInset : 0 }}
+      >
+        <div ref={constraintsRef} className="pointer-events-none absolute inset-x-3 top-3 md:inset-x-6" style={{ bottom: DOCK_RESERVE + 8 }} />
+        {!editing && (
+          <>
+            <GlassTray className="right-6 top-5 z-10 hidden xl:flex" />
+            <GlassTray vertical className="right-4 top-5 z-10 hidden lg:max-xl:flex" />
+          </>
+        )}
+        {scene.desktopIcons && <DesktopIcons className="absolute left-3 top-3 z-[6] hidden md:flex" />}
+        {/* With a side dock the note would reach the Island card on most screens. */}
+        <StickyNote className={`${scene.desktopIcons ? "left-[108px]" : "left-8"} top-10 z-10 hidden ${side ? "min-[1720px]:block" : "xl:block"}`} />
+        <StickyNote className="bottom-[92px] right-3 z-30 w-[150px] p-2.5 md:bottom-[92px] md:right-5 md:w-[176px] md:p-3 xl:hidden [&_p]:text-[11.5px] [&_p]:leading-[15px] md:[&_p]:text-[12.5px] md:[&_p]:leading-[17px]" />
 
-      <Windows
-        scene={scene}
-        narrow={narrow}
-        draggable={!demo}
-        cardBottom={cardBottom}
-        z={z}
-        onFocus={(id) => setZ((m) => ({ ...m, [id]: ++zTop.current }))}
-        constraints={constraintsRef}
-      />
+        <Windows
+          scene={scene}
+          hidden={editing}
+          narrow={narrow}
+          draggable={!demo && !editing}
+          cardBottom={cardBottom}
+          z={z}
+          onFocus={(id) => setZ((m) => ({ ...m, [id]: ++zTop.current }))}
+          constraints={constraintsRef}
+        />
+        <DesktopWidgets avoid={avoid} />
+      </div>
     </motion.div>
   );
 
@@ -237,11 +269,12 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
           style={{ top: introTop, bottom: DOCK_RESERVE + 8, opacity: introOpacity, y: introY }}
         >
           <div className="flex h-full flex-col">
-            <div className="flex items-end justify-between gap-10">
-              <h2 className="font-display text-[clamp(32px,3vw,50px)] font-medium leading-[1.02] tracking-[-0.025em] text-[var(--page-ink)]">{sceneIntro.title}</h2>
-              <p className="hidden max-w-[36em] text-[14.5px] leading-[22px] text-[var(--page-ink-2)] lg:block">{sceneIntro.body}</p>
+            {/* Same header rhythm as every section: heading, 12px, subtext under it. */}
+            <div>
+              <h2 className="font-display text-[clamp(30px,2.8vw,48px)] font-medium leading-[1.04] tracking-[-0.02em] text-[var(--page-ink)]">{sceneIntro.title}</h2>
+              <p className="mt-3 max-w-[56ch] text-[15px] leading-[23px] text-[var(--page-ink-2)]">{sceneIntro.body}</p>
             </div>
-            <div className="mt-[clamp(12px,2vh,24px)] grid min-h-0 flex-1 grid-cols-5 gap-3 pb-1">
+            <div className="mt-[clamp(16px,3vh,40px)] grid min-h-0 flex-1 grid-cols-5 gap-3 pb-1">
               {SCENES.map((s, i) => (
                 <SceneCard key={s.id} s={s} i={i} progress={scrollYProgress} />
               ))}
@@ -255,6 +288,7 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
 
 function Windows({
   scene,
+  hidden,
   narrow,
   draggable,
   cardBottom,
@@ -263,6 +297,8 @@ function Windows({
   constraints,
 }: {
   scene: Scene;
+  /** Edit mode clears the desktop so widgets have room. */
+  hidden: boolean;
   narrow: boolean;
   draggable: boolean;
   cardBottom: number;
@@ -270,14 +306,17 @@ function Windows({
   onFocus: (id: string) => void;
   constraints: React.RefObject<HTMLDivElement | null>;
 }) {
-  const list = narrow ? scene.windows.slice(0, 1) : scene.windows;
+  const list = hidden ? [] : narrow ? scene.windows.slice(0, 1) : scene.windows;
   return (
     <AnimatePresence>
       {list.map((w) => {
         const top = narrow ? `${cardBottom + 16}px` : `max(${w.y}, ${cardBottom + 22}px)`;
         const spec = narrow
           ? { ...w, side: "left" as const, x: "12px", y: top, w: "calc(100% - 24px)", h: `max(220px, calc(100svh - ${cardBottom + 16}px - ${DOCK_RESERVE + 14}px))` }
-          : { ...w, y: top, h: `min(${w.h}, calc(100svh - ${top} - ${DOCK_RESERVE + 18}px))` };
+          : w.behindDock
+            ? // Runs on below the dock, so the dock's glass bends the window too.
+              { ...w, y: top, h: `calc(100svh - ${top} + 24px)` }
+            : { ...w, y: top, h: `min(${w.h}, calc(100svh - ${top} - ${DOCK_RESERVE + 18}px))` };
         return (
           <AppWindow key={`${scene.id}-${w.id}`} spec={spec} z={z[w.id] ?? 5} onFocus={() => onFocus(w.id)} constraints={constraints} draggable={draggable && !narrow}>
             <WindowContent id={w.id} />

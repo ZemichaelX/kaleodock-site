@@ -4,14 +4,14 @@ import { FRAG, MAX_RECTS, VERT } from "./shader";
 import { SCENE_BY_ID, hexToRgb, type GlassStyle, type SceneId } from "../scenes";
 
 /**
- * A tiny render loop shared by the desktop canvas and the dock canvas.
+ * A tiny render loop for the desktop canvas (the dock refracts with an SVG backdrop filter).
  *
  * - Panes register a DOM element; each frame the engine reads its box and
  *   radius, so Framer Motion can animate the element and the glass follows.
  * - The loop runs at full rate while something moves (scene change, Island
- *   morph, dock magnification, scroll, drag), drops to 30fps when only the
- *   placeholder wallpaper drifts, and stops completely with reduced motion,
- *   when the tab is hidden, or when the desktop is off screen.
+ *   morph, drag), drops to 30fps when only the wallpaper drifts, pauses while
+ *   the page scrolls, and stops completely with reduced motion, when the tab
+ *   is hidden, or when the desktop is off screen.
  * - If frames are slow, it falls back to CSS backdrop-filter glass.
  */
 
@@ -63,8 +63,8 @@ class Engine {
   ready = false;
   reduced = false;
   style: GlassStyle = "clear";
-  sceneA: SceneId = "focus";
-  sceneB: SceneId = "focus";
+  sceneA: SceneId = "desktop";
+  sceneB: SceneId = "desktop";
   mixStart = 0;
   mixDur = 520;
   mix = 1;
@@ -215,6 +215,8 @@ class Engine {
       "uTexB",
       "uTexInfoA",
       "uTexInfoB",
+      "uKindA",
+      "uKindB",
       "uCount",
       "uRect",
       "uRectP",
@@ -255,7 +257,8 @@ class Engine {
     return () => {
       canvas.removeEventListener("webglcontextlost", onLost);
       this.surfaces = this.surfaces.filter((s) => s !== surface);
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      // No forced loseContext(): a remount (Strict Mode, layout switch) may reuse this canvas.
+      // The context is freed with the canvas.
     };
   }
 
@@ -273,8 +276,12 @@ class Engine {
   // Scrolling only changes the glass while the desktop is on screen. Further down
   // the page, re-rendering on every scroll event would keep the GPU busy for
   // nothing and can starve the browser's own painting.
+  // Everything on the desktop scales together while the page scrolls, so the
+  // last frame stays correct. Hold the wallpaper drift until scrolling stops,
+  // which leaves the GPU to the browser's own scroll painting.
+  private scrollingUntil = 0;
   private onScroll = () => {
-    if (this.deskVisible) this.kick(250);
+    this.scrollingUntil = performance.now() + 180;
   };
 
   private compile(gl: WebGLRenderingContext) {
@@ -338,9 +345,9 @@ class Engine {
     const shouldRender = active || transitioning || drifting;
     if (!shouldRender) return; // idle: no frames until something kicks the loop
 
-    // Drift-only frames run at about 30fps.
+    // Drift-only frames run at about 30fps, and pause while the page scrolls.
     const dt = now - this.lastFrame;
-    const minGap = active || transitioning ? 0 : 31;
+    const minGap = active || transitioning ? 0 : now < this.scrollingUntil ? Infinity : 31;
     if (dt >= minGap) {
       if (this.lastFrame && !document.hidden) {
         if (!this.reduced && this.mode === "webgl") this.timeAcc += Math.min(dt, 50) / 1000;
@@ -443,6 +450,8 @@ class Engine {
       const ib = this.textures[this.sceneB];
       gl.uniform2f(loc.uTexInfoA, this.texReady[this.sceneA] ? 1 : 0, ia ? ia.naturalWidth / ia.naturalHeight || 1.78 : 1.78);
       gl.uniform2f(loc.uTexInfoB, this.texReady[this.sceneB] ? 1 : 0, ib ? ib.naturalWidth / ib.naturalHeight || 1.78 : 1.78);
+      gl.uniform1f(loc.uKindA, a.kind === "landscape" ? 1 : 0);
+      gl.uniform1f(loc.uKindB, b.kind === "landscape" ? 1 : 0);
       gl.uniform3f(loc.uTint, tint[0], tint[1], tint[2]);
       gl.uniform3f(loc.uAccent, accent[0], accent[1], accent[2]);
       gl.uniform2f(loc.uLight, lx, ly);

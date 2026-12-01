@@ -66,7 +66,7 @@ export function Waveform({ bars = 12, height = 16, playing = true, className = "
 }
 
 /** Which track each scene shows. */
-export const SCENE_TRACK: Record<SceneId, number> = { focus: 0, game: 1, stream: 2, chill: 3, night: 4 };
+export const SCENE_TRACK: Record<SceneId, number> = { desktop: 0, focus: 0, game: 1, stream: 2, chill: 3, night: 4 };
 
 export function AlbumArt({ track, size = 44, radius = 8 }: { track: number; size?: number | string; radius?: number }) {
   const [a, b, c] = QUEUE[track].art;

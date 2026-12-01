@@ -1,4 +1,4 @@
-export type SceneId = "focus" | "game" | "stream" | "chill" | "night";
+export type SceneId = "desktop" | "focus" | "game" | "stream" | "chill" | "night";
 export type AppId =
   | "chrome"
   | "vscode"
@@ -31,7 +31,9 @@ export type WindowId =
   | "studio"
   | "chat"
   | "player"
-  | "reader";
+  | "reader"
+  | "explorer"
+  | "browser";
 export type GlassStyle = "clear" | "prism" | "frost" | "solid";
 
 export type WindowSpec = {
@@ -44,6 +46,8 @@ export type WindowSpec = {
   y: string;
   w: string;
   h: string;
+  /** Runs down behind the dock, so the dock's glass has a window to bend. */
+  behindDock?: boolean;
 };
 
 export type Scene = {
@@ -86,6 +90,10 @@ export type Scene = {
   widgets: WidgetId[];
   windows: WindowSpec[];
   pillWidth: number;
+  /** "landscape" draws a scenic wallpaper instead of the abstract one. */
+  kind?: "abstract" | "landscape";
+  /** Shows Windows desktop icons top left. */
+  desktopIcons?: boolean;
 };
 
 export const SCENES: Scene[] = [
@@ -120,7 +128,7 @@ export const SCENES: Scene[] = [
     ],
     apps: ["chrome", "vscode", "notion", "obsidian", "spotify"],
     open: ["notion", "spotify"],
-    widgets: ["pomodoro", "calendar", "weather", "nowplaying"],
+    widgets: ["pomodoro", "calendar"],
     windows: [
       {
         id: "notes",
@@ -166,7 +174,7 @@ export const SCENES: Scene[] = [
     ],
     apps: ["steam", "epic", "xbox", "discord", "spotify"],
     open: ["steam", "discord"],
-    widgets: ["system", "nowplaying", "clock", "weather"],
+    widgets: ["system", "nowplaying"],
     windows: [
       {
         id: "library",
@@ -222,7 +230,7 @@ export const SCENES: Scene[] = [
     ],
     apps: ["obs", "twitch", "youtube", "discord", "chrome"],
     open: ["obs", "twitch"],
-    widgets: ["system", "calendar", "nowplaying", "clock"],
+    widgets: ["system", "clock"],
     windows: [
       {
         id: "studio",
@@ -278,7 +286,7 @@ export const SCENES: Scene[] = [
     ],
     apps: ["spotify", "netflix", "ytmusic", "chrome", "figma"],
     open: ["spotify"],
-    widgets: ["nowplaying", "weather", "calendar", "clock"],
+    widgets: ["nowplaying", "weather"],
     windows: [
       {
         id: "player",
@@ -324,7 +332,7 @@ export const SCENES: Scene[] = [
     ],
     apps: ["firefox", "obsidian", "notion", "spotify", "netflix"],
     open: [],
-    widgets: ["clock", "weather", "calendar", "nowplaying"],
+    widgets: ["clock", "weather"],
     windows: [
       {
         id: "reader",
@@ -341,10 +349,67 @@ export const SCENES: Scene[] = [
   },
 ];
 
-export const SCENE_BY_ID = Object.fromEntries(SCENES.map((s) => [s.id, s])) as Record<
-  SceneId,
-  Scene
->;
+/**
+ * "Your desktop": the default hero state. A plain Windows 11 desktop with
+ * Kaleo Dock on it. Not one of the five Scenes, so it has no Alt key.
+ */
+export const DESKTOP: Scene = {
+  id: "desktop",
+  name: "Your desktop",
+  key: 0,
+  line: "Still Windows, just better.",
+  accent: "#2A6FB8",
+  accentInk: "#F4F1EA",
+  ink: "dark",
+  page: "#E9EBEC",
+  pageInk: "#1A2026",
+  light: [0.2, 1],
+  lightAngle: "170deg",
+  tint: "#F3F5F6",
+  // landscape palette: sky top, horizon haze, ridges far to near (4), lake, sunlight
+  wall: ["#7FA9D6", "#F1D9BC", "#9DB3C9", "#6F8CA8", "#4A6782", "#2C4357", "#5E7F99", "#FFF1D6"],
+  // misc: unused, unused, sun (x, y, size, _), (_, _, drift speed, vignette)
+  layout: [
+    [0, 0, 0, 0],
+    [0, 0, 0, 0],
+    [0.7, 0.45, 1, 0],
+    [0, 0, 0.5, 0.25],
+  ],
+  apps: ["chrome", "spotify", "vscode", "discord", "steam"],
+  open: ["chrome"],
+  widgets: ["weather", "clock"],
+  windows: [
+    {
+      id: "explorer",
+      app: "chrome",
+      title: "Documents",
+      side: "left",
+      x: "clamp(24px, 4vw, 96px)",
+      y: "clamp(280px, 40vh, 440px)",
+      w: "clamp(460px, 40vw, 720px)",
+      h: "clamp(360px, 60vh, 640px)",
+      behindDock: true,
+    },
+    {
+      id: "browser",
+      app: "chrome",
+      title: "Chrome",
+      side: "right",
+      x: "clamp(24px, 3.6vw, 88px)",
+      y: "clamp(300px, 44vh, 480px)",
+      w: "clamp(320px, 27vw, 480px)",
+      h: "clamp(280px, 36vh, 400px)",
+    },
+  ],
+  pillWidth: 280,
+  kind: "landscape",
+  desktopIcons: true,
+};
+
+/** Every scene, the desktop first. SCENES stays the five product Scenes. */
+export const ALL_SCENES: Scene[] = [DESKTOP, ...SCENES];
+
+export const SCENE_BY_ID = Object.fromEntries(ALL_SCENES.map((s) => [s.id, s])) as Record<SceneId, Scene>;
 
 export const GLASS_STYLES: { id: GlassStyle; label: string }[] = [
   { id: "clear", label: "Clear" },
@@ -386,7 +451,37 @@ export function hexToRgb(hex: string): [number, number, number] {
 }
 
 /** A static CSS version of the wallpaper, for cards and the no-WebGL fallback. */
+/** The landscape wallpaper as an SVG, matching the shader: for CSS, swatches and first paint. */
+function landscapeSvg(scene: Scene): string {
+  const c = scene.wall;
+  const [sx, sy] = scene.layout[2];
+  const W = 1600;
+  const H = 1000;
+  const lake = 0.8;
+  const ridge = (i: number, mirror: boolean) => {
+    const pts: string[] = [];
+    for (let k = 0; k <= 64; k++) {
+      const x = k / 64;
+      const h =
+        0.5 + i * 0.055 - (0.1 - i * 0.014) * (0.55 * Math.sin(x * (3.1 + i * 1.7) + i * 1.3 + 0.4) + 0.3 * Math.sin(x * (7.3 + i * 2.3) + i * 0.7) + 0.12 * Math.sin(x * (19 + i * 5) + i));
+      const y = mirror ? 2 * lake - h : h;
+      pts.push(`${(x * W).toFixed(0)},${(y * H).toFixed(0)}`);
+    }
+    return mirror ? `M0,${lake * H} L${pts.join(" L")} L${W},${lake * H} Z` : `M${pts.join(" L")} L${W},${lake * H} L0,${lake * H} Z`;
+  };
+  const ridges = [0, 1, 2, 3].map((i) => `<path d="${ridge(i, false)}" fill="${c[2 + i]}"/>`).join("");
+  const mirrored = [0, 1, 2, 3].map((i) => `<path d="${ridge(i, true)}" fill="${c[2 + i]}"/>`).join("");
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">` +
+    `<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="0.62" stop-color="${c[1]}"/></linearGradient>` +
+    `<radialGradient id="g" cx="${sx}" cy="${sy}" r="0.35" gradientTransform="translate(${sx} ${sy}) scale(0.625 1) translate(${-sx} ${-sy})"><stop offset="0" stop-color="${c[7]}" stop-opacity="0.95"/><stop offset="0.12" stop-color="${c[7]}" stop-opacity="0.35"/><stop offset="1" stop-color="${c[7]}" stop-opacity="0"/></radialGradient></defs>` +
+    `<rect width="${W}" height="${H}" fill="url(#s)"/><rect width="${W}" height="${H}" fill="url(#g)"/>${ridges}` +
+    `<g opacity="0.62">${mirrored}</g><rect y="${lake * H}" width="${W}" height="${(1 - lake) * H}" fill="${c[6]}" opacity="0.4"/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}") center / cover no-repeat, ${c[1]}`;
+}
+
 export function wallpaperCss(scene: Scene): string {
+  if (scene.kind === "landscape") return landscapeSvg(scene);
   const [top, bottom, b1, b2, b3, r1, r2] = scene.wall;
   const [, , bl] = scene.layout;
   const bx = Math.round(Math.min(Math.max(bl[0], 0), 1) * 100);

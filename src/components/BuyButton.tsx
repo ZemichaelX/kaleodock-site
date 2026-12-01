@@ -1,10 +1,14 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { scrollToEl } from "@/lib/smoothScroll";
 import { DOWNLOAD_URL, noteMissingDownload, openCheckout, useCheckoutStatus, warmCheckout } from "@/lib/checkout";
 
 function showPricing() {
-  document.querySelector("#pricing .pricing-panel")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  const el = document.querySelector("#pricing .pricing-panel");
+  if (!el) return;
+  // Centre the panel on screen.
+  scrollToEl(el, -Math.max(24, (window.innerHeight - el.getBoundingClientRect().height) / 2));
 }
 
 /**

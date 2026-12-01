@@ -87,7 +87,7 @@ export function SiteFooter({ className = "" }: { className?: string }) {
         </div>
       </div>
       <div className="mt-12 flex flex-wrap justify-between gap-3 border-t border-[var(--page-line)] pt-6 text-[12.5px] text-[var(--page-ink-3)]">
-        <span>&copy; 2026 Zemichael Muluken Belay, Addis Ababa, Ethiopia</span>
+        <span>&copy; 2026 Kaleo Dock</span>
         <span>Logos are trademarks of their owners.</span>
       </div>
     </footer>

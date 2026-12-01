@@ -262,7 +262,7 @@ export function Island({
         animate={{ opacity: expanded ? 1 : 0, y: expanded ? 0 : -6 }}
         transition={{ duration: expanded ? 0.36 : 0.14, delay: expanded && !reduced ? 0.12 : 0 }}
       >
-        <div className="island-text px-5 pb-5 pt-4 md:px-8 md:pb-7 md:pt-5">
+        <div className="island-text px-5 pb-5 pt-4 md:px-7 md:pb-4 md:pt-3.5 min-[100rem]:px-8 min-[100rem]:pb-7 min-[100rem]:pt-5">
           <div className="flex items-center justify-between gap-3 text-[13px]">
             <span className="flex items-center gap-2 whitespace-nowrap">
               <FanMark size={18} tone={ink === "dark" ? "light" : "dark"} />
@@ -284,26 +284,26 @@ export function Island({
             </span>
           </div>
 
-          <h1 className="mt-5 font-display text-[38px] font-medium leading-[40px] tracking-[-0.025em] text-[var(--ink)] [text-wrap:balance] md:mt-6 md:text-[clamp(52px,4.4vw,66px)] md:leading-[1.02]">
+          <h1 className="mt-5 font-display text-[38px] font-medium leading-[40px] tracking-[-0.025em] text-[var(--ink)] [text-wrap:balance] md:mt-3 md:text-[clamp(44px,3.6vw,52px)] md:leading-[1.02] min-[100rem]:mt-6 min-[100rem]:text-[clamp(52px,4.4vw,66px)]">
             Windows finally feels like yours.
           </h1>
-          <p className="mt-3 max-w-[34em] text-[15px] leading-[22px] text-[var(--ink-2)] md:mt-4 md:text-[17px] md:leading-[26px]">
+          <p className="mt-3 max-w-[34em] text-[15px] leading-[22px] text-[var(--ink-2)] md:mt-2 md:text-[16px] md:leading-[24px] min-[100rem]:mt-4 min-[100rem]:text-[17px] min-[100rem]:leading-[26px]">
             Kaleo Dock swaps the taskbar for a dock, a live Island and five Scenes. One key changes the whole desk.
           </p>
 
-          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 md:mt-6">
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 md:mt-3.5 min-[100rem]:mt-6">
             <div className="flex flex-wrap items-center gap-2">
               <BuyButton
                 theme={scene.ink === "dark" ? "light" : "dark"}
-                className="btn-primary inline-flex h-11 items-center gap-2.5 rounded-[12px] pl-5 pr-2 text-[14.5px] font-semibold"
+                className="btn-primary inline-flex h-11 items-center md:h-10 min-[100rem]:h-11 gap-2.5 rounded-[12px] pl-5 pr-2 text-[14.5px] font-semibold"
               >
                 Buy Kaleo Dock
                 <span className="rounded-[8px] bg-[var(--accent-ink)]/15 px-2 py-1 text-[13px] tabular-nums">$6.99</span>
               </BuyButton>
-              <TrialButton className="btn-ghost inline-flex h-11 items-center rounded-[12px] px-4 text-[14.5px] font-semibold">
+              <TrialButton className="btn-ghost inline-flex h-11 items-center md:h-10 min-[100rem]:h-11 rounded-[12px] px-4 text-[14.5px] font-semibold">
                 Download free trial
               </TrialButton>
-              <a href="#scenes" className="inline-flex h-11 items-center px-2 text-[14.5px] font-semibold text-[var(--ink)] underline decoration-[var(--ink-4)] underline-offset-4 hover:decoration-[var(--ink)]">
+              <a href="#scenes" className="inline-flex h-11 items-center px-2 text-[14.5px] md:h-10 min-[100rem]:h-11 font-semibold text-[var(--ink)] underline decoration-[var(--ink-4)] underline-offset-4 hover:decoration-[var(--ink)]">
                 See the five scenes
               </a>
             </div>

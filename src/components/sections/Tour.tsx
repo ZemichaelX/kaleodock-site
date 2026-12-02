@@ -4,7 +4,7 @@ import { ArrowCounterclockwise16Regular, Pause16Filled, Play16Filled } from "@fl
 import { AnimatePresence, motion, useInView, useMotionValue, useTransform } from "framer-motion";
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties } from "react";
 import { IslandLive } from "@/components/hero/Island";
-import { DesktopIcons, ExplorerApp, GradientIcon, TabBar } from "@/components/hero/desktopApps";
+import { BrowserApp, BrowserTabIcon, DesktopIcons, ExplorerApp, GradientIcon, TabBar } from "@/components/hero/desktopApps";
 import { Folder24Filled } from "@fluentui/react-icons";
 import { AppIcon } from "@/components/icons";
 import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
@@ -31,7 +31,11 @@ type Step = {
   flown: boolean;
   /** A key cap on screen, like "Alt 2". */
   keycap?: string;
+  /** The window in front. */
+  front: WinId;
 };
+
+type WinId = "explorer" | "browser";
 
 const CHAPTERS = [
   { title: "The dock", caption: "Your apps and live widgets in one dock. Point at it and it grows." },
@@ -41,23 +45,24 @@ const CHAPTERS = [
   { title: "Build your dock", caption: "Press Edit, then drag apps and widgets in. Your setup is saved." },
 ];
 
-const base = { scene: "focus" as SceneId, island: "focus" as SceneId, glass: "clear" as GlassStyle, cursor: null, hover: -1, edit: false, flown: false };
+const base = { scene: "focus" as SceneId, island: "focus" as SceneId, glass: "clear" as GlassStyle, cursor: null, hover: -1, edit: false, flown: false, front: "explorer" as WinId };
 const STEPS: Step[] = [
   { ...base, at: 0, chapter: 0, cursor: [92, 70] },
   { ...base, at: 1.6, chapter: 0, cursor: [40, 88], hover: 1 },
   { ...base, at: 3.2, chapter: 0, cursor: [50, 88], hover: 3 },
   { ...base, at: 4.8, chapter: 0, cursor: [58, 88], hover: 5 },
   { ...base, at: 6.4, chapter: 0, cursor: [80, 60] },
-  { ...base, at: 8, chapter: 1, island: "chill" },
-  { ...base, at: 10.7, chapter: 1, island: "focus" },
-  { ...base, at: 13.4, chapter: 1, island: "desktop" },
+  { ...base, at: 8, chapter: 1, island: "chill", cursor: [72, 18] },
+  { ...base, at: 9, chapter: 1, island: "chill", cursor: [72, 18], front: "browser" },
+  { ...base, at: 10.7, chapter: 1, island: "focus", cursor: [88, 46], front: "browser" },
+  { ...base, at: 13.4, chapter: 1, island: "desktop", cursor: [30, 30], front: "explorer" },
   { ...base, at: 16, chapter: 2, scene: "game", island: "game", keycap: "2" },
   { ...base, at: 18.7, chapter: 2, scene: "chill", island: "chill", keycap: "4" },
   { ...base, at: 21.4, chapter: 2, scene: "night", island: "night", keycap: "5" },
-  { ...base, at: 24, chapter: 3, scene: "create", island: "create", glass: "clear" },
-  { ...base, at: 25.8, chapter: 3, scene: "create", island: "create", glass: "frost" },
-  { ...base, at: 27.6, chapter: 3, scene: "create", island: "create", glass: "prism" },
-  { ...base, at: 29.4, chapter: 3, scene: "create", island: "create", glass: "solid" },
+  { ...base, at: 24, chapter: 3, scene: "create", island: "create", glass: "clear", front: "browser" },
+  { ...base, at: 25.8, chapter: 3, scene: "create", island: "create", glass: "frost", front: "browser" },
+  { ...base, at: 27.6, chapter: 3, scene: "create", island: "create", glass: "prism", front: "browser" },
+  { ...base, at: 29.4, chapter: 3, scene: "create", island: "create", glass: "solid", front: "browser" },
   { ...base, at: 31, chapter: 4, scene: "create", island: "create", edit: true, cursor: [86, 88] },
   { ...base, at: 32.8, chapter: 4, scene: "create", island: "create", edit: true, cursor: [40, 64] },
   { ...base, at: 34.6, chapter: 4, scene: "create", island: "create", edit: true, cursor: [66, 88], flown: true },
@@ -80,6 +85,48 @@ const VH = 800;
 
 const DOCK_APPS: AppId[] = ["chrome", "vscode", "notion", "spotify", "discord", "steam"];
 const TRAY_APPS: AppId[] = ["figma", "obs", "firefox", "obsidian", "twitch", "youtube"];
+
+/** Where each window sits per chapter, as offsets from its home, so the desk moves a little. */
+const WIN_HOME: Record<WinId, { left: number; top: number; width: number; height: number }> = {
+  explorer: { left: 140, top: 140, width: 580, height: 480 },
+  browser: { left: 650, top: 120, width: 500, height: 400 },
+};
+const WIN_MOVES: Record<WinId, [number, number][]> = {
+  explorer: [[0, 0], [-20, 10], [30, -10], [-10, 20], [0, -40]],
+  browser: [[0, 0], [-40, 0], [20, 20], [-60, 30], [30, -30]],
+};
+
+function TourWindow({ id, step }: { id: WinId; step: Step }) {
+  const home = WIN_HOME[id];
+  const [dx, dy] = WIN_MOVES[id][step.chapter];
+  const front = step.front === id;
+  return (
+    <motion.section
+      className="app-window theme-light absolute flex flex-col overflow-hidden"
+      style={{ left: home.left, top: home.top, width: home.width, height: home.height, zIndex: front ? 2 : 1 }}
+      initial={false}
+      animate={{ x: dx, y: dy, scale: front ? 1 : 0.985, opacity: front ? 1 : 0.94 }}
+      transition={{ type: "spring", stiffness: 120, damping: 22 }}
+      aria-hidden
+    >
+      {id === "explorer" ? (
+        <>
+          <TabBar title="Documents" icon={<GradientIcon icon={Folder24Filled} from="#FFD97A" to="#F0A92A" size={16} />} />
+          <div className="relative min-h-0 flex-1">
+            <ExplorerApp />
+          </div>
+        </>
+      ) : (
+        <>
+          <TabBar title="The quiet desk" icon={<BrowserTabIcon />} />
+          <div className="relative min-h-0 flex-1">
+            <BrowserApp />
+          </div>
+        </>
+      )}
+    </motion.section>
+  );
+}
 
 const GLASS_CLASS: Record<GlassStyle, string> = { clear: "is-clear", frost: "is-frost", prism: "is-prism", solid: "is-solid" };
 
@@ -112,14 +159,12 @@ function Frame({ step }: { step: Step }) {
         <motion.div key={s.id} className="absolute inset-0" style={{ background: wallpaperCss(s) }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.8 }} />
       </AnimatePresence>
 
-      {/* A real desktop under it all: icons and a File Explorer window. */}
+      {/* A real desktop under it all: icons, File Explorer and a browser that trade focus. */}
       <DesktopIcons className="absolute left-3 top-3 flex" />
-      <section className="app-window theme-light absolute flex flex-col overflow-hidden" style={{ left: 150, top: 150, width: 600, height: 430 }} aria-hidden>
-        <TabBar title="Documents" icon={<GradientIcon icon={Folder24Filled} from="#FFD97A" to="#F0A92A" size={16} />} />
-        <div className="relative min-h-0 flex-1">
-          <ExplorerApp />
-        </div>
-      </section>
+      <div className="absolute inset-0 z-0">
+        <TourWindow id="explorer" step={step} />
+        <TourWindow id="browser" step={step} />
+      </div>
 
       {/* Island */}
       <div className="absolute inset-x-0 top-[5%] flex justify-center">
@@ -197,8 +242,8 @@ function Frame({ step }: { step: Step }) {
       </AnimatePresence>
 
       {/* Dock */}
-      <div className="absolute inset-x-0 bottom-[4%] flex justify-center">
-        <motion.div layout className={`demo-glass ${glass} flex items-end gap-1.5 px-2.5 py-2`} style={{ borderRadius: 16 }}>
+      <div className="absolute inset-x-0 bottom-[4%] z-10 flex justify-center">
+        <motion.div data-own-dock layout className={`demo-glass ${glass} flex items-end gap-1.5 px-2.5 py-2`} style={{ borderRadius: 16 }}>
           {apps.map((a, i) => {
             const d = step.hover < 0 ? 9 : Math.abs(i - step.hover);
             const scale = d === 0 ? 1.4 : d === 1 ? 1.18 : 1;
@@ -289,7 +334,7 @@ export function TourSection() {
   return (
     <section id="tour" className={SECTION}>
       <SectionHeader title="See it in action." sub="Forty seconds with Kaleo Dock on a real-sized desktop: the dock, the Island, Scenes, glass and building your own dock." />
-      <div ref={box} className="relative mx-auto aspect-[16/10] w-full max-w-[1120px] overflow-hidden rounded-[16px] bg-[#101214] shadow-[0_24px_60px_-30px_rgb(0_0_0/0.5)]">
+      <div ref={box} data-has-dock className="relative mx-auto aspect-[16/10] w-full max-w-[1120px] overflow-hidden rounded-[16px] bg-[#101214] shadow-[0_24px_60px_-30px_rgb(0_0_0/0.5)]">
         {video ? (
           <DemoVideo src={video} inView={inView} />
         ) : (

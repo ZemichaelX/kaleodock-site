@@ -1,46 +1,12 @@
 "use client";
 
-import {
-  Airplane16Regular,
-  CalendarLtr16Regular,
-  ChevronDown16Regular,
-  ChevronUp16Regular,
-  Clock16Regular,
-  Code16Regular,
-  Color16Regular,
-  Desktop16Regular,
-  Games16Regular,
-  Heart16Regular,
-  Home16Regular,
-  Money16Regular,
-  MusicNote216Regular,
-  News16Regular,
-  TaskListSquareLtr16Regular,
-  Video16Regular,
-  WeatherPartlyCloudyDay16Regular,
-} from "@fluentui/react-icons";
+import { ChevronDown16Regular, ChevronUp16Regular } from "@fluentui/react-icons";
 import { motion } from "framer-motion";
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { CatalogMini, hasMini } from "@/components/sections/CatalogMini";
 import { useScene } from "@/lib/state";
 import { CATALOG_LAUNCH, WIDGET_CATALOG, type WidgetCategory } from "@/lib/widgetCatalog";
 
-const ICON: Record<WidgetCategory, ReactNode> = {
-  Time: <Clock16Regular />,
-  Weather: <WeatherPartlyCloudyDay16Regular />,
-  Music: <MusicNote216Regular />,
-  Calendar: <CalendarLtr16Regular />,
-  System: <Desktop16Regular />,
-  Productivity: <TaskListSquareLtr16Regular />,
-  Gaming: <Games16Regular />,
-  Streaming: <Video16Regular />,
-  Creative: <Color16Regular />,
-  Code: <Code16Regular />,
-  Health: <Heart16Regular />,
-  Home: <Home16Regular />,
-  Money: <Money16Regular />,
-  Travel: <Airplane16Regular />,
-  News: <News16Regular />,
-};
 
 /** Grouped by category, in catalogue order. */
 const GROUPS = (() => {
@@ -53,6 +19,10 @@ const GROUPS = (() => {
   return out;
 })();
 const TOTAL = WIDGET_CATALOG.length;
+
+// Every widget in the catalogue needs its own preview.
+const NO_PREVIEW = WIDGET_CATALOG.filter((w) => !hasMini(w.name)).map((w) => w.name);
+if (NO_PREVIEW.length) throw new Error(`Widget catalogue entries without a preview: ${NO_PREVIEW.join(", ")}`);
 
 /**
  * The full catalogue under the bento: small tiles grouped by category. About
@@ -116,19 +86,19 @@ export function WidgetCatalog() {
                 {g.category}
                 <span className="h-px flex-1 bg-[var(--page-line)]" />
               </h4>
-              <div ref={gi === 0 ? grid : undefined} className="grid grid-cols-[repeat(auto-fill,minmax(148px,1fr))] gap-2">
+              <div ref={gi === 0 ? grid : undefined} className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2.5">
                 {g.items.map(({ w, i }) => (
                   <motion.div
                     key={w.name}
-                    className={`catalog-tile flex min-w-0 items-center gap-2.5 rounded-[12px] px-2.5 py-2 ${w.launch ? "" : "is-soon"}`}
+                    className={`catalog-tile flex min-w-0 flex-col gap-2 rounded-[12px] p-1.5 pb-2.5 ${w.launch ? "" : "is-soon"}`}
                     initial={reduced || i < batch ? false : { opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.35, delay: reduced ? 0 : Math.min(0.4, (i % batch) * 0.012) }}
                   >
-                    <span className="catalog-icon grid h-7 w-7 shrink-0 place-items-center rounded-[8px] [&>svg]:h-4 [&>svg]:w-4">{ICON[w.category]}</span>
-                    <span className="min-w-0">
-                      <span className="block truncate text-[13px] font-medium leading-[16px] text-[var(--page-ink)]">{w.name}</span>
-                      {!w.launch && <span className="mt-0.5 block text-[10.5px] font-semibold leading-[12px] text-[var(--page-ink-3)]">Coming soon</span>}
+                    <CatalogMini name={w.name} />
+                    <span className="flex min-w-0 flex-col items-start gap-1 px-1.5">
+                      <span className="line-clamp-2 text-[13px] font-medium leading-[16px] text-[var(--page-ink)]">{w.name}</span>
+                      {!w.launch && <span className="catalog-soon rounded-[6px] px-1.5 py-0.5 text-[10.5px] font-semibold leading-[13px]">Coming soon</span>}
                     </span>
                   </motion.div>
                 ))}

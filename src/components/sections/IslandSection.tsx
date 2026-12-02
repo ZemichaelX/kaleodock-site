@@ -8,6 +8,7 @@ import { AlbumArt, ProgressBar, Ring, Waveform, useMusic, usePomodoro } from "@/
 import { fps } from "@/lib/live";
 import { wallpaperCss } from "@/lib/scenes";
 import { useScene, useTick } from "@/lib/state";
+import { AppIcon, StartGlyph } from "@/components/icons";
 
 type StateId = "music" | "timer" | "download" | "meeting" | "charging" | "game";
 
@@ -206,8 +207,21 @@ export function IslandSection() {
         </div>
 
         {/* The live Island, big, on a slice of desktop. */}
-        <div className="relative order-first aspect-[4/3] max-h-[460px] w-full overflow-hidden rounded-[16px] lg:order-none" style={{ background: wallpaperCss(scene) }}>
-          <div className="pointer-events-none absolute inset-x-[16%] bottom-[7%] h-[11%] rounded-[16px] demo-glass is-clear opacity-70" aria-hidden />
+        <div data-has-dock className="relative order-first aspect-[4/3] max-h-[460px] w-full overflow-hidden rounded-[16px] lg:order-none" style={{ background: wallpaperCss(scene) }}>
+          {/* The scene's own dock along the bottom, as on the desktop. */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-[5%] flex justify-center px-3" aria-hidden>
+            <span data-own-dock className="demo-glass is-clear flex h-12 items-center gap-1 px-2 sm:h-14 sm:gap-1.5" style={{ borderRadius: 16 }}>
+              <span className="grid h-8 w-8 place-items-center sm:h-10 sm:w-10">
+                <StartGlyph size={22} />
+              </span>
+              <span className="mx-0.5 h-6 w-px bg-[var(--ink-4)]" />
+              {scene.apps.map((a) => (
+                <span key={a} className="grid h-8 w-8 place-items-center sm:h-10 sm:w-10">
+                  <AppIcon app={a} size={30} />
+                </span>
+              ))}
+            </span>
+          </div>
           <div className="absolute inset-x-0 top-[12%] flex justify-center px-3">
             <div className="origin-top scale-[1.15] sm:scale-[1.45] lg:scale-[1.6]">
               <motion.div

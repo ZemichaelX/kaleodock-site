@@ -13,17 +13,6 @@ export const TRACKS: Record<SceneId, { title: string; artist: string; art: [stri
   create: { title: "Paper Lanterns", artist: "Soft Harbor", art: ["#FFC48C", "#C4566B", "#FFE6C4"], length: 231, start: 30 },
 };
 
-export const WEATHER: Record<SceneId, { temp: number; label: string; icon: "sun" | "rain" | "cloud" | "sunset" | "moon" }> = {
-  desktop: { temp: 19, label: "Partly cloudy", icon: "sunset" },
-  focus: { temp: 17, label: "Clear", icon: "sun" },
-  game: { temp: 11, label: "Rain", icon: "rain" },
-  stream: { temp: 9, label: "Cloudy", icon: "cloud" },
-  chill: { temp: 21, label: "Sunset 19:42", icon: "sunset" },
-  night: { temp: 8, label: "Clear night", icon: "moon" },
-  code: { temp: 12, label: "Cloudy", icon: "cloud" },
-  create: { temp: 22, label: "Sunny", icon: "sun" },
-};
-
 export const EVENTS: Record<SceneId, { title: string; time: string }> = {
   desktop: { title: "Standup", time: "09:30" },
   focus: { title: "Seminar, room 2.14", time: "14:00" },

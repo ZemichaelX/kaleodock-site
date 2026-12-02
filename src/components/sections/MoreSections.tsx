@@ -26,7 +26,7 @@ export function StylesSection() {
   return (
     <section id="styles" className={SECTION}>
       <SectionHeader title="Four kinds of glass." sub="The dock and the Island come in four finishes. Pick one here and the whole page switches to it." />
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div data-has-dock className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {GLASS_STYLES.map((g) => {
           const active = g.id === style;
           return (
@@ -39,7 +39,7 @@ export function StylesSection() {
                   </span>
                 </div>
                 <div className="absolute inset-x-0 bottom-5 flex justify-center px-4">
-                  <span className={`demo-glass is-${g.id} flex h-12 items-center gap-1.5 px-2`} style={{ borderRadius: 16, ...(g.id === "solid" ? SOLID_INK : {}) }}>
+                  <span data-own-dock className={`demo-glass is-${g.id} flex h-12 items-center gap-1.5 px-2`} style={{ borderRadius: 16, ...(g.id === "solid" ? SOLID_INK : {}) }}>
                     <span className="grid h-8 w-8 place-items-center">
                       <StartGlyph size={20} />
                     </span>

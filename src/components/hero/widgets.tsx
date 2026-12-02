@@ -3,7 +3,7 @@
 import { Pause16Filled, Play16Filled } from "@fluentui/react-icons";
 import { useEffect } from "react";
 import { WeatherGlyph } from "@/components/widgets/WeatherGlyph";
-import { WEATHER, fps, series, sparkPath } from "@/lib/live";
+import { fps, series, sparkPath } from "@/lib/live";
 import type { SceneId, WidgetId } from "@/lib/scenes";
 import { useNow, useNowMs, useTick } from "@/lib/state";
 import { CITY, describe, temp, useTempUnit, useWeather } from "@/lib/weather";
@@ -148,15 +148,16 @@ export function nextEvent(now: Date) {
 }
 
 /** Live weather when it has loaded, otherwise the scene's sample reading. */
-export function useWeatherReading(scene: SceneId) {
+/**
+ * The one weather reading every dock, Island and taskbar shows: live New York
+ * from Open-Meteo, or the shared New York sample when offline. Null while the
+ * first request is still in flight.
+ */
+export function useWeatherReading() {
   const w = useWeather();
-  if (w.data) {
-    const d = describe(w.data.code);
-    return { live: true, temp: w.data.temp, label: d.label, sky: d.sky, isDay: w.data.isDay, data: w.data };
-  }
-  const s = WEATHER[scene];
-  const sky = s.icon === "sun" ? "clear" : s.icon === "rain" ? "rain" : s.icon === "cloud" ? "cloudy" : s.icon === "sunset" ? "partly" : "clear";
-  return { live: false, temp: s.temp, label: s.label, sky, isDay: s.icon !== "moon", data: null } as const;
+  if (!w.data) return null;
+  const d = describe(w.data.code);
+  return { live: w.status === "ready", temp: w.data.temp, label: d.label, sky: d.sky, isDay: w.data.isDay, data: w.data };
 }
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -197,8 +198,8 @@ function DockCalendar() {
   return (
     <div className="flex h-full items-center gap-2.5 px-2.5">
       <div className="grid h-[34px] w-[32px] shrink-0 grid-rows-[11px_1fr] overflow-hidden rounded-[8px] bg-[var(--chip)] text-center">
-        <span className="bg-[var(--accent)] text-[8px] font-bold leading-[11px] uppercase tracking-[0.06em] text-[var(--accent-ink)]">{now ? DAYS[now.getDay()] : ""}</span>
-        <span className={`${val} text-[15px] leading-[22px] font-semibold`}>{now ? now.getDate() : ""}</span>
+        <span className="bg-[var(--accent)] text-[8px] font-bold leading-[11px] uppercase tracking-[0.06em] text-[var(--accent-ink)]">{now ? DAYS[now.getDay()] : "\u00a0"}</span>
+        <span className={`${val} text-[15px] leading-[22px] font-semibold`}>{now ? now.getDate() : "\u00a0"}</span>
       </div>
       <div className="min-w-0">
         <div className="truncate text-[12.5px] leading-[16px] font-semibold text-[var(--ink)]">{e?.title ?? ""}</div>
@@ -208,15 +209,15 @@ function DockCalendar() {
   );
 }
 
-function DockWeather({ scene }: { scene: SceneId }) {
-  const w = useWeatherReading(scene);
+function DockWeather() {
+  const w = useWeatherReading();
   const u = useTempUnit();
   return (
-    <div className="flex h-full items-center gap-2 px-2.5" title={w.live ? `${CITY.name}, live from Open-Meteo` : undefined}>
-      <WeatherGlyph sky={w.sky} isDay={w.isDay} size={26} />
+    <div className="flex h-full items-center gap-2 px-2.5" title={w ? `${CITY.name}, ${w.live ? "live from Open-Meteo" : "sample reading (offline)"}` : undefined}>
+      {w ? <WeatherGlyph sky={w.sky} isDay={w.isDay} size={26} /> : <span className="h-[26px] w-[26px] shrink-0 rounded-[8px] bg-[var(--chip)]" aria-hidden />}
       <div className="min-w-0">
-        <div className={`${val} text-[17px] leading-[19px] font-medium`}>{temp(w.temp, u)}°</div>
-        <div className={`${lbl} truncate`}>{w.live ? CITY.name : w.label}</div>
+        <div className={`${val} text-[17px] leading-[19px] font-medium`}>{w ? `${temp(w.temp, u)}°` : "\u2007\u2007°"}</div>
+        <div className={`${lbl} truncate`}>{CITY.name}</div>
       </div>
     </div>
   );
@@ -278,7 +279,8 @@ function DockClock() {
           <span className="opacity-0">00:00</span>
         )}
       </div>
-      <div className={lbl}>{now ? now.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) : ""}</div>
+      {/* A placeholder keeps the line's height before the clock knows the date, so the time doesn't jump. */}
+      <div className={lbl}>{now ? now.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) : "\u00a0"}</div>
     </div>
   );
 }
@@ -290,7 +292,7 @@ export function Widget({ id, scene }: { id: WidgetId; scene: SceneId }) {
     case "calendar":
       return <DockCalendar />;
     case "weather":
-      return <DockWeather scene={scene} />;
+      return <DockWeather />;
     case "system":
       return <DockSystem scene={scene} />;
     case "nowplaying":

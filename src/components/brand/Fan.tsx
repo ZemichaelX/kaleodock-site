@@ -66,46 +66,61 @@ export function FanMark({
   const id = useId().replace(/:/g, "");
   const svg = useRef<SVGSVGElement>(null);
   const bars = useRef<(SVGGElement | null)[]>([]);
-  // Server HTML (and no-JS) always shows the open logo. The intro flattens the
-  // bars before the first paint, then opens them.
+  // The open fan is the default render (server HTML, no JS, hidden tabs). The
+  // intro is a CSS animation that starts only once the mark is on screen and
+  // the tab is visible, so it never depends on requestAnimationFrame to reach
+  // the open state: when the animation ends (or never runs) the bars sit at
+  // their open angles from the transform attribute.
   useLayoutEffect(() => {
     const els = bars.current;
-    if (reducedMotion()) {
-      els.forEach((el, i) => el?.setAttribute("transform", rot(BARS[i].angle)));
-      return;
+    const el = svg.current;
+    let introCleanup = () => {};
+    if (intro && !introPlayed && el && !reducedMotion()) {
+      const onScreen = () => {
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth;
+      };
+      const visible = () => document.visibilityState === "visible";
+      let io: IntersectionObserver | null = null;
+      const play = () => {
+        if (introPlayed) return stop();
+        introPlayed = true;
+        el.classList.add("fan-intro");
+        stop();
+      };
+      const onVis = () => {
+        if (visible() && onScreen()) play();
+      };
+      const stop = () => {
+        io?.disconnect();
+        document.removeEventListener("visibilitychange", onVis);
+      };
+      if (visible() && onScreen()) play();
+      else {
+        io = new IntersectionObserver((entries) => {
+          if (entries.some((e) => e.isIntersecting) && visible()) play();
+        });
+        io.observe(el);
+        document.addEventListener("visibilitychange", onVis);
+      }
+      introCleanup = stop;
     }
     const stops: (() => void)[] = [];
-    const swing = (from: number[], to: number[], baseDelay = 0) => {
-      stops.splice(0).forEach((s) => s());
-      // Stagger 40ms from the top bar down.
-      els.forEach((el, i) => {
-        if (!el) return;
-        const order = BARS.length - 1 - i;
-        const a = animate(from[i], to[i], {
-          type: "spring",
-          stiffness: 260,
-          damping: 18,
-          delay: baseDelay + order * 0.04,
-          onUpdate: (x) => el.setAttribute("transform", rot(x)),
-        });
-        stops.push(() => a.stop());
-      });
-    };
-    if (intro && !introPlayed) {
-      introPlayed = true;
-      els.forEach((el) => el?.setAttribute("transform", rot(0)));
-      swing(
-        BARS.map(() => 0),
-        BARS.map((b) => b.angle),
-        0.15,
-      );
-    }
     // Hover: close about 30% and open again. Listens on the link or button around it.
     const host = svg.current?.closest("a, button") ?? svg.current;
     let busy = false;
+    const settle = () => els.forEach((b, i) => b?.setAttribute("transform", rot(BARS[i].angle)));
+    let safety = 0;
     const onEnter = () => {
       if (busy) return;
       busy = true;
+      // If frames stall mid-hover, the bars still end up open.
+      window.clearTimeout(safety);
+      safety = window.setTimeout(() => {
+        stops.splice(0).forEach((s) => s());
+        settle();
+        busy = false;
+      }, 1200);
       const open = BARS.map((b) => b.angle);
       const shut = BARS.map((b) => b.angle * 0.7);
       els.forEach((el, i) => {
@@ -136,6 +151,8 @@ export function FanMark({
     return () => {
       host?.removeEventListener("pointerenter", onEnter);
       stops.forEach((s) => s());
+      window.clearTimeout(safety);
+      introCleanup();
     };
     // Mount-only: the intro and the hover listener are set up once.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -183,6 +200,7 @@ export function FanMark({
               bars.current[i] = el;
             }}
             transform={rot(b.angle)}
+            style={{ "--a": `${b.angle}deg`, "--o": BARS.length - 1 - i } as CSSProperties}
           >
             {mono ? (
               <rect x="15" y="70" width="70" height="15" rx="7.5" fill={fill} stroke={edge} strokeWidth="2" />

@@ -46,18 +46,21 @@ function Slot({ children, running = false }: { children: React.ReactNode; runnin
 
 /** A stock Windows 11 taskbar: 48px, centred icons, tray and clock on the right. */
 function Windows11Taskbar() {
-  const { scene } = useScene();
   const now = useNow();
-  const w = useWeatherReading(scene.id);
+  const w = useWeatherReading();
   const u = useTempUnit();
   return (
-    <div className="absolute inset-x-0 bottom-0 flex h-12 items-center border-t border-[rgb(255_253_248/0.06)] bg-[rgb(32_32_34/0.94)] text-[#E9E7E2]">
+    <div data-own-dock className="absolute inset-x-0 bottom-0 flex h-12 items-center border-t border-[rgb(255_253_248/0.06)] bg-[rgb(32_32_34/0.94)] text-[#E9E7E2]">
       <div className="absolute left-3 flex items-center gap-2 text-[12px] leading-[14px]">
-        <WeatherGlyph sky={w.sky} isDay={w.isDay} size={24} />
-        <span>
-          <span className="block font-semibold">{temp(w.temp, u)}°{u}</span>
-          <span className="block text-[rgb(233_231_226/0.7)]">{w.label}</span>
-        </span>
+        {w && (
+          <>
+            <WeatherGlyph sky={w.sky} isDay={w.isDay} size={24} />
+            <span>
+              <span className="block font-semibold">{temp(w.temp, u)}°{u}</span>
+              <span className="block text-[rgb(233_231_226/0.7)]">{w.label}</span>
+            </span>
+          </>
+        )}
       </div>
       <div className="mx-auto flex items-center gap-1">
         <Slot>
@@ -97,9 +100,13 @@ function Windows11Taskbar() {
   );
 }
 
+/** Where the slider rests: most of the frame shows the Kaleo Dock side. */
+const START = 32;
+
 /** Kaleo Dock and the Island, at their real sizes, with live widgets. */
 function KaleoDockReplica({ scene }: { scene: Scene }) {
-  const widgets = scene.widgets.slice(0, 2);
+  // Kept compact so the whole dock sits right of the slider's resting place.
+  const widgets = scene.widgets.slice(0, 1);
   return (
     <>
       <div className="absolute inset-x-0 top-3.5 flex justify-center">
@@ -108,12 +115,9 @@ function KaleoDockReplica({ scene }: { scene: Scene }) {
         </span>
       </div>
       <div className="absolute inset-x-0 bottom-3 flex justify-center">
-        <div className="demo-glass is-clear flex h-14 items-center gap-1 px-2" style={{ borderRadius: 16 }}>
+        <div data-own-dock className="demo-glass is-clear flex h-14 items-center gap-1 px-2" style={{ borderRadius: 16 }}>
           <span className="grid h-9 w-9 place-items-center">
             <StartGlyph size={24} />
-          </span>
-          <span className="grid h-9 w-9 place-items-center rounded-[12px] bg-[var(--chip)]">
-            <Search24Regular style={{ width: 20, height: 20, color: "var(--ink)" }} />
           </span>
           <span className="mx-1 h-6 w-px bg-[var(--ink-4)]" />
           {scene.apps.map((a) => (
@@ -157,7 +161,7 @@ function DesktopContent() {
 export function BeforeAfter() {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(1280);
-  const [x, setX] = useState(50);
+  const [x, setX] = useState(START);
 
   useEffect(() => {
     const el = box.current;
@@ -182,7 +186,7 @@ export function BeforeAfter() {
         if (!entry?.isIntersecting || swept.current) return;
         swept.current = true;
         io.disconnect();
-        const keys = [50, 12, 88, 50];
+        const keys = [START, 12, 82, START];
         const t0 = performance.now();
         const seg = 900;
         const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
@@ -216,7 +220,7 @@ export function BeforeAfter() {
         sub="The same Windows 11 desktop twice: the stock taskbar on the left, Kaleo Dock with its Island and a Scene on the right. Drag to compare. Close Kaleo Dock any time and the taskbar is back."
       />
 
-      <div ref={box} className="relative mx-auto max-w-[1280px] select-none overflow-hidden rounded-[16px] shadow-[0_24px_60px_-30px_rgb(0_0_0/0.5)]" style={{ height: VH * scale }}>
+      <div ref={box} data-has-dock className="relative mx-auto max-w-[1280px] select-none overflow-hidden rounded-[16px] shadow-[0_24px_60px_-30px_rgb(0_0_0/0.5)]" style={{ height: VH * scale }}>
         <div className="absolute left-0 top-0 origin-top-left" style={{ width: VW, height: VH, transform: `scale(${scale})`, background: wallpaperCss(SCENE_BY_ID.desktop) }}>
           <DesktopContent />
           <Windows11Taskbar />

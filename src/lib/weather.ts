@@ -76,7 +76,12 @@ export type Weather = {
   sunset: string;
 };
 
-type State = { status: "idle" | "loading" | "ready" | "error"; data: Weather | null };
+/**
+ * "ready" is live data. "sample" means the request failed (offline, blocked):
+ * every display then shows the same New York sample below, never a per-Scene
+ * number, and the page tries again when the connection or the tab comes back.
+ */
+type State = { status: "idle" | "loading" | "ready" | "sample"; data: Weather | null };
 
 let state: State = { status: "idle", data: null };
 const listeners = new Set<() => void>();
@@ -127,23 +132,67 @@ export function parseWeather(raw: Raw): Weather {
   };
 }
 
+/** A plausible early-winter New York reading, used everywhere when offline. */
+function sample(): Weather {
+  const now = new Date();
+  const ymd = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: CITY.tz });
+  const today = ymd(now);
+  const hour = Number(now.toLocaleTimeString("en-GB", { timeZone: CITY.tz, hour: "2-digit", hour12: false }));
+  const temps = [3, 4, 5, 5, 4, 3];
+  const hours = temps.map((t, i) => {
+    const h = (hour + 1 + i) % 24;
+    return { time: `${today}T${String(h).padStart(2, "0")}:00`, temp: t, code: i < 3 ? 2 : 3, isDay: h >= 7 && h < 17 };
+  });
+  const days = [
+    [2, 6, -1],
+    [3, 5, 0],
+    [61, 7, 2],
+    [2, 4, -2],
+    [0, 3, -3],
+  ].map(([code, high, low], i) => ({ date: ymd(new Date(now.getTime() + i * 86_400_000)), code, high, low }));
+  return {
+    temp: 3,
+    feels: 0,
+    humidity: 62,
+    wind: 14,
+    code: 2,
+    isDay: hour >= 7 && hour < 17,
+    high: 6,
+    low: -1,
+    hours,
+    days,
+    sunrise: `${today}T07:06`,
+    sunset: `${today}T16:29`,
+  };
+}
+
 async function load() {
-  if (state.status !== "idle") return;
-  set({ status: "loading", data: null });
+  if (state.status === "loading" || state.status === "ready") return;
+  const prev = state;
+  set({ status: "loading", data: prev.data });
   try {
-    const res = await fetch(URL_, { cache: "no-store" });
+    const ctrl = new AbortController();
+    const timer = window.setTimeout(() => ctrl.abort(), 8000);
+    const res = await fetch(URL_, { cache: "no-store", signal: ctrl.signal });
+    window.clearTimeout(timer);
     if (!res.ok) throw new Error(String(res.status));
     set({ status: "ready", data: parseWeather((await res.json()) as Raw) });
   } catch {
-    set({ status: "error", data: null });
+    set({ status: "sample", data: prev.data ?? sample() });
   }
 }
 
-/** Try again after a failed request. */
+/** Try again after a failed request (also runs when the connection or the tab comes back). */
 export function retryWeather() {
-  if (state.status !== "error") return;
-  state = { status: "idle", data: null };
-  load();
+  if (state.status === "sample") load();
+}
+
+let retryHooked = false;
+function hookRetry() {
+  if (retryHooked || typeof window === "undefined") return;
+  retryHooked = true;
+  window.addEventListener("online", retryWeather);
+  document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && retryWeather());
 }
 
 /** Weather for the default city. Fetches once per page view, on first use. */
@@ -157,6 +206,7 @@ export function useWeather(): State {
     () => state,
   );
   useEffect(() => {
+    hookRetry();
     load();
   }, []);
   return s;

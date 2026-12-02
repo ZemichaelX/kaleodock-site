@@ -7,6 +7,7 @@ import { BuyButton, TrialButton } from "@/components/BuyButton";
 import { usePageStill, useRefraction } from "@/components/glass/refraction";
 import { engine } from "@/lib/glass/engine";
 import { FanLockup, FanMark } from "@/components/brand/Fan";
+import { useTuck } from "@/lib/useTuck";
 import { AppIcon, StartGlyph } from "@/components/icons";
 import { SCENE_TRACK, WIDGET_WIDTH, Widget } from "@/components/hero/widgets";
 import { WidgetTile } from "@/components/widgets/Widgets";
@@ -108,6 +109,7 @@ function DockEntry({
   compact,
   open,
   sceneId,
+  settled,
 }: {
   item: DockItem;
   index: number;
@@ -121,6 +123,8 @@ function DockEntry({
   compact: boolean;
   open: boolean;
   sceneId: Parameters<typeof dock.remove>[0];
+  /** False for the first moments after load, while the saved setup and the real viewport settle: no layout or exit animations, so nothing slides over its neighbour. */
+  settled: boolean;
 }) {
   const { reduced } = useScene();
   const ref = useRef<HTMLDivElement>(null);
@@ -227,13 +231,13 @@ function DockEntry({
     return (
       <motion.div
         ref={ref}
-        layout="position"
+        layout={settled ? "position" : false}
         data-dock-item
         className={`relative shrink-0 ${vertical ? "self-center" : "self-end"}`}
         style={{ marginBottom: offset }}
-        initial={{ opacity: 0, scale: 0.7 }}
+        initial={settled ? { opacity: 0, scale: 0.7 } : false}
         animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.6, transition: { duration: 0.16 } }}
+        exit={settled ? { opacity: 0, scale: 0.6, transition: { duration: 0.16 } } : undefined}
         transition={{ type: "spring", stiffness: 420, damping: 32 }}
       >
         <div className={`${editing ? "wiggle" : ""} ${vertical || compact ? "" : "widget-chip overflow-hidden rounded-[12px]"}`} style={wiggle}>
@@ -248,12 +252,12 @@ function DockEntry({
   return (
     <motion.div
       ref={ref}
-      layout="position"
+      layout={settled ? "position" : false}
       data-dock-item
       className="dock-item relative shrink-0"
-      initial={{ opacity: 0, scale: 0.6 }}
+      initial={settled ? { opacity: 0, scale: 0.6 } : false}
       animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.6, transition: { duration: 0.16 } }}
+      exit={settled ? { opacity: 0, scale: 0.6, transition: { duration: 0.16 } } : undefined}
       transition={{ type: "spring", stiffness: 420, damping: 30 }}
     >
       <Magnify pos={pos} vertical={vertical} m={m} still={reduced || editing}>
@@ -415,6 +419,14 @@ export function Dock({ scrolled }: { scrolled: boolean }) {
   const m = DOCK_SIZES[touch ? "M" : setup.size];
   const pos = useMotionValue(Infinity);
   const bar = useRef<HTMLDivElement>(null);
+  // Hold layout animations until the saved setup and the real viewport are in.
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => setSettled(true), 600);
+    return () => window.clearTimeout(id);
+  }, []);
+  // Over a section that shows its own desktop and dock, the site dock steps aside.
+  const tucked = useTuck(!editing && !drag && edge === "bottom");
 
   useEffect(() => loadSetup(), []);
   useEffect(() => music.select(SCENE_TRACK[scene.id]), [scene.id]);
@@ -484,6 +496,7 @@ export function Dock({ scrolled }: { scrolled: boolean }) {
         compact={vp.w < 640}
         open={item.k === "app" && scene.open.includes(item.id)}
         sceneId={scene.id}
+        settled={settled}
       />,
     );
   });
@@ -512,8 +525,17 @@ export function Dock({ scrolled }: { scrolled: boolean }) {
         }
       >
         <motion.div
+          className={`flex max-w-full justify-center ${tucked ? "pointer-events-none" : ""}`}
+          initial={false}
+          animate={tucked ? { y: 96, opacity: 0 } : { y: 0, opacity: 1 }}
+          transition={reduced ? { duration: 0.15 } : { type: "spring", duration: 0.25, bounce: 0 }}
+          aria-hidden={tucked || undefined}
+          inert={tucked || undefined}
+          data-tucked={tucked ? "" : undefined}
+        >
+        <motion.div
           ref={bar}
-          layout
+          layout={settled}
           transition={{ layout: reduced ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 30 } }}
           onMouseMove={(e) => pos.set(vertical ? e.clientY : e.clientX)}
           onMouseEnter={() => setHover(true)}
@@ -565,6 +587,7 @@ export function Dock({ scrolled }: { scrolled: boolean }) {
           <Separator vertical={vertical} />
           {wide && !vertical ? <SiteGroup /> : <SiteMenu edge={edge} />}
           <EditButton editing={editing} wide={wide} vertical={vertical} />
+        </motion.div>
         </motion.div>
       </div>
     </>

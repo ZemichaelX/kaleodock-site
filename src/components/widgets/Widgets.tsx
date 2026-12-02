@@ -18,7 +18,7 @@ import { WeatherGlyph } from "@/components/widgets/WeatherGlyph";
 import { fps, series, sparkPath } from "@/lib/live";
 import type { SceneId, WidgetId } from "@/lib/scenes";
 import { useNow, useTick } from "@/lib/state";
-import { CITY, describe, retryWeather, temp, toggleTempUnit, useTempUnit, useWeather } from "@/lib/weather";
+import { CITY, describe, temp, toggleTempUnit, useTempUnit, useWeather } from "@/lib/weather";
 import { QUEUE, music, pomodoro } from "@/lib/widgetState";
 
 /**
@@ -218,7 +218,6 @@ function WeatherWidget({ size }: { size: WSize }) {
   const u = useTempUnit();
   const d = w.data;
   const desc = d ? describe(d.code) : null;
-  const error = w.status === "error";
   if (size === "S") {
     return (
       <Shell label="Weather" size="S">
@@ -229,13 +228,6 @@ function WeatherWidget({ size }: { size: WSize }) {
               <span className={`${NUM} block text-[28px] leading-[30px]`}>{temp(d.temp, u)}°</span>
               <span className={`${LBL} block truncate`}>{CITY.name}</span>
             </div>
-          </div>
-        ) : error ? (
-          <div className="flex h-full flex-col justify-center gap-1">
-            <span className="text-[12.5px] font-semibold text-[var(--ink)]">No weather</span>
-            <button type="button" onClick={retryWeather} className="w-fit text-[12px] font-semibold text-[var(--accent)]">
-              Try again
-            </button>
           </div>
         ) : (
           <div className="flex h-full items-center gap-3" aria-label="Loading weather">
@@ -252,20 +244,13 @@ function WeatherWidget({ size }: { size: WSize }) {
   const meta = d ? (
     <span className="flex items-center gap-2">
       <UnitToggle />
-      <Live />
+      {w.status === "ready" ? <Live /> : <span className="text-[11px] font-semibold text-[var(--ink-2)]">Sample</span>}
     </span>
   ) : null;
   return (
     <Shell label={CITY.name} size={size} meta={meta}>
       {!d ? (
-        error ? (
-          <div className="flex flex-1 flex-col items-start justify-center gap-2">
-            <span className="text-[14px] font-semibold text-[var(--ink)]">The weather didn&rsquo;t load.</span>
-            <button type="button" onClick={retryWeather} className="flex h-8 items-center gap-1.5 rounded-[8px] bg-[var(--chip)] px-3 text-[12.5px] font-semibold text-[var(--ink)]">
-              <ArrowClockwise16Regular style={{ width: 14, height: 14 }} /> Try again
-            </button>
-          </div>
-        ) : (
+        (
           <div className="flex flex-1 flex-col gap-3" aria-label="Loading weather">
             <div className="flex items-center gap-4">
               <Skeleton className="h-14 w-14" />

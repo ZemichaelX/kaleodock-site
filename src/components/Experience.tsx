@@ -34,6 +34,16 @@ function Shell({ wallpapers }: { wallpapers: Partial<Record<SceneId, string>> })
   // Wallpapers that are SVGs get rendered to decoded bitmaps in idle time.
   useEffect(() => rasterizeWallpapers(), []);
 
+  // Sections out of view pause their CSS loops (waveforms, blinking colons,
+  // live dots), so off-screen motion costs no style or layer work per frame.
+  useEffect(() => {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) e.target.toggleAttribute("data-off", !e.isIntersecting);
+    });
+    document.querySelectorAll("section[id]").forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
   useEffect(() => {
     document.documentElement.style.background = scene.page;
     document.documentElement.dataset.scene = scene.id;

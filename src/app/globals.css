@@ -394,6 +394,12 @@ button.keycap:hover:not(.is-active) {
 .wave.is-paused .wave-bar {
   animation-play-state: paused;
 }
+/* Off-screen sections (Experience marks them) pause every CSS loop inside. */
+section[data-off] *,
+section[data-off] *::before,
+section[data-off] *::after {
+  animation-play-state: paused !important;
+}
 @keyframes wave {
   from {
     transform: scaleY(0.22);

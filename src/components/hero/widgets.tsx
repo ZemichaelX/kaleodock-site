@@ -87,7 +87,7 @@ export function AlbumArt({ track, size = 44, radius = 8 }: { track: number; size
 export function ProgressBar({ value, className = "", height = 3 }: { value: number; className?: string; height?: number }) {
   return (
     <span className={`block overflow-hidden rounded-[2px] bg-[var(--ink-4)] ${className}`} style={{ height }} aria-hidden>
-      <span className="block h-full rounded-[2px] bg-[var(--accent)] transition-[width] duration-1000 ease-linear" style={{ width: `${Math.max(0, Math.min(1, value)) * 100}%` }} />
+      <span className="block h-full origin-left rounded-[2px] bg-[var(--accent)] transition-transform duration-1000 ease-linear" style={{ transform: `scaleX(${Math.max(0, Math.min(1, value))})` }} />
     </span>
   );
 }

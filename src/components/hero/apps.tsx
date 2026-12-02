@@ -808,7 +808,7 @@ export function SpotifyApp() {
           <span className="flex w-full items-center gap-2 text-[10.5px] tabular-nums" style={{ color: SP.ink2 }}>
             <span>{mss(m.pos)}</span>
             <span className="h-[3px] flex-1 overflow-hidden rounded-[2px] bg-[#4D4D4D]">
-              <span className="block h-full rounded-[2px] bg-[#F4F4F2] transition-[width] duration-1000 ease-linear" style={{ width: `${m.progress * 100}%` }} />
+              <span className="block h-full origin-left rounded-[2px] bg-[#F4F4F2] transition-transform duration-1000 ease-linear" style={{ transform: `scaleX(${m.progress})` }} />
             </span>
             <span>{mss(t.length)}</span>
           </span>

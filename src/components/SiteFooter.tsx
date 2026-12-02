@@ -1,94 +1,128 @@
 import Link from "next/link";
-import { KaleoMark } from "@/components/icons";
+import { FanLockup } from "@/components/brand/Fan";
+import { BuyButton, TrialButton } from "@/components/BuyButton";
 
-const PRODUCT = [
-  { href: "/#scenes", label: "Scenes" },
-  { href: "/#island", label: "Island" },
-  { href: "/#widgets", label: "Widgets" },
-  { href: "/#styles", label: "Styles" },
-  { href: "/#pricing", label: "Pricing" },
-  { href: "/#faq", label: "FAQ" },
-];
+/*
+ * The footer: a dark base under a glass panel tinted with the Scene's accent.
+ * The Fan lockup leads; Kai never appears here (docs/brand.md).
+ */
 
-const LEGAL = [
-  { href: "/terms", label: "Terms" },
-  { href: "/privacy", label: "Privacy" },
-  { href: "/refund", label: "Refunds" },
+const COLUMNS: { title: string; links: { href: string; label: string; external?: boolean }[] }[] = [
+  {
+    title: "Product",
+    links: [
+      { href: "/#scenes", label: "Scenes" },
+      { href: "/#island", label: "Island" },
+      { href: "/#widgets", label: "Widgets" },
+      { href: "/#styles", label: "Glass styles" },
+      { href: "/#pricing", label: "Pricing" },
+    ],
+  },
+  {
+    title: "Support",
+    links: [
+      { href: "/#faq", label: "FAQ" },
+      { href: "/#setup", label: "Set up in a minute" },
+      { href: "mailto:hello@kaleodock.com", label: "hello@kaleodock.com", external: true },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { href: "/terms", label: "Terms" },
+      { href: "/privacy", label: "Privacy" },
+      { href: "/refund", label: "Refunds" },
+    ],
+  },
 ];
 
 const SOCIAL = [
-  { href: "https://x.com/kaleodock", label: "X", icon: "x", dark: "x-on-dark" },
-  { href: "https://www.instagram.com/kaleodock", label: "Instagram", icon: "instagram", dark: "instagram" },
-  { href: "https://www.tiktok.com/@kaleodock", label: "TikTok", icon: "tiktok", dark: "tiktok-on-dark" },
+  { href: "https://x.com/kaleodock", label: "X", icon: "x-on-dark" },
+  { href: "https://www.instagram.com/kaleodock", label: "Instagram", icon: "instagram" },
+  { href: "https://www.tiktok.com/@kaleodock", label: "TikTok", icon: "tiktok-on-dark" },
 ];
 
-const HEAD = "text-[12px] font-semibold uppercase tracking-[0.08em] text-[var(--page-ink-3)]";
-const LINK = "text-[14.5px] text-[var(--page-ink-2)] transition-colors hover:text-[var(--page-ink)]";
+const HEAD = "text-[11.5px] font-semibold uppercase tracking-[0.1em] text-[rgb(244_241_234/0.5)]";
+const LINK = "text-[14.5px] text-[rgb(244_241_234/0.78)] transition-colors hover:text-[#F4F1EA]";
 
 export function SiteFooter({ className = "" }: { className?: string }) {
   return (
-    <footer className={`site-footer text-[var(--page-ink)] ${className}`}>
-      <div className="grid gap-10 md:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
-        <div>
-          <Link href="/" className="inline-flex items-center gap-2.5 text-[17px] font-semibold">
-            <KaleoMark size={28} />
-            Kaleo Dock
-          </Link>
-          <p className="mt-3 max-w-[24em] text-[14.5px] leading-[22px] text-[var(--page-ink-2)]">
-            Windows finally feels like yours. For Windows 10 and 11. Sold through Paddle.
-          </p>
+    <footer className={`site-footer relative overflow-hidden ${className}`}>
+      <div className="footer-panel relative mx-auto rounded-[16px] p-5 md:p-10">
+        {/* Final call to action */}
+        <div className="flex flex-col gap-5 border-b border-[rgb(244_241_234/0.1)] pb-8 md:flex-row md:items-center md:justify-between md:pb-10">
+          <div>
+            <p className="font-display text-[28px] font-medium leading-[1.05] tracking-[-0.02em] text-[#F4F1EA] md:text-[40px]">Try it free for 7 days.</p>
+            <p className="mt-2 text-[15px] leading-[23px] text-[rgb(244_241_234/0.7)]">Every feature, no account. $6.99 once if you keep it.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <TrialButton className="footer-btn-primary inline-flex h-11 items-center rounded-[12px] px-5 text-[14.5px] font-semibold">Download free trial</TrialButton>
+            <BuyButton theme="dark" className="footer-btn-ghost inline-flex h-11 items-center gap-2 rounded-[12px] pl-5 pr-2 text-[14.5px] font-semibold">
+              Buy Kaleo Dock <span className="rounded-[8px] bg-[rgb(244_241_234/0.12)] px-2 py-1 text-[13px] tabular-nums">$6.99</span>
+            </BuyButton>
+          </div>
         </div>
-        <nav aria-label="Product">
-          <h2 className={HEAD}>Product</h2>
-          <ul className="mt-3 space-y-2">
-            {PRODUCT.map((l) => (
-              <li key={l.href}>
-                <Link href={l.href} className={LINK}>
-                  {l.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <nav aria-label="Legal">
-          <h2 className={HEAD}>Legal</h2>
-          <ul className="mt-3 space-y-2">
-            {LEGAL.map((l) => (
-              <li key={l.href}>
-                <Link href={l.href} className={LINK}>
-                  {l.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <div>
-          <h2 className={HEAD}>Contact</h2>
-          <ul className="mt-3 space-y-2">
-            <li>
-              <a href="mailto:hello@kaleodock.com" className={LINK}>
-                hello@kaleodock.com
-              </a>
-            </li>
-            {SOCIAL.map((s) => (
-              <li key={s.label}>
-                <a href={s.href} className={`${LINK} inline-flex items-center gap-2`} rel="me noopener" target="_blank">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/social/${s.icon}.svg`} alt="" width={16} height={16} className="social-on-light h-4 w-4" />
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/social/${s.dark}.svg`} alt="" width={16} height={16} className="social-on-dark h-4 w-4" />
-                  <span>
-                    {s.label} <span className="text-[var(--page-ink-3)]">@kaleodock</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
+
+        <div className="mt-8 grid gap-10 md:mt-10 md:grid-cols-[minmax(0,1.5fr)_repeat(4,minmax(0,1fr))] md:gap-8">
+          <div>
+            <Link href="/" aria-label="Kaleo Dock home" className="inline-flex">
+              <FanLockup fontSize={30} tone="dark" />
+            </Link>
+            <p className="mt-4 max-w-[26em] text-[14.5px] leading-[22px] text-[rgb(244_241_234/0.7)]">
+              A dock, a live Island and Scenes that change the whole desk with one key.
+            </p>
+          </div>
+          {COLUMNS.map((c) => (
+            <nav key={c.title} aria-label={c.title}>
+              <h2 className={HEAD}>{c.title}</h2>
+              <ul className="mt-3.5 space-y-2.5">
+                {c.links.map((l) => (
+                  <li key={l.href}>
+                    {l.external ? (
+                      <a href={l.href} className={`${LINK} break-all`}>
+                        {l.label}
+                      </a>
+                    ) : (
+                      <Link href={l.href} className={LINK}>
+                        {l.label}
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+          <nav aria-label="Social">
+            <h2 className={HEAD}>Social</h2>
+            <ul className="mt-3.5 space-y-2.5">
+              {SOCIAL.map((s) => (
+                <li key={s.label}>
+                  <a href={s.href} className={`${LINK} inline-flex items-center gap-2`} rel="me noopener" target="_blank">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/social/${s.icon}.svg`} alt="" width={16} height={16} className="h-4 w-4" />
+                    <span>
+                      {s.label} <span className="text-[rgb(244_241_234/0.5)]">@kaleodock</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
-      </div>
-      <div className="mt-12 flex flex-wrap justify-between gap-3 border-t border-[var(--page-line)] pt-6 text-[12.5px] text-[var(--page-ink-3)]">
-        <span>&copy; 2026 Zemichael Muluken Belay, Addis Ababa, Ethiopia</span>
-        <span>Logos are trademarks of their owners.</span>
+
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-[rgb(244_241_234/0.1)] pt-6 text-[12.5px] text-[rgb(244_241_234/0.5)]">
+          <span>&copy; 2026 Kaleo Dock · Sold through Paddle</span>
+          <span className="flex items-center gap-2">
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden>
+              <rect x="0" y="0" width="5.5" height="5.5" rx="1" fill="currentColor" />
+              <rect x="6.5" y="0" width="5.5" height="5.5" rx="1" fill="currentColor" />
+              <rect x="0" y="6.5" width="5.5" height="5.5" rx="1" fill="currentColor" />
+              <rect x="6.5" y="6.5" width="5.5" height="5.5" rx="1" fill="currentColor" />
+            </svg>
+            Made for Windows 10 and 11
+          </span>
+          <span>Logos are trademarks of their owners.</span>
+        </div>
       </div>
     </footer>
   );

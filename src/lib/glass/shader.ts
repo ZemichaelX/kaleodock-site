@@ -36,6 +36,8 @@ uniform sampler2D uTexA;
 uniform sampler2D uTexB;
 uniform vec2 uTexInfoA;     // (has texture, image aspect)
 uniform vec2 uTexInfoB;
+uniform float uKindA;       // 1 = landscape, 0 = abstract
+uniform float uKindB;
 
 uniform int uCount;
 uniform vec4 uRect[${MAX_RECTS}];  // cx, cy, half w, half h
@@ -103,6 +105,51 @@ vec3 proc(vec2 uv, float aspect, vec3 c[8], vec4 L[4]) {
   return col;
 }
 
+// A scenic wallpaper: sky, sun haze, four ridges with atmospheric depth and
+// a lake that mirrors them. c: sky top, horizon, ridges far..near (4), lake, sun.
+vec3 land(vec2 p, float aspect, vec3 c[8], vec4 L[4], float t) {
+  vec3 col = mix(c[0], c[1], smoothstep(0.0, 0.62, p.y));
+  vec2 sp = vec2(L[2].x, L[2].y);
+  vec2 dv = (p - sp) * vec2(aspect, 1.0);
+  float sd = length(dv);
+  col += c[7] * (exp(-sd * sd * 900.0) * 0.55 + exp(-sd * sd * 60.0) * 0.16 + exp(-sd * 4.0) * 0.1);
+  float band = 0.5 + 0.5 * sin(p.x * 6.0 + t * 0.6 + sin(p.y * 11.0) * 1.3) * sin(p.y * 21.0 - p.x * 2.5 + t * 0.3);
+  col = mix(col, c[7], smoothstep(0.62, 0.95, band) * (1.0 - smoothstep(0.05, 0.42, p.y)) * 0.22);
+  for (int i = 0; i < 4; i++) {
+    float fi = float(i);
+    float base = 0.5 + fi * 0.055;
+    float amp = 0.1 - fi * 0.014;
+    float h = base - amp * (0.55 * sin(p.x * (3.1 + fi * 1.7) + fi * 1.3 + 0.4)
+                          + 0.3 * sin(p.x * (7.3 + fi * 2.3) + fi * 0.7)
+                          + 0.12 * sin(p.x * (19.0 + fi * 5.0) + fi));
+    float e = smoothstep(h - 0.0015, h + 0.0015, p.y);
+    vec3 rc = c[2 + i];
+    // light catches the ridge top, haze settles at its foot
+    rc = mix(rc, c[7], exp(-(p.y - h) * 60.0) * 0.18 * (1.0 - fi * 0.2));
+    rc = mix(rc, c[1], (1.0 - smoothstep(h, h + 0.12, p.y)) * 0.12 * (3.0 - fi) / 3.0);
+    col = mix(col, rc, e);
+  }
+  return col;
+}
+
+vec3 landscape(vec2 uv, float aspect, vec3 c[8], vec4 L[4]) {
+  float t = uTime * L[3].z;
+  vec2 p = vec2(uv.x / aspect, uv.y);
+  float lake = 0.8;
+  vec3 col;
+  if (p.y < lake) {
+    col = land(p, aspect, c, L, t);
+  } else {
+    float ripple = sin(p.y * 220.0 - t * 2.0 + sin(p.x * 30.0) * 2.0) * 0.0025;
+    vec3 refl = land(vec2(p.x + ripple, 2.0 * lake - p.y), aspect, c, L, t);
+    col = mix(refl, c[6], 0.35 + (p.y - lake) * 1.2);
+    col += c[7] * exp(-abs(p.x - L[2].x) * 9.0) * 0.06 * (1.0 - (p.y - lake) * 4.0);
+  }
+  vec2 vc = (uv - vec2(aspect * 0.5, 0.5)) / vec2(aspect, 1.0);
+  col *= 1.0 - L[3].w * dot(vc, vc) * 1.4;
+  return col;
+}
+
 vec2 coverUV(vec2 uv, float aspect, float ia) {
   vec2 s = vec2(uv.x / aspect, uv.y) - 0.5;
   if (aspect > ia) s.y *= ia / aspect; else s.x *= aspect / ia;
@@ -111,10 +158,12 @@ vec2 coverUV(vec2 uv, float aspect, float ia) {
 
 vec3 wallA(vec2 uv, float aspect) {
   if (uTexInfoA.x > 0.5) return texture2D(uTexA, coverUV(uv, aspect, uTexInfoA.y)).rgb;
+  if (uKindA > 0.5) return landscape(uv, aspect, uColA, uLayA);
   return proc(uv, aspect, uColA, uLayA);
 }
 vec3 wallB(vec2 uv, float aspect) {
   if (uTexInfoB.x > 0.5) return texture2D(uTexB, coverUV(uv, aspect, uTexInfoB.y)).rgb;
+  if (uKindB > 0.5) return landscape(uv, aspect, uColB, uLayB);
   return proc(uv, aspect, uColB, uLayB);
 }
 

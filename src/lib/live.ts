@@ -3,27 +3,25 @@ import type { SceneId } from "./scenes";
 /** Made-up but believable live data for each scene, driven by a 1s tick. */
 
 export const TRACKS: Record<SceneId, { title: string; artist: string; art: [string, string, string]; length: number; start: number }> = {
+  desktop: { title: "Low Tide Study", artist: "Mara Ilse", art: ["#9CC9B8", "#F1C79E", "#3E7D6E"], length: 214, start: 71 },
   focus: { title: "Low Tide Study", artist: "Mara Ilse", art: ["#9CC9B8", "#F1C79E", "#3E7D6E"], length: 214, start: 71 },
   game: { title: "Afterburn", artist: "Kilns", art: ["#FF6A3D", "#3A0E14", "#FFB36B"], length: 187, start: 40 },
   stream: { title: "Overpass", artist: "Night Bus Club", art: ["#C6F24E", "#0E3B33", "#2FD1A8"], length: 242, start: 118 },
   chill: { title: "Paper Lanterns", artist: "Soft Harbor", art: ["#FFC48C", "#C4566B", "#FFE6C4"], length: 231, start: 96 },
   night: { title: "Rain on Tin", artist: "Small Hours", art: ["#2B3A5E", "#E3A256", "#0D1220"], length: 305, start: 162 },
-};
-
-export const WEATHER: Record<SceneId, { temp: number; label: string; icon: "sun" | "rain" | "cloud" | "sunset" | "moon" }> = {
-  focus: { temp: 17, label: "Clear", icon: "sun" },
-  game: { temp: 11, label: "Rain", icon: "rain" },
-  stream: { temp: 9, label: "Cloudy", icon: "cloud" },
-  chill: { temp: 21, label: "Sunset 19:42", icon: "sunset" },
-  night: { temp: 8, label: "Clear night", icon: "moon" },
+  code: { title: "Overpass", artist: "Night Bus Club", art: ["#C6F24E", "#0E3B33", "#2FD1A8"], length: 242, start: 60 },
+  create: { title: "Paper Lanterns", artist: "Soft Harbor", art: ["#FFC48C", "#C4566B", "#FFE6C4"], length: 231, start: 30 },
 };
 
 export const EVENTS: Record<SceneId, { title: string; time: string }> = {
+  desktop: { title: "Standup", time: "09:30" },
   focus: { title: "Seminar, room 2.14", time: "14:00" },
   game: { title: "Raid night", time: "21:00" },
   stream: { title: "Stream ends", time: "22:30" },
   chill: { title: "Dinner with Ana", time: "19:30" },
   night: { title: "Dentist, tomorrow", time: "09:15" },
+  code: { title: "Code review", time: "15:00" },
+  create: { title: "Client feedback", time: "16:30" },
 };
 
 const POMODORO = 25 * 60;
@@ -55,7 +53,7 @@ export function fps(tick: number) {
 }
 
 export function stream(tick: number) {
-  return { live: 4328 + tick, viewers: 1284 + Math.round(Math.sin(tick / 7) * 9 + noise(tick) * 6) };
+  return { live: 4345 + tick, viewers: 1284 + Math.round(Math.sin(tick / 7) * 9 + noise(tick) * 6) };
 }
 
 /** Last 24 samples of a load series in [0, 1]. */

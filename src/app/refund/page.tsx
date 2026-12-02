@@ -13,6 +13,13 @@ export default function RefundPage() {
     <LegalPage
       title="Refund policy"
       updated="30 November 2026"
+      summary={
+        <ul>
+          <li>Full refund within 14 days of buying. No reason needed.</li>
+          <li>Ask at paddle.net, or email hello@kaleodock.com.</li>
+          <li>After 14 days, we look at each request case by case.</li>
+        </ul>
+      }
       intro={
         <p>
           You can try every feature of Kaleo Dock free for 7 days before you buy, so you know what you&rsquo;re getting. If you buy and it isn&rsquo;t right for you, you can
@@ -27,7 +34,7 @@ export default function RefundPage() {
           Go to <a href="https://paddle.net">paddle.net</a>, find your order with the email you used, and ask for a refund there.
         </li>
         <li>
-          Or email me at <a href="mailto:hello@kaleodock.com">hello@kaleodock.com</a> with the email you bought with. I&rsquo;ll ask Paddle to refund you.
+          Or email us at <a href="mailto:hello@kaleodock.com">hello@kaleodock.com</a> with the email you bought with. We&rsquo;ll ask Paddle to refund you.
         </li>
       </ul>
 
@@ -40,13 +47,13 @@ export default function RefundPage() {
 
       <h2>After 14 days</h2>
       <p>
-        After 14 days, I look at refund requests case by case, and refunds are at my discretion.
+        After 14 days, we look at refund requests case by case, and refunds are at our discretion.
       </p>
       <p>This policy doesn&rsquo;t take away any rights you have under consumer law where you live.</p>
 
       <h2>Questions</h2>
       <p>
-        Write to me at <a href="mailto:hello@kaleodock.com">hello@kaleodock.com</a>. The full <Link href="/terms">terms</Link> cover the rest of the purchase.
+        Write to us at <a href="mailto:hello@kaleodock.com">hello@kaleodock.com</a>. The full <Link href="/terms">terms</Link> cover the rest of the purchase.
       </p>
     </LegalPage>
   );

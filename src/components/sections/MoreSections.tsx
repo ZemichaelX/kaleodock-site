@@ -1,5 +1,7 @@
 "use client";
 
+import { SCENE_COUNT } from "@/lib/scenes";
+import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import type { CSSProperties } from "react";
 import { TrialButton } from "@/components/BuyButton";
 import { Ring } from "@/components/hero/widgets";
@@ -7,8 +9,6 @@ import { AppIcon, StartGlyph } from "@/components/icons";
 import { GLASS_STYLES, SCENES, wallpaperCss, type GlassStyle } from "@/lib/scenes";
 import { useScene } from "@/lib/state";
 
-const H2 = "font-display text-[34px] font-medium leading-[1.05] tracking-[-0.025em] text-[var(--page-ink)] md:text-[48px]";
-const LEAD = "max-w-[36em] text-[16px] leading-[25px] text-[var(--page-ink-2)]";
 
 /* ---------- Styles ---------- */
 
@@ -24,12 +24,9 @@ const SOLID_INK = { "--ink": "#F6F2EA", "--ink-rgb": "246 242 234" } as CSSPrope
 export function StylesSection() {
   const { scene, style, setStyle } = useScene();
   return (
-    <section id="styles" className="scroll-mt-6 px-4 pb-20 pt-10 md:px-[max(24px,4vw)] md:pb-24 md:pt-12">
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-end lg:gap-16">
-        <h2 className={H2}>Four kinds of glass.</h2>
-        <p className={LEAD}>The dock and the Island come in four finishes. Pick one here and the whole page switches to it.</p>
-      </div>
-      <div className="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <section id="styles" className={SECTION}>
+      <SectionHeader title="Four kinds of glass." sub="The dock and the Island come in four finishes. Pick one here and the whole page switches to it." />
+      <div data-has-dock className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {GLASS_STYLES.map((g) => {
           const active = g.id === style;
           return (
@@ -42,7 +39,7 @@ export function StylesSection() {
                   </span>
                 </div>
                 <div className="absolute inset-x-0 bottom-5 flex justify-center px-4">
-                  <span className={`demo-glass is-${g.id} flex h-12 items-center gap-1.5 px-2`} style={{ borderRadius: 16, ...(g.id === "solid" ? SOLID_INK : {}) }}>
+                  <span data-own-dock className={`demo-glass is-${g.id} flex h-12 items-center gap-1.5 px-2`} style={{ borderRadius: 16, ...(g.id === "solid" ? SOLID_INK : {}) }}>
                     <span className="grid h-8 w-8 place-items-center">
                       <StartGlyph size={20} />
                     </span>
@@ -87,11 +84,11 @@ const PROMISES = [
 
 export function LightSection() {
   return (
-    <section id="light" className="scroll-mt-6 px-4 pb-20 pt-10 md:px-[max(24px,4vw)] md:pb-24 md:pt-12">
+    <section id="light" className={SECTION}>
+      <SectionHeader title="Light on your PC." sub="Kaleo Dock sits on top of Windows and stays out of the way. These are promises, not benchmarks." />
       <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div>
-          <h2 className={H2}>Light on your PC.</h2>
-          <div className="mt-10">
+          <div>
             <div className="font-display text-[88px] font-medium leading-none tracking-[-0.04em] text-[var(--page-ink)] md:text-[120px]">
               &lt;1<span className="text-[0.55em] align-top">%</span>
             </div>
@@ -120,9 +117,9 @@ export function LightSection() {
 export function SetupSection() {
   const { scene, setScene } = useScene();
   return (
-    <section id="setup" className="scroll-mt-6 px-4 pb-20 pt-10 md:px-[max(24px,4vw)] md:pb-24 md:pt-12">
-      <h2 className={H2}>Set up in a minute.</h2>
-      <ol className="mt-10 grid gap-4 md:grid-cols-3">
+    <section id="setup" className={SECTION}>
+      <SectionHeader title="Set up in a minute." sub="Three steps from download to your first Scene." />
+      <ol className="grid gap-4 md:grid-cols-3">
         <li className="setup-step flex flex-col rounded-[16px] p-6">
           <span className="text-[13px] font-semibold text-[var(--page-ink-3)]">1</span>
           <h3 className="mt-6 font-display text-[24px] font-medium text-[var(--page-ink)]">Download</h3>
@@ -146,7 +143,7 @@ export function SetupSection() {
         <li className="setup-step flex flex-col rounded-[16px] p-6">
           <span className="text-[13px] font-semibold text-[var(--page-ink-3)]">3</span>
           <h3 className="mt-6 font-display text-[24px] font-medium text-[var(--page-ink)]">Pick a scene</h3>
-          <p className="mt-2 text-[15px] leading-[23px] text-[var(--page-ink-2)]">Press Alt + 1 to 5, or let Scenes switch by app or time of day. Try it here.</p>
+          <p className="mt-2 text-[15px] leading-[23px] text-[var(--page-ink-2)]">Press Alt + 1 to {SCENE_COUNT}, or let Scenes switch by app or time of day. Try it here.</p>
           <div className="mt-auto flex flex-wrap gap-1.5 pt-6">
             {SCENES.map((s) => (
               <button

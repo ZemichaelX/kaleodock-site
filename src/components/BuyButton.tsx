@@ -1,10 +1,20 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { scrollToEl } from "@/lib/smoothScroll";
 import { DOWNLOAD_URL, noteMissingDownload, openCheckout, useCheckoutStatus, warmCheckout } from "@/lib/checkout";
 
 function showPricing() {
-  document.querySelector("#pricing .pricing-panel")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  const el = document.querySelector("#pricing .pricing-panel");
+  // Off the home page (legal pages, /thanks): go to pricing there.
+  if (!el) {
+    // A plain navigation is right here: the home page isn't mounted.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("/#pricing");
+    return;
+  }
+  // Centre the panel on screen.
+  scrollToEl(el, -Math.max(24, (window.innerHeight - el.getBoundingClientRect().height) / 2));
 }
 
 /**
@@ -25,8 +35,10 @@ export function BuyButton({
   const status = useCheckoutStatus();
   const busy = status === "loading";
   return (
+    // A plain link is the no-JS fallback; with JS the click opens Paddle.
+    // eslint-disable-next-line @next/next/no-html-link-for-pages
     <a
-      href="#pricing"
+      href="/#pricing"
       aria-busy={busy || undefined}
       className={`${className} ${busy ? "cursor-progress" : ""}`}
       onPointerEnter={() => warmCheckout()}
@@ -50,7 +62,7 @@ export function BuyButton({
 export function TrialButton({ className = "", children, onClick }: { className?: string; children: ReactNode; onClick?: () => void }) {
   return (
     <a
-      href={DOWNLOAD_URL || "#pricing"}
+      href={DOWNLOAD_URL || "/#pricing"}
       className={className}
       onClick={(e) => {
         onClick?.();

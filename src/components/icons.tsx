@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  Board24Filled,
+  WindowConsole20Filled,
   Code24Filled,
   DesignIdeas24Filled,
   Folder24Filled,
@@ -17,37 +19,6 @@ import type { ComponentType, SVGProps } from "react";
 import { useId } from "react";
 import type { AppId } from "@/lib/scenes";
 import { useScene } from "@/lib/state";
-
-/** Kaleo mark: three overlapping lenses, like a kaleidoscope turn. */
-export function KaleoMark({ size = 24, className }: { size?: number; className?: string }) {
-  const id = useId();
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32" className={className} aria-hidden>
-      <defs>
-        <linearGradient id={`${id}-a`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="var(--accent)" stopOpacity="0.95" />
-          <stop offset="1" stopColor="var(--accent)" stopOpacity="0.55" />
-        </linearGradient>
-      </defs>
-      {[0, 60, 120].map((r) => (
-        <ellipse
-          key={r}
-          cx="16"
-          cy="16"
-          rx="6.2"
-          ry="13"
-          transform={`rotate(${r} 16 16)`}
-          fill={`url(#${id}-a)`}
-          fillOpacity="0.5"
-          stroke="var(--accent)"
-          strokeOpacity="0.9"
-          strokeWidth="1.1"
-        />
-      ))}
-      <circle cx="16" cy="16" r="2.4" fill="#FBF8F2" />
-    </svg>
-  );
-}
 
 /** Start: four rounded panes in the scene accent. */
 export function StartGlyph({ size = 26 }: { size?: number }) {
@@ -108,6 +79,8 @@ const PLACEHOLDERS: Partial<Record<AppId, Placeholder>> = {
   obs: { glyph: Record24Filled, from: "#3B3B42", to: "#1C1C21", fg: "#F0EFF2" },
   notion: { glyph: Notebook24Filled, from: "#F7F4EE", to: "#D8D2C6", fg: "#24221F" },
   figma: { glyph: DesignIdeas24Filled, from: "#F47B57", to: "#D9452F", fg: "#FFF4EF" },
+  terminal: { glyph: WindowConsole20Filled, from: "#3A3F4B", to: "#16181F", fg: "#E9EEF5" },
+  pinwall: { glyph: Board24Filled, from: "#FFD27A", to: "#F08A4B", fg: "#FFF8EE" },
 };
 const GENERIC: Placeholder = { glyph: Grid24Filled, from: "#9AA3B2", to: "#5E6778", fg: "#F4F1EA" };
 

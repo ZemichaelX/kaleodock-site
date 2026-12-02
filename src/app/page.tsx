@@ -1,12 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { Experience } from "@/components/Experience";
-import { SCENES, type SceneId } from "@/lib/scenes";
+import { ALL_SCENES, type SceneId } from "@/lib/scenes";
 
 /**
  * Real assets are picked up at build time:
  * - public/icons/<app>.svg|png (logos from svgl.app), plus <app>-on-dark for single-colour dark logos
- * - public/wallpapers/<scene>.avif|webp|jpg (focus, game, stream, chill, night)
+ * - public/wallpapers/<scene>.avif|webp|jpg (desktop, focus, game, stream, chill, night)
+ * - public/hero-art/<name>.jpg|webp|png (game-1, album-1, stream-frame, webcam) for the app windows
+ * - public/demo/demo.mp4, which replaces the simulated tour in "See it in action"
  * Anything missing falls back to the coded placeholders.
  */
 function listDir(dir: string) {
@@ -37,9 +39,17 @@ export default function Page() {
   }
   const wallFiles = listDir("wallpapers");
   const wallpapers: Partial<Record<SceneId, string>> = {};
-  for (const s of SCENES) {
+  for (const s of ALL_SCENES) {
     const f = pick(wallFiles, s.id, ["avif", "webp", "jpg", "png"]);
     if (f) wallpapers[s.id] = `/wallpapers/${f}`;
   }
-  return <Experience icons={icons} wallpapers={wallpapers} />;
+  const artFiles = listDir("hero-art");
+  const art: Record<string, string> = {};
+  for (const name of ["game-1", "album-1", "stream-frame", "webcam"]) {
+    const f = pick(artFiles, name, ["jpg", "jpeg", "webp", "png", "avif"]);
+    if (f) art[name] = `/hero-art/${f}`;
+  }
+  const demoFiles = listDir("demo");
+  const demo = demoFiles.find((f) => f.toLowerCase() === "demo.mp4") ? "/demo/demo.mp4" : null;
+  return <Experience icons={icons} wallpapers={wallpapers} art={art} demo={demo} />;
 }

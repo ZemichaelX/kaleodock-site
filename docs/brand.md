@@ -53,6 +53,10 @@ Kai always takes the active Scene's colour and mood:
 - Stream: open eyes and a red rec dot
 - Chill: happy ^ ^
 - Night: sleepy, with a small z
+- Code: open eyes, concentrating, with a small text cursor (added 2026-12-02)
+- Create: happy ^ ^ with a small spark (added 2026-12-02)
+
+The Fan keeps its five bars: it is the brand mark, not a Scene counter, and doesn't change when Scenes are added.
 
 Where Kai goes (moments only):
 - the Scenes switcher on the site (reacts to the chosen Scene)
@@ -68,6 +72,7 @@ Rules:
 - Kai never stands inside a rounded-square tile. The tile is the app icon's shape, and putting Kai in one makes him look like a second logo.
 - Kai never sits next to the "Kaleo Dock" wordmark as a lockup.
 - Kai sits on surfaces with his shadow: the dock, a card edge, a window top. He doesn't float in empty space.
+- His shadow: on light backgrounds, the near-black (#05060A at 45%). On dark backgrounds, the current Scene's accent at about 30% opacity, softly blurred, so the shadow still reads. (Decided 2026-12-01.)
 - Alt text is "Kai". The name appears in copy only where he's doing something ("Kai is asleep. Your trial ended.").
 
 Motion (Kai):

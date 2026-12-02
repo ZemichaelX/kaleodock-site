@@ -1,13 +1,19 @@
 "use client";
 
 import { Drop16Regular } from "@fluentui/react-icons";
-import { AnimatePresence, motion, motionValue, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { GlassCanvas, useGlass } from "@/components/glass";
 import { engine } from "@/lib/glass/engine";
-import { GLASS_STYLES, SCENES, wallpaperCss, type Scene } from "@/lib/scenes";
+import { GLASS_STYLES, wallpaperCss, type Scene } from "@/lib/scenes";
 import { useScene } from "@/lib/state";
+import { DesktopWidgets } from "@/components/playground/Layers";
+import { DOCK_SIZES, useSetup } from "@/lib/dockSetup";
+import { useEdit, zones } from "@/lib/editMode";
+import { scrollToY } from "@/lib/smoothScroll";
+import { AccentWash, SceneCaps, sceneIntro } from "@/components/sections/ScenePicker";
 import { Island } from "./Island";
+import { DesktopIcons } from "./desktopApps";
 import { AppWindow, WindowContent } from "./windows";
 
 const DOCK_RESERVE = 80;
@@ -79,66 +85,10 @@ function GlassTray({ className = "", vertical = false }: { className?: string; v
   );
 }
 
-function SceneCard({ s, i, progress }: { s: Scene; i: number; progress?: MotionValue<number> }) {
-  const { scene, setScene } = useScene();
-  const fallback = useMotionValueFallback();
-  const p = progress ?? fallback;
-  const y = useTransform(p, [0.42 + i * 0.05, 0.82 + i * 0.03], [56, 0]);
-  const opacity = useTransform(p, [0.42 + i * 0.05, 0.72 + i * 0.03], [0, 1]);
-  const active = scene.id === s.id;
-  const dark = s.ink === "light";
-  return (
-    <motion.button
-      type="button"
-      onClick={() => setScene(s.id)}
-      aria-pressed={active}
-      style={progress ? { y, opacity } : undefined}
-      className={`scene-card group relative flex h-full min-h-[132px] flex-col justify-between overflow-hidden rounded-[16px] p-4 text-left ${active ? "is-active" : ""}`}
-    >
-      <span className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.04]" style={{ background: wallpaperCss(s) }} aria-hidden />
-      <span className="relative flex items-center gap-1.5">
-        <kbd className={`scene-kbd ${dark ? "is-dark" : ""}`}>Alt</kbd>
-        <kbd className={`scene-kbd ${dark ? "is-dark" : ""}`}>{s.key}</kbd>
-        {active && (
-          <span className={`ml-auto rounded-[8px] px-2 py-0.5 text-[11px] font-semibold ${dark ? "bg-[#F4F1EA]/15 text-[#F4F1EA]" : "bg-[#1B1F1D]/10 text-[#1B1F1D]"}`}>On now</span>
-        )}
-      </span>
-      <span className="relative">
-        <span className={`block font-display text-[22px] font-medium tracking-[-0.015em] ${dark ? "text-[#F6F1EA]" : "text-[#1B1F1D]"}`}>{s.name}</span>
-        <span className={`mt-0.5 block text-[12.5px] leading-[17px] ${dark ? "text-[#F6F1EA]/75" : "text-[#1B1F1D]/70"}`}>{s.line}</span>
-      </span>
-    </motion.button>
-  );
-}
-
-/** A constant motion value for cards outside the scroll stage. */
-const DONE = motionValue(1);
-function useMotionValueFallback() {
-  return DONE;
-}
-
-const sceneIntro = {
-  title: "Five moods. One key.",
-  body: "A Scene changes the wallpaper, dock layout, widgets, accent colour and Do Not Disturb in one press. Set each one to switch on by app or time of day.",
-};
-
-/** The scenes section used on phones and with reduced motion, without the scroll stage. */
-export function ScenesStatic() {
-  return (
-    <section id="scenes" className="scroll-mt-6 px-4 pb-20 pt-12 md:px-[max(24px,4vw)]">
-      <h2 className="font-display text-[34px] font-medium leading-[1.05] tracking-[-0.025em] text-[var(--page-ink)] md:text-[48px]">{sceneIntro.title}</h2>
-      <p className="mt-3 max-w-[34em] text-[15px] leading-[23px] text-[var(--page-ink-2)]">{sceneIntro.body}</p>
-      <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        {SCENES.map((s, i) => (
-          <SceneCard key={s.id} s={s} i={i} />
-        ))}
-      </div>
-    </section>
-  );
-}
-
 export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   const { scene, reduced, demo } = useScene();
+  const { editing } = useEdit();
+  const setup = useSetup();
   const wrap = useRef<HTMLDivElement>(null);
   const constraintsRef = useRef<HTMLDivElement>(null);
   // The desktop remounts when the layout switches between phone and desktop,
@@ -149,6 +99,12 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   const [vw, vh] = useViewport();
   const narrow = vw < 768;
   const stage = !reduced && !narrow;
+  // A dock on the left or right edge pushes the desktop's contents aside.
+  const side = !narrow && setup.edge !== "bottom" ? setup.edge : null;
+  const sideInset = side ? DOCK_SIZES[setup.size].bar + 24 : 0;
+  const setWork = useCallback((el: HTMLDivElement | null) => {
+    zones.desktop = el;
+  }, []);
 
   const [collapsed, setCollapsed] = useState(false);
   const [cardH, setCardH] = useState(330);
@@ -156,7 +112,8 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   const zTop = useRef(10);
 
   const { scrollYProgress } = useScroll({ target: wrap, offset: ["start start", "end end"] });
-  const target = Math.min(0.62, Math.max(0.42, (vh - DOCK_RESERVE - 250) / vh));
+  // Room under the shrunk desktop: heading, subtext, Kai standing on the cards, the cards.
+  const target = Math.min(0.56, Math.max(0.38, (vh - DOCK_RESERVE - 364) / vh));
   const topGap = Math.max(20, vh * 0.035);
   const scale = useTransform(scrollYProgress, [0, 0.7], [1, target]);
   const y = useTransform(scrollYProgress, [0, 0.7], [0, topGap]);
@@ -178,7 +135,11 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   }, [onScrolled]);
 
   const cardBottom = 14 + cardH;
-  const expanded = !collapsed;
+  const expanded = !collapsed && !editing;
+  // The open Island card, in work-area coordinates, for desktop widgets to keep clear of.
+  const cardW = Math.min(vw >= 1800 ? 800 : 728, vw - (narrow ? 24 : 48));
+  const workLeft = side === "left" ? sideInset : 0;
+  const avoid = expanded ? { x0: (vw - cardW) / 2 - workLeft - 16, x1: (vw + cardW) / 2 - workLeft + 16, bottom: cardBottom + 16 } : null;
 
   const desktop = (
     <motion.div
@@ -189,7 +150,6 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
       <div className="absolute inset-0 transition-opacity duration-500" style={{ background: wallpaperCss(scene) }} aria-hidden />
       <GlassCanvas layer="desktop" className="absolute inset-0 h-full w-full" />
 
-      <div ref={constraintsRef} className="pointer-events-none absolute inset-x-3 top-3 md:inset-x-6" style={{ bottom: DOCK_RESERVE + 8 }} />
 
       <div className="pointer-events-none absolute inset-x-0 top-3.5 z-20 flex justify-center">
         <div className="pointer-events-auto">
@@ -197,25 +157,41 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
             expanded={expanded}
             deskWidth={vw}
             onHeight={setCardH}
-            onPillClick={() => window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" })}
+            onPillClick={() => scrollToY(0)}
           />
         </div>
       </div>
 
-      <GlassTray className="right-6 top-5 z-10 hidden xl:flex" />
-      <GlassTray vertical className="right-4 top-5 z-10 hidden lg:max-xl:flex" />
-      <StickyNote className="left-8 top-10 z-10 hidden xl:block" />
-      <StickyNote className="bottom-[92px] right-3 z-30 w-[150px] p-2.5 md:bottom-[92px] md:right-5 md:w-[176px] md:p-3 xl:hidden [&_p]:text-[11.5px] [&_p]:leading-[15px] md:[&_p]:text-[12.5px] md:[&_p]:leading-[17px]" />
+      {/* The work area: everything but the wallpaper and the Island. Moves aside for a side dock. */}
+      <div
+        ref={setWork}
+        className="absolute inset-y-0 transition-[left,right] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
+        style={{ left: side === "left" ? sideInset : 0, right: side === "right" ? sideInset : 0 }}
+      >
+        <div ref={constraintsRef} className="pointer-events-none absolute inset-x-3 top-3 md:inset-x-6" style={{ bottom: DOCK_RESERVE + 8 }} />
+        {!editing && (
+          <>
+            <GlassTray className="right-6 top-5 z-10 hidden xl:flex" />
+            <GlassTray vertical className="right-4 top-5 z-10 hidden lg:max-xl:flex" />
+          </>
+        )}
+        {scene.desktopIcons && <DesktopIcons className="absolute left-3 top-3 z-[6] hidden md:flex" />}
+        {/* With a side dock the note would reach the Island card on most screens. */}
+        <StickyNote className={`${scene.desktopIcons ? "left-[108px]" : "left-8"} top-10 z-10 hidden ${side ? "min-[1720px]:block" : "xl:block"}`} />
+        {!editing && <StickyNote className="bottom-[92px] right-3 z-30 w-[150px] p-2.5 md:bottom-[92px] md:right-5 md:w-[176px] md:p-3 xl:hidden [&_p]:text-[11.5px] [&_p]:leading-[15px] md:[&_p]:text-[12.5px] md:[&_p]:leading-[17px]" />}
 
-      <Windows
-        scene={scene}
-        narrow={narrow}
-        draggable={!demo}
-        cardBottom={cardBottom}
-        z={z}
-        onFocus={(id) => setZ((m) => ({ ...m, [id]: ++zTop.current }))}
-        constraints={constraintsRef}
-      />
+        <Windows
+          scene={scene}
+          hidden={editing}
+          narrow={narrow}
+          draggable={!demo && !editing}
+          cardBottom={cardBottom}
+          z={z}
+          onFocus={(id) => setZ((m) => ({ ...m, [id]: ++zTop.current }))}
+          constraints={constraintsRef}
+        />
+        <DesktopWidgets avoid={avoid} />
+      </div>
     </motion.div>
   );
 
@@ -236,16 +212,14 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
           className="absolute inset-x-0 px-[max(24px,4vw)]"
           style={{ top: introTop, bottom: DOCK_RESERVE + 8, opacity: introOpacity, y: introY }}
         >
-          <div className="flex h-full flex-col">
-            <div className="flex items-end justify-between gap-10">
-              <h2 className="font-display text-[clamp(32px,3vw,50px)] font-medium leading-[1.02] tracking-[-0.025em] text-[var(--page-ink)]">{sceneIntro.title}</h2>
-              <p className="hidden max-w-[36em] text-[14.5px] leading-[22px] text-[var(--page-ink-2)] lg:block">{sceneIntro.body}</p>
+          <AccentWash className="-inset-x-[max(24px,4vw)] -bottom-24 -top-8" />
+          <div className="relative flex h-full flex-col">
+            {/* Same header rhythm as every section: heading, 12px, subtext under it. */}
+            <div>
+              <h2 className="font-display text-[clamp(30px,2.8vw,48px)] font-medium leading-[1.04] tracking-[-0.02em] text-[var(--page-ink)]">{sceneIntro.title}</h2>
+              <p className="mt-3 max-w-[56ch] text-[15px] leading-[23px] text-[var(--page-ink-2)]">{sceneIntro.body}</p>
             </div>
-            <div className="mt-[clamp(12px,2vh,24px)] grid min-h-0 flex-1 grid-cols-5 gap-3 pb-1">
-              {SCENES.map((s, i) => (
-                <SceneCard key={s.id} s={s} i={i} progress={scrollYProgress} />
-              ))}
-            </div>
+            <SceneCaps className="mt-[clamp(0px,1vh,12px)] flex min-h-0 flex-1 flex-col" gridClass="grid min-h-0 flex-1 grid-cols-7 gap-3 pb-1" progress={scrollYProgress} />
           </div>
         </motion.div>
       </div>
@@ -255,6 +229,7 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
 
 function Windows({
   scene,
+  hidden,
   narrow,
   draggable,
   cardBottom,
@@ -263,6 +238,8 @@ function Windows({
   constraints,
 }: {
   scene: Scene;
+  /** Edit mode clears the desktop so widgets have room. */
+  hidden: boolean;
   narrow: boolean;
   draggable: boolean;
   cardBottom: number;
@@ -270,14 +247,17 @@ function Windows({
   onFocus: (id: string) => void;
   constraints: React.RefObject<HTMLDivElement | null>;
 }) {
-  const list = narrow ? scene.windows.slice(0, 1) : scene.windows;
+  const list = hidden ? [] : narrow ? scene.windows.slice(0, 1) : scene.windows;
   return (
     <AnimatePresence>
       {list.map((w) => {
         const top = narrow ? `${cardBottom + 16}px` : `max(${w.y}, ${cardBottom + 22}px)`;
         const spec = narrow
           ? { ...w, side: "left" as const, x: "12px", y: top, w: "calc(100% - 24px)", h: `max(220px, calc(100svh - ${cardBottom + 16}px - ${DOCK_RESERVE + 14}px))` }
-          : { ...w, y: top, h: `min(${w.h}, calc(100svh - ${top} - ${DOCK_RESERVE + 18}px))` };
+          : w.behindDock
+            ? // Runs on below the dock, so the dock's glass bends the window too.
+              { ...w, y: top, h: `calc(100svh - ${top} + 24px)` }
+            : { ...w, y: top, h: `min(${w.h}, calc(100svh - ${top} - ${DOCK_RESERVE + 18}px))` };
         return (
           <AppWindow key={`${scene.id}-${w.id}`} spec={spec} z={z[w.id] ?? 5} onFocus={() => onFocus(w.id)} constraints={constraints} draggable={draggable && !narrow}>
             <WindowContent id={w.id} />

@@ -1,16 +1,18 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { WeatherMoon24Filled } from "@fluentui/react-icons";
+import { CalendarLtr16Regular, WeatherMoon24Filled, Branch16Regular } from "@fluentui/react-icons";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useGlass } from "@/components/glass";
 import { BuyButton, TrialButton } from "@/components/BuyButton";
-import { KaleoMark } from "@/components/icons";
+import { FanMark } from "@/components/brand/Fan";
 import { engine } from "@/lib/glass/engine";
 import { fmtHms, fps, stream } from "@/lib/live";
 import { SCENES, type SceneId } from "@/lib/scenes";
-import { useScene, useTick } from "@/lib/state";
-import { AlbumArt, Ring, Waveform, useMusic, usePomodoro } from "./widgets";
+import { useNow, useScene, useTick } from "@/lib/state";
+import { SCENE_COUNT_WORD } from "@/lib/scenes";
+import { useCpu, useExport } from "./apps2";
+import { AlbumArt, Ring, Waveform, nextEvent, useMusic, usePomodoro } from "./widgets";
 
 const spring = { type: "spring" as const, stiffness: 230, damping: 28, mass: 0.9 };
 
@@ -39,6 +41,25 @@ function IslandFocus({ compact }: { compact: boolean }) {
   );
 }
 
+/** Your desktop: the next thing on today's (sample) calendar. */
+function IslandNext({ compact }: { compact: boolean }) {
+  const now = useNow();
+  const e = now ? nextEvent(now) : null;
+  return (
+    <span className="flex items-center gap-2.5 whitespace-nowrap">
+      <CalendarLtr16Regular style={{ width: 16, height: 16, color: "var(--accent)" }} />
+      <span className={STRONG}>{e?.title ?? "Standup"}</span>
+      <span className={SOFT}>{e?.when ?? ""}</span>
+      {!compact && e?.place && (
+        <>
+          <Sep />
+          <span className={SOFT}>{e.place}</span>
+        </>
+      )}
+    </span>
+  );
+}
+
 function IslandMusic({ compact }: { compact: boolean }) {
   const m = useMusic();
   return (
@@ -51,12 +72,40 @@ function IslandMusic({ compact }: { compact: boolean }) {
   );
 }
 
+/** Code: the branch you're on, and CPU. */
+function IslandCode({ compact }: { compact: boolean }) {
+  const cpu = useCpu();
+  return (
+    <span className="flex items-center gap-2.5 whitespace-nowrap">
+      <Branch16Regular style={{ width: 16, height: 16, color: "var(--accent)" }} />
+      <span className={STRONG}>feat/island-moments</span>
+      {!compact && <span className={SOFT}>↑2</span>}
+      <Sep />
+      <span className={SOFT}>CPU {cpu}%</span>
+    </span>
+  );
+}
+
+/** Create: an export in progress. */
+function IslandCreate({ compact }: { compact: boolean }) {
+  const p = useExport();
+  return (
+    <span className="flex items-center gap-2.5 whitespace-nowrap">
+      <Ring progress={p} size={20} stroke={2.6} />
+      <span className={STRONG}>{p >= 1 ? "Exported 24 assets" : `Exporting 24 assets`}</span>
+      {!compact && p < 1 && <span className={SOFT}>{Math.round(p * 100)}%</span>}
+    </span>
+  );
+}
+
 /** The scene's live moment, as the Island shows it. */
 export function IslandLive({ scene, compact = false }: { scene: SceneId; compact?: boolean }) {
   const tick = useTick();
   const strong = "font-semibold text-[var(--ink)] tabular-nums";
   const soft = "text-[var(--ink-2)] tabular-nums";
   switch (scene) {
+    case "desktop":
+      return <IslandNext compact={compact} />;
     case "focus":
       return <IslandFocus compact={compact} />;
     case "chill":
@@ -97,6 +146,10 @@ export function IslandLive({ scene, compact = false }: { scene: SceneId; compact
         </span>
       );
     }
+    case "code":
+      return <IslandCode compact={compact} />;
+    case "create":
+      return <IslandCreate compact={compact} />;
     case "night":
       return (
         <span className="flex items-center gap-2 whitespace-nowrap">
@@ -122,7 +175,17 @@ function Keycap({ children, active, onClick, title }: { children: React.ReactNod
 export function SceneKeys({ className = "" }: { className?: string }) {
   const { scene, setScene, demo } = useScene();
   return (
-    <div className={`flex items-center gap-1.5 text-[12.5px] text-[var(--ink-2)] ${className}`}>
+    <div className={`flex flex-wrap items-center gap-1.5 text-[12.5px] text-[var(--ink-2)] ${className}`}>
+      <button
+        type="button"
+        onClick={() => setScene("desktop")}
+        aria-pressed={scene.id === "desktop"}
+        title="Your desktop (Alt + 0)"
+        className={`keycap h-[26px] rounded-[8px] px-2 text-[12px] font-semibold ${scene.id === "desktop" ? "is-active" : ""}`}
+      >
+        Desktop
+      </button>
+      <span className="mx-1 h-4 w-px bg-[var(--ink-4)]" aria-hidden />
       {!demo && <span className="mr-0.5">Press</span>}
       {!demo && (
         <>
@@ -151,7 +214,7 @@ export function Island({
   onPillClick?: () => void;
   onHeight?: (h: number) => void;
 }) {
-  const { scene, reduced, demo } = useScene();
+  const { scene, reduced, demo, ink } = useScene();
   const ref = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   // Size corrections right after hydration snap instead of animating.
@@ -231,10 +294,10 @@ export function Island({
         animate={{ opacity: expanded ? 1 : 0, y: expanded ? 0 : -6 }}
         transition={{ duration: expanded ? 0.36 : 0.14, delay: expanded && !reduced ? 0.12 : 0 }}
       >
-        <div className="island-text px-5 pb-5 pt-4 md:px-8 md:pb-7 md:pt-5">
+        <div className="island-text px-5 pb-5 pt-4 md:px-7 md:pb-4 md:pt-3.5 min-[100rem]:px-8 min-[100rem]:pb-7 min-[100rem]:pt-5">
           <div className="flex items-center justify-between gap-3 text-[13px]">
             <span className="flex items-center gap-2 whitespace-nowrap">
-              <KaleoMark size={20} />
+              <FanMark size={18} tone={ink === "dark" ? "light" : "dark"} />
               <span className="font-semibold text-[var(--ink)]">Kaleo Dock</span>
               <span className="text-[var(--ink-3)]">now</span>
             </span>
@@ -253,27 +316,27 @@ export function Island({
             </span>
           </div>
 
-          <h1 className="mt-5 font-display text-[38px] font-medium leading-[40px] tracking-[-0.025em] text-[var(--ink)] [text-wrap:balance] md:mt-6 md:text-[clamp(52px,4.4vw,66px)] md:leading-[1.02]">
+          <h1 className="mt-5 font-display text-[38px] font-medium leading-[40px] tracking-[-0.025em] text-[var(--ink)] [text-wrap:balance] md:mt-3 md:text-[clamp(44px,3.6vw,52px)] md:leading-[1.02] min-[100rem]:mt-6 min-[100rem]:text-[clamp(52px,4.4vw,66px)]">
             Windows finally feels like yours.
           </h1>
-          <p className="mt-3 max-w-[34em] text-[15px] leading-[22px] text-[var(--ink-2)] md:mt-4 md:text-[17px] md:leading-[26px]">
-            Kaleo Dock swaps the taskbar for a dock, a live Island and five Scenes. One key changes the whole desk.
+          <p className="mt-3 max-w-[34em] text-[15px] leading-[22px] text-[var(--ink-2)] md:mt-2 md:text-[16px] md:leading-[24px] min-[100rem]:mt-4 min-[100rem]:text-[17px] min-[100rem]:leading-[26px]">
+            Kaleo Dock swaps the taskbar for a dock, a live Island and {SCENE_COUNT_WORD} Scenes. One key changes the whole desk.
           </p>
 
-          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 md:mt-6">
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 md:mt-3.5 min-[100rem]:mt-6">
             <div className="flex flex-wrap items-center gap-2">
               <BuyButton
                 theme={scene.ink === "dark" ? "light" : "dark"}
-                className="btn-primary inline-flex h-11 items-center gap-2.5 rounded-[12px] pl-5 pr-2 text-[14.5px] font-semibold"
+                className="btn-primary inline-flex h-11 items-center md:h-10 min-[100rem]:h-11 gap-2.5 rounded-[12px] pl-5 pr-2 text-[14.5px] font-semibold"
               >
                 Buy Kaleo Dock
                 <span className="rounded-[8px] bg-[var(--accent-ink)]/15 px-2 py-1 text-[13px] tabular-nums">$6.99</span>
               </BuyButton>
-              <TrialButton className="btn-ghost inline-flex h-11 items-center rounded-[12px] px-4 text-[14.5px] font-semibold">
+              <TrialButton className="btn-ghost inline-flex h-11 items-center md:h-10 min-[100rem]:h-11 rounded-[12px] px-4 text-[14.5px] font-semibold">
                 Download free trial
               </TrialButton>
-              <a href="#scenes" className="inline-flex h-11 items-center px-2 text-[14.5px] font-semibold text-[var(--ink)] underline decoration-[var(--ink-4)] underline-offset-4 hover:decoration-[var(--ink)]">
-                See the five scenes
+              <a href="#scenes" className="inline-flex h-11 items-center px-2 text-[14.5px] md:h-10 min-[100rem]:h-11 font-semibold text-[var(--ink)] underline decoration-[var(--ink-4)] underline-offset-4 hover:decoration-[var(--ink)]">
+                See the {SCENE_COUNT_WORD} scenes
               </a>
             </div>
             <SceneKeys className={demo ? "" : "md:ml-auto"} />

@@ -1,14 +1,20 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
-import { Dock } from "@/components/hero/Dock";
-import { Hero, ScenesStatic } from "@/components/hero/Hero";
+import { Dock } from "@/components/playground/Dock";
+import { EditTray } from "@/components/playground/EditTray";
+import { DragLayer } from "@/components/playground/Layers";
+import { SmoothScroll } from "@/lib/smoothScroll";
+import { Hero } from "@/components/hero/Hero";
+import { ScenesStatic } from "@/components/sections/ScenePicker";
 import { BeforeAfter } from "@/components/sections/BeforeAfter";
 import { IslandSection } from "@/components/sections/IslandSection";
 import { LightSection, SetupSection, StylesSection } from "@/components/sections/MoreSections";
 import { FaqSection, PricingSection } from "@/components/sections/Sections";
 import { WidgetsSection } from "@/components/sections/WidgetsSection";
+import { DemoVideoContext, TourSection } from "@/components/sections/Tour";
 import { SiteFooter } from "@/components/SiteFooter";
+import { ArtContext, type ArtName } from "@/components/hero/art";
 import type { SceneId } from "@/lib/scenes";
 import { SceneProvider, useMedia, useScene } from "@/lib/state";
 
@@ -64,6 +70,7 @@ function Shell() {
         {(reduced || narrow) && <ScenesStatic />}
         <IslandSection />
         <BeforeAfter />
+        <TourSection />
         <WidgetsSection />
         <StylesSection />
         <LightSection />
@@ -71,16 +78,33 @@ function Shell() {
         <PricingSection />
         <FaqSection />
       </main>
-      <SiteFooter className="border-t border-[var(--page-line)] px-4 pb-28 pt-12 md:px-[max(24px,4vw)] md:pb-32" />
+      <SiteFooter className="px-3 pb-28 pt-10 md:px-[max(24px,4vw)] md:pb-32 md:pt-16" />
       <Dock scrolled={scrolled} />
+      <EditTray />
+      <DragLayer />
+      <SmoothScroll />
     </div>
   );
 }
 
-export function Experience({ icons, wallpapers }: { icons: Record<string, string>; wallpapers: Partial<Record<SceneId, string>> }) {
+export function Experience({
+  icons,
+  wallpapers,
+  art = {},
+  demo = null,
+}: {
+  icons: Record<string, string>;
+  wallpapers: Partial<Record<SceneId, string>>;
+  art?: Partial<Record<ArtName, string>>;
+  demo?: string | null;
+}) {
   return (
     <SceneProvider icons={icons} wallpapers={wallpapers}>
-      <Shell />
+      <ArtContext.Provider value={art}>
+        <DemoVideoContext.Provider value={demo}>
+          <Shell />
+        </DemoVideoContext.Provider>
+      </ArtContext.Provider>
     </SceneProvider>
   );
 }

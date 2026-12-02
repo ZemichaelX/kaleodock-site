@@ -1,13 +1,13 @@
 "use client";
 
 import { whenIdle } from "./idle";
-import { ALL_SCENES, landscapeSvgUrl } from "./scenes";
+import { ALL_SCENES, landscapeSvgUrl, setWallpaperBitmap } from "./scenes";
 
 let started = false;
 
 /**
- * Run once the page hasn't scrolled for a moment. Swapping a custom property
- * on the root restyles the whole page once, which must not land mid-scroll.
+ * Run once the page hasn't scrolled for a moment, so even the small restyle of
+ * the swap never lands mid-scroll.
  */
 function whenStill(fn: () => void, quiet = 400) {
   let t = window.setTimeout(done, quiet);
@@ -26,8 +26,9 @@ function whenStill(fn: () => void, quiet = 400) {
 
 /**
  * Render each SVG wallpaper to a bitmap once the page is idle, decode it ahead
- * of time, and swap it in through the --wall-<id> custom property that
- * wallpaperCss() reads. Cards, previews and the Island visual then paint a
+ * of time, and swap it in: on the elements already showing it, through the
+ * --wall-<id> custom property that wallpaperCss() reads, and directly for
+ * anything rendered later. Cards, previews and the Island visual then paint a
  * decoded image instead of re-rendering an SVG on the main thread whenever a
  * section first comes into view.
  */
@@ -64,7 +65,14 @@ export function rasterizeWallpapers() {
                     // Decode before swapping, so the first paint of the bitmap is free.
                     void img
                       .decode()
-                      .then(() => whenStill(() => document.documentElement.style.setProperty(`--wall-${scene.id}`, `url("${url}") center / cover no-repeat, ${color}`)))
+                      .then(() =>
+                        whenStill(() => {
+                          const css = `url("${url}") center / cover no-repeat, ${color}`;
+                          setWallpaperBitmap(scene.id, css);
+                          // Only the elements showing this wallpaper restyle, not the whole page.
+                          document.querySelectorAll<HTMLElement>(`[style*="--wall-${scene.id}"]`).forEach((el) => el.style.setProperty(`--wall-${scene.id}`, css));
+                        }),
+                      )
                       .catch(() => {})
                       .finally(done);
                   },

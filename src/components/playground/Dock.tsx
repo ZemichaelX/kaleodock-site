@@ -548,7 +548,7 @@ export function Dock({ scrolled }: { scrolled: boolean }) {
   });
   if (target >= slot) nodes.push(<DropGap key="gap" size={gapSize} m={m} vertical={vertical} />);
 
-  const layoutKey = `${items.map((x) => x.id).join(",")}|${show.join("")}|${edge}|${setup.size}|${editing}|${scrolled}|${target}|${vp.w}`;
+  const layoutKey = `${items.map((x) => x.id).join(",")}|${show.join("")}|${edge}|${setup.size}|${editing}|${target}|${vp.w}`;
 
   const wrap =
     edge === "bottom"

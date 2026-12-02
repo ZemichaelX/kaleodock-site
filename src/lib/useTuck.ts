@@ -24,13 +24,24 @@ export function useTuck(enabled: boolean): boolean {
     let coverIO: IntersectionObserver | null = null;
     let stripIO: IntersectionObserver | null = null;
     let watched = "";
+    const ids = new WeakMap<Element, number>();
+    let nextId = 0;
+    const idOf = (el: Element) => {
+      let id = ids.get(el);
+      if (id === undefined) {
+        id = ++nextId;
+        ids.set(el, id);
+      }
+      return id;
+    };
     const any = (m: Map<Element, boolean>) => [...m.values()].some(Boolean);
 
     const build = () => {
       const vh = window.innerHeight;
       const hasDock = [...document.querySelectorAll("[data-has-dock]")];
       const clear = [...document.querySelectorAll("[data-own-dock], [data-dock-clear]")];
-      const key = `${vh}|${hasDock.length}|${clear.length}`;
+      // Keyed by element identity, so a remounted dock or section is watched again.
+      const key = `${vh}|${hasDock.map(idOf).join(",")}|${clear.map(idOf).join(",")}`;
       if (key === watched) return;
       watched = key;
       coverIO?.disconnect();

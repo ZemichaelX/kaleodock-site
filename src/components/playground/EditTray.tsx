@@ -1,7 +1,8 @@
 "use client";
 
+import { TRAY_GAP, editLift, setTrayHeight, trayHeightMv } from "@/lib/trayHeight";
 import { ArrowCounterclockwise16Regular, Checkmark16Regular, Copy16Regular } from "@fluentui/react-icons";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion, useMotionValueEvent, useTransform } from "framer-motion";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AppIcon } from "@/components/icons";
 import { WIDGET_NAMES, WidgetTile } from "@/components/widgets/Widgets";
@@ -54,13 +55,48 @@ function Segmented<T extends string>({
 }
 
 /** A tiny screen with the dock drawn on one edge. */
-function EdgeGlyph({ edge }: { edge: Edge }) {
-  const bar = edge === "bottom" ? { x: 5, y: 11, w: 8, h: 2 } : edge === "left" ? { x: 3, y: 4, w: 2, h: 7 } : { x: 13, y: 4, w: 2, h: 7 };
+/**
+ * Where the dock sits, as three mini screens: a monitor outline with a small
+ * filled bar on the bottom, left or right edge. No top: the Island lives there.
+ */
+function EdgePicker({ value, onChange }: { value: Edge; onChange: (e: Edge) => void }) {
+  const id = useId();
+  const options: { id: Edge; title: string }[] = [
+    { id: "bottom", title: "Bottom" },
+    { id: "left", title: "Left" },
+    { id: "right", title: "Right" },
+  ];
   return (
-    <svg width="18" height="16" viewBox="0 0 18 16" aria-hidden>
-      <rect x="1" y="1.5" width="16" height="13" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.2" />
-      <rect {...bar} rx="1" fill="currentColor" />
-    </svg>
+    <div className="flex items-center justify-between gap-3">
+      <span id={id} className="text-[12px] font-medium text-[var(--tray-ink-2)]">
+        Edge
+      </span>
+      <div role="radiogroup" aria-labelledby={id} className="flex gap-1.5">
+        {options.map((o) => {
+          const on = value === o.id;
+          const bar = o.id === "bottom" ? { x: 12, y: 21.5, width: 20, height: 3 } : o.id === "left" ? { x: 5, y: 7, width: 3, height: 13 } : { x: 36, y: 7, width: 3, height: 13 };
+          return (
+            <button
+              key={o.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              aria-label={`Dock on the ${o.title.toLowerCase()} edge`}
+              title={o.title}
+              onClick={() => onChange(o.id)}
+              className={`edge-screen grid h-10 w-[52px] place-items-center rounded-[8px] ${on ? "is-on" : ""}`}
+            >
+              <svg width="44" height="32" viewBox="0 0 44 32" aria-hidden>
+                {/* Screen, then a small stand */}
+                <rect className="edge-frame" x="1.5" y="1.5" width="41" height="26" rx="3" />
+                <rect className="edge-stand" x="18" y="28.5" width="8" height="2" rx="1" />
+                <rect className="edge-bar" {...bar} rx="1.5" />
+              </svg>
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 
@@ -118,11 +154,16 @@ function TrayTile({ item, inDock, touch, children, label, index }: { item: DockI
 }
 
 /* The tray rises after the dock lifts; its tiles follow in a quick stagger. */
+/*
+ * The tray rises from just below the screen with the same spring the dock uses
+ * to lift, starting at the same moment, so the two move as one panel; on Done
+ * they go back down together. Transform and opacity only.
+ */
 const TRAY_IN = {
-  hidden: { opacity: 0, y: 48, scale: 0.96 },
-  shown: { opacity: 1, y: 0, scale: 1, transition: { type: "spring" as const, stiffness: 300, damping: 30, delay: 0.12, staggerChildren: 0.018, delayChildren: 0.22 } },
-  gone: { opacity: 0, y: 40, scale: 0.97, transition: { duration: 0.22, ease: [0.4, 0, 1, 1] as const } },
+  hidden: {},
+  shown: { transition: { staggerChildren: 0.016, delayChildren: 0.12 } },
 };
+
 const TILE_IN = {
   hidden: { opacity: 0, y: 10, scale: 0.92 },
   shown: { opacity: 1, y: 0, scale: 1, transition: { type: "spring" as const, stiffness: 420, damping: 28 } },
@@ -234,6 +275,12 @@ export function EditTray() {
   const side = !touch && setup.edge !== "bottom" ? setup.edge : null;
   const sideInset = DOCK_SIZES[setup.size].bar + 24;
   const ref = useRef<HTMLDivElement>(null);
+  // Below the screen by its own height, minus however far the dock has lifted.
+  // After Done the tray stays mounted while the shared spring carries it down.
+  const [lifting, setLifting] = useState(false);
+  useMotionValueEvent(editLift, "change", (v) => setLifting(v > 0.5));
+  // Before the tray has been measured once, keep it well below the screen.
+  const trayY = useTransform([trayHeightMv, editLift], ([h, lift]: number[]) => (h ? Math.max(0, h + TRAY_GAP - lift) : 2000));
   const layout = layoutOf(setup, scene.id);
   const has = (k: DockItem["k"], id: string) => layout.items.some((i) => i.k === k && i.id === id);
 
@@ -242,7 +289,10 @@ export function EditTray() {
     const el = ref.current;
     if (!editing || !el) return;
     zones.tray = el;
-    const set = () => document.documentElement.style.setProperty("--tray-h", `${el.offsetHeight}px`);
+    const set = () => {
+      document.documentElement.style.setProperty("--tray-h", `${el.offsetHeight}px`);
+      setTrayHeight(el.offsetHeight);
+    };
     set();
     const ro = new ResizeObserver(set);
     ro.observe(el);
@@ -261,16 +311,7 @@ export function EditTray() {
   const controls = (
     <div className="flex flex-col gap-2.5">
       {!touch && (
-        <Segmented<Edge>
-          label="Edge"
-          value={setup.edge}
-          onChange={(v) => dock.setEdge(v)}
-          options={[
-            { id: "bottom", label: <EdgeGlyph edge="bottom" />, title: "Bottom" },
-            { id: "left", label: <EdgeGlyph edge="left" />, title: "Left" },
-            { id: "right", label: <EdgeGlyph edge="right" />, title: "Right" },
-          ]}
-        />
+        <EdgePicker value={setup.edge} onChange={(v) => dock.setEdge(v)} />
       )}
       {!touch && (
         <Segmented<DockSize>
@@ -312,8 +353,8 @@ export function EditTray() {
   );
 
   return (
-    <AnimatePresence>
-      {editing && (
+    <>
+      {(editing || lifting) && (
         <motion.div
           key="tray"
           ref={ref}
@@ -321,12 +362,11 @@ export function EditTray() {
           aria-modal="false"
           aria-labelledby="tray-title"
           data-lenis-prevent
-          style={{ left: side === "left" ? sideInset : 12, right: side === "right" ? sideInset : 12 }}
+          style={{ left: side === "left" ? sideInset : 12, right: side === "right" ? sideInset : 12, y: reduced ? 0 : trayY }}
           className="edit-tray fixed bottom-3 z-[60] mx-auto max-h-[min(58svh,520px)] max-w-[1040px] origin-bottom overflow-y-auto rounded-[16px] p-4 md:max-h-none md:overflow-visible md:p-5"
           variants={reduced ? REDUCED_IN : TRAY_IN}
           initial="hidden"
           animate="shown"
-          exit="gone"
         >
           <div className="flex items-start justify-between gap-4">
             <div>
@@ -385,6 +425,6 @@ export function EditTray() {
           </div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </>
   );
 }

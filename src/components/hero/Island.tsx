@@ -172,6 +172,22 @@ function Keycap({ children, active, onClick, title }: { children: React.ReactNod
   );
 }
 
+/** The plain facts that used to live on the sticky note, as one quiet row under the CTAs. */
+const TRUST = ["One payment", "Windows 10 and 11", "14-day refund", "Close it and your taskbar is back"];
+
+function TrustRow() {
+  return (
+    <ul className="mt-4 flex flex-wrap items-center gap-y-1.5 text-[12.5px] leading-[16px] text-[var(--ink-2)] md:mt-3 min-[100rem]:mt-5 min-[100rem]:text-[13.5px]" aria-label="In short">
+      {TRUST.map((t, i) => (
+        <li key={t} className="flex items-center">
+          {i > 0 && <span className="mx-2.5 h-3 w-px bg-[var(--ink-4)]" aria-hidden />}
+          {t}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function SceneKeys({ className = "" }: { className?: string }) {
   const { scene, setScene, demo } = useScene();
   return (
@@ -341,6 +357,7 @@ export function Island({
             </div>
             <SceneKeys className={demo ? "" : "md:ml-auto"} />
           </div>
+          <TrustRow />
         </div>
       </motion.div>
     </motion.div>

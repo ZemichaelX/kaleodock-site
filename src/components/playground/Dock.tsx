@@ -1,13 +1,14 @@
 "use client";
 
 import { Checkmark16Regular, Edit16Regular, Search24Regular, Subtract12Filled } from "@fluentui/react-icons";
-import { AnimatePresence, motion, useAnimationControls, useMotionValue, useSpring, useTransform, type MotionValue } from "framer-motion";
+import { AnimatePresence, animate, motion, useAnimationControls, useMotionValue, useSpring, useTransform, type MotionValue } from "framer-motion";
 import { memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 import { BuyButton, TrialButton } from "@/components/BuyButton";
 import { usePageStill, useRefraction } from "@/components/glass/refraction";
 import { engine } from "@/lib/glass/engine";
 import { FanLockup, FanMark } from "@/components/brand/Fan";
 import { useTuck } from "@/lib/useTuck";
+import { EDIT_SPRING, TRAY_GAP, editLift, useTrayHeight } from "@/lib/trayHeight";
 import { AppIcon, StartGlyph } from "@/components/icons";
 import { SCENE_TRACK, WIDGET_WIDTH, Widget } from "@/components/hero/widgets";
 import { WidgetTile } from "@/components/widgets/Widgets";
@@ -335,15 +336,22 @@ const SITE = [
   { label: "FAQ", href: "#faq" },
 ];
 
-function SiteGroup() {
+/** Lifts a 40px control so its centre sits on the dock's centre line. */
+function centerLift(m: Metrics, h = 40) {
+  return m.bar / 2 - h / 2 - m.pad;
+}
+
+function SiteGroup({ m }: { m: Metrics }) {
   const { ink } = useScene();
+  // One height, one padding, one centre line for the lockup, the links and Edit.
+  const item = "inline-flex h-8 items-center rounded-[8px] px-2.5 leading-none transition-colors hover:bg-[var(--chip)]";
   return (
-    <nav aria-label="Site" className="site-group -mb-[2px] flex h-10 shrink-0 items-center gap-0.5 self-end rounded-[12px] px-1">
-      <a href="#top" aria-label="Kaleo Dock, back to top" className="flex h-8 items-center rounded-[8px] px-2 hover:bg-[var(--chip)]">
-        <FanLockup fontSize={15} tone={ink === "dark" ? "light" : "dark"} intro />
+    <nav aria-label="Site" className="site-group flex h-10 shrink-0 items-center gap-0.5 self-end rounded-[12px] px-1" style={{ marginBottom: centerLift(m) }}>
+      <a href="#top" aria-label="Kaleo Dock, back to top" className={item}>
+        <FanLockup fontSize={14} tone={ink === "dark" ? "light" : "dark"} intro />
       </a>
       {SITE.map((s) => (
-        <a key={s.href} href={s.href} className="rounded-[8px] px-2 py-1.5 text-[12.5px] font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--chip)]">
+        <a key={s.href} href={s.href} className={`${item} text-[13px] font-semibold text-[var(--ink)]`}>
           {s.label}
         </a>
       ))}
@@ -351,13 +359,72 @@ function SiteGroup() {
   );
 }
 
-function SiteMenu({ edge }: { edge: Edge }) {
+/** "+N": the items that don't fit, in a glass popover above the dock. */
+function OverflowChip({ items, m, edge }: { items: DockItem[]; m: Metrics; edge: Edge }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const vertical = edge !== "bottom";
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: globalThis.KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("pointerdown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+  const place =
+    edge === "bottom" ? "bottom-[calc(100%+14px)] left-1/2 -translate-x-1/2 origin-bottom" : edge === "left" ? "left-[calc(100%+14px)] bottom-0 origin-left" : "right-[calc(100%+14px)] bottom-0 origin-right";
+  return (
+    <div ref={box} className={`relative shrink-0 ${vertical ? "self-center" : "self-end"}`} style={vertical ? undefined : { marginBottom: centerLift(m, m.icon) }}>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-label={`${items.length} more in the dock`}
+        onClick={() => setOpen((o) => !o)}
+        className={`overflow-chip grid place-items-center rounded-[12px] text-[12.5px] font-semibold tabular-nums ${open ? "is-on" : ""}`}
+        style={{ width: m.icon, height: m.icon }}
+      >
+        +{items.length}
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            role="dialog"
+            aria-label="More in the dock"
+            className={`overflow-pop absolute z-10 grid gap-2 rounded-[16px] p-2.5 ${place}`}
+            style={{ gridTemplateColumns: `repeat(${Math.min(4, items.length)}, auto)` }}
+            initial={{ opacity: 0, scale: 0.94, y: vertical ? 0 : 6 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: vertical ? 0 : 4 }}
+            transition={{ type: "spring", stiffness: 420, damping: 32 }}
+          >
+            {items.map((it) => (
+              <span key={`${it.k}:${it.id}`} className="group relative grid place-items-center rounded-[12px] p-1 hover:bg-[var(--chip)]" tabIndex={0} aria-label={itemName(it)}>
+                {it.k === "app" ? <AppIcon app={it.id} size={m.icon} /> : <WidgetTile id={it.id} size={m.icon + 4} still />}
+                <span className="pointer-events-none absolute bottom-full mb-1.5 whitespace-nowrap rounded-[8px] bg-[rgb(16_18_22/0.86)] px-2 py-1 text-[11.5px] font-semibold text-[#F4F1EA] opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                  {itemName(it)}
+                </span>
+              </span>
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
+          </div>
+  );
+}
+
+function SiteMenu({ edge, m }: { edge: Edge; m: Metrics }) {
   const [open, setOpen] = useState(false);
   const { ink } = useScene();
   const place =
     edge === "bottom" ? "bottom-[calc(100%+12px)] left-1/2 -translate-x-1/2" : edge === "left" ? "left-[calc(100%+12px)] bottom-0" : "right-[calc(100%+12px)] bottom-0";
   return (
-    <div className={`relative shrink-0 ${edge === "bottom" ? "-mb-[2px] self-end" : "self-center"}`}>
+    <div className={`relative shrink-0 ${edge === "bottom" ? "self-end" : "self-center"}`} style={edge === "bottom" ? { marginBottom: centerLift(m) } : undefined}>
       <button
         type="button"
         aria-expanded={open}
@@ -395,7 +462,7 @@ function SiteMenu({ edge }: { edge: Edge }) {
   );
 }
 
-function EditButton({ editing, wide, vertical }: { editing: boolean; wide: boolean; vertical: boolean }) {
+function EditButton({ editing, wide, vertical, m }: { editing: boolean; wide: boolean; vertical: boolean; m: Metrics }) {
   const toggle = () => {
     if (editing) {
       edit.stop();
@@ -410,9 +477,10 @@ function EditButton({ editing, wide, vertical }: { editing: boolean; wide: boole
       onClick={toggle}
       aria-pressed={editing}
       aria-label={editing ? "Done editing the dock" : "Edit the dock"}
-      className={`edit-btn flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-[12px] text-[12.5px] font-semibold ${
-        vertical ? "w-10 self-center" : `-mb-[2px] self-end ${wide ? "px-3" : "w-10"}`
+      className={`edit-btn flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-[12px] text-[13px] font-semibold leading-none ${
+        vertical ? "w-10 self-center" : `self-end ${wide ? "px-3" : "w-10"}`
       } ${editing ? "is-on" : ""}`}
+      style={vertical ? undefined : { marginBottom: centerLift(m) }}
     >
       {editing ? <Checkmark16Regular style={{ width: 16, height: 16 }} /> : <Edit16Regular style={{ width: 16, height: 16 }} />}
       {wide && !vertical && <span>{editing ? "Done" : "Edit"}</span>}
@@ -446,7 +514,19 @@ export function Dock({ scrolled }: { scrolled: boolean }) {
   const { scene, style, reduced } = useScene();
   const setup = useSetup();
   const { editing, drag } = useEdit();
+  const trayH = useTrayHeight();
   const vp = useViewport();
+  // One spring lifts the dock by the tray's height; the tray follows the same value.
+  const liftY = useTransform(editLift, (v) => -v);
+  useEffect(() => {
+    const target = editing && trayH ? trayH + TRAY_GAP : 0;
+    if (reduced) {
+      editLift.set(target);
+      return;
+    }
+    const a = animate(editLift, target, EDIT_SPRING);
+    return () => a.stop();
+  }, [editing, trayH, reduced]);
   const touch = vp.w < 768;
   const sideOk = !touch && !scrolled;
   const edge: Edge = sideOk ? setup.edge : "bottom";
@@ -560,18 +640,9 @@ export function Dock({ scrolled }: { scrolled: boolean }) {
   return (
     <>
       {glass.filter}
-      <div
-        className={`pointer-events-none fixed z-50 flex ${wrap}`}
-        style={
-          edge === "bottom"
-            ? {
-                bottom: editing ? `calc(var(--tray-h, 0px) + 24px)` : 12,
-                // The dock lifts first; on Done it waits for the tray to leave.
-                transition: reduced ? undefined : `bottom 0.42s cubic-bezier(0.2,0.8,0.2,1) ${editing ? "0s" : "0.14s"}`,
-              }
-            : { bottom: 0 }
-        }
-      >
+      {/* In edit mode the dock rides on top of the tray: one transform, on the
+          same spring the tray rises with, so both move as one panel. */}
+      <motion.div className={`pointer-events-none fixed z-50 flex ${wrap}`} style={edge === "bottom" ? { bottom: 12, y: liftY } : { bottom: 0 }}>
         <motion.div
           className={`flex max-w-full justify-center ${tucked ? "pointer-events-none" : ""}`}
           initial={false}
@@ -625,22 +696,14 @@ export function Dock({ scrolled }: { scrolled: boolean }) {
           <AnimatePresence initial={false}>
             {nodes}
           </AnimatePresence>
-          {hidden > 0 && (
-            <span
-              className={`grid shrink-0 place-items-center rounded-[12px] bg-[var(--chip)] text-[12px] font-semibold tabular-nums text-[var(--ink-2)] ${vertical ? "self-center" : "self-end"}`}
-              style={{ width: m.icon, height: m.icon }}
-              title={`${hidden} more in the dock on a wider screen`}
-            >
-              +{hidden}
-            </span>
-          )}
+          {hidden > 0 && <OverflowChip items={items.filter((_, i) => !show[i])} m={m} edge={edge} />}
 
           <Separator vertical={vertical} />
-          {wide && !vertical ? <SiteGroup /> : <SiteMenu edge={edge} />}
-          <EditButton editing={editing} wide={wide} vertical={vertical} />
+          {wide && !vertical ? <SiteGroup m={m} /> : <SiteMenu edge={edge} m={m} />}
+          <EditButton editing={editing} wide={wide} vertical={vertical} m={m} />
         </motion.div>
         </motion.div>
-      </div>
+      </motion.div>
     </>
   );
 }

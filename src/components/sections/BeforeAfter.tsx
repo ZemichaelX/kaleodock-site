@@ -10,6 +10,7 @@ import {
   WindowMultiple20Regular,
   Wifi120Regular,
 } from "@fluentui/react-icons";
+import { animate, motion, useMotionValue, useMotionValueEvent, useTransform } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { IslandLive } from "@/components/hero/Island";
 import { BrowserApp, BrowserTabIcon, DesktopIcons, ExplorerApp, GradientIcon, TabBar } from "@/components/hero/desktopApps";
@@ -18,7 +19,7 @@ import { WIDGET_WIDTH, Widget, useWeatherReading } from "@/components/hero/widge
 import { temp, useTempUnit } from "@/lib/weather";
 import { AppIcon, ExplorerGlyph, StartGlyph } from "@/components/icons";
 import { WeatherGlyph } from "@/components/widgets/WeatherGlyph";
-import { SCENE_BY_ID, wallpaperCss, type AppId, type Scene } from "@/lib/scenes";
+import { SCENE_BY_ID, wallpaperCss, type AppId, type Scene, type WidgetId } from "@/lib/scenes";
 import { useNow, useScene } from "@/lib/state";
 
 /** Both sides are a whole 1440 x 900 desktop, scaled to the section. */
@@ -27,10 +28,14 @@ const VH = 900;
 
 const TASKBAR_APPS: { app: AppId; running?: boolean }[] = [
   { app: "chrome", running: true },
+  { app: "firefox" },
   { app: "spotify", running: true },
   { app: "discord" },
   { app: "steam" },
   { app: "vscode", running: true },
+  { app: "notion" },
+  { app: "obsidian" },
+  { app: "figma" },
 ];
 
 const ico = { width: 16, height: 16 };
@@ -101,12 +106,16 @@ function Windows11Taskbar() {
 }
 
 /** Where the slider rests: most of the frame shows the Kaleo Dock side. */
-const START = 32;
+const START = 35;
 
 /** Kaleo Dock and the Island, at their real sizes, with live widgets. */
+/** A full Kaleo Dock: Start and Search, nine apps, three live widgets, the Island above. */
+const EXTRA_APPS: AppId[] = ["chrome", "spotify", "vscode", "discord", "steam", "notion", "figma", "obsidian", "firefox", "obs", "twitch"];
+const EXTRA_WIDGETS: WidgetId[] = ["clock", "weather", "system", "pomodoro", "nowplaying", "calendar"];
+
 function KaleoDockReplica({ scene }: { scene: Scene }) {
-  // Kept compact so the whole dock sits right of the slider's resting place.
-  const widgets = scene.widgets.slice(0, 1);
+  const apps = [...scene.apps, ...EXTRA_APPS.filter((a) => !scene.apps.includes(a))].slice(0, 9);
+  const widgets = [...scene.widgets, ...EXTRA_WIDGETS.filter((w) => !scene.widgets.includes(w))].slice(0, 3);
   return (
     <>
       <div className="absolute inset-x-0 top-3.5 flex justify-center">
@@ -119,10 +128,14 @@ function KaleoDockReplica({ scene }: { scene: Scene }) {
           <span className="grid h-9 w-9 place-items-center">
             <StartGlyph size={24} />
           </span>
+          <span className="grid h-9 w-9 place-items-center rounded-[12px] bg-[var(--chip)]">
+            <Search24Regular style={{ width: 20, height: 20, color: "var(--ink)" }} />
+          </span>
           <span className="mx-1 h-6 w-px bg-[var(--ink-4)]" />
-          {scene.apps.map((a) => (
-            <span key={a} className="grid h-9 w-9 place-items-center">
+          {apps.map((a, i) => (
+            <span key={a} className="relative grid h-9 w-9 place-items-center">
               <AppIcon app={a} size={34} />
+              {i < 3 && <span className="absolute -bottom-[5px] h-1 w-1 rounded-full bg-[var(--ink-2)]" />}
             </span>
           ))}
           <span className="mx-1 h-6 w-px bg-[var(--ink-4)]" />
@@ -161,7 +174,6 @@ function DesktopContent() {
 export function BeforeAfter() {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(1280);
-  const [x, setX] = useState(START);
 
   useEffect(() => {
     const el = box.current;
@@ -175,39 +187,43 @@ export function BeforeAfter() {
   // comparison comes into view the handle sweeps once to show each in full,
   // then settles in the middle. Without it, it simply stays at 50%.
   const { reduced, scene } = useScene();
+  // The split lives in a motion value: the glide and dragging move the clip and
+  // the handle without re-rendering the two desktops.
+  const xv = useMotionValue(START);
+  const clip = useTransform(xv, (v) => `inset(0 0 0 ${v}%)`);
+  const left = useTransform(xv, (v) => `${v}%`);
+  const range = useRef<HTMLInputElement>(null);
+  useMotionValueEvent(xv, "change", (v) => {
+    if (range.current) range.current.value = String(Math.round(v));
+  });
+  const [touched, setTouched] = useState(false);
+  const glide = useRef<ReturnType<typeof animate> | null>(null);
+  const grab = () => {
+    glide.current?.stop();
+    setTouched(true);
+  };
+
+  // The first time it comes into view, the handle glides once (to about 80%,
+  // back to about 20%, then settles at 35%) so it reads as draggable.
   const swept = useRef(false);
-  const grabbed = useRef(false);
   useEffect(() => {
     const el = box.current;
     if (!el || reduced || !("IntersectionObserver" in window)) return;
-    let raf = 0;
     const io = new IntersectionObserver(
       ([entry]) => {
         if (!entry?.isIntersecting || swept.current) return;
         swept.current = true;
         io.disconnect();
-        const keys = [START, 12, 82, START];
-        const t0 = performance.now();
-        const seg = 900;
-        const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
-        const step = (now: number) => {
-          if (grabbed.current) return;
-          const t = (now - t0) / seg;
-          const i = Math.min(Math.floor(t), keys.length - 2);
-          const f = Math.min(t - i, 1);
-          setX(Math.round(keys[i] + (keys[i + 1] - keys[i]) * ease(f)));
-          if (t < keys.length - 1) raf = requestAnimationFrame(step);
-        };
-        raf = requestAnimationFrame(step);
+        glide.current = animate(xv, [START, 80, 20, START], { duration: 2.5, ease: "easeInOut", times: [0, 0.36, 0.74, 1] });
       },
       { threshold: 0.6 },
     );
     io.observe(el);
     return () => {
       io.disconnect();
-      cancelAnimationFrame(raf);
+      glide.current?.stop();
     };
-  }, [reduced]);
+  }, [reduced, xv]);
 
   // A whole 1440 x 900 desktop, scaled to fit.
   const scale = width / VW;
@@ -225,12 +241,12 @@ export function BeforeAfter() {
           <DesktopContent />
           <Windows11Taskbar />
         </div>
-        <div className="absolute inset-0" style={{ clipPath: `inset(0 0 0 ${x}%)` }}>
+        <motion.div className="absolute inset-0" style={{ clipPath: clip }}>
           <div className="absolute left-0 top-0 origin-top-left" style={{ width: VW, height: VH, transform: `scale(${scale})`, background: wallpaperCss(after) }}>
             <DesktopContent />
             <KaleoDockReplica scene={after} />
           </div>
-        </div>
+        </motion.div>
 
         <span className="absolute left-3 hidden rounded-[8px] bg-[rgb(14_16_19/0.6)] px-2 py-1 text-[11.5px] font-semibold text-[#F4F1EA] sm:block" style={{ top: 12 }}>
           Windows 11
@@ -239,21 +255,27 @@ export function BeforeAfter() {
           Kaleo Dock · {after.name}
         </span>
 
-        <div className="pointer-events-none absolute inset-y-0 w-px bg-[rgb(251_249_244/0.9)]" style={{ left: `${x}%` }}>
+        <motion.div className="pointer-events-none absolute inset-y-0 w-px bg-[rgb(251_249_244/0.9)]" style={{ left }}>
           <span className="absolute left-1/2 top-1/2 grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[12px] bg-[#F4F1EA] text-[#1B1F1D] shadow-[0_4px_16px_rgb(0_0_0/0.3)]">
             <ArrowBidirectionalLeftRight16Regular />
           </span>
-        </div>
+          {/* Until the first drag, a small hint under the handle. */}
+          <span
+            className={`absolute left-1/2 top-[calc(50%+30px)] -translate-x-1/2 rounded-[8px] bg-[rgb(14_16_19/0.72)] px-2 py-1 text-[12px] font-semibold text-[#F4F1EA] transition-opacity duration-300 ${touched ? "opacity-0" : "opacity-100"}`}
+            aria-hidden
+          >
+            Drag
+          </span>
+        </motion.div>
         <input
+          ref={range}
           type="range"
           min={0}
           max={100}
-          value={x}
-          onChange={(e) => setX(Number(e.target.value))}
-          onPointerDown={() => {
-            swept.current = true;
-            grabbed.current = true;
-          }}
+          defaultValue={START}
+          onChange={(e) => xv.set(Number(e.target.value))}
+          onPointerDown={grab}
+          onKeyDown={grab}
           aria-label="Compare the Windows 11 desktop with Kaleo Dock"
           className="compare-range absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
         />

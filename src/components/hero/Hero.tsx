@@ -31,16 +31,6 @@ function useViewport(): [number, number] {
   return [w, h];
 }
 
-function StickyNote({ className = "" }: { className?: string }) {
-  return (
-    <div className={`sticky-note intro-rise pointer-events-none absolute w-[212px] -rotate-2 select-none p-4 pb-5 ${className}`}>
-      <p className="text-[14px] font-medium leading-[20px] text-[#3A3112]">
-        One payment, Windows 10 and 11, 14-day refund, close it and your taskbar is back.
-      </p>
-    </div>
-  );
-}
-
 function GlassTray({ className = "", vertical = false }: { className?: string; vertical?: boolean }) {
   const { style, setStyle } = useScene();
   const ref = useRef<HTMLDivElement>(null);
@@ -120,6 +110,7 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   const radius = useTransform(scrollYProgress, [0, 0.3], [0, 16 / target]);
   const introTop = topGap + target * vh + Math.max(18, vh * 0.03);
   const introOpacity = useTransform(scrollYProgress, [0.4, 0.75], [0, 1]);
+  const windowsOpacity = useTransform(scrollYProgress, [0.08, 0.32], [0, 1]);
   const introY = useTransform(scrollYProgress, [0.4, 0.85], [40, 0]);
 
   const collapsedNow = useRef(false);
@@ -184,13 +175,12 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
           </>
         )}
         {scene.desktopIcons && <DesktopIcons className="absolute left-3 top-3 z-[6] hidden md:flex" />}
-        {/* With a side dock the note would reach the Island card on most screens. */}
-        <StickyNote className={`${scene.desktopIcons ? "left-[108px]" : "left-8"} top-10 z-10 hidden ${side ? "min-[1720px]:block" : "xl:block"}`} />
-        {!editing && <StickyNote className="bottom-[92px] right-3 z-30 w-[150px] p-2.5 md:bottom-[92px] md:right-5 md:w-[176px] md:p-3 xl:hidden [&_p]:text-[11.5px] [&_p]:leading-[15px] md:[&_p]:text-[12.5px] md:[&_p]:leading-[17px]" />}
-
+        {/* The hero itself stays clean: wallpaper, Island and dock. The windows only
+            fade in once the desktop has shrunk into the Scenes preview below. */}
+        <motion.div className="absolute inset-0" style={stage ? { opacity: windowsOpacity, pointerEvents: collapsed ? "auto" : "none" } : undefined} aria-hidden={!collapsed || undefined}>
         <Windows
           scene={scene}
-          hidden={editing}
+          hidden={editing || !stage}
           narrow={narrow}
           draggable={!demo && !editing}
           cardBottom={cardBottom}
@@ -198,6 +188,7 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
           onFocus={(id) => setZ((m) => ({ ...m, [id]: ++zTop.current }))}
           constraints={constraintsRef}
         />
+        </motion.div>
         <DesktopWidgets avoid={avoid} />
       </div>
     </motion.div>

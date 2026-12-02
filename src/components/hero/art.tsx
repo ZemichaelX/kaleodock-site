@@ -557,8 +557,9 @@ export function Painted({ paint, seed = 1, className = "", style, label }: { pai
       painter.current(ctx, c.width, c.height, rng(seed));
     };
 
-    // Paint ahead of time: in idle time once the canvas is within a few
-    // screens of the viewport, or right away if it is already on screen.
+    // Paint ahead of time, in idle time: every painting is queued once its size
+    // is known, and moves up the queue within a few screens of the viewport;
+    // one already on screen is drawn right away.
     // Sizes come from the observers, so painting never reads layout.
     let cancel = () => {};
     let near = false;
@@ -593,7 +594,9 @@ export function Painted({ paint, seed = 1, className = "", style, label }: { pai
       size = { w: box.width, h: box.height };
       if (first) {
         painted = { ...size };
-        if (near) queue(1);
+        // Every painting is queued as soon as its size is known, nearest first,
+        // so it is drawn long before anyone scrolls to it.
+        queue(near ? 1 : 0);
         return;
       }
       window.clearTimeout(t);

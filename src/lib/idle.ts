@@ -19,8 +19,27 @@ const ric: (cb: (d: IdleDeadline) => void, opts?: { timeout: number }) => number
     ? (cb, opts) => window.requestIdleCallback(cb, opts)
     : (cb) => window.setTimeout(() => cb({ timeRemaining: () => 8, didTimeout: false }), 16);
 
+/* Idle work waits while the page is actively scrolling: the frames in between
+   belong to the scroll. */
+let lastScroll = -Infinity;
+let listening = false;
+function listen() {
+  if (listening || typeof window === "undefined") return;
+  listening = true;
+  const mark = () => {
+    lastScroll = performance.now();
+  };
+  window.addEventListener("scroll", mark, { passive: true });
+  window.addEventListener("wheel", mark, { passive: true });
+  window.addEventListener("touchmove", mark, { passive: true });
+}
+
 function pump(deadline: IdleDeadline) {
   scheduled = false;
+  if (performance.now() - lastScroll < 250) {
+    window.setTimeout(schedule, 250);
+    return;
+  }
   // Leave a little of each idle slice for the browser itself.
   while (queue.length && (deadline.timeRemaining() > 4 || deadline.didTimeout)) {
     queue.sort((a, b) => b.priority - a.priority);
@@ -41,6 +60,7 @@ function schedule() {
 
 /** Queue work for idle time. Higher priority runs first. Returns a cancel function. */
 export function whenIdle(run: Step, priority = 0): () => void {
+  listen();
   const job: Job = { run, priority };
   queue.push(job);
   schedule();

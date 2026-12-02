@@ -3,6 +3,8 @@
 import { whenIdle } from "./idle";
 import { ALL_SCENES, landscapeSvgUrl, setWallpaperBitmap } from "./scenes";
 
+type Step = () => Step | void;
+
 let started = false;
 
 /**
@@ -26,9 +28,8 @@ function whenStill(fn: () => void, quiet = 400) {
 
 /**
  * Render each SVG wallpaper to a bitmap once the page is idle, decode it ahead
- * of time, and swap it in: on the elements already showing it, through the
- * --wall-<id> custom property that wallpaperCss() reads, and directly for
- * anything rendered later. Cards, previews and the Island visual then paint a
+ * of time, and swap it in: as the background of the elements already showing
+ * it, and through wallpaperCss() for anything rendered later. Cards, previews and the Island visual then paint a
  * decoded image instead of re-rendering an SVG on the main thread whenever a
  * section first comes into view.
  */
@@ -46,16 +47,27 @@ export function rasterizeWallpapers() {
         .then(
           () =>
             new Promise<void>((done) => {
-              // Draw in its own idle slice; the encode runs off the main thread.
-              whenIdle(() => {
-                const w = Math.min(2560, Math.max(1600, Math.round(window.screen.width * Math.min(window.devicePixelRatio || 1, 1.5))));
-                const h = Math.round(w / 1.6);
-                const c = document.createElement("canvas");
-                c.width = w;
-                c.height = h;
-                const ctx = c.getContext("2d");
-                if (!ctx) return done();
+              // Draw in four strips, each in its own idle slice; the encode runs off the main thread.
+              const w = Math.min(2560, Math.max(1600, Math.round(window.screen.width * Math.min(window.devicePixelRatio || 1, 1.5))));
+              const h = Math.round(w / 1.6);
+              const c = document.createElement("canvas");
+              c.width = w;
+              c.height = h;
+              const ctx = c.getContext("2d");
+              if (!ctx) return done();
+              const strips = 4;
+              let i = 0;
+              const strip = (): Step | void => {
+                // Clip to the strip and draw the whole SVG at full size: it stays a
+                // vector draw (sharp), and only the strip's pixels are rasterised.
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(0, (i * h) / strips, w, h / strips);
+                ctx.clip();
                 ctx.drawImage(svg, 0, 0, w, h);
+                ctx.restore();
+                i++;
+                if (i < strips) return strip;
                 c.toBlob(
                   (blob) => {
                     if (!blob) return done();
@@ -69,8 +81,11 @@ export function rasterizeWallpapers() {
                         whenStill(() => {
                           const css = `url("${url}") center / cover no-repeat, ${color}`;
                           setWallpaperBitmap(scene.id, css);
-                          // Only the elements showing this wallpaper restyle, not the whole page.
-                          document.querySelectorAll<HTMLElement>(`[style*="--wall-${scene.id}"]`).forEach((el) => el.style.setProperty(`--wall-${scene.id}`, css));
+                          // Only the elements showing this wallpaper restyle: their own background,
+                          // not an inherited custom property that would restyle everything inside them.
+                          document.querySelectorAll<HTMLElement>(`[style*="--wall-${scene.id}"]`).forEach((el) => {
+                            el.style.background = css;
+                          });
                         }),
                       )
                       .catch(() => {})
@@ -79,7 +94,8 @@ export function rasterizeWallpapers() {
                   "image/webp",
                   0.92,
                 );
-              }, -2);
+              };
+              whenIdle(strip, -2);
             }),
         )
         .catch(() => {});

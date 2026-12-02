@@ -13,7 +13,7 @@ import { CATALOG_CATEGORIES, CATALOG_LAUNCH, CATALOG_TOTAL, LANDING_FEATURED, NO
  * (Builders first), then a fan of tiles leading to /widgets. Eight previews
  * and five static cards, nothing more: the full catalogue lives on its own page.
  */
-export function FeaturedRow() {
+export function FeaturedRow({ className = "mt-16 md:mt-20" }: { className?: string }) {
   const [open, setOpen] = useState<string | null>(null);
 
   // A tapped preview keeps its note open until a tap lands elsewhere.
@@ -27,7 +27,7 @@ export function FeaturedRow() {
   }, [open]);
 
   return (
-    <div className="mt-16 md:mt-20" data-catalog data-featured-row>
+    <div className={className} data-catalog data-featured-row>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
         <div className="max-w-[62ch]">
           <h3 className="font-display text-[24px] font-medium leading-[1.15] tracking-[-0.02em] text-[var(--page-ink)] md:text-[30px]">New: widgets for builders</h3>

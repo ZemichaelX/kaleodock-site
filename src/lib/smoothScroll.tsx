@@ -24,7 +24,7 @@ export function SmoothScroll() {
       lerp: 0.12,
       wheelMultiplier: 1,
       // Anchor links stop 24px above their target, clear of the dock.
-      anchors: { offset: -24 },
+      anchors: { offset: -84 },
       // Scrollable insides (the edit tray, menus) keep their own scrolling.
       prevent: (node) => node.closest?.("[data-lenis-prevent]") != null,
     });
@@ -49,7 +49,7 @@ export function scrollToY(y: number, opts: { immediate?: boolean } = {}) {
 }
 
 /** Scrolls an element into view, clear of the dock. */
-export function scrollToEl(el: Element | null, offset = -24) {
+export function scrollToEl(el: Element | null, offset = -84) {
   if (!el) return;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (lenis) lenis.scrollTo(el as HTMLElement, { offset, immediate: reduced });

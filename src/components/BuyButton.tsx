@@ -14,7 +14,7 @@ function showPricing() {
     return;
   }
   // Centre the panel on screen.
-  scrollToEl(el, -Math.max(24, (window.innerHeight - el.getBoundingClientRect().height) / 2));
+  scrollToEl(el, -Math.max(84, (window.innerHeight - el.getBoundingClientRect().height) / 2));
 }
 
 /**

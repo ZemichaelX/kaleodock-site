@@ -29,8 +29,14 @@ export function WidgetsSection() {
     <section id="widgets" className={SECTION}>
       <SectionHeader
         title={`${WIDGET_COUNT_LINE}.`}
-        sub="Widgets sit in the dock next to your apps, or on the desktop. The six you'll reach for most are below, and each one works: start the timer, pause the music, check the weather."
+        sub="Widgets sit in the dock next to your apps, or on the desktop. New for builders first, then the six everyone reaches for."
       />
+      {/* Builders lead the section; the catalogue itself lives on /widgets. */}
+      <FeaturedRow className="" />
+      <div className="mb-6 mt-16 max-w-[62ch] md:mt-20">
+        <h3 className="font-display text-[24px] font-medium leading-[1.15] tracking-[-0.02em] text-[var(--page-ink)] md:text-[30px]">The everyday six</h3>
+        <p className="mt-2 text-[14.5px] leading-[22px] text-[var(--page-ink-2)]">Each one works here: start the timer, pause the music, check the weather.</p>
+      </div>
       <div className="rounded-[16px] p-3 md:p-6" style={{ background: wallpaperCss(scene) }}>
         <div className="grid grid-cols-1 gap-4 md:auto-rows-[176px] md:grid-cols-2 lg:grid-cols-4">
           {BENTO.map((b) => (
@@ -47,8 +53,6 @@ export function WidgetsSection() {
         </a>
         . A website can&rsquo;t read your PC, so System and the calendar show sample data here. In the app they show yours.
       </p>
-      {/* The catalogue itself lives on /widgets; here, one featured row and the way there. */}
-      <FeaturedRow />
       <SeeAll />
       <Suspense fallback={null}>
         <AddFromQuery />

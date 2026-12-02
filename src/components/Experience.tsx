@@ -12,6 +12,7 @@ import { Hero } from "@/components/hero/Hero";
 import { ScenesStatic } from "@/components/sections/ScenePicker";
 import { BeforeAfter } from "@/components/sections/BeforeAfter";
 import { IslandSection } from "@/components/sections/IslandSection";
+import { ShowcaseSection } from "@/components/sections/Showcase";
 import { LightSection, SetupSection, StylesSection } from "@/components/sections/MoreSections";
 import { FaqSection, PricingSection } from "@/components/sections/Sections";
 import { WidgetsSection } from "@/components/sections/WidgetsSection";
@@ -26,7 +27,7 @@ const INK = {
   light: { ink: "#F6F2EA", rgb: "246 242 234" },
 };
 
-function Shell() {
+function Shell({ wallpapers }: { wallpapers: Partial<Record<SceneId, string>> }) {
   const { scene, ink, style, reduced } = useScene();
   const narrow = useMedia("(max-width: 767px)");
 
@@ -73,6 +74,7 @@ function Shell() {
         <Hero onScrolled={setScrolled} />
         {(reduced || narrow) && <ScenesStatic />}
         <IslandSection />
+        <ShowcaseSection wallpapers={wallpapers} />
         <BeforeAfter />
         <TourSection />
         <WidgetsSection />
@@ -112,7 +114,7 @@ export function Experience({
     <SceneProvider icons={icons} wallpapers={wallpapers}>
       <ArtContext.Provider value={art}>
         <DemoVideoContext.Provider value={demo}>
-          <Shell />
+          <Shell wallpapers={wallpapers} />
         </DemoVideoContext.Provider>
       </ArtContext.Provider>
     </SceneProvider>

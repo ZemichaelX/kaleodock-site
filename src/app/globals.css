@@ -32,8 +32,8 @@
 html {
   background: #ece8de;
   scroll-behavior: smooth;
-  /* Anchor jumps and focus scrolling stay clear of the pinned dock. */
-  scroll-padding-top: 24px;
+  /* Anchor jumps and focus scrolling stay clear of the top nav and the pinned dock. */
+  scroll-padding-top: 84px;
   scroll-padding-bottom: 96px;
   -webkit-tap-highlight-color: transparent;
 }
@@ -1268,7 +1268,7 @@ html.lenis {
   }
   .legal-body h2 {
     counter-increment: legal;
-    scroll-margin-top: 24px;
+    scroll-margin-top: 84px;
   }
   .legal-body h2::before {
     content: counter(legal) ".";

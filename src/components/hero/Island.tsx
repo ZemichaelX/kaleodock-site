@@ -177,10 +177,11 @@ const TRUST = ["One payment", "Windows 10 and 11", "14-day refund", "Close it an
 
 function TrustRow() {
   return (
-    <ul className="mt-4 flex flex-wrap items-center gap-y-1.5 text-[12.5px] leading-[16px] text-[var(--ink-2)] md:mt-3 min-[100rem]:mt-5 min-[100rem]:text-[13.5px]" aria-label="In short">
+    // Phones: a two-column list. From md: one line with thin rules between.
+    <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[12.5px] leading-[16px] text-[var(--ink-2)] md:mt-3 md:flex md:flex-wrap md:items-center md:gap-x-0 min-[100rem]:mt-5 min-[100rem]:text-[13.5px]" aria-label="In short">
       {TRUST.map((t, i) => (
         <li key={t} className="flex items-center">
-          {i > 0 && <span className="mx-2.5 h-3 w-px bg-[var(--ink-4)]" aria-hidden />}
+          {i > 0 && <span className="mx-2.5 hidden h-3 w-px bg-[var(--ink-4)] md:inline-block" aria-hidden />}
           {t}
         </li>
       ))}

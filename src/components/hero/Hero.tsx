@@ -110,7 +110,7 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   const radius = useTransform(scrollYProgress, [0, 0.3], [0, 16 / target]);
   const introTop = topGap + target * vh + Math.max(18, vh * 0.03);
   const introOpacity = useTransform(scrollYProgress, [0.4, 0.75], [0, 1]);
-  const windowsOpacity = useTransform(scrollYProgress, [0.08, 0.32], [0, 1]);
+  const windowsOpacity = useTransform(scrollYProgress, [0.3, 0.55], [0, 1]);
   const introY = useTransform(scrollYProgress, [0.4, 0.85], [40, 0]);
 
   const collapsedNow = useRef(false);

@@ -2,7 +2,7 @@
 
 import { ChevronDown16Regular, ChevronUp16Regular } from "@fluentui/react-icons";
 import { motion } from "framer-motion";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { hasMini } from "@/components/sections/CatalogMini";
 import { CatalogSearch, CategoryRail, CategoryTabs, type NavItem, type NavKey } from "@/components/sections/catalog/CatalogNav";
 import { CatalogTile, FeaturedCard } from "@/components/sections/catalog/CatalogTile";
@@ -51,45 +51,15 @@ function firstRows(items: CatalogWidget[], cols: number) {
   return out;
 }
 
-/** While a click scrolls the page, the rail keeps the clicked category instead of following the scroll. */
-function holdRail(ref: { current: number }) {
-  ref.current = performance.now() + 1200;
-}
-function held(ref: { current: number }) {
-  return performance.now() < ref.current;
-}
 
 const slug = (c: string) => `catalog-${c.toLowerCase()}`;
 
-/* The category in view, outside React state so only the navigation re-renders. */
-let activeNow: NavKey = "All";
-const activeListeners = new Set<() => void>();
-function setActiveNav(k: NavKey) {
-  if (k === activeNow) return;
-  activeNow = k;
-  activeListeners.forEach((fn) => fn());
-}
-function useActiveNav(): NavKey {
-  return useSyncExternalStore(
-    (cb) => {
-      activeListeners.add(cb);
-      return () => activeListeners.delete(cb);
-    },
-    () => activeNow,
-    () => "All" as NavKey,
-  );
-}
-function ActiveRail(props: { items: NavItem[]; onPick: (k: NavKey) => void }) {
-  return <CategoryRail {...props} active={useActiveNav()} />;
-}
-function ActiveTabs({ tabsRef, ...props }: { tabsRef: React.Ref<HTMLDivElement>; items: NavItem[]; onPick: (k: NavKey) => void; reduced: boolean }) {
-  return <CategoryTabs ref={tabsRef} {...props} active={useActiveNav()} />;
-}
 
 /**
  * The full catalogue under the bento, as a browser: a sticky category rail
- * (tabs on small screens), search, a featured row per category, then every
- * widget at its real shape in a dense masonry with "Show more" per category.
+ * (tabs on small screens) that shows one category at a time, a search across
+ * all of them, a featured row, then every widget at its real shape in a dense
+ * masonry with "Show more".
  */
 export function WidgetCatalog() {
   const { reduced } = useScene();
@@ -98,8 +68,8 @@ export function WidgetCatalog() {
   const words = useMemo(() => query.trim().toLowerCase().split(/\s+/).filter(Boolean), [query]);
   const searching = words.length > 0;
   const [expanded, setExpanded] = useState<ReadonlySet<WidgetCategory>>(new Set());
-  // The category in view lives in a tiny store that only the rail and the tabs
-  // read: changing it while scrolling must not re-render every preview.
+  // One category at a time; a search looks across all of them.
+  const [cat, setCat] = useState<WidgetCategory>(CATALOG_CATEGORIES[0]);
 
   const [cols, setCols] = useState<number | null>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -108,7 +78,6 @@ export function WidgetCatalog() {
   const content = useRef<HTMLDivElement>(null);
   const tabs = useRef<HTMLDivElement>(null);
   const sections = useRef(new Map<WidgetCategory, HTMLElement>());
-  const hold = useRef(0);
 
   // Column count from the content width. Resize only; never on scroll.
   useLayoutEffect(() => {
@@ -131,30 +100,8 @@ export function WidgetCatalog() {
   );
   const found = groups.reduce((s, g) => s + g.items.length, 0);
 
-  const nav: NavItem[] = useMemo(() => [{ key: "All", count: searching ? found : TOTAL }, ...groups.map((g) => ({ key: g.category, count: g.items.length }))], [groups, found, searching]);
-
-  // The rail follows the category in a band near the top of the viewport.
-  useEffect(() => {
-    const els = CATALOG_CATEGORIES.map((c) => sections.current.get(c)).filter((x): x is HTMLElement => !!x && x.isConnected);
-    if (!els.length) return;
-    const inBand = new Map<Element, boolean>();
-    let firstBelow = false;
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          inBand.set(e.target, e.isIntersecting);
-          if (e.target === els[0]) firstBelow = !e.isIntersecting && !!e.rootBounds && e.boundingClientRect.top > e.rootBounds.bottom;
-        }
-        if (held(hold)) return;
-        const hit = els.find((el) => inBand.get(el));
-        if (hit) setActiveNav(hit.dataset.category as WidgetCategory);
-        else if (firstBelow) setActiveNav("All");
-      },
-      { rootMargin: "-22% 0px -68% 0px" },
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, [groups]);
+  const nav: NavItem[] = useMemo(() => groups.map((g) => ({ key: g.category, count: g.items.length })), [groups]);
+  const active: NavKey = cat;
 
   // While the page scrolls, the previews ignore the pointer: content sliding
   // under a resting mouse would otherwise hover, lift and repaint tiles every frame.
@@ -194,10 +141,13 @@ export function WidgetCatalog() {
     [offset],
   );
 
+  // Picking a category shows it (and ends a search); from further down, back to its top.
   const pick = (k: NavKey) => {
-    setActiveNav(k);
-    holdRail(hold);
-    jump(k === "All" ? content.current : sections.current.get(k));
+    if (k === "All") return;
+    setCat(k);
+    setQuery("");
+    setOpen(null);
+    if (content.current && content.current.getBoundingClientRect().top < 0) jump(content.current);
   };
 
   const search = (v: string) => {
@@ -205,11 +155,7 @@ export function WidgetCatalog() {
     setQuery(v);
     setOpen(null);
     // Starting a search from far down the catalogue: bring the results into view.
-    if (wasEmpty && v.trim() && content.current && content.current.getBoundingClientRect().top < 0) {
-      holdRail(hold);
-      setActiveNav("All");
-      jump(content.current);
-    }
+    if (wasEmpty && v.trim() && content.current && content.current.getBoundingClientRect().top < 0) jump(content.current);
   };
 
   const toggle = (c: WidgetCategory) => {
@@ -222,10 +168,7 @@ export function WidgetCatalog() {
     });
     // Collapsing from below: go back to the category's top.
     const el = sections.current.get(c);
-    if (was && el && el.getBoundingClientRect().top < 0) {
-      holdRail(hold);
-      jump(el);
-    }
+    if (was && el && el.getBoundingClientRect().top < 0) jump(el);
   };
 
   return (
@@ -243,7 +186,7 @@ export function WidgetCatalog() {
           <aside className="cat-rail sticky top-6 flex max-h-[calc(100svh-48px)] flex-col gap-4 self-start">
             <CatalogSearch value={query} onChange={search} total={TOTAL} />
             <div className="min-h-0 overflow-y-auto pb-24" data-lenis-prevent>
-              <ActiveRail items={nav} onPick={pick} />
+              <CategoryRail items={nav} active={searching ? ("All" as NavKey) : active} onPick={pick} />
             </div>
           </aside>
         )}
@@ -252,7 +195,7 @@ export function WidgetCatalog() {
           {!desktop && (
             <>
               <CatalogSearch value={query} onChange={search} total={TOTAL} />
-              <ActiveTabs tabsRef={tabs} items={nav} onPick={pick} reduced={reduced} />
+              <CategoryTabs ref={tabs} items={nav} active={searching ? ("All" as NavKey) : active} onPick={pick} reduced={reduced} />
             </>
           )}
 
@@ -277,7 +220,7 @@ export function WidgetCatalog() {
 
             <div className="flex flex-col gap-12 md:gap-14">
               {groups.map((g) => {
-                if (!g.items.length) return null;
+                if (!g.items.length || (!searching && g.category !== cat)) return null;
                 const featured = searching ? [] : g.items.filter((w) => w.featured);
                 const rest = searching ? g.items : g.items.filter((w) => !w.featured);
                 const isOpen = searching || expanded.has(g.category);

@@ -214,9 +214,12 @@ function DockWeather() {
   const u = useTempUnit();
   return (
     <div className="flex h-full items-center gap-2 px-2.5" title={w ? `${CITY.name}, ${w.live ? "live from Open-Meteo" : "sample reading (offline)"}` : undefined}>
-      {w ? <WeatherGlyph sky={w.sky} isDay={w.isDay} size={26} /> : <span className="h-[26px] w-[26px] shrink-0 rounded-[8px] bg-[var(--chip)]" aria-hidden />}
+      {w ? <WeatherGlyph sky={w.sky} isDay={w.isDay} size={26} /> : <span className="skeleton h-[26px] w-[26px] shrink-0 rounded-[8px]" aria-hidden />}
       <div className="min-w-0">
-        <div className={`${val} text-[17px] leading-[19px] font-medium`}>{w ? `${temp(w.temp, u)}°` : "\u2007\u2007°"}</div>
+        {/* Until the first reading arrives: a shimmering bar the size of the temperature, never a bare degree sign. */}
+        <div className={`${val} text-[17px] leading-[19px] font-medium`}>
+          {w ? `${temp(w.temp, u)}°` : <span className="skeleton my-[2px] block h-[15px] w-9 rounded-[5px]" aria-label="Loading weather" />}
+        </div>
         <div className={`${lbl} truncate`}>{CITY.name}</div>
       </div>
     </div>
@@ -276,7 +279,7 @@ function DockClock() {
             {String(now.getMinutes()).padStart(2, "0")}
           </>
         ) : (
-          <span className="opacity-0">00:00</span>
+          <span className="skeleton my-[2px] block h-[18px] w-[52px] rounded-[5px]" aria-label="Loading time" />
         )}
       </div>
       {/* A placeholder keeps the line's height before the clock knows the date, so the time doesn't jump. */}

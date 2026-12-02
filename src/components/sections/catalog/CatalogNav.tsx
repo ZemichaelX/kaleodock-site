@@ -62,7 +62,7 @@ export function CategoryRail({ items, active, onPick }: { items: NavItem[]; acti
               type="button"
               onClick={() => onPick(it.key)}
               aria-current={active === it.key ? "true" : undefined}
-              disabled={it.count === 0}
+              data-empty={it.count === 0 || undefined}
               className="cat-rail-btn flex h-9 w-full items-center gap-2.5 rounded-[8px] px-2.5 text-left text-[13.5px]"
             >
               <span className="cat-rail-dot h-1.5 w-1.5 shrink-0 rounded-full" aria-hidden />
@@ -102,7 +102,7 @@ export const CategoryTabs = forwardRef<HTMLDivElement, { items: NavItem[]; activ
               data-key={it.key}
               onClick={() => onPick(it.key)}
               aria-current={active === it.key ? "true" : undefined}
-              disabled={it.count === 0}
+              data-empty={it.count === 0 || undefined}
               className="cat-tab flex h-9 shrink-0 items-center gap-1.5 rounded-[8px] px-3 text-[13px] font-medium"
             >
               {it.key}

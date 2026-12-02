@@ -1607,8 +1607,9 @@ html.lenis {
     font-weight: 600;
     background: color-mix(in srgb, var(--page-ink) 8%, transparent);
   }
-  .cat-rail-btn:disabled,
-  .cat-tab:disabled { opacity: 0.38; }
+  /* During a search, categories with no matches stay clickable (picking one ends the search), just quieter. */
+  .cat-rail-btn[data-empty],
+  .cat-tab[data-empty] { opacity: 0.5; }
   .cat-rail-dot { background: transparent; }
   .cat-rail-btn[aria-current] .cat-rail-dot { background: var(--accent); }
   .cat-rail-count { color: var(--page-ink-3); font-weight: 500; }

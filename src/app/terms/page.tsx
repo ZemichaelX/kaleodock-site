@@ -13,6 +13,14 @@ export default function TermsPage() {
     <LegalPage
       title="Terms"
       updated="30 November 2026"
+      summary={
+        <ul>
+          <li>$6.99 once buys a lifetime license for up to 3 PCs, with every future update.</li>
+          <li>Try it free for 7 days first. If you buy and change your mind, you get a full refund within 14 days.</li>
+          <li>Paddle sells it for us and handles payment, tax and refunds.</li>
+          <li>Your key is yours: don&rsquo;t share, resell or crack it.</li>
+        </ul>
+      }
       intro={
         <p>
           These are the terms for buying and using Kaleo Dock. They&rsquo;re written to be read, not skimmed past. If something here is unclear, write to us and we&rsquo;ll explain it.

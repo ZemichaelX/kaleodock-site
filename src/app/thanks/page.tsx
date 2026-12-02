@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { EdgeKai } from "@/components/brand/LostKai";
 import { PageShell } from "@/components/PageShell";
+import { SCENES, SCENE_COUNT } from "@/lib/scenes";
 import { SentTo } from "./SentTo";
 
 export const metadata: Metadata = {
@@ -20,8 +21,8 @@ const STEPS = [
     body: "It runs on Windows 10 and 11 and installs in about 30 seconds. Already using the free trial? Open Kaleo Dock and choose Activate.",
   },
   {
-    title: "Press Alt + 1 to 5",
-    body: "Switch between Focus, Game, Stream, Chill and Night. Each Scene changes the wallpaper, dock, widgets and Do Not Disturb at once.",
+    title: `Press Alt + 1 to ${SCENE_COUNT}`,
+    body: `Switch between ${SCENES.slice(0, -1).map((s) => s.name).join(", ")} and ${SCENES[SCENES.length - 1].name}. Each Scene changes the wallpaper, dock, widgets and Do Not Disturb at once.`,
   },
 ];
 

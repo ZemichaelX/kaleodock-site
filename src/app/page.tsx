@@ -8,6 +8,7 @@ import { ALL_SCENES, type SceneId } from "@/lib/scenes";
  * - public/icons/<app>.svg|png (logos from svgl.app), plus <app>-on-dark for single-colour dark logos
  * - public/wallpapers/<scene>.avif|webp|jpg (desktop, focus, game, stream, chill, night)
  * - public/hero-art/<name>.jpg|webp|png (game-1, album-1, stream-frame, webcam) for the app windows
+ * - public/demo/demo.mp4, which replaces the simulated tour in "See it in action"
  * Anything missing falls back to the coded placeholders.
  */
 function listDir(dir: string) {
@@ -48,5 +49,7 @@ export default function Page() {
     const f = pick(artFiles, name, ["jpg", "jpeg", "webp", "png", "avif"]);
     if (f) art[name] = `/hero-art/${f}`;
   }
-  return <Experience icons={icons} wallpapers={wallpapers} art={art} />;
+  const demoFiles = listDir("demo");
+  const demo = demoFiles.find((f) => f.toLowerCase() === "demo.mp4") ? "/demo/demo.mp4" : null;
+  return <Experience icons={icons} wallpapers={wallpapers} art={art} demo={demo} />;
 }

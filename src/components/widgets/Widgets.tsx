@@ -18,7 +18,7 @@ import { WeatherGlyph } from "@/components/widgets/WeatherGlyph";
 import { fps, series, sparkPath } from "@/lib/live";
 import type { SceneId, WidgetId } from "@/lib/scenes";
 import { useNow, useTick } from "@/lib/state";
-import { CITY, describe, retryWeather, useWeather } from "@/lib/weather";
+import { CITY, describe, retryWeather, temp, toggleTempUnit, useTempUnit, useWeather } from "@/lib/weather";
 import { QUEUE, music, pomodoro } from "@/lib/widgetState";
 
 /**
@@ -198,8 +198,24 @@ function ClockWidget({ size }: { size: WSize }) {
 
 /* ---------- Weather (live, Open-Meteo) ---------- */
 
+/** °F / °C switch, shared by every temperature on the site. */
+function UnitToggle() {
+  const u = useTempUnit();
+  return (
+    <button
+      type="button"
+      onClick={toggleTempUnit}
+      aria-label={`Show temperatures in ${u === "F" ? "Celsius" : "Fahrenheit"}`}
+      className="flex h-5 items-center rounded-[8px] bg-[var(--chip)] px-1.5 text-[10.5px] font-semibold tabular-nums text-[var(--ink-2)] hover:text-[var(--ink)]"
+    >
+      °{u}
+    </button>
+  );
+}
+
 function WeatherWidget({ size }: { size: WSize }) {
   const w = useWeather();
+  const u = useTempUnit();
   const d = w.data;
   const desc = d ? describe(d.code) : null;
   const error = w.status === "error";
@@ -210,7 +226,7 @@ function WeatherWidget({ size }: { size: WSize }) {
           <div className="flex h-full items-center gap-3">
             <WeatherGlyph sky={desc!.sky} isDay={d.isDay} size={36} />
             <div className="min-w-0">
-              <span className={`${NUM} block text-[28px] leading-[30px]`}>{Math.round(d.temp)}°</span>
+              <span className={`${NUM} block text-[28px] leading-[30px]`}>{temp(d.temp, u)}°</span>
               <span className={`${LBL} block truncate`}>{CITY.name}</span>
             </div>
           </div>
@@ -233,7 +249,12 @@ function WeatherWidget({ size }: { size: WSize }) {
       </Shell>
     );
   }
-  const meta = d ? <Live /> : null;
+  const meta = d ? (
+    <span className="flex items-center gap-2">
+      <UnitToggle />
+      <Live />
+    </span>
+  ) : null;
   return (
     <Shell label={CITY.name} size={size} meta={meta}>
       {!d ? (
@@ -258,9 +279,9 @@ function WeatherWidget({ size }: { size: WSize }) {
           <div className="flex items-center gap-4">
             <WeatherGlyph sky={desc!.sky} isDay={d.isDay} size={56} />
             <div className="min-w-0">
-              <span className={`${NUM} block text-[48px] leading-[48px]`}>{Math.round(d.temp)}°</span>
+              <span className={`${NUM} block text-[48px] leading-[48px]`}>{temp(d.temp, u)}°</span>
               <span className={`${LBL} block truncate`}>
-                {desc!.label}, H {Math.round(d.high)}° L {Math.round(d.low)}°
+                {desc!.label}, H {temp(d.high, u)}° L {temp(d.low, u)}°
               </span>
             </div>
           </div>
@@ -269,7 +290,7 @@ function WeatherWidget({ size }: { size: WSize }) {
               <li key={h.time} className="flex flex-col items-center gap-1 text-[11px] tabular-nums">
                 <span className="text-[var(--ink-2)]">{h.time.slice(11, 16)}</span>
                 <WeatherGlyph sky={describe(h.code).sky} isDay={h.isDay} size={20} />
-                <span className="font-semibold text-[var(--ink)]">{Math.round(h.temp)}°</span>
+                <span className="font-semibold text-[var(--ink)]">{temp(h.temp, u)}°</span>
               </li>
             ))}
           </ul>
@@ -281,6 +302,7 @@ function WeatherWidget({ size }: { size: WSize }) {
 }
 
 function Forecast({ days }: { days: { date: string; code: number; high: number; low: number }[] }) {
+  const u = useTempUnit();
   const lo = Math.min(...days.map((x) => x.low));
   const hi = Math.max(...days.map((x) => x.high));
   const span = Math.max(1, hi - lo);
@@ -290,14 +312,14 @@ function Forecast({ days }: { days: { date: string; code: number; high: number; 
         <li key={x.date} className="grid grid-cols-[44px_24px_28px_1fr_28px] items-center gap-2 text-[12.5px] tabular-nums">
           <span className="text-[var(--ink)]">{i === 0 ? "Today" : new Date(x.date + "T12:00").toLocaleDateString("en-GB", { weekday: "short" })}</span>
           <WeatherGlyph sky={describe(x.code).sky} size={20} />
-          <span className="text-right text-[var(--ink-2)]">{Math.round(x.low)}°</span>
+          <span className="text-right text-[var(--ink-2)]">{temp(x.low, u)}°</span>
           <span className="relative h-1 rounded-[2px] bg-[var(--ink-4)]">
             <span
               className="absolute inset-y-0 rounded-[2px] bg-[linear-gradient(90deg,#7DB4EE,var(--accent),#F5B53F)]"
               style={{ left: `${((x.low - lo) / span) * 100}%`, right: `${100 - ((x.high - lo) / span) * 100}%` }}
             />
           </span>
-          <span className="font-semibold text-[var(--ink)]">{Math.round(x.high)}°</span>
+          <span className="font-semibold text-[var(--ink)]">{temp(x.high, u)}°</span>
         </li>
       ))}
     </ul>
@@ -668,6 +690,7 @@ function Press({ still, onClick, label, className, style, children }: { still: b
 
 /** `still` renders a preview with no buttons inside (for use inside another control). */
 export function WidgetTile({ id, size = 40, still = false }: { id: WidgetId; size?: number; still?: boolean }) {
+  const u = useTempUnit();
   const now = useNow();
   const w = useWeather();
   const m = useMusic();
@@ -687,7 +710,7 @@ export function WidgetTile({ id, size = 40, still = false }: { id: WidgetId; siz
       return (
         <span className={`${base} content-center gap-0`} style={box}>
           {d ? <WeatherGlyph sky={describe(d.code).sky} isDay={d.isDay} size={20} /> : <Skeleton className="h-4 w-4" />}
-          <span className={`${NUM} text-[11px] leading-[12px]`}>{d ? `${Math.round(d.temp)}°` : ""}</span>
+          <span className={`${NUM} text-[11px] leading-[12px]`}>{d ? `${temp(d.temp, u)}°` : ""}</span>
         </span>
       );
     }

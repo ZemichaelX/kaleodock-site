@@ -1,4 +1,4 @@
-export type SceneId = "desktop" | "focus" | "game" | "stream" | "chill" | "night";
+export type SceneId = "desktop" | "focus" | "game" | "stream" | "chill" | "night" | "code" | "create";
 export type AppId =
   | "chrome"
   | "vscode"
@@ -16,7 +16,9 @@ export type AppId =
   | "netflix"
   | "ytmusic"
   | "firefox"
-  | "folio";
+  | "folio"
+  | "terminal"
+  | "pinwall";
 export type WidgetId =
   | "pomodoro"
   | "calendar"
@@ -33,7 +35,11 @@ export type WindowId =
   | "player"
   | "reader"
   | "explorer"
-  | "browser";
+  | "browser"
+  | "editor"
+  | "shell"
+  | "design"
+  | "board";
 export type GlassStyle = "clear" | "prism" | "frost" | "solid";
 
 export type WindowSpec = {
@@ -347,11 +353,129 @@ export const SCENES: Scene[] = [
     ],
     pillWidth: 236,
   },
+  {
+    id: "code",
+    name: "Code",
+    key: 6,
+    line: "Editor and terminal side by side, your branch and CPU in the Island.",
+    accent: "#8B7CF6",
+    accentInk: "#0E0B1F",
+    ink: "light",
+    page: "#0D0F17",
+    pageInk: "#E7E6F2",
+    light: [-0.2, 1],
+    lightAngle: "190deg",
+    tint: "#0E1120",
+    wall: [
+      "#090B14",
+      "#12172A",
+      "#3B2F7A",
+      "#1C3552",
+      "#5B4BB8",
+      "#241E4A",
+      "#2F5C85",
+      "#C4BCFF",
+    ],
+    layout: [
+      [-0.12, 0.58, 1.1, 0.06],
+      [0.18, 0.86, 1.7, 0.05],
+      [0.28, 0.2, 0.9, 0.55],
+      [0.12, 0.08, 0.35, 0.55],
+    ],
+    apps: ["vscode", "terminal", "chrome", "notion", "spotify"],
+    open: ["vscode", "terminal"],
+    widgets: ["system", "clock"],
+    windows: [
+      {
+        id: "editor",
+        app: "vscode",
+        title: "Visual Studio Code",
+        side: "left",
+        x: "clamp(24px, 3.4vw, 80px)",
+        y: "clamp(270px, 39vh, 430px)",
+        w: "clamp(560px, 50vw, 960px)",
+        h: "clamp(340px, 60vh, 640px)",
+      },
+      {
+        id: "shell",
+        app: "terminal",
+        title: "Terminal",
+        side: "right",
+        x: "clamp(24px, 3.8vw, 88px)",
+        y: "clamp(300px, 44vh, 480px)",
+        w: "clamp(300px, 24vw, 440px)",
+        h: "clamp(300px, 46vh, 440px)",
+      },
+    ],
+    pillWidth: 300,
+  },
+  {
+    id: "create",
+    name: "Create",
+    key: 7,
+    line: "Figma, a colour picker and your reference board, in good light.",
+    accent: "#E8558B",
+    accentInk: "#FFF4F7",
+    ink: "dark",
+    page: "#F6EEE9",
+    pageInk: "#241A1E",
+    light: [0.3, 1],
+    lightAngle: "160deg",
+    tint: "#FBF3EF",
+    wall: [
+      "#FFF1E4",
+      "#F7D9E4",
+      "#FFB86B",
+      "#8FD3F4",
+      "#FFE8F0",
+      "#F48FB1",
+      "#7FC8A9",
+      "#FFFDF6",
+    ],
+    layout: [
+      [-0.4, 0.66, 2.4, 0.1],
+      [0.28, 0.4, 1.6, 0.08],
+      [0.78, 0.12, 1.1, 1.6],
+      [0.18, 0.14, 0.6, 0.15],
+    ],
+    apps: ["figma", "pinwall", "chrome", "spotify", "notion"],
+    open: ["figma", "pinwall"],
+    widgets: ["nowplaying", "pomodoro"],
+    windows: [
+      {
+        id: "design",
+        app: "figma",
+        title: "Figma",
+        side: "left",
+        x: "clamp(24px, 3.4vw, 80px)",
+        y: "clamp(270px, 39vh, 430px)",
+        w: "clamp(580px, 52vw, 980px)",
+        h: "clamp(340px, 60vh, 640px)",
+      },
+      {
+        id: "board",
+        app: "pinwall",
+        title: "Pinwall",
+        side: "right",
+        x: "clamp(24px, 3.6vw, 84px)",
+        y: "clamp(290px, 42vh, 470px)",
+        w: "clamp(260px, 21vw, 400px)",
+        h: "clamp(300px, 46vh, 440px)",
+      },
+    ],
+    pillWidth: 290,
+  },
 ];
+
+/** How many Scenes ship. Copy reads from this, never a hard-coded number. */
+export const SCENE_COUNT = 7;
+const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+/** "seven", for copy. */
+export const SCENE_COUNT_WORD = WORDS[SCENE_COUNT] ?? String(SCENE_COUNT);
 
 /**
  * "Your desktop": the default hero state. A plain Windows 11 desktop with
- * Kaleo Dock on it. Not one of the five Scenes, so it has no Alt key.
+ * Kaleo Dock on it. Not one of the Scenes, so it has no Alt key (Alt + 0 returns to it).
  */
 export const DESKTOP: Scene = {
   id: "desktop",
@@ -406,7 +530,7 @@ export const DESKTOP: Scene = {
   desktopIcons: true,
 };
 
-/** Every scene, the desktop first. SCENES stays the five product Scenes. */
+/** Every scene, the desktop first. SCENES are the product Scenes (SCENE_COUNT of them). */
 export const ALL_SCENES: Scene[] = [DESKTOP, ...SCENES];
 
 export const SCENE_BY_ID = Object.fromEntries(ALL_SCENES.map((s) => [s.id, s])) as Record<SceneId, Scene>;
@@ -436,6 +560,8 @@ export const APP_LABELS: Record<AppId, string> = {
   ytmusic: "YouTube Music",
   firefox: "Firefox",
   folio: "Folio",
+  terminal: "Terminal",
+  pinwall: "Pinwall",
 };
 
 /** Text colour on glass for a scene and glass style. */
@@ -494,3 +620,5 @@ export function wallpaperCss(scene: Scene): string {
     `linear-gradient(180deg, ${top}, ${bottom})`,
   ].join(", ");
 }
+
+if (SCENES.length !== SCENE_COUNT) throw new Error("SCENE_COUNT is out of date");

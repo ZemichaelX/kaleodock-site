@@ -1,20 +1,19 @@
 "use client";
 
 import { Drop16Regular } from "@fluentui/react-icons";
-import { AnimatePresence, motion, motionValue, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { GlassCanvas, useGlass } from "@/components/glass";
 import { engine } from "@/lib/glass/engine";
-import { GLASS_STYLES, SCENES, wallpaperCss, type Scene } from "@/lib/scenes";
+import { GLASS_STYLES, wallpaperCss, type Scene } from "@/lib/scenes";
 import { useScene } from "@/lib/state";
 import { DesktopWidgets } from "@/components/playground/Layers";
 import { DOCK_SIZES, useSetup } from "@/lib/dockSetup";
 import { useEdit, zones } from "@/lib/editMode";
 import { scrollToY } from "@/lib/smoothScroll";
-import { ScenesWithKai } from "@/components/brand/SceneKai";
+import { AccentWash, SceneCaps, sceneIntro } from "@/components/sections/ScenePicker";
 import { Island } from "./Island";
 import { DesktopIcons } from "./desktopApps";
-import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import { AppWindow, WindowContent } from "./windows";
 
 const DOCK_RESERVE = 80;
@@ -83,63 +82,6 @@ function GlassTray({ className = "", vertical = false }: { className?: string; v
         </button>
       ))}
     </div>
-  );
-}
-
-function SceneCard({ s, i, progress }: { s: Scene; i: number; progress?: MotionValue<number> }) {
-  const { scene, setScene } = useScene();
-  const fallback = useMotionValueFallback();
-  const p = progress ?? fallback;
-  const y = useTransform(p, [0.42 + i * 0.05, 0.82 + i * 0.03], [56, 0]);
-  const opacity = useTransform(p, [0.42 + i * 0.05, 0.72 + i * 0.03], [0, 1]);
-  const active = scene.id === s.id;
-  const dark = s.ink === "light";
-  return (
-    <motion.button
-      type="button"
-      onClick={() => setScene(s.id)}
-      aria-pressed={active}
-      style={progress ? { y, opacity } : undefined}
-      className={`scene-card group relative flex h-full min-h-[132px] flex-col justify-between overflow-hidden rounded-[16px] p-4 text-left ${active ? "is-active" : ""}`}
-    >
-      <span className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.04]" style={{ background: wallpaperCss(s) }} aria-hidden />
-      <span className="relative flex items-center gap-1.5">
-        <kbd className={`scene-kbd ${dark ? "is-dark" : ""}`}>Alt</kbd>
-        <kbd className={`scene-kbd ${dark ? "is-dark" : ""}`}>{s.key}</kbd>
-        {active && (
-          <span className={`ml-auto rounded-[8px] px-2 py-0.5 text-[11px] font-semibold ${dark ? "bg-[#F4F1EA]/15 text-[#F4F1EA]" : "bg-[#1B1F1D]/10 text-[#1B1F1D]"}`}>On now</span>
-        )}
-      </span>
-      <span className="relative">
-        <span className={`block font-display text-[22px] font-medium tracking-[-0.015em] ${dark ? "text-[#F6F1EA]" : "text-[#1B1F1D]"}`}>{s.name}</span>
-        <span className={`mt-0.5 block text-[12.5px] leading-[17px] ${dark ? "text-[#F6F1EA]/75" : "text-[#1B1F1D]/70"}`}>{s.line}</span>
-      </span>
-    </motion.button>
-  );
-}
-
-/** A constant motion value for cards outside the scroll stage. */
-const DONE = motionValue(1);
-function useMotionValueFallback() {
-  return DONE;
-}
-
-const sceneIntro = {
-  title: "Five moods. One key.",
-  body: "A Scene changes the wallpaper, dock layout, widgets, accent colour and Do Not Disturb in one press. Set each one to switch on by app or time of day.",
-};
-
-/** The scenes section used on phones and with reduced motion, without the scroll stage. */
-export function ScenesStatic() {
-  return (
-    <section id="scenes" className={SECTION}>
-      <SectionHeader title={sceneIntro.title} sub={sceneIntro.body} />
-      <ScenesWithKai gridClass="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        {SCENES.map((s, i) => (
-          <SceneCard key={s.id} s={s} i={i} />
-        ))}
-      </ScenesWithKai>
-    </section>
   );
 }
 
@@ -236,7 +178,7 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
         {scene.desktopIcons && <DesktopIcons className="absolute left-3 top-3 z-[6] hidden md:flex" />}
         {/* With a side dock the note would reach the Island card on most screens. */}
         <StickyNote className={`${scene.desktopIcons ? "left-[108px]" : "left-8"} top-10 z-10 hidden ${side ? "min-[1720px]:block" : "xl:block"}`} />
-        <StickyNote className="bottom-[92px] right-3 z-30 w-[150px] p-2.5 md:bottom-[92px] md:right-5 md:w-[176px] md:p-3 xl:hidden [&_p]:text-[11.5px] [&_p]:leading-[15px] md:[&_p]:text-[12.5px] md:[&_p]:leading-[17px]" />
+        {!editing && <StickyNote className="bottom-[92px] right-3 z-30 w-[150px] p-2.5 md:bottom-[92px] md:right-5 md:w-[176px] md:p-3 xl:hidden [&_p]:text-[11.5px] [&_p]:leading-[15px] md:[&_p]:text-[12.5px] md:[&_p]:leading-[17px]" />}
 
         <Windows
           scene={scene}
@@ -270,17 +212,14 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
           className="absolute inset-x-0 px-[max(24px,4vw)]"
           style={{ top: introTop, bottom: DOCK_RESERVE + 8, opacity: introOpacity, y: introY }}
         >
-          <div className="flex h-full flex-col">
+          <AccentWash className="-inset-x-[max(24px,4vw)] -bottom-24 -top-8" />
+          <div className="relative flex h-full flex-col">
             {/* Same header rhythm as every section: heading, 12px, subtext under it. */}
             <div>
               <h2 className="font-display text-[clamp(30px,2.8vw,48px)] font-medium leading-[1.04] tracking-[-0.02em] text-[var(--page-ink)]">{sceneIntro.title}</h2>
               <p className="mt-3 max-w-[56ch] text-[15px] leading-[23px] text-[var(--page-ink-2)]">{sceneIntro.body}</p>
             </div>
-            <ScenesWithKai className="mt-[clamp(0px,1vh,16px)] flex min-h-0 flex-1 flex-col" gridClass="grid min-h-0 flex-1 grid-cols-5 gap-3 pb-1" progress={scrollYProgress}>
-              {SCENES.map((s, i) => (
-                <SceneCard key={s.id} s={s} i={i} progress={scrollYProgress} />
-              ))}
-            </ScenesWithKai>
+            <SceneCaps className="mt-[clamp(0px,1vh,12px)] flex min-h-0 flex-1 flex-col" gridClass="grid min-h-0 flex-1 grid-cols-7 gap-3 pb-1" progress={scrollYProgress} />
           </div>
         </motion.div>
       </div>

@@ -503,7 +503,11 @@ export function Dock({ scrolled }: { scrolled: boolean }) {
         className={`pointer-events-none fixed z-50 flex ${wrap}`}
         style={
           edge === "bottom"
-            ? { bottom: editing ? `calc(var(--tray-h, 0px) + 24px)` : 12, transition: reduced ? undefined : "bottom 0.4s cubic-bezier(0.2,0.8,0.2,1)" }
+            ? {
+                bottom: editing ? `calc(var(--tray-h, 0px) + 24px)` : 12,
+                // The dock lifts first; on Done it waits for the tray to leave.
+                transition: reduced ? undefined : `bottom 0.42s cubic-bezier(0.2,0.8,0.2,1) ${editing ? "0s" : "0.14s"}`,
+              }
             : { bottom: 0 }
         }
       >

@@ -5,10 +5,59 @@ import { useEffect, useSyncExternalStore } from "react";
 /**
  * Live weather for one default city from Open-Meteo (free, no key, CORS
  * enabled). The visitor's location is never requested: the browser simply
- * asks for Addis Ababa. Data by Open-Meteo.com, CC BY 4.0.
+ * asks for New York. Data by Open-Meteo.com, CC BY 4.0.
+ *
+ * Temperatures arrive in °C and are shown in °F by default; the visitor can
+ * switch to °C (remembered in localStorage).
  */
 
-export const CITY = { name: "Addis Ababa", lat: 9.03, lon: 38.74, tz: "Africa/Addis_Ababa" };
+export const CITY = { name: "New York", lat: 40.71, lon: -74.01, tz: "America/New_York" };
+
+/* ---------- Units ---------- */
+
+export type TempUnit = "F" | "C";
+const UNIT_KEY = "kaleo-temp-unit";
+let unit: TempUnit = "F";
+let unitLoaded = false;
+const unitListeners = new Set<() => void>();
+
+function loadUnit() {
+  if (unitLoaded || typeof window === "undefined") return;
+  unitLoaded = true;
+  try {
+    if (localStorage.getItem(UNIT_KEY) === "C") unit = "C";
+  } catch {
+    // storage blocked: °F
+  }
+}
+
+export function useTempUnit(): TempUnit {
+  return useSyncExternalStore(
+    (cb) => {
+      loadUnit();
+      unitListeners.add(cb);
+      if (unit !== "F") cb();
+      return () => unitListeners.delete(cb);
+    },
+    () => unit,
+    () => "F",
+  );
+}
+
+export function toggleTempUnit() {
+  unit = unit === "F" ? "C" : "F";
+  try {
+    localStorage.setItem(UNIT_KEY, unit);
+  } catch {
+    // ignore
+  }
+  unitListeners.forEach((fn) => fn());
+}
+
+/** A °C reading in the chosen unit, rounded. */
+export function temp(c: number, u: TempUnit) {
+  return Math.round(u === "F" ? (c * 9) / 5 + 32 : c);
+}
 
 export type Sky = "clear" | "partly" | "cloudy" | "fog" | "drizzle" | "rain" | "snow" | "thunder";
 

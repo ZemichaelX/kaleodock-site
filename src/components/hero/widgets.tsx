@@ -6,7 +6,7 @@ import { WeatherGlyph } from "@/components/widgets/WeatherGlyph";
 import { WEATHER, fps, series, sparkPath } from "@/lib/live";
 import type { SceneId, WidgetId } from "@/lib/scenes";
 import { useNow, useNowMs, useTick } from "@/lib/state";
-import { CITY, describe, useWeather } from "@/lib/weather";
+import { CITY, describe, temp, useTempUnit, useWeather } from "@/lib/weather";
 import {
   POMODORO_LENGTH,
   QUEUE,
@@ -66,7 +66,7 @@ export function Waveform({ bars = 12, height = 16, playing = true, className = "
 }
 
 /** Which track each scene shows. */
-export const SCENE_TRACK: Record<SceneId, number> = { desktop: 0, focus: 0, game: 1, stream: 2, chill: 3, night: 4 };
+export const SCENE_TRACK: Record<SceneId, number> = { desktop: 0, focus: 0, game: 1, stream: 2, chill: 3, night: 4, code: 2, create: 3 };
 
 export function AlbumArt({ track, size = 44, radius = 8 }: { track: number; size?: number | string; radius?: number }) {
   const [a, b, c] = QUEUE[track].art;
@@ -152,7 +152,7 @@ export function useWeatherReading(scene: SceneId) {
   const w = useWeather();
   if (w.data) {
     const d = describe(w.data.code);
-    return { live: true, temp: Math.round(w.data.temp), label: d.label, sky: d.sky, isDay: w.data.isDay, data: w.data };
+    return { live: true, temp: w.data.temp, label: d.label, sky: d.sky, isDay: w.data.isDay, data: w.data };
   }
   const s = WEATHER[scene];
   const sky = s.icon === "sun" ? "clear" : s.icon === "rain" ? "rain" : s.icon === "cloud" ? "cloudy" : s.icon === "sunset" ? "partly" : "clear";
@@ -210,11 +210,12 @@ function DockCalendar() {
 
 function DockWeather({ scene }: { scene: SceneId }) {
   const w = useWeatherReading(scene);
+  const u = useTempUnit();
   return (
     <div className="flex h-full items-center gap-2 px-2.5" title={w.live ? `${CITY.name}, live from Open-Meteo` : undefined}>
       <WeatherGlyph sky={w.sky} isDay={w.isDay} size={26} />
       <div className="min-w-0">
-        <div className={`${val} text-[17px] leading-[19px] font-medium`}>{w.temp}°</div>
+        <div className={`${val} text-[17px] leading-[19px] font-medium`}>{temp(w.temp, u)}°</div>
         <div className={`${lbl} truncate`}>{w.live ? CITY.name : w.label}</div>
       </div>
     </div>

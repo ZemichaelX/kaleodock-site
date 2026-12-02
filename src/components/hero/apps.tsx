@@ -242,8 +242,8 @@ export function SteamApp() {
       <svg width="0" height="0" className="absolute" aria-hidden>
         <defs>
           <linearGradient id="steam-sheen" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#fff" stopOpacity="0.18" />
-            <stop offset="0.5" stopColor="#fff" stopOpacity="0" />
+            <stop offset="0" stopColor="#FAFAF8" stopOpacity="0.18" />
+            <stop offset="0.5" stopColor="#FAFAF8" stopOpacity="0" />
           </linearGradient>
         </defs>
       </svg>

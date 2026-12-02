@@ -17,7 +17,10 @@
 - Paddle verification needs the landing page plus terms, privacy and refund pages on the real domain.
 - Launch target: 1 to 2 weeks from 2026-11-29.
 - Promises we can make: no account, no telemetry, under 1% CPU idle, steps aside in fullscreen games, never modifies Windows (close it and the taskbar is back), installs in 30 seconds.
-- Widgets: don't claim a number in the hero. Widgets section: "40+ widgets at launch, new ones every month" (confirm before launch).
+- Widgets: don't claim a number in the hero. Widgets section (2026-12-02, owner): "100+ widgets at launch, 200+ on the way", from WIDGETS_AT_LAUNCH and WIDGETS_PLANNED in src/lib/widgetCatalog.ts. The catalogue in that file (launch: true or false per widget) NEEDS THE OWNER'S SIGN-OFF BEFORE LAUNCH.
 - Headline: "Windows finally feels like yours."
 - Fonts: Funnel Display + Funnel Sans.
 - Default glass: clean clear liquid glass. Other styles: Prism, Frost, Solid dark.
+
+- 2026-12-02: the site's weather widgets default to New York (40.71, -74.01), shown in °F with a °C toggle. No Ethiopia references in visible copy except the governing-law line in the terms.
+- 2026-12-02: seven Scenes at launch, Alt + 1 to Alt + 7: Focus, Game, Stream, Chill, Night, Code, Create. Alt + 0 returns to your desktop. Copy reads the number from SCENE_COUNT in src/lib/scenes.ts.

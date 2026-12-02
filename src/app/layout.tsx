@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Funnel_Display, Funnel_Sans } from "next/font/google";
 import "./globals.css";
+import { SCENE_COUNT_WORD } from "@/lib/scenes";
 
 const display = Funnel_Display({
   variable: "--font-funnel-display",
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(site),
   title: "Kaleo Dock: Windows finally feels like yours",
   description:
-    "Kaleo Dock replaces the Windows taskbar with a dock, a live Island and five Scenes. Windows 10 and 11. $6.99 once, 14-day refund.",
+    `Kaleo Dock replaces the Windows taskbar with a dock, a live Island and ${SCENE_COUNT_WORD} Scenes. Windows 10 and 11. $6.99 once, 14-day refund.`,
 };
 
 export const viewport: Viewport = {

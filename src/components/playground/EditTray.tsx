@@ -66,7 +66,8 @@ function EdgeGlyph({ edge }: { edge: Edge }) {
 
 /* ---------- Tray tiles ---------- */
 
-function TrayTile({ item, inDock, touch, children, label }: { item: DockItem; inDock: boolean; touch: boolean; children: ReactNode; label?: string }) {
+function TrayTile({ item, inDock, touch, children, label, index }: { item: DockItem; inDock: boolean; touch: boolean; children: ReactNode; label: string; index: number }) {
+  const { reduced } = useScene();
   const { scene } = useScene();
   const name = itemName(item);
   const add = (where: "dock" | "desktop") => {
@@ -81,11 +82,13 @@ function TrayTile({ item, inDock, touch, children, label }: { item: DockItem; in
     edit.say(r === "ok" ? `Added ${name}.` : r === "duplicate" ? `${name} is already in the dock.` : "The dock holds up to 4 widgets.");
   };
   return (
-    <button
+    <motion.button
+      variants={reduced ? undefined : TILE_IN}
+      custom={index}
       type="button"
       aria-label={`${name}${inDock ? ", in the dock" : ""}. ${item.k === "widget" && !touch ? "Enter adds it to the dock, Shift and Enter puts it on the desktop." : "Adds it to the dock."}`}
       aria-disabled={inDock}
-      className={`tray-tile group relative flex shrink-0 touch-none flex-col items-center gap-1.5 rounded-[12px] p-1.5 ${inDock ? "is-in" : ""} ${inDock && item.k === "widget" ? "can-drag" : ""}`}
+      className={`tray-tile group relative flex min-h-[76px] shrink-0 touch-none flex-col items-center justify-center gap-1.5 rounded-[12px] px-1 pb-2 pt-2.5 ${inDock ? "is-in" : ""} ${inDock && item.k === "widget" ? "can-drag" : ""}`}
       onPointerDown={(e) => {
         // Apps live in the dock once; a widget can also go on the desktop.
         if (touch || (inDock && item.k === "app")) return;
@@ -103,14 +106,35 @@ function TrayTile({ item, inDock, touch, children, label }: { item: DockItem; in
         }
       }}
     >
-      {children}
-      {label && <span className="max-w-[72px] truncate text-[11.5px] font-medium leading-[14px] text-[var(--tray-ink-2)]">{label}</span>}
+      <span className="tray-glyph">{children}</span>
+      <span className="line-clamp-2 max-w-full px-0.5 text-center text-[11.5px] font-medium leading-[13px] text-[var(--tray-ink-2)]">{label}</span>
       {inDock && (
-        <span className="tray-check absolute right-1 top-1 grid h-4 w-4 place-items-center rounded-full" aria-hidden>
-          <Checkmark16Regular style={{ width: 10, height: 10 }} />
+        <span className="tray-check absolute right-1.5 top-1.5 grid h-[18px] w-[18px] place-items-center rounded-full" aria-hidden>
+          <Checkmark16Regular style={{ width: 11, height: 11 }} />
         </span>
       )}
-    </button>
+    </motion.button>
+  );
+}
+
+/* The tray rises after the dock lifts; its tiles follow in a quick stagger. */
+const TRAY_IN = {
+  hidden: { opacity: 0, y: 48, scale: 0.96 },
+  shown: { opacity: 1, y: 0, scale: 1, transition: { type: "spring" as const, stiffness: 300, damping: 30, delay: 0.12, staggerChildren: 0.018, delayChildren: 0.22 } },
+  gone: { opacity: 0, y: 40, scale: 0.97, transition: { duration: 0.22, ease: [0.4, 0, 1, 1] as const } },
+};
+const TILE_IN = {
+  hidden: { opacity: 0, y: 10, scale: 0.92 },
+  shown: { opacity: 1, y: 0, scale: 1, transition: { type: "spring" as const, stiffness: 420, damping: 28 } },
+  gone: { opacity: 0, transition: { duration: 0.1 } },
+};
+
+function TrayLabel({ title, note, className = "" }: { title: string; note?: string; className?: string }) {
+  return (
+    <div className={`flex items-baseline gap-2 ${className}`}>
+      <h3 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--tray-ink-2)]">{title}</h3>
+      {note && <span className="text-[11.5px] text-[var(--tray-ink-3)]">{note}</span>}
+    </div>
   );
 }
 
@@ -195,6 +219,12 @@ function SetupCode() {
 
 /* ---------- The tray ---------- */
 
+const REDUCED_IN = {
+  hidden: { opacity: 0 },
+  shown: { opacity: 1, transition: { duration: 0.15 } },
+  gone: { opacity: 0, transition: { duration: 0.12 } },
+};
+
 export function EditTray() {
   const { editing } = useEdit();
   const { scene, setScene, style, setStyle, reduced } = useScene();
@@ -260,9 +290,9 @@ export function EditTray() {
         onChange={setStyle}
         options={GLASS_STYLES.map((g) => ({ id: g.id, label: g.id === "solid" ? "Solid" : g.label }))}
       />
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-col gap-2">
         <span className="text-[12px] font-medium text-[var(--tray-ink-2)]">Scene</span>
-        <div className="flex gap-1.5" role="radiogroup" aria-label="Scene">
+        <div className="grid grid-cols-8 gap-1.5" role="radiogroup" aria-label="Scene">
           {ALL_SCENES.map((s) => (
             <button
               key={s.id}
@@ -272,7 +302,7 @@ export function EditTray() {
               aria-label={s.name}
               title={s.name}
               onClick={() => setScene(s.id)}
-              className={`scene-swatch h-7 w-7 rounded-[8px] ${scene.id === s.id ? "is-on" : ""}`}
+              className={`scene-swatch aspect-square w-full max-w-9 rounded-[8px] ${scene.id === s.id ? "is-on" : ""}`}
               style={{ background: wallpaperCss(s) }}
             />
           ))}
@@ -292,11 +322,11 @@ export function EditTray() {
           aria-labelledby="tray-title"
           data-lenis-prevent
           style={{ left: side === "left" ? sideInset : 12, right: side === "right" ? sideInset : 12 }}
-          className="edit-tray fixed bottom-3 z-[60] mx-auto max-h-[min(58svh,520px)] max-w-[1040px] overflow-y-auto rounded-[16px] p-4 md:max-h-none md:overflow-visible md:p-5"
-          initial={{ y: reduced ? 0 : "105%", opacity: reduced ? 0 : 1 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: reduced ? 0 : "105%", opacity: reduced ? 0 : 1, transition: { duration: 0.24, ease: [0.4, 0, 1, 1] } }}
-          transition={{ type: "spring", stiffness: 320, damping: 34 }}
+          className="edit-tray fixed bottom-3 z-[60] mx-auto max-h-[min(58svh,520px)] max-w-[1040px] origin-bottom overflow-y-auto rounded-[16px] p-4 md:max-h-none md:overflow-visible md:p-5"
+          variants={reduced ? REDUCED_IN : TRAY_IN}
+          initial="hidden"
+          animate="shown"
+          exit="gone"
         >
           <div className="flex items-start justify-between gap-4">
             <div>
@@ -329,21 +359,20 @@ export function EditTray() {
 
           <div className="mt-4 grid gap-5 md:grid-cols-[minmax(0,1fr)_300px] md:gap-6">
             <div className="min-w-0">
-              <h3 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--tray-ink-3)]">Apps</h3>
-              <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(52px,1fr))] gap-1">
-                {TRAY_APPS.map((id) => (
-                  <TrayTile key={id} item={{ k: "app", id }} inDock={has("app", id)} touch={touch}>
-                    <AppIcon app={id} size={36} />
-                    <span className="sr-only">{APP_LABELS[id]}</span>
+              <TrayLabel title="Apps" note={`${layout.items.filter((i) => i.k === "app").length} in the dock`} />
+              <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(70px,1fr))] gap-1.5">
+                {TRAY_APPS.map((id, i) => (
+                  <TrayTile key={id} item={{ k: "app", id }} inDock={has("app", id)} touch={touch} label={APP_LABELS[id]} index={i}>
+                    <AppIcon app={id} size={34} />
                   </TrayTile>
                 ))}
               </div>
-              <h3 className="mt-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--tray-ink-3)]">Widgets</h3>
-              <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(76px,1fr))] gap-1">
-                {TRAY_WIDGETS.map((id) => (
-                  <TrayTile key={id} item={{ k: "widget", id }} inDock={has("widget", id)} touch={touch} label={WIDGET_NAMES[id]}>
+              <TrayLabel className="mt-5" title="Widgets" note="Up to 4 in the dock, any number on the desktop" />
+              <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(86px,1fr))] gap-1.5">
+                {TRAY_WIDGETS.map((id, i) => (
+                  <TrayTile key={id} item={{ k: "widget", id }} inDock={has("widget", id)} touch={touch} label={WIDGET_NAMES[id]} index={TRAY_APPS.length + i}>
                     <span className="pointer-events-none">
-                      <WidgetTile id={id} size={40} still />
+                      <WidgetTile id={id} size={38} still />
                     </span>
                   </TrayTile>
                 ))}

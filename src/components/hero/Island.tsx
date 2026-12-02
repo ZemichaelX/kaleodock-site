@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { CalendarLtr16Regular, WeatherMoon24Filled } from "@fluentui/react-icons";
+import { CalendarLtr16Regular, WeatherMoon24Filled, Branch16Regular } from "@fluentui/react-icons";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useGlass } from "@/components/glass";
 import { BuyButton, TrialButton } from "@/components/BuyButton";
@@ -10,6 +10,8 @@ import { engine } from "@/lib/glass/engine";
 import { fmtHms, fps, stream } from "@/lib/live";
 import { SCENES, type SceneId } from "@/lib/scenes";
 import { useNow, useScene, useTick } from "@/lib/state";
+import { SCENE_COUNT_WORD } from "@/lib/scenes";
+import { useCpu, useExport } from "./apps2";
 import { AlbumArt, Ring, Waveform, nextEvent, useMusic, usePomodoro } from "./widgets";
 
 const spring = { type: "spring" as const, stiffness: 230, damping: 28, mass: 0.9 };
@@ -70,6 +72,32 @@ function IslandMusic({ compact }: { compact: boolean }) {
   );
 }
 
+/** Code: the branch you're on, and CPU. */
+function IslandCode({ compact }: { compact: boolean }) {
+  const cpu = useCpu();
+  return (
+    <span className="flex items-center gap-2.5 whitespace-nowrap">
+      <Branch16Regular style={{ width: 16, height: 16, color: "var(--accent)" }} />
+      <span className={STRONG}>feat/island-moments</span>
+      {!compact && <span className={SOFT}>↑2</span>}
+      <Sep />
+      <span className={SOFT}>CPU {cpu}%</span>
+    </span>
+  );
+}
+
+/** Create: an export in progress. */
+function IslandCreate({ compact }: { compact: boolean }) {
+  const p = useExport();
+  return (
+    <span className="flex items-center gap-2.5 whitespace-nowrap">
+      <Ring progress={p} size={20} stroke={2.6} />
+      <span className={STRONG}>{p >= 1 ? "Exported 24 assets" : `Exporting 24 assets`}</span>
+      {!compact && p < 1 && <span className={SOFT}>{Math.round(p * 100)}%</span>}
+    </span>
+  );
+}
+
 /** The scene's live moment, as the Island shows it. */
 export function IslandLive({ scene, compact = false }: { scene: SceneId; compact?: boolean }) {
   const tick = useTick();
@@ -118,6 +146,10 @@ export function IslandLive({ scene, compact = false }: { scene: SceneId; compact
         </span>
       );
     }
+    case "code":
+      return <IslandCode compact={compact} />;
+    case "create":
+      return <IslandCreate compact={compact} />;
     case "night":
       return (
         <span className="flex items-center gap-2 whitespace-nowrap">
@@ -288,7 +320,7 @@ export function Island({
             Windows finally feels like yours.
           </h1>
           <p className="mt-3 max-w-[34em] text-[15px] leading-[22px] text-[var(--ink-2)] md:mt-2 md:text-[16px] md:leading-[24px] min-[100rem]:mt-4 min-[100rem]:text-[17px] min-[100rem]:leading-[26px]">
-            Kaleo Dock swaps the taskbar for a dock, a live Island and five Scenes. One key changes the whole desk.
+            Kaleo Dock swaps the taskbar for a dock, a live Island and {SCENE_COUNT_WORD} Scenes. One key changes the whole desk.
           </p>
 
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 md:mt-3.5 min-[100rem]:mt-6">
@@ -304,7 +336,7 @@ export function Island({
                 Download free trial
               </TrialButton>
               <a href="#scenes" className="inline-flex h-11 items-center px-2 text-[14.5px] md:h-10 min-[100rem]:h-11 font-semibold text-[var(--ink)] underline decoration-[var(--ink-4)] underline-offset-4 hover:decoration-[var(--ink)]">
-                See the five scenes
+                See the {SCENE_COUNT_WORD} scenes
               </a>
             </div>
             <SceneKeys className={demo ? "" : "md:ml-auto"} />

@@ -8,6 +8,7 @@ import { BuyButton, CheckoutNote, TrialButton } from "@/components/BuyButton";
 import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import { KAI_BOX, KAI_FOOT, Kai } from "@/components/brand/Kai";
 import { moodOf } from "@/components/brand/SceneKai";
+import { SCENE_COUNT } from "@/lib/scenes";
 import { useScene } from "@/lib/state";
 
 /** Kai on the FAQ's "still stuck" line, in the current Scene's mood. */
@@ -101,7 +102,7 @@ const GROUPS: { title: string; items: QA[] }[] = [
     items: [
       {
         q: "What is a Scene?",
-        a: "A saved setup for one kind of work or play. Switching Scenes changes the wallpaper, dock layout, widgets, accent colour and Do Not Disturb at once. Use Alt + 1 to 5, or let it switch by app or time of day.",
+        a: `A saved setup for one kind of work or play. Switching Scenes changes the wallpaper, dock layout, widgets, accent colour and Do Not Disturb at once. Use Alt + 1 to ${SCENE_COUNT}, or let it switch by app or time of day.`,
       },
       { q: "Which versions of Windows does it run on?", a: "Windows 10 and Windows 11." },
       { q: "Will it slow down my games?", a: "It uses under 1% CPU when idle and steps aside when a game goes fullscreen." },

@@ -10,7 +10,7 @@ import { useReducedMotion } from "@/lib/state";
  * face. Always stands on a surface with his shadow; one per viewport.
  */
 
-export type KaiMood = "focus" | "game" | "stream" | "chill" | "night";
+export type KaiMood = "focus" | "game" | "stream" | "chill" | "night" | "code" | "create";
 /** Extra behaviour on top of the mood's face. */
 export type KaiAct = "idle" | "looking" | "cheering";
 
@@ -20,6 +20,8 @@ const BODY: Record<KaiMood, [string, string]> = {
   stream: ["#E6FBA8", "#9CC72F"],
   chill: ["#F5B39A", "#D8542F"],
   night: ["#FFE2B0", "#F2B45A"],
+  code: ["#CFC8FF", "#8B7CF6"],
+  create: ["#FFC2D8", "#E8558B"],
 };
 
 const CAPSULE = "M35,30 H65 A21,21 0 0 1 65,72 H35 A21,21 0 0 1 35,30Z";
@@ -63,6 +65,25 @@ function Face({ mood, blink }: { mood: KaiMood; blink: boolean }): ReactNode {
           <path d="M54,53 Q59,45.5 64,53" fill="none" stroke={EYE} strokeWidth="3.2" strokeLinecap="round" />
         </>
       );
+    case "code":
+      // Concentrating: open eyes, glancing at the screen, a little cursor.
+      return (
+        <>
+          <g transform="translate(2 1)">
+            <OpenEyes blink={blink} />
+          </g>
+          <rect x="72" y="31" width="2.2" height="9" rx="1" fill={PAPER} opacity=".85" />
+        </>
+      );
+    case "create":
+      // Delighted: happy eyes and a small spark.
+      return (
+        <>
+          <path d="M36,53 Q41,45.5 46,53" fill="none" stroke={EYE} strokeWidth="3.2" strokeLinecap="round" />
+          <path d="M54,53 Q59,45.5 64,53" fill="none" stroke={EYE} strokeWidth="3.2" strokeLinecap="round" />
+          <path d="M73,27 l1.4,3.6 l3.6,1.4 l-3.6,1.4 l-1.4,3.6 l-1.4,-3.6 l-3.6,-1.4 l3.6,-1.4z" fill={PAPER} opacity=".9" />
+        </>
+      );
     case "night":
       return (
         <>
@@ -75,7 +96,7 @@ function Face({ mood, blink }: { mood: KaiMood; blink: boolean }): ReactNode {
 }
 
 /** Only open eyes blink. */
-const BLINKS: Record<KaiMood, boolean> = { focus: true, stream: true, game: false, chill: false, night: false };
+const BLINKS: Record<KaiMood, boolean> = { focus: true, stream: true, game: false, chill: false, night: false, code: true, create: false };
 
 /**
  * `size` is Kai's rendered width. The box is cropped tight around him and his

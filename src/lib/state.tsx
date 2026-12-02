@@ -107,15 +107,17 @@ export function SceneProvider({
     engine.setStyle(s);
   }, []);
 
-  // Alt + 1 to 5. e.code keeps it working with Option on a Mac keyboard.
+  // Alt + 1 to SCENE_COUNT. e.code keeps it working with Option on a Mac keyboard.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!e.altKey || e.ctrlKey || e.metaKey) return;
-      const m = /^(?:Digit|Numpad)([0-5])$/.exec(e.code);
+      const m = /^(?:Digit|Numpad)([0-9])$/.exec(e.code);
       if (!m) return;
       e.preventDefault();
-      // Alt + 1 to 5 are the Scenes; Alt + 0 goes back to your desktop.
-      setScene(m[1] === "0" ? "desktop" : SCENES[Number(m[1]) - 1].id);
+      // Alt + a Scene's key; Alt + 0 goes back to your desktop.
+      if (m[1] === "0") return setScene("desktop");
+      const target = SCENES.find((s) => s.key === Number(m[1]));
+      if (target) setScene(target.id);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

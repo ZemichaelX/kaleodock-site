@@ -13,6 +13,13 @@ export default function RefundPage() {
     <LegalPage
       title="Refund policy"
       updated="30 November 2026"
+      summary={
+        <ul>
+          <li>Full refund within 14 days of buying. No reason needed.</li>
+          <li>Ask at paddle.net, or email hello@kaleodock.com.</li>
+          <li>After 14 days, we look at each request case by case.</li>
+        </ul>
+      }
       intro={
         <p>
           You can try every feature of Kaleo Dock free for 7 days before you buy, so you know what you&rsquo;re getting. If you buy and it isn&rsquo;t right for you, you can

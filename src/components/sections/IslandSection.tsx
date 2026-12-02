@@ -1,9 +1,9 @@
 "use client";
 
 import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
-import { ArrowDownload16Filled, CalendarClock16Filled } from "@fluentui/react-icons";
+import { ArrowDownload16Filled, ArrowDownload16Regular, BatteryCharge20Regular, CalendarClock16Filled, CalendarClock16Regular, Games16Regular, MusicNote216Regular, Timer16Regular } from "@fluentui/react-icons";
 import { AnimatePresence, motion, useInView } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AlbumArt, ProgressBar, Ring, Waveform, useMusic, usePomodoro } from "@/components/hero/widgets";
 import { fps } from "@/lib/live";
 import { wallpaperCss } from "@/lib/scenes";
@@ -11,14 +11,25 @@ import { useScene, useTick } from "@/lib/state";
 
 type StateId = "music" | "timer" | "download" | "meeting" | "charging" | "game";
 
-const STATES: { id: StateId; label: string; w: number; h: number }[] = [
-  { id: "music", label: "Now playing", w: 312, h: 44 },
-  { id: "timer", label: "Timer", w: 236, h: 44 },
-  { id: "download", label: "Download", w: 330, h: 44 },
-  { id: "meeting", label: "Next meeting", w: 320, h: 84 },
-  { id: "charging", label: "Charging", w: 214, h: 44 },
-  { id: "game", label: "Game", w: 316, h: 44 },
+const STATES: { id: StateId; label: string; line: string; w: number; h: number }[] = [
+  { id: "music", label: "Now playing", line: "Song, artist and a waveform. Click to pause.", w: 312, h: 44 },
+  { id: "timer", label: "Timer", line: "Your focus timer counts down where you can see it.", w: 236, h: 44 },
+  { id: "download", label: "Download", line: "Progress for downloads and game updates.", w: 330, h: 44 },
+  { id: "meeting", label: "Next meeting", line: "A heads-up five minutes before, with Join.", w: 320, h: 84 },
+  { id: "charging", label: "Charging", line: "Battery level the moment you plug in.", w: 214, h: 44 },
+  { id: "game", label: "Game", line: "Frame rate, 1% lows and GPU temperature.", w: 316, h: 44 },
 ];
+
+const ICONS: Record<StateId, ReactNode> = {
+  music: <MusicNote216Regular />,
+  timer: <Timer16Regular />,
+  download: <ArrowDownload16Regular />,
+  meeting: <CalendarClock16Regular />,
+  charging: <BatteryCharge20Regular />,
+  game: <Games16Regular />,
+};
+
+const CYCLE_MS = 2800;
 
 const STRONG = "font-semibold text-[var(--ink)] tabular-nums";
 const SOFT = "text-[var(--ink-2)] tabular-nums";
@@ -116,71 +127,110 @@ function Content({ id }: { id: StateId }) {
 export function IslandSection() {
   const { scene, reduced } = useScene();
   const [i, setI] = useState(0);
-  const pausedUntil = useRef(0);
+  // A pick by hand holds the cycle for 10s.
+  const [held, setHeld] = useState(0);
 
   // Cycle the moments only while the section is on screen and the tab is visible.
   const sectionRef = useRef<HTMLElement>(null);
   const inView = useInView(sectionRef, { margin: "100px" });
   useEffect(() => {
     if (reduced || !inView) return;
+    if (held) {
+      const t = window.setTimeout(() => setHeld(0), 10000);
+      return () => window.clearTimeout(t);
+    }
     const t = window.setInterval(() => {
-      if (document.hidden || Date.now() < pausedUntil.current) return;
+      if (document.hidden) return;
       setI((n) => (n + 1) % STATES.length);
-    }, 2800);
+    }, CYCLE_MS);
     return () => window.clearInterval(t);
-  }, [reduced, inView]);
+  }, [reduced, inView, held]);
 
   const s = STATES[i];
+  const pick = (n: number) => {
+    setI(n);
+    setHeld((h) => h + 1);
+  };
   return (
     <section id="island" ref={sectionRef} className={SECTION}>
-      <SectionHeader
-        title="One Island, many moments."
-        sub={<>The Island floats at the top of your screen and changes shape for what&rsquo;s happening now: a song, a timer, a download, your next meeting, charging, your frame rate.</>}
-      />
-      <div className="flex flex-col gap-4">
-          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Island moments">
-            {STATES.map((x, n) => (
-              <button
-                key={x.id}
-                type="button"
-                role="tab"
-                aria-selected={n === i}
-                onClick={() => {
-                  setI(n);
-                  pausedUntil.current = Date.now() + 10000;
-                }}
-                className={`h-8 rounded-[8px] px-3 text-[13px] font-semibold transition-colors ${
-                  n === i ? "bg-[var(--accent)] text-[var(--accent-ink)]" : "btn-page-ghost"
-                }`}
-              >
-                {x.label}
-              </button>
-            ))}
-          </div>
-
-        {/* Cropped tight around the Island, shown larger than life on desktop. */}
-        <div className="relative h-[180px] overflow-hidden rounded-[16px] md:h-[200px]" style={{ background: wallpaperCss(scene) }}>
-          <div className="absolute inset-0 flex origin-center items-center justify-center px-3 md:scale-[1.35]">
-            <motion.div
-              className="demo-glass is-clear flex items-center overflow-hidden px-3.5 text-[13px]"
-              initial={false}
-              animate={{ width: s.w, height: s.h }}
-              transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 26 }}
-              style={{ borderRadius: 16, maxWidth: "100%" }}
-            >
-              <AnimatePresence mode="popLayout" initial={false}>
-                <motion.span
-                  key={s.id}
-                  className="flex w-full"
-                  initial={{ opacity: 0, y: 6, filter: "blur(3px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, y: -6, filter: "blur(3px)" }}
-                  transition={{ duration: reduced ? 0 : 0.28 }}
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-14">
+        <div className="min-w-0">
+          <SectionHeader
+            className="!mb-6"
+            title="One Island, many moments."
+            sub={<>The Island floats at the top of your screen and changes shape for what&rsquo;s happening now.</>}
+          />
+          {/* The moments as selectable rows. */}
+          <div role="tablist" aria-label="Island moments" aria-orientation="vertical" className="island-rows divide-y divide-[var(--page-line)] border-y border-[var(--page-line)]">
+            {STATES.map((x, n) => {
+              const on = n === i;
+              return (
+                <button
+                  key={x.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  onClick={() => pick(n)}
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                      e.preventDefault();
+                      const to = (n + (e.key === "ArrowDown" ? 1 : STATES.length - 1)) % STATES.length;
+                      pick(to);
+                      (e.currentTarget.parentElement?.children[to] as HTMLElement | undefined)?.focus();
+                    }
+                  }}
+                  tabIndex={on ? 0 : -1}
+                  className={`island-row relative flex w-full items-center gap-3.5 overflow-hidden px-3 py-3 text-left transition-colors ${on ? "is-on" : ""}`}
                 >
-                  <Content id={s.id} />
-                </motion.span>
-              </AnimatePresence>
-            </motion.div>
+                  <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-[8px] [&>svg]:h-4 [&>svg]:w-4 ${on ? "bg-[var(--accent)] text-[var(--accent-ink)]" : "bg-[color-mix(in_srgb,var(--page-ink)_7%,transparent)] text-[var(--page-ink-2)]"}`}>
+                    {ICONS[x.id]}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[15px] font-semibold text-[var(--page-ink)]">{x.label}</span>
+                    <span className="block truncate text-[13px] text-[var(--page-ink-2)]">{x.line}</span>
+                  </span>
+                  {/* Time to the next moment, while it plays on its own. */}
+                  {on && !reduced && !held && inView && (
+                    <motion.span
+                      key={i}
+                      className="absolute bottom-0 left-0 h-[2px] w-full origin-left bg-[var(--accent)]"
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: CYCLE_MS / 1000, ease: "linear" }}
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* The live Island, big, on a slice of desktop. */}
+        <div className="relative order-first aspect-[4/3] max-h-[460px] w-full overflow-hidden rounded-[16px] lg:order-none" style={{ background: wallpaperCss(scene) }}>
+          <div className="pointer-events-none absolute inset-x-[16%] bottom-[7%] h-[11%] rounded-[16px] demo-glass is-clear opacity-70" aria-hidden />
+          <div className="absolute inset-x-0 top-[12%] flex justify-center px-3">
+            <div className="origin-top scale-[1.15] sm:scale-[1.45] lg:scale-[1.6]">
+              <motion.div
+                className="demo-glass is-clear flex items-center overflow-hidden px-3.5 text-[13px]"
+                initial={false}
+                animate={{ width: s.w, height: s.h }}
+                transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 26 }}
+                style={{ borderRadius: 16, maxWidth: "calc(100vw - 48px)" }}
+              >
+                <AnimatePresence mode="popLayout" initial={false}>
+                  <motion.span
+                    key={s.id}
+                    className="flex w-full"
+                    initial={{ opacity: 0, y: 6, filter: "blur(3px)" }}
+                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                    exit={{ opacity: 0, y: -6, filter: "blur(3px)" }}
+                    transition={{ duration: reduced ? 0 : 0.28 }}
+                  >
+                    <Content id={s.id} />
+                  </motion.span>
+                </AnimatePresence>
+              </motion.div>
+            </div>
           </div>
         </div>
       </div>

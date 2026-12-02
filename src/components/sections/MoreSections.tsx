@@ -1,5 +1,6 @@
 "use client";
 
+import { SCENE_COUNT } from "@/lib/scenes";
 import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import type { CSSProperties } from "react";
 import { TrialButton } from "@/components/BuyButton";
@@ -142,7 +143,7 @@ export function SetupSection() {
         <li className="setup-step flex flex-col rounded-[16px] p-6">
           <span className="text-[13px] font-semibold text-[var(--page-ink-3)]">3</span>
           <h3 className="mt-6 font-display text-[24px] font-medium text-[var(--page-ink)]">Pick a scene</h3>
-          <p className="mt-2 text-[15px] leading-[23px] text-[var(--page-ink-2)]">Press Alt + 1 to 5, or let Scenes switch by app or time of day. Try it here.</p>
+          <p className="mt-2 text-[15px] leading-[23px] text-[var(--page-ink-2)]">Press Alt + 1 to {SCENE_COUNT}, or let Scenes switch by app or time of day. Try it here.</p>
           <div className="mt-auto flex flex-wrap gap-1.5 pt-6">
             {SCENES.map((s) => (
               <button

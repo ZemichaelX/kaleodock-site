@@ -10,6 +10,7 @@ import type { WindowSpec } from "@/lib/scenes";
 import { useScene, useTick } from "@/lib/state";
 import { BrowserApp, BrowserTabIcon, ExplorerApp, GradientIcon, TabBar } from "./desktopApps";
 import { Painted, paintCover } from "./art";
+import { FigmaApp, FigmaTitle, PinwallApp, PinwallTitle, TerminalApp, TerminalTitle, VsCodeApp, VsCodeTitle } from "./apps2";
 import { AVATAR_COVERS, CaptionButtons, FolioApp, FolioTitle, NotionApp, NotionTitle, ObsApp, ObsTitle, SpotifyApp, SpotifyTitle, SteamApp, SteamTitle } from "./apps";
 import { Folder24Filled } from "@fluentui/react-icons";
 
@@ -22,6 +23,10 @@ const TITLE: Partial<Record<WindowSpec["id"], ReactNode>> = {
   studio: <ObsTitle />,
   player: <SpotifyTitle />,
   reader: <FolioTitle />,
+  editor: <VsCodeTitle />,
+  shell: <TerminalTitle />,
+  design: <FigmaTitle />,
+  board: <PinwallTitle />,
 };
 const TITLE_BG: Partial<Record<WindowSpec["id"], string>> = {
   notes: "#FBFBFA",
@@ -29,6 +34,10 @@ const TITLE_BG: Partial<Record<WindowSpec["id"], string>> = {
   studio: "#202022",
   player: "#000000",
   reader: "linear-gradient(90deg, #1E1712, #17120E)",
+  editor: "#1F1F1F",
+  shell: "#1F1F1F",
+  design: "#2C2C2C",
+  board: "#ECE6DF",
 };
 
 const THEME: Record<WindowSpec["id"], Theme> = {
@@ -41,6 +50,10 @@ const THEME: Record<WindowSpec["id"], Theme> = {
   reader: "sepia",
   explorer: "light",
   browser: "light",
+  editor: "dark",
+  shell: "dark",
+  design: "dark",
+  board: "light",
 };
 
 export function AppWindow({
@@ -270,6 +283,14 @@ export function WindowContent({ id }: { id: WindowSpec["id"] }) {
       return <FolioApp />;
     case "explorer":
       return <ExplorerApp />;
+    case "editor":
+      return <VsCodeApp />;
+    case "shell":
+      return <TerminalApp />;
+    case "design":
+      return <FigmaApp />;
+    case "board":
+      return <PinwallApp />;
     case "browser":
       return <BrowserApp />;
   }

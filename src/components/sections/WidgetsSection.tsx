@@ -2,6 +2,8 @@
 
 import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import { WidgetCard, type WSize } from "@/components/widgets/Widgets";
+import { WidgetCatalog } from "@/components/sections/WidgetCatalog";
+import { WIDGET_COUNT_LINE } from "@/lib/widgetCatalog";
 import type { WidgetId } from "@/lib/scenes";
 import { wallpaperCss } from "@/lib/scenes";
 import { useScene } from "@/lib/state";
@@ -24,8 +26,8 @@ export function WidgetsSection() {
   return (
     <section id="widgets" className={SECTION}>
       <SectionHeader
-        title="Six widgets, done properly."
-        sub="Live widgets sit in the dock next to your apps, or on the desktop. Each one here works: start the timer, pause the music, check the weather."
+        title={`${WIDGET_COUNT_LINE}.`}
+        sub="Widgets sit in the dock next to your apps, or on the desktop. The six you'll reach for most are below, and each one works: start the timer, pause the music, check the weather."
       />
       <div className="rounded-[16px] p-3 md:p-6" style={{ background: wallpaperCss(scene) }}>
         <div className="grid grid-cols-1 gap-4 md:auto-rows-[176px] md:grid-cols-2 lg:grid-cols-4">
@@ -43,6 +45,7 @@ export function WidgetsSection() {
         </a>
         . A website can&rsquo;t read your PC, so System and the calendar show sample data here. In the app they show yours.
       </p>
+      <WidgetCatalog />
     </section>
   );
 }

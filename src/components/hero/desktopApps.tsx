@@ -278,7 +278,7 @@ export function DesktopIcons({ className = "" }: { className?: string }) {
         <li key={i.label}>
           <span className="desktop-icon flex w-[76px] flex-col items-center gap-1 rounded-[8px] px-1 py-1.5 text-center">
             {i.icon}
-            <span className="text-[11.5px] leading-[14px] text-[#F7F5F0] [text-shadow:0_1px_2px_rgb(0_0_0/0.6)]">{i.label}</span>
+            <span className="text-[11.5px] leading-[14px] text-[#F7F5F0] [text-shadow:0_1px_2px_rgb(0_0_0/0.8),0_0_8px_rgb(0_0_0/0.45)]">{i.label}</span>
           </span>
         </li>
       ))}

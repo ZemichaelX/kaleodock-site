@@ -9,6 +9,8 @@ export const TRACKS: Record<SceneId, { title: string; artist: string; art: [stri
   stream: { title: "Overpass", artist: "Night Bus Club", art: ["#C6F24E", "#0E3B33", "#2FD1A8"], length: 242, start: 118 },
   chill: { title: "Paper Lanterns", artist: "Soft Harbor", art: ["#FFC48C", "#C4566B", "#FFE6C4"], length: 231, start: 96 },
   night: { title: "Rain on Tin", artist: "Small Hours", art: ["#2B3A5E", "#E3A256", "#0D1220"], length: 305, start: 162 },
+  code: { title: "Overpass", artist: "Night Bus Club", art: ["#C6F24E", "#0E3B33", "#2FD1A8"], length: 242, start: 60 },
+  create: { title: "Paper Lanterns", artist: "Soft Harbor", art: ["#FFC48C", "#C4566B", "#FFE6C4"], length: 231, start: 30 },
 };
 
 export const WEATHER: Record<SceneId, { temp: number; label: string; icon: "sun" | "rain" | "cloud" | "sunset" | "moon" }> = {
@@ -18,6 +20,8 @@ export const WEATHER: Record<SceneId, { temp: number; label: string; icon: "sun"
   stream: { temp: 9, label: "Cloudy", icon: "cloud" },
   chill: { temp: 21, label: "Sunset 19:42", icon: "sunset" },
   night: { temp: 8, label: "Clear night", icon: "moon" },
+  code: { temp: 12, label: "Cloudy", icon: "cloud" },
+  create: { temp: 22, label: "Sunny", icon: "sun" },
 };
 
 export const EVENTS: Record<SceneId, { title: string; time: string }> = {
@@ -27,6 +31,8 @@ export const EVENTS: Record<SceneId, { title: string; time: string }> = {
   stream: { title: "Stream ends", time: "22:30" },
   chill: { title: "Dinner with Ana", time: "19:30" },
   night: { title: "Dentist, tomorrow", time: "09:15" },
+  code: { title: "Code review", time: "15:00" },
+  create: { title: "Client feedback", time: "16:30" },
 };
 
 const POMODORO = 25 * 60;

@@ -40,6 +40,9 @@ export const TRAY_APPS: AppId[] = [
   "steam",
   "epic",
   "xbox",
+  // Added after launch of the codes: appended so older codes still decode.
+  "terminal",
+  "pinwall",
 ];
 export const TRAY_WIDGETS: WidgetId[] = ["clock", "weather", "nowplaying", "calendar", "system", "pomodoro"];
 

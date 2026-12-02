@@ -1425,6 +1425,7 @@ html.lenis {
 }
 .edge-screen.is-on .edge-bar {
   fill: var(--accent);
+}
 
 /* ==========================================================================
    Widget catalogue browser (WidgetCatalog.tsx, sections/catalog/*).

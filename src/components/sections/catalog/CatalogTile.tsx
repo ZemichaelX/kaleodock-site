@@ -1,13 +1,15 @@
 "use client";
 
 import { Add16Regular, ArrowUp16Regular } from "@fluentui/react-icons";
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useContext, useEffect, useState } from "react";
 import { MiniBody, MiniIcon } from "@/components/sections/CatalogMini";
 import { WIDGET_NAMES } from "@/components/widgets/Widgets";
 import { MAX_WIDGETS_IN_DOCK } from "@/lib/dockSetup";
 import { useScene } from "@/lib/state";
 import { SHAPE_LABEL, type CatalogWidget } from "@/lib/widgetCatalog";
 import { addFromCatalog, openPlayground } from "./addToDock";
+import { AddAsLink, addHref } from "./addLink";
 
 function describeTile(w: CatalogWidget) {
   return `${w.name}, ${SHAPE_LABEL[w.shape].toLowerCase()} widget${w.launch ? "" : ", coming soon"}`;
@@ -15,6 +17,28 @@ function describeTile(w: CatalogWidget) {
 
 /** The hover action: Add to dock, a quiet note, or nothing for Coming soon. */
 function Action({ w, feature }: { w: CatalogWidget; feature?: boolean }) {
+  const asLink = useContext(AddAsLink);
+  if (!w.launch) return null;
+  if (!w.family) return <span className={`cat-note ${feature ? "" : "w-full justify-center"}`}>In the app at launch</span>;
+  if (asLink) {
+    const as = WIDGET_NAMES[w.family];
+    return (
+      <Link
+        href={addHref(w.family)}
+        onClick={(e) => e.stopPropagation()}
+        className={`cat-add flex h-8 items-center justify-center gap-1.5 rounded-[8px] px-3 text-[12.5px] font-semibold ${feature ? "" : "w-full"}`}
+        aria-label={`Add ${w.name} to the dock on the home page${as === w.name ? "" : `, as the ${as} widget`}`}
+      >
+        <Add16Regular aria-hidden />
+        Add to dock
+      </Link>
+    );
+  }
+  return <DockAction w={w} feature={feature} />;
+}
+
+/** Add to dock, straight into the playground on this page. */
+function DockAction({ w, feature }: { w: CatalogWidget; feature?: boolean }) {
   const { scene } = useScene();
   const [full, setFull] = useState(false);
   useEffect(() => {
@@ -23,8 +47,7 @@ function Action({ w, feature }: { w: CatalogWidget; feature?: boolean }) {
     return () => window.clearTimeout(t);
   }, [full]);
 
-  if (!w.launch) return null;
-  if (!w.family) return <span className={`cat-note ${feature ? "" : "w-full justify-center"}`}>In the app at launch</span>;
+  if (!w.family) return null;
   const as = WIDGET_NAMES[w.family];
   return (
     <span className={`flex min-w-0 flex-col gap-1.5 ${feature ? "items-end" : "w-full"}`}>
@@ -104,8 +127,8 @@ export function FeaturedCard({ w }: { w: CatalogWidget }) {
         <div className="cat-body flex h-[164px] min-w-0 items-center px-5 pt-4" aria-hidden>
           <MiniBody name={w.name} z="m" />
         </div>
-        <div className="flex flex-1 items-end justify-between gap-3 px-5 pb-4 pt-3">
-          <div className="flex min-w-0 flex-col gap-1">
+        <div className="flex flex-1 flex-col items-start justify-end gap-3 px-5 pb-4 pt-3 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex min-w-0 flex-col gap-1 self-stretch lg:self-auto">
             <Title w={w} big />
             {w.featured && <p className="line-clamp-2 min-h-[34px] text-[12.5px] leading-[17px] text-[var(--page-ink-2)]">{w.featured}</p>}
           </div>

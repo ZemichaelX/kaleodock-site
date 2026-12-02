@@ -1,8 +1,10 @@
 "use client";
 
+import { Suspense } from "react";
 import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import { WidgetCard, type WSize } from "@/components/widgets/Widgets";
-import { WidgetCatalog } from "@/components/sections/WidgetCatalog";
+import { AddFromQuery } from "@/components/sections/catalog/AddFromQuery";
+import { FeaturedRow, SeeAll } from "@/components/sections/catalog/LandingCatalog";
 import { WIDGET_COUNT_LINE } from "@/lib/widgetCatalog";
 import type { WidgetId } from "@/lib/scenes";
 import { wallpaperCss } from "@/lib/scenes";
@@ -45,7 +47,12 @@ export function WidgetsSection() {
         </a>
         . A website can&rsquo;t read your PC, so System and the calendar show sample data here. In the app they show yours.
       </p>
-      <WidgetCatalog />
+      {/* The catalogue itself lives on /widgets; here, one featured row and the way there. */}
+      <FeaturedRow />
+      <SeeAll />
+      <Suspense fallback={null}>
+        <AddFromQuery />
+      </Suspense>
     </section>
   );
 }

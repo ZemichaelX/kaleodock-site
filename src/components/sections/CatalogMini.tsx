@@ -71,6 +71,9 @@ import {
   Fingerprint20Regular,
   Flag20Regular,
   Fps12020Regular,
+  HeartPulse20Regular,
+  TicketDiagonal20Regular,
+  WindowDevTools20Regular,
   Fps3020Regular,
   Gauge20Regular,
   Gift20Regular,
@@ -158,6 +161,8 @@ import {
   type FluentIcon,
 } from "@fluentui/react-icons";
 import type { ReactNode } from "react";
+import { BrandLogo } from "@/components/sections/catalog/BrandLogo";
+import type { Brand } from "@/lib/widgetCatalog";
 import { useWeatherReading } from "@/components/hero/widgets";
 import { WeatherGlyph } from "@/components/widgets/WeatherGlyph";
 import { useMinuteLive } from "@/lib/state";
@@ -181,9 +186,42 @@ type Mini =
   | { k: "zones"; rows: [string, string][] }
   | { k: "cups"; p: number }
   | { k: "dial"; v: string }
-  | { k: "lines"; n: number };
+  | { k: "lines"; n: number }
+  | { k: "build"; id: BuildId };
 
-const SPEC: Record<string, [FluentIcon, Mini]> = {
+/** The title-row icon: a Fluent glyph, or a service's logo for Builders. */
+type TitleIcon = FluentIcon | ((p: { className?: string; "aria-hidden"?: boolean }) => ReactNode);
+
+/** A brand logo standing in for the Fluent icon in a preview's title row. */
+const logo = (b: Brand): TitleIcon =>
+  function LogoIcon({ className }: { className?: string; "aria-hidden"?: boolean }) {
+    return <BrandLogo brand={b} className={className} />;
+  };
+
+const SPEC: Record<string, [TitleIcon, Mini]> = {
+  // Builders: sample numbers, real service logos.
+  "Claude Code usage": [logo("Claude Code"), { k: "build", id: "claude" }],
+  "GitHub streak": [logo("GitHub"), { k: "build", id: "streak" }],
+  "Dev servers": [WindowDevTools20Regular, { k: "build", id: "devservers" }],
+  "Vercel deploys": [logo("Vercel"), { k: "build", id: "vercel" }],
+  "Docker containers": [logo("Docker"), { k: "build", id: "docker" }],
+  "GitHub PRs": [logo("GitHub"), { k: "build", id: "prs" }],
+  "GitHub CI": [logo("GitHub"), { k: "build", id: "ci" }],
+  "GitHub stars": [logo("GitHub"), { k: "build", id: "stars" }],
+  "Netlify deploys": [logo("Netlify"), { k: "build", id: "netlify" }],
+  "Codex usage": [logo("Codex"), { k: "build", id: "codex" }],
+  "Cursor requests": [logo("Cursor"), { k: "build", id: "cursor" }],
+  "Grok Build": [logo("Grok"), { k: "build", id: "grok" }],
+  "API spend": [logo("Anthropic"), { k: "build", id: "spend" }],
+  "Jira tickets": [TicketDiagonal20Regular, { k: "build", id: "jira" }],
+  "Linear issues": [logo("Linear"), { k: "build", id: "linear" }],
+  "Slack unread": [logo("Slack"), { k: "build", id: "slack" }],
+  "Next meeting": [logo("Google Meet"), { k: "build", id: "meeting" }],
+  "Stripe revenue": [logo("Stripe"), { k: "build", id: "stripe" }],
+  "Live users": [logo("PostHog"), { k: "build", id: "live" }],
+  "Product Hunt rank": [logo("Product Hunt"), { k: "build", id: "ph" }],
+  "Sentry errors": [logo("Sentry"), { k: "build", id: "sentry" }],
+  "Uptime status": [HeartPulse20Regular, { k: "build", id: "uptime" }],
   "Clock": [Clock20Regular, { k: "clock" }],
   "Analog clock": [TimePicker20Regular, { k: "face" }],
   "World clock": [GlobeClock20Regular, { k: "zones", rows: [["London", "Europe/London"], ["Tokyo", "Asia/Tokyo"], ["Los Angeles", "America/Los_Angeles"], ["Sydney", "Australia/Sydney"]] }],
@@ -1529,6 +1567,596 @@ function Body({ m, z }: { m: Mini; z: MiniSize }): ReactNode {
         <span className="flex w-full gap-2">
           <span className={`font-display leading-[0.8] text-[var(--accent)] ${big ? "text-[48px]" : "text-[26px]"}`}>&ldquo;</span>
           <Lines n={big ? 3 : 2} w={[95, 80, 45]} h={big ? 7 : 6} />
+        </span>
+      );
+    case "build":
+      return <Build id={m.id} z={z} />;
+  }
+}
+
+/* ---------- Builders: sample numbers, drawn like the real thing ---------- */
+
+type BuildId =
+  | "claude"
+  | "codex"
+  | "cursor"
+  | "grok"
+  | "spend"
+  | "prs"
+  | "ci"
+  | "streak"
+  | "stars"
+  | "vercel"
+  | "netlify"
+  | "devservers"
+  | "docker"
+  | "jira"
+  | "linear"
+  | "slack"
+  | "meeting"
+  | "stripe"
+  | "live"
+  | "ph"
+  | "sentry"
+  | "uptime";
+
+const OK = "#2E9E6A";
+const WARN = "#D9962B";
+const BAD = "#D8452F";
+
+function Dot({ c, ring }: { c: string; ring?: boolean }) {
+  return <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: c, boxShadow: ring ? `0 0 0 3px color-mix(in srgb, ${c} 25%, transparent)` : undefined }} />;
+}
+
+type BRow = { l: string; r?: string; c?: string; mono?: boolean; brand?: Brand; tag?: string };
+
+/** A short list of rows: a status dot or logo, a label, and a reading on the right. */
+function BRows({ rows, z, n }: { rows: BRow[]; z: MiniSize; n?: number }) {
+  const count = n ?? (z === "w" ? 6 : 3);
+  const wide = z === "w";
+  return (
+    <span className={`flex w-full min-w-0 flex-col ${wide ? "gap-2" : "gap-[5px]"}`}>
+      {rows.slice(0, count).map((r, i) => (
+        <span key={i} className={`flex min-w-0 items-center gap-2 ${wide ? "text-[13px] leading-[17px]" : "text-[12px] leading-[15px]"}`}>
+          {r.brand ? <BrandLogo brand={r.brand} className={wide ? "h-4 w-4" : "h-3.5 w-3.5"} /> : r.c ? <Dot c={r.c} /> : null}
+          <span className={`${INK} min-w-0 flex-1 truncate ${r.mono ? "font-mono text-[11.5px]" : ""}`}>{r.l}</span>
+          {r.tag && <span className={`shrink-0 rounded-[4px] px-1.5 text-[10.5px] font-semibold leading-[16px] ${SOFT} ${INK2}`}>{r.tag}</span>}
+          {r.r && <span className={`${INK2} shrink-0 tabular-nums`}>{r.r}</span>}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** A status pill: dot and word. */
+function Status({ c, v, big }: { c: string; v: string; big?: boolean }) {
+  return (
+    <span
+      className={`flex w-fit items-center gap-1.5 rounded-[6px] px-2 py-1 font-semibold ${big ? "text-[15px]" : "text-[12px]"}`}
+      style={{ color: c, background: `color-mix(in srgb, ${c} 14%, transparent)` }}
+    >
+      <span className="h-1.5 w-1.5 rounded-full" style={{ background: c }} /> {v}
+    </span>
+  );
+}
+
+/** A big number with a label, and a bar under it when given a share. */
+function Stat({ v, s, p, z, mono }: { v: string; s?: string; p?: number; z: MiniSize; mono?: boolean }) {
+  return (
+    <span className="flex w-full min-w-0 flex-col gap-1.5">
+      <Value v={v} s={s} z={z === "s" ? "s" : "m"} mono={mono} />
+      {p !== undefined && <Bar p={p} h={z === "s" ? 5 : 6} />}
+    </span>
+  );
+}
+
+/** Usage against a limit: the reading on the left, the bars on the right. */
+function Quota({ v, s, rows, z }: { v: string; s: string; rows: [string, number, string][]; z: MiniSize }) {
+  if (z === "s") return <Stat v={rows[0][2]} s={rows[0][0]} p={rows[0][1]} z="s" />;
+  return (
+    <span className="flex w-full min-w-0 flex-col gap-4">
+      <span className="flex w-full min-w-0 items-center gap-5">
+        <span className="shrink-0">
+          <Value v={v} s={s} z="m" />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-2.5">
+          {rows.slice(0, 2).map(([l, p, r]) => (
+            <span key={l} className="flex min-w-0 flex-col gap-1">
+              <span className="flex justify-between gap-2 text-[11.5px] leading-[14px]">
+                <span className={`${INK2} truncate`}>{l}</span>
+                <span className={`${INK} shrink-0 font-semibold tabular-nums`}>{r}</span>
+              </span>
+              <Bar p={p} h={5} />
+            </span>
+          ))}
+        </span>
+      </span>
+      {z === "w" && <Week seed={13} label="Tokens, last 7 days" />}
+    </span>
+  );
+}
+
+/** Seven days of bars with day letters. */
+function Week({ seed, label }: { seed: number; label: string }) {
+  return (
+    <span className="flex w-full flex-col gap-1.5">
+      <span className={`${INK3} text-[11px] font-semibold uppercase tracking-[0.06em]`}>{label}</span>
+      <span className="flex h-16 w-full items-end gap-1.5">
+        {wave(seed, 7).map((y, i) => (
+          <span key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
+            <span className="w-full rounded-[2px] bg-[var(--accent)]" style={{ height: `${Math.round(y * 78)}%`, opacity: i === 6 ? 1 : 0.5 }} />
+            <span className={`${INK3} text-[10px]`}>{["M", "T", "W", "T", "F", "S", "S"][i]}</span>
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
+/** A contribution graph: weeks across, days down, darker for busier days. */
+function Contrib({ weeks, cell, gap }: { weeks: number; cell: number; gap: number }) {
+  const lv = (w: number, d: number) => {
+    const y = 0.5 + 0.3 * Math.sin(w * 1.3 + d * 0.7) + 0.25 * Math.sin(w * 0.4 + d * 2.1);
+    // The streak: the last three weeks are never empty.
+    if (w >= weeks - 3) return Math.max(1, Math.min(4, Math.round(y * 4)));
+    return Math.max(0, Math.min(4, Math.round(y * 4.4 - 0.8)));
+  };
+  return (
+    <span className="grid shrink-0" style={{ gridTemplateColumns: `repeat(${weeks}, ${cell}px)`, gridTemplateRows: `repeat(7, ${cell}px)`, gridAutoFlow: "column", gap }}>
+      {Array.from({ length: weeks * 7 }, (_, i) => {
+        const l = lv(Math.floor(i / 7), i % 7);
+        return (
+          <span
+            key={i}
+            className="rounded-[2px]"
+            style={{ background: l ? `color-mix(in srgb, var(--accent) ${25 + l * 18}%, transparent)` : "color-mix(in srgb, var(--page-ink) 8%, transparent)" }}
+          />
+        );
+      })}
+    </span>
+  );
+}
+
+/** Thirty days of checks, one bar each. */
+function UptimeBars({ n = 30, h = 22 }: { n?: number; h?: number }) {
+  return (
+    <span className="flex w-full items-stretch gap-[2px]" style={{ height: h }}>
+      {Array.from({ length: n }, (_, i) => (
+        <span key={i} className="flex-1 rounded-[1px]" style={{ background: i === n - 9 ? WARN : OK, opacity: i === n - 9 ? 1 : 0.75 }} />
+      ))}
+    </span>
+  );
+}
+
+function Join({ brand, big }: { brand: Brand; big?: boolean }) {
+  return (
+    <span className={`flex shrink-0 items-center gap-1.5 rounded-[8px] bg-[var(--accent)] font-semibold text-[var(--accent-ink)] ${big ? "h-8 px-3 text-[13px]" : "h-7 px-2.5 text-[12px]"}`}>
+      <span className="grid h-4 w-4 place-items-center rounded-[4px] bg-[#F6F3EC]">
+        <BrandLogo brand={brand} className="h-3 w-3" />
+      </span>
+      Join
+    </span>
+  );
+}
+
+const DEPLOYS: BRow[] = [
+  { l: "main", tag: "Production", r: "2m", c: OK },
+  { l: "feat/widgets-page", r: "40s", c: WARN },
+  { l: "fix/dock-overflow", r: "1h", c: OK },
+  { l: "chore/deps", r: "3h", c: BAD },
+  { l: "main", tag: "Production", r: "5h", c: OK },
+  { l: "feat/scenes", r: "1d", c: OK },
+];
+
+const SERVERS: BRow[] = [
+  { l: ":3000  next dev", r: "Open", c: OK, mono: true },
+  { l: ":5173  vite", r: "Open", c: OK, mono: true },
+  { l: ":5432  postgres", r: "TCP", c: OK, mono: true },
+  { l: ":6379  redis", r: "TCP", c: OK, mono: true },
+  { l: ":8080  api", r: "Stopped", c: "var(--page-ink-3)", mono: true },
+  { l: ":9229  node debug", r: "Open", c: OK, mono: true },
+];
+
+function Build({ id, z }: { id: BuildId; z: MiniSize }): ReactNode {
+  const s = z === "s";
+  const w = z === "w";
+  switch (id) {
+    case "claude":
+      return (
+        <Quota
+          v="1.4M"
+          s="tokens today"
+          rows={[
+            ["5-hour block", 0.62, "62%"],
+            ["This week", 0.38, "38%"],
+          ]}
+          z={z}
+        />
+      );
+    case "codex":
+      return (
+        <Quota
+          v="41%"
+          s="of your 5-hour limit"
+          rows={[
+            ["5-hour limit", 0.41, "41%"],
+            ["Weekly limit", 0.18, "18%"],
+          ]}
+          z={z}
+        />
+      );
+    case "cursor":
+      if (s) return <Stat v="312" s="requests left" p={0.62} z="s" />;
+      return (
+        <Quota
+          v="312"
+          s="requests left"
+          rows={[
+            ["Used this month", 0.38, "188 / 500"],
+            ["Month so far", 0.7, "resets 11 Dec"],
+          ]}
+          z={z}
+        />
+      );
+    case "grok":
+      if (s)
+        return (
+          <span className="flex flex-col items-start gap-1.5">
+            <Status c="var(--accent)" v="Running" />
+            <span className={`${INK2} text-[11px] leading-[14px]`}>Step 3 of 5</span>
+          </span>
+        );
+      return (
+        <span className="flex w-full min-w-0 flex-col gap-3">
+          <span className="flex items-center justify-between gap-3">
+            <span className={`${INK} truncate text-[14px] font-semibold`}>Add rate limits to the API</span>
+            <Status c="var(--accent)" v="Running" />
+          </span>
+          <span className="grid w-full grid-cols-5 gap-1">
+            {[1, 1, 0.5, 0, 0].map((p, i) => (
+              <span key={i} className="h-1.5 rounded-[2px]" style={{ background: p ? "var(--accent)" : TRACK, opacity: p === 0.5 ? 0.55 : 1 }} />
+            ))}
+          </span>
+          {w ? (
+            <BRows
+              z="w"
+              rows={[
+                { l: "Read the routes", r: "done", c: OK },
+                { l: "Plan the change", r: "done", c: OK },
+                { l: "Edit 4 files", r: "now", c: "var(--accent)" },
+                { l: "Run the tests", c: "var(--page-ink-3)" },
+                { l: "Open a pull request", c: "var(--page-ink-3)" },
+              ]}
+            />
+          ) : (
+            <span className={`${INK2} text-[12px]`}>Step 3 of 5, editing 4 files</span>
+          )}
+        </span>
+      );
+    case "spend":
+      if (s) return <Stat v="$24.52" s="API spend today" z="s" />;
+      return (
+        <span className="flex w-full min-w-0 flex-col gap-3">
+          <span className="flex w-full min-w-0 items-center gap-5">
+            <span className="shrink-0">
+              <Value v="$24.52" s="today" z="m" />
+            </span>
+            <BRows
+              z="m"
+              rows={[
+                { l: "Anthropic", r: "$18.40", brand: "Anthropic" },
+                { l: "OpenAI", r: "$6.12", brand: "OpenAI" },
+              ]}
+            />
+          </span>
+          {w && (
+            <span className="flex flex-col gap-1">
+              <span className={`flex justify-between text-[11.5px] ${INK2}`}>
+                <span>This month</span>
+                <b className={`${INK} font-semibold tabular-nums`}>$412.80</b>
+              </span>
+              <Spark seed={14} n={24} grid className="h-[84px] w-full" />
+            </span>
+          )}
+        </span>
+      );
+    case "prs": {
+      const rows: BRow[] = [
+        { l: "#482 Fix dock overflow", r: "Review", c: WARN },
+        { l: "#479 Widgets page", r: "Approved", c: OK },
+        { l: "#477 Scene hotkeys", r: "Draft", c: "var(--page-ink-3)" },
+        { l: "#471 Bump deps", r: "Changes", c: BAD },
+      ];
+      if (s) return <Value v="4 open" s="2 need your review" />;
+      return (
+        <span className="flex w-full min-w-0 flex-col gap-2.5">
+          {w && <Value v="4 open" s="2 need your review" z="m" />}
+          <BRows rows={rows} z={z} n={w ? 4 : 3} />
+        </span>
+      );
+    }
+    case "ci":
+      if (s)
+        return (
+          <span className="flex flex-col items-start gap-1.5">
+            <Status c={OK} v="Passing" />
+            <span className={`${INK2} text-[11px] leading-[14px]`}>main, 3 min ago</span>
+          </span>
+        );
+      return (
+        <span className="flex w-full min-w-0 flex-col gap-2.5">
+          {w && <Status c={OK} v="Passing on main" big />}
+          <BRows
+            z={z}
+            n={w ? 5 : 3}
+            rows={[
+              { l: "build", r: "1m 12s", c: OK, mono: true },
+              { l: "test", r: "2m 40s", c: OK, mono: true },
+              { l: "lint", r: "18s", c: OK, mono: true },
+              { l: "e2e", r: "4m 02s", c: OK, mono: true },
+              { l: "deploy preview", r: "36s", c: OK, mono: true },
+            ]}
+          />
+        </span>
+      );
+    case "streak":
+      if (s)
+        return (
+          <span className="flex flex-col gap-2">
+            <Value v="23 days" s="streak" />
+            <Contrib weeks={6} cell={8} gap={2} />
+          </span>
+        );
+      return (
+        <span className={`flex w-full min-w-0 ${w ? "flex-col gap-3" : "items-center gap-4"}`}>
+          <span className="shrink-0">
+            <Value v="23" s={w ? "day streak, 1,412 this year" : "day streak"} z="m" />
+          </span>
+          <span className="min-w-0 overflow-hidden">
+            <Contrib weeks={w ? 22 : 16} cell={w ? 11 : 9} gap={w ? 3 : 2} />
+          </span>
+        </span>
+      );
+    case "stars":
+      if (s) return <Value v="1,284" s="+12 this week" />;
+      return (
+        <span className={`flex w-full min-w-0 ${w ? "flex-col gap-3" : "items-end gap-4"}`}>
+          <span className="shrink-0">
+            <Value v="1,284" s="stars, +12 this week" z="m" />
+          </span>
+          <Spark seed={15} n={w ? 28 : 18} grid={w} className={w ? "h-[96px] w-full" : "h-14 min-w-0 flex-1"} />
+        </span>
+      );
+    case "vercel":
+    case "netlify": {
+      const rows = id === "netlify" ? DEPLOYS.map((r) => (r.tag ? { ...r, tag: "Published" } : r)) : DEPLOYS;
+      if (s)
+        return (
+          <span className="flex flex-col items-start gap-1.5">
+            <Status c={OK} v={id === "netlify" ? "Published" : "Ready"} />
+            <span className={`${INK2} text-[11px] leading-[14px]`}>Production, {id === "netlify" ? "6m" : "2m"} ago</span>
+          </span>
+        );
+      return <BRows rows={rows} z={z} n={w ? 6 : 3} />;
+    }
+    case "devservers":
+      if (s)
+        return (
+          <span className="flex flex-col gap-1">
+            <Value v="5 running" />
+            <span className={`${INK2} truncate font-mono text-[11px]`}>:3000 :5173 :5432</span>
+          </span>
+        );
+      return <BRows rows={SERVERS} z={z} n={w ? 6 : 3} />;
+    case "docker": {
+      const rows: BRow[] = [
+        { l: "web", r: "0.4%  :3000", c: OK, mono: true },
+        { l: "api", r: "2.1%  :8080", c: OK, mono: true },
+        { l: "postgres", r: "0.8%  :5432", c: OK, mono: true },
+        { l: "redis", r: "0.1%  :6379", c: OK, mono: true },
+        { l: "worker", r: "12%", c: OK, mono: true },
+        { l: "mailpit", r: "Exited", c: "var(--page-ink-3)", mono: true },
+      ];
+      if (s) return <Value v="5 up" s="1 stopped" />;
+      return (
+        <span className="flex w-full min-w-0 flex-col gap-3">
+          {w && (
+            <span className="flex items-baseline justify-between gap-2">
+              <Value v="5 running" z="m" />
+              <span className={`${INK2} text-[12px] tabular-nums`}>CPU 15%, 1.9 GB</span>
+            </span>
+          )}
+          <BRows rows={rows} z={z} n={w ? 6 : 3} />
+        </span>
+      );
+    }
+    case "jira":
+    case "linear": {
+      const rows: BRow[] =
+        id === "jira"
+          ? [
+              { l: "KD-142 Overflow on 4K", tag: "In progress", c: "#4F8BE0" },
+              { l: "KD-139 Tray drag lag", tag: "To do", c: "var(--page-ink-3)" },
+              { l: "KD-131 Night wallpaper", tag: "Review", c: WARN },
+              { l: "KD-128 Docs for codes", tag: "To do", c: "var(--page-ink-3)" },
+              { l: "KD-120 Fix hotkey on AZERTY", tag: "Done", c: OK },
+            ]
+          : [
+              { l: "ENG-212 Search ranking", tag: "Urgent", c: BAD },
+              { l: "ENG-209 Cache weather", tag: "High", c: WARN },
+              { l: "ENG-204 Tray empty state", tag: "Medium", c: "#4F8BE0" },
+              { l: "ENG-198 Dock spacing", tag: "Low", c: "var(--page-ink-3)" },
+              { l: "ENG-190 Scene names", tag: "Low", c: "var(--page-ink-3)" },
+            ];
+      if (s) return <Value v={id === "jira" ? "6 tickets" : "4 issues"} s={id === "jira" ? "assigned to you" : "in this cycle"} />;
+      return (
+        <span className="flex w-full min-w-0 flex-col gap-3">
+          {w && (
+            <span className="flex flex-col gap-1.5">
+              <span className={`flex justify-between text-[11.5px] ${INK2}`}>
+                <span>{id === "jira" ? "Sprint 14" : "Cycle 9"}</span>
+                <span className="tabular-nums">4 days left</span>
+              </span>
+              <Bar p={0.58} h={5} />
+            </span>
+          )}
+          <BRows rows={rows} z={z} n={w ? 5 : 3} />
+        </span>
+      );
+    }
+    case "slack":
+      if (s) return <Value v="7 unread" s="2 mentions" />;
+      return (
+        <BRows
+          z={z}
+          n={w ? 6 : 3}
+          rows={[
+            { l: "# launch", r: "3", c: "var(--accent)" },
+            { l: "# design", r: "2", c: "var(--accent)" },
+            { l: "Sami", r: "2", c: OK },
+            { l: "# random", r: "", c: "var(--page-ink-3)" },
+            { l: "# support", r: "", c: "var(--page-ink-3)" },
+            { l: "Jo", r: "", c: "var(--page-ink-3)" },
+          ]}
+        />
+      );
+    case "meeting":
+      if (s)
+        return (
+          <span className="flex w-full flex-col items-start gap-1.5">
+            <Value v="in 6 min" s="Design review" />
+            <Join brand="Google Meet" />
+          </span>
+        );
+      return (
+        <span className="flex w-full min-w-0 flex-col gap-3">
+          <span className="flex w-full min-w-0 items-center gap-3">
+            <span className="w-[3px] self-stretch rounded-[2px] bg-[var(--accent)]" />
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className={`${INK} truncate text-[15px] font-semibold leading-[19px]`}>Design review</span>
+              <span className={`${INK2} text-[12px] leading-[16px] tabular-nums`}>11:00, in 6 min, Google Meet</span>
+            </span>
+            <Join brand="Google Meet" big />
+          </span>
+          {w && (
+            <BRows
+              z="w"
+              rows={[
+                { l: "14:00  Investor call", r: "Zoom", brand: "Zoom" },
+                { l: "16:30  Sprint review", r: "Teams", brand: "Microsoft Teams" },
+                { l: "Tomorrow  Standup", r: "Meet", brand: "Google Meet" },
+              ]}
+            />
+          )}
+        </span>
+      );
+    case "stripe":
+      if (s) return <Value v="$1,284" s="revenue today" />;
+      return (
+        <span className={`flex w-full min-w-0 ${w ? "flex-col gap-3" : "items-end gap-4"}`}>
+          <span className={`flex shrink-0 ${w ? "items-end justify-between" : "flex-col gap-2"}`}>
+            <Value v="$1,284" s="today" z="m" />
+            <span className={`text-[12px] leading-[15px] tabular-nums ${INK2}`}>
+              MRR <b className={`${INK} font-semibold`}>$8,420</b> <span style={{ color: OK }}>+3.2%</span>
+            </span>
+          </span>
+          <Spark seed={16} n={w ? 28 : 18} grid={w} className={w ? "h-[110px] w-full" : "h-14 min-w-0 flex-1"} />
+        </span>
+      );
+    case "live":
+      if (s)
+        return (
+          <span className="flex flex-col gap-1">
+            <span className="flex items-center gap-2">
+              <Dot c={OK} ring />
+              <Value v="38" />
+            </span>
+            <span className={`${INK2} text-[11px] leading-[14px]`}>on the site now</span>
+          </span>
+        );
+      return (
+        <span className={`flex w-full min-w-0 ${w ? "flex-col gap-3" : "items-end gap-4"}`}>
+          <span className="flex shrink-0 flex-col">
+            <span className="flex items-center gap-2">
+              <Dot c={OK} ring />
+              <span className={`${NUM} ${INK} text-[34px] font-medium leading-[36px]`}>38</span>
+            </span>
+            <span className={`${INK2} mt-1 text-[13px] leading-[16px]`}>on the site now</span>
+          </span>
+          {w ? (
+            <BRows
+              z="w"
+              n={4}
+              rows={[
+                { l: "/", r: "21", c: "var(--accent)" },
+                { l: "/pricing", r: "9", c: "var(--accent)" },
+                { l: "/docs/setup", r: "5", c: "var(--accent)" },
+                { l: "/blog/launch", r: "3", c: "var(--accent)" },
+              ]}
+            />
+          ) : (
+            <Spark seed={17} n={18} className="h-14 min-w-0 flex-1" />
+          )}
+        </span>
+      );
+    case "ph":
+      if (s) return <Value v="#4 today" s="312 upvotes" />;
+      return (
+        <span className="flex w-full min-w-0 flex-col gap-3">
+          <span className="flex items-end justify-between gap-3">
+            <Value v="#4" s="Product of the day" z="m" />
+            <span className={`${INK2} text-right text-[12px] leading-[16px] tabular-nums`}>
+              312 upvotes
+              <br />
+              48 comments
+            </span>
+          </span>
+          {w && <Spark seed={18} n={24} grid className="h-[96px] w-full" />}
+        </span>
+      );
+    case "sentry":
+      if (s) return <Value v="3 new" s="issues, last hour" />;
+      return (
+        <span className="flex w-full min-w-0 flex-col gap-2.5">
+          {w && <Value v="3 new issues" s="last hour, 41 events" z="m" />}
+          <BRows
+            z={z}
+            n={w ? 4 : 3}
+            rows={[
+              { l: "TypeError: x is undefined", r: "24", c: BAD, mono: true },
+              { l: "Fetch failed /api/weather", r: "12", c: WARN, mono: true },
+              { l: "ChunkLoadError", r: "5", c: WARN, mono: true },
+              { l: "ResizeObserver loop", r: "1", c: "var(--page-ink-3)", mono: true },
+            ]}
+          />
+        </span>
+      );
+    case "uptime":
+      if (s)
+        return (
+          <span className="flex w-full flex-col gap-2">
+            <Value v="99.98%" s="last 30 days" />
+            <UptimeBars n={20} h={14} />
+          </span>
+        );
+      return (
+        <span className="flex w-full min-w-0 flex-col gap-3">
+          <span className="flex items-end justify-between gap-3">
+            <Value v="99.98%" s="last 30 days" z="m" />
+            <Status c={OK} v="All up" />
+          </span>
+          <UptimeBars h={w ? 34 : 18} />
+          {w && (
+            <BRows
+              z="w"
+              n={3}
+              rows={[
+                { l: "Website", r: "142 ms", c: OK },
+                { l: "API", r: "88 ms", c: OK },
+                { l: "Checkout", r: "210 ms", c: OK },
+              ]}
+            />
+          )}
         </span>
       );
   }

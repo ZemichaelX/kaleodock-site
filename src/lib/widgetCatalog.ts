@@ -2,9 +2,10 @@
  * The widget catalogue shown on the site.
  *
  * NEEDS THE OWNER'S SIGN-OFF BEFORE LAUNCH: every entry with launch: true is
- * a promise that the widget ships at launch. Names are generic on purpose; a
- * widget that talks to a named service should only be listed once that
- * integration is real.
+ * a promise that the widget ships at launch. Names are generic on purpose,
+ * except in Builders (2026-12-02, owner): there the real service names are
+ * the integration labels, shown with their logos and "Not affiliated with
+ * these companies." in small print.
  */
 
 import type { WidgetId } from "./scenes";
@@ -16,6 +17,7 @@ export const WIDGETS_PLANNED = 200;
 export const WIDGET_COUNT_LINE = `${WIDGETS_AT_LAUNCH}+ widgets at launch, ${WIDGETS_PLANNED}+ on the way`;
 
 export type WidgetCategory =
+  | "Builders"
   | "Time"
   | "Weather"
   | "Music"
@@ -52,6 +54,62 @@ export type CatalogWidget = {
   family: WidgetId | null;
   /** Featured at the top of its category, with a one-line note. */
   featured?: string;
+  /**
+   * The services it talks to, by their real names, shown with their logos.
+   * Integration labels only: every place that shows them says NOT_AFFILIATED.
+   */
+  brands?: Brand[];
+};
+
+/** Services a widget integrates with. Logos live in public/logos/ (from svgl.app). */
+export type Brand =
+  | "Claude Code"
+  | "Codex"
+  | "Cursor"
+  | "Grok"
+  | "Anthropic"
+  | "OpenAI"
+  | "GitHub"
+  | "Vercel"
+  | "Netlify"
+  | "Docker"
+  | "Jira"
+  | "Linear"
+  | "Slack"
+  | "Google Meet"
+  | "Zoom"
+  | "Microsoft Teams"
+  | "Stripe"
+  | "PostHog"
+  | "Plausible"
+  | "Product Hunt"
+  | "Sentry";
+
+/** The small print wherever brand names and logos appear. */
+export const NOT_AFFILIATED = "Not affiliated with these companies.";
+
+/** Builders widgets and the services they name. */
+const BRANDS: Record<string, Brand[]> = {
+  "Claude Code usage": ["Claude Code"],
+  "Codex usage": ["Codex"],
+  "Cursor requests": ["Cursor"],
+  "Grok Build": ["Grok"],
+  "API spend": ["Anthropic", "OpenAI"],
+  "GitHub PRs": ["GitHub"],
+  "GitHub CI": ["GitHub"],
+  "GitHub streak": ["GitHub"],
+  "GitHub stars": ["GitHub"],
+  "Vercel deploys": ["Vercel"],
+  "Netlify deploys": ["Netlify"],
+  "Docker containers": ["Docker"],
+  "Jira tickets": ["Jira"],
+  "Linear issues": ["Linear"],
+  "Slack unread": ["Slack"],
+  "Next meeting": ["Google Meet", "Zoom", "Microsoft Teams"],
+  "Stripe revenue": ["Stripe"],
+  "Live users": ["PostHog", "Plausible"],
+  "Product Hunt rank": ["Product Hunt"],
+  "Sentry errors": ["Sentry"],
 };
 
 const L = true;
@@ -74,6 +132,36 @@ const IN_PLAYGROUND: Record<string, WidgetId> = {
 type Row = [name: string, launch: boolean, shape: WidgetShape, featured?: string];
 
 const RAW: [WidgetCategory, Row[]][] = [
+  [
+    // For vibe coders, developers and founders (2026-12-02, owner). At launch:
+    // GitHub, Vercel and Netlify deploys, local dev servers, Docker and Claude
+    // Code usage (read from its local files). The rest are coming soon.
+    "Builders",
+    [
+      ["Claude Code usage", L, "m", "Today's tokens and your current block, read from local files."],
+      ["GitHub streak", L, "m", "Your contribution graph and streak, next to your apps."],
+      ["Dev servers", L, "m", "Every local server and its port, one click to open."],
+      ["Vercel deploys", L, "m"],
+      ["Docker containers", L, "w"],
+      ["GitHub PRs", L, "s"],
+      ["GitHub CI", L, "s"],
+      ["GitHub stars", L, "s"],
+      ["Netlify deploys", L, "s"],
+      ["Codex usage", S, "s"],
+      ["Cursor requests", S, "s"],
+      ["Grok Build", S, "s"],
+      ["API spend", S, "m"],
+      ["Jira tickets", S, "m"],
+      ["Linear issues", S, "m"],
+      ["Slack unread", S, "s"],
+      ["Next meeting", S, "m"],
+      ["Stripe revenue", S, "m"],
+      ["Live users", S, "s"],
+      ["Product Hunt rank", S, "s"],
+      ["Sentry errors", S, "s"],
+      ["Uptime status", S, "s"],
+    ],
+  ],
   [
     "Time",
     [
@@ -297,12 +385,46 @@ const RAW: [WidgetCategory, Row[]][] = [
 ];
 
 export const WIDGET_CATALOG: CatalogWidget[] = RAW.flatMap(([category, list]) =>
-  list.map(([name, launch, shape, featured]) => ({ name, category, launch, shape, family: IN_PLAYGROUND[name] ?? null, ...(featured ? { featured } : {}) })),
+  list.map(([name, launch, shape, featured]) => ({
+    name,
+    category,
+    launch,
+    shape,
+    family: IN_PLAYGROUND[name] ?? null,
+    ...(featured ? { featured } : {}),
+    ...(BRANDS[name] ? { brands: BRANDS[name] } : {}),
+  })),
 );
 
 export const CATALOG_CATEGORIES: WidgetCategory[] = RAW.map(([c]) => c);
 
 export const CATALOG_LAUNCH = WIDGET_CATALOG.filter((w) => w.launch).length;
+/** Every widget listed, at launch or coming soon. */
+export const CATALOG_TOTAL = WIDGET_CATALOG.length;
+
+/** Whether any of these widgets shows a brand name and logo (and so needs NOT_AFFILIATED). */
+export const anyBranded = (list: CatalogWidget[]) => list.some((w) => w.brands?.length);
+
+/**
+ * The landing page's featured row, Builders first. In this order they pack
+ * two full rows of an 8-column grid (one wide, five medium, two small).
+ */
+export const LANDING_FEATURED: CatalogWidget[] = ["Docker containers", "Claude Code usage", "GitHub streak", "Dev servers", "Vercel deploys", "Stripe revenue", "GitHub PRs", "GitHub CI"].map(
+  (n) => {
+    const w = WIDGET_CATALOG.find((x) => x.name === n);
+    if (!w) throw new Error(`LANDING_FEATURED names ${n}, which isn't in the catalogue`);
+    return w;
+  },
+);
+
+{
+  const seen = new Set<string>();
+  for (const w of WIDGET_CATALOG) {
+    if (seen.has(w.name)) throw new Error(`Widget catalogue lists ${w.name} twice`);
+    seen.add(w.name);
+  }
+  for (const n of Object.keys(BRANDS)) if (!seen.has(n)) throw new Error(`Brand entry for ${n}, which isn't in the catalogue`);
+}
 
 // The catalogue must back up the headline.
 if (CATALOG_LAUNCH < WIDGETS_AT_LAUNCH) throw new Error(`Widget catalogue lists ${CATALOG_LAUNCH} launch widgets, fewer than WIDGETS_AT_LAUNCH`);

@@ -1658,3 +1658,120 @@ html.lenis {
   content-visibility: auto;
   contain-intrinsic-size: auto 760px;
 }
+
+/* ==========================================================================
+   Widgets: landing featured row, "see them all" fan, /widgets, brand logos
+   (WidgetsSection.tsx, sections/catalog/LandingCatalog.tsx, BrandLogo.tsx).
+   Transform and opacity only; nothing animates under reduced motion.
+   ========================================================================== */
+@layer components {
+  /* One-colour service logos: the mark as a mask, filled with the page's ink. */
+  .brand-mono {
+    background-color: var(--page-ink);
+    -webkit-mask: var(--logo) center / contain no-repeat;
+    mask: var(--logo) center / contain no-repeat;
+  }
+  .cat-tile.is-soon .brand-logo,
+  .cat-feature.is-soon .brand-logo { opacity: 0.7; }
+
+  /* The landing featured row: 8 columns pack it into two rows; 4 on tablets; 2 on phones. */
+  [data-catalog][data-featured-row] { --cat-cols: 2; }
+  @media (min-width: 600px) {
+    [data-catalog][data-featured-row] { --cat-cols: 4; }
+  }
+  @media (min-width: 1280px) {
+    [data-catalog][data-featured-row] { --cat-cols: 8; }
+  }
+  /* Phones keep five of the eight (Docker, Claude Code, streak, PRs, CI): still a full grid, half the height. */
+  @media (max-width: 599px) {
+    .kd-feat-cell:nth-child(n + 4):nth-child(-n + 6) { display: none; }
+  }
+
+  /* Featured cards on phones and tablets: the note or button sits under the text, so names aren't cut. */
+  @media (max-width: 1023px) {
+    .cat-feature { height: auto; min-height: 248px; }
+  }
+
+  .kd-link-arrow svg { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .kd-link-arrow:hover svg { transform: translateX(3px); }
+
+  /* "N widgets, see them all": a panel with a fan of tiles fading off to the right. */
+  .kd-seeall {
+    --cat-face: color-mix(in srgb, var(--page-ink) 4.5%, var(--page));
+    position: relative;
+    background:
+      radial-gradient(70% 120% at 100% 50%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%),
+      color-mix(in srgb, var(--page-ink) 3%, var(--page));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 10%, transparent);
+    outline: none;
+  }
+  .kd-seeall::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent);
+    opacity: 0;
+    transition: opacity 0.24s ease;
+  }
+  .kd-seeall:hover::after,
+  .kd-seeall:focus-visible::after { opacity: 1; }
+  .kd-seeall:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+  .kd-seeall-cta {
+    color: var(--accent-ink);
+    background: var(--accent);
+  }
+  .kd-seeall-arrow { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .kd-seeall:hover .kd-seeall-arrow { transform: translateX(3px); }
+
+  .kd-fan {
+    display: block;
+    -webkit-mask-image: linear-gradient(90deg, #000 42%, transparent 96%);
+    mask-image: linear-gradient(90deg, #000 42%, transparent 96%);
+  }
+  .kd-fan-card {
+    position: absolute;
+    top: 22px;
+    left: calc(16px + var(--i) * 19%);
+    /* Each card lies on the one before it; their left edges, where the text is, stay in view. */
+    z-index: var(--i);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 132px;
+    height: 144px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--cat-face);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 10%, transparent),
+      0 14px 28px -18px rgb(5 6 10 / 0.45);
+    transform: rotate(calc(-6deg + var(--i) * 4deg));
+    transform-origin: 50% 120%;
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @media (min-width: 768px) {
+    .kd-fan-card {
+      top: 50%;
+      left: calc(4% + var(--i) * 16%);
+      width: 150px;
+      height: 160px;
+      margin-top: -80px;
+    }
+  }
+  .kd-seeall:hover .kd-fan-card,
+  .kd-seeall:focus-visible .kd-fan-card {
+    transform: translateX(calc(var(--i) * 12px)) rotate(calc(-9deg + var(--i) * 6deg));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kd-fan-card,
+    .kd-seeall-arrow,
+    .kd-link-arrow svg { transition: none; }
+    .kd-seeall:hover .kd-fan-card,
+    .kd-seeall:focus-visible .kd-fan-card { transform: rotate(calc(-6deg + var(--i) * 4deg)); }
+    .kd-seeall:hover .kd-seeall-arrow,
+    .kd-link-arrow:hover svg { transform: none; }
+  }
+}

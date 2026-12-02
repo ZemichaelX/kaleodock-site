@@ -36,6 +36,11 @@ export function useScene() {
   return c;
 }
 
+/** The Scene context if there is one (the home page), or null (legal pages, /widgets without a provider). */
+export function useSceneOptional() {
+  return useContext(SceneCtx);
+}
+
 export function useMedia(q: string, fallback = false) {
   return useSyncExternalStore(
     (cb) => {

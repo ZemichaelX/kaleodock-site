@@ -2,7 +2,7 @@
 
 import { PriceChip } from "@/components/PriceChip";
 import { AnimatePresence, motion } from "framer-motion";
-import { CalendarLtr16Regular, WeatherMoon24Filled, Branch16Regular } from "@fluentui/react-icons";
+import { WeatherMoon24Filled, Branch16Regular } from "@fluentui/react-icons";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useGlass } from "@/components/glass";
 import { BuyButton, TrialButton } from "@/components/BuyButton";
@@ -10,10 +10,10 @@ import { FanMark } from "@/components/brand/Fan";
 import { engine } from "@/lib/glass/engine";
 import { fmtHms, fps, stream } from "@/lib/live";
 import { SCENES, type SceneId } from "@/lib/scenes";
-import { useNow, useScene, useTick } from "@/lib/state";
+import { useScene, useTick } from "@/lib/state";
 import { SCENE_COUNT_WORD } from "@/lib/scenes";
 import { useCpu, useExport } from "./apps2";
-import { AlbumArt, Ring, Waveform, nextEvent, useMusic, usePomodoro } from "./widgets";
+import { AlbumArt, Ring, Waveform, useMusic, usePomodoro } from "./widgets";
 
 const spring = { type: "spring" as const, stiffness: 230, damping: 28, mass: 0.9 };
 
@@ -36,25 +36,6 @@ function IslandFocus({ compact }: { compact: boolean }) {
         <>
           <Sep />
           <span className={SOFT}>Notifications held</span>
-        </>
-      )}
-    </span>
-  );
-}
-
-/** Your desktop: the next thing on today's (sample) calendar. */
-function IslandNext({ compact }: { compact: boolean }) {
-  const now = useNow();
-  const e = now ? nextEvent(now) : null;
-  return (
-    <span className="flex items-center gap-2.5 whitespace-nowrap">
-      <CalendarLtr16Regular style={{ width: 16, height: 16, color: "var(--accent)" }} />
-      <span className={STRONG}>{e?.title ?? "Standup"}</span>
-      <span className={SOFT}>{e?.when ?? ""}</span>
-      {!compact && e?.place && (
-        <>
-          <Sep />
-          <span className={SOFT}>{e.place}</span>
         </>
       )}
     </span>
@@ -106,7 +87,8 @@ export function IslandLive({ scene, compact = false }: { scene: SceneId; compact
   const soft = "text-[var(--ink-2)] tabular-nums";
   switch (scene) {
     case "desktop":
-      return <IslandNext compact={compact} />;
+      // The default desk is alive: a song playing, with its waveform and progress.
+      return <IslandMusic compact={compact} />;
     case "focus":
       return <IslandFocus compact={compact} />;
     case "chill":

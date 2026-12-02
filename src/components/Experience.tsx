@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useSyncExternalStore, type CSSProperties } from "react";
+import { useEffect, useMemo, type CSSProperties } from "react";
+import { setScrolled, useScrolled } from "@/lib/scrolled";
+import { TopNav } from "@/components/TopNav";
 import { rasterizeWallpapers } from "@/lib/wallpaperRaster";
 import { Dock } from "@/components/playground/Dock";
 import { EditTray } from "@/components/playground/EditTray";
@@ -82,6 +84,7 @@ function Shell() {
       </main>
       <SiteFooter className="site-footer-clear px-3 pt-10 md:px-[max(24px,4vw)] md:pt-16" />
       <ScrolledDock />
+      <TopNav home />
       <EditTray />
       <DragLayer />
       <SmoothScroll />
@@ -89,28 +92,9 @@ function Shell() {
   );
 }
 
-/*
- * Whether the page has scrolled past the top. Only the dock cares, so it lives
- * in a small store the dock subscribes to: flipping it at the start of a
- * scroll re-renders the dock, not the whole page.
- */
-let scrolledNow = false;
-const scrolledListeners = new Set<() => void>();
-function setScrolled(v: boolean) {
-  if (v === scrolledNow) return;
-  scrolledNow = v;
-  scrolledListeners.forEach((fn) => fn());
-}
+/** The dock reads the scroll flag itself, so flipping it re-renders only the dock. */
 function ScrolledDock() {
-  const scrolled = useSyncExternalStore(
-    (cb) => {
-      scrolledListeners.add(cb);
-      return () => scrolledListeners.delete(cb);
-    },
-    () => scrolledNow,
-    () => false,
-  );
-  return <Dock scrolled={scrolled} />;
+  return <Dock scrolled={useScrolled()} />;
 }
 
 export function Experience({

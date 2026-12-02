@@ -1,11 +1,11 @@
 "use client";
 
 import { Drop16Regular } from "@fluentui/react-icons";
-import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
+import { motion, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { GlassCanvas, useGlass } from "@/components/glass";
 import { engine } from "@/lib/glass/engine";
-import { GLASS_STYLES, wallpaperCss, type Scene } from "@/lib/scenes";
+import { GLASS_STYLES, wallpaperCss } from "@/lib/scenes";
 import { useScene } from "@/lib/state";
 import { DesktopWidgets } from "@/components/playground/Layers";
 import { DOCK_SIZES, useSetup } from "@/lib/dockSetup";
@@ -14,9 +14,10 @@ import { scrollToY } from "@/lib/smoothScroll";
 import { AccentWash, SceneCaps, sceneIntro } from "@/components/sections/ScenePicker";
 import { Island } from "./Island";
 import { DesktopIcons } from "./desktopApps";
-import { AppWindow, WindowContent } from "./windows";
 
 const DOCK_RESERVE = 80;
+/** The top nav's height plus its margin, from md up. */
+const NAV_SPACE = 68;
 
 function useViewport(): [number, number] {
   const size = useSyncExternalStore(
@@ -76,11 +77,10 @@ function GlassTray({ className = "", vertical = false }: { className?: string; v
 }
 
 export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
-  const { scene, reduced, demo } = useScene();
+  const { scene, reduced } = useScene();
   const { editing } = useEdit();
   const setup = useSetup();
   const wrap = useRef<HTMLDivElement>(null);
-  const constraintsRef = useRef<HTMLDivElement>(null);
   // The desktop remounts when the layout switches between phone and desktop,
   // so hand the live element to the renderer every time.
   const setDesk = useCallback((el: HTMLDivElement | null) => {
@@ -98,19 +98,18 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
 
   const [collapsed, setCollapsed] = useState(false);
   const [cardH, setCardH] = useState(330);
-  const [z, setZ] = useState<Record<string, number>>({});
-  const zTop = useRef(10);
 
   const { scrollYProgress } = useScroll({ target: wrap, offset: ["start start", "end end"] });
   // Room under the shrunk desktop: heading, subtext, Kai standing on the cards, the cards.
-  const target = Math.min(0.56, Math.max(0.38, (vh - DOCK_RESERVE - 364) / vh));
-  const topGap = Math.max(20, vh * 0.035);
+  // Room for the fixed top nav above the shrunk desktop (it shows from md up).
+  const navSpace = narrow ? 0 : NAV_SPACE;
+  const target = Math.min(0.56, Math.max(0.36, (vh - DOCK_RESERVE - 364 - navSpace) / vh));
+  const topGap = Math.max(20, vh * 0.035) + navSpace;
   const scale = useTransform(scrollYProgress, [0, 0.7], [1, target]);
   const y = useTransform(scrollYProgress, [0, 0.7], [0, topGap]);
   const radius = useTransform(scrollYProgress, [0, 0.3], [0, 16 / target]);
   const introTop = topGap + target * vh + Math.max(18, vh * 0.03);
   const introOpacity = useTransform(scrollYProgress, [0.4, 0.75], [0, 1]);
-  const windowsOpacity = useTransform(scrollYProgress, [0.3, 0.55], [0, 1]);
   const introY = useTransform(scrollYProgress, [0.4, 0.85], [40, 0]);
 
   const collapsedNow = useRef(false);
@@ -128,10 +127,14 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   useEffect(() => {
     const el = topMark.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => onScrolled(!e.isIntersecting));
+    // Both layouts render the marker; re-observe when the layout switches, so a
+    // removed marker is never read as "scrolled".
+    const io = new IntersectionObserver(([e]) => {
+      if (e.target.isConnected) onScrolled(!e.isIntersecting);
+    });
     io.observe(el);
     return () => io.disconnect();
-  }, [onScrolled]);
+  }, [onScrolled, stage]);
 
   const cardBottom = 14 + cardH;
   const expanded = !collapsed && !editing;
@@ -150,7 +153,8 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
       <GlassCanvas layer="desktop" className="absolute inset-0 h-full w-full" />
 
 
-      <div className="pointer-events-none absolute inset-x-0 top-3.5 z-20 flex justify-center">
+      {/* The Island sits below the top nav (from md up), never merged into it. */}
+      <div className="pointer-events-none absolute inset-x-0 top-3.5 z-20 flex justify-center md:top-[80px]">
         <div className="pointer-events-auto">
           <Island
             expanded={expanded}
@@ -167,28 +171,16 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
         className="absolute inset-y-0 transition-[left,right] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
         style={{ left: side === "left" ? sideInset : 0, right: side === "right" ? sideInset : 0 }}
       >
-        <div ref={constraintsRef} className="pointer-events-none absolute inset-x-3 top-3 md:inset-x-6" style={{ bottom: DOCK_RESERVE + 8 }} />
         {!editing && (
           <>
-            <GlassTray className="right-6 top-5 z-10 hidden xl:flex" />
-            <GlassTray vertical className="right-4 top-5 z-10 hidden lg:max-xl:flex" />
+            <GlassTray className="right-6 top-[84px] z-10 hidden xl:flex" />
+            <GlassTray vertical className="right-4 top-[84px] z-10 hidden lg:max-xl:flex" />
           </>
         )}
-        {scene.desktopIcons && <DesktopIcons className="absolute left-3 top-3 z-[6] hidden md:flex" />}
-        {/* The hero itself stays clean: wallpaper, Island and dock. The windows only
-            fade in once the desktop has shrunk into the Scenes preview below. */}
-        <motion.div className="absolute inset-0" style={stage ? { opacity: windowsOpacity, pointerEvents: collapsed ? "auto" : "none" } : undefined} aria-hidden={!collapsed || undefined}>
-        <Windows
-          scene={scene}
-          hidden={editing || !stage}
-          narrow={narrow}
-          draggable={!demo && !editing}
-          cardBottom={cardBottom}
-          z={z}
-          onFocus={(id) => setZ((m) => ({ ...m, [id]: ++zTop.current }))}
-          constraints={constraintsRef}
-        />
-        </motion.div>
+        {scene.desktopIcons && <DesktopIcons className="absolute left-3 top-[80px] z-[6] hidden md:flex" />}
+        {/* The hero is wallpaper, the Island, desktop icons and the dock: no app
+            windows at any scroll position. Real windows live in the tour and the
+            Real desktop showcase. */}
         <DesktopWidgets avoid={avoid} />
       </div>
     </motion.div>
@@ -197,6 +189,7 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   if (!stage) {
     return (
       <section id="top" className="relative h-[100svh] min-h-[640px] overflow-hidden" aria-label="Kaleo Dock desktop">
+        <div ref={topMark} className="pointer-events-none absolute left-0 top-0 h-[9px] w-px" aria-hidden />
         {desktop}
       </section>
     );
@@ -224,46 +217,5 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
         </motion.div>
       </div>
     </section>
-  );
-}
-
-function Windows({
-  scene,
-  hidden,
-  narrow,
-  draggable,
-  cardBottom,
-  z,
-  onFocus,
-  constraints,
-}: {
-  scene: Scene;
-  /** Edit mode clears the desktop so widgets have room. */
-  hidden: boolean;
-  narrow: boolean;
-  draggable: boolean;
-  cardBottom: number;
-  z: Record<string, number>;
-  onFocus: (id: string) => void;
-  constraints: React.RefObject<HTMLDivElement | null>;
-}) {
-  const list = hidden ? [] : narrow ? scene.windows.slice(0, 1) : scene.windows;
-  return (
-    <AnimatePresence>
-      {list.map((w) => {
-        const top = narrow ? `${cardBottom + 16}px` : `max(${w.y}, ${cardBottom + 22}px)`;
-        const spec = narrow
-          ? { ...w, side: "left" as const, x: "12px", y: top, w: "calc(100% - 24px)", h: `max(220px, calc(100svh - ${cardBottom + 16}px - ${DOCK_RESERVE + 14}px))` }
-          : w.behindDock
-            ? // Runs on below the dock, so the dock's glass bends the window too.
-              { ...w, y: top, h: `calc(100svh - ${top} + 24px)` }
-            : { ...w, y: top, h: `min(${w.h}, calc(100svh - ${top} - ${DOCK_RESERVE + 18}px))` };
-        return (
-          <AppWindow key={`${scene.id}-${w.id}`} spec={spec} z={z[w.id] ?? 5} onFocus={() => onFocus(w.id)} constraints={constraints} draggable={draggable && !narrow}>
-            <WindowContent id={w.id} />
-          </AppWindow>
-        );
-      })}
-    </AnimatePresence>
   );
 }

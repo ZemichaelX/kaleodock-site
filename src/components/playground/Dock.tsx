@@ -1,13 +1,10 @@
 "use client";
 
-import { LAUNCH_PRICE_TEXT } from "@/lib/pricing";
 import { Checkmark16Regular, Edit16Regular, Search24Regular, Subtract12Filled } from "@fluentui/react-icons";
 import { AnimatePresence, animate, motion, useAnimationControls, useMotionValue, useSpring, useTransform, type MotionValue } from "framer-motion";
 import { memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
-import { BuyButton, TrialButton } from "@/components/BuyButton";
 import { usePageStill, useRefraction } from "@/components/glass/refraction";
 import { engine } from "@/lib/glass/engine";
-import { FanLockup, FanMark } from "@/components/brand/Fan";
 import { useTuck } from "@/lib/useTuck";
 import { EDIT_SPRING, TRAY_GAP, editLift, useTrayHeight } from "@/lib/trayHeight";
 import { AppIcon, StartGlyph } from "@/components/icons";
@@ -274,7 +271,7 @@ const DockEntry = memo(function DockEntry({
         style={{ marginBottom: offset }}
         initial={settled ? { opacity: 0, scale: 0.7 } : false}
         animate={{ opacity: 1, scale: 1 }}
-        exit={settled ? { opacity: 0, scale: 0.6, transition: { duration: 0.16 } } : undefined}
+        exit={settled && editing ? { opacity: 0, scale: 0.6, transition: { duration: 0.16 } } : undefined}
         transition={{ type: "spring", stiffness: 420, damping: 32 }}
       >
         <div className={`${editing ? "wiggle" : ""} ${vertical || compact ? "" : "widget-chip overflow-hidden rounded-[12px]"}`} style={wiggle}>
@@ -294,7 +291,7 @@ const DockEntry = memo(function DockEntry({
       className="dock-item relative shrink-0"
       initial={settled ? { opacity: 0, scale: 0.6 } : false}
       animate={{ opacity: 1, scale: 1 }}
-      exit={settled ? { opacity: 0, scale: 0.6, transition: { duration: 0.16 } } : undefined}
+      exit={settled && editing ? { opacity: 0, scale: 0.6, transition: { duration: 0.16 } } : undefined}
       transition={{ type: "spring", stiffness: 420, damping: 30 }}
     >
       <Magnify pos={pos} vertical={vertical} m={m} still={reduced || editing}>
@@ -330,34 +327,9 @@ function Separator({ vertical }: { vertical: boolean }) {
   );
 }
 
-const SITE = [
-  { label: "Scenes", href: "#scenes" },
-  { label: "Widgets", href: "#widgets" },
-  { label: "Pricing", href: "#pricing" },
-  { label: "FAQ", href: "#faq" },
-];
-
 /** Lifts a 40px control so its centre sits on the dock's centre line. */
 function centerLift(m: Metrics, h = 40) {
   return m.bar / 2 - h / 2 - m.pad;
-}
-
-function SiteGroup({ m }: { m: Metrics }) {
-  const { ink } = useScene();
-  // One height, one padding, one centre line for the lockup, the links and Edit.
-  const item = "inline-flex h-8 items-center rounded-[8px] px-2.5 leading-none transition-colors hover:bg-[var(--chip)]";
-  return (
-    <nav aria-label="Site" className="site-group flex h-10 shrink-0 items-center gap-0.5 self-end rounded-[12px] px-1" style={{ marginBottom: centerLift(m) }}>
-      <a href="#top" aria-label="Kaleo Dock, back to top" className={item}>
-        <FanLockup fontSize={14} tone={ink === "dark" ? "light" : "dark"} intro />
-      </a>
-      {SITE.map((s) => (
-        <a key={s.href} href={s.href} className={`${item} text-[13px] font-semibold text-[var(--ink)]`}>
-          {s.label}
-        </a>
-      ))}
-    </nav>
-  );
 }
 
 /** "+N": the items that don't fit, in a glass popover above the dock. */
@@ -416,50 +388,6 @@ function OverflowChip({ items, m, edge }: { items: DockItem[]; m: Metrics; edge:
         )}
       </AnimatePresence>
           </div>
-  );
-}
-
-function SiteMenu({ edge, m }: { edge: Edge; m: Metrics }) {
-  const [open, setOpen] = useState(false);
-  const { ink } = useScene();
-  const place =
-    edge === "bottom" ? "bottom-[calc(100%+12px)] left-1/2 -translate-x-1/2" : edge === "left" ? "left-[calc(100%+12px)] bottom-0" : "right-[calc(100%+12px)] bottom-0";
-  return (
-    <div className={`relative shrink-0 ${edge === "bottom" ? "self-end" : "self-center"}`} style={edge === "bottom" ? { marginBottom: centerLift(m) } : undefined}>
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-label="Site menu"
-        onClick={() => setOpen((o) => !o)}
-        className="site-group grid h-10 w-10 place-items-center rounded-[12px]"
-      >
-        <FanMark size={24} tone={ink === "dark" ? "light" : "dark"} intro />
-      </button>
-      <AnimatePresence>
-        {open && (
-          <motion.nav
-            aria-label="Site"
-            initial={{ opacity: 0, scale: 0.97 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.97 }}
-            transition={{ duration: 0.18 }}
-            className={`menu-sheet absolute w-[196px] rounded-[16px] p-1.5 ${place}`}
-          >
-            {SITE.map((s) => (
-              <a key={s.href} href={s.href} onClick={() => setOpen(false)} className="block rounded-[12px] px-3 py-2.5 text-[14px] font-semibold text-[var(--menu-ink)] hover:bg-[var(--menu-chip)]">
-                {s.label}
-              </a>
-            ))}
-            <BuyButton onOpened={() => setOpen(false)} theme="dark" className="mt-1 block rounded-[12px] bg-[var(--accent)] px-3 py-2.5 text-[14px] font-semibold text-[var(--accent-ink)]">
-              Buy for {LAUNCH_PRICE_TEXT}
-            </BuyButton>
-            <TrialButton onClick={() => setOpen(false)} className="mt-1 block rounded-[12px] px-3 py-2.5 text-[14px] font-semibold text-[var(--menu-ink)] hover:bg-[var(--menu-chip)]">
-              Download free trial
-            </TrialButton>
-          </motion.nav>
-        )}
-      </AnimatePresence>
-    </div>
   );
 }
 
@@ -573,8 +501,9 @@ export function Dock({ scrolled }: { scrolled: boolean }) {
 
   // Fit the items to the screen; the rest are counted in a "+N" chip.
   const wide = vp.w >= 1280;
-  // Padding, Start and Search, two separators, the site group or menu, Edit, and room for "+N".
-  const fixed = 16 + (vp.w >= 640 ? 2 * (m.icon + GAP) + 13 : 0) + 13 + (wide && !vertical ? 344 : 44) + (wide && !vertical ? 80 : 44) + m.icon + GAP;
+  // Padding, Start and Search, a separator, Edit, and room for "+N". The site's
+  // links live in the top nav, not in the dock.
+  const fixed = 16 + (vp.w >= 640 ? 2 * (m.icon + GAP) + 13 : 0) + 13 + (wide && !vertical ? 80 : 44) + m.icon + GAP;
   const room = vertical ? vp.h - 24 : vp.w - 24;
   const show = fit(items, room - fixed, m, vertical || vp.w < 640);
   const hidden = show.filter((s) => !s).length;
@@ -700,7 +629,6 @@ export function Dock({ scrolled }: { scrolled: boolean }) {
           {hidden > 0 && <OverflowChip items={items.filter((_, i) => !show[i])} m={m} edge={edge} />}
 
           <Separator vertical={vertical} />
-          {wide && !vertical ? <SiteGroup m={m} /> : <SiteMenu edge={edge} m={m} />}
           <EditButton editing={editing} wide={wide} vertical={vertical} m={m} />
         </motion.div>
         </motion.div>

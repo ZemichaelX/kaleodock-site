@@ -501,7 +501,7 @@ export const DESKTOP: Scene = {
   ],
   apps: ["chrome", "spotify", "vscode", "discord", "steam"],
   open: ["chrome"],
-  widgets: ["weather", "clock"],
+  widgets: ["weather", "clock", "nowplaying"],
   windows: [
     {
       id: "explorer",

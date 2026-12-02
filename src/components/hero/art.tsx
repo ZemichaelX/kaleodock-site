@@ -550,7 +550,9 @@ export function Painted({ paint, seed = 1, className = "", style, label }: { pai
       last = key;
       c.width = Math.round(w * scale);
       c.height = Math.round(h * scale);
-      const ctx = c.getContext("2d");
+      // A CPU-backed canvas: drawn once, it paints like an image instead of
+      // becoming its own compositing layer, which every scroll frame would pay for.
+      const ctx = c.getContext("2d", { willReadFrequently: true });
       if (!ctx) return;
       painter.current(ctx, c.width, c.height, rng(seed));
     };

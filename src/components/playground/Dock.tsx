@@ -548,6 +548,8 @@ export function Dock({ scrolled }: { scrolled: boolean }) {
   });
   if (target >= slot) nodes.push(<DropGap key="gap" size={gapSize} m={m} vertical={vertical} />);
 
+  const layoutKey = `${items.map((x) => x.id).join(",")}|${show.join("")}|${edge}|${setup.size}|${editing}|${scrolled}|${target}|${vp.w}`;
+
   const wrap =
     edge === "bottom"
       ? "inset-x-0 justify-center px-3"
@@ -582,6 +584,9 @@ export function Dock({ scrolled }: { scrolled: boolean }) {
         <motion.div
           ref={bar}
           layout={settled}
+          // Only measure for a layout animation when the dock's contents or shape
+          // change, not on every re-render (scroll start and stop, hover, glass on/off).
+          layoutDependency={layoutKey}
           transition={{ layout: reduced ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 30 } }}
           onMouseMove={(e) => pos.set(vertical ? e.clientY : e.clientX)}
           onMouseEnter={() => setHover(true)}

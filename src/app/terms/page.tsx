@@ -1,4 +1,4 @@
-import { AFTER_LAUNCH_TEXT, LAUNCH_PRICE_TEXT } from "@/lib/pricing";
+import { AFTER_LAUNCH_TEXT, LAUNCH_PRICE_TEXT, REGULAR_PRICE_TEXT } from "@/lib/pricing";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/PageShell";
@@ -40,7 +40,7 @@ export default function TermsPage() {
 
       <h2>What you get</h2>
       <ul>
-        <li>A lifetime license for Kaleo Dock, for a one-time payment of $6.99. Tax is included in the price you see at checkout.</li>
+        <li>A lifetime license for Kaleo Dock, for a one-time payment of the price shown at checkout (launch price {LAUNCH_PRICE_TEXT}; {REGULAR_PRICE_TEXT} after the launch period). Tax is included in the price you see at checkout.</li>
         <li>No subscription and no renewals.</li>
         <li>One license per purchase. Each license works on up to 3 PCs.</li>
         <li>All future updates, including new major versions.</li>

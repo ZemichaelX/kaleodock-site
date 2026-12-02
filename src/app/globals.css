@@ -1550,10 +1550,10 @@ html.lenis {
   .cat-full { color: var(--page-ink); }
 
   /* Coming soon: shown, dimmed, tagged, no action. */
+  /* Opacity only: a filter on dozens of tiles makes every scroll frame repaint them. */
   .cat-tile.is-soon .cat-body,
   .cat-feature.is-soon .cat-body {
-    opacity: 0.45;
-    filter: saturate(0.3);
+    opacity: 0.42;
   }
   .cat-tile.is-soon .cat-icon,
   .cat-feature.is-soon .cat-icon { color: var(--page-ink-3); }
@@ -1645,4 +1645,15 @@ html.lenis {
 .cat-feature:focus-visible,
 .cat-search input:focus-visible {
   outline: none;
+}
+
+/* Catalogue scroll cost: no hover churn while scrolling, and categories far off
+   screen skip rendering (their last size is remembered once they have been seen). */
+[data-catalog][data-scrolling] .cat-tile,
+[data-catalog][data-scrolling] .cat-feature {
+  pointer-events: none;
+}
+[data-catalog] section[data-category] {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
 }

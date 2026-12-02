@@ -202,6 +202,34 @@ export function useNow(): Date | null {
   return useSyncExternalStore(subscribeTick, nowSnapshot, () => null);
 }
 
+/**
+ * Whether the live readings inside this part of the page should update. A
+ * scope that is far off screen sets it to false, so its clocks stop
+ * re-rendering every second until it comes near again.
+ */
+export const LiveContext = createContext(true);
+const noSubscribe = () => () => {};
+
+let minuteCache: { key: number; d: Date | null } = { key: -1, d: null };
+function minuteSnapshot() {
+  const d = nowSnapshot();
+  const key = Math.floor(d.getTime() / 60000);
+  if (minuteCache.key !== key) minuteCache = { key, d };
+  return minuteCache.d;
+}
+
+/** The time, changing once a minute (for readings that show no seconds), only while its LiveContext is on. */
+export function useMinuteLive(): Date | null {
+  const live = useContext(LiveContext);
+  return useSyncExternalStore(live ? subscribeTick : noSubscribe, minuteSnapshot, () => null);
+}
+
+/** Like useNow, but only ticks while its LiveContext is on. */
+export function useNowLive(): Date | null {
+  const live = useContext(LiveContext);
+  return useSyncExternalStore(live ? subscribeTick : noSubscribe, nowSnapshot, () => null);
+}
+
 let msCache = { tick: -1, ms: 0 };
 function msSnapshot() {
   if (msCache.tick !== tick) msCache = { tick, ms: Date.now() };

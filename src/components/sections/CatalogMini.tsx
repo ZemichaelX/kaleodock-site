@@ -160,7 +160,7 @@ import {
 import type { ReactNode } from "react";
 import { useWeatherReading } from "@/components/hero/widgets";
 import { WeatherGlyph } from "@/components/widgets/WeatherGlyph";
-import { useNow } from "@/lib/state";
+import { useMinuteLive } from "@/lib/state";
 import { CITY, describe, temp, useTempUnit } from "@/lib/weather";
 
 /** s = small (1 x 1), m = medium (2 x 1) and featured, w = wide (2 x 2). */
@@ -459,7 +459,7 @@ function isoWeek(now: Date) {
 /* ---------- Live minis: the visitor's clock ---------- */
 
 function LiveClock({ z }: { z: MiniSize }) {
-  const now = useNow();
+  const now = useMinuteLive();
   const hm = now ? `${pad(now.getHours())}:${pad(now.getMinutes())}` : "00:00";
   if (z === "s") return <Value v={hm} s={now ? now.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) : " "} />;
   const d = now ?? FALLBACK_DAY;
@@ -480,7 +480,7 @@ function LiveClock({ z }: { z: MiniSize }) {
 }
 
 function LiveFace({ z }: { z: MiniSize }) {
-  const now = useNow();
+  const now = useMinuteLive();
   const d = now ?? FALLBACK_DAY;
   if (z === "s") return <Face h={d.getHours()} m={d.getMinutes()} d={56} />;
   return (
@@ -491,8 +491,22 @@ function LiveFace({ z }: { z: MiniSize }) {
   );
 }
 
+/** New York's hours and minutes, for placing the sun. */
+const nyTime = new Intl.DateTimeFormat("en-GB", { timeZone: CITY.tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+
+/** One Intl formatter per time zone, made once: creating them is costly. */
+const zoneFormats = new Map<string, Intl.DateTimeFormat>();
+function zoneFormat(tz: string) {
+  let f = zoneFormats.get(tz);
+  if (!f) {
+    f = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23", day: "numeric" });
+    zoneFormats.set(tz, f);
+  }
+  return f;
+}
+
 function zoneParts(now: Date, tz: string) {
-  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23", day: "numeric" }).formatToParts(now);
+  const parts = zoneFormat(tz).formatToParts(now);
   const get = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? 0);
   const h = get("hour");
   const m = get("minute");
@@ -508,7 +522,7 @@ function zoneParts(now: Date, tz: string) {
 }
 
 function Zones({ rows, z }: { rows: [string, string][]; z: MiniSize }) {
-  const now = useNow();
+  const now = useMinuteLive();
   const list = rows.map(([city, tz]) => ({ city, ...(now ? zoneParts(now, tz) : { h: 0, m: 0, off: " ", night: false }) }));
   const time = (r: { h: number; m: number }) => (now ? `${pad(r.h)}:${pad(r.m)}` : "--:--");
   if (z === "s")
@@ -551,7 +565,7 @@ function Zones({ rows, z }: { rows: [string, string][]; z: MiniSize }) {
 }
 
 function LiveDate({ z }: { z: MiniSize }) {
-  const now = useNow();
+  const now = useMinuteLive();
   const d = now ?? FALLBACK_DAY;
   const chip = (big: boolean) => (
     <span className={`flex shrink-0 flex-col overflow-hidden rounded-[8px] text-center ${SOFT} ${big ? "h-16 w-14" : "h-11 w-10"}`}>
@@ -580,7 +594,7 @@ function LiveDate({ z }: { z: MiniSize }) {
 }
 
 function WeekNo({ z }: { z: MiniSize }) {
-  const now = useNow() ?? FALLBACK_DAY;
+  const now = useMinuteLive() ?? FALLBACK_DAY;
   const week = isoWeek(now);
   if (z === "s") return <Value v={`Week ${week}`} s="of 52" />;
   const today = (now.getDay() + 6) % 7;
@@ -606,7 +620,7 @@ function monthCells(y: number, m: number) {
 }
 
 function Month({ z }: { z: MiniSize }) {
-  const now = useNow() ?? FALLBACK_DAY;
+  const now = useMinuteLive() ?? FALLBACK_DAY;
   if (z === "s")
     return (
       <span className="grid grid-cols-7 gap-[3px]">
@@ -654,7 +668,7 @@ const EVENTS: [string, string][] = [
 ];
 
 function Today({ z }: { z: MiniSize }) {
-  const now = useNow() ?? FALLBACK_DAY;
+  const now = useMinuteLive() ?? FALLBACK_DAY;
   if (z === "s") return <Value v={`${DAYS[now.getDay()]} ${now.getDate()}`} s="3 events" />;
   return (
     <span className="flex w-full items-start gap-4">
@@ -792,13 +806,13 @@ function Wind({ z }: { z: MiniSize }) {
 /** Sunrise and sunset from the New York reading, the sun placed by New York's time now. */
 function Sun({ z }: { z: MiniSize }) {
   const w = useWeatherReading();
-  const now = useNow();
+  const now = useMinuteLive();
   const rise = w?.data.sunrise.slice(11, 16) ?? "--:--";
   const set = w?.data.sunset.slice(11, 16) ?? "--:--";
   const mins = (s: string) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3, 5));
   let p = 0.58;
   if (w && now) {
-    const ny = new Intl.DateTimeFormat("en-GB", { timeZone: CITY.tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now);
+    const ny = nyTime.format(now);
     p = Math.min(1, Math.max(0, (mins(ny) - mins(rise)) / Math.max(1, mins(set) - mins(rise))));
   }
   // A point on the drawn curve (M2 28 Q50 -8 98 28) at p.

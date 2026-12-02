@@ -2,10 +2,11 @@
 
 import { ChevronDown16Regular, ChevronUp16Regular } from "@fluentui/react-icons";
 import { motion } from "framer-motion";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { hasMini } from "@/components/sections/CatalogMini";
 import { CatalogSearch, CategoryRail, CategoryTabs, type NavItem, type NavKey } from "@/components/sections/catalog/CatalogNav";
 import { CatalogTile, FeaturedCard } from "@/components/sections/catalog/CatalogTile";
+import { LiveScope } from "@/components/sections/catalog/LiveScope";
 import { scrollToY } from "@/lib/smoothScroll";
 import { useMedia, useScene } from "@/lib/state";
 import { CATALOG_CATEGORIES, CATALOG_LAUNCH, SHAPE_AREA, WIDGET_CATALOG, type CatalogWidget, type WidgetCategory } from "@/lib/widgetCatalog";
@@ -60,6 +61,31 @@ function held(ref: { current: number }) {
 
 const slug = (c: string) => `catalog-${c.toLowerCase()}`;
 
+/* The category in view, outside React state so only the navigation re-renders. */
+let activeNow: NavKey = "All";
+const activeListeners = new Set<() => void>();
+function setActiveNav(k: NavKey) {
+  if (k === activeNow) return;
+  activeNow = k;
+  activeListeners.forEach((fn) => fn());
+}
+function useActiveNav(): NavKey {
+  return useSyncExternalStore(
+    (cb) => {
+      activeListeners.add(cb);
+      return () => activeListeners.delete(cb);
+    },
+    () => activeNow,
+    () => "All" as NavKey,
+  );
+}
+function ActiveRail(props: { items: NavItem[]; onPick: (k: NavKey) => void }) {
+  return <CategoryRail {...props} active={useActiveNav()} />;
+}
+function ActiveTabs({ tabsRef, ...props }: { tabsRef: React.Ref<HTMLDivElement>; items: NavItem[]; onPick: (k: NavKey) => void; reduced: boolean }) {
+  return <CategoryTabs ref={tabsRef} {...props} active={useActiveNav()} />;
+}
+
 /**
  * The full catalogue under the bento, as a browser: a sticky category rail
  * (tabs on small screens), search, a featured row per category, then every
@@ -72,7 +98,9 @@ export function WidgetCatalog() {
   const words = useMemo(() => query.trim().toLowerCase().split(/\s+/).filter(Boolean), [query]);
   const searching = words.length > 0;
   const [expanded, setExpanded] = useState<ReadonlySet<WidgetCategory>>(new Set());
-  const [active, setActive] = useState<NavKey>("All");
+  // The category in view lives in a tiny store that only the rail and the tabs
+  // read: changing it while scrolling must not re-render every preview.
+
   const [cols, setCols] = useState<number | null>(null);
   const [open, setOpen] = useState<string | null>(null);
 
@@ -119,14 +147,32 @@ export function WidgetCatalog() {
         }
         if (held(hold)) return;
         const hit = els.find((el) => inBand.get(el));
-        if (hit) setActive(hit.dataset.category as WidgetCategory);
-        else if (firstBelow) setActive("All");
+        if (hit) setActiveNav(hit.dataset.category as WidgetCategory);
+        else if (firstBelow) setActiveNav("All");
       },
       { rootMargin: "-22% 0px -68% 0px" },
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, [groups]);
+
+  // While the page scrolls, the previews ignore the pointer: content sliding
+  // under a resting mouse would otherwise hover, lift and repaint tiles every frame.
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    let t = 0;
+    const on = () => {
+      if (!el.hasAttribute("data-scrolling")) el.setAttribute("data-scrolling", "");
+      window.clearTimeout(t);
+      t = window.setTimeout(() => el.removeAttribute("data-scrolling"), 160);
+    };
+    window.addEventListener("scroll", on, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", on);
+      window.clearTimeout(t);
+    };
+  }, []);
 
   // A tapped preview keeps its action open until a tap lands elsewhere.
   useEffect(() => {
@@ -149,7 +195,7 @@ export function WidgetCatalog() {
   );
 
   const pick = (k: NavKey) => {
-    setActive(k);
+    setActiveNav(k);
     holdRail(hold);
     jump(k === "All" ? content.current : sections.current.get(k));
   };
@@ -161,7 +207,7 @@ export function WidgetCatalog() {
     // Starting a search from far down the catalogue: bring the results into view.
     if (wasEmpty && v.trim() && content.current && content.current.getBoundingClientRect().top < 0) {
       holdRail(hold);
-      setActive("All");
+      setActiveNav("All");
       jump(content.current);
     }
   };
@@ -197,7 +243,7 @@ export function WidgetCatalog() {
           <aside className="cat-rail sticky top-6 flex max-h-[calc(100svh-48px)] flex-col gap-4 self-start">
             <CatalogSearch value={query} onChange={search} total={TOTAL} />
             <div className="min-h-0 overflow-y-auto pb-24" data-lenis-prevent>
-              <CategoryRail items={nav} active={active} onPick={pick} />
+              <ActiveRail items={nav} onPick={pick} />
             </div>
           </aside>
         )}
@@ -206,7 +252,7 @@ export function WidgetCatalog() {
           {!desktop && (
             <>
               <CatalogSearch value={query} onChange={search} total={TOTAL} />
-              <CategoryTabs ref={tabs} items={nav} active={active} onPick={pick} reduced={reduced} />
+              <ActiveTabs tabsRef={tabs} items={nav} onPick={pick} reduced={reduced} />
             </>
           )}
 
@@ -251,6 +297,7 @@ export function WidgetCatalog() {
                       else sections.current.delete(g.category);
                     }}
                   >
+                    <LiveScope>
                     <header className="mb-4 flex items-baseline gap-3">
                       <h4 id={`${slug(g.category)}-h`} className="font-display text-[20px] font-medium tracking-[-0.015em] text-[var(--page-ink)]">
                         {g.category}
@@ -316,6 +363,7 @@ export function WidgetCatalog() {
                         </button>
                       </div>
                     )}
+                    </LiveScope>
                   </section>
                 );
               })}

@@ -2,75 +2,188 @@
 
 import { ChevronDown16Regular, ChevronUp16Regular } from "@fluentui/react-icons";
 import { motion } from "framer-motion";
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { CatalogMini, hasMini } from "@/components/sections/CatalogMini";
-import { useScene } from "@/lib/state";
-import { CATALOG_LAUNCH, WIDGET_CATALOG, type WidgetCategory } from "@/lib/widgetCatalog";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { hasMini } from "@/components/sections/CatalogMini";
+import { CatalogSearch, CategoryRail, CategoryTabs, type NavItem, type NavKey } from "@/components/sections/catalog/CatalogNav";
+import { CatalogTile, FeaturedCard } from "@/components/sections/catalog/CatalogTile";
+import { scrollToY } from "@/lib/smoothScroll";
+import { useMedia, useScene } from "@/lib/state";
+import { CATALOG_CATEGORIES, CATALOG_LAUNCH, SHAPE_AREA, WIDGET_CATALOG, type CatalogWidget, type WidgetCategory } from "@/lib/widgetCatalog";
 
-
-/** Grouped by category, in catalogue order. */
-const GROUPS = (() => {
-  const out: { category: WidgetCategory; items: typeof WIDGET_CATALOG }[] = [];
-  for (const w of WIDGET_CATALOG) {
-    const g = out.find((x) => x.category === w.category);
-    if (g) g.items.push(w);
-    else out.push({ category: w.category, items: [w] });
-  }
-  return out;
-})();
 const TOTAL = WIDGET_CATALOG.length;
 
 // Every widget in the catalogue needs its own preview.
 const NO_PREVIEW = WIDGET_CATALOG.filter((w) => !hasMini(w.name)).map((w) => w.name);
 if (NO_PREVIEW.length) throw new Error(`Widget catalogue entries without a preview: ${NO_PREVIEW.join(", ")}`);
 
+const BY_CATEGORY = new Map<WidgetCategory, CatalogWidget[]>(CATALOG_CATEGORIES.map((c) => [c, WIDGET_CATALOG.filter((w) => w.category === c)]));
+
+/** Words in any order, each found in the name or the category. */
+function matches(w: CatalogWidget, words: string[]) {
+  const hay = `${w.name} ${w.category}`.toLowerCase();
+  return words.every((x) => hay.includes(x));
+}
+
 /**
- * The full catalogue under the bento: small tiles grouped by category. About
- * three rows show at first, fading out above "Show more"; each click reveals
- * the next batch, and at the end the button becomes "Show less".
+ * The columns the masonry has at a width. Mirrors the grid's own maths so
+ * "about two rows" can be counted before render.
+ */
+function columnsFor(width: number) {
+  const narrow = width < 600;
+  const min = narrow ? 132 : 150;
+  const gap = narrow ? 10 : 12;
+  return Math.max(2, Math.floor((width + gap) / (min + gap)));
+}
+
+/** The widgets shown before "Show more": about two rows' worth of cells, in order, skipping any that would overflow. */
+function firstRows(items: CatalogWidget[], cols: number) {
+  let left = cols * 2;
+  const out: CatalogWidget[] = [];
+  for (const w of items) {
+    const a = SHAPE_AREA[w.shape];
+    if (a <= left) {
+      out.push(w);
+      left -= a;
+    }
+    if (left <= 0) break;
+  }
+  return out;
+}
+
+/** While a click scrolls the page, the rail keeps the clicked category instead of following the scroll. */
+function holdRail(ref: { current: number }) {
+  ref.current = performance.now() + 1200;
+}
+function held(ref: { current: number }) {
+  return performance.now() < ref.current;
+}
+
+const slug = (c: string) => `catalog-${c.toLowerCase()}`;
+
+/**
+ * The full catalogue under the bento, as a browser: a sticky category rail
+ * (tabs on small screens), search, a featured row per category, then every
+ * widget at its real shape in a dense masonry with "Show more" per category.
  */
 export function WidgetCatalog() {
   const { reduced } = useScene();
-  const grid = useRef<HTMLDivElement>(null);
-  const top = useRef<HTMLDivElement>(null);
-  const [cols, setCols] = useState(6);
-  const [batches, setBatches] = useState(1);
+  const desktop = useMedia("(min-width: 1024px)", true);
+  const [query, setQuery] = useState("");
+  const words = useMemo(() => query.trim().toLowerCase().split(/\s+/).filter(Boolean), [query]);
+  const searching = words.length > 0;
+  const [expanded, setExpanded] = useState<ReadonlySet<WidgetCategory>>(new Set());
+  const [active, setActive] = useState<NavKey>("All");
+  const [cols, setCols] = useState<number | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
 
-  // Three rows per batch, whatever the column count.
+  const root = useRef<HTMLDivElement>(null);
+  const content = useRef<HTMLDivElement>(null);
+  const tabs = useRef<HTMLDivElement>(null);
+  const sections = useRef(new Map<WidgetCategory, HTMLElement>());
+  const hold = useRef(0);
+
+  // Column count from the content width. Resize only; never on scroll.
   useLayoutEffect(() => {
-    const el = grid.current;
+    const el = content.current;
     if (!el) return;
-    const measure = () => {
-      const n = getComputedStyle(el).gridTemplateColumns.split(" ").filter(Boolean).length;
-      if (n) setCols(n);
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
+    const ro = new ResizeObserver(([e]) => setCols(columnsFor(e.contentRect.width)));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  const n = cols ?? 6;
 
-  const batch = cols * 3;
-  const shown = Math.min(TOTAL, batch * batches);
-  const more = shown < TOTAL;
+  const groups = useMemo(
+    () =>
+      CATALOG_CATEGORIES.map((category) => {
+        const all = BY_CATEGORY.get(category) ?? [];
+        const items = searching ? all.filter((w) => matches(w, words)) : all;
+        return { category, all, items };
+      }),
+    [searching, words],
+  );
+  const found = groups.reduce((s, g) => s + g.items.length, 0);
 
-  // Cut the groups at `shown` tiles, keeping each tile's index for the fade-in.
-  const visible = useMemo(() => {
-    let left = shown;
-    let i = 0;
-    const out: { category: WidgetCategory; items: { w: (typeof WIDGET_CATALOG)[number]; i: number }[] }[] = [];
-    for (const g of GROUPS) {
-      if (left <= 0) break;
-      const items = g.items.slice(0, left).map((w) => ({ w, i: i++ }));
-      i += g.items.length - items.length;
-      left -= items.length;
-      out.push({ category: g.category, items });
+  const nav: NavItem[] = useMemo(() => [{ key: "All", count: searching ? found : TOTAL }, ...groups.map((g) => ({ key: g.category, count: g.items.length }))], [groups, found, searching]);
+
+  // The rail follows the category in a band near the top of the viewport.
+  useEffect(() => {
+    const els = CATALOG_CATEGORIES.map((c) => sections.current.get(c)).filter((x): x is HTMLElement => !!x && x.isConnected);
+    if (!els.length) return;
+    const inBand = new Map<Element, boolean>();
+    let firstBelow = false;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          inBand.set(e.target, e.isIntersecting);
+          if (e.target === els[0]) firstBelow = !e.isIntersecting && !!e.rootBounds && e.boundingClientRect.top > e.rootBounds.bottom;
+        }
+        if (held(hold)) return;
+        const hit = els.find((el) => inBand.get(el));
+        if (hit) setActive(hit.dataset.category as WidgetCategory);
+        else if (firstBelow) setActive("All");
+      },
+      { rootMargin: "-22% 0px -68% 0px" },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [groups]);
+
+  // A tapped preview keeps its action open until a tap lands elsewhere.
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: PointerEvent) => {
+      if (!(e.target as Element | null)?.closest?.(".cat-tile")) setOpen(null);
+    };
+    window.addEventListener("pointerdown", close);
+    return () => window.removeEventListener("pointerdown", close);
+  }, [open]);
+
+  const offset = useCallback(() => (desktop ? 24 : (tabs.current?.offsetHeight ?? 52) + 12), [desktop]);
+
+  const jump = useCallback(
+    (el: Element | null | undefined) => {
+      if (!el) return;
+      scrollToY(el.getBoundingClientRect().top + window.scrollY - offset());
+    },
+    [offset],
+  );
+
+  const pick = (k: NavKey) => {
+    setActive(k);
+    holdRail(hold);
+    jump(k === "All" ? content.current : sections.current.get(k));
+  };
+
+  const search = (v: string) => {
+    const wasEmpty = !query.trim();
+    setQuery(v);
+    setOpen(null);
+    // Starting a search from far down the catalogue: bring the results into view.
+    if (wasEmpty && v.trim() && content.current && content.current.getBoundingClientRect().top < 0) {
+      holdRail(hold);
+      setActive("All");
+      jump(content.current);
     }
-    return out;
-  }, [shown]);
+  };
+
+  const toggle = (c: WidgetCategory) => {
+    const was = expanded.has(c);
+    setExpanded((s) => {
+      const next = new Set(s);
+      if (was) next.delete(c);
+      else next.add(c);
+      return next;
+    });
+    // Collapsing from below: go back to the category's top.
+    const el = sections.current.get(c);
+    if (was && el && el.getBoundingClientRect().top < 0) {
+      holdRail(hold);
+      jump(el);
+    }
+  };
 
   return (
-    <div ref={top} className="mt-14">
+    <div ref={root} className="mt-14" style={cols ? ({ "--cat-cols": cols } as CSSProperties) : undefined} data-catalog>
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <h3 className="font-display text-[22px] font-medium tracking-[-0.015em] text-[var(--page-ink)] md:text-[26px]">The full catalogue</h3>
         <p className="text-[13px] text-[var(--page-ink-3)] tabular-nums">
@@ -78,62 +191,137 @@ export function WidgetCatalog() {
         </p>
       </div>
 
-      <div className="relative mt-5">
-        <div className="space-y-6">
-          {visible.map((g, gi) => (
-            <section key={g.category} aria-label={g.category}>
-              <h4 className="mb-2.5 flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[var(--page-ink-3)]">
-                {g.category}
-                <span className="h-px flex-1 bg-[var(--page-line)]" />
-              </h4>
-              <div ref={gi === 0 ? grid : undefined} className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2.5">
-                {g.items.map(({ w, i }) => (
-                  <motion.div
-                    key={w.name}
-                    className={`catalog-tile flex min-w-0 flex-col gap-2 rounded-[12px] p-1.5 pb-2.5 ${w.launch ? "" : "is-soon"}`}
-                    initial={reduced || i < batch ? false : { opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.35, delay: reduced ? 0 : Math.min(0.4, (i % batch) * 0.012) }}
-                  >
-                    <CatalogMini name={w.name} />
-                    <span className="flex min-w-0 flex-col items-start gap-1 px-1.5">
-                      <span className="line-clamp-2 text-[13px] font-medium leading-[16px] text-[var(--page-ink)]">{w.name}</span>
-                      {!w.launch && <span className="catalog-soon rounded-[6px] px-1.5 py-0.5 text-[10.5px] font-semibold leading-[13px]">Coming soon</span>}
-                    </span>
-                  </motion.div>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
-        {/* Fade into the button while there's more. */}
-        {more && <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-[var(--page)]" aria-hidden />}
-      </div>
+      <div className="mt-6 lg:grid lg:grid-cols-[216px_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[232px_minmax(0,1fr)] xl:gap-12">
+        {/* Desktop rail. */}
+        {desktop && (
+          <aside className="cat-rail sticky top-6 flex max-h-[calc(100svh-48px)] flex-col gap-4 self-start">
+            <CatalogSearch value={query} onChange={search} total={TOTAL} />
+            <div className="min-h-0 overflow-y-auto pb-24" data-lenis-prevent>
+              <CategoryRail items={nav} active={active} onPick={pick} />
+            </div>
+          </aside>
+        )}
 
-      <div className="mt-4 flex justify-center">
-        <button
-          type="button"
-          onClick={() => {
-            if (more) setBatches((b) => b + 1);
-            else {
-              setBatches(1);
-              top.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
-            }
-          }}
-          aria-expanded={!more}
-          className="btn-page-ghost flex h-10 items-center gap-1.5 rounded-[12px] px-4 text-[13.5px] font-semibold"
-        >
-          {more ? (
+        <div className="min-w-0">
+          {!desktop && (
             <>
-              Show more <span className="font-normal text-[var(--page-ink-3)] tabular-nums">({TOTAL - shown})</span>
-              <ChevronDown16Regular />
-            </>
-          ) : (
-            <>
-              Show less <ChevronUp16Regular />
+              <CatalogSearch value={query} onChange={search} total={TOTAL} />
+              <CategoryTabs ref={tabs} items={nav} active={active} onPick={pick} reduced={reduced} />
             </>
           )}
-        </button>
+
+          <div ref={content} id="catalog-results" className="cat-browser scroll-mt-6 pt-2 lg:pt-0">
+            <p className="sr-only" aria-live="polite">
+              {searching ? (found ? `${found} widget${found === 1 ? "" : "s"} match ${query.trim()}` : `No widgets match ${query.trim()}`) : ""}
+            </p>
+            {searching && found > 0 && (
+              <p className="mb-5 text-[13px] text-[var(--page-ink-2)]">
+                <span className="font-semibold text-[var(--page-ink)] tabular-nums">{found}</span> {found === 1 ? "widget matches" : "widgets match"} &ldquo;{query.trim()}&rdquo;
+              </p>
+            )}
+            {searching && found === 0 && (
+              <div className="cat-empty flex flex-col items-start gap-3 rounded-[16px] px-6 py-10 md:px-8">
+                <p className="font-display text-[20px] font-medium tracking-[-0.015em] text-[var(--page-ink)]">No widgets match &ldquo;{query.trim()}&rdquo;</p>
+                <p className="max-w-[52ch] text-[13.5px] leading-[20px] text-[var(--page-ink-2)]">Try a shorter word, or a category like Weather, Music or Gaming.</p>
+                <button type="button" onClick={() => search("")} className="btn-page-ghost mt-1 flex h-10 items-center rounded-[12px] px-4 text-[13.5px] font-semibold">
+                  Clear search
+                </button>
+              </div>
+            )}
+
+            <div className="flex flex-col gap-12 md:gap-14">
+              {groups.map((g) => {
+                if (!g.items.length) return null;
+                const featured = searching ? [] : g.items.filter((w) => w.featured);
+                const rest = searching ? g.items : g.items.filter((w) => !w.featured);
+                const isOpen = searching || expanded.has(g.category);
+                const first = firstRows(rest, n);
+                const shown = isOpen ? rest : first;
+                const firstSet = new Set(first);
+                const hidden = rest.length - first.length;
+                const launch = g.all.filter((w) => w.launch).length;
+                return (
+                  <section
+                    key={g.category}
+                    id={slug(g.category)}
+                    data-category={g.category}
+                    aria-labelledby={`${slug(g.category)}-h`}
+                    ref={(el) => {
+                      if (el) sections.current.set(g.category, el);
+                      else sections.current.delete(g.category);
+                    }}
+                  >
+                    <header className="mb-4 flex items-baseline gap-3">
+                      <h4 id={`${slug(g.category)}-h`} className="font-display text-[20px] font-medium tracking-[-0.015em] text-[var(--page-ink)]">
+                        {g.category}
+                      </h4>
+                      <span className="text-[12.5px] text-[var(--page-ink-3)] tabular-nums">
+                        {searching ? `${g.items.length} of ${g.all.length}` : launch === g.all.length ? `${g.all.length} widgets` : launch ? `${g.all.length} widgets, ${launch} at launch` : `${g.all.length} widgets, all coming soon`}
+                      </span>
+                      <span className="h-px flex-1 self-center bg-[var(--page-line)]" aria-hidden />
+                    </header>
+
+                    {featured.length > 0 && (
+                      <div className="mb-3">
+                        <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--page-ink-3)]">Featured</p>
+                        <div
+                          className="cat-features -mx-4 -my-2 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain scroll-px-4 px-4 py-2 md:-mx-[max(24px,4vw)] md:scroll-px-[max(24px,4vw)] md:px-[max(24px,4vw)] lg:mx-0 lg:my-0 lg:grid lg:overflow-visible lg:px-0 lg:py-0"
+                          style={{ "--feat": featured.length } as CSSProperties}
+                        >
+                          {featured.map((w) => (
+                            <FeaturedCard key={w.name} w={w} />
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {shown.length > 0 && (
+                      <div className="cat-grid">
+                        {shown.map((w, i) => {
+                          const fresh = isOpen && !searching && !firstSet.has(w);
+                          return (
+                            <motion.div
+                              key={w.name}
+                              className={`cat-cell cat-${w.shape}`}
+                              initial={fresh && !reduced ? { opacity: 0, y: 8 } : false}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ duration: 0.32, delay: fresh ? Math.min(0.3, (i - first.length) * 0.025) : 0, ease: [0.2, 0.8, 0.2, 1] }}
+                            >
+                              <CatalogTile w={w} open={open === w.name} onOpen={() => setOpen(w.name)} />
+                            </motion.div>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {!searching && hidden > 0 && (
+                      <div className="mt-4 flex justify-center">
+                        <button
+                          type="button"
+                          onClick={() => toggle(g.category)}
+                          aria-expanded={isOpen}
+                          aria-controls={slug(g.category)}
+                          className="btn-page-ghost flex h-10 items-center gap-1.5 rounded-[12px] px-4 text-[13.5px] font-semibold"
+                        >
+                          {isOpen ? (
+                            <>
+                              Show less <ChevronUp16Regular aria-hidden />
+                            </>
+                          ) : (
+                            <>
+                              Show {hidden} more <span className="sr-only">{g.category} widgets</span>
+                              <ChevronDown16Regular aria-hidden />
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    )}
+                  </section>
+                );
+              })}
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

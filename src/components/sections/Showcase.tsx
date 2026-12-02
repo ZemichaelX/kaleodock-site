@@ -47,7 +47,7 @@ export function ShowcaseSection({ wallpapers = {} }: { wallpapers?: Partial<Reco
         setNear(e.isIntersecting);
         if (e.isIntersecting) startTransition(() => setMounted(true));
       },
-      { rootMargin: "100% 0px 100% 0px" },
+      { rootMargin: "50% 0px 50% 0px" },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -94,7 +94,7 @@ export function ShowcaseSection({ wallpapers = {} }: { wallpapers?: Partial<Reco
         className="relative mx-auto aspect-[16/10] w-full max-w-[1240px] overflow-hidden rounded-[16px] shadow-[0_30px_70px_-34px_rgb(0_0_0/0.55)]"
         style={{ background: WALL_FALLBACK.day }}
       >
-        <div className="absolute left-0 top-0 origin-top-left" style={{ width: VW, height: VH, transform: `scale(${scale})`, visibility: scale ? "visible" : "hidden" }} inert aria-hidden>
+        <div className="absolute left-0 top-0 origin-top-left [content-visibility:auto]" style={{ width: VW, height: VH, transform: `scale(${scale})`, visibility: scale ? "visible" : "hidden" }} inert aria-hidden>
           <Activity mode={near ? "visible" : "hidden"}>{mounted && <Desk step={s} stepIndex={shown} reduced={reduced} photos={wallpapers} />}</Activity>
         </div>
         {/* A fixed strip over the desk's dock, so the site's own dock steps aside for it. */}

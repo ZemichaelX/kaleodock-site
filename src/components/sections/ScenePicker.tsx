@@ -100,7 +100,7 @@ function ScenePreview() {
   const { scene } = useScene();
   const s = scene.id === "desktop" ? SCENES[0] : scene;
   return (
-    <div className="relative aspect-[16/11] overflow-hidden rounded-[16px] shadow-[0_18px_40px_-20px_rgb(0_0_0/0.5)]">
+    <div data-has-dock className="relative aspect-[16/11] overflow-hidden rounded-[16px] shadow-[0_18px_40px_-20px_rgb(0_0_0/0.5)]">
       <AnimatePresence initial={false}>
         <motion.div
           key={s.id}
@@ -122,6 +122,8 @@ function ScenePreview() {
           </div>
         </motion.div>
       </AnimatePresence>
+      {/* A stable strip over the preview's dock, so the site dock steps aside for it. */}
+      <div data-own-dock className="pointer-events-none absolute inset-x-0 bottom-0 h-14" aria-hidden />
     </div>
   );
 }

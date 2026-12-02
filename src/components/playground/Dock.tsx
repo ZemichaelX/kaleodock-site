@@ -2,7 +2,7 @@
 
 import { Checkmark16Regular, Edit16Regular, Search24Regular, Subtract12Filled } from "@fluentui/react-icons";
 import { AnimatePresence, motion, useAnimationControls, useMotionValue, useSpring, useTransform, type MotionValue } from "framer-motion";
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 import { BuyButton, TrialButton } from "@/components/BuyButton";
 import { usePageStill, useRefraction } from "@/components/glass/refraction";
 import { engine } from "@/lib/glass/engine";
@@ -38,6 +38,46 @@ function useViewport() {
 
 /* ---------- One dock item ---------- */
 
+/**
+ * Entries only re-render when their own props change, not every time the dock
+ * does (on scroll start and stop, hover, refraction on and off). A re-render of
+ * a layout-animated item makes Framer Motion measure it, which forces layout.
+ */
+type EntryProps = {
+  item: DockItem;
+  index: number;
+  count: number;
+  m: Metrics;
+  edge: Edge;
+  pos: MotionValue<number>;
+  editing: boolean;
+  touch: boolean;
+  /** Phones: widgets as square tiles so more of the dock fits. */
+  compact: boolean;
+  open: boolean;
+  sceneId: Parameters<typeof dock.remove>[0];
+  /** False for the first moments after load, while the saved setup and the real viewport settle: no layout or exit animations, so nothing slides over its neighbour. */
+  settled: boolean;
+};
+
+function sameEntry(a: EntryProps, b: EntryProps) {
+  return (
+    a.item.k === b.item.k &&
+    a.item.id === b.item.id &&
+    a.index === b.index &&
+    a.count === b.count &&
+    a.m === b.m &&
+    a.edge === b.edge &&
+    a.pos === b.pos &&
+    a.editing === b.editing &&
+    a.touch === b.touch &&
+    a.compact === b.compact &&
+    a.open === b.open &&
+    a.sceneId === b.sceneId &&
+    a.settled === b.settled
+  );
+}
+
 function Magnify({
   pos,
   vertical,
@@ -52,10 +92,20 @@ function Magnify({
   children: (scale: MotionValue<number>) => ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  // The icon's resting centre, measured once when the pointer enters the dock
+  // (not on every render or scroll), and forgotten when it leaves.
+  const center = useRef<number | null>(null);
   const dist = useTransform(pos, (p) => {
-    const b = ref.current?.getBoundingClientRect();
-    if (!b || !Number.isFinite(p)) return 999;
-    return p - (vertical ? b.top + b.height / 2 : b.left + b.width / 2);
+    if (!Number.isFinite(p)) {
+      center.current = null;
+      return 999;
+    }
+    if (center.current === null) {
+      const b = ref.current?.getBoundingClientRect();
+      if (!b) return 999;
+      center.current = vertical ? b.top + b.height / 2 : b.left + b.width / 2;
+    }
+    return p - center.current;
   });
   const target = useTransform(dist, [-150, 0, 150], [m.icon, still ? m.icon : m.max, m.icon]);
   const size = useSpring(target, { mass: 0.1, stiffness: 190, damping: 15 });
@@ -97,7 +147,7 @@ function AppGlyph({ item, box, scale, edge }: { item: Extract<DockItem, { k: "ap
   );
 }
 
-function DockEntry({
+const DockEntry = memo(function DockEntry({
   item,
   index,
   count,
@@ -110,22 +160,7 @@ function DockEntry({
   open,
   sceneId,
   settled,
-}: {
-  item: DockItem;
-  index: number;
-  count: number;
-  m: Metrics;
-  edge: Edge;
-  pos: MotionValue<number>;
-  editing: boolean;
-  touch: boolean;
-  /** Phones: widgets as square tiles so more of the dock fits. */
-  compact: boolean;
-  open: boolean;
-  sceneId: Parameters<typeof dock.remove>[0];
-  /** False for the first moments after load, while the saved setup and the real viewport settle: no layout or exit animations, so nothing slides over its neighbour. */
-  settled: boolean;
-}) {
+}: EntryProps) {
   const { reduced } = useScene();
   const ref = useRef<HTMLDivElement>(null);
   const controls = useAnimationControls();
@@ -281,7 +316,7 @@ function DockEntry({
       </Magnify>
     </motion.div>
   );
-}
+}, sameEntry);
 
 /* ---------- Fixed parts ---------- */
 
@@ -440,6 +475,17 @@ export function Dock({ scrolled }: { scrolled: boolean }) {
     zones.dock = bar.current;
     zones.vertical = vertical;
   });
+  // Tell the page how much room the dock takes at the bottom, so the footer can clear it.
+  useEffect(() => {
+    const el = bar.current;
+    if (!el || edge !== "bottom") return;
+    const ro = new ResizeObserver(([e]) => {
+      const h = e.borderBoxSize?.[0]?.blockSize ?? e.contentRect.height;
+      document.documentElement.style.setProperty("--site-dock-space", `${Math.ceil(h + 12 + 24)}px`);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [edge]);
 
   const layout = layoutOf(setup, scene.id);
   const items = layout.items;

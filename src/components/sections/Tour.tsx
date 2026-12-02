@@ -168,9 +168,9 @@ function Frame({ step }: { step: Step }) {
 
       {/* Island */}
       <div className="absolute inset-x-0 top-[5%] flex justify-center">
-        <motion.div layout className={`demo-glass ${glass} flex h-10 items-center overflow-hidden px-3 text-[13px]`} style={{ borderRadius: 16 }} transition={{ type: "spring", stiffness: 260, damping: 26 }}>
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span key={step.island} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.3 }}>
+        <motion.div layout className={`demo-glass ${glass} grid h-10 items-center overflow-hidden px-3 text-[13px]`} style={{ borderRadius: 16 }} transition={{ type: "spring", stiffness: 260, damping: 26 }}>
+          <AnimatePresence initial={false}>
+            <motion.span key={step.island} className="[grid-area:1/1]" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.3 }}>
               <IslandLive scene={step.island} compact />
             </motion.span>
           </AnimatePresence>

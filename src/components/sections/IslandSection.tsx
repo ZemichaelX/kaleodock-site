@@ -225,16 +225,17 @@ export function IslandSection() {
           <div className="absolute inset-x-0 top-[12%] flex justify-center px-3">
             <div className="origin-top scale-[1.15] sm:scale-[1.45] lg:scale-[1.6]">
               <motion.div
-                className="demo-glass is-clear flex items-center overflow-hidden px-3.5 text-[13px]"
+                className="demo-glass is-clear grid items-center overflow-hidden px-3.5 text-[13px]"
                 initial={false}
                 animate={{ width: s.w, height: s.h }}
                 transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 26 }}
                 style={{ borderRadius: 16, maxWidth: "calc(100vw - 48px)" }}
               >
-                <AnimatePresence mode="popLayout" initial={false}>
+                {/* Old and new content share one grid cell, so the swap needs no measuring. */}
+                <AnimatePresence initial={false}>
                   <motion.span
                     key={s.id}
-                    className="flex w-full"
+                    className="flex w-full [grid-area:1/1]"
                     initial={{ opacity: 0, y: 6, filter: "blur(3px)" }}
                     animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                     exit={{ opacity: 0, y: -6, filter: "blur(3px)" }}

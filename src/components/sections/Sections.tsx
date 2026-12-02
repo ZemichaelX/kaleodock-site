@@ -1,5 +1,6 @@
 "use client";
 
+import { AFTER_LAUNCH_TEXT, LAUNCH_PRICE_TEXT, REGULAR_PRICE_TEXT } from "@/lib/pricing";
 import { Checkmark12Filled } from "@fluentui/react-icons";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
@@ -45,10 +46,13 @@ export function PricingSection() {
       />
       <div className="pricing-panel grid gap-10 rounded-[16px] p-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:p-10">
         <div className="flex flex-col">
-          <p className="flex items-baseline gap-3">
-            <span className="font-display text-[72px] font-medium leading-none tracking-[-0.03em] text-[var(--page-ink)] tabular-nums md:text-[96px]">$6.99</span>
+          <span className="launch-tag w-fit rounded-[8px] px-2.5 py-1 text-[12px] font-semibold uppercase tracking-[0.08em]">Launch price</span>
+          <p className="mt-3 flex items-baseline gap-3">
+            <span className="font-display text-[72px] font-medium leading-none tracking-[-0.03em] text-[var(--page-ink)] tabular-nums md:text-[96px]">{LAUNCH_PRICE_TEXT}</span>
             <span className="text-[15px] text-[var(--page-ink-2)]">one time, tax included</span>
           </p>
+          {/* The regular price, never struck through: it has not been charged yet. */}
+          <p className="mt-2 text-[14px] text-[var(--page-ink-3)] tabular-nums">{AFTER_LAUNCH_TEXT}</p>
           <div className="mt-8 flex flex-wrap items-center gap-2">
             <BuyButton
               theme={scene.ink === "dark" ? "light" : "dark"}
@@ -91,7 +95,7 @@ const GROUPS: { title: string; items: QA[] }[] = [
     title: "Buying",
     items: [
       { q: "Is there a free trial?", a: "Yes. Every feature is free for 7 days from the day you install. When the trial ends, buy a license or activate one you already have." },
-      { q: "What does it cost?", a: "$6.99, once, tax included. No subscription and no renewals." },
+      { q: "What does it cost?", a: `${LAUNCH_PRICE_TEXT} at launch, once, tax included. After launch the price is ${REGULAR_PRICE_TEXT}. No subscription and no renewals.` },
       { q: "How many PCs can I use it on?", a: "One license works on up to 3 PCs." },
       { q: "Do I get updates?", a: "Yes. A license includes all future updates, major versions too." },
       { q: "Can I get a refund?", a: "Yes. Ask within 14 days of buying and you get a full refund, no reason needed. After that, requests are looked at case by case." },

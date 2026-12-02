@@ -1,3 +1,4 @@
+import { LAUNCH_PRICE_TEXT } from "@/lib/pricing";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { FanLockup } from "@/components/brand/Fan";
@@ -53,7 +54,7 @@ function PageDock() {
           </Link>
         ))}
         <span className="mx-1 h-6 w-px shrink-0 bg-[var(--ink-4)]" aria-hidden />
-        <BuyButton className="btn-primary inline-flex h-10 shrink-0 items-center rounded-[12px] px-3.5 text-[13px] font-semibold">Buy $6.99</BuyButton>
+        <BuyButton className="btn-primary inline-flex h-10 shrink-0 items-center rounded-[12px] px-3.5 text-[13px] font-semibold">Buy {LAUNCH_PRICE_TEXT}</BuyButton>
       </div>
     </nav>
   );

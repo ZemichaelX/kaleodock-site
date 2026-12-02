@@ -1,5 +1,6 @@
 "use client";
 
+import { LAUNCH_PRICE_TEXT } from "@/lib/pricing";
 import { Checkmark16Regular, Edit16Regular, Search24Regular, Subtract12Filled } from "@fluentui/react-icons";
 import { AnimatePresence, animate, motion, useAnimationControls, useMotionValue, useSpring, useTransform, type MotionValue } from "framer-motion";
 import { memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
@@ -450,7 +451,7 @@ function SiteMenu({ edge, m }: { edge: Edge; m: Metrics }) {
               </a>
             ))}
             <BuyButton onOpened={() => setOpen(false)} theme="dark" className="mt-1 block rounded-[12px] bg-[var(--accent)] px-3 py-2.5 text-[14px] font-semibold text-[var(--accent-ink)]">
-              Buy for $6.99
+              Buy for {LAUNCH_PRICE_TEXT}
             </BuyButton>
             <TrialButton onClick={() => setOpen(false)} className="mt-1 block rounded-[12px] px-3 py-2.5 text-[14px] font-semibold text-[var(--menu-ink)] hover:bg-[var(--menu-chip)]">
               Download free trial

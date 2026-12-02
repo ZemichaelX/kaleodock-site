@@ -1,3 +1,4 @@
+import { LAUNCH_PRICE_TEXT } from "@/lib/pricing";
 import type { Metadata, Viewport } from "next";
 import { Funnel_Display, Funnel_Sans } from "next/font/google";
 import "./globals.css";
@@ -29,7 +30,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(site),
   title: "Kaleo Dock: Windows finally feels like yours",
   description:
-    `Kaleo Dock replaces the Windows taskbar with a dock, a live Island and ${SCENE_COUNT_WORD} Scenes. Windows 10 and 11. $6.99 once, 14-day refund.`,
+    `Kaleo Dock replaces the Windows taskbar with a dock, a live Island and ${SCENE_COUNT_WORD} Scenes. Windows 10 and 11. ${LAUNCH_PRICE_TEXT} once at launch, 14-day refund.`,
 };
 
 export const viewport: Viewport = {

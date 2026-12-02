@@ -1658,3 +1658,10 @@ html.lenis {
   content-visibility: auto;
   contain-intrinsic-size: auto 760px;
 }
+
+/* "Launch price" tag on the pricing card. */
+.launch-tag {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
+}

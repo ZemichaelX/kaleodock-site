@@ -1,5 +1,6 @@
 "use client";
 
+import { PriceChip } from "@/components/PriceChip";
 import { AnimatePresence, motion } from "framer-motion";
 import { CalendarLtr16Regular, WeatherMoon24Filled, Branch16Regular } from "@fluentui/react-icons";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -347,7 +348,7 @@ export function Island({
                 className="btn-primary inline-flex h-11 items-center md:h-10 min-[100rem]:h-11 gap-2.5 rounded-[12px] pl-5 pr-2 text-[14.5px] font-semibold"
               >
                 Buy Kaleo Dock
-                <span className="rounded-[8px] bg-[var(--accent-ink)]/15 px-2 py-1 text-[13px] tabular-nums">$6.99</span>
+                <PriceChip className="bg-[var(--accent-ink)]/15" />
               </BuyButton>
               <TrialButton className="btn-ghost inline-flex h-11 items-center md:h-10 min-[100rem]:h-11 rounded-[12px] px-4 text-[14.5px] font-semibold">
                 Download free trial

@@ -168,9 +168,9 @@ function Frame({ step }: { step: Step }) {
 
       {/* Island */}
       <div className="absolute inset-x-0 top-[5%] flex justify-center">
-        <motion.div layout className={`demo-glass ${glass} flex h-10 items-center overflow-hidden px-3 text-[13px]`} style={{ borderRadius: 16 }} transition={{ type: "spring", stiffness: 260, damping: 26 }}>
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span key={step.island} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.3 }}>
+        <motion.div layout layoutDependency={step.island} className={`demo-glass ${glass} grid h-10 items-center overflow-hidden px-3 text-[13px]`} style={{ borderRadius: 16 }} transition={{ type: "spring", stiffness: 260, damping: 26 }}>
+          <AnimatePresence initial={false}>
+            <motion.span key={step.island} className="[grid-area:1/1]" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.3 }}>
               <IslandLive scene={step.island} compact />
             </motion.span>
           </AnimatePresence>
@@ -243,7 +243,7 @@ function Frame({ step }: { step: Step }) {
 
       {/* Dock */}
       <div className="absolute inset-x-0 bottom-[4%] z-10 flex justify-center">
-        <motion.div data-own-dock layout className={`demo-glass ${glass} flex items-end gap-1.5 px-2.5 py-2`} style={{ borderRadius: 16 }}>
+        <motion.div data-own-dock layout layoutDependency={step.flown} className={`demo-glass ${glass} flex items-end gap-1.5 px-2.5 py-2`} style={{ borderRadius: 16 }}>
           {apps.map((a, i) => {
             const d = step.hover < 0 ? 9 : Math.abs(i - step.hover);
             const scale = d === 0 ? 1.4 : d === 1 ? 1.18 : 1;

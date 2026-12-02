@@ -122,16 +122,24 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   const introOpacity = useTransform(scrollYProgress, [0.4, 0.75], [0, 1]);
   const introY = useTransform(scrollYProgress, [0.4, 0.85], [40, 0]);
 
+  const collapsedNow = useRef(false);
   useMotionValueEvent(scrollYProgress, "change", (v) => {
     if (!stage) return;
-    setCollapsed(v > 0.05);
+    const next = v > 0.05;
+    if (next === collapsedNow.current) return;
+    collapsedNow.current = next;
+    setCollapsed(next);
   });
 
+  // "Scrolled" means the top 9px of the page are out of view. An observer on a
+  // tiny marker tells us without a scroll listener or any layout reads.
+  const topMark = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const onScroll = () => onScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const el = topMark.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => onScrolled(!e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
   }, [onScrolled]);
 
   const cardBottom = 14 + cardH;
@@ -205,6 +213,7 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
 
   return (
     <section id="top" ref={wrap} className="relative" style={{ height: "200svh" }} aria-label="Kaleo Dock desktop">
+      <div ref={topMark} className="pointer-events-none absolute left-0 top-0 h-[9px] w-px" aria-hidden />
       <div id="scenes" className="absolute left-0" style={{ top: "100svh" }} aria-hidden />
       <div className="sticky top-0 h-[100svh] overflow-hidden">
         {desktop}

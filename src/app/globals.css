@@ -1350,3 +1350,14 @@ html.lenis {
 @media (prefers-reduced-motion: reduce) {
   .fan-intro [data-scene] { animation: none; }
 }
+
+/* The footer's last line always clears the fixed site dock: the dock's own
+   height (set by the dock) plus its 12px offset and 24px of air. */
+.site-footer-clear {
+  padding-bottom: max(7rem, calc(var(--site-dock-space, 92px) + env(safe-area-inset-bottom, 0px)));
+}
+@media (min-width: 768px) {
+  .site-footer-clear {
+    padding-bottom: max(8rem, calc(var(--site-dock-space, 92px) + env(safe-area-inset-bottom, 0px)));
+  }
+}

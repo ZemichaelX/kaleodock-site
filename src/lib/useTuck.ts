@@ -8,42 +8,77 @@ const DOCK_ZONE = 96;
 /**
  * True while a section with its own desktop and dock (marked data-has-dock)
  * covers more than half the viewport, or while that section's own dock
- * (marked data-own-dock) reaches into the strip the site dock sits in. The
- * site dock then tucks away so two docks never stack.
+ * (marked data-own-dock), or anything that must stay clear of the site dock
+ * (marked data-dock-clear), reaches into the strip the site dock sits in.
+ * The site dock then tucks away so two docks never stack.
+ *
+ * Built on IntersectionObserver, so scrolling never reads layout.
  */
 export function useTuck(enabled: boolean): boolean {
-  const [tucked, setTucked] = useState(false);
+  const [cover, setCover] = useState(false);
+  const [strip, setStrip] = useState(false);
   useEffect(() => {
     if (!enabled) return;
-    let raf = 0;
-    const check = () => {
-      raf = 0;
+    const covers = new Map<Element, boolean>();
+    const inStrip = new Map<Element, boolean>();
+    let coverIO: IntersectionObserver | null = null;
+    let stripIO: IntersectionObserver | null = null;
+    let watched = "";
+    const any = (m: Map<Element, boolean>) => [...m.values()].some(Boolean);
+
+    const build = () => {
       const vh = window.innerHeight;
-      let hide = false;
-      for (const el of document.querySelectorAll<HTMLElement>("[data-has-dock]")) {
-        const r = el.getBoundingClientRect();
-        const cover = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0));
-        if (cover > vh * 0.5) hide = true;
-        if (!hide)
-          for (const d of el.querySelectorAll<HTMLElement>("[data-own-dock]")) {
-            const q = d.getBoundingClientRect();
-            if (q.height > 0 && q.bottom > vh - DOCK_ZONE && q.top < vh) hide = true;
-          }
-        if (hide) break;
-      }
-      setTucked(hide);
+      const hasDock = [...document.querySelectorAll("[data-has-dock]")];
+      const clear = [...document.querySelectorAll("[data-own-dock], [data-dock-clear]")];
+      const key = `${vh}|${hasDock.length}|${clear.length}`;
+      if (key === watched) return;
+      watched = key;
+      coverIO?.disconnect();
+      stripIO?.disconnect();
+      covers.clear();
+      inStrip.clear();
+      // Fine thresholds so "more than half the viewport" is caught within a few pixels.
+      const thresholds = Array.from({ length: 41 }, (_, i) => i / 40);
+      coverIO = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) covers.set(e.target, e.isIntersecting && e.intersectionRect.height > vh * 0.5);
+          setCover(any(covers));
+        },
+        { threshold: thresholds },
+      );
+      // The root is shrunk to the bottom strip where the site dock sits.
+      stripIO = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) inStrip.set(e.target, e.isIntersecting && e.intersectionRect.height > 0);
+          setStrip(any(inStrip));
+        },
+        { rootMargin: `-${Math.max(0, vh - DOCK_ZONE)}px 0px 0px 0px` },
+      );
+      hasDock.forEach((el) => coverIO!.observe(el));
+      clear.forEach((el) => stripIO!.observe(el));
     };
-    const on = () => {
-      if (!raf) raf = requestAnimationFrame(check);
+
+    build();
+    // Sections can mount later; look again after DOM changes settle.
+    let t: number | undefined;
+    const later = () => {
+      window.clearTimeout(t);
+      t = window.setTimeout(build, 400);
     };
-    check();
-    window.addEventListener("scroll", on, { passive: true });
-    window.addEventListener("resize", on);
+    const mo = new MutationObserver(later);
+    mo.observe(document.body, { childList: true, subtree: true });
+    const onResize = () => {
+      watched = "";
+      later();
+    };
+    window.addEventListener("resize", onResize);
     return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", on);
-      window.removeEventListener("resize", on);
+      coverIO?.disconnect();
+      stripIO?.disconnect();
+      mo.disconnect();
+      window.clearTimeout(t);
+      window.removeEventListener("resize", onResize);
     };
   }, [enabled]);
-  return enabled && tucked;
+  return enabled && (cover || strip);
 }

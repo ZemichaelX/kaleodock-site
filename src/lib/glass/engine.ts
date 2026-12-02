@@ -1,6 +1,8 @@
 "use client";
 
+import { frame as frameloop } from "framer-motion";
 import { FRAG, MAX_RECTS, VERT } from "./shader";
+import { whenIdle } from "../idle";
 import { SCENE_BY_ID, hexToRgb, type GlassStyle, type SceneId } from "../scenes";
 
 /**
@@ -31,8 +33,11 @@ type Surface = {
   gl: WebGLRenderingContext;
   prog: WebGLProgram;
   loc: Record<string, WebGLUniformLocation | null>;
+  /** Blank textures, bound while a Scene's wallpaper isn't uploaded yet. */
   texA: WebGLTexture | null;
   texB: WebGLTexture | null;
+  /** One texture per Scene wallpaper, uploaded once in idle time, never on a Scene switch. */
+  tex: Partial<Record<SceneId, WebGLTexture>>;
   w: number;
   h: number;
   px: number;
@@ -81,8 +86,10 @@ class Engine {
   private t0 = 0;
   private timeAcc = 0;
   private listeners = new Set<Listener>();
-  private textures: Partial<Record<SceneId, HTMLImageElement>> = {};
-  private texReady: Partial<Record<SceneId, boolean>> = {};
+  /** Decoded wallpapers (ImageBitmap, decoded off the main thread) and their aspect ratios. */
+  private textures: Partial<Record<SceneId, ImageBitmap | HTMLImageElement>> = {};
+  private texAspect: Partial<Record<SceneId, number>> = {};
+  private texLoading: Partial<Record<SceneId, boolean>> = {};
   private io: IntersectionObserver | null = null;
   private started = false;
 
@@ -151,17 +158,52 @@ class Engine {
   setWallpapers(files: Partial<Record<SceneId, string>>) {
     (Object.keys(files) as SceneId[]).forEach((id) => {
       const src = files[id];
-      if (!src || this.textures[id]) return;
-      const img = new Image();
-      img.decoding = "async";
-      img.onload = () => {
-        this.texReady[id] = true;
-        this.surfaces.forEach((s) => this.bindTextures(s, true));
-        this.kick(200);
-      };
-      img.src = src;
-      this.textures[id] = img;
+      if (!src || this.texLoading[id]) return;
+      this.texLoading[id] = true;
+      // Fetch and decode in idle time, off the main thread where the browser can.
+      whenIdle(() => {
+        void this.decode(src).then((img) => {
+          if (!img) return;
+          this.textures[id] = img;
+          this.texAspect[id] = img.width / img.height || 1.78;
+          this.surfaces.forEach((s) => this.queueUpload(s, id));
+        });
+      }, -1);
     });
+  }
+
+  private async decode(src: string): Promise<ImageBitmap | HTMLImageElement | null> {
+    try {
+      if ("createImageBitmap" in window) {
+        const blob = await (await fetch(src)).blob();
+        return await createImageBitmap(blob);
+      }
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      return img;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Upload one Scene's wallpaper to one surface, in its own idle slice. */
+  private queueUpload(s: Surface, id: SceneId) {
+    whenIdle(() => {
+      const img = this.textures[id];
+      if (!img || s.tex[id] || !this.surfaces.includes(s)) return;
+      const { gl } = s;
+      const tex = gl.createTexture();
+      if (!tex) return;
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      s.tex[id] = tex;
+      if (id === this.sceneA || id === this.sceneB) this.kick(200);
+    }, -1);
   }
 
   setDesktop(el: HTMLElement | null) {
@@ -243,6 +285,7 @@ class Engine {
       loc,
       texA: gl.createTexture(),
       texB: gl.createTexture(),
+      tex: {},
       w: 0,
       h: 0,
       px: 1,
@@ -261,6 +304,8 @@ class Engine {
     };
     canvas.addEventListener("webglcontextlost", onLost);
     this.surfaces.push(surface);
+    // Wallpapers decoded before this canvas existed: upload them to it too, in idle time.
+    (Object.keys(this.textures) as SceneId[]).forEach((id) => this.queueUpload(surface, id));
     this.kick(400);
     return () => {
       canvas.removeEventListener("webglcontextlost", onLost);
@@ -323,20 +368,13 @@ class Engine {
     return prog;
   }
 
-  private boundA: SceneId | null = null;
-  private boundB: SceneId | null = null;
-  private bindTextures(s: Surface, force = false) {
+  /** Bind the two Scenes' textures. Binding is cheap; uploads happen once, in idle time. */
+  private bindTextures(s: Surface) {
     const { gl } = s;
-    const put = (tex: WebGLTexture | null, id: SceneId, unit: number) => {
-      gl.activeTexture(gl.TEXTURE0 + unit);
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      const img = this.textures[id];
-      if (img && this.texReady[id]) {
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-      }
-    };
-    if (force || this.boundA !== this.sceneA) put(s.texA, this.sceneA, 0);
-    if (force || this.boundB !== this.sceneB) put(s.texB, this.sceneB, 1);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, s.tex[this.sceneA] ?? s.texA);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, s.tex[this.sceneB] ?? s.texB);
   }
 
   private frame = (now: number) => {
@@ -362,7 +400,7 @@ class Engine {
         this.trackPerf(dt, active || transitioning);
       }
       this.lastFrame = now;
-      this.render();
+      this.schedule();
     }
     this.raf = requestAnimationFrame(this.frame);
   };
@@ -379,18 +417,61 @@ class Engine {
     }
   }
 
-  private render() {
+  /*
+   * Each frame is split in two, on Framer Motion's frame loop: every DOM read
+   * (boxes, sizes, radii) happens in the read step, before anything on the
+   * page writes styles, so it never forces a style or layout pass; the GL
+   * drawing happens in the render step.
+   */
+  private pending = false;
+  private measured: {
+    desk: { x: number; y: number; w: number; h: number; scale: number; radius: number };
+    surf: Map<Surface, { cssW: number; cssH: number; cr: DOMRect }>;
+    panes: Map<Pane, { r: DOMRect; visual: number; radius: number }>;
+  } | null = null;
+
+  private schedule() {
+    if (this.pending) return;
+    this.pending = true;
+    frameloop.read(this.measure);
+    frameloop.render(this.draw);
+  }
+
+  private measure = () => {
     if (!this.surfaces.length) return;
     const desk = this.desk;
-    let deskRect = { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight };
-    let deskScale = 1;
-    let deskRadius = 0;
+    let d = { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight, scale: 1, radius: 0 };
     if (desk) {
       const r = desk.getBoundingClientRect();
-      deskRect = { x: r.left, y: r.top, w: r.width, h: r.height };
-      deskScale = desk.offsetWidth ? r.width / desk.offsetWidth : 1;
-      deskRadius = (parseFloat(desk.style.borderRadius || "0") || 0) * deskScale;
+      const scale = desk.offsetWidth ? r.width / desk.offsetWidth : 1;
+      d = { x: r.left, y: r.top, w: r.width, h: r.height, scale, radius: (parseFloat(desk.style.borderRadius || "0") || 0) * scale };
     }
+    const surf = new Map<Surface, { cssW: number; cssH: number; cr: DOMRect }>();
+    for (const s of this.surfaces) {
+      if (s.layer === "desktop" && !this.deskVisible && s.w) continue;
+      surf.set(s, { cssW: s.canvas.offsetWidth, cssH: s.canvas.offsetHeight, cr: s.canvas.getBoundingClientRect() });
+    }
+    const panes = new Map<Pane, { r: DOMRect; visual: number; radius: number }>();
+    if (this.mode === "webgl") {
+      for (const p of this.panes) {
+        const r = p.el.getBoundingClientRect();
+        if (r.width < 2 || r.height < 2) continue;
+        const visual = p.el.offsetWidth ? r.width / p.el.offsetWidth : 1;
+        const radius = (parseFloat(p.el.style.borderRadius || getComputedStyle(p.el).borderTopLeftRadius) || 0) * visual;
+        panes.set(p, { r, visual, radius });
+      }
+    }
+    this.measured = { desk: d, surf, panes };
+  };
+
+  private draw = () => {
+    this.pending = false;
+    const m = this.measured;
+    this.measured = null;
+    if (!m || !this.surfaces.length) return;
+    const deskRect = m.desk;
+    const deskScale = m.desk.scale;
+    const deskRadius = m.desk.radius;
 
     const mix = ease(this.mix);
     const a = SCENE_BY_ID[this.sceneA];
@@ -413,10 +494,10 @@ class Engine {
 
     for (const s of this.surfaces) {
       // The desktop canvas is off screen: skip it (its last frame stays put).
-      if (s.layer === "desktop" && !this.deskVisible && s.w) continue;
+      const sm = m.surf.get(s);
+      if (!sm) continue;
       const { gl, canvas, loc } = s;
-      const cssW = canvas.offsetWidth;
-      const cssH = canvas.offsetHeight;
+      const { cssW, cssH, cr } = sm;
       if (!cssW || !cssH) continue;
       const dpr = window.devicePixelRatio || 1;
       let px = Math.min(dpr, s.layer === "dock" ? 2 : 1.5);
@@ -432,7 +513,6 @@ class Engine {
         s.h = h;
         s.px = px;
       }
-      const cr = canvas.getBoundingClientRect();
       const canvasScale = cssW ? cr.width / cssW : 1;
 
       gl.viewport(0, 0, w, h);
@@ -454,10 +534,8 @@ class Engine {
       gl.uniform4fv(loc.uLayB, ub.lay);
       gl.uniform1i(loc.uTexA, 0);
       gl.uniform1i(loc.uTexB, 1);
-      const ia = this.textures[this.sceneA];
-      const ib = this.textures[this.sceneB];
-      gl.uniform2f(loc.uTexInfoA, this.texReady[this.sceneA] ? 1 : 0, ia ? ia.naturalWidth / ia.naturalHeight || 1.78 : 1.78);
-      gl.uniform2f(loc.uTexInfoB, this.texReady[this.sceneB] ? 1 : 0, ib ? ib.naturalWidth / ib.naturalHeight || 1.78 : 1.78);
+      gl.uniform2f(loc.uTexInfoA, s.tex[this.sceneA] ? 1 : 0, this.texAspect[this.sceneA] ?? 1.78);
+      gl.uniform2f(loc.uTexInfoB, s.tex[this.sceneB] ? 1 : 0, this.texAspect[this.sceneB] ?? 1.78);
       gl.uniform1f(loc.uKindA, a.kind === "landscape" ? 1 : 0);
       gl.uniform1f(loc.uKindB, b.kind === "landscape" ? 1 : 0);
       gl.uniform3f(loc.uTint, tint[0], tint[1], tint[2]);
@@ -471,11 +549,10 @@ class Engine {
       if (glassOn) {
         for (const p of this.panes) {
           if (p.layer !== s.layer || n >= MAX_RECTS) continue;
-          const r = p.el.getBoundingClientRect();
-          if (r.width < 2 || r.height < 2) continue;
+          const pm = m.panes.get(p);
+          if (!pm) continue;
+          const { r, visual, radius } = pm;
           if (r.bottom < cr.top - 40 || r.top > cr.bottom + 40) continue;
-          const visual = p.el.offsetWidth ? r.width / p.el.offsetWidth : 1;
-          const radius = (parseFloat(p.el.style.borderRadius || getComputedStyle(p.el).borderTopLeftRadius) || 0) * visual;
           rects.set([r.left + r.width / 2, r.top + r.height / 2, r.width / 2, r.height / 2], n * 4);
           params.set([radius, visual, p.tint, p.shadow], n * 4);
           n++;
@@ -493,9 +570,7 @@ class Engine {
         this.emit();
       }
     }
-    this.boundA = this.sceneA;
-    this.boundB = this.sceneB;
-  }
+  };
 }
 
 export const engine = new Engine();

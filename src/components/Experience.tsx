@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useSyncExternalStore, type CSSProperties } from "react";
+import { rasterizeWallpapers } from "@/lib/wallpaperRaster";
 import { Dock } from "@/components/playground/Dock";
 import { EditTray } from "@/components/playground/EditTray";
 import { DragLayer } from "@/components/playground/Layers";
@@ -25,9 +26,10 @@ const INK = {
 
 function Shell() {
   const { scene, ink, style, reduced } = useScene();
-  const [scrolled, setScrolled] = useState(false);
-  const onScrolled = useCallback((v: boolean) => setScrolled(v), []);
   const narrow = useMedia("(max-width: 767px)");
+
+  // Wallpapers that are SVGs get rendered to decoded bitmaps in idle time.
+  useEffect(() => rasterizeWallpapers(), []);
 
   useEffect(() => {
     document.documentElement.style.background = scene.page;
@@ -66,7 +68,7 @@ function Shell() {
         {scene.name} scene
       </p>
       <main>
-        <Hero onScrolled={onScrolled} />
+        <Hero onScrolled={setScrolled} />
         {(reduced || narrow) && <ScenesStatic />}
         <IslandSection />
         <BeforeAfter />
@@ -78,13 +80,37 @@ function Shell() {
         <PricingSection />
         <FaqSection />
       </main>
-      <SiteFooter className="px-3 pb-28 pt-10 md:px-[max(24px,4vw)] md:pb-32 md:pt-16" />
-      <Dock scrolled={scrolled} />
+      <SiteFooter className="site-footer-clear px-3 pt-10 md:px-[max(24px,4vw)] md:pt-16" />
+      <ScrolledDock />
       <EditTray />
       <DragLayer />
       <SmoothScroll />
     </div>
   );
+}
+
+/*
+ * Whether the page has scrolled past the top. Only the dock cares, so it lives
+ * in a small store the dock subscribes to: flipping it at the start of a
+ * scroll re-renders the dock, not the whole page.
+ */
+let scrolledNow = false;
+const scrolledListeners = new Set<() => void>();
+function setScrolled(v: boolean) {
+  if (v === scrolledNow) return;
+  scrolledNow = v;
+  scrolledListeners.forEach((fn) => fn());
+}
+function ScrolledDock() {
+  const scrolled = useSyncExternalStore(
+    (cb) => {
+      scrolledListeners.add(cb);
+      return () => scrolledListeners.delete(cb);
+    },
+    () => scrolledNow,
+    () => false,
+  );
+  return <Dock scrolled={scrolled} />;
 }
 
 export function Experience({

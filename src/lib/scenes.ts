@@ -606,8 +606,41 @@ function landscapeSvg(scene: Scene): string {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}") center / cover no-repeat, ${c[1]}`;
 }
 
+const cssCache = new Map<SceneId, string>();
+const bitmapCss = new Map<SceneId, string>();
+
+/** Use a rendered bitmap for this Scene's wallpaper from now on (see wallpaperRaster.ts). */
+export function setWallpaperBitmap(id: SceneId, css: string) {
+  bitmapCss.set(id, css);
+  cssCache.delete(id);
+}
+
+/**
+ * The wallpaper as a CSS background, built once per Scene.
+ *
+ * The landscape is an SVG at first; once the page is idle it is rendered to a
+ * bitmap (see wallpaperRaster.ts): elements already on the page get it through
+ * their own --wall-<id>, and anything rendered later uses it directly, because
+ * Chrome repaints an SVG background on the main thread for every element and
+ * size it appears at, while a bitmap decodes off the main thread.
+ */
 export function wallpaperCss(scene: Scene): string {
-  if (scene.kind === "landscape") return landscapeSvg(scene);
+  const hit = cssCache.get(scene.id);
+  if (hit) return hit;
+  const css = buildWallpaperCss(scene);
+  cssCache.set(scene.id, css);
+  return css;
+}
+
+/** The landscape's SVG, as a data URL, for rendering it to a bitmap. */
+export function landscapeSvgUrl(scene: Scene): string {
+  return landscapeSvg(scene).match(/url\("([^"]+)"\)/)![1];
+}
+
+function buildWallpaperCss(scene: Scene): string {
+  const bitmap = bitmapCss.get(scene.id);
+  if (bitmap) return bitmap;
+  if (scene.kind === "landscape") return `var(--wall-${scene.id}, ${landscapeSvg(scene)})`;
   const [top, bottom, b1, b2, b3, r1, r2] = scene.wall;
   const [, , bl] = scene.layout;
   const bx = Math.round(Math.min(Math.max(bl[0], 0), 1) * 100);

@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, type CSSProperties } from "react";
 import { debugFlag } from "@/lib/debugFlags";
+import { whenIdle } from "@/lib/idle";
 
 /**
  * Painted artwork for the hero's app windows: a game banner, an in-game
@@ -28,16 +29,41 @@ export function rng(seed: number) {
 
 type Painter = (ctx: CanvasRenderingContext2D, w: number, h: number, r: () => number) => void;
 
-function grain(ctx: CanvasRenderingContext2D, w: number, h: number, amount: number, r: () => number) {
-  const img = ctx.getImageData(0, 0, w, h);
-  const d = img.data;
-  for (let i = 0; i < d.length; i += 4) {
-    const n = (r() - 0.5) * amount;
-    d[i] += n;
-    d[i + 1] += n;
-    d[i + 2] += n;
+/*
+ * Film grain from one small noise tile, made once and blended over the
+ * painting on the GPU. The old per-pixel getImageData/putImageData pass cost
+ * tens of milliseconds per painting on the main thread and forced the canvas
+ * onto the CPU.
+ */
+let noiseTile: HTMLCanvasElement | null = null;
+function noise(): HTMLCanvasElement {
+  if (noiseTile) return noiseTile;
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const ctx = c.getContext("2d")!;
+  const img = ctx.createImageData(128, 128);
+  const r = rng(7);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const v = 128 + (r() - 0.5) * 255;
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+    img.data[i + 3] = 255;
   }
   ctx.putImageData(img, 0, 0);
+  noiseTile = c;
+  return c;
+}
+
+function grain(ctx: CanvasRenderingContext2D, w: number, h: number, amount: number, r: () => number) {
+  const pattern = ctx.createPattern(noise(), "repeat");
+  if (!pattern) return;
+  // Shift the tile per painting so neighbouring canvases don't share a pattern.
+  pattern.setTransform(new DOMMatrix().translate(Math.floor(r() * 128), Math.floor(r() * 128)));
+  ctx.save();
+  ctx.globalCompositeOperation = "overlay";
+  ctx.globalAlpha = Math.min(0.5, amount / 90);
+  ctx.fillStyle = pattern;
+  ctx.fillRect(0, 0, w, h);
+  ctx.restore();
 }
 
 function vignette(ctx: CanvasRenderingContext2D, w: number, h: number, k = 0.45) {
@@ -513,9 +539,9 @@ export function Painted({ paint, seed = 1, className = "", style, label }: { pai
       return;
     }
     let last = "";
+    let size = { w: 0, h: 0 };
     const draw = () => {
-      const w = c.clientWidth;
-      const h = c.clientHeight;
+      const { w, h } = size;
       if (!w || !h) return;
       // At most 1.5x and about one megapixel per painting, whatever the screen.
       const scale = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(1e6 / (w * h)));
@@ -524,27 +550,66 @@ export function Painted({ paint, seed = 1, className = "", style, label }: { pai
       last = key;
       c.width = Math.round(w * scale);
       c.height = Math.round(h * scale);
+      // A CPU-backed canvas: drawn once, it paints like an image instead of
+      // becoming its own compositing layer, which every scroll frame would pay for.
       const ctx = c.getContext("2d", { willReadFrequently: true });
       if (!ctx) return;
       painter.current(ctx, c.width, c.height, rng(seed));
     };
-    draw();
+
+    // Paint ahead of time, in idle time: every painting is queued once its size
+    // is known, and moves up the queue within a few screens of the viewport;
+    // one already on screen is drawn right away.
+    // Sizes come from the observers, so painting never reads layout.
+    let cancel = () => {};
+    let near = false;
+    const queue = (priority: number) => {
+      cancel();
+      cancel = whenIdle(() => draw(), priority);
+    };
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting || near) continue;
+          near = true;
+          // Already on screen (first paint): draw now; it is cheap. Otherwise wait for idle time.
+          const b = e.boundingClientRect;
+          if (b.bottom > 0 && b.top < window.innerHeight && size.w) {
+            cancel();
+            draw();
+          } else queue(1);
+        }
+      },
+      { rootMargin: "200% 0px 200% 0px" },
+    );
+    io.observe(c);
+
     // Repaint only after a resize settles, and only if the size changed by more
     // than a quarter (CSS transforms, like the hero's scroll scale, don't count).
     let t: number | undefined;
-    let painted = { w: c.clientWidth, h: c.clientHeight };
-    const ro = new ResizeObserver(() => {
+    let painted = { w: 0, h: 0 };
+    const ro = new ResizeObserver(([entry]) => {
+      const box = entry.contentRect;
+      const first = !painted.w;
+      size = { w: box.width, h: box.height };
+      if (first) {
+        painted = { ...size };
+        // Every painting is queued as soon as its size is known, nearest first,
+        // so it is drawn long before anyone scrolls to it.
+        queue(near ? 1 : 0);
+        return;
+      }
       window.clearTimeout(t);
       t = window.setTimeout(() => {
-        const w = c.clientWidth;
-        const h = c.clientHeight;
-        if (painted.w && Math.abs(w - painted.w) / painted.w < 0.25 && Math.abs(h - painted.h) / painted.h < 0.25) return;
-        painted = { w, h };
-        draw();
+        if (Math.abs(size.w - painted.w) / painted.w < 0.25 && Math.abs(size.h - painted.h) / painted.h < 0.25) return;
+        painted = { ...size };
+        queue(2);
       }, 250);
     });
     ro.observe(c);
     return () => {
+      cancel();
+      io.disconnect();
       ro.disconnect();
       window.clearTimeout(t);
     };
@@ -558,6 +623,6 @@ export function Art({ name, paint, seed, className = "", label }: { name?: ArtNa
   const src = name ? files[name] : undefined;
   if (src)
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={src} alt={label ?? ""} className={`block h-full w-full object-cover ${className}`} draggable={false} />;
+    return <img src={src} alt={label ?? ""} decoding="async" className={`block h-full w-full object-cover ${className}`} draggable={false} />;
   return <Painted paint={paint} seed={seed} className={className} label={label} />;
 }

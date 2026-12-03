@@ -35,9 +35,9 @@ export type ToolId =
 
 const CLIPS: Row[] = [
   { l: "#1F7A6B", r: "now", c: "#1F7A6B", mono: true },
-  { l: "kaleodock.com/widgets", r: "2m" },
+  { l: "kaleodock.com", r: "2m" },
   { l: "npm run dev", r: "9m", mono: true },
-  { l: "Meeting moved to 3pm", r: "14m" },
+  { l: "Moved to 3pm", r: "14m" },
   { l: "Invoice 0142.pdf", r: "1h" },
   { l: "hello@kaleodock.com", r: "2h" },
 ];
@@ -78,15 +78,19 @@ const down = (v: string) => v.startsWith("−");
 function PriceRow({ logo, sym, name, price, ch, seed, z }: { logo?: Brand; sym: string; name?: string; price: string; ch: string; seed: number; z: Z }) {
   const big = z === "l";
   return (
-    <span className={`flex min-w-0 items-center gap-2.5 ${big ? "h-11" : ""} ${z === "s" ? T.label : T.row}`}>
-      {logo && <BrandLogo brand={logo} className={big ? "h-7 w-7" : z === "s" ? "h-4 w-4" : "h-5 w-5"} />}
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className={`${T.ink} truncate font-semibold`}>{sym}</span>
-        {big && name && <span className={`${T.cap} ${T.ink2} truncate`}>{name}</span>}
+    <span className={`flex min-w-0 items-center gap-2 ${big ? "h-11" : ""} ${z === "s" ? T.label : T.row}`}>
+      {logo && <BrandLogo brand={logo} className={big ? "h-6 w-6" : z === "s" ? "h-4 w-4" : "h-5 w-5"} />}
+      <span className={`flex shrink-0 flex-col ${big ? "" : "flex-1"}`}>
+        <span className={`${T.ink} whitespace-nowrap font-semibold`}>{sym}</span>
+        {big && name && <span className={`${T.cap} ${T.ink2} whitespace-nowrap`}>{name}</span>}
       </span>
-      {big && <Spark seed={seed} tone={down(ch) ? BAD : OK} h={24} n={14} fill={false} className="!w-16" />}
-      {z !== "s" && <span className={`${T.ink} ${T.num} shrink-0 text-right ${big ? "w-[76px]" : ""}`}>{price}</span>}
-      <span className={`flex shrink-0 justify-end ${z === "s" ? "" : "w-[60px]"}`}>
+      {big && (
+        <span className="flex min-w-0 flex-1 justify-center px-1">
+          <Spark seed={seed} tone={down(ch) ? BAD : OK} h={24} n={14} fill={false} className="max-w-16" />
+        </span>
+      )}
+      {z !== "s" && <span className={`${T.ink} ${T.num} shrink-0 text-right`}>{price}</span>}
+      <span className={`flex shrink-0 justify-end ${z === "s" ? "" : "w-[52px]"}`}>
         <Change v={ch} />
       </span>
     </span>
@@ -154,9 +158,9 @@ export function Tool({ id, z }: { id: ToolId; z: Z }): ReactNode {
       if (s) return <Rows rows={CLIPS.map((c) => ({ ...c, r: undefined }))} z="s" n={3} />;
       if (z === "m") return <Rows rows={CLIPS} z="m" n={3} />;
       return (
-        <span className="flex w-full flex-col gap-2">
+        <span className="flex h-full w-full flex-col gap-2">
           <Cap right="Win V">25 items, kept on this PC</Cap>
-          <Rows rows={CLIPS} z="l" n={6} lines />
+          <Rows rows={CLIPS} z="l" n={6} lines fill />
         </span>
       );
     case "screen": {
@@ -248,7 +252,7 @@ export function Tool({ id, z }: { id: ToolId; z: Z }): ReactNode {
           <span className="flex min-w-0 items-center gap-3">
             <Ring p={0.62} v="7:24" d={64} />
             <span className="flex min-w-0 flex-col">
-              <span className={`${T.title} ${T.ink} truncate`}>Pasta</span>
+              <span className={`${T.title} ${T.ink}`}>Pasta</span>
               <span className={`${T.label} ${T.ink2}`}>of 12 min</span>
             </span>
           </span>
@@ -539,9 +543,9 @@ export function Tool({ id, z }: { id: ToolId; z: Z }): ReactNode {
           </span>
         );
       return (
-        <span className={`flex w-full min-w-0 flex-col ${l ? "divide-y divide-[var(--ink-4)]" : "gap-1.5"}`}>
+        <span className={`flex w-full min-w-0 flex-col ${l ? "h-full divide-y divide-[var(--ink-4)]" : "gap-1.5"}`}>
           {PAIRS.slice(0, l ? 5 : 3).map(([pair, bid, ch, seed]) => (
-            <span key={pair} className={`flex min-w-0 items-center gap-3 ${l ? "h-11" : ""} ${T.row}`}>
+            <span key={pair} className={`flex min-w-0 items-center gap-3 ${l ? "flex-1 py-1" : ""} ${T.row}`}>
               <span className={`${T.ink} w-[64px] shrink-0 font-semibold`}>{pair}</span>
               <span className="min-w-0 flex-1">
                 <Spark seed={seed} tone={down(ch) ? BAD : OK} h={l ? 24 : 16} fill={false} />
@@ -556,11 +560,10 @@ export function Tool({ id, z }: { id: ToolId; z: Z }): ReactNode {
       );
     case "ticker": {
       const tape = (
-        <span className={`flex w-full min-w-0 items-center gap-4 overflow-hidden whitespace-nowrap rounded-[8px] bg-[var(--chip)] px-3 py-1.5 ${T.label} [mask-image:linear-gradient(90deg,#000_80%,transparent)]`}>
-          {INDICES.map(([n, v, ch]) => (
-            <span key={n} className={`flex shrink-0 items-center gap-1.5 ${T.num}`}>
-              <span className={`${T.ink} font-semibold`}>{n}</span>
-              <span className={T.ink2}>{v}</span>
+        <span className="grid w-full grid-cols-2 gap-2">
+          {[INDICES[2], INDICES[4]].map(([n, , ch]) => (
+            <span key={n} className={`flex h-7 min-w-0 items-center justify-between gap-1.5 rounded-[8px] bg-[var(--chip)] px-2 ${T.cap} ${T.num}`}>
+              <span className={`${T.ink} whitespace-nowrap font-semibold`}>{n}</span>
               <Change v={ch} />
             </span>
           ))}
@@ -606,7 +609,7 @@ export function Tool({ id, z }: { id: ToolId; z: Z }): ReactNode {
     case "mt5": {
       const rows = (n: number, big: boolean) => (
         <span className={`flex w-full min-w-0 flex-col ${big ? "divide-y divide-[var(--ink-4)]" : "gap-1.5"}`}>
-          {POSITIONS.slice(0, n).map(([sym, side, pl, at]) => (
+          {POSITIONS.slice(0, n).map(([sym, side, pl]) => (
             <span key={sym} className={`flex min-w-0 items-center gap-2 ${big ? "h-9" : ""} ${big ? T.row : T.label}`}>
               <span className={`${T.ink} shrink-0 font-semibold ${big ? "w-[60px]" : "min-w-0 truncate"}`}>{sym}</span>
               {big && (
@@ -615,8 +618,7 @@ export function Tool({ id, z }: { id: ToolId; z: Z }): ReactNode {
                   {side}
                 </span>
               )}
-              {big && <span className={`${T.ink2} ${T.num} min-w-0 flex-1 truncate`}>at {at}</span>}
-              <span className={`flex shrink-0 justify-end ${big ? "w-[72px]" : "ml-auto"}`}>
+              <span className="ml-auto flex shrink-0 justify-end">
                 <Change v={pl} big={big} />
               </span>
             </span>
@@ -627,16 +629,7 @@ export function Tool({ id, z }: { id: ToolId; z: Z }): ReactNode {
       if (z === "m") return <MSplit left={<Val v="+$33.70" s="open P/L" z="m" />} right={rows(2, false)} />;
       return (
         <LTop
-          top={
-            <span className="flex items-end justify-between gap-3">
-              <Val v="+$33.70" s="MetaTrader 5, open P/L" z="l" />
-              <span className={`${T.label} ${T.ink2} ${T.num} pb-1 text-right`}>
-                Equity
-                <br />
-                <b className={`${T.ink} font-semibold`}>$10,273.70</b>
-              </span>
-            </span>
-          }
+          top={<Val v="+$33.70" s="Open P/L, equity $10,273.70" z="l" />}
           foot={rows(4, true)}
         />
       );

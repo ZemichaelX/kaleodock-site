@@ -9,6 +9,7 @@ import { BatterySaverGlyph, IconSwap, PRESETS, WifiGlyph, type Preset } from "@/
 import { INITIAL, dimness, reduce, summary, warmth } from "@/components/sections/control/model";
 import { AppIcon, StartGlyph } from "@/components/icons";
 import { wallpaperCss } from "@/lib/scenes";
+import { sectionScene } from "@/lib/sectionWalls";
 import { useScene } from "@/lib/state";
 
 const SPRING = { type: "spring" as const, stiffness: 380, damping: 32, mass: 0.9 };
@@ -131,7 +132,7 @@ export function ControlCenter() {
             ref={screenRef}
             data-has-dock
             className="cc-screen relative h-[520px] w-full overflow-hidden rounded-[16px] sm:h-[540px] lg:h-[560px] min-[100rem]:h-[600px]"
-            style={{ background: wallpaperCss(scene) }}
+            style={{ background: wallpaperCss(sectionScene(scene, "control")) }}
             onPointerDown={onScreenDown}
           >
             <div className="absolute inset-x-0 bottom-3 flex justify-center px-3 sm:bottom-[22px]">

@@ -5,14 +5,16 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform }
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { GlassCanvas, useGlass } from "@/components/glass";
 import { engine } from "@/lib/glass/engine";
-import { heroDockLift } from "@/lib/heroFrame";
+import { frameFor, heroDockLift } from "@/lib/heroFrame";
 import { whenIdle } from "@/lib/idle";
 import { GLASS_STYLES, landscapeSvgUrl, wallpaperCss, type Scene } from "@/lib/scenes";
 import { useScene } from "@/lib/state";
 import { useScenePick } from "@/lib/customWallpaper";
 import { HeroCustomWall } from "@/components/sections/wallpapers/HeroCustomWall";
+import { Dock } from "@/components/playground/Dock";
 import { DesktopWidgets } from "@/components/playground/Layers";
 import { DOCK_SIZES, useSetup } from "@/lib/dockSetup";
+import { DOCK_BOTTOM } from "@/lib/trayHeight";
 import { useEditing, zones } from "@/lib/editMode";
 import { scrollToY } from "@/lib/smoothScroll";
 import { AccentWash, SceneCaps, sceneIntro } from "@/components/sections/ScenePicker";
@@ -22,19 +24,18 @@ import { DesktopIcons } from "./desktopApps";
 
 /**
  * The scroll stage (from md up, without reduced motion): the desktop is pinned
- * for PIN svh of scrolling while it settles into a framed card at FRAME_SCALE,
- * its corners easing in; then it scrolls away and the Scenes intro follows.
- * The site dock rises with the frame's bottom edge so it stays inside it
- * (heroDockLift), and the gutters around the frame glow with a pre-blurred copy
- * of the wallpaper (HeroGlow). Only transform and opacity change while scrolling.
+ * for PIN svh of scrolling while it settles into a framed card, its corners
+ * easing in; then it scrolls away and the Scenes intro follows. The framed card
+ * sits below the top nav with a clear gap: frameFor() picks the scale and a low
+ * transform origin from the viewport height. The dock lives inside the desktop,
+ * so it scales and scrolls with the frame and never leaves it. The gutters
+ * around the frame glow with a pre-blurred copy of the wallpaper (HeroGlow).
+ * Only transform and opacity change while scrolling.
  */
 const PIN = 50;
-const FRAME_SCALE = 0.94;
 /** The share of the pin the shrink takes; the rest holds the framed card. */
 const SHRINK_END = 0.6;
 const FRAME_RADIUS = 16;
-/** Scrolling past the pin, the dock settles back to the page's bottom edge over this many px. */
-const DOCK_HANDOFF = 160;
 
 /** The top nav's container (TopNav: max-w-[1240px], px max(16px, 2vw) from md up). */
 const NAV_MAX = 1240;
@@ -219,9 +220,10 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
 
   const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
   const { scrollY } = useScroll();
-  const scale = useTransform(scrollYProgress, [0, SHRINK_END], [1, FRAME_SCALE], { ease: easeInOut });
+  const frame = frameFor(vh);
+  const scale = useTransform(scrollYProgress, [0, SHRINK_END], [1, frame.scale], { ease: easeInOut });
   // The corners ease in as the desktop settles, ending at FRAME_RADIUS on screen.
-  const radius = useTransform(scrollYProgress, [0.05, SHRINK_END], [0, FRAME_RADIUS / FRAME_SCALE], { ease: easeIn });
+  const radius = useTransform(scrollYProgress, [0.05, SHRINK_END], [0, FRAME_RADIUS / frame.scale], { ease: easeIn });
   const { scrollYProgress: introProgress } = useScroll({ target: intro, offset: ["start end", "start 0.3"] });
 
   const collapsedNow = useRef(false);
@@ -233,17 +235,17 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
     setCollapsed(next);
   });
 
-  // Keep the site dock inside the frame: it rises by the frame's bottom gutter,
-  // and once the stage unpins it settles back to the page's bottom edge.
+  // How far the dock has moved up the screen (the frame's shrink, then the page
+  // scroll), for the wallpaper picker, which follows the dock while it is open.
   const pinPx = (PIN / 100) * vh;
   // Worked out from scrollY itself (the same curve as `scale`), so it never reads a value a frame old.
   const liftDock = useCallback(() => {
-    if (!stage) return heroDockLift.set(0);
     const y = scrollY.get();
-    const s = 1 - (1 - FRAME_SCALE) * easeInOut(Math.min(1, Math.max(0, y / pinPx / SHRINK_END)));
+    if (!stage) return heroDockLift.set(y);
+    const s = 1 - (1 - frame.scale) * easeInOut(Math.min(1, Math.max(0, y / pinPx / SHRINK_END)));
     const over = Math.max(0, y - pinPx);
-    heroDockLift.set(Math.round(((1 - s) * vh) / 2 * Math.max(0, 1 - over / DOCK_HANDOFF) * 10) / 10);
-  }, [stage, scrollY, pinPx, vh]);
+    heroDockLift.set(Math.round(((1 - s) * (vh - DOCK_BOTTOM - frame.originY) + over) * 10) / 10);
+  }, [stage, scrollY, pinPx, vh, frame.scale, frame.originY]);
   useMotionValueEvent(scrollY, "change", liftDock);
   useEffect(() => {
     liftDock();
@@ -285,7 +287,7 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
     <motion.div
       ref={setDesk}
       className="desktop absolute inset-0 overflow-hidden"
-      style={stage ? { scale, borderRadius: radius, transformOrigin: "50% 50%" } : { borderRadius: 0 }}
+      style={stage ? { scale, borderRadius: radius, transformOrigin: `50% ${Math.round(frame.originY)}px` } : { borderRadius: 0 }}
     >
       <div className="absolute inset-0 transition-opacity duration-500" style={{ background: wallpaperCss(scene) }} aria-hidden />
       {/* The wallpaper picked for this Scene; subscribes on its own, so Hero never re-renders for a pick. */}
@@ -321,6 +323,9 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
             Real desktop showcase. */}
         <DesktopWidgets avoid={avoid} />
       </div>
+
+      {/* The dock and its edit tray: part of the desktop, so they stay in the frame and scroll away with it. */}
+      <Dock />
     </motion.div>
   );
 

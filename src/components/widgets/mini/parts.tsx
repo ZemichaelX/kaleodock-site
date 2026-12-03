@@ -167,15 +167,24 @@ export function RowTag({ v }: { v: string }) {
 
 export type Row = { l: string; r?: string; c?: string; mono?: boolean; brand?: Brand; tag?: string; sub?: string; rTone?: string };
 
-/** A list of rows: a status dot or logo, the label, and a reading on the right. */
-export function Rows({ rows, z, n, lines }: { rows: Row[]; z: Z; n?: number; lines?: boolean }) {
+/**
+ * A list of rows: a status dot or logo, the label, and a reading on the right.
+ * Rows without a marker keep its space when others have one, so labels line
+ * up. `fill` spreads the rows over the height the list is given (an L body
+ * that is only the list), so the card has no empty foot.
+ */
+export function Rows({ rows, z, n, lines, fill }: { rows: Row[]; z: Z; n?: number; lines?: boolean; fill?: boolean }) {
   const count = n ?? (z === "l" ? 5 : 3);
   const big = z === "l";
+  const shown = rows.slice(0, count);
+  const logo = big ? "h-4 w-4" : "h-3.5 w-3.5";
+  const dot = z === "s" ? 6 : 8;
+  const gap = shown.some((r) => r.brand) ? logo : shown.some((r) => r.c) ? (dot === 6 ? "w-1.5" : "w-2") : "";
   return (
-    <span className={`flex w-full min-w-0 flex-col ${lines ? "divide-y divide-[var(--ink-4)]" : big ? "gap-2" : "gap-1"}`}>
-      {rows.slice(0, count).map((r, i) => (
-        <span key={i} className={`flex min-w-0 items-center gap-2 ${lines ? "py-2 first:pt-0 last:pb-0" : ""} ${z === "s" ? T.label : T.row}`}>
-          {r.brand ? <BrandLogo brand={r.brand} className={big ? "h-4 w-4" : "h-3.5 w-3.5"} /> : r.c ? <Dot c={r.c} size={z === "s" ? 6 : 8} /> : null}
+    <span className={`flex w-full min-w-0 flex-col ${fill ? "min-h-0 flex-1" : ""} ${lines ? "divide-y divide-[var(--ink-4)]" : fill ? "justify-between" : big ? "gap-2" : "gap-1"}`}>
+      {shown.map((r, i) => (
+        <span key={i} className={`flex min-w-0 items-center gap-2 ${lines ? (fill ? "flex-1 py-1" : "py-2 first:pt-0 last:pb-0") : ""} ${z === "s" ? T.label : T.row}`}>
+          {r.brand ? <BrandLogo brand={r.brand} className={logo} /> : r.c ? <Dot c={r.c} size={dot} /> : gap ? <span className={`block shrink-0 ${gap}`} aria-hidden /> : null}
           <span className="flex min-w-0 flex-1 flex-col">
             <span className={`${T.ink} truncate ${r.mono ? "font-mono text-[12px]" : ""} ${big && r.sub ? "font-semibold" : ""}`}>{r.l}</span>
             {big && r.sub && <span className={`${T.cap} ${T.ink2} truncate`}>{r.sub}</span>}

@@ -13,6 +13,7 @@ import {
   useMusic,
   usePomodoro,
 } from "@/components/hero/widgets";
+import { MiniIcon } from "@/components/widgets/mini/spec";
 import { WeatherGlyph } from "@/components/widgets/WeatherGlyph";
 import { GLYPH, IconButton, LiveTag, Meter, SegmentedControl, StatCell, T, Tag, WidgetFrame } from "@/components/widgets/ui";
 import { fps, series, sparkPath } from "@/lib/live";
@@ -42,6 +43,16 @@ export const WIDGET_NAMES: Record<WidgetId, string> = {
   calendar: "Today",
   system: "System",
   pomodoro: "Focus timer",
+};
+
+/** Header icons: the catalogue's icon for the same widget, so a card and its live widget match. */
+const TITLE_ICON: Record<WidgetId, ReactNode> = {
+  clock: <MiniIcon name="Clock" />,
+  weather: <MiniIcon name="Weather" />,
+  nowplaying: <MiniIcon name="Now playing" />,
+  calendar: <MiniIcon name="Today" />,
+  system: <MiniIcon name="CPU" />,
+  pomodoro: <MiniIcon name="Focus timer" />,
 };
 
 export const WIDGET_ORDER: WidgetId[] = ["clock", "weather", "nowplaying", "calendar", "system", "pomodoro"];
@@ -165,7 +176,7 @@ function ClockWidget({ size }: { size: WSize }) {
     const pct = (m: number) => `${(m / 1440) * 100}%`;
     const hm = (m: number) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
     return (
-      <WidgetFrame size="M" label="Local time" meta={now ? <LiveTag /> : null}>
+      <WidgetFrame size="M" icon={TITLE_ICON.clock} label="Local time" meta={now ? <LiveTag /> : null}>
         <div className="flex items-baseline gap-1.5">
           <HHMM now={now} className={T.d48} />
           <Seconds className={`${T.d18} ${T.ink2} ${T.num}`} />
@@ -185,7 +196,7 @@ function ClockWidget({ size }: { size: WSize }) {
     );
   }
   return (
-    <WidgetFrame size="L" label="Clock" meta={now ? <LiveTag /> : null}>
+    <WidgetFrame size="L" icon={TITLE_ICON.clock} label="Clock" meta={now ? <LiveTag /> : null}>
       <div className="flex items-center gap-4">
         <Face d={128} />
         <div className="min-w-0">
@@ -274,7 +285,7 @@ function WeatherWidget({ size }: { size: WSize }) {
   );
   if (!d) {
     return (
-      <WidgetFrame size={size} label={CITY.name} meta={meta}>
+      <WidgetFrame size={size} icon={TITLE_ICON.weather} label={CITY.name} meta={meta}>
         <div className="flex flex-1 flex-col gap-3" aria-label="Loading weather">
           <div className="flex items-center gap-3">
             <Skeleton className="h-12 w-12" />
@@ -299,7 +310,7 @@ function WeatherWidget({ size }: { size: WSize }) {
   );
   if (size === "M") {
     return (
-      <WidgetFrame size="M" label={CITY.name} meta={meta}>
+      <WidgetFrame size="M" icon={TITLE_ICON.weather} label={CITY.name} meta={meta}>
         {now}
         <div className="mt-auto">
           <Hourly hours={d.hours} u={u} />
@@ -308,7 +319,7 @@ function WeatherWidget({ size }: { size: WSize }) {
     );
   }
   return (
-    <WidgetFrame size="L" label={CITY.name} meta={meta}>
+    <WidgetFrame size="L" icon={TITLE_ICON.weather} label={CITY.name} meta={meta}>
       {now}
       <div className="mt-4">
         <Hourly hours={d.hours} u={u} />
@@ -389,13 +400,13 @@ function MusicWidget({ size }: { size: WSize }) {
   if (size === "S") {
     // The art is inset 8 (radius 8 inside the 16 frame), the text keeps the 12px padding.
     return (
-      <WidgetFrame size="S" bodyClassName="flex-row items-center gap-3">
+      <WidgetFrame size="S" bodyClassName="flex-row items-center gap-2.5">
         <span className="-m-1 shrink-0">
-          <ArtButton index={m.index} size={72} playing={m.playing} title={m.track.title} />
+          <ArtButton index={m.index} size={56} playing={m.playing} title={m.track.title} />
         </span>
-        <span className="min-w-0 pl-1">
-          <span className={`${T.title} ${T.ink} block truncate`}>{m.track.title}</span>
-          <span className={`${T.label} ${T.ink2} block truncate`}>{m.track.artist}</span>
+        <span className="min-w-0">
+          <span className={`${T.row} ${T.ink} block whitespace-nowrap font-semibold`}>{m.track.title}</span>
+          <span className={`${T.label} ${T.ink2} block whitespace-nowrap`}>{m.track.artist}</span>
           <Waveform bars={10} height={12} playing={m.playing} className="mt-2" />
         </span>
       </WidgetFrame>
@@ -403,7 +414,7 @@ function MusicWidget({ size }: { size: WSize }) {
   }
   if (size === "M") {
     return (
-      <WidgetFrame size="M" label="Now playing" meta={<Tag>{m.playing ? "Playing" : "Paused"}</Tag>}>
+      <WidgetFrame size="M" icon={TITLE_ICON.nowplaying} label="Now playing" meta={<Tag>{m.playing ? "Playing" : "Paused"}</Tag>}>
         <div className="flex min-h-0 items-center gap-3">
           <ArtButton index={m.index} size={64} playing={m.playing} title={m.track.title} />
           <div className="min-w-0 flex-1">
@@ -482,7 +493,7 @@ function TodayWidget({ size }: { size: WSize }) {
     const upcoming = AGENDA.filter((e) => minutesOf(e.end) > mins).slice(0, 3);
     const list = upcoming.length ? upcoming : AGENDA.slice(0, 3);
     return (
-      <WidgetFrame size="M" label={`Today, ${date}`} meta={<Tag>Sample events</Tag>}>
+      <WidgetFrame size="M" icon={TITLE_ICON.calendar} label={`Today, ${date}`} meta={<Tag>Sample events</Tag>}>
         <ul className="flex flex-col gap-1">
           {list.map((e) => {
             const current = minutesOf(e.time) <= mins && mins < minutesOf(e.end);
@@ -499,7 +510,7 @@ function TodayWidget({ size }: { size: WSize }) {
     );
   }
   return (
-    <WidgetFrame size="L" label={`Today, ${date}`} meta={<Tag>Sample events</Tag>}>
+    <WidgetFrame size="L" icon={TITLE_ICON.calendar} label={`Today, ${date}`} meta={<Tag>Sample events</Tag>}>
       <Timeline now={now} />
     </WidgetFrame>
   );
@@ -590,7 +601,7 @@ function SystemWidget({ size }: { size: WSize }) {
     { k: "Down", v: `${Math.round(net[net.length - 1] * 120)} Mb/s` },
   ];
   return (
-    <WidgetFrame size={size} label="System" meta={<Tag>Sample</Tag>}>
+    <WidgetFrame size={size} icon={TITLE_ICON.system} label="System" meta={<Tag>Sample</Tag>}>
       <div className="flex items-end gap-4">
         <div className="shrink-0">
           <span className={`${T.label} ${T.ink2} block`}>CPU</span>
@@ -664,7 +675,7 @@ function FocusWidget({ size }: { size: WSize }) {
   }
   if (size === "M") {
     return (
-      <WidgetFrame size="M" label="Focus timer" meta={<Tag>{p.running ? "Running" : "Paused"}</Tag>}>
+      <WidgetFrame size="M" icon={TITLE_ICON.pomodoro} label="Focus timer" meta={<Tag>{p.running ? "Running" : "Paused"}</Tag>}>
         <div className="flex flex-1 items-center gap-5">
           <div className="relative grid shrink-0 place-items-center">
             <Ring progress={p.progress} size={112} stroke={7} />
@@ -683,7 +694,7 @@ function FocusWidget({ size }: { size: WSize }) {
     );
   }
   return (
-    <WidgetFrame size="L" label="Focus timer" meta={<Tag>{p.running ? "Running" : "Paused"}</Tag>}>
+    <WidgetFrame size="L" icon={TITLE_ICON.pomodoro} label="Focus timer" meta={<Tag>{p.running ? "Running" : "Paused"}</Tag>}>
       <div className="flex flex-1 items-center justify-center">
         <div className="relative grid place-items-center">
           <Ring progress={p.progress} size={200} stroke={10} />

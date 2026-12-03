@@ -1,29 +1,78 @@
 "use client";
 
-import { Checkmark16Regular, Edit16Regular, Search24Regular, Subtract12Filled } from "@fluentui/react-icons";
-import { AnimatePresence, motion, useAnimationControls, useMotionValue, useSpring, useTransform, type MotionValue } from "framer-motion";
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
+import {
+  Checkmark16Regular,
+  ChevronDown12Filled,
+  ChevronLeft12Filled,
+  ChevronRight12Filled,
+  ChevronUp12Filled,
+  Edit16Regular,
+  Search24Regular,
+  Subtract12Filled,
+} from "@fluentui/react-icons";
+import { AnimatePresence, motion, motionValue, useAnimationControls, useMotionValue, useSpring, useTransform, type MotionValue } from "framer-motion";
+import {
+  memo,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type KeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { usePageStill, useRefraction } from "@/components/glass/refraction";
 import { engine } from "@/lib/glass/engine";
-import { heroDockLift } from "@/lib/heroFrame"; // round 8 point 10
-import { useTuck } from "@/lib/useTuck";
 import { DOCK_BOTTOM } from "@/lib/trayHeight";
 import { AppIcon, StartGlyph } from "@/components/icons";
 import { SCENE_TRACK, WIDGET_WIDTH, Widget } from "@/components/hero/widgets";
 import { WidgetTile } from "@/components/widgets/Widgets";
 import { DOCK_SIZES, dock, layoutOf, loadSetup, useSetup, type DockItem, type Edge } from "@/lib/dockSetup";
-import { DOCK_GAP, beginDrag, edit, touchGuard, useEdit, zones } from "@/lib/editMode";
+import { DOCK_GAP, beginDrag, edit, offsetIn, pointer, rehitDrag, touchGuard, useEdit, zones } from "@/lib/editMode";
 import { lockScroll } from "@/lib/smoothScroll";
 import { useScene } from "@/lib/state";
 import { music } from "@/lib/widgetState";
 import type { SceneId } from "@/lib/scenes";
 import { applyDrop, itemName } from "./drop";
+import { EditTray } from "./EditTray";
 import { WallpaperButton } from "./WallpaperButton";
+
+/**
+ * The hero dock (round 9). It lives inside the hero desktop: it scales with
+ * the framed desktop and scrolls away with it, and nothing of it is fixed to
+ * the viewport. Start, Search, the widgets and the system group (Wallpaper,
+ * Edit) stay put; the app icons sit in a scrollable app area when they don't
+ * all fit. Magnification moves icons by transform only, and the dock's glass
+ * grows by transform with it, so hovering never changes layout.
+ */
 
 type Metrics = (typeof DOCK_SIZES)["M"];
 
 const GAP = DOCK_GAP;
 const WIDGET_H = 44;
+/** How far (px) either side of the pointer magnification reaches. */
+const RANGE = 150;
+const MAG_SPRING = { mass: 0.1, stiffness: 190, damping: 15 };
+/** Room inside the app area's ends for the edit badges. */
+const END_PAD = 8;
+/** The soft edge's length (globals.css, Round 9: --dock-fade-a/b). */
+const FADE = 30;
+/** A side dock keeps this far from the desktop's top (below the top nav) and bottom. */
+const SIDE_CLEAR = 80;
+
+/** Extra size (px) of an icon at distance d from the pointer. */
+const extraAt = (m: Metrics, d: number) => (m.max - m.icon) * Math.max(0, 1 - Math.abs(d) / RANGE);
+
+/** The most a row of icons grows while magnified (the pointer on one icon of a long row). */
+function maxGrowth(m: Metrics) {
+  const pitch = m.icon + GAP;
+  let e = extraAt(m, 0);
+  for (let d = pitch; d < RANGE; d += pitch) e += 2 * extraAt(m, d);
+  return Math.ceil(e);
+}
 
 function useViewport() {
   const s = useSyncExternalStore(
@@ -38,12 +87,157 @@ function useViewport() {
   return { w, h };
 }
 
+/* ---------- Magnification, by transform only ----------
+ *
+ * Every icon keeps its layout slot. On pointer moves the dock works out each
+ * icon's size and how far it moves along the dock so its neighbours make room,
+ * and writes them into motion values that each icon springs to. Rest centres
+ * are read once per hover (layout offsets, not rects), never per frame.
+ *
+ * - The apps fit: the whole row grows around the dock's centre, and the dock's
+ *   glass scales with it.
+ * - The apps scroll: Start and Search grow the dock as above; inside the app
+ *   area the icon under the pointer stays put and the others move away from
+ *   it, sliding under the area's soft edges. The area's size never changes.
+ */
+
+type Slot = { el: HTMLElement; app: boolean; size: MotionValue<number>; off: MotionValue<number> };
+
+class DockMotion {
+  slots = new Set<Slot>();
+  /** The separator after Search. */
+  sep = motionValue(0);
+  /** The app area as a whole (only while it scrolls). */
+  area = motionValue(0);
+  /** Widgets and the system group. */
+  right = motionValue(0);
+  glass = motionValue(1);
+  bar: HTMLElement | null = null;
+  scroller: HTMLElement | null = null;
+  m: Metrics = DOCK_SIZES.M;
+  vertical = false;
+  scrolls = false;
+  /** The app area's scroll offset, kept from its scroll events (no reads on pointer moves). */
+  scroll = 0;
+  scrollMax = 0;
+  /** Reveals an element inside the app area (set by the app area). */
+  reveal: (el: HTMLElement | null) => void = () => {};
+  private geo: { start: number; k: number; len: number; scroll: number; spots: { s: Slot; c: number }[] } | null = null;
+  private active = false;
+
+  /** The dock's current shape (from a layout effect). */
+  sync(bar: HTMLElement | null, m: Metrics, vertical: boolean, scrolls: boolean) {
+    this.bar = bar;
+    this.m = m;
+    this.vertical = vertical;
+    this.scrolls = scrolls;
+  }
+  /** The app area registers its scroll container and how to reveal an item in it. */
+  attach(scroller: HTMLElement | null, reveal: (el: HTMLElement | null) => void) {
+    this.scroller = scroller;
+    this.reveal = reveal;
+  }
+  detach(scroller: HTMLElement | null) {
+    if (this.scroller === scroller) this.scroller = null;
+  }
+  setScroll(v: number, max: number) {
+    this.scroll = v;
+    this.scrollMax = max;
+  }
+  add(s: Slot) {
+    this.slots.add(s);
+    this.geo = null;
+  }
+  remove(s: Slot) {
+    this.slots.delete(s);
+    this.geo = null;
+  }
+  invalidate() {
+    this.geo = null;
+  }
+
+  private measure() {
+    const bar = this.bar;
+    if (!bar) return null;
+    const v = this.vertical;
+    const r = bar.getBoundingClientRect();
+    const len = (v ? bar.offsetHeight : bar.offsetWidth) || 1;
+    const k = (v ? r.height : r.width) / len || 1;
+    const spots: { s: Slot; c: number }[] = [];
+    for (const s of this.slots) {
+      if (!s.el.isConnected) continue;
+      spots.push({ s, c: offsetIn(s.el, bar, v) + (v ? s.el.offsetHeight : s.el.offsetWidth) / 2 - (s.app ? this.scroll : 0) });
+    }
+    spots.sort((a, b) => a.c - b.c);
+    this.geo = { start: v ? r.top : r.left, k, len, scroll: this.scroll, spots };
+    return this.geo;
+  }
+
+  move(client: number) {
+    const g = this.geo ?? this.measure();
+    if (!g) return;
+    this.active = true;
+    const m = this.m;
+    const pitch = m.icon + GAP;
+    const p = (client - g.start) / g.k;
+    const shift = g.scroll - this.scroll;
+    const outer: { s: Slot; c: number; e: number }[] = [];
+    const inner: { s: Slot; c: number; e: number }[] = [];
+    for (const { s, c: c0 } of g.spots) {
+      const c = s.app ? c0 + shift : c0;
+      const e = extraAt(m, p - c);
+      s.size.set(m.icon + e);
+      (s.app && this.scrolls ? inner : outer).push({ s, c, e });
+    }
+    const E = outer.reduce((a, x) => a + x.e, 0);
+    let run = 0;
+    let lead = 0;
+    for (const x of outer) {
+      x.s.off.set(run + x.e / 2 - E / 2);
+      run += x.e;
+      if (!x.s.app) lead += x.e;
+    }
+    this.sep.set(lead - E / 2);
+    this.area.set(this.scrolls ? lead - E / 2 : 0);
+    this.right.set(E / 2);
+    this.glass.set((g.len + E) / g.len);
+    if (inner.length) {
+      // The point under the pointer holds still: each icon left of it gives way by its own growth.
+      let anchor = 0;
+      for (const x of inner) anchor += x.e * Math.min(1, Math.max(0, (p - (x.c - pitch / 2)) / pitch));
+      // At either end of the scroll there is no soft edge to slide under: the row grows away from that end.
+      const En = inner.reduce((a, x) => a + x.e, 0);
+      if (this.scroll <= 1) anchor = 0;
+      else if (this.scroll >= this.scrollMax - 1) anchor = En;
+      run = 0;
+      for (const x of inner) {
+        x.s.off.set(run + x.e / 2 - anchor);
+        run += x.e;
+      }
+    }
+  }
+
+  reset() {
+    this.geo = null;
+    if (!this.active) return;
+    this.active = false;
+    for (const s of this.slots) {
+      s.size.set(this.m.icon);
+      s.off.set(0);
+    }
+    this.sep.set(0);
+    this.area.set(0);
+    this.right.set(0);
+    this.glass.set(1);
+  }
+}
+
 /* ---------- One dock item ---------- */
 
 /**
  * Entries only re-render when their own props change, not every time the dock
- * does (on scroll start and stop, hover, refraction on and off). A re-render of
- * a layout-animated item makes Framer Motion measure it, which forces layout.
+ * does (on hover, refraction on and off). A re-render of a layout-animated
+ * item makes Framer Motion measure it, which forces layout.
  */
 type EntryProps = {
   item: DockItem;
@@ -51,10 +245,10 @@ type EntryProps = {
   count: number;
   m: Metrics;
   edge: Edge;
-  pos: MotionValue<number>;
+  dm: DockMotion;
   editing: boolean;
   touch: boolean;
-  /** Phones: widgets as square tiles so more of the dock fits. */
+  /** Widgets as square tiles (phones, side docks, or when full widgets would crowd out the apps). */
   compact: boolean;
   open: boolean;
   sceneId: SceneId;
@@ -75,7 +269,7 @@ function sameEntry(a: EntryProps, b: EntryProps) {
     a.count === b.count &&
     a.m === b.m &&
     a.edge === b.edge &&
-    a.pos === b.pos &&
+    a.dm === b.dm &&
     a.editing === b.editing &&
     a.touch === b.touch &&
     a.compact === b.compact &&
@@ -88,53 +282,39 @@ function sameEntry(a: EntryProps, b: EntryProps) {
   );
 }
 
-function Magnify({
-  pos,
-  vertical,
-  m,
-  still,
-  children,
-}: {
-  pos: MotionValue<number>;
-  vertical: boolean;
-  m: Metrics;
-  still: boolean;
-  children: (scale: MotionValue<number>) => ReactNode;
-}) {
+/** An icon's slot: a fixed box that moves (along the dock) and scales its glyph, by transform only. */
+function Magnify({ dm, app, vertical, m, children }: { dm: DockMotion; app: boolean; vertical: boolean; m: Metrics; children: (scale: MotionValue<number>) => ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
-  // The icon's resting centre, measured once when the pointer enters the dock
-  // (not on every render or scroll), and forgotten when it leaves.
-  const center = useRef<number | null>(null);
-  const dist = useTransform(pos, (p) => {
-    if (!Number.isFinite(p)) {
-      center.current = null;
-      return 999;
-    }
-    if (center.current === null) {
-      const b = ref.current?.getBoundingClientRect();
-      if (!b) return 999;
-      center.current = vertical ? b.top + b.height / 2 : b.left + b.width / 2;
-    }
-    return p - center.current;
-  });
-  const target = useTransform(dist, [-150, 0, 150], [m.icon, still ? m.icon : m.max, m.icon]);
-  const size = useSpring(target, { mass: 0.1, stiffness: 190, damping: 15 });
-  const scale = useTransform(size, (s) => s / m.max);
+  const size = useMotionValue(m.icon);
+  const off = useMotionValue(0);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const s: Slot = { el, app, size, off };
+    dm.add(s);
+    return () => dm.remove(s);
+  }, [dm, app, size, off]);
+  useEffect(() => size.set(m.icon), [m.icon, size]);
+  const sizeS = useSpring(size, MAG_SPRING);
+  const offS = useSpring(off, MAG_SPRING);
+  const scale = useTransform(sizeS, (s) => s / m.max);
   return (
-    <motion.div ref={ref} className="relative" style={{ width: size, height: size }}>
+    <motion.div ref={ref} className="relative" style={{ width: m.icon, height: m.icon, ...(vertical ? { y: offS } : { x: offS }) }}>
       {children(scale)}
     </motion.div>
   );
 }
 
-function Tip({ label, edge }: { label: string; edge: Edge }) {
-  const place =
-    edge === "bottom"
-      ? "bottom-full left-1/2 mb-2.5 -translate-x-1/2"
-      : edge === "left"
-        ? "left-full top-1/2 ml-3 -translate-y-1/2"
-        : "right-full top-1/2 mr-3 -translate-y-1/2";
-  return <span className={`dock-tip pointer-events-none absolute z-20 whitespace-nowrap rounded-[8px] px-2 py-1 text-[12px] font-medium ${place}`}>{label}</span>;
+/** The label above (or beside) an icon, clear of the icon at its biggest. */
+function Tip({ label, edge, m }: { label: string; edge: Edge; m: Metrics }) {
+  const place = edge === "bottom" ? "left-1/2 -translate-x-1/2" : "top-1/2 -translate-y-1/2";
+  const at = m.max + 8;
+  const style = edge === "bottom" ? { bottom: at } : edge === "left" ? { left: at } : { right: at };
+  return (
+    <span className={`dock-tip pointer-events-none absolute z-20 whitespace-nowrap rounded-[8px] px-2 py-1 text-[12px] font-medium ${place}`} style={style}>
+      {label}
+    </span>
+  );
 }
 
 function RunDot({ edge }: { edge: Edge }) {
@@ -143,15 +323,18 @@ function RunDot({ edge }: { edge: Edge }) {
   return <span className={`absolute h-[3px] w-[3px] rounded-full bg-[var(--ink)] opacity-70 ${place}`} aria-hidden />;
 }
 
+function anchorFor(edge: Edge) {
+  return edge === "bottom"
+    ? { left: "50%", bottom: 0, x: "-50%", originX: 0.5, originY: 1 }
+    : edge === "left"
+      ? { left: 0, top: "50%", y: "-50%", originX: 0, originY: 0.5 }
+      : { right: 0, top: "50%", y: "-50%", originX: 1, originY: 0.5 };
+}
+
+/** The glyph at its biggest size, scaled down; it takes clicks at the size it is drawn. */
 function AppGlyph({ item, box, scale, edge }: { item: Extract<DockItem, { k: "app" }>; box: number; scale: MotionValue<number>; edge: Edge }) {
-  const anchor =
-    edge === "bottom"
-      ? { left: "50%", bottom: 0, x: "-50%", originX: 0.5, originY: 1 }
-      : edge === "left"
-        ? { left: 0, top: "50%", y: "-50%", originX: 0, originY: 0.5 }
-        : { right: 0, top: "50%", y: "-50%", originX: 1, originY: 0.5 };
   return (
-    <motion.span className="pointer-events-none absolute grid place-items-center" style={{ width: box, height: box, scale, ...anchor }}>
+    <motion.span className="absolute grid place-items-center" style={{ width: box, height: box, scale, ...anchorFor(edge) }}>
       <AppIcon app={item.id} size={Math.round(box * 0.84)} />
     </motion.span>
   );
@@ -183,7 +366,7 @@ const DockEntry = memo(function DockEntry({
   count,
   m,
   edge,
-  pos,
+  dm,
   editing,
   touch,
   compact,
@@ -222,6 +405,8 @@ const DockEntry = memo(function DockEntry({
       if (to === index) return;
       dock.move(sceneId, index, to);
       edit.say(`${name}, position ${to + 1} of ${count}.`);
+      // Keep the moved item in view inside the app area.
+      requestAnimationFrame(() => requestAnimationFrame(() => dm.reveal(ref.current)));
     } else if (e.key === "Delete" || e.key === "Backspace") {
       e.preventDefault();
       // Keep focus in the dock: move it to the neighbour first.
@@ -233,14 +418,15 @@ const DockEntry = memo(function DockEntry({
 
   // Edit mode: a handle covers the item so its own buttons don't fire. Mouse
   // and pen drag at once; touch picks the item up with a long press, so a
-  // swipe on the dock still scrolls the page.
+  // swipe still scrolls the page, or the app area along the dock.
   const handle = editing && (
     <button
       type="button"
       data-handle
       aria-label={`${name}. ${touch ? "Hold, then drag to move." : "Drag to move, or use arrow keys. Delete removes."}`}
-      className={`dock-handle absolute inset-0 z-10 cursor-grab rounded-[12px] active:cursor-grabbing ${touch ? (vertical ? "touch-pan-x" : "touch-pan-y") : "touch-none"}`}
+      className={`dock-handle absolute inset-0 z-10 cursor-grab rounded-[12px] active:cursor-grabbing ${touch ? "touch-manipulation" : "touch-none"}`}
       onKeyDown={onKey}
+      onFocus={() => dm.reveal(ref.current)}
       onContextMenu={(e) => e.preventDefault()}
       onPointerDown={(e) => {
         const src = { from: "dock" as const, index, item };
@@ -283,6 +469,7 @@ const DockEntry = memo(function DockEntry({
         ref={ref}
         layout={settled ? "position" : false}
         data-dock-item={item.id}
+        data-k="widget"
         className={`relative shrink-0 ${vertical ? "self-center" : "self-end"}`}
         style={{ marginBottom: offset }}
         initial={settled ? { opacity: 0, scale: 0.7 } : false}
@@ -308,25 +495,26 @@ const DockEntry = memo(function DockEntry({
       ref={ref}
       layout={settled ? "position" : false}
       data-dock-item={item.id}
+      data-k="app"
       className="dock-item relative shrink-0"
       initial={settled ? { opacity: 0, scale: 0.6 } : false}
       animate={{ opacity: 1, scale: 1 }}
       exit={settled && editing ? { opacity: 0, scale: 0.6, transition: { duration: reduced ? 0 : 0.16 } } : undefined}
       transition={transition}
     >
-      <Magnify pos={pos} vertical={vertical} m={m} still={reduced || editing}>
+      <Magnify dm={dm} app vertical={vertical} m={m}>
         {(scale) => (
           <>
             <motion.div className={`absolute inset-0 ${wiggles ? "wiggle" : ""} ${placeholder ? "opacity-0" : ""}`} style={wiggle} animate={controls}>
               {!editing ? (
-                <button type="button" aria-label={name} className="absolute inset-0" onClick={bounce}>
+                <button type="button" aria-label={name} className="absolute inset-0" onClick={bounce} onFocus={(e) => dm.reveal(e.currentTarget)}>
                   <AppGlyph item={item} box={m.max} scale={scale} edge={edge} />
                 </button>
               ) : (
                 <AppGlyph item={item} box={m.max} scale={scale} edge={edge} />
               )}
             </motion.div>
-            {!editing && <Tip label={name} edge={edge} />}
+            {!editing && <Tip label={name} edge={edge} m={m} />}
             {open && !editing && <RunDot edge={edge} />}
             {slot}
             {handle}
@@ -340,133 +528,18 @@ const DockEntry = memo(function DockEntry({
 
 /* ---------- Fixed parts ---------- */
 
-function Separator({ vertical }: { vertical: boolean }) {
+function Separator({ vertical, offset }: { vertical: boolean; offset?: MotionValue<number> }) {
+  const style = offset ? (vertical ? { y: offset } : { x: offset }) : undefined;
   return vertical ? (
-    <span className="my-1 h-px w-6 shrink-0 self-center bg-[var(--ink-4)]" aria-hidden />
+    <motion.span className="my-1 h-px w-6 shrink-0 self-center bg-[var(--ink-4)]" style={style} aria-hidden />
   ) : (
-    <span className="mx-1 mb-[6px] h-6 w-px shrink-0 self-end bg-[var(--ink-4)]" aria-hidden />
+    <motion.span className="mx-1 mb-[6px] h-6 w-px shrink-0 self-end bg-[var(--ink-4)]" style={style} aria-hidden />
   );
 }
 
 /** Lifts a 40px control so its centre sits on the dock's centre line. */
 function centerLift(m: Metrics, h = 40) {
   return m.bar / 2 - h / 2 - m.pad;
-}
-
-type Hidden = { item: DockItem; index: number };
-
-/** One item inside the "+N" popover. In edit mode it can be dragged into the dock or removed. */
-function OverflowItem({ it, m, editing, touch, sceneId }: { it: Hidden; m: Metrics; editing: boolean; touch: boolean; sceneId: SceneId }) {
-  const name = itemName(it.item);
-  const remove = () => {
-    dock.remove(sceneId, it.index);
-    edit.say(`Removed ${name}.`);
-  };
-  return (
-    <span
-      className={`group relative grid place-items-center rounded-[12px] p-1 hover:bg-[var(--chip)] ${editing ? `cursor-grab ${touch ? "touch-pan-y" : "touch-none"}` : ""}`}
-      tabIndex={0}
-      aria-label={editing ? `${name}. ${touch ? "Hold, then drag into the dock." : "Drag into the dock. Delete removes."}` : name}
-      onContextMenu={editing ? (e) => e.preventDefault() : undefined}
-      onPointerDown={
-        editing
-          ? (e) => {
-              const src = { from: "dock" as const, index: it.index, item: it.item };
-              beginDrag(e, src, { onDrop: (t, x, y) => applyDrop(sceneId, src, t, x, y) });
-            }
-          : undefined
-      }
-      onKeyDown={
-        editing
-          ? (e) => {
-              if (e.key === "Delete" || e.key === "Backspace") {
-                e.preventDefault();
-                remove();
-              }
-            }
-          : undefined
-      }
-    >
-      <span className="pointer-events-none">
-        {it.item.k === "app" ? <AppIcon app={it.item.id} size={m.icon} /> : <WidgetTile id={it.item.id} size={m.icon + 4} still />}
-      </span>
-      {editing && <RemoveBadge onRemove={remove} touch={touch} />}
-      <span className="pointer-events-none absolute bottom-full mb-1.5 whitespace-nowrap rounded-[8px] bg-[rgb(16_18_22/0.86)] px-2 py-1 text-[11.5px] font-semibold text-[#F4F1EA] opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-        {name}
-      </span>
-    </span>
-  );
-}
-
-/** "+N": the items that don't fit, in a glass popover above the dock. */
-function OverflowChip({ items, m, edge, editing, touch, sceneId }: { items: Hidden[]; m: Metrics; edge: Edge; editing: boolean; touch: boolean; sceneId: SceneId }) {
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  const vertical = edge !== "bottom";
-  const { drag } = useEdit();
-  const dragging = !!drag;
-  const shown = open && items.length > 0;
-  useEffect(() => {
-    if (!shown) return;
-    const onDown = (e: PointerEvent) => {
-      if (!box.current?.contains(e.target as Node)) setOpen(false);
-    };
-    // Capture, so Esc closes the popover before the dock reads it as Done.
-    const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      e.preventDefault();
-      setOpen(false);
-    };
-    window.addEventListener("pointerdown", onDown);
-    window.addEventListener("keydown", onKey, { capture: true });
-    return () => {
-      window.removeEventListener("pointerdown", onDown);
-      window.removeEventListener("keydown", onKey, { capture: true });
-    };
-  }, [shown]);
-  // While something is dragged the popover fades out and lets the pointer
-  // through, but stays mounted: on touch, the element a long press started on
-  // must stay in the page or the browser ends the drag. It closes on the drop.
-  const [wasDragging, setWasDragging] = useState(dragging);
-  if (dragging !== wasDragging) {
-    setWasDragging(dragging);
-    if (!dragging) setOpen(false);
-  }
-  const place =
-    edge === "bottom" ? "bottom-[calc(100%+14px)] left-1/2 -translate-x-1/2 origin-bottom" : edge === "left" ? "left-[calc(100%+14px)] bottom-0 origin-left" : "right-[calc(100%+14px)] bottom-0 origin-right";
-  return (
-    <div ref={box} className={`relative shrink-0 ${vertical ? "self-center" : "self-end"}`} style={vertical ? undefined : { marginBottom: centerLift(m, m.icon) }}>
-      <button
-        type="button"
-        aria-expanded={shown}
-        aria-label={`${items.length} more in the dock`}
-        onClick={() => setOpen((o) => !o)}
-        className={`overflow-chip grid place-items-center rounded-[12px] text-[12.5px] font-semibold tabular-nums ${shown ? "is-on" : ""}`}
-        style={{ width: m.icon, height: m.icon }}
-      >
-        +{items.length}
-      </button>
-      <AnimatePresence>
-        {shown && (
-          <motion.div
-            role="dialog"
-            aria-label="More in the dock"
-            // w-max: an absolute box next to a 36px chip would otherwise shrink and squeeze its columns.
-            className={`overflow-pop absolute z-10 grid w-max gap-2 rounded-[16px] p-2.5 ${place} ${dragging ? "pointer-events-none" : ""}`}
-            style={{ gridTemplateColumns: `repeat(${Math.min(touch ? 3 : 4, items.length)}, auto)` }}
-            initial={{ opacity: 0, scale: 0.94, y: vertical ? 0 : 6 }}
-            animate={{ opacity: dragging ? 0 : 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: vertical ? 0 : 4 }}
-            transition={{ type: "spring", stiffness: 420, damping: 32 }}
-          >
-            {items.map((it) => (
-              <OverflowItem key={`${it.item.k}:${it.item.id}`} it={it} m={m} editing={editing} touch={touch} sceneId={sceneId} />
-            ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
 }
 
 /** Edit and Done share one fixed width, so switching never resizes or shifts the dock. */
@@ -491,52 +564,400 @@ function EditButton({ editing, wide, vertical, m }: { editing: boolean; wide: bo
   );
 }
 
-/* ---------- The dock ---------- */
+/* ---------- The app area ---------- */
+
+const WHEEL_LINE = 16;
+/** How long after the last wheel or drag step the area settles on an icon. */
+const SETTLE_MS = 140;
+/** Auto-scroll while dragging near the area's ends: zone width and top speed (px per frame). */
+const EDGE_ZONE = 44;
+const EDGE_SPEED = 11;
+
+type AreaProps = {
+  dm: DockMotion;
+  bar: RefObject<HTMLDivElement | null>;
+  m: Metrics;
+  edge: Edge;
+  /** The apps don't all fit: the area scrolls, `len` px long. */
+  scrolls: boolean;
+  len: number;
+  /** An app is being dragged (from the dock or the tray). */
+  dragApp: boolean;
+  /** Ids of the apps in the area, to reveal one that was just added. */
+  ids: string;
+  settled: boolean;
+  reduced: boolean;
+  layoutKey: string;
+  children: ReactNode;
+};
 
 /**
- * Which items fit, by priority: the first two apps, the first widget, then the
- * rest in order. `cost` is each item's width plus the gap after it.
+ * The app icons, in a scroll container when they don't all fit. Wheel and
+ * trackpad scroll it (a vertical wheel scrolls it along the dock), a mouse
+ * drag scrolls it, focus follows arrow keys icon by icon, and it snaps per
+ * icon (CSS scroll-snap). Soft edges and small chevrons show only where there
+ * is more. While dragging an app in Edit mode, the area scrolls by itself near
+ * its ends.
  */
-function fit(items: DockItem[], budget: number, cost: (i: DockItem) => number): boolean[] {
-  const order = items.map((_, i) => i);
-  const firstWidget = items.findIndex((i) => i.k === "widget");
-  const head = [0, 1].filter((i) => i < items.length && items[i].k === "app");
-  if (firstWidget >= 0) head.push(firstWidget);
-  const rest = order.filter((i) => !head.includes(i));
-  const show = items.map(() => false);
-  let left = budget;
-  for (const i of [...head, ...rest]) {
-    const c = cost(items[i]);
-    if (c <= left) {
-      show[i] = true;
-      left -= c;
+function AppArea({ dm, bar, m, edge, scrolls, len, dragApp, ids, settled, reduced, layoutKey, children }: AreaProps) {
+  const vertical = edge !== "bottom";
+  const pitch = m.icon + GAP;
+  const box = useRef<HTMLDivElement>(null);
+  const sc = useRef<HTMLDivElement>(null);
+  const first = useRef<HTMLSpanElement>(null);
+  const last = useRef<HTMLSpanElement>(null);
+  const [more, setMore] = useState({ before: false, after: false });
+  const areaS = useSpring(dm.area, MAG_SPRING);
+
+  // One small engine for every way the area scrolls: a target the position eases
+  // to, CSS snapping held off while it moves, then a settle onto an icon.
+  const ctl = useRef({ pos: 0, target: 0, raf: 0, settle: 0, unfree: 0 });
+  const api = useMemo(() => {
+    const el = () => sc.current;
+    const read = () => {
+      const s = el();
+      return s ? (vertical ? s.scrollTop : s.scrollLeft) : 0;
+    };
+    const write = (v: number) => {
+      const s = el();
+      if (!s) return;
+      if (vertical) s.scrollTop = v;
+      else s.scrollLeft = v;
+    };
+    const max = () => {
+      const s = el();
+      return s ? Math.max(0, vertical ? s.scrollHeight - s.clientHeight : s.scrollWidth - s.clientWidth) : 0;
+    };
+    const free = (on: boolean) => {
+      const c = ctl.current;
+      window.clearTimeout(c.unfree);
+      el()?.classList.toggle("is-free", on);
+    };
+    const settle = (delay = SETTLE_MS) => {
+      const c = ctl.current;
+      window.clearTimeout(c.settle);
+      c.settle = window.setTimeout(() => {
+        if (c.raf) return;
+        const s = el();
+        if (!s) return;
+        const at = read();
+        // The nearest snap point: an item's start (as CSS snapping would pick), or the end.
+        const end = max();
+        let to = end;
+        for (const item of s.querySelectorAll<HTMLElement>("[data-k]")) {
+          const p = Math.min(end, Math.max(0, offsetIn(item, s, vertical) - END_PAD));
+          if (Math.abs(p - at) < Math.abs(to - at)) to = p;
+        }
+        // Snapping comes back once the settle has landed (scrollend, or a timeout where it isn't supported).
+        const unfree = () => {
+          window.clearTimeout(c.unfree);
+          s.removeEventListener("scrollend", unfree);
+          s.classList.remove("is-free");
+        };
+        if (Math.abs(to - at) > 0.5 && !reduced) {
+          s.addEventListener("scrollend", unfree, { once: true });
+          c.unfree = window.setTimeout(unfree, 800);
+          s.scrollTo({ [vertical ? "top" : "left"]: to, behavior: "smooth" });
+        } else {
+          if (Math.abs(to - at) > 0.5) s.scrollTo({ [vertical ? "top" : "left"]: to });
+          unfree();
+        }
+      }, delay);
+    };
+    const step = () => {
+      const c = ctl.current;
+      const next = reduced ? c.target : c.pos + (c.target - c.pos) * 0.32;
+      c.pos = Math.abs(c.target - next) < 0.5 ? c.target : next;
+      write(c.pos);
+      rehitDrag();
+      if (c.pos === c.target) {
+        c.raf = 0;
+        if (!edit.get().drag) settle();
+      } else c.raf = requestAnimationFrame(step);
+    };
+    /** Scrolls by d px (layout px), eased. */
+    const nudge = (d: number) => {
+      const c = ctl.current;
+      if (!c.raf) c.pos = c.target = read();
+      c.target = Math.max(0, Math.min(max(), c.target + d));
+      free(true);
+      window.clearTimeout(c.settle);
+      if (!c.raf) c.raf = requestAnimationFrame(step);
+    };
+    /** Jumps to v at once (pointer drags and auto-scroll). */
+    const jump = (v: number) => {
+      const c = ctl.current;
+      cancelAnimationFrame(c.raf);
+      c.raf = 0;
+      c.pos = c.target = Math.max(0, Math.min(max(), v));
+      free(true);
+      write(c.pos);
+      rehitDrag();
+    };
+    /** Brings an element inside the area fully into view. */
+    const reveal = (node: HTMLElement | null) => {
+      const s = el();
+      if (!node || !s || !s.contains(node) || !s.classList.contains("is-scroll")) return;
+      const item = node.closest<HTMLElement>("[data-k]") ?? node;
+      const a = offsetIn(item, s, vertical);
+      const b = a + (vertical ? item.offsetHeight : item.offsetWidth);
+      const at = read();
+      const view = vertical ? s.clientHeight : s.clientWidth;
+      // Clear of the soft edge on either side (snapping then rounds to an icon).
+      const to = a - FADE < at ? a - FADE : b + FADE > at + view ? b + FADE - view : at;
+      if (Math.abs(to - at) > 0.5) s.scrollTo({ [vertical ? "top" : "left"]: Math.max(0, to), behavior: reduced ? "auto" : "smooth" });
+    };
+    return { read, nudge, jump, settle, free, reveal, max };
+  }, [vertical, reduced]);
+
+  useLayoutEffect(() => {
+    const el = sc.current;
+    zones.apps = el;
+    dm.attach(el, api.reveal);
+    return () => {
+      if (zones.apps === el) zones.apps = null;
+      dm.detach(el);
+    };
+  }, [dm, api]);
+
+  // The magnifier reads the scroll offset from here, never on pointer moves.
+  useEffect(() => {
+    const el = sc.current;
+    if (!el) return;
+    const on = () => {
+      dm.setScroll(vertical ? el.scrollTop : el.scrollLeft, vertical ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth);
+    };
+    on();
+    el.addEventListener("scroll", on, { passive: true });
+    return () => el.removeEventListener("scroll", on);
+  }, [dm, vertical, scrolls, len, ids]);
+
+  // Soft edges and chevrons: two 1px markers at the ends of the row, watched by an observer.
+  useEffect(() => {
+    const root = sc.current;
+    if (!scrolls || !root || !first.current || !last.current) {
+      setMore({ before: false, after: false });
+      return;
     }
-  }
-  return show;
+    const io = new IntersectionObserver(
+      (entries) => {
+        setMore((prev) => {
+          let { before, after } = prev;
+          for (const e of entries) {
+            if (e.target === first.current) before = !e.isIntersecting;
+            else if (e.target === last.current) after = !e.isIntersecting;
+          }
+          return before === prev.before && after === prev.after ? prev : { before, after };
+        });
+      },
+      { root, rootMargin: vertical ? "-1px 0px" : "0px -1px" },
+    );
+    io.observe(first.current);
+    io.observe(last.current);
+    return () => io.disconnect();
+  }, [scrolls, vertical, len]);
+
+  // Wheel and trackpad, anywhere on the dock: along the dock, never the page.
+  useEffect(() => {
+    const el = bar.current;
+    if (!el || !scrolls) return;
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey) return;
+      const unit = e.deltaMode === 1 ? WHEEL_LINE : e.deltaMode === 2 ? len : 1;
+      const d = vertical ? e.deltaY || e.deltaX : Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (!d) return;
+      e.preventDefault();
+      e.stopPropagation();
+      api.nudge(d * unit);
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [bar, scrolls, vertical, len, api]);
+
+  // Mouse or pen drag on the app area scrolls it. A press that starts an item
+  // drag (Edit mode) is already taken: beginDrag prevents its default.
+  const onPointerDown = (e: ReactPointerEvent) => {
+    if (!scrolls || e.button !== 0 || e.pointerType === "touch" || e.defaultPrevented) return;
+    const s = sc.current;
+    if (!s) return;
+    const start = vertical ? e.clientY : e.clientX;
+    const k = (vertical ? s.getBoundingClientRect().height / (s.offsetHeight || 1) : s.getBoundingClientRect().width / (s.offsetWidth || 1)) || 1;
+    const from = api.read();
+    let dragging = false;
+    const move = (ev: PointerEvent) => {
+      const d = ((vertical ? ev.clientY : ev.clientX) - start) / k;
+      if (!dragging && Math.abs(d) < 5) return;
+      if (!dragging) {
+        dragging = true;
+        s.setAttribute("data-grabbing", "");
+      }
+      api.jump(from - d);
+    };
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      if (!dragging) return;
+      s.removeAttribute("data-grabbing");
+      // The click that ends a drag is not a click on an icon.
+      const stop = (ev: MouseEvent) => {
+        ev.stopPropagation();
+        ev.preventDefault();
+      };
+      window.addEventListener("click", stop, { capture: true, once: true });
+      window.setTimeout(() => window.removeEventListener("click", stop, { capture: true }), 300);
+      api.settle(0);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+  };
+
+  // Dragging an app near the area's ends scrolls it, faster the closer to the edge.
+  useEffect(() => {
+    const el = box.current;
+    if (!dragApp || !scrolls || !el) return;
+    api.free(true);
+    const r = el.getBoundingClientRect();
+    const [a0, a1] = vertical ? [r.top, r.bottom] : [r.left, r.right];
+    const [c0, c1] = vertical ? [r.left - 48, r.right + 48] : [r.top - 48, r.bottom + 48];
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      // Speed per 60fps frame, scaled by the real frame time, so slow frames don't slow it down.
+      const dt = Math.min(3, Math.max(0, (now - last) / (1000 / 60)));
+      last = now;
+      const along = vertical ? pointer.y.get() : pointer.x.get();
+      const across = vertical ? pointer.x.get() : pointer.y.get();
+      let v = 0;
+      if (across >= c0 && across <= c1) {
+        if (along < a0 + EDGE_ZONE && along > a0 - 80) v = -EDGE_SPEED * Math.min(1, (a0 + EDGE_ZONE - along) / EDGE_ZONE);
+        else if (along > a1 - EDGE_ZONE && along < a1 + 80) v = EDGE_SPEED * Math.min(1, (along - (a1 - EDGE_ZONE)) / EDGE_ZONE);
+      }
+      if (v) {
+        const at = api.read();
+        const to = Math.max(0, Math.min(api.max(), at + v * dt));
+        if (to !== at) api.jump(to);
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      api.settle(0);
+    };
+  }, [dragApp, scrolls, vertical, api]);
+
+  // An app added from the tray lands at the end: bring it into view.
+  const prevIds = useRef(ids);
+  useEffect(() => {
+    const before = new Set(prevIds.current.split(","));
+    prevIds.current = ids;
+    if (!settled || !scrolls) return;
+    const added = ids.split(",").find((id) => id && !before.has(id));
+    if (!added) return;
+    const t = window.setTimeout(() => api.reveal(sc.current?.querySelector<HTMLElement>(`[data-dock-item="${added}"]`) ?? null), 60);
+    return () => window.clearTimeout(t);
+  }, [ids, settled, scrolls, api]);
+
+  // Room around the row inside the scroll box, so tips, magnified icons, run
+  // dots and edit badges are never cut off; the margins take it back out.
+  const across = m.max - m.icon + 44;
+  const ext = vertical
+    ? {
+        marginTop: -END_PAD,
+        marginBottom: -END_PAD,
+        ...(scrolls ? { height: `calc(100% + ${2 * END_PAD}px)` } : {}),
+        ...(edge === "left" ? { paddingLeft: 8, marginLeft: -8, paddingRight: 190, marginRight: -190 } : { paddingRight: 8, marginRight: -8, paddingLeft: 190, marginLeft: -190 }),
+      }
+    : { paddingTop: across, marginTop: -across, paddingBottom: 8, marginBottom: -8, marginLeft: -END_PAD, marginRight: -END_PAD };
+  const row = vertical ? { paddingBlock: END_PAD, gap: GAP } : { paddingInline: END_PAD, gap: GAP };
+
+  const by = (dir: -1 | 1) => {
+    const s = sc.current;
+    if (!s) return;
+    api.free(false);
+    const step = Math.max(pitch, Math.floor((len - pitch) / pitch) * pitch) * dir;
+    s.scrollBy({ [vertical ? "top" : "left"]: step, behavior: reduced ? "auto" : "smooth" });
+  };
+  const Back = vertical ? ChevronUp12Filled : ChevronLeft12Filled;
+  const Fwd = vertical ? ChevronDown12Filled : ChevronRight12Filled;
+
+  return (
+    <motion.div
+      ref={box}
+      layout={settled ? "position" : false}
+      layoutDependency={layoutKey}
+      className={`dock-apps relative shrink-0 ${vertical ? "is-vertical" : "self-end"} ${scrolls ? "is-scroll" : ""} ${more.before ? "more-before" : ""} ${more.after ? "more-after" : ""}`}
+      style={scrolls ? (vertical ? { height: len, width: m.icon } : { width: len, height: m.icon }) : vertical ? { width: m.icon } : { height: m.icon }}
+      onPointerDown={onPointerDown}
+    >
+      <motion.div className="h-full w-full" style={vertical ? { y: areaS } : { x: areaS }}>
+        <motion.div
+          ref={sc}
+          layoutScroll
+          data-lenis-prevent
+          className={`dock-scroller pointer-events-none relative ${scrolls ? "is-scroll" : ""} ${vertical ? "is-vertical" : ""}`}
+          style={ext}
+        >
+          <div className={`dock-row pointer-events-auto relative flex ${vertical ? "w-max flex-col" : "w-max items-end"}`} style={row}>
+            <span ref={first} className={`pointer-events-none absolute ${vertical ? "inset-x-0 top-0 h-px" : "inset-y-0 left-0 w-px"}`} aria-hidden />
+            {children}
+            <span ref={last} className={`pointer-events-none absolute ${vertical ? "inset-x-0 bottom-0 h-px" : "inset-y-0 right-0 w-px"}`} aria-hidden />
+          </div>
+        </motion.div>
+      </motion.div>
+      {scrolls && (
+        <>
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label={vertical ? "Scroll apps up" : "Scroll apps left"}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={() => by(-1)}
+            className={`dock-chev is-back ${more.before ? "is-on" : ""}`}
+          >
+            <Back aria-hidden style={{ width: 10, height: 10 }} />
+          </button>
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label={vertical ? "Scroll apps down" : "Scroll apps right"}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={() => by(1)}
+            className={`dock-chev is-fwd ${more.after ? "is-on" : ""}`}
+          >
+            <Fwd aria-hidden style={{ width: 10, height: 10 }} />
+          </button>
+        </>
+      )}
+    </motion.div>
+  );
 }
 
-export function Dock({ scrolled }: { scrolled: boolean }) {
+/* ---------- The dock ---------- */
+
+/** No props: it re-renders for its own state (setup, edit mode, Scene, viewport), never for the hero's. */
+export const Dock = memo(function Dock() {
   const { scene, style, reduced } = useScene();
   const setup = useSetup();
   const { editing, drag } = useEdit();
   const vp = useViewport();
-  // round 8 point 10: while the hero is framed the dock rises with the frame (a motion value, no renders).
-  const liftY = useTransform(heroDockLift, (h) => -h);
   const touch = vp.w < 768;
-  const sideOk = !touch && !scrolled;
-  const edge: Edge = sideOk ? setup.edge : "bottom";
+  const edge: Edge = touch ? "bottom" : setup.edge;
   const vertical = edge !== "bottom";
   const m = DOCK_SIZES[touch ? "M" : setup.size];
-  const pos = useMotionValue(Infinity);
+  const layer = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
+  const glassRef = useRef<HTMLDivElement>(null);
+  const [dm] = useState(() => new DockMotion());
+  const still = reduced || editing;
   // Hold layout animations until the saved setup and the real viewport are in.
   const [settled, setSettled] = useState(false);
   useEffect(() => {
     const id = window.setTimeout(() => setSettled(true), 600);
     return () => window.clearTimeout(id);
   }, []);
-  // Over a section that shows its own desktop and dock, the site dock steps aside.
-  const tucked = useTuck(!editing && !drag && edge === "bottom");
 
   useEffect(() => loadSetup(), []);
   useEffect(() => music.select(SCENE_TRACK[scene.id]), [scene.id]);
@@ -564,64 +985,76 @@ export function Dock({ scrolled }: { scrolled: boolean }) {
       document.removeEventListener("touchmove", touchGuard);
     };
   }, [editing]);
-  // Tell the page how much room the dock takes at the bottom, so the footer
-  // can clear it and the edit tray can sit just above it.
+  // The dock's size, for the tray: it takes the dock's width and sits on its
+  // top edge. Layout size only, so magnification (transforms) never changes it.
   useEffect(() => {
     const el = bar.current;
-    if (!el || edge !== "bottom") return;
-    const root = document.documentElement.style;
+    const host = layer.current;
+    if (!el || !host) return;
     const ro = new ResizeObserver(([e]) => {
+      const w = e.borderBoxSize?.[0]?.inlineSize ?? e.contentRect.width;
       const h = e.borderBoxSize?.[0]?.blockSize ?? e.contentRect.height;
-      root.setProperty("--site-dock-space", `${Math.ceil(h + 12 + 24)}px`);
-      root.setProperty("--kdock-top", `${Math.ceil(h + DOCK_BOTTOM)}px`);
+      host.style.setProperty("--kdock-w", `${Math.round(w)}px`);
+      host.style.setProperty("--kdock-h", `${Math.ceil(h)}px`);
     });
     ro.observe(el);
     return () => ro.disconnect();
-  }, [edge]);
+  }, []);
 
   const layout = layoutOf(setup, scene.id);
   const items = layout.items;
 
-  // Fit the items to the screen; the rest are counted in a "+N" chip.
-  const wide = vp.w >= 1280;
-  const tiles = vertical || vp.w < 640;
-  const width = (i: DockItem) => (i.k === "app" ? m.icon : tiles ? m.icon + 4 : WIDGET_WIDTH[i.id] * m.zoom);
-  // Padding, Start and Search, a separator, Wallpaper, Edit, and room for "+N".
-  // The site's links live in the top nav, not in the dock.
-  const fixed = 16 + (vp.w >= 640 ? 2 * (m.icon + GAP) + 13 : 0) + 13 + 40 + GAP + (wide && !vertical ? EDIT_WIDE + GAP : 44) + m.icon + GAP;
-  const room = vertical ? vp.h - 24 : vp.w - 24;
-
-  // While dragging, the dragged item and the gap it opens are in the budget
-  // too, so a gap never pushes the dock past the screen edge.
+  // While dragging, the dragged item keeps its slot as a placeholder; an item
+  // from the tray or the desktop opens a fresh gap. Over the dock that slot
+  // travels to the drop point; elsewhere it waits where it was.
   const src = drag?.source;
   const srcIndex = src?.from === "dock" ? src.index : -1;
   const srcItem: DockItem | null = !src ? null : src.from === "overlay" ? { k: "widget", id: src.id } : src.item;
   const target = drag?.target?.kind === "dock" ? drag.target.index : -1;
-  const shownAtRest = fit(items, room - fixed, (i) => width(i) + GAP);
-  const srcShown = srcIndex >= 0 && shownAtRest[srcIndex];
-  // The dock item being dragged stays in the dock as a placeholder. Over the
-  // dock it travels to the drop slot; elsewhere it waits in its own slot.
-  const insertAt = target >= 0 ? target : srcShown ? srcIndex : -1;
+  const insertAt = target >= 0 ? target : srcIndex;
   const rest = srcIndex >= 0 ? items.filter((_, i) => i !== srcIndex) : items;
   const restIdx = rest.map((_, j) => (srcIndex >= 0 && j >= srcIndex ? j + 1 : j));
-  const reserve = srcItem && insertAt >= 0 ? width(srcItem) + GAP : 0;
-  const showRest = drag ? fit(rest, room - fixed - reserve, (i) => width(i) + GAP) : shownAtRest;
-  // The "+N" list. An item dragged out of it stays listed until the drop, so
-  // the element the press started on stays mounted (see OverflowChip).
-  const hiddenItems: Hidden[] = items
-    .map((item, index) => ({ item, index }))
-    .filter(({ index }) => (index === srcIndex ? !srcShown : !showRest[srcIndex >= 0 && index > srcIndex ? index - 1 : index]));
 
-  // Refraction: the dock bends what's behind it. Over the page (scrolled) a
-  // little blur keeps the icons readable over text.
+  // Sizes, from the metrics (nothing measured): what's fixed, the widgets, and
+  // what's left for the apps. Room for the magnified dock to grow is kept free.
+  const wide = vp.w >= 1280 && !vertical;
+  const pitch = m.icon + GAP;
+  const pad = 16;
+  const lead = vp.w >= 640 ? 2 * pitch + 13 : 0;
+  const sys = 13 + 40 + GAP + (wide ? EDIT_WIDE : 40);
+  const grow = touch ? 0 : maxGrowth(m);
+  // A side dock stays clear of the top nav's band, and centred, so the same at the bottom.
+  const room = (vertical ? vp.h - 2 * SIDE_CLEAR : vp.w - 24) - grow;
+  // The widgets in the dock, with the slot of one being dragged (its placeholder or a fresh gap).
+  const widgetsShown: DockItem[] = [...rest.filter((i) => i.k === "widget"), ...(srcItem?.k === "widget" && insertAt >= 0 ? [srcItem] : [])];
+  const span = (i: DockItem, asTiles: boolean) => (i.k === "app" ? m.icon : asTiles ? m.icon + 4 : WIDGET_WIDTH[i.id] * m.zoom) + GAP;
+  const appCount = rest.filter((i) => i.k === "app").length + (srcItem?.k === "app" && insertAt >= 0 ? 1 : 0);
+  const minApps = Math.min(appCount, 3) * pitch - GAP;
+  const fixedRoom = (asTiles: boolean) => room - (pad + lead + GAP + widgetsShown.reduce((a, i) => a + span(i, asTiles), 0) + sys);
+  // Full widgets give way to tiles before the apps get squeezed under three icons.
+  const tiles = vertical || vp.w < 640 || fixedRoom(false) < minApps;
+  // On a phone with four widgets even tiles leave room for one app: then the first
+  // widgets join the end of the app area (still in order), so three apps show.
+  let appRoom = fixedRoom(tiles);
+  let inArea = 0;
+  const realWidgets = rest.filter((i) => i.k === "widget");
+  while (appRoom < minApps && inArea < realWidgets.length) appRoom += span(realWidgets[inArea++], tiles);
+  const areaLen = (appCount ? appCount * pitch - GAP : 0) + realWidgets.slice(0, inArea).reduce((a, i) => a + span(i, tiles), 0);
+  const scrolls = areaLen > appRoom + 0.5;
+  // Whole icons only: the area is a whole number of icons long.
+  const len = Math.max(pitch - GAP, Math.floor((appRoom + GAP) / pitch) * pitch - GAP);
+
+  const width = (i: DockItem) => span(i, tiles) - GAP;
+
+  // Refraction: the dock bends what's behind it (always the hero's wallpaper now).
   const solid = style === "solid";
   const strength = style === "prism" ? 44 : style === "frost" ? 24 : 32;
-  const blur = style === "frost" ? 7 : scrolled ? 5 : 0;
+  const blur = style === "frost" ? 7 : 0;
   // Only while everything is still: no scrolling, no magnification, no editing.
   // Moving backdrops make Chromium re-run the filter every frame.
-  const still = usePageStill();
+  const pageStill = usePageStill();
   const [hover, setHover] = useState(false);
-  const glass = useRefraction(bar, { radius: 16, bevel: 16, strength, blur, enabled: !solid && still && !hover && !editing && !drag });
+  const glass = useRefraction(glassRef, { radius: 16, bevel: 16, strength, blur, enabled: !solid && pageStill && !hover && !editing && !drag });
   // While the dock refracts, hold the wallpaper drift so the backdrop stays static.
   useEffect(() => {
     engine.holdDrift(glass.active);
@@ -629,9 +1062,7 @@ export function Dock({ scrolled }: { scrolled: boolean }) {
   }, [glass.active]);
 
   // Every entry re-renders when this changes, so each one runs its own layout animation.
-  const flow = `${rest.map((x) => x.id).join(",")}|${showRest.join("")}|${insertAt}|${edge}|${setup.size}|${vp.w}`;
-  // The rendered list: the items that fit, with the dragged item's slot (or a
-  // fresh gap, for an item from the tray or the desktop) at the drop point.
+  const flow = `${rest.map((x) => x.id).join(",")}|${insertAt}|${srcItem?.k ?? ""}|${edge}|${setup.size}|${vp.w}|${tiles}|${scrolls}|${inArea}`;
   const entry = (item: DockItem, i: number, placeholder: boolean) => (
     <DockEntry
       key={`${item.k}:${item.id}`}
@@ -640,10 +1071,10 @@ export function Dock({ scrolled }: { scrolled: boolean }) {
       count={items.length}
       m={m}
       edge={edge}
-      pos={pos}
+      dm={dm}
       editing={editing}
       touch={touch}
-      compact={vp.w < 640}
+      compact={tiles}
       open={item.k === "app" && scene.open.includes(item.id)}
       sceneId={scene.id}
       settled={settled}
@@ -652,112 +1083,187 @@ export function Dock({ scrolled }: { scrolled: boolean }) {
       reduced={reduced}
     />
   );
+  // Apps go to the app area, widgets to the fixed group, each in layout order;
+  // the dragged item's slot (or a fresh gap) joins its own kind at the drop point.
   const insertion = !srcItem || insertAt < 0 ? null : srcIndex >= 0 ? entry(srcItem, srcIndex, true) : <DropGap key="gap" size={width(srcItem)} m={m} vertical={vertical} />;
-  const nodes: ReactNode[] = [];
+  const appNodes: ReactNode[] = [];
+  const areaWidgetNodes: ReactNode[] = [];
+  const widgetNodes: ReactNode[] = [];
+  let placed = !insertion;
+  let w = 0;
   rest.forEach((item, j) => {
-    if (j === insertAt && insertion) nodes.push(insertion);
-    if (showRest[j]) nodes.push(entry(item, restIdx[j], false));
+    const list = item.k === "app" ? appNodes : w++ < inArea ? areaWidgetNodes : widgetNodes;
+    if (!placed && srcItem?.k === item.k && j >= insertAt) {
+      list.push(insertion);
+      placed = true;
+    }
+    list.push(entry(item, restIdx[j], false));
   });
-  if (insertAt >= rest.length && insertion) nodes.push(insertion);
+  if (!placed && srcItem) (srcItem.k === "app" ? appNodes : inArea >= realWidgets.length && inArea > 0 ? areaWidgetNodes : widgetNodes).push(insertion);
+  const appIds = rest
+    .filter((i) => i.k === "app")
+    .map((i) => i.id)
+    .join(",");
 
   const layoutKey = `${flow}|${editing}`;
   useLayoutEffect(() => {
     zones.dock = bar.current;
     zones.vertical = vertical;
+    zones.count = items.length;
+    dm.sync(bar.current, m, vertical, scrolls);
   });
-  // Whatever the dock renders changed: drags read its geometry again.
+  // Whatever the dock renders changed: drags and the magnifier read its geometry again.
   useLayoutEffect(() => {
     zones.version++;
-  }, [layoutKey]);
+    dm.invalidate();
+  }, [layoutKey, dm]);
+  // Edit mode, or reduced motion: icons rest at their own size.
+  useEffect(() => {
+    if (still) dm.reset();
+  }, [still, dm]);
+  // The page scrolled under a resting pointer: the next move measures again.
+  useEffect(() => {
+    const off = () => dm.invalidate();
+    window.addEventListener("scroll", off, { passive: true });
+    window.addEventListener("resize", off);
+    return () => {
+      window.removeEventListener("scroll", off);
+      window.removeEventListener("resize", off);
+    };
+  }, [dm]);
 
-  const wrap =
+  const sepS = useSpring(dm.sep, MAG_SPRING);
+  const rightS = useSpring(dm.right, MAG_SPRING);
+  const glassS = useSpring(dm.glass, MAG_SPRING);
+
+  // Arrow keys move focus along the dock, one control at a time (a toolbar).
+  // In Edit mode the item handles use them to move items instead.
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.defaultPrevented) return;
+    const back = vertical ? "ArrowUp" : "ArrowLeft";
+    const fwd = vertical ? "ArrowDown" : "ArrowRight";
+    if (e.key !== back && e.key !== fwd && e.key !== "Home" && e.key !== "End") return;
+    const t = e.target as HTMLElement;
+    const el = bar.current;
+    if (!el || t.tagName !== "BUTTON") return;
+    const list = [...el.querySelectorAll<HTMLElement>("button:not([tabindex='-1']):not([disabled])")];
+    const i = list.indexOf(t);
+    if (i < 0) return;
+    const to = e.key === "Home" ? 0 : e.key === "End" ? list.length - 1 : i + (e.key === back ? -1 : 1);
+    if (to < 0 || to >= list.length || to === i) return;
+    e.preventDefault();
+    list[to].focus({ preventScroll: true });
+    dm.reveal(list[to]);
+  };
+
+  const place =
     edge === "bottom"
       ? "inset-x-0 justify-center px-3"
       : edge === "left"
-        ? "left-3 top-0 items-center"
-        : "right-3 top-0 items-center";
+        ? "inset-y-0 left-3 items-center"
+        : "inset-y-0 right-3 items-center";
+  const sideInset = DOCK_SIZES[setup.size].bar + 24;
 
   return (
-    <>
+    <div ref={layer} className="dock-layer pointer-events-none absolute inset-0 z-30">
       {glass.filter}
-      {/* The dock never moves for edit mode: the tray is its own panel above it.
-          While editing the dock layers over the tray (they never overlap), so
-          the "+N" popover opens over the tray, not under it. */}
-      <motion.div className={`pointer-events-none fixed flex ${editing ? "z-[61]" : "z-50"} ${wrap}`} style={edge === "bottom" ? { bottom: DOCK_BOTTOM, y: liftY } : { bottom: 0 }}>
-        <motion.div
-          className={`flex max-w-full justify-center ${tucked ? "pointer-events-none" : ""}`}
-          initial={false}
-          animate={tucked ? { y: 96, opacity: 0 } : { y: 0, opacity: 1 }}
-          transition={reduced ? { duration: 0.15 } : { type: "spring", duration: 0.25, bounce: 0 }}
-          aria-hidden={tucked || undefined}
-          inert={tucked || undefined}
-          data-tucked={tucked ? "" : undefined}
-        >
-        <motion.div
-          ref={bar}
-          layout={settled}
-          // Only measure for a layout animation when the dock's contents or shape
-          // change, not on every re-render (scroll start and stop, hover, glass on/off).
-          layoutDependency={layoutKey}
-          transition={{ layout: reduced ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 32 } }}
-          onMouseMove={(e) => pos.set(vertical ? e.clientY : e.clientX)}
-          onMouseEnter={() => setHover(true)}
-          onMouseLeave={() => {
-            pos.set(Infinity);
-            setHover(false);
-          }}
-          className={`kdock pointer-events-auto relative flex max-w-full ${glass.active ? "is-refracting" : ""} ${scrolled ? "is-over-page" : ""} ${
-            vertical ? `flex-col py-2 ${edge === "left" ? "items-start" : "items-end"}` : "items-end px-2"
-          }`}
-          style={{
-            borderRadius: 16,
-            gap: GAP,
-            ...(vertical ? { width: m.bar, paddingInline: (m.bar - m.icon) / 2 } : { height: m.bar, paddingBottom: m.pad }),
-            ...glass.style,
-          }}
-          data-editing={editing ? "" : undefined}
-          aria-label="Dock"
-          role="toolbar"
-          aria-orientation={vertical ? "vertical" : "horizontal"}
-        >
-          {vp.w >= 640 && (
-            <>
-              <FixedIcon label="Start" m={m} pos={pos} edge={edge} still={reduced || editing}>
-                <StartGlyph size={Math.round(m.max * 0.6)} />
-              </FixedIcon>
-              <FixedIcon label="Search" m={m} pos={pos} edge={edge} still={reduced || editing}>
-                <span className="grid place-items-center rounded-[12px] bg-[var(--chip)]" style={{ width: m.max * 0.84, height: m.max * 0.84 }}>
-                  <Search24Regular style={{ width: m.max * 0.48, height: m.max * 0.48, color: "var(--ink)" }} />
-                </span>
-              </FixedIcon>
-              <Separator vertical={vertical} />
-            </>
-          )}
-
-          <AnimatePresence initial={false}>
-            {nodes}
-          </AnimatePresence>
-          {hiddenItems.length > 0 && <OverflowChip items={hiddenItems} m={m} edge={edge} editing={editing} touch={touch} sceneId={scene.id} />}
-
-          {/* The system group does not magnify its neighbours: pointing at Edit
-              never changes the size of the dock, so clicking it can't either. */}
+      {/* The dock never moves for edit mode: the tray is its own panel above it, as wide as the dock. */}
+      <EditTray side={vertical ? edge : null} sideInset={sideInset} />
+      <div className={`absolute flex ${place}`} style={edge === "bottom" ? { bottom: DOCK_BOTTOM } : undefined}>
+        {/* The frame: hugs the dock's layout box and never animates (drag hit-tests read it). */}
+        <div className="relative flex max-w-full">
           <div
-            className="contents"
+            ref={bar}
             onMouseMove={(e) => {
-              e.stopPropagation();
-              pos.set(Infinity);
+              if (!still) dm.move(vertical ? e.clientY : e.clientX);
             }}
+            onMouseEnter={() => {
+              dm.invalidate();
+              setHover(true);
+            }}
+            onMouseLeave={() => {
+              dm.reset();
+              setHover(false);
+            }}
+            onKeyDown={onKeyDown}
+            className={`kdock pointer-events-auto relative flex max-w-full ${vertical ? `flex-col py-2 ${edge === "left" ? "items-start" : "items-end"}` : "items-end px-2"}`}
+            style={{
+              borderRadius: 16,
+              gap: GAP,
+              ...(vertical ? { width: m.bar, paddingInline: (m.bar - m.icon) / 2 } : { height: m.bar, paddingBottom: m.pad }),
+            }}
+            data-editing={editing ? "" : undefined}
+            aria-label="Dock"
+            role="toolbar"
+            aria-orientation={vertical ? "vertical" : "horizontal"}
           >
-            <Separator vertical={vertical} />
-            <WallpaperButton vertical={vertical} marginBottom={centerLift(m)} />
-            <EditButton editing={editing} wide={wide} vertical={vertical} m={m} />
+            {/* The glass: its own layer, so it can grow with the magnified icons by transform. */}
+            <motion.div className="pointer-events-none absolute inset-0 -z-10" style={{ borderRadius: 16, ...(vertical ? { scaleY: glassS } : { scaleX: glassS }) }} aria-hidden>
+              <motion.div
+                ref={glassRef}
+                layout={settled}
+                layoutDependency={layoutKey}
+                transition={{ layout: reduced ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 32 } }}
+                className={`kdock-glass absolute inset-0 ${glass.active ? "is-refracting" : ""}`}
+                style={{ borderRadius: 16, ...glass.style }}
+              />
+            </motion.div>
+
+            {vp.w >= 640 && (
+              <motion.div layout={settled ? "position" : false} layoutDependency={layoutKey} className={`flex shrink-0 ${vertical ? "flex-col items-center" : "items-end self-end"}`} style={{ gap: GAP }}>
+                <FixedIcon label="Start" m={m} dm={dm} edge={edge} still={still}>
+                  <StartGlyph size={Math.round(m.max * 0.6)} />
+                </FixedIcon>
+                <FixedIcon label="Search" m={m} dm={dm} edge={edge} still={still}>
+                  <span className="grid place-items-center rounded-[12px] bg-[var(--chip)]" style={{ width: m.max * 0.84, height: m.max * 0.84 }}>
+                    <Search24Regular style={{ width: m.max * 0.48, height: m.max * 0.48, color: "var(--ink)" }} />
+                  </span>
+                </FixedIcon>
+                <Separator vertical={vertical} offset={sepS} />
+              </motion.div>
+            )}
+
+            <AppArea
+              dm={dm}
+              bar={bar}
+              m={m}
+              edge={edge}
+              scrolls={scrolls}
+              len={len}
+              dragApp={!!drag && srcItem?.k === "app"}
+              ids={appIds}
+              settled={settled}
+              reduced={reduced}
+              layoutKey={layoutKey}
+            >
+              <AnimatePresence initial={false}>{[...appNodes, ...areaWidgetNodes]}</AnimatePresence>
+            </AppArea>
+
+            {/* Widgets and the system group stay put. The system group does not
+                magnify its neighbours: pointing at Edit never changes the size
+                of the dock, so clicking it can't either. */}
+            <motion.div layout={settled ? "position" : false} layoutDependency={layoutKey} className={`flex shrink-0 ${vertical ? "flex-col self-center" : "self-end"}`}>
+              <motion.div className={`flex ${vertical ? "flex-col items-center" : "items-end"}`} style={{ gap: GAP, ...(vertical ? { y: rightS } : { x: rightS }) }}>
+                <AnimatePresence initial={false}>{widgetNodes}</AnimatePresence>
+                <div
+                  className="contents"
+                  onMouseMove={(e) => {
+                    e.stopPropagation();
+                    dm.reset();
+                  }}
+                >
+                  <Separator vertical={vertical} />
+                  <WallpaperButton vertical={vertical} marginBottom={centerLift(m)} />
+                  <EditButton editing={editing} wide={wide} vertical={vertical} m={m} />
+                </div>
+              </motion.div>
+            </motion.div>
           </div>
-        </motion.div>
-        </motion.div>
-      </motion.div>
-    </>
+        </div>
+      </div>
+    </div>
   );
-}
+});
 
 /**
  * The slot an item from the tray or the desktop will land in. It opens at its
@@ -786,24 +1292,20 @@ function DropGap({ size, m, vertical }: { size: number; m: Metrics; vertical: bo
   );
 }
 
-function FixedIcon({ label, m, pos, edge, still, children }: { label: string; m: Metrics; pos: MotionValue<number>; edge: Edge; still: boolean; children: ReactNode }) {
+function FixedIcon({ label, m, dm, edge, still, children }: { label: string; m: Metrics; dm: DockMotion; edge: Edge; still: boolean; children: ReactNode }) {
   const vertical = edge !== "bottom";
-  const anchor =
-    edge === "bottom"
-      ? { left: "50%", bottom: 0, x: "-50%", originX: 0.5, originY: 1 }
-      : edge === "left"
-        ? { left: 0, top: "50%", y: "-50%", originX: 0, originY: 0.5 }
-        : { right: 0, top: "50%", y: "-50%", originX: 1, originY: 0.5 };
   return (
     <div className="dock-item relative shrink-0">
-      <Magnify pos={pos} vertical={vertical} m={m} still={still}>
+      <Magnify dm={dm} app={false} vertical={vertical} m={m}>
         {(scale) => (
-          <button type="button" aria-label={label} className="absolute inset-0">
-            <motion.span className="pointer-events-none absolute grid place-items-center" style={{ width: m.max, height: m.max, scale, ...anchor }}>
-              {children}
-            </motion.span>
-            {!still && <Tip label={label} edge={edge} />}
-          </button>
+          <>
+            <button type="button" aria-label={label} className="absolute inset-0">
+              <motion.span className="absolute grid place-items-center" style={{ width: m.max, height: m.max, scale, ...anchorFor(edge) }}>
+                {children}
+              </motion.span>
+            </button>
+            {!still && <Tip label={label} edge={edge} m={m} />}
+          </>
         )}
       </Magnify>
     </div>

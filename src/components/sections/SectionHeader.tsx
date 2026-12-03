@@ -15,5 +15,16 @@ export function SectionHeader({ title, sub, id, className = "" }: { title: React
   );
 }
 
-/** Horizontal padding and vertical rhythm shared by every section. */
+/**
+ * Horizontal padding and vertical rhythm shared by every section.
+ *
+ * One alignment rule for every section: the header sits in its visual's
+ * column, on the same left edge and at the same width. Most visuals span the
+ * whole container, so header and visual both start at its edge. The desks
+ * that are capped to fit the screen (showcase, before/after, tour) share one
+ * narrower, centred column, DESK_COLUMN, and their header moves into it.
+ */
 export const SECTION = "scroll-mt-6 px-4 pb-20 pt-10 md:px-[max(24px,4vw)] md:pb-24 md:pt-12";
+
+/** The column of a section whose visual is a desk sized to fit the screen: header, desk and controls all sit in it. */
+export const DESK_COLUMN = "mx-auto w-full max-w-[1240px] sm:max-w-[min(1240px,calc((100svh-170px)*1.6))]";

@@ -3090,3 +3090,82 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
     }
   }
 }
+
+/* ---------- Round 9 (sections): Kai's ledge, section wallpapers, Wallpapers grid, CPU tile ----------
+   SceneKai.tsx, IslandSection.tsx, ControlCenter.tsx, BeforeAfter.tsx, tour/TourStage.tsx,
+   MoreSections.tsx, Wallpapers.tsx. */
+@layer components {
+  /* Kai rests on this rule beside the Scenes heading while no Scene is on. */
+  .kai-ledge {
+    height: 2px;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--page-ink) 24%, transparent);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .kai-ledge.is-home {
+    opacity: 1;
+  }
+  .experience[data-reduced] .kai-ledge {
+    transition: none;
+  }
+
+  /* A section desk on its own Scene wallpaper (lib/sectionWalls.ts) whose tone
+     differs from the page's: its glass text follows the wallpaper, as the
+     hero's does for a picked wallpaper (.desktop[data-wall-ink] above). */
+  .sec-wall[data-wall-ink="dark"] {
+    --ink: #1b1f1d;
+    --ink-rgb: 27 31 29;
+    --glass-fb: rgb(250 247 240 / 0.46);
+    --chip-solid: rgb(250 247 240);
+  }
+  .sec-wall[data-wall-ink="light"] {
+    --ink: #f6f2ea;
+    --ink-rgb: 246 242 234;
+    --glass-fb: rgb(16 18 22 / 0.4);
+    --chip-solid: rgb(28 30 34);
+  }
+  .sec-wall[data-wall-ink] {
+    --ink-2: rgb(var(--ink-rgb) / 0.72);
+    --ink-3: rgb(var(--ink-rgb) / 0.5);
+    --ink-4: rgb(var(--ink-rgb) / 0.18);
+    --chip: rgb(var(--ink-rgb) / 0.08);
+  }
+  .sec-wall[data-wall-ink="light"] .island-text {
+    text-shadow: 0 1px 14px rgb(0 0 0 / 0.22);
+  }
+
+  /* The tour's desk with no Scene on: Code's dark wallpaper under the desktop's
+     layout. Its parts set the desktop's (light glass, dark ink) tokens inline
+     (deskVars in showcase/deskKit.tsx), so the dark-glass, light-ink tokens
+     go on each part that sets them (the rest inherit), and only while it is
+     on that wallpaper. */
+  .sec-desk[data-wall-ink="light"],
+  .sec-desk[data-wall-ink="light"] [style*="--ink"] {
+    --ink: #f6f2ea !important;
+    --ink-rgb: 246 242 234 !important;
+    --ink-2: rgb(246 242 234 / 0.8) !important;
+    --ink-3: rgb(246 242 234 / 0.58) !important;
+    --ink-4: rgb(246 242 234 / 0.18) !important;
+    --chip: rgb(246 242 234 / 0.08) !important;
+    --chip-solid: rgb(28 30 34) !important;
+    --glass-fb: rgb(16 18 22 / 0.56) !important;
+  }
+  .experience:not([data-style="solid"]) .sec-desk[data-wall-ink="light"] .kwidget {
+    background: rgb(14 16 20 / 0.5);
+  }
+
+  /* Before/after on Chill's warm wallpaper: the small second lines in the
+     dock and the Island (artist, city, date) at 90% ink keep 4.5:1. */
+  #compare .demo-glass {
+    --ink-2: rgb(var(--ink-rgb) / 0.9);
+  }
+  #compare .widget-chip {
+    --ink-2: var(--ink);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kai-ledge {
+      transition: none;
+    }
+  }
+}

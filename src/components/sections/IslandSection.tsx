@@ -18,6 +18,7 @@ import { ProgressBar, Ring, Waveform, useMusic, usePomodoro } from "@/components
 import { useUserControl } from "@/lib/autoTour";
 import { fps } from "@/lib/live";
 import { wallpaperCss } from "@/lib/scenes";
+import { sectionInk, sectionScene } from "@/lib/sectionWalls";
 import { useScene, useTick } from "@/lib/state";
 import { AppIcon, StartGlyph } from "@/components/icons";
 
@@ -174,7 +175,10 @@ function RowLine({ playing, onDone }: { playing: boolean; onDone: () => void }) 
 }
 
 export function IslandSection() {
-  const { scene, reduced } = useScene();
+  const { scene, ink, reduced } = useScene();
+  // Its own Scene wallpaper (Night) while no Scene is on, so the hero's landscape doesn't repeat.
+  const wall = sectionScene(scene, "island");
+  const wallInk = sectionInk(scene, "island", ink);
   const [i, setI] = useState(0);
   const base = useId();
   const tabId = (n: number) => `${base}-tab-${n}`;
@@ -219,8 +223,9 @@ export function IslandSection() {
         <div id={panelId} role="tabpanel" aria-labelledby={tabId(i)} className="min-w-0 lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:self-stretch">
           <div
             data-has-dock
-            className="relative aspect-[16/10] w-full overflow-hidden rounded-[16px] lg:h-full"
-            style={{ background: wallpaperCss(scene) }}
+            data-wall-ink={wallInk}
+            className="sec-wall relative aspect-[16/10] w-full overflow-hidden rounded-[16px] lg:h-full"
+            style={{ background: wallpaperCss(wall) }}
             aria-hidden
           >
             <div className="absolute inset-x-0 top-[7%] flex justify-center">
@@ -250,7 +255,7 @@ export function IslandSection() {
                 <span className="mx-0.5 h-6 w-px bg-[var(--ink-4)]" />
                 {scene.apps.map((a) => (
                   <span key={a} className="grid h-8 w-8 place-items-center sm:h-10 sm:w-10">
-                    <AppIcon app={a} size={30} />
+                    <AppIcon app={a} size={30} onDark={wallInk ? wallInk === "light" : undefined} />
                   </span>
                 ))}
               </span>

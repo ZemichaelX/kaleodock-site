@@ -1,6 +1,6 @@
 "use client";
 
-import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
+import { DESK_COLUMN, SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import {
   ArrowBidirectionalLeftRight16Regular,
   Battery820Regular,
@@ -15,7 +15,8 @@ import { IslandLive } from "@/components/hero/Island";
 import { WIDGET_WIDTH, Widget } from "@/components/hero/widgets";
 import { SIZE_PX, WIDGET_ORDER, WidgetCard } from "@/components/widgets/Widgets";
 import { AppIcon, ExplorerGlyph, StartGlyph } from "@/components/icons";
-import { SCENE_BY_ID, wallpaperCss, type AppId, type Scene, type WidgetId } from "@/lib/scenes";
+import { sectionScene } from "@/lib/sectionWalls";
+import { wallpaperCss,type AppId, type Scene, type WidgetId } from "@/lib/scenes";
 import { useNow, useScene } from "@/lib/state";
 
 /**
@@ -231,78 +232,82 @@ export function BeforeAfter() {
   const small = width < 640;
   const desk = small ? SMALL : WIDE;
   const scale = width / desk.w;
-  const after = scene.id === "desktop" ? SCENE_BY_ID.focus : scene;
-  // Your desktop keeps its own painted landscape; a Scene brings its wallpaper. Both sides share it.
-  const wall = wallpaperCss(scene.id === "desktop" ? scene : after);
+  // With no Scene on, the desk is Chill, on Chill's wallpaper (the hero keeps the landscape);
+  // a Scene brings its own. Both sides share the wallpaper.
+  const after = sectionScene(scene, "compare");
+  const wall = wallpaperCss(after);
   const layer = { width: desk.w, height: desk.h, transform: `scale(${scale})` };
 
   return (
     <section id="compare" className={SECTION}>
-      <SectionHeader
-        title="Before and after."
-        sub="The same desktop twice: the stock Windows 11 taskbar on the left, Kaleo Dock with its Island and widgets on the right. Drag to compare. Close Kaleo Dock any time and the taskbar is back."
-      />
-
-      <div
-        ref={box}
-        data-has-dock
-        className="relative mx-auto max-w-[1280px] cursor-ew-resize touch-pan-y select-none overflow-hidden rounded-[16px] shadow-[0_24px_60px_-30px_rgb(0_0_0/0.5)]"
-        style={{ height: desk.h * scale }}
-        onPointerDown={onDown}
-        onPointerMove={onMove}
-        onTouchStart={takeOver}
-      >
-        {/* One painted wallpaper under both sides. */}
-        <div className="absolute left-0 top-0 origin-top-left" style={{ ...layer, background: wall }} aria-hidden />
-        <motion.div className="absolute inset-0" style={{ clipPath: clipBefore }} aria-hidden>
-          <div className="absolute left-0 top-0 origin-top-left" style={layer}>
-            <Windows11Taskbar small={small} />
-          </div>
-        </motion.div>
-        <motion.div className="absolute inset-0" style={{ clipPath: clipAfter }} aria-hidden>
-          <div className="absolute left-0 top-0 origin-top-left" style={layer}>
-            <KaleoDesk scene={after} small={small} />
-          </div>
-        </motion.div>
-
-        {/* A stable strip over both bars, so the site dock steps aside for them. */}
-        <div data-own-dock className="pointer-events-none absolute inset-x-0 bottom-0 h-14" aria-hidden />
-
-        <span className="pointer-events-none absolute left-3 top-3 hidden rounded-[8px] bg-[rgb(14_16_19/0.6)] px-2 py-1 text-[11.5px] font-semibold text-[#F4F1EA] sm:block">Windows 11</span>
-        <span className="pointer-events-none absolute right-3 top-3 hidden rounded-[8px] bg-[rgb(14_16_19/0.6)] px-2 py-1 text-[11.5px] font-semibold text-[#F4F1EA] sm:block">
-          {scene.id === "desktop" ? "Kaleo Dock" : `Kaleo Dock · ${after.name}`}
-        </span>
-
-        {/* Keyboard: a real range input, focusable but invisible; its focus ring shows on the handle. */}
-        <input
-          ref={range}
-          type="range"
-          min={0}
-          max={100}
-          defaultValue={START}
-          onChange={(e) => xv.set(Number(e.target.value))}
-          onKeyDown={takeOver}
-          onFocus={() => glide.current && takeOver()}
-          aria-label="Divider between the Windows 11 taskbar and Kaleo Dock"
-          aria-valuetext="Percent of the frame showing Windows 11"
-          className="compare-input peer pointer-events-none absolute inset-0 h-full w-full opacity-0"
+      {/* The header sits in the desk's column: one left edge and width (see SectionHeader.tsx). */}
+      <div className={DESK_COLUMN}>
+        <SectionHeader
+          title="Before and after."
+          sub="The same desktop twice: the stock Windows 11 taskbar on the left, Kaleo Dock with its Island and widgets on the right. Drag to compare. Close Kaleo Dock any time and the taskbar is back."
         />
-        <motion.div className="compare-divider pointer-events-none absolute inset-y-0 w-px bg-[rgb(251_249_244/0.9)]" style={{ left }} aria-hidden>
-          <span className="compare-handle absolute left-1/2 top-1/2 grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[12px] bg-[#F4F1EA] text-[#1B1F1D] shadow-[0_4px_16px_rgb(0_0_0/0.3)]">
-            <ArrowBidirectionalLeftRight16Regular />
+
+        <div
+          ref={box}
+          data-has-dock
+          className="relative cursor-ew-resize touch-pan-y select-none overflow-hidden rounded-[16px] shadow-[0_24px_60px_-30px_rgb(0_0_0/0.5)]"
+          style={{ height: desk.h * scale }}
+          onPointerDown={onDown}
+          onPointerMove={onMove}
+          onTouchStart={takeOver}
+        >
+          {/* One painted wallpaper under both sides. */}
+          <div className="absolute left-0 top-0 origin-top-left" style={{ ...layer, background: wall }} aria-hidden />
+          <motion.div className="absolute inset-0" style={{ clipPath: clipBefore }} aria-hidden>
+            <div className="absolute left-0 top-0 origin-top-left" style={layer}>
+              <Windows11Taskbar small={small} />
+            </div>
+          </motion.div>
+          <motion.div className="absolute inset-0" style={{ clipPath: clipAfter }} aria-hidden>
+            <div className="absolute left-0 top-0 origin-top-left" style={layer}>
+              <KaleoDesk scene={after} small={small} />
+            </div>
+          </motion.div>
+
+          {/* A stable strip over both bars, so the site dock steps aside for them. */}
+          <div data-own-dock className="pointer-events-none absolute inset-x-0 bottom-0 h-14" aria-hidden />
+
+          <span className="pointer-events-none absolute left-3 top-3 hidden rounded-[8px] bg-[rgb(14_16_19/0.6)] px-2 py-1 text-[11.5px] font-semibold text-[#F4F1EA] sm:block">Windows 11</span>
+          <span className="pointer-events-none absolute right-3 top-3 hidden rounded-[8px] bg-[rgb(14_16_19/0.6)] px-2 py-1 text-[11.5px] font-semibold text-[#F4F1EA] sm:block">
+            {scene.id === "desktop" ? "Kaleo Dock" : `Kaleo Dock · ${after.name}`}
           </span>
-          {/* Until the first drag, a small hint under the handle. */}
-          <span
-            className={`absolute left-1/2 top-[calc(50%+30px)] -translate-x-1/2 rounded-[8px] bg-[rgb(14_16_19/0.72)] px-2 py-1 text-[12px] font-semibold text-[#F4F1EA] transition-opacity duration-300 ${touched ? "opacity-0" : "opacity-100"}`}
-          >
-            Drag
-          </span>
-        </motion.div>
-      </div>
-      <div className="mt-2 flex justify-between text-[12.5px] font-semibold text-[var(--page-ink-2)] sm:hidden" aria-hidden>
-        <span>Windows 11</span>
-        <span>Drag to compare</span>
-        <span>Kaleo Dock</span>
+
+          {/* Keyboard: a real range input, focusable but invisible; its focus ring shows on the handle. */}
+          <input
+            ref={range}
+            type="range"
+            min={0}
+            max={100}
+            defaultValue={START}
+            onChange={(e) => xv.set(Number(e.target.value))}
+            onKeyDown={takeOver}
+            onFocus={() => glide.current && takeOver()}
+            aria-label="Divider between the Windows 11 taskbar and Kaleo Dock"
+            aria-valuetext="Percent of the frame showing Windows 11"
+            className="compare-input peer pointer-events-none absolute inset-0 h-full w-full opacity-0"
+          />
+          <motion.div className="compare-divider pointer-events-none absolute inset-y-0 w-px bg-[rgb(251_249_244/0.9)]" style={{ left }} aria-hidden>
+            <span className="compare-handle absolute left-1/2 top-1/2 grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[12px] bg-[#F4F1EA] text-[#1B1F1D] shadow-[0_4px_16px_rgb(0_0_0/0.3)]">
+              <ArrowBidirectionalLeftRight16Regular />
+            </span>
+            {/* Until the first drag, a small hint under the handle. */}
+            <span
+              className={`absolute left-1/2 top-[calc(50%+30px)] -translate-x-1/2 rounded-[8px] bg-[rgb(14_16_19/0.72)] px-2 py-1 text-[12px] font-semibold text-[#F4F1EA] transition-opacity duration-300 ${touched ? "opacity-0" : "opacity-100"}`}
+            >
+              Drag
+            </span>
+          </motion.div>
+        </div>
+        <div className="mt-2 flex justify-between text-[12.5px] font-semibold text-[var(--page-ink-2)] sm:hidden" aria-hidden>
+          <span>Windows 11</span>
+          <span>Drag to compare</span>
+          <span>Kaleo Dock</span>
+        </div>
       </div>
     </section>
   );

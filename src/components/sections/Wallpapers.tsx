@@ -23,6 +23,9 @@ import { CATEGORIES, visible, type Gallery, type Wallpaper, type WallpaperCatego
  * Only the open tab's thumbnails mount; they load lazily at a fixed 16:10, so
  * nothing shifts. Full-size images load only once a wallpaper is picked.
  */
+/** Thumbnails per category, at most. */
+const MAX_TILES = 8;
+
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function WallpapersSection(_props: { gallery?: Gallery }) {
   const gallery = useGallery();
@@ -50,7 +53,8 @@ export function WallpapersSection(_props: { gallery?: Gallery }) {
   };
 
   const sceneTab = tabs.find((t) => t.id === tab)?.scene ? SCENE_BY_ID[tab as Scene["id"]] : null;
-  const items = visible(gallery[tab]);
+  // Up to eight per category, the Scene's own tile included: two rows at most on desktop.
+  const items = visible(gallery[tab]).slice(0, MAX_TILES - (sceneTab ? 1 : 0));
 
   return (
     <section id="wallpapers" aria-labelledby={`${base}-title`} className={SECTION}>
@@ -94,8 +98,8 @@ export function WallpapersSection(_props: { gallery?: Gallery }) {
       <Status />
 
       <div id={panelId} role="tabpanel" aria-labelledby={tabId(tab)} tabIndex={-1}>
-        {/* Rows come out even: four across for a Scene (its own + three), three for a set of six. */}
-        <ul key={tab} className={`wp-grid grid grid-cols-2 gap-x-3 gap-y-5 md:grid-cols-3 md:gap-x-4 md:gap-y-6 ${(items.length + (sceneTab ? 1 : 0)) % 4 === 0 ? "xl:grid-cols-4" : ""}`}>
+        {/* Small 16:10 thumbnails: two across on phones, three on tablets, four on desktop. */}
+        <ul key={tab} className="wp-grid grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 md:gap-x-4 lg:grid-cols-4 lg:gap-y-5">
           {sceneTab && <SceneTile scene={sceneTab} />}
           {items.map((it) => (
             <Tile key={it.id} item={it} />
@@ -105,7 +109,7 @@ export function WallpapersSection(_props: { gallery?: Gallery }) {
 
       <LiveRow />
 
-      <div className="mt-14 flex max-w-[62ch] items-start gap-3 md:mt-16">
+      <div className="mt-10 flex max-w-[62ch] items-start gap-3 md:mt-12">
         <span className="mt-[3px] flex shrink-0 gap-1 text-[var(--page-ink-2)]" aria-hidden>
           <FolderOpen20Regular />
           <Video20Regular />

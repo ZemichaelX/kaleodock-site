@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, motionValue, useTransform, type MotionValue } from "framer-motion";
+import { motion, motionValue, useTransform, type MotionValue, type Transition } from "framer-motion";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { SCENES, type SceneId } from "@/lib/scenes";
 import { useScene } from "@/lib/state";
@@ -20,63 +20,140 @@ const H = (SIZE * KAI_BOX.h) / KAI_BOX.w;
 export const KAI_ROOM = 52;
 /** How far the chosen card rises (px). Kai rises with the card he stands on. */
 export const CAP_LIFT = 6;
+/** Kai's ledge beside the section heading, where he rests while no Scene is on. */
+const LEDGE_W = 88;
+const LEDGE_GAP = 20;
+/** How high he jumps between the ledge and a card (px above the higher end). */
+const HOP = 44;
+
+/** Where Kai stands; `hop` when he got there from the ledge or left it, `first` on the first placement. */
+/** How far Kai reaches above the surface he stands on. */
+const KAI_TALL = H * (1 - KAI_FOOT);
+
+/**
+ * Where the ledge goes, relative to `box`: just after the last word of a
+ * heading line, on its baseline. The last line that has room for it wins,
+ * as long as Kai standing there clears the lines above; on a phone that is
+ * often the first line, with Kai's head in the section's top padding.
+ */
+function findLedge(heading: HTMLElement, box: HTMLElement): Ledge {
+  const b = box.getBoundingClientRect();
+  const w = box.offsetWidth;
+  const range = document.createRange();
+  range.selectNodeContents(heading);
+  // One box per line (a line can come back as several rects).
+  const lines: { left: number; right: number; top: number; bottom: number }[] = [];
+  for (const r of range.getClientRects()) {
+    if (!r.width) continue;
+    const line = lines.find((x) => Math.abs(x.top - r.top) < 4);
+    if (line) {
+      line.left = Math.min(line.left, r.left - b.left);
+      line.right = Math.max(line.right, r.right - b.left);
+    } else lines.push({ left: r.left - b.left, right: r.right - b.left, top: r.top - b.top, bottom: r.bottom - b.top });
+  }
+  if (!lines.length) return { x: w - LEDGE_W, y: -40 };
+  const fs = parseFloat(getComputedStyle(heading).fontSize) || 40;
+  // The text box's bottom sits about 0.2em under the baseline.
+  const baseline = (i: number) => Math.round(lines[i].bottom - fs * 0.2);
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const x = lines[i].right + LEDGE_GAP;
+    if (x + LEDGE_W > w) continue;
+    const head = baseline(i) - KAI_TALL;
+    const kx0 = x + LEDGE_W / 2 - SIZE / 2;
+    const clear = lines.slice(0, i).every((u) => u.bottom <= head || u.right <= kx0 - 4);
+    if (clear) return { x: Math.round(x), y: baseline(i) };
+  }
+  // No room beside any line: the right end of the first line.
+  return { x: w - LEDGE_W, y: baseline(0) };
+}
+
+type Spot ={ x: number; y: number; cell: number; home: boolean; hop: boolean; first: boolean; fromY: number };
+type Ledge = { x: number; y: number };
 
 /**
  * The scene cards, with Kai standing on the top edge of the chosen one. His
- * mood follows the Scene. On layouts where the cards stack, he stands on the
- * top edge of the list, at the right.
+ * mood follows the Scene. With no Scene on ("Your desktop", Alt + 0) no card
+ * is chosen, so he rests on a small ledge beside the section heading and hops
+ * to a card when one is picked, and back again. Where the cards wrap onto more
+ * than one row there is no room above the lower rows, so he stays on his
+ * ledge and only his mood changes.
  */
 export function ScenesWithKai({ className = "", gridClass, progress, children }: { className?: string; gridClass: string; progress?: MotionValue<number>; children: ReactNode }) {
   const { scene, reduced } = useScene();
+  const root = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLDivElement>(null);
-  // Remember the last of the five moods, so "Your desktop" keeps Kai where he was.
-  const [last, setLast] = useState<SceneId>("focus");
-  if (MOODS.has(scene.id) && scene.id !== last) setLast(scene.id);
-  const index = SCENES.findIndex((s) => s.id === last);
   const activeIndex = SCENES.findIndex((s) => s.id === scene.id);
-  // Where Kai stands: x, and which card is under his feet (it may be lifted).
-  const [spot, setSpot] = useState<{ x: number; cell: number } | null>(null);
+  const [spot, setSpot] = useState<Spot | null>(null);
+  const [ledge, setLedge] = useState<Ledge | null>(null);
 
+  // Layout reads only on mount, on resize and on a Scene change: never on scroll.
   useLayoutEffect(() => {
     const el = grid.current;
-    if (!el) return;
-    const put = (x: number, cell: number) => setSpot((p) => (p && p.x === x && p.cell === cell ? p : { x, cell }));
+    const box = root.current;
+    if (!el || !box) return;
+    const heading = box.closest("section")?.querySelector("h2") ?? null;
+    let live = true;
     const place = () => {
+      if (!live) return;
       const cells = [...el.children] as HTMLElement[];
       const row = cells.length > 1 && cells[0].offsetTop === cells[1].offsetTop && cells[0].offsetTop === cells[cells.length - 1].offsetTop;
-      if (row && cells[index]) {
-        put(cells[index].offsetLeft + cells[index].offsetWidth / 2 - SIZE / 2, index);
-        return;
-      }
-      // Stacked: he stands at the right of the top row, on whichever card is there.
-      const x = el.offsetWidth - SIZE - 20;
-      const mid = x + SIZE / 2;
-      const top = cells[0]?.offsetTop ?? 0;
-      const cell = cells.findIndex((c) => c.offsetTop === top && c.offsetLeft <= mid && c.offsetLeft + c.offsetWidth >= mid);
-      put(x, cell);
+      const l = heading ? findLedge(heading, box) : { x: box.offsetWidth - LEDGE_W, y: -40 };
+      setLedge((p) => (p && p.x === l.x && p.y === l.y ? p : l));
+      const home = activeIndex < 0 || !row || !cells[activeIndex];
+      const x = home ? Math.round(l.x + LEDGE_W / 2 - SIZE / 2) : cells[activeIndex].offsetLeft + cells[activeIndex].offsetWidth / 2 - SIZE / 2;
+      const y = home ? l.y - KAI_ROOM : -CAP_LIFT;
+      setSpot((p) => {
+        if (p && p.x === x && p.y === y && p.home === home) return p;
+        // A resize moves him without a hop; only leaving or reaching the ledge does.
+        return { x, y, cell: home ? -1 : activeIndex, home, hop: !!p && p.home !== home, first: !p, fromY: p?.y ?? y };
+      });
     };
     place();
+    // Funnel Display changes the heading's width when it loads.
+    document.fonts?.ready.then(place);
     const ro = new ResizeObserver(place);
     ro.observe(el);
-    return () => ro.disconnect();
-  }, [index]);
-  const x = spot?.x ?? null;
-  const rise = spot && spot.cell >= 0 && spot.cell === activeIndex ? -CAP_LIFT : 0;
+    if (heading) ro.observe(heading);
+    return () => {
+      live = false;
+      ro.disconnect();
+    };
+  }, [activeIndex]);
+
+  // How he gets there: a hop between the ledge and a card, a slide between
+  // cards. Reduced motion: he simply appears in place.
+  let animate: { x: number; y: number | (number | null)[] } | undefined;
+  let transition: Transition = { duration: 0 };
+  if (spot) {
+    animate = { x: spot.x, y: spot.y };
+    if (spot.hop && !reduced) {
+      animate = { x: spot.x, y: [null, Math.min(spot.fromY, spot.y) - HOP, spot.y] };
+      transition = { x: { duration: 0.55, ease: [0.3, 0, 0.3, 1] }, y: { duration: 0.55, times: [0, 0.42, 1], ease: ["easeOut", "easeIn"] } };
+    } else if (!spot.first && !reduced) {
+      transition = { type: "spring", stiffness: 260, damping: 26 };
+    }
+  }
 
   // In the scroll stage Kai arrives once the cards have landed.
   const opacity = useTransform(progress ?? DONE, [0.72, 0.84], [0, 1]);
+  const home = spot?.home ?? true;
 
   return (
-    <div className={`relative ${className}`} style={{ paddingTop: KAI_ROOM }}>
-      {x !== null && (
+    <div ref={root} className={`relative ${className}`} style={{ paddingTop: KAI_ROOM }}>
+      {ledge && (
+        <motion.span className="pointer-events-none absolute left-0 top-0" style={{ x: ledge.x, y: ledge.y - 1, opacity: progress ? opacity : 1 }} aria-hidden>
+          <span className={`kai-ledge block ${home ? "is-home" : ""}`} style={{ width: LEDGE_W }} />
+        </motion.span>
+      )}
+      {spot && animate && (
         <motion.div
           className="pointer-events-none absolute left-0 z-10"
           style={{ top: KAI_ROOM - H + H * KAI_FOOT, opacity: progress ? opacity : 1 }}
           initial={false}
-          animate={{ x, y: rise }}
-          transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 26 }}
+          animate={animate}
+          transition={transition}
         >
-          <Kai mood={moodOf(last)} size={SIZE} />
+          <Kai mood={moodOf(scene.id)} size={SIZE} />
         </motion.div>
       )}
       <div ref={grid} className={gridClass}>

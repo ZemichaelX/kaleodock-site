@@ -2,7 +2,7 @@
 
 import { Pause16Filled, Play16Filled } from "@fluentui/react-icons";
 import { Activity, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
+import { DESK_COLUMN, SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import { BAR, DOCK_BOTTOM, useStageBox, wallSources } from "@/components/sections/showcase/deskKit";
 import { ShowcaseStage } from "@/components/sections/showcase/ShowcaseStage";
 import { DemoCursor, useDemo, useLazyMount, type DemoApi } from "@/lib/demo";
@@ -103,8 +103,10 @@ export function ShowcaseSection({ wallpapers = {}, gallery = {} }: { wallpapers?
 
   return (
     <section id="showcase" className={SECTION}>
+      {/* The header sits in the desk's column: one left edge and width (see SectionHeader.tsx). */}
+      <div className={DESK_COLUMN}>
       <SectionHeader title="Your desk, with Kaleo Dock." sub="One key re-dresses the whole desk: wallpaper, dock, widgets and the Island. Press a Scene under the desk and watch it change." />
-      <div ref={rootRef} className="relative mx-auto max-w-[1240px] sm:max-w-[min(1240px,calc((100svh-140px)*1.6))]">
+      <div ref={rootRef} className="relative">
         <div
           ref={frameRef}
           data-has-dock
@@ -144,6 +146,7 @@ export function ShowcaseSection({ wallpapers = {}, gallery = {} }: { wallpapers?
           {CAPTION[scene]}
         </p>
         {!reduced && mounted && <DemoCursor layerRef={layerRef} />}
+      </div>
       </div>
     </section>
   );

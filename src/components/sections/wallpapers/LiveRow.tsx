@@ -94,15 +94,16 @@ export function LiveRow() {
   }, [reduced]);
 
   return (
-    <div className="mt-16 md:mt-20">
-      <div className="mb-6 max-w-[62ch]">
+    // On desktop the row sits on the gallery's four columns: the title in the first, the three loops in the rest.
+    <div className="mt-12 md:mt-14 lg:grid lg:grid-cols-4 lg:gap-x-4">
+      <div className="mb-6 max-w-[62ch] lg:mb-0 lg:pr-4">
         <h3 className="flex flex-wrap items-center gap-x-3 gap-y-1 font-display text-[24px] font-medium leading-[1.15] tracking-[-0.02em] text-[var(--page-ink)] md:text-[30px]">
           Live wallpapers
           <span className="wp-soon rounded-[8px] px-2 py-1 font-sans text-[11.5px] font-semibold uppercase leading-none tracking-[0.08em]">Coming soon</span>
         </h3>
         <p className="mt-2 text-[14.5px] leading-[22px] text-[var(--page-ink-2)]">Slow, quiet motion behind your windows. A first look:</p>
       </div>
-      <div ref={ref} className="wp-live grid grid-cols-1 gap-4 sm:grid-cols-3" data-run={onScreen && !reduced ? "" : undefined} data-still={reduced ? "" : undefined}>
+      <div ref={ref} className="wp-live grid grid-cols-1 gap-4 sm:grid-cols-3 lg:col-span-3" data-run={onScreen && !reduced ? "" : undefined} data-still={reduced ? "" : undefined}>
         {LOOPS.map((l) => (
           <figure key={l.id} className="min-w-0">
             <div className="relative aspect-[16/10] overflow-hidden rounded-[16px]" aria-hidden>

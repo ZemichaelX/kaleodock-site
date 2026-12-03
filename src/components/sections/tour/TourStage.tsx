@@ -23,6 +23,7 @@ import { Panel, volumeGlyph } from "@/components/sections/control/Panel";
 import { dimness, warmth } from "@/components/sections/control/model";
 import { WIDGET_NAMES, WidgetCard, WidgetTile } from "@/components/widgets/Widgets";
 import { APP_LABELS, SCENES, SCENE_BY_ID, type SceneId } from "@/lib/scenes";
+import { SECTION_WALL } from "@/lib/sectionWalls";
 import { useNow, useTick } from "@/lib/state";
 import { QUEUE } from "@/lib/widgetState";
 import {
@@ -494,7 +495,8 @@ export function TourStage({ box, s, dispatch, reduced, walls }: { box: Box; s: T
     <DeskLayer box={box} style={deskVars(s.scene)}>
       {/* The desktop itself: a click on the wallpaper closes what's open, as on Windows. */}
       <div className="absolute inset-0" onPointerDown={() => dispatch({ type: "closeAll" })}>
-        <Wallpaper scene={s.scene} srcs={walls} reduced={reduced} />
+        {/* With no Scene on, the tour shows Code's wallpaper: the landscape belongs to the hero (lib/sectionWalls.ts). */}
+        <Wallpaper scene={s.scene === "desktop" ? SECTION_WALL.tour : s.scene} srcs={walls} reduced={reduced} />
       </div>
       <DeskWidgets scene={s.scene} size={size} reduced={reduced} top={size === "sm" ? 64 : 72} one side="left" />
       <SceneKeysHud s={s} dispatch={dispatch} size={size} reduced={reduced} />

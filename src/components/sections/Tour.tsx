@@ -3,13 +3,14 @@
 import { Pause16Filled, Play16Filled } from "@fluentui/react-icons";
 import { AnimatePresence, motion } from "framer-motion";
 import { Activity, createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
+import { DESK_COLUMN, SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import { BAR, DOCK_BOTTOM, useStageBox, wallSources } from "@/components/sections/showcase/deskKit";
 import { TourStage } from "@/components/sections/tour/TourStage";
 import { CHAPTERS, tourReduce, type TourAction } from "@/components/sections/tour/model";
 import { CHAPTER_SCRIPTS } from "@/components/sections/tour/scripts";
 import { DemoCursor, useDemo, useLazyMount, type DemoApi } from "@/lib/demo";
 import { SCENES, SCENE_BY_ID, wallpaperCss, type SceneId } from "@/lib/scenes";
+import { SECTION_WALL } from "@/lib/sectionWalls";
 import { LiveContext, useScene } from "@/lib/state";
 import type { Gallery } from "@/lib/wallpaperGallery";
 
@@ -114,15 +115,19 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
 
   return (
     <section id="tour" className={SECTION}>
+      {/* The header sits in the desk's column: one left edge and width (see SectionHeader.tsx). */}
+      <div className={DESK_COLUMN}>
       <SectionHeader title="See it in action." sub="The dock, the Island, Scenes, Edit mode and Control Center, one at a time. Pick a chapter, or click anything on the desk." />
-      <div ref={rootRef} className="relative mx-auto max-w-[1120px] sm:max-w-[min(1120px,calc((100svh-170px)*1.6))]">
+      <div ref={rootRef} className="relative">
         <div
           ref={frameRef}
           data-has-dock
+          // With no Scene on, the desk sits on Code's dark wallpaper, so its glass and text go dark-glass, light-ink (globals.css, Round 9).
+          data-wall-ink={s.scene === "desktop" ? SCENE_BY_ID[SECTION_WALL.tour].ink : undefined}
           role="group"
           aria-label={`Kaleo Dock demo desk: ${ch.title}`}
-          className="relative aspect-[4/5] w-full select-none overflow-hidden rounded-[16px] shadow-[0_24px_60px_-30px_rgb(0_0_0/0.5)] sm:aspect-[16/10]"
-          style={{ background: wallpaperCss(SCENE_BY_ID[s.scene]) }}
+          className="sec-desk relative aspect-[4/5] w-full select-none overflow-hidden rounded-[16px] shadow-[0_24px_60px_-30px_rgb(0_0_0/0.5)] sm:aspect-[16/10]"
+          style={{ background: wallpaperCss(SCENE_BY_ID[s.scene === "desktop" ? SECTION_WALL.tour : s.scene]) }}
         >
           <Activity mode={near ? "visible" : "hidden"}>
             <LiveContext.Provider value={seen}>{mounted && box && <TourStage box={box} s={s} dispatch={dispatch} reduced={reduced} walls={walls} />}</LiveContext.Provider>
@@ -134,7 +139,7 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
       </div>
 
       {/* data-dock-clear: the site dock tucks away instead of covering these controls on phones. */}
-      <div data-dock-clear className="mx-auto mt-4 flex max-w-[1120px] flex-col gap-3 md:flex-row md:items-start md:justify-between md:gap-8 sm:max-w-[min(1120px,calc((100svh-170px)*1.6))]">
+      <div data-dock-clear className="mt-4 flex flex-col gap-3 md:flex-row md:items-start md:justify-between md:gap-8">
         <div className="grid min-h-[72px] md:max-w-[60ch]" aria-live="polite">
           <AnimatePresence initial={false}>
             <motion.div
@@ -190,6 +195,7 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
           )}
         </div>
       </div>
+      </div>
     </section>
   );
 }
@@ -210,9 +216,11 @@ function VideoTour({ src }: { src: string }) {
   }, [reduced]);
   return (
     <section id="tour" className={SECTION}>
-      <SectionHeader title="See it in action." sub="The dock, the Island, Scenes, Edit mode and Control Center, on a real desk." />
-      <div className="relative mx-auto aspect-[16/10] w-full max-w-[1120px] overflow-hidden rounded-[16px] bg-[#101214]">
-        <video ref={ref} src={src} muted loop playsInline controls preload="metadata" className="absolute inset-0 h-full w-full object-cover" />
+      <div className={DESK_COLUMN}>
+        <SectionHeader title="See it in action." sub="The dock, the Island, Scenes, Edit mode and Control Center, on a real desk." />
+        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[16px] bg-[#101214]">
+          <video ref={ref} src={src} muted loop playsInline controls preload="metadata" className="absolute inset-0 h-full w-full object-cover" />
+        </div>
       </div>
     </section>
   );

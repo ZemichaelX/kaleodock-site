@@ -5,7 +5,6 @@ import type { CSSProperties, ReactNode } from "react";
 import {
   AGENDA,
   AlbumArt,
-  ProgressBar,
   Ring,
   Waveform,
   fmt,
@@ -15,16 +14,18 @@ import {
   usePomodoro,
 } from "@/components/hero/widgets";
 import { WeatherGlyph } from "@/components/widgets/WeatherGlyph";
+import { GLYPH, IconButton, LiveTag, Meter, SegmentedControl, StatCell, T, Tag, WidgetFrame } from "@/components/widgets/ui";
 import { fps, series, sparkPath } from "@/lib/live";
 import type { SceneId, WidgetId } from "@/lib/scenes";
-import { useNow, useTick } from "@/lib/state";
-import { CITY, describe, temp, toggleTempUnit, useTempUnit, useWeather } from "@/lib/weather";
+import { useMinuteLive, useNow, useTick } from "@/lib/state";
+import { CITY, describe, temp, toggleTempUnit, useTempUnit, useWeather, type TempUnit } from "@/lib/weather";
 import { QUEUE, music, pomodoro } from "@/lib/widgetState";
 
 /**
- * The six widgets, each in three desktop sizes on the 8px grid:
- * S 176 x 88, M 352 x 176, L 352 x 368. Padding 12 (S) or 16 (M, L).
- * Radius 12 for the widget, 8 for anything inside it.
+ * The six widgets, each designed separately at three desktop sizes on the
+ * 8px grid: S 176 x 88 shows one thing, M 352 x 176 adds context, L 352 x 368
+ * adds detail. Frame, type and controls come from ./ui (16px radius, 12px
+ * padding on S and 16px on M and L, 8px gaps).
  */
 
 export type WSize = "S" | "M" | "L";
@@ -45,63 +46,19 @@ export const WIDGET_NAMES: Record<WidgetId, string> = {
 
 export const WIDGET_ORDER: WidgetId[] = ["clock", "weather", "nowplaying", "calendar", "system", "pomodoro"];
 
-const NUM = "font-display font-medium tabular-nums tracking-[-0.02em] text-[var(--ink)]";
-const LBL = "text-[12px] leading-[16px] text-[var(--ink-2)]";
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-function Tag({ children }: { children: ReactNode }) {
-  return <span className="rounded-[8px] bg-[var(--chip)] px-1.5 py-0.5 text-[10.5px] font-semibold leading-[14px] text-[var(--ink-2)]">{children}</span>;
+function pad(n: number) {
+  return String(n).padStart(2, "0");
 }
 
-function Live() {
-  return (
-    <span className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--ink-2)]">
-      <span className="live-dot h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-      Live
-    </span>
-  );
-}
-
-function Shell({ label, meta, size, children }: { label: string; meta?: ReactNode; size: WSize; children: ReactNode }) {
-  return (
-    <div className={`kwidget flex h-full w-full min-w-0 flex-col overflow-hidden rounded-[12px] ${size === "S" ? "p-3" : "p-4"}`}>
-      {size !== "S" && (
-        <div className="flex h-5 shrink-0 items-center justify-between gap-3">
-          <span className="text-[12px] font-semibold leading-[16px] text-[var(--ink-2)]">{label}</span>
-          {meta}
-        </div>
-      )}
-      <div className={`flex min-h-0 flex-1 flex-col ${size === "S" ? "" : "mt-3"}`}>{children}</div>
-    </div>
-  );
-}
-
-function IconButton({ label, onClick, primary, children, size = 32 }: { label: string; onClick: () => void; primary?: boolean; children: ReactNode; size?: number }) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      onClick={(e) => {
-        e.stopPropagation();
-        onClick();
-      }}
-      onPointerDown={(e) => e.stopPropagation()}
-      className={`grid shrink-0 place-items-center rounded-[8px] transition-colors ${
-        primary ? "bg-[var(--accent)] text-[var(--accent-ink)] hover:brightness-105" : "bg-[var(--chip)] text-[var(--ink)] hover:bg-[rgb(var(--ink-rgb)/0.14)]"
-      }`}
-      style={{ width: size, height: size }}
-    >
-      {children}
-    </button>
-  );
-}
-
+/** A sparkline that fills its width. */
 function Spark({ values, h, fill = true, w = 120, className = "" }: { values: number[]; h: number; fill?: boolean; w?: number; className?: string }) {
   const d = sparkPath(values, w, h);
   return (
     <svg width="100%" height={h} viewBox={`0 -1 ${w} ${h + 2}`} preserveAspectRatio="none" className={`block overflow-visible ${className}`} aria-hidden>
-      {fill && <path d={`${d} L${w} ${h} L0 ${h} Z`} fill="var(--accent)" fillOpacity="0.14" />}
-      <path d={d} fill="none" stroke="var(--accent)" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      {fill && <path d={`${d} L${w} ${h} L0 ${h} Z`} fill="var(--accent)" fillOpacity="0.16" />}
+      <path d={d} fill="none" stroke="var(--accent)" strokeWidth="1.75" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }
@@ -110,25 +67,95 @@ function Skeleton({ className = "" }: { className?: string }) {
   return <span className={`skeleton block rounded-[8px] ${className}`} aria-hidden />;
 }
 
+/** Hours and minutes with a blinking colon; a shimmer of the same size until the clock is read. */
+function HHMM({ now, className }: { now: Date | null; className: string }) {
+  return (
+    <span className={`${className} ${T.ink} block whitespace-nowrap`}>
+      {now ? (
+        <>
+          {pad(now.getHours())}
+          <span className="clock-colon">:</span>
+          {pad(now.getMinutes())}
+        </>
+      ) : (
+        <span className="opacity-0">00:00</span>
+      )}
+    </span>
+  );
+}
+
 /* ---------- Clock ---------- */
 
-function pad(n: number) {
-  return String(n).padStart(2, "0");
+const ZONES = [
+  { city: "London", tz: "Europe/London" },
+  { city: "Tokyo", tz: "Asia/Tokyo" },
+  { city: "Los Angeles", tz: "America/Los_Angeles" },
+];
+const zoneFmt = new Map<string, Intl.DateTimeFormat>();
+function zoneTime(now: Date, tz: string) {
+  let f = zoneFmt.get(tz);
+  if (!f) {
+    f = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23", day: "numeric" });
+    zoneFmt.set(tz, f);
+  }
+  const p = f.formatToParts(now);
+  const get = (t: string) => Number(p.find((x) => x.type === t)?.value ?? 0);
+  const h = get("hour");
+  const m = get("minute");
+  let diff = h * 60 + m - (now.getHours() * 60 + now.getMinutes());
+  const dd = get("day") - now.getDate();
+  const ahead = dd > 0 || dd < -20;
+  const behind = dd < 0 || dd > 20;
+  if (ahead) diff += 1440;
+  else if (behind) diff -= 1440;
+  const hrs = Math.round(diff / 30) / 2;
+  const day = ahead ? ", tomorrow" : behind ? ", yesterday" : "";
+  const off = hrs === 0 ? "Same time" : `${hrs > 0 ? "+" : "−"}${Math.abs(hrs)} h${day}`;
+  return { time: `${pad(h)}:${pad(m)}`, off };
+}
+
+/** The analog face. It reads the time itself, so only the face redraws each second. */
+function Face({ d }: { d: number }) {
+  const now = useNow();
+  const h = now ? now.getHours() % 12 : 10;
+  const m = now ? now.getMinutes() : 10;
+  const s = now ? now.getSeconds() : 30;
+  return (
+    <svg viewBox="0 0 120 120" width={d} height={d} className="shrink-0" aria-hidden>
+      <circle cx="60" cy="60" r="58" fill="var(--chip)" stroke="var(--ink-4)" />
+      {Array.from({ length: 12 }, (_, i) => {
+        const a = (i / 12) * Math.PI * 2;
+        const r2 = i % 3 ? 51 : 54;
+        // Rounded so the server and the browser print the same numbers (no hydration mismatch).
+        const q = (n: number) => Math.round(n * 100) / 100;
+        return <line key={i} x1={q(60 + Math.sin(a) * 47)} y1={q(60 - Math.cos(a) * 47)} x2={q(60 + Math.sin(a) * r2)} y2={q(60 - Math.cos(a) * r2)} stroke="var(--ink-2)" strokeWidth={i % 3 ? 1.2 : 2.4} strokeLinecap="round" />;
+      })}
+      <line x1="60" y1="60" x2="60" y2="31" stroke="var(--ink)" strokeWidth="4" strokeLinecap="round" transform={`rotate(${(h + m / 60) * 30} 60 60)`} />
+      <line x1="60" y1="60" x2="60" y2="17" stroke="var(--ink)" strokeWidth="2.6" strokeLinecap="round" transform={`rotate(${(m + s / 60) * 6} 60 60)`} />
+      <line x1="60" y1="70" x2="60" y2="14" stroke="var(--accent)" strokeWidth="1.4" strokeLinecap="round" transform={`rotate(${s * 6} 60 60)`} />
+      <circle cx="60" cy="60" r="3.2" fill="var(--accent)" />
+    </svg>
+  );
+}
+
+/** Seconds as two digits, on their own so the rest of the clock redraws once a minute. */
+function Seconds({ className }: { className: string }) {
+  const now = useNow();
+  return <span className={className}>{now ? pad(now.getSeconds()) : ""}</span>;
 }
 
 function ClockWidget({ size }: { size: WSize }) {
-  const now = useNow();
+  // Minutes drive the text and the zone list; the second hand and the seconds digits tick on their own.
+  const now = useMinuteLive();
   const w = useWeather();
-  const hhmm = now ? `${pad(now.getHours())}:${pad(now.getMinutes())}` : "00:00";
-  const date = now ? now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) : "";
+  const shortDate = now ? now.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) : " ";
+  const longDate = now ? now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) : " ";
   if (size === "S") {
     return (
-      <Shell label="Clock" size="S">
-        <div className="flex h-full flex-col justify-center">
-          <span className={`${NUM} text-[32px] leading-[34px] ${now ? "" : "opacity-0"}`}>{hhmm}</span>
-          <span className={`${LBL} mt-1 truncate`}>{now ? now.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) : ""}</span>
-        </div>
-      </Shell>
+      <WidgetFrame size="S" bodyClassName="justify-center">
+        <HHMM now={now} className={T.d32} />
+        <span className={`${T.label} ${T.ink2} mt-1 truncate`}>{shortDate}</span>
+      </WidgetFrame>
     );
   }
   if (size === "M") {
@@ -136,80 +163,78 @@ function ClockWidget({ size }: { size: WSize }) {
     const sunset = w.data ? minutesOf(w.data.sunset.slice(11, 16)) : 18 * 60;
     const mins = now ? now.getHours() * 60 + now.getMinutes() : 12 * 60;
     const pct = (m: number) => `${(m / 1440) * 100}%`;
+    const hm = (m: number) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
     return (
-      <Shell label="Local time" size="M" meta={now ? <Live /> : null}>
-        <div className="flex items-end gap-2">
-          <span className={`${NUM} text-[56px] leading-[52px] ${now ? "" : "opacity-0"}`}>{hhmm}</span>
-          <span className={`${NUM} mb-1 text-[18px] leading-[20px] text-[var(--ink-3)]`}>{now ? pad(now.getSeconds()) : ""}</span>
+      <WidgetFrame size="M" label="Local time" meta={now ? <LiveTag /> : null}>
+        <div className="flex items-baseline gap-1.5">
+          <HHMM now={now} className={T.d48} />
+          <Seconds className={`${T.d18} ${T.ink2} ${T.num}`} />
         </div>
-        <span className={`${LBL} mt-2 truncate`}>{date}</span>
+        <span className={`${T.label} ${T.ink2} mt-1 truncate`}>{longDate}</span>
         <div className="mt-auto">
-          <div className="relative h-1 rounded-[2px] bg-[var(--ink-4)]" aria-hidden>
-            <span className="absolute inset-y-0 rounded-[2px] bg-[color-mix(in_srgb,var(--accent)_45%,transparent)]" style={{ left: pct(sunrise), width: `calc(${pct(sunset)} - ${pct(sunrise)})` }} />
-            <span className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--accent)] bg-[var(--chip-solid)]" style={{ left: pct(mins) }} />
+          <div className="relative h-1 rounded-full bg-[rgb(var(--ink-rgb)/0.14)]" aria-hidden>
+            <span className="absolute inset-y-0 rounded-full bg-[color-mix(in_srgb,var(--accent)_55%,transparent)]" style={{ left: pct(sunrise), width: `calc(${pct(sunset)} - ${pct(sunrise)})` }} />
+            <span className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--accent)] bg-[var(--chip-solid)]" style={{ left: pct(mins) }} />
           </div>
-          <div className="mt-2 flex justify-between text-[11px] tabular-nums text-[var(--ink-2)]">
-            <span>Sunrise {pad(Math.floor(sunrise / 60))}:{pad(sunrise % 60)}</span>
-            <span>Sunset {pad(Math.floor(sunset / 60))}:{pad(sunset % 60)}</span>
+          <div className={`${T.cap} ${T.ink2} ${T.num} mt-2 flex justify-between`}>
+            <span>Sunrise {hm(sunrise)}</span>
+            <span>Sunset {hm(sunset)}</span>
           </div>
         </div>
-      </Shell>
+      </WidgetFrame>
     );
   }
-  // L: analog face, digital time, three other cities
-  const h = now ? now.getHours() % 12 : 10;
-  const m = now ? now.getMinutes() : 10;
-  const s = now ? now.getSeconds() : 30;
-  const zones = [
-    { city: "London", tz: "Europe/London" },
-    { city: "New York", tz: "America/New_York" },
-    { city: "Tokyo", tz: "Asia/Tokyo" },
-  ];
   return (
-    <Shell label="Clock" size="L" meta={now ? <Live /> : null}>
+    <WidgetFrame size="L" label="Clock" meta={now ? <LiveTag /> : null}>
       <div className="flex items-center gap-4">
-        <svg viewBox="0 0 120 120" className="h-[120px] w-[120px] shrink-0" aria-hidden>
-          <circle cx="60" cy="60" r="58" fill="var(--chip)" stroke="var(--ink-4)" />
-          {Array.from({ length: 12 }, (_, i) => {
-            const a = (i / 12) * Math.PI * 2;
-            return <line key={i} x1={60 + Math.sin(a) * 48} y1={60 - Math.cos(a) * 48} x2={60 + Math.sin(a) * (i % 3 ? 52 : 54)} y2={60 - Math.cos(a) * (i % 3 ? 52 : 54)} stroke="var(--ink-2)" strokeWidth={i % 3 ? 1 : 2} strokeLinecap="round" />;
-          })}
-          <line x1="60" y1="60" x2="60" y2="30" stroke="var(--ink)" strokeWidth="3.5" strokeLinecap="round" transform={`rotate(${(h + m / 60) * 30} 60 60)`} />
-          <line x1="60" y1="60" x2="60" y2="18" stroke="var(--ink)" strokeWidth="2.5" strokeLinecap="round" transform={`rotate(${(m + s / 60) * 6} 60 60)`} />
-          <line x1="60" y1="68" x2="60" y2="14" stroke="var(--accent)" strokeWidth="1.2" strokeLinecap="round" transform={`rotate(${s * 6} 60 60)`} />
-          <circle cx="60" cy="60" r="3" fill="var(--accent)" />
-        </svg>
+        <Face d={128} />
         <div className="min-w-0">
-          <span className={`${NUM} block text-[40px] leading-[42px] ${now ? "" : "opacity-0"}`}>{hhmm}</span>
-          <span className={`${LBL} mt-1 block`}>{date}</span>
+          <HHMM now={now} className={T.d32} />
+          <span className={`${T.label} ${T.ink2} mt-1 block`}>{longDate}</span>
         </div>
       </div>
       <ul className="mt-auto divide-y divide-[var(--ink-4)]">
-        {zones.map((z) => (
-          <li key={z.tz} className="flex items-center justify-between py-2.5 last:pb-0">
-            <span className="text-[13.5px] text-[var(--ink)]">{z.city}</span>
-            <span className={`${NUM} text-[17px]`}>{now ? new Intl.DateTimeFormat("en-GB", { timeZone: z.tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now) : ""}</span>
-          </li>
-        ))}
+        {ZONES.map((z) => {
+          const r = now ? zoneTime(now, z.tz) : { time: " ", off: " " };
+          return (
+            <li key={z.tz} className="flex h-11 items-center justify-between gap-3 last:h-9 last:items-end">
+              <span className="min-w-0">
+                <span className={`${T.row} ${T.ink} block truncate font-semibold`}>{z.city}</span>
+                <span className={`${T.cap} ${T.ink2} block truncate`}>{r.off}</span>
+              </span>
+              <span className={`${T.d18} ${T.ink}`}>{r.time}</span>
+            </li>
+          );
+        })}
       </ul>
-    </Shell>
+    </WidgetFrame>
   );
 }
 
 /* ---------- Weather (live, Open-Meteo) ---------- */
 
-/** °F / °C switch, shared by every temperature on the site. */
-function UnitToggle() {
+const UNITS = [
+  { value: "F" as TempUnit, label: "°F", aria: "Fahrenheit" },
+  { value: "C" as TempUnit, label: "°C", aria: "Celsius" },
+];
+
+/** °F / °C, shared by every temperature on the site. */
+export function UnitSwitch() {
   const u = useTempUnit();
+  return <SegmentedControl label="Temperature unit" options={UNITS} value={u} onChange={(v) => v !== u && toggleTempUnit()} className="w-[76px]" />;
+}
+
+function Hourly({ hours, u }: { hours: { time: string; code: number; isDay: boolean; temp: number }[]; u: TempUnit }) {
   return (
-    <button
-      type="button"
-      onClick={toggleTempUnit}
-      aria-label={`Show temperatures in ${u === "F" ? "Celsius" : "Fahrenheit"}`}
-      className="flex h-5 items-center rounded-[8px] bg-[var(--chip)] px-1.5 text-[10.5px] font-semibold tabular-nums text-[var(--ink-2)] hover:text-[var(--ink)]"
-    >
-      °{u}
-    </button>
+    <ul className="grid grid-cols-6">
+      {hours.slice(0, 6).map((h) => (
+        <li key={h.time} className="flex flex-col items-center gap-0.5">
+          <span className={`${T.cap} ${T.ink2} ${T.num}`}>{h.time.slice(11, 16)}</span>
+          <WeatherGlyph sky={describe(h.code).sky} isDay={h.isDay} size={20} />
+          <span className={`${T.label} ${T.ink} ${T.num} font-semibold`}>{temp(h.temp, u)}°</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -220,91 +245,97 @@ function WeatherWidget({ size }: { size: WSize }) {
   const desc = d ? describe(d.code) : null;
   if (size === "S") {
     return (
-      <Shell label="Weather" size="S">
+      <WidgetFrame size="S" bodyClassName="justify-center">
         {d ? (
-          <div className="flex h-full items-center gap-3">
-            <WeatherGlyph sky={desc!.sky} isDay={d.isDay} size={36} />
+          <div className="flex items-center gap-3">
+            <WeatherGlyph sky={desc!.sky} isDay={d.isDay} size={40} />
             <div className="min-w-0">
-              <span className={`${NUM} block text-[28px] leading-[30px]`}>{temp(d.temp, u)}°</span>
-              <span className={`${LBL} block truncate`}>{CITY.name}</span>
+              <span className={`${T.d32} ${T.ink} block`}>{temp(d.temp, u)}°</span>
+              <span className={`${T.label} ${T.ink2} block truncate`}>{CITY.name}</span>
             </div>
           </div>
         ) : (
-          <div className="flex h-full items-center gap-3" aria-label="Loading weather">
-            <Skeleton className="h-9 w-9" />
+          <div className="flex items-center gap-3" aria-label="Loading weather">
+            <Skeleton className="h-10 w-10" />
             <div className="flex-1 space-y-2">
-              <Skeleton className="h-5 w-12" />
+              <Skeleton className="h-7 w-14" />
               <Skeleton className="h-3 w-20" />
             </div>
           </div>
         )}
-      </Shell>
+      </WidgetFrame>
     );
   }
-  const meta = d ? (
-    <span className="flex items-center gap-2">
-      <UnitToggle />
-      {w.status === "ready" ? <Live /> : <span className="text-[11px] font-semibold text-[var(--ink-2)]">Sample</span>}
-    </span>
-  ) : null;
+  const meta = (
+    <>
+      {d && (w.status === "ready" ? <LiveTag /> : <Tag>Sample</Tag>)}
+      <UnitSwitch />
+    </>
+  );
+  if (!d) {
+    return (
+      <WidgetFrame size={size} label={CITY.name} meta={meta}>
+        <div className="flex flex-1 flex-col gap-3" aria-label="Loading weather">
+          <div className="flex items-center gap-3">
+            <Skeleton className="h-12 w-12" />
+            <Skeleton className="h-9 w-20" />
+          </div>
+          <Skeleton className="mt-auto h-12 w-full" />
+        </div>
+      </WidgetFrame>
+    );
+  }
+  const now = (
+    <div className="flex items-center gap-3">
+      <WeatherGlyph sky={desc!.sky} isDay={d.isDay} size={size === "L" ? 56 : 44} />
+      <span className={`${size === "L" ? T.d48 : T.d32} ${T.ink}`}>{temp(d.temp, u)}°</span>
+      <span className="ml-1 min-w-0">
+        <span className={`${T.row} ${T.ink} block truncate font-semibold`}>{desc!.label}</span>
+        <span className={`${T.label} ${T.ink2} ${T.num} block truncate`}>
+          H {temp(d.high, u)}° · L {temp(d.low, u)}°
+        </span>
+      </span>
+    </div>
+  );
+  if (size === "M") {
+    return (
+      <WidgetFrame size="M" label={CITY.name} meta={meta}>
+        {now}
+        <div className="mt-auto">
+          <Hourly hours={d.hours} u={u} />
+        </div>
+      </WidgetFrame>
+    );
+  }
   return (
-    <Shell label={CITY.name} size={size} meta={meta}>
-      {!d ? (
-        (
-          <div className="flex flex-1 flex-col gap-3" aria-label="Loading weather">
-            <div className="flex items-center gap-4">
-              <Skeleton className="h-14 w-14" />
-              <Skeleton className="h-11 w-24" />
-            </div>
-            <Skeleton className="mt-auto h-12 w-full" />
-          </div>
-        )
-      ) : (
-        <>
-          <div className="flex items-center gap-4">
-            <WeatherGlyph sky={desc!.sky} isDay={d.isDay} size={56} />
-            <div className="min-w-0">
-              <span className={`${NUM} block text-[48px] leading-[48px]`}>{temp(d.temp, u)}°</span>
-              <span className={`${LBL} block truncate`}>
-                {desc!.label}, H {temp(d.high, u)}° L {temp(d.low, u)}°
-              </span>
-            </div>
-          </div>
-          <ul className={`grid grid-cols-6 gap-1 ${size === "M" ? "mt-auto" : "mt-4"}`}>
-            {d.hours.map((h) => (
-              <li key={h.time} className="flex flex-col items-center gap-1 text-[11px] tabular-nums">
-                <span className="text-[var(--ink-2)]">{h.time.slice(11, 16)}</span>
-                <WeatherGlyph sky={describe(h.code).sky} isDay={h.isDay} size={20} />
-                <span className="font-semibold text-[var(--ink)]">{temp(h.temp, u)}°</span>
-              </li>
-            ))}
-          </ul>
-          {size === "L" && <Forecast days={d.days} />}
-        </>
-      )}
-    </Shell>
+    <WidgetFrame size="L" label={CITY.name} meta={meta}>
+      {now}
+      <div className="mt-4">
+        <Hourly hours={d.hours} u={u} />
+      </div>
+      <Forecast days={d.days} u={u} />
+    </WidgetFrame>
   );
 }
 
-function Forecast({ days }: { days: { date: string; code: number; high: number; low: number }[] }) {
-  const u = useTempUnit();
+function Forecast({ days, u }: { days: { date: string; code: number; high: number; low: number }[]; u: TempUnit }) {
   const lo = Math.min(...days.map((x) => x.low));
   const hi = Math.max(...days.map((x) => x.high));
   const span = Math.max(1, hi - lo);
   return (
-    <ul className="mt-auto space-y-1.5 border-t border-[var(--ink-4)] pt-3">
-      {days.map((x, i) => (
-        <li key={x.date} className="grid grid-cols-[44px_24px_28px_1fr_28px] items-center gap-2 text-[12.5px] tabular-nums">
-          <span className="text-[var(--ink)]">{i === 0 ? "Today" : new Date(x.date + "T12:00").toLocaleDateString("en-GB", { weekday: "short" })}</span>
+    <ul className="mt-auto flex flex-col gap-1 border-t border-[var(--ink-4)] pt-3">
+      {days.slice(0, 5).map((x, i) => (
+        <li key={x.date} className={`grid h-6 grid-cols-[48px_20px_32px_1fr_32px] items-center gap-2 ${T.row} ${T.num}`}>
+          <span className={`${T.ink} font-semibold`}>{i === 0 ? "Today" : DAYS[new Date(x.date + "T12:00").getDay()]}</span>
           <WeatherGlyph sky={describe(x.code).sky} size={20} />
-          <span className="text-right text-[var(--ink-2)]">{temp(x.low, u)}°</span>
-          <span className="relative h-1 rounded-[2px] bg-[var(--ink-4)]">
+          <span className={`${T.ink2} text-right`}>{temp(x.low, u)}°</span>
+          <span className="relative h-1 rounded-full bg-[rgb(var(--ink-rgb)/0.14)]">
             <span
-              className="absolute inset-y-0 rounded-[2px] bg-[linear-gradient(90deg,#7DB4EE,var(--accent),#F5B53F)]"
+              className="absolute inset-y-0 rounded-full bg-[linear-gradient(90deg,#7DB4EE,var(--accent),#F5B53F)]"
               style={{ left: `${((x.low - lo) / span) * 100}%`, right: `${100 - ((x.high - lo) / span) * 100}%` }}
             />
           </span>
-          <span className="font-semibold text-[var(--ink)]">{temp(x.high, u)}°</span>
+          <span className={`${T.ink} font-semibold`}>{temp(x.high, u)}°</span>
         </li>
       ))}
     </ul>
@@ -313,117 +344,137 @@ function Forecast({ days }: { days: { date: string; code: number; high: number; 
 
 /* ---------- Now playing ---------- */
 
-function MusicWidget({ size }: { size: WSize }) {
-  const m = useMusic();
-  const state = <Tag>{m.playing ? "Playing" : "Paused"}</Tag>;
-  const controls = (
-    <div className="flex items-center gap-2">
+function Transport({ playing, title }: { playing: boolean; title: string }) {
+  return (
+    <div className="flex shrink-0 items-center gap-1">
       <IconButton label="Previous track" onClick={() => music.skip(-1)}>
-        <Previous16Filled style={{ width: 14, height: 14 }} />
+        <Previous16Filled style={GLYPH} />
       </IconButton>
-      <IconButton label={m.playing ? "Pause" : "Play"} onClick={music.toggle} primary size={36}>
-        {m.playing ? <Pause16Filled style={{ width: 16, height: 16 }} /> : <Play16Filled style={{ width: 16, height: 16 }} />}
+      <IconButton label={playing ? `Pause ${title}` : `Play ${title}`} onClick={music.toggle} variant="accent">
+        {playing ? <Pause16Filled style={GLYPH} /> : <Play16Filled style={GLYPH} />}
       </IconButton>
       <IconButton label="Next track" onClick={() => music.skip(1)}>
-        <Next16Filled style={{ width: 14, height: 14 }} />
+        <Next16Filled style={GLYPH} />
       </IconButton>
     </div>
   );
-  const progress = (
-    <div>
-      <ProgressBar value={m.progress} height={3} />
-      <div className="mt-1.5 flex justify-between text-[11px] tabular-nums text-[var(--ink-2)]">
-        <span>{fmt(m.pos)}</span>
-        <span>{fmt(m.track.length)}</span>
+}
+
+function Progress({ progress, pos, length }: { progress: number; pos: number; length: number }) {
+  return (
+    <div className="min-w-0 flex-1">
+      <Meter p={progress} />
+      <div className={`${T.cap} ${T.ink2} ${T.num} mt-1.5 flex justify-between`}>
+        <span>{fmt(pos)}</span>
+        <span>{fmt(length)}</span>
       </div>
     </div>
   );
+}
+
+/** Art with a play glyph over it while paused, and on hover. */
+function ArtButton({ index, size, playing, title }: { index: number; size: number | string; playing: boolean; title: string }) {
+  return (
+    <button type="button" onClick={music.toggle} aria-label={playing ? `Pause ${title}` : `Play ${title}`} className="wq-art relative block shrink-0 rounded-[8px]" style={{ width: size, height: size }}>
+      <AlbumArt track={index} size="100%" radius={8} />
+      <span className={`wq-art-glyph absolute inset-0 grid place-items-center ${playing ? "" : "is-shown"}`} aria-hidden>
+        <span className="grid h-8 w-8 place-items-center rounded-full bg-[rgb(14_16_19/0.55)] text-[#F4F1EA]">{playing ? <Pause16Filled style={GLYPH} /> : <Play16Filled style={GLYPH} />}</span>
+      </span>
+    </button>
+  );
+}
+
+function MusicWidget({ size }: { size: WSize }) {
+  const m = useMusic();
   if (size === "S") {
+    // The art is inset 8 (radius 8 inside the 16 frame), the text keeps the 12px padding.
     return (
-      <Shell label="Now playing" size="S">
-        <button type="button" onClick={music.toggle} aria-label={m.playing ? `Pause ${m.track.title}` : `Play ${m.track.title}`} className="flex h-full items-center gap-3 text-left">
-          <span className="relative shrink-0">
-            <AlbumArt track={m.index} size={56} radius={8} />
-            <span className="absolute inset-0 grid place-items-center rounded-[8px] bg-[rgb(14_16_19/0.35)] text-[#F4F1EA] opacity-0 transition-opacity hover:opacity-100" style={m.playing ? undefined : { opacity: 1 }}>
-              {m.playing ? <Pause16Filled style={{ width: 16, height: 16 }} /> : <Play16Filled style={{ width: 16, height: 16 }} />}
-            </span>
-          </span>
-          <span className="min-w-0">
-            <span className="block truncate text-[13px] font-semibold leading-[17px] text-[var(--ink)]">{m.track.title}</span>
-            <span className={`${LBL} block truncate`}>{m.track.artist}</span>
-            <Waveform bars={10} height={10} playing={m.playing} className="mt-1.5" />
-          </span>
-        </button>
-      </Shell>
+      <WidgetFrame size="S" bodyClassName="flex-row items-center gap-3">
+        <span className="-m-1 shrink-0">
+          <ArtButton index={m.index} size={72} playing={m.playing} title={m.track.title} />
+        </span>
+        <span className="min-w-0 pl-1">
+          <span className={`${T.title} ${T.ink} block truncate`}>{m.track.title}</span>
+          <span className={`${T.label} ${T.ink2} block truncate`}>{m.track.artist}</span>
+          <Waveform bars={10} height={12} playing={m.playing} className="mt-2" />
+        </span>
+      </WidgetFrame>
     );
   }
   if (size === "M") {
     return (
-      <Shell label="Now playing" size="M" meta={state}>
-        <div className="flex min-h-0 items-center gap-3.5">
-          <AlbumArt track={m.index} size={64} radius={8} />
+      <WidgetFrame size="M" label="Now playing" meta={<Tag>{m.playing ? "Playing" : "Paused"}</Tag>}>
+        <div className="flex min-h-0 items-center gap-3">
+          <ArtButton index={m.index} size={64} playing={m.playing} title={m.track.title} />
           <div className="min-w-0 flex-1">
-            <span className="block truncate text-[16px] font-semibold leading-[20px] text-[var(--ink)]">{m.track.title}</span>
-            <span className={`${LBL} block truncate`}>{m.track.artist}</span>
-            <Waveform bars={14} height={12} playing={m.playing} className="mt-1.5" />
+            <span className={`${T.title} ${T.ink} block truncate`}>{m.track.title}</span>
+            <span className={`${T.label} ${T.ink2} block truncate`}>{m.track.artist}</span>
+            <Waveform bars={14} height={12} playing={m.playing} className="mt-2" />
           </div>
         </div>
-        {/* Progress and controls share the bottom row, so the title keeps its width. */}
-        <div className="mt-auto flex items-end gap-4">
-          <div className="min-w-0 flex-1">{progress}</div>
-          {controls}
+        <div className="mt-auto flex items-center gap-4">
+          <Progress progress={m.progress} pos={m.pos} length={m.track.length} />
+          <Transport playing={m.playing} title={m.track.title} />
         </div>
-      </Shell>
+      </WidgetFrame>
     );
   }
-  const next = [1, 2].map((d) => QUEUE[(m.index + d) % QUEUE.length]);
+  const next = QUEUE[(m.index + 1) % QUEUE.length];
   return (
-    <Shell label="Now playing" size="L" meta={state}>
-      <div className="h-[148px] w-full shrink-0 overflow-hidden rounded-[8px]">
+    <WidgetFrame size="L" flush>
+      {/* Concentric with the frame: inset 8, radius 8. */}
+      <div className="m-2 mb-0 h-[176px] shrink-0 overflow-hidden rounded-[8px]">
         <AlbumArt track={m.index} size="100%" radius={8} />
       </div>
-      <div className="mt-3 flex items-end justify-between gap-3">
-        <div className="min-w-0">
-          <span className="block truncate text-[17px] font-semibold leading-[22px] text-[var(--ink)]">{m.track.title}</span>
-          <span className={`${LBL} block truncate`}>{m.track.artist}</span>
+      <div className="flex min-h-0 flex-1 flex-col px-4 pb-4 pt-3">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <span className={`${T.title} ${T.ink} block truncate`}>{m.track.title}</span>
+            <span className={`${T.label} ${T.ink2} block truncate`}>{m.track.artist}</span>
+          </div>
+          <Waveform bars={12} height={16} playing={m.playing} className="mt-1" />
         </div>
-        <Waveform bars={14} height={14} playing={m.playing} />
+        <div className="mt-3">
+          <Progress progress={m.progress} pos={m.pos} length={m.track.length} />
+        </div>
+        <div className="mt-1 flex justify-center">
+          <Transport playing={m.playing} title={m.track.title} />
+        </div>
+        <div className={`${T.label} mt-auto flex min-w-0 items-center gap-2 border-t border-[var(--ink-4)] pt-2.5`}>
+          <span className={`${T.ink2} shrink-0`}>Up next</span>
+          <span className={`${T.ink} min-w-0 truncate font-semibold`}>{next.title}</span>
+          <span className={`${T.ink2} min-w-0 truncate`}>{next.artist}</span>
+        </div>
       </div>
-      <div className="mt-3">{progress}</div>
-      <div className="mt-2 flex items-center justify-between">
-        {controls}
-        <span className={`${LBL} truncate pl-3 text-right`}>Next: {next[0].title}</span>
-      </div>
-    </Shell>
+    </WidgetFrame>
   );
 }
 
 /* ---------- Today ---------- */
 
-function DateBlock({ now, big = false }: { now: Date | null; big?: boolean }) {
+function DateBlock({ now }: { now: Date | null }) {
   return (
-    <div className={`grid shrink-0 overflow-hidden rounded-[8px] bg-[var(--chip)] text-center ${big ? "h-14 w-12 grid-rows-[16px_1fr]" : "h-12 w-11 grid-rows-[15px_1fr]"}`}>
-      <span className="bg-[var(--accent)] text-[9.5px] font-bold uppercase leading-[15px] tracking-[0.06em] text-[var(--accent-ink)]">{now ? DAYS[now.getDay()] : ""}</span>
-      <span className={`${NUM} grid place-items-center ${big ? "text-[22px]" : "text-[19px]"}`}>{now ? now.getDate() : ""}</span>
+    <div className="grid h-[56px] w-12 shrink-0 grid-rows-[16px_1fr] overflow-hidden rounded-[8px] bg-[var(--chip)] text-center">
+      <span className="bg-[var(--accent)] text-[10px] font-bold uppercase leading-[16px] tracking-[0.06em] text-[var(--accent-ink)]">{now ? DAYS[now.getDay()] : ""}</span>
+      <span className={`${T.d24} ${T.ink} grid place-items-center`}>{now ? now.getDate() : ""}</span>
     </div>
   );
 }
 
 function TodayWidget({ size }: { size: WSize }) {
-  const now = useNow();
+  const now = useMinuteLive();
   const mins = now ? now.getHours() * 60 + now.getMinutes() : 9 * 60;
   if (size === "S") {
     const e = now ? nextEvent(now) : null;
     return (
-      <Shell label="Today" size="S">
-        <div className="flex h-full items-center gap-3">
-          <DateBlock now={now} />
-          <div className="min-w-0">
-            <span className="block truncate text-[13px] font-semibold leading-[17px] text-[var(--ink)]">{e?.title ?? ""}</span>
-            <span className={`${LBL} block truncate`}>{e?.when ?? ""}</span>
-          </div>
+      <WidgetFrame size="S" bodyClassName="flex-row items-center gap-3">
+        <DateBlock now={now} />
+        <div className="min-w-0">
+          <span className={`${T.label} ${T.ink2} block truncate`}>{e ? (e.tomorrow ? "Tomorrow" : "Next") : " "}</span>
+          <span className={`${T.title} ${T.ink} block truncate`}>{e?.title ?? " "}</span>
+          <span className={`${T.label} ${T.ink2} ${T.num} block truncate`}>{e ? (e.tomorrow ? e.time : e.when) : " "}</span>
         </div>
-      </Shell>
+      </WidgetFrame>
     );
   }
   const date = now ? now.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) : "";
@@ -431,39 +482,33 @@ function TodayWidget({ size }: { size: WSize }) {
     const upcoming = AGENDA.filter((e) => minutesOf(e.end) > mins).slice(0, 3);
     const list = upcoming.length ? upcoming : AGENDA.slice(0, 3);
     return (
-      <Shell label={`Today, ${date}`} size="M" meta={<Tag>Sample events</Tag>}>
-        <ul className="space-y-1">
+      <WidgetFrame size="M" label={`Today, ${date}`} meta={<Tag>Sample events</Tag>}>
+        <ul className="flex flex-col gap-1">
           {list.map((e) => {
             const current = minutesOf(e.time) <= mins && mins < minutesOf(e.end);
             return (
-              <li
-                key={e.time}
-                className={`grid grid-cols-[44px_1fr] items-baseline gap-2 rounded-[8px] px-2 py-1.5 ${current ? "bg-[var(--accent)] text-[var(--accent-ink)]" : ""}`}
-              >
-                <span className={`text-[12px] tabular-nums ${current ? "" : "text-[var(--ink-2)]"}`}>{e.time}</span>
-                <span className="min-w-0 truncate text-[13.5px] font-semibold">
-                  <span className={current ? "" : "text-[var(--ink)]"}>{e.title}</span>
-                  <span className={`ml-2 text-[12px] font-normal ${current ? "opacity-80" : "text-[var(--ink-2)]"}`}>{e.place}</span>
-                </span>
+              <li key={e.time} className={`grid h-8 grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-2 rounded-[8px] px-2 ${current ? "bg-[var(--accent)] text-[var(--accent-ink)]" : ""}`}>
+                <span className={`${T.label} ${T.num} ${current ? "" : T.ink2}`}>{e.time}</span>
+                <span className={`${T.row} truncate font-semibold ${current ? "" : T.ink}`}>{e.title}</span>
+                <span className={`${T.label} max-w-[110px] truncate ${current ? "opacity-90" : T.ink2}`}>{e.place}</span>
               </li>
             );
           })}
         </ul>
-      </Shell>
+      </WidgetFrame>
     );
   }
   return (
-    <Shell label={`Today, ${date}`} size="L" meta={<Tag>Sample events</Tag>}>
+    <WidgetFrame size="L" label={`Today, ${date}`} meta={<Tag>Sample events</Tag>}>
       <Timeline now={now} />
-    </Shell>
+    </WidgetFrame>
   );
 }
 
 /**
  * A 6 hour window around now. Gridlines are drawn only where no event covers
  * them, so they never run through a card. The now-line's dot sits in the
- * time gutter; the line crosses the event column only where it's free, and
- * otherwise stops at the card edge.
+ * time gutter; the line crosses the event column only where it's free.
  */
 function Timeline({ now }: { now: Date | null }) {
   const mins = now ? now.getHours() * 60 + now.getMinutes() : 10 * 60;
@@ -477,23 +522,16 @@ function Timeline({ now }: { now: Date | null }) {
   const hours = Array.from({ length: 7 }, (_, i) => startH + i);
   const nowIn = now && mins >= start && mins <= end;
   return (
-    <div className="relative min-h-0 flex-1">
-      {/* time gutter */}
+    <div className="relative my-2 min-h-0 flex-1">
       {hours.map((h) => (
-        <span
-          key={h}
-          className="absolute left-0 w-9 -translate-y-1/2 text-right text-[10.5px] leading-[12px] tabular-nums text-[var(--ink-3)]"
-          style={{ top: `${y(h * 60)}%` }}
-        >
+        <span key={h} className={`${T.cap} ${T.ink2} ${T.num} absolute left-0 w-10 -translate-y-1/2 text-right`} style={{ top: `${y(h * 60)}%` }}>
           {pad(h)}:00
         </span>
       ))}
       <div className="absolute inset-y-0 left-12 right-0">
-        {/* gridlines, only where free */}
         {hours.map((h) =>
-          covered(h * 60) ? null : <span key={h} className="absolute inset-x-0 h-px bg-[var(--ink-4)] opacity-70" style={{ top: `${y(h * 60)}%` }} aria-hidden />,
+          covered(h * 60) ? null : <span key={h} className="absolute inset-x-0 h-px bg-[var(--ink-4)]" style={{ top: `${y(h * 60)}%` }} aria-hidden />,
         )}
-        {/* events */}
         {events.map((e) => {
           const a = minutesOf(e.time);
           const b = minutesOf(e.end);
@@ -504,24 +542,21 @@ function Timeline({ now }: { now: Date | null }) {
             <div
               key={e.time}
               className={`absolute inset-x-0 z-10 flex overflow-hidden rounded-[8px] px-2.5 ${rows === 2 ? "flex-col justify-center" : "items-center gap-2"} ${
-                current ? "bg-[var(--accent)] text-[var(--accent-ink)]" : "bg-[var(--event)] text-[var(--ink)]"
-              } ${past ? "opacity-55" : ""}`}
+                current ? "bg-[var(--accent)] text-[var(--accent-ink)]" : `bg-[var(--event)] ${T.ink}`
+              } ${past ? "opacity-60" : ""}`}
               style={{ top: `calc(${y(a)}% + 1px)`, height: `calc(${y(b) - y(a)}% - 2px)` }}
             >
-              <span className="truncate text-[12.5px] font-semibold leading-[16px]">{e.title}</span>
-              <span className={`truncate text-[11px] leading-[14px] tabular-nums ${current ? "opacity-85" : "text-[var(--ink-2)]"}`}>
+              <span className={`${T.row} truncate font-semibold`}>{e.title}</span>
+              <span className={`${T.cap} ${T.num} truncate ${current ? "" : T.ink2}`}>
                 {e.time} to {e.end}
                 {rows === 2 && e.place ? `, ${e.place}` : ""}
               </span>
             </div>
           );
         })}
-        {/* now-line: behind cards (z-0), so it never crosses text */}
         {nowIn && !covered(mins) && <span className="absolute inset-x-0 z-0 h-[1.5px] -translate-y-1/2 bg-[var(--accent)]" style={{ top: `${y(mins)}%` }} aria-hidden />}
       </div>
-      {nowIn && (
-        <span className="absolute left-10 z-20 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--accent)] ring-2 ring-[var(--chip-solid)]" style={{ top: `${y(mins)}%` }} aria-label="Now" />
-      )}
+      {nowIn && <span className="absolute left-11 z-20 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--accent)] ring-2 ring-[var(--chip-solid)]" style={{ top: `${y(mins)}%` }} aria-label="Now" />}
     </div>
   );
 }
@@ -534,108 +569,138 @@ function SystemWidget({ size }: { size: WSize }) {
   const gpu = series(tick, 0.46, 0.3, 9);
   const net = series(tick, 0.5, 0.6, 21);
   const cpuNow = Math.round(cpu[cpu.length - 1] * 100);
-  const temp = fps(tick).gpu;
+  const gpuNow = Math.round(gpu[gpu.length - 1] * 100);
+  const t = fps(tick).gpu;
   if (size === "S") {
     return (
-      <Shell label="System" size="S">
-        <div className="flex h-full items-center gap-3">
-          <div className="shrink-0">
-            <span className={`${LBL} block`}>CPU</span>
-            <span className={`${NUM} block text-[26px] leading-[28px]`}>{cpuNow}%</span>
-          </div>
-          <div className="min-w-0 flex-1">
-            <Spark values={cpu.slice(-16)} h={32} />
-          </div>
+      <WidgetFrame size="S" bodyClassName="flex-row items-end gap-3">
+        <div className="shrink-0">
+          <span className={`${T.label} ${T.ink2} block`}>CPU</span>
+          <span className={`${T.d32} ${T.ink} block`}>{cpuNow}%</span>
         </div>
-      </Shell>
+        <div className="mb-1.5 min-w-0 flex-1">
+          <Spark values={cpu.slice(-16)} h={32} />
+        </div>
+      </WidgetFrame>
     );
   }
   const stats = [
-    { k: "GPU", v: `${Math.round(gpu[gpu.length - 1] * 100)}%` },
-    { k: "GPU temp", v: `${temp}°C` },
+    { k: "GPU", v: `${gpuNow}%` },
+    { k: "GPU temp", v: `${t}°C` },
     { k: "Down", v: `${Math.round(net[net.length - 1] * 120)} Mb/s` },
   ];
   return (
-    <Shell label="System" size={size} meta={<Tag>Sample</Tag>}>
-      <div className="flex items-baseline gap-2">
-        <span className={`${NUM} text-[40px] leading-[40px]`}>{cpuNow}%</span>
-        <span className={LBL}>CPU</span>
-      </div>
-      <div className={size === "M" ? "mt-2" : "mt-3"}>
-        <Spark values={cpu} h={size === "M" ? 28 : 56} />
+    <WidgetFrame size={size} label="System" meta={<Tag>Sample</Tag>}>
+      <div className="flex items-end gap-4">
+        <div className="shrink-0">
+          <span className={`${T.label} ${T.ink2} block`}>CPU</span>
+          <span className={`${size === "L" ? T.d48 : T.d32} ${T.ink} block`}>{cpuNow}%</span>
+        </div>
+        {size === "M" && (
+          <div className="mb-1 min-w-0 flex-1">
+            <Spark values={cpu} h={36} />
+          </div>
+        )}
       </div>
       {size === "L" && (
-        <div className="mt-4">
-          <span className={`${LBL} block`}>GPU</span>
-          <Spark values={gpu} h={44} className="mt-1" />
-        </div>
-      )}
-      <dl className="mt-auto grid grid-cols-3 gap-2 border-t border-[var(--ink-4)] pt-2.5">
-        {stats.map((s) => (
-          <div key={s.k} className="min-w-0">
-            <dt className={`${LBL} truncate`}>{s.k}</dt>
-            <dd className={`${NUM} truncate whitespace-nowrap text-[16px] leading-[20px]`}>{s.v}</dd>
+        <>
+          <Spark values={cpu} h={64} className="mt-2" />
+          <div className="mt-4 flex items-baseline justify-between">
+            <span className={`${T.label} ${T.ink2}`}>GPU</span>
+            <span className={`${T.d18} ${T.ink}`}>{gpuNow}%</span>
           </div>
+          <Spark values={gpu} h={40} className="mt-1" />
+        </>
+      )}
+      <dl className="mt-auto grid grid-cols-3 gap-2 border-t border-[var(--ink-4)] pt-3">
+        {stats.map((s) => (
+          <StatCell key={s.k} k={<dt className="truncate">{s.k}</dt>} v={<dd className="truncate">{s.v}</dd>} />
         ))}
       </dl>
-    </Shell>
+    </WidgetFrame>
   );
 }
 
 /* ---------- Focus timer ---------- */
 
-function FocusWidget({ size }: { size: WSize }) {
-  const p = usePomodoro();
-  const toggle = (
-    <IconButton label={p.running ? "Pause focus timer" : "Start focus timer"} onClick={pomodoro.toggle} primary size={36}>
-      {p.running ? <Pause16Filled style={{ width: 16, height: 16 }} /> : <Play16Filled style={{ width: 16, height: 16 }} />}
-    </IconButton>
-  );
-  if (size === "S") {
-    return (
-      <Shell label="Focus timer" size="S">
-        <button type="button" onClick={pomodoro.toggle} aria-label={p.running ? "Pause focus timer" : "Start focus timer"} className="flex h-full items-center gap-3 text-left">
-          <span className="relative grid shrink-0 place-items-center">
-            <Ring progress={p.progress} size={56} stroke={5} />
-            <span className="absolute text-[var(--ink)]">{p.running ? <Pause16Filled style={{ width: 16, height: 16 }} /> : <Play16Filled style={{ width: 16, height: 16 }} />}</span>
-          </span>
-          <span className="min-w-0">
-            <span className={`${NUM} block text-[22px] leading-[24px]`}>{p.label}</span>
-            <span className={`${LBL} block`}>{p.running ? "Focus" : "Paused"}</span>
-          </span>
-        </button>
-      </Shell>
-    );
-  }
-  const ring = size === "M" ? 112 : 176;
-  const dots = (
-    <span className="flex gap-1" aria-label={`Session ${p.session} of 4`}>
+function Sessions({ session }: { session: number }) {
+  return (
+    <span className="flex items-center gap-1" role="img" aria-label={`Session ${session} of 4`}>
       {[1, 2, 3, 4].map((i) => (
-        <span key={i} className={`h-1.5 w-4 rounded-[2px] ${i <= p.session ? "bg-[var(--accent)]" : "bg-[var(--ink-4)]"}`} />
+        <span key={i} className={`h-1.5 w-5 rounded-full ${i <= session ? "bg-[var(--accent)]" : "bg-[rgb(var(--ink-rgb)/0.18)]"}`} />
       ))}
     </span>
   );
+}
+
+function FocusWidget({ size }: { size: WSize }) {
+  const p = usePomodoro();
+  const label = p.running ? "Pause focus timer" : "Start focus timer";
+  const buttons = (
+    <div className="flex items-center gap-2">
+      <IconButton label={label} onClick={pomodoro.toggle} variant="accent">
+        {p.running ? <Pause16Filled style={GLYPH} /> : <Play16Filled style={GLYPH} />}
+      </IconButton>
+      <IconButton label="Reset focus timer" onClick={pomodoro.reset} variant="tint">
+        <ArrowClockwise16Regular style={GLYPH} />
+      </IconButton>
+    </div>
+  );
+  if (size === "S") {
+    return (
+      <WidgetFrame size="S" bodyClassName="justify-center">
+        <button type="button" onClick={pomodoro.toggle} aria-label={label} className="wq-press flex items-center gap-3 rounded-[8px] text-left">
+          <span className="relative grid shrink-0 place-items-center">
+            <Ring progress={p.progress} size={56} stroke={5} />
+            <span className={`absolute ${T.ink}`}>{p.running ? <Pause16Filled style={GLYPH} /> : <Play16Filled style={GLYPH} />}</span>
+          </span>
+          <span className="min-w-0">
+            <span className={`${T.d24} ${T.ink} block`}>{p.label}</span>
+            <span className={`${T.label} ${T.ink2} block`}>{p.running ? "Focus" : "Paused"}</span>
+          </span>
+        </button>
+      </WidgetFrame>
+    );
+  }
+  if (size === "M") {
+    return (
+      <WidgetFrame size="M" label="Focus timer" meta={<Tag>{p.running ? "Running" : "Paused"}</Tag>}>
+        <div className="flex flex-1 items-center gap-5">
+          <div className="relative grid shrink-0 place-items-center">
+            <Ring progress={p.progress} size={112} stroke={7} />
+            <span className={`absolute ${T.d24} ${T.ink}`}>{p.label}</span>
+          </div>
+          <div className="flex min-w-0 flex-col gap-3">
+            <div>
+              <span className={`${T.title} ${T.ink} block`}>{p.running ? "Focusing" : "Paused"}</span>
+              <span className={`${T.label} ${T.ink2} block`}>Session {p.session} of 4</span>
+            </div>
+            <Sessions session={p.session} />
+            {buttons}
+          </div>
+        </div>
+      </WidgetFrame>
+    );
+  }
   return (
-    <Shell label="Focus timer" size={size} meta={<Tag>{p.running ? "Running" : "Paused"}</Tag>}>
-      <div className={`flex flex-1 items-center ${size === "L" ? "flex-col justify-center gap-5" : "gap-5"}`}>
-        <div className="relative grid shrink-0 place-items-center">
-          <Ring progress={p.progress} size={ring} stroke={size === "M" ? 7 : 9} />
+    <WidgetFrame size="L" label="Focus timer" meta={<Tag>{p.running ? "Running" : "Paused"}</Tag>}>
+      <div className="flex flex-1 items-center justify-center">
+        <div className="relative grid place-items-center">
+          <Ring progress={p.progress} size={200} stroke={10} />
           <span className="absolute text-center">
-            <span className={`${NUM} block ${size === "M" ? "text-[26px] leading-[28px]" : "text-[40px] leading-[42px]"}`}>{p.label}</span>
-            <span className={`${LBL} block`}>{p.running ? "Focus" : "Paused"}</span>
+            <span className={`${T.d48} ${T.ink} block`}>{p.label}</span>
+            <span className={`${T.label} ${T.ink2} block`}>{p.running ? "Focus" : "Paused"}</span>
           </span>
         </div>
-        <div className={`flex ${size === "L" ? "w-full items-center justify-between" : "flex-col gap-3"}`}>
-          <div className="flex items-center gap-2">
-            {toggle}
-            <IconButton label="Reset focus timer" onClick={pomodoro.reset}>
-              <ArrowClockwise16Regular style={{ width: 15, height: 15 }} />
-            </IconButton>
-          </div>
-          {dots}
-        </div>
       </div>
-    </Shell>
+      <div className="flex items-center justify-between gap-3">
+        {buttons}
+        <span className="flex flex-col items-end gap-1.5">
+          <span className={`${T.label} ${T.ink2}`}>Session {p.session} of 4</span>
+          <Sessions session={p.session} />
+        </span>
+      </div>
+    </WidgetFrame>
   );
 }
 
@@ -683,18 +748,19 @@ export function WidgetTile({ id, size = 40, still = false }: { id: WidgetId; siz
   const tick = useTick();
   const box: CSSProperties = { width: size, height: size };
   const base = "grid place-items-center overflow-hidden rounded-[12px] bg-[var(--chip)] text-[var(--ink)]";
+  const NUM = "font-display font-medium tabular-nums tracking-[-0.01em] text-[var(--ink)]";
   switch (id) {
     case "clock":
       return (
         <span className={base} style={box}>
-          <span className={`${NUM} text-[12.5px] leading-none`}>{now ? `${pad(now.getHours())}:${pad(now.getMinutes())}` : ""}</span>
+          <span className={`${NUM} text-[12px] leading-none`}>{now ? `${pad(now.getHours())}:${pad(now.getMinutes())}` : ""}</span>
         </span>
       );
     case "weather": {
       const d = w.data;
       return (
-        <span className={`${base} content-center gap-0`} style={box}>
-          {d ? <WeatherGlyph sky={describe(d.code).sky} isDay={d.isDay} size={20} /> : <Skeleton className="h-4 w-4" />}
+        <span className={`${base} content-center gap-0.5`} style={box}>
+          {d ? <WeatherGlyph sky={describe(d.code).sky} isDay={d.isDay} size={Math.round(size * 0.42)} /> : <Skeleton className="h-4 w-4" />}
           <span className={`${NUM} text-[11px] leading-[12px]`}>{d ? `${temp(d.temp, u)}°` : ""}</span>
         </span>
       );
@@ -704,7 +770,7 @@ export function WidgetTile({ id, size = 40, still = false }: { id: WidgetId; siz
         <Press still={still} onClick={music.toggle} label={m.playing ? "Pause music" : "Play music"} className="relative block overflow-hidden rounded-[12px]" style={box}>
           <AlbumArt track={m.index} size={size} radius={12} />
           {!m.playing && !still && (
-            <span className="absolute inset-0 grid place-items-center bg-[rgb(14_16_19/0.4)] text-[#F4F1EA]">
+            <span className="absolute inset-0 grid place-items-center bg-[rgb(14_16_19/0.45)] text-[#F4F1EA]">
               <Play16Filled style={{ width: 14, height: 14 }} />
             </span>
           )}
@@ -713,16 +779,16 @@ export function WidgetTile({ id, size = 40, still = false }: { id: WidgetId; siz
     case "calendar":
       return (
         <span className={`${base} grid-rows-[12px_1fr] place-items-stretch text-center`} style={box}>
-          <span className="bg-[var(--accent)] text-[8px] font-bold uppercase leading-[12px] text-[var(--accent-ink)]">{now ? DAYS[now.getDay()] : ""}</span>
+          <span className="bg-[var(--accent)] text-[8px] font-bold uppercase leading-[12px] tracking-[0.04em] text-[var(--accent-ink)]">{now ? DAYS[now.getDay()] : ""}</span>
           <span className={`${NUM} grid place-items-center text-[16px]`}>{now ? now.getDate() : ""}</span>
         </span>
       );
     case "system": {
       const s = series(tick, 0.32, 0.34, 11).slice(-10);
       return (
-        <span className={`${base} content-center gap-0.5 px-1.5`} style={box}>
+        <span className={`${base} content-center gap-1 px-1.5`} style={box}>
           <span className={`${NUM} text-[11px] leading-none`}>{Math.round(s[s.length - 1] * 100)}%</span>
-          <Spark values={s} h={10} fill={false} w={40} />
+          <Spark values={s} h={9} fill={false} w={40} />
         </span>
       );
     }
@@ -730,7 +796,7 @@ export function WidgetTile({ id, size = 40, still = false }: { id: WidgetId; siz
       return (
         <Press still={still} onClick={pomodoro.toggle} label={p.running ? "Pause focus timer" : "Start focus timer"} className={`${base} relative`} style={box}>
           <Ring progress={p.progress} size={size - 6} stroke={3} />
-          <span className={`${NUM} absolute text-[10.5px] leading-none`}>{p.label.slice(0, 2)}</span>
+          <span className={`${NUM} absolute text-[11px] leading-none`}>{p.label.slice(0, 2)}</span>
         </Press>
       );
   }

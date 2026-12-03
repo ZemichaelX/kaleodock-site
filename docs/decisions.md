@@ -7,7 +7,7 @@
 - 2026-12-02: $12.99 is the regular price after launch. The site shows "$6.99", a "Launch price" tag and "$12.99 after launch" in small text; $12.99 is never struck through (it has not been charged). No countdown timers. Both live in src/lib/pricing.ts (LAUNCH_PRICE, REGULAR_PRICE).
 - 2026-11-30: 7-day free trial, handled inside the app: every feature for 7 days from first install, then Buy or Activate. Replaces "no trial".
 - License: one license covers 3 PCs. Lifetime includes all future updates, major versions too.
-- Support email: hello@kaleodock.com. Socials: @kaleodock on X, Instagram and TikTok.
+- Support email: hello@kaleodock.com. Socials: Instagram @kaleodock. X and TikTok accounts do not exist yet (2026-12-03, owner); the footer lists only live accounts, from one list in the code.
 - Seller: Zemichael Muluken Belay (individual, Addis Ababa, Ethiopia). Paddle is Merchant of Record. Governing law: Ethiopia.
 - 2026-12-01: on the site and in legal pages the seller is named "Kaleo Dock". No personal name or city anywhere public. Governing law stays Ethiopia.
 - Planned (not built yet): setup codes. The site's "Build your dock" playground makes a short code for a dock setup; the Windows app will import the same code. Until the app ships it, the site says "coming to the app".

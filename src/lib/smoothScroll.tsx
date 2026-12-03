@@ -30,8 +30,31 @@ export function SmoothScroll() {
     });
     lenis = l;
     if (locked) l.stop();
-    const update = (d: FrameData) => l.raf(d.timestamp);
-    frame.update(update, true);
+    // Lenis only needs frames while it is moving. A frame loop kept alive at rest
+    // runs every frame forever (and every wheel tick at the top or the bottom of
+    // the page restarts a no-op animation in it), so it runs from the first
+    // scrollTo (wheel, anchors, our own calls) until Lenis has settled.
+    let running = false;
+    let idle = 0;
+    const update = (d: FrameData) => {
+      l.raf(d.timestamp);
+      if (l.isScrolling) idle = 0;
+      else if (++idle > 2) {
+        cancelFrame(update);
+        running = false;
+      }
+    };
+    const kick = () => {
+      idle = 0;
+      if (running) return;
+      running = true;
+      frame.update(update, true);
+    };
+    const scrollTo = l.scrollTo.bind(l);
+    l.scrollTo = (...args: Parameters<Lenis["scrollTo"]>) => {
+      scrollTo(...args);
+      if (l.isScrolling) kick();
+    };
     return () => {
       cancelFrame(update);
       l.destroy();

@@ -38,8 +38,72 @@ export function SmoothScroll() {
       lenis = null;
     };
   }, [reduced]);
+
+  // Reload and back/forward land where you were. The browser's own restoration
+  // runs while the pinned hero and the lazily mounted sections are still settling
+  // (and, with smooth scrolling on, as an animation Lenis then interrupts), so on
+  // desktop it often landed far above. Instead we save the section you were in
+  // and how far into it, and jump back there, instantly, as the layout settles.
+  useEffect(() => {
+    if (!("scrollRestoration" in history)) return;
+    history.scrollRestoration = "manual";
+    const save = () => {
+      let at: { id: string; off: number } | null = null;
+      let best = -Infinity;
+      for (const sec of document.querySelectorAll<HTMLElement>("main section[id]")) {
+        const top = sec.getBoundingClientRect().top;
+        if (top <= 1 && top > best) {
+          best = top;
+          at = { id: sec.id, off: -top };
+        }
+      }
+      try {
+        sessionStorage.setItem(RESTORE_KEY, JSON.stringify({ path: location.pathname, y: window.scrollY, at }));
+      } catch {}
+    };
+    window.addEventListener("pagehide", save);
+
+    let raw: string | null = null;
+    try {
+      raw = sessionStorage.getItem(RESTORE_KEY);
+      sessionStorage.removeItem(RESTORE_KEY);
+    } catch {}
+    const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    let saved: { path: string; y: number; at: { id: string; off: number } | null } | null = null;
+    try {
+      saved = raw ? JSON.parse(raw) : null;
+    } catch {}
+    const timers: number[] = [];
+    let stop = () => {};
+    if (saved && saved.path === location.pathname && !location.hash && (nav?.type === "reload" || nav?.type === "back_forward")) {
+      let touched = false;
+      const go = () => {
+        if (touched) return;
+        const el = saved.at && document.getElementById(saved.at.id);
+        const y = el ? el.getBoundingClientRect().top + window.scrollY + saved.at!.off : saved.y;
+        window.scrollTo({ top: y, behavior: "instant" });
+        lenis?.scrollTo(y, { immediate: true, force: true });
+      };
+      // Stop correcting as soon as the visitor scrolls themselves.
+      const hands = () => (touched = true);
+      const kinds = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
+      for (const k of kinds) window.addEventListener(k, hands, { passive: true, once: true });
+      stop = () => kinds.forEach((k) => window.removeEventListener(k, hands));
+      go();
+      requestAnimationFrame(go);
+      for (const ms of [150, 400, 900]) timers.push(window.setTimeout(go, ms));
+      document.fonts?.ready.then(go);
+    }
+    return () => {
+      window.removeEventListener("pagehide", save);
+      timers.forEach(clearTimeout);
+      stop();
+    };
+  }, []);
   return null;
 }
+
+const RESTORE_KEY = "kd-scroll-restore";
 
 /** Scrolls to a y position, smoothly unless motion is reduced. */
 export function scrollToY(y: number, opts: { immediate?: boolean } = {}) {

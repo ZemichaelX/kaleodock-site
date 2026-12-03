@@ -8,7 +8,7 @@ import { BAR, DOCK_BOTTOM, useStageBox, wallSources } from "@/components/section
 import { TourStage } from "@/components/sections/tour/TourStage";
 import { CHAPTERS, tourReduce, type TourAction } from "@/components/sections/tour/model";
 import { CHAPTER_SCRIPTS } from "@/components/sections/tour/scripts";
-import { DemoCursor, useDemo, useLazyMount, type DemoApi } from "@/lib/demo";
+import { DemoCursor, offersPause, useDemo, useLazyMount, type DemoApi } from "@/lib/demo";
 import { SCENES, SCENE_BY_ID, wallpaperCss, type SceneId } from "@/lib/scenes";
 import { SECTION_WALL } from "@/lib/sectionWalls";
 import { LiveContext, useScene } from "@/lib/state";
@@ -31,7 +31,6 @@ export function TourSection({ wallpapers = {}, gallery = {} }: { wallpapers?: Pa
 function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, string>>; gallery: Gallery }) {
   const { reduced } = useScene();
   const [frameRef, box] = useStageBox(600);
-  const [paused, setPaused] = useState(false);
   const [chapter, setChapter] = useState(0);
   const [progress, setProgress] = useState(0);
   const current = useRef(0);
@@ -85,11 +84,13 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
     dispatch({ type: "reset", state: stateFor(current.current) });
   }, [stateFor]);
 
-  const { rootRef, layerRef, restart } = useDemo({ name: "tour", enabled: mounted && !reduced && !paused, script, reset });
+  // When the script plays is the demo machine's call (src/lib/demo/machine.ts); the button only sends it events.
+  const { rootRef, layerRef, status, send } = useDemo({ name: "tour", ready: mounted && !reduced, script, reset });
+  const showsPause = offersPause(status);
 
   const pick = (c: number) => {
     show(c);
-    restart();
+    send({ type: "chapterSelect" });
   };
 
   // Alt + a number works on this desk too while it's on screen (the page's own Scene changes as well).
@@ -186,11 +187,12 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
           {!reduced && (
             <button
               type="button"
-              onClick={() => setPaused((p) => !p)}
-              aria-label={paused ? "Play the tour" : "Pause the tour"}
+              data-demo-control
+              onClick={() => send({ type: showsPause ? "userPause" : "userPlay" })}
+              aria-label={showsPause ? "Pause the tour" : "Play the tour"}
               className="btn-page-ghost ml-1 grid h-9 w-9 shrink-0 place-items-center rounded-[12px]"
             >
-              {paused ? <Play16Filled /> : <Pause16Filled />}
+              {showsPause ? <Pause16Filled /> : <Play16Filled />}
             </button>
           )}
         </div>

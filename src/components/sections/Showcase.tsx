@@ -5,7 +5,7 @@ import { Activity, useCallback, useEffect, useMemo, useRef, useState, type CSSPr
 import { DESK_COLUMN, SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import { BAR, DOCK_BOTTOM, useStageBox, wallSources } from "@/components/sections/showcase/deskKit";
 import { ShowcaseStage } from "@/components/sections/showcase/ShowcaseStage";
-import { DemoCursor, useDemo, useLazyMount, type DemoApi } from "@/lib/demo";
+import { DemoCursor, offersPause, useDemo, useLazyMount, type DemoApi } from "@/lib/demo";
 import { SCENES, SCENE_BY_ID, wallpaperCss, type SceneId } from "@/lib/scenes";
 import { LiveContext, useScene } from "@/lib/state";
 import type { Gallery } from "@/lib/wallpaperGallery";
@@ -41,7 +41,6 @@ const HELLO_MS = 1500;
 export function ShowcaseSection({ wallpapers = {}, gallery = {} }: { wallpapers?: Partial<Record<SceneId, string>>; gallery?: Gallery }) {
   const { reduced } = useScene();
   const [frameRef, box] = useStageBox(560);
-  const [paused, setPaused] = useState(false);
   const [scene, setScene] = useState<SceneId>("desktop");
   const [hello, setHello] = useState(false);
   const current = useRef(scene);
@@ -102,7 +101,9 @@ export function ShowcaseSection({ wallpapers = {}, gallery = {} }: { wallpapers?
     }
   }, []);
 
-  const { rootRef, layerRef } = useDemo({ name: "showcase", enabled: mounted && !reduced && !paused, script, reset });
+  // When the script plays is the demo machine's call (src/lib/demo/machine.ts); the button only sends it events.
+  const { rootRef, layerRef, status, send } = useDemo({ name: "showcase", ready: mounted && !reduced, script, reset, stageRef: frameRef });
+  const showsPause = offersPause(status);
 
   const s = SCENE_BY_ID[scene];
   const strip = box ? (BAR + DOCK_BOTTOM + 8) * box.scale : 86;
@@ -140,11 +141,12 @@ export function ShowcaseSection({ wallpapers = {}, gallery = {} }: { wallpapers?
           {!reduced && (
             <button
               type="button"
-              onClick={() => setPaused((p) => !p)}
-              aria-label={paused ? "Play the desk demo" : "Pause the desk demo"}
+              data-demo-control
+              onClick={() => send({ type: showsPause ? "userPause" : "userPlay" })}
+              aria-label={showsPause ? "Pause the desk demo" : "Play the desk demo"}
               className="btn-page-ghost grid h-9 w-9 shrink-0 place-items-center rounded-[12px]"
             >
-              {paused ? <Play16Filled /> : <Pause16Filled />}
+              {showsPause ? <Pause16Filled /> : <Play16Filled />}
             </button>
           )}
         </div>

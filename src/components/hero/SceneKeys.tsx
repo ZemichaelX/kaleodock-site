@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Fragment, useId, useRef, useState, type KeyboardEvent } from "react";
+import { Fragment, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { SCENES, type SceneId } from "@/lib/scenes";
 import { useScene } from "@/lib/state";
 
@@ -13,17 +13,20 @@ const ITEMS: Item[] = [
 ];
 
 /**
- * The Scene keys as one glass control: Desktop | 1 to 7. The active key wears
- * the Scene's accent, a pill that slides between keys. To the right, the
- * shortcut for the key under the cursor (or the active one): its name and
- * Alt + key. Arrow keys move along the row; Alt + digit works anywhere.
+ * The Scene keys, as a small glass control on the desktop: Desktop | 1 to 7.
+ * The active key wears the Scene's accent, a pill that slides between keys.
+ * To the right, the shortcut for the key under the cursor (or the active one):
+ * its name and Alt + key. Arrow keys, Home and End move along the row; Alt +
+ * digit works anywhere on the page (SceneProvider).
  */
-export function SceneSegments({ className = "" }: { className?: string }) {
+export function SceneKeys({ className = "", style }: { className?: string; style?: CSSProperties }) {
   const { scene, setScene, demo, reduced } = useScene();
-  const [peek, setPeek] = useState<SceneId | null>(null);
   const row = useRef<HTMLDivElement>(null);
+  const [peek, setPeek] = useState<SceneId | null>(null);
   const pillId = useId();
   const shown = ITEMS.find((i) => i.id === (peek ?? scene.id)) ?? ITEMS[0];
+  // Not a WebGL pane: it sits over the strip the dock sits on, so it takes the
+  // dock's own blur glass and tone tint (globals.css, "Round 9 fixes (hero)").
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const keys = ["ArrowRight", "ArrowLeft", "Home", "End"];
@@ -38,8 +41,15 @@ export function SceneSegments({ className = "" }: { className?: string }) {
   };
 
   return (
-    <div className={`flex min-w-0 items-center gap-3 max-md:w-full ${className}`}>
-      <div ref={row} role="group" aria-label="Scenes" className="hc-seg flex h-9 shrink-0 items-center max-md:w-full rounded-[12px] p-[3px]" onKeyDown={onKeyDown} onPointerLeave={() => setPeek(null)}>
+    <div className={`glass hk-keys flex h-10 items-center ${className}`} style={{ borderRadius: 12, ...style }}>
+      <div
+        ref={row}
+        role="group"
+        aria-label="Scenes"
+        className="flex h-full items-center p-[3px] max-md:flex-1"
+        onKeyDown={onKeyDown}
+        onPointerLeave={() => setPeek(null)}
+      >
         {ITEMS.map((it, i) => {
           const active = it.id === scene.id;
           return (
@@ -53,14 +63,14 @@ export function SceneSegments({ className = "" }: { className?: string }) {
                 onPointerEnter={() => setPeek(it.id)}
                 onFocus={() => setPeek(it.id)}
                 onBlur={() => setPeek(null)}
-                className={`hc-seg-key relative grid h-[30px] place-items-center rounded-[8px] text-[12.5px] font-semibold tabular-nums ${
-                  i === 0 ? "px-2.5" : "w-[30px] max-md:w-auto max-md:min-w-[26px] max-md:flex-1"
+                className={`hc-seg-key relative grid h-[34px] place-items-center rounded-[9px] text-[12.5px] font-semibold tabular-nums ${
+                  i === 0 ? "px-2.5" : "w-[32px] max-md:w-auto max-md:min-w-[26px] max-md:flex-1"
                 } ${active ? "is-active" : ""}`}
               >
                 {active && (
                   <motion.span
-                    layoutId={`hc-seg-pill-${pillId}`}
-                    className="hc-seg-pill absolute inset-0 rounded-[8px]"
+                    layoutId={`hk-pill-${pillId}`}
+                    className="hc-seg-pill absolute inset-0 rounded-[9px]"
                     transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 38 }}
                   />
                 )}
@@ -71,15 +81,15 @@ export function SceneSegments({ className = "" }: { className?: string }) {
         })}
       </div>
       {/* The shortcut for the key in hand. Hidden from screen readers: each key's label says it already. */}
-      <span className="hc-seg-hint flex min-w-0 max-md:hidden items-center gap-1.5 whitespace-nowrap text-[12.5px]" aria-hidden>
-        <span className="min-w-0 truncate">{shown.name}</span>
-        {!demo && (
+      {!demo && (
+        <span className="hc-seg-hint flex w-[148px] items-center gap-1.5 whitespace-nowrap pl-1.5 pr-3 text-[12.5px] max-md:hidden" aria-hidden>
+          <span className="min-w-0 flex-1 truncate">{shown.name}</span>
           <span className="flex shrink-0 items-center gap-1">
             <kbd className="keycap hc-kbd">Alt</kbd>
             <kbd className="keycap hc-kbd">{shown.key}</kbd>
           </span>
-        )}
-      </span>
+        </span>
+      )}
     </div>
   );
 }

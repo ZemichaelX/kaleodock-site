@@ -4582,3 +4582,145 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .kdock .qs-
     transition: none;
   }
 }
+
+/* ---------- Round 9 fixes (hero) ----------
+   B2: the hero card is its own glass slab on the desktop (hero/card/HeroCard.tsx),
+   apart from the Island pill. It takes the hc-* treatment from "Round 9 (hero card)"
+   (bevel, veil, refraction rim, sheen, glint), always on. The Scene keys are a small
+   glass control above the dock (hero/SceneKeys.tsx); their ink and tint follow the
+   wallpaper tone behind the dock, like the dock itself ("Round 9 (tone)"). */
+@layer components {
+  .hero-card {
+    width: clamp(500px, 37.5vw, 640px);
+    --hc-veil: 250 247 240;
+    --hc-veil-k: 1;
+    box-shadow:
+      0 40px 80px -40px rgb(0 0 0 / 0.42),
+      0 14px 30px -18px rgb(0 0 0 / 0.26);
+  }
+  .hero-card.is-center {
+    width: clamp(560px, 44vw, 780px);
+  }
+  .hero-card-text {
+    padding: clamp(30px, 2.8vw, 52px);
+  }
+  @media (max-width: 767px) {
+    .hero-card {
+      width: 100%;
+    }
+    .hero-card-text {
+      padding: 24px 22px 22px;
+    }
+  }
+
+  /* The veil: the opposite of the text colour, so the text always has something to stand on. */
+  .experience[data-ink="light"] .hero-card,
+  .desktop[data-wall-ink="light"] .hero-card,
+  .experience[data-style="solid"] .hero-card {
+    --hc-veil: 10 12 16;
+    --hc-veil-k: 1.3;
+  }
+  .experience[data-style="prism"][data-ink="light"] .hero-card {
+    --hc-veil-k: 1.75;
+  }
+  .experience:not([data-style="solid"]) .desktop[data-wall-ink="dark"] .hero-card {
+    --hc-veil: 250 247 240;
+    --hc-veil-k: 1;
+  }
+  .hero-card .hc-body {
+    opacity: 1;
+    /* A touch more veil than the old Island card: the slab now sits mid-wallpaper, over hills and light. */
+    background: linear-gradient(
+      180deg,
+      rgb(var(--hc-veil) / calc(0.1 * var(--hc-veil-k))) 0%,
+      rgb(var(--hc-veil) / calc(0.18 * var(--hc-veil-k))) 45%,
+      rgb(var(--hc-veil) / calc(0.38 * var(--hc-veil-k))) 75%,
+      rgb(var(--hc-veil) / calc(0.48 * var(--hc-veil-k))) 100%
+    );
+  }
+  .hero-card .hc-rim {
+    opacity: 1;
+  }
+  .experience[data-style="frost"] .hero-card .hc-rim {
+    opacity: 0.7;
+  }
+  .experience[data-style="frost"] .hero-card .hc-body {
+    opacity: 0.6;
+  }
+  .experience[data-style="solid"] .hero-card .hc-rim {
+    opacity: 0.4;
+  }
+  .experience[data-style="solid"] .hero-card .hc-body {
+    opacity: 0.35;
+  }
+
+  .hero-card .hc-sub {
+    color: var(--ink-2);
+  }
+  /* Small text keeps a soft halo in the veil colour: a local scrim that only shows over a bright patch. */
+  .hero-card .btn-ghost,
+  .hero-card .hc-sub,
+  .hero-card .hc-trust {
+    text-shadow:
+      0 0 1px rgb(var(--hc-veil) / 0.45),
+      0 0 10px rgb(var(--hc-veil) / 0.7);
+  }
+  .experience[data-ink="light"] .hero-card h1,
+  .desktop[data-wall-ink="light"] .hero-card h1 {
+    text-shadow: 0 1px 14px rgb(0 0 0 / 0.22);
+  }
+  .hc-trust-dot {
+    background: currentColor;
+    opacity: 0.55;
+  }
+
+  .hero-card .hc-trust {
+    color: rgb(var(--ink-rgb) / 0.86);
+  }
+
+  .hk-keys .hc-seg-key:not(.is-active):hover {
+    background: rgb(var(--ink-rgb) / 0.1);
+  }
+  .hk-keys .hc-seg-hint {
+    color: rgb(var(--ink-rgb) / 0.86);
+  }
+}
+
+/* The Scene keys on the desktop take the dock's material: a blur glass, not a WebGL
+   pane (the desktop's WebGL panes take their tint from the wallpaper behind the
+   Island; the keys sit on the strip behind the dock). Unlayered, over .glass. */
+.glass.hk-keys {
+  background: var(--glass-fb);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow: 0 10px 24px -14px rgb(0 0 0 / 0.4);
+}
+/* They sit over the same strip of wallpaper as the dock: the dock's ink and tint. */
+html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"]) .hk-keys {
+  --ink: #1b1f1d;
+  --ink-rgb: 27 31 29;
+  --ink-4: rgb(27 31 29 / 0.2);
+  --wt-tint: 250 247 240;
+}
+html[data-wall-dock][data-wall-tone="dark"] .experience:not([data-style="solid"]) .hk-keys {
+  --ink: #f6f2ea;
+  --ink-rgb: 246 242 234;
+  --ink-4: rgb(246 242 234 / 0.2);
+  --wt-tint: 18 20 24;
+}
+html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .hk-keys {
+  --wt-b: 0.4;
+  background: rgb(var(--wt-tint) / var(--wt-b));
+}
+html[data-wall-dock][data-wall-tone][data-wall-veil="mid"] .experience:not([data-style="solid"]) .hk-keys {
+  --wt-b: 0.5;
+}
+html[data-wall-dock][data-wall-tone][data-wall-veil="near"] .experience:not([data-style="solid"]) .hk-keys {
+  --wt-b: 0.64;
+}
+html[data-wall-dock][data-wall-tone] .experience[data-style="frost"] .hk-keys {
+  background: rgb(var(--wt-tint) / calc(var(--wt-b) + 0.12));
+}
+html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
+  background: color-mix(in srgb, var(--accent) 8%, rgb(var(--wt-tint) / var(--wt-b)));
+}

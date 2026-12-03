@@ -7,13 +7,14 @@ import {
   BatteryCharge20Regular,
   CalendarClock16Filled,
   CalendarClock20Regular,
+  Games16Filled,
   Games20Regular,
   MusicNote220Regular,
   Timer20Regular,
 } from "@fluentui/react-icons";
 import { AnimatePresence, motion, useInView } from "framer-motion";
 import { useId, useRef, useState, type ComponentType, type KeyboardEvent, type ReactNode } from "react";
-import { IslandArt } from "@/components/hero/Island";
+import { IslandArt, Lead, PILL_PAD_L, PILL_PAD_R } from "@/components/hero/Island";
 import { ProgressBar, Ring, Waveform, useMusic, usePomodoro } from "@/components/hero/widgets";
 import { useUserControl } from "@/lib/autoTour";
 import { fps } from "@/lib/live";
@@ -27,15 +28,22 @@ type StateId = "music" | "timer" | "download" | "meeting" | "charging" | "game";
 /**
  * The moments the Island shows. `pill` is the width of its real 40px pill, so a
  * change never needs measuring text; the pill morphs between widths with a FLIP
- * (transform only).
+ * (transform only). `pad` is its left and right padding: the lead (art or a
+ * glyph in the 22px lead slot) sits as far in from the left as from the top and
+ * bottom (9px), and the last item ends as far in as its own height leaves above
+ * and below it (a 22px chip 9px, a waveform 13px, text 14px). Each width is the
+ * row's natural width plus `pad`, measured in Funnel Sans; the last item is
+ * pushed to the right edge, so the right inset holds even if a glyph renders a
+ * hair narrower.
  */
-const STATES: { id: StateId; label: string; line: string; pill: number; icon: ComponentType<{ className?: string }> }[] = [
-  { id: "music", label: "Now playing", line: "The song and a waveform. Click it to pause.", pill: 236, icon: MusicNote220Regular },
-  { id: "timer", label: "Focus timer", line: "A countdown you can see, with notifications held.", pill: 140, icon: Timer20Regular },
-  { id: "download", label: "Download", line: "Downloads and game updates, launcher closed.", pill: 156, icon: ArrowDownload20Regular },
-  { id: "meeting", label: "Next meeting", line: "A heads-up five minutes before, with Join.", pill: 210, icon: CalendarClock20Regular },
-  { id: "charging", label: "Charging", line: "Battery level the moment you plug in.", pill: 104, icon: BatteryCharge20Regular },
-  { id: "game", label: "Game", line: "Frame rate and GPU temperature while you play.", pill: 170, icon: Games20Regular },
+const STATES: { id: StateId; label: string; line: string; pill: number; pad: [number, number]; icon: ComponentType<{ className?: string }> }[] = [
+  { id: "music", label: "Now playing", line: "The song and a waveform. Click it to pause.", pill: 188, pad: [PILL_PAD_L, 13], icon: MusicNote220Regular },
+  { id: "timer", label: "Focus timer", line: "A countdown you can see, with notifications held.", pill: 132, pad: [PILL_PAD_L, PILL_PAD_R], icon: Timer20Regular },
+  { id: "download", label: "Download", line: "Downloads and game updates, launcher closed.", pill: 146, pad: [PILL_PAD_L, PILL_PAD_R], icon: ArrowDownload20Regular },
+  { id: "meeting", label: "Next meeting", line: "A heads-up five minutes before, with Join.", pill: 184, pad: [PILL_PAD_L, PILL_PAD_L], icon: CalendarClock20Regular },
+  // The battery is 14px tall: 13px in on every side.
+  { id: "charging", label: "Charging", line: "Battery level the moment you plug in.", pill: 92, pad: [13, PILL_PAD_R], icon: BatteryCharge20Regular },
+  { id: "game", label: "Game", line: "Frame rate and GPU temperature while you play.", pill: 172, pad: [PILL_PAD_L, PILL_PAD_R], icon: Games20Regular },
 ];
 
 /** Seconds each moment stays before the next, while the section plays on its own. */
@@ -52,8 +60,8 @@ function Sep() {
 
 function Battery({ level, big = false }: { level: number; big?: boolean }) {
   return (
-    <span className="flex shrink-0 items-center gap-[2px]" aria-hidden>
-      <span className={`relative rounded-[4px] border-[1.5px] border-[var(--ink-2)] p-[1.5px] ${big ? "h-[16px] w-[30px]" : "h-[13px] w-[24px]"}`}>
+    <span className="flex shrink-0 items-center gap-[2px]" data-lead aria-hidden>
+      <span className={`relative rounded-[4px] border-[1.5px] border-[var(--ink-2)] p-[1.5px] ${big ? "h-[16px] w-[30px]" : "h-[14px] w-[26px]"}`}>
         <span className="battery-fill block h-full rounded-[2px] bg-[#3FD574]" style={{ width: `${level}%` }} />
       </span>
       <span className="h-[5px] w-[2px] rounded-[1px] bg-[var(--ink-2)]" />
@@ -93,23 +101,30 @@ function Pill({ id }: { id: StateId }) {
     case "timer":
       return (
         <>
-          <Ring progress={p.progress} size={20} stroke={2.6} />
+          <Lead>
+            <Ring progress={p.progress} size={20} stroke={2.6} />
+          </Lead>
           <span className={STRONG}>{p.label}</span>
-          <span className={SOFT}>{p.running ? "Focus" : "Paused"}</span>
+          <span className={`${SOFT} ml-auto`}>{p.running ? "Focus" : "Paused"}</span>
         </>
       );
     case "download":
       return (
         <>
-          <ArrowDownload16Filled style={{ width: 16, height: 16, color: "var(--accent)" }} className="shrink-0" />
+          <Lead>
+            <ArrowDownload16Filled style={{ width: 16, height: 16, color: "var(--accent)" }} />
+          </Lead>
           <ProgressBar value={d.pct / 100} height={3} className="w-[52px] shrink-0" />
-          <span className={`${STRONG} ml-auto`}>{d.pct}%</span>
+          {/* Three digits' room, so the bar never moves. */}
+          <span className={`${STRONG} ml-auto min-w-[4ch] text-right`}>{d.pct}%</span>
         </>
       );
     case "meeting":
       return (
         <>
-          <CalendarClock16Filled style={{ width: 16, height: 16, color: "var(--accent)" }} className="shrink-0" />
+          <Lead>
+            <CalendarClock16Filled style={{ width: 16, height: 16, color: "var(--accent)" }} />
+          </Lead>
           <span className={`${STRONG} min-w-0 flex-1 truncate`}>Design review</span>
           <JoinChip />
         </>
@@ -118,18 +133,21 @@ function Pill({ id }: { id: StateId }) {
       return (
         <>
           <Battery level={82} />
-          <span className={STRONG}>82%</span>
+          <span className={`${STRONG} ml-auto`}>82%</span>
         </>
       );
     case "game": {
       const f = fps(tick);
       return (
         <>
+          <Lead>
+            <Games16Filled style={{ width: 16, height: 16, color: "var(--accent)" }} />
+          </Lead>
           <span className={STRONG}>
             {f.fps} <span className="font-medium text-[var(--ink-2)]">FPS</span>
           </span>
           <Sep />
-          <span className={SOFT}>GPU {f.gpu}°</span>
+          <span className={`${SOFT} ml-auto`}>GPU {f.gpu}°</span>
         </>
       );
     }
@@ -235,7 +253,8 @@ export function IslandSection() {
                   <AnimatePresence initial={false}>
                     <motion.span
                       key={s.id}
-                      className="absolute inset-0 flex items-center gap-2.5 whitespace-nowrap px-3.5 text-[13px]"
+                      className="absolute inset-0 flex items-center gap-2.5 whitespace-nowrap text-[13px]"
+                      style={{ paddingLeft: s.pad[0], paddingRight: s.pad[1] }}
                       initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0, transition: reduced ? SNAP : { duration: 0.28, delay: 0.08 } }}
                       exit={{ opacity: 0, y: -4, transition: { duration: reduced ? 0 : 0.14 } }}

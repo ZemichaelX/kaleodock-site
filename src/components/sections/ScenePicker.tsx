@@ -122,7 +122,7 @@ function ScenePreview() {
           data-ink={s.ink}
         >
           <div className="absolute inset-0" style={{ background: wallpaperCss(s) }} />
-          <div className="preview-glass absolute left-1/2 top-3 flex h-8 max-w-[86%] -translate-x-1/2 items-center overflow-hidden rounded-[16px] px-3 text-[12px]">
+          <div className="preview-glass absolute left-1/2 top-3 flex h-8 max-w-[86%] -translate-x-1/2 items-center overflow-hidden rounded-[16px] px-3 text-[12px] [&:has([data-lead])]:pl-[5px] [&:has([data-lead])]:pr-[10px]">
             <IslandLive scene={s.id} compact />
           </div>
           <div className="preview-glass absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-[14px] p-1.5">

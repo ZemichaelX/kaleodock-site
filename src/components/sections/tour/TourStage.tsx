@@ -458,7 +458,7 @@ function SceneKeysHud({ s, dispatch, size, reduced }: { s: TourState; dispatch: 
                   style={on ? ({ "--cap": SCENE_BY_ID[k.id].accent, "--cap-ink": SCENE_BY_ID[k.id].accentInk } as React.CSSProperties) : undefined}
                 >
                   <span className="text-[15px] font-semibold leading-[18px] tabular-nums">{k.key}</span>
-                  {named && <span className="text-[10px] font-medium leading-[12px] opacity-75">{k.name}</span>}
+                  {named && <span className={`text-[10px] font-medium leading-[12px] ${on ? "" : "opacity-75"}`}>{k.name}</span>}
                 </button>
               );
             })}

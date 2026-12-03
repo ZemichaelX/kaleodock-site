@@ -59,6 +59,7 @@ function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, st
       data-style={style}
       data-reduced={reduced ? "" : undefined}
     >
+      <div className="page-fade" aria-hidden />
       <p className="sr-only" aria-live="polite">
         {scene.name} scene
       </p>

@@ -33,20 +33,34 @@ export function sceneVars(scene: Scene, ink: "dark" | "light"): Record<string, s
 
 export const asStyle = (v: Record<string, string | number>) => v as CSSProperties;
 
+let raf = 0;
+
 /**
- * Writes a Scene's tokens and data attributes straight onto the root, at the
- * moment of the switch (no layout reads, no React). React writes the same
- * values when its own (deferred) render lands.
+ * Writes a Scene's tokens and data attributes onto the root at the start of the
+ * next frame, so the click's own task never forces a page-wide restyle (the
+ * browser restyles once, as part of that frame). No layout reads. The page
+ * colour crossfades through .page-fade (opacity only). React writes the same
+ * values when its own, deferred render lands.
  */
 export function applySceneToRoot(scene: Scene, ink: "dark" | "light") {
   if (typeof document === "undefined") return;
-  const html = document.documentElement;
-  html.style.background = scene.page;
-  html.dataset.scene = scene.id;
-  const root = document.querySelector<HTMLElement>(".experience");
-  if (!root) return;
-  const v = sceneVars(scene, ink);
-  for (const k in v) root.style.setProperty(k, String(v[k]));
-  root.dataset.ink = ink;
-  root.dataset.pageTone = scene.ink === "dark" ? "light" : "dark";
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(() => {
+    const html = document.documentElement;
+    const root = document.querySelector<HTMLElement>(".experience");
+    const from = html.style.background;
+    html.style.background = scene.page;
+    html.dataset.scene = scene.id;
+    if (!root) return;
+    const fade = root.querySelector<HTMLElement>(":scope > .page-fade");
+    if (fade && from && from !== scene.page) {
+      fade.style.background = from;
+      fade.className = "page-fade is-on";
+      requestAnimationFrame(() => (fade.className = "page-fade is-fading"));
+    }
+    const v = sceneVars(scene, ink);
+    for (const k in v) root.style.setProperty(k, String(v[k]));
+    root.dataset.ink = ink;
+    root.dataset.pageTone = scene.ink === "dark" ? "light" : "dark";
+  });
 }

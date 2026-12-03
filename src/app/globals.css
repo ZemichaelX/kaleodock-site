@@ -70,10 +70,31 @@ body {
   --page-ink-3: color-mix(in srgb, var(--page-ink) 52%, transparent);
   --page-line: color-mix(in srgb, var(--page-ink) 14%, transparent);
   --rim-cool: 186 214 236;
-  transition:
-    --accent 0.5s ease,
-    --page 0.6s ease,
-    --page-ink 0.6s ease;
+  /* No transition on the Scene tokens: animating inherited custom properties
+     restyled the whole page on every frame of a switch. The page colour fades
+     through .page-fade below (opacity only); the rest switches in one frame. */
+  isolation: isolate;
+}
+/* The previous Scene's page colour, laid over the page's own background (under
+   all content) and faded out: a compositor-only crossfade. */
+.page-fade {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+}
+.page-fade.is-on {
+  opacity: 1;
+}
+.page-fade.is-fading {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-fade {
+    display: none;
+  }
 }
 .on-page {
   --ink: var(--page-ink);

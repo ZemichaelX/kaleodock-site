@@ -117,7 +117,9 @@ function OverlayWidget({ o, editing, hidden, sceneId, avoid }: { o: Overlay; edi
           <button
             type="button"
             aria-label={`${name} widget on the desktop, size ${o.size}. Drag or use arrow keys to move. S, M or L resizes. Delete removes.`}
-            className="absolute inset-0 z-40 cursor-grab touch-none rounded-[16px] active:cursor-grabbing"
+            // Touch: a swipe scrolls the page, a long press picks the widget up.
+            className="absolute inset-0 z-40 cursor-grab touch-pan-y rounded-[16px] active:cursor-grabbing"
+            onContextMenu={(e) => e.preventDefault()}
             onPointerDown={onDown}
             onKeyDown={onKey}
           />
@@ -175,8 +177,10 @@ function Ghost({ drag }: { drag: DragState }) {
   const dy = big ? (src.from === "overlay" ? src.dy : NEW_GRAB.dy) : 25;
   // Over the desktop the ghost moves in 8px steps: that's where it will land.
   const rect = big ? zones.desktop?.getBoundingClientRect() : undefined;
+  // On touch the small ghost floats above the finger, so the finger doesn't hide it.
+  const lift = drag.touch && !big ? 36 : 0;
   const x = useTransform(pointer.x, (v) => (rect ? rect.left + snap(v - rect.left - dx) : v - dx));
-  const y = useTransform(pointer.y, (v) => (rect ? rect.top + snap(v - rect.top - dy) : v - dy));
+  const y = useTransform(pointer.y, (v) => (rect ? rect.top + snap(v - rect.top - dy) : v - dy - lift));
   const away = drag.target?.kind === "away" && src.from !== "tray";
 
   return (

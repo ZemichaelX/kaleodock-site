@@ -1,0 +1,53 @@
+import type { Brand } from "@/lib/widgetCatalog";
+
+/**
+ * Real service logos for the widgets that name a service (Builders, Trading,
+ * Social), saved in public/logos/ from svgl.app (via the svgl-react package,
+ * MIT). One-colour marks are drawn as a mask in the page's ink, so they hold
+ * on light and dark Scenes; coloured marks are shown as they are. TikTok's
+ * mark is black and white with a colour offset, so it is drawn as a mask too.
+ * Jira and MetaTrader 5 have no logo in svgl, so they fall back to a Fluent
+ * icon and their name in text.
+ */
+const LOGOS: Partial<Record<Brand, { src: string; mono?: boolean }>> = {
+  "Claude Code": { src: "/logos/claude-code.svg" },
+  Codex: { src: "/logos/codex.svg", mono: true },
+  Cursor: { src: "/logos/cursor.svg", mono: true },
+  Grok: { src: "/logos/grok.svg", mono: true },
+  Anthropic: { src: "/logos/anthropic.svg", mono: true },
+  OpenAI: { src: "/logos/openai.svg", mono: true },
+  GitHub: { src: "/logos/github.svg", mono: true },
+  Vercel: { src: "/logos/vercel.svg", mono: true },
+  Netlify: { src: "/logos/netlify.svg" },
+  Docker: { src: "/logos/docker.svg" },
+  Linear: { src: "/logos/linear.svg" },
+  Slack: { src: "/logos/slack.svg" },
+  "Google Meet": { src: "/logos/google-meet.svg" },
+  Zoom: { src: "/logos/zoom.svg" },
+  "Microsoft Teams": { src: "/logos/microsoft-teams.svg" },
+  Stripe: { src: "/logos/stripe.svg" },
+  PostHog: { src: "/logos/posthog.svg" },
+  Plausible: { src: "/logos/plausible.svg" },
+  "Product Hunt": { src: "/logos/product-hunt.svg" },
+  Sentry: { src: "/logos/sentry.svg", mono: true },
+  Bitcoin: { src: "/logos/bitcoin.svg" },
+  Ethereum: { src: "/logos/ethereum.svg" },
+  Solana: { src: "/logos/solana.svg" },
+  YouTube: { src: "/logos/youtube.svg" },
+  X: { src: "/logos/x.svg", mono: true },
+  Instagram: { src: "/logos/instagram.svg" },
+  TikTok: { src: "/logos/tiktok.svg", mono: true },
+};
+
+export function hasLogo(b: Brand) {
+  return !!LOGOS[b];
+}
+
+/** A brand's logo at the size its className gives (a square box; the mark is contained in it). Decorative: the name is always in text nearby. */
+export function BrandLogo({ brand, className = "h-4 w-4" }: { brand: Brand; className?: string }) {
+  const l = LOGOS[brand];
+  if (!l) return null;
+  if (l.mono) return <span className={`brand-logo brand-mono inline-block shrink-0 ${className}`} style={{ ["--logo" as string]: `url(${l.src})` }} aria-hidden />;
+  // eslint-disable-next-line @next/next/no-img-element -- a tiny local SVG; next/image adds nothing here
+  return <img src={l.src} alt="" aria-hidden className={`brand-logo inline-block shrink-0 object-contain ${className}`} loading="lazy" decoding="async" draggable={false} />;
+}

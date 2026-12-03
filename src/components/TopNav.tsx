@@ -1,0 +1,113 @@
+"use client";
+
+import { Dismiss20Regular, Navigation20Regular } from "@fluentui/react-icons";
+import { AnimatePresence, motion } from "framer-motion";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { BuyButton, TrialButton } from "@/components/BuyButton";
+import { PriceChip } from "@/components/PriceChip";
+import { FanLockup } from "@/components/brand/Fan";
+import { useScrolled } from "@/lib/scrolled";
+import { useMedia, useSceneOptional } from "@/lib/state";
+
+/**
+ * The site's own navigation, in a glass bar across the top, so nobody mistakes
+ * these links for something that lives in their taskbar. The dock keeps only
+ * its own Edit button.
+ *
+ * On the home page the hero's Island sits clearly below this bar. On phones
+ * the two would compete for the top of the hero, so there the bar waits until
+ * the page scrolls, then slides in.
+ */
+export function TopNav({ home = false }: { home?: boolean }) {
+  const scrolled = useScrolled();
+  const narrow = useMedia("(max-width: 767px)", false);
+  const sc = useSceneOptional();
+  // Pages without a Scene (legal pages) are light with dark ink.
+  const ink = sc?.style === "solid" ? "light" : (sc?.ink ?? "dark");
+  const reduced = sc?.reduced ?? false;
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const hidden = home && narrow && !scrolled && !open;
+  const at = (hash: string) => (home ? hash : `/${hash}`);
+  const links = [
+    { label: "Scenes", href: at("#scenes") },
+    { label: "Widgets", href: "/widgets" },
+    { label: "Pricing", href: at("#pricing") },
+    { label: "FAQ", href: at("#faq") },
+  ];
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("pointerdown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <motion.header
+      ref={box}
+      className="pointer-events-none fixed inset-x-0 top-0 z-[55] px-3 pt-3 md:px-[max(16px,2vw)]"
+      initial={false}
+      animate={hidden ? { y: -84, opacity: 0 } : { y: 0, opacity: 1 }}
+      transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 36 }}
+      inert={hidden || undefined}
+    >
+      <nav aria-label="Site" className={`topnav pointer-events-auto mx-auto flex h-14 max-w-[1240px] items-center gap-1 rounded-[16px] px-2 ${scrolled || !home ? "is-over-page" : ""}`}>
+        <Link href={home ? "#top" : "/"} aria-label="Kaleo Dock home" className="flex h-10 items-center rounded-[12px] px-2.5 hover:bg-[var(--chip)]">
+          <FanLockup fontSize={16} tone={ink === "dark" ? "light" : "dark"} intro />
+        </Link>
+        <div className="ml-auto hidden items-center gap-0.5 md:flex">
+          {links.map((l) => (
+            <Link key={l.label} href={l.href} className="inline-flex h-10 items-center rounded-[12px] px-3 text-[13.5px] font-semibold leading-none text-[var(--ink)] hover:bg-[var(--chip)]">
+              {l.label}
+            </Link>
+          ))}
+        </div>
+        <BuyButton
+          theme={ink === "dark" ? "light" : "dark"}
+          className="btn-primary ml-auto inline-flex h-10 shrink-0 items-center gap-2 rounded-[12px] pl-3.5 pr-1.5 text-[13.5px] font-semibold md:ml-2"
+        >
+          Buy
+          <PriceChip className="bg-[var(--accent-ink)]/15" />
+        </BuyButton>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-label={open ? "Close the menu" : "Open the menu"}
+          onClick={() => setOpen((o) => !o)}
+          className="ml-1 grid h-10 w-10 shrink-0 place-items-center rounded-[12px] text-[var(--ink)] hover:bg-[var(--chip)] md:hidden"
+        >
+          {open ? <Dismiss20Regular /> : <Navigation20Regular />}
+        </button>
+      </nav>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            className="menu-sheet pointer-events-auto mx-auto mt-2 max-w-[1240px] rounded-[16px] p-1.5 md:hidden"
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.16 }}
+          >
+            {links.map((l) => (
+              <Link key={l.label} href={l.href} onClick={() => setOpen(false)} className="block rounded-[12px] px-3 py-3 text-[15px] font-semibold text-[var(--menu-ink)] hover:bg-[var(--menu-chip)]">
+                {l.label}
+              </Link>
+            ))}
+            <TrialButton onClick={() => setOpen(false)} className="mt-1 block rounded-[12px] px-3 py-3 text-[15px] font-semibold text-[var(--menu-ink)] hover:bg-[var(--menu-chip)]">
+              Download free trial
+            </TrialButton>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.header>
+  );
+}

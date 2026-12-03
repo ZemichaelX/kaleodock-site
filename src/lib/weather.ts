@@ -111,6 +111,8 @@ export function parseWeather(raw: Raw): Weather {
     code: raw.hourly.weather_code[start + 1 + i],
     isDay: raw.hourly.is_day[start + 1 + i] === 1,
   }));
+  // A short or partial reply falls back to the offline sample (the caller catches this).
+  if (hours.length < 6 || raw.daily.time.length < 5 || hours.some((h) => typeof h.temp !== "number")) throw new Error("partial weather");
   return {
     temp: c.temperature_2m,
     feels: c.apparent_temperature,

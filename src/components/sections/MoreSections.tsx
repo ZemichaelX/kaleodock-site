@@ -2,7 +2,8 @@
 
 import { SCENE_COUNT } from "@/lib/scenes";
 import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
-import type { CSSProperties } from "react";
+import type { ComponentType, CSSProperties } from "react";
+import { EyeOff20Regular, Games20Regular, Gauge20Regular, PersonProhibited20Regular, WindowShield20Regular } from "@fluentui/react-icons";
 import { TrialButton } from "@/components/BuyButton";
 import { Ring } from "@/components/hero/widgets";
 import { AppIcon, StartGlyph } from "@/components/icons";
@@ -73,66 +74,107 @@ export function StylesSection() {
   );
 }
 
+/* ---------- Bento: one 12-column grid for "Light on your PC" and "Set up in a minute" ---------- */
+
+/**
+ * Both sections sit on this same grid: 12 columns, 16px gaps, tiles that
+ * stretch to the tallest in their row so tops and bottoms line up. Tiles have
+ * 16px padding and keep their content clear of every edge.
+ */
+const BENTO = "grid grid-cols-12 gap-4";
+const TILE = "bento-tile flex min-w-0 flex-col rounded-[16px] p-4";
+const TILE_TITLE = "font-display text-[20px] font-medium leading-[24px] tracking-[-0.01em] text-[var(--page-ink)]";
+const TILE_LINE = "mt-1 text-[14.5px] leading-[21px] text-[var(--page-ink-2)]";
+
+function TileIcon({ icon: Icon }: { icon: ComponentType<{ className?: string }> }) {
+  return (
+    <span className="bento-icon grid h-9 w-9 shrink-0 place-items-center rounded-[8px]" aria-hidden>
+      <Icon className="h-5 w-5" />
+    </span>
+  );
+}
+
 /* ---------- Light on your PC ---------- */
 
-const PROMISES = [
-  { title: "No telemetry", body: "Kaleo Dock doesn't track what you do or send usage data anywhere." },
-  { title: "No account", body: "Install it and use it. There's nothing to sign up for." },
-  { title: "Steps aside in games", body: "When a game goes fullscreen, the dock gets out of the way." },
-  { title: "Never modifies Windows", body: "It runs on top of Windows. Close it and your normal taskbar is back." },
+/** Only the promises in docs/decisions.md ("Promises we can make"). */
+const PROMISES: { title: string; body: string; icon: ComponentType<{ className?: string }> }[] = [
+  { title: "No telemetry", body: "No usage data is collected or sent.", icon: EyeOff20Regular },
+  { title: "No account", body: "Install it and use it. Nothing to sign up for.", icon: PersonProhibited20Regular },
+  { title: "Steps aside in games", body: "A fullscreen game gets the whole screen.", icon: Games20Regular },
+  { title: "Never modifies Windows", body: "Close it and your normal taskbar is back.", icon: WindowShield20Regular },
 ];
 
 export function LightSection() {
   return (
     <section id="light" className={SECTION}>
       <SectionHeader title="Light on your PC." sub="Kaleo Dock sits on top of Windows and stays out of the way. These are promises, not benchmarks." />
-      <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-        <div>
-          <div>
-            <div className="font-display text-[88px] font-medium leading-none tracking-[-0.04em] text-[var(--page-ink)] md:text-[120px]">
-              &lt;1<span className="text-[0.55em] align-top">%</span>
-            </div>
-            <p className="mt-3 text-[16px] text-[var(--page-ink-2)]">CPU when idle.</p>
-            <div className="mt-6 h-2 max-w-[360px] overflow-hidden rounded-[2px] bg-[color-mix(in_srgb,var(--page-ink)_10%,transparent)]" aria-hidden>
-              <div className="h-full w-[1%] min-w-[3px] rounded-[2px] bg-[var(--accent)]" />
-            </div>
-            <p className="mt-2 max-w-[360px] text-[12.5px] text-[var(--page-ink-3)]">The whole bar is 100% of your CPU.</p>
+      <ul className={`${BENTO} lg:auto-rows-[minmax(168px,auto)]`}>
+        <li className={`${TILE} col-span-12 lg:col-span-6 lg:row-span-2`}>
+          <div className="flex items-center gap-3">
+            <TileIcon icon={Gauge20Regular} />
+            <h3 className={TILE_TITLE}>CPU when idle</h3>
           </div>
-        </div>
-        <ul className="divide-y divide-[var(--page-line)] self-end border-y border-[var(--page-line)]">
-          {PROMISES.map((p) => (
-            <li key={p.title} className="grid gap-1 py-6 md:grid-cols-[220px_1fr] md:gap-8">
-              <h3 className="font-display text-[22px] font-medium tracking-[-0.01em] text-[var(--page-ink)]">{p.title}</h3>
-              <p className="text-[15.5px] leading-[24px] text-[var(--page-ink-2)]">{p.body}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
+          <p className="mt-6 font-display text-[88px] font-medium leading-[0.9] tracking-[-0.04em] text-[var(--page-ink)] md:text-[120px]">
+            &lt;1<span className="align-top text-[0.55em]">%</span>
+          </p>
+          {/* The meter: the whole bar is 100% of your CPU; the sliver is what Kaleo Dock uses at rest. */}
+          <div className="mt-auto pt-8" aria-hidden>
+            <div className="bento-meter relative h-3 overflow-hidden rounded-[4px]">
+              <div className="absolute inset-y-0 left-0 w-[1%] min-w-[4px] rounded-[4px] bg-[var(--accent)]" />
+            </div>
+            <div className="mt-2 flex justify-between text-[12px] tabular-nums text-[var(--page-ink-3)]">
+              <span>0%</span>
+              <span>50%</span>
+              <span>100%</span>
+            </div>
+          </div>
+          <p className="mt-3 text-[14.5px] leading-[21px] text-[var(--page-ink-2)]">The whole bar is your CPU. At rest, Kaleo Dock uses under 1% of it.</p>
+        </li>
+        {PROMISES.map((x) => (
+          <li key={x.title} className={`${TILE} col-span-12 sm:col-span-6 lg:col-span-3`}>
+            <TileIcon icon={x.icon} />
+            <div className="mt-auto pt-6">
+              <h3 className={TILE_TITLE}>{x.title}</h3>
+              <p className={`${TILE_LINE} min-h-[42px]`}>{x.body}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
 
 /* ---------- Set up in a minute ---------- */
 
+function StepNumber({ n }: { n: number }) {
+  return (
+    <span className="bento-icon grid h-9 w-9 shrink-0 place-items-center rounded-[8px] font-display text-[17px] font-medium tabular-nums" aria-hidden>
+      {n}
+    </span>
+  );
+}
+
 export function SetupSection() {
   const { scene, setScene } = useScene();
   return (
     <section id="setup" className={SECTION}>
       <SectionHeader title="Set up in a minute." sub="Three steps from download to your first Scene." />
-      <ol className="grid gap-4 md:grid-cols-3">
-        <li className="setup-step flex flex-col rounded-[16px] p-6">
-          <span className="text-[13px] font-semibold text-[var(--page-ink-3)]">1</span>
-          <h3 className="mt-6 font-display text-[24px] font-medium text-[var(--page-ink)]">Download</h3>
-          <p className="mt-2 text-[15px] leading-[23px] text-[var(--page-ink-2)]">Get the free trial. Every feature, for 7 days.</p>
-          <TrialButton className="btn-primary mt-auto inline-flex h-11 w-fit items-center rounded-[12px] px-5 text-[14.5px] font-semibold">Download free trial</TrialButton>
+      <ol className={BENTO}>
+        <li className={`${TILE} col-span-12 md:col-span-4`}>
+          <StepNumber n={1} />
+          <h3 className={`${TILE_TITLE} mt-6`}>Download</h3>
+          <p className={TILE_LINE}>Get the free trial. Every feature, for 7 days.</p>
+          <div className="mt-auto pt-6">
+            <TrialButton className="btn-primary inline-flex h-11 w-fit items-center rounded-[12px] px-5 text-[14.5px] font-semibold">Download free trial</TrialButton>
+          </div>
         </li>
-        <li className="setup-step flex flex-col rounded-[16px] p-6">
-          <span className="text-[13px] font-semibold text-[var(--page-ink-3)]">2</span>
-          <h3 className="mt-6 font-display text-[24px] font-medium text-[var(--page-ink)]">Install</h3>
-          <p className="mt-2 text-[15px] leading-[23px] text-[var(--page-ink-2)]">It takes about 30 seconds and changes nothing in Windows.</p>
+        <li className={`${TILE} col-span-12 md:col-span-4`}>
+          <StepNumber n={2} />
+          <h3 className={`${TILE_TITLE} mt-6`}>Install</h3>
+          <p className={TILE_LINE}>About 30 seconds, and nothing in Windows changes.</p>
           <div className="mt-auto pt-6" aria-hidden>
-            <div className="h-2 overflow-hidden rounded-[2px] bg-[color-mix(in_srgb,var(--page-ink)_10%,transparent)]">
-              <div className="install-bar h-full rounded-[2px] bg-[var(--accent)]" />
+            <div className="bento-meter h-3 overflow-hidden rounded-[4px]">
+              <div className="install-bar h-full rounded-[4px] bg-[var(--accent)]" />
             </div>
             <div className="mt-2 flex justify-between text-[12px] tabular-nums text-[var(--page-ink-3)]">
               <span>Installing</span>
@@ -140,22 +182,27 @@ export function SetupSection() {
             </div>
           </div>
         </li>
-        <li className="setup-step flex flex-col rounded-[16px] p-6">
-          <span className="text-[13px] font-semibold text-[var(--page-ink-3)]">3</span>
-          <h3 className="mt-6 font-display text-[24px] font-medium text-[var(--page-ink)]">Pick a scene</h3>
-          <p className="mt-2 text-[15px] leading-[23px] text-[var(--page-ink-2)]">Press Alt + 1 to {SCENE_COUNT}, or let Scenes switch by app or time of day. Try it here.</p>
-          <div className="mt-auto flex flex-wrap gap-1.5 pt-6">
-            {SCENES.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => setScene(s.id)}
-                aria-pressed={s.id === scene.id}
-                className={`h-8 rounded-[8px] px-2.5 text-[12.5px] font-semibold ${s.id === scene.id ? "bg-[var(--accent)] text-[var(--accent-ink)]" : "btn-page-ghost"}`}
-              >
-                {s.key} {s.name}
-              </button>
-            ))}
+        <li className={`${TILE} col-span-12 md:col-span-4`}>
+          <StepNumber n={3} />
+          <h3 className={`${TILE_TITLE} mt-6`}>Pick a Scene</h3>
+          <p className={TILE_LINE}>Press Alt + 1 to {SCENE_COUNT}, or let Scenes switch by app or time of day. Try it here.</p>
+          <div className="mt-auto flex flex-wrap gap-1.5 pt-6" role="group" aria-label="Scenes">
+            {SCENES.map((s) => {
+              const on = s.id === scene.id;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setScene(s.id)}
+                  aria-pressed={on}
+                  aria-label={`${s.name} scene, Alt + ${s.key}`}
+                  title={s.name}
+                  className={`grid h-9 min-w-9 place-items-center rounded-[8px] px-2.5 text-[13px] font-semibold tabular-nums ${on ? "bg-[var(--accent)] text-[var(--accent-ink)]" : "btn-page-ghost"}`}
+                >
+                  {on ? `${s.key} ${s.name}` : s.key}
+                </button>
+              );
+            })}
           </div>
         </li>
       </ol>

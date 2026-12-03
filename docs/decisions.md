@@ -3,7 +3,8 @@
 - Name: Kaleo Dock (from kaleidoscope). Domain kaleodock.com not bought yet.
 - Platform: Windows 10/11 only for v1.
 - Concept: Dock + Island + Scenes; Theme Studio and setup codes later.
-- Price: $6.99 one-time, lifetime, 14-day refund. Tax-inclusive. One license per purchase.
+- Price: $6.99 one-time launch price, lifetime, 14-day refund. Tax-inclusive. One license per purchase.
+- 2026-12-02: $12.99 is the regular price after launch. The site shows "$6.99", a "Launch price" tag and "$12.99 after launch" in small text; $12.99 is never struck through (it has not been charged). No countdown timers. Both live in src/lib/pricing.ts (LAUNCH_PRICE, REGULAR_PRICE).
 - 2026-11-30: 7-day free trial, handled inside the app: every feature for 7 days from first install, then Buy or Activate. Replaces "no trial".
 - License: one license covers 3 PCs. Lifetime includes all future updates, major versions too.
 - Support email: hello@kaleodock.com. Socials: @kaleodock on X, Instagram and TikTok.
@@ -18,9 +19,20 @@
 - Launch target: 1 to 2 weeks from 2026-11-29.
 - Promises we can make: no account, no telemetry, under 1% CPU idle, steps aside in fullscreen games, never modifies Windows (close it and the taskbar is back), installs in 30 seconds.
 - Widgets: don't claim a number in the hero. Widgets section (2026-12-02, owner): "100+ widgets at launch, 200+ on the way", from WIDGETS_AT_LAUNCH and WIDGETS_PLANNED in src/lib/widgetCatalog.ts. The catalogue in that file (launch: true or false per widget) NEEDS THE OWNER'S SIGN-OFF BEFORE LAUNCH.
+- 2026-12-02 (round 6): Builders category, first on /widgets. Real service names and logos (svgl set, MIT) with the small print "Not affiliated with these companies." At launch: GitHub (streak, PRs, CI, stars), Vercel and Netlify deploys, Dev servers (local ports), Docker containers, Claude Code usage. Everything else in Builders is Coming soon. Catalogue totals are computed from the data (167 widgets, 112 at launch after round 6; see round 7 below). Only the six playground widgets get "Add to dock"; the rest say "In the app at launch".
 - Headline: "Windows finally feels like yours."
 - Fonts: Funnel Display + Funnel Sans.
 - Default glass: clean clear liquid glass. Other styles: Prism, Frost, Solid dark.
 
 - 2026-12-02: the site's weather widgets default to New York (40.71, -74.01), shown in °F with a °C toggle. No Ethiopia references in visible copy except the governing-law line in the terms.
 - 2026-12-02: seven Scenes at launch, Alt + 1 to Alt + 7: Focus, Game, Stream, Chill, Night, Code, Create. Alt + 0 returns to your desktop. Copy reads the number from SCENE_COUNT in src/lib/scenes.ts.
+
+- 2026-12-03 (round 7, owner): positioning is "beautiful and useful". The site shows the useful side too: quick settings and everyday tools, not just looks. Hero sub names them ("Quick settings, a timer, notes and clipboard history sit one click away").
+- 2026-12-03: Control Center in the app: a glass panel that opens from the dock with Wi-Fi, Bluetooth, airplane mode, volume with output switch (Speakers / Headphones), mic mute, brightness, Do Not Disturb, night light and battery saver. The dock icon reflects the state. Site copy: "Your quick settings, one click from the dock."
+- 2026-12-03: widget catalogue additions. Utilities, all at launch: stopwatch, timer, screen time (tracked on your PC only, never sent anywhere), keep awake, clipboard history, colour picker, quick note, to-dos, calculator, unit converter, disk space, network speed, battery health, headphone battery. Trading: crypto price, crypto watchlist, price alert at launch; forex pairs, stock ticker, market hours, MT5 positions Coming soon. Social: YouTube channel counter at launch; X, Instagram, TikTok followers Coming soon. Other Coming soon: sports scores, countdown to event. Real brand logos (svgl) with "Not affiliated with these companies." Existing widgets moved instead of listed twice (Stopwatch, Timer, Clipboard history, Disk space, Network speed, Colour picker, Screen time, Quick note, Calculator, Unit converter and To-dos now sit in Utilities; Money's Crypto became Crypto price, at launch; Money's Stocks became Stock ticker, Coming soon). Totals after round 7: 181 widgets in 19 categories, 118 at launch.
+- 2026-12-03: wallpapers. Built-in gallery by category (Abstract, Glass, Nature, Cities, Space, Minimal, plus one per Scene). You can use your own folder of images or a video. Live wallpapers are coming soon. The site shows only our own painted or generated wallpapers, never web photos; the owner's files go in public/wallpapers/<category>/ and replace the placeholders.
+
+- 2026-12-03 (round 8, owner): every section sells Kaleo Dock itself (wallpapers, dock, Island, widgets, glass, smoothness), never other apps' windows. Showcase, before/after and the tour show no app windows.
+- 2026-12-03: wallpaper picks are per Scene. The dock's wallpaper picker and the Wallpapers section share one choice; each Scene remembers its own pick, and "Use the Scene's wallpaper" resets that Scene only. Picks persist in localStorage. The list lives in src/lib/wallpapers.ts. Cities "Harbour at night" and "Rain at night" are hidden until the owner replaces them.
+- 2026-12-03: widget groups for filtering on the home wall and /widgets: Builders (Builders, Code), Everyday (Utilities, Time, Weather, Calendar, Productivity, Health, Home, Money, Travel, News), Media (Music, Streaming, Creative), System (System, Gaming), Trading, Social. Search matches name, category, group, brand and keyword tags in src/lib/widgetCatalog.ts. The tags, one-line descriptions and "What it needs" text NEED THE OWNER'S SIGN-OFF.
+- 2026-12-03: Edit mode never moves the dock. The add tray is a separate panel 12px above it; the order saves to localStorage on Done.

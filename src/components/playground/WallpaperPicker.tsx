@@ -1,0 +1,306 @@
+"use client";
+
+import { ArrowCounterclockwise16Regular, Checkmark12Filled } from "@fluentui/react-icons";
+import { motion, useIsPresent, useMotionValue } from "framer-motion";
+import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { createPortal } from "react-dom";
+import { useGallery } from "@/components/sections/wallpapers/WallpaperProvider";
+import { pickWallpaper, resetWallpaper, useScenePick } from "@/lib/customWallpaper";
+import { heroDockLift } from "@/lib/heroFrame";
+import { SCENE_BY_ID, type SceneId } from "@/lib/scenes";
+import { useMedia, useScene } from "@/lib/state";
+import { GENERIC_CATEGORIES, visible, type Wallpaper, type WallpaperCategory } from "@/lib/wallpapers";
+
+/**
+ * The wallpaper picker that rises from the dock's wallpaper button.
+ *
+ * - One glass layer (a single backdrop blur on the panel; thumbnails are plain
+ *   images), rendered next to the page so its blur sees the wallpaper, not the
+ *   dock. Anchored above the button; it follows the dock's lift by transform.
+ * - Chips on top: the Scene on screen's own set first, then the six kinds. Only
+ *   the open chip's thumbnails mount, and they load lazily.
+ * - Clicking a thumbnail puts it on the Scene on screen (the store crossfades
+ *   the hero, 400ms) and it stays open, so you can try a few.
+ * - Arrow keys move between thumbnails, Enter applies, Esc closes. Opened from
+ *   the keyboard, focus moves in; closing puts it back on the button.
+ * - Under 640px wide it's a bottom sheet.
+ */
+
+const PANEL_W = 472;
+const GAP = 10;
+
+export type PickerPos = { left?: number; right?: number; bottom: number; originX: string; lift: number; host: HTMLElement };
+
+/** Where the panel goes, against the button (read on click and on resize, never while scrolling). */
+export function placePicker(anchor: HTMLElement, vertical: boolean): PickerPos {
+  // Inside .experience, so the panel gets the Scene's colours; fixed, so it sits over everything.
+  const host = anchor.closest<HTMLElement>(".experience") ?? document.body;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const bar = anchor.closest<HTMLElement>("[role=toolbar]") ?? anchor;
+  const b = anchor.getBoundingClientRect();
+  const d = bar.getBoundingClientRect();
+  const w = Math.min(PANEL_W, vw - 24);
+  const lift = heroDockLift.get();
+  if (vertical) {
+    const bottom = Math.max(12, vh - b.bottom);
+    if (d.left < vw / 2) return { left: d.right + GAP, bottom, originX: "0%", lift, host };
+    return { right: vw - d.left + GAP, bottom, originX: "100%", lift, host };
+  }
+  const cx = b.left + b.width / 2;
+  const left = Math.min(Math.max(12, cx - w / 2), vw - 12 - w);
+  return { left, bottom: vh - d.top + GAP, originX: `${((cx - left) / w) * 100}%`, lift, host };
+}
+
+export function WallpaperPicker({
+  id,
+  anchor,
+  at,
+  vertical,
+  focusOnOpen,
+  onClose,
+}: {
+  id: string;
+  anchor: RefObject<HTMLButtonElement | null>;
+  /** placePicker() at click time. */
+  at: PickerPos;
+  vertical: boolean;
+  focusOnOpen: boolean;
+  onClose: (refocus: boolean) => void;
+}) {
+  const { scene, reduced } = useScene();
+  const sheet = useMedia("(max-width: 639px)");
+  const gallery = useGallery();
+  const pick = useScenePick(scene.id);
+  const panel = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState(at);
+  const host = pos.host;
+  /** The dock's hero lift when the panel was placed; it then follows changes by transform. */
+  const liftAtOpen = useRef(at.lift);
+  const followY = useMotionValue(0);
+  const present = useIsPresent();
+
+  // Chips: this Scene's own set (when it has one), then the six kinds.
+  const sceneSet = scene.id !== "desktop" && visible(gallery[scene.id as WallpaperCategory]).length ? (scene.id as WallpaperCategory) : null;
+  const chips: { id: WallpaperCategory; label: string; dot?: string }[] = [
+    ...(sceneSet ? [{ id: sceneSet, label: scene.name, dot: scene.accent }] : []),
+    ...GENERIC_CATEGORIES.filter((c) => visible(gallery[c.id]).length),
+  ];
+  const pickCat = pick ? (pick.id.split("/")[0] as WallpaperCategory) : null;
+  const [chosen, setCat] = useState<WallpaperCategory>(() => (pickCat && chips.some((c) => c.id === pickCat) ? pickCat : (chips[0]?.id ?? "abstract")));
+  // A Scene switch while open can take away the Scene chip that was open.
+  const cat = chips.some((c) => c.id === chosen) ? chosen : (chips[0]?.id ?? "abstract");
+  const items = visible(gallery[cat]);
+  const cols = sheet ? 2 : 3;
+
+  // Placed against the button on click (by the button) and again on resize.
+  useEffect(() => {
+    const el = anchor.current;
+    if (!el) return;
+    const update = () => {
+      const p = placePicker(el, vertical);
+      liftAtOpen.current = p.lift;
+      followY.set(0);
+      setPos(p);
+    };
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, [anchor, vertical, followY]);
+
+  // Outside click and Esc close it.
+  useEffect(() => {
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Node;
+      if (panel.current?.contains(t) || anchor.current?.contains(t)) return;
+      onClose(false);
+    };
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      onClose(true);
+    };
+    window.addEventListener("pointerdown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [anchor, onClose]);
+
+  // Opened from the keyboard: focus the wallpaper on screen, or the first one.
+  useEffect(() => {
+    if (!focusOnOpen) return;
+    const t = window.setTimeout(() => {
+      panel.current?.querySelector<HTMLElement>("[data-thumb][tabindex='0']")?.focus({ preventScroll: true });
+    }, 30);
+    return () => window.clearTimeout(t);
+  }, [focusOnOpen]);
+
+  // The dock may rise or settle (the hero's frame) while the panel is open: follow it by transform.
+  useEffect(() => heroDockLift.on("change", (h) => followY.set(liftAtOpen.current - h)), [followY]);
+
+  const onChipKey = (e: KeyboardEvent, i: number) => {
+    const n = chips.length;
+    const to = e.key === "ArrowRight" ? (i + 1) % n : e.key === "ArrowLeft" ? (i - 1 + n) % n : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1;
+    if (to < 0) return;
+    e.preventDefault();
+    setCat(chips[to].id);
+    panel.current?.querySelectorAll<HTMLElement>("[role=tab]")[to]?.focus();
+  };
+
+  const body = (
+    <>
+      <div className="flex min-h-9 items-center justify-between gap-3 pl-1">
+        <div className="min-w-0">
+          <p id={`${id}-title`} className="font-display text-[15px] font-medium leading-[18px] tracking-[-0.01em]">
+            Wallpaper
+          </p>
+          <p className="truncate text-[12px] leading-[16px] text-[var(--wpk-ink-2)]">{scene.id === "desktop" ? "For your desktop" : `For the ${scene.name} Scene`}</p>
+        </div>
+        {pick && (
+          <button type="button" onClick={() => resetWallpaper(scene.id)} className="wpk-reset flex h-8 shrink-0 items-center gap-1.5 rounded-[8px] px-2.5 text-[12.5px] font-semibold">
+            <ArrowCounterclockwise16Regular aria-hidden style={{ width: 14, height: 14 }} />
+            {scene.id === "desktop" ? "Use the default" : "Use the Scene’s own"}
+          </button>
+        )}
+      </div>
+
+      <div role="tablist" aria-label="Wallpaper kinds" className={`wpk-chips mt-2.5 flex gap-1 overflow-x-auto pb-0.5 ${sheet ? "-mx-4 px-4" : "-mx-1 px-1"}`}>
+        {chips.map((c, i) => {
+          const on = c.id === cat;
+          return (
+            <button
+              key={c.id}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              aria-controls={`${id}-grid`}
+              tabIndex={on ? 0 : -1}
+              onClick={() => setCat(c.id)}
+              onKeyDown={(e) => onChipKey(e, i)}
+              className={`wpk-chip flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[8px] px-2.5 text-[12.5px] font-semibold ${on ? "is-on" : ""}`}
+            >
+              {c.dot && <span className="wpk-dot h-1.5 w-1.5 rounded-full" style={{ background: c.dot }} aria-hidden />}
+              {c.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <Grid key={cat} id={`${id}-grid`} items={items} cols={cols} scene={scene.id} current={pick?.id ?? null} />
+    </>
+  );
+
+  // While it animates out, nothing in it takes clicks.
+  const panelCls = `wpk-panel ${present ? "pointer-events-auto" : "pointer-events-none"}`;
+  const content = sheet ? (
+    <div className={`fixed inset-0 z-[60] ${present ? "" : "pointer-events-none"}`}>
+      <motion.div
+        className="wpk-scrim absolute inset-0"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: reduced ? 0 : 0.2 }}
+        aria-hidden
+      />
+      <motion.div
+        ref={panel}
+        id={id}
+        role="dialog"
+        aria-modal="false"
+        aria-labelledby={`${id}-title`}
+        className={`${panelCls} absolute inset-x-0 bottom-0 rounded-t-[16px] px-4 pt-3`}
+        style={{ paddingBottom: "max(16px, env(safe-area-inset-bottom))" }}
+        initial={reduced ? { opacity: 0 } : { y: "100%" }}
+        animate={reduced ? { opacity: 1 } : { y: 0 }}
+        exit={reduced ? { opacity: 0 } : { y: "100%", transition: { duration: 0.22, ease: [0.4, 0, 1, 1] } }}
+        transition={reduced ? { duration: 0.12 } : { type: "spring", stiffness: 420, damping: 40 }}
+      >
+        <span className="wpk-grip mx-auto mb-2 block h-1 w-9 rounded-full" aria-hidden />
+        {body}
+      </motion.div>
+    </div>
+  ) : (
+    <motion.div className="pointer-events-none fixed z-[60]" style={{ left: pos.left, right: pos.right, bottom: pos.bottom, width: Math.min(PANEL_W, window.innerWidth - 24), y: followY }}>
+      <motion.div
+        ref={panel}
+        id={id}
+        role="dialog"
+        aria-modal="false"
+        aria-labelledby={`${id}-title`}
+        className={`${panelCls} rounded-[16px] p-3`}
+        style={{ originX: pos.originX, originY: "100%" }}
+        initial={reduced ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={reduced ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.98, transition: { duration: 0.14 } }}
+        transition={reduced ? { duration: 0.12 } : { type: "spring", stiffness: 460, damping: 34, mass: 0.8 }}
+      >
+        {body}
+      </motion.div>
+    </motion.div>
+  );
+
+  return createPortal(content, host);
+}
+
+/** The thumbnails of one kind: a roving tab stop, arrow keys between them, Enter (or a click) applies. */
+function Grid({ id, items, cols, scene, current }: { id: string; items: Wallpaper[]; cols: number; scene: SceneId; current: string | null }) {
+  const start = Math.max(0, items.findIndex((w) => w.id === current));
+  const [focus, setFocus] = useState(start);
+  const { setScene } = useScene();
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const move = (to: number) => {
+    const i = Math.max(0, Math.min(items.length - 1, to));
+    setFocus(i);
+    refs.current[i]?.focus();
+  };
+  const onKey = (e: KeyboardEvent, i: number) => {
+    const to =
+      e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "ArrowDown" ? i + cols : e.key === "ArrowUp" ? i - cols : e.key === "Home" ? 0 : e.key === "End" ? items.length - 1 : null;
+    if (to === null) return;
+    e.preventDefault();
+    if (to < 0 || to >= items.length) return;
+    move(to);
+  };
+  const sceneName = scene === "desktop" ? "your desktop" : `the ${SCENE_BY_ID[scene].name} Scene`;
+  return (
+    <ul id={id} role="list" aria-label="Wallpapers" className="wpk-grid mt-3 grid gap-2" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+      {items.map((w, i) => {
+        const on = w.id === current;
+        return (
+          <li key={w.id} className="min-w-0">
+            <button
+              ref={(el) => {
+                refs.current[i] = el;
+              }}
+              type="button"
+              data-thumb
+              tabIndex={i === focus ? 0 : -1}
+              aria-pressed={on}
+              aria-label={`${w.name}: use on ${sceneName}`}
+              onFocus={() => setFocus(i)}
+              onKeyDown={(e) => onKey(e, i)}
+              onClick={() => {
+                pickWallpaper(scene, w);
+                // A user choice for this Scene: also holds the phones-only Scene loop for a while.
+                setScene(scene);
+              }}
+              className="wpk-thumb group relative block w-full rounded-[8px]"
+            >
+              <span className="block aspect-[16/10] overflow-hidden rounded-[8px]">
+                {/* eslint-disable-next-line @next/next/no-img-element -- static 480x300 thumbnails, lazy and async */}
+                <img src={w.thumb} alt="" width={480} height={300} loading="lazy" decoding="async" draggable={false} className="block h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.05]" />
+              </span>
+              {on && (
+                <span className="wpk-check absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full" aria-hidden>
+                  <Checkmark12Filled style={{ width: 11, height: 11 }} />
+                </span>
+              )}
+            </button>
+            <p className="mt-1 truncate px-0.5 text-[11.5px] font-medium leading-[15px] text-[var(--wpk-ink-2)]">{w.name}</p>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

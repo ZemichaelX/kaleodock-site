@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { WeatherGlyph } from "@/components/widgets/WeatherGlyph";
 import { fps, series, sparkPath } from "@/lib/live";
 import type { SceneId, WidgetId } from "@/lib/scenes";
-import { useNow, useNowMs, useTick } from "@/lib/state";
+import { useMinuteLive, useNow, useNowMs, useTick } from "@/lib/state";
 import { CITY, describe, temp, useTempUnit, useWeather } from "@/lib/weather";
 import {
   POMODORO_LENGTH,
@@ -86,15 +86,17 @@ export function AlbumArt({ track, size = 44, radius = 8 }: { track: number; size
 
 export function ProgressBar({ value, className = "", height = 3 }: { value: number; className?: string; height?: number }) {
   return (
-    <span className={`block overflow-hidden rounded-[2px] bg-[var(--ink-4)] ${className}`} style={{ height }} aria-hidden>
-      <span className="block h-full rounded-[2px] bg-[var(--accent)] transition-[width] duration-1000 ease-linear" style={{ width: `${Math.max(0, Math.min(1, value)) * 100}%` }} />
+    <span className={`block overflow-hidden rounded-full bg-[rgb(var(--ink-rgb)/0.16)] ${className}`} style={{ height }} aria-hidden>
+      <span className="block h-full origin-left rounded-full bg-[var(--accent)] transition-transform duration-1000 ease-linear" style={{ transform: `scaleX(${Math.max(0, Math.min(1, value))})` }} />
     </span>
   );
 }
 
 export function fmt(sec: number) {
-  const m = Math.floor(sec / 60);
-  const s = Math.floor(sec % 60);
+  // The shared tick can trail a fresh play click by a beat, so clamp below zero.
+  const t = Number.isFinite(sec) && sec > 0 ? sec : 0;
+  const m = Math.floor(t / 60);
+  const s = Math.floor(t % 60);
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
@@ -173,37 +175,40 @@ export const WIDGET_WIDTH: Record<WidgetId, number> = {
   clock: 96,
 };
 
-const lbl = "text-[10.5px] leading-[13px] font-medium text-[var(--ink-2)]";
-const val = "font-display text-[var(--ink)] tabular-nums";
+/* One type scale for the 44px dock row: a value in Funnel Display at 17px, a title at 13px, a label at 11px; 12px side padding. */
+const lbl = "block truncate text-[11px] leading-[14px] font-medium text-[var(--ink-2)]";
+const val = "font-display font-medium text-[var(--ink)] tabular-nums tracking-[-0.01em]";
+const ttl = "block truncate text-[13px] leading-[16px] font-semibold text-[var(--ink)]";
+const row = "flex h-full w-full min-w-0 items-center gap-2 px-3 text-left";
 
 function DockPomodoro() {
   const p = usePomodoro();
   return (
-    <button type="button" onClick={pomodoro.toggle} aria-label={p.running ? "Pause focus timer" : "Start focus timer"} className="flex h-full w-full items-center gap-2 px-2.5 text-left">
-      <span className="relative grid place-items-center">
+    <button type="button" onClick={pomodoro.toggle} aria-label={p.running ? "Pause focus timer" : "Start focus timer"} className={row}>
+      <span className="relative grid shrink-0 place-items-center">
         <Ring progress={p.progress} size={30} stroke={3} />
-        <span className="absolute text-[var(--ink)]">{p.running ? <Pause16Filled style={{ width: 11, height: 11 }} /> : <Play16Filled style={{ width: 11, height: 11 }} />}</span>
+        <span className="absolute text-[var(--ink)]">{p.running ? <Pause16Filled style={{ width: 12, height: 12 }} /> : <Play16Filled style={{ width: 12, height: 12 }} />}</span>
       </span>
       <span className="min-w-0">
-        <span className={`${val} block text-[16px] leading-[18px] font-medium`}>{p.label}</span>
-        <span className={`${lbl} block`}>{p.running ? "Focus" : "Paused"}</span>
+        <span className={`${val} block text-[17px] leading-[20px]`}>{p.label}</span>
+        <span className={lbl}>{p.running ? "Focus" : "Paused"}</span>
       </span>
     </button>
   );
 }
 
 function DockCalendar() {
-  const now = useNow();
+  const now = useMinuteLive();
   const e = now ? nextEvent(now) : null;
   return (
-    <div className="flex h-full items-center gap-2.5 px-2.5">
-      <div className="grid h-[34px] w-[32px] shrink-0 grid-rows-[11px_1fr] overflow-hidden rounded-[8px] bg-[var(--chip)] text-center">
-        <span className="bg-[var(--accent)] text-[8px] font-bold leading-[11px] uppercase tracking-[0.06em] text-[var(--accent-ink)]">{now ? DAYS[now.getDay()] : "\u00a0"}</span>
-        <span className={`${val} text-[15px] leading-[22px] font-semibold`}>{now ? now.getDate() : "\u00a0"}</span>
+    <div className={row}>
+      <div className="grid h-[34px] w-8 shrink-0 grid-rows-[12px_1fr] overflow-hidden rounded-[8px] bg-[var(--chip)] text-center">
+        <span className="bg-[var(--ink)] text-[8px] font-bold uppercase leading-[12px] tracking-[0.05em] text-[var(--chip-solid)]">{now ? DAYS[now.getDay()] : "\u00a0"}</span>
+        <span className={`${val} text-[15px] leading-[22px]`}>{now ? now.getDate() : "\u00a0"}</span>
       </div>
       <div className="min-w-0">
-        <div className="truncate text-[12.5px] leading-[16px] font-semibold text-[var(--ink)]">{e?.title ?? ""}</div>
-        <div className={`${lbl} truncate`}>{e?.when ?? ""}</div>
+        <span className={ttl}>{e?.title ?? "\u00a0"}</span>
+        <span className={`${lbl} tabular-nums`}>{e?.when ?? "\u00a0"}</span>
       </div>
     </div>
   );
@@ -213,11 +218,14 @@ function DockWeather() {
   const w = useWeatherReading();
   const u = useTempUnit();
   return (
-    <div className="flex h-full items-center gap-2 px-2.5" title={w ? `${CITY.name}, ${w.live ? "live from Open-Meteo" : "sample reading (offline)"}` : undefined}>
-      {w ? <WeatherGlyph sky={w.sky} isDay={w.isDay} size={26} /> : <span className="h-[26px] w-[26px] shrink-0 rounded-[8px] bg-[var(--chip)]" aria-hidden />}
+    <div className={row} title={w ? `${CITY.name}, ${w.live ? "live from Open-Meteo" : "sample reading (offline)"}` : undefined}>
+      {w ? <WeatherGlyph sky={w.sky} isDay={w.isDay} size={26} /> : <span className="skeleton h-[26px] w-[26px] shrink-0 rounded-[8px]" aria-hidden />}
       <div className="min-w-0">
-        <div className={`${val} text-[17px] leading-[19px] font-medium`}>{w ? `${temp(w.temp, u)}°` : "\u2007\u2007°"}</div>
-        <div className={`${lbl} truncate`}>{CITY.name}</div>
+        {/* Until the first reading arrives: a shimmering bar the size of the temperature, never a bare degree sign. */}
+        <span className={`${val} block text-[17px] leading-[20px]`}>
+          {w ? `${temp(w.temp, u)}°` : <span className="skeleton my-[2px] block h-4 w-9 rounded-[6px]" aria-label="Loading weather" />}
+        </span>
+        <span className={lbl}>{CITY.name}</span>
       </div>
     </div>
   );
@@ -228,16 +236,16 @@ function DockSystem({ scene }: { scene: SceneId }) {
   const gpu = scene === "game";
   const s = series(tick, gpu ? 0.62 : 0.34, gpu ? 0.3 : 0.32, gpu ? 3 : 11);
   const value = gpu ? `${fps(tick).gpu}°` : `${Math.round(s[s.length - 1] * 100)}%`;
-  const path = sparkPath(s, 54, 20);
+  const path = sparkPath(s, 52, 20);
   return (
-    <div className="flex h-full items-center gap-2 px-2.5">
-      <div className="w-[38px] shrink-0">
-        <div className={lbl}>{gpu ? "GPU" : "CPU"}</div>
-        <div className={`${val} text-[15px] leading-[17px] font-medium`}>{value}</div>
+    <div className={`${row} gap-2.5`}>
+      <div className="w-9 shrink-0">
+        <span className={lbl}>{gpu ? "GPU" : "CPU"}</span>
+        <span className={`${val} block text-[17px] leading-[20px]`}>{value}</span>
       </div>
-      <svg width="54" height="22" viewBox="0 -1 54 22" className="overflow-visible" aria-hidden>
-        <path d={`${path} L54 20 L0 20 Z`} fill="var(--accent)" fillOpacity="0.16" />
-        <path d={path} fill="none" stroke="var(--accent)" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
+      <svg width="52" height="22" viewBox="0 -1 52 22" className="min-w-0 shrink overflow-visible" aria-hidden>
+        <path d={`${path} L52 20 L0 20 Z`} fill="var(--accent)" fillOpacity="0.16" />
+        <path d={path} fill="none" stroke="var(--accent)" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" />
       </svg>
     </div>
   );
@@ -246,18 +254,19 @@ function DockSystem({ scene }: { scene: SceneId }) {
 function DockNowPlaying() {
   const m = useMusic();
   return (
-    <button type="button" onClick={music.toggle} aria-label={m.playing ? `Pause ${m.track.title}` : `Play ${m.track.title}`} className="flex h-full w-full items-center gap-2.5 px-2 text-left">
-      <span className="relative">
-        <AlbumArt track={m.index} size={32} radius={8} />
+    <button type="button" onClick={music.toggle} aria-label={m.playing ? `Pause ${m.track.title}` : `Play ${m.track.title}`} className={`${row} gap-2.5 pl-1.5`}>
+      {/* Art inset 6 with radius 6: concentric with the 12px chip. */}
+      <span className="relative shrink-0">
+        <AlbumArt track={m.index} size={32} radius={6} />
         {!m.playing && (
-          <span className="absolute inset-0 grid place-items-center rounded-[8px] bg-[rgb(14_16_19/0.45)] text-[#F4F1EA]">
+          <span className="absolute inset-0 grid place-items-center rounded-[6px] bg-[rgb(14_16_19/0.45)] text-[#F4F1EA]">
             <Play16Filled style={{ width: 12, height: 12 }} />
           </span>
         )}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[12.5px] leading-[15px] font-semibold text-[var(--ink)]">{m.track.title}</span>
-        <span className={`${lbl} block truncate`}>{m.track.artist}</span>
+        <span className={ttl}>{m.track.title}</span>
+        <span className={lbl}>{m.track.artist}</span>
         <ProgressBar value={m.progress} className="mt-1" height={2} />
       </span>
     </button>
@@ -268,7 +277,7 @@ function DockClock() {
   const now = useNow();
   return (
     <div className="flex h-full flex-col justify-center px-3">
-      <div className={`${val} text-[20px] leading-[22px] font-medium tracking-[-0.02em]`}>
+      <div className={`${val} text-[20px] leading-[22px] tracking-[-0.02em]`}>
         {now ? (
           <>
             {String(now.getHours()).padStart(2, "0")}
@@ -276,11 +285,11 @@ function DockClock() {
             {String(now.getMinutes()).padStart(2, "0")}
           </>
         ) : (
-          <span className="opacity-0">00:00</span>
+          <span className="skeleton my-[2px] block h-[18px] w-[52px] rounded-[6px]" aria-label="Loading time" />
         )}
       </div>
       {/* A placeholder keeps the line's height before the clock knows the date, so the time doesn't jump. */}
-      <div className={lbl}>{now ? now.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) : "\u00a0"}</div>
+      <span className={lbl}>{now ? now.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) : "\u00a0"}</span>
     </div>
   );
 }

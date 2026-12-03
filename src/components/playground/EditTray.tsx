@@ -1,14 +1,16 @@
 "use client";
 
 import { ArrowCounterclockwise16Regular, Checkmark16Regular, Copy16Regular } from "@fluentui/react-icons";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useIsPresent } from "framer-motion";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AppIcon } from "@/components/icons";
 import { WIDGET_NAMES, WidgetTile } from "@/components/widgets/Widgets";
 import { DOCK_SIZES, TRAY_APPS, TRAY_WIDGETS, applyDecoded, decodeSetup, dock, encodeSetup, getSetup, layoutOf, useSetup, type DockItem, type DockSize, type Edge } from "@/lib/dockSetup";
-import { beginDrag, edit, useEdit, zones } from "@/lib/editMode";
+import { beginDrag, edit, useEditing, zones } from "@/lib/editMode";
 import { ALL_SCENES, APP_LABELS, GLASS_STYLES, wallpaperCss } from "@/lib/scenes";
+import { useScrolled } from "@/lib/scrolled";
 import { useMedia, useScene } from "@/lib/state";
+import { DOCK_BOTTOM, TRAY_GAP, TRAY_SPRING } from "@/lib/trayHeight";
 import { applyDrop, itemName } from "./drop";
 
 /* ---------- Small controls ---------- */
@@ -54,20 +56,54 @@ function Segmented<T extends string>({
 }
 
 /** A tiny screen with the dock drawn on one edge. */
-function EdgeGlyph({ edge }: { edge: Edge }) {
-  const bar = edge === "bottom" ? { x: 5, y: 11, w: 8, h: 2 } : edge === "left" ? { x: 3, y: 4, w: 2, h: 7 } : { x: 13, y: 4, w: 2, h: 7 };
+/**
+ * Where the dock sits, as three mini screens: a monitor outline with a small
+ * filled bar on the bottom, left or right edge. No top: the Island lives there.
+ */
+function EdgePicker({ value, onChange }: { value: Edge; onChange: (e: Edge) => void }) {
+  const id = useId();
+  const options: { id: Edge; title: string }[] = [
+    { id: "bottom", title: "Bottom" },
+    { id: "left", title: "Left" },
+    { id: "right", title: "Right" },
+  ];
   return (
-    <svg width="18" height="16" viewBox="0 0 18 16" aria-hidden>
-      <rect x="1" y="1.5" width="16" height="13" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.2" />
-      <rect {...bar} rx="1" fill="currentColor" />
-    </svg>
+    <div className="flex items-center justify-between gap-3">
+      <span id={id} className="text-[12px] font-medium text-[var(--tray-ink-2)]">
+        Edge
+      </span>
+      <div role="radiogroup" aria-labelledby={id} className="flex gap-1.5">
+        {options.map((o) => {
+          const on = value === o.id;
+          const bar = o.id === "bottom" ? { x: 12, y: 21.5, width: 20, height: 3 } : o.id === "left" ? { x: 5, y: 7, width: 3, height: 13 } : { x: 36, y: 7, width: 3, height: 13 };
+          return (
+            <button
+              key={o.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              aria-label={`Dock on the ${o.title.toLowerCase()} edge`}
+              title={o.title}
+              onClick={() => onChange(o.id)}
+              className={`edge-screen grid h-10 w-[52px] place-items-center rounded-[8px] ${on ? "is-on" : ""}`}
+            >
+              <svg width="44" height="32" viewBox="0 0 44 32" aria-hidden>
+                {/* Screen, then a small stand */}
+                <rect className="edge-frame" x="1.5" y="1.5" width="41" height="26" rx="3" />
+                <rect className="edge-stand" x="18" y="28.5" width="8" height="2" rx="1" />
+                <rect className="edge-bar" {...bar} rx="1.5" />
+              </svg>
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 
 /* ---------- Tray tiles ---------- */
 
-function TrayTile({ item, inDock, touch, children, label, index }: { item: DockItem; inDock: boolean; touch: boolean; children: ReactNode; label: string; index: number }) {
-  const { reduced } = useScene();
+function TrayTile({ item, inDock, touch, children, label }: { item: DockItem; inDock: boolean; touch: boolean; children: ReactNode; label: string }) {
   const { scene } = useScene();
   const name = itemName(item);
   const add = (where: "dock" | "desktop") => {
@@ -81,23 +117,28 @@ function TrayTile({ item, inDock, touch, children, label, index }: { item: DockI
     const r = dock.insert(scene.id, item);
     edit.say(r === "ok" ? `Added ${name}.` : r === "duplicate" ? `${name} is already in the dock.` : "The dock holds up to 4 widgets.");
   };
+  // Apps live in the dock once; a widget in the dock can still go on the desktop.
+  const draggable = !(inDock && item.k === "app");
+  const pressedBy = useRef("");
   return (
-    <motion.button
-      variants={reduced ? undefined : TILE_IN}
-      custom={index}
+    <button
       type="button"
-      aria-label={`${name}${inDock ? ", in the dock" : ""}. ${item.k === "widget" && !touch ? "Enter adds it to the dock, Shift and Enter puts it on the desktop." : "Adds it to the dock."}`}
+      aria-label={`${name}${inDock ? ", in the dock" : ""}. ${
+        touch ? "Tap to add, or hold and drag into the dock." : item.k === "widget" ? "Enter adds it to the dock, Shift and Enter puts it on the desktop." : "Enter adds it to the dock."
+      }`}
       aria-disabled={inDock}
-      className={`tray-tile group relative flex min-h-[76px] shrink-0 touch-none flex-col items-center justify-center gap-1.5 rounded-[12px] px-1 pb-2 pt-2.5 ${inDock ? "is-in" : ""} ${inDock && item.k === "widget" ? "can-drag" : ""}`}
+      // Touch: vertical swipes scroll the tray; a long press picks the tile up.
+      className={`tray-tile group relative flex min-h-[76px] shrink-0 flex-col items-center justify-center gap-1.5 rounded-[12px] px-1 pb-2 pt-2.5 ${touch ? "touch-pan-y" : "touch-none"} ${inDock ? "is-in" : ""} ${inDock && item.k === "widget" ? "can-drag" : ""}`}
+      onContextMenu={(e) => e.preventDefault()}
       onPointerDown={(e) => {
-        // Apps live in the dock once; a widget can also go on the desktop.
-        if (touch || (inDock && item.k === "app")) return;
+        pressedBy.current = e.pointerType;
+        if (!draggable) return;
         beginDrag(e, { from: "tray", item }, { onDrop: (t, x, y) => applyDrop(scene.id, { from: "tray", item }, t, x, y), onTap: () => !inDock && add("dock") });
       }}
       onClick={(e) => {
-        // Taps on touch screens and keyboard presses (detail 0) add the item.
+        // Touch taps and keyboard presses (detail 0) add the item; mouse clicks are taps in beginDrag.
         if (inDock) return;
-        if (touch || e.detail === 0) add("dock");
+        if (e.detail === 0 || pressedBy.current === "touch") add("dock");
       }}
       onKeyDown={(e) => {
         if (e.key === "Enter" && e.shiftKey && item.k === "widget") {
@@ -113,21 +154,9 @@ function TrayTile({ item, inDock, touch, children, label, index }: { item: DockI
           <Checkmark16Regular style={{ width: 11, height: 11 }} />
         </span>
       )}
-    </motion.button>
+    </button>
   );
 }
-
-/* The tray rises after the dock lifts; its tiles follow in a quick stagger. */
-const TRAY_IN = {
-  hidden: { opacity: 0, y: 48, scale: 0.96 },
-  shown: { opacity: 1, y: 0, scale: 1, transition: { type: "spring" as const, stiffness: 300, damping: 30, delay: 0.12, staggerChildren: 0.018, delayChildren: 0.22 } },
-  gone: { opacity: 0, y: 40, scale: 0.97, transition: { duration: 0.22, ease: [0.4, 0, 1, 1] as const } },
-};
-const TILE_IN = {
-  hidden: { opacity: 0, y: 10, scale: 0.92 },
-  shown: { opacity: 1, y: 0, scale: 1, transition: { type: "spring" as const, stiffness: 420, damping: 28 } },
-  gone: { opacity: 0, transition: { duration: 0.1 } },
-};
 
 function TrayLabel({ title, note, className = "" }: { title: string; note?: string; className?: string }) {
   return (
@@ -219,59 +248,63 @@ function SetupCode() {
 
 /* ---------- The tray ---------- */
 
-const REDUCED_IN = {
-  hidden: { opacity: 0 },
-  shown: { opacity: 1, transition: { duration: 0.15 } },
-  gone: { opacity: 0, transition: { duration: 0.12 } },
-};
+/**
+ * The tray is its own glass panel, anchored TRAY_GAP px above the dock's top
+ * edge (the dock publishes it as --kdock-top). It rises in with a short spring
+ * and a fade, and leaves the same way; the dock itself never moves.
+ */
+const TRAY_SHOWN = { opacity: 1, y: 0, scale: 1 };
+const TRAY_HIDDEN = { opacity: 0, y: 14, scale: 0.985 };
 
 export function EditTray() {
-  const { editing } = useEdit();
-  const { scene, setScene, style, setStyle, reduced } = useScene();
+  // Only edit mode on or off: the tray does not re-render while something is dragged.
+  const editing = useEditing();
+  const { reduced } = useScene();
+  return (
+    <AnimatePresence>
+      {editing && <TrayPanel key="tray" reduced={reduced} />}
+    </AnimatePresence>
+  );
+}
+
+function TrayPanel({ reduced }: { reduced: boolean }) {
+  const { scene, setScene, style, setStyle } = useScene();
   const setup = useSetup();
+  const scrolled = useScrolled();
   const touch = useMedia("(max-width: 767px)");
-  // Keep clear of a dock on the left or right edge.
-  const side = !touch && setup.edge !== "bottom" ? setup.edge : null;
+  // While it leaves, it no longer takes clicks meant for the page or the dock.
+  const present = useIsPresent();
+  // A dock on the left or right edge (only at the top of the page, on wide
+  // screens): the tray sits at the bottom, clear of it. Otherwise above the dock.
+  const side = !touch && !scrolled && setup.edge !== "bottom" ? setup.edge : null;
   const sideInset = DOCK_SIZES[setup.size].bar + 24;
+  const bottom = side ? `${DOCK_BOTTOM}px` : `calc(var(--kdock-top, ${DOCK_BOTTOM + 56}px) + ${TRAY_GAP}px)`;
   const ref = useRef<HTMLDivElement>(null);
   const layout = layoutOf(setup, scene.id);
   const has = (k: DockItem["k"], id: string) => layout.items.some((i) => i.k === k && i.id === id);
 
-  // The dock sits on top of the tray; tell it how tall the tray is.
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!editing || !el) return;
     zones.tray = el;
-    const set = () => document.documentElement.style.setProperty("--tray-h", `${el.offsetHeight}px`);
-    set();
-    const ro = new ResizeObserver(set);
-    ro.observe(el);
     return () => {
-      ro.disconnect();
-      zones.tray = null;
-      document.documentElement.style.removeProperty("--tray-h");
+      if (zones.tray === el) zones.tray = null;
     };
-  }, [editing]);
+  }, []);
 
   // Focus the tray when it opens, so keyboard users land in it.
   useEffect(() => {
-    if (editing) ref.current?.querySelector<HTMLElement>("h2")?.focus();
-  }, [editing]);
+    ref.current?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
+  }, []);
+
+  const done = () => {
+    edit.stop();
+    // Back to the button that opened the tray.
+    requestAnimationFrame(() => document.querySelector<HTMLElement>("[data-edit-toggle]")?.focus({ preventScroll: true }));
+  };
 
   const controls = (
     <div className="flex flex-col gap-2.5">
-      {!touch && (
-        <Segmented<Edge>
-          label="Edge"
-          value={setup.edge}
-          onChange={(v) => dock.setEdge(v)}
-          options={[
-            { id: "bottom", label: <EdgeGlyph edge="bottom" />, title: "Bottom" },
-            { id: "left", label: <EdgeGlyph edge="left" />, title: "Left" },
-            { id: "right", label: <EdgeGlyph edge="right" />, title: "Right" },
-          ]}
-        />
-      )}
+      {!touch && <EdgePicker value={setup.edge} onChange={(v) => dock.setEdge(v)} />}
       {!touch && (
         <Segmented<DockSize>
           label="Size"
@@ -312,79 +345,80 @@ export function EditTray() {
   );
 
   return (
-    <AnimatePresence>
-      {editing && (
-        <motion.div
-          key="tray"
-          ref={ref}
-          role="dialog"
-          aria-modal="false"
-          aria-labelledby="tray-title"
-          data-lenis-prevent
-          style={{ left: side === "left" ? sideInset : 12, right: side === "right" ? sideInset : 12 }}
-          className="edit-tray fixed bottom-3 z-[60] mx-auto max-h-[min(58svh,520px)] max-w-[1040px] origin-bottom overflow-y-auto rounded-[16px] p-4 md:max-h-none md:overflow-visible md:p-5"
-          variants={reduced ? REDUCED_IN : TRAY_IN}
-          initial="hidden"
-          animate="shown"
-          exit="gone"
-        >
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <h2 id="tray-title" tabIndex={-1} className="font-display text-[20px] font-medium leading-[24px] tracking-[-0.01em] text-[var(--tray-ink)] outline-none">
-                Build your dock
-              </h2>
-              <p className="mt-1 text-[13px] leading-[18px] text-[var(--tray-ink-2)]">
-                {touch
-                  ? "Tap to add. Long-press an item in the dock to remove it."
-                  : "Drag apps and widgets into the dock, or widgets onto the desktop. Drag out to remove. Arrow keys reorder."}
-              </p>
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  dock.reset(scene.id);
-                  edit.say("Dock reset.");
-                }}
-                className="tray-btn flex h-9 items-center gap-1.5 rounded-[12px] px-3 text-[12.5px] font-semibold"
-              >
-                <ArrowCounterclockwise16Regular style={{ width: 15, height: 15 }} />
-                <span className="max-sm:sr-only">Reset</span>
-              </button>
-              <button type="button" onClick={() => edit.stop()} className="btn-primary h-9 rounded-[12px] px-4 text-[13px] font-semibold">
-                Done
-              </button>
-            </div>
-          </div>
+    <motion.div
+      ref={ref}
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby="tray-title"
+      data-lenis-prevent
+      style={{
+        left: side === "left" ? sideInset : 12,
+        right: side === "right" ? sideInset : 12,
+        bottom,
+        ["--tray-bottom" as string]: bottom,
+        pointerEvents: present ? undefined : "none",
+      }}
+      className="edit-tray fixed z-[60] mx-auto max-w-[1040px] origin-bottom overflow-y-auto overscroll-contain rounded-[16px] p-4 md:p-5"
+      initial={reduced ? false : TRAY_HIDDEN}
+      animate={TRAY_SHOWN}
+      exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { ...TRAY_HIDDEN, transition: { ...TRAY_SPRING, opacity: { duration: 0.12 } } }}
+      transition={{ ...TRAY_SPRING, opacity: { duration: 0.16 } }}
+    >
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h2 id="tray-title" tabIndex={-1} className="font-display text-[20px] font-medium leading-[24px] tracking-[-0.01em] text-[var(--tray-ink)] outline-none">
+            Build your dock
+          </h2>
+          <p className="mt-1 text-[13px] leading-[18px] text-[var(--tray-ink-2)]">
+            {touch
+              ? "Tap to add. Hold an item, then drag it where you want it. The minus removes."
+              : "Drag apps and widgets into the dock, or widgets onto the desktop. Drag to reorder, the minus removes, arrow keys move."}
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              dock.reset(scene.id);
+              edit.say("Dock reset.");
+            }}
+            className="tray-btn flex h-9 items-center gap-1.5 rounded-[12px] px-3 text-[12.5px] font-semibold"
+          >
+            <ArrowCounterclockwise16Regular style={{ width: 15, height: 15 }} />
+            <span className="max-sm:sr-only">Reset</span>
+          </button>
+          <button type="button" onClick={done} className="btn-primary h-9 rounded-[12px] px-4 text-[13px] font-semibold">
+            Done
+          </button>
+        </div>
+      </div>
 
-          <div className="mt-4 grid gap-5 md:grid-cols-[minmax(0,1fr)_300px] md:gap-6">
-            <div className="min-w-0">
-              <TrayLabel title="Apps" note={`${layout.items.filter((i) => i.k === "app").length} in the dock`} />
-              <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(70px,1fr))] gap-1.5">
-                {TRAY_APPS.map((id, i) => (
-                  <TrayTile key={id} item={{ k: "app", id }} inDock={has("app", id)} touch={touch} label={APP_LABELS[id]} index={i}>
-                    <AppIcon app={id} size={34} />
-                  </TrayTile>
-                ))}
-              </div>
-              <TrayLabel className="mt-5" title="Widgets" note="Up to 4 in the dock, any number on the desktop" />
-              <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(86px,1fr))] gap-1.5">
-                {TRAY_WIDGETS.map((id, i) => (
-                  <TrayTile key={id} item={{ k: "widget", id }} inDock={has("widget", id)} touch={touch} label={WIDGET_NAMES[id]} index={TRAY_APPS.length + i}>
-                    <span className="pointer-events-none">
-                      <WidgetTile id={id} size={38} still />
-                    </span>
-                  </TrayTile>
-                ))}
-              </div>
-            </div>
-            <div className="flex min-w-0 flex-col gap-4 md:border-l md:border-[var(--tray-line)] md:pl-6">
-              {controls}
-              <SetupCode />
-            </div>
+      <div className="mt-4 grid gap-5 md:grid-cols-[minmax(0,1fr)_300px] md:gap-6">
+        <div className="min-w-0">
+          <TrayLabel title="Apps" note={`${layout.items.filter((i) => i.k === "app").length} in the dock`} />
+          <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(70px,1fr))] gap-1.5">
+            {TRAY_APPS.map((id) => (
+              <TrayTile key={id} item={{ k: "app", id }} inDock={has("app", id)} touch={touch} label={APP_LABELS[id]}>
+                <AppIcon app={id} size={34} />
+              </TrayTile>
+            ))}
           </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          <TrayLabel className="mt-5" title="Widgets" note="Up to 4 in the dock, any number on the desktop" />
+          <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(86px,1fr))] gap-1.5">
+            {TRAY_WIDGETS.map((id) => (
+              <TrayTile key={id} item={{ k: "widget", id }} inDock={has("widget", id)} touch={touch} label={WIDGET_NAMES[id]}>
+                <span className="pointer-events-none">
+                  <WidgetTile id={id} size={38} still />
+                </span>
+              </TrayTile>
+            ))}
+          </div>
+        </div>
+        <div className="flex min-w-0 flex-col gap-4 md:border-l md:border-[var(--tray-line)] md:pl-6">
+          {controls}
+          <SetupCode />
+        </div>
+      </div>
+    </motion.div>
   );
 }

@@ -1,3 +1,5 @@
+import { PriceChip } from "@/components/PriceChip";
+import { AFTER_LAUNCH_TEXT, LAUNCH_PRICE_TEXT } from "@/lib/pricing";
 import Link from "next/link";
 import { FanLockup } from "@/components/brand/Fan";
 import { BuyButton, TrialButton } from "@/components/BuyButton";
@@ -13,7 +15,7 @@ const COLUMNS: { title: string; links: { href: string; label: string; external?:
     links: [
       { href: "/#scenes", label: "Scenes" },
       { href: "/#island", label: "Island" },
-      { href: "/#widgets", label: "Widgets" },
+      { href: "/widgets", label: "Widgets" },
       { href: "/#styles", label: "Glass styles" },
       { href: "/#pricing", label: "Pricing" },
     ],
@@ -53,12 +55,12 @@ export function SiteFooter({ className = "" }: { className?: string }) {
         <div className="flex flex-col gap-5 border-b border-[rgb(244_241_234/0.1)] pb-8 md:flex-row md:items-center md:justify-between md:pb-10">
           <div>
             <p className="font-display text-[28px] font-medium leading-[1.05] tracking-[-0.02em] text-[#F4F1EA] md:text-[40px]">Try it free for 7 days.</p>
-            <p className="mt-2 text-[15px] leading-[23px] text-[rgb(244_241_234/0.7)]">Every feature, no account. $6.99 once if you keep it.</p>
+            <p className="mt-2 text-[15px] leading-[23px] text-[rgb(244_241_234/0.7)]">Every feature, no account. {LAUNCH_PRICE_TEXT} once at launch if you keep it, {AFTER_LAUNCH_TEXT}.</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <TrialButton className="footer-btn-primary inline-flex h-11 items-center rounded-[12px] px-5 text-[14.5px] font-semibold">Download free trial</TrialButton>
             <BuyButton theme="dark" className="footer-btn-ghost inline-flex h-11 items-center gap-2 rounded-[12px] pl-5 pr-2 text-[14.5px] font-semibold">
-              Buy Kaleo Dock <span className="rounded-[8px] bg-[rgb(244_241_234/0.12)] px-2 py-1 text-[13px] tabular-nums">$6.99</span>
+              Buy Kaleo Dock <PriceChip className="bg-[rgb(244_241_234/0.12)]" />
             </BuyButton>
           </div>
         </div>

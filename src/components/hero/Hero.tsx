@@ -5,18 +5,42 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform }
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { GlassCanvas, useGlass } from "@/components/glass";
 import { engine } from "@/lib/glass/engine";
-import { GLASS_STYLES, wallpaperCss, type Scene } from "@/lib/scenes";
+import { heroDockLift } from "@/lib/heroFrame";
+import { whenIdle } from "@/lib/idle";
+import { GLASS_STYLES, landscapeSvgUrl, wallpaperCss, type Scene } from "@/lib/scenes";
 import { useScene } from "@/lib/state";
+import { useScenePick } from "@/lib/customWallpaper";
+import { HeroCustomWall } from "@/components/sections/wallpapers/HeroCustomWall";
 import { DesktopWidgets } from "@/components/playground/Layers";
 import { DOCK_SIZES, useSetup } from "@/lib/dockSetup";
-import { useEdit, zones } from "@/lib/editMode";
+import { useEditing, zones } from "@/lib/editMode";
 import { scrollToY } from "@/lib/smoothScroll";
 import { AccentWash, SceneCaps, sceneIntro } from "@/components/sections/ScenePicker";
+import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import { Island } from "./Island";
 import { DesktopIcons } from "./desktopApps";
-import { AppWindow, WindowContent } from "./windows";
 
-const DOCK_RESERVE = 80;
+/**
+ * The scroll stage (from md up, without reduced motion): the desktop is pinned
+ * for PIN svh of scrolling while it settles into a framed card at FRAME_SCALE,
+ * its corners easing in; then it scrolls away and the Scenes intro follows.
+ * The site dock rises with the frame's bottom edge so it stays inside it
+ * (heroDockLift), and the gutters around the frame glow with a pre-blurred copy
+ * of the wallpaper (HeroGlow). Only transform and opacity change while scrolling.
+ */
+const PIN = 50;
+const FRAME_SCALE = 0.94;
+/** The share of the pin the shrink takes; the rest holds the framed card. */
+const SHRINK_END = 0.6;
+const FRAME_RADIUS = 16;
+/** Scrolling past the pin, the dock settles back to the page's bottom edge over this many px. */
+const DOCK_HANDOFF = 160;
+
+/** The top nav's container (TopNav: max-w-[1240px], px max(16px, 2vw) from md up). */
+const NAV_MAX = 1240;
+const navLeftAt = (vw: number) => Math.max(16, vw * 0.02, (vw - NAV_MAX) / 2);
+/** Desktop icons never sit closer than this to the frame's edge. */
+const ICON_INSET = 24;
 
 function useViewport(): [number, number] {
   const size = useSyncExternalStore(
@@ -29,16 +53,6 @@ function useViewport(): [number, number] {
   );
   const [w, h] = size.split("x").map(Number);
   return [w, h];
-}
-
-function StickyNote({ className = "" }: { className?: string }) {
-  return (
-    <div className={`sticky-note intro-rise pointer-events-none absolute w-[212px] -rotate-2 select-none p-4 pb-5 ${className}`}>
-      <p className="text-[14px] font-medium leading-[20px] text-[#3A3112]">
-        One payment, Windows 10 and 11, 14-day refund, close it and your taskbar is back.
-      </p>
-    </div>
-  );
 }
 
 function GlassTray({ className = "", vertical = false }: { className?: string; vertical?: boolean }) {
@@ -85,12 +99,106 @@ function GlassTray({ className = "", vertical = false }: { className?: string; v
   );
 }
 
+/* ---------- The glow in the gutters around the framed desktop ---------- */
+
+/**
+ * Pre-blurred, tiny copies of wallpapers (64 x 40, blurred once on a canvas in
+ * idle time), stretched over the gutters. A static image: nothing blurs live.
+ */
+const glowCache = new Map<string, string>();
+const glowListeners = new Set<() => void>();
+const glowPending = new Set<string>();
+
+function makeGlow(src: string) {
+  if (glowCache.has(src) || glowPending.has(src)) return;
+  glowPending.add(src);
+  const img = new Image();
+  img.decoding = "async";
+  img.src = src;
+  img
+    .decode()
+    .then(() => {
+      whenIdle(() => {
+        const c = document.createElement("canvas");
+        c.width = 64;
+        c.height = 40;
+        const ctx = c.getContext("2d");
+        if (!ctx) return;
+        // Cover, like the desktop, with a little overscan so the blur has no dark rim.
+        const k = Math.max(76 / img.naturalWidth, 52 / img.naturalHeight);
+        const w = img.naturalWidth * k;
+        const h = img.naturalHeight * k;
+        if ("filter" in ctx) ctx.filter = "blur(2.5px) saturate(1.15)";
+        ctx.drawImage(img, (64 - w) / 2, (40 - h) / 2, w, h);
+        glowCache.set(src, c.toDataURL("image/png"));
+        glowListeners.forEach((fn) => fn());
+      }, -2);
+    })
+    .catch(() => {})
+    .finally(() => glowPending.delete(src));
+}
+
+function useGlowImage(src: string | null): string | null {
+  const url = useSyncExternalStore(
+    (cb) => {
+      glowListeners.add(cb);
+      return () => glowListeners.delete(cb);
+    },
+    () => (src ? (glowCache.get(src) ?? null) : null),
+    () => null,
+  );
+  useEffect(() => {
+    if (src) makeGlow(src);
+  }, [src]);
+  return url;
+}
+
+function glowSource(scene: Scene, pickThumb: string | null): { key: string; src: string | null; fallback: string } {
+  const [top, bottom] = scene.wall;
+  const fallback = `linear-gradient(180deg, ${top}, ${bottom})`;
+  if (pickThumb) return { key: pickThumb, src: pickThumb, fallback };
+  // Gradient wallpapers are soft already: the glow is the wallpaper itself.
+  if (scene.kind !== "landscape") return { key: scene.id, src: null, fallback: wallpaperCss(scene) };
+  return { key: scene.id, src: landscapeSvgUrl(scene), fallback };
+}
+
+function HeroGlow() {
+  const { scene, reduced } = useScene();
+  const pick = useScenePick(scene.id);
+  const { key, src, fallback } = glowSource(scene, pick?.ready ? pick.thumb : null);
+  const img = useGlowImage(src);
+  const bg = img ? `url("${img}") center / cover no-repeat` : fallback;
+  return (
+    <div className="hero-glow pointer-events-none absolute inset-x-0 top-0 h-full" aria-hidden>
+      <AnimatePresence initial={false}>
+        <motion.div
+          key={`${key}:${img ? 1 : 0}`}
+          className="absolute inset-0"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: reduced ? 0 : 0.6, ease: [0.2, 0.8, 0.2, 1] }}
+        >
+          <div className="hero-glow-main absolute inset-0" style={{ background: bg }} />
+          {/* Below the pinned stage: the wallpaper's bottom edge, mirrored and fading
+              into the page, so the frame never ends on a hard line as it scrolls away. */}
+          <div className="hero-glow-tail absolute inset-x-0 top-full overflow-hidden">
+            <div className="absolute inset-x-0 top-0 h-[100svh] -scale-y-100" style={{ background: bg }} />
+          </div>
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/* ---------- The hero ---------- */
+
 export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
-  const { scene, reduced, demo } = useScene();
-  const { editing } = useEdit();
+  const { scene, reduced } = useScene();
+  const editing = useEditing();
   const setup = useSetup();
-  const wrap = useRef<HTMLDivElement>(null);
-  const constraintsRef = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const intro = useRef<HTMLDivElement>(null);
   // The desktop remounts when the layout switches between phone and desktop,
   // so hand the live element to the renderer every time.
   const setDesk = useCallback((el: HTMLDivElement | null) => {
@@ -108,19 +216,13 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
 
   const [collapsed, setCollapsed] = useState(false);
   const [cardH, setCardH] = useState(330);
-  const [z, setZ] = useState<Record<string, number>>({});
-  const zTop = useRef(10);
 
-  const { scrollYProgress } = useScroll({ target: wrap, offset: ["start start", "end end"] });
-  // Room under the shrunk desktop: heading, subtext, Kai standing on the cards, the cards.
-  const target = Math.min(0.56, Math.max(0.38, (vh - DOCK_RESERVE - 364) / vh));
-  const topGap = Math.max(20, vh * 0.035);
-  const scale = useTransform(scrollYProgress, [0, 0.7], [1, target]);
-  const y = useTransform(scrollYProgress, [0, 0.7], [0, topGap]);
-  const radius = useTransform(scrollYProgress, [0, 0.3], [0, 16 / target]);
-  const introTop = topGap + target * vh + Math.max(18, vh * 0.03);
-  const introOpacity = useTransform(scrollYProgress, [0.4, 0.75], [0, 1]);
-  const introY = useTransform(scrollYProgress, [0.4, 0.85], [40, 0]);
+  const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
+  const { scrollY } = useScroll();
+  const scale = useTransform(scrollYProgress, [0, SHRINK_END], [1, FRAME_SCALE], { ease: easeInOut });
+  // The corners ease in as the desktop settles, ending at FRAME_RADIUS on screen.
+  const radius = useTransform(scrollYProgress, [0.05, SHRINK_END], [0, FRAME_RADIUS / FRAME_SCALE], { ease: easeIn });
+  const { scrollYProgress: introProgress } = useScroll({ target: intro, offset: ["start end", "start 0.3"] });
 
   const collapsedNow = useRef(false);
   useMotionValueEvent(scrollYProgress, "change", (v) => {
@@ -131,16 +233,37 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
     setCollapsed(next);
   });
 
+  // Keep the site dock inside the frame: it rises by the frame's bottom gutter,
+  // and once the stage unpins it settles back to the page's bottom edge.
+  const pinPx = (PIN / 100) * vh;
+  // Worked out from scrollY itself (the same curve as `scale`), so it never reads a value a frame old.
+  const liftDock = useCallback(() => {
+    if (!stage) return heroDockLift.set(0);
+    const y = scrollY.get();
+    const s = 1 - (1 - FRAME_SCALE) * easeInOut(Math.min(1, Math.max(0, y / pinPx / SHRINK_END)));
+    const over = Math.max(0, y - pinPx);
+    heroDockLift.set(Math.round(((1 - s) * vh) / 2 * Math.max(0, 1 - over / DOCK_HANDOFF) * 10) / 10);
+  }, [stage, scrollY, pinPx, vh]);
+  useMotionValueEvent(scrollY, "change", liftDock);
+  useEffect(() => {
+    liftDock();
+    return () => heroDockLift.set(0);
+  }, [liftDock]);
+
   // "Scrolled" means the top 9px of the page are out of view. An observer on a
   // tiny marker tells us without a scroll listener or any layout reads.
   const topMark = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = topMark.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => onScrolled(!e.isIntersecting));
+    // Both layouts render the marker; re-observe when the layout switches, so a
+    // removed marker is never read as "scrolled".
+    const io = new IntersectionObserver(([e]) => {
+      if (e.target.isConnected) onScrolled(!e.isIntersecting);
+    });
     io.observe(el);
     return () => io.disconnect();
-  }, [onScrolled]);
+  }, [onScrolled, stage]);
 
   const cardBottom = 14 + cardH;
   const expanded = !collapsed && !editing;
@@ -149,24 +272,30 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   const workLeft = side === "left" ? sideInset : 0;
   const avoid = expanded ? { x0: (vw - cardW) / 2 - workLeft - 16, x1: (vw + cardW) / 2 - workLeft + 16, bottom: cardBottom + 16 } : null;
 
+  // Desktop icons on the nav's grid: their column starts at the nav's left edge
+  // (or ICON_INSET in from the frame, where the nav runs closer to the edge than
+  // that), at rest and while the desktop is scaled.
+  const navLeft = navLeftAt(vw);
+  const iconAt = (s: number) => Math.max(navLeft, ((1 - s) * vw) / 2 + ICON_INSET);
+  const iconLeft = Math.max(12, iconAt(1) - workLeft);
+  // Inside the scaled desktop, shift the column so it lands on the same screen x.
+  const iconX = useTransform(scale, (s) => (stage ? (iconAt(s) - vw / 2) / s + vw / 2 - workLeft - iconLeft : 0));
+
   const desktop = (
     <motion.div
       ref={setDesk}
       className="desktop absolute inset-0 overflow-hidden"
-      style={stage ? { scale, y, borderRadius: radius, transformOrigin: "50% 0%" } : { borderRadius: 0 }}
+      style={stage ? { scale, borderRadius: radius, transformOrigin: "50% 50%" } : { borderRadius: 0 }}
     >
       <div className="absolute inset-0 transition-opacity duration-500" style={{ background: wallpaperCss(scene) }} aria-hidden />
+      {/* The wallpaper picked for this Scene; subscribes on its own, so Hero never re-renders for a pick. */}
+      <HeroCustomWall />
       <GlassCanvas layer="desktop" className="absolute inset-0 h-full w-full" />
 
-
-      <div className="pointer-events-none absolute inset-x-0 top-3.5 z-20 flex justify-center">
+      {/* The Island sits below the top nav (from md up), never merged into it. */}
+      <div className="pointer-events-none absolute inset-x-0 top-3.5 z-20 flex justify-center md:top-[80px]">
         <div className="pointer-events-auto">
-          <Island
-            expanded={expanded}
-            deskWidth={vw}
-            onHeight={setCardH}
-            onPillClick={() => scrollToY(0)}
-          />
+          <Island expanded={expanded} deskWidth={vw} onHeight={setCardH} onPillClick={() => scrollToY(0)} />
         </div>
       </div>
 
@@ -176,28 +305,20 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
         className="absolute inset-y-0 transition-[left,right] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
         style={{ left: side === "left" ? sideInset : 0, right: side === "right" ? sideInset : 0 }}
       >
-        <div ref={constraintsRef} className="pointer-events-none absolute inset-x-3 top-3 md:inset-x-6" style={{ bottom: DOCK_RESERVE + 8 }} />
         {!editing && (
           <>
-            <GlassTray className="right-6 top-5 z-10 hidden xl:flex" />
-            <GlassTray vertical className="right-4 top-5 z-10 hidden lg:max-xl:flex" />
+            <GlassTray className="right-6 top-[84px] z-10 hidden xl:flex" />
+            <GlassTray vertical className="right-4 top-[84px] z-10 hidden lg:max-xl:flex" />
           </>
         )}
-        {scene.desktopIcons && <DesktopIcons className="absolute left-3 top-3 z-[6] hidden md:flex" />}
-        {/* With a side dock the note would reach the Island card on most screens. */}
-        <StickyNote className={`${scene.desktopIcons ? "left-[108px]" : "left-8"} top-10 z-10 hidden ${side ? "min-[1720px]:block" : "xl:block"}`} />
-        {!editing && <StickyNote className="bottom-[92px] right-3 z-30 w-[150px] p-2.5 md:bottom-[92px] md:right-5 md:w-[176px] md:p-3 xl:hidden [&_p]:text-[11.5px] [&_p]:leading-[15px] md:[&_p]:text-[12.5px] md:[&_p]:leading-[17px]" />}
-
-        <Windows
-          scene={scene}
-          hidden={editing}
-          narrow={narrow}
-          draggable={!demo && !editing}
-          cardBottom={cardBottom}
-          z={z}
-          onFocus={(id) => setZ((m) => ({ ...m, [id]: ++zTop.current }))}
-          constraints={constraintsRef}
-        />
+        {scene.desktopIcons && (
+          <motion.div className="absolute top-[80px] z-[6] hidden md:block" style={{ left: iconLeft, x: iconX }}>
+            <DesktopIcons />
+          </motion.div>
+        )}
+        {/* The hero is wallpaper, the Island, desktop icons and the dock: no app
+            windows at any scroll position. Real windows live in the tour and the
+            Real desktop showcase. */}
         <DesktopWidgets avoid={avoid} />
       </div>
     </motion.div>
@@ -206,73 +327,38 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   if (!stage) {
     return (
       <section id="top" className="relative h-[100svh] min-h-[640px] overflow-hidden" aria-label="Kaleo Dock desktop">
+        <div ref={topMark} className="pointer-events-none absolute left-0 top-0 h-[9px] w-px" aria-hidden />
         {desktop}
       </section>
     );
   }
 
   return (
-    <section id="top" ref={wrap} className="relative" style={{ height: "200svh" }} aria-label="Kaleo Dock desktop">
-      <div ref={topMark} className="pointer-events-none absolute left-0 top-0 h-[9px] w-px" aria-hidden />
-      <div id="scenes" className="absolute left-0" style={{ top: "100svh" }} aria-hidden />
-      <div className="sticky top-0 h-[100svh] overflow-hidden">
-        {desktop}
-        <motion.div
-          className="absolute inset-x-0 px-[max(24px,4vw)]"
-          style={{ top: introTop, bottom: DOCK_RESERVE + 8, opacity: introOpacity, y: introY }}
-        >
-          <AccentWash className="-inset-x-[max(24px,4vw)] -bottom-24 -top-8" />
-          <div className="relative flex h-full flex-col">
-            {/* Same header rhythm as every section: heading, 12px, subtext under it. */}
-            <div>
-              <h2 className="font-display text-[clamp(30px,2.8vw,48px)] font-medium leading-[1.04] tracking-[-0.02em] text-[var(--page-ink)]">{sceneIntro.title}</h2>
-              <p className="mt-3 max-w-[56ch] text-[15px] leading-[23px] text-[var(--page-ink-2)]">{sceneIntro.body}</p>
-            </div>
-            <SceneCaps className="mt-[clamp(0px,1vh,12px)] flex min-h-0 flex-1 flex-col" gridClass="grid min-h-0 flex-1 grid-cols-7 gap-3 pb-1" progress={scrollYProgress} />
+    <>
+      <section id="top" className="hero-stage relative" aria-label="Kaleo Dock desktop">
+        <div ref={topMark} className="pointer-events-none absolute left-0 top-0 h-[9px] w-px" aria-hidden />
+        <div ref={track} className="relative" style={{ height: `${100 + PIN}svh` }}>
+          <div className="sticky top-0 h-[100svh]">
+            <HeroGlow />
+            {desktop}
           </div>
-        </motion.div>
-      </div>
-    </section>
+        </div>
+      </section>
+      {/* The Scenes intro follows the framed desktop: switch a Scene here and the frame above changes with it. */}
+      <section id="scenes" ref={intro} className={`relative ${SECTION}`} aria-labelledby="scenes-title">
+        <AccentWash className="[mask-image:linear-gradient(#000_60%,transparent)]" />
+        <div className="relative">
+          <SectionHeader id="scenes-title" title={sceneIntro.title} sub={sceneIntro.body} />
+          <SceneCaps progress={introProgress} gridClass="grid grid-cols-4 gap-3 lg:grid-cols-7 [&>*]:h-[104px]" />
+        </div>
+      </section>
+    </>
   );
 }
 
-function Windows({
-  scene,
-  hidden,
-  narrow,
-  draggable,
-  cardBottom,
-  z,
-  onFocus,
-  constraints,
-}: {
-  scene: Scene;
-  /** Edit mode clears the desktop so widgets have room. */
-  hidden: boolean;
-  narrow: boolean;
-  draggable: boolean;
-  cardBottom: number;
-  z: Record<string, number>;
-  onFocus: (id: string) => void;
-  constraints: React.RefObject<HTMLDivElement | null>;
-}) {
-  const list = hidden ? [] : narrow ? scene.windows.slice(0, 1) : scene.windows;
-  return (
-    <AnimatePresence>
-      {list.map((w) => {
-        const top = narrow ? `${cardBottom + 16}px` : `max(${w.y}, ${cardBottom + 22}px)`;
-        const spec = narrow
-          ? { ...w, side: "left" as const, x: "12px", y: top, w: "calc(100% - 24px)", h: `max(220px, calc(100svh - ${cardBottom + 16}px - ${DOCK_RESERVE + 14}px))` }
-          : w.behindDock
-            ? // Runs on below the dock, so the dock's glass bends the window too.
-              { ...w, y: top, h: `calc(100svh - ${top} + 24px)` }
-            : { ...w, y: top, h: `min(${w.h}, calc(100svh - ${top} - ${DOCK_RESERVE + 18}px))` };
-        return (
-          <AppWindow key={`${scene.id}-${w.id}`} spec={spec} z={z[w.id] ?? 5} onFocus={() => onFocus(w.id)} constraints={constraints} draggable={draggable && !narrow}>
-            <WindowContent id={w.id} />
-          </AppWindow>
-        );
-      })}
-    </AnimatePresence>
-  );
+function easeInOut(t: number) {
+  return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+}
+function easeIn(t: number) {
+  return t * t;
 }

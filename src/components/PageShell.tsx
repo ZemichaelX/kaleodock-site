@@ -1,8 +1,6 @@
-import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { FanLockup } from "@/components/brand/Fan";
 import { SiteFooter } from "@/components/SiteFooter";
-import { BuyButton } from "@/components/BuyButton";
+import { TopNav } from "@/components/TopNav";
 import { LegalToc } from "@/components/LegalToc";
 import { SCENE_BY_ID } from "@/lib/scenes";
 
@@ -25,37 +23,10 @@ const vars = {
 export function PageShell({ children }: { children: ReactNode }) {
   return (
     <div className="experience flex min-h-screen flex-col bg-[var(--page)] text-[var(--page-ink)]" data-ink="dark" data-page-tone="light" style={vars}>
-      <header className="px-4 pt-6 md:px-[max(24px,4vw)]">
-        <Link href="/" aria-label="Kaleo Dock home" className="inline-flex rounded-[12px] py-1 pr-3">
-          <FanLockup fontSize={23} tone="light" intro />
-        </Link>
-      </header>
-      <main className="flex-1 px-4 pb-28 pt-10 md:px-[max(24px,4vw)] md:pt-14">{children}</main>
-      <SiteFooter className="px-3 pb-28 pt-10 md:px-[max(24px,4vw)] md:pt-16" />
-      <PageDock />
+      <TopNav />
+      <main className="flex-1 px-4 pb-20 pt-[104px] md:px-[max(24px,4vw)] md:pt-[120px]">{children}</main>
+      <SiteFooter className="px-3 pb-12 pt-10 md:px-[max(24px,4vw)] md:pt-16" />
     </div>
-  );
-}
-
-/** The site's links in a dock at the bottom, as on the home page. */
-function PageDock() {
-  return (
-    <nav aria-label="Site" className="pointer-events-none fixed inset-x-0 bottom-3 z-50 flex justify-center px-3">
-      <div className="kdock pointer-events-auto relative flex h-14 max-w-full items-center gap-1 overflow-x-auto rounded-[16px] px-2">
-        {[
-          { href: "/#scenes", label: "Scenes" },
-          { href: "/#widgets", label: "Widgets" },
-          { href: "/#pricing", label: "Pricing" },
-          { href: "/#faq", label: "FAQ" },
-        ].map((l) => (
-          <Link key={l.href} href={l.href} className="shrink-0 rounded-[8px] px-2.5 py-2 text-[13px] font-semibold text-[var(--ink)] hover:bg-[var(--chip)]">
-            {l.label}
-          </Link>
-        ))}
-        <span className="mx-1 h-6 w-px shrink-0 bg-[var(--ink-4)]" aria-hidden />
-        <BuyButton className="btn-primary inline-flex h-10 shrink-0 items-center rounded-[12px] px-3.5 text-[13px] font-semibold">Buy $6.99</BuyButton>
-      </div>
-    </nav>
   );
 }
 

@@ -1,7 +1,8 @@
 "use client";
 
+import { PriceChip } from "@/components/PriceChip";
 import { AnimatePresence, motion } from "framer-motion";
-import { CalendarLtr16Regular, WeatherMoon24Filled, Branch16Regular } from "@fluentui/react-icons";
+import { WeatherMoon24Filled, Branch16Regular } from "@fluentui/react-icons";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useGlass } from "@/components/glass";
 import { BuyButton, TrialButton } from "@/components/BuyButton";
@@ -9,10 +10,10 @@ import { FanMark } from "@/components/brand/Fan";
 import { engine } from "@/lib/glass/engine";
 import { fmtHms, fps, stream } from "@/lib/live";
 import { SCENES, type SceneId } from "@/lib/scenes";
-import { useNow, useScene, useTick } from "@/lib/state";
+import { useScene, useTick } from "@/lib/state";
 import { SCENE_COUNT_WORD } from "@/lib/scenes";
 import { useCpu, useExport } from "./apps2";
-import { AlbumArt, Ring, Waveform, nextEvent, useMusic, usePomodoro } from "./widgets";
+import { AlbumArt, Ring, Waveform, useMusic, usePomodoro } from "./widgets";
 
 const spring = { type: "spring" as const, stiffness: 230, damping: 28, mass: 0.9 };
 
@@ -20,13 +21,23 @@ function Sep() {
   return <span className="h-3.5 w-px shrink-0 bg-[var(--ink-4)]" aria-hidden />;
 }
 
-const STRONG = "font-semibold text-[var(--ink)] tabular-nums";
-const SOFT = "text-[var(--ink-2)] tabular-nums";
+const STRONG = "shrink-0 font-semibold text-[var(--ink)] tabular-nums";
+const SOFT = "shrink-0 text-[var(--ink-2)] tabular-nums";
+/** Text that gives way first when the pill is short of room: an ellipsis, never a clip. */
+const FIT = "min-w-0 truncate";
+const SOFT_FIT = "min-w-0 truncate text-[var(--ink-2)] tabular-nums";
+
+/**
+ * Every Island moment is one row that may shrink to its container: icons and
+ * art keep their own fixed slots, and names truncate with an ellipsis. The row
+ * is never wider than the pill it sits in, so nothing slides under the edge.
+ */
+const ROW = "flex min-w-0 max-w-full items-center gap-2.5 whitespace-nowrap";
 
 function IslandFocus({ compact }: { compact: boolean }) {
   const p = usePomodoro();
   return (
-    <span className="flex items-center gap-2.5 whitespace-nowrap">
+    <span className={ROW}>
       <Ring progress={p.progress} size={20} stroke={2.6} />
       <span className={STRONG}>
         {p.running ? "Focus" : "Paused"} {p.label}
@@ -34,28 +45,18 @@ function IslandFocus({ compact }: { compact: boolean }) {
       {!compact && (
         <>
           <Sep />
-          <span className={SOFT}>Notifications held</span>
+          <span className={SOFT_FIT}>Notifications held</span>
         </>
       )}
     </span>
   );
 }
 
-/** Your desktop: the next thing on today's (sample) calendar. */
-function IslandNext({ compact }: { compact: boolean }) {
-  const now = useNow();
-  const e = now ? nextEvent(now) : null;
+/** The album art's own slot: 22px, never shrinks, 8px from the title. */
+export function IslandArt({ track }: { track: number }) {
   return (
-    <span className="flex items-center gap-2.5 whitespace-nowrap">
-      <CalendarLtr16Regular style={{ width: 16, height: 16, color: "var(--accent)" }} />
-      <span className={STRONG}>{e?.title ?? "Standup"}</span>
-      <span className={SOFT}>{e?.when ?? ""}</span>
-      {!compact && e?.place && (
-        <>
-          <Sep />
-          <span className={SOFT}>{e.place}</span>
-        </>
-      )}
+    <span className="mr-2 grid h-[22px] w-[22px] shrink-0 place-items-center" aria-hidden>
+      <AlbumArt track={track} size={22} radius={8} />
     </span>
   );
 }
@@ -63,11 +64,13 @@ function IslandNext({ compact }: { compact: boolean }) {
 function IslandMusic({ compact }: { compact: boolean }) {
   const m = useMusic();
   return (
-    <span className="flex items-center gap-2.5 whitespace-nowrap">
-      <AlbumArt track={m.index} size={22} radius={8} />
-      <span className={STRONG}>{m.track.title}</span>
-      {!compact && <span className={SOFT}>{m.track.artist}</span>}
-      <Waveform bars={9} height={14} playing={m.playing} />
+    <span className="flex min-w-0 max-w-full items-center whitespace-nowrap">
+      <IslandArt track={m.index} />
+      <span className="flex min-w-0 items-center gap-2.5">
+        <span className={`font-semibold text-[var(--ink)] ${FIT}`}>{m.track.title}</span>
+        {!compact && <span className={`text-[var(--ink-2)] ${FIT} shrink-[3]`}>{m.track.artist}</span>}
+        <Waveform bars={9} height={14} playing={m.playing} className="shrink-0" />
+      </span>
     </span>
   );
 }
@@ -76,9 +79,9 @@ function IslandMusic({ compact }: { compact: boolean }) {
 function IslandCode({ compact }: { compact: boolean }) {
   const cpu = useCpu();
   return (
-    <span className="flex items-center gap-2.5 whitespace-nowrap">
-      <Branch16Regular style={{ width: 16, height: 16, color: "var(--accent)" }} />
-      <span className={STRONG}>feat/island-moments</span>
+    <span className={ROW}>
+      <Branch16Regular className="shrink-0" style={{ width: 16, height: 16, color: "var(--accent)" }} />
+      <span className={`font-semibold text-[var(--ink)] ${FIT}`}>feat/island-moments</span>
       {!compact && <span className={SOFT}>↑2</span>}
       <Sep />
       <span className={SOFT}>CPU {cpu}%</span>
@@ -90,9 +93,9 @@ function IslandCode({ compact }: { compact: boolean }) {
 function IslandCreate({ compact }: { compact: boolean }) {
   const p = useExport();
   return (
-    <span className="flex items-center gap-2.5 whitespace-nowrap">
+    <span className={ROW}>
       <Ring progress={p} size={20} stroke={2.6} />
-      <span className={STRONG}>{p >= 1 ? "Exported 24 assets" : `Exporting 24 assets`}</span>
+      <span className={`font-semibold text-[var(--ink)] tabular-nums ${FIT}`}>{p >= 1 ? "Exported 24 assets" : `Exporting 24 assets`}</span>
       {!compact && p < 1 && <span className={SOFT}>{Math.round(p * 100)}%</span>}
     </span>
   );
@@ -101,11 +104,10 @@ function IslandCreate({ compact }: { compact: boolean }) {
 /** The scene's live moment, as the Island shows it. */
 export function IslandLive({ scene, compact = false }: { scene: SceneId; compact?: boolean }) {
   const tick = useTick();
-  const strong = "font-semibold text-[var(--ink)] tabular-nums";
-  const soft = "text-[var(--ink-2)] tabular-nums";
   switch (scene) {
     case "desktop":
-      return <IslandNext compact={compact} />;
+      // The default desk is alive: a song playing, with its waveform and progress.
+      return <IslandMusic compact={compact} />;
     case "focus":
       return <IslandFocus compact={compact} />;
     case "chill":
@@ -113,16 +115,16 @@ export function IslandLive({ scene, compact = false }: { scene: SceneId; compact
     case "game": {
       const f = fps(tick);
       return (
-        <span className="flex items-center gap-2.5 whitespace-nowrap">
-          <span className={strong}>
+        <span className={ROW}>
+          <span className={STRONG}>
             {f.fps} <span className="text-[var(--ink-2)] font-medium">FPS</span>
           </span>
           <Sep />
-          <span className={soft}>1% low {f.low}</span>
+          <span className={SOFT_FIT}>1% low {f.low}</span>
           {!compact && (
             <>
               <Sep />
-              <span className={soft}>GPU {f.gpu}°</span>
+              <span className={SOFT_FIT}>GPU {f.gpu}°</span>
             </>
           )}
         </span>
@@ -131,16 +133,16 @@ export function IslandLive({ scene, compact = false }: { scene: SceneId; compact
     case "stream": {
       const s = stream(tick);
       return (
-        <span className="flex items-center gap-2.5 whitespace-nowrap">
-          <span className="flex items-center gap-1.5 rounded-[8px] bg-[#E5484D] px-2 py-[2px] text-[11px] font-bold tracking-[0.06em] text-[#FFF5F3]">
+        <span className={ROW}>
+          <span className="flex shrink-0 items-center gap-1.5 rounded-[8px] bg-[#E5484D] px-2 py-[2px] text-[11px] font-bold tracking-[0.06em] text-[#FFF5F3]">
             <span className="live-dot h-1.5 w-1.5 rounded-full bg-[#FFF5F3]" />
             LIVE
           </span>
-          <span className={strong}>{fmtHms(s.live)}</span>
+          <span className={STRONG}>{fmtHms(s.live)}</span>
           {!compact && (
             <>
               <Sep />
-              <span className={soft}>{s.viewers.toLocaleString("en-US")} watching</span>
+              <span className={SOFT_FIT}>{s.viewers.toLocaleString("en-US")} watching</span>
             </>
           )}
         </span>
@@ -152,9 +154,9 @@ export function IslandLive({ scene, compact = false }: { scene: SceneId; compact
       return <IslandCreate compact={compact} />;
     case "night":
       return (
-        <span className="flex items-center gap-2 whitespace-nowrap">
-          <WeatherMoon24Filled primaryFill="var(--accent)" style={{ width: 18, height: 18 }} />
-          <span className={strong}>Quiet until 07:00</span>
+        <span className={`${ROW} !gap-2`}>
+          <WeatherMoon24Filled className="shrink-0" primaryFill="var(--accent)" style={{ width: 18, height: 18 }} />
+          <span className={`font-semibold text-[var(--ink)] tabular-nums ${FIT}`}>Quiet until 07:00</span>
         </span>
       );
   }
@@ -169,6 +171,23 @@ function Keycap({ children, active, onClick, title }: { children: React.ReactNod
     <button type="button" onClick={onClick} title={title} aria-label={title} aria-pressed={active} className={`${cls} cursor-pointer`}>
       {children}
     </button>
+  );
+}
+
+/** The plain facts that used to live on the sticky note, as one quiet row under the CTAs. */
+const TRUST = ["One payment", "Windows 10 and 11", "14-day refund", "Close it and your taskbar is back"];
+
+function TrustRow() {
+  return (
+    // Phones: a two-column list. From md: one line with thin rules between.
+    <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[12.5px] leading-[16px] text-[var(--ink-2)] md:mt-3 md:flex md:flex-wrap md:items-center md:gap-x-0 min-[100rem]:mt-5 min-[100rem]:text-[13.5px]" aria-label="In short">
+      {TRUST.map((t, i) => (
+        <li key={t} className="flex items-center">
+          {i > 0 && <span className="mx-2.5 hidden h-3 w-px bg-[var(--ink-4)] md:inline-block" aria-hidden />}
+          {t}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -193,7 +212,7 @@ export function SceneKeys({ className = "" }: { className?: string }) {
           <span aria-hidden>+</span>
         </>
       )}
-      {demo && <span className="mr-0.5">Scenes</span>}
+      {demo && <span className="mr-0.5 max-[400px]:sr-only">Scenes</span>}
       {SCENES.map((s) => (
         <Keycap key={s.id} active={s.id === scene.id} onClick={() => setScene(s.id)} title={`${s.name} scene (Alt + ${s.key})`}>
           {s.key}
@@ -274,6 +293,7 @@ export function Island({
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span
             key={scene.id}
+            className="flex min-w-0 max-w-full justify-center"
             initial={{ opacity: 0, y: 8, filter: "blur(3px)" }}
             animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             exit={{ opacity: 0, y: -8, filter: "blur(3px)" }}
@@ -305,6 +325,7 @@ export function Island({
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.span
                   key={scene.id}
+                  className="flex min-w-0 max-w-full"
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
@@ -320,7 +341,7 @@ export function Island({
             Windows finally feels like yours.
           </h1>
           <p className="mt-3 max-w-[34em] text-[15px] leading-[22px] text-[var(--ink-2)] md:mt-2 md:text-[16px] md:leading-[24px] min-[100rem]:mt-4 min-[100rem]:text-[17px] min-[100rem]:leading-[26px]">
-            Kaleo Dock swaps the taskbar for a dock, a live Island and {SCENE_COUNT_WORD} Scenes. One key changes the whole desk.
+            Kaleo Dock swaps the taskbar for a dock, a live Island and {SCENE_COUNT_WORD} Scenes. Quick settings, a timer, notes and clipboard history sit one click away.
           </p>
 
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 md:mt-3.5 min-[100rem]:mt-6">
@@ -330,7 +351,7 @@ export function Island({
                 className="btn-primary inline-flex h-11 items-center md:h-10 min-[100rem]:h-11 gap-2.5 rounded-[12px] pl-5 pr-2 text-[14.5px] font-semibold"
               >
                 Buy Kaleo Dock
-                <span className="rounded-[8px] bg-[var(--accent-ink)]/15 px-2 py-1 text-[13px] tabular-nums">$6.99</span>
+                <PriceChip className="bg-[var(--accent-ink)]/15" />
               </BuyButton>
               <TrialButton className="btn-ghost inline-flex h-11 items-center md:h-10 min-[100rem]:h-11 rounded-[12px] px-4 text-[14.5px] font-semibold">
                 Download free trial
@@ -341,6 +362,7 @@ export function Island({
             </div>
             <SceneKeys className={demo ? "" : "md:ml-auto"} />
           </div>
+          <TrustRow />
         </div>
       </motion.div>
     </motion.div>

@@ -32,8 +32,8 @@
 html {
   background: #ece8de;
   scroll-behavior: smooth;
-  /* Anchor jumps and focus scrolling stay clear of the pinned dock. */
-  scroll-padding-top: 24px;
+  /* Anchor jumps and focus scrolling stay clear of the top nav and the pinned dock. */
+  scroll-padding-top: 84px;
   scroll-padding-bottom: 96px;
   -webkit-tap-highlight-color: transparent;
 }
@@ -393,6 +393,34 @@ button.keycap:hover:not(.is-active) {
 }
 .wave.is-paused .wave-bar {
   animation-play-state: paused;
+}
+/*
+ * Off-screen sections (Experience marks them) pause the CSS loops inside.
+ * The loops are named rather than matched with *, so toggling data-off
+ * restyles only these elements and not every node in the section (a
+ * universal match made each toggle restyle whole sections, a long frame
+ * when the Control Center scrolled in). A new infinite animation joins the
+ * list, or carries data-loop.
+ */
+section[data-off]
+  :is(
+    .meter-fill,
+    .wave-bar,
+    .live-dot,
+    .clock-colon,
+    .battery-fill,
+    .install-bar,
+    .wiggle,
+    .caret,
+    .wp-tide-sun,
+    .wp-tide-wave,
+    .wp-aurora-band-0,
+    .wp-aurora-band-1,
+    .wp-night-sky,
+    [data-loop]
+  ),
+section[data-off] .skeleton::after {
+  animation-play-state: paused !important;
 }
 @keyframes wave {
   from {
@@ -951,10 +979,14 @@ button.keycap:hover:not(.is-active) {
       rotate: 1.4deg;
     }
   }
-  html[data-dragging],
-  html[data-dragging] * {
-    user-select: none;
-    -webkit-user-select: none;
+  /* Round 8: the flag sits on the dock and the tray, not on <html>. Toggling
+     "html[data-dragging] *" restyled all ~4000 elements of the page as a drag
+     started and ended (a long task at 4x CPU). Text selection during a mouse
+     drag is prevented in beginDrag instead. */
+  .kdock[data-dragging],
+  .kdock[data-dragging] *,
+  .edit-tray[data-dragging],
+  .edit-tray[data-dragging] * {
     cursor: grabbing;
   }
 
@@ -1155,7 +1187,6 @@ html.lenis {
     box-shadow:
       inset 0 0 0 1px rgb(255 253 248 / 0.22),
       0 1px 0 rgb(0 0 0 / 0.12);
-    transition: box-shadow 0.25s ease;
   }
   .scene-cap.is-active {
     box-shadow:
@@ -1174,52 +1205,6 @@ html.lenis {
     -webkit-backdrop-filter: blur(12px) saturate(1.4);
     backdrop-filter: blur(12px) saturate(1.4);
     box-shadow: inset 0 0 0 1px rgb(255 253 248 / 0.3);
-  }
-}
-
-@layer components {
-  .island-row:hover:not(.is-on) {
-    background: color-mix(in srgb, var(--page-ink) 4%, transparent);
-  }
-  .island-row.is-on {
-    background: color-mix(in srgb, var(--accent) 9%, transparent);
-  }
-}
-
-@layer components {
-  /* Widget catalogue tiles. */
-  .catalog-tile {
-    background: color-mix(in srgb, var(--page-ink) 4%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 7%, transparent);
-    transition:
-      transform 0.2s ease,
-      background-color 0.2s ease;
-  }
-  .catalog-tile:hover {
-    transform: translateY(-1px);
-    background: color-mix(in srgb, var(--page-ink) 7%, transparent);
-  }
-  /* A small render of each widget, in its own style. */
-  .catalog-mini {
-    background:
-      radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%),
-      color-mix(in srgb, var(--page-ink) 3%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 6%, transparent);
-  }
-  .catalog-mini-icon {
-    color: var(--accent);
-  }
-  /* Coming soon: shown, dimmed, tagged. */
-  .catalog-tile.is-soon .catalog-mini > :not(.catalog-mini-icon) {
-    opacity: 0.5;
-    filter: saturate(0.35);
-  }
-  .catalog-tile.is-soon .catalog-mini-icon {
-    color: var(--page-ink-3);
-  }
-  .catalog-soon {
-    color: var(--page-ink-2);
-    background: color-mix(in srgb, var(--page-ink) 7%, transparent);
   }
 }
 
@@ -1277,7 +1262,7 @@ html.lenis {
   }
   .legal-body h2 {
     counter-increment: legal;
-    scroll-margin-top: 24px;
+    scroll-margin-top: 84px;
   }
   .legal-body h2::before {
     content: counter(legal) ".";
@@ -1359,5 +1344,1749 @@ html.lenis {
 @media (min-width: 768px) {
   .site-footer-clear {
     padding-bottom: max(8rem, calc(var(--site-dock-space, 92px) + env(safe-area-inset-bottom, 0px)));
+  }
+}
+
+/* The dock's "+N" chip and its popover of hidden items. */
+.overflow-chip {
+  color: var(--ink-2);
+  background: var(--chip);
+  transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+.overflow-chip:hover {
+  color: var(--ink);
+}
+.overflow-chip:active,
+.overflow-chip.is-on {
+  color: var(--accent-ink);
+  background: var(--accent);
+  transform: translateY(1px) scale(0.96);
+}
+/* Inside the dock a backdrop blur only sees the dock, so the glass is mostly
+   opaque, tinted for the dock's ink. */
+.overflow-pop {
+  background:
+    radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%),
+    rgb(250 247 240 / 0.9);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.4);
+  box-shadow:
+    inset 0 1px 0 rgb(255 253 248 / 0.35),
+    inset 0 0 0 1px rgb(var(--ink-rgb) / 0.1),
+    0 18px 40px -18px rgb(0 0 0 / 0.45);
+}
+[data-ink="light"] .overflow-pop {
+  background:
+    radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
+    rgb(20 22 26 / 0.9);
+}
+
+/* Edge picker: mini screens with the dock's bar on an edge. */
+.edge-screen {
+  background: var(--tray-chip);
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+.edge-screen:hover {
+  transform: translateY(-1px);
+}
+.edge-screen .edge-frame {
+  fill: rgb(var(--ink-rgb) / 0.06);
+  stroke: var(--tray-ink-2);
+  stroke-width: 1.4;
+}
+.edge-screen .edge-stand {
+  fill: var(--tray-ink-2);
+}
+.edge-screen .edge-bar {
+  fill: var(--tray-ink-2);
+}
+.edge-screen.is-on {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.edge-screen.is-on .edge-frame {
+  stroke: var(--accent);
+  fill: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.edge-screen.is-on .edge-bar {
+  fill: var(--accent);
+}
+
+/* ==========================================================================
+   Widget catalogue controls on /widgets (WidgetCatalog.tsx, catalog/CatalogNav.tsx):
+   search field, category rail, the phone chip bar and the empty state.
+   The previews themselves are styled in the Round 8 block at the end.
+   ========================================================================== */
+@layer components {
+  /* Search field. */
+  .cat-search {
+    background: color-mix(in srgb, var(--page-ink) 5%, var(--page));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 14%, transparent);
+  }
+  .cat-search:focus-within {
+    box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  .cat-search input::-webkit-search-cancel-button { display: none; }
+
+  /* Rail. */
+  .cat-rail-btn {
+    color: var(--page-ink-2);
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .cat-rail-btn:hover:not(:disabled) {
+    color: var(--page-ink);
+    background: color-mix(in srgb, var(--page-ink) 6%, transparent);
+  }
+  .cat-rail-btn[aria-current] {
+    color: var(--page-ink);
+    font-weight: 600;
+    background: color-mix(in srgb, var(--page-ink) 8%, transparent);
+  }
+  /* During a search, categories with no matches stay clickable (picking one ends the search), just quieter. */
+  .cat-rail-btn[data-empty] { opacity: 0.5; }
+  .cat-rail-dot { background: transparent; }
+  .cat-rail-btn[aria-current] .cat-rail-dot { background: var(--accent); }
+  .cat-rail-count { color: var(--page-ink-3); font-weight: 500; }
+  /* Solid, so widget titles don't ghost through under the chips. */
+  .cat-tabs-bar { background: var(--page); }
+
+  .cat-empty {
+    background: color-mix(in srgb, var(--page-ink) 4%, transparent);
+    box-shadow: inset 0 0 0 1px var(--page-line);
+  }
+}
+/* Unlayered, like the site-wide :focus-visible rule it replaces here: the
+   search box draws its own focus ring. */
+.cat-search input:focus-visible {
+  outline: none;
+}
+
+/* "Launch price" tag on the pricing card. */
+.launch-tag {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+/* Top navigation: the same glass family as the dock, a touch more frosted so
+   the links stay readable over any wallpaper or page. */
+.topnav {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--glass-fb, rgb(250 247 240 / 0.5)) 62%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  backdrop-filter: blur(20px) saturate(1.5);
+  box-shadow:
+    inset 0 1px 0 rgb(255 253 248 / 0.24),
+    inset 0 0 0 1px rgb(var(--ink-rgb) / 0.08),
+    0 10px 30px -18px rgb(0 0 0 / 0.35);
+}
+.topnav.is-over-page {
+  background: color-mix(in srgb, var(--glass-fb, rgb(250 247 240 / 0.5)) 86%, transparent);
+}
+.experience[data-style="solid"] .topnav {
+  --ink: #f4f1ea;
+  --ink-rgb: 244 241 234;
+  --chip: rgb(244 241 234 / 0.08);
+  background: rgb(16 18 22 / 0.9);
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   Widgets: brand logos (catalog/BrandLogo.tsx) and the arrow links
+   (wall/WidgetDetail.tsx). Nothing animates under reduced motion.
+   ========================================================================== */
+@layer components {
+  /* One-colour service logos: the mark as a mask, filled with the page's ink. */
+  .brand-mono {
+    background-color: var(--page-ink);
+    -webkit-mask: var(--logo) center / contain no-repeat;
+    mask: var(--logo) center / contain no-repeat;
+  }
+
+  .kd-link-arrow svg { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .kd-link-arrow:hover svg { transform: translateX(3px); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kd-link-arrow svg { transition: none; }
+    .kd-link-arrow:hover svg { transform: none; }
+  }
+}
+
+/* ---------- The "Real desktop" showcase ----------
+   (Showcase.tsx; added 2026-12-02. The Island moment pill rules here were removed in round 8.) */
+@layer components {
+  /* Showcase windows: the focused one sits higher, and the close button lights up under the cursor. */
+  .sc-desk {
+    --lx: 0.2;
+    --ly: 1;
+  }
+  .sc-win.is-front {
+    box-shadow:
+      0 0 0 1px var(--w-edge),
+      6px 30px 70px -18px rgb(0 0 0 / 0.55),
+      0 2px 6px rgb(0 0 0 / 0.16);
+  }
+  .sc-win.is-closehot .caption-btn.is-close {
+    background: #c42b1c;
+    color: #fbf8f2;
+  }
+}
+
+/* ---------- Control Center: a desktop with quick settings that rise from the dock ----------
+   (ControlCenter.tsx and sections/control/; added 2026-12-03) */
+@layer components {
+  /* The panel: centred over the dock on phones, right-aligned with the status glyphs from sm up. */
+  .cc-panel {
+    --ccw: min(320px, calc(100vw - 56px));
+    left: 50%;
+    width: var(--ccw);
+    margin-left: calc(var(--ccw) / -2);
+    transform-origin: 50% 100%;
+  }
+  @media (min-width: 640px) {
+    .cc-panel {
+      --ccw: 344px;
+      left: auto;
+      right: 0;
+      margin-left: 0;
+      transform-origin: calc(100% - 48px) 100%;
+    }
+  }
+
+  /*
+   * The panel is always rendered; closed, it is hidden and slightly lowered.
+   * Opening moves opacity and transform only, and visibility flips at the
+   * start of an open and the end of a close.
+   */
+  .cc-panel {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(18px) scale(0.96);
+    transition:
+      opacity 0.16s ease,
+      transform 0.2s ease,
+      visibility 0s linear 0.2s;
+  }
+  .cc-panel[data-open] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 0.2s ease,
+      transform 0.42s cubic-bezier(0.22, 1.2, 0.36, 1),
+      visibility 0s;
+  }
+
+  /* Tiles: one face on a soft chip; the accent layer under it fades and settles in when on. */
+  .cc-tile {
+    background: var(--chip);
+    color: var(--ink);
+  }
+  .cc-tile .cc-tile-sub {
+    color: var(--ink-2);
+  }
+  .cc-tile-on {
+    background: var(--accent);
+    opacity: 0;
+    transform: scale(0.94);
+    transition:
+      opacity 0.14s ease,
+      transform 0.24s cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+  .cc-tile::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: rgb(var(--ink-rgb) / 0.07);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  .cc-tile:hover::after {
+    opacity: 1;
+  }
+  .cc-tile[data-on] {
+    color: var(--accent-ink);
+  }
+  .cc-tile[data-on] .cc-tile-sub {
+    color: color-mix(in srgb, var(--accent-ink) 74%, transparent);
+  }
+  .cc-tile[data-on] .cc-tile-on {
+    opacity: 1;
+    transform: none;
+  }
+  .cc-tile:focus-visible,
+  .cc-status:focus-visible {
+    border-radius: 12px;
+  }
+
+  /* The status glyphs in the dock: a soft chip under the cursor, and while the panel is open. */
+  .cc-status-bg {
+    background: rgb(var(--ink-rgb) / 0.1);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  .cc-status:hover .cc-status-bg,
+  .cc-status[data-open] .cc-status-bg {
+    opacity: 1;
+  }
+
+  /* Sliders: a native range with only its thumb drawn; the fill is a scaled bar behind it. */
+  .cc-range {
+    -webkit-appearance: none;
+    appearance: none;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .cc-range:focus-visible {
+    outline: none;
+  }
+  .cc-range::-webkit-slider-runnable-track {
+    height: 100%;
+    background: transparent;
+  }
+  .cc-range::-moz-range-track {
+    height: 100%;
+    background: transparent;
+  }
+  .cc-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    margin-top: 8px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--accent) 0 3.5px, #f6f3ec 4px);
+    box-shadow:
+      0 1px 3px rgb(0 0 0 / 0.3),
+      0 0 0 1px rgb(0 0 0 / 0.06);
+    transition: transform 0.12s ease;
+  }
+  .cc-range::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--accent) 0 3.5px, #f6f3ec 4px);
+    box-shadow:
+      0 1px 3px rgb(0 0 0 / 0.3),
+      0 0 0 1px rgb(0 0 0 / 0.06);
+    transition: transform 0.12s ease;
+  }
+  .cc-range:active::-webkit-slider-thumb {
+    transform: scale(1.15);
+  }
+  .cc-range:active::-moz-range-thumb {
+    transform: scale(1.15);
+  }
+  .cc-range:focus-visible::-webkit-slider-thumb {
+    box-shadow:
+      0 0 0 2px #f6f3ec,
+      0 0 0 4px var(--accent);
+  }
+  .cc-range:focus-visible::-moz-range-thumb {
+    box-shadow:
+      0 0 0 2px #f6f3ec,
+      0 0 0 4px var(--accent);
+  }
+
+  /* Night light and brightness: overlays that only change opacity. */
+  .cc-overlay {
+    transition: opacity 0.14s linear;
+  }
+
+  [data-reduced] .cc-panel,
+  [data-reduced] .cc-tile-on,
+  [data-reduced] .cc-tile::after,
+  [data-reduced] .cc-status-bg,
+  [data-reduced] .cc-overlay {
+    transition: none;
+  }
+  [data-reduced] .cc-range::-webkit-slider-thumb {
+    transition: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cc-panel,
+    .cc-panel[data-open],
+    .cc-tile-on,
+    .cc-tile::after,
+    .cc-status-bg,
+    .cc-overlay {
+      transition: none;
+    }
+    .cc-range::-webkit-slider-thumb {
+      transition: none;
+    }
+    .cc-range::-moz-range-thumb {
+      transition: none;
+    }
+  }
+}
+
+/* ---------- Wallpapers section (Wallpapers.tsx, wallpapers/LiveRow.tsx, wallpapers/HeroCustomWall.tsx) ---------- */
+@layer components {
+  /* Tabs: one scrolling row on phones, wrapped from md up. */
+  .wp-tabs {
+    scrollbar-width: none;
+  }
+  .wp-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .wp-tab {
+    color: var(--page-ink-2);
+    transition:
+      background 0.2s,
+      color 0.2s;
+  }
+  .wp-tab:hover {
+    color: var(--page-ink);
+    background: color-mix(in srgb, var(--page-ink) 7%, transparent);
+  }
+  .wp-tab.is-on {
+    color: var(--accent-ink);
+    background: var(--accent);
+  }
+  /* A Scene's dot on the accent pill: ringed, so it shows when the two colours match. */
+  .wp-tab.is-on .wp-dot {
+    box-shadow: 0 0 0 1.5px rgb(250 247 240 / 0.75);
+  }
+
+  /* Thumbnails: a soft placeholder until the image arrives; the picked one gets an accent ring. */
+  .wp-tile {
+    background: color-mix(in srgb, var(--page-ink) 8%, transparent);
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.08),
+      0 14px 28px -18px rgb(0 0 0 / 0.4);
+    transition: box-shadow 0.2s;
+  }
+  .wp-tile[aria-pressed="true"] {
+    box-shadow:
+      0 0 0 2px var(--page),
+      0 0 0 4px var(--accent),
+      0 14px 28px -18px rgb(0 0 0 / 0.4);
+  }
+  .wp-badge {
+    color: #1b1f1d;
+    background: rgb(250 247 240 / 0.92);
+    box-shadow: 0 2px 8px -2px rgb(0 0 0 / 0.3);
+  }
+  .wp-soon {
+    color: var(--page-ink-2);
+    background: color-mix(in srgb, var(--page-ink) 8%, transparent);
+  }
+  .wp-grid {
+    animation: wp-grid-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  @keyframes wp-grid-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+
+  /* The picked wallpaper on the hero desktop: fades in over the Scene's own. */
+  .hero-custom-wall {
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    animation: wp-fade-in 0.5s ease-out both;
+  }
+  @keyframes wp-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  .experience[data-reduced] .wp-grid,
+  .experience[data-reduced] .hero-custom-wall {
+    animation: none;
+  }
+
+  /* Text on the hero's glass follows a picked wallpaper's tone (HeroCustomWall sets data-wall-ink). */
+  .desktop[data-wall-ink="dark"] {
+    --ink: #1b1f1d;
+    --ink-rgb: 27 31 29;
+    --glass-fb: rgb(250 247 240 / 0.46);
+    --chip-solid: rgb(250 247 240);
+  }
+  .desktop[data-wall-ink="light"] {
+    --ink: #f6f2ea;
+    --ink-rgb: 246 242 234;
+    --glass-fb: rgb(16 18 22 / 0.4);
+    --chip-solid: rgb(28 30 34);
+  }
+  .desktop[data-wall-ink] {
+    --ink-2: rgb(var(--ink-rgb) / 0.72);
+    --ink-3: rgb(var(--ink-rgb) / 0.5);
+    --ink-4: rgb(var(--ink-rgb) / 0.18);
+    --chip: rgb(var(--ink-rgb) / 0.08);
+  }
+  .experience[data-style="frost"] .desktop[data-wall-ink="dark"] {
+    --glass-fb: rgb(250 247 240 / 0.66);
+  }
+  .experience[data-style="frost"] .desktop[data-wall-ink="light"] {
+    --glass-fb: rgb(46 50 56 / 0.55);
+  }
+  .experience[data-style="solid"] .desktop[data-wall-ink] {
+    --ink: #f6f2ea;
+    --ink-rgb: 246 242 234;
+    --glass-fb: rgb(14 16 19 / 0.86);
+  }
+  .desktop[data-wall-ink="light"] .island-text {
+    text-shadow: 0 1px 14px rgb(0 0 0 / 0.22);
+  }
+
+  /* Live wallpapers: painted layers moved by transform and opacity only.
+     Paused unless the row is on screen (data-run); still with reduced motion (data-still). */
+  .wp-live-card {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .wp-live:not([data-run]) *,
+  .wp-live:not([data-run]) *::before,
+  .wp-live:not([data-run]) *::after {
+    animation-play-state: paused !important;
+  }
+  .wp-live[data-still] *,
+  .wp-live[data-still] *::before,
+  .wp-live[data-still] *::after {
+    animation: none !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wp-live *,
+    .wp-live *::before,
+    .wp-live *::after {
+      animation: none !important;
+    }
+  }
+  .wp-live-ground {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 36%;
+  }
+
+  /* Tide: three wave bands sliding at different speeds under a breathing sun. */
+  .wp-tide {
+    background: linear-gradient(180deg, #e9b48c 0%, #f4d3ae 38%, #f2e3cc 52%, #a9c9c4 72%, #5f969c 100%);
+  }
+  .wp-tide-sun {
+    position: absolute;
+    left: 64%;
+    top: 34%;
+    width: 46%;
+    aspect-ratio: 1;
+    margin: -23% 0 0 -23%;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff6e6 0 9%, rgb(255 232 196 / 0.6) 16%, rgb(255 214 168 / 0.22) 38%, transparent 68%);
+    animation: wp-breathe 8s ease-in-out infinite alternate;
+  }
+  .wp-tide-wave {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 200%;
+    animation: wp-slide linear infinite;
+  }
+  .wp-tide-wave svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .wp-tide-wave-0 {
+    height: 58%;
+    opacity: 0.85;
+    animation-duration: 44s;
+  }
+  .wp-tide-wave-1 {
+    height: 46%;
+    animation-duration: 30s;
+    animation-direction: reverse;
+  }
+  .wp-tide-wave-2 {
+    height: 34%;
+    animation-duration: 20s;
+  }
+  @keyframes wp-slide {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes wp-breathe {
+    to {
+      transform: scale(1.1);
+      opacity: 0.8;
+    }
+  }
+
+  /* Aurora: two soft curtains swaying and brightening over dark hills. */
+  .wp-aurora {
+    background: linear-gradient(180deg, #040a10 0%, #0a1d28 58%, #15404c 100%);
+  }
+  .wp-stars {
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(1.2px 1.2px at 8% 14%, #f4efe6 99%, transparent),
+      radial-gradient(1px 1px at 19% 38%, #f4efe6 99%, transparent),
+      radial-gradient(1.4px 1.4px at 31% 9%, #f4efe6 99%, transparent),
+      radial-gradient(1px 1px at 44% 27%, #f4efe6 99%, transparent),
+      radial-gradient(1.2px 1.2px at 57% 12%, #ffe2c0 99%, transparent),
+      radial-gradient(1px 1px at 66% 33%, #f4efe6 99%, transparent),
+      radial-gradient(1.4px 1.4px at 78% 7%, #f4efe6 99%, transparent),
+      radial-gradient(1px 1px at 88% 24%, #dce8ff 99%, transparent),
+      radial-gradient(1px 1px at 94% 41%, #f4efe6 99%, transparent),
+      radial-gradient(1px 1px at 4% 46%, #f4efe6 99%, transparent),
+      radial-gradient(1px 1px at 51% 45%, #f4efe6 99%, transparent);
+    opacity: 0.85;
+  }
+  .wp-aurora-band {
+    position: absolute;
+    left: -25%;
+    right: -25%;
+    top: 2%;
+    height: 72%;
+    transform-origin: 50% 100%;
+    -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 3px, rgb(0 0 0 / 0.55) 3px 7px, #000 7px 9px, rgb(0 0 0 / 0.7) 9px 14px);
+    mask-image: repeating-linear-gradient(90deg, #000 0 3px, rgb(0 0 0 / 0.55) 3px 7px, #000 7px 9px, rgb(0 0 0 / 0.7) 9px 14px);
+  }
+  .wp-aurora-band-0 {
+    background: radial-gradient(42% 46% at 40% 70%, rgb(106 245 176 / 0.75), rgb(43 197 163 / 0.3) 50%, transparent 72%);
+    animation: wp-sway-a 12s ease-in-out infinite alternate;
+  }
+  .wp-aurora-band-1 {
+    background: radial-gradient(36% 40% at 68% 56%, rgb(70 220 190 / 0.5), rgb(201 112 140 / 0.18) 55%, transparent 74%);
+    animation: wp-sway-b 17s ease-in-out infinite alternate;
+    animation-delay: -6s;
+  }
+  @keyframes wp-sway-a {
+    from {
+      transform: translateX(-7%) skewX(-10deg) scaleY(0.92);
+      opacity: 0.75;
+    }
+    to {
+      transform: translateX(7%) skewX(8deg) scaleY(1.08);
+      opacity: 1;
+    }
+  }
+  @keyframes wp-sway-b {
+    from {
+      transform: translateX(6%) skewX(9deg) scaleY(1.05);
+      opacity: 0.6;
+    }
+    to {
+      transform: translateX(-6%) skewX(-7deg) scaleY(0.9);
+      opacity: 1;
+    }
+  }
+
+  /* Night sky: the stars wheel round a point near the horizon, very slowly. */
+  .wp-night {
+    background: linear-gradient(180deg, #05070d 0%, #0d1522 55%, #233243 100%);
+  }
+  .wp-night-sky {
+    position: absolute;
+    left: 50%;
+    top: 92%;
+    width: 260%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background-image:
+      radial-gradient(1.3px 1.3px at 12px 22px, #f4efe6 99%, transparent),
+      radial-gradient(1px 1px at 61px 9px, #f4efe6 99%, transparent),
+      radial-gradient(1px 1px at 93px 58px, #dce8ff 99%, transparent),
+      radial-gradient(1.5px 1.5px at 37px 77px, #f4efe6 99%, transparent),
+      radial-gradient(1px 1px at 120px 101px, #ffe2c0 99%, transparent),
+      radial-gradient(1px 1px at 8px 128px, #f4efe6 99%, transparent),
+      radial-gradient(1.2px 1.2px at 74px 139px, #f4efe6 99%, transparent),
+      radial-gradient(1px 1px at 142px 40px, #f4efe6 99%, transparent);
+    background-size: 157px 151px;
+    opacity: 0.9;
+    animation: wp-spin 260s linear infinite;
+  }
+  .wp-night-moon {
+    position: absolute;
+    right: 17%;
+    top: 18%;
+    width: 9%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 38%, #fff4dc, #ead7ae 62%, #c9b285);
+    box-shadow: 0 0 36px 10px rgb(255 236 200 / 0.16);
+  }
+  @keyframes wp-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+/* The top nav keeps the Scene's ink. Over a picked wallpaper of the opposite tone (data-wall-clash on <html>)
+   its glass gets more opaque so the links stay readable. Unlayered, like .topnav itself. */
+html[data-wall-clash] .experience[data-ink="dark"]:not([data-style="solid"]) .topnav:not(.is-over-page) {
+  background: rgb(246 243 236 / 0.84);
+}
+html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .topnav:not(.is-over-page) {
+  background: rgb(20 22 26 / 0.78);
+}
+
+/* ---------- Round 8, sections: Scene cards, Island moments, Before and after, bento ----------
+   (ScenePicker.tsx, IslandSection.tsx, BeforeAfter.tsx, MoreSections.tsx; added 2026-12-03)
+   Transform and opacity only for anything that moves. */
+@layer components {
+  /* Scene cards: the chosen one rises (transform) and its deeper shadow fades in (opacity). */
+  .scene-cap-lift {
+    isolation: isolate;
+    transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .scene-cap-lift::after {
+    content: "";
+    position: absolute;
+    inset: 10px 8px -2px;
+    z-index: -1;
+    border-radius: 16px;
+    box-shadow: 0 18px 30px -12px rgb(0 0 0 / 0.5);
+    opacity: 0;
+    transition: opacity 0.28s ease;
+    pointer-events: none;
+  }
+  .scene-cap-lift.is-active {
+    transform: translateY(var(--cap-lift));
+  }
+  .scene-cap-lift.is-active::after {
+    opacity: 1;
+  }
+  /* Keyboard focus gets the same 2px ring as the chosen card. */
+  .scene-cap:focus-visible {
+    outline: none;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 253 248 / 0.3),
+      0 0 0 2px var(--cap-accent),
+      0 0 24px -4px var(--cap-accent);
+  }
+  /* The check badge: a small glass chip (a solid fill, no backdrop blur). */
+  .scene-cap-check {
+    color: #1b1f1d;
+    background: rgb(250 247 240 / 0.8);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 253 248 / 0.7),
+      inset 0 -1px 0 rgb(27 31 29 / 0.12),
+      0 2px 8px -2px rgb(0 0 0 / 0.35);
+  }
+  .experience[data-reduced] .scene-cap-lift,
+  .experience[data-reduced] .scene-cap-lift::after {
+    transition: none;
+  }
+
+  /* Island moments: equal rows; the picked one is highlighted and carries the progress line. */
+  .moment-row:hover {
+    background: color-mix(in srgb, var(--page-ink) 4%, transparent);
+  }
+  .moment-row[aria-selected="true"] {
+    background: color-mix(in srgb, var(--page-ink) 7%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 9%, transparent);
+  }
+  .moment-row:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .moment-icon {
+    color: var(--page-ink-2);
+    background: color-mix(in srgb, var(--page-ink) 6%, transparent);
+  }
+  .moment-row[aria-selected="true"] .moment-icon {
+    color: var(--accent-ink);
+    background: var(--accent);
+  }
+  .moment-line {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 4px;
+    height: 2px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--page-ink) 10%, transparent);
+  }
+  .moment-line > span {
+    display: block;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--accent);
+    transform-origin: left;
+  }
+  .moment-line > span.is-playing {
+    transform: scaleX(0);
+    animation-name: moment-fill;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+  }
+  @keyframes moment-fill {
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  /* Before and after: the invisible range input's focus shows on the handle. */
+  .compare-input:focus-visible ~ .compare-divider .compare-handle {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  /* Bento tiles ("Light on your PC", "Set up in a minute"). */
+  .bento-tile {
+    background: color-mix(in srgb, var(--page-ink) 5%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 9%, transparent);
+  }
+  .bento-icon {
+    color: var(--page-ink);
+    background: color-mix(in srgb, var(--page-ink) 8%, transparent);
+  }
+  .bento-meter {
+    background: color-mix(in srgb, var(--page-ink) 10%, transparent);
+  }
+}
+/* Unlayered, like the site-wide :focus-visible rule they refine: the Scene card
+   draws its own 2px accent ring and keeps its 16px radius; a moment row keeps
+   its 12px radius with the ring inside; the compare input shows focus on its handle. */
+.scene-cap:focus-visible {
+  outline: none;
+  border-radius: 16px;
+}
+.moment-row:focus-visible {
+  outline-offset: -2px;
+  border-radius: 12px;
+}
+.compare-input:focus-visible {
+  outline: none;
+}
+
+/* ---------- Round 8, dock edit mode (Dock.tsx, EditTray.tsx) ----------
+   The dock stays put when Edit is clicked; the tray is its own panel above it,
+   sized to the room between the dock and the top of the screen. */
+@layer components {
+  /* The tray's bottom edge sits 12px above the dock (--tray-bottom, set inline). */
+  .edit-tray {
+    max-height: min(62svh, calc(100svh - var(--tray-bottom, 80px) - 12px));
+    scrollbar-width: thin;
+  }
+  @media (min-width: 768px) {
+    .edit-tray {
+      max-height: calc(100svh - var(--tray-bottom, 80px) - 16px);
+    }
+  }
+  /* Long presses pick items up: no text selection or callout on them. */
+  .kdock[data-editing],
+  .edit-tray .tray-tile,
+  .overlay-editing {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  /* Wide widgets wiggle less, so their ends move about as far as an icon's. */
+  .wiggle.is-wide {
+    animation-name: wiggle-wide;
+  }
+  @keyframes wiggle-wide {
+    from {
+      rotate: -0.5deg;
+    }
+    to {
+      rotate: 0.5deg;
+    }
+  }
+  /* On touch the minus is bigger, with a 30px target that grows up and out,
+     away from the item, so a long press on the item never lands on it. */
+  .remove-badge.is-touch {
+    width: 20px;
+    height: 20px;
+  }
+  .remove-badge.is-touch::after {
+    content: "";
+    position: absolute;
+    inset: -8px -2px -2px -8px;
+    border-radius: 999px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wiggle.is-wide {
+      animation: none;
+    }
+  }
+}
+
+/* ---------- Round 8 (wall): per-Scene picks, the dock's wallpaper picker, the framed hero
+   (HeroCustomWall.tsx, WallpaperPicker.tsx, Hero.tsx) ---------- */
+@layer components {
+  /* The hero's picked wallpaper crossfades in 400ms, and fades out when the Scene's own comes back. */
+  .hero-custom-wall {
+    animation-duration: 0.4s;
+  }
+  .hero-custom-wall.is-out {
+    animation: wp-fade-out 0.4s ease-out both;
+  }
+  @keyframes wp-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  .experience[data-reduced] .hero-custom-wall.is-out {
+    animation: none;
+    opacity: 0;
+  }
+
+  /* The framed hero: a soft shadow under the card (painted once, then only scaled)
+     and a static, pre-blurred copy of the wallpaper glowing in the gutters. */
+  .hero-stage .desktop {
+    box-shadow:
+      0 0 0 1px rgb(255 253 248 / 0.06),
+      0 30px 70px -34px rgb(0 0 0 / 0.55);
+  }
+  .hero-glow {
+    opacity: 0.88;
+  }
+  .experience[data-page-tone="dark"] .hero-glow {
+    opacity: 0.72;
+  }
+  .hero-glow-tail {
+    height: 40svh;
+    -webkit-mask-image: linear-gradient(#000, rgb(0 0 0 / 0.45) 30%, transparent);
+    mask-image: linear-gradient(#000, rgb(0 0 0 / 0.45) 30%, transparent);
+  }
+
+  /* The picker: one glass layer, tinted for the dock's ink. Thumbnails are plain images. */
+  .wpk-panel {
+    --wpk-ink-2: rgb(var(--ink-rgb) / 0.64);
+    color: var(--ink);
+    background:
+      radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%),
+      rgb(250 247 240 / 0.74);
+    -webkit-backdrop-filter: blur(28px) saturate(1.5);
+    backdrop-filter: blur(28px) saturate(1.5);
+    box-shadow:
+      inset 0 1px 0 rgb(255 253 248 / 0.4),
+      inset 0 0 0 1px rgb(var(--ink-rgb) / 0.1),
+      0 24px 48px -20px rgb(0 0 0 / 0.45),
+      0 2px 6px rgb(0 0 0 / 0.08);
+  }
+  .experience[data-ink="light"] .wpk-panel {
+    background:
+      radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%),
+      rgb(20 22 26 / 0.72);
+    box-shadow:
+      inset 0 1px 0 rgb(255 253 248 / 0.12),
+      inset 0 0 0 1px rgb(255 253 248 / 0.08),
+      0 24px 48px -20px rgb(0 0 0 / 0.6),
+      0 2px 6px rgb(0 0 0 / 0.16);
+  }
+  .experience[data-style="solid"] .wpk-panel {
+    background: rgb(16 18 22 / 0.96);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .wpk-chips {
+    scrollbar-width: none;
+  }
+  .wpk-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .wpk-chip,
+  .wpk-reset {
+    color: var(--ink);
+    background: rgb(var(--ink-rgb) / 0.07);
+    transition: background 0.15s;
+  }
+  .wpk-chip:hover,
+  .wpk-reset:hover {
+    background: rgb(var(--ink-rgb) / 0.13);
+  }
+  .wpk-chip.is-on {
+    color: var(--accent-ink);
+    background: var(--accent);
+  }
+  .wpk-chip.is-on .wpk-dot {
+    box-shadow: 0 0 0 1.5px rgb(250 247 240 / 0.8);
+  }
+  .wpk-thumb {
+    background: rgb(var(--ink-rgb) / 0.08);
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    transition: outline-color 0.15s;
+  }
+  .wpk-thumb:focus-visible {
+    outline-color: rgb(var(--ink-rgb) / 0.7);
+  }
+  .wpk-thumb[aria-pressed="true"] {
+    outline-color: var(--accent);
+  }
+  .wpk-thumb[aria-pressed="true"]:focus-visible {
+    box-shadow: 0 0 0 6px rgb(var(--ink-rgb) / 0.3);
+  }
+  .wpk-check {
+    color: var(--accent-ink);
+    background: var(--accent);
+    box-shadow:
+      0 0 0 1.5px rgb(250 247 240 / 0.85),
+      0 2px 6px rgb(0 0 0 / 0.3);
+  }
+  .wpk-scrim {
+    background: rgb(8 10 12 / 0.34);
+  }
+  .wpk-grip {
+    background: rgb(var(--ink-rgb) / 0.24);
+  }
+}
+
+/* ==========================================================================
+   Round 8: the widget wall (home), the widget panel and drawer, and the
+   /widgets browser (sections/wall/*, WidgetsSection.tsx, WidgetCatalog.tsx).
+   Cards use a solid glass fill, never a backdrop blur. The wall moves one
+   transform per row; hover and focus move transform and opacity only.
+   ========================================================================== */
+@layer components {
+  /* ---------- Chips ---------- */
+  .wwall-chips,
+  .wcat-chips { scrollbar-width: none; }
+  .wwall-chips::-webkit-scrollbar,
+  .wcat-chips::-webkit-scrollbar { display: none; }
+  .wwall-chip {
+    color: var(--page-ink-2);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 12%, transparent);
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .wwall-chip:hover { color: var(--page-ink); background: color-mix(in srgb, var(--page-ink) 5%, transparent); }
+  .wwall-chip[aria-pressed="true"],
+  .wwall-chip[aria-current="true"] {
+    color: var(--page-ink);
+    background: color-mix(in srgb, var(--page-ink) 8%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 65%, transparent);
+  }
+  .wwall-chip-count { color: var(--page-ink-3); font-weight: 500; }
+
+  /* ---------- The wall: a full-bleed strip of the Scene's wallpaper ---------- */
+  .wwall {
+    --u: 128px;
+    --g: 10px;
+    --gutter: 16px;
+    position: relative;
+    isolation: isolate;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-block: 20px;
+    background: var(--wall-bg);
+    background-size: cover;
+    background-position: center;
+  }
+  @media (min-width: 768px) {
+    .wwall { --u: 136px; --g: 12px; --gutter: max(24px, 4vw); padding-block: 28px; }
+  }
+  @media (min-width: 1280px) {
+    .wwall { --u: 148px; }
+  }
+  /* The strip fades into the page at the top and bottom. */
+  .wwall::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(var(--page), color-mix(in srgb, var(--page) 0%, transparent) 18px, color-mix(in srgb, var(--page) 0%, transparent) calc(100% - 18px), var(--page));
+  }
+  .wwall-rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--g);
+    transition: opacity 0.18s ease;
+  }
+  .wwall[data-fading] .wwall-rows { opacity: 0; }
+  .wwall-lane {
+    position: relative;
+    height: calc(var(--u) * 2 + var(--g));
+    overflow: clip;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .wwall-lane[data-dragging] { cursor: grabbing; }
+  .wwall-lane[data-dragging] .wcard { pointer-events: none; }
+  .wwall-track {
+    position: relative;
+    display: flex;
+    gap: var(--g);
+    width: max-content;
+    height: 100%;
+    padding-inline: var(--gutter);
+    will-change: transform;
+  }
+  .wwall-copy {
+    display: grid;
+    grid-auto-flow: column dense;
+    grid-template-rows: repeat(2, var(--u));
+    grid-auto-columns: var(--u);
+    gap: var(--g);
+  }
+  /* Reduced motion: still rows that scroll sideways together. */
+  .wwall.is-still { overflow-x: auto; overscroll-behavior-x: contain; }
+  .wwall.is-still .wwall-rows { width: max-content; }
+  .wwall.is-still .wwall-lane { overflow: visible; }
+  .wwall.is-still .wwall-track { will-change: auto; }
+
+  /* ---------- A widget preview card ---------- */
+  .wcard {
+    --wcard-fill: color-mix(in srgb, var(--page) 86%, transparent);
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    text-align: left;
+    font: inherit;
+    color: var(--page-ink);
+    background: var(--wcard-fill);
+    box-shadow:
+      0 1px 2px rgb(5 6 10 / 0.08),
+      0 14px 30px -20px rgb(5 6 10 / 0.5),
+      inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 8%, transparent);
+    contain: layout paint style;
+    cursor: pointer;
+    outline: none;
+    transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  /* A top-lit rim, like the dock's glass. */
+  .wcard::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: linear-gradient(rgb(255 253 248 / 0.6), rgb(255 253 248 / 0.08) 40%, rgb(255 253 248 / 0.04));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  .wcard::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: 0 0 0 2px var(--accent);
+    opacity: 0;
+    transition: opacity 0.18s ease;
+  }
+  .wcard:hover,
+  .wcard:focus-visible { transform: translateY(-3px); }
+  .wcard:focus-visible::after { opacity: 1; }
+  .wcard.is-static { cursor: default; transform: none; }
+  .wcard-s { grid-column: span 1; grid-row: span 1; }
+  .wcard-m { grid-column: span 2; grid-row: span 1; }
+  .wcard-w { grid-column: span 2; grid-row: span 2; }
+  .wcard-face {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border-radius: inherit;
+  }
+  .wcard-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    padding: 10px 12px 0;
+  }
+  .wcard-name {
+    min-width: 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 16px;
+    color: var(--page-ink);
+  }
+  .wcard-icon { color: var(--accent); }
+  .wcard-body {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    padding: 6px 14px 12px;
+  }
+  .wcard-s.is-soon .wcard-body { padding-bottom: 30px; }
+  .wcard.is-soon .wcard-body { opacity: 0.45; }
+  .wcard.is-soon .wcard-icon { color: var(--page-ink-3); }
+  .wcard.is-soon .brand-logo { opacity: 0.7; }
+  .wcard-soon {
+    color: var(--page-ink-2);
+    background: color-mix(in srgb, var(--page-ink) 9%, transparent);
+  }
+  .wcard-soon-foot { position: absolute; left: 12px; bottom: 10px; }
+
+  /* ---------- Under the wall ---------- */
+  .wwall-cta {
+    color: var(--accent-ink);
+    background: var(--accent);
+    box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--accent) 80%, black);
+  }
+  .wwall-cta:hover { filter: brightness(1.05); }
+  .wwall-cta-meta { opacity: 0.72; }
+  @media (max-width: 479px) {
+    .wwall-cta-meta { display: none; }
+  }
+  .wwall-cta-arrow { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .wwall-cta:hover .wwall-cta-arrow { transform: translateX(3px); }
+
+  /* ---------- The panel (home) and the drawer (/widgets) ---------- */
+  .wdialog {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgb(5 6 10 / 0.56);
+    animation: wd-fade 0.2s ease;
+  }
+  .wdialog-box {
+    position: relative;
+    width: min(940px, 100%);
+    max-height: calc(100svh - 48px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 8px;
+    border-radius: 16px;
+    color: var(--page-ink);
+    background: var(--page);
+    box-shadow:
+      0 40px 80px -30px rgb(5 6 10 / 0.6),
+      0 2px 6px rgb(5 6 10 / 0.12),
+      inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 10%, transparent);
+    outline: none;
+    animation: wd-rise 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .wdetail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 24px;
+    min-height: 100%;
+  }
+  .wdetail-info { padding: 16px 16px 16px 0; }
+  .wdetail.is-stacked { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .wdetail.is-stacked .wdetail-info { padding: 20px 16px 16px; }
+  .wstage {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    min-height: 460px;
+    padding: 24px;
+    overflow: hidden;
+    border-radius: 8px;
+    background-size: cover !important;
+    background-position: center !important;
+  }
+  .wdetail.is-stacked .wstage { min-height: 300px; height: auto; }
+  .wstage-item {
+    flex: none;
+    transform: scale(var(--fit, 1));
+    transform-origin: center;
+  }
+  .wstage .wcard { --u: 168px; --g: 12px; }
+  .wstage .wcard-s { width: var(--u); height: var(--u); }
+  .wstage .wcard-m { width: calc(var(--u) * 2 + var(--g)); height: var(--u); }
+  .wstage .wcard-w { width: calc(var(--u) * 2 + var(--g)); height: calc(var(--u) * 2 + var(--g)); }
+  .wd-rows > div + div { border-top: 1px solid var(--page-line); }
+  .wd-close { color: var(--page-ink-2); transition: background-color 0.15s ease; }
+  .wd-close:hover { color: var(--page-ink); background: color-mix(in srgb, var(--page-ink) 7%, transparent); }
+  .wd-launch { color: var(--page-ink); background: color-mix(in srgb, var(--accent) 18%, transparent); }
+  .wd-add {
+    color: var(--accent-ink);
+    background: var(--accent);
+    box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--accent) 80%, black);
+  }
+  .wd-add:hover { filter: brightness(1.05); }
+  .wd-note { color: var(--page-ink-2); background: color-mix(in srgb, var(--page-ink) 7%, transparent); }
+  .wsize { background: color-mix(in srgb, var(--page-ink) 6%, transparent); }
+  .wsize-btn { color: var(--page-ink-2); transition: background-color 0.15s ease, color 0.15s ease; }
+  .wsize-btn:hover { color: var(--page-ink); }
+  .wsize-btn[aria-checked="true"] {
+    color: var(--page-ink);
+    background: var(--page);
+    box-shadow: 0 1px 2px rgb(5 6 10 / 0.12), inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 10%, transparent);
+  }
+  .wsize-glyph { display: inline-block; border: 1.5px solid currentColor; border-radius: 2px; opacity: 0.8; }
+  .wsize-glyph-S { width: 8px; height: 8px; }
+  .wsize-glyph-M { width: 15px; height: 8px; }
+  .wsize-glyph-L { width: 13px; height: 13px; }
+
+  /* The /widgets drawer: a side sheet on wide screens. */
+  @media (min-width: 768px) {
+    .wdialog-drawer { place-items: stretch end; padding: 12px; }
+    .wdialog-drawer .wdialog-box {
+      width: min(460px, 100%);
+      max-height: none;
+      height: 100%;
+      animation: wd-slide 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+  }
+  /* Phones: both are bottom sheets, widget on top. */
+  @media (max-width: 767px) {
+    .wdialog { padding: 0; place-items: end stretch; }
+    .wdialog-box {
+      width: 100%;
+      max-height: 92svh;
+      border-radius: 16px 16px 0 0;
+      animation: wd-sheet 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .wdetail { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .wdetail-info { padding: 20px 12px 16px; }
+    .wstage { min-height: 260px; height: auto; padding: 16px; }
+  }
+  /* ---------- /widgets: the masonry of real-size previews ---------- */
+  .wgrid {
+    --u: 136px;
+    --g: 10px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--u), 1fr));
+    grid-auto-rows: var(--u);
+    grid-auto-flow: row dense;
+    gap: var(--g);
+  }
+  @media (min-width: 600px) {
+    .wgrid { --u: 148px; --g: 12px; }
+  }
+  /* Categories far off screen skip rendering; their last size is remembered once seen. */
+  .wcat-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 640px;
+  }
+  .wcat[data-scrolling] .wcard { pointer-events: none; }
+  .wcat-chips { padding-block: 2px; }
+
+  @keyframes wd-fade { from { opacity: 0; } }
+  @keyframes wd-rise { from { opacity: 0; transform: translateY(16px) scale(0.98); } }
+  @keyframes wd-slide { from { opacity: 0; transform: translateX(32px); } }
+  @keyframes wd-sheet { from { transform: translateY(40px); opacity: 0; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wwall-rows,
+    .wcard,
+    .wcard::after,
+    .wwall-cta-arrow,
+    .wwall-chip,
+    .wsize-btn { transition: none; }
+    .wcard:hover,
+    .wcard:focus-visible { transform: none; }
+    .wdialog,
+    .wdialog-box { animation: none; }
+  }
+}
+
+/* ---------- Scripted demos: the showcase and tour desks (round 8, demos) ----------
+   The shared cursor (src/lib/demo/) and the desk kit (sections/showcase/deskKit.tsx).
+   Glass here is a solid fill and a lit rim, never a backdrop-filter, so a desk full of
+   glass costs one paint per Scene. Everything that moves is transform or opacity. */
+@layer components {
+  /* The cursor layer covers the demo root and never takes input. */
+  .demo-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .demo-cursor {
+    position: absolute;
+    left: 0;
+    top: 0;
+    will-change: transform;
+    transition: opacity 0.22s ease;
+  }
+  .demo-cursor-arrow {
+    display: block;
+    width: 22px;
+    height: 22px;
+    margin: -2px 0 0 -3px;
+    transform-origin: 3px 2px;
+  }
+  .demo-cursor-arrow svg {
+    display: block;
+    filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.4));
+  }
+  .demo-ripple {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+  }
+  .demo-ripple-ring {
+    position: absolute;
+    left: -20px;
+    top: -20px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid rgb(246 243 236 / 0.92);
+    background: rgb(246 243 236 / 0.16);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.2);
+    opacity: 0;
+  }
+
+  /* Desk glass: a tinted fill per Scene (crossfaded by the kit) under a lit rim. */
+  .dm-glass {
+    isolation: isolate;
+    color: var(--ink);
+    box-shadow:
+      inset 0 1px 0 rgb(255 253 248 / 0.18),
+      0 1px 3px rgb(0 0 0 / 0.12),
+      0 18px 40px -20px rgb(0 0 0 / 0.5);
+  }
+  .dm-fill {
+    position: absolute;
+    inset: 0;
+    display: block;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      linear-gradient(color-mix(in srgb, var(--accent) 9%, transparent), color-mix(in srgb, var(--accent) 9%, transparent)),
+      color-mix(in srgb, var(--glass-fb) 74%, transparent);
+  }
+  .dm-fill.is-strong {
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--accent) 14%, transparent), color-mix(in srgb, var(--accent) 4%, transparent) 60%),
+      color-mix(in srgb, var(--glass-fb) 96%, transparent);
+  }
+  .dm-rim {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: block;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background:
+      radial-gradient(70% 90% at 50% 0%, rgb(255 253 248 / 0.62), rgb(255 253 248 / 0) 70%),
+      linear-gradient(rgb(255 253 248 / 0.12), rgb(255 253 248 / 0.12));
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+
+  /* Small keys on the glass (the Island's "Alt 4"). */
+  .dm-kbd {
+    display: grid;
+    place-items: center;
+    height: 22px;
+    min-width: 22px;
+    padding: 0 6px;
+    border-radius: 8px;
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--chip);
+    box-shadow:
+      inset 0 -1px 0 rgb(var(--ink-rgb) / 0.16),
+      inset 0 0 0 1px var(--ink-4);
+  }
+
+  /* Scene keys under the showcase desk, in the page's colours; the pressed one takes its Scene's accent. */
+  .dm-key {
+    color: var(--page-ink);
+    background: color-mix(in srgb, var(--page-ink) 6%, transparent);
+    box-shadow:
+      inset 0 -1.5px 0 color-mix(in srgb, var(--page-ink) 14%, transparent),
+      inset 0 0 0 1px var(--page-line);
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      transform 0.12s;
+  }
+  .dm-key:hover:not(.is-on) {
+    background: color-mix(in srgb, var(--page-ink) 11%, transparent);
+  }
+  .dm-key:active {
+    transform: translateY(1px);
+  }
+  .dm-key.is-on {
+    color: var(--k-ink);
+    background: var(--k);
+    box-shadow:
+      inset 0 -1.5px 0 rgb(0 0 0 / 0.22),
+      0 4px 14px -6px var(--k);
+  }
+
+  /* Keys on the tour desk. */
+  .dm-cap {
+    color: var(--ink);
+    background: rgb(var(--ink-rgb) / 0.1);
+    box-shadow:
+      inset 0 -2px 0 rgb(var(--ink-rgb) / 0.16),
+      inset 0 0 0 1px rgb(var(--ink-rgb) / 0.14);
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+  button.dm-cap:hover:not(.is-on) {
+    background: rgb(var(--ink-rgb) / 0.16);
+  }
+  .dm-cap.is-on {
+    color: var(--cap-ink);
+    background: var(--cap);
+    box-shadow:
+      inset 0 -2px 0 rgb(0 0 0 / 0.22),
+      0 6px 16px -8px var(--cap);
+  }
+
+  /* The edit tray's tiles and buttons. */
+  .dm-tile {
+    background: var(--chip);
+    transition: background-color 0.2s;
+  }
+  .dm-tile:hover {
+    background: rgb(var(--ink-rgb) / 0.13);
+  }
+  .dm-tile.is-on {
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+  .dm-done {
+    color: var(--accent-ink);
+    background: var(--accent);
+    box-shadow: inset 0 1px 0 rgb(255 253 248 / 0.25);
+  }
+  .dm-chip-btn {
+    color: var(--ink);
+    background: var(--chip);
+    box-shadow: inset 0 0 0 1px var(--ink-4);
+  }
+  .dm-chip-btn:hover {
+    background: rgb(var(--ink-rgb) / 0.14);
+  }
+  .dm-app:focus-visible,
+  .dm-widget:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 12px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .demo-cursor,
+    .dm-key,
+    .dm-cap,
+    .dm-tile {
+      transition: none;
+    }
+  }
+}
+
+/* ==========================================================================
+   Widget quality pass (round 8): primitives from src/components/widgets/ui.tsx,
+   the catalogue previews (CatalogMini), Control Center controls.
+   Hover and state changes move opacity and transform only.
+   ========================================================================== */
+@layer components {
+  /* The segmented control's pill, per ink: near-white on light glass, a lifted grey on dark glass. */
+  .experience[data-ink="dark"],
+  .on-page,
+  .desktop[data-wall-ink="dark"],
+  [data-page-tone="light"] .wq-mini {
+    --wq-pill: rgb(253 251 246);
+    --wq-pill-edge: rgb(0 0 0 / 0.06);
+  }
+  .experience[data-ink="light"],
+  .desktop[data-wall-ink="light"],
+  .experience[data-style="solid"] .desktop[data-wall-ink],
+  [data-page-tone="dark"] .wq-mini,
+  .cc-panel.is-solid {
+    --wq-pill: rgb(255 253 248 / 0.2);
+    --wq-pill-edge: rgb(255 253 248 / 0.1);
+  }
+
+  /* Icon buttons: a 32px hit area; the glass hover is a layer that fades in. */
+  .wq-btn {
+    position: relative;
+    isolation: isolate;
+    color: var(--ink);
+    transition: transform 0.12s ease;
+  }
+  .wq-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: rgb(var(--ink-rgb) / 0.12);
+    box-shadow: inset 0 0.5px 0 rgb(255 253 248 / 0.22);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  .wq-btn:hover::before,
+  .wq-btn[aria-pressed="true"]::before {
+    opacity: 1;
+  }
+  .wq-btn[aria-pressed="true"]::before {
+    background: rgb(var(--ink-rgb) / 0.18);
+  }
+  .wq-btn.is-tint {
+    background: rgb(var(--ink-rgb) / 0.08);
+  }
+  .wq-btn.is-accent {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .wq-btn.is-accent::before {
+    background: rgb(255 253 248 / 0.18);
+  }
+  .wq-btn:active {
+    transform: scale(0.94);
+  }
+
+  /* Segmented control: equal segments on a soft track, the pill slides (transform only). */
+  .wq-seg {
+    background: rgb(var(--ink-rgb) / 0.08);
+  }
+  .wq-seg-pill {
+    background: var(--wq-pill, rgb(253 251 246));
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.14),
+      0 0 0 0.5px var(--wq-pill-edge, rgb(0 0 0 / 0.06));
+    transition: transform 0.28s cubic-bezier(0.3, 0.7, 0.3, 1);
+  }
+  .wq-seg-btn {
+    color: var(--ink-2);
+  }
+  .wq-seg-btn:hover,
+  .wq-seg-btn.is-on {
+    color: var(--ink);
+  }
+  .wq-seg-btn:focus-visible {
+    outline-offset: -1px;
+  }
+
+  /* Album art as a play button: the glyph fades in on hover and stays while paused. */
+  .wq-art-glyph {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  .wq-art:hover .wq-art-glyph,
+  .wq-art:focus-visible .wq-art-glyph,
+  .wq-art-glyph.is-shown {
+    opacity: 1;
+  }
+  .wq-press {
+    transition: transform 0.12s ease;
+  }
+  .wq-press:active {
+    transform: scale(0.98);
+  }
+
+  /*
+   * Catalogue previews draw in the page's ink. A wall that puts them on glass
+   * can set --wq-ink and --wq-ink-rgb on the tile to switch them over.
+   */
+  .wq-mini {
+    --ink: var(--wq-ink, var(--page-ink));
+    --ink-rgb: var(--wq-ink-rgb, var(--page-ink-rgb));
+    --ink-2: rgb(var(--ink-rgb) / 0.74);
+    --ink-3: rgb(var(--ink-rgb) / 0.5);
+    --ink-4: rgb(var(--ink-rgb) / 0.16);
+    --chip: rgb(var(--ink-rgb) / 0.07);
+    color: var(--ink);
+  }
+
+  /* Code in widgets: the Windows monospace faces first (the app runs on Windows), then the usual fallbacks. */
+  .wq-mini .font-mono,
+  .kwidget .font-mono {
+    font-family: "Cascadia Mono", Consolas, ui-monospace, "SF Mono", Menlo, "JetBrains Mono", "DejaVu Sans Mono", monospace;
+    font-variant-ligatures: none;
+  }
+
+  /* GitHub's contribution greens: the light set on light glass and pages, the dark set on dark ones. */
+  .wq-gh {
+    --gh-0: rgb(var(--ink-rgb) / 0.09);
+    --gh-1: #9be9a8;
+    --gh-2: #40c463;
+    --gh-3: #30a14e;
+    --gh-4: #216e39;
+  }
+  .experience[data-ink="light"] .wq-gh,
+  .desktop[data-wall-ink="light"] .wq-gh,
+  [data-page-tone="dark"] .wq-mini .wq-gh {
+    --gh-0: rgb(var(--ink-rgb) / 0.1);
+    --gh-1: #0e4429;
+    --gh-2: #006d32;
+    --gh-3: #26a641;
+    --gh-4: #39d353;
+  }
+  /* Previews on a light page take the page's tone; a preview card on glass (.wq-card) takes the glass ink. */
+  [data-page-tone="light"] .wq-mini .wq-gh {
+    --gh-0: rgb(var(--ink-rgb) / 0.09);
+    --gh-1: #9be9a8;
+    --gh-2: #40c463;
+    --gh-3: #30a14e;
+    --gh-4: #216e39;
+  }
+  .experience[data-ink="light"] .wq-card .wq-gh {
+    --gh-0: rgb(var(--ink-rgb) / 0.1);
+    --gh-1: #0e4429;
+    --gh-2: #006d32;
+    --gh-3: #26a641;
+    --gh-4: #39d353;
+  }
+
+  /*
+   * AA on every scene wallpaper (checked per scene by the widget contrast
+   * script): secondary text in widgets is 80% ink, and the dark glass under
+   * light ink (and the light glass under dark ink) carries a little more tint,
+   * so 11 to 13px text holds 4.5:1 over the busiest part of a wallpaper (the
+   * Stream glow and the Chill sun are the hardest).
+   */
+  .kwidget {
+    --ink-2: rgb(var(--ink-rgb) / 0.8);
+  }
+  .experience[data-ink="light"]:not([data-style="solid"]) .kwidget,
+  .experience:not([data-style="solid"]) .desktop[data-wall-ink="light"] .kwidget {
+    --event: color-mix(in srgb, var(--accent) 12%, rgb(0 0 0 / 0.14));
+    background: rgb(14 16 20 / 0.5);
+  }
+  .experience[data-ink="dark"]:not([data-style="solid"]) .kwidget,
+  .experience:not([data-style="solid"]) .desktop[data-wall-ink="dark"] .kwidget {
+    background: rgb(250 247 240 / 0.5);
+  }
+
+  /* Status colours in previews (OK, WARN, BAD in mini/parts.tsx): deep on light surfaces, bright on dark ones. */
+  .wq-mini,
+  .experience[data-ink="dark"] .wq-card .wq-mini {
+    --wq-ok: #18663f;
+    --wq-warn: #85570b;
+    --wq-bad: #a8321c;
+  }
+  [data-page-tone="dark"] .wq-mini,
+  .experience[data-ink="light"] .wq-card .wq-mini {
+    --wq-ok: #45c489;
+    --wq-warn: #e6aa45;
+    --wq-bad: #f27560;
+  }
+
+  .experience[data-reduced] .wq-btn,
+  .experience[data-reduced] .wq-btn::before,
+  .experience[data-reduced] .wq-seg-pill,
+  .experience[data-reduced] .wq-art-glyph,
+  .experience[data-reduced] .wq-press {
+    transition: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wq-btn,
+    .wq-btn::before,
+    .wq-seg-pill,
+    .wq-art-glyph,
+    .wq-press {
+      transition: none;
+    }
   }
 }

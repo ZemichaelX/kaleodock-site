@@ -6,12 +6,13 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { IDLE_MS } from "./autoTour";
 import { edit } from "./editMode";
+import { isWallpaperPickerOpen } from "./customWallpaper";
 import { engine, type GlassMode } from "./glass/engine";
 import { ALL_SCENES, SCENES, SCENE_BY_ID, inkFor, type GlassStyle, type Scene, type SceneId } from "./scenes";
 
@@ -34,6 +35,11 @@ export function useScene() {
   const c = useContext(SceneCtx);
   if (!c) throw new Error("useScene outside provider");
   return c;
+}
+
+/** The Scene context if there is one (the home page), or null (legal pages, /widgets without a provider). */
+export function useSceneOptional() {
+  return useContext(SceneCtx);
 }
 
 export function useMedia(q: string, fallback = false) {
@@ -77,7 +83,6 @@ export function SceneProvider({
   );
   const reduced = useReducedMotion();
   const demo = useIsDemo();
-  const lastUserPick = useRef(0);
 
   useEffect(() => {
     engine.start();
@@ -96,8 +101,9 @@ export function SceneProvider({
     if (weak) engine.setMode("css");
   }, []);
 
-  const setScene = useCallback((id: SceneId, opts?: { fromUser?: boolean }) => {
-    if (opts?.fromUser !== false) lastUserPick.current = Date.now();
+  const setScene = useCallback((id: SceneId) => {
+    // A picked wallpaper belongs to its Scene (lib/customWallpaper.ts): switching
+    // Scene shows that Scene's own pick, so nothing is cleared here.
     setSceneId(id);
     engine.setScene(id);
   }, []);
@@ -123,21 +129,43 @@ export function SceneProvider({
     return () => window.removeEventListener("keydown", onKey);
   }, [setScene]);
 
-  // On phones there is no hotkey: play the scenes as a loop.
+  // On phones there is no hotkey: play the scenes as a loop. Any pointer, touch,
+  // wheel or key input pauses it at once; after IDLE_MS with no input it plays
+  // on from the Scene on screen. Reduced motion: no loop at all.
   useEffect(() => {
-    if (!demo) return;
-    const t = window.setInterval(() => {
-      if (document.hidden || window.scrollY > window.innerHeight * 0.8 || edit.get().editing) return;
-      if (Date.now() - lastUserPick.current < 12000) return;
+    if (!demo || reduced) return;
+    let lastInput = -Infinity;
+    let timer: number | undefined;
+    const schedule = (ms: number) => {
+      if (timer !== undefined) window.clearTimeout(timer);
+      timer = window.setTimeout(step, ms);
+    };
+    const step = () => {
+      timer = undefined;
+      const quiet = performance.now() - lastInput;
+      if (quiet < IDLE_MS) return schedule(IDLE_MS - quiet);
+      if (document.hidden || window.scrollY > window.innerHeight * 0.8 || edit.get().editing || isWallpaperPickerOpen()) return schedule(DEMO_INTERVAL);
       setSceneId((cur) => {
         const i = ALL_SCENES.findIndex((s) => s.id === cur);
         const next = ALL_SCENES[(i + 1) % ALL_SCENES.length].id;
         engine.setScene(next);
         return next;
       });
-    }, DEMO_INTERVAL);
-    return () => window.clearInterval(t);
-  }, [demo]);
+      schedule(DEMO_INTERVAL);
+    };
+    const onInput = () => {
+      lastInput = performance.now();
+      // Pushed back at once, so a Scene never changes under a finger.
+      schedule(IDLE_MS);
+    };
+    const events = ["pointerdown", "keydown", "touchstart", "wheel"] as const;
+    for (const t of events) window.addEventListener(t, onInput, { passive: true, capture: true });
+    schedule(DEMO_INTERVAL);
+    return () => {
+      for (const t of events) window.removeEventListener(t, onInput, { capture: true });
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, [demo, reduced]);
 
   const scene = SCENE_BY_ID[sceneId];
   const value = useMemo<Ctx>(
@@ -157,6 +185,14 @@ export function SceneProvider({
 
   return <SceneCtx.Provider value={value}>{children}</SceneCtx.Provider>;
 }
+
+/**
+ * Whether the live readings inside this part of the page should update. A
+ * scope that is far off screen sets it to false, so its clocks stop
+ * re-rendering every second until it comes near again.
+ */
+export const LiveContext = createContext(true);
+const noSubscribe = () => () => {};
 
 /* A one-second ticker that only re-renders the components that read it. */
 
@@ -184,8 +220,9 @@ function subscribeTick(cb: () => void) {
 
 /** Seconds since the page loaded. Starts at 0 on server and client. */
 export function useTick() {
+  const live = useContext(LiveContext);
   return useSyncExternalStore(
-    subscribeTick,
+    live ? subscribeTick : noSubscribe,
     () => tick,
     () => 0,
   );
@@ -199,7 +236,29 @@ function nowSnapshot() {
 
 /** Real wall-clock time, or null on the server and during hydration. */
 export function useNow(): Date | null {
-  return useSyncExternalStore(subscribeTick, nowSnapshot, () => null);
+  const live = useContext(LiveContext);
+  return useSyncExternalStore(live ? subscribeTick : noSubscribe, nowSnapshot, () => null);
+}
+
+
+let minuteCache: { key: number; d: Date | null } = { key: -1, d: null };
+function minuteSnapshot() {
+  const d = nowSnapshot();
+  const key = Math.floor(d.getTime() / 60000);
+  if (minuteCache.key !== key) minuteCache = { key, d };
+  return minuteCache.d;
+}
+
+/** The time, changing once a minute (for readings that show no seconds), only while its LiveContext is on. */
+export function useMinuteLive(): Date | null {
+  const live = useContext(LiveContext);
+  return useSyncExternalStore(live ? subscribeTick : noSubscribe, minuteSnapshot, () => null);
+}
+
+/** Like useNow, but only ticks while its LiveContext is on. */
+export function useNowLive(): Date | null {
+  const live = useContext(LiveContext);
+  return useSyncExternalStore(live ? subscribeTick : noSubscribe, nowSnapshot, () => null);
 }
 
 let msCache = { tick: -1, ms: 0 };
@@ -210,5 +269,6 @@ function msSnapshot() {
 
 /** Milliseconds now, refreshed every second; 0 on the server and during hydration. */
 export function useNowMs(): number {
-  return useSyncExternalStore(subscribeTick, msSnapshot, () => 0);
+  const live = useContext(LiveContext);
+  return useSyncExternalStore(live ? subscribeTick : noSubscribe, msSnapshot, () => 0);
 }

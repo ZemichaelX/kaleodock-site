@@ -55,10 +55,20 @@ export const DOCK_SIZES: Record<DockSize, { icon: number; max: number; bar: numb
 const KEY = "kaleo-dock-setup-v1";
 export const MAX_WIDGETS_IN_DOCK = 4;
 
+/** Everyday apps that fill each Scene's default dock up to eight. */
+const EVERYDAY: AppId[] = ["chrome", "vscode", "spotify", "notion", "discord", "figma", "obsidian", "steam", "firefox"];
+const DEFAULT_APPS = 8;
+
+/**
+ * A rich default dock: the Scene's own apps, filled up to eight with everyday
+ * ones, then its live widgets (up to three). Narrow screens fold the rest into
+ * the "+N" chip.
+ */
 export function defaultLayout(scene: SceneId): Layout {
   const s = SCENE_BY_ID[scene];
+  const apps = [...s.apps, ...EVERYDAY.filter((a) => !s.apps.includes(a))].slice(0, Math.max(DEFAULT_APPS, s.apps.length));
   return {
-    items: [...s.apps.map((id) => ({ k: "app" as const, id })), ...s.widgets.slice(0, 2).map((id) => ({ k: "widget" as const, id }))],
+    items: [...apps.map((id) => ({ k: "app" as const, id })), ...s.widgets.slice(0, 3).map((id) => ({ k: "widget" as const, id }))],
     overlays: [],
   };
 }
@@ -67,8 +77,10 @@ let setup: Setup = { layouts: {}, edge: "bottom", size: "M" };
 let loaded = false;
 const listeners = new Set<() => void>();
 
-function emit() {
-  listeners.forEach((fn) => fn());
+/** Writes the setup to localStorage. Done in edit mode calls it too. */
+export function saveSetup() {
+  // Never write before the saved setup has been read, or it would be overwritten.
+  if (!loaded) return;
   try {
     localStorage.setItem(KEY, JSON.stringify(setup));
   } catch {
@@ -76,7 +88,14 @@ function emit() {
   }
 }
 
+function emit() {
+  listeners.forEach((fn) => fn());
+  saveSetup();
+}
+
 function update(fn: (s: Setup) => Setup) {
+  // A change before the dock has mounted builds on the saved setup, not the default.
+  loadSetup();
   setup = fn(setup);
   emit();
 }

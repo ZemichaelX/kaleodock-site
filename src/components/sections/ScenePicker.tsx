@@ -2,9 +2,10 @@
 
 import { AnimatePresence, motion, motionValue, useAnimationControls, useTransform, type MotionValue } from "framer-motion";
 import { useEffect, useRef } from "react";
-import { ScenesWithKai } from "@/components/brand/SceneKai";
+import { CAP_LIFT, ScenesWithKai } from "@/components/brand/SceneKai";
 import { IslandLive } from "@/components/hero/Island";
 import { AppIcon } from "@/components/icons";
+import { Checkmark16Filled } from "@fluentui/react-icons";
 import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import { SCENES, SCENE_COUNT_WORD, wallpaperCss, type Scene } from "@/lib/scenes";
 import { useScene } from "@/lib/state";
@@ -18,8 +19,10 @@ const DONE = motionValue(1);
 
 /**
  * A Scene as a glass key cap: the Scene's wallpaper under a glass face, a
- * skirt underneath for depth. It presses down on click, and also when its
- * Alt + number is pressed on the keyboard. Transform and opacity only.
+ * skirt underneath for depth. The chosen one rises a little, takes a 2px ring
+ * in its accent and a check badge; the rest stay flat. Keyboard focus gets the
+ * same ring. It presses down on click, and when its Alt + number is pressed.
+ * Transform and opacity only: the ring and badge are fixed paint, not animated.
  */
 function SceneCap({ s, i, progress }: { s: Scene; i: number; progress?: MotionValue<number> }) {
   const { scene, setScene, reduced } = useScene();
@@ -39,27 +42,35 @@ function SceneCap({ s, i, progress }: { s: Scene; i: number; progress?: MotionVa
   const dark = s.ink === "light";
   return (
     <motion.div className="relative h-full min-h-[84px]" style={progress ? { y, opacity } : undefined}>
-      {/* Skirt: the key's side, visible under the face. */}
-      <span className="scene-cap-skirt absolute inset-x-0 bottom-0 top-[5px] rounded-[16px]" aria-hidden />
-      <motion.button
-        type="button"
-        onClick={() => setScene(s.id)}
-        aria-pressed={active}
-        aria-label={`${s.name} scene, Alt + ${s.key}`}
-        whileTap={reduced ? undefined : { y: 4 }}
-        animate={face}
-        transition={{ type: "spring", stiffness: 700, damping: 30 }}
-        className={`scene-cap group relative flex h-[calc(100%-5px)] w-full flex-col justify-between overflow-hidden rounded-[16px] p-3 text-left ${active ? "is-active" : ""}`}
-        style={{ ["--cap-accent" as string]: s.accent }}
-      >
-        <span className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.06]" style={{ background: wallpaperCss(s) }} aria-hidden />
-        <span className="scene-cap-glass absolute inset-0" aria-hidden />
-        <span className="relative flex items-center gap-1">
-          <kbd className={`scene-kbd ${dark ? "is-dark" : ""}`}>Alt</kbd>
-          <kbd className={`scene-kbd ${dark ? "is-dark" : ""}`}>{s.key}</kbd>
-        </span>
-        <span className={`relative block font-display text-[19px] font-medium leading-none tracking-[-0.015em] ${dark ? "text-[#F6F1EA]" : "text-[#1B1F1D]"}`}>{s.name}</span>
-      </motion.button>
+      {/* The lift is plain CSS (a transform transition), so it never fights the press. */}
+      <div className={`scene-cap-lift absolute inset-0 ${active ? "is-active" : ""}`} style={{ ["--cap-lift" as string]: `${-CAP_LIFT}px` }}>
+        {/* Skirt: the key's side, visible under the face. */}
+        <span className="scene-cap-skirt absolute inset-x-0 bottom-0 top-[5px] rounded-[16px]" aria-hidden />
+        <motion.button
+          type="button"
+          onClick={() => setScene(s.id)}
+          aria-pressed={active}
+          aria-label={`${s.name} scene, Alt + ${s.key}`}
+          whileTap={reduced ? undefined : { y: 4 }}
+          animate={face}
+          transition={{ type: "spring", stiffness: 700, damping: 30 }}
+          className={`scene-cap group relative flex h-[calc(100%-5px)] w-full flex-col justify-between overflow-hidden rounded-[16px] p-3 text-left ${active ? "is-active" : ""}`}
+          style={{ ["--cap-accent" as string]: s.accent }}
+        >
+          <span className="absolute inset-0 transition-transform duration-500 group-hover:scale-[1.06]" style={{ background: wallpaperCss(s) }} aria-hidden />
+          <span className="scene-cap-glass absolute inset-0" aria-hidden />
+          <span className="relative flex items-center gap-1">
+            <kbd className={`scene-kbd ${dark ? "is-dark" : ""}`}>Alt</kbd>
+            <kbd className={`scene-kbd ${dark ? "is-dark" : ""}`}>{s.key}</kbd>
+          </span>
+          <span className={`relative block font-display text-[19px] font-medium leading-none tracking-[-0.015em] ${dark ? "text-[#F6F1EA]" : "text-[#1B1F1D]"}`}>{s.name}</span>
+          {active && (
+            <span className="scene-cap-check absolute right-3 top-3 grid h-[22px] w-[22px] place-items-center rounded-[8px]" aria-hidden>
+              <Checkmark16Filled style={{ width: 14, height: 14 }} />
+            </span>
+          )}
+        </motion.button>
+      </div>
     </motion.div>
   );
 }
@@ -100,7 +111,7 @@ function ScenePreview() {
   const { scene } = useScene();
   const s = scene.id === "desktop" ? SCENES[0] : scene;
   return (
-    <div className="relative aspect-[16/11] overflow-hidden rounded-[16px] shadow-[0_18px_40px_-20px_rgb(0_0_0/0.5)]">
+    <div data-has-dock className="relative aspect-[16/11] overflow-hidden rounded-[16px] shadow-[0_18px_40px_-20px_rgb(0_0_0/0.5)]">
       <AnimatePresence initial={false}>
         <motion.div
           key={s.id}
@@ -122,6 +133,8 @@ function ScenePreview() {
           </div>
         </motion.div>
       </AnimatePresence>
+      {/* A stable strip over the preview's dock, so the site dock steps aside for it. */}
+      <div data-own-dock className="pointer-events-none absolute inset-x-0 bottom-0 h-14" aria-hidden />
     </div>
   );
 }

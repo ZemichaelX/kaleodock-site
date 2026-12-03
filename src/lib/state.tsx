@@ -165,7 +165,9 @@ export function SceneProvider({
     setActiveId(id);
     const next = SCENE_BY_ID[id];
     applySceneToRoot(next, inkFor(next, styleRef.current));
-    engine.setScene(id);
+    // The glass crossfade starts with the page's tokens, in the frame after the
+    // one that shows the click.
+    requestAnimationFrame(() => requestAnimationFrame(() => activeId === id && engine.setScene(id)));
     // The page-wide update starts once the frame that shows the click has been
     // painted (a frame, then a task), so its commit never delays that paint.
     // Quick successive picks: only the last one renders.

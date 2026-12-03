@@ -36,16 +36,21 @@ export const asStyle = (v: Record<string, string | number>) => v as CSSPropertie
 let raf = 0;
 
 /**
- * Writes a Scene's tokens and data attributes onto the root at the start of the
- * next frame, so the click's own task never forces a page-wide restyle (the
- * browser restyles once, as part of that frame). No layout reads. The page
+ * Writes a Scene's tokens and data attributes onto the root two frames on, so
+ * the click's own task never forces a page-wide restyle and the click's frame
+ * paints only the controls that show the pick (the browser restyles once, in
+ * the next frame). No layout reads. The page
  * colour crossfades through .page-fade (opacity only). React writes the same
  * values when its own, deferred render lands.
  */
 export function applySceneToRoot(scene: Scene, ink: "dark" | "light") {
   if (typeof document === "undefined") return;
   cancelAnimationFrame(raf);
-  raf = requestAnimationFrame(() => {
+  // Two frames: the first paints only the controls that show the pick (card,
+  // Kai, keys), so the click's frame stays small; the page-wide restyle of the
+  // new tokens lands in the frame after it.
+  raf = requestAnimationFrame(() => (raf = requestAnimationFrame(apply)));
+  function apply() {
     const html = document.documentElement;
     const root = document.querySelector<HTMLElement>(".experience");
     const from = html.style.background;
@@ -62,5 +67,5 @@ export function applySceneToRoot(scene: Scene, ink: "dark" | "light") {
     for (const k in v) root.style.setProperty(k, String(v[k]));
     root.dataset.ink = ink;
     root.dataset.pageTone = scene.ink === "dark" ? "light" : "dark";
-  });
+  }
 }

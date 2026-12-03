@@ -16,6 +16,8 @@ import { ShowcaseSection } from "@/components/sections/Showcase";
 import { LightSection, SetupSection, StylesSection } from "@/components/sections/MoreSections";
 import { FaqSection, PricingSection } from "@/components/sections/Sections";
 import { WidgetsSection } from "@/components/sections/WidgetsSection";
+import { WallpapersSection } from "@/components/sections/Wallpapers";
+import type { Gallery } from "@/lib/wallpaperGallery";
 import { DemoVideoContext, TourSection } from "@/components/sections/Tour";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ArtContext, type ArtName } from "@/components/hero/art";
@@ -27,7 +29,7 @@ const INK = {
   light: { ink: "#F6F2EA", rgb: "246 242 234" },
 };
 
-function Shell({ wallpapers }: { wallpapers: Partial<Record<SceneId, string>> }) {
+function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, string>>; gallery: Gallery }) {
   const { scene, ink, style, reduced } = useScene();
   const narrow = useMedia("(max-width: 767px)");
 
@@ -88,6 +90,8 @@ function Shell({ wallpapers }: { wallpapers: Partial<Record<SceneId, string>> })
         <BeforeAfter />
         <TourSection />
         <WidgetsSection />
+        {/* Wallpapers: try one on the hero desktop (gallery read at build time in page.tsx). */}
+        <WallpapersSection gallery={gallery} />
         <StylesSection />
         <LightSection />
         <SetupSection />
@@ -105,6 +109,8 @@ function Shell({ wallpapers }: { wallpapers: Partial<Record<SceneId, string>> })
 }
 
 /** The dock reads the scroll flag itself, so flipping it re-renders only the dock. */
+const EMPTY_GALLERY: Gallery = {};
+
 function ScrolledDock() {
   return <Dock scrolled={useScrolled()} />;
 }
@@ -114,17 +120,19 @@ export function Experience({
   wallpapers,
   art = {},
   demo = null,
+  gallery = EMPTY_GALLERY,
 }: {
   icons: Record<string, string>;
   wallpapers: Partial<Record<SceneId, string>>;
   art?: Partial<Record<ArtName, string>>;
   demo?: string | null;
+  gallery?: Gallery;
 }) {
   return (
     <SceneProvider icons={icons} wallpapers={wallpapers}>
       <ArtContext.Provider value={art}>
         <DemoVideoContext.Provider value={demo}>
-          <Shell wallpapers={wallpapers} />
+          <Shell wallpapers={wallpapers} gallery={gallery} />
         </DemoVideoContext.Provider>
       </ArtContext.Provider>
     </SceneProvider>

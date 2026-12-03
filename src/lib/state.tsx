@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import { edit } from "./editMode";
+import { clearCustomWallpaper } from "./customWallpaper";
 import { engine, type GlassMode } from "./glass/engine";
 import { ALL_SCENES, SCENES, SCENE_BY_ID, inkFor, type GlassStyle, type Scene, type SceneId } from "./scenes";
 
@@ -102,7 +103,12 @@ export function SceneProvider({
   }, []);
 
   const setScene = useCallback((id: SceneId, opts?: { fromUser?: boolean }) => {
-    if (opts?.fromUser !== false) lastUserPick.current = Date.now();
+    if (opts?.fromUser !== false) {
+      lastUserPick.current = Date.now();
+      // Picking a Scene brings back its own wallpaper: in the app each Scene carries one.
+      // (The phones-only loop below sets the Scene directly, so it keeps a picked wallpaper.)
+      clearCustomWallpaper();
+    }
     setSceneId(id);
     engine.setScene(id);
   }, []);

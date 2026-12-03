@@ -1,0 +1,256 @@
+{
+  "abstract": [
+    {
+      "name": "Silk",
+      "tone": "dark"
+    },
+    {
+      "name": "Terracotta flow",
+      "tone": "light"
+    },
+    {
+      "name": "Paper suns",
+      "tone": "light"
+    },
+    {
+      "name": "Copper flow",
+      "tone": "dark"
+    },
+    {
+      "name": "Ember",
+      "tone": "dark"
+    },
+    {
+      "name": "Contours",
+      "tone": "dark"
+    }
+  ],
+  "glass": [
+    {
+      "name": "Capsule",
+      "tone": "light"
+    },
+    {
+      "name": "Drops",
+      "tone": "dark"
+    },
+    {
+      "name": "Lens",
+      "tone": "light"
+    },
+    {
+      "name": "Ring",
+      "tone": "dark"
+    },
+    {
+      "name": "Fluted",
+      "tone": "dark"
+    },
+    {
+      "name": "Window light",
+      "tone": "light"
+    }
+  ],
+  "nature": [
+    {
+      "name": "Alpine dawn",
+      "tone": "light"
+    },
+    {
+      "name": "Dunes",
+      "tone": "light"
+    },
+    {
+      "name": "Pine mist",
+      "tone": "light"
+    },
+    {
+      "name": "Still lake",
+      "tone": "dark"
+    },
+    {
+      "name": "Open sea",
+      "tone": "light"
+    },
+    {
+      "name": "Aurora",
+      "tone": "dark"
+    }
+  ],
+  "cities": [
+    {
+      "name": "Dusk skyline",
+      "tone": "dark"
+    },
+    {
+      "name": "Harbour at night",
+      "tone": "dark"
+    },
+    {
+      "name": "Fog towers",
+      "tone": "light"
+    },
+    {
+      "name": "Sunrise",
+      "tone": "light"
+    },
+    {
+      "name": "Bridge at dusk",
+      "tone": "dark"
+    },
+    {
+      "name": "Rain at night",
+      "tone": "dark"
+    }
+  ],
+  "space": [
+    {
+      "name": "Nebula",
+      "tone": "dark"
+    },
+    {
+      "name": "Planet rise",
+      "tone": "dark"
+    },
+    {
+      "name": "Milky Way",
+      "tone": "dark"
+    },
+    {
+      "name": "Eclipse",
+      "tone": "dark"
+    },
+    {
+      "name": "Ringed planet",
+      "tone": "dark"
+    },
+    {
+      "name": "Deep field",
+      "tone": "dark"
+    }
+  ],
+  "minimal": [
+    {
+      "name": "Horizon",
+      "tone": "light"
+    },
+    {
+      "name": "Setting sun",
+      "tone": "light"
+    },
+    {
+      "name": "Morning fog",
+      "tone": "light"
+    },
+    {
+      "name": "Graphite",
+      "tone": "dark"
+    },
+    {
+      "name": "Arcs",
+      "tone": "light"
+    },
+    {
+      "name": "Sage wave",
+      "tone": "light"
+    }
+  ],
+  "focus": [
+    {
+      "name": "Focus ribbons",
+      "tone": "light"
+    },
+    {
+      "name": "Focus glass",
+      "tone": "light"
+    },
+    {
+      "name": "Focus waves",
+      "tone": "light"
+    }
+  ],
+  "game": [
+    {
+      "name": "Game ribbons",
+      "tone": "dark"
+    },
+    {
+      "name": "Game glass",
+      "tone": "dark"
+    },
+    {
+      "name": "Game waves",
+      "tone": "dark"
+    }
+  ],
+  "stream": [
+    {
+      "name": "Stream ribbons",
+      "tone": "dark"
+    },
+    {
+      "name": "Stream glass",
+      "tone": "dark"
+    },
+    {
+      "name": "Stream waves",
+      "tone": "dark"
+    }
+  ],
+  "chill": [
+    {
+      "name": "Chill ribbons",
+      "tone": "light"
+    },
+    {
+      "name": "Chill glass",
+      "tone": "light"
+    },
+    {
+      "name": "Chill waves",
+      "tone": "light"
+    }
+  ],
+  "night": [
+    {
+      "name": "Night ribbons",
+      "tone": "dark"
+    },
+    {
+      "name": "Night glass",
+      "tone": "dark"
+    },
+    {
+      "name": "Night waves",
+      "tone": "dark"
+    }
+  ],
+  "code": [
+    {
+      "name": "Code ribbons",
+      "tone": "dark"
+    },
+    {
+      "name": "Code glass",
+      "tone": "dark"
+    },
+    {
+      "name": "Code waves",
+      "tone": "dark"
+    }
+  ],
+  "create": [
+    {
+      "name": "Create ribbons",
+      "tone": "light"
+    },
+    {
+      "name": "Create glass",
+      "tone": "light"
+    },
+    {
+      "name": "Create waves",
+      "tone": "light"
+    }
+  ]
+}

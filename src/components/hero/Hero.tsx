@@ -7,6 +7,7 @@ import { GlassCanvas, useGlass } from "@/components/glass";
 import { engine } from "@/lib/glass/engine";
 import { GLASS_STYLES, wallpaperCss } from "@/lib/scenes";
 import { useScene } from "@/lib/state";
+import { HeroCustomWall } from "@/components/sections/wallpapers/HeroCustomWall";
 import { DesktopWidgets } from "@/components/playground/Layers";
 import { DOCK_SIZES, useSetup } from "@/lib/dockSetup";
 import { useEdit, zones } from "@/lib/editMode";
@@ -150,6 +151,8 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
       style={stage ? { scale, y, borderRadius: radius, transformOrigin: "50% 0%" } : { borderRadius: 0 }}
     >
       <div className="absolute inset-0 transition-opacity duration-500" style={{ background: wallpaperCss(scene) }} aria-hidden />
+      {/* A wallpaper picked in the Wallpapers section; subscribes on its own, so Hero never re-renders for it. */}
+      <HeroCustomWall />
       <GlassCanvas layer="desktop" className="absolute inset-0 h-full w-full" />
 
 

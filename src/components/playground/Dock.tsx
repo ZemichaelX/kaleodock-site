@@ -5,6 +5,7 @@ import { AnimatePresence, animate, motion, useAnimationControls, useMotionValue,
 import { memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 import { usePageStill, useRefraction } from "@/components/glass/refraction";
 import { engine } from "@/lib/glass/engine";
+import { heroDockLift } from "@/lib/heroFrame"; // round 8 point 10
 import { useTuck } from "@/lib/useTuck";
 import { EDIT_SPRING, TRAY_GAP, editLift, useTrayHeight } from "@/lib/trayHeight";
 import { AppIcon, StartGlyph } from "@/components/icons";
@@ -447,7 +448,8 @@ export function Dock({ scrolled }: { scrolled: boolean }) {
   const trayH = useTrayHeight();
   const vp = useViewport();
   // One spring lifts the dock by the tray's height; the tray follows the same value.
-  const liftY = useTransform(editLift, (v) => -v);
+  // round 8 point 10: plus heroDockLift, so the dock stays inside the hero's frame while the hero is framed.
+  const liftY = useTransform([editLift, heroDockLift], ([e, h]: number[]) => -(e + h));
   useEffect(() => {
     const target = editing && trayH ? trayH + TRAY_GAP : 0;
     if (reduced) {

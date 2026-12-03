@@ -4,29 +4,36 @@ import { ArrowCounterclockwise16Regular, ArrowUp16Regular, Checkmark12Filled, Fo
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import { LiveRow } from "@/components/sections/wallpapers/LiveRow";
-import { clearCustomWallpaper, setCustomWallpaper, useCustomWallpaper } from "@/lib/customWallpaper";
+import { useGallery } from "@/components/sections/wallpapers/WallpaperProvider";
+import { pickWallpaper, resetWallpaper, useScenePick } from "@/lib/customWallpaper";
 import { SCENE_BY_ID, wallpaperCss, type Scene } from "@/lib/scenes";
 import { scrollToY } from "@/lib/smoothScroll";
 import { useScene } from "@/lib/state";
-import { GALLERY_TABS, type Gallery, type GalleryItem, type GalleryTab } from "@/lib/wallpaperGallery";
+import { CATEGORIES, visible, type Gallery, type Wallpaper, type WallpaperCategory } from "@/lib/wallpapers";
 
 /**
  * Wallpapers: a gallery in tabs (six kinds, then one per Scene). Clicking a
  * wallpaper puts it on the hero desktop at the top of the page, refracted by
- * the glass (see lib/customWallpaper.ts for how, and what a Scene switch does).
+ * the glass, for the Scene on screen. Each Scene keeps its own pick, shared
+ * with the dock's wallpaper picker (lib/customWallpaper.ts).
+ *
+ * The list is lib/wallpapers.ts, read from WallpaperProvider (the `gallery`
+ * prop Experience still passes is the same data and is not used).
  *
  * Only the open tab's thumbnails mount; they load lazily at a fixed 16:10, so
  * nothing shifts. Full-size images load only once a wallpaper is picked.
  */
-export function WallpapersSection({ gallery }: { gallery: Gallery }) {
-  const tabs = GALLERY_TABS.filter((t) => t.scene || gallery[t.id]?.length);
-  const [tab, setTab] = useState<GalleryTab>(tabs[0]?.id ?? "abstract");
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function WallpapersSection(_props: { gallery?: Gallery }) {
+  const gallery = useGallery();
+  const tabs = CATEGORIES.filter((t) => t.scene || visible(gallery[t.id]).length);
+  const [tab, setTab] = useState<WallpaperCategory>(tabs[0]?.id ?? "abstract");
   const base = useId();
-  const tabRefs = useRef(new Map<GalleryTab, HTMLButtonElement>());
-  const tabId = (t: GalleryTab) => `${base}-tab-${t}`;
+  const tabRefs = useRef(new Map<WallpaperCategory, HTMLButtonElement>());
+  const tabId = (t: WallpaperCategory) => `${base}-tab-${t}`;
   const panelId = `${base}-panel`;
 
-  const pick = (t: GalleryTab, focus = false) => {
+  const pick = (t: WallpaperCategory, focus = false) => {
     setTab(t);
     const el = tabRefs.current.get(t);
     if (focus) el?.focus();
@@ -43,7 +50,7 @@ export function WallpapersSection({ gallery }: { gallery: Gallery }) {
   };
 
   const sceneTab = tabs.find((t) => t.id === tab)?.scene ? SCENE_BY_ID[tab as Scene["id"]] : null;
-  const items = gallery[tab] ?? [];
+  const items = visible(gallery[tab]);
 
   return (
     <section id="wallpapers" aria-labelledby={`${base}-title`} className={SECTION}>
@@ -111,10 +118,11 @@ export function WallpapersSection({ gallery }: { gallery: Gallery }) {
   );
 }
 
-/** What's on the desktop now, with a way to see it and a way back. A fixed height, so the grid never moves. */
+/** What's on the desktop now for the Scene on screen, with a way to see it and a way back. A fixed height, so the grid never moves. */
 function Status() {
-  const custom = useCustomWallpaper();
   const { scene } = useScene();
+  const custom = useScenePick(scene.id);
+  const where = scene.id === "desktop" ? "on the desktop" : `on the ${scene.name} Scene`;
   return (
     <div className="mb-4 mt-4 flex min-h-[76px] flex-col items-start justify-center gap-2 md:mb-5 md:min-h-[44px] md:flex-row md:items-center md:justify-between">
       <p className="text-[14px] leading-[20px] text-[var(--page-ink-2)]" aria-live="polite">
@@ -125,12 +133,12 @@ function Status() {
         )}
         {custom && !custom.ready && (
           <>
-            Putting <span className="font-semibold text-[var(--page-ink)]">{custom.name}</span> on the desktop&hellip;
+            Putting <span className="font-semibold text-[var(--page-ink)]">{custom.name}</span> {where}&hellip;
           </>
         )}
         {custom?.ready && (
           <>
-            <span className="font-semibold text-[var(--page-ink)]">{custom.name}</span> is on the desktop.
+            <span className="font-semibold text-[var(--page-ink)]">{custom.name}</span> is {where}.
           </>
         )}
       </p>
@@ -142,9 +150,9 @@ function Status() {
             <span className="md:hidden">See it</span>
             <span className="max-md:hidden">See it on the desktop</span>
           </button>
-          <button type="button" onClick={clearCustomWallpaper} className="btn-page-ghost flex h-9 items-center gap-1.5 rounded-[8px] px-3 text-[13px] font-semibold">
+          <button type="button" onClick={() => resetWallpaper(scene.id)} className="btn-page-ghost flex h-9 items-center gap-1.5 rounded-[8px] px-3 text-[13px] font-semibold">
             <ArrowCounterclockwise16Regular aria-hidden />
-            Use the Scene&rsquo;s wallpaper
+            {scene.id === "desktop" ? "Use the default wallpaper" : "Use the Scene’s wallpaper"}
           </button>
         </div>
       )}
@@ -152,8 +160,9 @@ function Status() {
   );
 }
 
-function Tile({ item }: { item: GalleryItem }) {
-  const custom = useCustomWallpaper();
+function Tile({ item }: { item: Wallpaper }) {
+  const { scene, setScene } = useScene();
+  const custom = useScenePick(scene.id);
   const on = custom?.id === item.id;
   const loading = on && !custom?.ready;
   return (
@@ -162,7 +171,11 @@ function Tile({ item }: { item: GalleryItem }) {
         type="button"
         aria-pressed={on}
         aria-label={`${item.name}: use as the desktop wallpaper`}
-        onClick={() => setCustomWallpaper({ id: item.id, name: item.name, src: item.full, tone: item.tone })}
+        onClick={() => {
+          pickWallpaper(scene.id, item);
+          // A user choice for this Scene: also holds the phones-only Scene loop for a while.
+          setScene(scene.id);
+        }}
         className="wp-tile group relative block w-full overflow-hidden rounded-[12px]"
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- static 480x300 thumbnails, lazy and async; the image optimiser adds nothing here */}
@@ -192,10 +205,10 @@ function TileBadge({ on, loading }: { on: boolean; loading: boolean }) {
   );
 }
 
-/** A Scene's tab starts with the Scene itself: picking it switches the whole page to that Scene. */
+/** A Scene's tab starts with the Scene itself: picking it switches the whole page to that Scene, with its own wallpaper. */
 function SceneTile({ scene: s }: { scene: Scene }) {
   const { scene, setScene } = useScene();
-  const custom = useCustomWallpaper();
+  const custom = useScenePick(s.id);
   const on = !custom && scene.id === s.id;
   return (
     <li className="min-w-0">
@@ -203,7 +216,11 @@ function SceneTile({ scene: s }: { scene: Scene }) {
         type="button"
         aria-pressed={on}
         aria-label={`The ${s.name} Scene's own wallpaper: switch to the ${s.name} Scene`}
-        onClick={() => setScene(s.id)}
+        onClick={() => {
+          // Its own wallpaper: clears that Scene's pick, if it has one.
+          resetWallpaper(s.id);
+          setScene(s.id);
+        }}
         className="wp-tile group relative block aspect-[16/10] w-full overflow-hidden rounded-[12px]"
       >
         <span className="absolute inset-0 transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-[1.04]" style={{ background: wallpaperCss(s) }} aria-hidden />

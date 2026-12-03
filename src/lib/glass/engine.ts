@@ -38,7 +38,7 @@ type Surface = {
   texB: WebGLTexture | null;
   /**
    * One texture per Scene wallpaper, uploaded once in idle time, never on a Scene switch.
-   * Keyed by Scene id, or "custom:<src>" for a wallpaper picked in the Wallpapers section.
+   * Keyed by Scene id, or "custom:<src>" for a wallpaper picked for a Scene (setPick).
    */
   tex: Partial<Record<string, WebGLTexture>>;
   w: number;
@@ -94,13 +94,12 @@ class Engine {
   private texAspect: Partial<Record<string, number>> = {};
   /**
    * Which texture each of the two crossfade slots shows: normally sceneA and
-   * sceneB, or a custom wallpaper's key while one is on (see setOverride).
+   * sceneB, or a picked wallpaper's key ("custom:<src>") for a Scene that has one.
    */
   private wallA = "desktop";
   private wallB = "desktop";
-  /** The custom wallpaper asked for, and whether it is uploaded and showing. */
-  private customKey: string | null = null;
-  private customOn = false;
+  /** The wallpaper picked for each Scene (see setPick), as texture keys. */
+  private picks: Partial<Record<SceneId, string>> = {};
   private customLoading = new Set<string>();
   private texLoading: Partial<Record<SceneId, boolean>> = {};
   private io: IntersectionObserver | null = null;
@@ -162,10 +161,12 @@ class Engine {
     // Continue from whatever is most visible right now.
     this.sceneA = this.mix > 0.5 ? this.sceneB : this.sceneA;
     this.sceneB = id;
-    // A custom wallpaper stays on through a Scene change that keeps it (the phone
-    // loop); only the colours, tint and light change.
+    // Each Scene shows its own pick once its texture is on every canvas; until
+    // then its own wallpaper, and the pick fades in when it's uploaded.
     this.wallA = this.mix > 0.5 ? this.wallB : this.wallA;
-    this.wallB = this.customOn && this.customKey ? this.customKey : id;
+    const pick = this.picks[id];
+    this.wallB = pick && this.uploaded(pick) ? pick : id;
+    if (pick && this.wallB !== pick) this.loadCustom(pick, 1);
     this.mix = instant ? 1 : 0;
     this.mixStart = performance.now();
     this.mixDur = this.reduced ? 200 : 520;
@@ -190,72 +191,77 @@ class Engine {
   }
 
   /**
-   * Refract a custom wallpaper, or go back to the Scene's own with null.
-   * Like setWallpapers: fetched and decoded in idle time off the main thread,
-   * uploaded to each canvas in its own idle slice, then crossfaded in. Nothing
-   * heavy runs at click time. Without a WebGL canvas it only records the pick.
+   * The wallpaper picked for a Scene, or null for the Scene's own. Each Scene
+   * keeps its own pick. Like setWallpapers: fetched and decoded in idle time
+   * off the main thread, uploaded to each canvas in its own idle slice, then
+   * (for the Scene on screen) crossfaded in. Nothing heavy runs at click time.
+   * Without a WebGL canvas it only records the pick.
    */
-  setOverride(src: string | null) {
+  setPick(scene: SceneId, src: string | null) {
     const key = src ? `custom:${src}` : null;
-    if (key === this.customKey) return;
-    const wasOn = this.customOn;
-    this.customKey = key;
-    this.customOn = false;
-    if (!key) {
-      if (wasOn) this.crossfadeTo(this.sceneB);
-      return;
-    }
-    this.loadCustom();
+    if ((this.picks[scene] ?? null) === key) return;
+    if (key) this.picks[scene] = key;
+    else delete this.picks[scene];
+    if (key) this.loadCustom(key, scene === this.sceneB ? 1 : -1);
+    if (scene === this.sceneB) this.showPick();
+    else this.prune();
   }
 
-  private loadCustom() {
-    const key = this.customKey;
-    if (!key || !this.surfaces.length) return;
+  /** The Scene on screen: fade to its pick once that's uploaded, or back to its own wallpaper. */
+  private showPick() {
+    const pick = this.picks[this.sceneB];
+    const want = pick && this.uploaded(pick) ? pick : this.sceneB;
+    if (want !== this.wallB) this.crossfadeTo(want);
+  }
+
+  private uploaded(key: string) {
+    return this.surfaces.length > 0 && this.surfaces.every((s) => s.tex[key]);
+  }
+
+  private loadCustom(key: string, priority: number) {
+    if (!this.surfaces.length) return;
     if (this.textures[key]) {
       // Decoded before (picked, cleared, picked again): upload wherever it's missing.
-      this.surfaces.forEach((s) => this.queueUpload(s, key, 1));
-      return this.activateCustom();
+      this.surfaces.forEach((s) => this.queueUpload(s, key, priority));
+      return;
     }
     if (this.customLoading.has(key)) return;
     this.customLoading.add(key);
-    whenIdle(() => {
+    const load = () => {
       void this.decode(key.slice("custom:".length)).then((img) => {
         this.customLoading.delete(key);
         if (!img) return;
-        if (key !== this.customKey) {
+        if (!Object.values(this.picks).includes(key)) {
           if ("close" in img) img.close();
           return;
         }
         this.textures[key] = img;
         this.texAspect[key] = img.width / img.height || 1.6;
-        this.surfaces.forEach((s) => this.queueUpload(s, key, 1));
+        this.surfaces.forEach((s) => this.queueUpload(s, key, priority));
       });
-    }, 1);
+    };
+    // The Scene on screen starts fetching right away (fetch and createImageBitmap
+    // run off the main thread); other Scenes' picks wait for idle time. The upload
+    // always waits for an idle slice.
+    if (priority > 0) load();
+    else whenIdle(load, priority);
   }
 
-  /** Once every canvas has the custom texture, fade to it. */
-  private activateCustom() {
-    const key = this.customKey;
-    if (!key || this.customOn || !this.surfaces.length || !this.surfaces.every((s) => s.tex[key])) return;
-    this.customOn = true;
-    this.crossfadeTo(key);
-  }
-
-  /** Crossfade the wallpaper only: the Scene's colours, tint and light stay as they are. */
+  /** Crossfade the wallpaper only, 400ms (instant with reduced motion): the Scene's colours, tint and light stay as they are. */
   private crossfadeTo(wall: string) {
     this.wallA = this.mix > 0.5 ? this.wallB : this.wallA;
-    this.sceneA = this.sceneB;
+    this.sceneA = this.mix > 0.5 ? this.sceneB : this.sceneA;
     this.wallB = wall;
-    this.mix = 0;
+    this.mix = this.reduced ? 1 : 0;
     this.mixStart = performance.now();
-    this.mixDur = this.reduced ? 200 : 600;
+    this.mixDur = 400;
     this.kick(this.mixDur + 200);
     window.setTimeout(() => this.prune(), this.mixDur + 400);
   }
 
-  /** Free custom wallpapers nothing shows any more (GPU textures and bitmaps). */
+  /** Free picked wallpapers that no Scene uses and nothing shows any more (GPU textures and bitmaps). */
   private prune() {
-    const keep = new Set([this.customKey, this.wallB, this.mix < 1 ? this.wallA : null]);
+    const keep = new Set([...Object.values(this.picks), this.wallB, this.mix < 1 ? this.wallA : null]);
     for (const key of Object.keys(this.textures)) {
       if (!key.startsWith("custom:") || keep.has(key)) continue;
       for (const s of this.surfaces) {
@@ -301,7 +307,7 @@ class Engine {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
       s.tex[id] = tex;
       if (id === this.wallA || id === this.wallB) this.kick(200);
-      if (id === this.customKey) this.activateCustom();
+      if (id === this.picks[this.sceneB]) this.showPick();
     }, priority);
   }
 
@@ -405,8 +411,8 @@ class Engine {
     this.surfaces.push(surface);
     // Wallpapers decoded before this canvas existed: upload them to it too, in idle time.
     (Object.keys(this.textures) as SceneId[]).forEach((id) => this.queueUpload(surface, id));
-    // A wallpaper picked while there was no canvas (a remount, a layout switch): load it now.
-    if (this.customKey && !this.customOn) this.loadCustom();
+    // Wallpapers picked while there was no canvas (a remount, a layout switch): load them now.
+    for (const [scene, key] of Object.entries(this.picks)) if (key) this.loadCustom(key, scene === this.sceneB ? 1 : -1);
     this.kick(400);
     return () => {
       canvas.removeEventListener("webglcontextlost", onLost);

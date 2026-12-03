@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { Experience } from "@/components/Experience";
+import { WallpaperProvider } from "@/components/sections/wallpapers/WallpaperProvider";
 import { ALL_SCENES, type SceneId } from "@/lib/scenes";
 import { readGallery } from "@/lib/wallpaperGallery.server";
 
@@ -54,6 +55,11 @@ export default function Page() {
   const demo = demoFiles.find((f) => f.toLowerCase() === "demo.mp4") ? "/demo/demo.mp4" : null;
   // The Wallpapers section's gallery: public/wallpapers/<category>/ when the owner adds
   // images there, otherwise the painted set in public/painted/ (see wallpaperGallery.server.ts).
+  // One list for the section and the dock's picker (lib/wallpapers.ts), shared through WallpaperProvider.
   const gallery = readGallery();
-  return <Experience icons={icons} wallpapers={wallpapers} art={art} demo={demo} gallery={gallery} />;
+  return (
+    <WallpaperProvider gallery={gallery}>
+      <Experience icons={icons} wallpapers={wallpapers} art={art} demo={demo} gallery={gallery} />
+    </WallpaperProvider>
+  );
 }

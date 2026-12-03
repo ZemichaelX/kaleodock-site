@@ -16,6 +16,7 @@ import { lockScroll, scrollToY } from "@/lib/smoothScroll";
 import { useScene } from "@/lib/state";
 import { music } from "@/lib/widgetState";
 import { applyDrop, itemName } from "./drop";
+import { WallpaperButton } from "./WallpaperButton";
 
 type Metrics = (typeof DOCK_SIZES)["M"];
 
@@ -501,9 +502,9 @@ export function Dock({ scrolled }: { scrolled: boolean }) {
 
   // Fit the items to the screen; the rest are counted in a "+N" chip.
   const wide = vp.w >= 1280;
-  // Padding, Start and Search, a separator, Edit, and room for "+N". The site's
-  // links live in the top nav, not in the dock.
-  const fixed = 16 + (vp.w >= 640 ? 2 * (m.icon + GAP) + 13 : 0) + 13 + (wide && !vertical ? 80 : 44) + m.icon + GAP;
+  // Padding, Start and Search, a separator, Wallpaper, Edit, and room for "+N".
+  // The site's links live in the top nav, not in the dock.
+  const fixed = 16 + (vp.w >= 640 ? 2 * (m.icon + GAP) + 13 : 0) + 13 + 40 + GAP + (wide && !vertical ? 80 : 44) + m.icon + GAP;
   const room = vertical ? vp.h - 24 : vp.w - 24;
   const show = fit(items, room - fixed, m, vertical || vp.w < 640);
   const hidden = show.filter((s) => !s).length;
@@ -629,6 +630,7 @@ export function Dock({ scrolled }: { scrolled: boolean }) {
           {hidden > 0 && <OverflowChip items={items.filter((_, i) => !show[i])} m={m} edge={edge} />}
 
           <Separator vertical={vertical} />
+          <WallpaperButton vertical={vertical} marginBottom={centerLift(m)} />
           <EditButton editing={editing} wide={wide} vertical={vertical} m={m} />
         </motion.div>
         </motion.div>

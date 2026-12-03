@@ -104,11 +104,13 @@ export const T = {
 
 /**
  * The widget's card: 16px radius, 12px padding on S and 16px on M and L, an
- * optional header row (label on the left, a tag or control on the right), and
- * an 8px gap before the body. S never has a header: it shows one thing.
+ * optional header row (16px icon, 8px, the label on the left; a tag or control
+ * on the right; 20px tall), and an 8px gap before the body. S never has a
+ * header: it shows one thing.
  */
 export function WidgetFrame({
   size,
+  icon,
   label,
   meta,
   children,
@@ -117,6 +119,8 @@ export function WidgetFrame({
   flush = false,
 }: {
   size: WidgetSize;
+  /** The header icon: a 16px Fluent Regular glyph or the service's logo, left of the label (as on every catalogue card). */
+  icon?: ReactNode;
   label?: ReactNode;
   meta?: ReactNode;
   children: ReactNode;
@@ -131,8 +135,15 @@ export function WidgetFrame({
   return (
     <div className={`kwidget flex h-full w-full min-w-0 flex-col overflow-hidden rounded-[16px] ${pad} ${className}`} style={accent}>
       {head && (
-        <div className="flex min-h-5 shrink-0 items-center justify-between gap-2">
-          <span className={`${T.label} min-w-0 truncate font-semibold ${T.ink2}`}>{label}</span>
+        <div className="flex h-5 shrink-0 items-center justify-between gap-2">
+          <span className="flex min-w-0 items-center gap-2">
+            {icon && (
+              <span className={`grid h-4 w-4 shrink-0 place-items-center ${T.ink2} [&>*]:h-4 [&>*]:w-4`} aria-hidden>
+                {icon}
+              </span>
+            )}
+            <span className={`${T.label} whitespace-nowrap font-semibold ${T.ink2}`}>{label}</span>
+          </span>
           {meta && <span className="flex shrink-0 items-center gap-2">{meta}</span>}
         </div>
       )}

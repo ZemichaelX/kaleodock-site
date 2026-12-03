@@ -28,7 +28,7 @@ export function PreviewFace({ w, shape = w.shape, tag = true }: { w: CatalogWidg
     <span className="wcard-face">
       <span className="wcard-head">
         <MiniIcon name={w.name} className="wcard-icon h-4 w-4 shrink-0" />
-        <span className="wcard-name truncate">{w.name}</span>
+        <span className="wcard-name">{shape === "s" && w.short ? w.short : w.name}</span>
         {!w.launch && tag && shape !== "s" && <span className={`${SOON_CHIP} ml-auto`}>Coming soon</span>}
       </span>
       <span className={`wcard-body ${shape === "w" ? "items-stretch" : "items-center"}`} aria-hidden>

@@ -292,7 +292,7 @@ export function IslandSection() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[15px] font-semibold leading-[20px] text-[var(--page-ink)]">{x.label}</span>
-                  <span className="block truncate text-[13.5px] leading-[19px] text-[var(--page-ink-2)]">{x.line}</span>
+                  <span className="block text-[13.5px] sm:truncate leading-[19px] text-[var(--page-ink-2)]">{x.line}</span>
                 </span>
                 {on && <RowLine key={`${i}-${playing}`} playing={playing} onDone={next} />}
               </button>

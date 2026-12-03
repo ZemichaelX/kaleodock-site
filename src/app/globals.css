@@ -32,9 +32,9 @@
 html {
   background: #ece8de;
   scroll-behavior: smooth;
-  /* Anchor jumps and focus scrolling stay clear of the top nav and the pinned dock. */
+  /* Anchor jumps and focus scrolling stay clear of the top nav. (Round 9: no
+     bottom padding: the dock is part of the hero, nothing is pinned there.) */
   scroll-padding-top: 84px;
-  scroll-padding-bottom: 96px;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -869,9 +869,13 @@ section[data-off] .skeleton::after {
 
 @layer components {
   /* ---------- The dock: refracting glass ---------- */
+  /* Round 9: the glass is its own layer inside the dock (.kdock-glass), so it
+     can grow with the magnified icons by transform. */
   .kdock {
     isolation: isolate;
     color: var(--ink);
+  }
+  .kdock-glass {
     /* Fallback (no SVG backdrop filters): soft blur. */
     background: color-mix(in srgb, var(--glass-fb) 70%, transparent);
     -webkit-backdrop-filter: blur(18px) saturate(1.5);
@@ -883,28 +887,21 @@ section[data-off] .skeleton::after {
       0 1px 3px rgb(0 0 0 / 0.12);
   }
   /* Refracting: the glass is clear, with only a whisper of tint so icons read. */
-  .kdock.is-refracting {
+  .kdock-glass.is-refracting {
     background: color-mix(in srgb, var(--glass-fb) 22%, transparent);
   }
-  /* Over page text a light frost keeps the icons readable. */
-  .kdock.is-refracting.is-over-page {
-    background: color-mix(in srgb, var(--glass-fb) 58%, transparent);
-  }
-  .experience[data-style="frost"] .kdock.is-refracting {
+  .experience[data-style="frost"] .kdock-glass.is-refracting {
     background: color-mix(in srgb, var(--glass-fb) 62%, transparent);
   }
-  .experience[data-style="prism"] .kdock.is-refracting {
+  .experience[data-style="prism"] .kdock-glass.is-refracting {
     background: color-mix(in srgb, var(--accent) 9%, color-mix(in srgb, var(--glass-fb) 16%, transparent));
   }
-  .experience[data-style="prism"] .kdock.is-refracting.is-over-page {
-    background: color-mix(in srgb, var(--accent) 9%, color-mix(in srgb, var(--glass-fb) 52%, transparent));
-  }
-  .experience[data-style="solid"] .kdock {
+  .experience[data-style="solid"] .kdock-glass {
     background: rgb(16 18 22 / 0.9);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  .kdock::before {
+  .kdock-glass::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -922,13 +919,13 @@ section[data-off] .skeleton::after {
     -webkit-mask-composite: xor;
     mask-composite: exclude;
   }
-  .experience[data-style="prism"] .kdock::before {
+  .experience[data-style="prism"] .kdock-glass::before {
     background:
       radial-gradient(70% 90% at var(--hlx) var(--hly), rgb(255 253 248 / 0.66), rgb(255 253 248 / 0) 65%),
       radial-gradient(80% 90% at calc(100% - var(--hlx)) calc(100% - var(--hly)), color-mix(in srgb, var(--accent) 60%, transparent), transparent 70%),
       linear-gradient(color-mix(in srgb, var(--accent) 16%, transparent), color-mix(in srgb, var(--accent) 16%, transparent));
   }
-  .experience[data-style="solid"] .kdock::before {
+  .experience[data-style="solid"] .kdock-glass::before {
     background:
       radial-gradient(70% 90% at var(--hlx) var(--hly), rgb(255 253 248 / 0.22), rgb(255 253 248 / 0) 70%),
       linear-gradient(rgb(255 253 248 / 0.06), rgb(255 253 248 / 0.06));
@@ -1334,51 +1331,6 @@ html.lenis {
 }
 @media (prefers-reduced-motion: reduce) {
   .fan-intro [data-scene] { animation: none; }
-}
-
-/* The footer's last line always clears the fixed site dock: the dock's own
-   height (set by the dock) plus its 12px offset and 24px of air. */
-.site-footer-clear {
-  padding-bottom: max(7rem, calc(var(--site-dock-space, 92px) + env(safe-area-inset-bottom, 0px)));
-}
-@media (min-width: 768px) {
-  .site-footer-clear {
-    padding-bottom: max(8rem, calc(var(--site-dock-space, 92px) + env(safe-area-inset-bottom, 0px)));
-  }
-}
-
-/* The dock's "+N" chip and its popover of hidden items. */
-.overflow-chip {
-  color: var(--ink-2);
-  background: var(--chip);
-  transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
-}
-.overflow-chip:hover {
-  color: var(--ink);
-}
-.overflow-chip:active,
-.overflow-chip.is-on {
-  color: var(--accent-ink);
-  background: var(--accent);
-  transform: translateY(1px) scale(0.96);
-}
-/* Inside the dock a backdrop blur only sees the dock, so the glass is mostly
-   opaque, tinted for the dock's ink. */
-.overflow-pop {
-  background:
-    radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%),
-    rgb(250 247 240 / 0.9);
-  -webkit-backdrop-filter: blur(24px) saturate(1.4);
-  backdrop-filter: blur(24px) saturate(1.4);
-  box-shadow:
-    inset 0 1px 0 rgb(255 253 248 / 0.35),
-    inset 0 0 0 1px rgb(var(--ink-rgb) / 0.1),
-    0 18px 40px -18px rgb(0 0 0 / 0.45);
-}
-[data-ink="light"] .overflow-pop {
-  background:
-    radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
-    rgb(20 22 26 / 0.9);
 }
 
 /* Edge picker: mini screens with the dock's bar on an edge. */
@@ -2166,15 +2118,9 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
    The dock stays put when Edit is clicked; the tray is its own panel above it,
    sized to the room between the dock and the top of the screen. */
 @layer components {
-  /* The tray's bottom edge sits 12px above the dock (--tray-bottom, set inline). */
+  /* The tray's height: see "Round 9 (dock)" at the end of this file. */
   .edit-tray {
-    max-height: min(62svh, calc(100svh - var(--tray-bottom, 80px) - 12px));
     scrollbar-width: thin;
-  }
-  @media (min-width: 768px) {
-    .edit-tray {
-      max-height: calc(100svh - var(--tray-bottom, 80px) - 16px);
-    }
   }
   /* Long presses pick items up: no text selection or callout on them. */
   .kdock[data-editing],
@@ -3086,6 +3032,154 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
     .wq-seg-pill,
     .wq-art-glyph,
     .wq-press {
+      transition: none;
+    }
+  }
+}
+
+/* ---------- Round 9 (dock) ----------
+   The dock and its edit tray live in the hero desktop (Dock.tsx, EditTray.tsx):
+   they scale and scroll with it, and nothing of them is fixed over the page.
+   The app icons sit in a scrollable app area when they don't all fit. */
+@property --dock-fade-a {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --dock-fade-b {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@layer components {
+  /* The tray takes at most the room between the dock and the Island. */
+  .dock-layer .edit-tray {
+    max-height: calc(100% - var(--tray-bottom, 80px) - 64px);
+  }
+  @media (min-width: 768px) {
+    .dock-layer .edit-tray {
+      max-height: calc(100% - var(--tray-bottom, 80px) - 132px);
+    }
+  }
+
+  /* The app area scrolls only when the apps don't all fit. It snaps per icon;
+     the snap is held off while the dock itself moves it (wheel, drag, edges). */
+  .dock-scroller.is-scroll {
+    --dock-fade-a: 0px;
+    --dock-fade-b: 0px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 8px;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--dock-fade-a), #000 calc(100% - var(--dock-fade-b)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--dock-fade-a), #000 calc(100% - var(--dock-fade-b)), transparent);
+    transition:
+      --dock-fade-a 0.2s ease,
+      --dock-fade-b 0.2s ease;
+  }
+  .dock-scroller.is-scroll.is-vertical {
+    overflow-x: hidden;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+    scroll-padding-inline: 0;
+    scroll-padding-block: 8px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--dock-fade-a), #000 calc(100% - var(--dock-fade-b)), transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 var(--dock-fade-a), #000 calc(100% - var(--dock-fade-b)), transparent);
+  }
+  .dock-scroller.is-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .dock-scroller.is-scroll.is-free {
+    scroll-snap-type: none;
+  }
+  .dock-scroller.is-scroll [data-k] {
+    scroll-snap-align: start;
+  }
+  /* Magnified icons move by transform; clipping the row along the dock keeps
+     them from stretching the scroll range while they move. */
+  .dock-scroller.is-scroll > .dock-row {
+    overflow-x: clip;
+  }
+  .dock-scroller.is-scroll.is-vertical > .dock-row {
+    overflow-x: visible;
+    overflow-y: clip;
+  }
+  /* Soft edges only where there is more to see. */
+  .dock-apps.more-before .dock-scroller {
+    --dock-fade-a: 30px;
+  }
+  .dock-apps.more-after .dock-scroller {
+    --dock-fade-b: 30px;
+  }
+  /* Phones show three apps at a time: a shorter soft edge. */
+  @media (max-width: 767px) {
+    .dock-apps.more-before .dock-scroller {
+      --dock-fade-a: 22px;
+    }
+    .dock-apps.more-after .dock-scroller {
+      --dock-fade-b: 22px;
+    }
+  }
+  .dock-scroller[data-grabbing],
+  .dock-scroller[data-grabbing] * {
+    cursor: grabbing;
+  }
+
+  /* Small chevrons over the soft edges, also only where there is more. */
+  .dock-chev {
+    position: absolute;
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--glass-fb) 86%, transparent);
+    box-shadow:
+      inset 0 0 0 1px rgb(var(--ink-rgb) / 0.14),
+      0 2px 8px -2px rgb(0 0 0 / 0.35);
+    opacity: 0;
+    transform: scale(0.8);
+    pointer-events: none;
+    transition:
+      opacity 0.18s ease,
+      transform 0.18s ease,
+      background-color 0.15s ease;
+  }
+  .dock-chev.is-on {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .dock-chev:hover {
+    background: var(--glass-fb);
+  }
+  .dock-apps:not(.is-vertical) .dock-chev {
+    top: 50%;
+    margin-top: -10px;
+  }
+  .dock-apps:not(.is-vertical) .dock-chev.is-back {
+    left: -6px;
+  }
+  .dock-apps:not(.is-vertical) .dock-chev.is-fwd {
+    right: -6px;
+  }
+  .dock-apps.is-vertical .dock-chev {
+    left: 50%;
+    margin-left: -10px;
+  }
+  .dock-apps.is-vertical .dock-chev.is-back {
+    top: -6px;
+  }
+  .dock-apps.is-vertical .dock-chev.is-fwd {
+    bottom: -6px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dock-scroller.is-scroll,
+    .dock-chev {
       transition: none;
     }
   }

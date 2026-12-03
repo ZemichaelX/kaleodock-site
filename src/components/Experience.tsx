@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, type CSSProperties } from "react";
-import { setScrolled, useScrolled } from "@/lib/scrolled";
+import { setScrolled } from "@/lib/scrolled";
 import { TopNav } from "@/components/TopNav";
 import { rasterizeWallpapers } from "@/lib/wallpaperRaster";
-import { Dock } from "@/components/playground/Dock";
-import { EditTray } from "@/components/playground/EditTray";
 import { DragLayer } from "@/components/playground/Layers";
 import { SmoothScroll } from "@/lib/smoothScroll";
 import { Hero } from "@/components/hero/Hero";
@@ -101,22 +99,16 @@ function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, st
         <LiveScope margin="15%"><PricingSection /></LiveScope>
         <LiveScope margin="15%"><FaqSection /></LiveScope>
       </main>
-      <SiteFooter className="site-footer-clear px-3 pt-10 md:px-[max(24px,4vw)] md:pt-16" />
-      <ScrolledDock />
+      {/* The dock and its edit tray live in the hero desktop (Hero.tsx), so nothing fixed sits over the page. */}
+      <SiteFooter className="px-3 pb-12 pt-10 md:px-[max(24px,4vw)] md:pt-16" />
       <TopNav home />
-      <EditTray />
       <DragLayer />
       <SmoothScroll />
     </div>
   );
 }
 
-/** The dock reads the scroll flag itself, so flipping it re-renders only the dock. */
 const EMPTY_GALLERY: Gallery = {};
-
-function ScrolledDock() {
-  return <Dock scrolled={useScrolled()} />;
-}
 
 export function Experience({
   icons,

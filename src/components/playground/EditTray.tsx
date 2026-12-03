@@ -5,10 +5,9 @@ import { AnimatePresence, motion, useIsPresent } from "framer-motion";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AppIcon } from "@/components/icons";
 import { WIDGET_NAMES, WidgetTile } from "@/components/widgets/Widgets";
-import { DOCK_SIZES, TRAY_APPS, TRAY_WIDGETS, applyDecoded, decodeSetup, dock, encodeSetup, getSetup, layoutOf, useSetup, type DockItem, type DockSize, type Edge } from "@/lib/dockSetup";
+import { TRAY_APPS, TRAY_WIDGETS, applyDecoded, decodeSetup, dock, encodeSetup, getSetup, layoutOf, useSetup, type DockItem, type DockSize, type Edge } from "@/lib/dockSetup";
 import { beginDrag, edit, useEditing, zones } from "@/lib/editMode";
 import { ALL_SCENES, APP_LABELS, GLASS_STYLES, wallpaperCss } from "@/lib/scenes";
-import { useScrolled } from "@/lib/scrolled";
 import { useMedia, useScene } from "@/lib/state";
 import { DOCK_BOTTOM, TRAY_GAP, TRAY_SPRING } from "@/lib/trayHeight";
 import { applyDrop, itemName } from "./drop";
@@ -249,36 +248,41 @@ function SetupCode() {
 /* ---------- The tray ---------- */
 
 /**
- * The tray is its own glass panel, anchored TRAY_GAP px above the dock's top
- * edge (the dock publishes it as --kdock-top). It rises in with a short spring
- * and a fade, and leaves the same way; the dock itself never moves.
+ * The tray is its own glass panel inside the hero desktop, next to the dock
+ * (Dock.tsx renders it). Above a bottom dock it is exactly as wide as the
+ * dock and centred on it, TRAY_GAP px above its top edge: the dock publishes
+ * its layout size as --kdock-w and --kdock-h (a ResizeObserver), so the tray
+ * follows every change of the dock's width without measuring anything itself.
+ * On phones it never gets narrower than PHONE_MIN (or the screen), so the
+ * tiles stay usable next to a short dock. Beside a left or right dock it sits
+ * at the bottom of the desktop, clear of the dock. It rises in with a short
+ * spring and a fade, and leaves the same way; the dock itself never moves.
  */
 const TRAY_SHOWN = { opacity: 1, y: 0, scale: 1 };
 const TRAY_HIDDEN = { opacity: 0, y: 14, scale: 0.985 };
+const PHONE_MIN = 340;
 
-export function EditTray() {
+export function EditTray({ side, sideInset }: { side: Edge | null; sideInset: number }) {
   // Only edit mode on or off: the tray does not re-render while something is dragged.
   const editing = useEditing();
   const { reduced } = useScene();
   return (
     <AnimatePresence>
-      {editing && <TrayPanel key="tray" reduced={reduced} />}
+      {editing && <TrayPanel key="tray" reduced={reduced} side={side} sideInset={sideInset} />}
     </AnimatePresence>
   );
 }
 
-function TrayPanel({ reduced }: { reduced: boolean }) {
+function TrayPanel({ reduced, side, sideInset }: { reduced: boolean; side: Edge | null; sideInset: number }) {
   const { scene, setScene, style, setStyle } = useScene();
   const setup = useSetup();
-  const scrolled = useScrolled();
   const touch = useMedia("(max-width: 767px)");
   // While it leaves, it no longer takes clicks meant for the page or the dock.
   const present = useIsPresent();
-  // A dock on the left or right edge (only at the top of the page, on wide
-  // screens): the tray sits at the bottom, clear of it. Otherwise above the dock.
-  const side = !touch && !scrolled && setup.edge !== "bottom" ? setup.edge : null;
-  const sideInset = DOCK_SIZES[setup.size].bar + 24;
-  const bottom = side ? `${DOCK_BOTTOM}px` : `calc(var(--kdock-top, ${DOCK_BOTTOM + 56}px) + ${TRAY_GAP}px)`;
+  const bottom = side ? `${DOCK_BOTTOM}px` : `calc(var(--kdock-h, 56px) + ${DOCK_BOTTOM + TRAY_GAP}px)`;
+  const place = side
+    ? { left: side === "left" ? sideInset : 12, right: side === "right" ? sideInset : 12, maxWidth: 1040 }
+    : { left: 0, right: 0, width: touch ? `max(var(--kdock-w, ${PHONE_MIN}px), min(100% - 24px, ${PHONE_MIN}px))` : "var(--kdock-w, 640px)" };
   const ref = useRef<HTMLDivElement>(null);
   const layout = layoutOf(setup, scene.id);
   const has = (k: DockItem["k"], id: string) => layout.items.some((i) => i.k === k && i.id === id);
@@ -352,19 +356,18 @@ function TrayPanel({ reduced }: { reduced: boolean }) {
       aria-labelledby="tray-title"
       data-lenis-prevent
       style={{
-        left: side === "left" ? sideInset : 12,
-        right: side === "right" ? sideInset : 12,
+        ...place,
         bottom,
         ["--tray-bottom" as string]: bottom,
-        pointerEvents: present ? undefined : "none",
+        pointerEvents: present ? "auto" : "none",
       }}
-      className="edit-tray fixed z-[60] mx-auto max-w-[1040px] origin-bottom overflow-y-auto overscroll-contain rounded-[16px] p-4 md:p-5"
+      className="edit-tray @container absolute mx-auto origin-bottom overflow-y-auto overscroll-contain rounded-[16px] p-4 md:p-5"
       initial={reduced ? false : TRAY_HIDDEN}
       animate={TRAY_SHOWN}
       exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { ...TRAY_HIDDEN, transition: { ...TRAY_SPRING, opacity: { duration: 0.12 } } }}
       transition={{ ...TRAY_SPRING, opacity: { duration: 0.16 } }}
     >
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
         <div>
           <h2 id="tray-title" tabIndex={-1} className="font-display text-[20px] font-medium leading-[24px] tracking-[-0.01em] text-[var(--tray-ink)] outline-none">
             Build your dock
@@ -385,7 +388,7 @@ function TrayPanel({ reduced }: { reduced: boolean }) {
             className="tray-btn flex h-9 items-center gap-1.5 rounded-[12px] px-3 text-[12.5px] font-semibold"
           >
             <ArrowCounterclockwise16Regular style={{ width: 15, height: 15 }} />
-            <span className="max-sm:sr-only">Reset</span>
+            <span className="@max-[440px]:sr-only">Reset</span>
           </button>
           <button type="button" onClick={done} className="btn-primary h-9 rounded-[12px] px-4 text-[13px] font-semibold">
             Done
@@ -393,7 +396,7 @@ function TrayPanel({ reduced }: { reduced: boolean }) {
         </div>
       </div>
 
-      <div className="mt-4 grid gap-5 md:grid-cols-[minmax(0,1fr)_300px] md:gap-6">
+      <div className="mt-4 grid gap-5 @[700px]:grid-cols-[minmax(0,1fr)_280px] @[700px]:gap-6">
         <div className="min-w-0">
           <TrayLabel title="Apps" note={`${layout.items.filter((i) => i.k === "app").length} in the dock`} />
           <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(70px,1fr))] gap-1.5">
@@ -414,7 +417,7 @@ function TrayPanel({ reduced }: { reduced: boolean }) {
             ))}
           </div>
         </div>
-        <div className="flex min-w-0 flex-col gap-4 md:border-l md:border-[var(--tray-line)] md:pl-6">
+        <div className="flex min-w-0 flex-col gap-4 @[700px]:border-l @[700px]:border-[var(--tray-line)] @[700px]:pl-6">
           {controls}
           <SetupCode />
         </div>

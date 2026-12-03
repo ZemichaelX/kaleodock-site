@@ -47,20 +47,44 @@ export function SmoothScroll() {
   useEffect(() => {
     if (!("scrollRestoration" in history)) return;
     history.scrollRestoration = "manual";
+
+    // Section offsets, measured only when the page's size changes (never on scroll or wheel).
+    let marks: { id: string; top: number }[] = [];
+    let measureT: number | undefined;
+    const measure = () => {
+      marks = [...document.querySelectorAll<HTMLElement>("main section[id]")]
+        .map((sec) => ({ id: sec.id, top: sec.getBoundingClientRect().top + window.scrollY }))
+        .sort((x, y) => x.top - y.top);
+    };
+    const remeasure = () => {
+      window.clearTimeout(measureT);
+      measureT = window.setTimeout(measure, 250);
+    };
+    const ro = new ResizeObserver(remeasure);
+    ro.observe(document.body);
+
+    // Saved once scrolling has stopped for 200ms, and only when the position changed.
+    // No layout reads here: scrollY plus the cached offsets.
+    let lastSaved = -1;
     const save = () => {
+      const y = Math.round(window.scrollY);
+      if (y === lastSaved) return;
+      lastSaved = y;
       let at: { id: string; off: number } | null = null;
-      let best = -Infinity;
-      for (const sec of document.querySelectorAll<HTMLElement>("main section[id]")) {
-        const top = sec.getBoundingClientRect().top;
-        if (top <= 1 && top > best) {
-          best = top;
-          at = { id: sec.id, off: -top };
-        }
+      for (const m of marks) {
+        if (m.top <= y + 1) at = { id: m.id, off: y - m.top };
+        else break;
       }
       try {
-        sessionStorage.setItem(RESTORE_KEY, JSON.stringify({ path: location.pathname, y: window.scrollY, at }));
+        sessionStorage.setItem(RESTORE_KEY, JSON.stringify({ path: location.pathname, y, at }));
       } catch {}
     };
+    let saveT: number | undefined;
+    const onScroll = () => {
+      window.clearTimeout(saveT);
+      saveT = window.setTimeout(save, 200);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("pagehide", save);
 
     let raw: string | null = null;
@@ -96,6 +120,10 @@ export function SmoothScroll() {
     }
     return () => {
       window.removeEventListener("pagehide", save);
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(saveT);
+      window.clearTimeout(measureT);
+      ro.disconnect();
       timers.forEach(clearTimeout);
       stop();
     };

@@ -1052,7 +1052,16 @@ export const Dock = memo(function Dock() {
   const blur = style === "frost" ? 7 : 0;
   // Only while everything is still: no scrolling, no magnification, no editing.
   // Moving backdrops make Chromium re-run the filter every frame.
-  const pageStill = usePageStill();
+  // Only listened for while the dock is on screen (it scrolls away with the hero).
+  const [onScreen, setOnScreen] = useState(true);
+  useEffect(() => {
+    const el = bar.current;
+    if (!el || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  const pageStill = usePageStill(220, onScreen);
   const [hover, setHover] = useState(false);
   const hoverRef = useRef(false);
   const glass = useRefraction(glassRef, { radius: 16, bevel: 16, strength, blur, enabled: !solid && pageStill && !hover && !editing && !drag });

@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { prepareWallpaper, useScenePick } from "@/lib/customWallpaper";
+import { engine } from "@/lib/glass/engine";
 import { useScene } from "@/lib/state";
 
 type Layer = { src: string; out?: boolean };
@@ -20,6 +21,8 @@ const FADE_MS = 400;
  *
  * It also marks the desktop with the wallpaper's tone (data-wall-ink), so text
  * on the glass stays readable: light ink on a dark wallpaper, dark on a light one.
+ * And <html> with the tone behind the dock (data-wall-tone, data-wall-veil), for
+ * the dock's ink and tint: the dock sits outside the desktop.
  */
 export function HeroCustomWall() {
   const { scene, ink: sceneInk, reduced } = useScene();
@@ -45,23 +48,68 @@ export function HeroCustomWall() {
     return () => window.clearTimeout(t);
   }, [layers, shown, reduced]);
 
-  const tone = pick?.ready ? pick.tone : undefined;
-  const ink = tone ? (tone === "dark" ? "light" : "dark") : null;
+  // The pick counts as shown once it is on screen: on the WebGL canvas when that
+  // draws the wallpaper (it covers this layer), else here once decoded. So the
+  // text's tone changes with the wallpaper, not before it.
+  const glWall = useSyncExternalStore(
+    (cb) => engine.subscribe(cb),
+    () => (engine.effective === "webgl" ? engine.shownWall : null),
+    () => null,
+  );
+  const shownPick = pick && (glWall === null ? pick.ready : glWall === `custom:${pick.src}`) ? pick : null;
+  // The desktop (Island, widgets) follows the picked wallpaper's tone behind the Island.
+  const topTone = shownPick?.topTone ?? shownPick?.tone;
+  const ink = topTone ? (topTone === "dark" ? "light" : "dark") : null;
   // The top nav sits outside the desktop and keeps the Scene's ink; when the picked
   // wallpaper's tone is the opposite, its glass gets more opaque (data-wall-clash).
   const clash = !!ink && ink !== sceneInk;
+  // The dock follows the tone behind it (the bottom centre strip): the pick's, or
+  // the Scene's own wallpaper's. Round 9: data-wall-tone and data-wall-veil on <html>,
+  // read by CSS only (globals.css, "Round 9 (tone)"), so nothing re-renders for it.
+  const wallTone = shownPick?.tone ?? scene.wallTone;
+  const veil = (shownPick ? shownPick.veil : scene.wallVeil) ?? "near";
+  // How much tint the desktop's glass (the Island) needs over what's behind it.
+  const topVeil = (shownPick ? shownPick.topVeil : scene.topVeil) ?? "near";
 
   useLayoutEffect(() => {
     const desk = ref.current?.parentElement;
     if (!desk) return;
     if (ink) desk.dataset.wallInk = ink;
     else delete desk.dataset.wallInk;
-  }, [ink]);
+    desk.dataset.wallTopVeil = topVeil;
+    // The WebGL glass on the desktop (the Island) takes a tint for that ink and level too.
+    engine.setDeskTint(ink, topVeil);
+  }, [ink, topVeil]);
+  useEffect(() => () => engine.setDeskTint(null, null), []);
 
   useLayoutEffect(() => {
     document.documentElement.toggleAttribute("data-wall-clash", clash);
     return () => document.documentElement.removeAttribute("data-wall-clash");
   }, [clash]);
+
+  // Whether the desktop is under the dock: the bottom band of the viewport, where
+  // the dock sits, still shows the desktop (framed or not). Off the main thread; no scroll reads.
+  useEffect(() => {
+    const desk = ref.current?.parentElement;
+    const html = document.documentElement;
+    if (!desk || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(([e]) => html.toggleAttribute("data-wall-dock", e.isIntersecting), { rootMargin: "-90% 0px 0px 0px" });
+    io.observe(desk);
+    return () => {
+      io.disconnect();
+      html.removeAttribute("data-wall-dock");
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    const html = document.documentElement;
+    html.dataset.wallTone = wallTone;
+    html.dataset.wallVeil = veil;
+    return () => {
+      delete html.dataset.wallTone;
+      delete html.dataset.wallVeil;
+    };
+  }, [wallTone, veil]);
 
   return (
     <div ref={ref} className="pointer-events-none absolute inset-0" aria-hidden>

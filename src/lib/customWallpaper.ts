@@ -21,7 +21,7 @@ import type { Wallpaper } from "./wallpapers";
  *   in idle time, uploads it in its own idle slice and crossfades (engine.setPick).
  */
 
-export type PickedWallpaper = Pick<Wallpaper, "id" | "name" | "tone" | "thumb"> & { src: string };
+export type PickedWallpaper = Pick<Wallpaper, "id" | "name" | "tone" | "veil" | "topTone" | "topVeil" | "thumb"> & { src: string };
 export type ScenePick = PickedWallpaper & { /** True once decoded: the hero shows it from then on. */ ready: boolean };
 
 type State = { picks: Partial<Record<SceneId, PickedWallpaper>>; decoded: ReadonlySet<string> };
@@ -72,7 +72,29 @@ export function prepareWallpaper(src: string) {
   img.decode().then(done, () => (img.complete && img.naturalWidth ? done() : img.addEventListener("load", done, { once: true })));
 }
 
-const toPick = (w: Wallpaper): PickedWallpaper => ({ id: w.id, name: w.name, tone: w.tone, thumb: w.thumb, src: w.full });
+const warmed = new Set<string>();
+
+/**
+ * Fetch a wallpaper into the HTTP cache ahead of a click (the picker calls it
+ * when a thumbnail is pointed at or focused), so picking it shows at once. Low
+ * priority, once per file; nothing is decoded until it is picked.
+ */
+export function warmWallpaper(src: string) {
+  if (warmed.has(src) || state.decoded.has(src) || typeof window === "undefined") return;
+  warmed.add(src);
+  void fetch(src, { priority: "low" } as RequestInit).catch(() => warmed.delete(src));
+}
+
+const toPick = (w: Wallpaper): PickedWallpaper => ({
+  id: w.id,
+  name: w.name,
+  tone: w.tone,
+  veil: w.veil,
+  topTone: w.topTone,
+  topVeil: w.topVeil,
+  thumb: w.thumb,
+  src: w.full,
+});
 
 /** Put a wallpaper on a Scene (the one on screen, from the section or the picker). */
 export function pickWallpaper(scene: SceneId, w: Wallpaper) {

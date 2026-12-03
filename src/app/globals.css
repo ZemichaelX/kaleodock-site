@@ -3090,3 +3090,141 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
     }
   }
 }
+
+/* ==========================================================================
+   Round 9 (tone): the dock's ink and tint follow the wallpaper behind it.
+   HeroCustomWall.tsx sets, on <html>:
+   - data-wall-tone (light | dark): the wallpaper's bottom centre strip, measured
+     by scripts/wallpaper-tone.mjs (the pick's, or the Scene's own);
+   - data-wall-veil (near | mid | far): how close that strip is to the point
+     where neither ink reads well, so how much tint the glass needs;
+   - data-wall-dock: while the hero desktop is under the dock (an
+     IntersectionObserver on the bottom band of the viewport). Over the page
+     the dock keeps the page's ink, as before.
+   Solid stays solid dark with light ink. Attribute selectors on <html>
+   invalidate only the dock's subtree; nothing re-renders.
+   Unlayered on purpose: it overrides the layered .kdock and the unlayered
+   [data-ink] .overflow-pop rules.
+   ========================================================================== */
+html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"]) .kdock {
+  --ink: #1b1f1d;
+  --ink-rgb: 27 31 29;
+  --wt-tint: 250 247 240;
+  --glass-fb: rgb(250 247 240 / 0.46);
+  --chip-solid: rgb(250 247 240);
+  --wq-pill: rgb(253 251 246);
+  --wq-pill-edge: rgb(0 0 0 / 0.06);
+}
+html[data-wall-dock][data-wall-tone="dark"] .experience:not([data-style="solid"]) .kdock {
+  --ink: #f6f2ea;
+  --ink-rgb: 246 242 234;
+  --wt-tint: 18 20 24;
+  --glass-fb: rgb(16 18 22 / 0.4);
+  --chip-solid: rgb(28 30 34);
+  --wq-pill: rgb(255 253 248 / 0.2);
+  --wq-pill-edge: rgb(255 253 248 / 0.1);
+}
+/* Tint amounts: --wt-r while the dock refracts (clear glass), --wt-b for the blur fallback. */
+html[data-wall-dock][data-wall-tone][data-wall-veil="far"] .experience:not([data-style="solid"]) .kdock {
+  --wt-r: 0.2;
+  --wt-b: 0.36;
+}
+html[data-wall-dock][data-wall-tone][data-wall-veil="mid"] .experience:not([data-style="solid"]) .kdock {
+  --wt-r: 0.38;
+  --wt-b: 0.46;
+}
+html[data-wall-dock][data-wall-tone][data-wall-veil="near"] .experience:not([data-style="solid"]) .kdock {
+  --wt-r: 0.58;
+  --wt-b: 0.62;
+}
+html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdock {
+  /* Secondary text holds AA too: a little more ink than elsewhere. */
+  --ink-2: rgb(var(--ink-rgb) / 0.86);
+  --ink-3: rgb(var(--ink-rgb) / 0.6);
+  --ink-4: rgb(var(--ink-rgb) / 0.2);
+  --chip: rgb(var(--ink-rgb) / 0.08);
+  background: rgb(var(--wt-tint) / var(--wt-b));
+}
+html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdock.is-refracting {
+  background: rgb(var(--wt-tint) / var(--wt-r));
+}
+/* Frost is frosted: more tint than Clear. Prism keeps its accent wash. */
+html[data-wall-dock][data-wall-tone] .experience[data-style="frost"] .kdock,
+html[data-wall-dock][data-wall-tone] .experience[data-style="frost"] .kdock.is-refracting {
+  background: rgb(var(--wt-tint) / calc(var(--wt-b) + 0.12));
+}
+html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .kdock.is-refracting {
+  background: color-mix(in srgb, var(--accent) 8%, rgb(var(--wt-tint) / var(--wt-r)));
+}
+/* The "+N" popover inside the dock: opaque glass for the dock's ink. */
+html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"]) .kdock .overflow-pop {
+  background:
+    radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%),
+    rgb(250 247 240 / 0.9);
+}
+html[data-wall-dock][data-wall-tone="dark"] .experience:not([data-style="solid"]) .kdock .overflow-pop {
+  background:
+    radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
+    rgb(20 22 26 / 0.9);
+}
+
+@layer components {
+  /* The wallpaper button shows the wallpaper on screen: a tiny rounded copy. */
+  .wpk-btn-thumb {
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    box-shadow:
+      0 0 0 1px rgb(var(--ink-rgb) / 0.22),
+      0 1px 2px rgb(0 0 0 / 0.18);
+    animation: wp-fade-in 0.4s ease-out both;
+  }
+  .edit-btn.is-on .wpk-btn-thumb {
+    box-shadow: 0 0 0 1.5px rgb(250 247 240 / 0.85);
+  }
+  .experience[data-reduced] .wpk-btn-thumb {
+    animation: none;
+  }
+}
+
+/* Round 9 (tone): the desktop's CSS glass (?nogl=1, weak devices, reduced motion: the
+   Island, the style tray, widgets) takes more tint over a busy or mid-tone area behind
+   the Island. HeroCustomWall sets .desktop[data-wall-top-veil] (mid | near) from
+   scripts/wallpaper-tone.mjs; the WebGL glass gets the same through engine.setDeskTint.
+   Light glass under dark ink, dark glass under light ink; Solid is already opaque. */
+.experience[data-ink="dark"]:not([data-style="solid"]) .desktop:not([data-wall-ink])[data-wall-top-veil="mid"],
+.experience:not([data-style="solid"]) .desktop[data-wall-ink="dark"][data-wall-top-veil="mid"] {
+  --glass-fb: rgb(250 247 240 / 0.58);
+}
+.experience[data-ink="dark"]:not([data-style="solid"]) .desktop:not([data-wall-ink])[data-wall-top-veil="near"],
+.experience:not([data-style="solid"]) .desktop[data-wall-ink="dark"][data-wall-top-veil="near"] {
+  --glass-fb: rgb(250 247 240 / 0.7);
+}
+.experience[data-ink="light"]:not([data-style="solid"]) .desktop:not([data-wall-ink])[data-wall-top-veil="mid"],
+.experience:not([data-style="solid"]) .desktop[data-wall-ink="light"][data-wall-top-veil="mid"] {
+  --glass-fb: rgb(16 18 22 / 0.52);
+}
+.experience[data-ink="light"]:not([data-style="solid"]) .desktop:not([data-wall-ink])[data-wall-top-veil="near"],
+.experience:not([data-style="solid"]) .desktop[data-wall-ink="light"][data-wall-top-veil="near"] {
+  --glass-fb: rgb(16 18 22 / 0.64);
+}
+.experience[data-style="frost"][data-ink="dark"] .desktop:not([data-wall-ink]):is([data-wall-top-veil="mid"], [data-wall-top-veil="near"]),
+.experience[data-style="frost"] .desktop[data-wall-ink="dark"]:is([data-wall-top-veil="mid"], [data-wall-top-veil="near"]) {
+  --glass-fb: rgb(250 247 240 / 0.74);
+}
+.experience[data-style="frost"][data-ink="light"] .desktop:not([data-wall-ink]):is([data-wall-top-veil="mid"], [data-wall-top-veil="near"]),
+.experience[data-style="frost"] .desktop[data-wall-ink="light"]:is([data-wall-top-veil="mid"], [data-wall-top-veil="near"]) {
+  --glass-fb: rgb(46 50 56 / 0.66);
+}
+/* Secondary and tertiary text on the hero desktop's glass (the Island's artist, its "now")
+   hold AA on every wallpaper: 80% and 78% ink instead of 72% and 50%.
+   Overrides .experience and .desktop[data-wall-ink]. */
+.experience .desktop {
+  --ink-2: rgb(var(--ink-rgb) / 0.8);
+  --ink-3: rgb(var(--ink-rgb) / 0.78);
+}
+/* Round 9 (tone): most of the dock's text sits in its widget chips; they take a little
+   more of the dock's tint (instead of a wash of ink), so the text has the most veil under it. */
+html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdock .widget-chip {
+  background: rgb(var(--wt-tint) / 0.24);
+}

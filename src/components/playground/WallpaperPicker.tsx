@@ -5,7 +5,7 @@ import { motion, useIsPresent, useMotionValue } from "framer-motion";
 import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { useGallery } from "@/components/sections/wallpapers/WallpaperProvider";
-import { pickWallpaper, resetWallpaper, useScenePick } from "@/lib/customWallpaper";
+import { pickWallpaper, resetWallpaper, useScenePick, warmWallpaper } from "@/lib/customWallpaper";
 import { heroDockLift } from "@/lib/heroFrame";
 import { SCENE_BY_ID, type SceneId } from "@/lib/scenes";
 import { useMedia, useScene } from "@/lib/state";
@@ -20,7 +20,10 @@ import { GENERIC_CATEGORIES, visible, type Wallpaper, type WallpaperCategory } f
  * - Chips on top: the Scene on screen's own set first, then the six kinds. Only
  *   the open chip's thumbnails mount, and they load lazily.
  * - Clicking a thumbnail puts it on the Scene on screen (the store crossfades
- *   the hero, 400ms) and it stays open, so you can try a few.
+ *   the hero, 400ms) and it stays open, so you can try a few. Pointing at or
+ *   focusing a thumbnail fetches its full image ahead of the click; the WebGL
+ *   canvas uploads the pick in the next frame (engine.queueUpload), so it shows
+ *   at once. It closes on an outside click, Esc, or when Edit opens.
  * - Arrow keys move between thumbnails, Enter applies, Esc closes. Opened from
  *   the keyboard, focus moves in; closing puts it back on the button.
  * - Under 640px wide it's a bottom sheet.
@@ -278,7 +281,11 @@ function Grid({ id, items, cols, scene, current }: { id: string; items: Wallpape
               tabIndex={i === focus ? 0 : -1}
               aria-pressed={on}
               aria-label={`${w.name}: use on ${sceneName}`}
-              onFocus={() => setFocus(i)}
+              onFocus={() => {
+                setFocus(i);
+                warmWallpaper(w.full);
+              }}
+              onPointerEnter={() => warmWallpaper(w.full)}
               onKeyDown={(e) => onKey(e, i)}
               onClick={() => {
                 pickWallpaper(scene, w);

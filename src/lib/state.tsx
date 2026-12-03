@@ -6,11 +6,11 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { IDLE_MS } from "./autoTour";
 import { edit } from "./editMode";
 import { clearCustomWallpaper } from "./customWallpaper";
 import { engine, type GlassMode } from "./glass/engine";
@@ -83,7 +83,6 @@ export function SceneProvider({
   );
   const reduced = useReducedMotion();
   const demo = useIsDemo();
-  const lastUserPick = useRef(0);
 
   useEffect(() => {
     engine.start();
@@ -104,7 +103,6 @@ export function SceneProvider({
 
   const setScene = useCallback((id: SceneId, opts?: { fromUser?: boolean }) => {
     if (opts?.fromUser !== false) {
-      lastUserPick.current = Date.now();
       // Picking a Scene brings back its own wallpaper: in the app each Scene carries one.
       // (The phones-only loop below sets the Scene directly, so it keeps a picked wallpaper.)
       clearCustomWallpaper();
@@ -134,21 +132,43 @@ export function SceneProvider({
     return () => window.removeEventListener("keydown", onKey);
   }, [setScene]);
 
-  // On phones there is no hotkey: play the scenes as a loop.
+  // On phones there is no hotkey: play the scenes as a loop. Any pointer, touch,
+  // wheel or key input pauses it at once; after IDLE_MS with no input it plays
+  // on from the Scene on screen. Reduced motion: no loop at all.
   useEffect(() => {
-    if (!demo) return;
-    const t = window.setInterval(() => {
-      if (document.hidden || window.scrollY > window.innerHeight * 0.8 || edit.get().editing) return;
-      if (Date.now() - lastUserPick.current < 12000) return;
+    if (!demo || reduced) return;
+    let lastInput = -Infinity;
+    let timer: number | undefined;
+    const schedule = (ms: number) => {
+      if (timer !== undefined) window.clearTimeout(timer);
+      timer = window.setTimeout(step, ms);
+    };
+    const step = () => {
+      timer = undefined;
+      const quiet = performance.now() - lastInput;
+      if (quiet < IDLE_MS) return schedule(IDLE_MS - quiet);
+      if (document.hidden || window.scrollY > window.innerHeight * 0.8 || edit.get().editing) return schedule(DEMO_INTERVAL);
       setSceneId((cur) => {
         const i = ALL_SCENES.findIndex((s) => s.id === cur);
         const next = ALL_SCENES[(i + 1) % ALL_SCENES.length].id;
         engine.setScene(next);
         return next;
       });
-    }, DEMO_INTERVAL);
-    return () => window.clearInterval(t);
-  }, [demo]);
+      schedule(DEMO_INTERVAL);
+    };
+    const onInput = () => {
+      lastInput = performance.now();
+      // Pushed back at once, so a Scene never changes under a finger.
+      schedule(IDLE_MS);
+    };
+    const events = ["pointerdown", "keydown", "touchstart", "wheel"] as const;
+    for (const t of events) window.addEventListener(t, onInput, { passive: true, capture: true });
+    schedule(DEMO_INTERVAL);
+    return () => {
+      for (const t of events) window.removeEventListener(t, onInput, { capture: true });
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, [demo, reduced]);
 
   const scene = SCENE_BY_ID[sceneId];
   const value = useMemo<Ctx>(

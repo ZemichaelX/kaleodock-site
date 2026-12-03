@@ -21,13 +21,23 @@ function Sep() {
   return <span className="h-3.5 w-px shrink-0 bg-[var(--ink-4)]" aria-hidden />;
 }
 
-const STRONG = "font-semibold text-[var(--ink)] tabular-nums";
-const SOFT = "text-[var(--ink-2)] tabular-nums";
+const STRONG = "shrink-0 font-semibold text-[var(--ink)] tabular-nums";
+const SOFT = "shrink-0 text-[var(--ink-2)] tabular-nums";
+/** Text that gives way first when the pill is short of room: an ellipsis, never a clip. */
+const FIT = "min-w-0 truncate";
+const SOFT_FIT = "min-w-0 truncate text-[var(--ink-2)] tabular-nums";
+
+/**
+ * Every Island moment is one row that may shrink to its container: icons and
+ * art keep their own fixed slots, and names truncate with an ellipsis. The row
+ * is never wider than the pill it sits in, so nothing slides under the edge.
+ */
+const ROW = "flex min-w-0 max-w-full items-center gap-2.5 whitespace-nowrap";
 
 function IslandFocus({ compact }: { compact: boolean }) {
   const p = usePomodoro();
   return (
-    <span className="flex items-center gap-2.5 whitespace-nowrap">
+    <span className={ROW}>
       <Ring progress={p.progress} size={20} stroke={2.6} />
       <span className={STRONG}>
         {p.running ? "Focus" : "Paused"} {p.label}
@@ -35,9 +45,18 @@ function IslandFocus({ compact }: { compact: boolean }) {
       {!compact && (
         <>
           <Sep />
-          <span className={SOFT}>Notifications held</span>
+          <span className={SOFT_FIT}>Notifications held</span>
         </>
       )}
+    </span>
+  );
+}
+
+/** The album art's own slot: 22px, never shrinks, 8px from the title. */
+export function IslandArt({ track }: { track: number }) {
+  return (
+    <span className="mr-2 grid h-[22px] w-[22px] shrink-0 place-items-center" aria-hidden>
+      <AlbumArt track={track} size={22} radius={8} />
     </span>
   );
 }
@@ -45,11 +64,13 @@ function IslandFocus({ compact }: { compact: boolean }) {
 function IslandMusic({ compact }: { compact: boolean }) {
   const m = useMusic();
   return (
-    <span className="flex items-center gap-2.5 whitespace-nowrap">
-      <AlbumArt track={m.index} size={22} radius={8} />
-      <span className={STRONG}>{m.track.title}</span>
-      {!compact && <span className={SOFT}>{m.track.artist}</span>}
-      <Waveform bars={9} height={14} playing={m.playing} />
+    <span className="flex min-w-0 max-w-full items-center whitespace-nowrap">
+      <IslandArt track={m.index} />
+      <span className="flex min-w-0 items-center gap-2.5">
+        <span className={`font-semibold text-[var(--ink)] ${FIT}`}>{m.track.title}</span>
+        {!compact && <span className={`text-[var(--ink-2)] ${FIT} shrink-[3]`}>{m.track.artist}</span>}
+        <Waveform bars={9} height={14} playing={m.playing} className="shrink-0" />
+      </span>
     </span>
   );
 }
@@ -58,9 +79,9 @@ function IslandMusic({ compact }: { compact: boolean }) {
 function IslandCode({ compact }: { compact: boolean }) {
   const cpu = useCpu();
   return (
-    <span className="flex items-center gap-2.5 whitespace-nowrap">
-      <Branch16Regular style={{ width: 16, height: 16, color: "var(--accent)" }} />
-      <span className={STRONG}>feat/island-moments</span>
+    <span className={ROW}>
+      <Branch16Regular className="shrink-0" style={{ width: 16, height: 16, color: "var(--accent)" }} />
+      <span className={`font-semibold text-[var(--ink)] ${FIT}`}>feat/island-moments</span>
       {!compact && <span className={SOFT}>↑2</span>}
       <Sep />
       <span className={SOFT}>CPU {cpu}%</span>
@@ -72,9 +93,9 @@ function IslandCode({ compact }: { compact: boolean }) {
 function IslandCreate({ compact }: { compact: boolean }) {
   const p = useExport();
   return (
-    <span className="flex items-center gap-2.5 whitespace-nowrap">
+    <span className={ROW}>
       <Ring progress={p} size={20} stroke={2.6} />
-      <span className={STRONG}>{p >= 1 ? "Exported 24 assets" : `Exporting 24 assets`}</span>
+      <span className={`font-semibold text-[var(--ink)] tabular-nums ${FIT}`}>{p >= 1 ? "Exported 24 assets" : `Exporting 24 assets`}</span>
       {!compact && p < 1 && <span className={SOFT}>{Math.round(p * 100)}%</span>}
     </span>
   );
@@ -83,8 +104,6 @@ function IslandCreate({ compact }: { compact: boolean }) {
 /** The scene's live moment, as the Island shows it. */
 export function IslandLive({ scene, compact = false }: { scene: SceneId; compact?: boolean }) {
   const tick = useTick();
-  const strong = "font-semibold text-[var(--ink)] tabular-nums";
-  const soft = "text-[var(--ink-2)] tabular-nums";
   switch (scene) {
     case "desktop":
       // The default desk is alive: a song playing, with its waveform and progress.
@@ -96,16 +115,16 @@ export function IslandLive({ scene, compact = false }: { scene: SceneId; compact
     case "game": {
       const f = fps(tick);
       return (
-        <span className="flex items-center gap-2.5 whitespace-nowrap">
-          <span className={strong}>
+        <span className={ROW}>
+          <span className={STRONG}>
             {f.fps} <span className="text-[var(--ink-2)] font-medium">FPS</span>
           </span>
           <Sep />
-          <span className={soft}>1% low {f.low}</span>
+          <span className={SOFT_FIT}>1% low {f.low}</span>
           {!compact && (
             <>
               <Sep />
-              <span className={soft}>GPU {f.gpu}°</span>
+              <span className={SOFT_FIT}>GPU {f.gpu}°</span>
             </>
           )}
         </span>
@@ -114,16 +133,16 @@ export function IslandLive({ scene, compact = false }: { scene: SceneId; compact
     case "stream": {
       const s = stream(tick);
       return (
-        <span className="flex items-center gap-2.5 whitespace-nowrap">
-          <span className="flex items-center gap-1.5 rounded-[8px] bg-[#E5484D] px-2 py-[2px] text-[11px] font-bold tracking-[0.06em] text-[#FFF5F3]">
+        <span className={ROW}>
+          <span className="flex shrink-0 items-center gap-1.5 rounded-[8px] bg-[#E5484D] px-2 py-[2px] text-[11px] font-bold tracking-[0.06em] text-[#FFF5F3]">
             <span className="live-dot h-1.5 w-1.5 rounded-full bg-[#FFF5F3]" />
             LIVE
           </span>
-          <span className={strong}>{fmtHms(s.live)}</span>
+          <span className={STRONG}>{fmtHms(s.live)}</span>
           {!compact && (
             <>
               <Sep />
-              <span className={soft}>{s.viewers.toLocaleString("en-US")} watching</span>
+              <span className={SOFT_FIT}>{s.viewers.toLocaleString("en-US")} watching</span>
             </>
           )}
         </span>
@@ -135,9 +154,9 @@ export function IslandLive({ scene, compact = false }: { scene: SceneId; compact
       return <IslandCreate compact={compact} />;
     case "night":
       return (
-        <span className="flex items-center gap-2 whitespace-nowrap">
-          <WeatherMoon24Filled primaryFill="var(--accent)" style={{ width: 18, height: 18 }} />
-          <span className={strong}>Quiet until 07:00</span>
+        <span className={`${ROW} !gap-2`}>
+          <WeatherMoon24Filled className="shrink-0" primaryFill="var(--accent)" style={{ width: 18, height: 18 }} />
+          <span className={`font-semibold text-[var(--ink)] tabular-nums ${FIT}`}>Quiet until 07:00</span>
         </span>
       );
   }
@@ -274,6 +293,7 @@ export function Island({
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.span
             key={scene.id}
+            className="flex min-w-0 max-w-full justify-center"
             initial={{ opacity: 0, y: 8, filter: "blur(3px)" }}
             animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             exit={{ opacity: 0, y: -8, filter: "blur(3px)" }}
@@ -305,6 +325,7 @@ export function Island({
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.span
                   key={scene.id}
+                  className="flex min-w-0 max-w-full"
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}

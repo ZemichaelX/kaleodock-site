@@ -1187,43 +1187,6 @@ html.lenis {
 }
 
 @layer components {
-  /* Widget catalogue tiles. */
-  .catalog-tile {
-    background: color-mix(in srgb, var(--page-ink) 4%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 7%, transparent);
-    transition:
-      transform 0.2s ease,
-      background-color 0.2s ease;
-  }
-  .catalog-tile:hover {
-    transform: translateY(-1px);
-    background: color-mix(in srgb, var(--page-ink) 7%, transparent);
-  }
-  /* A small render of each widget, in its own style. */
-  .catalog-mini {
-    background:
-      radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%),
-      color-mix(in srgb, var(--page-ink) 3%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 6%, transparent);
-  }
-  .catalog-mini-icon {
-    color: var(--accent);
-  }
-  /* Coming soon: shown, dimmed, tagged. */
-  .catalog-tile.is-soon .catalog-mini > :not(.catalog-mini-icon) {
-    opacity: 0.5;
-    filter: saturate(0.35);
-  }
-  .catalog-tile.is-soon .catalog-mini-icon {
-    color: var(--page-ink-3);
-  }
-  .catalog-soon {
-    color: var(--page-ink-2);
-    background: color-mix(in srgb, var(--page-ink) 7%, transparent);
-  }
-}
-
-@layer components {
   /* Footer: a dark base, a thin top rule and a glass panel tinted with the Scene. */
   .site-footer {
     background: #0c0e12;
@@ -1428,158 +1391,11 @@ html.lenis {
 }
 
 /* ==========================================================================
-   Widget catalogue browser (WidgetCatalog.tsx, sections/catalog/*).
-   Rail, tabs, search, featured row and the masonry of real widget shapes.
-   Hover and focus move transform and opacity only.
+   Widget catalogue controls on /widgets (WidgetCatalog.tsx, catalog/CatalogNav.tsx):
+   search field, category rail, the phone chip bar and the empty state.
+   The previews themselves are styled in the Round 8 block at the end.
    ========================================================================== */
 @layer components {
-  /* Columns before the script measures; the script then sets --cat-cols inline. */
-  [data-catalog] {
-    --cat-cols: 2;
-    --cat-gap: 10px;
-    --cat-row: 136px;
-    --cat-face: color-mix(in srgb, var(--page-ink) 4.5%, var(--page));
-    --cat-lift: 0 18px 32px -20px rgb(5 6 10 / 0.5), 0 4px 10px -6px rgb(5 6 10 / 0.22);
-  }
-  @media (min-width: 600px) {
-    [data-catalog] { --cat-cols: 4; --cat-gap: 12px; --cat-row: 148px; }
-  }
-  @media (min-width: 1280px) {
-    [data-catalog] { --cat-cols: 6; }
-  }
-
-  .cat-grid {
-    display: grid;
-    grid-template-columns: repeat(var(--cat-cols), minmax(0, 1fr));
-    grid-auto-rows: var(--cat-row);
-    grid-auto-flow: row dense;
-    gap: var(--cat-gap);
-  }
-  .cat-cell { min-width: 0; }
-  .cat-cell.cat-s { grid-column: span 1; grid-row: span 1; }
-  .cat-cell.cat-m { grid-column: span 2; grid-row: span 1; }
-  .cat-cell.cat-w { grid-column: span 2; grid-row: span 2; }
-
-  /* A preview: the grid cell stays put, the face inside lifts. */
-  .cat-tile {
-    position: relative;
-    height: 100%;
-    border-radius: 12px;
-    outline: none;
-  }
-  .cat-face,
-  .cat-feature-face {
-    position: relative;
-    background: var(--cat-face);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 9%, transparent);
-    transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  /* The lift shadow and accent rim fade in on their own layer. */
-  .cat-face::after,
-  .cat-feature-face::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    box-shadow: var(--cat-lift), inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
-    opacity: 0;
-    transition: opacity 0.24s ease;
-  }
-  .cat-tile:hover .cat-face,
-  .cat-tile:focus-within .cat-face,
-  .cat-tile.is-open .cat-face,
-  .cat-feature:hover .cat-feature-face,
-  .cat-feature:focus-within .cat-feature-face {
-    transform: translateY(-4px);
-  }
-  .cat-tile:hover .cat-face::after,
-  .cat-tile:focus-within .cat-face::after,
-  .cat-tile.is-open .cat-face::after,
-  .cat-feature:hover .cat-feature-face::after,
-  .cat-feature:focus-within .cat-feature-face::after {
-    opacity: 1;
-  }
-  /* Keyboard focus: a clear ring on the face itself. */
-  .cat-tile:focus-visible .cat-face::after,
-  .cat-feature:focus-visible .cat-feature-face::after {
-    opacity: 1;
-    box-shadow: var(--cat-lift), 0 0 0 2px var(--accent);
-  }
-  .cat-feature { outline: none; }
-  .cat-icon { color: var(--accent); }
-
-  /* The action slides up over the bottom of the preview. */
-  .cat-action {
-    position: absolute;
-    inset-inline: 0;
-    bottom: 0;
-    display: flex;
-    padding: 18px 8px 8px;
-    border-radius: 0 0 12px 12px;
-    background: linear-gradient(to top, var(--cat-face) 62%, color-mix(in srgb, var(--cat-face) 0%, transparent));
-    opacity: 0;
-    transform: translateY(8px);
-    pointer-events: none;
-    transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .cat-tile:hover .cat-action,
-  .cat-tile:focus-within .cat-action,
-  .cat-tile.is-open .cat-action {
-    opacity: 1;
-    transform: none;
-    pointer-events: auto;
-  }
-  .cat-add {
-    color: var(--accent-ink);
-    background: var(--accent);
-    box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--accent) 80%, black);
-  }
-  .cat-add:hover { filter: brightness(1.06); }
-  .cat-note {
-    display: flex;
-    align-items: center;
-    height: 32px;
-    padding: 0 10px;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--page-ink-2);
-    background: color-mix(in srgb, var(--page-ink) 7%, var(--cat-face));
-  }
-  .cat-full { color: var(--page-ink); }
-
-  /* Coming soon: shown, dimmed, tagged, no action. */
-  /* Opacity only: a filter on dozens of tiles makes every scroll frame repaint them. */
-  .cat-tile.is-soon .cat-body,
-  .cat-feature.is-soon .cat-body {
-    opacity: 0.42;
-  }
-  .cat-tile.is-soon .cat-icon,
-  .cat-feature.is-soon .cat-icon { color: var(--page-ink-3); }
-
-  /* Featured: bigger cards on a tinted face. A swipe strip on small screens. */
-  .cat-feature {
-    flex: 0 0 min(84%, 380px);
-    min-width: 0;
-    height: 248px;
-    scroll-snap-align: start;
-    border-radius: 16px;
-  }
-  .cat-feature-face {
-    background:
-      radial-gradient(90% 120% at 0% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 62%),
-      radial-gradient(70% 90% at 100% 100%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 70%),
-      var(--cat-face);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, color-mix(in srgb, var(--page-ink) 8%, transparent));
-  }
-  .cat-features { scrollbar-width: none; }
-  .cat-features::-webkit-scrollbar { display: none; }
-  @media (min-width: 1024px) {
-    .cat-features { grid-template-columns: repeat(var(--feat), minmax(0, 1fr)); }
-    .cat-feature { flex: none; }
-  }
-
   /* Search field. */
   .cat-search {
     background: color-mix(in srgb, var(--page-ink) 5%, var(--page));
@@ -1590,73 +1406,37 @@ html.lenis {
   }
   .cat-search input::-webkit-search-cancel-button { display: none; }
 
-  /* Rail and tabs. */
-  .cat-rail-btn,
-  .cat-tab {
+  /* Rail. */
+  .cat-rail-btn {
     color: var(--page-ink-2);
     transition: background-color 0.15s ease, color 0.15s ease;
   }
-  .cat-rail-btn:hover:not(:disabled),
-  .cat-tab:hover:not(:disabled) {
+  .cat-rail-btn:hover:not(:disabled) {
     color: var(--page-ink);
     background: color-mix(in srgb, var(--page-ink) 6%, transparent);
   }
-  .cat-rail-btn[aria-current],
-  .cat-tab[aria-current] {
+  .cat-rail-btn[aria-current] {
     color: var(--page-ink);
     font-weight: 600;
     background: color-mix(in srgb, var(--page-ink) 8%, transparent);
   }
   /* During a search, categories with no matches stay clickable (picking one ends the search), just quieter. */
-  .cat-rail-btn[data-empty],
-  .cat-tab[data-empty] { opacity: 0.5; }
+  .cat-rail-btn[data-empty] { opacity: 0.5; }
   .cat-rail-dot { background: transparent; }
   .cat-rail-btn[aria-current] .cat-rail-dot { background: var(--accent); }
   .cat-rail-count { color: var(--page-ink-3); font-weight: 500; }
-  .cat-tab { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 12%, transparent); }
-  .cat-tab[aria-current] { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent); }
-  .cat-tabs-bar {
-    background: color-mix(in srgb, var(--page) 96%, transparent);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-  }
-  .cat-tabs { scrollbar-width: none; }
-  .cat-tabs::-webkit-scrollbar { display: none; }
+  /* Solid, so widget titles don't ghost through under the chips. */
+  .cat-tabs-bar { background: var(--page); }
 
   .cat-empty {
     background: color-mix(in srgb, var(--page-ink) 4%, transparent);
     box-shadow: inset 0 0 0 1px var(--page-line);
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    .cat-face,
-    .cat-feature-face,
-    .cat-action { transition: opacity 0.18s ease; }
-    .cat-tile:hover .cat-face,
-    .cat-tile:focus-within .cat-face,
-    .cat-tile.is-open .cat-face,
-    .cat-feature:hover .cat-feature-face,
-    .cat-feature:focus-within .cat-feature-face,
-    .cat-action { transform: none; }
-  }
 }
 /* Unlayered, like the site-wide :focus-visible rule it replaces here: the
-   catalogue draws its own focus rings (on the face, and around the search box). */
-.cat-tile:focus-visible,
-.cat-feature:focus-visible,
+   search box draws its own focus ring. */
 .cat-search input:focus-visible {
   outline: none;
-}
-
-/* Catalogue scroll cost: no hover churn while scrolling, and categories far off
-   screen skip rendering (their last size is remembered once they have been seen). */
-[data-catalog][data-scrolling] .cat-tile,
-[data-catalog][data-scrolling] .cat-feature {
-  pointer-events: none;
-}
-[data-catalog] section[data-category] {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 760px;
 }
 
 /* "Launch price" tag on the pricing card. */
@@ -1690,9 +1470,8 @@ html.lenis {
 }
 
 /* ==========================================================================
-   Widgets: landing featured row, "see them all" fan, /widgets, brand logos
-   (WidgetsSection.tsx, sections/catalog/LandingCatalog.tsx, BrandLogo.tsx).
-   Transform and opacity only; nothing animates under reduced motion.
+   Widgets: brand logos (catalog/BrandLogo.tsx) and the arrow links
+   (wall/WidgetDetail.tsx). Nothing animates under reduced motion.
    ========================================================================== */
 @layer components {
   /* One-colour service logos: the mark as a mask, filled with the page's ink. */
@@ -1701,107 +1480,12 @@ html.lenis {
     -webkit-mask: var(--logo) center / contain no-repeat;
     mask: var(--logo) center / contain no-repeat;
   }
-  .cat-tile.is-soon .brand-logo,
-  .cat-feature.is-soon .brand-logo { opacity: 0.7; }
-
-  /* The landing featured row: 8 columns pack it into two rows; 4 on tablets; 2 on phones. */
-  [data-catalog][data-featured-row] { --cat-cols: 2; }
-  @media (min-width: 600px) {
-    [data-catalog][data-featured-row] { --cat-cols: 4; }
-  }
-  @media (min-width: 1280px) {
-    [data-catalog][data-featured-row] { --cat-cols: 8; }
-  }
-  /* Phones keep five of the eight (Docker, Claude Code, streak, PRs, CI): still a full grid, half the height. */
-  @media (max-width: 599px) {
-    .kd-feat-cell:nth-child(n + 4):nth-child(-n + 6) { display: none; }
-  }
-
-  /* Featured cards on phones and tablets: the note or button sits under the text, so names aren't cut. */
-  @media (max-width: 1023px) {
-    .cat-feature { height: auto; min-height: 248px; }
-  }
 
   .kd-link-arrow svg { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
   .kd-link-arrow:hover svg { transform: translateX(3px); }
 
-  /* "N widgets, see them all": a panel with a fan of tiles fading off to the right. */
-  .kd-seeall {
-    --cat-face: color-mix(in srgb, var(--page-ink) 4.5%, var(--page));
-    position: relative;
-    background:
-      radial-gradient(70% 120% at 100% 50%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%),
-      color-mix(in srgb, var(--page-ink) 3%, var(--page));
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 10%, transparent);
-    outline: none;
-  }
-  .kd-seeall::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent);
-    opacity: 0;
-    transition: opacity 0.24s ease;
-  }
-  .kd-seeall:hover::after,
-  .kd-seeall:focus-visible::after { opacity: 1; }
-  .kd-seeall:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
-  .kd-seeall-cta {
-    color: var(--accent-ink);
-    background: var(--accent);
-  }
-  .kd-seeall-arrow { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
-  .kd-seeall:hover .kd-seeall-arrow { transform: translateX(3px); }
-
-  .kd-fan {
-    display: block;
-    -webkit-mask-image: linear-gradient(90deg, #000 42%, transparent 96%);
-    mask-image: linear-gradient(90deg, #000 42%, transparent 96%);
-  }
-  .kd-fan-card {
-    position: absolute;
-    top: 22px;
-    left: calc(16px + var(--i) * 19%);
-    /* Each card lies on the one before it; their left edges, where the text is, stay in view. */
-    z-index: var(--i);
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    width: 132px;
-    height: 144px;
-    padding: 10px 12px;
-    border-radius: 12px;
-    background: var(--cat-face);
-    box-shadow:
-      inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 10%, transparent),
-      0 14px 28px -18px rgb(5 6 10 / 0.45);
-    transform: rotate(calc(-6deg + var(--i) * 4deg));
-    transform-origin: 50% 120%;
-    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  @media (min-width: 768px) {
-    .kd-fan-card {
-      top: 50%;
-      left: calc(4% + var(--i) * 16%);
-      width: 150px;
-      height: 160px;
-      margin-top: -80px;
-    }
-  }
-  .kd-seeall:hover .kd-fan-card,
-  .kd-seeall:focus-visible .kd-fan-card {
-    transform: translateX(calc(var(--i) * 12px)) rotate(calc(-9deg + var(--i) * 6deg));
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .kd-fan-card,
-    .kd-seeall-arrow,
     .kd-link-arrow svg { transition: none; }
-    .kd-seeall:hover .kd-fan-card,
-    .kd-seeall:focus-visible .kd-fan-card { transform: rotate(calc(-6deg + var(--i) * 4deg)); }
-    .kd-seeall:hover .kd-seeall-arrow,
     .kd-link-arrow:hover svg { transform: none; }
   }
 }
@@ -2597,5 +2281,352 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
   }
   .wpk-grip {
     background: rgb(var(--ink-rgb) / 0.24);
+  }
+}
+
+/* ==========================================================================
+   Round 8: the widget wall (home), the widget panel and drawer, and the
+   /widgets browser (sections/wall/*, WidgetsSection.tsx, WidgetCatalog.tsx).
+   Cards use a solid glass fill, never a backdrop blur. The wall moves one
+   transform per row; hover and focus move transform and opacity only.
+   ========================================================================== */
+@layer components {
+  /* ---------- Chips ---------- */
+  .wwall-chips,
+  .wcat-chips { scrollbar-width: none; }
+  .wwall-chips::-webkit-scrollbar,
+  .wcat-chips::-webkit-scrollbar { display: none; }
+  .wwall-chip {
+    color: var(--page-ink-2);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 12%, transparent);
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .wwall-chip:hover { color: var(--page-ink); background: color-mix(in srgb, var(--page-ink) 5%, transparent); }
+  .wwall-chip[aria-pressed="true"],
+  .wwall-chip[aria-current="true"] {
+    color: var(--page-ink);
+    background: color-mix(in srgb, var(--page-ink) 8%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 65%, transparent);
+  }
+  .wwall-chip-count { color: var(--page-ink-3); font-weight: 500; }
+
+  /* ---------- The wall: a full-bleed strip of the Scene's wallpaper ---------- */
+  .wwall {
+    --u: 128px;
+    --g: 10px;
+    --gutter: 16px;
+    position: relative;
+    isolation: isolate;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-block: 20px;
+    background: var(--wall-bg);
+    background-size: cover;
+    background-position: center;
+  }
+  @media (min-width: 768px) {
+    .wwall { --u: 136px; --g: 12px; --gutter: max(24px, 4vw); padding-block: 28px; }
+  }
+  @media (min-width: 1280px) {
+    .wwall { --u: 148px; }
+  }
+  /* The strip fades into the page at the top and bottom. */
+  .wwall::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(var(--page), color-mix(in srgb, var(--page) 0%, transparent) 18px, color-mix(in srgb, var(--page) 0%, transparent) calc(100% - 18px), var(--page));
+  }
+  .wwall-rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--g);
+    transition: opacity 0.18s ease;
+  }
+  .wwall[data-fading] .wwall-rows { opacity: 0; }
+  .wwall-lane {
+    position: relative;
+    height: calc(var(--u) * 2 + var(--g));
+    overflow: clip;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .wwall-lane[data-dragging] { cursor: grabbing; }
+  .wwall-lane[data-dragging] .wcard { pointer-events: none; }
+  .wwall-track {
+    position: relative;
+    display: flex;
+    gap: var(--g);
+    width: max-content;
+    height: 100%;
+    padding-inline: var(--gutter);
+    will-change: transform;
+  }
+  .wwall-copy {
+    display: grid;
+    grid-auto-flow: column dense;
+    grid-template-rows: repeat(2, var(--u));
+    grid-auto-columns: var(--u);
+    gap: var(--g);
+  }
+  /* Reduced motion: still rows that scroll sideways together. */
+  .wwall.is-still { overflow-x: auto; overscroll-behavior-x: contain; }
+  .wwall.is-still .wwall-rows { width: max-content; }
+  .wwall.is-still .wwall-lane { overflow: visible; }
+  .wwall.is-still .wwall-track { will-change: auto; }
+
+  /* ---------- A widget preview card ---------- */
+  .wcard {
+    --wcard-fill: color-mix(in srgb, var(--page) 86%, transparent);
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    text-align: left;
+    font: inherit;
+    color: var(--page-ink);
+    background: var(--wcard-fill);
+    box-shadow:
+      0 1px 2px rgb(5 6 10 / 0.08),
+      0 14px 30px -20px rgb(5 6 10 / 0.5),
+      inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 8%, transparent);
+    contain: layout paint style;
+    cursor: pointer;
+    outline: none;
+    transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  /* A top-lit rim, like the dock's glass. */
+  .wcard::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: linear-gradient(rgb(255 253 248 / 0.6), rgb(255 253 248 / 0.08) 40%, rgb(255 253 248 / 0.04));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  .wcard::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: 0 0 0 2px var(--accent);
+    opacity: 0;
+    transition: opacity 0.18s ease;
+  }
+  .wcard:hover,
+  .wcard:focus-visible { transform: translateY(-3px); }
+  .wcard:focus-visible::after { opacity: 1; }
+  .wcard.is-static { cursor: default; transform: none; }
+  .wcard-s { grid-column: span 1; grid-row: span 1; }
+  .wcard-m { grid-column: span 2; grid-row: span 1; }
+  .wcard-w { grid-column: span 2; grid-row: span 2; }
+  .wcard-face {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border-radius: inherit;
+  }
+  .wcard-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    padding: 10px 12px 0;
+  }
+  .wcard-name {
+    min-width: 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 16px;
+    color: var(--page-ink);
+  }
+  .wcard-icon { color: var(--accent); }
+  .wcard-body {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    padding: 6px 14px 12px;
+  }
+  .wcard-s.is-soon .wcard-body { padding-bottom: 30px; }
+  .wcard.is-soon .wcard-body { opacity: 0.45; }
+  .wcard.is-soon .wcard-icon { color: var(--page-ink-3); }
+  .wcard.is-soon .brand-logo { opacity: 0.7; }
+  .wcard-soon {
+    color: var(--page-ink-2);
+    background: color-mix(in srgb, var(--page-ink) 9%, transparent);
+  }
+  .wcard-soon-foot { position: absolute; left: 12px; bottom: 10px; }
+
+  /* ---------- Under the wall ---------- */
+  .wwall-cta {
+    color: var(--accent-ink);
+    background: var(--accent);
+    box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--accent) 80%, black);
+  }
+  .wwall-cta:hover { filter: brightness(1.05); }
+  .wwall-cta-meta { opacity: 0.72; }
+  @media (max-width: 479px) {
+    .wwall-cta-meta { display: none; }
+  }
+  .wwall-cta-arrow { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .wwall-cta:hover .wwall-cta-arrow { transform: translateX(3px); }
+
+  /* ---------- The panel (home) and the drawer (/widgets) ---------- */
+  .wdialog {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgb(5 6 10 / 0.56);
+    animation: wd-fade 0.2s ease;
+  }
+  .wdialog-box {
+    position: relative;
+    width: min(940px, 100%);
+    max-height: calc(100svh - 48px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 8px;
+    border-radius: 16px;
+    color: var(--page-ink);
+    background: var(--page);
+    box-shadow:
+      0 40px 80px -30px rgb(5 6 10 / 0.6),
+      0 2px 6px rgb(5 6 10 / 0.12),
+      inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 10%, transparent);
+    outline: none;
+    animation: wd-rise 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .wdetail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 24px;
+    min-height: 100%;
+  }
+  .wdetail-info { padding: 16px 16px 16px 0; }
+  .wdetail.is-stacked { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .wdetail.is-stacked .wdetail-info { padding: 20px 16px 16px; }
+  .wstage {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    min-height: 460px;
+    padding: 24px;
+    overflow: hidden;
+    border-radius: 8px;
+    background-size: cover !important;
+    background-position: center !important;
+  }
+  .wdetail.is-stacked .wstage { min-height: 300px; height: auto; }
+  .wstage-item {
+    flex: none;
+    transform: scale(var(--fit, 1));
+    transform-origin: center;
+  }
+  .wstage .wcard { --u: 168px; --g: 12px; }
+  .wstage .wcard-s { width: var(--u); height: var(--u); }
+  .wstage .wcard-m { width: calc(var(--u) * 2 + var(--g)); height: var(--u); }
+  .wstage .wcard-w { width: calc(var(--u) * 2 + var(--g)); height: calc(var(--u) * 2 + var(--g)); }
+  .wd-rows > div + div { border-top: 1px solid var(--page-line); }
+  .wd-close { color: var(--page-ink-2); transition: background-color 0.15s ease; }
+  .wd-close:hover { color: var(--page-ink); background: color-mix(in srgb, var(--page-ink) 7%, transparent); }
+  .wd-launch { color: var(--page-ink); background: color-mix(in srgb, var(--accent) 18%, transparent); }
+  .wd-add {
+    color: var(--accent-ink);
+    background: var(--accent);
+    box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--accent) 80%, black);
+  }
+  .wd-add:hover { filter: brightness(1.05); }
+  .wd-note { color: var(--page-ink-2); background: color-mix(in srgb, var(--page-ink) 7%, transparent); }
+  .wsize { background: color-mix(in srgb, var(--page-ink) 6%, transparent); }
+  .wsize-btn { color: var(--page-ink-2); transition: background-color 0.15s ease, color 0.15s ease; }
+  .wsize-btn:hover { color: var(--page-ink); }
+  .wsize-btn[aria-checked="true"] {
+    color: var(--page-ink);
+    background: var(--page);
+    box-shadow: 0 1px 2px rgb(5 6 10 / 0.12), inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 10%, transparent);
+  }
+  .wsize-glyph { display: inline-block; border: 1.5px solid currentColor; border-radius: 2px; opacity: 0.8; }
+  .wsize-glyph-S { width: 8px; height: 8px; }
+  .wsize-glyph-M { width: 15px; height: 8px; }
+  .wsize-glyph-L { width: 13px; height: 13px; }
+
+  /* The /widgets drawer: a side sheet on wide screens. */
+  @media (min-width: 768px) {
+    .wdialog-drawer { place-items: stretch end; padding: 12px; }
+    .wdialog-drawer .wdialog-box {
+      width: min(460px, 100%);
+      max-height: none;
+      height: 100%;
+      animation: wd-slide 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+  }
+  /* Phones: both are bottom sheets, widget on top. */
+  @media (max-width: 767px) {
+    .wdialog { padding: 0; place-items: end stretch; }
+    .wdialog-box {
+      width: 100%;
+      max-height: 92svh;
+      border-radius: 16px 16px 0 0;
+      animation: wd-sheet 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .wdetail { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .wdetail-info { padding: 20px 12px 16px; }
+    .wstage { min-height: 260px; height: auto; padding: 16px; }
+  }
+  /* ---------- /widgets: the masonry of real-size previews ---------- */
+  .wgrid {
+    --u: 136px;
+    --g: 10px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(var(--u), 1fr));
+    grid-auto-rows: var(--u);
+    grid-auto-flow: row dense;
+    gap: var(--g);
+  }
+  @media (min-width: 600px) {
+    .wgrid { --u: 148px; --g: 12px; }
+  }
+  /* Categories far off screen skip rendering; their last size is remembered once seen. */
+  .wcat-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 640px;
+  }
+  .wcat[data-scrolling] .wcard { pointer-events: none; }
+  .wcat-chips { padding-block: 2px; }
+
+  @keyframes wd-fade { from { opacity: 0; } }
+  @keyframes wd-rise { from { opacity: 0; transform: translateY(16px) scale(0.98); } }
+  @keyframes wd-slide { from { opacity: 0; transform: translateX(32px); } }
+  @keyframes wd-sheet { from { transform: translateY(40px); opacity: 0; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wwall-rows,
+    .wcard,
+    .wcard::after,
+    .wwall-cta-arrow,
+    .wwall-chip,
+    .wsize-btn { transition: none; }
+    .wcard:hover,
+    .wcard:focus-visible { transform: none; }
+    .wdialog,
+    .wdialog-box { animation: none; }
   }
 }

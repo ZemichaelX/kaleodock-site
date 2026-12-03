@@ -63,6 +63,50 @@ export type CatalogWidget = {
    * Integration labels only: every place that shows them says NOT_AFFILIATED.
    */
   brands?: Brand[];
+  /** The home page chip it sits under (from its category, see GROUP_OF). */
+  group: WidgetGroup;
+  /** One line on what it shows: the featured note, or its own line from LINES. */
+  line: string;
+  /** Search words beyond its name and category (from TAGS and CATEGORY_TAGS). */
+  tags: string[];
+  /** What it needs before it shows your numbers: a sign-in, or something running on your PC. Absent when it needs neither. */
+  needs?: string;
+  /** Where it can live in the app. Large (w) widgets are desktop only, except the six the playground puts in the dock. */
+  lives: WidgetHome;
+  /** A brand colour that makes it recognisable at a glance; everything else uses the Scene accent. */
+  tint?: string;
+};
+
+export type WidgetHome = "dock" | "desktop" | "both";
+
+/**
+ * The home page's chips (2026-12-03, round 8). Every catalogue category sits
+ * under one of them, so chip counts and filters come from the data. Code
+ * joins Builders; Gaming joins System (frame rates, temperatures, the PC
+ * under the game); Money, Home, Travel and News join Everyday.
+ */
+export type WidgetGroup = "Builders" | "Everyday" | "Media" | "System" | "Trading" | "Social";
+export const WIDGET_GROUPS: WidgetGroup[] = ["Builders", "Everyday", "Media", "System", "Trading", "Social"];
+export const GROUP_OF: Record<WidgetCategory, WidgetGroup> = {
+  Builders: "Builders",
+  Code: "Builders",
+  Utilities: "Everyday",
+  Time: "Everyday",
+  Weather: "Everyday",
+  Calendar: "Everyday",
+  Productivity: "Everyday",
+  Health: "Everyday",
+  Home: "Everyday",
+  Money: "Everyday",
+  Travel: "Everyday",
+  News: "Everyday",
+  Music: "Media",
+  Streaming: "Media",
+  Creative: "Media",
+  System: "System",
+  Gaming: "System",
+  Trading: "Trading",
+  Social: "Social",
 };
 
 /** Services a widget integrates with. Logos live in public/logos/ (from svgl.app). */
@@ -131,6 +175,379 @@ const BRANDS: Record<string, Brand[]> = {
   "Instagram followers": ["Instagram"],
   "TikTok followers": ["TikTok"],
 };
+
+/**
+ * Search words (round 8). Search matches the name, the category, the chip
+ * group, the services named and these tags. Comma separated; a tag can be
+ * two words ("pull requests").
+ */
+const CATEGORY_TAGS: Record<WidgetCategory, string> = {
+  Builders: "dev, developer, founder, vibe coding",
+  Utilities: "tool, tools, everyday",
+  Time: "time, clock",
+  Weather: "forecast, temperature, rain",
+  Music: "music, audio, song",
+  Calendar: "calendar, schedule, events, meetings",
+  System: "pc, hardware, performance",
+  Productivity: "work, focus",
+  Gaming: "games, gaming, gamer",
+  Streaming: "stream, live, creator",
+  Creative: "design, art, creator",
+  Code: "dev, developer, programming, coding",
+  Health: "health, wellbeing",
+  Home: "smart home",
+  Social: "followers, social media, creator",
+  Money: "money, finance",
+  Trading: "markets, finance, prices, trading",
+  Travel: "travel, trip",
+  News: "news, reading",
+};
+
+const TAGS: Record<string, string> = {
+  "Claude Code usage": "ai, tokens, limits, usage",
+  "Codex usage": "ai, limits, usage",
+  "Cursor requests": "ai, usage",
+  "Grok Build": "ai",
+  "API spend": "ai, cost, billing",
+  "GitHub streak": "github, contributions, commits",
+  "GitHub PRs": "github, pull requests, review",
+  "GitHub CI": "github, actions, build, tests",
+  "GitHub stars": "github, repo",
+  "Vercel deploys": "deploy, hosting",
+  "Netlify deploys": "deploy, hosting",
+  "Docker containers": "containers",
+  "Dev servers": "localhost, ports, server",
+  "Jira tickets": "tickets, issues",
+  "Linear issues": "tickets, issues",
+  "Slack unread": "chat, messages",
+  "Next meeting": "meeting, call, video call",
+  "Stripe revenue": "revenue, sales, payments",
+  "Live users": "analytics, visitors",
+  "Product Hunt rank": "launch",
+  "Sentry errors": "errors, monitoring",
+  "Uptime status": "monitoring, status, website",
+  "Clipboard history": "copy, paste",
+  "Screen time": "usage, apps, privacy",
+  "Keep awake": "sleep, caffeine",
+  Timer: "countdown, kitchen timer",
+  Stopwatch: "lap",
+  "To-dos": "tasks, todo, checklist",
+  "Quick note": "notes, text",
+  Calculator: "maths, math, sums",
+  "Unit converter": "convert, units",
+  "Colour picker": "color, eyedropper, hex",
+  "Network speed": "internet, download, upload, wifi",
+  "Disk space": "storage, drive, ssd",
+  "Battery health": "battery, laptop",
+  "Headphone battery": "bluetooth, earbuds, battery",
+  Clock: "digital clock",
+  "Analog clock": "watch, face",
+  "World clock": "time zones",
+  Date: "today, day",
+  Alarm: "wake up",
+  "Sunrise and sunset": "sun, daylight",
+  "Moon phase": "moon",
+  Weather: "now, feels like",
+  "Hourly forecast": "hourly",
+  "5-day forecast": "week, daily",
+  "Rain radar": "radar, map",
+  "Air quality": "aqi, pollution",
+  "UV index": "sun, uv",
+  Wind: "wind speed",
+  Pollen: "allergy, hay fever",
+  "Weather alerts": "storm, warning",
+  "Now playing": "player, track, controls",
+  "Up next": "queue",
+  Volume: "sound",
+  "Audio output": "speakers, headphones, sound",
+  Equaliser: "eq, equalizer, sound",
+  "Recently played": "history",
+  Waveform: "visualiser, visualizer",
+  "Mini player": "player, controls",
+  Today: "agenda, events",
+  "Next event": "meeting",
+  Month: "month view",
+  "Week agenda": "week",
+  "Join meeting": "call, video call",
+  "Time until": "countdown",
+  "Countdown to event": "countdown",
+  CPU: "processor, load, cores",
+  GPU: "graphics",
+  Memory: "ram",
+  Battery: "power, laptop, charging",
+  Temperatures: "temp, heat",
+  "Fan speed": "fans, rpm",
+  "Wi-Fi": "wifi, network, internet",
+  Bluetooth: "devices",
+  Brightness: "screen, display",
+  "Night light": "blue light, display",
+  "Recycle Bin": "trash, bin",
+  "Windows updates": "update",
+  "Focus timer": "pomodoro, timer",
+  "Sticky note": "notes",
+  "Pinned files": "files, folders",
+  "Recent files": "files",
+  "Do Not Disturb": "dnd, notifications, quiet",
+  "Habit tracker": "habits, streak",
+  "Word count goal": "writing, words",
+  "Quick launcher": "apps, shortcuts, launcher",
+  "Currency converter": "currency, exchange, money",
+  Snippets: "text, templates",
+  "FPS counter": "fps, frames, frame rate",
+  "1% lows": "fps, frames",
+  "GPU temperature": "temp, graphics",
+  "Frame time graph": "fps, stutter, frames",
+  "Game library": "library, launcher",
+  "Friends online": "friends, party",
+  "Session timer": "playtime",
+  Latency: "ping, lag",
+  "Controller battery": "gamepad, controller",
+  "Download queue": "downloads, updates",
+  Screenshot: "capture",
+  "Clip recorder": "clips, record, capture",
+  "Viewer count": "viewers",
+  Bitrate: "upload, bandwidth",
+  "Mic level": "microphone, audio",
+  Recording: "record",
+  "YouTube channel counter": "youtube, subscribers, views, video",
+  "Instagram followers": "instagram",
+  "X followers": "twitter",
+  "TikTok followers": "tiktok",
+  Palette: "colours, colors, swatches",
+  "Export progress": "render, export",
+  "Render queue": "render",
+  "Font preview": "fonts, typography",
+  "Reference image": "moodboard, reference",
+  Ruler: "measure, pixels",
+  "Pen pressure": "tablet, stylus, drawing",
+  "Screen recorder": "record, capture",
+  "Contrast checker": "accessibility, contrast",
+  "Git branch": "git, branch",
+  "Build status": "ci, build",
+  "Pull requests": "github, git, review",
+  Terminal: "shell, command line",
+  "Port monitor": "localhost, ports",
+  "JSON formatter": "json",
+  "Colour codes": "hex, rgb, color",
+  Base64: "encode, decode",
+  UUID: "guid, id",
+  "Regex tester": "regex, regular expression",
+  "Break reminder": "break, rest",
+  Water: "drink, hydration",
+  Breathing: "calm, breathe",
+  "Eye rest": "eyes",
+  Steps: "walking",
+  Lights: "lamp",
+  Thermostat: "heating",
+  "Exchange rates": "currency, forex, exchange",
+  Budget: "spending",
+  Subscriptions: "bills",
+  "Crypto watchlist": "crypto, bitcoin, ethereum, solana, coins",
+  "Price alert": "crypto, bitcoin, price, alert",
+  "Crypto price": "crypto, bitcoin, btc, price, coin",
+  "Forex pairs": "forex, fx, currency",
+  "Stock ticker": "stocks, shares",
+  "Market hours": "stocks, forex, open, close",
+  "MT5 positions": "metatrader, mt5, forex, positions",
+  Flight: "plane, airport",
+  Commute: "traffic",
+  "Time zones": "time zones, abroad",
+  Transit: "bus, train",
+  "RSS feed": "rss, feeds",
+  "On this day": "history",
+  "Sports scores": "sport, football, scores",
+};
+
+/** One line for every widget without a featured note (those use the note). */
+const LINES: Record<string, string> = {
+  "Vercel deploys": "Your latest deploys and whether they went through.",
+  "Docker containers": "Running containers, their ports and how hard they work.",
+  "GitHub PRs": "Pull requests waiting on you, and yours waiting on others.",
+  "GitHub CI": "The last run on your branch: passing, failing or running.",
+  "GitHub stars": "Stars on your repo and this week's new ones.",
+  "Netlify deploys": "The last deploy of your site and how long it took.",
+  "Codex usage": "How much of your Codex limit is left.",
+  "Cursor requests": "Requests used this month in Cursor.",
+  "Grok Build": "Your Grok Build usage at a glance.",
+  "API spend": "What your AI API keys cost this month.",
+  "Jira tickets": "Tickets assigned to you, by status.",
+  "Linear issues": "Your open issues and the cycle's progress.",
+  "Slack unread": "Unread messages and mentions.",
+  "Next meeting": "Your next call, with a join button.",
+  "Stripe revenue": "Today's revenue and how it compares.",
+  "Live users": "People on your site right now.",
+  "Product Hunt rank": "Where your launch sits today.",
+  "Sentry errors": "New errors since your last deploy.",
+  "Uptime status": "Whether your sites are up, checked every minute.",
+  Timer: "Set it, start it, get on with things.",
+  Stopwatch: "Start, lap and stop from the dock.",
+  "To-dos": "A short list you can tick off.",
+  "Quick note": "Jot something down without opening an app.",
+  Calculator: "Quick sums, always one click away.",
+  "Unit converter": "Lengths, weights and temperatures, converted as you type.",
+  "Colour picker": "Pick any colour on screen and copy its code.",
+  "Network speed": "Download and upload speed, live.",
+  "Disk space": "How full your drives are.",
+  "Battery health": "Your laptop battery's wear and charge cycles.",
+  "Headphone battery": "Charge left in your Bluetooth headphones.",
+  Date: "Today's date, big and clear.",
+  Alarm: "Your next alarm, one click to change.",
+  "Sunrise and sunset": "When the light comes and goes today.",
+  "Week number": "Which week of the year it is.",
+  "Moon phase": "Tonight's moon.",
+  "Rain radar": "Rain moving in, on a small map.",
+  "Air quality": "The air index for your city.",
+  "UV index": "How strong the sun is right now.",
+  Wind: "Wind speed and direction.",
+  Pollen: "Pollen levels for today.",
+  "Weather alerts": "Warnings for your area as they're issued.",
+  Lyrics: "The words of the song that's playing.",
+  Volume: "Volume and mute, one scroll away.",
+  "Audio output": "Switch between speakers and headphones.",
+  Equaliser: "Shape the sound with a few presets.",
+  "Recently played": "The last thing you listened to.",
+  Waveform: "A moving waveform of what's playing.",
+  "Sleep timer": "Stops the music after a set time.",
+  "Next event": "What's next and how long until it starts.",
+  "Join meeting": "One click into your next call.",
+  Birthdays: "Whose birthday is coming up.",
+  Holidays: "The next public holiday.",
+  "Time until": "Counts down to a time you set.",
+  "Countdown to event": "Days to a date that matters to you.",
+  "Focus blocks": "Time set aside for deep work today.",
+  GPU: "Graphics load right now.",
+  Battery: "Charge left and whether it's charging.",
+  Temperatures: "CPU and GPU temperatures.",
+  "Fan speed": "How fast your fans are spinning.",
+  "Wi-Fi": "Your network and signal, one click to switch.",
+  Bluetooth: "Connected devices and a quick toggle.",
+  Brightness: "Screen brightness on a slider.",
+  "Night light": "Warmer colours at night, on or off.",
+  "Recycle Bin": "What's in the bin, and empty it.",
+  Uptime: "How long since your PC last restarted.",
+  "Windows updates": "Updates waiting to install.",
+  "Sticky note": "A note that stays where you put it.",
+  "Pinned files": "The files you keep coming back to.",
+  "Recent files": "What you opened last.",
+  "Do Not Disturb": "Quiet notifications with one click.",
+  "Habit tracker": "Tick off the habits you're building.",
+  "Word count goal": "Words written today against your goal.",
+  "Currency converter": "Convert between currencies at today's rate.",
+  Search: "Search your PC and the web from the dock.",
+  Snippets: "Text you paste often, ready to copy.",
+  "1% lows": "The dips your average FPS hides.",
+  "GPU temperature": "How hot your graphics card is running.",
+  "Friends online": "Who's online and what they're playing.",
+  "Session timer": "How long you've been playing.",
+  Latency: "Ping to the server you're on.",
+  "Controller battery": "Charge left in your controller.",
+  "Download queue": "Game downloads and how long they'll take.",
+  Screenshot: "Your latest screenshot, ready to share.",
+  "Clip recorder": "Save the last 30 seconds of play.",
+  Chat: "Your stream's chat, next to the game.",
+  "Dropped frames": "Frames lost on the way to your viewers.",
+  "Scene switcher": "Switch stream scenes from the dock.",
+  "Mic level": "Your mic level, so you know it's on.",
+  "Stream schedule": "When you're live next.",
+  "Goal tracker": "Progress to your follower or sub goal.",
+  Recording: "Whether you're recording, and for how long.",
+  "X followers": "Followers and the week's change.",
+  "TikTok followers": "Followers and the week's change.",
+  "Export progress": "How far along your export is.",
+  "Render queue": "Renders waiting and running.",
+  "Font preview": "Try a line of text in your fonts.",
+  Ruler: "Measure anything on screen in pixels.",
+  "Pen pressure": "Check your pen's pressure as you draw.",
+  "Screen recorder": "Record your screen from the dock.",
+  "Contrast checker": "Check two colours pass for readable text.",
+  "Pull requests": "Open pull requests across your repos.",
+  Terminal: "A small terminal on the desktop.",
+  "Port monitor": "Which ports are in use, and by what.",
+  "Colour codes": "Convert between hex, RGB and HSL.",
+  Base64: "Encode and decode in one click.",
+  UUID: "A fresh UUID, copied on click.",
+  "Regex tester": "Try a pattern against sample text.",
+  "Stand up": "A nudge to stand up every hour.",
+  Breathing: "A minute of slow breathing.",
+  "Eye rest": "Look away for 20 seconds, every 20 minutes.",
+  Steps: "Today's steps from your phone.",
+  Sleep: "How you slept last night.",
+  Doorbell: "Who's at the door.",
+  "Room temperature": "The temperature where you sit.",
+  Plugs: "Turn smart plugs on and off.",
+  "Scenes at home": "Set the room for work, play or bed.",
+  Budget: "What's left of this month's budget.",
+  Subscriptions: "What you pay for, and when.",
+  "Bills due": "The next bill and when it's due.",
+  "Savings goal": "How close you are to your goal.",
+  "Crypto price": "One coin's price and today's move.",
+  "Forex pairs": "The currency pairs you trade.",
+  "Stock ticker": "The stocks you follow, scrolling by.",
+  "Market hours": "Which markets are open right now.",
+  "MT5 positions": "Your open positions and floating profit.",
+  Flight: "Your flight's status and gate.",
+  Commute: "How long the trip home takes right now.",
+  "Packing list": "Things to pack, ticked off as you go.",
+  Transit: "The next bus or train from your stop.",
+  "RSS feed": "New posts from the sites you follow.",
+  "Read later": "Links you saved to read later.",
+  "Word of the day": "A new word each day.",
+  "On this day": "What happened on this date.",
+  Notifications: "Your latest notifications in one place.",
+  "Sports scores": "Live scores for your teams.",
+};
+
+/** What a widget needs before it shows your own numbers. Widgets not listed need neither a sign-in nor a running app. */
+const NEEDS: Record<string, string> = {
+  "Claude Code usage": "Claude Code on this PC",
+  "Codex usage": "A Codex sign-in",
+  "Cursor requests": "A Cursor sign-in",
+  "Grok Build": "A Grok sign-in",
+  "API spend": "An Anthropic or OpenAI API key",
+  "GitHub streak": "GitHub sign-in",
+  "GitHub PRs": "GitHub sign-in",
+  "GitHub CI": "GitHub sign-in",
+  "GitHub stars": "GitHub sign-in",
+  "Pull requests": "GitHub sign-in",
+  "Vercel deploys": "Vercel sign-in",
+  "Netlify deploys": "Netlify sign-in",
+  "Docker containers": "Docker running on this PC",
+  "Jira tickets": "Jira sign-in",
+  "Linear issues": "Linear sign-in",
+  "Slack unread": "Slack sign-in",
+  "Next meeting": "Your calendar, linked in the app",
+  "Stripe revenue": "Stripe sign-in",
+  "Live users": "PostHog or Plausible sign-in",
+  "Sentry errors": "Sentry sign-in",
+  Today: "Your calendar, linked in the app",
+  "Next event": "Your calendar, linked in the app",
+  "Week agenda": "Your calendar, linked in the app",
+  "Join meeting": "Your calendar, linked in the app",
+  Birthdays: "Your calendar, linked in the app",
+  "Focus blocks": "Your calendar, linked in the app",
+  "Headphone battery": "Bluetooth headphones",
+  "Controller battery": "A wireless controller",
+  "YouTube channel counter": "A YouTube channel",
+  "Instagram followers": "An Instagram account",
+  "X followers": "An X account",
+  "TikTok followers": "A TikTok account",
+  "MT5 positions": "A MetaTrader 5 terminal on this PC",
+};
+
+/** Brand colours people know at a glance (round 8, owner): GitHub's greens, Claude's terracotta, Spotify green for the player, YouTube red, Bitcoin orange. */
+const TINT: Record<string, string> = {
+  "GitHub streak": "#2DA44E",
+  "GitHub PRs": "#2DA44E",
+  "GitHub CI": "#2DA44E",
+  "GitHub stars": "#2DA44E",
+  "Claude Code usage": "#D97757",
+  "Now playing": "#1DB954",
+  "YouTube channel counter": "#FF0033",
+  "Crypto price": "#F7931A",
+  "Price alert": "#F7931A",
+};
+
+const tagList = (s?: string) => (s ? s.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean) : []);
 
 const L = true;
 const S = false;
@@ -452,8 +869,88 @@ export const WIDGET_CATALOG: CatalogWidget[] = RAW.flatMap(([category, list]) =>
     family: IN_PLAYGROUND[name] ?? null,
     ...(featured ? { featured } : {}),
     ...(BRANDS[name] ? { brands: BRANDS[name] } : {}),
+    group: GROUP_OF[category],
+    line: featured ?? LINES[name] ?? "",
+    tags: [...new Set([...tagList(TAGS[name]), ...tagList(CATEGORY_TAGS[category])])],
+    ...(NEEDS[name] ? { needs: NEEDS[name] } : {}),
+    // The six playground widgets already sit in the dock as tiles; other large ones live on the desktop.
+    lives: shape === "w" && !IN_PLAYGROUND[name] ? ("desktop" as const) : ("both" as const),
+    ...(TINT[name] ? { tint: TINT[name] } : {}),
   })),
 );
+
+/** Widgets in each chip group, in catalogue order. */
+export const GROUP_COUNT: Record<WidgetGroup, number> = Object.fromEntries(
+  WIDGET_GROUPS.map((g) => [g, WIDGET_CATALOG.filter((w) => w.group === g).length]),
+) as Record<WidgetGroup, number>;
+
+/** Words in any order, each found in the name, category, group, a service it names or a tag. */
+export function widgetMatches(w: CatalogWidget, words: string[]) {
+  if (!words.length) return true;
+  const hay = `${w.name} ${w.category} ${w.group} ${w.brands?.join(" ") ?? ""} ${w.tags.join(" ")}`.toLowerCase();
+  return words.every((x) => hay.includes(x));
+}
+
+/** A search box's text as lowercase words. */
+export const searchWords = (q: string) => q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+
+/**
+ * The home page's widget wall (round 8): 45 widgets, recognisable ones first
+ * (GitHub, Claude Code, the player, weather, timers, crypto, YouTube, the PC).
+ * Shapes mix S, M and L at their real sizes.
+ */
+const WALL_NAMES = [
+  "Claude Code usage",
+  "Now playing",
+  "GitHub streak",
+  "Weather",
+  "Focus timer",
+  "Crypto price",
+  "YouTube channel counter",
+  "CPU",
+  "Clock",
+  "Price alert",
+  "Docker containers",
+  "Clipboard history",
+  "Timer",
+  "Hourly forecast",
+  "Stopwatch",
+  "5-day forecast",
+  "GitHub PRs",
+  "GitHub CI",
+  "Vercel deploys",
+  "Crypto watchlist",
+  "Screen time",
+  "Mini player",
+  "Memory",
+  "Battery",
+  "Today",
+  "Month",
+  "Analog clock",
+  "Keep awake",
+  "Instagram followers",
+  "Network speed",
+  "Dev servers",
+  "World clock",
+  "FPS counter",
+  "GitHub stars",
+  "To-dos",
+  "Frame time graph",
+  "Quick note",
+  "Calculator",
+  "Viewer count",
+  "Bitrate",
+  "Colour picker",
+  "Up next",
+  "Disk space",
+  "Air quality",
+  "Palette",
+];
+export const WALL: CatalogWidget[] = WALL_NAMES.map((n) => {
+  const w = WIDGET_CATALOG.find((x) => x.name === n);
+  if (!w) throw new Error(`WALL names ${n}, which isn't in the catalogue`);
+  return w;
+});
 
 export const CATALOG_CATEGORIES: WidgetCategory[] = RAW.map(([c]) => c);
 
@@ -464,25 +961,15 @@ export const CATALOG_TOTAL = WIDGET_CATALOG.length;
 /** Whether any of these widgets shows a brand name and logo (and so needs NOT_AFFILIATED). */
 export const anyBranded = (list: CatalogWidget[]) => list.some((w) => w.brands?.length);
 
-/**
- * The landing page's featured row, Builders first. In this order they pack
- * two full rows of an 8-column grid (one wide, five medium, two small).
- */
-export const LANDING_FEATURED: CatalogWidget[] = ["Docker containers", "Claude Code usage", "GitHub streak", "Dev servers", "Vercel deploys", "Stripe revenue", "GitHub PRs", "GitHub CI"].map(
-  (n) => {
-    const w = WIDGET_CATALOG.find((x) => x.name === n);
-    if (!w) throw new Error(`LANDING_FEATURED names ${n}, which isn't in the catalogue`);
-    return w;
-  },
-);
-
 {
   const seen = new Set<string>();
   for (const w of WIDGET_CATALOG) {
     if (seen.has(w.name)) throw new Error(`Widget catalogue lists ${w.name} twice`);
     seen.add(w.name);
   }
-  for (const n of Object.keys(BRANDS)) if (!seen.has(n)) throw new Error(`Brand entry for ${n}, which isn't in the catalogue`);
+  for (const [label, map] of [["Brand", BRANDS], ["Tag", TAGS], ["Line", LINES], ["Needs", NEEDS], ["Tint", TINT]] as const)
+    for (const n of Object.keys(map)) if (!seen.has(n)) throw new Error(`${label} entry for ${n}, which isn't in the catalogue`);
+  for (const w of WIDGET_CATALOG) if (!w.line) throw new Error(`Widget ${w.name} has no line`);
 }
 
 // The catalogue must back up the headline.

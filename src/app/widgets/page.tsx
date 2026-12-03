@@ -6,7 +6,7 @@ import { CATALOG_CATEGORIES, CATALOG_LAUNCH, CATALOG_TOTAL } from "@/lib/widgetC
 
 export const metadata: Metadata = {
   title: "Widgets | Kaleo Dock",
-  description: `All ${CATALOG_TOTAL} Kaleo Dock widgets, ${CATALOG_LAUNCH} ready at launch. Clocks, weather, music, system stats, gaming and streaming, plus Builders widgets for GitHub, deploys, Docker and your Claude Code usage.`,
+  description: `All ${CATALOG_TOTAL} Kaleo Dock widgets, ${CATALOG_LAUNCH} ready at launch. Everyday tools like timers, clipboard history and screen time, clocks, weather, music, gaming, crypto prices, and Builders widgets for GitHub, deploys, Docker and your Claude Code usage.`,
   alternates: { canonical: "/widgets" },
 };
 

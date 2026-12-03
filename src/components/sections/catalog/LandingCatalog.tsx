@@ -53,12 +53,12 @@ export function FeaturedRow({ className = "mt-16 md:mt-20" }: { className?: stri
   );
 }
 
-/** Five quick cards for the fan, one per category, all plain text (no live readings). */
-const FAN = ["FPS counter", "Viewer count", "Exchange rates", "Trip countdown", "Recycle Bin"]
+/** Five quick cards for the fan, everyday tools first, short names (each card lies on the one before), all static (no live readings, no brand logos). */
+const FAN = ["Stopwatch", "Disk space", "FPS counter", "Viewer count", "Trip countdown"]
   .map((n) => WIDGET_CATALOG.find((w) => w.name === n))
   .filter((w): w is CatalogWidget => !!w);
 
-/** "167 widgets, see them all": a fan of tiles fading off, the whole panel a link to /widgets. */
+/** "N widgets, see them all": a fan of tiles fading off, the whole panel a link to /widgets. */
 export function SeeAll() {
   return (
     <Link href="/widgets" className="kd-seeall group mt-8 grid overflow-hidden rounded-[16px] md:mt-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
@@ -67,7 +67,7 @@ export function SeeAll() {
           <span className="tabular-nums">{CATALOG_TOTAL}</span> widgets, <span className="text-[var(--page-ink-2)]">see them all</span>
         </span>
         <span className="max-w-[46ch] text-[14.5px] leading-[22px] text-[var(--page-ink-2)]">
-          {CATALOG_CATEGORIES.length} categories, from clocks and weather to GitHub and Docker. {CATALOG_LAUNCH} are ready at launch.
+          {CATALOG_CATEGORIES.length} categories, from your clipboard, timers and screen time to weather, GitHub and crypto prices. {CATALOG_LAUNCH} are ready at launch.
         </span>
         <span className="kd-seeall-cta mt-2 inline-flex h-10 w-fit items-center gap-1.5 rounded-[12px] px-4 text-[14px] font-semibold">
           Browse the catalogue <ArrowRight16Regular aria-hidden className="kd-seeall-arrow" />

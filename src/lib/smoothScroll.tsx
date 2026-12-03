@@ -19,8 +19,19 @@ export function SmoothScroll() {
   const reduced = useReducedMotion();
   useEffect(() => {
     if (reduced || window.matchMedia("(hover: none)").matches || debugFlag("nolenis")) return;
+    // A wheel tick that can't scroll (already at the top or the bottom in its
+    // direction) is dropped before Lenis sees it: no animation, no state, no
+    // frames. Lenis's cached limit and target; no layout reads.
+    let ref: Lenis | null = null;
     const l = new Lenis({
       autoRaf: false,
+      virtualScroll: ({ deltaY, event }) => {
+        const me = ref;
+        if (!me || !event.type.includes("wheel")) return true;
+        if (deltaY > 0 && me.targetScroll >= me.limit - 0.5) return false;
+        if (deltaY < 0 && me.targetScroll <= 0.5) return false;
+        return true;
+      },
       lerp: 0.12,
       wheelMultiplier: 1,
       // Anchor links stop 24px above their target, clear of the dock.
@@ -28,6 +39,12 @@ export function SmoothScroll() {
       // Scrollable insides (the edit tray, menus) keep their own scrolling.
       prevent: (node) => node.closest?.("[data-lenis-prevent]") != null,
     });
+    ref = l;
+    // Lenis toggles lenis-scrolling / lenis-smooth on <html> as it starts and
+    // stops, and a class change on the root makes the browser restyle the page.
+    // Nothing here styles those classes, so only the static "lenis" class stays
+    // (it switches the page's CSS smooth scrolling off while Lenis runs).
+    (l as unknown as { updateClassName: () => void }).updateClassName = () => {};
     lenis = l;
     if (locked) l.stop();
     // Lenis only needs frames while it is moving. A frame loop kept alive at rest

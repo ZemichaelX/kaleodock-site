@@ -1153,9 +1153,6 @@ html.lenis {
 .lenis [data-lenis-prevent] {
   overscroll-behavior: contain;
 }
-.lenis.lenis-smooth iframe {
-  pointer-events: none;
-}
 
 @layer components {
   /* Text cursors in the editor and terminal windows. */

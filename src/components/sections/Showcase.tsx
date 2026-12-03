@@ -45,7 +45,13 @@ export function ShowcaseSection({ wallpapers = {}, gallery = {} }: { wallpapers?
   const [scene, setScene] = useState<SceneId>("desktop");
   const [hello, setHello] = useState(false);
   const current = useRef(scene);
-  const walls = useMemo(() => wallSources(wallpapers, gallery), [wallpapers, gallery]);
+  // The mountains belong to the hero; the showcase's desktop step shows a light
+  // glass painting instead (the desktop's ink is dark), and Stream's is not in the loop.
+  const walls = useMemo(() => {
+    const w = wallSources(wallpapers, gallery);
+    const glass = gallery.glass?.find((p) => !p.hidden && p.tone === "light")?.full;
+    return glass ? { ...w, desktop: glass } : w;
+  }, [wallpapers, gallery]);
 
   const [near, mounted, seen] = useLazyMount(frameRef);
 

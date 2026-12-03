@@ -112,7 +112,7 @@ function KaleoDesk({ scene, small }: { scene: Scene; small: boolean }) {
   return (
     <div className="pointer-events-none absolute inset-0">
       <div className="absolute inset-x-0 top-3.5 flex justify-center px-4">
-        <span className="demo-glass is-clear flex h-10 max-w-full items-center px-4 text-[13px]" style={{ borderRadius: 16 }}>
+        <span className="demo-glass is-clear flex h-10 max-w-full items-center pl-[9px] pr-[14px] text-[13px]" style={{ borderRadius: 16 }}>
           <IslandLive scene={scene.id} />
         </span>
       </div>

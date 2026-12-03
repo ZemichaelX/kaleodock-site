@@ -212,7 +212,7 @@ export function SceneKeys({ className = "" }: { className?: string }) {
           <span aria-hidden>+</span>
         </>
       )}
-      {demo && <span className="mr-0.5">Scenes</span>}
+      {demo && <span className="mr-0.5 max-[400px]:sr-only">Scenes</span>}
       {SCENES.map((s) => (
         <Keycap key={s.id} active={s.id === scene.id} onClick={() => setScene(s.id)} title={`${s.name} scene (Alt + ${s.key})`}>
           {s.key}

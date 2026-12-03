@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useAnimationControls, useMotionValue, useSprin
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 import { usePageStill, useRefraction } from "@/components/glass/refraction";
 import { engine } from "@/lib/glass/engine";
+import { heroDockLift } from "@/lib/heroFrame"; // round 8 point 10
 import { useTuck } from "@/lib/useTuck";
 import { DOCK_BOTTOM } from "@/lib/trayHeight";
 import { AppIcon, StartGlyph } from "@/components/icons";
@@ -519,6 +520,8 @@ export function Dock({ scrolled }: { scrolled: boolean }) {
   const setup = useSetup();
   const { editing, drag } = useEdit();
   const vp = useViewport();
+  // round 8 point 10: while the hero is framed the dock rises with the frame (a motion value, no renders).
+  const liftY = useTransform(heroDockLift, (h) => -h);
   const touch = vp.w < 768;
   const sideOk = !touch && !scrolled;
   const edge: Edge = sideOk ? setup.edge : "bottom";
@@ -680,7 +683,7 @@ export function Dock({ scrolled }: { scrolled: boolean }) {
       {/* The dock never moves for edit mode: the tray is its own panel above it.
           While editing the dock layers over the tray (they never overlap), so
           the "+N" popover opens over the tray, not under it. */}
-      <div className={`pointer-events-none fixed flex ${editing ? "z-[61]" : "z-50"} ${wrap}`} style={edge === "bottom" ? { bottom: DOCK_BOTTOM } : { bottom: 0 }}>
+      <motion.div className={`pointer-events-none fixed flex ${editing ? "z-[61]" : "z-50"} ${wrap}`} style={edge === "bottom" ? { bottom: DOCK_BOTTOM, y: liftY } : { bottom: 0 }}>
         <motion.div
           className={`flex max-w-full justify-center ${tucked ? "pointer-events-none" : ""}`}
           initial={false}
@@ -751,7 +754,7 @@ export function Dock({ scrolled }: { scrolled: boolean }) {
           </div>
         </motion.div>
         </motion.div>
-      </div>
+      </motion.div>
     </>
   );
 }

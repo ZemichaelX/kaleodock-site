@@ -12,7 +12,7 @@ import {
 } from "react";
 import { IDLE_MS } from "./autoTour";
 import { edit } from "./editMode";
-import { clearCustomWallpaper } from "./customWallpaper";
+import { isWallpaperPickerOpen } from "./customWallpaper";
 import { engine, type GlassMode } from "./glass/engine";
 import { ALL_SCENES, SCENES, SCENE_BY_ID, inkFor, type GlassStyle, type Scene, type SceneId } from "./scenes";
 
@@ -101,12 +101,9 @@ export function SceneProvider({
     if (weak) engine.setMode("css");
   }, []);
 
-  const setScene = useCallback((id: SceneId, opts?: { fromUser?: boolean }) => {
-    if (opts?.fromUser !== false) {
-      // Picking a Scene brings back its own wallpaper: in the app each Scene carries one.
-      // (The phones-only loop below sets the Scene directly, so it keeps a picked wallpaper.)
-      clearCustomWallpaper();
-    }
+  const setScene = useCallback((id: SceneId) => {
+    // A picked wallpaper belongs to its Scene (lib/customWallpaper.ts): switching
+    // Scene shows that Scene's own pick, so nothing is cleared here.
     setSceneId(id);
     engine.setScene(id);
   }, []);
@@ -147,7 +144,7 @@ export function SceneProvider({
       timer = undefined;
       const quiet = performance.now() - lastInput;
       if (quiet < IDLE_MS) return schedule(IDLE_MS - quiet);
-      if (document.hidden || window.scrollY > window.innerHeight * 0.8 || edit.get().editing) return schedule(DEMO_INTERVAL);
+      if (document.hidden || window.scrollY > window.innerHeight * 0.8 || edit.get().editing || isWallpaperPickerOpen()) return schedule(DEMO_INTERVAL);
       setSceneId((cur) => {
         const i = ALL_SCENES.findIndex((s) => s.id === cur);
         const next = ALL_SCENES[(i + 1) % ALL_SCENES.length].id;

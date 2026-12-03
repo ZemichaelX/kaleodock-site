@@ -526,7 +526,8 @@ export function ConvKind({ v, s, a, b, d, z }: { v: string; s: string; a?: strin
     </span>
   );
   if (z === "m") return pair(false);
-  return <LTop top={pair(true)} foot={d && <KV d={d} n={3} />} />;
+  // The L card is no wider than M, so the pair keeps the M size and L adds the detail rows.
+  return <LTop top={pair(false)} foot={d && <KV d={d} n={3} />} />;
 }
 
 /* ---------- Events ---------- */

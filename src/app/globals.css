@@ -2475,6 +2475,8 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
     .wiggle.is-wide {
       animation: none;
     }
+  }
+}
 
 /* ---------- Round 8 (wall): per-Scene picks, the dock's wallpaper picker, the framed hero
    (HeroCustomWall.tsx, WallpaperPicker.tsx, Hero.tsx) ---------- */

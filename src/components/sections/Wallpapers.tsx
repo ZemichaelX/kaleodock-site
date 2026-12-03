@@ -64,7 +64,7 @@ export function WallpapersSection(_props: { gallery?: Gallery }) {
         sub="Pick one and it goes on the desktop at the top of this page, under the real glass. Each Scene keeps its own, so Focus never looks like Game."
       />
 
-      <div role="tablist" aria-label="Wallpaper categories" className="wp-tabs -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
+      <div role="tablist" aria-label="Wallpaper categories" className="wp-tabs -mx-[var(--site-pad)] flex gap-1.5 overflow-x-auto px-[var(--site-pad)] pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
         {tabs.map((t, i) => {
           const on = t.id === tab;
           const scene = t.scene ? SCENE_BY_ID[t.id as Scene["id"]] : null;

@@ -3,7 +3,7 @@
 import { Pause16Filled, Play16Filled } from "@fluentui/react-icons";
 import { AnimatePresence, motion } from "framer-motion";
 import { Activity, createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { DESK_COLUMN, SECTION, SectionHeader } from "@/components/sections/SectionHeader";
+import { DESK_FRAME, SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import { BAR, DOCK_BOTTOM, useStageBox, wallSources } from "@/components/sections/showcase/deskKit";
 import { TourStage } from "@/components/sections/tour/TourStage";
 import { CHAPTERS, tourReduce, type TourAction } from "@/components/sections/tour/model";
@@ -116,8 +116,8 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
 
   return (
     <section id="tour" className={SECTION}>
-      {/* The header sits in the desk's column: one left edge and width (see SectionHeader.tsx). */}
-      <div className={DESK_COLUMN}>
+      {/* Header and desk sit on the site container: one left edge, the full width (see SectionHeader.tsx). */}
+      <div>
       <SectionHeader title="See it in action." sub="The dock, the Island, Scenes, Edit mode and Control Center, one at a time. Pick a chapter, or click anything on the desk." />
       <div ref={rootRef} className="relative">
         <div
@@ -127,7 +127,7 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
           data-wall-ink={s.scene === "desktop" ? SCENE_BY_ID[SECTION_WALL.tour].ink : undefined}
           role="group"
           aria-label={`Kaleo Dock demo desk: ${ch.title}`}
-          className="sec-desk relative aspect-[4/5] w-full select-none overflow-hidden rounded-[16px] shadow-[0_24px_60px_-30px_rgb(0_0_0/0.5)] sm:aspect-[16/10]"
+          className={`sec-desk relative aspect-[4/5] w-full select-none overflow-hidden rounded-[16px] shadow-[0_24px_60px_-30px_rgb(0_0_0/0.5)] sm:aspect-[16/10] ${DESK_FRAME}`}
           style={{ background: wallpaperCss(SCENE_BY_ID[s.scene === "desktop" ? SECTION_WALL.tour : s.scene]) }}
         >
           <Activity mode={near ? "visible" : "hidden"}>
@@ -218,10 +218,11 @@ function VideoTour({ src }: { src: string }) {
   }, [reduced]);
   return (
     <section id="tour" className={SECTION}>
-      <div className={DESK_COLUMN}>
+      <div>
         <SectionHeader title="See it in action." sub="The dock, the Island, Scenes, Edit mode and Control Center, on a real desk." />
-        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[16px] bg-[#101214]">
-          <video ref={ref} src={src} muted loop playsInline controls preload="metadata" className="absolute inset-0 h-full w-full object-cover" />
+        {/* Capped to the screen like the simulated desk; the recording is letterboxed, never cropped. */}
+        <div className={`relative aspect-[16/10] w-full overflow-hidden rounded-[16px] bg-[#101214] ${DESK_FRAME}`}>
+          <video ref={ref} src={src} muted loop playsInline controls preload="metadata" className="absolute inset-0 h-full w-full object-contain" />
         </div>
       </div>
     </section>

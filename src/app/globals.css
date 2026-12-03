@@ -4257,3 +4257,22 @@ html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdoc
     padding-inline: var(--site-pad);
   }
 }
+
+/* ---------- Round 9 fixes (layout) ----------
+   One container for the whole site (owner review B5). Sections, the footer and
+   PageShell's main use ".site-wrap.is-bleed": the same content box as .site-wrap
+   (side padding var(--site-pad), content at most var(--site-max), centred), but
+   made by padding on a full-width element, so a section's wash or the footer's
+   dark base still runs edge to edge. The widget wall is the one thing that runs
+   edge to edge on purpose; its first card starts on the container's left edge. */
+@layer components {
+  .site-wrap.is-bleed {
+    max-width: none;
+    margin-inline: 0;
+    padding-inline: max(var(--site-pad), calc((100% - var(--site-max)) / 2));
+  }
+  #widgets .wwall {
+    --gutter: max(var(--site-pad), calc((100% - var(--site-max)) / 2));
+    margin-inline: 0;
+  }
+}

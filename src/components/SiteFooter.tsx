@@ -45,7 +45,7 @@ const LINK = "text-[14.5px] text-[rgb(244_241_234/0.78)] transition-colors hover
 export function SiteFooter({ className = "" }: { className?: string }) {
   return (
     <footer className={`site-footer relative overflow-hidden ${className}`}>
-      <div className="footer-panel relative mx-auto rounded-[16px] p-5 md:p-10">
+      <div className="footer-panel relative mx-auto max-w-none rounded-[16px] p-5 md:p-10">
         {/* Final call to action */}
         <div className="flex flex-col gap-5 border-b border-[rgb(244_241_234/0.1)] pb-8 md:flex-row md:items-center md:justify-between md:pb-10">
           <div>

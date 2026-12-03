@@ -54,14 +54,14 @@ export function TopNav({ home = false }: { home?: boolean }) {
   return (
     <motion.header
       ref={box}
-      className="pointer-events-none fixed inset-x-0 top-0 z-[55] px-3 pt-3 md:px-[max(16px,2vw)]"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[55] px-[calc(var(--site-pad)-12px)] pt-3"
       initial={false}
       animate={hidden ? { y: -84, opacity: 0 } : { y: 0, opacity: 1 }}
       transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 36 }}
       inert={hidden || undefined}
     >
-      <nav aria-label="Site" className={`topnav pointer-events-auto mx-auto flex h-14 max-w-[1240px] items-center gap-1 rounded-[16px] px-2 ${scrolled || !home ? "is-over-page" : ""}`}>
-        <Link href={home ? "#top" : "/"} aria-label="Kaleo Dock home" className="flex h-10 items-center rounded-[12px] px-2.5 hover:bg-[var(--chip)]">
+      <nav aria-label="Site" className={`topnav pointer-events-auto mx-auto flex h-14 max-w-[calc(var(--site-max)+24px)] items-center gap-1 rounded-[16px] pl-1.5 pr-3 ${scrolled || !home ? "is-over-page" : ""}`}>
+        <Link href={home ? "#top" : "/"} aria-label="Kaleo Dock home" className="flex h-10 items-center rounded-[12px] px-1.5 hover:bg-[var(--chip)]">
           <FanLockup fontSize={16} tone={ink === "dark" ? "light" : "dark"} intro />
         </Link>
         <div className="ml-auto hidden items-center gap-0.5 md:flex">
@@ -91,7 +91,7 @@ export function TopNav({ home = false }: { home?: boolean }) {
       <AnimatePresence>
         {open && (
           <motion.div
-            className="menu-sheet pointer-events-auto mx-auto mt-2 max-w-[1240px] rounded-[16px] p-1.5 md:hidden"
+            className="menu-sheet pointer-events-auto mx-auto mt-2 max-w-[calc(var(--site-max)+24px)] rounded-[16px] p-1.5 md:hidden"
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}

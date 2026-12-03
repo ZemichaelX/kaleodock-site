@@ -4257,3 +4257,251 @@ html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdoc
     padding-inline: var(--site-pad);
   }
 }
+
+/* ---------- Round 9 fixes (widgets page, scrollbars) ----------
+   1. Scrollbars (owner, B7): no native, unstyled scrollbar anywhere.
+      - The page: on mouse and trackpad screens the native one is hidden (no
+        gutter, no layout shift) and OverlayScrollbar.tsx draws a thin thumb
+        in the page ink. Touch screens keep the OS's own overlay scrollbar.
+      - Every inner scroll area is thin, in the page ink. The ones listed
+        below (and anything with .kd-scroll) stay transparent until hovered,
+        or until a key moves focus inside them. Areas that hide their
+        scrollbar (dock strip, chip rows, live wallpaper row) stay hidden.
+   2. Coming soon cards at full opacity, with a clear chip.
+   3. No shadow, ring or badge cut off by a grid, a row or a scroll area.
+   4. Icons pair with their text: 16px Fluent Regular with 13 to 14px text.
+   5. /widgets sits on the site container (PageShell's main is .site-wrap);
+      its sticky chip bar bleeds to the screen edges (.wcat-bar).
+   Overrides, not rewrites. Earlier rules this block changes:
+   .wcard.is-soon .wcard-body (opacity 0.45), .wcard.is-soon .wcard-icon
+   (ink 3), .wcard.is-soon .brand-logo (opacity 0.7), .wcard-soon (ink 2 on
+   9%), .wcard-s.is-soon .wcard-body (24px foot), .wcard-name (12px),
+   .wwall-lane (overflow clip), .wcat-chips (2px block padding). */
+@media (hover: hover) and (pointer: fine) {
+  html {
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar {
+    display: none;
+  }
+}
+@layer components {
+  /* ---------- 1. Scrollbars ---------- */
+  * {
+    scrollbar-width: thin;
+  }
+  .experience {
+    scrollbar-color: color-mix(in srgb, var(--page-ink) 32%, transparent) transparent;
+  }
+  .kd-scroll,
+  .wdialog-box,
+  .edit-tray,
+  .wwall.is-still {
+    scrollbar-color: transparent transparent;
+  }
+  .kd-scroll:hover,
+  .kd-scroll:has(:focus-visible),
+  .wdialog-box:hover,
+  .wdialog-box:has(:focus-visible),
+  .wwall.is-still:hover,
+  .wwall.is-still:has(:focus-visible) {
+    scrollbar-color: color-mix(in srgb, var(--page-ink) 32%, transparent) transparent;
+  }
+  /* The edit tray is glass: its ink, not the page's. */
+  .edit-tray:hover,
+  .edit-tray:has(:focus-visible) {
+    scrollbar-color: rgb(var(--ink-rgb) / 0.32) transparent;
+  }
+  /* Safari draws these (Chrome and Firefox use the two properties above). */
+  .kd-scroll::-webkit-scrollbar,
+  .wdialog-box::-webkit-scrollbar,
+  .edit-tray::-webkit-scrollbar,
+  .wwall.is-still::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+    background: transparent;
+  }
+  .kd-scroll::-webkit-scrollbar-thumb,
+  .wdialog-box::-webkit-scrollbar-thumb,
+  .edit-tray::-webkit-scrollbar-thumb,
+  .wwall.is-still::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 5px;
+    background-clip: padding-box;
+    background-color: transparent;
+  }
+  .kd-scroll:hover::-webkit-scrollbar-thumb,
+  .wdialog-box:hover::-webkit-scrollbar-thumb,
+  .wwall.is-still:hover::-webkit-scrollbar-thumb {
+    background-color: color-mix(in srgb, var(--page-ink) 32%, transparent);
+  }
+  .edit-tray:hover::-webkit-scrollbar-thumb {
+    background-color: rgb(var(--ink-rgb) / 0.32);
+  }
+  /* No layout shift from a scrollbar in the drawer: its widget stage keeps
+     one height for every size (the tallest, 368px plus padding), so picking
+     a size never makes the drawer start or stop scrolling. The home panel's
+     stage already has a fixed height. */
+  @media (min-width: 768px) {
+    .wdialog-drawer .wdetail.is-stacked .wstage {
+      height: 416px;
+      min-height: 0;
+    }
+  }
+
+  /* The page's overlay thumb (OverlayScrollbar.tsx). The 12px strip at the
+     right edge shows it on hover and takes drags and track presses; the
+     thumb moves by transform only. */
+  .kd-sbar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 70;
+    width: 12px;
+    opacity: 0;
+    touch-action: none;
+    transition: opacity 0.35s ease 0.1s;
+  }
+  .kd-sbar[data-off] {
+    display: none;
+  }
+  .kd-sbar:hover,
+  .kd-sbar[data-active],
+  .kd-sbar[data-drag] {
+    opacity: 1;
+    transition-duration: 0.12s;
+    transition-delay: 0s;
+  }
+  .kd-sbar-thumb {
+    position: absolute;
+    top: 4px;
+    right: 3px;
+    width: 6px;
+    will-change: transform;
+  }
+  .kd-sbar-bar {
+    width: 100%;
+    height: 100%;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--page-ink) 34%, transparent);
+    /* A thin ring in the page colour keeps it visible over a wallpaper. */
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--page) 55%, transparent);
+    transition: background-color 0.15s ease;
+  }
+  .kd-sbar:hover .kd-sbar-bar,
+  .kd-sbar[data-drag] .kd-sbar-bar {
+    background: color-mix(in srgb, var(--page-ink) 52%, transparent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kd-sbar,
+    .kd-sbar-bar {
+      transition: none;
+    }
+  }
+
+  /* ---------- 2. Coming soon at full opacity ---------- */
+  .wcard.is-soon .wcard-body,
+  .wcard.is-soon .brand-logo {
+    opacity: 1;
+  }
+  .wcard.is-soon .wcard-icon {
+    color: var(--page-ink-2);
+  }
+  .wcard-soon {
+    color: var(--page-ink);
+    background: color-mix(in srgb, var(--page-ink) 8%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 16%, transparent);
+  }
+  /* S: the 18px chip sits on the foot padding, 8px under the body. */
+  .wcard-s.is-soon .wcard-body {
+    padding-bottom: 26px;
+  }
+
+  /* ---------- 3. Nothing clipped ---------- */
+  /* /widgets: each category skips rendering off screen, which clips paint to
+     its box. The box grows past the grid by the cards' shadow (24px below,
+     10px at the sides), lift (3px) and focus ring, with no change to layout. */
+  .wcat-section {
+    padding: 8px 16px 28px;
+    margin: -8px -16px -28px;
+  }
+  /* The rail: room for the buttons' focus rings inside the scroll area. */
+  .wcat-rail-scroll {
+    margin-inline: -6px;
+    padding: 4px 6px;
+    margin-top: -4px;
+    scrollbar-gutter: stable;
+  }
+  /* Phones and tablets: the chip row runs edge to edge, chips start on the
+     container's edge, and their focus rings have room above and below. */
+  .wcat-bar {
+    margin-inline: calc(50% - 50vw);
+  }
+  .wcat-bar .wcat-chips {
+    --wrap-pad: max(var(--site-pad), calc((100vw - var(--site-max)) / 2));
+    padding: 6px var(--wrap-pad);
+    scroll-padding-inline: var(--wrap-pad);
+  }
+  /* Home wall: rows clip only sideways; the soft-edge mask's box takes in
+     the shadows above and below the rows. */
+  .wwall-lane {
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+  .wwall-rows {
+    padding-block: 8px 28px;
+    margin-block: -8px -28px;
+  }
+  .wwall {
+    padding-bottom: 28px;
+  }
+  .wwall.is-still {
+    overflow-y: hidden;
+  }
+  /* The drawer: the widget on top, the facts fill the rest (no empty band
+     under the widget). */
+  .wdetail.is-stacked {
+    grid-template-rows: auto 1fr;
+  }
+
+  /* ---------- 4. Icons paired with their text ---------- */
+  /* Card titles at 13px semibold beside the 16px Regular glyph. */
+  .wcard-name {
+    font-size: 13px;
+  }
+  /* The few glyphs Fluent draws only at 20px, shown at 16px: their 1px
+     strokes would be 0.8px, so they get a 0.2px outline to match the 16px set. */
+  .wcard-icon[viewBox="0 0 20 20"],
+  .fi-20at16 {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    stroke-width: 0.25px;
+    stroke-linejoin: round;
+  }
+  /* Service logos in a 16px icon box are drawn at 14px, the live area of a
+     Fluent glyph, and one-colour logos take the icon's secondary ink. */
+  .wcard-icon.brand-logo,
+  .wd-logo.brand-logo {
+    padding: 1px;
+  }
+  .wcard-icon.brand-mono,
+  .wd-logo.brand-mono {
+    background-color: currentColor;
+    -webkit-mask-size: 14px 14px;
+    mask-size: 14px 14px;
+  }
+  .wd-head .wcard-icon {
+    color: var(--page-ink-2);
+  }
+
+  /* ---------- 5. The site container ---------- */
+  /* The home wall runs edge to edge whatever its section's padding, and its
+     rows start (and end) on the container's content edge. Was: a bleed of
+     max(24px, 4vw), the old section padding (.wwall --gutter). */
+  .wwall {
+    --gutter: max(var(--site-pad), calc((100vw - var(--site-max)) / 2));
+    margin-inline: calc(50% - 50vw);
+  }
+}

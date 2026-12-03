@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowClockwise16Regular, Next16Filled, Pause16Filled, Play16Filled, Previous16Filled } from "@fluentui/react-icons";
+import { ArrowClockwise16Regular, Next16Filled, Play16Filled, Previous16Filled } from "@fluentui/react-icons";
+import { PlayPause, RollingNumber } from "@/components/motion";
 import type { CSSProperties, ReactNode } from "react";
 import {
   AGENDA,
@@ -84,9 +85,9 @@ function HHMM({ now, className }: { now: Date | null; className: string }) {
     <span className={`${className} ${T.ink} block whitespace-nowrap`}>
       {now ? (
         <>
-          {pad(now.getHours())}
+          <RollingNumber value={pad(now.getHours())} dir="up" />
           <span className="clock-colon">:</span>
-          {pad(now.getMinutes())}
+          <RollingNumber value={pad(now.getMinutes())} dir="up" />
         </>
       ) : (
         <span className="opacity-0">00:00</span>
@@ -152,7 +153,7 @@ function Face({ d }: { d: number }) {
 /** Seconds as two digits, on their own so the rest of the clock redraws once a minute. */
 function Seconds({ className }: { className: string }) {
   const now = useNow();
-  return <span className={className}>{now ? pad(now.getSeconds()) : ""}</span>;
+  return <span className={className}>{now ? <RollingNumber value={pad(now.getSeconds())} dir="up" /> : ""}</span>;
 }
 
 function ClockWidget({ size }: { size: WSize }) {
@@ -261,7 +262,9 @@ function WeatherWidget({ size }: { size: WSize }) {
           <div className="flex items-center gap-3">
             <WeatherGlyph sky={desc!.sky} isDay={d.isDay} size={40} />
             <div className="min-w-0">
-              <span className={`${T.d32} ${T.ink} block`}>{temp(d.temp, u)}°</span>
+              <span className={`${T.d32} ${T.ink} block`}>
+                <RollingNumber value={`${temp(d.temp, u)}°`} />
+              </span>
               <span className={`${T.label} ${T.ink2} block truncate`}>{CITY.name}</span>
             </div>
           </div>
@@ -299,7 +302,9 @@ function WeatherWidget({ size }: { size: WSize }) {
   const now = (
     <div className="flex items-center gap-3">
       <WeatherGlyph sky={desc!.sky} isDay={d.isDay} size={size === "L" ? 56 : 44} />
-      <span className={`${size === "L" ? T.d48 : T.d32} ${T.ink}`}>{temp(d.temp, u)}°</span>
+      <span className={`${size === "L" ? T.d48 : T.d32} ${T.ink}`}>
+        <RollingNumber value={`${temp(d.temp, u)}°`} />
+      </span>
       <span className="ml-1 min-w-0">
         <span className={`${T.row} ${T.ink} block truncate font-semibold`}>{desc!.label}</span>
         <span className={`${T.label} ${T.ink2} ${T.num} block truncate`}>
@@ -362,7 +367,7 @@ function Transport({ playing, title }: { playing: boolean; title: string }) {
         <Previous16Filled style={GLYPH} />
       </IconButton>
       <IconButton label={playing ? `Pause ${title}` : `Play ${title}`} onClick={music.toggle} variant="accent">
-        {playing ? <Pause16Filled style={GLYPH} /> : <Play16Filled style={GLYPH} />}
+        <PlayPause playing={playing} />
       </IconButton>
       <IconButton label="Next track" onClick={() => music.skip(1)}>
         <Next16Filled style={GLYPH} />
@@ -389,7 +394,9 @@ function ArtButton({ index, size, playing, title }: { index: number; size: numbe
     <button type="button" onClick={music.toggle} aria-label={playing ? `Pause ${title}` : `Play ${title}`} className="wq-art relative block shrink-0 rounded-[8px]" style={{ width: size, height: size }}>
       <AlbumArt track={index} size="100%" radius={8} />
       <span className={`wq-art-glyph absolute inset-0 grid place-items-center ${playing ? "" : "is-shown"}`} aria-hidden>
-        <span className="grid h-8 w-8 place-items-center rounded-full bg-[rgb(14_16_19/0.55)] text-[#F4F1EA]">{playing ? <Pause16Filled style={GLYPH} /> : <Play16Filled style={GLYPH} />}</span>
+        <span className="grid h-8 w-8 place-items-center rounded-full bg-[rgb(14_16_19/0.55)] text-[#F4F1EA]">
+          <PlayPause playing={playing} />
+        </span>
       </span>
     </button>
   );
@@ -587,7 +594,9 @@ function SystemWidget({ size }: { size: WSize }) {
       <WidgetFrame size="S" bodyClassName="flex-row items-end gap-3">
         <div className="shrink-0">
           <span className={`${T.label} ${T.ink2} block`}>CPU</span>
-          <span className={`${T.d32} ${T.ink} block`}>{cpuNow}%</span>
+          <span className={`${T.d32} ${T.ink} block`}>
+            <RollingNumber value={`${cpuNow}%`} />
+          </span>
         </div>
         <div className="mb-1.5 min-w-0 flex-1">
           <Spark values={cpu.slice(-16)} h={32} />
@@ -605,7 +614,9 @@ function SystemWidget({ size }: { size: WSize }) {
       <div className="flex items-end gap-4">
         <div className="shrink-0">
           <span className={`${T.label} ${T.ink2} block`}>CPU</span>
-          <span className={`${size === "L" ? T.d48 : T.d32} ${T.ink} block`}>{cpuNow}%</span>
+          <span className={`${size === "L" ? T.d48 : T.d32} ${T.ink} block`}>
+            <RollingNumber value={`${cpuNow}%`} />
+          </span>
         </div>
         {size === "M" && (
           <div className="mb-1 min-w-0 flex-1">
@@ -618,7 +629,9 @@ function SystemWidget({ size }: { size: WSize }) {
           <Spark values={cpu} h={64} className="mt-2" />
           <div className="mt-4 flex items-baseline justify-between">
             <span className={`${T.label} ${T.ink2}`}>GPU</span>
-            <span className={`${T.d18} ${T.ink}`}>{gpuNow}%</span>
+            <span className={`${T.d18} ${T.ink}`}>
+              <RollingNumber value={`${gpuNow}%`} />
+            </span>
           </div>
           <Spark values={gpu} h={40} className="mt-1" />
         </>
@@ -650,7 +663,7 @@ function FocusWidget({ size }: { size: WSize }) {
   const buttons = (
     <div className="flex items-center gap-2">
       <IconButton label={label} onClick={pomodoro.toggle} variant="accent">
-        {p.running ? <Pause16Filled style={GLYPH} /> : <Play16Filled style={GLYPH} />}
+        <PlayPause playing={p.running} />
       </IconButton>
       <IconButton label="Reset focus timer" onClick={pomodoro.reset} variant="tint">
         <ArrowClockwise16Regular style={GLYPH} />
@@ -663,10 +676,14 @@ function FocusWidget({ size }: { size: WSize }) {
         <button type="button" onClick={pomodoro.toggle} aria-label={label} className="wq-press flex items-center gap-3 rounded-[8px] text-left">
           <span className="relative grid shrink-0 place-items-center">
             <Ring progress={p.progress} size={56} stroke={5} />
-            <span className={`absolute ${T.ink}`}>{p.running ? <Pause16Filled style={GLYPH} /> : <Play16Filled style={GLYPH} />}</span>
+            <span className={`absolute ${T.ink} grid place-items-center`}>
+              <PlayPause playing={p.running} />
+            </span>
           </span>
           <span className="min-w-0">
-            <span className={`${T.d24} ${T.ink} block`}>{p.label}</span>
+            <span className={`${T.d24} ${T.ink} block`}>
+              <RollingNumber value={p.label} dir="down" />
+            </span>
             <span className={`${T.label} ${T.ink2} block`}>{p.running ? "Focus" : "Paused"}</span>
           </span>
         </button>
@@ -679,7 +696,9 @@ function FocusWidget({ size }: { size: WSize }) {
         <div className="flex flex-1 items-center gap-5">
           <div className="relative grid shrink-0 place-items-center">
             <Ring progress={p.progress} size={112} stroke={7} />
-            <span className={`absolute ${T.d24} ${T.ink}`}>{p.label}</span>
+            <span className={`absolute ${T.d24} ${T.ink}`}>
+              <RollingNumber value={p.label} dir="down" />
+            </span>
           </div>
           <div className="flex min-w-0 flex-col gap-3">
             <div>
@@ -699,7 +718,9 @@ function FocusWidget({ size }: { size: WSize }) {
         <div className="relative grid place-items-center">
           <Ring progress={p.progress} size={200} stroke={10} />
           <span className="absolute text-center">
-            <span className={`${T.d48} ${T.ink} block`}>{p.label}</span>
+            <span className={`${T.d48} ${T.ink} block`}>
+              <RollingNumber value={p.label} dir="down" />
+            </span>
             <span className={`${T.label} ${T.ink2} block`}>{p.running ? "Focus" : "Paused"}</span>
           </span>
         </div>

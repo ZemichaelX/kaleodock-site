@@ -224,7 +224,8 @@ export type Segment<V extends string> = { value: V; label: string; icon?: ReactN
 
 /**
  * A segmented control: equal segments, a pill that slides under the picked
- * one (transform only), 28px or 32px tall. Arrow keys move between segments.
+ * one (transform only, on the motion spring: .mo-pill), 28px or 32px tall.
+ * Arrow keys move between segments.
  */
 export function SegmentedControl<V extends string>({
   options,
@@ -265,7 +266,7 @@ export function SegmentedControl<V extends string>({
       style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}
     >
       <span
-        className="wq-seg-pill absolute bottom-[2px] left-[2px] top-[2px] rounded-[8px]"
+        className="wq-seg-pill mo-pill absolute bottom-[2px] left-[2px] top-[2px] rounded-[8px]"
         style={{ width: `calc((100% - 4px) / ${n})`, transform: `translateX(${at * 100}%)` }}
         aria-hidden
       />

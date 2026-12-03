@@ -1,11 +1,12 @@
 "use client";
 
-import { Pause16Filled, Play16Filled } from "@fluentui/react-icons";
+import { Play16Filled } from "@fluentui/react-icons";
+import { PlayPause, RollingNumber } from "@/components/motion";
 import { useEffect } from "react";
 import { WeatherGlyph } from "@/components/widgets/WeatherGlyph";
 import { fps, series, sparkPath } from "@/lib/live";
 import type { SceneId, WidgetId } from "@/lib/scenes";
-import { useMinuteLive, useNow, useNowMs, useTick } from "@/lib/state";
+import { useMinuteLive, useNow, useNowMs, useReducedMotion, useTick } from "@/lib/state";
 import { CITY, describe, temp, useTempUnit, useWeather } from "@/lib/weather";
 import {
   POMODORO_LENGTH,
@@ -27,6 +28,8 @@ import {
 export function Ring({ progress, size = 44, stroke = 4, track = "var(--ink-4)" }: { progress: number; size?: number; stroke?: number; track?: string }) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
+  // The sweep eases between ticks; under reduced motion it steps.
+  const reduced = useReducedMotion();
   return (
     <svg width={size} height={size} className="-rotate-90 shrink-0" aria-hidden>
       <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={track} strokeWidth={stroke} />
@@ -40,7 +43,7 @@ export function Ring({ progress, size = 44, stroke = 4, track = "var(--ink-4)" }
         strokeLinecap="round"
         strokeDasharray={c}
         strokeDashoffset={c * (1 - progress)}
-        style={{ transition: "stroke-dashoffset 1s linear" }}
+        style={{ transition: reduced ? "none" : "stroke-dashoffset 1s linear" }}
       />
     </svg>
   );
@@ -191,10 +194,14 @@ function DockPomodoro() {
     <button type="button" onClick={pomodoro.toggle} aria-label={p.running ? "Pause focus timer" : "Start focus timer"} className={row}>
       <span className="relative grid shrink-0 place-items-center">
         <Ring progress={p.progress} size={30} stroke={3} />
-        <span className="absolute text-[var(--ink)]">{p.running ? <Pause16Filled style={{ width: 12, height: 12 }} /> : <Play16Filled style={{ width: 12, height: 12 }} />}</span>
+        <span className="absolute grid place-items-center text-[var(--ink)]">
+          <PlayPause playing={p.running} size={12} />
+        </span>
       </span>
       <span className="min-w-0">
-        <span className={`${val} block text-[17px] leading-[20px]`}>{p.label}</span>
+        <span className={`${val} block text-[17px] leading-[20px]`}>
+          <RollingNumber value={p.label} dir="down" />
+        </span>
         <span className={lbl}>{p.running ? "Focus" : "Paused"}</span>
       </span>
     </button>
@@ -227,7 +234,7 @@ function DockWeather() {
       <div className="min-w-0">
         {/* Until the first reading arrives: a shimmering bar the size of the temperature, never a bare degree sign. */}
         <span className={`${val} block text-[17px] leading-[20px]`}>
-          {w ? `${temp(w.temp, u)}°` : <span className="skeleton my-[2px] block h-4 w-9 rounded-[6px]" aria-label="Loading weather" />}
+          {w ? <RollingNumber value={`${temp(w.temp, u)}°`} /> : <span className="skeleton my-[2px] block h-4 w-9 rounded-[6px]" aria-label="Loading weather" />}
         </span>
         <span className={lbl}>{CITY.name}</span>
       </div>
@@ -245,7 +252,9 @@ function DockSystem({ scene }: { scene: SceneId }) {
     <div className={`${row} gap-2.5`}>
       <div className="w-9 shrink-0">
         <span className={lbl}>{gpu ? "GPU" : "CPU"}</span>
-        <span className={`${val} block text-[17px] leading-[20px]`}>{value}</span>
+        <span className={`${val} block text-[17px] leading-[20px]`}>
+          <RollingNumber value={value} />
+        </span>
       </div>
       <svg width="52" height="22" viewBox="0 -1 52 22" className="min-w-0 shrink overflow-visible" aria-hidden>
         <path d={`${path} L52 20 L0 20 Z`} fill="var(--accent)" fillOpacity="0.16" />
@@ -284,9 +293,9 @@ function DockClock() {
       <div className={`${val} text-[20px] leading-[22px] tracking-[-0.02em]`}>
         {now ? (
           <>
-            {String(now.getHours()).padStart(2, "0")}
+            <RollingNumber value={String(now.getHours()).padStart(2, "0")} dir="up" />
             <span className="clock-colon">:</span>
-            {String(now.getMinutes()).padStart(2, "0")}
+            <RollingNumber value={String(now.getMinutes()).padStart(2, "0")} dir="up" />
           </>
         ) : (
           <span className="skeleton my-[2px] block h-[18px] w-[52px] rounded-[6px]" aria-label="Loading time" />

@@ -11,7 +11,8 @@
  * - Reduced motion (prefers-reduced-motion, or [data-reduced] on an ancestor
  *   for the CSS ones): every change is instant.
  *
- * Using them inside widgets (phase 2):
+ * Using them inside widgets (phase 2 applied RollingNumber, PlayPause and the
+ * spring pill to the live widgets and the dock widgets):
  *
  * Switch: a toggle with a sliding knob and a crossfading track.
  *   <Switch checked={awake} onChange={setAwake} label="Keep awake" size="sm" />

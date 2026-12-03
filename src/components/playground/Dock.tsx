@@ -32,12 +32,14 @@ import { SCENE_TRACK, WIDGET_WIDTH, Widget } from "@/components/hero/widgets";
 import { WidgetTile } from "@/components/widgets/Widgets";
 import { DOCK_SIZES, dock, layoutOf, loadSetup, useSetup, type DockItem, type Edge } from "@/lib/dockSetup";
 import { DOCK_GAP, beginDrag, edit, offsetIn, pointer, rehitDrag, touchGuard, useEdit, zones } from "@/lib/editMode";
+import { sitePad } from "@/lib/siteContainer";
 import { lockScroll } from "@/lib/smoothScroll";
 import { useScene } from "@/lib/state";
 import { music } from "@/lib/widgetState";
 import type { SceneId } from "@/lib/scenes";
 import { applyDrop, itemName } from "./drop";
 import { EditTray } from "./EditTray";
+import { QS_LEN, QuickSettings, QuickSettingsOverlay } from "./QuickSettings";
 import { WallpaperButton } from "./WallpaperButton";
 
 /**
@@ -1021,28 +1023,45 @@ export const Dock = memo(function Dock() {
   const pitch = m.icon + GAP;
   const pad = 16;
   const lead = vp.w >= 640 ? 2 * pitch + 13 : 0;
-  const sys = 13 + 40 + GAP + (wide ? EDIT_WIDE : 40);
-  const grow = touch ? 0 : maxGrowth(m);
-  // A side dock stays clear of the top nav's band, and centred, so the same at the bottom.
-  const room = (vertical ? vp.h - 2 * SIDE_CLEAR : vp.w - 24) - grow;
+  // Quick settings (from 640 up), Wallpaper and Edit, after a separator.
+  const quick = vp.w >= 640;
+  const sys = 13 + (quick ? QS_LEN + GAP : 0) + 40 + GAP + (wide ? EDIT_WIDE : 40);
+  // A side dock stays clear of the top nav's band, and centred. At the bottom it
+  // stays inside the site container (side padding clamp(20px, 2.2vw, 48px));
+  // on touch screens it keeps 12px a side, so the dock stays at least as wide
+  // as the edit tray's phone minimum and the tray matches it.
+  const space = vertical ? vp.h - 2 * SIDE_CLEAR : touch ? vp.w - 24 : vp.w - 2 * sitePad(vp.w);
   // The widgets in the dock, with the slot of one being dragged (its placeholder or a fresh gap).
   const widgetsShown: DockItem[] = [...rest.filter((i) => i.k === "widget"), ...(srcItem?.k === "widget" && insertAt >= 0 ? [srcItem] : [])];
   const span = (i: DockItem, asTiles: boolean) => (i.k === "app" ? m.icon : asTiles ? m.icon + 4 : WIDGET_WIDTH[i.id] * m.zoom) + GAP;
   const appCount = rest.filter((i) => i.k === "app").length + (srcItem?.k === "app" && insertAt >= 0 ? 1 : 0);
   const minApps = Math.min(appCount, 3) * pitch - GAP;
-  const fixedRoom = (asTiles: boolean) => room - (pad + lead + GAP + widgetsShown.reduce((a, i) => a + span(i, asTiles), 0) + sys);
-  // Full widgets give way to tiles before the apps get squeezed under three icons.
-  const tiles = vertical || vp.w < 640 || fixedRoom(false) < minApps;
-  // On a phone with four widgets even tiles leave room for one app: then the first
-  // widgets join the end of the app area (still in order), so three apps show.
-  let appRoom = fixedRoom(tiles);
-  let inArea = 0;
   const realWidgets = rest.filter((i) => i.k === "widget");
-  while (appRoom < minApps && inArea < realWidgets.length) appRoom += span(realWidgets[inArea++], tiles);
-  const areaLen = (appCount ? appCount * pitch - GAP : 0) + realWidgets.slice(0, inArea).reduce((a, i) => a + span(i, tiles), 0);
-  const scrolls = areaLen > appRoom + 0.5;
-  // Whole icons only: the area is a whole number of icons long.
-  const len = Math.max(pitch - GAP, Math.floor((appRoom + GAP) / pitch) * pitch - GAP);
+  /** How the dock fits when `grow` px are kept free for it to grow while magnified. */
+  const fit = (grow: number) => {
+    const room = space - grow;
+    const fixedRoom = (asTiles: boolean) => room - (pad + lead + GAP + widgetsShown.reduce((a, i) => a + span(i, asTiles), 0) + sys);
+    // Full widgets give way to tiles before the apps get squeezed under three icons.
+    const tiles = vertical || vp.w < 640 || fixedRoom(false) < minApps;
+    // On a phone with several widgets even tiles leave room for one app: then the first
+    // widgets join the end of the app area (still in order), so three apps show.
+    let appRoom = fixedRoom(tiles);
+    let inArea = 0;
+    while (appRoom < minApps && inArea < realWidgets.length) appRoom += span(realWidgets[inArea++], tiles);
+    const areaLen = (appCount ? appCount * pitch - GAP : 0) + realWidgets.slice(0, inArea).reduce((a, i) => a + span(i, tiles), 0);
+    const scrolls = areaLen > appRoom + 0.5;
+    // Whole icons only: the area is a whole number of icons long.
+    const len = Math.max(pitch - GAP, Math.floor((appRoom + GAP) / pitch) * pitch - GAP);
+    return { tiles, inArea, scrolls, len };
+  };
+  // While the apps scroll, only Start and Search grow the dock (the app area keeps
+  // its size), so less room is kept free and the strip shows more of its icons.
+  let fitted = fit(touch ? 0 : maxGrowth(m));
+  if (fitted.scrolls && !touch) {
+    const tight = fit(lead ? Math.ceil(extraAt(m, 0) + extraAt(m, pitch)) : 0);
+    if (tight.scrolls) fitted = tight;
+  }
+  const { tiles, inArea, scrolls, len } = fitted;
 
   const width = (i: DockItem) => span(i, tiles) - GAP;
 
@@ -1270,6 +1289,7 @@ export const Dock = memo(function Dock() {
                   }}
                 >
                   <Separator vertical={vertical} />
+                  {quick && <QuickSettings vertical={vertical} edge={edge} marginBottom={centerLift(m)} lift={(m.bar - 40) / 2} />}
                   <WallpaperButton vertical={vertical} marginBottom={centerLift(m)} />
                   <EditButton editing={editing} wide={wide} vertical={vertical} m={m} />
                 </div>
@@ -1278,6 +1298,8 @@ export const Dock = memo(function Dock() {
           </div>
         </div>
       </div>
+      {/* Night light and brightness from quick settings act on the whole hero desktop. */}
+      <QuickSettingsOverlay />
     </div>
   );
 });

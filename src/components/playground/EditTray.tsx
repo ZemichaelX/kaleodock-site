@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useIsPresent } from "framer-motion";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AppIcon } from "@/components/icons";
 import { WIDGET_NAMES, WidgetTile } from "@/components/widgets/Widgets";
-import { TRAY_APPS, TRAY_WIDGETS, applyDecoded, decodeSetup, dock, encodeSetup, getSetup, layoutOf, useSetup, type DockItem, type DockSize, type Edge } from "@/lib/dockSetup";
+import { MAX_WIDGETS_IN_DOCK, TRAY_APPS, TRAY_WIDGETS, applyDecoded, decodeSetup, dock, encodeSetup, getSetup, layoutOf, useSetup, type DockItem, type DockSize, type Edge } from "@/lib/dockSetup";
 import { beginDrag, edit, useEditing, zones } from "@/lib/editMode";
 import { ALL_SCENES, APP_LABELS, GLASS_STYLES, wallpaperCss } from "@/lib/scenes";
 import { useMedia, useScene } from "@/lib/state";
@@ -114,7 +114,7 @@ function TrayTile({ item, inDock, touch, children, label }: { item: DockItem; in
       return;
     }
     const r = dock.insert(scene.id, item);
-    edit.say(r === "ok" ? `Added ${name}.` : r === "duplicate" ? `${name} is already in the dock.` : "The dock holds up to 4 widgets.");
+    edit.say(r === "ok" ? `Added ${name}.` : r === "duplicate" ? `${name} is already in the dock.` : `The dock holds up to ${MAX_WIDGETS_IN_DOCK} widgets.`);
   };
   // Apps live in the dock once; a widget in the dock can still go on the desktop.
   const draggable = !(inDock && item.k === "app");
@@ -406,7 +406,7 @@ function TrayPanel({ reduced, side, sideInset }: { reduced: boolean; side: Edge 
               </TrayTile>
             ))}
           </div>
-          <TrayLabel className="mt-5" title="Widgets" note="Up to 4 in the dock, any number on the desktop" />
+          <TrayLabel className="mt-5" title="Widgets" note={`Up to ${MAX_WIDGETS_IN_DOCK} in the dock, any number on the desktop`} />
           <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(86px,1fr))] gap-1.5">
             {TRAY_WIDGETS.map((id) => (
               <TrayTile key={id} item={{ k: "widget", id }} inDock={has("widget", id)} touch={touch} label={WIDGET_NAMES[id]}>

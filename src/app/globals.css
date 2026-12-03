@@ -4257,3 +4257,46 @@ html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdoc
     padding-inline: var(--site-pad);
   }
 }
+
+/* ---------- Round 9 fixes (dock) ----------
+   B6: a wider default dock, with quick settings (QuickSettings.tsx) in its system group.
+   - .qs-btn: the Control Center button, styled like Wallpaper and Edit (.edit-btn).
+   - .qs-dnd: the Do not disturb moon on its corner; it scales in (transform, opacity).
+   - .qs-panel: the Control Center panel rising from the dock takes the dock's own tint,
+     strong enough that its text passes AA over any wallpaper (light ink on dark tint,
+     dark ink on light tint, as html[data-wall-tone] sets them in "Round 9 (tone)").
+   Unlayered on purpose: it overrides the layered .demo-glass and .cc-panel rules. */
+.kdock .qs-dnd {
+  top: -5px;
+  right: -5px;
+  color: var(--accent-ink);
+  background: var(--accent);
+  box-shadow: 0 0 0 1.5px rgb(var(--ink-rgb) / 0.16);
+  opacity: 0;
+  transform: scale(0.4) rotate(-60deg);
+  transition:
+    opacity 0.16s ease,
+    transform 0.3s cubic-bezier(0.22, 1.3, 0.36, 1);
+}
+.kdock .qs-dnd.is-on {
+  opacity: 1;
+  transform: none;
+}
+.kdock .qs-panel {
+  z-index: 40;
+  cursor: auto;
+}
+html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdock .qs-panel {
+  background: rgb(var(--wt-tint) / 0.8);
+}
+html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .kdock .qs-panel {
+  background: color-mix(in srgb, var(--accent) 8%, rgb(var(--wt-tint) / 0.8));
+}
+[data-reduced] .kdock .qs-dnd {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kdock .qs-dnd {
+    transition: none;
+  }
+}

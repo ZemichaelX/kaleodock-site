@@ -81,11 +81,14 @@ export function useCardTilt(enabled: boolean) {
     const fine = (e: PointerEvent) => e.pointerType === "mouse" || e.pointerType === "pen";
     const onEnter = (e: PointerEvent) => {
       if (!fine(e)) return;
-      // One layout read per visit, taken before the card leans.
-      if (cur.t * cur.o < 0.002) rect = el.getBoundingClientRect();
+      // Re-measured on the first real move of each visit (one layout read), so a
+      // card that scrolled under a resting cursor never forces layout mid-scroll.
+      if (cur.t * cur.o < 0.002) rect = null;
     };
     const onMove = (e: PointerEvent) => {
       if (!fine(e)) return;
+      // Synthetic moves while the page scrolls under a resting cursor carry no movement.
+      if (e.movementX === 0 && e.movementY === 0) return;
       if (!rect) rect = el.getBoundingClientRect();
       const clamp = (v: number) => Math.max(-1, Math.min(1, v));
       tgt.x = clamp(((e.clientX - rect.left) / rect.width) * 2 - 1);

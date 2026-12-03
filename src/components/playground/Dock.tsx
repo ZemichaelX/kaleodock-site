@@ -1054,6 +1054,7 @@ export const Dock = memo(function Dock() {
   // Moving backdrops make Chromium re-run the filter every frame.
   const pageStill = usePageStill();
   const [hover, setHover] = useState(false);
+  const hoverRef = useRef(false);
   const glass = useRefraction(glassRef, { radius: 16, bevel: 16, strength, blur, enabled: !solid && pageStill && !hover && !editing && !drag });
   // While the dock refracts, hold the wallpaper drift so the backdrop stays static.
   useEffect(() => {
@@ -1174,14 +1175,21 @@ export const Dock = memo(function Dock() {
         <div className="relative flex max-w-full">
           <div
             ref={bar}
+            // Only a pointer that really moves magnifies. The dock scrolls away with the
+            // hero, so it passes under a resting cursor; Chrome then sends synthetic moves
+            // (no movement) and enter/leave, which would magnify and re-render on every frame.
             onMouseMove={(e) => {
+              if (e.movementX === 0 && e.movementY === 0) return;
+              if (!hoverRef.current) {
+                hoverRef.current = true;
+                dm.invalidate();
+                setHover(true);
+              }
               if (!still) dm.move(vertical ? e.clientY : e.clientX);
             }}
-            onMouseEnter={() => {
-              dm.invalidate();
-              setHover(true);
-            }}
             onMouseLeave={() => {
+              if (!hoverRef.current) return;
+              hoverRef.current = false;
               dm.reset();
               setHover(false);
             }}

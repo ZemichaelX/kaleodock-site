@@ -368,14 +368,34 @@ class Engine {
     }
   }
 
+  /**
+   * A glass pane follows a live element: its rect is read from the DOM in every
+   * rendered frame (see measure), and a size change of the element (layout, the
+   * card variant, the card collapsing) renders a fresh frame through the
+   * ResizeObserver, so the glass never stays at an old geometry. A pane whose
+   * element is hidden (display, visibility, opacity 0) or has no size draws nothing.
+   */
   register(el: HTMLElement, layer: GlassLayer, opts: { tint?: number; shadow?: number } = {}) {
     const pane: Pane = { el, layer, tint: opts.tint ?? 0.12, shadow: opts.shadow ?? 0.22 };
     this.panes.add(pane);
+    if (!this.paneRO && typeof ResizeObserver !== "undefined") this.paneRO = new ResizeObserver(() => this.kick(200));
+    this.paneRO?.observe(el);
     this.kick(300);
     return () => {
       this.panes.delete(pane);
+      this.paneRO?.unobserve(el);
+      this.kick(200);
     };
   }
+
+  private paneRO: ResizeObserver | null = null;
+  private debug = typeof window !== "undefined" && /[?&]glassdebug\b/.test(window.location.search);
+
+  /** Debugging and tests (?glassdebug): the panes drawn in the last measured frame, in CSS px. */
+  debugPanes() {
+    return [...(this.lastPanes ?? [])];
+  }
+  private lastPanes: { cls: string; x: number; y: number; w: number; h: number }[] | null = null;
 
   attach(canvas: HTMLCanvasElement, layer: GlassLayer): () => void {
     const gl = canvas.getContext("webgl", {
@@ -606,14 +626,17 @@ class Engine {
     const panes = new Map<Pane, { r: DOMRect; visual: number; radius: number }>();
     if (this.mode === "webgl") {
       for (const p of this.panes) {
+        if (!p.el.isConnected) continue;
         const r = p.el.getBoundingClientRect();
         if (r.width < 2 || r.height < 2) continue;
+        if (p.el.checkVisibility && !p.el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
         const visual = p.el.offsetWidth ? r.width / p.el.offsetWidth : 1;
         const radius = (parseFloat(p.el.style.borderRadius || getComputedStyle(p.el).borderTopLeftRadius) || 0) * visual;
         panes.set(p, { r, visual, radius });
       }
     }
     this.measured = { desk: d, surf, panes };
+    if (this.debug) this.lastPanes = [...panes].map(([p, { r }]) => ({ cls: String(p.el.className).slice(0, 40), x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }));
   };
 
   private draw = () => {
@@ -726,3 +749,4 @@ class Engine {
 }
 
 export const engine = new Engine();
+if (typeof window !== "undefined" && /[?&]glassdebug\b/.test(window.location.search)) (window as unknown as { __kdGlass: Engine }).__kdGlass = engine;

@@ -2,11 +2,12 @@
 
 import { Airplane20Regular, Battery820Regular, WeatherMoon20Filled, WifiOff20Regular } from "@fluentui/react-icons";
 import { AnimatePresence, motion, useInView } from "framer-motion";
-import { useEffect, useId, useReducer, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import { Panel, volumeGlyph, volumePreset } from "@/components/sections/control/Panel";
 import { BatterySaverGlyph, IconSwap, PRESETS, WifiGlyph, type Preset } from "@/components/motion";
-import { INITIAL, dimness, reduce, summary, warmth } from "@/components/sections/control/model";
+import { dimness, summary, warmth } from "@/components/sections/control/model";
+import { dispatchCC, useCCState } from "@/components/sections/control/store";
 import { AppIcon, StartGlyph } from "@/components/icons";
 import { wallpaperCss } from "@/lib/scenes";
 import { sectionScene } from "@/lib/sectionWalls";
@@ -50,7 +51,9 @@ function Indicator({ k, dep, reduced, preset = POP, children }: { k: string; dep
 
 export function ControlCenter() {
   const { scene, style, reduced } = useScene();
-  const [s, dispatch] = useReducer(reduce, INITIAL);
+  // One state with the dock's quick-settings panel (control/store.ts).
+  const s = useCCState();
+  const dispatch = dispatchCC;
   const [open, setOpen] = useState(false);
   const panelId = useId();
 

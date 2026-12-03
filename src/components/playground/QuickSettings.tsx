@@ -1,10 +1,11 @@
 "use client";
 
 import { Airplane20Regular, Battery820Regular, WeatherMoon16Filled, WifiOff20Regular } from "@fluentui/react-icons";
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { BatterySaverGlyph, IconSwap, WifiGlyph } from "@/components/motion";
 import { Panel, volumeGlyph, volumePreset } from "@/components/sections/control/Panel";
-import { INITIAL, dimness, reduce, summary, warmth, type CCAction, type CCState } from "@/components/sections/control/model";
+import { INITIAL, dimness, summary, warmth } from "@/components/sections/control/model";
+import { dispatchCC, useCCState } from "@/components/sections/control/store";
 import { useEditing } from "@/lib/editMode";
 import { useScene } from "@/lib/state";
 
@@ -24,24 +25,10 @@ import { useScene } from "@/lib/state";
 /** The button's length along the dock: 8px padding, three 18px glyphs, 6px apart. */
 export const QS_LEN = 82;
 
-/* ---------- State, shared by the button, the panel and the overlays ---------- */
+/* ---------- State: shared with the Control Center section (control/store.ts) ---------- */
 
-let state: CCState = INITIAL;
-const listeners = new Set<() => void>();
-function dispatch(a: CCAction) {
-  state = reduce(state, a);
-  listeners.forEach((fn) => fn());
-}
-function useQuickSettings(): CCState {
-  return useSyncExternalStore(
-    (cb) => {
-      listeners.add(cb);
-      return () => listeners.delete(cb);
-    },
-    () => state,
-    () => INITIAL,
-  );
-}
+const dispatch = dispatchCC;
+const useQuickSettings = useCCState;
 
 const GLYPH = { width: 18, height: 18 };
 

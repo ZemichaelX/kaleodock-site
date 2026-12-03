@@ -4254,3 +4254,21 @@ html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdoc
     padding-inline: var(--site-pad);
   }
 }
+
+/* ---------- Round 9 fixes: Control Center tiles never change size ----------
+   The tiles sit in fixed grid columns. The accent layer used to settle in from
+   94% and a press scaled the tile to 97%, which read as the tile changing width
+   as its state changed. Now the accent only crossfades, and a press deepens the
+   hover layer instead of shrinking the tile. State text truncates in place. */
+@layer components {
+  .cc-tile,
+  .cc-tile:active,
+  .cc-tile-on,
+  .cc-tile[data-on] .cc-tile-on {
+    transform: none;
+  }
+  .cc-tile:active::after {
+    opacity: 1;
+    background: rgb(var(--ink-rgb) / 0.12);
+  }
+}

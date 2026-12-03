@@ -12,6 +12,7 @@ import { Hero } from "@/components/hero/Hero";
 import { ScenesStatic } from "@/components/sections/ScenePicker";
 import { BeforeAfter } from "@/components/sections/BeforeAfter";
 import { IslandSection } from "@/components/sections/IslandSection";
+import { LiveScope } from "@/components/sections/catalog/LiveScope";
 import { ControlCenter } from "@/components/sections/ControlCenter";
 import { ShowcaseSection } from "@/components/sections/Showcase";
 import { LightSection, SetupSection, StylesSection } from "@/components/sections/MoreSections";
@@ -86,19 +87,19 @@ function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, st
       <main>
         <Hero onScrolled={setScrolled} />
         {(reduced || narrow) && <ScenesStatic />}
-        <IslandSection />
-        <ControlCenter />
-        <ShowcaseSection wallpapers={wallpapers} />
-        <BeforeAfter />
-        <TourSection />
-        <WidgetsSection />
+        <LiveScope margin="15%"><IslandSection /></LiveScope>
+        <LiveScope margin="15%"><ControlCenter /></LiveScope>
+        <LiveScope margin="15%"><ShowcaseSection wallpapers={wallpapers} /></LiveScope>
+        <LiveScope margin="15%"><BeforeAfter /></LiveScope>
+        <LiveScope margin="15%"><TourSection /></LiveScope>
+        <LiveScope margin="15%"><WidgetsSection /></LiveScope>
         {/* Wallpapers: try one on the hero desktop (gallery read at build time in page.tsx). */}
-        <WallpapersSection gallery={gallery} />
-        <StylesSection />
-        <LightSection />
-        <SetupSection />
-        <PricingSection />
-        <FaqSection />
+        <LiveScope margin="15%"><WallpapersSection gallery={gallery} /></LiveScope>
+        <LiveScope margin="15%"><StylesSection /></LiveScope>
+        <LiveScope margin="15%"><LightSection /></LiveScope>
+        <LiveScope margin="15%"><SetupSection /></LiveScope>
+        <LiveScope margin="15%"><PricingSection /></LiveScope>
+        <LiveScope margin="15%"><FaqSection /></LiveScope>
       </main>
       <SiteFooter className="site-footer-clear px-3 pt-10 md:px-[max(24px,4vw)] md:pt-16" />
       <ScrolledDock />

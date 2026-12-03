@@ -8,16 +8,16 @@ import { LiveContext } from "@/lib/state";
  * a screen of the viewport, so a long catalogue doesn't re-render dozens of
  * off-screen previews every second.
  */
-export function LiveScope({ children }: { children: ReactNode }) {
+export function LiveScope({ children, margin = "100%" }: { children: ReactNode; margin?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState(false);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setLive(e.isIntersecting), { rootMargin: "100% 0px 100% 0px" });
+    const io = new IntersectionObserver(([e]) => setLive(e.isIntersecting), { rootMargin: `${margin} 0px ${margin} 0px` });
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [margin]);
   return (
     <div ref={ref}>
       <LiveContext.Provider value={live}>{children}</LiveContext.Provider>

@@ -169,6 +169,14 @@ export function SceneProvider({
   return <SceneCtx.Provider value={value}>{children}</SceneCtx.Provider>;
 }
 
+/**
+ * Whether the live readings inside this part of the page should update. A
+ * scope that is far off screen sets it to false, so its clocks stop
+ * re-rendering every second until it comes near again.
+ */
+export const LiveContext = createContext(true);
+const noSubscribe = () => () => {};
+
 /* A one-second ticker that only re-renders the components that read it. */
 
 let tick = 0;
@@ -195,8 +203,9 @@ function subscribeTick(cb: () => void) {
 
 /** Seconds since the page loaded. Starts at 0 on server and client. */
 export function useTick() {
+  const live = useContext(LiveContext);
   return useSyncExternalStore(
-    subscribeTick,
+    live ? subscribeTick : noSubscribe,
     () => tick,
     () => 0,
   );
@@ -210,16 +219,10 @@ function nowSnapshot() {
 
 /** Real wall-clock time, or null on the server and during hydration. */
 export function useNow(): Date | null {
-  return useSyncExternalStore(subscribeTick, nowSnapshot, () => null);
+  const live = useContext(LiveContext);
+  return useSyncExternalStore(live ? subscribeTick : noSubscribe, nowSnapshot, () => null);
 }
 
-/**
- * Whether the live readings inside this part of the page should update. A
- * scope that is far off screen sets it to false, so its clocks stop
- * re-rendering every second until it comes near again.
- */
-export const LiveContext = createContext(true);
-const noSubscribe = () => () => {};
 
 let minuteCache: { key: number; d: Date | null } = { key: -1, d: null };
 function minuteSnapshot() {
@@ -249,5 +252,6 @@ function msSnapshot() {
 
 /** Milliseconds now, refreshed every second; 0 on the server and during hydration. */
 export function useNowMs(): number {
-  return useSyncExternalStore(subscribeTick, msSnapshot, () => 0);
+  const live = useContext(LiveContext);
+  return useSyncExternalStore(live ? subscribeTick : noSubscribe, msSnapshot, () => 0);
 }

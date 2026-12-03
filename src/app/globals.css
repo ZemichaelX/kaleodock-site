@@ -3090,3 +3090,271 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
     }
   }
 }
+
+/* ==========================================================================
+   Round 9 (hero card): the expanded Island in the hero (src/components/hero/
+   Island.tsx and src/components/hero/card/). A refraction edge lit from the
+   Scene's light (--light-angle, --lx/--ly), a bevel, a cursor sheen and glint
+   moved by transform and opacity from useCardTilt, the headline reveal, the
+   Scene keys as one segmented control, and the quiet trust row.
+   ========================================================================== */
+@layer components {
+  /* The lean is written inline by useCardTilt; this only keeps it on its own layer while it moves. */
+  .hc-tilt {
+    transform-origin: 50% 50%;
+  }
+
+  /* The slab's body: a thin bright line and a soft band on the lit edge (glass
+     thickness catching light), a faint accent tint where the light leaves. */
+  .hc-body {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    box-shadow:
+      inset calc(var(--lx) * 1px) calc(var(--ly) * 1.5px) 0 -0.5px rgb(255 253 248 / 0.32),
+      inset calc(var(--lx) * 10px) calc(var(--ly) * 16px) 26px -20px rgb(255 253 248 / 0.3),
+      inset calc(var(--lx) * -10px) calc(var(--ly) * -14px) 26px -20px color-mix(in srgb, var(--accent) 34%, transparent);
+  }
+  .island.is-card .hc-body {
+    opacity: 1;
+  }
+
+  /* The veil: the opposite of the text colour, so text always has something to
+     stand on. Light under dark text, dark under light text, a little deeper
+     toward the bottom where the small text and the control strip sit. */
+  .island {
+    --hc-veil: 250 247 240;
+    --hc-veil-k: 1;
+  }
+  /* Light text needs a little more: the bright wallpapers (Stream's wave, Game's band) sit behind it. */
+  .experience[data-ink="light"] .island,
+  .desktop[data-wall-ink="light"] .island,
+  .experience[data-style="solid"] .island {
+    --hc-veil: 10 12 16;
+    --hc-veil-k: 1.3;
+  }
+  /* Prism splits the Scene's accent into the glass, so it lifts bright patches further. */
+  .experience[data-style="prism"][data-ink="light"] .island {
+    --hc-veil-k: 1.75;
+  }
+  .experience:not([data-style="solid"]) .desktop[data-wall-ink="dark"] .island {
+    --hc-veil: 250 247 240;
+    --hc-veil-k: 1;
+  }
+  .hc-body {
+    background: linear-gradient(
+      180deg,
+      rgb(var(--hc-veil) / calc(0.06 * var(--hc-veil-k))) 0%,
+      rgb(var(--hc-veil) / calc(0.16 * var(--hc-veil-k))) 40%,
+      rgb(var(--hc-veil) / calc(0.3 * var(--hc-veil-k))) 75%,
+      rgb(var(--hc-veil) / calc(0.38 * var(--hc-veil-k))) 100%
+    );
+  }
+  /* Small text keeps a soft halo in the veil colour: a local scrim that only shows over a bright patch. */
+  .island.is-card .hc-now,
+  .island.is-card .island-live-chip,
+  .island.is-card .btn-ghost,
+  .island.is-card .hc-sub,
+  .island.is-card .hc-trust,
+  .island.is-card .hc-foot {
+    text-shadow:
+      0 0 1px rgb(var(--hc-veil) / 0.45),
+      0 0 10px rgb(var(--hc-veil) / 0.7);
+  }
+  .island.is-card .hc-seg-key.is-active {
+    text-shadow: none;
+  }
+
+  .hc-sheen {
+    position: absolute;
+    left: 10%;
+    top: -20%;
+    width: 80%;
+    height: 140%;
+    background: radial-gradient(closest-side, rgb(255 253 248 / 0.11), rgb(255 253 248 / 0.04) 55%, rgb(255 253 248 / 0) 100%);
+    opacity: 0;
+  }
+  .experience[data-ink="light"] .hc-sheen,
+  .desktop[data-wall-ink="light"] .hc-sheen {
+    background: radial-gradient(closest-side, rgb(255 253 248 / 0.07), rgb(255 253 248 / 0.025) 55%, rgb(255 253 248 / 0) 100%);
+  }
+
+  /* The refraction edge: a 1.5px ring. Bright where the Scene's light hits,
+     an accent fringe opposite (light split by the glass), and a glint that
+     runs to the edge nearest the cursor. */
+  .hc-rim {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: inherit;
+    padding: 1.5px;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  .island.is-card .hc-rim {
+    opacity: 1;
+  }
+  .hc-rim-light {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      var(--light-angle),
+      rgb(255 253 248 / 0.9) 0%,
+      rgb(255 253 248 / 0.34) 16%,
+      rgb(255 253 248 / 0) 40%,
+      rgb(255 253 248 / 0) 66%,
+      color-mix(in srgb, var(--accent) 55%, transparent) 92%,
+      rgb(255 253 248 / 0.3) 100%
+    );
+  }
+  .hc-rim-glint {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 280px;
+    height: 280px;
+    margin: -140px 0 0 -140px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(255 253 248 / 0.95), rgb(255 253 248 / 0.35) 45%, rgb(255 253 248 / 0) 100%);
+    opacity: 0;
+  }
+  .experience[data-style="prism"] .hc-rim-light {
+    background: linear-gradient(
+      var(--light-angle),
+      rgb(255 253 248 / 0.85) 0%,
+      color-mix(in srgb, var(--accent) 45%, transparent) 22%,
+      rgb(255 253 248 / 0) 44%,
+      rgb(255 253 248 / 0) 62%,
+      color-mix(in srgb, var(--accent) 75%, transparent) 90%,
+      rgb(255 253 248 / 0.35) 100%
+    );
+  }
+  .experience[data-style="frost"] .island.is-card .hc-rim {
+    opacity: 0.7;
+  }
+  .experience[data-style="frost"] .island.is-card .hc-body {
+    opacity: 0.6;
+  }
+  /* Solid is a dark panel, not clear glass: just a hint of the edge. */
+  .experience[data-style="solid"] .island.is-card .hc-rim {
+    opacity: 0.4;
+  }
+  .experience[data-style="solid"] .island.is-card .hc-body {
+    opacity: 0.35;
+  }
+
+  /* The headline rises into place once, line by line. Movement and opacity only. */
+  .hc-line {
+    display: block;
+  }
+  .hc-reveal .hc-line {
+    animation: hc-line 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .hc-reveal .hc-line + .hc-line {
+    animation-delay: 0.09s;
+  }
+  @keyframes hc-line {
+    from {
+      opacity: 0;
+      translate: 0 0.3em;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  /* The Scene keys: one glass segmented control. */
+  .hc-seg {
+    background: rgb(var(--ink-rgb) / 0.07);
+    box-shadow:
+      inset 0 0 0 1px rgb(var(--ink-rgb) / 0.1),
+      inset 0 1px 0 rgb(255 253 248 / 0.1);
+  }
+  .hc-seg-rule {
+    background: var(--ink-4);
+  }
+  .hc-seg-key {
+    color: var(--ink);
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+  .hc-seg-key:not(.is-active):hover {
+    background: rgb(var(--ink-rgb) / 0.09);
+  }
+  .hc-seg-key.is-active {
+    color: var(--accent-ink);
+  }
+  .hc-seg-pill {
+    background: var(--accent);
+    box-shadow:
+      inset 0 1px 0 rgb(255 253 248 / 0.3),
+      inset 0 -1px 0 rgb(0 0 0 / 0.16),
+      0 3px 10px -4px color-mix(in srgb, var(--accent) 75%, black);
+  }
+  .hc-kbd {
+    display: inline-grid;
+    place-items: center;
+    height: 20px;
+    min-width: 20px;
+    padding: 0 5px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  /* The control strip under the CTAs: a hairline that fades at both ends. */
+  .hc-foot {
+    position: relative;
+  }
+  .hc-foot::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(var(--ink-rgb) / 0.16) 12%, rgb(var(--ink-rgb) / 0.16) 88%, transparent);
+  }
+
+  /* The trust row: quieter than the sub line, still AA on every Scene. */
+  .hc-trust {
+    color: rgb(var(--ink-rgb) / 0.78);
+  }
+  .hc-trust-icon {
+    color: rgb(var(--ink-rgb) / 0.62);
+  }
+  .hc-seg-hint,
+  .hc-now {
+    color: rgb(var(--ink-rgb) / 0.8);
+  }
+
+  .experience[data-reduced] .hc-line {
+    animation: none;
+  }
+  .experience[data-reduced] .hc-seg-key {
+    transition: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hc-line {
+      animation: none !important;
+    }
+    .hc-body,
+    .hc-rim,
+    .hc-seg-key {
+      transition: none;
+    }
+  }
+}

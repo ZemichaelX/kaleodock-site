@@ -62,6 +62,13 @@ const sceneUniforms = (id: SceneId) => {
   return out;
 };
 
+/**
+ * Extra tint for the desktop's glass panes over a busy or mid-tone wallpaper
+ * (Engine.setDeskTint). The WebGL glass refracts the wallpaper sharply, with no
+ * blur to average out highlights under the text, so it takes more than the CSS glass.
+ */
+const DESK_VEIL = { mid: 0.28, near: 0.55 };
+
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
@@ -154,6 +161,31 @@ class Engine {
   setStyle(s: GlassStyle) {
     this.style = s;
     this.kick(300);
+  }
+
+  /**
+   * Round 9 (tone), from HeroCustomWall:
+   * - the ink the desktop's text uses over a picked wallpaper, or null for the
+   *   Scene's own. When it is the opposite of the Scene's ink, the glass takes a
+   *   neutral tint for that ink instead of the Scene's (a pale tint under light
+   *   text would wash it out);
+   * - how much tint the desktop's glass needs over what's behind the Island
+   *   (scripts/wallpaper-tone.mjs): added to each desktop pane's own amount.
+   */
+  private deskInk: "dark" | "light" | null = null;
+  private deskVeil = 0;
+  setDeskTint(ink: "dark" | "light" | null, veil: "far" | "mid" | "near" | null) {
+    const extra = veil === "near" ? DESK_VEIL.near : veil === "mid" ? DESK_VEIL.mid : 0;
+    if (this.deskInk === ink && this.deskVeil === extra) return;
+    this.deskInk = ink;
+    this.deskVeil = extra;
+    this.kick(200);
+  }
+  private tintOf(id: SceneId) {
+    if (this.style === "solid") return "#0E1013";
+    const s = SCENE_BY_ID[id];
+    if (this.deskInk && this.deskInk !== s.ink) return this.deskInk === "light" ? "#14171C" : "#F6F2EA";
+    return s.tint;
   }
 
   setScene(id: SceneId, instant = false) {
@@ -257,6 +289,13 @@ class Engine {
     this.mixDur = 400;
     this.kick(this.mixDur + 200);
     window.setTimeout(() => this.prune(), this.mixDur + 400);
+    // HeroCustomWall switches the text's tone as the new wallpaper fades in (shownWall).
+    this.emit();
+  }
+
+  /** The wallpaper fading in or shown on the canvas: a Scene id, or "custom:<src>" for a pick. */
+  get shownWall() {
+    return this.wallB;
   }
 
   /** Free picked wallpapers that no Scene uses and nothing shows any more (GPU textures and bitmaps). */
@@ -291,9 +330,15 @@ class Engine {
     }
   }
 
-  /** Upload one wallpaper (a Scene's, or a custom one) to one surface, in its own idle slice. */
+  /**
+   * Upload one wallpaper (a Scene's, or a custom one) to one surface, in its own
+   * idle slice. Round 9: the pick for the Scene on screen (priority > 0) goes up
+   * in the next frame instead, so a click in the picker shows it at once (one
+   * texImage2D of an already decoded bitmap); everything else waits for idle time.
+   */
   private queueUpload(s: Surface, id: string, priority = -1) {
-    whenIdle(() => {
+    const when = priority > 0 ? (fn: () => void) => requestAnimationFrame(() => fn()) : (fn: () => void) => whenIdle(fn, priority);
+    when(() => {
       const img = this.textures[id];
       if (!img || s.tex[id] || !this.surfaces.includes(s)) return;
       const { gl } = s;
@@ -308,7 +353,7 @@ class Engine {
       s.tex[id] = tex;
       if (id === this.wallA || id === this.wallB) this.kick(200);
       if (id === this.picks[this.sceneB]) this.showPick();
-    }, priority);
+    });
   }
 
   setDesktop(el: HTMLElement | null) {
@@ -585,8 +630,8 @@ class Engine {
     const b = SCENE_BY_ID[this.sceneB];
     const ua = sceneUniforms(this.sceneA);
     const ub = sceneUniforms(this.sceneB);
-    const tintA = hexToRgb(this.style === "solid" ? "#0E1013" : a.tint);
-    const tintB = hexToRgb(this.style === "solid" ? "#0E1013" : b.tint);
+    const tintA = hexToRgb(this.tintOf(a.id));
+    const tintB = hexToRgb(this.tintOf(b.id));
     const tint = tintA.map((v, i) => lerp(v, tintB[i], mix));
     const accA = hexToRgb(a.accent);
     const accB = hexToRgb(b.accent);
@@ -661,7 +706,7 @@ class Engine {
           const { r, visual, radius } = pm;
           if (r.bottom < cr.top - 40 || r.top > cr.bottom + 40) continue;
           rects.set([r.left + r.width / 2, r.top + r.height / 2, r.width / 2, r.height / 2], n * 4);
-          params.set([radius, visual, p.tint, p.shadow], n * 4);
+          params.set([radius, visual, p.layer === "desktop" ? Math.min(0.9, p.tint + this.deskVeil) : p.tint, p.shadow], n * 4);
           n++;
         }
       }

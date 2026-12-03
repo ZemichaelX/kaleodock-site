@@ -14,13 +14,16 @@ import {
   AirplaneTakeOff20Regular,
   AlertBadge20Regular,
   AlertOff20Regular,
+  AlertOn20Regular,
   ArrowDownload20Regular,
   ArrowExport20Regular,
   ArrowSwap20Regular,
   ArrowSync20Regular,
   ArrowTrending20Regular,
   Battery720Regular,
+  BatteryCheckmark20Regular,
   Bed20Regular,
+  BuildingMultiple20Regular,
   Bluetooth20Regular,
   BookOpen20Regular,
   Bookmark20Regular,
@@ -39,13 +42,15 @@ import {
   CalendarEmpty20Regular,
   CalendarMonth20Regular,
   CalendarRtl20Regular,
+  CalendarSparkle20Regular,
   CalendarStar20Regular,
   CalendarToday20Regular,
   CalendarWeekNumbers20Regular,
+  ChartMultiple20Regular,
   Chat20Regular,
   CheckmarkCircle20Regular,
   Circle20Regular,
-  Clipboard20Regular,
+  ClipboardClock20Regular,
   Clock20Regular,
   ClockAlarm20Regular,
   CloudSync20Regular,
@@ -55,6 +60,7 @@ import {
   Color20Regular,
   CurrencyDollarEuro20Regular,
   DarkTheme20Regular,
+  DesktopPulse20Regular,
   DataArea20Regular,
   DataLine20Regular,
   Delete20Regular,
@@ -80,6 +86,7 @@ import {
   Glasses20Regular,
   Globe20Regular,
   GlobeClock20Regular,
+  Headphones20Regular,
   HeadphonesSoundWave20Regular,
   History20Regular,
   Home20Regular,
@@ -94,6 +101,7 @@ import {
   Live20Regular,
   Luggage20Regular,
   Mic20Regular,
+  Money20Regular,
   MusicNote220Regular,
   News20Regular,
   Note20Regular,
@@ -126,6 +134,7 @@ import {
   Sleep20Regular,
   SlideMicrophone20Regular,
   SlideMultiple20Regular,
+  SportSoccer20Regular,
   Speaker220Regular,
   Storage20Regular,
   TargetArrow20Regular,
@@ -172,7 +181,7 @@ import { CITY, describe, temp, useTempUnit } from "@/lib/weather";
 export type MiniSize = "s" | "m" | "w";
 
 type Mini =
-  | { k: "clock" | "face" | "date" | "week" | "moon" | "sun" | "wnow" | "whours" | "wdays" | "radar" | "wind" | "np" | "lyrics" | "eq" | "player" | "month" | "sticky" | "habit" | "apps" | "calc" | "search" | "avatars" | "shot" | "live" | "chat" | "scenes" | "picker" | "swatch" | "font" | "img" | "ruler" | "contrast" | "breath" | "flight" | "quote" | "tiles" | "agenda" | "bars7" | "today"; seed?: number; focus?: boolean; home?: boolean }
+  | { k: "clock" | "face" | "date" | "week" | "moon" | "sun" | "wnow" | "whours" | "wdays" | "radar" | "wind" | "np" | "lyrics" | "eq" | "player" | "month" | "sticky" | "habit" | "apps" | "calc" | "search" | "avatars" | "shot" | "live" | "chat" | "scenes" | "picker" | "swatch" | "font" | "img" | "ruler" | "contrast" | "breath" | "flight" | "quote" | "tiles" | "agenda" | "today"; seed?: number; focus?: boolean; home?: boolean }
   | { k: "t"; v: string; s?: string; mono?: boolean }
   | { k: "ring"; p: number; v: string; s?: string }
   | { k: "meter" | "scale"; p: number; v: string; s?: string }
@@ -187,9 +196,10 @@ type Mini =
   | { k: "cups"; p: number }
   | { k: "dial"; v: string }
   | { k: "lines"; n: number }
-  | { k: "build"; id: BuildId };
+  | { k: "build"; id: BuildId }
+  | { k: "tool"; id: ToolId };
 
-/** The title-row icon: a Fluent glyph, or a service's logo for Builders. */
+/** The title-row icon: a Fluent glyph, or a service's logo where the widget names one. */
 type TitleIcon = FluentIcon | ((p: { className?: string; "aria-hidden"?: boolean }) => ReactNode);
 
 /** A brand logo standing in for the Fluent icon in a preview's title row. */
@@ -222,12 +232,38 @@ const SPEC: Record<string, [TitleIcon, Mini]> = {
   "Product Hunt rank": [logo("Product Hunt"), { k: "build", id: "ph" }],
   "Sentry errors": [logo("Sentry"), { k: "build", id: "sentry" }],
   "Uptime status": [HeartPulse20Regular, { k: "build", id: "uptime" }],
+  // Utilities: everyday tools.
+  "Clipboard history": [ClipboardClock20Regular, { k: "tool", id: "clip" }],
+  "Screen time": [ShiftsActivity20Regular, { k: "tool", id: "screen" }],
+  "Keep awake": [DesktopPulse20Regular, { k: "tool", id: "awake" }],
+  "Timer": [Hourglass20Regular, { k: "tool", id: "timer" }],
+  "Stopwatch": [Timer20Regular, { k: "tool", id: "stopwatch" }],
+  "To-dos": [TaskListSquareLtr20Regular, { k: "list", items: ["Send invoice", "Ship v1.2", "Call Sami", "Book dentist", "Renew domain", "Back up photos"], check: true }],
+  "Quick note": [Note20Regular, { k: "note", v: "Buy filters, ask about the 3rd PC" }],
+  "Calculator": [Calculator20Regular, { k: "calc" }],
+  "Unit converter": [ArrowSwap20Regular, { k: "conv", v: "10 mi", s: "16.1 km" }],
+  "Colour picker": [Eyedropper20Regular, { k: "picker" }],
+  "Network speed": [Router20Regular, { k: "updown", v: "105", s: "12" }],
+  "Disk space": [Storage20Regular, { k: "meter", p: 0.71, v: "412 GB free", s: "Drive C" }],
+  "Battery health": [BatteryCheckmark20Regular, { k: "tool", id: "health" }],
+  "Headphone battery": [Headphones20Regular, { k: "tool", id: "buds" }],
+  // Trading: sample prices, real coin logos.
+  "Crypto watchlist": [CoinMultiple20Regular, { k: "tool", id: "watchlist" }],
+  "Price alert": [AlertOn20Regular, { k: "tool", id: "alert" }],
+  "Crypto price": [logo("Bitcoin"), { k: "tool", id: "crypto" }],
+  "Forex pairs": [Money20Regular, { k: "tool", id: "forex" }],
+  "Stock ticker": [ArrowTrending20Regular, { k: "tool", id: "ticker" }],
+  "Market hours": [BuildingMultiple20Regular, { k: "tool", id: "hours" }],
+  "MT5 positions": [ChartMultiple20Regular, { k: "tool", id: "mt5" }],
+  // Social: sample counts, real logos.
+  "YouTube channel counter": [logo("YouTube"), { k: "tool", id: "youtube" }],
+  "Instagram followers": [logo("Instagram"), { k: "tool", id: "instagram" }],
+  "X followers": [logo("X"), { k: "tool", id: "x" }],
+  "TikTok followers": [logo("TikTok"), { k: "tool", id: "tiktok" }],
   "Clock": [Clock20Regular, { k: "clock" }],
   "Analog clock": [TimePicker20Regular, { k: "face" }],
   "World clock": [GlobeClock20Regular, { k: "zones", rows: [["London", "Europe/London"], ["Tokyo", "Asia/Tokyo"], ["Los Angeles", "America/Los_Angeles"], ["Sydney", "Australia/Sydney"]] }],
   "Date": [CalendarDate20Regular, { k: "date" }],
-  "Stopwatch": [Timer20Regular, { k: "t", v: "01:24.6", s: "Lap 3", mono: true }],
-  "Countdown": [Hourglass20Regular, { k: "ring", p: 0.64, v: "4d", s: "to Friday" }],
   "Alarm": [ClockAlarm20Regular, { k: "toggle", v: "07:00", on: true, s: "Weekdays" }],
   "Sunrise and sunset": [WeatherSunnyLow20Regular, { k: "sun" }],
   "Week number": [CalendarWeekNumbers20Regular, { k: "week" }],
@@ -259,12 +295,11 @@ const SPEC: Record<string, [TitleIcon, Mini]> = {
   "Birthdays": [Gift20Regular, { k: "t", v: "Sami", s: "Friday" }],
   "Holidays": [Flag20Regular, { k: "t", v: "25 Dec", s: "in 23 days" }],
   "Time until": [CalendarClock20Regular, { k: "t", v: "3h 12m", s: "until 18:00" }],
+  "Countdown to event": [CalendarSparkle20Regular, { k: "tool", id: "event" }],
   "Focus blocks": [CalendarStar20Regular, { k: "agenda", focus: true }],
   "CPU": [DeveloperBoard20Regular, { k: "spark", v: "24%", seed: 1, s: "8 cores", cores: true }],
   "GPU": [Gauge20Regular, { k: "spark", v: "33%", seed: 4, s: "Load" }],
   "Memory": [Ram20Regular, { k: "meter", p: 0.52, v: "8.3 GB", s: "of 16 GB in use" }],
-  "Disk space": [Storage20Regular, { k: "meter", p: 0.71, v: "412 GB free", s: "Drive C" }],
-  "Network speed": [Router20Regular, { k: "updown", v: "105", s: "12" }],
   "Battery": [Battery720Regular, { k: "battery", p: 0.82 }],
   "Temperatures": [Temperature20Regular, { k: "t", v: "52°C", s: "CPU" }],
   "Fan speed": [ArrowSync20Regular, { k: "t", v: "1,240", s: "rpm" }],
@@ -272,23 +307,17 @@ const SPEC: Record<string, [TitleIcon, Mini]> = {
   "Bluetooth": [Bluetooth20Regular, { k: "toggle", v: "2 devices", on: true }],
   "Brightness": [BrightnessHigh20Regular, { k: "meter", p: 0.7, v: "70%" }],
   "Night light": [LightbulbFilament20Regular, { k: "toggle", v: "From 21:00", on: false }],
-  "Clipboard": [Clipboard20Regular, { k: "list", items: ["#1F7A6B", "meeting notes", "kaleodock.com", "npm run dev"] }],
   "Recycle Bin": [Delete20Regular, { k: "t", v: "14", s: "items" }],
   "Uptime": [Server20Regular, { k: "t", v: "3d 4h", s: "since restart" }],
   "Windows updates": [CloudSync20Regular, { k: "t", v: "Up to date", s: "Checked today" }],
   "Focus timer": [TargetArrow20Regular, { k: "ring", p: 0.72, v: "18", s: "Round 2 of 4" }],
-  "To-do": [TaskListSquareLtr20Regular, { k: "list", items: ["Send invoice", "Ship v1.2", "Call Sami", "Book dentist", "Renew domain", "Back up photos"], check: true }],
-  "Quick note": [Note20Regular, { k: "note", v: "Buy filters, ask about the 3rd PC" }],
   "Sticky note": [NoteEdit20Regular, { k: "sticky" }],
   "Pinned files": [Pin20Regular, { k: "files", items: ["Thesis.docx", "Budget.xlsx", "Slides.pptx"] }],
   "Recent files": [DocumentMultiple20Regular, { k: "files", items: ["Notes.txt", "Trip.zip"] }],
-  "Screen time": [ShiftsActivity20Regular, { k: "bars7", seed: 3 }],
   "Do Not Disturb": [AlertOff20Regular, { k: "toggle", v: "Until 18:00", on: true }],
   "Habit tracker": [CheckmarkCircle20Regular, { k: "habit" }],
   "Word count goal": [TextWordCount20Regular, { k: "meter", p: 0.6, v: "1,200 / 2,000" }],
   "Quick launcher": [Rocket20Regular, { k: "apps" }],
-  "Calculator": [Calculator20Regular, { k: "calc" }],
-  "Unit converter": [ArrowSwap20Regular, { k: "conv", v: "10 mi", s: "16.1 km" }],
   "Currency converter": [CurrencyDollarEuro20Regular, { k: "conv", v: "$100", s: "€94" }],
   "Search": [Search20Regular, { k: "search" }],
   "Snippets": [DocumentText20Regular, { k: "code", v: "Best, Kaleo" }],
@@ -314,7 +343,6 @@ const SPEC: Record<string, [TitleIcon, Mini]> = {
   "Stream schedule": [CalendarRtl20Regular, { k: "agenda", seed: 2 }],
   "Goal tracker": [Trophy20Regular, { k: "meter", p: 0.74, v: "74 / 100", s: "Followers" }],
   "Recording": [RecordStop20Regular, { k: "rec", v: "00:14:08" }],
-  "Colour picker": [Eyedropper20Regular, { k: "picker" }],
   "Palette": [Color20Regular, { k: "swatch" }],
   "Export progress": [ArrowExport20Regular, { k: "ring", p: 0.5, v: "50%", s: "trailer.mp4" }],
   "Render queue": [Layer20Regular, { k: "list", items: ["hero@2x.png", "dock.mp4", "og.png", "icons.zip"] }],
@@ -347,8 +375,6 @@ const SPEC: Record<string, [TitleIcon, Mini]> = {
   "Room temperature": [Home20Regular, { k: "t", v: "71°", s: "Living room" }],
   "Plugs": [PlugDisconnected20Regular, { k: "toggle", v: "Heater", on: false }],
   "Scenes at home": [HomeHeart20Regular, { k: "tiles", home: true }],
-  "Stocks": [ArrowTrending20Regular, { k: "spark", v: "+1.2%", seed: 11, s: "Watchlist today" }],
-  "Crypto": [CoinMultiple20Regular, { k: "spark", v: "-0.4%", seed: 12 }],
   "Exchange rates": [BuildingBank20Regular, { k: "t", v: "1.07", s: "EUR/USD", mono: true }],
   "Budget": [Wallet20Regular, { k: "meter", p: 0.4, v: "$420 left", s: "of $700 this month" }],
   "Subscriptions": [Receipt20Regular, { k: "list", items: ["Music  $10", "Cloud  $3", "News  $5", "Video  $12"] }],
@@ -367,6 +393,7 @@ const SPEC: Record<string, [TitleIcon, Mini]> = {
   "Word of the day": [BookOpen20Regular, { k: "t", v: "Lumen", s: "noun" }],
   "On this day": [CalendarEmpty20Regular, { k: "t", v: "2 Dec", s: "in history" }],
   "Notifications": [AlertBadge20Regular, { k: "t", v: "3", s: "new" }],
+  "Sports scores": [SportSoccer20Regular, { k: "tool", id: "sports" }],
 };
 
 /* ---------- Small parts ---------- */
@@ -437,15 +464,15 @@ function Toggle({ on, big }: { on: boolean; big?: boolean }) {
 }
 
 /** A sparkline that fills its box. */
-function Spark({ seed, n = 12, grid, className = "h-[22px] w-14" }: { seed: number; n?: number; grid?: boolean; className?: string }) {
+function Spark({ seed, n = 12, grid, className = "h-[22px] w-14", tone = "var(--accent)" }: { seed: number; n?: number; grid?: boolean; className?: string; tone?: string }) {
   const pts = wave(seed, n);
   const d = pts.map((y, i) => `${i ? "L" : "M"}${((i / (pts.length - 1)) * 100).toFixed(2)},${(30 - y * 28).toFixed(2)}`).join(" ");
   return (
     <svg viewBox="0 0 100 30" preserveAspectRatio="none" className={`shrink-0 overflow-visible ${className}`} aria-hidden>
       {grid &&
         [7.5, 15, 22.5].map((y) => <line key={y} x1="0" x2="100" y1={y} y2={y} stroke="color-mix(in srgb, var(--page-ink) 9%, transparent)" vectorEffect="non-scaling-stroke" strokeDasharray="3 4" />)}
-      <path d={`${d} L100,30 L0,30 Z`} fill="color-mix(in srgb, var(--accent) 16%, transparent)" />
-      <path d={d} fill="none" stroke="var(--accent)" strokeWidth="1.6" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+      <path d={`${d} L100,30 L0,30 Z`} fill={`color-mix(in srgb, ${tone} 16%, transparent)`} />
+      <path d={d} fill="none" stroke={tone} strokeWidth="1.6" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }
@@ -1083,22 +1110,6 @@ function Body({ m, z }: { m: Mini; z: MiniSize }): ReactNode {
         </span>
       );
     }
-    case "bars7": {
-      const days = ["M", "T", "W", "T", "F", "S", "S"];
-      return (
-        <span className={`flex w-full gap-4 ${big ? "items-end" : ""}`}>
-          {big && <Value v="4h 52m" s="today" z="m" />}
-          <span className={`flex min-w-0 flex-1 items-end ${big ? "h-16 gap-1.5" : "h-10 gap-1"}`}>
-            {wave(m.seed ?? 3, 7).map((y, i) => (
-              <span key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-                <span className="w-full rounded-[2px] bg-[var(--accent)]" style={{ height: `${y * (big ? 78 : 100)}%`, opacity: i === 2 ? 1 : 0.5 }} />
-                {big && <span className={`${INK3} text-[10px]`}>{days[i]}</span>}
-              </span>
-            ))}
-          </span>
-        </span>
-      );
-    }
     case "battery": {
       const pct = `${Math.round(m.p * 100)}%`;
       return (
@@ -1571,6 +1582,8 @@ function Body({ m, z }: { m: Mini; z: MiniSize }): ReactNode {
       );
     case "build":
       return <Build id={m.id} z={z} />;
+    case "tool":
+      return <Tool id={m.id} z={z} />;
   }
 }
 
@@ -2157,6 +2170,772 @@ function Build({ id, z }: { id: BuildId; z: MiniSize }): ReactNode {
               ]}
             />
           )}
+        </span>
+      );
+  }
+}
+
+/* ---------- Utilities, Trading, Social and the odd one out: sample data ---------- */
+
+type ToolId =
+  | "clip"
+  | "screen"
+  | "awake"
+  | "timer"
+  | "stopwatch"
+  | "health"
+  | "buds"
+  | "watchlist"
+  | "alert"
+  | "crypto"
+  | "forex"
+  | "ticker"
+  | "hours"
+  | "mt5"
+  | "youtube"
+  | "instagram"
+  | "x"
+  | "tiktok"
+  | "sports"
+  | "event";
+
+/** A move up or down, green or red. Negative values start with a real minus. */
+function Change({ v, big }: { v: string; big?: boolean }) {
+  return (
+    <span className={`shrink-0 font-semibold tabular-nums ${big ? "text-[13px] leading-[16px]" : "text-[11.5px] leading-[14px]"}`} style={{ color: v.startsWith("−") ? BAD : OK }}>
+      {v}
+    </span>
+  );
+}
+
+/** A small rounded choice, the picked one in the accent. */
+function Chip({ v, on }: { v: string; on?: boolean }) {
+  return (
+    <span className={`shrink-0 rounded-[6px] px-2 py-1 text-[11.5px] font-semibold leading-[14px] ${on ? "bg-[var(--accent)] text-[var(--accent-ink)]" : `${SOFT} ${INK2}`}`}>{v}</span>
+  );
+}
+
+const CLIPS: BRow[] = [
+  { l: "#1F7A6B", r: "now", c: "#1F7A6B", mono: true },
+  { l: "kaleodock.com/widgets", r: "2m" },
+  { l: "npm run dev", r: "9m", mono: true },
+  { l: "Meeting moved to 3pm", r: "14m" },
+  { l: "Invoice 0142.pdf", r: "1h" },
+  { l: "hello@kaleodock.com", r: "2h" },
+];
+
+const COINS: { b: Brand; sym: string; price: string; ch: string; seed: number }[] = [
+  { b: "Bitcoin", sym: "BTC", price: "$96,840", ch: "+2.1%", seed: 21 },
+  { b: "Ethereum", sym: "ETH", price: "$3,412", ch: "−0.8%", seed: 22 },
+  { b: "Solana", sym: "SOL", price: "$238.50", ch: "+4.6%", seed: 23 },
+];
+
+function CoinRow({ c, z }: { c: (typeof COINS)[number]; z: MiniSize }) {
+  const w = z === "w";
+  return (
+    <span className={`flex min-w-0 items-center gap-2 ${w ? "text-[13.5px] leading-[17px]" : "text-[12px] leading-[15px]"}`}>
+      <BrandLogo brand={c.b} className={w ? "h-6 w-6" : "h-4 w-4"} />
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className={`${INK} truncate font-semibold`}>{c.sym}</span>
+        {w && <span className={`${INK3} truncate text-[11px] leading-[14px]`}>{c.b}</span>}
+      </span>
+      {w && <Spark seed={c.seed} tone={c.ch.startsWith("−") ? BAD : OK} className="h-6 w-16" />}
+      {z !== "s" && <span className={`${INK} shrink-0 tabular-nums ${w ? "w-[72px] text-right" : ""}`}>{c.price}</span>}
+      <span className={w ? "w-12 text-right" : ""}>
+        <Change v={c.ch} />
+      </span>
+    </span>
+  );
+}
+
+const PAIRS: [string, string, string, number][] = [
+  ["EUR/USD", "1.0712", "+0.18%", 31],
+  ["GBP/USD", "1.2694", "+0.05%", 32],
+  ["USD/JPY", "151.42", "−0.31%", 33],
+  ["AUD/USD", "0.6538", "+0.22%", 34],
+  ["USD/CHF", "0.8841", "−0.12%", 35],
+];
+
+/** Index CFD names, as brokers list them. */
+const INDICES: [string, string, string][] = [
+  ["US 500", "6,032", "+0.4%"],
+  ["US Tech 100", "21,410", "−0.2%"],
+  ["UK 100", "8,312", "+0.3%"],
+  ["Germany 40", "19,870", "+0.6%"],
+  ["Japan 225", "38,910", "−0.5%"],
+];
+
+/** Regular sessions, in minutes from midnight local to each exchange's city, Monday to Friday. Holidays aside. */
+const MARKETS: [string, string, number, number][] = [
+  ["New York", "America/New_York", 570, 960],
+  ["London", "Europe/London", 480, 990],
+  ["Frankfurt", "Europe/Berlin", 540, 1050],
+  ["Tokyo", "Asia/Tokyo", 540, 930],
+  ["Hong Kong", "Asia/Hong_Kong", 570, 960],
+  ["Sydney", "Australia/Sydney", 600, 960],
+];
+
+const marketFormats = new Map<string, Intl.DateTimeFormat>();
+function marketState(now: Date, tz: string, open: number, close: number) {
+  let f = marketFormats.get(tz);
+  if (!f) {
+    f = new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+    marketFormats.set(tz, f);
+  }
+  const parts = f.formatToParts(now);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  const m = Number(get("hour")) * 60 + Number(get("minute"));
+  const day = get("weekday");
+  const weekday = day !== "Sat" && day !== "Sun";
+  const span = (x: number) => (x >= 60 ? `${Math.floor(x / 60)}h${x % 60 ? ` ${x % 60}m` : ""}` : `${x}m`);
+  if (weekday && m >= open && m < close) return { open: true, label: `Closes in ${span(close - m)}` };
+  if (weekday && m < open) return { open: false, label: `Opens in ${span(open - m)}` };
+  // After the close on Monday to Thursday it opens tomorrow; otherwise on Monday.
+  if (weekday && day !== "Fri") return { open: false, label: `Opens in ${span(1440 - m + open)}` };
+  return { open: false, label: "Opens Monday" };
+}
+
+/** Which markets are open now, from the visitor's clock (the scoped minute tick). */
+function MarketHours({ z }: { z: MiniSize }) {
+  const now = useMinuteLive();
+  const rows = MARKETS.map(([city, tz, o, c]) => ({ city, ...(now ? marketState(now, tz, o, c) : { open: false, label: "--" }) }));
+  if (z === "s")
+    return (
+      <span className="flex w-full flex-col gap-[5px] text-[11.5px] leading-[14px]">
+        {rows.slice(0, 4).map((r) => (
+          <span key={r.city} className="flex min-w-0 items-center gap-1.5">
+            <Dot c={r.open ? OK : "var(--page-ink-3)"} />
+            <span className={`${INK} min-w-0 flex-1 truncate`}>{r.city}</span>
+            <span className={`${r.open ? INK : INK3} shrink-0`}>{r.open ? "Open" : "Shut"}</span>
+          </span>
+        ))}
+      </span>
+    );
+  const list = <BRows z={z} n={z === "w" ? 6 : 3} rows={rows.map((r) => ({ l: r.city, r: r.label, c: r.open ? OK : "var(--page-ink-3)" }))} />;
+  if (z === "m") return list;
+  const open = rows.filter((r) => r.open).length;
+  return (
+    <span className="flex w-full min-w-0 flex-col gap-3">
+      <Value v={now ? `${open} of ${rows.length} open` : "Markets"} s="Regular sessions, your time" z="m" />
+      {list}
+    </span>
+  );
+}
+
+const POSITIONS: [string, string, string, string][] = [
+  ["EURUSD", "Buy 0.50", "+$42.10", "1.0688"],
+  ["XAUUSD", "Sell 0.10", "−$8.40", "2,641.2"],
+  ["US500", "Buy 0.20", "+$12.60", "6,018.4"],
+  ["GBPJPY", "Sell 0.30", "−$12.60", "192.31"],
+];
+
+function PositionRows({ n, big }: { n: number; big?: boolean }) {
+  return (
+    <span className={`flex w-full min-w-0 flex-col ${big ? "gap-2" : "gap-[5px]"}`}>
+      {POSITIONS.slice(0, n).map(([sym, side, pl, at]) => (
+        <span key={sym} className={`flex min-w-0 items-center gap-2 ${big ? "text-[13px] leading-[17px]" : "text-[12px] leading-[15px]"}`}>
+          <span className={`${INK} w-[58px] shrink-0 font-mono text-[11.5px] font-semibold`}>{sym}</span>
+          <span className={`shrink-0 rounded-[4px] px-1.5 text-[10.5px] font-semibold leading-[16px] ${SOFT}`} style={{ color: side.startsWith("Buy") ? OK : BAD }}>
+            {side}
+          </span>
+          {big && <span className={`${INK3} min-w-0 flex-1 truncate tabular-nums`}>at {at}</span>}
+          <span className={big ? "" : "ml-auto"}>
+            <Change v={pl} big={big} />
+          </span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** A follower count: the number, the week's change, and a line for the month. */
+function Followers({ v, d, seed, label = "followers", z }: { v: string; d: string; seed: number; label?: string; z: MiniSize }) {
+  if (z === "s")
+    return (
+      <span className="flex w-full min-w-0 flex-col gap-1">
+        <Value v={v} s={label} />
+        <Change v={`${d} this week`} />
+      </span>
+    );
+  if (z === "m")
+    return (
+      <span className="flex w-full min-w-0 items-end gap-4">
+        <span className="flex shrink-0 flex-col gap-1">
+          <Value v={v} s={label} z="m" />
+          <Change v={`${d} this week`} big />
+        </span>
+        <Spark seed={seed} n={18} className="h-14 min-w-0 flex-1" />
+      </span>
+    );
+  return (
+    <span className="flex h-full w-full min-w-0 flex-col gap-3">
+      <span className="flex items-end justify-between gap-2">
+        <Value v={v} s={label} z="m" />
+        <Change v={`${d} this week`} big />
+      </span>
+      <Spark seed={seed} n={28} grid className="h-[96px] w-full" />
+      <span className={`flex justify-between text-[11px] ${INK3}`}>
+        <span>30 days ago</span>
+        <span>today</span>
+      </span>
+    </span>
+  );
+}
+
+function Crest({ c }: { c: string }) {
+  return <span className="h-3.5 w-3 shrink-0 rounded-b-[6px] rounded-t-[2px]" style={{ background: c }} />;
+}
+
+/** Made-up clubs: home, colour, goals, away, colour, goals, the clock. */
+const MATCHES: [string, string, number, string, string, number, string][] = [
+  ["Harbour", "#4F8BE0", 2, "Rovers", "#D8452F", 1, "78'"],
+  ["Athletic", "#2E9E6A", 0, "Wanderers", "#F2B45A", 0, "HT"],
+  ["Northgate", "#8B7CF6", 3, "Albion", "#E8558B", 2, "FT"],
+];
+
+function Tool({ id, z }: { id: ToolId; z: MiniSize }): ReactNode {
+  const s = z === "s";
+  const w = z === "w";
+  switch (id) {
+    case "clip":
+      return <BRows rows={s ? CLIPS.map((c) => ({ ...c, r: undefined })) : CLIPS} z={z} n={w ? 6 : 3} />;
+    case "screen": {
+      const apps: [string, number, string][] = [
+        ["Editor", 0.82, "2h 10m"],
+        ["Browser", 0.54, "1h 25m"],
+        ["Chat", 0.3, "48m"],
+        ["Music", 0.18, "29m"],
+      ];
+      const bars = (h: string) => (
+        <span className={`flex min-w-0 flex-1 items-end gap-1 ${h}`}>
+          {wave(3, 7).map((y, i) => (
+            <span key={i} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
+              <span className="w-full rounded-[2px] bg-[var(--accent)]" style={{ height: `${Math.round(y * (s ? 100 : 78))}%`, opacity: i === 2 ? 1 : 0.5 }} />
+              {!s && <span className={`${INK3} text-[10px] leading-[12px]`}>{["M", "T", "W", "T", "F", "S", "S"][i]}</span>}
+            </span>
+          ))}
+        </span>
+      );
+      if (s)
+        return (
+          <span className="flex w-full flex-col gap-2">
+            <Value v="4h 52m" s="today" />
+            {bars("h-7")}
+          </span>
+        );
+      return (
+        <span className="flex w-full min-w-0 flex-col gap-3">
+          <span className="flex w-full min-w-0 items-end gap-5">
+            <span className="flex shrink-0 flex-col">
+              <Value v="4h 52m" s="today" z="m" />
+              <span className={`${INK3} mt-1 text-[11px] leading-[14px]`}>On this PC only</span>
+            </span>
+            {bars("h-16")}
+          </span>
+          {w && (
+            <span className="flex flex-col gap-2">
+              {apps.map(([name, p, t]) => (
+                <span key={name} className="grid grid-cols-[64px_1fr_52px] items-center gap-2 text-[12.5px] leading-[16px]">
+                  <span className={`${INK} truncate`}>{name}</span>
+                  <Bar p={p} h={5} />
+                  <span className={`${INK2} text-right tabular-nums`}>{t}</span>
+                </span>
+              ))}
+            </span>
+          )}
+        </span>
+      );
+    }
+    case "awake":
+      if (s)
+        return (
+          <span className="flex w-full items-center justify-between gap-2">
+            <span className="flex min-w-0 flex-col">
+              <span className={`${INK} truncate text-[13px] font-semibold leading-[16px]`}>Awake</span>
+              <span className={`${INK2} truncate text-[10.5px]`}>until 18:00</span>
+            </span>
+            <Toggle on />
+          </span>
+        );
+      return (
+        <span className="flex w-full min-w-0 flex-col gap-3">
+          <span className="flex w-full items-center justify-between gap-3">
+            <span className="flex min-w-0 flex-col">
+              <span className={`${INK} truncate text-[18px] font-semibold leading-[22px]`}>Staying awake</span>
+              <span className={`${INK2} truncate text-[12.5px]`}>until 18:00, then back to normal</span>
+            </span>
+            <Toggle on big />
+          </span>
+          <span className="flex flex-wrap gap-1.5">
+            <Chip v="30 min" />
+            <Chip v="1 hour" />
+            <Chip v="Until 18:00" on />
+            {w && <Chip v="Until I turn it off" />}
+          </span>
+          {w && (
+            <span className="flex flex-col gap-2 border-t border-[var(--page-line)] pt-3">
+              <span className="flex items-center justify-between gap-3 text-[13px]">
+                <span className={INK}>Keep the screen on</span>
+                <Toggle on />
+              </span>
+              <span className="flex items-center justify-between gap-3 text-[13px]">
+                <span className={INK}>Only while plugged in</span>
+                <Toggle on={false} />
+              </span>
+            </span>
+          )}
+        </span>
+      );
+    case "timer":
+      if (s)
+        return (
+          <span className="flex items-center gap-2.5">
+            <Ring p={0.62} v="7:24" d={56} />
+            <span className="flex min-w-0 flex-col">
+              <span className={`${INK} truncate text-[12px] font-semibold leading-[15px]`}>Pasta</span>
+              <span className={`${INK2} text-[10.5px] leading-[13px]`}>of 12 min</span>
+            </span>
+          </span>
+        );
+      return (
+        <span className={`flex w-full min-w-0 ${w ? "flex-col items-start gap-4" : "items-center gap-4"}`}>
+          <Ring p={0.62} v="7:24" d={w ? 128 : 84} />
+          <span className="flex min-w-0 flex-col gap-2">
+            <span className="flex flex-col">
+              <span className={`${INK} truncate text-[15px] font-semibold leading-[19px]`}>Pasta</span>
+              <span className={`${INK2} text-[12.5px] leading-[16px]`}>7 min 24 s left of 12 min</span>
+            </span>
+            <span className="flex gap-1.5">
+              <Chip v="+1 min" />
+              <Chip v="Pause" on />
+              {w && <Chip v="Reset" />}
+            </span>
+          </span>
+        </span>
+      );
+    case "stopwatch": {
+      const laps: [string, string][] = [
+        ["Lap 3", "0:27.9"],
+        ["Lap 2", "0:28.4"],
+        ["Lap 1", "0:28.3"],
+      ];
+      if (s) return <Value v="01:24.6" s="Lap 3, 0:27.9" mono />;
+      return (
+        <span className={`flex w-full min-w-0 ${w ? "flex-col gap-4" : "items-center gap-5"}`}>
+          <span className="flex shrink-0 flex-col gap-2">
+            <span className={`${INK} font-mono font-medium tracking-[-0.03em] ${w ? "text-[48px] leading-[50px]" : "text-[34px] leading-[36px]"}`}>01:24.6</span>
+            {w && (
+              <span className="flex gap-1.5">
+                <Chip v="Lap" />
+                <Chip v="Stop" on />
+              </span>
+            )}
+          </span>
+          <span className={`flex min-w-0 flex-1 flex-col ${w ? "gap-2 text-[13px]" : "gap-[3px] text-[12px]"} leading-[16px]`}>
+            {laps.map(([l, t], i) => (
+              <span key={l} className="flex justify-between gap-2 tabular-nums">
+                <span className={INK2}>{l}</span>
+                <span className={`${i === 0 ? INK : INK2} font-mono`}>{t}</span>
+              </span>
+            ))}
+          </span>
+        </span>
+      );
+    }
+    case "health":
+      if (s) return <Stat v="92%" s="health, 312 cycles" p={0.92} z="s" />;
+      return (
+        <span className="flex w-full min-w-0 flex-col gap-3">
+          <span className="flex w-full min-w-0 items-center gap-5">
+            <span className="shrink-0">
+              <Value v="92%" s="battery health" z="m" />
+            </span>
+            <BRows
+              z="m"
+              rows={[
+                { l: "Full charge", r: "52.4 Wh" },
+                { l: "Design", r: "57.0 Wh" },
+                { l: "Cycles", r: "312" },
+              ]}
+            />
+          </span>
+          {w && (
+            <span className="flex flex-col gap-1.5">
+              <span className={`${INK3} text-[11px] font-semibold uppercase tracking-[0.06em]`}>Capacity, last 12 months</span>
+              <Spark seed={24} n={12} grid className="h-[84px] w-full" />
+            </span>
+          )}
+        </span>
+      );
+    case "buds": {
+      const parts: [string, number][] = [
+        ["Left", 0.8],
+        ["Right", 0.76],
+        ["Case", 0.4],
+      ];
+      if (s)
+        return (
+          <span className="flex w-full flex-col gap-[7px]">
+            {parts.map(([l, p]) => (
+              <span key={l} className="grid grid-cols-[34px_1fr_22px] items-center gap-1.5 text-[11px] leading-[13px]">
+                <span className={INK2}>{l}</span>
+                <Bar p={p} h={5} />
+                <span className={`${INK} text-right font-semibold tabular-nums`}>{Math.round(p * 100)}</span>
+              </span>
+            ))}
+          </span>
+        );
+      return (
+        <span className="flex w-full min-w-0 flex-col gap-3">
+          {w && <Value v="Earbuds" s="Connected" z="m" />}
+          <span className="grid w-full grid-cols-3 gap-3">
+            {parts.map(([l, p]) => (
+              <span key={l} className="flex flex-col items-center gap-1.5">
+                <Ring p={p} v={`${Math.round(p * 100)}`} d={w ? 72 : 56} />
+                <span className={`${INK2} text-[11.5px] leading-[14px]`}>{l}</span>
+              </span>
+            ))}
+          </span>
+          {w && <BRows z="w" n={1} rows={[{ l: "Headset", r: "64%", c: "var(--page-ink-3)", tag: "Not connected" }]} />}
+        </span>
+      );
+    }
+    case "watchlist":
+      if (s)
+        return (
+          <span className="flex w-full flex-col gap-[6px]">
+            {COINS.map((c) => (
+              <CoinRow key={c.sym} c={c} z="s" />
+            ))}
+          </span>
+        );
+      return (
+        <span className={`flex w-full min-w-0 flex-col ${w ? "gap-3" : "gap-[7px]"}`}>
+          {w && (
+            <span className="flex flex-col gap-3">
+              <Value v="3 coins" s="Up 1.9% on average today" z="m" />
+              <span className={`flex justify-between text-[11px] font-semibold uppercase tracking-[0.06em] ${INK3}`}>
+                <span>Watchlist</span>
+                <span>24h</span>
+              </span>
+            </span>
+          )}
+          {COINS.map((c) => (
+            <CoinRow key={c.sym} c={c} z={z} />
+          ))}
+          {w && <span className={`flex h-9 items-center justify-center rounded-[8px] border border-dashed border-[var(--page-line)] text-[12.5px] ${INK3}`}>Add a coin</span>}
+        </span>
+      );
+    case "alert": {
+      const track = (
+        <span className="flex w-full flex-col gap-1.5">
+          <span className="relative block h-1.5 w-full rounded-[2px]" style={{ background: TRACK }}>
+            <span className="absolute inset-y-0 left-0 w-[78%] rounded-[2px] bg-[var(--accent)]" />
+            <span className="absolute -top-[3px] right-0 h-3 w-[3px] rounded-[2px] bg-[var(--page-ink)]" />
+          </span>
+          {!s && (
+            <span className={`flex justify-between text-[11px] tabular-nums ${INK3}`}>
+              <span>Now $96,840</span>
+              <span>Target $100,000</span>
+            </span>
+          )}
+        </span>
+      );
+      if (s)
+        return (
+          <span className="flex w-full flex-col gap-1.5">
+            <span className={`${INK2} flex items-center gap-1.5 text-[11px] leading-[14px]`}>
+              <BrandLogo brand="Bitcoin" className="h-3.5 w-3.5" /> BTC above
+            </span>
+            <span className={`${NUM} ${INK} text-[18px] font-medium leading-[20px]`}>$100,000</span>
+            {track}
+            <span className={`${INK2} text-[10.5px] leading-[13px]`}>3.3% away</span>
+          </span>
+        );
+      return (
+        <span className="flex w-full min-w-0 flex-col gap-3">
+          <span className="flex w-full items-end justify-between gap-3">
+            <span className="flex min-w-0 flex-col">
+              <span className={`${INK2} flex items-center gap-1.5 text-[12px] leading-[15px]`}>
+                <BrandLogo brand="Bitcoin" className="h-4 w-4" /> BTC above
+              </span>
+              <span className={`${NUM} ${INK} text-[30px] font-medium leading-[34px]`}>$100,000</span>
+            </span>
+            <Status c="var(--accent)" v="3.3% away" />
+          </span>
+          {track}
+          {w && (
+            <BRows
+              z="w"
+              n={2}
+              rows={[
+                { l: "ETH below $3,200", r: "Armed", brand: "Ethereum" },
+                { l: "SOL above $230", r: "Hit 09:14", brand: "Solana" },
+              ]}
+            />
+          )}
+        </span>
+      );
+    }
+    case "crypto": {
+      const c = COINS[0];
+      if (s)
+        return (
+          <span className="flex w-full flex-col gap-1.5">
+            <span className={`${NUM} ${INK} text-[19px] font-medium leading-[22px]`}>{c.price}</span>
+            <Change v={`${c.ch} today`} />
+            <Spark seed={c.seed} tone={OK} className="h-6 w-full" />
+          </span>
+        );
+      return (
+        <span className={`flex w-full min-w-0 ${w ? "flex-col gap-3" : "items-end gap-4"}`}>
+          <span className="flex shrink-0 flex-col gap-1">
+            <span className={`${INK2} text-[12px] leading-[15px]`}>Bitcoin, BTC</span>
+            <span className={`${NUM} ${INK} text-[32px] font-medium leading-[34px]`}>{c.price}</span>
+            <Change v={`${c.ch} today`} big />
+          </span>
+          <Spark seed={c.seed} n={w ? 28 : 18} grid={w} tone={OK} className={w ? "h-[96px] w-full" : "h-14 min-w-0 flex-1"} />
+          {w && (
+            <span className={`flex justify-between text-[12px] tabular-nums ${INK2}`}>
+              <span>
+                24h high <b className={`${INK} font-semibold`}>$97,310</b>
+              </span>
+              <span>
+                low <b className={`${INK} font-semibold`}>$94,020</b>
+              </span>
+            </span>
+          )}
+        </span>
+      );
+    }
+    case "forex":
+      if (s)
+        return (
+          <span className="flex w-full flex-col gap-1">
+            <span className={`${INK2} font-mono text-[11px] leading-[14px]`}>EUR/USD</span>
+            <span className={`${INK} font-mono text-[20px] font-medium leading-[23px] tracking-[-0.02em]`}>1.0712</span>
+            <Change v="+0.18%" />
+          </span>
+        );
+      return (
+        <span className={`flex w-full min-w-0 flex-col ${w ? "gap-2.5" : "gap-[6px]"}`}>
+          {PAIRS.slice(0, w ? 5 : 3).map(([pair, bid, ch, seed]) => (
+            <span key={pair} className={`flex min-w-0 items-center gap-3 ${w ? "text-[13px]" : "text-[12px]"} leading-[16px]`}>
+              <span className={`${INK} w-[62px] shrink-0 font-mono font-semibold`}>{pair}</span>
+              <Spark seed={seed} tone={ch.startsWith("−") ? BAD : OK} className="h-4 min-w-0 flex-1" />
+              <span className={`${INK} w-[52px] shrink-0 text-right font-mono`}>{bid}</span>
+              <span className="w-[50px] text-right">
+                <Change v={ch} />
+              </span>
+            </span>
+          ))}
+        </span>
+      );
+    case "ticker": {
+      const tape = (
+        <span
+          className={`flex w-full min-w-0 items-center gap-4 overflow-hidden whitespace-nowrap rounded-[6px] px-2.5 py-1.5 text-[11.5px] leading-[14px] [mask-image:linear-gradient(90deg,#000_78%,transparent)] ${SOFT}`}
+        >
+          {INDICES.map(([n, v, ch]) => (
+            <span key={n} className="flex shrink-0 items-center gap-1.5 tabular-nums">
+              <span className={`${INK} font-semibold`}>{n}</span>
+              <span className={INK2}>{v}</span>
+              <Change v={ch} />
+            </span>
+          ))}
+        </span>
+      );
+      if (s)
+        return (
+          <span className="flex w-full flex-col gap-1">
+            <span className={`${INK2} text-[11px] leading-[14px]`}>US 500</span>
+            <span className={`${NUM} ${INK} text-[20px] font-medium leading-[23px]`}>6,032</span>
+            <Change v="+0.4% today" />
+          </span>
+        );
+      if (z === "m")
+        return (
+          <span className="flex w-full min-w-0 flex-col gap-2.5">
+            <span className="flex w-full min-w-0 items-end gap-4">
+              <span className="flex shrink-0 flex-col">
+                <span className={`${INK2} text-[11.5px] leading-[14px]`}>US 500</span>
+                <span className={`${NUM} ${INK} text-[26px] font-medium leading-[30px]`}>6,032</span>
+              </span>
+              <Spark seed={25} n={18} tone={OK} className="h-10 min-w-0 flex-1" />
+            </span>
+            {tape}
+          </span>
+        );
+      return (
+        <span className="flex w-full min-w-0 flex-col gap-3">
+          <BRows z="w" n={5} rows={INDICES.map(([n, v, ch]) => ({ l: n, r: `${v}  ${ch}`, c: ch.startsWith("−") ? BAD : OK }))} />
+          {tape}
+        </span>
+      );
+    }
+    case "hours":
+      return <MarketHours z={z} />;
+    case "mt5":
+      if (s)
+        return (
+          <span className="flex w-full flex-col gap-1">
+            <span className={`${NUM} text-[20px] font-medium leading-[23px]`} style={{ color: OK }}>
+              +$33.70
+            </span>
+            <span className={`${INK2} text-[11px] leading-[14px]`}>4 open positions</span>
+          </span>
+        );
+      return (
+        <span className="flex w-full min-w-0 flex-col gap-3">
+          <span className="flex items-end justify-between gap-3">
+            <span className="flex flex-col">
+              <span className={`${INK2} text-[11.5px] leading-[14px]`}>MetaTrader 5, open P/L</span>
+              <span className={`${NUM} ${w ? "text-[34px] leading-[36px]" : "text-[24px] leading-[28px]"} font-medium`} style={{ color: OK }}>
+                +$33.70
+              </span>
+            </span>
+            {w && (
+              <span className={`${INK2} text-right text-[12px] leading-[16px] tabular-nums`}>
+                Balance <b className={`${INK} font-semibold`}>$10,240.00</b>
+                <br />
+                Equity <b className={`${INK} font-semibold`}>$10,273.70</b>
+              </span>
+            )}
+          </span>
+          <PositionRows n={w ? 4 : 2} big={w} />
+          {w && (
+            <span className="flex flex-col gap-1.5">
+              <span className={`${INK3} text-[11px] font-semibold uppercase tracking-[0.06em]`}>Equity today</span>
+              <Spark seed={30} n={24} grid tone={OK} className="h-[48px] w-full" />
+            </span>
+          )}
+        </span>
+      );
+    case "youtube":
+      if (s) return <Followers v="48,215" d="+312" seed={26} label="subscribers" z="s" />;
+      if (z === "m")
+        return (
+          <span className="flex w-full min-w-0 items-end gap-4">
+            <span className="flex shrink-0 flex-col gap-1">
+              <Value v="48,215" s="subscribers" z="m" />
+              <Change v="+312 this week" big />
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+              <span className={`flex justify-between gap-2 text-[11.5px] leading-[14px] ${INK2}`}>
+                <span className="truncate">Views, 7 days</span>
+                <b className={`${INK} font-semibold tabular-nums`}>126K</b>
+              </span>
+              <Spark seed={26} n={18} className="h-11 w-full" />
+            </span>
+          </span>
+        );
+      return (
+        <span className="flex w-full min-w-0 flex-col gap-3">
+          <span className="flex items-end justify-between gap-2">
+            <Value v="48,215" s="subscribers" z="m" />
+            <Change v="+312 this week" big />
+          </span>
+          <Spark seed={26} n={28} grid className="h-[72px] w-full" />
+          <span className="flex min-w-0 items-center gap-3">
+            <span className="relative h-11 w-[76px] shrink-0 rounded-[6px] bg-[linear-gradient(135deg,#F2B45A,#D8452F_60%,#3A1E3F)]">
+              <span className="absolute bottom-1 right-1 rounded-[3px] bg-[rgb(16_18_23/0.7)] px-1 text-[9.5px] font-semibold leading-[13px] text-[#F6F3EC]">12:40</span>
+            </span>
+            <span className="flex min-w-0 flex-col">
+              <span className={`${INK} truncate text-[13px] font-semibold leading-[17px]`}>My desk setup, 2026</span>
+              <span className={`${INK2} text-[11.5px] leading-[15px] tabular-nums`}>12K views, 2 days ago</span>
+            </span>
+          </span>
+        </span>
+      );
+    case "instagram":
+      return <Followers v="8,940" d="+126" seed={27} z={z} />;
+    case "x":
+      return <Followers v="12.4K" d="+86" seed={28} z={z} />;
+    case "tiktok":
+      return <Followers v="31.2K" d="+1,040" seed={29} z={z} />;
+    case "sports": {
+      const [h, hc, hs, a, ac, as, t] = MATCHES[0];
+      if (s)
+        return (
+          <span className="flex w-full flex-col gap-1 text-[12px] leading-[15px]">
+            {(
+              [
+                [h, hc, hs],
+                [a, ac, as],
+              ] as const
+            ).map(([n, c, g]) => (
+              <span key={n} className="flex items-center gap-1.5">
+                <Crest c={c} />
+                <span className={`${INK} min-w-0 flex-1 truncate`}>{n}</span>
+                <span className={`${NUM} ${INK} font-semibold`}>{g}</span>
+              </span>
+            ))}
+            <span className="mt-0.5 flex items-center gap-1.5 text-[10.5px] font-semibold text-[#D8452F]">
+              <Dot c="#D8452F" /> {t}
+            </span>
+          </span>
+        );
+      const main = (
+        <span className="grid w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
+          <span className="flex min-w-0 items-center justify-end gap-2">
+            <span className={`${INK} truncate text-[14px] font-semibold`}>{h}</span>
+            <Crest c={hc} />
+          </span>
+          <span className="flex flex-col items-center">
+            <span className={`${NUM} ${INK} text-[30px] font-medium leading-[32px]`}>
+              {hs} <span className={INK3}>:</span> {as}
+            </span>
+            <span className="flex items-center gap-1 text-[11px] font-semibold text-[#D8452F]">
+              <Dot c="#D8452F" /> Live {t}
+            </span>
+          </span>
+          <span className="flex min-w-0 items-center gap-2">
+            <Crest c={ac} />
+            <span className={`${INK} truncate text-[14px] font-semibold`}>{a}</span>
+          </span>
+        </span>
+      );
+      if (!w) return main;
+      return (
+        <span className="flex w-full min-w-0 flex-col gap-4">
+          {main}
+          <span className="flex flex-col gap-2 border-t border-[var(--page-line)] pt-3">
+            {MATCHES.slice(1).map(([h2, hc2, hs2, a2, ac2, as2, t2]) => (
+              <span key={h2} className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_28px] items-center gap-2 text-[12.5px] leading-[16px]">
+                <span className="flex min-w-0 items-center justify-end gap-1.5">
+                  <span className={`${INK} truncate`}>{h2}</span>
+                  <Crest c={hc2} />
+                </span>
+                <span className={`${INK} font-semibold tabular-nums`}>
+                  {hs2} : {as2}
+                </span>
+                <span className="flex min-w-0 items-center gap-1.5">
+                  <Crest c={ac2} />
+                  <span className={`${INK} truncate`}>{a2}</span>
+                </span>
+                <span className={`${INK3} text-right text-[11px] font-semibold`}>{t2}</span>
+              </span>
+            ))}
+          </span>
+        </span>
+      );
+    }
+    case "event":
+      if (s)
+        return (
+          <span className="flex w-full flex-col gap-1.5">
+            <Value v="12 days" s="to the launch party" />
+            <Bar p={0.6} h={5} />
+          </span>
+        );
+      return (
+        <span className={`flex w-full min-w-0 ${w ? "flex-col items-start gap-4" : "items-center gap-4"}`}>
+          <Ring p={0.6} v="12d" d={w ? 120 : 84} />
+          <span className="flex min-w-0 flex-col">
+            <span className={`${INK} truncate text-[16px] font-semibold leading-[20px]`}>Launch party</span>
+            <span className={`${INK2} text-[12.5px] leading-[16px]`}>Tuesday 15 December, 19:00</span>
+            {w && <span className={`${INK3} mt-2 text-[12px] leading-[16px]`}>Then Sami&apos;s birthday, in 31 days</span>}
+          </span>
         </span>
       );
   }

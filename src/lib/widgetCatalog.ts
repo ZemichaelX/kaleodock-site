@@ -3,9 +3,10 @@
  *
  * NEEDS THE OWNER'S SIGN-OFF BEFORE LAUNCH: every entry with launch: true is
  * a promise that the widget ships at launch. Names are generic on purpose,
- * except in Builders (2026-12-02, owner): there the real service names are
- * the integration labels, shown with their logos and "Not affiliated with
- * these companies." in small print.
+ * except where a widget talks to a named service (Builders, 2026-12-02;
+ * Trading and Social, 2026-12-03): there the real names are the integration
+ * labels, shown with their logos and "Not affiliated with these companies."
+ * in small print.
  */
 
 import type { WidgetId } from "./scenes";
@@ -18,6 +19,7 @@ export const WIDGET_COUNT_LINE = `${WIDGETS_AT_LAUNCH}+ widgets at launch, ${WID
 
 export type WidgetCategory =
   | "Builders"
+  | "Utilities"
   | "Time"
   | "Weather"
   | "Music"
@@ -30,7 +32,9 @@ export type WidgetCategory =
   | "Code"
   | "Health"
   | "Home"
+  | "Social"
   | "Money"
+  | "Trading"
   | "Travel"
   | "News";
 
@@ -83,12 +87,20 @@ export type Brand =
   | "PostHog"
   | "Plausible"
   | "Product Hunt"
-  | "Sentry";
+  | "Sentry"
+  | "Bitcoin"
+  | "Ethereum"
+  | "Solana"
+  | "MetaTrader 5"
+  | "YouTube"
+  | "X"
+  | "Instagram"
+  | "TikTok";
 
 /** The small print wherever brand names and logos appear. */
 export const NOT_AFFILIATED = "Not affiliated with these companies.";
 
-/** Builders widgets and the services they name. */
+/** Widgets that name a service, and the services they name. */
 const BRANDS: Record<string, Brand[]> = {
   "Claude Code usage": ["Claude Code"],
   "Codex usage": ["Codex"],
@@ -110,6 +122,14 @@ const BRANDS: Record<string, Brand[]> = {
   "Live users": ["PostHog", "Plausible"],
   "Product Hunt rank": ["Product Hunt"],
   "Sentry errors": ["Sentry"],
+  "Crypto price": ["Bitcoin"],
+  "Crypto watchlist": ["Bitcoin", "Ethereum", "Solana"],
+  "Price alert": ["Bitcoin"],
+  "MT5 positions": ["MetaTrader 5"],
+  "YouTube channel counter": ["YouTube"],
+  "X followers": ["X"],
+  "Instagram followers": ["Instagram"],
+  "TikTok followers": ["TikTok"],
 };
 
 const L = true;
@@ -163,14 +183,36 @@ const RAW: [WidgetCategory, Row[]][] = [
     ],
   ],
   [
+    // Everyday tools (2026-12-03, owner), all at launch. Stopwatch and Timer
+    // (was "Countdown") came from Time; Clipboard history (was "Clipboard"),
+    // Disk space and Network speed from System; Colour picker from Creative;
+    // Screen time, Quick note, To-dos (was "To-do"), Calculator and Unit
+    // converter from Productivity. Screen time stays on the PC.
+    "Utilities",
+    [
+      ["Clipboard history", L, "m", "The last things you copied, ready to copy again."],
+      ["Screen time", L, "m", "Tracked on your PC only, never sent anywhere."],
+      ["Keep awake", L, "s", "No sleep until the download is done."],
+      ["Timer", L, "s"],
+      ["Stopwatch", L, "s"],
+      ["To-dos", L, "w"],
+      ["Quick note", L, "s"],
+      ["Calculator", L, "s"],
+      ["Unit converter", L, "s"],
+      ["Colour picker", L, "m"],
+      ["Network speed", L, "m"],
+      ["Disk space", L, "s"],
+      ["Battery health", L, "s"],
+      ["Headphone battery", L, "s"],
+    ],
+  ],
+  [
     "Time",
     [
       ["Clock", L, "m", "Big, clear time with the date under it."],
       ["Analog clock", L, "s", "A quiet face for the corner of the dock."],
       ["World clock", L, "w", "Your people's time zones at a glance."],
       ["Date", L, "s"],
-      ["Stopwatch", L, "s"],
-      ["Countdown", L, "s"],
       ["Alarm", L, "s"],
       ["Sunrise and sunset", L, "m"],
       ["Week number", L, "s"],
@@ -217,6 +259,7 @@ const RAW: [WidgetCategory, Row[]][] = [
       ["Birthdays", S, "s"],
       ["Holidays", L, "s"],
       ["Time until", L, "s"],
+      ["Countdown to event", S, "m"],
       ["Focus blocks", S, "m"],
     ],
   ],
@@ -226,8 +269,6 @@ const RAW: [WidgetCategory, Row[]][] = [
       ["CPU", L, "w", "Load over the last minute, per core."],
       ["GPU", L, "s"],
       ["Memory", L, "s", "How much RAM is in use right now."],
-      ["Disk space", L, "s"],
-      ["Network speed", L, "m", "Down and up, live."],
       ["Battery", L, "s"],
       ["Temperatures", L, "s"],
       ["Fan speed", S, "s"],
@@ -235,7 +276,6 @@ const RAW: [WidgetCategory, Row[]][] = [
       ["Bluetooth", L, "s"],
       ["Brightness", L, "s"],
       ["Night light", L, "s"],
-      ["Clipboard", L, "m"],
       ["Recycle Bin", L, "s"],
       ["Uptime", L, "s"],
       ["Windows updates", S, "s"],
@@ -245,18 +285,13 @@ const RAW: [WidgetCategory, Row[]][] = [
     "Productivity",
     [
       ["Focus timer", L, "m", "Pomodoro rounds with a ring you can read across the room."],
-      ["To-do", L, "w", "A short list you can tick off from the dock."],
-      ["Quick note", L, "s"],
       ["Sticky note", L, "s"],
       ["Pinned files", L, "m"],
       ["Recent files", L, "s"],
-      ["Screen time", L, "m"],
       ["Do Not Disturb", L, "s"],
       ["Habit tracker", S, "m"],
       ["Word count goal", S, "s"],
       ["Quick launcher", L, "m", "Your four most used apps, one click away."],
-      ["Calculator", L, "s"],
-      ["Unit converter", L, "s"],
       ["Currency converter", L, "s"],
       ["Search", L, "m"],
       ["Snippets", S, "s"],
@@ -295,9 +330,18 @@ const RAW: [WidgetCategory, Row[]][] = [
     ],
   ],
   [
+    // Follower counts (2026-12-03, owner): YouTube at launch, the rest coming soon.
+    "Social",
+    [
+      ["YouTube channel counter", L, "m", "Subscribers and this week's views, next to your apps."],
+      ["Instagram followers", S, "s", "Followers and the week's change, at a glance."],
+      ["X followers", S, "s"],
+      ["TikTok followers", S, "s"],
+    ],
+  ],
+  [
     "Creative",
     [
-      ["Colour picker", L, "m", "Pick any pixel on screen, copy the hex."],
       ["Palette", L, "m", "Keep a project's colours one click away."],
       ["Export progress", L, "s"],
       ["Render queue", S, "m"],
@@ -350,13 +394,27 @@ const RAW: [WidgetCategory, Row[]][] = [
   [
     "Money",
     [
-      ["Stocks", L, "m", "A watchlist with today's move."],
-      ["Crypto", S, "s"],
       ["Exchange rates", L, "s", "The rates you check, always current."],
       ["Budget", S, "m"],
       ["Subscriptions", S, "m"],
       ["Bills due", S, "s"],
       ["Savings goal", S, "s"],
+    ],
+  ],
+  [
+    // Markets (2026-12-03, owner): crypto at launch; forex, stocks, market
+    // hours and MetaTrader 5 coming soon. "Crypto price" was Money's "Crypto"
+    // (coming soon, now at launch); "Stock ticker" was Money's "Stocks" (at
+    // launch, now coming soon with the other non-crypto markets).
+    "Trading",
+    [
+      ["Crypto watchlist", L, "w", "Your coins in one list, with today's move."],
+      ["Price alert", L, "s", "Set a price for a coin and get a nudge when it crosses."],
+      ["Crypto price", L, "s"],
+      ["Forex pairs", S, "m"],
+      ["Stock ticker", S, "m"],
+      ["Market hours", S, "m"],
+      ["MT5 positions", S, "w"],
     ],
   ],
   [
@@ -380,6 +438,7 @@ const RAW: [WidgetCategory, Row[]][] = [
       ["Word of the day", L, "s"],
       ["On this day", L, "s"],
       ["Notifications", L, "s"],
+      ["Sports scores", S, "m"],
     ],
   ],
 ];

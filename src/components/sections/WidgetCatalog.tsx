@@ -20,6 +20,9 @@ const BY_CATEGORY = new Map<WidgetCategory, CatalogWidget[]>(CATALOG_CATEGORIES.
 /** A line under a category's name, where it needs one. */
 const CATEGORY_NOTE: Partial<Record<WidgetCategory, string>> = {
   Builders: "For vibe coders, developers and founders: AI coding limits, repos, deploys, local servers and the numbers behind a launch.",
+  Utilities: "The small tools you reach for all day: timers, your clipboard, notes and sums, and how your PC is holding up.",
+  Social: "Your follower counts, next to your apps. YouTube at launch; X, Instagram and TikTok are on the way.",
+  Trading: "Prices and alerts for the markets you watch. Crypto at launch; forex, stocks, market hours and MetaTrader 5 are on the way.",
 };
 
 /** Search results mount this many at a time, the next batch as the last one nears the screen. */
@@ -45,7 +48,7 @@ function columnsFor(width: number) {
 const slug = (c: string) => c.toLowerCase();
 const fromHash = (h: string) => CATALOG_CATEGORIES.find((c) => slug(c) === decodeURIComponent(h.replace(/^#/, "")).toLowerCase());
 
-/** Builders show sample numbers and real service names: say so, small. */
+/** Builders, Trading and Social show sample numbers and real service names: say so, small. */
 function SmallPrint({ items }: { items: CatalogWidget[] }) {
   if (!anyBranded(items)) return null;
   return <p className="mt-5 text-[12px] leading-[18px] text-[var(--page-ink-3)]">Previews show sample numbers. Service names and logos belong to their owners. {NOT_AFFILIATED}</p>;

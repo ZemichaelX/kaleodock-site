@@ -1,11 +1,13 @@
 import type { Brand } from "@/lib/widgetCatalog";
 
 /**
- * Real service logos for the Builders widgets, saved in public/logos/ from
- * svgl.app (via the svgl-react package, MIT). One-colour marks are drawn as a
- * mask in the page's ink, so they hold on light and dark Scenes; coloured
- * marks are shown as they are. Jira has no logo in svgl, so it falls back to
- * a Fluent icon and its name in text.
+ * Real service logos for the widgets that name a service (Builders, Trading,
+ * Social), saved in public/logos/ from svgl.app (via the svgl-react package,
+ * MIT). One-colour marks are drawn as a mask in the page's ink, so they hold
+ * on light and dark Scenes; coloured marks are shown as they are. TikTok's
+ * mark is black and white with a colour offset, so it is drawn as a mask too.
+ * Jira and MetaTrader 5 have no logo in svgl, so they fall back to a Fluent
+ * icon and their name in text.
  */
 const LOGOS: Partial<Record<Brand, { src: string; mono?: boolean }>> = {
   "Claude Code": { src: "/logos/claude-code.svg" },
@@ -28,6 +30,13 @@ const LOGOS: Partial<Record<Brand, { src: string; mono?: boolean }>> = {
   Plausible: { src: "/logos/plausible.svg" },
   "Product Hunt": { src: "/logos/product-hunt.svg" },
   Sentry: { src: "/logos/sentry.svg", mono: true },
+  Bitcoin: { src: "/logos/bitcoin.svg" },
+  Ethereum: { src: "/logos/ethereum.svg" },
+  Solana: { src: "/logos/solana.svg" },
+  YouTube: { src: "/logos/youtube.svg" },
+  X: { src: "/logos/x.svg", mono: true },
+  Instagram: { src: "/logos/instagram.svg" },
+  TikTok: { src: "/logos/tiktok.svg", mono: true },
 };
 
 export function hasLogo(b: Brand) {

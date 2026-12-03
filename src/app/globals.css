@@ -3992,3 +3992,26 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
     }
   }
 }
+
+/* ---------- Round 9 (integration): the Scene card's check badge fades in while its check draws ---------- */
+@layer components {
+  .scene-cap-check {
+    opacity: 0;
+    transform: scale(0.85);
+    transition:
+      opacity 0.16s ease,
+      transform 0.26s var(--mo-spring, ease-out);
+  }
+  .scene-cap-check.is-on {
+    opacity: 1;
+    transform: none;
+  }
+  .experience[data-reduced] .scene-cap-check {
+    transition: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scene-cap-check {
+      transition: none;
+    }
+  }
+}

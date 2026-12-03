@@ -1,11 +1,11 @@
 "use client";
 
+import { CheckDraw } from "@/components/motion";
 import { AnimatePresence, motion, motionValue, useAnimationControls, useTransform, type MotionValue } from "framer-motion";
 import { useEffect, useRef } from "react";
 import { CAP_LIFT, ScenesWithKai } from "@/components/brand/SceneKai";
 import { IslandLive } from "@/components/hero/Island";
 import { AppIcon } from "@/components/icons";
-import { Checkmark16Filled } from "@fluentui/react-icons";
 import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import { SCENES, SCENE_COUNT_WORD, wallpaperCss, type Scene } from "@/lib/scenes";
 import { useScene } from "@/lib/state";
@@ -64,11 +64,10 @@ function SceneCap({ s, i, progress }: { s: Scene; i: number; progress?: MotionVa
             <kbd className={`scene-kbd ${dark ? "is-dark" : ""}`}>{s.key}</kbd>
           </span>
           <span className={`relative block font-display text-[19px] font-medium leading-none tracking-[-0.015em] ${dark ? "text-[#F6F1EA]" : "text-[#1B1F1D]"}`}>{s.name}</span>
-          {active && (
-            <span className="scene-cap-check absolute right-3 top-3 grid h-[22px] w-[22px] place-items-center rounded-[8px]" aria-hidden>
-              <Checkmark16Filled style={{ width: 14, height: 14 }} />
-            </span>
-          )}
+          {/* Always mounted, so the check draws itself when this card becomes the active one. */}
+          <span className={`scene-cap-check absolute right-3 top-3 grid h-[22px] w-[22px] place-items-center rounded-[8px] ${active ? "is-on" : ""}`} aria-hidden>
+            <CheckDraw done={active} size={14} stroke={2} />
+          </span>
         </motion.button>
       </div>
     </motion.div>

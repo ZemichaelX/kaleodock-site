@@ -957,10 +957,14 @@ section[data-off] *::after {
       rotate: 1.4deg;
     }
   }
-  html[data-dragging],
-  html[data-dragging] * {
-    user-select: none;
-    -webkit-user-select: none;
+  /* Round 8: the flag sits on the dock and the tray, not on <html>. Toggling
+     "html[data-dragging] *" restyled all ~4000 elements of the page as a drag
+     started and ended (a long task at 4x CPU). Text selection during a mouse
+     drag is prevented in beginDrag instead. */
+  .kdock[data-dragging],
+  .kdock[data-dragging] *,
+  .edit-tray[data-dragging],
+  .edit-tray[data-dragging] * {
     cursor: grabbing;
   }
 
@@ -2419,4 +2423,57 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
 }
 .compare-input:focus-visible {
   outline: none;
+}
+
+/* ---------- Round 8, dock edit mode (Dock.tsx, EditTray.tsx) ----------
+   The dock stays put when Edit is clicked; the tray is its own panel above it,
+   sized to the room between the dock and the top of the screen. */
+@layer components {
+  /* The tray's bottom edge sits 12px above the dock (--tray-bottom, set inline). */
+  .edit-tray {
+    max-height: min(62svh, calc(100svh - var(--tray-bottom, 80px) - 12px));
+    scrollbar-width: thin;
+  }
+  @media (min-width: 768px) {
+    .edit-tray {
+      max-height: calc(100svh - var(--tray-bottom, 80px) - 16px);
+    }
+  }
+  /* Long presses pick items up: no text selection or callout on them. */
+  .kdock[data-editing],
+  .edit-tray .tray-tile,
+  .overlay-editing {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  /* Wide widgets wiggle less, so their ends move about as far as an icon's. */
+  .wiggle.is-wide {
+    animation-name: wiggle-wide;
+  }
+  @keyframes wiggle-wide {
+    from {
+      rotate: -0.5deg;
+    }
+    to {
+      rotate: 0.5deg;
+    }
+  }
+  /* On touch the minus is bigger, with a 30px target that grows up and out,
+     away from the item, so a long press on the item never lands on it. */
+  .remove-badge.is-touch {
+    width: 20px;
+    height: 20px;
+  }
+  .remove-badge.is-touch::after {
+    content: "";
+    position: absolute;
+    inset: -8px -2px -2px -8px;
+    border-radius: 999px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wiggle.is-wide {
+      animation: none;
+    }
+  }
 }

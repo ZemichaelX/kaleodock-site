@@ -1,41 +1,18 @@
-"use client";
-
-import { motionValue } from "framer-motion";
-import { useSyncExternalStore } from "react";
-
 /**
- * Edit mode as one movement. A single motion value, `editLift`, is how far the
- * dock has risen; it is animated with one spring. The dock moves up by it and
- * the tray's position is derived from the same value, so the dock riding up and
- * the tray rising under it are one continuous motion, both ways.
+ * Edit mode layout. The dock never moves when Edit is clicked: it stays where
+ * it is and switches into its edit state. The tray is a separate glass panel
+ * that rises in above it, TRAY_GAP px clear of the dock's top edge.
+ *
+ * The dock publishes its top edge (distance from the bottom of the viewport)
+ * as the CSS variable --kdock-top; the tray sits on it. No measuring in the
+ * tray, no shared motion values, nothing that moves the dock.
  */
-export const editLift = motionValue(0);
-/** The tray's height, as a motion value for the tray's own transform. */
-export const trayHeightMv = motionValue(0);
 
-let height = 0;
-const listeners = new Set<() => void>();
-
-export function setTrayHeight(h: number) {
-  if (h === height || !h) return;
-  height = h;
-  trayHeightMv.set(h);
-  listeners.forEach((fn) => fn());
-}
-
-/** The tray's height; the last value is kept after it closes, for the way down. */
-export function useTrayHeight(): number {
-  return useSyncExternalStore(
-    (cb) => {
-      listeners.add(cb);
-      return () => listeners.delete(cb);
-    },
-    () => height,
-    () => 0,
-  );
-}
-
-/** Gap between the tray's top and the dock's bottom while editing. */
+/** Gap between the dock's top edge and the tray's bottom edge while editing. */
 export const TRAY_GAP = 12;
 
-export const EDIT_SPRING = { type: "spring" as const, stiffness: 320, damping: 34, mass: 1 };
+/** Distance from the bottom of the viewport to the dock's bottom edge. */
+export const DOCK_BOTTOM = 12;
+
+/** The tray's short rise and fade, in and out. */
+export const TRAY_SPRING = { type: "spring" as const, stiffness: 520, damping: 38, mass: 0.8 };

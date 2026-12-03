@@ -89,9 +89,9 @@ function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, st
         {(reduced || narrow) && <ScenesStatic />}
         <LiveScope margin="15%"><IslandSection /></LiveScope>
         <LiveScope margin="15%"><ControlCenter /></LiveScope>
-        <LiveScope margin="15%"><ShowcaseSection wallpapers={wallpapers} /></LiveScope>
+        <LiveScope margin="15%"><ShowcaseSection wallpapers={wallpapers} gallery={gallery} /></LiveScope>
         <LiveScope margin="15%"><BeforeAfter /></LiveScope>
-        <LiveScope margin="15%"><TourSection /></LiveScope>
+        <LiveScope margin="15%"><TourSection wallpapers={wallpapers} gallery={gallery} /></LiveScope>
         <LiveScope margin="15%"><WidgetsSection /></LiveScope>
         {/* Wallpapers: try one on the hero desktop (gallery read at build time in page.tsx). */}
         <LiveScope margin="15%"><WallpapersSection gallery={gallery} /></LiveScope>

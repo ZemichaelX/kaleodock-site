@@ -1,6 +1,6 @@
 "use client";
 
-import { DESK_COLUMN, SECTION, SectionHeader } from "@/components/sections/SectionHeader";
+import { DESK_FRAME, SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import {
   ArrowBidirectionalLeftRight16Regular,
   Battery820Regular,
@@ -22,6 +22,10 @@ import { useNow, useScene } from "@/lib/state";
 /**
  * Both sides are one whole desktop, scaled to the section: 1440 x 900 from
  * 640px up, a smaller 800 x 600 desk on phones so the bars stay legible.
+ * The frame fills the site container's width. Where 16:10 would be taller
+ * than the screen allows (DESK_FRAME), the frame keeps the width and the
+ * desk's design height follows the frame at the same scale (a wider screen),
+ * so nothing is squashed.
  */
 const WIDE = { w: 1440, h: 900 };
 const SMALL = { w: 800, h: 600 };
@@ -149,11 +153,15 @@ function KaleoDesk({ scene, small }: { scene: Scene; small: boolean }) {
 export function BeforeAfter() {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(1280);
+  const [height, setHeight] = useState(0);
 
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => setWidth(el.clientWidth));
+    const ro = new ResizeObserver(() => {
+      setWidth(el.clientWidth);
+      setHeight(el.clientHeight);
+    });
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -236,12 +244,14 @@ export function BeforeAfter() {
   // a Scene brings its own. Both sides share the wallpaper.
   const after = sectionScene(scene, "compare");
   const wall = wallpaperCss(after);
-  const layer = { width: desk.w, height: desk.h, transform: `scale(${scale})` };
+  // The frame's own height (capped to the screen from 640px up) sets the desk's design height.
+  const deskH = height > 0 ? Math.min(desk.h, Math.round(height / scale)) : desk.h;
+  const layer = { width: desk.w, height: deskH, transform: `scale(${scale})` };
 
   return (
     <section id="compare" className={SECTION}>
-      {/* The header sits in the desk's column: one left edge and width (see SectionHeader.tsx). */}
-      <div className={DESK_COLUMN}>
+      {/* Header and desk sit on the site container: one left edge, the full width (see SectionHeader.tsx). */}
+      <div>
         <SectionHeader
           title="Before and after."
           sub="The same desktop twice: the stock Windows 11 taskbar on the left, Kaleo Dock with its Island and widgets on the right. Drag to compare. Close Kaleo Dock any time and the taskbar is back."
@@ -250,7 +260,7 @@ export function BeforeAfter() {
         <div
           ref={box}
           data-has-dock
-          className="relative cursor-ew-resize touch-pan-y select-none overflow-hidden rounded-[16px] shadow-[0_24px_60px_-30px_rgb(0_0_0/0.5)]"
+          className={`relative cursor-ew-resize touch-pan-y select-none overflow-hidden rounded-[16px] shadow-[0_24px_60px_-30px_rgb(0_0_0/0.5)] ${DESK_FRAME}`}
           style={{ height: desk.h * scale }}
           onPointerDown={onDown}
           onPointerMove={onMove}

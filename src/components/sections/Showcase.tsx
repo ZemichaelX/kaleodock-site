@@ -2,7 +2,7 @@
 
 import { Pause16Filled, Play16Filled } from "@fluentui/react-icons";
 import { Activity, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { DESK_COLUMN, SECTION, SectionHeader } from "@/components/sections/SectionHeader";
+import { DESK_FRAME, SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import { BAR, DOCK_BOTTOM, useStageBox, wallSources } from "@/components/sections/showcase/deskKit";
 import { ShowcaseStage } from "@/components/sections/showcase/ShowcaseStage";
 import { DemoCursor, offersPause, useDemo, useLazyMount, type DemoApi } from "@/lib/demo";
@@ -110,8 +110,8 @@ export function ShowcaseSection({ wallpapers = {}, gallery = {} }: { wallpapers?
 
   return (
     <section id="showcase" className={SECTION}>
-      {/* The header sits in the desk's column: one left edge and width (see SectionHeader.tsx). */}
-      <div className={DESK_COLUMN}>
+      {/* Header and desk sit on the site container: one left edge, the full width (see SectionHeader.tsx). */}
+      <div>
       <SectionHeader title="Your desk, with Kaleo Dock." sub="One key re-dresses the whole desk: wallpaper, dock, widgets and the Island. Press a Scene under the desk and watch it change." />
       <div ref={rootRef} className="relative">
         <div
@@ -119,7 +119,7 @@ export function ShowcaseSection({ wallpapers = {}, gallery = {} }: { wallpapers?
           data-has-dock
           role="group"
           aria-label={`Kaleo Dock on a Windows desktop, ${s.name === "Your desktop" ? "your desktop" : `${s.name} scene`}`}
-          className="relative aspect-[4/5] w-full overflow-hidden rounded-[16px] shadow-[0_30px_70px_-34px_rgb(0_0_0/0.55)] sm:aspect-[16/10]"
+          className={`relative aspect-[4/5] w-full overflow-hidden rounded-[16px] shadow-[0_30px_70px_-34px_rgb(0_0_0/0.55)] sm:aspect-[16/10] ${DESK_FRAME}`}
           style={{ background: wallpaperCss(SCENE_BY_ID.desktop) }}
         >
           <Activity mode={near ? "visible" : "hidden"}>

@@ -100,7 +100,7 @@ function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, st
         <LiveScope margin="15%"><FaqSection /></LiveScope>
       </main>
       {/* The dock and its edit tray live in the hero desktop (Hero.tsx), so nothing fixed sits over the page. */}
-      <SiteFooter className="px-3 pb-12 pt-10 md:px-[max(24px,4vw)] md:pt-16" />
+      <SiteFooter className="site-wrap is-bleed pb-12 pt-10 md:pt-16" />
       <TopNav home />
       <DragLayer />
       <SmoothScroll />

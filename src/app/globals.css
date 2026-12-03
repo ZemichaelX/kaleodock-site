@@ -2630,3 +2630,203 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
     .wdialog-box { animation: none; }
   }
 }
+
+/* ---------- Scripted demos: the showcase and tour desks (round 8, demos) ----------
+   The shared cursor (src/lib/demo/) and the desk kit (sections/showcase/deskKit.tsx).
+   Glass here is a solid fill and a lit rim, never a backdrop-filter, so a desk full of
+   glass costs one paint per Scene. Everything that moves is transform or opacity. */
+@layer components {
+  /* The cursor layer covers the demo root and never takes input. */
+  .demo-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .demo-cursor {
+    position: absolute;
+    left: 0;
+    top: 0;
+    will-change: transform;
+    transition: opacity 0.22s ease;
+  }
+  .demo-cursor-arrow {
+    display: block;
+    width: 22px;
+    height: 22px;
+    margin: -2px 0 0 -3px;
+    transform-origin: 3px 2px;
+  }
+  .demo-cursor-arrow svg {
+    display: block;
+    filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.4));
+  }
+  .demo-ripple {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+  }
+  .demo-ripple-ring {
+    position: absolute;
+    left: -20px;
+    top: -20px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid rgb(246 243 236 / 0.92);
+    background: rgb(246 243 236 / 0.16);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.2);
+    opacity: 0;
+  }
+
+  /* Desk glass: a tinted fill per Scene (crossfaded by the kit) under a lit rim. */
+  .dm-glass {
+    isolation: isolate;
+    color: var(--ink);
+    box-shadow:
+      inset 0 1px 0 rgb(255 253 248 / 0.18),
+      0 1px 3px rgb(0 0 0 / 0.12),
+      0 18px 40px -20px rgb(0 0 0 / 0.5);
+  }
+  .dm-fill {
+    position: absolute;
+    inset: 0;
+    display: block;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      linear-gradient(color-mix(in srgb, var(--accent) 9%, transparent), color-mix(in srgb, var(--accent) 9%, transparent)),
+      color-mix(in srgb, var(--glass-fb) 74%, transparent);
+  }
+  .dm-fill.is-strong {
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--accent) 14%, transparent), color-mix(in srgb, var(--accent) 4%, transparent) 60%),
+      color-mix(in srgb, var(--glass-fb) 96%, transparent);
+  }
+  .dm-rim {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: block;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background:
+      radial-gradient(70% 90% at 50% 0%, rgb(255 253 248 / 0.62), rgb(255 253 248 / 0) 70%),
+      linear-gradient(rgb(255 253 248 / 0.12), rgb(255 253 248 / 0.12));
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+
+  /* Small keys on the glass (the Island's "Alt 4"). */
+  .dm-kbd {
+    display: grid;
+    place-items: center;
+    height: 22px;
+    min-width: 22px;
+    padding: 0 6px;
+    border-radius: 8px;
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--chip);
+    box-shadow:
+      inset 0 -1px 0 rgb(var(--ink-rgb) / 0.16),
+      inset 0 0 0 1px var(--ink-4);
+  }
+
+  /* Scene keys under the showcase desk, in the page's colours; the pressed one takes its Scene's accent. */
+  .dm-key {
+    color: var(--page-ink);
+    background: color-mix(in srgb, var(--page-ink) 6%, transparent);
+    box-shadow:
+      inset 0 -1.5px 0 color-mix(in srgb, var(--page-ink) 14%, transparent),
+      inset 0 0 0 1px var(--page-line);
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      transform 0.12s;
+  }
+  .dm-key:hover:not(.is-on) {
+    background: color-mix(in srgb, var(--page-ink) 11%, transparent);
+  }
+  .dm-key:active {
+    transform: translateY(1px);
+  }
+  .dm-key.is-on {
+    color: var(--k-ink);
+    background: var(--k);
+    box-shadow:
+      inset 0 -1.5px 0 rgb(0 0 0 / 0.22),
+      0 4px 14px -6px var(--k);
+  }
+
+  /* Keys on the tour desk. */
+  .dm-cap {
+    color: var(--ink);
+    background: rgb(var(--ink-rgb) / 0.1);
+    box-shadow:
+      inset 0 -2px 0 rgb(var(--ink-rgb) / 0.16),
+      inset 0 0 0 1px rgb(var(--ink-rgb) / 0.14);
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+  button.dm-cap:hover:not(.is-on) {
+    background: rgb(var(--ink-rgb) / 0.16);
+  }
+  .dm-cap.is-on {
+    color: var(--cap-ink);
+    background: var(--cap);
+    box-shadow:
+      inset 0 -2px 0 rgb(0 0 0 / 0.22),
+      0 6px 16px -8px var(--cap);
+  }
+
+  /* The edit tray's tiles and buttons. */
+  .dm-tile {
+    background: var(--chip);
+    transition: background-color 0.2s;
+  }
+  .dm-tile:hover {
+    background: rgb(var(--ink-rgb) / 0.13);
+  }
+  .dm-tile.is-on {
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+  .dm-done {
+    color: var(--accent-ink);
+    background: var(--accent);
+    box-shadow: inset 0 1px 0 rgb(255 253 248 / 0.25);
+  }
+  .dm-chip-btn {
+    color: var(--ink);
+    background: var(--chip);
+    box-shadow: inset 0 0 0 1px var(--ink-4);
+  }
+  .dm-chip-btn:hover {
+    background: rgb(var(--ink-rgb) / 0.14);
+  }
+  .dm-app:focus-visible,
+  .dm-widget:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 12px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .demo-cursor,
+    .dm-key,
+    .dm-cap,
+    .dm-tile {
+      transition: none;
+    }
+  }
+}

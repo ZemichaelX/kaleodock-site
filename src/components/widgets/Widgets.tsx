@@ -508,7 +508,7 @@ function TodayWidget({ size }: { size: WSize }) {
               <li key={e.time} className={`grid h-8 grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-2 rounded-[8px] px-2 ${current ? "bg-[var(--accent)] text-[var(--accent-ink)]" : ""}`}>
                 <span className={`${T.label} ${T.num} ${current ? "" : T.ink2}`}>{e.time}</span>
                 <span className={`${T.row} truncate font-semibold ${current ? "" : T.ink}`}>{e.title}</span>
-                <span className={`${T.label} max-w-[110px] truncate ${current ? "opacity-90" : T.ink2}`}>{e.place}</span>
+                <span className={`${T.label} max-w-[110px] truncate ${current ? "" : T.ink2}`}>{e.place}</span>
               </li>
             );
           })}

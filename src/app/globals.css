@@ -3603,7 +3603,7 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
     color: var(--accent-ink);
   }
   .cc-face.is-on .cc-note {
-    color: color-mix(in srgb, var(--accent-ink) 74%, transparent);
+    color: var(--accent-ink);
   }
   .cc-face.is-on,
   .cc-tile[data-on] .cc-face.is-off {

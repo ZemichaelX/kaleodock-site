@@ -25,11 +25,24 @@ import {
 
 /* ---------- Shared pieces ---------- */
 
-export function Ring({ progress, size = 44, stroke = 4, track = "var(--ink-4)" }: { progress: number; size?: number; stroke?: number; track?: string }) {
+export function Ring({
+  progress,
+  size = 44,
+  stroke = 4,
+  track = "var(--ink-4)",
+  smooth = true,
+}: {
+  progress: number;
+  size?: number;
+  stroke?: number;
+  track?: string;
+  /** Ease the sweep between ticks. Off in the dock: a 25 minute ring moves a fraction of a pixel a second, and the transition would repaint it every frame. */
+  smooth?: boolean;
+}) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   // The sweep eases between ticks; under reduced motion it steps.
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotion() || !smooth;
   return (
     <svg width={size} height={size} className="-rotate-90 shrink-0" aria-hidden>
       <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={track} strokeWidth={stroke} />
@@ -193,7 +206,7 @@ function DockPomodoro() {
   return (
     <button type="button" onClick={pomodoro.toggle} aria-label={p.running ? "Pause focus timer" : "Start focus timer"} className={row}>
       <span className="relative grid shrink-0 place-items-center">
-        <Ring progress={p.progress} size={30} stroke={3} />
+        <Ring progress={p.progress} size={30} stroke={3} smooth={false} />
         <span className="absolute grid place-items-center text-[var(--ink)]">
           <PlayPause playing={p.running} size={12} />
         </span>

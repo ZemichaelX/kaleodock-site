@@ -132,16 +132,20 @@ function SizePicker({ size, onSize, name }: { size: WSize; onSize: (s: WSize) =>
   );
 }
 
+/**
+ * A fact about the widget: a small caps label, then a 16px Fluent Regular
+ * icon in secondary ink beside the 14px answer (icons pair with 13 to 14px text).
+ */
 function Row({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
   return (
-    <div className="flex gap-3 py-3">
-      <span className="mt-[1px] grid h-5 w-5 shrink-0 place-items-center text-[var(--page-ink-3)]" aria-hidden>
-        {icon}
-      </span>
-      <div className="min-w-0">
-        <dt className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[var(--page-ink-3)]">{label}</dt>
-        <dd className="mt-0.5 text-[14px] leading-[20px] text-[var(--page-ink)]">{children}</dd>
-      </div>
+    <div className="py-3">
+      <dt className="text-[11px] font-semibold uppercase leading-[14px] tracking-[0.07em] text-[var(--page-ink-3)]">{label}</dt>
+      <dd className="mt-1.5 flex items-start gap-2 text-[14px] leading-[20px] text-[var(--page-ink)]">
+        <span className="wd-row-icon grid h-5 w-4 shrink-0 place-items-center text-[var(--page-ink-2)]" aria-hidden>
+          {icon}
+        </span>
+        <span className="min-w-0">{children}</span>
+      </dd>
     </div>
   );
 }
@@ -212,11 +216,13 @@ export function WidgetDetail({ w, asLink = false, onClose, titleId, stacked = fa
       <div className="wdetail-info flex min-w-0 flex-col">
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
+            {/* The card's header, as on every card: 16px icon, 8px, a 13px label (the category here), then the status chip. */}
             <div className="flex flex-wrap items-center gap-2">
-              <span style={tintStyle(w)} className="contents">
-                <MiniIcon name={w.name} className="wcard-icon h-5 w-5 shrink-0" />
+              <span className="wd-head flex h-5 items-center gap-2 text-[13px] font-semibold leading-[16px] text-[var(--page-ink-2)]">
+                <MiniIcon name={w.name} className="wcard-icon h-4 w-4 shrink-0" />
+                {w.category}
               </span>
-              <span className={w.launch ? "wd-launch rounded-[6px] px-1.5 py-0.5 text-[10.5px] font-semibold leading-[13px]" : SOON_CHIP}>{w.launch ? "At launch" : "Coming soon"}</span>
+              <span className={w.launch ? "wd-launch rounded-[6px] px-1.5 py-0.5 text-[11px] font-semibold leading-[14px]" : SOON_CHIP}>{w.launch ? "At launch" : "Coming soon"}</span>
             </div>
             <h2 id={titleId} className="mt-2 font-display text-[26px] font-medium leading-[1.1] tracking-[-0.02em] text-[var(--page-ink)] md:text-[30px]">
               {w.name}
@@ -234,7 +240,7 @@ export function WidgetDetail({ w, asLink = false, onClose, titleId, stacked = fa
         </div>
 
         <dl className="wd-rows mt-3">
-          <Row icon={w.lives === "desktop" ? <Desktop16Regular /> : <PanelBottom20Regular className="h-4 w-4" />} label="Where it lives">
+          <Row icon={w.lives === "desktop" ? <Desktop16Regular /> : <PanelBottom20Regular className="fi-20at16" />} label="Where it lives">
             {w.lives === "desktop" ? "On the desktop" : w.lives === "dock" ? "In the dock" : "In the dock or on the desktop"}
           </Row>
           <Row icon={<PlugConnected16Regular />} label="What it needs">
@@ -243,15 +249,18 @@ export function WidgetDetail({ w, asLink = false, onClose, titleId, stacked = fa
         </dl>
 
         {brands.length > 0 && (
-          <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] leading-[18px] text-[var(--page-ink-3)]">
-            {brands.map((b) => (
-              <span key={b} className="inline-flex items-center gap-1">
-                <BrandLogo brand={b} className="h-3.5 w-3.5" />
-                {b}
-              </span>
-            ))}
-            <span>Sample numbers. {NOT_AFFILIATED}</span>
-          </p>
+          <div className="mt-1">
+            {/* Logos sit in a 16px box beside 13px names, drawn at 14px like a Fluent glyph's live area. */}
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-medium leading-[20px] text-[var(--page-ink-2)]">
+              {brands.map((b) => (
+                <span key={b} className="inline-flex items-center gap-1.5">
+                  <BrandLogo brand={b} className="wd-logo h-4 w-4" />
+                  {b}
+                </span>
+              ))}
+            </p>
+            <p className="mt-1 text-[12px] leading-[18px] text-[var(--page-ink-3)]">Sample numbers. {NOT_AFFILIATED}</p>
+          </div>
         )}
         {!brands.length && !w.family && <p className="mt-1 text-[12px] leading-[18px] text-[var(--page-ink-3)]">The preview shows sample numbers.</p>}
 

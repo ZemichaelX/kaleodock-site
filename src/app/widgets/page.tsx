@@ -18,7 +18,8 @@ export const metadata: Metadata = {
 export default function WidgetsPage() {
   return (
     <PageShell>
-      <div className="mx-auto max-w-[1440px]">
+      {/* PageShell's main is the site container (site-wrap): the heading, the rail and the grid start on its content edge. */}
+      <div>
         <header className="mb-10 max-w-[68ch] md:mb-12">
           <h1 className="font-display text-[40px] font-medium leading-[1.05] tracking-[-0.025em] md:text-[56px]">Every widget</h1>
           <p className="mt-4 text-[16px] leading-[25px] text-[var(--page-ink-2)] md:text-[17px] md:leading-[27px]">

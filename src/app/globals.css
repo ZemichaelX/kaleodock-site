@@ -3090,3 +3090,403 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
     }
   }
 }
+
+/* ---------- Round 9 (motion): micro-interactions ----------
+   Primitives in src/components/motion/ (Switch, PillGroup/SlidingPill, RollingNumber,
+   PlayPause, CheckDraw, ValueBubble, Pulse, WifiGlyph, BatterySaverGlyph) and the Control Center's motion
+   (sections/control/Panel.tsx, ControlCenter.tsx). Transform and opacity only
+   (CheckDraw also moves stroke-dashoffset); 150 to 300ms on --mo-spring, a critically
+   damped spring with no overshoot, written as linear(). Reduced motion: instant.
+   Existing rules changed here (by later, equal-or-higher-specificity overrides; the originals stay):
+   - .cc-tile-on: transition on --mo-spring, delayed by --cc-delay (the Airplane mode sequence).
+   - .cc-tile: a small press scale (transform).
+   - .wq-seg-pill, only together with .mo-pill: transform transition on --mo-spring.
+   - .cc-tile[data-on] / .cc-tile-sub text colours no longer reach the tile text: each face
+     (.cc-face) sets its own colour, and .cc-tile-sub is no longer used. */
+:root {
+  --mo-spring: linear(0, 0.054, 0.171, 0.306, 0.438, 0.555, 0.654, 0.734, 0.799, 0.849, 0.888, 0.918, 0.941, 0.958, 0.97, 0.98, 0.986, 0.992, 0.995, 0.998, 1);
+  --mo-out: cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+@supports not (transition-timing-function: linear(0, 1)) {
+  :root {
+    --mo-spring: cubic-bezier(0.25, 0.85, 0.3, 1);
+  }
+}
+
+@layer components {
+  /* Switch: the knob slides, the accent track crossfades in, the knob's colour crossfades. */
+  .mo-switch {
+    --sw-w: 40px;
+    --sw-h: 20px;
+    --sw-k: 12px;
+    --sw-i: 4px;
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+    width: var(--sw-w);
+    height: var(--sw-h);
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.5);
+    cursor: pointer;
+  }
+  .mo-switch.is-sm {
+    --sw-w: 32px;
+    --sw-h: 16px;
+    --sw-k: 10px;
+    --sw-i: 3px;
+  }
+  .mo-switch:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .mo-switch:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .mo-switch-on {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .mo-switch-knob {
+    position: absolute;
+    top: calc((var(--sw-h) - var(--sw-k)) / 2);
+    left: var(--sw-i);
+    width: var(--sw-k);
+    height: var(--sw-k);
+    transition: transform 0.26s var(--mo-spring);
+  }
+  .mo-switch-dot {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    transition: transform 0.16s var(--mo-spring);
+  }
+  .mo-switch-dot::before,
+  .mo-switch-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    transition: opacity 0.2s ease;
+  }
+  .mo-switch-dot::before {
+    background: rgb(var(--ink-rgb) / 0.72);
+  }
+  .mo-switch-dot::after {
+    background: var(--accent-ink);
+    opacity: 0;
+  }
+  .mo-switch[data-on] .mo-switch-on,
+  .mo-switch[data-on] .mo-switch-dot::after {
+    opacity: 1;
+  }
+  .mo-switch[data-on] .mo-switch-dot::before {
+    opacity: 0;
+  }
+  .mo-switch[data-on] .mo-switch-knob {
+    transform: translateX(calc(var(--sw-w) - var(--sw-k) - 2 * var(--sw-i)));
+  }
+  .mo-switch:hover:not(:disabled) .mo-switch-dot {
+    transform: scale(1.17);
+  }
+  .mo-switch:active:not(:disabled) .mo-switch-dot {
+    transform: scaleX(1.3);
+  }
+
+  /* Sliding pill (PillGroup, SlidingPill): the widgets' pill, on the spring. */
+  .mo-pill.wq-seg-pill {
+    transition: transform 0.26s var(--mo-spring);
+  }
+
+  /* RollingNumber: each changed digit is a slot clipped top and bottom; old out, new in. */
+  .mo-roll {
+    display: inline-block;
+    white-space: pre;
+    font-variant-numeric: tabular-nums;
+  }
+  .mo-roll-slot {
+    position: relative;
+    display: inline-block;
+    /* Runs keep their spaces, even under a truncate or nowrap class on the number. */
+    white-space: pre;
+    overflow-x: visible;
+    overflow-y: clip;
+  }
+  .mo-roll-in {
+    display: inline-block;
+    animation: mo-roll-in-up 0.22s var(--mo-spring) both;
+  }
+  .mo-roll-out {
+    position: absolute;
+    left: 0;
+    top: 0;
+    animation: mo-roll-out-up 0.22s var(--mo-spring) both;
+  }
+  .mo-roll[data-dir="down"] .mo-roll-in {
+    animation-name: mo-roll-in-down;
+  }
+  .mo-roll[data-dir="down"] .mo-roll-out {
+    animation-name: mo-roll-out-down;
+  }
+  @keyframes mo-roll-in-up {
+    from {
+      transform: translateY(100%);
+      opacity: 0;
+    }
+  }
+  @keyframes mo-roll-in-down {
+    from {
+      transform: translateY(-100%);
+      opacity: 0;
+    }
+  }
+  @keyframes mo-roll-out-up {
+    to {
+      transform: translateY(-100%);
+      opacity: 0;
+    }
+  }
+  @keyframes mo-roll-out-down {
+    to {
+      transform: translateY(100%);
+      opacity: 0;
+    }
+  }
+
+  /* PlayPause: one glyph turns out as the other turns in. */
+  .mo-pp-play,
+  .mo-pp-pause {
+    transition:
+      opacity 0.16s ease,
+      transform 0.26s var(--mo-spring);
+  }
+  .mo-pp-pause {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
+  .mo-pp[data-playing] .mo-pp-play {
+    opacity: 0;
+    transform: rotate(90deg) scale(0.6);
+  }
+  .mo-pp[data-playing] .mo-pp-pause {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* CheckDraw: the stroke draws stem to arm; it is hidden until it starts, so no round cap shows. */
+  .mo-check path {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+    opacity: 0;
+    transition:
+      stroke-dashoffset 0.14s ease,
+      opacity 0.1s ease 0.04s;
+  }
+  .mo-check[data-done] path {
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transition:
+      stroke-dashoffset 0.26s var(--mo-out) 0.02s,
+      opacity 0s 0.02s;
+  }
+
+  /* ValueBubble: rides over the thumb, pops from it. */
+  .mo-bubble {
+    transform: translateX(-50%);
+  }
+  .mo-bubble-body {
+    display: block;
+    min-width: 28px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 6px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 20px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 2px 8px -2px rgb(0 0 0 / 0.35);
+    transform-origin: 50% 100%;
+    opacity: 0;
+    transform: translateY(4px) scale(0.6);
+    transition:
+      opacity 0.12s ease,
+      transform 0.18s var(--mo-spring);
+  }
+  .mo-bubble[data-show] .mo-bubble-body {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.1s ease,
+      transform 0.2s var(--mo-spring);
+  }
+
+  /* Pulse: one ring out of the glyph. */
+  .mo-pulse {
+    box-shadow: inset 0 0 0 1.5px currentColor;
+    opacity: 0;
+    animation: mo-pulse 0.3s var(--mo-out) both;
+  }
+  @keyframes mo-pulse {
+    from {
+      opacity: 0.6;
+      transform: scale(0.5);
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.3);
+    }
+  }
+
+  /* Control Center tiles: two faces crossfade; the accent layer settles in on the spring.
+     --cc-delay staggers Wi-Fi and Bluetooth after Airplane mode. */
+  .cc-tile {
+    transition: transform 0.12s ease;
+  }
+  .cc-tile:active {
+    transform: scale(0.97);
+  }
+  .cc-tile-on {
+    transition:
+      opacity 0.16s ease var(--cc-delay, 0ms),
+      transform 0.26s var(--mo-spring) var(--cc-delay, 0ms);
+  }
+  .cc-face {
+    color: var(--ink);
+    transition: opacity 0.16s ease var(--cc-delay, 0ms);
+  }
+  .cc-face .cc-note {
+    color: var(--ink-2);
+  }
+  .cc-face.is-on,
+  .cc-face-glyph {
+    color: var(--accent-ink);
+  }
+  .cc-face.is-on .cc-note {
+    color: color-mix(in srgb, var(--accent-ink) 74%, transparent);
+  }
+  .cc-face.is-on,
+  .cc-tile[data-on] .cc-face.is-off {
+    opacity: 0;
+  }
+  .cc-tile[data-on] .cc-face.is-on {
+    opacity: 1;
+  }
+  /* The slider fill dims when sound is off. */
+  .cc-fill {
+    transition: opacity 0.2s ease;
+  }
+
+  /* WifiGlyph: bars fill from the dot out, 50ms apart; empty outside-in, 25ms apart. */
+  .mo-wifi path {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    opacity: 0;
+    transform: scale(0.7);
+    transition:
+      opacity 0.12s ease,
+      transform 0.18s var(--mo-spring);
+    transition-delay: calc(var(--mo-d, 0ms) + (3 - var(--i)) * 25ms);
+  }
+  .mo-wifi[data-on] path {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(var(--mo-d, 0ms) + var(--i) * 50ms);
+  }
+  .mo-wifi[data-appear] path {
+    animation: mo-bar-in 0.18s var(--mo-spring) both;
+    animation-delay: calc(var(--mo-d, 0ms) + var(--i) * 50ms);
+  }
+  @keyframes mo-bar-in {
+    from {
+      opacity: 0;
+      transform: scale(0.7);
+    }
+  }
+
+  /* BatterySaverGlyph: the leaf grows from its stem with a small turn. */
+  .mo-saver .mo-leaf {
+    transform-box: fill-box;
+    transform-origin: 0% 100%;
+    opacity: 0;
+    transform: rotate(-30deg) scale(0.1);
+    transition:
+      opacity 0.12s ease var(--mo-d, 0ms),
+      transform 0.26s var(--mo-spring) var(--mo-d, 0ms);
+  }
+  .mo-saver[data-on] .mo-leaf {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(var(--mo-d, 0ms) + 40ms);
+  }
+  .mo-saver[data-appear] .mo-leaf {
+    animation: mo-leaf-in 0.26s var(--mo-spring) both;
+    animation-delay: calc(var(--mo-d, 0ms) + 40ms);
+  }
+  @keyframes mo-leaf-in {
+    from {
+      opacity: 0;
+      transform: rotate(-30deg) scale(0.1);
+    }
+  }
+
+  /* Reduced motion: every change is instant. */
+  [data-reduced] :is(.mo-wifi path, .mo-saver .mo-leaf) {
+    transition: none;
+    animation: none;
+  }
+  [data-reduced] :is(.mo-switch-on, .mo-switch-knob, .mo-switch-dot, .mo-pill, .mo-pp-play, .mo-pp-pause, .mo-check path, .mo-bubble-body, .cc-tile, .cc-tile-on, .cc-face, .cc-fill),
+  [data-reduced] .mo-switch-dot::before,
+  [data-reduced] .mo-switch-dot::after {
+    transition: none;
+  }
+  [data-reduced] :is(.mo-roll-in, .mo-roll-out, .mo-pulse) {
+    animation: none;
+  }
+  [data-reduced] :is(.mo-roll-out, .mo-pulse) {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mo-switch-on,
+    .mo-switch-knob,
+    .mo-switch-dot,
+    .mo-switch-dot::before,
+    .mo-switch-dot::after,
+    .mo-pill.wq-seg-pill,
+    .mo-pp-play,
+    .mo-pp-pause,
+    .mo-check path,
+    .mo-check[data-done] path,
+    .mo-bubble-body,
+    .mo-bubble[data-show] .mo-bubble-body,
+    .cc-tile,
+    .cc-tile-on,
+    .cc-face,
+    .cc-fill {
+      transition: none;
+    }
+    .mo-wifi path,
+    .mo-wifi[data-on] path,
+    .mo-saver .mo-leaf,
+    .mo-saver[data-on] .mo-leaf {
+      transition: none;
+    }
+    .mo-roll-in,
+    .mo-roll-out,
+    .mo-pulse,
+    .mo-wifi[data-appear] path,
+    .mo-saver[data-appear] .mo-leaf {
+      animation: none;
+    }
+    .mo-roll-out,
+    .mo-pulse {
+      display: none;
+    }
+  }
+}

@@ -160,12 +160,21 @@ export function SceneProvider({
    * A picked wallpaper belongs to its Scene (lib/customWallpaper.ts): switching
    * Scene shows that Scene's own pick, so nothing is cleared here.
    */
+  const pending = useRef(0);
   const setScene = useCallback((id: SceneId) => {
     setActiveId(id);
     const next = SCENE_BY_ID[id];
     applySceneToRoot(next, inkFor(next, styleRef.current));
     engine.setScene(id);
-    startTransition(() => setSceneId(id));
+    // The page-wide update starts once the frame that shows the click has been
+    // painted (a frame, then a task), so its commit never delays that paint.
+    // Quick successive picks: only the last one renders.
+    cancelAnimationFrame(pending.current);
+    pending.current = requestAnimationFrame(() => {
+      window.setTimeout(() => {
+        if (activeId === id) startTransition(() => setSceneId(id));
+      }, 0);
+    });
   }, []);
 
   const setStyle = useCallback((s: GlassStyle) => {

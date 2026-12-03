@@ -553,7 +553,7 @@ export function TourStage({ box, s, dispatch, reduced, walls }: { box: Box; s: T
               >
                 <GlassFill scene={s.scene} reduced={reduced} strong />
                 <div className="relative">
-                  <Panel s={s.ccs} dispatch={(a) => dispatch({ type: "ccAct", a })} reduced={reduced} firstRef={firstRef} />
+                  <Panel s={s.ccs} dispatch={(a) => dispatch({ type: "ccAct", a })} firstRef={firstRef} />
                 </div>
               </motion.div>
             )}

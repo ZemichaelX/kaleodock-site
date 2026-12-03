@@ -11,7 +11,6 @@ import { wallpaperCss } from "@/lib/scenes";
 import { useScene } from "@/lib/state";
 
 const SPRING = { type: "spring" as const, stiffness: 380, damping: 32, mass: 0.9 };
-const RISE = { type: "spring" as const, stiffness: 340, damping: 30, mass: 0.9 };
 const SNAP = { duration: 0 };
 const GLYPH = { width: 18, height: 18 };
 
@@ -178,7 +177,7 @@ export function ControlCenter() {
                     transition={T}
                     onClick={toggle}
                     aria-expanded={open}
-                    aria-controls={open ? panelId : undefined}
+                    aria-controls={panelId}
                     aria-label={summary(s)}
                     className="cc-status relative grid h-9 rounded-[12px] text-[var(--ink)] sm:h-10"
                     data-open={open ? "" : undefined}
@@ -216,25 +215,23 @@ export function ControlCenter() {
                   </motion.button>
                 </div>
 
-                {/* The panel rises from the dock, above the status glyphs. */}
-                <AnimatePresence>
-                  {open && (
-                    <motion.div
-                      key="cc"
-                      id={panelId}
-                      role="dialog"
-                      aria-label="Control Center"
-                      className={`cc-panel demo-glass ${panelGlass} absolute bottom-[calc(100%+10px)]`}
-                      style={{ borderRadius: 16 }}
-                      initial={reduced ? false : { opacity: 0, y: 18, scale: 0.96 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={reduced ? { opacity: 0, transition: SNAP } : { opacity: 0, y: 12, scale: 0.97, transition: { duration: 0.16 } }}
-                      transition={reduced ? SNAP : RISE}
-                    >
-                      <Panel s={s} dispatch={dispatch} reduced={reduced} firstRef={firstRef} />
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                {/*
+                  The panel rises from the dock, above the status glyphs. It is
+                  rendered with the section and only shown or hidden, so opening
+                  it (by hand or the first time it scrolls in) mounts nothing:
+                  CSS moves opacity and transform, and visibility hides it.
+                */}
+                <div
+                  id={panelId}
+                  role="dialog"
+                  aria-label="Control Center"
+                  inert={!open}
+                  data-open={open ? "" : undefined}
+                  className={`cc-panel demo-glass ${panelGlass} absolute bottom-[calc(100%+10px)]`}
+                  style={{ borderRadius: 16 }}
+                >
+                  <Panel s={s} dispatch={dispatch} firstRef={firstRef} />
+                </div>
               </div>
             </div>
 

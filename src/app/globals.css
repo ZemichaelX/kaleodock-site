@@ -394,10 +394,32 @@ button.keycap:hover:not(.is-active) {
 .wave.is-paused .wave-bar {
   animation-play-state: paused;
 }
-/* Off-screen sections (Experience marks them) pause every CSS loop inside. */
-section[data-off] *,
-section[data-off] *::before,
-section[data-off] *::after {
+/*
+ * Off-screen sections (Experience marks them) pause the CSS loops inside.
+ * The loops are named rather than matched with *, so toggling data-off
+ * restyles only these elements and not every node in the section (a
+ * universal match made each toggle restyle whole sections, a long frame
+ * when the Control Center scrolled in). A new infinite animation joins the
+ * list, or carries data-loop.
+ */
+section[data-off]
+  :is(
+    .meter-fill,
+    .wave-bar,
+    .live-dot,
+    .clock-colon,
+    .battery-fill,
+    .install-bar,
+    .wiggle,
+    .caret,
+    .wp-tide-sun,
+    .wp-tide-wave,
+    .wp-aurora-band-0,
+    .wp-aurora-band-1,
+    .wp-night-sky,
+    [data-loop]
+  ),
+section[data-off] .skeleton::after {
   animation-play-state: paused !important;
 }
 @keyframes wave {
@@ -1531,46 +1553,72 @@ html.lenis {
     }
   }
 
-  /* Tiles: the off face is a soft chip; the accent face fades and settles in on top. */
-  .cc-face {
+  /*
+   * The panel is always rendered; closed, it is hidden and slightly lowered.
+   * Opening moves opacity and transform only, and visibility flips at the
+   * start of an open and the end of a close.
+   */
+  .cc-panel {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(18px) scale(0.96);
+    transition:
+      opacity 0.16s ease,
+      transform 0.2s ease,
+      visibility 0s linear 0.2s;
+  }
+  .cc-panel[data-open] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 0.2s ease,
+      transform 0.42s cubic-bezier(0.22, 1.2, 0.36, 1),
+      visibility 0s;
+  }
+
+  /* Tiles: one face on a soft chip; the accent layer under it fades and settles in when on. */
+  .cc-tile {
     background: var(--chip);
     color: var(--ink);
   }
-  .cc-face .cc-tile-sub {
+  .cc-tile .cc-tile-sub {
     color: var(--ink-2);
   }
-  .cc-tile:hover .cc-face:not(.cc-face-on) {
-    background: rgb(var(--ink-rgb) / 0.13);
-  }
-  .cc-face.cc-face-on {
+  .cc-tile-on {
     background: var(--accent);
-    color: var(--accent-ink);
     opacity: 0;
     transform: scale(0.94);
     transition:
-      opacity 0.16s ease,
+      opacity 0.14s ease,
       transform 0.24s cubic-bezier(0.3, 0.7, 0.4, 1);
   }
-  .cc-face-on .cc-tile-sub {
+  .cc-tile::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: rgb(var(--ink-rgb) / 0.07);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  .cc-tile:hover::after {
+    opacity: 1;
+  }
+  .cc-tile[data-on] {
+    color: var(--accent-ink);
+  }
+  .cc-tile[data-on] .cc-tile-sub {
     color: color-mix(in srgb, var(--accent-ink) 74%, transparent);
   }
-  .cc-face-on[data-on] {
+  .cc-tile[data-on] .cc-tile-on {
     opacity: 1;
     transform: none;
   }
   .cc-tile:focus-visible,
   .cc-status:focus-visible {
     border-radius: 12px;
-  }
-
-  .cc-icon-btn {
-    color: var(--ink);
-  }
-  .cc-icon-btn:hover {
-    background: var(--chip);
-  }
-  .cc-icon-btn[aria-pressed="true"] {
-    background: rgb(var(--ink-rgb) / 0.14);
   }
 
   /* The status glyphs in the dock: a soft chip under the cursor, and while the panel is open. */
@@ -1648,7 +1696,9 @@ html.lenis {
     transition: opacity 0.14s linear;
   }
 
-  [data-reduced] .cc-face-on,
+  [data-reduced] .cc-panel,
+  [data-reduced] .cc-tile-on,
+  [data-reduced] .cc-tile::after,
   [data-reduced] .cc-status-bg,
   [data-reduced] .cc-overlay {
     transition: none;
@@ -1657,7 +1707,10 @@ html.lenis {
     transition: none;
   }
   @media (prefers-reduced-motion: reduce) {
-    .cc-face-on,
+    .cc-panel,
+    .cc-panel[data-open],
+    .cc-tile-on,
+    .cc-tile::after,
     .cc-status-bg,
     .cc-overlay {
       transition: none;
@@ -2826,6 +2879,213 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
     .dm-key,
     .dm-cap,
     .dm-tile {
+      transition: none;
+    }
+  }
+}
+
+/* ==========================================================================
+   Widget quality pass (round 8): primitives from src/components/widgets/ui.tsx,
+   the catalogue previews (CatalogMini), Control Center controls.
+   Hover and state changes move opacity and transform only.
+   ========================================================================== */
+@layer components {
+  /* The segmented control's pill, per ink: near-white on light glass, a lifted grey on dark glass. */
+  .experience[data-ink="dark"],
+  .on-page,
+  .desktop[data-wall-ink="dark"],
+  [data-page-tone="light"] .wq-mini {
+    --wq-pill: rgb(253 251 246);
+    --wq-pill-edge: rgb(0 0 0 / 0.06);
+  }
+  .experience[data-ink="light"],
+  .desktop[data-wall-ink="light"],
+  .experience[data-style="solid"] .desktop[data-wall-ink],
+  [data-page-tone="dark"] .wq-mini,
+  .cc-panel.is-solid {
+    --wq-pill: rgb(255 253 248 / 0.2);
+    --wq-pill-edge: rgb(255 253 248 / 0.1);
+  }
+
+  /* Icon buttons: a 32px hit area; the glass hover is a layer that fades in. */
+  .wq-btn {
+    position: relative;
+    isolation: isolate;
+    color: var(--ink);
+    transition: transform 0.12s ease;
+  }
+  .wq-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: rgb(var(--ink-rgb) / 0.12);
+    box-shadow: inset 0 0.5px 0 rgb(255 253 248 / 0.22);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  .wq-btn:hover::before,
+  .wq-btn[aria-pressed="true"]::before {
+    opacity: 1;
+  }
+  .wq-btn[aria-pressed="true"]::before {
+    background: rgb(var(--ink-rgb) / 0.18);
+  }
+  .wq-btn.is-tint {
+    background: rgb(var(--ink-rgb) / 0.08);
+  }
+  .wq-btn.is-accent {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .wq-btn.is-accent::before {
+    background: rgb(255 253 248 / 0.18);
+  }
+  .wq-btn:active {
+    transform: scale(0.94);
+  }
+
+  /* Segmented control: equal segments on a soft track, the pill slides (transform only). */
+  .wq-seg {
+    background: rgb(var(--ink-rgb) / 0.08);
+  }
+  .wq-seg-pill {
+    background: var(--wq-pill, rgb(253 251 246));
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.14),
+      0 0 0 0.5px var(--wq-pill-edge, rgb(0 0 0 / 0.06));
+    transition: transform 0.28s cubic-bezier(0.3, 0.7, 0.3, 1);
+  }
+  .wq-seg-btn {
+    color: var(--ink-2);
+  }
+  .wq-seg-btn:hover,
+  .wq-seg-btn.is-on {
+    color: var(--ink);
+  }
+  .wq-seg-btn:focus-visible {
+    outline-offset: -1px;
+  }
+
+  /* Album art as a play button: the glyph fades in on hover and stays while paused. */
+  .wq-art-glyph {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  .wq-art:hover .wq-art-glyph,
+  .wq-art:focus-visible .wq-art-glyph,
+  .wq-art-glyph.is-shown {
+    opacity: 1;
+  }
+  .wq-press {
+    transition: transform 0.12s ease;
+  }
+  .wq-press:active {
+    transform: scale(0.98);
+  }
+
+  /*
+   * Catalogue previews draw in the page's ink. A wall that puts them on glass
+   * can set --wq-ink and --wq-ink-rgb on the tile to switch them over.
+   */
+  .wq-mini {
+    --ink: var(--wq-ink, var(--page-ink));
+    --ink-rgb: var(--wq-ink-rgb, var(--page-ink-rgb));
+    --ink-2: rgb(var(--ink-rgb) / 0.74);
+    --ink-3: rgb(var(--ink-rgb) / 0.5);
+    --ink-4: rgb(var(--ink-rgb) / 0.16);
+    --chip: rgb(var(--ink-rgb) / 0.07);
+    color: var(--ink);
+  }
+
+  /* Code in widgets: the Windows monospace faces first (the app runs on Windows), then the usual fallbacks. */
+  .wq-mini .font-mono,
+  .kwidget .font-mono {
+    font-family: "Cascadia Mono", Consolas, ui-monospace, "SF Mono", Menlo, "JetBrains Mono", "DejaVu Sans Mono", monospace;
+    font-variant-ligatures: none;
+  }
+
+  /* GitHub's contribution greens: the light set on light glass and pages, the dark set on dark ones. */
+  .wq-gh {
+    --gh-0: rgb(var(--ink-rgb) / 0.09);
+    --gh-1: #9be9a8;
+    --gh-2: #40c463;
+    --gh-3: #30a14e;
+    --gh-4: #216e39;
+  }
+  .experience[data-ink="light"] .wq-gh,
+  .desktop[data-wall-ink="light"] .wq-gh,
+  [data-page-tone="dark"] .wq-mini .wq-gh {
+    --gh-0: rgb(var(--ink-rgb) / 0.1);
+    --gh-1: #0e4429;
+    --gh-2: #006d32;
+    --gh-3: #26a641;
+    --gh-4: #39d353;
+  }
+  /* Previews on a light page take the page's tone; a preview card on glass (.wq-card) takes the glass ink. */
+  [data-page-tone="light"] .wq-mini .wq-gh {
+    --gh-0: rgb(var(--ink-rgb) / 0.09);
+    --gh-1: #9be9a8;
+    --gh-2: #40c463;
+    --gh-3: #30a14e;
+    --gh-4: #216e39;
+  }
+  .experience[data-ink="light"] .wq-card .wq-gh {
+    --gh-0: rgb(var(--ink-rgb) / 0.1);
+    --gh-1: #0e4429;
+    --gh-2: #006d32;
+    --gh-3: #26a641;
+    --gh-4: #39d353;
+  }
+
+  /*
+   * AA on every scene wallpaper (checked per scene by the widget contrast
+   * script): secondary text in widgets is 80% ink, and the dark glass under
+   * light ink (and the light glass under dark ink) carries a little more tint,
+   * so 11 to 13px text holds 4.5:1 over the busiest part of a wallpaper (the
+   * Stream glow and the Chill sun are the hardest).
+   */
+  .kwidget {
+    --ink-2: rgb(var(--ink-rgb) / 0.8);
+  }
+  .experience[data-ink="light"]:not([data-style="solid"]) .kwidget,
+  .experience:not([data-style="solid"]) .desktop[data-wall-ink="light"] .kwidget {
+    --event: color-mix(in srgb, var(--accent) 12%, rgb(0 0 0 / 0.14));
+    background: rgb(14 16 20 / 0.5);
+  }
+  .experience[data-ink="dark"]:not([data-style="solid"]) .kwidget,
+  .experience:not([data-style="solid"]) .desktop[data-wall-ink="dark"] .kwidget {
+    background: rgb(250 247 240 / 0.5);
+  }
+
+  /* Status colours in previews (OK, WARN, BAD in mini/parts.tsx): deep on light surfaces, bright on dark ones. */
+  .wq-mini,
+  .experience[data-ink="dark"] .wq-card .wq-mini {
+    --wq-ok: #18663f;
+    --wq-warn: #85570b;
+    --wq-bad: #a8321c;
+  }
+  [data-page-tone="dark"] .wq-mini,
+  .experience[data-ink="light"] .wq-card .wq-mini {
+    --wq-ok: #45c489;
+    --wq-warn: #e6aa45;
+    --wq-bad: #f27560;
+  }
+
+  .experience[data-reduced] .wq-btn,
+  .experience[data-reduced] .wq-btn::before,
+  .experience[data-reduced] .wq-seg-pill,
+  .experience[data-reduced] .wq-art-glyph,
+  .experience[data-reduced] .wq-press {
+    transition: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wq-btn,
+    .wq-btn::before,
+    .wq-seg-pill,
+    .wq-art-glyph,
+    .wq-press {
       transition: none;
     }
   }

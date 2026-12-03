@@ -18,10 +18,10 @@ function Sun({ id, cx = 12, cy = 12, r = 4.6, rays = true }: { id: string; cx?: 
           return (
             <line
               key={i}
-              x1={cx + Math.cos(a) * r1}
-              y1={cy + Math.sin(a) * r1}
-              x2={cx + Math.cos(a) * r2}
-              y2={cy + Math.sin(a) * r2}
+              x1={Math.round((cx + Math.cos(a) * r1) * 100) / 100}
+              y1={Math.round((cy + Math.sin(a) * r1) * 100) / 100}
+              x2={Math.round((cx + Math.cos(a) * r2) * 100) / 100}
+              y2={Math.round((cy + Math.sin(a) * r2) * 100) / 100}
               stroke="#F5B53F"
               strokeWidth="1.5"
               strokeLinecap="round"

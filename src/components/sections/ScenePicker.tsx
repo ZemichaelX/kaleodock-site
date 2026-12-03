@@ -8,7 +8,7 @@ import { IslandLive } from "@/components/hero/Island";
 import { AppIcon } from "@/components/icons";
 import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import { SCENES, SCENE_COUNT_WORD, wallpaperCss, type Scene } from "@/lib/scenes";
-import { useScene } from "@/lib/state";
+import { useScene, useSceneFlags, useActiveSceneId } from "@/lib/state";
 
 export const sceneIntro = {
   title: `${SCENE_COUNT_WORD[0].toUpperCase()}${SCENE_COUNT_WORD.slice(1)} moods. One key.`,
@@ -25,8 +25,9 @@ const DONE = motionValue(1);
  * Transform and opacity only: the ring and badge are fixed paint, not animated.
  */
 function SceneCap({ s, i, progress }: { s: Scene; i: number; progress?: MotionValue<number> }) {
-  const { scene, setScene, reduced } = useScene();
-  const active = scene.id === s.id;
+  // The picked Scene, updated in the click itself: the card answers in the same frame.
+  const { setScene, reduced } = useSceneFlags();
+  const active = useActiveSceneId() === s.id;
   const face = useAnimationControls();
   const was = useRef(active);
   const p = progress ?? DONE;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useSyncExternalStore } from "react";
+import { whenIdle } from "./idle";
 import { engine } from "./glass/engine";
 import type { SceneId } from "./scenes";
 import type { Wallpaper } from "./wallpapers";
@@ -148,6 +149,17 @@ export function hydratePicks(resolve: (id: string) => Wallpaper | undefined) {
   if (!Object.keys(picks).length) return;
   set({ picks: { ...picks, ...state.picks } });
   for (const [scene, p] of Object.entries(state.picks) as [SceneId, PickedWallpaper][]) engine.setPick(scene, p.src);
+  // Decode every Scene's pick in idle time, one at a time (img.decode() runs off
+  // the main thread), so a Scene switch never waits on decoding: it crossfades.
+  const srcs = Object.values(state.picks).map((p) => p!.src);
+  const next = (i: number) => {
+    if (i >= srcs.length) return;
+    whenIdle(() => {
+      prepareWallpaper(srcs[i]);
+      next(i + 1);
+    }, -1);
+  };
+  next(0);
 }
 
 /** The pick for a Scene, or null for its own wallpaper. Re-renders only when that Scene's pick or its decode changes. */

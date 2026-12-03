@@ -1,9 +1,9 @@
 "use client";
 
 import { motion, motionValue, useTransform, type MotionValue, type Transition } from "framer-motion";
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { SCENES, type SceneId } from "@/lib/scenes";
-import { useScene } from "@/lib/state";
+import { useSceneFlags, useActiveSceneId } from "@/lib/state";
 import { KAI_BOX, KAI_FOOT, Kai, type KaiMood } from "./Kai";
 
 const MOODS = new Set<SceneId>(SCENES.map((s) => s.id));
@@ -79,46 +79,66 @@ type Ledge = { x: number; y: number };
  * ledge and only his mood changes.
  */
 export function ScenesWithKai({ className = "", gridClass, progress, children }: { className?: string; gridClass: string; progress?: MotionValue<number>; children: ReactNode }) {
-  const { scene, reduced } = useScene();
+  // The picked Scene, updated in the click itself: Kai hops in the same frame.
+  const { reduced } = useSceneFlags();
+  const sceneId = useActiveSceneId();
   const root = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLDivElement>(null);
-  const activeIndex = SCENES.findIndex((s) => s.id === scene.id);
+  const activeIndex = SCENES.findIndex((s) => s.id === sceneId);
   const [spot, setSpot] = useState<Spot | null>(null);
   const [ledge, setLedge] = useState<Ledge | null>(null);
 
-  // Layout reads only on mount, on resize and on a Scene change: never on scroll.
+  // Layout reads only on mount, on resize and when the fonts load: never on scroll
+  // and never on a Scene change. The cards' and the ledge's positions are cached;
+  // picking a Scene only looks its card up, so the click's frame reads no layout.
+  const geo = useRef<{ row: boolean; cells: { left: number; width: number }[]; ledge: Ledge } | null>(null);
+  const activeRef = useRef(activeIndex);
+  const placeFromGeo = useCallback(() => {
+    const g = geo.current;
+    if (!g) return;
+    const l = g.ledge;
+    setLedge((p) => (p && p.x === l.x && p.y === l.y ? p : l));
+    const ai = activeRef.current;
+    const home = ai < 0 || !g.row || !g.cells[ai];
+    const x = home ? Math.round(l.x + LEDGE_W / 2 - SIZE / 2) : g.cells[ai].left + g.cells[ai].width / 2 - SIZE / 2;
+    const y = home ? l.y - KAI_ROOM : -CAP_LIFT;
+    setSpot((p) => {
+      if (p && p.x === x && p.y === y && p.home === home) return p;
+      // A resize moves him without a hop; only leaving or reaching the ledge does.
+      return { x, y, cell: home ? -1 : ai, home, hop: !!p && p.home !== home, first: !p, fromY: p?.y ?? y };
+    });
+  }, []);
+
   useLayoutEffect(() => {
     const el = grid.current;
     const box = root.current;
     if (!el || !box) return;
     const heading = box.closest("section")?.querySelector("h2") ?? null;
     let live = true;
-    const place = () => {
+    const measure = () => {
       if (!live) return;
       const cells = [...el.children] as HTMLElement[];
       const row = cells.length > 1 && cells[0].offsetTop === cells[1].offsetTop && cells[0].offsetTop === cells[cells.length - 1].offsetTop;
-      const l = heading ? findLedge(heading, box) : { x: box.offsetWidth - LEDGE_W, y: -40 };
-      setLedge((p) => (p && p.x === l.x && p.y === l.y ? p : l));
-      const home = activeIndex < 0 || !row || !cells[activeIndex];
-      const x = home ? Math.round(l.x + LEDGE_W / 2 - SIZE / 2) : cells[activeIndex].offsetLeft + cells[activeIndex].offsetWidth / 2 - SIZE / 2;
-      const y = home ? l.y - KAI_ROOM : -CAP_LIFT;
-      setSpot((p) => {
-        if (p && p.x === x && p.y === y && p.home === home) return p;
-        // A resize moves him without a hop; only leaving or reaching the ledge does.
-        return { x, y, cell: home ? -1 : activeIndex, home, hop: !!p && p.home !== home, first: !p, fromY: p?.y ?? y };
-      });
+      const ledge = heading ? findLedge(heading, box) : { x: box.offsetWidth - LEDGE_W, y: -40 };
+      geo.current = { row, cells: cells.map((c) => ({ left: c.offsetLeft, width: c.offsetWidth })), ledge };
+      placeFromGeo();
     };
-    place();
+    measure();
     // Funnel Display changes the heading's width when it loads.
-    document.fonts?.ready.then(place);
-    const ro = new ResizeObserver(place);
+    document.fonts?.ready.then(measure);
+    const ro = new ResizeObserver(measure);
     ro.observe(el);
     if (heading) ro.observe(heading);
     return () => {
       live = false;
       ro.disconnect();
     };
-  }, [activeIndex]);
+  }, [placeFromGeo]);
+
+  useLayoutEffect(() => {
+    activeRef.current = activeIndex;
+    placeFromGeo();
+  }, [activeIndex, placeFromGeo]);
 
   // How he gets there: a hop between the ledge and a card, a slide between
   // cards. Reduced motion: he simply appears in place.
@@ -153,7 +173,7 @@ export function ScenesWithKai({ className = "", gridClass, progress, children }:
           animate={animate}
           transition={transition}
         >
-          <Kai mood={moodOf(scene.id)} size={SIZE} />
+          <Kai mood={moodOf(sceneId)} size={SIZE} />
         </motion.div>
       )}
       <div ref={grid} className={gridClass}>

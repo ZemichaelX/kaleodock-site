@@ -1027,7 +1027,7 @@ export const Dock = memo(function Dock() {
   const quick = vp.w >= 640;
   const sys = 13 + (quick ? QS_LEN + GAP : 0) + 40 + GAP + (wide ? EDIT_WIDE : 40);
   // A side dock stays clear of the top nav's band, and centred. At the bottom it
-  // stays inside the site container (side padding clamp(20px, 2.2vw, 48px));
+  // stays inside the site container (side padding clamp(20px, 3.5vw, 80px));
   // on touch screens it keeps 12px a side, so the dock stays at least as wide
   // as the edit tray's phone minimum and the tray matches it.
   const space = vertical ? vp.h - 2 * SIDE_CLEAR : touch ? vp.w - 24 : vp.w - 2 * sitePad(vp.w);

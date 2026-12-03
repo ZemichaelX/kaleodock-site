@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useScene } from "@/lib/state";
+import { useSceneFlags } from "@/lib/state";
 
 /**
  * "Live wallpapers, coming soon": three slow loops made of painted CSS layers.
@@ -81,7 +81,7 @@ const LOOPS = [
 ];
 
 export function LiveRow() {
-  const { reduced } = useScene();
+  const { reduced } = useSceneFlags();
   const ref = useRef<HTMLDivElement>(null);
   const [onScreen, setOnScreen] = useState(false);
 

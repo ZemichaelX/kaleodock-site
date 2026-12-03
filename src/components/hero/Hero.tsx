@@ -8,7 +8,7 @@ import { engine } from "@/lib/glass/engine";
 import { frameFor, heroDockLift } from "@/lib/heroFrame";
 import { whenIdle } from "@/lib/idle";
 import { GLASS_STYLES, landscapeSvgUrl, wallpaperCss, type Scene } from "@/lib/scenes";
-import { useScene } from "@/lib/state";
+import { useScene, useSceneFlags } from "@/lib/state";
 import { useScenePick } from "@/lib/customWallpaper";
 import { HeroCustomWall } from "@/components/sections/wallpapers/HeroCustomWall";
 import { Dock } from "@/components/playground/Dock";
@@ -81,7 +81,7 @@ function useViewport(): [number, number] {
 }
 
 function GlassTray({ className = "", vertical = false, place }: { className?: string; vertical?: boolean; place?: CSSProperties }) {
-  const { style, setStyle } = useScene();
+  const { style, setStyle } = useSceneFlags();
   const ref = useRef<HTMLDivElement>(null);
   const pillId = useId();
   useGlass(ref, "desktop", { tint: 0.08, shadow: 0.18 });

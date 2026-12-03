@@ -7,7 +7,7 @@ import { BAR, DOCK_BOTTOM, useStageBox, wallSources } from "@/components/section
 import { ShowcaseStage } from "@/components/sections/showcase/ShowcaseStage";
 import { DemoCursor, offersPause, useDemo, useLazyMount, type DemoApi } from "@/lib/demo";
 import { SCENES, SCENE_BY_ID, wallpaperCss, type SceneId } from "@/lib/scenes";
-import { LiveContext, useScene } from "@/lib/state";
+import { LiveContext, useSceneFlags } from "@/lib/state";
 import type { Gallery } from "@/lib/wallpaperGallery";
 
 /** The loop the demo plays: your desktop, then four Scenes, then back. */
@@ -39,7 +39,7 @@ const HELLO_MS = 1500;
  * whenever the desk is off screen or the tab is hidden.
  */
 export function ShowcaseSection({ wallpapers = {}, gallery = {} }: { wallpapers?: Partial<Record<SceneId, string>>; gallery?: Gallery }) {
-  const { reduced } = useScene();
+  const { reduced } = useSceneFlags();
   const [frameRef, box] = useStageBox(560);
   const [scene, setScene] = useState<SceneId>("desktop");
   const [hello, setHello] = useState(false);

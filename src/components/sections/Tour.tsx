@@ -11,7 +11,7 @@ import { CHAPTER_SCRIPTS } from "@/components/sections/tour/scripts";
 import { DemoCursor, offersPause, useDemo, useLazyMount, type DemoApi } from "@/lib/demo";
 import { SCENES, SCENE_BY_ID, wallpaperCss, type SceneId } from "@/lib/scenes";
 import { SECTION_WALL } from "@/lib/sectionWalls";
-import { LiveContext, useScene } from "@/lib/state";
+import { LiveContext, useSceneFlags } from "@/lib/state";
 import type { Gallery } from "@/lib/wallpaperGallery";
 
 /** Set when public/demo/demo.mp4 exists; the video then replaces the simulation. */
@@ -29,7 +29,7 @@ export function TourSection({ wallpapers = {}, gallery = {} }: { wallpapers?: Pa
 }
 
 function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, string>>; gallery: Gallery }) {
-  const { reduced } = useScene();
+  const { reduced } = useSceneFlags();
   const [frameRef, box] = useStageBox(600);
   const [chapter, setChapter] = useState(0);
   const [progress, setProgress] = useState(0);
@@ -204,7 +204,7 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
 
 /** A real recording, when there is one: plays muted while on screen. */
 function VideoTour({ src }: { src: string }) {
-  const { reduced } = useScene();
+  const { reduced } = useSceneFlags();
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const v = ref.current;

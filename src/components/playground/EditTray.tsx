@@ -8,7 +8,7 @@ import { WIDGET_NAMES, WidgetTile } from "@/components/widgets/Widgets";
 import { MAX_WIDGETS_IN_DOCK, TRAY_APPS, TRAY_WIDGETS, applyDecoded, decodeSetup, dock, encodeSetup, getSetup, layoutOf, useSetup, type DockItem, type DockSize, type Edge } from "@/lib/dockSetup";
 import { beginDrag, edit, useEditing, zones } from "@/lib/editMode";
 import { ALL_SCENES, APP_LABELS, GLASS_STYLES, wallpaperCss } from "@/lib/scenes";
-import { useMedia, useScene } from "@/lib/state";
+import { useMedia, useScene, useSceneFlags } from "@/lib/state";
 import { DOCK_BOTTOM, TRAY_GAP, TRAY_SPRING } from "@/lib/trayHeight";
 import { applyDrop, itemName } from "./drop";
 
@@ -265,7 +265,7 @@ const PHONE_MIN = 340;
 export function EditTray({ side, sideInset }: { side: Edge | null; sideInset: number }) {
   // Only edit mode on or off: the tray does not re-render while something is dragged.
   const editing = useEditing();
-  const { reduced } = useScene();
+  const { reduced } = useSceneFlags();
   return (
     <AnimatePresence>
       {editing && <TrayPanel key="tray" reduced={reduced} side={side} sideInset={sideInset} />}

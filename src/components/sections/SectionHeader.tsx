@@ -19,7 +19,7 @@ export function SectionHeader({ title, sub, id, className = "" }: { title: React
  * Horizontal padding and vertical rhythm shared by every section.
  *
  * One container for the whole site (owner, round 9): side padding
- * clamp(20px, 2.2vw, 48px), content at most 1600px, centred. It is the
+ * clamp(20px, 3.5vw, 80px), content at most 1600px, centred. It is the
  * .site-wrap container from globals.css; "is-bleed" puts the same content box
  * on a full-width element (by padding, not max-width), so a section's own
  * background or wash still runs edge to edge. Every header and visual sits

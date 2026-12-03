@@ -8,7 +8,7 @@ import { SIZE_PX, WIDGET_NAMES, WidgetCard, WidgetTile } from "@/components/widg
 import { dock, layoutOf, snap, useSetup, type Overlay, type OverlaySize } from "@/lib/dockSetup";
 import { beginDrag, edit, pointer, useEdit, zones, type DragState } from "@/lib/editMode";
 import type { SceneId } from "@/lib/scenes";
-import { useScene } from "@/lib/state";
+import { useScene, useSceneFlags } from "@/lib/state";
 import { applyDrop, NEW_GRAB } from "./drop";
 
 const SIZES: OverlaySize[] = ["S", "M", "L"];
@@ -230,7 +230,7 @@ function Poof({ x, y, reduced }: { x: number; y: number; reduced: boolean }) {
 
 export function DragLayer() {
   const { drag, poofs, announce } = useEdit();
-  const { reduced } = useScene();
+  const { reduced } = useSceneFlags();
   return (
     <>
       {drag && <Ghost key={drag.target?.kind ?? "none"} drag={drag} />}

@@ -4240,10 +4240,10 @@ html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdoc
 }
 
 /* ---------- The site container (owner, round 9: one width for the whole site) ----------
-   Side padding clamp(20px, 2.2vw, 48px), content at most 1600px. Mirrored in
+   Side padding clamp(20px, 3.5vw, 80px), content at most 1600px. Mirrored in
    src/lib/siteContainer.ts for script-placed things. */
 :root {
-  --site-pad: clamp(20px, 2.2vw, 48px);
+  --site-pad: clamp(20px, 3.5vw, 80px);
   --site-max: 1600px;
 }
 @layer components {

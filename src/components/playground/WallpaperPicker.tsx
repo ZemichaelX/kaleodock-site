@@ -8,7 +8,7 @@ import { useGallery } from "@/components/sections/wallpapers/WallpaperProvider";
 import { pickWallpaper, resetWallpaper, useScenePick, warmWallpaper } from "@/lib/customWallpaper";
 import { heroDockLift } from "@/lib/heroFrame";
 import { SCENE_BY_ID, type SceneId } from "@/lib/scenes";
-import { useMedia, useScene } from "@/lib/state";
+import { useMedia, useScene, useSceneFlags } from "@/lib/state";
 import { GENERIC_CATEGORIES, visible, type Wallpaper, type WallpaperCategory } from "@/lib/wallpapers";
 
 /**
@@ -250,7 +250,7 @@ export function WallpaperPicker({
 function Grid({ id, items, cols, scene, current }: { id: string; items: Wallpaper[]; cols: number; scene: SceneId; current: string | null }) {
   const start = Math.max(0, items.findIndex((w) => w.id === current));
   const [focus, setFocus] = useState(start);
-  const { setScene } = useScene();
+  const { setScene } = useSceneFlags();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const move = (to: number) => {
     const i = Math.max(0, Math.min(items.length - 1, to));

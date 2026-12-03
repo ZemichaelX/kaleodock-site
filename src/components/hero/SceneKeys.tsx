@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { Fragment, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { SCENES, type SceneId } from "@/lib/scenes";
-import { useScene } from "@/lib/state";
+import { useSceneFlags, useActiveSceneId } from "@/lib/state";
 
 type Item = { id: SceneId; label: string; key: number; name: string };
 
@@ -20,11 +20,13 @@ const ITEMS: Item[] = [
  * digit works anywhere on the page (SceneProvider).
  */
 export function SceneKeys({ className = "", style }: { className?: string; style?: CSSProperties }) {
-  const { scene, setScene, demo, reduced } = useScene();
+  // The picked Scene, updated in the click itself: the pill moves in the same frame.
+  const { setScene, demo, reduced } = useSceneFlags();
+  const sceneId = useActiveSceneId();
   const row = useRef<HTMLDivElement>(null);
   const [peek, setPeek] = useState<SceneId | null>(null);
   const pillId = useId();
-  const shown = ITEMS.find((i) => i.id === (peek ?? scene.id)) ?? ITEMS[0];
+  const shown = ITEMS.find((i) => i.id === (peek ?? sceneId)) ?? ITEMS[0];
   // Not a WebGL pane: it sits over the strip the dock sits on, so it takes the
   // dock's own blur glass and tone tint (globals.css, "Round 9 fixes (hero)").
 
@@ -51,7 +53,7 @@ export function SceneKeys({ className = "", style }: { className?: string; style
         onPointerLeave={() => setPeek(null)}
       >
         {ITEMS.map((it, i) => {
-          const active = it.id === scene.id;
+          const active = it.id === sceneId;
           return (
             <Fragment key={it.id}>
               {i === 1 && <span className="hc-seg-rule mx-[3px] h-4 w-px shrink-0" aria-hidden />}

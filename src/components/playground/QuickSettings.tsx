@@ -7,7 +7,7 @@ import { Panel, volumeGlyph, volumePreset } from "@/components/sections/control/
 import { INITIAL, dimness, summary, warmth } from "@/components/sections/control/model";
 import { dispatchCC, useCCState } from "@/components/sections/control/store";
 import { useEditing } from "@/lib/editMode";
-import { useScene } from "@/lib/state";
+import { useSceneFlags } from "@/lib/state";
 
 /**
  * Quick settings in the hero dock (owner, round 9, B6): the Control Center
@@ -51,7 +51,7 @@ export function QuickSettingsOverlay() {
 
 export function QuickSettings({ vertical, edge, marginBottom, lift }: { vertical: boolean; edge: "bottom" | "left" | "right"; marginBottom: number; lift: number }) {
   const s = useQuickSettings();
-  const { style } = useScene();
+  const { style } = useSceneFlags();
   const editing = useEditing();
   const panelId = useId();
   const wrap = useRef<HTMLSpanElement>(null);

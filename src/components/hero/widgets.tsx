@@ -122,16 +122,20 @@ export function useMusic() {
   return { ...m, track: t, pos, progress: pos / t.length };
 }
 
-/** A made-up day, so "next event" is always believable. Shown as "Sample events". */
+/**
+ * A made-up day, so "next event" is always believable. Shown as "Sample events".
+ * Titles stay within 84px at 13px semibold, so they fit the 156px dock pill
+ * and the S widget without truncating.
+ */
 export const AGENDA = [
   { time: "09:00", end: "09:30", title: "Standup", place: "Video call" },
   { time: "09:30", end: "11:00", title: "Deep work", place: "Focus scene" },
   { time: "11:00", end: "12:00", title: "Design review", place: "Room 2.14" },
-  { time: "12:30", end: "13:30", title: "Lunch with Sami", place: "Tomoca" },
-  { time: "14:00", end: "14:30", title: "Reply to emails", place: "Inbox" },
+  { time: "12:30", end: "13:30", title: "Lunch with Jo", place: "Cafe Lumen" },
+  { time: "14:00", end: "14:30", title: "Emails", place: "Inbox" },
   { time: "15:00", end: "16:30", title: "Seminar", place: "Room 1.02" },
-  { time: "17:00", end: "18:00", title: "Gym", place: "Bole" },
-  { time: "19:30", end: "20:30", title: "Dinner with Ana", place: "Home" },
+  { time: "17:00", end: "18:00", title: "Gym", place: "Downtown" },
+  { time: "19:30", end: "20:30", title: "Dinner out", place: "Home" },
 ];
 
 export function minutesOf(time: string) {
@@ -176,9 +180,9 @@ export const WIDGET_WIDTH: Record<WidgetId, number> = {
 };
 
 /* One type scale for the 44px dock row: a value in Funnel Display at 17px, a title at 13px, a label at 11px; 12px side padding. */
-const lbl = "block truncate text-[11px] leading-[14px] font-medium text-[var(--ink-2)]";
+const lbl = "block whitespace-nowrap text-[11px] leading-[14px] font-medium text-[var(--ink-2)]";
 const val = "font-display font-medium text-[var(--ink)] tabular-nums tracking-[-0.01em]";
-const ttl = "block truncate text-[13px] leading-[16px] font-semibold text-[var(--ink)]";
+const ttl = "block whitespace-nowrap text-[13px] leading-[16px] font-semibold text-[var(--ink)]";
 const row = "flex h-full w-full min-w-0 items-center gap-2 px-3 text-left";
 
 function DockPomodoro() {

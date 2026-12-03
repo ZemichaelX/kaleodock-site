@@ -94,7 +94,7 @@ function Stage({ w, size }: { w: CatalogWidget; size: WSize }) {
         </div>
       ) : (
         <div className={`wstage-item wcard wcard-${shape} is-static ${w.launch ? "" : "is-soon"}`} style={{ ...tintStyle(w), "--fit": fit } as CSSProperties}>
-          <PreviewFace w={w} shape={shape} />
+          <PreviewFace w={w} shape={shape} live />
         </div>
       )}
     </div>

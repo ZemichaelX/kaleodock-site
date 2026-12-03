@@ -205,13 +205,13 @@ export function Tool({ id, z }: { id: ToolId; z: Z }): ReactNode {
               <span className={`${T.title} ${T.ink} truncate`}>Awake</span>
               <span className={`${T.label} ${T.ink2} truncate`}>until 18:00</span>
             </span>
-            <Toggle on />
+            <Toggle on label="Keep awake" />
           </span>
         );
       const head = (
         <span className="flex w-full items-center justify-between gap-3">
           <Val v="Staying awake" s="until 18:00, then back to normal" z="m" />
-          <Toggle on big />
+          <Toggle on big label="Keep awake" />
         </span>
       );
       if (z === "m") return head;
@@ -238,7 +238,7 @@ export function Tool({ id, z }: { id: ToolId; z: Z }): ReactNode {
               ).map(([k, on]) => (
                 <span key={k} className={`flex h-10 items-center justify-between gap-3 ${T.row}`}>
                   <span className={T.ink}>{k}</span>
-                  <Toggle on={on} />
+                  <Toggle on={on} label={k} />
                 </span>
               ))}
             </span>

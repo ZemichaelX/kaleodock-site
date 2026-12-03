@@ -10,7 +10,8 @@
  * - L, about 316 x 226 inside: the reading at 48px, a chart or list, details.
  */
 
-import type { ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
+import { Switch, SwitchMark } from "@/components/motion";
 import { BrandLogo } from "@/components/sections/catalog/BrandLogo";
 import { T } from "@/components/widgets/ui";
 import type { Brand } from "@/lib/widgetCatalog";
@@ -90,16 +91,18 @@ export function Ring({ p, v, d, sub, tone = "var(--accent)" }: { p: number; v: R
   );
 }
 
-/** A switch, drawn (previews have no controls). */
-export function Toggle({ on, big }: { on: boolean; big?: boolean }) {
-  return (
-    <span className={`relative block shrink-0 rounded-full ${big ? "h-6 w-10" : "h-5 w-8"}`} style={{ background: on ? "var(--accent)" : "rgb(var(--ink-rgb) / 0.2)" }}>
-      <span
-        className={`absolute top-[3px] block rounded-full bg-[#F6F3EC] shadow-[0_1px_2px_rgb(0_0_0/0.2)] ${big ? "h-[18px] w-[18px]" : "h-[14px] w-[14px]"}`}
-        style={{ left: on ? (big ? 19 : 15) : 3 }}
-      />
-    </span>
-  );
+/**
+ * Previews are drawings, except in the large view of the home page's panel and
+ * the /widgets drawer, where their switches really switch (PreviewLive).
+ */
+export const PreviewLive = createContext(false);
+
+/** A preview's switch: the shared motion switch, drawn, or working in a live preview. */
+export function Toggle({ on, big, label = "Switch" }: { on: boolean; big?: boolean; label?: string }) {
+  const live = useContext(PreviewLive);
+  const [state, setState] = useState(on);
+  if (!live) return <SwitchMark on={on} size={big ? "md" : "sm"} />;
+  return <Switch checked={state} onChange={setState} label={label} size={big ? "md" : "sm"} stop />;
 }
 
 /** A sparkline that fills its box. */

@@ -103,9 +103,17 @@ export function LiveRow() {
         </h3>
         <p className="mt-2 text-[14.5px] leading-[22px] text-[var(--page-ink-2)]">Slow, quiet motion behind your windows. A first look:</p>
       </div>
-      <div ref={ref} className="wp-live grid grid-cols-1 gap-4 sm:grid-cols-3 lg:col-span-3" data-run={onScreen && !reduced ? "" : undefined} data-still={reduced ? "" : undefined}>
+      {/* Phones: a swipe row with snap, the next loop peeking in. sm and up: three columns. */}
+      <div
+        ref={ref}
+        role="group"
+        aria-label="Live wallpapers"
+        className="wp-live wp-live-row -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:snap-none sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:col-span-3"
+        data-run={onScreen && !reduced ? "" : undefined}
+        data-still={reduced ? "" : undefined}
+      >
         {LOOPS.map((l) => (
-          <figure key={l.id} className="min-w-0">
+          <figure key={l.id} className="w-[78%] min-w-0 shrink-0 snap-start sm:w-auto sm:shrink">
             <div className="relative aspect-[16/10] overflow-hidden rounded-[16px]" aria-hidden>
               {l.el}
             </div>

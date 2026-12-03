@@ -64,7 +64,7 @@
  * stem. `appear` animates them on mount (use it inside IconSwap).
  *   <WifiGlyph on={online} variant="regular" />
  */
-export { Switch } from "./Switch";
+export { Switch, SwitchMark } from "./Switch";
 export { PillGroup, SlidingPill, type PillOption } from "./SlidingPill";
 export { RollingNumber } from "./RollingNumber";
 export { PlayPause } from "./PlayPause";

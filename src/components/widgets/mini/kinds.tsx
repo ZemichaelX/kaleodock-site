@@ -195,7 +195,7 @@ export function ToggleKind({ v, on, s, opts, z }: { v: string; on: boolean; s?: 
   if (z === "s")
     return (
       <span className="flex w-full min-w-0 flex-col items-start gap-2">
-        <Toggle on={on} />
+        <Toggle on={on} label={v} />
         <span className="flex min-w-0 flex-col">
           <span className={`${T.title} ${T.ink}`}>{v}</span>
           <span className={`${T.label} ${T.ink2}`}>{state}</span>
@@ -205,7 +205,7 @@ export function ToggleKind({ v, on, s, opts, z }: { v: string; on: boolean; s?: 
   const head = (
     <span className="flex w-full min-w-0 items-center justify-between gap-3">
       <Val v={v} s={state} z="m" />
-      <Toggle on={on} big />
+      <Toggle on={on} big label={v} />
     </span>
   );
   if (z === "m") return head;
@@ -218,7 +218,7 @@ export function ToggleKind({ v, on, s, opts, z }: { v: string; on: boolean; s?: 
             {opts.slice(0, 3).map(([k, x]) => (
               <span key={k} className={`flex h-10 min-w-0 items-center justify-between gap-3 ${T.row}`}>
                 <span className={`${T.ink} truncate`}>{k}</span>
-                {typeof x === "boolean" ? <Toggle on={x} /> : <span className={`${T.ink2} ${T.num} shrink-0`}>{x}</span>}
+                {typeof x === "boolean" ? <Toggle on={x} label={k} /> : <span className={`${T.ink2} ${T.num} shrink-0`}>{x}</span>}
               </span>
             ))}
           </span>

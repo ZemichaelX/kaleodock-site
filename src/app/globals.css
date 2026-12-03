@@ -4142,3 +4142,102 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .kdock-glas
 html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdock .widget-chip {
   background: rgb(var(--wt-tint) / 0.24);
 }
+
+/* ---------- Round 9 fixes: the switch inside Control Center tiles and previews ---------- */
+@layer components {
+  .mo-switch.is-mark {
+    cursor: inherit;
+  }
+  /* Pressing or hovering the tile moves the knob the way the switch itself would. */
+  .cc-tile:hover .cc-switch .mo-switch-dot {
+    transform: scale(1.17);
+  }
+  .cc-tile:active .cc-switch .mo-switch-dot {
+    transform: scaleX(1.3);
+  }
+  /* On a lit tile the switch inverts: an accent-ink track with an accent knob. */
+  .cc-switch {
+    box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.5);
+    transition: box-shadow 0.2s ease var(--cc-delay, 0ms);
+  }
+  .cc-switch[data-on] {
+    box-shadow: inset 0 0 0 1px transparent;
+  }
+  .cc-switch .mo-switch-on {
+    background: var(--accent-ink);
+  }
+  .cc-switch .mo-switch-dot::after {
+    background: var(--accent);
+  }
+  /* The tile's stagger (Airplane mode: Wi-Fi, then Bluetooth) holds for its switch too. */
+  .cc-switch .mo-switch-on,
+  .cc-switch .mo-switch-knob,
+  .cc-switch .mo-switch-dot::before,
+  .cc-switch .mo-switch-dot::after {
+    transition-delay: var(--cc-delay, 0ms);
+  }
+  [data-reduced] .cc-switch,
+  [data-reduced] .cc-switch * {
+    transition: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cc-switch,
+    .cc-switch .mo-switch-on,
+    .cc-switch .mo-switch-knob,
+    .cc-switch .mo-switch-dot::before,
+    .cc-switch .mo-switch-dot::after {
+      transition: none;
+    }
+  }
+}
+
+/* ---------- Round 9 fixes: no dock icon under a scroll arrow ----------
+   Mouse and trackpad: while an arrow shows, the app strip's visible area is inset
+   by the arrow's width on that side (clip-path, so nothing shifts), and icons snap
+   to the inset edge. Touch screens: no arrows, the soft edges only; a swipe is the control. */
+@layer components {
+  @media (hover: hover) and (pointer: fine) {
+    .dock-scroller.is-scroll {
+      --dock-arrow-a: 0px;
+      --dock-arrow-b: 0px;
+      clip-path: inset(-80px var(--dock-arrow-b) -80px var(--dock-arrow-a));
+    }
+    .dock-scroller.is-scroll.is-vertical {
+      clip-path: inset(var(--dock-arrow-a) -80px var(--dock-arrow-b) -80px);
+    }
+    .dock-apps.more-before .dock-scroller.is-scroll {
+      --dock-arrow-a: 22px;
+      --dock-fade-a: 40px;
+      scroll-padding-inline-start: 22px;
+    }
+    .dock-apps.more-after .dock-scroller.is-scroll {
+      --dock-arrow-b: 22px;
+      --dock-fade-b: 40px;
+      scroll-padding-inline-end: 22px;
+    }
+    .dock-apps.is-vertical.more-before .dock-scroller.is-scroll {
+      scroll-padding-inline-start: 0;
+      scroll-padding-block-start: 22px;
+    }
+    .dock-apps.is-vertical.more-after .dock-scroller.is-scroll {
+      scroll-padding-inline-end: 0;
+      scroll-padding-block-end: 22px;
+    }
+  }
+  @media (hover: none), (pointer: coarse) {
+    .dock-chev {
+      display: none;
+    }
+  }
+}
+
+/* Round 9 fixes: the live wallpaper row is a swipe row on phones; no scrollbar. */
+@layer components {
+  .wp-live-row {
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .wp-live-row::-webkit-scrollbar {
+    display: none;
+  }
+}

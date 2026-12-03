@@ -1,5 +1,6 @@
 "use client";
 
+import { PreviewLive } from "@/components/widgets/mini/parts";
 import { memo, type CSSProperties } from "react";
 import { MiniBody, MiniIcon } from "@/components/sections/CatalogMini";
 import type { CatalogWidget, WidgetShape } from "@/lib/widgetCatalog";
@@ -23,7 +24,7 @@ export function tintStyle(w: CatalogWidget): CSSProperties | undefined {
 export const SOON_CHIP = "wcard-soon shrink-0 rounded-[6px] px-1.5 py-0.5 text-[10px] font-semibold leading-[12px]";
 
 /** A preview's face: title row and the widget's body at a shape. No interaction of its own. */
-export function PreviewFace({ w, shape = w.shape, tag = true }: { w: CatalogWidget; shape?: WidgetShape; tag?: boolean }) {
+export function PreviewFace({ w, shape = w.shape, tag = true, live = false }: { w: CatalogWidget; shape?: WidgetShape; tag?: boolean; live?: boolean }) {
   return (
     <span className="wcard-face">
       <span className="wcard-head">
@@ -31,8 +32,11 @@ export function PreviewFace({ w, shape = w.shape, tag = true }: { w: CatalogWidg
         <span className="wcard-name">{shape === "s" && w.short ? w.short : w.name}</span>
         {!w.launch && tag && shape !== "s" && <span className={`${SOON_CHIP} ml-auto`}>Coming soon</span>}
       </span>
-      <span className={`wcard-body ${shape === "w" ? "items-stretch" : "items-center"}`} aria-hidden>
-        <MiniBody name={w.name} z={shape} />
+      <span className={`wcard-body ${shape === "w" ? "items-stretch" : "items-center"}`} aria-hidden={live ? undefined : true}>
+        {/* In the panel's large view the preview's switches really switch. */}
+        <PreviewLive.Provider value={live}>
+          <MiniBody name={w.name} z={shape} />
+        </PreviewLive.Provider>
       </span>
       {!w.launch && tag && shape === "s" && <span className={`${SOON_CHIP} wcard-soon-foot`}>Coming soon</span>}
     </span>

@@ -50,3 +50,18 @@ export function Switch({
     </button>
   );
 }
+
+/**
+ * The same switch, drawn: for a control that is already a button (a Control
+ * Center tile) or a preview. It animates the same way when `on` changes.
+ */
+export function SwitchMark({ on, size = "sm", className = "" }: { on: boolean; size?: "sm" | "md"; className?: string }) {
+  return (
+    <span className={`mo-switch is-mark is-${size} ${className}`} data-on={on ? "" : undefined} aria-hidden>
+      <span className="mo-switch-on" />
+      <span className="mo-switch-knob">
+        <span className="mo-switch-dot" />
+      </span>
+    </span>
+  );
+}

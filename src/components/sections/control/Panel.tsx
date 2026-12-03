@@ -28,7 +28,7 @@ import {
   WifiOff20Regular,
 } from "@fluentui/react-icons";
 import { useState, type ComponentType, type CSSProperties, type Dispatch, type ReactNode, type Ref } from "react";
-import { BatterySaverGlyph, IconSwap, PillGroup, Pulse, RollingNumber, StateGlyph, ValueBubble, WifiGlyph, useValueBubble, type Preset } from "@/components/motion";
+import { BatterySaverGlyph, IconSwap, SwitchMark, PillGroup, Pulse, RollingNumber, StateGlyph, ValueBubble, WifiGlyph, useValueBubble, type Preset } from "@/components/motion";
 import { GLYPH, IconButton, T, useAAAccent } from "@/components/widgets/ui";
 import { BATTERY, MIN_BRIGHTNESS, batteryLeft, type CCAction, type CCState, type Output, type ToggleKey } from "./model";
 
@@ -141,14 +141,19 @@ function Tile({
         </span>
         <span className="cc-face-glyph absolute inset-0 grid place-items-center">{ON_GLYPH[t.key](on, delay / 1000)}</span>
       </span>
-      <span className="grid min-w-0 flex-1" aria-hidden>
-        <span className="cc-face is-off min-w-0 [grid-area:1/1]">
-          <span className={`block truncate ${T.label} font-semibold`}>{t.label}</span>
-          <span className={`cc-note block truncate ${T.cap}`}>Off</span>
+      <span className="flex min-w-0 flex-1 flex-col gap-[3px]" aria-hidden>
+        <span className="grid min-w-0">
+          <span className={`cc-face is-off block min-w-0 truncate [grid-area:1/1] ${T.label} font-semibold`}>{t.label}</span>
+          <span className={`cc-face is-on block min-w-0 truncate [grid-area:1/1] ${T.label} font-semibold`}>{t.label}</span>
         </span>
-        <span className="cc-face is-on min-w-0 [grid-area:1/1]">
-          <span className={`block truncate ${T.label} font-semibold`}>{t.label}</span>
-          <span className={`cc-note block truncate ${T.cap}`}>{t.sub ?? "On"}</span>
+        {/* One switch per tile, so its knob slides (with the tile's own delay: Airplane
+            mode turns Wi-Fi, then Bluetooth, off in sequence) instead of crossfading. */}
+        <span className="flex min-w-0 items-center gap-1.5">
+          <SwitchMark on={on} className="cc-switch" />
+          <span className="grid min-w-0">
+            <span className={`cc-face is-off cc-note block min-w-0 truncate [grid-area:1/1] ${T.cap}`}>Off</span>
+            <span className={`cc-face is-on cc-note block min-w-0 truncate [grid-area:1/1] ${T.cap}`}>{t.sub ?? "On"}</span>
+          </span>
         </span>
       </span>
     </button>

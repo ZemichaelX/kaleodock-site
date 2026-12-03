@@ -12,6 +12,7 @@ import { Hero } from "@/components/hero/Hero";
 import { ScenesStatic } from "@/components/sections/ScenePicker";
 import { BeforeAfter } from "@/components/sections/BeforeAfter";
 import { IslandSection } from "@/components/sections/IslandSection";
+import { ControlCenter } from "@/components/sections/ControlCenter";
 import { ShowcaseSection } from "@/components/sections/Showcase";
 import { LightSection, SetupSection, StylesSection } from "@/components/sections/MoreSections";
 import { FaqSection, PricingSection } from "@/components/sections/Sections";
@@ -84,6 +85,7 @@ function Shell({ wallpapers }: { wallpapers: Partial<Record<SceneId, string>> })
         <Hero onScrolled={setScrolled} />
         {(reduced || narrow) && <ScenesStatic />}
         <IslandSection />
+        <ControlCenter />
         <ShowcaseSection wallpapers={wallpapers} />
         <BeforeAfter />
         <TourSection />

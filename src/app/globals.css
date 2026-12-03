@@ -1866,3 +1866,164 @@ html.lenis {
     color: #fbf8f2;
   }
 }
+
+/* ---------- Control Center: a desktop with quick settings that rise from the dock ----------
+   (ControlCenter.tsx and sections/control/; added 2026-12-03) */
+@layer components {
+  /* The panel: centred over the dock on phones, right-aligned with the status glyphs from sm up. */
+  .cc-panel {
+    --ccw: min(320px, calc(100vw - 56px));
+    left: 50%;
+    width: var(--ccw);
+    margin-left: calc(var(--ccw) / -2);
+    transform-origin: 50% 100%;
+  }
+  @media (min-width: 640px) {
+    .cc-panel {
+      --ccw: 344px;
+      left: auto;
+      right: 0;
+      margin-left: 0;
+      transform-origin: calc(100% - 48px) 100%;
+    }
+  }
+
+  /* Tiles: the off face is a soft chip; the accent face fades and settles in on top. */
+  .cc-face {
+    background: var(--chip);
+    color: var(--ink);
+  }
+  .cc-face .cc-tile-sub {
+    color: var(--ink-2);
+  }
+  .cc-tile:hover .cc-face:not(.cc-face-on) {
+    background: rgb(var(--ink-rgb) / 0.13);
+  }
+  .cc-face.cc-face-on {
+    background: var(--accent);
+    color: var(--accent-ink);
+    opacity: 0;
+    transform: scale(0.94);
+    transition:
+      opacity 0.16s ease,
+      transform 0.24s cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+  .cc-face-on .cc-tile-sub {
+    color: color-mix(in srgb, var(--accent-ink) 74%, transparent);
+  }
+  .cc-face-on[data-on] {
+    opacity: 1;
+    transform: none;
+  }
+  .cc-tile:focus-visible,
+  .cc-status:focus-visible {
+    border-radius: 12px;
+  }
+
+  .cc-icon-btn {
+    color: var(--ink);
+  }
+  .cc-icon-btn:hover {
+    background: var(--chip);
+  }
+  .cc-icon-btn[aria-pressed="true"] {
+    background: rgb(var(--ink-rgb) / 0.14);
+  }
+
+  /* The status glyphs in the dock: a soft chip under the cursor, and while the panel is open. */
+  .cc-status-bg {
+    background: rgb(var(--ink-rgb) / 0.1);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  .cc-status:hover .cc-status-bg,
+  .cc-status[data-open] .cc-status-bg {
+    opacity: 1;
+  }
+
+  /* Sliders: a native range with only its thumb drawn; the fill is a scaled bar behind it. */
+  .cc-range {
+    -webkit-appearance: none;
+    appearance: none;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .cc-range:focus-visible {
+    outline: none;
+  }
+  .cc-range::-webkit-slider-runnable-track {
+    height: 100%;
+    background: transparent;
+  }
+  .cc-range::-moz-range-track {
+    height: 100%;
+    background: transparent;
+  }
+  .cc-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    margin-top: 8px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--accent) 0 3.5px, #f6f3ec 4px);
+    box-shadow:
+      0 1px 3px rgb(0 0 0 / 0.3),
+      0 0 0 1px rgb(0 0 0 / 0.06);
+    transition: transform 0.12s ease;
+  }
+  .cc-range::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--accent) 0 3.5px, #f6f3ec 4px);
+    box-shadow:
+      0 1px 3px rgb(0 0 0 / 0.3),
+      0 0 0 1px rgb(0 0 0 / 0.06);
+    transition: transform 0.12s ease;
+  }
+  .cc-range:active::-webkit-slider-thumb {
+    transform: scale(1.15);
+  }
+  .cc-range:active::-moz-range-thumb {
+    transform: scale(1.15);
+  }
+  .cc-range:focus-visible::-webkit-slider-thumb {
+    box-shadow:
+      0 0 0 2px #f6f3ec,
+      0 0 0 4px var(--accent);
+  }
+  .cc-range:focus-visible::-moz-range-thumb {
+    box-shadow:
+      0 0 0 2px #f6f3ec,
+      0 0 0 4px var(--accent);
+  }
+
+  /* Night light and brightness: overlays that only change opacity. */
+  .cc-overlay {
+    transition: opacity 0.14s linear;
+  }
+
+  [data-reduced] .cc-face-on,
+  [data-reduced] .cc-status-bg,
+  [data-reduced] .cc-overlay {
+    transition: none;
+  }
+  [data-reduced] .cc-range::-webkit-slider-thumb {
+    transition: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cc-face-on,
+    .cc-status-bg,
+    .cc-overlay {
+      transition: none;
+    }
+    .cc-range::-webkit-slider-thumb {
+      transition: none;
+    }
+    .cc-range::-moz-range-thumb {
+      transition: none;
+    }
+  }
+}

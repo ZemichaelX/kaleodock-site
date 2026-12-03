@@ -320,7 +320,7 @@ export function Island({
             Windows finally feels like yours.
           </h1>
           <p className="mt-3 max-w-[34em] text-[15px] leading-[22px] text-[var(--ink-2)] md:mt-2 md:text-[16px] md:leading-[24px] min-[100rem]:mt-4 min-[100rem]:text-[17px] min-[100rem]:leading-[26px]">
-            Kaleo Dock swaps the taskbar for a dock, a live Island and {SCENE_COUNT_WORD} Scenes. One key changes the whole desk.
+            Kaleo Dock swaps the taskbar for a dock, a live Island and {SCENE_COUNT_WORD} Scenes. Quick settings, a timer, notes and clipboard history sit one click away.
           </p>
 
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 md:mt-3.5 min-[100rem]:mt-6">

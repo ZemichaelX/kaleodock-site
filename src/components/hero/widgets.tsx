@@ -1,11 +1,12 @@
 "use client";
 
-import { Pause16Filled, Play16Filled } from "@fluentui/react-icons";
+import { Play16Filled } from "@fluentui/react-icons";
+import { PlayPause, RollingNumber } from "@/components/motion";
 import { useEffect } from "react";
 import { WeatherGlyph } from "@/components/widgets/WeatherGlyph";
 import { fps, series, sparkPath } from "@/lib/live";
 import type { SceneId, WidgetId } from "@/lib/scenes";
-import { useMinuteLive, useNow, useNowMs, useTick } from "@/lib/state";
+import { useMinuteLive, useNow, useNowMs, useReducedMotion, useTick } from "@/lib/state";
 import { CITY, describe, temp, useTempUnit, useWeather } from "@/lib/weather";
 import {
   POMODORO_LENGTH,
@@ -24,9 +25,24 @@ import {
 
 /* ---------- Shared pieces ---------- */
 
-export function Ring({ progress, size = 44, stroke = 4, track = "var(--ink-4)" }: { progress: number; size?: number; stroke?: number; track?: string }) {
+export function Ring({
+  progress,
+  size = 44,
+  stroke = 4,
+  track = "var(--ink-4)",
+  smooth = true,
+}: {
+  progress: number;
+  size?: number;
+  stroke?: number;
+  track?: string;
+  /** Ease the sweep between ticks. Off in the dock: a 25 minute ring moves a fraction of a pixel a second, and the transition would repaint it every frame. */
+  smooth?: boolean;
+}) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
+  // The sweep eases between ticks; under reduced motion it steps.
+  const reduced = useReducedMotion() || !smooth;
   return (
     <svg width={size} height={size} className="-rotate-90 shrink-0" aria-hidden>
       <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={track} strokeWidth={stroke} />
@@ -40,7 +56,7 @@ export function Ring({ progress, size = 44, stroke = 4, track = "var(--ink-4)" }
         strokeLinecap="round"
         strokeDasharray={c}
         strokeDashoffset={c * (1 - progress)}
-        style={{ transition: "stroke-dashoffset 1s linear" }}
+        style={{ transition: reduced ? "none" : "stroke-dashoffset 1s linear" }}
       />
     </svg>
   );
@@ -122,16 +138,20 @@ export function useMusic() {
   return { ...m, track: t, pos, progress: pos / t.length };
 }
 
-/** A made-up day, so "next event" is always believable. Shown as "Sample events". */
+/**
+ * A made-up day, so "next event" is always believable. Shown as "Sample events".
+ * Titles stay within 84px at 13px semibold, so they fit the 156px dock pill
+ * and the S widget without truncating.
+ */
 export const AGENDA = [
   { time: "09:00", end: "09:30", title: "Standup", place: "Video call" },
   { time: "09:30", end: "11:00", title: "Deep work", place: "Focus scene" },
   { time: "11:00", end: "12:00", title: "Design review", place: "Room 2.14" },
-  { time: "12:30", end: "13:30", title: "Lunch with Sami", place: "Tomoca" },
-  { time: "14:00", end: "14:30", title: "Reply to emails", place: "Inbox" },
+  { time: "12:30", end: "13:30", title: "Lunch with Jo", place: "Cafe Lumen" },
+  { time: "14:00", end: "14:30", title: "Emails", place: "Inbox" },
   { time: "15:00", end: "16:30", title: "Seminar", place: "Room 1.02" },
-  { time: "17:00", end: "18:00", title: "Gym", place: "Bole" },
-  { time: "19:30", end: "20:30", title: "Dinner with Ana", place: "Home" },
+  { time: "17:00", end: "18:00", title: "Gym", place: "Downtown" },
+  { time: "19:30", end: "20:30", title: "Dinner out", place: "Home" },
 ];
 
 export function minutesOf(time: string) {
@@ -176,9 +196,9 @@ export const WIDGET_WIDTH: Record<WidgetId, number> = {
 };
 
 /* One type scale for the 44px dock row: a value in Funnel Display at 17px, a title at 13px, a label at 11px; 12px side padding. */
-const lbl = "block truncate text-[11px] leading-[14px] font-medium text-[var(--ink-2)]";
+const lbl = "block whitespace-nowrap text-[11px] leading-[14px] font-medium text-[var(--ink-2)]";
 const val = "font-display font-medium text-[var(--ink)] tabular-nums tracking-[-0.01em]";
-const ttl = "block truncate text-[13px] leading-[16px] font-semibold text-[var(--ink)]";
+const ttl = "block whitespace-nowrap text-[13px] leading-[16px] font-semibold text-[var(--ink)]";
 const row = "flex h-full w-full min-w-0 items-center gap-2 px-3 text-left";
 
 function DockPomodoro() {
@@ -186,11 +206,15 @@ function DockPomodoro() {
   return (
     <button type="button" onClick={pomodoro.toggle} aria-label={p.running ? "Pause focus timer" : "Start focus timer"} className={row}>
       <span className="relative grid shrink-0 place-items-center">
-        <Ring progress={p.progress} size={30} stroke={3} />
-        <span className="absolute text-[var(--ink)]">{p.running ? <Pause16Filled style={{ width: 12, height: 12 }} /> : <Play16Filled style={{ width: 12, height: 12 }} />}</span>
+        <Ring progress={p.progress} size={30} stroke={3} smooth={false} />
+        <span className="absolute grid place-items-center text-[var(--ink)]">
+          <PlayPause playing={p.running} size={12} />
+        </span>
       </span>
       <span className="min-w-0">
-        <span className={`${val} block text-[17px] leading-[20px]`}>{p.label}</span>
+        <span className={`${val} block text-[17px] leading-[20px]`}>
+          <RollingNumber value={p.label} dir="down" />
+        </span>
         <span className={lbl}>{p.running ? "Focus" : "Paused"}</span>
       </span>
     </button>
@@ -223,7 +247,7 @@ function DockWeather() {
       <div className="min-w-0">
         {/* Until the first reading arrives: a shimmering bar the size of the temperature, never a bare degree sign. */}
         <span className={`${val} block text-[17px] leading-[20px]`}>
-          {w ? `${temp(w.temp, u)}°` : <span className="skeleton my-[2px] block h-4 w-9 rounded-[6px]" aria-label="Loading weather" />}
+          {w ? <RollingNumber value={`${temp(w.temp, u)}°`} /> : <span className="skeleton my-[2px] block h-4 w-9 rounded-[6px]" aria-label="Loading weather" />}
         </span>
         <span className={lbl}>{CITY.name}</span>
       </div>
@@ -241,7 +265,9 @@ function DockSystem({ scene }: { scene: SceneId }) {
     <div className={`${row} gap-2.5`}>
       <div className="w-9 shrink-0">
         <span className={lbl}>{gpu ? "GPU" : "CPU"}</span>
-        <span className={`${val} block text-[17px] leading-[20px]`}>{value}</span>
+        <span className={`${val} block text-[17px] leading-[20px]`}>
+          <RollingNumber value={value} />
+        </span>
       </div>
       <svg width="52" height="22" viewBox="0 -1 52 22" className="min-w-0 shrink overflow-visible" aria-hidden>
         <path d={`${path} L52 20 L0 20 Z`} fill="var(--accent)" fillOpacity="0.16" />
@@ -280,9 +306,9 @@ function DockClock() {
       <div className={`${val} text-[20px] leading-[22px] tracking-[-0.02em]`}>
         {now ? (
           <>
-            {String(now.getHours()).padStart(2, "0")}
+            <RollingNumber value={String(now.getHours()).padStart(2, "0")} dir="up" />
             <span className="clock-colon">:</span>
-            {String(now.getMinutes()).padStart(2, "0")}
+            <RollingNumber value={String(now.getMinutes()).padStart(2, "0")} dir="up" />
           </>
         ) : (
           <span className="skeleton my-[2px] block h-[18px] w-[52px] rounded-[6px]" aria-label="Loading time" />

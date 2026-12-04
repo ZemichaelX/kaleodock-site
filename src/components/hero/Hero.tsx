@@ -2,45 +2,56 @@
 
 import { Drop16Regular } from "@fluentui/react-icons";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
-import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { GlassCanvas, useGlass } from "@/components/glass";
 import { engine } from "@/lib/glass/engine";
-import { heroDockLift } from "@/lib/heroFrame";
+import { frameFor, heroDockLift } from "@/lib/heroFrame";
 import { whenIdle } from "@/lib/idle";
 import { GLASS_STYLES, landscapeSvgUrl, wallpaperCss, type Scene } from "@/lib/scenes";
-import { useScene } from "@/lib/state";
+import { useScene, useSceneFlags } from "@/lib/state";
 import { useScenePick } from "@/lib/customWallpaper";
 import { HeroCustomWall } from "@/components/sections/wallpapers/HeroCustomWall";
+import { Dock } from "@/components/playground/Dock";
 import { DesktopWidgets } from "@/components/playground/Layers";
 import { DOCK_SIZES, useSetup } from "@/lib/dockSetup";
-import { useEditing, zones } from "@/lib/editMode";
+import { DOCK_BOTTOM } from "@/lib/trayHeight";
+import { zones, useEditingLate } from "@/lib/editMode";
 import { scrollToY } from "@/lib/smoothScroll";
 import { AccentWash, SceneCaps, sceneIntro } from "@/components/sections/ScenePicker";
 import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
-import { Island } from "./Island";
+import { siteLeft, sitePad } from "@/lib/siteContainer";
+import { Island, PILL_H } from "./Island";
+import { HeroCard } from "./card/HeroCard";
+import { SceneKeys } from "./SceneKeys";
 import { DesktopIcons } from "./desktopApps";
 
 /**
  * The scroll stage (from md up, without reduced motion): the desktop is pinned
- * for PIN svh of scrolling while it settles into a framed card at FRAME_SCALE,
- * its corners easing in; then it scrolls away and the Scenes intro follows.
- * The site dock rises with the frame's bottom edge so it stays inside it
- * (heroDockLift), and the gutters around the frame glow with a pre-blurred copy
- * of the wallpaper (HeroGlow). Only transform and opacity change while scrolling.
+ * for PIN svh of scrolling while it settles into a framed card, its corners
+ * easing in; then it scrolls away and the Scenes intro follows. The framed card
+ * sits below the top nav with a clear gap: frameFor() picks the scale and a low
+ * transform origin from the viewport height. The dock lives inside the desktop,
+ * so it scales and scrolls with the frame and never leaves it. The gutters
+ * around the frame glow with a pre-blurred copy of the wallpaper (HeroGlow).
+ * Only transform and opacity change while scrolling.
  */
 const PIN = 50;
-const FRAME_SCALE = 0.94;
 /** The share of the pin the shrink takes; the rest holds the framed card. */
 const SHRINK_END = 0.6;
 const FRAME_RADIUS = 16;
-/** Scrolling past the pin, the dock settles back to the page's bottom edge over this many px. */
-const DOCK_HANDOFF = 160;
 
-/** The top nav's container (TopNav: max-w-[1240px], px max(16px, 2vw) from md up). */
-const NAV_MAX = 1240;
-const navLeftAt = (vw: number) => Math.max(16, vw * 0.02, (vw - NAV_MAX) / 2);
 /** Desktop icons never sit closer than this to the frame's edge. */
 const ICON_INSET = 24;
+/** The desktop icons' column (DesktopIcons: 76px wide). */
+/** The Island's top edge: below the top nav from md up. */
+const ISLAND_TOP = 80;
+const ISLAND_TOP_NARROW = 14;
+/** The Scene keys sit this far above the dock, clear of its magnified icons. */
+const KEYS_GAP = 20;
+const KEYS_GAP_NARROW = 12;
+const KEYS_H = 40;
+/** The least room between the card and the Island, the Scene keys or the dock. */
+const CARD_CLEAR = 16;
 
 function useViewport(): [number, number] {
   const size = useSyncExternalStore(
@@ -55,11 +66,11 @@ function useViewport(): [number, number] {
   return [w, h];
 }
 
-function GlassTray({ className = "", vertical = false }: { className?: string; vertical?: boolean }) {
-  const { style, setStyle } = useScene();
+function GlassTray({ className = "", vertical = false, place }: { className?: string; vertical?: boolean; place?: CSSProperties }) {
+  const { style, setStyle } = useSceneFlags();
   const ref = useRef<HTMLDivElement>(null);
   const pillId = useId();
-  useGlass(ref, "desktop", { tint: 0.08, shadow: 0.18 });
+  useGlass(ref, "desktop", { tint: 0.18, shadow: 0.18 });
   return (
     <div
       ref={ref}
@@ -68,7 +79,7 @@ function GlassTray({ className = "", vertical = false }: { className?: string; v
       className={`glass tray intro-rise absolute items-center gap-0.5 text-[12px] font-semibold ${
         vertical ? "w-[92px] flex-col items-stretch p-1" : "h-9 px-1"
       } ${className}`}
-      style={{ borderRadius: 12 }}
+      style={{ borderRadius: 12, ...place }}
     >
       {/* A label, not a control: small caps with an icon, set apart by a divider. */}
       <span
@@ -195,14 +206,48 @@ function HeroGlow() {
 
 export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   const { scene, reduced } = useScene();
-  const editing = useEditing();
+  // Edit mode hides the card and the keys in a transition, after the tray shows.
+  const editing = useEditingLate();
   const setup = useSetup();
   const track = useRef<HTMLDivElement>(null);
   const intro = useRef<HTMLDivElement>(null);
   // The desktop remounts when the layout switches between phone and desktop,
   // so hand the live element to the renderer every time.
+  // The desktop's own height (100svh, at least 640px on phones), for placing the
+  // card: a ResizeObserver, never per frame, and the scale never changes it.
+  const [deskH, setDeskH] = useState<number | null>(null);
+  const deskOff = useRef<(() => void) | null>(null);
+  // The dock's Control Center panel rises 12px above the dock, centred on its
+  // button. Where the dock is short (below 1280) it can reach the card or the
+  // Scene keys: whichever it would cover steps aside while it is open. Watched
+  // with a MutationObserver on the panel's data-open (no per-frame work); one
+  // layout read per open or close.
+  const [qsOver, setQsOver] = useState({ card: false, keys: false });
   const setDesk = useCallback((el: HTMLDivElement | null) => {
-    if (el) engine.setDesktop(el);
+    deskOff.current?.();
+    deskOff.current = null;
+    if (!el) return;
+    engine.setDesktop(el);
+    const ro = new ResizeObserver(() => setDeskH(el.offsetHeight));
+    ro.observe(el);
+    const check = () => {
+      const panel = el.querySelector<HTMLElement>(".qs-panel[data-open]");
+      if (!panel) return setQsOver((o) => (o.card || o.keys ? { card: false, keys: false } : o));
+      // The panel is still rising (translate and scale): grow its box a little.
+      const p = panel.getBoundingClientRect();
+      const hits = (sel: string) => {
+        const r = el.querySelector(sel)?.getBoundingClientRect();
+        return !!r && r.width > 0 && p.left - 16 < r.right && r.left < p.right + 16 && p.top - 24 < r.bottom && r.top < p.bottom + 16;
+      };
+      const next = { card: hits(".hero-card"), keys: hits(".hk-keys") };
+      setQsOver((o) => (o.card === next.card && o.keys === next.keys ? o : next));
+    };
+    const mo = new MutationObserver(check);
+    mo.observe(el, { subtree: true, attributes: true, attributeFilter: ["data-open"] });
+    deskOff.current = () => {
+      ro.disconnect();
+      mo.disconnect();
+    };
   }, []);
   const [vw, vh] = useViewport();
   const narrow = vw < 768;
@@ -215,13 +260,15 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   }, []);
 
   const [collapsed, setCollapsed] = useState(false);
-  const [cardH, setCardH] = useState(330);
+  const [card, setCard] = useState({ w: 576, h: 340 });
+  const onCardSize = useCallback((w: number, h: number) => setCard((c) => (c.w === w && c.h === h ? c : { w, h })), []);
 
   const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
   const { scrollY } = useScroll();
-  const scale = useTransform(scrollYProgress, [0, SHRINK_END], [1, FRAME_SCALE], { ease: easeInOut });
+  const frame = frameFor(vh);
+  const scale = useTransform(scrollYProgress, [0, SHRINK_END], [1, frame.scale], { ease: easeInOut });
   // The corners ease in as the desktop settles, ending at FRAME_RADIUS on screen.
-  const radius = useTransform(scrollYProgress, [0.05, SHRINK_END], [0, FRAME_RADIUS / FRAME_SCALE], { ease: easeIn });
+  const radius = useTransform(scrollYProgress, [0.05, SHRINK_END], [0, FRAME_RADIUS / frame.scale], { ease: easeIn });
   const { scrollYProgress: introProgress } = useScroll({ target: intro, offset: ["start end", "start 0.3"] });
 
   const collapsedNow = useRef(false);
@@ -233,17 +280,17 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
     setCollapsed(next);
   });
 
-  // Keep the site dock inside the frame: it rises by the frame's bottom gutter,
-  // and once the stage unpins it settles back to the page's bottom edge.
+  // How far the dock has moved up the screen (the frame's shrink, then the page
+  // scroll), for the wallpaper picker, which follows the dock while it is open.
   const pinPx = (PIN / 100) * vh;
   // Worked out from scrollY itself (the same curve as `scale`), so it never reads a value a frame old.
   const liftDock = useCallback(() => {
-    if (!stage) return heroDockLift.set(0);
     const y = scrollY.get();
-    const s = 1 - (1 - FRAME_SCALE) * easeInOut(Math.min(1, Math.max(0, y / pinPx / SHRINK_END)));
+    if (!stage) return heroDockLift.set(y);
+    const s = 1 - (1 - frame.scale) * easeInOut(Math.min(1, Math.max(0, y / pinPx / SHRINK_END)));
     const over = Math.max(0, y - pinPx);
-    heroDockLift.set(Math.round(((1 - s) * vh) / 2 * Math.max(0, 1 - over / DOCK_HANDOFF) * 10) / 10);
-  }, [stage, scrollY, pinPx, vh]);
+    heroDockLift.set(Math.round(((1 - s) * (vh - DOCK_BOTTOM - frame.originY) + over) * 10) / 10);
+  }, [stage, scrollY, pinPx, vh, frame.scale, frame.originY]);
   useMotionValueEvent(scrollY, "change", liftDock);
   useEffect(() => {
     liftDock();
@@ -265,18 +312,36 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
     return () => io.disconnect();
   }, [onScrolled, stage]);
 
-  const cardBottom = 14 + cardH;
-  const expanded = !collapsed && !editing;
-  // The open Island card, in work-area coordinates, for desktop widgets to keep clear of.
-  const cardW = Math.min(vw >= 1800 ? 800 : 728, vw - (narrow ? 24 : 48));
+  const shown = !collapsed && !editing && !qsOver.card;
   const workLeft = side === "left" ? sideInset : 0;
-  const avoid = expanded ? { x0: (vw - cardW) / 2 - workLeft - 16, x1: (vw + cardW) / 2 - workLeft + 16, bottom: cardBottom + 16 } : null;
+  const workW = vw - sideInset;
+  const left = siteLeft(vw);
 
-  // Desktop icons on the nav's grid: their column starts at the nav's left edge
-  // (or ICON_INSET in from the frame, where the nav runs closer to the edge than
-  // that), at rest and while the desktop is scaled.
-  const navLeft = navLeftAt(vw);
-  const iconAt = (s: number) => Math.max(navLeft, ((1 - s) * vw) / 2 + ICON_INSET);
+  /* The desktop, top to bottom: the Island, the card in the room between the
+     Island and the dock, the Scene keys just above the dock on the left, the
+     dock. In work-area coordinates (a side dock moves the work area aside). */
+  const islandTop = narrow ? ISLAND_TOP_NARROW : ISLAND_TOP;
+  const islandBottom = islandTop + PILL_H;
+  const dockRoom = side ? 0 : DOCK_BOTTOM + DOCK_SIZES[setup.size].bar;
+  const keysBottom = side ? 24 : dockRoom + (narrow ? KEYS_GAP_NARROW : KEYS_GAP);
+  const keysLeft = narrow ? sitePad(vw) : Math.max(12, left - workLeft);
+  // The card: centred on the desktop, horizontally in the work area and
+  // vertically in the room between the Island and the Scene keys above the dock.
+  const cardLeft = narrow ? sitePad(vw) : Math.max(12, (workW - card.w) / 2);
+  const h = deskH ?? vh;
+  const keysTop = h - keysBottom - KEYS_H;
+  const boxTop = islandBottom + CARD_CLEAR;
+  const boxBottom = keysTop - CARD_CLEAR;
+  const cardTop = Math.max(boxTop, (boxTop + boxBottom) / 2 - card.h / 2);
+  // The open card, for desktop widgets to keep clear of.
+  const avoid = shown ? { x0: cardLeft - 16, x1: cardLeft + card.w + 16, bottom: cardTop + card.h + 16 } : null;
+  // The card leaves toward the Island's centre.
+  const cardOrigin = { x: vw / 2 - workLeft - cardLeft, y: islandTop + PILL_H / 2 - cardTop };
+
+  // Desktop icons on the site container: their column starts at the container's
+  // left edge (or ICON_INSET in from the frame, where the container runs closer
+  // to the edge than that), at rest and while the desktop is scaled.
+  const iconAt = (s: number) => Math.max(left, ((1 - s) * vw) / 2 + Math.min(ICON_INSET, left));
   const iconLeft = Math.max(12, iconAt(1) - workLeft);
   // Inside the scaled desktop, shift the column so it lands on the same screen x.
   const iconX = useTransform(scale, (s) => (stage ? (iconAt(s) - vw / 2) / s + vw / 2 - workLeft - iconLeft : 0));
@@ -285,7 +350,7 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
     <motion.div
       ref={setDesk}
       className="desktop absolute inset-0 overflow-hidden"
-      style={stage ? { scale, borderRadius: radius, transformOrigin: "50% 50%" } : { borderRadius: 0 }}
+      style={stage ? { scale, borderRadius: radius, transformOrigin: `50% ${Math.round(frame.originY)}px` } : { borderRadius: 0 }}
     >
       <div className="absolute inset-0 transition-opacity duration-500" style={{ background: wallpaperCss(scene) }} aria-hidden />
       {/* The wallpaper picked for this Scene; subscribes on its own, so Hero never re-renders for a pick. */}
@@ -293,9 +358,9 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
       <GlassCanvas layer="desktop" className="absolute inset-0 h-full w-full" />
 
       {/* The Island sits below the top nav (from md up), never merged into it. */}
-      <div className="pointer-events-none absolute inset-x-0 top-3.5 z-20 flex justify-center md:top-[80px]">
+      <div className="pointer-events-none absolute inset-x-0 z-20 flex justify-center" style={{ top: islandTop }}>
         <div className="pointer-events-auto">
-          <Island expanded={expanded} deskWidth={vw} onHeight={setCardH} onPillClick={() => scrollToY(0)} />
+          <Island deskWidth={vw} onPillClick={() => scrollToY(0)} />
         </div>
       </div>
 
@@ -307,8 +372,9 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
       >
         {!editing && (
           <>
-            <GlassTray className="right-6 top-[84px] z-10 hidden xl:flex" />
-            <GlassTray vertical className="right-4 top-[84px] z-10 hidden lg:max-xl:flex" />
+            {/* On the container's right edge, level with the Island. */}
+            <GlassTray className="z-10 hidden xl:flex" place={{ right: Math.max(16, left - (side === "right" ? sideInset : 0)), top: islandTop + 2 }} />
+            <GlassTray vertical className="right-4 z-10 hidden lg:max-xl:flex" place={{ top: islandTop + 2 }} />
           </>
         )}
         {scene.desktopIcons && (
@@ -320,7 +386,34 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
             windows at any scroll position. Real windows live in the tour and the
             Real desktop showcase. */}
         <DesktopWidgets avoid={avoid} />
+
+        {/* The hero card: the headline and the way to buy, on the desktop like a window. */}
+        <div className="absolute z-[12] max-md:right-5" style={{ left: cardLeft, top: cardTop }}>
+          <HeroCard shown={shown} narrow={narrow} origin={cardOrigin} onSize={onCardSize} />
+        </div>
+
+        {/* The Scene keys: part of the desktop, just above the dock on the left, on the
+            container's edge. Out of the way while the edit tray is open above the dock,
+            or while the Control Center panel would cover them. */}
+        <AnimatePresence initial={false}>
+          {!editing && !qsOver.keys && (
+            <motion.div
+              key="keys"
+              className="absolute z-[14] max-md:right-5"
+              style={{ left: keysLeft, bottom: keysBottom }}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 8 }}
+              transition={{ duration: reduced ? 0 : 0.24 }}
+            >
+              <SceneKeys className="intro-rise" />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
+
+      {/* The dock and its edit tray: part of the desktop, so they stay in the frame and scroll away with it. */}
+      <Dock />
     </motion.div>
   );
 

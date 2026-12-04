@@ -32,9 +32,9 @@
 html {
   background: #ece8de;
   scroll-behavior: smooth;
-  /* Anchor jumps and focus scrolling stay clear of the top nav and the pinned dock. */
+  /* Anchor jumps and focus scrolling stay clear of the top nav. (Round 9: no
+     bottom padding: the dock is part of the hero, nothing is pinned there.) */
   scroll-padding-top: 84px;
-  scroll-padding-bottom: 96px;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -70,10 +70,31 @@ body {
   --page-ink-3: color-mix(in srgb, var(--page-ink) 52%, transparent);
   --page-line: color-mix(in srgb, var(--page-ink) 14%, transparent);
   --rim-cool: 186 214 236;
-  transition:
-    --accent 0.5s ease,
-    --page 0.6s ease,
-    --page-ink 0.6s ease;
+  /* No transition on the Scene tokens: animating inherited custom properties
+     restyled the whole page on every frame of a switch. The page colour fades
+     through .page-fade below (opacity only); the rest switches in one frame. */
+  isolation: isolate;
+}
+/* The previous Scene's page colour, laid over the page's own background (under
+   all content) and faded out: a compositor-only crossfade. */
+.page-fade {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+}
+.page-fade.is-on {
+  opacity: 1;
+}
+.page-fade.is-fading {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-fade {
+    display: none;
+  }
 }
 .on-page {
   --ink: var(--page-ink);
@@ -869,9 +890,13 @@ section[data-off] .skeleton::after {
 
 @layer components {
   /* ---------- The dock: refracting glass ---------- */
+  /* Round 9: the glass is its own layer inside the dock (.kdock-glass), so it
+     can grow with the magnified icons by transform. */
   .kdock {
     isolation: isolate;
     color: var(--ink);
+  }
+  .kdock-glass {
     /* Fallback (no SVG backdrop filters): soft blur. */
     background: color-mix(in srgb, var(--glass-fb) 70%, transparent);
     -webkit-backdrop-filter: blur(18px) saturate(1.5);
@@ -883,28 +908,21 @@ section[data-off] .skeleton::after {
       0 1px 3px rgb(0 0 0 / 0.12);
   }
   /* Refracting: the glass is clear, with only a whisper of tint so icons read. */
-  .kdock.is-refracting {
+  .kdock-glass.is-refracting {
     background: color-mix(in srgb, var(--glass-fb) 22%, transparent);
   }
-  /* Over page text a light frost keeps the icons readable. */
-  .kdock.is-refracting.is-over-page {
-    background: color-mix(in srgb, var(--glass-fb) 58%, transparent);
-  }
-  .experience[data-style="frost"] .kdock.is-refracting {
+  .experience[data-style="frost"] .kdock-glass.is-refracting {
     background: color-mix(in srgb, var(--glass-fb) 62%, transparent);
   }
-  .experience[data-style="prism"] .kdock.is-refracting {
+  .experience[data-style="prism"] .kdock-glass.is-refracting {
     background: color-mix(in srgb, var(--accent) 9%, color-mix(in srgb, var(--glass-fb) 16%, transparent));
   }
-  .experience[data-style="prism"] .kdock.is-refracting.is-over-page {
-    background: color-mix(in srgb, var(--accent) 9%, color-mix(in srgb, var(--glass-fb) 52%, transparent));
-  }
-  .experience[data-style="solid"] .kdock {
+  .experience[data-style="solid"] .kdock-glass {
     background: rgb(16 18 22 / 0.9);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  .kdock::before {
+  .kdock-glass::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -922,13 +940,13 @@ section[data-off] .skeleton::after {
     -webkit-mask-composite: xor;
     mask-composite: exclude;
   }
-  .experience[data-style="prism"] .kdock::before {
+  .experience[data-style="prism"] .kdock-glass::before {
     background:
       radial-gradient(70% 90% at var(--hlx) var(--hly), rgb(255 253 248 / 0.66), rgb(255 253 248 / 0) 65%),
       radial-gradient(80% 90% at calc(100% - var(--hlx)) calc(100% - var(--hly)), color-mix(in srgb, var(--accent) 60%, transparent), transparent 70%),
       linear-gradient(color-mix(in srgb, var(--accent) 16%, transparent), color-mix(in srgb, var(--accent) 16%, transparent));
   }
-  .experience[data-style="solid"] .kdock::before {
+  .experience[data-style="solid"] .kdock-glass::before {
     background:
       radial-gradient(70% 90% at var(--hlx) var(--hly), rgb(255 253 248 / 0.22), rgb(255 253 248 / 0) 70%),
       linear-gradient(rgb(255 253 248 / 0.06), rgb(255 253 248 / 0.06));
@@ -1156,9 +1174,6 @@ html.lenis {
 .lenis [data-lenis-prevent] {
   overscroll-behavior: contain;
 }
-.lenis.lenis-smooth iframe {
-  pointer-events: none;
-}
 
 @layer components {
   /* Text cursors in the editor and terminal windows. */
@@ -1334,51 +1349,6 @@ html.lenis {
 }
 @media (prefers-reduced-motion: reduce) {
   .fan-intro [data-scene] { animation: none; }
-}
-
-/* The footer's last line always clears the fixed site dock: the dock's own
-   height (set by the dock) plus its 12px offset and 24px of air. */
-.site-footer-clear {
-  padding-bottom: max(7rem, calc(var(--site-dock-space, 92px) + env(safe-area-inset-bottom, 0px)));
-}
-@media (min-width: 768px) {
-  .site-footer-clear {
-    padding-bottom: max(8rem, calc(var(--site-dock-space, 92px) + env(safe-area-inset-bottom, 0px)));
-  }
-}
-
-/* The dock's "+N" chip and its popover of hidden items. */
-.overflow-chip {
-  color: var(--ink-2);
-  background: var(--chip);
-  transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
-}
-.overflow-chip:hover {
-  color: var(--ink);
-}
-.overflow-chip:active,
-.overflow-chip.is-on {
-  color: var(--accent-ink);
-  background: var(--accent);
-  transform: translateY(1px) scale(0.96);
-}
-/* Inside the dock a backdrop blur only sees the dock, so the glass is mostly
-   opaque, tinted for the dock's ink. */
-.overflow-pop {
-  background:
-    radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%),
-    rgb(250 247 240 / 0.9);
-  -webkit-backdrop-filter: blur(24px) saturate(1.4);
-  backdrop-filter: blur(24px) saturate(1.4);
-  box-shadow:
-    inset 0 1px 0 rgb(255 253 248 / 0.35),
-    inset 0 0 0 1px rgb(var(--ink-rgb) / 0.1),
-    0 18px 40px -18px rgb(0 0 0 / 0.45);
-}
-[data-ink="light"] .overflow-pop {
-  background:
-    radial-gradient(120% 100% at 50% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%),
-    rgb(20 22 26 / 0.9);
 }
 
 /* Edge picker: mini screens with the dock's bar on an edge. */
@@ -2166,15 +2136,9 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
    The dock stays put when Edit is clicked; the tray is its own panel above it,
    sized to the room between the dock and the top of the screen. */
 @layer components {
-  /* The tray's bottom edge sits 12px above the dock (--tray-bottom, set inline). */
+  /* The tray's height: see "Round 9 (dock)" at the end of this file. */
   .edit-tray {
-    max-height: min(62svh, calc(100svh - var(--tray-bottom, 80px) - 12px));
     scrollbar-width: thin;
-  }
-  @media (min-width: 768px) {
-    .edit-tray {
-      max-height: calc(100svh - var(--tray-bottom, 80px) - 16px);
-    }
   }
   /* Long presses pick items up: no text selection or callout on them. */
   .kdock[data-editing],
@@ -3088,5 +3052,1952 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
     .wq-press {
       transition: none;
     }
+  }
+}
+
+/* ---------- Round 9 (sections): Kai's ledge, section wallpapers, Wallpapers grid, CPU tile ----------
+   SceneKai.tsx, IslandSection.tsx, ControlCenter.tsx, BeforeAfter.tsx, tour/TourStage.tsx,
+   MoreSections.tsx, Wallpapers.tsx. */
+@layer components {
+  /* Kai rests on this rule beside the Scenes heading while no Scene is on. */
+  .kai-ledge {
+    height: 2px;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--page-ink) 24%, transparent);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .kai-ledge.is-home {
+    opacity: 1;
+  }
+  .experience[data-reduced] .kai-ledge {
+    transition: none;
+  }
+
+  /* A section desk on its own Scene wallpaper (lib/sectionWalls.ts) whose tone
+     differs from the page's: its glass text follows the wallpaper, as the
+     hero's does for a picked wallpaper (.desktop[data-wall-ink] above). */
+  .sec-wall[data-wall-ink="dark"] {
+    --ink: #1b1f1d;
+    --ink-rgb: 27 31 29;
+    --glass-fb: rgb(250 247 240 / 0.46);
+    --chip-solid: rgb(250 247 240);
+  }
+  .sec-wall[data-wall-ink="light"] {
+    --ink: #f6f2ea;
+    --ink-rgb: 246 242 234;
+    --glass-fb: rgb(16 18 22 / 0.4);
+    --chip-solid: rgb(28 30 34);
+  }
+  .sec-wall[data-wall-ink] {
+    --ink-2: rgb(var(--ink-rgb) / 0.72);
+    --ink-3: rgb(var(--ink-rgb) / 0.5);
+    --ink-4: rgb(var(--ink-rgb) / 0.18);
+    --chip: rgb(var(--ink-rgb) / 0.08);
+  }
+  .sec-wall[data-wall-ink="light"] .island-text {
+    text-shadow: 0 1px 14px rgb(0 0 0 / 0.22);
+  }
+
+  /* The tour's desk with no Scene on: Code's dark wallpaper under the desktop's
+     layout. Its parts set the desktop's (light glass, dark ink) tokens inline
+     (deskVars in showcase/deskKit.tsx), so the dark-glass, light-ink tokens
+     go on each part that sets them (the rest inherit), and only while it is
+     on that wallpaper. */
+  .sec-desk[data-wall-ink="light"],
+  .sec-desk[data-wall-ink="light"] [style*="--ink"] {
+    --ink: #f6f2ea !important;
+    --ink-rgb: 246 242 234 !important;
+    --ink-2: rgb(246 242 234 / 0.8) !important;
+    --ink-3: rgb(246 242 234 / 0.58) !important;
+    --ink-4: rgb(246 242 234 / 0.18) !important;
+    --chip: rgb(246 242 234 / 0.08) !important;
+    --chip-solid: rgb(28 30 34) !important;
+    --glass-fb: rgb(16 18 22 / 0.56) !important;
+  }
+  .experience:not([data-style="solid"]) .sec-desk[data-wall-ink="light"] .kwidget {
+    background: rgb(14 16 20 / 0.5);
+  }
+
+  /* Before/after on Chill's warm wallpaper: the small second lines in the
+     dock and the Island (artist, city, date) at 90% ink keep 4.5:1. */
+  #compare .demo-glass {
+    --ink-2: rgb(var(--ink-rgb) / 0.9);
+  }
+  #compare .widget-chip {
+    --ink-2: var(--ink);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kai-ledge {
+      transition: none;
+    }
+  }
+}
+
+/* ==========================================================================
+   Round 9 (widgets): one header and one padding for every widget card, and
+   soft edges on the home widget wall. Overrides, not rewrites: the earlier
+   rules this block changes are listed by selector.
+   - .wcard-head (round 8: padding 10px 12px 0, gap 6px), .wcard-name
+     (12.5px, page ink), .wcard-icon (accent), .wcard-body (padding 6px 14px
+     12px), .wcard-s.is-soon .wcard-body (padding-bottom 30px) and
+     .wcard-soon-foot (bottom 10px): replaced below.
+   ========================================================================== */
+@layer components {
+  /* The card: 12px padding on S, 16px on M and L, an 8px gap under the header. */
+  .wcard-face { padding: 16px; }
+  .wcard-s .wcard-face { padding: 12px; }
+  /* The header: a 16px icon (Fluent Regular, or the service's logo), 8px, the
+     title. One height and baseline on every card; titles never truncate. */
+  .wcard-head {
+    flex-shrink: 0;
+    height: 20px;
+    gap: 8px;
+    padding: 0;
+  }
+  .wcard-name {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--page-ink-2);
+  }
+  .wcard-icon {
+    width: 16px;
+    height: 16px;
+    color: var(--page-ink-2);
+  }
+  .wcard-body {
+    margin-top: 8px;
+    padding: 0;
+  }
+  /* S Coming soon: the chip sits on the foot padding, 8px under the body. */
+  .wcard-s.is-soon .wcard-body { padding-bottom: 24px; }
+  .wcard-soon-foot { left: 12px; bottom: 12px; }
+
+  /* Week agenda (L): an event's name shows only where its day column has room for it. */
+  .wq-agenda-col { container-type: inline-size; }
+  @container (max-width: 49px) {
+    .wq-agenda-label { display: none; }
+  }
+
+  /* The wall's rows fade out at the left and right edges: one mask on the
+     rows' container (the rows move under it on the compositor), none per card. */
+  .wwall:not(.is-still) .wwall-rows {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 64px, #000 calc(100% - 64px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 64px, #000 calc(100% - 64px), transparent);
+  }
+  @media (max-width: 479px) {
+    .wwall:not(.is-still) .wwall-rows {
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
+    }
+  }
+}
+
+/* ---------- Round 9 (dock) ----------
+   The dock and its edit tray live in the hero desktop (Dock.tsx, EditTray.tsx):
+   they scale and scroll with it, and nothing of them is fixed over the page.
+   The app icons sit in a scrollable app area when they don't all fit. */
+@property --dock-fade-a {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --dock-fade-b {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@layer components {
+  /* The tray takes at most the room between the dock and the Island. */
+  .dock-layer .edit-tray {
+    max-height: calc(100% - var(--tray-bottom, 80px) - 64px);
+  }
+  @media (min-width: 768px) {
+    .dock-layer .edit-tray {
+      max-height: calc(100% - var(--tray-bottom, 80px) - 132px);
+    }
+  }
+
+  /* The app area scrolls only when the apps don't all fit. It snaps per icon;
+     the snap is held off while the dock itself moves it (wheel, drag, edges). */
+  .dock-scroller.is-scroll {
+    --dock-fade-a: 0px;
+    --dock-fade-b: 0px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 8px;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--dock-fade-a), #000 calc(100% - var(--dock-fade-b)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--dock-fade-a), #000 calc(100% - var(--dock-fade-b)), transparent);
+    transition:
+      --dock-fade-a 0.2s ease,
+      --dock-fade-b 0.2s ease;
+  }
+  .dock-scroller.is-scroll.is-vertical {
+    overflow-x: hidden;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+    scroll-padding-inline: 0;
+    scroll-padding-block: 8px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--dock-fade-a), #000 calc(100% - var(--dock-fade-b)), transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 var(--dock-fade-a), #000 calc(100% - var(--dock-fade-b)), transparent);
+  }
+  .dock-scroller.is-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .dock-scroller.is-scroll.is-free {
+    scroll-snap-type: none;
+  }
+  .dock-scroller.is-scroll [data-k] {
+    scroll-snap-align: start;
+  }
+  /* Magnified icons move by transform; clipping the row along the dock keeps
+     them from stretching the scroll range while they move. */
+  .dock-scroller.is-scroll > .dock-row {
+    overflow-x: clip;
+  }
+  .dock-scroller.is-scroll.is-vertical > .dock-row {
+    overflow-x: visible;
+    overflow-y: clip;
+  }
+  /* Soft edges only where there is more to see. */
+  .dock-apps.more-before .dock-scroller {
+    --dock-fade-a: 30px;
+  }
+  .dock-apps.more-after .dock-scroller {
+    --dock-fade-b: 30px;
+  }
+  /* Phones show three apps at a time: a shorter soft edge. */
+  @media (max-width: 767px) {
+    .dock-apps.more-before .dock-scroller {
+      --dock-fade-a: 22px;
+    }
+    .dock-apps.more-after .dock-scroller {
+      --dock-fade-b: 22px;
+    }
+  }
+  .dock-scroller[data-grabbing],
+  .dock-scroller[data-grabbing] * {
+    cursor: grabbing;
+  }
+
+  /* Small chevrons over the soft edges, also only where there is more. */
+  .dock-chev {
+    position: absolute;
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--glass-fb) 86%, transparent);
+    box-shadow:
+      inset 0 0 0 1px rgb(var(--ink-rgb) / 0.14),
+      0 2px 8px -2px rgb(0 0 0 / 0.35);
+    opacity: 0;
+    transform: scale(0.8);
+    pointer-events: none;
+    transition:
+      opacity 0.18s ease,
+      transform 0.18s ease,
+      background-color 0.15s ease;
+  }
+  .dock-chev.is-on {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .dock-chev:hover {
+    background: var(--glass-fb);
+  }
+  .dock-apps:not(.is-vertical) .dock-chev {
+    top: 50%;
+    margin-top: -10px;
+  }
+  .dock-apps:not(.is-vertical) .dock-chev.is-back {
+    left: -6px;
+  }
+  .dock-apps:not(.is-vertical) .dock-chev.is-fwd {
+    right: -6px;
+  }
+  .dock-apps.is-vertical .dock-chev {
+    left: 50%;
+    margin-left: -10px;
+  }
+  .dock-apps.is-vertical .dock-chev.is-back {
+    top: -6px;
+  }
+  .dock-apps.is-vertical .dock-chev.is-fwd {
+    bottom: -6px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dock-scroller.is-scroll,
+    .dock-chev {
+      transition: none;
+    }
+  }
+}
+
+/* ---------- Round 9 (motion): micro-interactions ----------
+   Primitives in src/components/motion/ (Switch, PillGroup/SlidingPill, RollingNumber,
+   PlayPause, CheckDraw, ValueBubble, Pulse, WifiGlyph, BatterySaverGlyph) and the Control Center's motion
+   (sections/control/Panel.tsx, ControlCenter.tsx). Transform and opacity only
+   (CheckDraw also moves stroke-dashoffset); 150 to 300ms on --mo-spring, a critically
+   damped spring with no overshoot, written as linear(). Reduced motion: instant.
+   Existing rules changed here (by later, equal-or-higher-specificity overrides; the originals stay):
+   - .cc-tile-on: transition on --mo-spring, delayed by --cc-delay (the Airplane mode sequence).
+   - .cc-tile: a small press scale (transform).
+   - .wq-seg-pill, only together with .mo-pill: transform transition on --mo-spring.
+   - .cc-tile[data-on] / .cc-tile-sub text colours no longer reach the tile text: each face
+     (.cc-face) sets its own colour, and .cc-tile-sub is no longer used. */
+:root {
+  --mo-spring: linear(0, 0.054, 0.171, 0.306, 0.438, 0.555, 0.654, 0.734, 0.799, 0.849, 0.888, 0.918, 0.941, 0.958, 0.97, 0.98, 0.986, 0.992, 0.995, 0.998, 1);
+  --mo-out: cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+@supports not (transition-timing-function: linear(0, 1)) {
+  :root {
+    --mo-spring: cubic-bezier(0.25, 0.85, 0.3, 1);
+  }
+}
+
+@layer components {
+  /* Switch: the knob slides, the accent track crossfades in, the knob's colour crossfades. */
+  .mo-switch {
+    --sw-w: 40px;
+    --sw-h: 20px;
+    --sw-k: 12px;
+    --sw-i: 4px;
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+    width: var(--sw-w);
+    height: var(--sw-h);
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.5);
+    cursor: pointer;
+  }
+  .mo-switch.is-sm {
+    --sw-w: 32px;
+    --sw-h: 16px;
+    --sw-k: 10px;
+    --sw-i: 3px;
+  }
+  .mo-switch:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .mo-switch:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .mo-switch-on {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .mo-switch-knob {
+    position: absolute;
+    top: calc((var(--sw-h) - var(--sw-k)) / 2);
+    left: var(--sw-i);
+    width: var(--sw-k);
+    height: var(--sw-k);
+    transition: transform 0.26s var(--mo-spring);
+  }
+  .mo-switch-dot {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    transition: transform 0.16s var(--mo-spring);
+  }
+  .mo-switch-dot::before,
+  .mo-switch-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    transition: opacity 0.2s ease;
+  }
+  .mo-switch-dot::before {
+    background: rgb(var(--ink-rgb) / 0.72);
+  }
+  .mo-switch-dot::after {
+    background: var(--accent-ink);
+    opacity: 0;
+  }
+  .mo-switch[data-on] .mo-switch-on,
+  .mo-switch[data-on] .mo-switch-dot::after {
+    opacity: 1;
+  }
+  .mo-switch[data-on] .mo-switch-dot::before {
+    opacity: 0;
+  }
+  .mo-switch[data-on] .mo-switch-knob {
+    transform: translateX(calc(var(--sw-w) - var(--sw-k) - 2 * var(--sw-i)));
+  }
+  .mo-switch:hover:not(:disabled) .mo-switch-dot {
+    transform: scale(1.17);
+  }
+  .mo-switch:active:not(:disabled) .mo-switch-dot {
+    transform: scaleX(1.3);
+  }
+
+  /* Sliding pill (PillGroup, SlidingPill): the widgets' pill, on the spring. */
+  .mo-pill.wq-seg-pill {
+    transition: transform 0.26s var(--mo-spring);
+  }
+
+  /* RollingNumber: each changed digit is a slot clipped top and bottom; old out, new in. */
+  .mo-roll {
+    display: inline-block;
+    white-space: pre;
+    font-variant-numeric: tabular-nums;
+  }
+  .mo-roll-slot {
+    position: relative;
+    display: inline-block;
+    /* Runs keep their spaces, even under a truncate or nowrap class on the number. */
+    white-space: pre;
+    overflow-x: visible;
+    overflow-y: clip;
+  }
+  .mo-roll-in {
+    display: inline-block;
+    animation: mo-roll-in-up 0.22s var(--mo-spring) both;
+  }
+  .mo-roll-out {
+    position: absolute;
+    left: 0;
+    top: 0;
+    animation: mo-roll-out-up 0.22s var(--mo-spring) both;
+  }
+  .mo-roll[data-dir="down"] .mo-roll-in {
+    animation-name: mo-roll-in-down;
+  }
+  .mo-roll[data-dir="down"] .mo-roll-out {
+    animation-name: mo-roll-out-down;
+  }
+  @keyframes mo-roll-in-up {
+    from {
+      transform: translateY(100%);
+      opacity: 0;
+    }
+  }
+  @keyframes mo-roll-in-down {
+    from {
+      transform: translateY(-100%);
+      opacity: 0;
+    }
+  }
+  @keyframes mo-roll-out-up {
+    to {
+      transform: translateY(-100%);
+      opacity: 0;
+    }
+  }
+  @keyframes mo-roll-out-down {
+    to {
+      transform: translateY(100%);
+      opacity: 0;
+    }
+  }
+
+  /* PlayPause: one glyph turns out as the other turns in. */
+  .mo-pp-play,
+  .mo-pp-pause {
+    transition:
+      opacity 0.16s ease,
+      transform 0.26s var(--mo-spring);
+  }
+  .mo-pp-pause {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
+  .mo-pp[data-playing] .mo-pp-play {
+    opacity: 0;
+    transform: rotate(90deg) scale(0.6);
+  }
+  .mo-pp[data-playing] .mo-pp-pause {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* CheckDraw: the stroke draws stem to arm; it is hidden until it starts, so no round cap shows. */
+  .mo-check path {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+    opacity: 0;
+    transition:
+      stroke-dashoffset 0.14s ease,
+      opacity 0.1s ease 0.04s;
+  }
+  .mo-check[data-done] path {
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transition:
+      stroke-dashoffset 0.26s var(--mo-out) 0.02s,
+      opacity 0s 0.02s;
+  }
+
+  /* ValueBubble: rides over the thumb, pops from it. */
+  .mo-bubble {
+    transform: translateX(-50%);
+  }
+  .mo-bubble-body {
+    display: block;
+    min-width: 28px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 6px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 20px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 2px 8px -2px rgb(0 0 0 / 0.35);
+    transform-origin: 50% 100%;
+    opacity: 0;
+    transform: translateY(4px) scale(0.6);
+    transition:
+      opacity 0.12s ease,
+      transform 0.18s var(--mo-spring);
+  }
+  .mo-bubble[data-show] .mo-bubble-body {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.1s ease,
+      transform 0.2s var(--mo-spring);
+  }
+
+  /* Pulse: one ring out of the glyph. */
+  .mo-pulse {
+    box-shadow: inset 0 0 0 1.5px currentColor;
+    opacity: 0;
+    animation: mo-pulse 0.3s var(--mo-out) both;
+  }
+  @keyframes mo-pulse {
+    from {
+      opacity: 0.6;
+      transform: scale(0.5);
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.3);
+    }
+  }
+
+  /* Control Center tiles: two faces crossfade; the accent layer settles in on the spring.
+     --cc-delay staggers Wi-Fi and Bluetooth after Airplane mode. */
+  .cc-tile {
+    transition: transform 0.12s ease;
+  }
+  .cc-tile:active {
+    transform: scale(0.97);
+  }
+  .cc-tile-on {
+    transition:
+      opacity 0.16s ease var(--cc-delay, 0ms),
+      transform 0.26s var(--mo-spring) var(--cc-delay, 0ms);
+  }
+  .cc-face {
+    color: var(--ink);
+    transition: opacity 0.16s ease var(--cc-delay, 0ms);
+  }
+  .cc-face .cc-note {
+    color: var(--ink-2);
+  }
+  .cc-face.is-on,
+  .cc-face-glyph {
+    color: var(--accent-ink);
+  }
+  .cc-face.is-on .cc-note {
+    color: var(--accent-ink);
+  }
+  .cc-face.is-on,
+  .cc-tile[data-on] .cc-face.is-off {
+    opacity: 0;
+  }
+  .cc-tile[data-on] .cc-face.is-on {
+    opacity: 1;
+  }
+  /* The slider fill dims when sound is off. */
+  .cc-fill {
+    transition: opacity 0.2s ease;
+  }
+
+  /* WifiGlyph: bars fill from the dot out, 50ms apart; empty outside-in, 25ms apart. */
+  .mo-wifi path {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    opacity: 0;
+    transform: scale(0.7);
+    transition:
+      opacity 0.12s ease,
+      transform 0.18s var(--mo-spring);
+    transition-delay: calc(var(--mo-d, 0ms) + (3 - var(--i)) * 25ms);
+  }
+  .mo-wifi[data-on] path {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(var(--mo-d, 0ms) + var(--i) * 50ms);
+  }
+  .mo-wifi[data-appear] path {
+    animation: mo-bar-in 0.18s var(--mo-spring) both;
+    animation-delay: calc(var(--mo-d, 0ms) + var(--i) * 50ms);
+  }
+  @keyframes mo-bar-in {
+    from {
+      opacity: 0;
+      transform: scale(0.7);
+    }
+  }
+
+  /* BatterySaverGlyph: the leaf grows from its stem with a small turn. */
+  .mo-saver .mo-leaf {
+    transform-box: fill-box;
+    transform-origin: 0% 100%;
+    opacity: 0;
+    transform: rotate(-30deg) scale(0.1);
+    transition:
+      opacity 0.12s ease var(--mo-d, 0ms),
+      transform 0.26s var(--mo-spring) var(--mo-d, 0ms);
+  }
+  .mo-saver[data-on] .mo-leaf {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(var(--mo-d, 0ms) + 40ms);
+  }
+  .mo-saver[data-appear] .mo-leaf {
+    animation: mo-leaf-in 0.26s var(--mo-spring) both;
+    animation-delay: calc(var(--mo-d, 0ms) + 40ms);
+  }
+  @keyframes mo-leaf-in {
+    from {
+      opacity: 0;
+      transform: rotate(-30deg) scale(0.1);
+    }
+  }
+
+  /* Reduced motion: every change is instant. */
+  [data-reduced] :is(.mo-wifi path, .mo-saver .mo-leaf) {
+    transition: none;
+    animation: none;
+  }
+  [data-reduced] :is(.mo-switch-on, .mo-switch-knob, .mo-switch-dot, .mo-pill, .mo-pp-play, .mo-pp-pause, .mo-check path, .mo-bubble-body, .cc-tile, .cc-tile-on, .cc-face, .cc-fill),
+  [data-reduced] .mo-switch-dot::before,
+  [data-reduced] .mo-switch-dot::after {
+    transition: none;
+  }
+  [data-reduced] :is(.mo-roll-in, .mo-roll-out, .mo-pulse) {
+    animation: none;
+  }
+  [data-reduced] :is(.mo-roll-out, .mo-pulse) {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mo-switch-on,
+    .mo-switch-knob,
+    .mo-switch-dot,
+    .mo-switch-dot::before,
+    .mo-switch-dot::after,
+    .mo-pill.wq-seg-pill,
+    .mo-pp-play,
+    .mo-pp-pause,
+    .mo-check path,
+    .mo-check[data-done] path,
+    .mo-bubble-body,
+    .mo-bubble[data-show] .mo-bubble-body,
+    .cc-tile,
+    .cc-tile-on,
+    .cc-face,
+    .cc-fill {
+      transition: none;
+    }
+    .mo-wifi path,
+    .mo-wifi[data-on] path,
+    .mo-saver .mo-leaf,
+    .mo-saver[data-on] .mo-leaf {
+      transition: none;
+    }
+    .mo-roll-in,
+    .mo-roll-out,
+    .mo-pulse,
+    .mo-wifi[data-appear] path,
+    .mo-saver[data-appear] .mo-leaf {
+      animation: none;
+    }
+    .mo-roll-out,
+    .mo-pulse {
+      display: none;
+    }
+  }
+}
+
+/* ==========================================================================
+   Round 9 (hero card): the expanded Island in the hero (src/components/hero/
+   Island.tsx and src/components/hero/card/). A refraction edge lit from the
+   Scene's light (--light-angle, --lx/--ly), a bevel, a cursor sheen and glint
+   moved by transform and opacity from useCardTilt, the headline reveal, the
+   Scene keys as one segmented control, and the quiet trust row.
+   ========================================================================== */
+@layer components {
+  /* The lean is written inline by useCardTilt; this only keeps it on its own layer while it moves. */
+  .hc-tilt {
+    transform-origin: 50% 50%;
+  }
+
+  /* The slab's body: a thin bright line and a soft band on the lit edge (glass
+     thickness catching light), a faint accent tint where the light leaves. */
+  .hc-body {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    box-shadow:
+      inset calc(var(--lx) * 1px) calc(var(--ly) * 1.5px) 0 -0.5px rgb(255 253 248 / 0.32),
+      inset calc(var(--lx) * 10px) calc(var(--ly) * 16px) 26px -20px rgb(255 253 248 / 0.3),
+      inset calc(var(--lx) * -10px) calc(var(--ly) * -14px) 26px -20px color-mix(in srgb, var(--accent) 34%, transparent);
+  }
+  .island.is-card .hc-body {
+    opacity: 1;
+  }
+
+  /* The veil: the opposite of the text colour, so text always has something to
+     stand on. Light under dark text, dark under light text, a little deeper
+     toward the bottom where the small text and the control strip sit. */
+  .island {
+    --hc-veil: 250 247 240;
+    --hc-veil-k: 1;
+  }
+  /* Light text needs a little more: the bright wallpapers (Stream's wave, Game's band) sit behind it. */
+  .experience[data-ink="light"] .island,
+  .desktop[data-wall-ink="light"] .island,
+  .experience[data-style="solid"] .island {
+    --hc-veil: 10 12 16;
+    --hc-veil-k: 1.3;
+  }
+  /* Prism splits the Scene's accent into the glass, so it lifts bright patches further. */
+  .experience[data-style="prism"][data-ink="light"] .island {
+    --hc-veil-k: 1.75;
+  }
+  .experience:not([data-style="solid"]) .desktop[data-wall-ink="dark"] .island {
+    --hc-veil: 250 247 240;
+    --hc-veil-k: 1;
+  }
+  .hc-body {
+    background: linear-gradient(
+      180deg,
+      rgb(var(--hc-veil) / calc(0.06 * var(--hc-veil-k))) 0%,
+      rgb(var(--hc-veil) / calc(0.16 * var(--hc-veil-k))) 40%,
+      rgb(var(--hc-veil) / calc(0.3 * var(--hc-veil-k))) 75%,
+      rgb(var(--hc-veil) / calc(0.38 * var(--hc-veil-k))) 100%
+    );
+  }
+  /* Small text keeps a soft halo in the veil colour: a local scrim that only shows over a bright patch. */
+  .island.is-card .hc-now,
+  .island.is-card .island-live-chip,
+  .island.is-card .btn-ghost,
+  .island.is-card .hc-sub,
+  .island.is-card .hc-trust,
+  .island.is-card .hc-foot {
+    text-shadow:
+      0 0 1px rgb(var(--hc-veil) / 0.45),
+      0 0 10px rgb(var(--hc-veil) / 0.7);
+  }
+  .island.is-card .hc-seg-key.is-active {
+    text-shadow: none;
+  }
+
+  .hc-sheen {
+    position: absolute;
+    left: 10%;
+    top: -20%;
+    width: 80%;
+    height: 140%;
+    background: radial-gradient(closest-side, rgb(255 253 248 / 0.11), rgb(255 253 248 / 0.04) 55%, rgb(255 253 248 / 0) 100%);
+    opacity: 0;
+  }
+  .experience[data-ink="light"] .hc-sheen,
+  .desktop[data-wall-ink="light"] .hc-sheen {
+    background: radial-gradient(closest-side, rgb(255 253 248 / 0.07), rgb(255 253 248 / 0.025) 55%, rgb(255 253 248 / 0) 100%);
+  }
+
+  /* The refraction edge: a 1.5px ring. Bright where the Scene's light hits,
+     an accent fringe opposite (light split by the glass), and a glint that
+     runs to the edge nearest the cursor. */
+  .hc-rim {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border-radius: inherit;
+    padding: 1.5px;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  .island.is-card .hc-rim {
+    opacity: 1;
+  }
+  .hc-rim-light {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      var(--light-angle),
+      rgb(255 253 248 / 0.9) 0%,
+      rgb(255 253 248 / 0.34) 16%,
+      rgb(255 253 248 / 0) 40%,
+      rgb(255 253 248 / 0) 66%,
+      color-mix(in srgb, var(--accent) 55%, transparent) 92%,
+      rgb(255 253 248 / 0.3) 100%
+    );
+  }
+  .hc-rim-glint {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 280px;
+    height: 280px;
+    margin: -140px 0 0 -140px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(255 253 248 / 0.95), rgb(255 253 248 / 0.35) 45%, rgb(255 253 248 / 0) 100%);
+    opacity: 0;
+  }
+  .experience[data-style="prism"] .hc-rim-light {
+    background: linear-gradient(
+      var(--light-angle),
+      rgb(255 253 248 / 0.85) 0%,
+      color-mix(in srgb, var(--accent) 45%, transparent) 22%,
+      rgb(255 253 248 / 0) 44%,
+      rgb(255 253 248 / 0) 62%,
+      color-mix(in srgb, var(--accent) 75%, transparent) 90%,
+      rgb(255 253 248 / 0.35) 100%
+    );
+  }
+  .experience[data-style="frost"] .island.is-card .hc-rim {
+    opacity: 0.7;
+  }
+  .experience[data-style="frost"] .island.is-card .hc-body {
+    opacity: 0.6;
+  }
+  /* Solid is a dark panel, not clear glass: just a hint of the edge. */
+  .experience[data-style="solid"] .island.is-card .hc-rim {
+    opacity: 0.4;
+  }
+  .experience[data-style="solid"] .island.is-card .hc-body {
+    opacity: 0.35;
+  }
+
+  /* The headline rises into place once, line by line. Movement and opacity only. */
+  .hc-line {
+    display: block;
+  }
+  .hc-reveal .hc-line {
+    animation: hc-line 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .hc-reveal .hc-line + .hc-line {
+    animation-delay: 0.09s;
+  }
+  @keyframes hc-line {
+    from {
+      opacity: 0;
+      translate: 0 0.3em;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  /* The Scene keys: one glass segmented control. */
+  .hc-seg {
+    background: rgb(var(--ink-rgb) / 0.07);
+    box-shadow:
+      inset 0 0 0 1px rgb(var(--ink-rgb) / 0.1),
+      inset 0 1px 0 rgb(255 253 248 / 0.1);
+  }
+  .hc-seg-rule {
+    background: var(--ink-4);
+  }
+  .hc-seg-key {
+    color: var(--ink);
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+  .hc-seg-key:not(.is-active):hover {
+    background: rgb(var(--ink-rgb) / 0.09);
+  }
+  .hc-seg-key.is-active {
+    color: var(--accent-ink);
+  }
+  .hc-seg-pill {
+    background: var(--accent);
+    box-shadow:
+      inset 0 1px 0 rgb(255 253 248 / 0.3),
+      inset 0 -1px 0 rgb(0 0 0 / 0.16),
+      0 3px 10px -4px color-mix(in srgb, var(--accent) 75%, black);
+  }
+  .hc-kbd {
+    display: inline-grid;
+    place-items: center;
+    height: 20px;
+    min-width: 20px;
+    padding: 0 5px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  /* The control strip under the CTAs: a hairline that fades at both ends. */
+  .hc-foot {
+    position: relative;
+  }
+  .hc-foot::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(var(--ink-rgb) / 0.16) 12%, rgb(var(--ink-rgb) / 0.16) 88%, transparent);
+  }
+
+  /* The trust row: quieter than the sub line, still AA on every Scene. */
+  .hc-trust {
+    color: rgb(var(--ink-rgb) / 0.78);
+  }
+  .hc-trust-icon {
+    color: rgb(var(--ink-rgb) / 0.62);
+  }
+  .hc-seg-hint,
+  .hc-now {
+    color: rgb(var(--ink-rgb) / 0.8);
+  }
+
+  .experience[data-reduced] .hc-line {
+    animation: none;
+  }
+  .experience[data-reduced] .hc-seg-key {
+    transition: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hc-line {
+      animation: none !important;
+    }
+    .hc-body,
+    .hc-rim,
+    .hc-seg-key {
+      transition: none;
+    }
+  }
+}
+
+/* ---------- Round 9 (integration): the Scene card's check badge fades in while its check draws ---------- */
+@layer components {
+  .scene-cap-check {
+    opacity: 0;
+    transform: scale(0.85);
+    transition:
+      opacity 0.16s ease,
+      transform 0.26s var(--mo-spring, ease-out);
+  }
+  .scene-cap-check.is-on {
+    opacity: 1;
+    transform: none;
+  }
+  .experience[data-reduced] .scene-cap-check {
+    transition: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scene-cap-check {
+      transition: none;
+    }
+  }
+}
+
+/* ==========================================================================
+   Round 9 (tone): the dock's ink and tint follow the wallpaper behind it.
+   HeroCustomWall.tsx sets, on <html>:
+   - data-wall-tone (light | dark): the wallpaper's bottom centre strip, measured
+     by scripts/wallpaper-tone.mjs (the pick's, or the Scene's own);
+   - data-wall-veil (near | mid | far): how close that strip is to the point
+     where neither ink reads well, so how much tint the glass needs;
+   - data-wall-dock: while the hero is mounted; the dock lives on the hero
+     desktop, so it is always over this wallpaper.
+   Solid stays solid dark with light ink. Attribute selectors on <html>
+   invalidate only the dock's subtree; nothing re-renders.
+   Unlayered on purpose: it overrides the layered .kdock and .kdock-glass rules.
+   ========================================================================== */
+html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"]) .kdock {
+  --ink: #1b1f1d;
+  --ink-rgb: 27 31 29;
+  --wt-tint: 250 247 240;
+  --glass-fb: rgb(250 247 240 / 0.46);
+  --chip-solid: rgb(250 247 240);
+  --wq-pill: rgb(253 251 246);
+  --wq-pill-edge: rgb(0 0 0 / 0.06);
+}
+html[data-wall-dock][data-wall-tone="dark"] .experience:not([data-style="solid"]) .kdock {
+  --ink: #f6f2ea;
+  --ink-rgb: 246 242 234;
+  --wt-tint: 18 20 24;
+  --glass-fb: rgb(16 18 22 / 0.4);
+  --chip-solid: rgb(28 30 34);
+  --wq-pill: rgb(255 253 248 / 0.2);
+  --wq-pill-edge: rgb(255 253 248 / 0.1);
+}
+/* Tint amounts: --wt-r while the dock refracts (clear glass), --wt-b for the blur fallback. */
+html[data-wall-dock][data-wall-tone][data-wall-veil="far"] .experience:not([data-style="solid"]) .kdock {
+  --wt-r: 0.2;
+  --wt-b: 0.36;
+}
+html[data-wall-dock][data-wall-tone][data-wall-veil="mid"] .experience:not([data-style="solid"]) .kdock {
+  --wt-r: 0.38;
+  --wt-b: 0.46;
+}
+html[data-wall-dock][data-wall-tone][data-wall-veil="near"] .experience:not([data-style="solid"]) .kdock {
+  --wt-r: 0.58;
+  --wt-b: 0.62;
+}
+html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdock {
+  /* Secondary text holds AA too: a little more ink than elsewhere. */
+  --ink-2: rgb(var(--ink-rgb) / 0.86);
+  --ink-3: rgb(var(--ink-rgb) / 0.6);
+  --ink-4: rgb(var(--ink-rgb) / 0.2);
+  --chip: rgb(var(--ink-rgb) / 0.08);
+}
+/* The tint goes on the dock's glass layer (.kdock-glass, see "Round 9 (dock)"). */
+html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdock-glass {
+  background: rgb(var(--wt-tint) / var(--wt-b));
+}
+html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdock-glass.is-refracting {
+  background: rgb(var(--wt-tint) / var(--wt-r));
+}
+/* Frost is frosted: more tint than Clear. Prism keeps its accent wash. */
+html[data-wall-dock][data-wall-tone] .experience[data-style="frost"] .kdock-glass,
+html[data-wall-dock][data-wall-tone] .experience[data-style="frost"] .kdock-glass.is-refracting {
+  background: rgb(var(--wt-tint) / calc(var(--wt-b) + 0.12));
+}
+html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .kdock-glass.is-refracting {
+  background: color-mix(in srgb, var(--accent) 8%, rgb(var(--wt-tint) / var(--wt-r)));
+}
+@layer components {
+  /* The wallpaper button shows the wallpaper on screen: a tiny rounded copy. */
+  .wpk-btn-thumb {
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    box-shadow:
+      0 0 0 1px rgb(var(--ink-rgb) / 0.22),
+      0 1px 2px rgb(0 0 0 / 0.18);
+    animation: wp-fade-in 0.4s ease-out both;
+  }
+  .edit-btn.is-on .wpk-btn-thumb {
+    box-shadow: 0 0 0 1.5px rgb(250 247 240 / 0.85);
+  }
+  .experience[data-reduced] .wpk-btn-thumb {
+    animation: none;
+  }
+}
+
+/* Round 9 (tone): the desktop's CSS glass (?nogl=1, weak devices, reduced motion: the
+   Island, the style tray, widgets) takes more tint over a busy or mid-tone area behind
+   the Island. HeroCustomWall sets .desktop[data-wall-top-veil] (mid | near) from
+   scripts/wallpaper-tone.mjs; the WebGL glass gets the same through engine.setDeskTint.
+   Light glass under dark ink, dark glass under light ink; Solid is already opaque. */
+.experience[data-ink="dark"]:not([data-style="solid"]) .desktop:not([data-wall-ink])[data-wall-top-veil="mid"],
+.experience:not([data-style="solid"]) .desktop[data-wall-ink="dark"][data-wall-top-veil="mid"] {
+  --glass-fb: rgb(250 247 240 / 0.58);
+}
+.experience[data-ink="dark"]:not([data-style="solid"]) .desktop:not([data-wall-ink])[data-wall-top-veil="near"],
+.experience:not([data-style="solid"]) .desktop[data-wall-ink="dark"][data-wall-top-veil="near"] {
+  --glass-fb: rgb(250 247 240 / 0.7);
+}
+.experience[data-ink="light"]:not([data-style="solid"]) .desktop:not([data-wall-ink])[data-wall-top-veil="mid"],
+.experience:not([data-style="solid"]) .desktop[data-wall-ink="light"][data-wall-top-veil="mid"] {
+  --glass-fb: rgb(16 18 22 / 0.52);
+}
+.experience[data-ink="light"]:not([data-style="solid"]) .desktop:not([data-wall-ink])[data-wall-top-veil="near"],
+.experience:not([data-style="solid"]) .desktop[data-wall-ink="light"][data-wall-top-veil="near"] {
+  --glass-fb: rgb(16 18 22 / 0.64);
+}
+.experience[data-style="frost"][data-ink="dark"] .desktop:not([data-wall-ink]):is([data-wall-top-veil="mid"], [data-wall-top-veil="near"]),
+.experience[data-style="frost"] .desktop[data-wall-ink="dark"]:is([data-wall-top-veil="mid"], [data-wall-top-veil="near"]) {
+  --glass-fb: rgb(250 247 240 / 0.74);
+}
+.experience[data-style="frost"][data-ink="light"] .desktop:not([data-wall-ink]):is([data-wall-top-veil="mid"], [data-wall-top-veil="near"]),
+.experience[data-style="frost"] .desktop[data-wall-ink="light"]:is([data-wall-top-veil="mid"], [data-wall-top-veil="near"]) {
+  --glass-fb: rgb(46 50 56 / 0.66);
+}
+/* Secondary and tertiary text on the hero desktop's glass (the Island's artist, its "now")
+   hold AA on every wallpaper: 80% and 78% ink instead of 72% and 50%.
+   Overrides .experience and .desktop[data-wall-ink]. */
+.experience .desktop {
+  --ink-2: rgb(var(--ink-rgb) / 0.8);
+  --ink-3: rgb(var(--ink-rgb) / 0.78);
+}
+/* Round 9 (tone): most of the dock's text sits in its widget chips; they take a little
+   more of the dock's tint (instead of a wash of ink), so the text has the most veil under it. */
+html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdock .widget-chip {
+  background: rgb(var(--wt-tint) / 0.24);
+}
+
+/* ---------- Round 9 fixes: the switch inside Control Center tiles and previews ---------- */
+@layer components {
+  .mo-switch.is-mark {
+    cursor: inherit;
+  }
+  /* Pressing or hovering the tile moves the knob the way the switch itself would. */
+  .cc-tile:hover .cc-switch .mo-switch-dot {
+    transform: scale(1.17);
+  }
+  .cc-tile:active .cc-switch .mo-switch-dot {
+    transform: scaleX(1.3);
+  }
+  /* On a lit tile the switch inverts: an accent-ink track with an accent knob. */
+  .cc-switch {
+    box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.5);
+    transition: box-shadow 0.2s ease var(--cc-delay, 0ms);
+  }
+  .cc-switch[data-on] {
+    box-shadow: inset 0 0 0 1px transparent;
+  }
+  .cc-switch .mo-switch-on {
+    background: var(--accent-ink);
+  }
+  .cc-switch .mo-switch-dot::after {
+    background: var(--accent);
+  }
+  /* The tile's stagger (Airplane mode: Wi-Fi, then Bluetooth) holds for its switch too. */
+  .cc-switch .mo-switch-on,
+  .cc-switch .mo-switch-knob,
+  .cc-switch .mo-switch-dot::before,
+  .cc-switch .mo-switch-dot::after {
+    transition-delay: var(--cc-delay, 0ms);
+  }
+  [data-reduced] .cc-switch,
+  [data-reduced] .cc-switch * {
+    transition: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cc-switch,
+    .cc-switch .mo-switch-on,
+    .cc-switch .mo-switch-knob,
+    .cc-switch .mo-switch-dot::before,
+    .cc-switch .mo-switch-dot::after {
+      transition: none;
+    }
+  }
+}
+
+/* ---------- Round 9 fixes: no dock icon under a scroll arrow ----------
+   Mouse and trackpad: while an arrow shows, the app strip's visible area is inset
+   by the arrow's width on that side (clip-path, so nothing shifts), and icons snap
+   to the inset edge. Touch screens: no arrows, the soft edges only; a swipe is the control. */
+@layer components {
+  @media (hover: hover) and (pointer: fine) {
+    .dock-scroller.is-scroll {
+      --dock-arrow-a: 0px;
+      --dock-arrow-b: 0px;
+      clip-path: inset(-80px var(--dock-arrow-b) -80px var(--dock-arrow-a));
+    }
+    .dock-scroller.is-scroll.is-vertical {
+      clip-path: inset(var(--dock-arrow-a) -80px var(--dock-arrow-b) -80px);
+    }
+    .dock-apps.more-before .dock-scroller.is-scroll {
+      --dock-arrow-a: 22px;
+      --dock-fade-a: 40px;
+      scroll-padding-inline-start: 22px;
+    }
+    .dock-apps.more-after .dock-scroller.is-scroll {
+      --dock-arrow-b: 22px;
+      --dock-fade-b: 40px;
+      scroll-padding-inline-end: 22px;
+    }
+    .dock-apps.is-vertical.more-before .dock-scroller.is-scroll {
+      scroll-padding-inline-start: 0;
+      scroll-padding-block-start: 22px;
+    }
+    .dock-apps.is-vertical.more-after .dock-scroller.is-scroll {
+      scroll-padding-inline-end: 0;
+      scroll-padding-block-end: 22px;
+    }
+  }
+  @media (hover: none), (pointer: coarse) {
+    .dock-chev {
+      display: none;
+    }
+  }
+}
+
+/* Round 9 fixes: the live wallpaper row is a swipe row on phones; no scrollbar. */
+@layer components {
+  .wp-live-row {
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .wp-live-row::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ---------- The site container (owner, round 9: one width for the whole site) ----------
+   Side padding clamp(20px, 3.5vw, 80px), content at most 1600px. Mirrored in
+   src/lib/siteContainer.ts for script-placed things. */
+:root {
+  --site-pad: clamp(20px, 3.5vw, 80px);
+  --site-max: 1600px;
+}
+@layer components {
+  .site-wrap {
+    width: 100%;
+    max-width: calc(var(--site-max) + 2 * var(--site-pad));
+    margin-inline: auto;
+    padding-inline: var(--site-pad);
+  }
+}
+
+/* ---------- Round 9 fixes: Control Center tiles never change size ----------
+   The tiles sit in fixed grid columns. The accent layer used to settle in from
+   94% and a press scaled the tile to 97%, which read as the tile changing width
+   as its state changed. Now the accent only crossfades, and a press deepens the
+   hover layer instead of shrinking the tile. State text truncates in place. */
+@layer components {
+  .cc-tile,
+  .cc-tile:active,
+  .cc-tile-on,
+  .cc-tile[data-on] .cc-tile-on {
+    transform: none;
+  }
+  .cc-tile:active::after {
+    opacity: 1;
+    background: rgb(var(--ink-rgb) / 0.12);
+  }
+}
+
+/* ---------- Round 9 fixes (layout) ----------
+   One container for the whole site (owner review B5). Sections, the footer and
+   PageShell's main use ".site-wrap.is-bleed": the same content box as .site-wrap
+   (side padding var(--site-pad), content at most var(--site-max), centred), but
+   made by padding on a full-width element, so a section's wash or the footer's
+   dark base still runs edge to edge. The widget wall is the one thing that runs
+   edge to edge on purpose; its first card starts on the container's left edge. */
+@layer components {
+  .site-wrap.is-bleed {
+    max-width: none;
+    margin-inline: 0;
+    padding-inline: max(var(--site-pad), calc((100% - var(--site-max)) / 2));
+  }
+  #widgets .wwall {
+    --gutter: max(var(--site-pad), calc((100% - var(--site-max)) / 2));
+    margin-inline: 0;
+  }
+}
+
+/* ---------- Round 9 fixes (widgets page, scrollbars) ----------
+   1. Scrollbars (owner, B7): no native, unstyled scrollbar anywhere.
+      - The page: on mouse and trackpad screens the native one is hidden (no
+        gutter, no layout shift) and OverlayScrollbar.tsx draws a thin thumb
+        in the page ink. Touch screens keep the OS's own overlay scrollbar.
+      - Every inner scroll area is thin, in the page ink. The ones listed
+        below (and anything with .kd-scroll) stay transparent until hovered,
+        or until a key moves focus inside them. Areas that hide their
+        scrollbar (dock strip, chip rows, live wallpaper row) stay hidden.
+   2. Coming soon cards at full opacity, with a clear chip.
+   3. No shadow, ring or badge cut off by a grid, a row or a scroll area.
+   4. Icons pair with their text: 16px Fluent Regular with 13 to 14px text.
+   5. /widgets sits on the site container (PageShell's main is .site-wrap);
+      its sticky chip bar bleeds to the screen edges (.wcat-bar).
+   Overrides, not rewrites. Earlier rules this block changes:
+   .wcard.is-soon .wcard-body (opacity 0.45), .wcard.is-soon .wcard-icon
+   (ink 3), .wcard.is-soon .brand-logo (opacity 0.7), .wcard-soon (ink 2 on
+   9%), .wcard-s.is-soon .wcard-body (24px foot), .wcard-name (12px),
+   .wwall-lane (overflow clip), .wcat-chips (2px block padding). */
+@media (hover: hover) and (pointer: fine) {
+  html {
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar {
+    display: none;
+  }
+}
+@layer components {
+  /* ---------- 1. Scrollbars ---------- */
+  * {
+    scrollbar-width: thin;
+  }
+  .experience {
+    scrollbar-color: color-mix(in srgb, var(--page-ink) 32%, transparent) transparent;
+  }
+  .kd-scroll,
+  .wdialog-box,
+  .edit-tray,
+  .wwall.is-still {
+    scrollbar-color: transparent transparent;
+  }
+  .kd-scroll:hover,
+  .kd-scroll:has(:focus-visible),
+  .wdialog-box:hover,
+  .wdialog-box:has(:focus-visible),
+  .wwall.is-still:hover,
+  .wwall.is-still:has(:focus-visible) {
+    scrollbar-color: color-mix(in srgb, var(--page-ink) 32%, transparent) transparent;
+  }
+  /* The edit tray is glass: its ink, not the page's. */
+  .edit-tray:hover,
+  .edit-tray:has(:focus-visible) {
+    scrollbar-color: rgb(var(--ink-rgb) / 0.32) transparent;
+  }
+  /* Safari draws these (Chrome and Firefox use the two properties above). */
+  .kd-scroll::-webkit-scrollbar,
+  .wdialog-box::-webkit-scrollbar,
+  .edit-tray::-webkit-scrollbar,
+  .wwall.is-still::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+    background: transparent;
+  }
+  .kd-scroll::-webkit-scrollbar-thumb,
+  .wdialog-box::-webkit-scrollbar-thumb,
+  .edit-tray::-webkit-scrollbar-thumb,
+  .wwall.is-still::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 5px;
+    background-clip: padding-box;
+    background-color: transparent;
+  }
+  .kd-scroll:hover::-webkit-scrollbar-thumb,
+  .wdialog-box:hover::-webkit-scrollbar-thumb,
+  .wwall.is-still:hover::-webkit-scrollbar-thumb {
+    background-color: color-mix(in srgb, var(--page-ink) 32%, transparent);
+  }
+  .edit-tray:hover::-webkit-scrollbar-thumb {
+    background-color: rgb(var(--ink-rgb) / 0.32);
+  }
+  /* No layout shift from a scrollbar in the drawer: its widget stage keeps
+     one height for every size (the tallest, 368px plus padding), so picking
+     a size never makes the drawer start or stop scrolling. The home panel's
+     stage already has a fixed height. */
+  @media (min-width: 768px) {
+    .wdialog-drawer .wdetail.is-stacked .wstage {
+      height: 416px;
+      min-height: 0;
+    }
+  }
+
+  /* The page's overlay thumb (OverlayScrollbar.tsx). The 12px strip at the
+     right edge shows it on hover and takes drags and track presses; the
+     thumb moves by transform only. */
+  .kd-sbar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 70;
+    width: 12px;
+    opacity: 0;
+    touch-action: none;
+    transition: opacity 0.35s ease 0.1s;
+  }
+  .kd-sbar[data-off] {
+    display: none;
+  }
+  .kd-sbar:hover,
+  .kd-sbar[data-active],
+  .kd-sbar[data-drag] {
+    opacity: 1;
+    transition-duration: 0.12s;
+    transition-delay: 0s;
+  }
+  .kd-sbar-thumb {
+    position: absolute;
+    top: 4px;
+    right: 3px;
+    width: 6px;
+    will-change: transform;
+  }
+  .kd-sbar-bar {
+    width: 100%;
+    height: 100%;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--page-ink) 34%, transparent);
+    /* A thin ring in the page colour keeps it visible over a wallpaper. */
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--page) 55%, transparent);
+    transition: background-color 0.15s ease;
+  }
+  .kd-sbar:hover .kd-sbar-bar,
+  .kd-sbar[data-drag] .kd-sbar-bar {
+    background: color-mix(in srgb, var(--page-ink) 52%, transparent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kd-sbar,
+    .kd-sbar-bar {
+      transition: none;
+    }
+  }
+
+  /* ---------- 2. Coming soon at full opacity ---------- */
+  .wcard.is-soon .wcard-body,
+  .wcard.is-soon .brand-logo {
+    opacity: 1;
+  }
+  .wcard.is-soon .wcard-icon {
+    color: var(--page-ink-2);
+  }
+  .wcard-soon {
+    color: var(--page-ink);
+    background: color-mix(in srgb, var(--page-ink) 8%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 16%, transparent);
+  }
+  /* S: the 18px chip sits on the foot padding, 8px under the body. */
+  .wcard-s.is-soon .wcard-body {
+    padding-bottom: 26px;
+  }
+
+  /* ---------- 3. Nothing clipped ---------- */
+  /* /widgets: each category skips rendering off screen, which clips paint to
+     its box. The box grows past the grid by the cards' shadow (24px below,
+     10px at the sides), lift (3px) and focus ring, with no change to layout. */
+  .wcat-section {
+    padding: 8px 16px 28px;
+    margin: -8px -16px -28px;
+  }
+  /* The rail: room for the buttons' focus rings inside the scroll area. */
+  .wcat-rail-scroll {
+    margin-inline: -6px;
+    padding: 4px 6px;
+    margin-top: -4px;
+    scrollbar-gutter: stable;
+  }
+  /* Phones and tablets: the chip row runs edge to edge, chips start on the
+     container's edge, and their focus rings have room above and below. */
+  .wcat-bar {
+    margin-inline: calc(50% - 50vw);
+  }
+  .wcat-bar .wcat-chips {
+    --wrap-pad: max(var(--site-pad), calc((100vw - var(--site-max)) / 2));
+    padding: 6px var(--wrap-pad);
+    scroll-padding-inline: var(--wrap-pad);
+  }
+  /* Home wall: rows clip only sideways; the soft-edge mask's box takes in
+     the shadows above and below the rows. */
+  .wwall-lane {
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+  .wwall-rows {
+    padding-block: 8px 28px;
+    margin-block: -8px -28px;
+  }
+  .wwall {
+    padding-bottom: 28px;
+  }
+  .wwall.is-still {
+    overflow-y: hidden;
+  }
+  /* The drawer: the widget on top, the facts fill the rest (no empty band
+     under the widget). */
+  .wdetail.is-stacked {
+    grid-template-rows: auto 1fr;
+  }
+
+  /* ---------- 4. Icons paired with their text ---------- */
+  /* Card titles at 13px semibold beside the 16px Regular glyph. */
+  .wcard-name {
+    font-size: 13px;
+  }
+  /* The few glyphs Fluent draws only at 20px, shown at 16px: their 1px
+     strokes would be 0.8px, so they get a 0.2px outline to match the 16px set. */
+  .wcard-icon[viewBox="0 0 20 20"],
+  .fi-20at16 {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    stroke-width: 0.25px;
+    stroke-linejoin: round;
+  }
+  /* Service logos in a 16px icon box are drawn at 14px, the live area of a
+     Fluent glyph, and one-colour logos take the icon's secondary ink. */
+  .wcard-icon.brand-logo,
+  .wd-logo.brand-logo {
+    padding: 1px;
+  }
+  .wcard-icon.brand-mono,
+  .wd-logo.brand-mono {
+    background-color: currentColor;
+    -webkit-mask-size: 14px 14px;
+    mask-size: 14px 14px;
+  }
+  .wd-head .wcard-icon {
+    color: var(--page-ink-2);
+  }
+
+  /* ---------- 5. The site container ---------- */
+  /* The home wall runs edge to edge whatever its section's padding, and its
+     rows start (and end) on the container's content edge. Was: a bleed of
+     max(24px, 4vw), the old section padding (.wwall --gutter). */
+  .wwall {
+    --gutter: max(var(--site-pad), calc((100vw - var(--site-max)) / 2));
+    margin-inline: calc(50% - 50vw);
+  }
+}
+
+/* ---------- Round 9 fixes (dock) ----------
+   B6: a wider default dock, with quick settings (QuickSettings.tsx) in its system group.
+   - .qs-btn: the Control Center button, styled like Wallpaper and Edit (.edit-btn).
+   - .qs-dnd: the Do not disturb moon on its corner; it scales in (transform, opacity).
+   - .qs-panel: the Control Center panel rising from the dock takes the dock's own tint,
+     strong enough that its text passes AA over any wallpaper (light ink on dark tint,
+     dark ink on light tint, as html[data-wall-tone] sets them in "Round 9 (tone)").
+   Unlayered on purpose: it overrides the layered .demo-glass and .cc-panel rules. */
+.kdock .qs-dnd {
+  top: -5px;
+  right: -5px;
+  color: var(--accent-ink);
+  background: var(--accent);
+  box-shadow: 0 0 0 1.5px rgb(var(--ink-rgb) / 0.16);
+  opacity: 0;
+  transform: scale(0.4) rotate(-60deg);
+  transition:
+    opacity 0.16s ease,
+    transform 0.3s cubic-bezier(0.22, 1.3, 0.36, 1);
+}
+.kdock .qs-dnd.is-on {
+  opacity: 1;
+  transform: none;
+}
+.kdock .qs-panel {
+  z-index: 40;
+  cursor: auto;
+}
+html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdock .qs-panel {
+  background: rgb(var(--wt-tint) / 0.8);
+}
+html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .kdock .qs-panel {
+  background: color-mix(in srgb, var(--accent) 8%, rgb(var(--wt-tint) / 0.8));
+}
+[data-reduced] .kdock .qs-dnd {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kdock .qs-dnd {
+    transition: none;
+  }
+}
+
+/* ---------- Round 9 fixes (hero) ----------
+   B2: the hero card is its own glass slab on the desktop (hero/card/HeroCard.tsx),
+   apart from the Island pill. It takes the hc-* treatment from "Round 9 (hero card)"
+   (bevel, veil, refraction rim, sheen, glint), always on. The Scene keys are a small
+   glass control above the dock (hero/SceneKeys.tsx); their ink and tint follow the
+   wallpaper tone behind the dock, like the dock itself ("Round 9 (tone)"). */
+@layer components {
+  .hero-card {
+    width: clamp(500px, 37.5vw, 640px);
+    --hc-veil: 250 247 240;
+    --hc-veil-k: 1;
+    box-shadow:
+      0 40px 80px -40px rgb(0 0 0 / 0.42),
+      0 14px 30px -18px rgb(0 0 0 / 0.26);
+  }
+  .hero-card.is-center {
+    width: clamp(560px, 44vw, 780px);
+  }
+  .hero-card-text {
+    padding: clamp(30px, 2.8vw, 52px);
+  }
+  @media (max-width: 767px) {
+    .hero-card {
+      width: 100%;
+    }
+    .hero-card-text {
+      padding: 24px 22px 22px;
+    }
+  }
+
+  /* The veil: the opposite of the text colour, so the text always has something to stand on. */
+  .experience[data-ink="light"] .hero-card,
+  .desktop[data-wall-ink="light"] .hero-card,
+  .experience[data-style="solid"] .hero-card {
+    --hc-veil: 10 12 16;
+    --hc-veil-k: 1.3;
+  }
+  .experience[data-style="prism"][data-ink="light"] .hero-card {
+    --hc-veil-k: 1.75;
+  }
+  .experience:not([data-style="solid"]) .desktop[data-wall-ink="dark"] .hero-card {
+    --hc-veil: 250 247 240;
+    --hc-veil-k: 1;
+  }
+  .hero-card .hc-body {
+    opacity: 1;
+    /* A touch more veil than the old Island card: the slab now sits mid-wallpaper, over hills and light. */
+    background: linear-gradient(
+      180deg,
+      rgb(var(--hc-veil) / calc(0.1 * var(--hc-veil-k))) 0%,
+      rgb(var(--hc-veil) / calc(0.18 * var(--hc-veil-k))) 45%,
+      rgb(var(--hc-veil) / calc(0.38 * var(--hc-veil-k))) 75%,
+      rgb(var(--hc-veil) / calc(0.48 * var(--hc-veil-k))) 100%
+    );
+  }
+  .hero-card .hc-rim {
+    opacity: 1;
+  }
+  .experience[data-style="frost"] .hero-card .hc-rim {
+    opacity: 0.7;
+  }
+  .experience[data-style="frost"] .hero-card .hc-body {
+    opacity: 0.6;
+  }
+  .experience[data-style="solid"] .hero-card .hc-rim {
+    opacity: 0.4;
+  }
+  .experience[data-style="solid"] .hero-card .hc-body {
+    opacity: 0.35;
+  }
+
+  .hero-card .hc-sub {
+    color: var(--ink-2);
+  }
+  /* Small text keeps a soft halo in the veil colour: a local scrim that only shows over a bright patch. */
+  .hero-card .btn-ghost,
+  .hero-card .hc-sub,
+  .hero-card .hc-trust {
+    text-shadow:
+      0 0 1px rgb(var(--hc-veil) / 0.45),
+      0 0 10px rgb(var(--hc-veil) / 0.7);
+  }
+  .experience[data-ink="light"] .hero-card h1,
+  .desktop[data-wall-ink="light"] .hero-card h1 {
+    text-shadow: 0 1px 14px rgb(0 0 0 / 0.22);
+  }
+  .hc-trust-dot {
+    background: currentColor;
+    opacity: 0.55;
+  }
+
+  .hero-card .hc-trust {
+    color: rgb(var(--ink-rgb) / 0.86);
+  }
+
+  .hk-keys .hc-seg-key:not(.is-active):hover {
+    background: rgb(var(--ink-rgb) / 0.1);
+  }
+  .hk-keys .hc-seg-hint {
+    color: rgb(var(--ink-rgb) / 0.86);
+  }
+}
+
+/* The Scene keys on the desktop take the dock's material: a blur glass, not a WebGL
+   pane (the desktop's WebGL panes take their tint from the wallpaper behind the
+   Island; the keys sit on the strip behind the dock). Unlayered, over .glass. */
+.glass.hk-keys {
+  background: var(--glass-fb);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow: 0 10px 24px -14px rgb(0 0 0 / 0.4);
+}
+/* They sit over the same strip of wallpaper as the dock: the dock's ink and tint. */
+html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"]) .hk-keys {
+  --ink: #1b1f1d;
+  --ink-rgb: 27 31 29;
+  --ink-4: rgb(27 31 29 / 0.2);
+  --wt-tint: 250 247 240;
+}
+html[data-wall-dock][data-wall-tone="dark"] .experience:not([data-style="solid"]) .hk-keys {
+  --ink: #f6f2ea;
+  --ink-rgb: 246 242 234;
+  --ink-4: rgb(246 242 234 / 0.2);
+  --wt-tint: 18 20 24;
+}
+html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .hk-keys {
+  --wt-b: 0.4;
+  background: rgb(var(--wt-tint) / var(--wt-b));
+}
+html[data-wall-dock][data-wall-tone][data-wall-veil="mid"] .experience:not([data-style="solid"]) .hk-keys {
+  --wt-b: 0.5;
+}
+html[data-wall-dock][data-wall-tone][data-wall-veil="near"] .experience:not([data-style="solid"]) .hk-keys {
+  --wt-b: 0.64;
+}
+html[data-wall-dock][data-wall-tone] .experience[data-style="frost"] .hk-keys {
+  background: rgb(var(--wt-tint) / calc(var(--wt-b) + 0.12));
+}
+html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
+  background: color-mix(in srgb, var(--accent) 8%, rgb(var(--wt-tint) / var(--wt-b)));
+}
+
+/* ---------- Round 9 fixes (wallpapers page) ----------
+   /wallpapers (wallpapers/WallpaperBrowser.tsx) and the home page's teaser
+   (sections/Wallpapers.tsx). The rail, the sticky chip row and the scrollbars
+   reuse the /widgets classes (.cat-rail-*, .wcat-bar, .wcat-chips,
+   .wwall-chip, .kd-scroll). Hover and fades move transform and opacity only.
+   The old gallery's tab rules (.wp-tabs, .wp-tab, .wp-grid) are no longer used. */
+@layer components {
+  /* Thumbnails: a soft placeholder until the image arrives; the picked one is
+     ringed in the target Scene's accent, darkened a little so light accents
+     (Stream's lime) still hold on the light page. */
+  .wpg {
+    --ring: color-mix(in srgb, var(--target) 78%, var(--page-ink));
+  }
+  .wpg-tile {
+    background: color-mix(in srgb, var(--page-ink) 8%, transparent);
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.08),
+      0 14px 28px -18px rgb(0 0 0 / 0.4);
+    transition: box-shadow 0.2s;
+  }
+  .wpg-tile[aria-pressed="true"] {
+    box-shadow:
+      0 0 0 2px var(--page),
+      0 0 0 4px var(--ring),
+      0 14px 28px -18px rgb(0 0 0 / 0.4);
+  }
+  .wpg-img,
+  .wpt-img {
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .wpg-tile:hover .wpg-img,
+  .wp-tile:hover .wpt-img {
+    transform: scale(1.04);
+  }
+
+  /* The large preview: the page's glass caption over the wallpaper. */
+  .wpg-preview {
+    background: color-mix(in srgb, var(--page-ink) 8%, transparent);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--page-ink) 8%, transparent),
+      0 24px 48px -28px rgb(0 0 0 / 0.5);
+  }
+  .wpg-full {
+    opacity: 0;
+    transition: opacity 0.3s ease-out;
+  }
+  .wpg-full.is-in {
+    opacity: 1;
+  }
+  .wpg-cap {
+    color: #1b1f1d;
+    background: rgb(250 247 240 / 0.72);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
+    box-shadow:
+      inset 0 1px 0 rgb(255 253 248 / 0.5),
+      inset 0 0 0 1px rgb(27 31 29 / 0.08),
+      0 8px 20px -10px rgb(0 0 0 / 0.35);
+  }
+  /* Accent dots get a thin off-white ring, so lime and amber read on light. */
+  .wpg-dot {
+    box-shadow: 0 0 0 1.5px rgb(250 247 240 / 0.8);
+  }
+
+  /* "Apply to": rows with the Scene's accent; the chosen one is filled and ringed. */
+  .wpg-target {
+    color: var(--page-ink-2);
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+  .wpg-target:hover {
+    color: var(--page-ink);
+    background: color-mix(in srgb, var(--page-ink) 6%, transparent);
+  }
+  .wpg-target[aria-checked="true"] {
+    color: var(--page-ink);
+    background: color-mix(in srgb, var(--row) 14%, var(--page));
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--row) 78%, var(--page-ink));
+  }
+  @media (max-width: 767px) {
+    .wpg-target:not([aria-checked="true"]) {
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 12%, transparent);
+    }
+  }
+  .wpg-rail-target,
+  .wpg-chip-target {
+    color: var(--page-ink);
+    background: color-mix(in srgb, var(--target) 12%, var(--page));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--target) 45%, transparent);
+    transition: background-color 0.15s ease;
+  }
+  .wpg-rail-target:hover,
+  .wpg-chip-target:hover {
+    background: color-mix(in srgb, var(--target) 20%, var(--page));
+  }
+
+  /* Jumps (a set picked from the rail or chips, the live row) stop clear of
+     the nav (html's scroll-padding-top) and, below lg, of the sticky chip row. */
+  .wpg-results,
+  .wpg-live {
+    scroll-margin-top: 56px;
+  }
+  @media (min-width: 1024px) {
+    .wpg-results,
+    .wpg-live {
+      scroll-margin-top: 8px;
+    }
+  }
+
+  /* The home teaser on phones: a swipe row with snap, no scrollbar. */
+  .wpt-row {
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .wpt-row::-webkit-scrollbar {
+    display: none;
+  }
+  /* Rings and shadows in the swipe row: room above and below inside the scroll box. */
+  @media (max-width: 767px) {
+    .wpt-row {
+      padding-block: 6px 24px;
+      margin-block: -6px -24px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wpg-tile,
+    .wpg-img,
+    .wpt-img,
+    .wpg-full,
+    .wpg-target,
+    .wpg-rail-target,
+    .wpg-chip-target {
+      transition: none;
+    }
+    .wpg-tile:hover .wpg-img,
+    .wp-tile:hover .wpt-img {
+      transform: none;
+    }
+  }
+}
+
+/* ---------- Round 9 fixes (edit mode) ----------
+   The tray is rendered once, hidden, and opens by data-open: opacity and
+   transform on the one glass panel (EditTray.tsx), so Edit is a style change,
+   not a mount. Tiles are plain fills: the panel is the only blur layer.
+   Dock edit state: the minus badge is 16px inside each item's own top-left
+   corner (2px in), never over a neighbour or the strip's arrows; the arrows sit
+   on top. Overrides .edit-tray, .tray-tile, .tray-tile.is-in and .remove-badge.is-touch. */
+@layer components {
+  .edit-tray {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(14px) scale(0.985);
+    transition:
+      opacity 0.12s ease,
+      transform 0.2s ease,
+      visibility 0s linear 0.2s;
+  }
+  .edit-tray[data-open] {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+    transition:
+      opacity 0.16s ease,
+      transform 0.32s var(--mo-spring, cubic-bezier(0.2, 0.8, 0.2, 1)),
+      visibility 0s;
+  }
+  [data-reduced] .edit-tray {
+    transform: none;
+    transition: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .edit-tray {
+      transform: none;
+      transition: none;
+    }
+  }
+
+  /* Tiles: no per-tile shadow; hover is a fill and a small lift. */
+  .tray-tile:hover:not(.is-in),
+  .tray-tile.can-drag:hover {
+    box-shadow: none;
+  }
+  /* In the dock: a thin accent ring and a small dot, no badge. */
+  .tray-tile.is-in {
+    background: color-mix(in srgb, var(--accent) 8%, var(--tray-chip));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+  .tray-dot {
+    background: var(--accent);
+  }
+  /* Not in the dock: a quiet "+" on hover or keyboard focus. */
+  .tray-plus {
+    width: 12px;
+    height: 12px;
+    color: var(--tray-ink-2);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  .tray-tile:hover .tray-plus,
+  .tray-tile:focus-visible .tray-plus {
+    opacity: 1;
+  }
+
+  /* The minus badge: 16px everywhere, inside its own item. On touch the target
+     grows to about 28px, inward and down, never over a neighbour. */
+  .remove-badge.is-touch {
+    width: 16px;
+    height: 16px;
+  }
+  .remove-badge.is-touch::after {
+    inset: -2px -10px -10px -2px;
+  }
+  /* The app strip's arrows are never covered. */
+  .dock-chev {
+    z-index: 30;
+  }
+}
+
+/* ---------- Round 9 fixes (hero glass) ----------
+   The hero card reads as clean, even glass: the engine tints it more evenly
+   (HeroCard.tsx) and large panes refract less (shader.ts), so the veil only
+   offsets what's left of the wallpaper darkening toward the bottom. A crisp
+   rim stays. Overrides the "Round 9 fixes (hero)" .hero-card .hc-body veil. */
+@layer components {
+  .hero-card .hc-body {
+    background: linear-gradient(
+      180deg,
+      rgb(var(--hc-veil) / calc(0.16 * var(--hc-veil-k))) 0%,
+      rgb(var(--hc-veil) / calc(0.22 * var(--hc-veil-k))) 45%,
+      rgb(var(--hc-veil) / calc(0.34 * var(--hc-veil-k))) 100%
+    );
+  }
+  /* CSS glass (no WebGL): the same even off-white body, a little deeper toward
+     the bottom to offset a wallpaper that darkens downward. */
+  html[data-glass="css"] .experience[data-ink="dark"] .desktop:not([data-wall-ink="light"]) .hero-card,
+  html[data-glass="css"] .desktop[data-wall-ink="dark"] .hero-card {
+    background-image: linear-gradient(180deg, rgb(250 247 240 / 0.18), rgb(250 247 240 / 0.34));
+  }
+}
+/* Round 9 fixes: the Island and the glass switcher follow the wallpaper's tone at
+   the top of the desktop (HeroCustomWall's data-wall-ink, like the dock follows the
+   tone behind it), with stronger secondary and tertiary ink so the artist line and
+   the GLASS label hold AA over busy wallpapers too. */
+@layer components {
+  .desktop .island,
+  .desktop .tray {
+    --ink-2: rgb(var(--ink-rgb) / 0.95);
+    --ink-3: rgb(var(--ink-rgb) / 0.88);
   }
 }

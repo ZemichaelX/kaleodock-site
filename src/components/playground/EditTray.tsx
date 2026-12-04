@@ -1,16 +1,16 @@
 "use client";
 
-import { ArrowCounterclockwise16Regular, Checkmark16Regular, Copy16Regular } from "@fluentui/react-icons";
-import { AnimatePresence, motion, useIsPresent } from "framer-motion";
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Add12Regular, ArrowCounterclockwise16Regular, Checkmark16Regular, Copy16Regular } from "@fluentui/react-icons";
+import { motion } from "framer-motion";
+import { memo, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AppIcon } from "@/components/icons";
 import { WIDGET_NAMES, WidgetTile } from "@/components/widgets/Widgets";
-import { DOCK_SIZES, TRAY_APPS, TRAY_WIDGETS, applyDecoded, decodeSetup, dock, encodeSetup, getSetup, layoutOf, useSetup, type DockItem, type DockSize, type Edge } from "@/lib/dockSetup";
+import { MAX_WIDGETS_IN_DOCK, TRAY_APPS, TRAY_WIDGETS, applyDecoded, decodeSetup, dock, encodeSetup, getSetup, layoutOf, useSetup, type DockItem, type DockSize, type Edge } from "@/lib/dockSetup";
 import { beginDrag, edit, useEditing, zones } from "@/lib/editMode";
-import { ALL_SCENES, APP_LABELS, GLASS_STYLES, wallpaperCss } from "@/lib/scenes";
-import { useScrolled } from "@/lib/scrolled";
-import { useMedia, useScene } from "@/lib/state";
-import { DOCK_BOTTOM, TRAY_GAP, TRAY_SPRING } from "@/lib/trayHeight";
+import { ALL_SCENES, APP_LABELS, GLASS_STYLES, wallpaperCss, type SceneId } from "@/lib/scenes";
+import { getActiveSceneId, useMedia, useScene, useSceneFlags } from "@/lib/state";
+import { DOCK_BOTTOM, TRAY_GAP } from "@/lib/trayHeight";
+import { whenIdle } from "@/lib/idle";
 import { applyDrop, itemName } from "./drop";
 
 /* ---------- Small controls ---------- */
@@ -103,19 +103,24 @@ function EdgePicker({ value, onChange }: { value: Edge; onChange: (e: Edge) => v
 
 /* ---------- Tray tiles ---------- */
 
-function TrayTile({ item, inDock, touch, children, label }: { item: DockItem; inDock: boolean; touch: boolean; children: ReactNode; label: string }) {
-  const { scene } = useScene();
+/*
+ * A tray tile. It reads the Scene only when it is used (getActiveSceneId), so
+ * the tiles never re-render on a Scene switch. Plain fills, no blur or heavy
+ * shadow per tile: the panel is the one glass layer.
+ */
+const TrayTile = memo(function TrayTile({ item, inDock, touch, children, label }: { item: DockItem; inDock: boolean; touch: boolean; children: ReactNode; label: string }) {
   const name = itemName(item);
   const add = (where: "dock" | "desktop") => {
     if (where === "desktop" && item.k === "widget") {
       const d = zones.desktop?.getBoundingClientRect();
-      const n = layoutOf(getSetup(), scene.id).overlays.length;
-      dock.addOverlay(scene.id, item.id, (d ? d.width / 2 - 176 : 120) + n * 24, 120 + n * 24, "M");
+      const sid = getActiveSceneId();
+      const n = layoutOf(getSetup(), sid).overlays.length;
+      dock.addOverlay(sid, item.id, (d ? d.width / 2 - 176 : 120) + n * 24, 120 + n * 24, "M");
       edit.say(`${WIDGET_NAMES[item.id]} is on the desktop.`);
       return;
     }
-    const r = dock.insert(scene.id, item);
-    edit.say(r === "ok" ? `Added ${name}.` : r === "duplicate" ? `${name} is already in the dock.` : "The dock holds up to 4 widgets.");
+    const r = dock.insert(getActiveSceneId(), item);
+    edit.say(r === "ok" ? `Added ${name}.` : r === "duplicate" ? `${name} is already in the dock.` : `The dock holds up to ${MAX_WIDGETS_IN_DOCK} widgets.`);
   };
   // Apps live in the dock once; a widget in the dock can still go on the desktop.
   const draggable = !(inDock && item.k === "app");
@@ -133,7 +138,7 @@ function TrayTile({ item, inDock, touch, children, label }: { item: DockItem; in
       onPointerDown={(e) => {
         pressedBy.current = e.pointerType;
         if (!draggable) return;
-        beginDrag(e, { from: "tray", item }, { onDrop: (t, x, y) => applyDrop(scene.id, { from: "tray", item }, t, x, y), onTap: () => !inDock && add("dock") });
+        beginDrag(e, { from: "tray", item }, { onDrop: (t, x, y) => applyDrop(getActiveSceneId(), { from: "tray", item }, t, x, y), onTap: () => !inDock && add("dock") });
       }}
       onClick={(e) => {
         // Touch taps and keyboard presses (detail 0) add the item; mouse clicks are taps in beginDrag.
@@ -149,14 +154,11 @@ function TrayTile({ item, inDock, touch, children, label }: { item: DockItem; in
     >
       <span className="tray-glyph">{children}</span>
       <span className="line-clamp-2 max-w-full px-0.5 text-center text-[11.5px] font-medium leading-[13px] text-[var(--tray-ink-2)]">{label}</span>
-      {inDock && (
-        <span className="tray-check absolute right-1.5 top-1.5 grid h-[18px] w-[18px] place-items-center rounded-full" aria-hidden>
-          <Checkmark16Regular style={{ width: 11, height: 11 }} />
-        </span>
-      )}
+      {/* In the dock: a thin accent ring and a small dot. Not in it: a quiet "+" on hover. */}
+      {inDock ? <span className="tray-dot absolute right-2 top-2 h-1.5 w-1.5 rounded-full" aria-hidden /> : <Add12Regular className="tray-plus absolute right-1.5 top-1.5" aria-hidden />}
     </button>
   );
-}
+});
 
 function TrayLabel({ title, note, className = "" }: { title: string; note?: string; className?: string }) {
   return (
@@ -249,52 +251,80 @@ function SetupCode() {
 /* ---------- The tray ---------- */
 
 /**
- * The tray is its own glass panel, anchored TRAY_GAP px above the dock's top
- * edge (the dock publishes it as --kdock-top). It rises in with a short spring
- * and a fade, and leaves the same way; the dock itself never moves.
+ * The apps and widgets grids, memoised: while the tray is closed they keep the
+ * Scene they last showed, so a Scene switch never re-renders the hidden tiles.
  */
-const TRAY_SHOWN = { opacity: 1, y: 0, scale: 1 };
-const TRAY_HIDDEN = { opacity: 0, y: 14, scale: 0.985 };
-
-export function EditTray() {
-  // Only edit mode on or off: the tray does not re-render while something is dragged.
-  const editing = useEditing();
-  const { reduced } = useScene();
+const TrayGrids = memo(function TrayGrids({ sceneId, setup, touch }: { sceneId: SceneId; setup: ReturnType<typeof useSetup>; touch: boolean }) {
+  const layout = layoutOf(setup, sceneId);
+  const has = (k: DockItem["k"], id: string) => layout.items.some((i) => i.k === k && i.id === id);
   return (
-    <AnimatePresence>
-      {editing && <TrayPanel key="tray" reduced={reduced} />}
-    </AnimatePresence>
+    <div className="min-w-0">
+      <TrayLabel title="Apps" note={`${layout.items.filter((i) => i.k === "app").length} in the dock`} />
+      <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(70px,1fr))] gap-1.5">
+        {TRAY_APPS.map((id) => (
+          <TrayTile key={id} item={{ k: "app", id }} inDock={has("app", id)} touch={touch} label={APP_LABELS[id]}>
+            <AppIcon app={id} size={34} />
+          </TrayTile>
+        ))}
+      </div>
+      <TrayLabel className="mt-5" title="Widgets" note={`Up to ${MAX_WIDGETS_IN_DOCK} in the dock, any number on the desktop`} />
+      <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(86px,1fr))] gap-1.5">
+        {TRAY_WIDGETS.map((id) => (
+          <TrayTile key={id} item={{ k: "widget", id }} inDock={has("widget", id)} touch={touch} label={WIDGET_NAMES[id]}>
+            <span className="pointer-events-none">
+              <WidgetTile id={id} size={38} still />
+            </span>
+          </TrayTile>
+        ))}
+      </div>
+    </div>
   );
-}
+});
 
-function TrayPanel({ reduced }: { reduced: boolean }) {
+const PHONE_MIN = 340;
+
+/**
+ * The edit tray is rendered once, hidden, in idle time after load, and opening
+ * it is a style change (data-open: opacity and transform on the one panel), not
+ * a mount: the Edit click flips the button and shows the tray in its own frame.
+ * The dock's own edit state (badges, wiggle) follows in a transition.
+ */
+export const EditTray = memo(function EditTray({ side, sideInset }: { side: Edge | null; sideInset: number }) {
+  const editing = useEditing();
+  const [ready, setReady] = useState(false);
+  useEffect(() => whenIdle(() => setReady(true), -1), []);
+  if (!ready && !editing) return null;
+  return <TrayPanel open={editing} side={side} sideInset={sideInset} />;
+});
+
+const TrayPanel = memo(function TrayPanel({ open, side, sideInset }: { open: boolean; side: Edge | null; sideInset: number }) {
   const { scene, setScene, style, setStyle } = useScene();
   const setup = useSetup();
-  const scrolled = useScrolled();
   const touch = useMedia("(max-width: 767px)");
-  // While it leaves, it no longer takes clicks meant for the page or the dock.
-  const present = useIsPresent();
-  // A dock on the left or right edge (only at the top of the page, on wide
-  // screens): the tray sits at the bottom, clear of it. Otherwise above the dock.
-  const side = !touch && !scrolled && setup.edge !== "bottom" ? setup.edge : null;
-  const sideInset = DOCK_SIZES[setup.size].bar + 24;
-  const bottom = side ? `${DOCK_BOTTOM}px` : `calc(var(--kdock-top, ${DOCK_BOTTOM + 56}px) + ${TRAY_GAP}px)`;
+  const bottom = side ? `${DOCK_BOTTOM}px` : `calc(var(--kdock-h, 56px) + ${DOCK_BOTTOM + TRAY_GAP}px)`;
+  const place = side
+    ? { left: side === "left" ? sideInset : 12, right: side === "right" ? sideInset : 12, maxWidth: 1040 }
+    : { left: 0, right: 0, width: touch ? `max(var(--kdock-w, ${PHONE_MIN}px), min(100% - 24px, ${PHONE_MIN}px))` : "var(--kdock-w, 640px)" };
   const ref = useRef<HTMLDivElement>(null);
-  const layout = layoutOf(setup, scene.id);
-  const has = (k: DockItem["k"], id: string) => layout.items.some((i) => i.k === k && i.id === id);
+  // The grids follow the Scene only while the tray is open.
+  const [frozen, setFrozen] = useState(scene.id);
+  if (open && frozen !== scene.id) setFrozen(scene.id);
+  const gridScene = open ? scene.id : frozen;
 
+  // The tray is a drop zone only while it is open.
   useLayoutEffect(() => {
     const el = ref.current;
+    if (!open) return;
     zones.tray = el;
     return () => {
       if (zones.tray === el) zones.tray = null;
     };
-  }, []);
+  }, [open]);
 
   // Focus the tray when it opens, so keyboard users land in it.
   useEffect(() => {
-    ref.current?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
-  }, []);
+    if (open) ref.current?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
+  }, [open]);
 
   const done = () => {
     edit.stop();
@@ -345,26 +375,23 @@ function TrayPanel({ reduced }: { reduced: boolean }) {
   );
 
   return (
-    <motion.div
+    <div
       ref={ref}
       role="dialog"
       aria-modal="false"
       aria-labelledby="tray-title"
+      aria-hidden={open ? undefined : true}
+      inert={!open}
+      data-open={open ? "" : undefined}
       data-lenis-prevent
       style={{
-        left: side === "left" ? sideInset : 12,
-        right: side === "right" ? sideInset : 12,
+        ...place,
         bottom,
         ["--tray-bottom" as string]: bottom,
-        pointerEvents: present ? undefined : "none",
       }}
-      className="edit-tray fixed z-[60] mx-auto max-w-[1040px] origin-bottom overflow-y-auto overscroll-contain rounded-[16px] p-4 md:p-5"
-      initial={reduced ? false : TRAY_HIDDEN}
-      animate={TRAY_SHOWN}
-      exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { ...TRAY_HIDDEN, transition: { ...TRAY_SPRING, opacity: { duration: 0.12 } } }}
-      transition={{ ...TRAY_SPRING, opacity: { duration: 0.16 } }}
+      className="edit-tray @container absolute mx-auto origin-bottom overflow-y-auto overscroll-contain rounded-[16px] p-4 md:p-5"
     >
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
         <div>
           <h2 id="tray-title" tabIndex={-1} className="font-display text-[20px] font-medium leading-[24px] tracking-[-0.01em] text-[var(--tray-ink)] outline-none">
             Build your dock
@@ -385,7 +412,7 @@ function TrayPanel({ reduced }: { reduced: boolean }) {
             className="tray-btn flex h-9 items-center gap-1.5 rounded-[12px] px-3 text-[12.5px] font-semibold"
           >
             <ArrowCounterclockwise16Regular style={{ width: 15, height: 15 }} />
-            <span className="max-sm:sr-only">Reset</span>
+            <span className="@max-[440px]:sr-only">Reset</span>
           </button>
           <button type="button" onClick={done} className="btn-primary h-9 rounded-[12px] px-4 text-[13px] font-semibold">
             Done
@@ -393,32 +420,13 @@ function TrayPanel({ reduced }: { reduced: boolean }) {
         </div>
       </div>
 
-      <div className="mt-4 grid gap-5 md:grid-cols-[minmax(0,1fr)_300px] md:gap-6">
-        <div className="min-w-0">
-          <TrayLabel title="Apps" note={`${layout.items.filter((i) => i.k === "app").length} in the dock`} />
-          <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(70px,1fr))] gap-1.5">
-            {TRAY_APPS.map((id) => (
-              <TrayTile key={id} item={{ k: "app", id }} inDock={has("app", id)} touch={touch} label={APP_LABELS[id]}>
-                <AppIcon app={id} size={34} />
-              </TrayTile>
-            ))}
-          </div>
-          <TrayLabel className="mt-5" title="Widgets" note="Up to 4 in the dock, any number on the desktop" />
-          <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(86px,1fr))] gap-1.5">
-            {TRAY_WIDGETS.map((id) => (
-              <TrayTile key={id} item={{ k: "widget", id }} inDock={has("widget", id)} touch={touch} label={WIDGET_NAMES[id]}>
-                <span className="pointer-events-none">
-                  <WidgetTile id={id} size={38} still />
-                </span>
-              </TrayTile>
-            ))}
-          </div>
-        </div>
-        <div className="flex min-w-0 flex-col gap-4 md:border-l md:border-[var(--tray-line)] md:pl-6">
+      <div className="mt-4 grid gap-5 @[700px]:grid-cols-[minmax(0,1fr)_280px] @[700px]:gap-6">
+        <TrayGrids sceneId={gridScene} setup={setup} touch={touch} />
+        <div className="flex min-w-0 flex-col gap-4 @[700px]:border-l @[700px]:border-[var(--tray-line)] @[700px]:pl-6">
           {controls}
           <SetupCode />
         </div>
       </div>
-    </motion.div>
+    </div>
   );
-}
+});

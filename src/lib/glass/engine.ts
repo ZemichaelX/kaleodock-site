@@ -62,6 +62,13 @@ const sceneUniforms = (id: SceneId) => {
   return out;
 };
 
+/**
+ * Extra tint for the desktop's glass panes over a busy or mid-tone wallpaper
+ * (Engine.setDeskTint). The WebGL glass refracts the wallpaper sharply, with no
+ * blur to average out highlights under the text, so it takes more than the CSS glass.
+ */
+const DESK_VEIL = { mid: 0.28, near: 0.55 };
+
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
@@ -156,6 +163,33 @@ class Engine {
     this.kick(300);
   }
 
+  /**
+   * Round 9 (tone), from HeroCustomWall:
+   * - the ink the desktop's text uses over a picked wallpaper, or null for the
+   *   Scene's own. When it is the opposite of the Scene's ink, the glass takes a
+   *   neutral tint for that ink instead of the Scene's (a pale tint under light
+   *   text would wash it out);
+   * - how much tint the desktop's glass needs over what's behind the Island
+   *   (scripts/wallpaper-tone.mjs): added to each desktop pane's own amount.
+   */
+  private deskInk: "dark" | "light" | null = null;
+  private deskVeil = 0;
+  setDeskTint(ink: "dark" | "light" | null, veil: "far" | "mid" | "near" | null) {
+    // Light text on dark glass gets a little tint even over a calm wallpaper:
+    // thin bright detail (contour lines, stars) mustn't run through the text.
+    const extra = veil === "near" ? DESK_VEIL.near : veil === "mid" ? DESK_VEIL.mid : ink === "light" ? 0.1 : 0;
+    if (this.deskInk === ink && this.deskVeil === extra) return;
+    this.deskInk = ink;
+    this.deskVeil = extra;
+    this.kick(200);
+  }
+  private tintOf(id: SceneId) {
+    if (this.style === "solid") return "#0E1013";
+    const s = SCENE_BY_ID[id];
+    if (this.deskInk && this.deskInk !== s.ink) return this.deskInk === "light" ? "#14171C" : "#F6F2EA";
+    return s.tint;
+  }
+
   setScene(id: SceneId, instant = false) {
     if (id === this.sceneB && this.mix >= 1) return;
     // Continue from whatever is most visible right now.
@@ -167,7 +201,7 @@ class Engine {
     const pick = this.picks[id];
     this.wallB = pick && this.uploaded(pick) ? pick : id;
     if (pick && this.wallB !== pick) this.loadCustom(pick, 1);
-    this.mix = instant ? 1 : 0;
+    this.mix = instant || document.hidden ? 1 : 0;
     this.mixStart = performance.now();
     this.mixDur = this.reduced ? 200 : 520;
     this.kick(this.mixDur + 200);
@@ -252,11 +286,19 @@ class Engine {
     this.wallA = this.mix > 0.5 ? this.wallB : this.wallA;
     this.sceneA = this.mix > 0.5 ? this.sceneB : this.sceneA;
     this.wallB = wall;
-    this.mix = this.reduced ? 1 : 0;
+    // Instant before the canvas has first shown: nothing on screen to fade from.
+    this.mix = this.reduced || document.hidden || !this.ready ? 1 : 0;
     this.mixStart = performance.now();
     this.mixDur = 400;
     this.kick(this.mixDur + 200);
     window.setTimeout(() => this.prune(), this.mixDur + 400);
+    // HeroCustomWall switches the text's tone as the new wallpaper fades in (shownWall).
+    this.emit();
+  }
+
+  /** The wallpaper fading in or shown on the canvas: a Scene id, or "custom:<src>" for a pick. */
+  get shownWall() {
+    return this.wallB;
   }
 
   /** Free picked wallpapers that no Scene uses and nothing shows any more (GPU textures and bitmaps). */
@@ -291,9 +333,15 @@ class Engine {
     }
   }
 
-  /** Upload one wallpaper (a Scene's, or a custom one) to one surface, in its own idle slice. */
+  /**
+   * Upload one wallpaper (a Scene's, or a custom one) to one surface, in its own
+   * idle slice. Round 9: the pick for the Scene on screen (priority > 0) goes up
+   * in the next frame instead, so a click in the picker shows it at once (one
+   * texImage2D of an already decoded bitmap); everything else waits for idle time.
+   */
   private queueUpload(s: Surface, id: string, priority = -1) {
-    whenIdle(() => {
+    const when = priority > 0 ? (fn: () => void) => requestAnimationFrame(() => fn()) : (fn: () => void) => whenIdle(fn, priority);
+    when(() => {
       const img = this.textures[id];
       if (!img || s.tex[id] || !this.surfaces.includes(s)) return;
       const { gl } = s;
@@ -308,7 +356,7 @@ class Engine {
       s.tex[id] = tex;
       if (id === this.wallA || id === this.wallB) this.kick(200);
       if (id === this.picks[this.sceneB]) this.showPick();
-    }, priority);
+    });
   }
 
   setDesktop(el: HTMLElement | null) {
@@ -323,14 +371,34 @@ class Engine {
     }
   }
 
+  /**
+   * A glass pane follows a live element: its rect is read from the DOM in every
+   * rendered frame (see measure), and a size change of the element (layout, the
+   * card variant, the card collapsing) renders a fresh frame through the
+   * ResizeObserver, so the glass never stays at an old geometry. A pane whose
+   * element is hidden (display, visibility, opacity 0) or has no size draws nothing.
+   */
   register(el: HTMLElement, layer: GlassLayer, opts: { tint?: number; shadow?: number } = {}) {
     const pane: Pane = { el, layer, tint: opts.tint ?? 0.12, shadow: opts.shadow ?? 0.22 };
     this.panes.add(pane);
+    if (!this.paneRO && typeof ResizeObserver !== "undefined") this.paneRO = new ResizeObserver(() => this.kick(200));
+    this.paneRO?.observe(el);
     this.kick(300);
     return () => {
       this.panes.delete(pane);
+      this.paneRO?.unobserve(el);
+      this.kick(200);
     };
   }
+
+  private paneRO: ResizeObserver | null = null;
+  private debug = typeof window !== "undefined" && /[?&]glassdebug\b/.test(window.location.search);
+
+  /** Debugging and tests (?glassdebug): the panes drawn in the last measured frame, in CSS px. */
+  debugPanes() {
+    return [...(this.lastPanes ?? [])];
+  }
+  private lastPanes: { cls: string; x: number; y: number; w: number; h: number }[] | null = null;
 
   attach(canvas: HTMLCanvasElement, layer: GlassLayer): () => void {
     const gl = canvas.getContext("webgl", {
@@ -429,7 +497,13 @@ class Engine {
     if (!this.raf) this.raf = requestAnimationFrame(this.frame);
   };
 
+  // A crossfade running when the tab is hidden or shown again finishes at once:
+  // frames don't run in a hidden tab, and two wallpapers must never stay blended.
   private onVisibility = () => {
+    if (this.mix < 1) {
+      this.mix = 1;
+      this.emit();
+    }
     if (!document.hidden) this.kick(200);
   };
   private onResize = () => this.kick(400);
@@ -561,14 +635,17 @@ class Engine {
     const panes = new Map<Pane, { r: DOMRect; visual: number; radius: number }>();
     if (this.mode === "webgl") {
       for (const p of this.panes) {
+        if (!p.el.isConnected) continue;
         const r = p.el.getBoundingClientRect();
         if (r.width < 2 || r.height < 2) continue;
+        if (p.el.checkVisibility && !p.el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
         const visual = p.el.offsetWidth ? r.width / p.el.offsetWidth : 1;
         const radius = (parseFloat(p.el.style.borderRadius || getComputedStyle(p.el).borderTopLeftRadius) || 0) * visual;
         panes.set(p, { r, visual, radius });
       }
     }
     this.measured = { desk: d, surf, panes };
+    if (this.debug) this.lastPanes = [...panes].map(([p, { r }]) => ({ cls: String(p.el.className).slice(0, 40), x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }));
   };
 
   private draw = () => {
@@ -585,8 +662,8 @@ class Engine {
     const b = SCENE_BY_ID[this.sceneB];
     const ua = sceneUniforms(this.sceneA);
     const ub = sceneUniforms(this.sceneB);
-    const tintA = hexToRgb(this.style === "solid" ? "#0E1013" : a.tint);
-    const tintB = hexToRgb(this.style === "solid" ? "#0E1013" : b.tint);
+    const tintA = hexToRgb(this.tintOf(a.id));
+    const tintB = hexToRgb(this.tintOf(b.id));
     const tint = tintA.map((v, i) => lerp(v, tintB[i], mix));
     const accA = hexToRgb(a.accent);
     const accB = hexToRgb(b.accent);
@@ -661,7 +738,7 @@ class Engine {
           const { r, visual, radius } = pm;
           if (r.bottom < cr.top - 40 || r.top > cr.bottom + 40) continue;
           rects.set([r.left + r.width / 2, r.top + r.height / 2, r.width / 2, r.height / 2], n * 4);
-          params.set([radius, visual, p.tint, p.shadow], n * 4);
+          params.set([radius, visual, p.layer === "desktop" ? Math.min(0.9, p.tint + this.deskVeil) : p.tint, p.shadow], n * 4);
           n++;
         }
       }
@@ -669,7 +746,12 @@ class Engine {
       gl.uniform4fv(loc.uRect, rects);
       gl.uniform4fv(loc.uRectP, params);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      // Canvases stay hidden until their first frame, so nothing flashes.
+      // Canvases stay hidden until their first frame, so nothing flashes; the
+      // desktop's also until the pick saved for the Scene on screen is on it,
+      // so the canvas never shows the Scene's own wallpaper over the pick the
+      // CSS layer (and the text's tone) already shows.
+      const pickPending = s.layer === "desktop" && !!this.picks[this.sceneB] && this.wallB !== this.picks[this.sceneB];
+      if (pickPending && !canvas.dataset.drawn) continue;
       if (!canvas.dataset.drawn) canvas.dataset.drawn = "1";
       if (!this.ready && s.layer === "desktop") {
         this.ready = true;
@@ -681,3 +763,4 @@ class Engine {
 }
 
 export const engine = new Engine();
+if (typeof window !== "undefined" && /[?&]glassdebug\b/.test(window.location.search)) (window as unknown as { __kdGlass: Engine }).__kdGlass = engine;

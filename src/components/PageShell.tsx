@@ -24,8 +24,8 @@ export function PageShell({ children }: { children: ReactNode }) {
   return (
     <div className="experience flex min-h-screen flex-col bg-[var(--page)] text-[var(--page-ink)]" data-ink="dark" data-page-tone="light" style={vars}>
       <TopNav />
-      <main className="flex-1 px-4 pb-20 pt-[104px] md:px-[max(24px,4vw)] md:pt-[120px]">{children}</main>
-      <SiteFooter className="px-3 pb-12 pt-10 md:px-[max(24px,4vw)] md:pt-16" />
+      <main className="site-wrap is-bleed flex-1 pb-20 pt-[104px] md:pt-[120px]">{children}</main>
+      <SiteFooter className="site-wrap is-bleed pb-12 pt-10 md:pt-16" />
     </div>
   );
 }
@@ -51,7 +51,7 @@ export function LegalPage({
 }) {
   return (
     <PageShell>
-      <div className="mx-auto grid max-w-[1080px] gap-10 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-16">
+      <div className="grid max-w-[1080px] gap-10 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-16">
         <LegalToc />
         <article className="legal min-w-0 max-w-[70ch]">
           <aside className="sticky-note relative mb-8 -rotate-1 p-4 text-[14px] leading-[20px] text-[#3A3112]" role="note">

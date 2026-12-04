@@ -3,6 +3,7 @@ import { AFTER_LAUNCH_TEXT, LAUNCH_PRICE_TEXT } from "@/lib/pricing";
 import Link from "next/link";
 import { FanLockup } from "@/components/brand/Fan";
 import { BuyButton, TrialButton } from "@/components/BuyButton";
+import { SOCIALS } from "@/lib/socials";
 
 /*
  * The footer: a dark base under a glass panel tinted with the Scene's accent.
@@ -16,6 +17,7 @@ const COLUMNS: { title: string; links: { href: string; label: string; external?:
       { href: "/#scenes", label: "Scenes" },
       { href: "/#island", label: "Island" },
       { href: "/widgets", label: "Widgets" },
+      { href: "/wallpapers", label: "Wallpapers" },
       { href: "/#styles", label: "Glass styles" },
       { href: "/#pricing", label: "Pricing" },
     ],
@@ -38,19 +40,13 @@ const COLUMNS: { title: string; links: { href: string; label: string; external?:
   },
 ];
 
-const SOCIAL = [
-  { href: "https://x.com/kaleodock", label: "X", icon: "x-on-dark" },
-  { href: "https://www.instagram.com/kaleodock", label: "Instagram", icon: "instagram" },
-  { href: "https://www.tiktok.com/@kaleodock", label: "TikTok", icon: "tiktok-on-dark" },
-];
-
 const HEAD = "text-[11.5px] font-semibold uppercase tracking-[0.1em] text-[rgb(244_241_234/0.5)]";
 const LINK = "text-[14.5px] text-[rgb(244_241_234/0.78)] transition-colors hover:text-[#F4F1EA]";
 
 export function SiteFooter({ className = "" }: { className?: string }) {
   return (
     <footer className={`site-footer relative overflow-hidden ${className}`}>
-      <div className="footer-panel relative mx-auto rounded-[16px] p-5 md:p-10">
+      <div className="footer-panel relative mx-auto max-w-none rounded-[16px] p-5 md:p-10">
         {/* Final call to action */}
         <div className="flex flex-col gap-5 border-b border-[rgb(244_241_234/0.1)] pb-8 md:flex-row md:items-center md:justify-between md:pb-10">
           <div>
@@ -94,22 +90,25 @@ export function SiteFooter({ className = "" }: { className?: string }) {
               </ul>
             </nav>
           ))}
-          <nav aria-label="Social">
-            <h2 className={HEAD}>Social</h2>
-            <ul className="mt-3.5 space-y-2.5">
-              {SOCIAL.map((s) => (
-                <li key={s.label}>
-                  <a href={s.href} className={`${LINK} inline-flex items-center gap-2`} rel="me noopener" target="_blank">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`/social/${s.icon}.svg`} alt="" width={16} height={16} className="h-4 w-4" />
-                    <span>
-                      {s.label} <span className="text-[rgb(244_241_234/0.5)]">@kaleodock</span>
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          {/* Only accounts that exist, from the one list in lib/socials.ts. */}
+          {SOCIALS.length > 0 && (
+            <nav aria-label="Social">
+              <h2 className={HEAD}>Social</h2>
+              <ul className="mt-3.5 space-y-2.5">
+                {SOCIALS.map((s) => (
+                  <li key={s.url}>
+                    <a href={s.url} className={`${LINK} inline-flex items-center gap-2`} rel="me noopener" target="_blank">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={s.iconOnDark ?? s.icon} alt="" width={16} height={16} className="h-4 w-4" />
+                      <span>
+                        {s.name} <span className="text-[rgb(244_241_234/0.5)]">{s.handle}</span>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
         </div>
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-[rgb(244_241_234/0.1)] pt-6 text-[12.5px] text-[rgb(244_241_234/0.5)]">

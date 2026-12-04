@@ -31,7 +31,7 @@ import { AppIcon, StartGlyph } from "@/components/icons";
 import { SCENE_TRACK, WIDGET_WIDTH, Widget } from "@/components/hero/widgets";
 import { WidgetTile } from "@/components/widgets/Widgets";
 import { DOCK_SIZES, dock, layoutOf, loadSetup, useSetup, type DockItem, type Edge } from "@/lib/dockSetup";
-import { DOCK_GAP, beginDrag, edit, offsetIn, pointer, rehitDrag, touchGuard, useEdit, zones } from "@/lib/editMode";
+import { DOCK_GAP, beginDrag, edit, offsetIn, pointer, rehitDrag, touchGuard, zones, useEditingLate, useDrag, useEditing } from "@/lib/editMode";
 import { sitePad } from "@/lib/siteContainer";
 import { lockScroll } from "@/lib/smoothScroll";
 import { useScene } from "@/lib/state";
@@ -355,7 +355,7 @@ function RemoveBadge({ onRemove, touch }: { onRemove: () => void; touch: boolean
       // Never the start of a drag.
       onPointerDown={(e) => e.stopPropagation()}
       onClick={onRemove}
-      className={`remove-badge absolute z-20 grid place-items-center rounded-full ${touch ? "is-touch -left-2 -top-2" : "-left-1 -top-1"}`}
+      className={`remove-badge absolute left-0.5 top-0.5 z-20 grid place-items-center rounded-full ${touch ? "is-touch" : ""}`}
     >
       <Subtract12Filled style={{ width: 9, height: 9 }} />
     </button>
@@ -547,7 +547,9 @@ function centerLift(m: Metrics, h = 40) {
 /** Edit and Done share one fixed width, so switching never resizes or shifts the dock. */
 const EDIT_WIDE = 76;
 
-function EditButton({ editing, wide, vertical, m }: { editing: boolean; wide: boolean; vertical: boolean; m: Metrics }) {
+function EditButton({ wide, vertical, m }: { wide: boolean; vertical: boolean; m: Metrics }) {
+  // Reads edit mode itself, so it flips in the click's own frame.
+  const editing = useEditing();
   return (
     <button
       type="button"
@@ -943,7 +945,10 @@ function AppArea({ dm, bar, m, edge, scrolls, len, dragApp, ids, settled, reduce
 export const Dock = memo(function Dock() {
   const { scene, style, reduced } = useScene();
   const setup = useSetup();
-  const { editing, drag } = useEdit();
+  // Edit mode reaches the dock in a transition (badges, wiggle), after the frame
+  // that shows the Edit button and the tray; a drag re-renders it at once.
+  const editing = useEditingLate();
+  const drag = useDrag();
   const vp = useViewport();
   const touch = vp.w < 768;
   const edge: Edge = touch ? "bottom" : setup.edge;
@@ -1291,7 +1296,7 @@ export const Dock = memo(function Dock() {
                   <Separator vertical={vertical} />
                   {quick && <QuickSettings vertical={vertical} edge={edge} marginBottom={centerLift(m)} lift={(m.bar - 40) / 2} />}
                   <WallpaperButton vertical={vertical} marginBottom={centerLift(m)} />
-                  <EditButton editing={editing} wide={wide} vertical={vertical} m={m} />
+                  <EditButton wide={wide} vertical={vertical} m={m} />
                 </div>
               </motion.div>
             </motion.div>

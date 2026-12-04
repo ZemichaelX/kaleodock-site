@@ -3,7 +3,7 @@
 import { AnimatePresence } from "framer-motion";
 import { useEffect, useId, useRef, useState } from "react";
 import { setWallpaperPickerOpen, useScenePick } from "@/lib/customWallpaper";
-import { useEdit } from "@/lib/editMode";
+import { useEditingLate } from "@/lib/editMode";
 import { wallpaperCss } from "@/lib/scenes";
 import { useScene } from "@/lib/state";
 import { WallpaperPicker, placePicker, type PickerPos } from "./WallpaperPicker";
@@ -27,7 +27,7 @@ export function WallpaperButton({ vertical, marginBottom }: { vertical: boolean;
   const [open, setOpen] = useState<false | { keyboard: boolean; at: PickerPos }>(false);
   const btn = useRef<HTMLButtonElement>(null);
   const panelId = useId();
-  const { editing } = useEdit();
+  const editing = useEditingLate();
   const { scene, setScene } = useScene();
   // The button shows the wallpaper on screen: the Scene's pick, or its own.
   const pick = useScenePick(scene.id);

@@ -1,7 +1,7 @@
 "use client";
 
 import { motionValue } from "framer-motion";
-import { useSyncExternalStore } from "react";
+import { startTransition, useEffect, useState, useSyncExternalStore } from "react";
 import { saveSetup, type DockItem, type OverlaySize } from "./dockSetup";
 import type { WidgetId } from "./scenes";
 
@@ -48,6 +48,42 @@ export function useEditing(): boolean {
     () => state.editing,
     () => false,
   );
+}
+
+/** Just the drag in progress: the dock re-renders while something is dragged, not when edit mode flips. */
+export function useDrag(): DragState | null {
+  return useSyncExternalStore(
+    (cb) => {
+      listeners.add(cb);
+      return () => listeners.delete(cb);
+    },
+    () => state.drag,
+    () => null,
+  );
+}
+
+/**
+ * Whether edit mode is on, for everything but the Edit button and the tray:
+ * it follows in a transition, after the frame that shows the tray, so the
+ * click's frame only flips the button and opens the (pre-rendered) tray.
+ */
+export function useEditingLate(): boolean {
+  const [v, setV] = useState(false);
+  useEffect(() => {
+    let last = state.editing;
+    if (last) startTransition(() => setV(true));
+    const fn = () => {
+      if (state.editing === last) return;
+      last = state.editing;
+      const on = last;
+      startTransition(() => setV(on));
+    };
+    listeners.add(fn);
+    return () => {
+      listeners.delete(fn);
+    };
+  }, []);
+  return v;
 }
 
 export const edit = {

@@ -74,6 +74,9 @@ function setActiveId(id: SceneId) {
   activeId = id;
   activeListeners.forEach((fn) => fn());
 }
+/** The picked Scene, read at event time (no subscription): for handlers that only need it when clicked. */
+export const getActiveSceneId = () => activeId;
+
 export function useActiveSceneId(): SceneId {
   return useSyncExternalStore(
     (cb) => {

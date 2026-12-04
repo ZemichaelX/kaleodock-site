@@ -15,7 +15,7 @@ import { Dock } from "@/components/playground/Dock";
 import { DesktopWidgets } from "@/components/playground/Layers";
 import { DOCK_SIZES, useSetup } from "@/lib/dockSetup";
 import { DOCK_BOTTOM } from "@/lib/trayHeight";
-import { useEditing, zones } from "@/lib/editMode";
+import { zones, useEditingLate } from "@/lib/editMode";
 import { scrollToY } from "@/lib/smoothScroll";
 import { AccentWash, SceneCaps, sceneIntro } from "@/components/sections/ScenePicker";
 import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
@@ -206,7 +206,8 @@ function HeroGlow() {
 
 export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   const { scene, reduced } = useScene();
-  const editing = useEditing();
+  // Edit mode hides the card and the keys in a transition, after the tray shows.
+  const editing = useEditingLate();
   const setup = useSetup();
   const track = useRef<HTMLDivElement>(null);
   const intro = useRef<HTMLDivElement>(null);

@@ -6,7 +6,7 @@ import { BatterySaverGlyph, IconSwap, WifiGlyph } from "@/components/motion";
 import { Panel, volumeGlyph, volumePreset } from "@/components/sections/control/Panel";
 import { INITIAL, dimness, summary, warmth } from "@/components/sections/control/model";
 import { dispatchCC, useCCState } from "@/components/sections/control/store";
-import { useEditing } from "@/lib/editMode";
+import { useEditingLate } from "@/lib/editMode";
 import { useSceneFlags } from "@/lib/state";
 
 /**
@@ -52,7 +52,7 @@ export function QuickSettingsOverlay() {
 export function QuickSettings({ vertical, edge, marginBottom, lift }: { vertical: boolean; edge: "bottom" | "left" | "right"; marginBottom: number; lift: number }) {
   const s = useQuickSettings();
   const { style } = useSceneFlags();
-  const editing = useEditing();
+  const editing = useEditingLate();
   const panelId = useId();
   const wrap = useRef<HTMLSpanElement>(null);
   const btn = useRef<HTMLButtonElement>(null);

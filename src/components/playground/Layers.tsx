@@ -6,7 +6,7 @@ import { useRef, type KeyboardEvent, type PointerEvent as ReactPointerEvent } fr
 import { AppIcon } from "@/components/icons";
 import { SIZE_PX, WIDGET_NAMES, WidgetCard, WidgetTile } from "@/components/widgets/Widgets";
 import { dock, layoutOf, snap, useSetup, type Overlay, type OverlaySize } from "@/lib/dockSetup";
-import { beginDrag, edit, pointer, useEdit, zones, type DragState } from "@/lib/editMode";
+import { beginDrag, edit, pointer, useEdit, zones, type DragState, useEditingLate, useDrag } from "@/lib/editMode";
 import type { SceneId } from "@/lib/scenes";
 import { useScene, useSceneFlags } from "@/lib/state";
 import { applyDrop, NEW_GRAB } from "./drop";
@@ -150,7 +150,8 @@ function OverlayWidget({ o, editing, hidden, sceneId, avoid }: { o: Overlay; edi
 export function DesktopWidgets({ avoid = null }: { avoid?: Avoid }) {
   const { scene } = useScene();
   const setup = useSetup();
-  const { editing, drag } = useEdit();
+  const editing = useEditingLate();
+  const drag = useDrag();
   const overlays = layoutOf(setup, scene.id).overlays;
   const dragging = drag?.source.from === "overlay" ? drag.source.uid : null;
   const widgetDrag = !!drag && (drag.source.from === "overlay" || drag.source.item.k === "widget");

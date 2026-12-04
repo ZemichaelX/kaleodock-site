@@ -1,242 +1,125 @@
 "use client";
 
-import { ArrowCounterclockwise16Regular, ArrowUp16Regular, Checkmark12Filled, FolderOpen20Regular, Video20Regular } from "@fluentui/react-icons";
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { ArrowRight16Regular, Checkmark12Filled } from "@fluentui/react-icons";
+import Link from "next/link";
+import { useId, useMemo, useState } from "react";
 import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
-import { LiveRow } from "@/components/sections/wallpapers/LiveRow";
 import { useGallery } from "@/components/sections/wallpapers/WallpaperProvider";
-import { pickWallpaper, resetWallpaper, useScenePick } from "@/lib/customWallpaper";
-import { SCENE_BY_ID, wallpaperCss, type Scene } from "@/lib/scenes";
-import { scrollToY } from "@/lib/smoothScroll";
-import { useScene } from "@/lib/state";
-import { CATEGORIES, visible, type Gallery, type Wallpaper, type WallpaperCategory } from "@/lib/wallpapers";
+import { pickWallpaper, useScenePick, warmWallpaper } from "@/lib/customWallpaper";
+import type { SceneId } from "@/lib/scenes";
+import { useScene, useSceneFlags } from "@/lib/state";
+import { CATEGORIES, GENERIC_CATEGORIES, findWallpaper, visible, type Gallery, type Wallpaper, type WallpaperCategory } from "@/lib/wallpapers";
 
 /**
- * Wallpapers: a gallery in tabs (six kinds, then one per Scene). Clicking a
- * wallpaper puts it on the hero desktop at the top of the page, refracted by
- * the glass, for the Scene on screen. Each Scene keeps its own pick, shared
- * with the dock's wallpaper picker (lib/customWallpaper.ts).
+ * Wallpapers on the home page: a teaser for /wallpapers. One row of six
+ * thumbnails; clicking one puts it on the hero desktop for the Scene on screen
+ * (the store crossfades it, and each Scene keeps its own pick, shared with the
+ * dock's picker and /wallpapers through lib/customWallpaper.ts).
  *
- * The list is lib/wallpapers.ts, read from WallpaperProvider (the `gallery`
- * prop Experience still passes is the same data and is not used).
+ * The six: the Scene on screen's own set first, then one from each kind. The
+ * current pick is always among them: when it isn't already, it takes the last
+ * place, and keeps it while that Scene is on screen (so picking another
+ * thumbnail never swaps a tile under the pointer).
  *
- * Only the open tab's thumbnails mount; they load lazily at a fixed 16:10, so
- * nothing shifts. Full-size images load only once a wallpaper is picked.
+ * One row at every width: six columns from md up, a swipe row with snap below
+ * (the next thumbnail peeks in). Thumbnails load lazily at a fixed 16:10.
  */
-/** Thumbnails per category, at most. */
-const MAX_TILES = 8;
+const COUNT = 6;
+/** The kinds, in the order the mix takes them. */
+const MIX: WallpaperCategory[] = ["nature", "abstract", "space", "glass", "minimal", "cities"];
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export function WallpapersSection(_props: { gallery?: Gallery }) {
+function teaserItems(gallery: Gallery, scene: SceneId, extraId: string | null): Wallpaper[] {
+  const own = scene === "desktop" ? [] : visible(gallery[scene as WallpaperCategory]);
+  const mix = MIX.map((c) => visible(gallery[c])[0]).filter((w): w is Wallpaper => !!w);
+  const out: Wallpaper[] = [];
+  for (const w of [...own, ...mix, ...GENERIC_CATEGORIES.flatMap((c) => visible(gallery[c.id]))]) {
+    if (out.length >= COUNT) break;
+    if (!out.some((x) => x.id === w.id)) out.push(w);
+  }
+  if (extraId && !out.some((w) => w.id === extraId)) {
+    const p = findWallpaper(gallery, extraId);
+    if (p) out[Math.min(out.length, COUNT) - 1] = p;
+  }
+  return out;
+}
+
+export function WallpapersSection() {
   const gallery = useGallery();
-  const tabs = CATEGORIES.filter((t) => t.scene || visible(gallery[t.id]).length);
-  const [tab, setTab] = useState<WallpaperCategory>(tabs[0]?.id ?? "abstract");
+  // The Scene on screen (after the switch's transition, like the hero's wallpaper).
+  const { scene } = useScene();
+  const { setScene } = useSceneFlags();
+  const pick = useScenePick(scene.id);
+  // A pick from outside the six (the dock's picker, /wallpapers) joins the row for this Scene.
+  const [extra, setExtra] = useState<{ scene: SceneId; id: string } | null>(null);
+  const plain = useMemo(() => teaserItems(gallery, scene.id, null), [gallery, scene.id]);
+  if (pick && !plain.some((w) => w.id === pick.id) && (extra?.scene !== scene.id || extra.id !== pick.id)) setExtra({ scene: scene.id, id: pick.id });
+  const extraId = extra?.scene === scene.id ? extra.id : null;
+  const items = useMemo(() => (extraId ? teaserItems(gallery, scene.id, extraId) : plain), [gallery, scene.id, extraId, plain]);
+  const total = useMemo(() => CATEGORIES.reduce((n, c) => n + visible(gallery[c.id]).length, 0), [gallery]);
   const base = useId();
-  const tabRefs = useRef(new Map<WallpaperCategory, HTMLButtonElement>());
-  const tabId = (t: WallpaperCategory) => `${base}-tab-${t}`;
-  const panelId = `${base}-panel`;
-
-  const pick = (t: WallpaperCategory, focus = false) => {
-    setTab(t);
-    const el = tabRefs.current.get(t);
-    if (focus) el?.focus();
-    // Keep the picked tab in view in the phone's scrolling row (a click, so a layout read is fine).
-    el?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  };
-
-  const onKey = (e: KeyboardEvent, i: number) => {
-    const n = tabs.length;
-    const to = e.key === "ArrowRight" ? (i + 1) % n : e.key === "ArrowLeft" ? (i - 1 + n) % n : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : -1;
-    if (to < 0) return;
-    e.preventDefault();
-    pick(tabs[to].id, true);
-  };
-
-  const sceneTab = tabs.find((t) => t.id === tab)?.scene ? SCENE_BY_ID[tab as Scene["id"]] : null;
-  // Up to eight per category, the Scene's own tile included: two rows at most on desktop.
-  const items = visible(gallery[tab]).slice(0, MAX_TILES - (sceneTab ? 1 : 0));
+  const where = scene.id === "desktop" ? "your desktop" : `the ${scene.name} Scene`;
 
   return (
     <section id="wallpapers" aria-labelledby={`${base}-title`} className={SECTION}>
-      <SectionHeader
-        id={`${base}-title`}
-        title="Try on a wallpaper."
-        sub="Pick one and it goes on the desktop at the top of this page, under the real glass. Each Scene keeps its own, so Focus never looks like Game."
-      />
+      <SectionHeader id={`${base}-title`} title="Try on a wallpaper." sub="Pick one and it goes on the desktop at the top of this page. Each Scene keeps its own." />
 
-      <div role="tablist" aria-label="Wallpaper categories" className="wp-tabs -mx-[var(--site-pad)] flex gap-1.5 overflow-x-auto px-[var(--site-pad)] pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
-        {tabs.map((t, i) => {
-          const on = t.id === tab;
-          const scene = t.scene ? SCENE_BY_ID[t.id as Scene["id"]] : null;
-          const first = t.scene && !tabs[i - 1]?.scene;
+      <ul
+        aria-label={`Wallpapers for ${where}`}
+        className="wpt-row -mx-[var(--site-pad)] flex snap-x snap-mandatory scroll-px-[var(--site-pad)] gap-3 overflow-x-auto px-[var(--site-pad)] md:mx-0 md:grid md:snap-none md:grid-cols-6 md:overflow-visible md:px-0 lg:gap-4"
+      >
+        {items.map((w) => {
+          const on = pick?.id === w.id;
           return (
-            <span key={t.id} className="flex shrink-0 items-center gap-1.5">
-              {first && <span className="mx-1.5 h-5 w-px bg-[var(--page-line)]" aria-hidden />}
+            <li key={w.id} className="w-[62%] min-w-0 shrink-0 snap-start sm:w-[38%] md:w-auto md:shrink">
               <button
-                ref={(el) => {
-                  if (el) tabRefs.current.set(t.id, el);
-                  else tabRefs.current.delete(t.id);
-                }}
-                id={tabId(t.id)}
                 type="button"
-                role="tab"
-                aria-selected={on}
-                aria-controls={panelId}
-                tabIndex={on ? 0 : -1}
-                onClick={() => pick(t.id)}
-                onKeyDown={(e) => onKey(e, i)}
-                className={`wp-tab flex h-9 items-center gap-2 whitespace-nowrap rounded-[8px] px-3.5 text-[13.5px] font-semibold ${on ? "is-on" : ""}`}
+                aria-pressed={on}
+                aria-label={`${w.name}: use on ${where}`}
+                onPointerEnter={() => warmWallpaper(w.full)}
+                onFocus={() => warmWallpaper(w.full)}
+                onClick={() => {
+                  pickWallpaper(scene.id, w);
+                  // A user choice for this Scene: also holds the phones-only Scene loop for a while.
+                  setScene(scene.id);
+                }}
+                className="wp-tile group relative block w-full overflow-hidden rounded-[12px]"
               >
-                {scene && <span className="wp-dot h-2 w-2 rounded-full" style={{ background: scene.accent }} aria-hidden />}
-                {t.label}
+                {/* eslint-disable-next-line @next/next/no-img-element -- static 480x300 thumbnails, lazy and async; the image optimiser adds nothing here */}
+                <img
+                  src={w.thumb}
+                  alt=""
+                  width={480}
+                  height={300}
+                  loading="lazy"
+                  decoding="async"
+                  draggable={false}
+                  className="wpt-img block aspect-[16/10] h-auto w-full object-cover"
+                />
+                {on && (
+                  <span className="wp-badge absolute left-2 top-2 flex h-6 items-center gap-1 rounded-[8px] px-2 text-[11.5px] font-semibold">
+                    <Checkmark12Filled aria-hidden />
+                    On the desktop
+                  </span>
+                )}
               </button>
-            </span>
+              <p className="mt-2 text-[13.5px] font-medium leading-[18px] text-[var(--page-ink)]">{w.name}</p>
+            </li>
           );
         })}
-      </div>
+      </ul>
 
-      <Status />
-
-      <div id={panelId} role="tabpanel" aria-labelledby={tabId(tab)} tabIndex={-1}>
-        {/* Small 16:10 thumbnails: two across on phones, three on tablets, four on desktop. */}
-        <ul key={tab} className="wp-grid grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 md:gap-x-4 lg:grid-cols-4 lg:gap-y-5">
-          {sceneTab && <SceneTile scene={sceneTab} />}
-          {items.map((it) => (
-            <Tile key={it.id} item={it} />
-          ))}
-        </ul>
-      </div>
-
-      <LiveRow />
-
-      <div className="mt-10 flex max-w-[62ch] items-start gap-3 md:mt-12">
-        <span className="mt-[3px] flex shrink-0 gap-1 text-[var(--page-ink-2)]" aria-hidden>
-          <FolderOpen20Regular />
-          <Video20Regular />
-        </span>
-        <p className="text-[14.5px] leading-[22px] text-[var(--page-ink-2)]">
-          <strong className="font-semibold text-[var(--page-ink)]">Use your own folder or video.</strong> In the app, any Scene&rsquo;s wallpaper can be a folder of your images or a video.
+      <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 md:mt-10">
+        <Link
+          href={scene.id === "desktop" ? "/wallpapers" : `/wallpapers?for=${scene.id}`}
+          className="btn-page-ghost inline-flex h-11 items-center gap-2 rounded-[12px] px-4 text-[14px] font-semibold"
+        >
+          See all wallpapers
+          <ArrowRight16Regular aria-hidden />
+        </Link>
+        <p className="text-[14px] leading-[20px] text-[var(--page-ink-2)]">
+          {total} wallpapers in {CATEGORIES.filter((c) => visible(gallery[c.id]).length).length} sets, with a set for each Scene. Live wallpapers are coming soon.
         </p>
       </div>
     </section>
-  );
-}
-
-/** What's on the desktop now for the Scene on screen, with a way to see it and a way back. A fixed height, so the grid never moves. */
-function Status() {
-  const { scene } = useScene();
-  const custom = useScenePick(scene.id);
-  const where = scene.id === "desktop" ? "on the desktop" : `on the ${scene.name} Scene`;
-  return (
-    <div className="mb-4 mt-4 flex min-h-[76px] flex-col items-start justify-center gap-2 md:mb-5 md:min-h-[44px] md:flex-row md:items-center md:justify-between">
-      <p className="text-[14px] leading-[20px] text-[var(--page-ink-2)]" aria-live="polite">
-        {!custom && (
-          <>
-            On the desktop: <span className="font-semibold text-[var(--page-ink)]">{scene.id === "desktop" ? "the default wallpaper" : `the ${scene.name} Scene's wallpaper`}</span>. Pick one to try it.
-          </>
-        )}
-        {custom && !custom.ready && (
-          <>
-            Putting <span className="font-semibold text-[var(--page-ink)]">{custom.name}</span> {where}&hellip;
-          </>
-        )}
-        {custom?.ready && (
-          <>
-            <span className="font-semibold text-[var(--page-ink)]">{custom.name}</span> is {where}.
-          </>
-        )}
-      </p>
-      {custom && (
-        <div className="flex gap-2">
-          <button type="button" onClick={() => scrollToY(0)} className="flex h-9 items-center gap-1.5 rounded-[8px] bg-[var(--accent)] px-3 text-[13px] font-semibold text-[var(--accent-ink)]">
-            <ArrowUp16Regular aria-hidden />
-            {/* Short on phones, so both actions fit on one row and the grid below never moves. */}
-            <span className="md:hidden">See it</span>
-            <span className="max-md:hidden">See it on the desktop</span>
-          </button>
-          <button type="button" onClick={() => resetWallpaper(scene.id)} className="btn-page-ghost flex h-9 items-center gap-1.5 rounded-[8px] px-3 text-[13px] font-semibold">
-            <ArrowCounterclockwise16Regular aria-hidden />
-            {scene.id === "desktop" ? "Use the default wallpaper" : "Use the Scene’s wallpaper"}
-          </button>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function Tile({ item }: { item: Wallpaper }) {
-  const { scene, setScene } = useScene();
-  const custom = useScenePick(scene.id);
-  const on = custom?.id === item.id;
-  const loading = on && !custom?.ready;
-  return (
-    <li className="min-w-0">
-      <button
-        type="button"
-        aria-pressed={on}
-        aria-label={`${item.name}: use as the desktop wallpaper`}
-        onClick={() => {
-          pickWallpaper(scene.id, item);
-          // A user choice for this Scene: also holds the phones-only Scene loop for a while.
-          setScene(scene.id);
-        }}
-        className="wp-tile group relative block w-full overflow-hidden rounded-[12px]"
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element -- static 480x300 thumbnails, lazy and async; the image optimiser adds nothing here */}
-        <img
-          src={item.thumb}
-          alt=""
-          width={480}
-          height={300}
-          loading="lazy"
-          decoding="async"
-          draggable={false}
-          className="block aspect-[16/10] h-auto w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-[1.04]"
-        />
-        <TileBadge on={on} loading={loading} />
-      </button>
-      <p className="mt-2 truncate text-[13.5px] font-medium text-[var(--page-ink)]">{item.name}</p>
-    </li>
-  );
-}
-
-function TileBadge({ on, loading }: { on: boolean; loading: boolean }) {
-  if (!on) return null;
-  return (
-    <span className="wp-badge absolute left-2 top-2 flex h-6 items-center gap-1 rounded-[8px] px-2 text-[11.5px] font-semibold">
-      {loading ? "Loading" : <><Checkmark12Filled aria-hidden /> On the desktop</>}
-    </span>
-  );
-}
-
-/** A Scene's tab starts with the Scene itself: picking it switches the whole page to that Scene, with its own wallpaper. */
-function SceneTile({ scene: s }: { scene: Scene }) {
-  const { scene, setScene } = useScene();
-  const custom = useScenePick(s.id);
-  const on = !custom && scene.id === s.id;
-  return (
-    <li className="min-w-0">
-      <button
-        type="button"
-        aria-pressed={on}
-        aria-label={`The ${s.name} Scene's own wallpaper: switch to the ${s.name} Scene`}
-        onClick={() => {
-          // Its own wallpaper: clears that Scene's pick, if it has one.
-          resetWallpaper(s.id);
-          setScene(s.id);
-        }}
-        className="wp-tile group relative block aspect-[16/10] w-full overflow-hidden rounded-[12px]"
-      >
-        <span className="absolute inset-0 transition-transform duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-[1.04]" style={{ background: wallpaperCss(s) }} aria-hidden />
-        <span className="absolute bottom-2 left-2 flex items-center gap-1" aria-hidden>
-          <kbd className={`scene-kbd ${s.ink === "light" ? "is-dark" : ""}`}>Alt</kbd>
-          <kbd className={`scene-kbd ${s.ink === "light" ? "is-dark" : ""}`}>{s.key}</kbd>
-        </span>
-        <TileBadge on={on} loading={false} />
-      </button>
-      <p className="mt-2 truncate text-[13.5px] font-medium text-[var(--page-ink)]">
-        The {s.name} Scene <span className="font-normal text-[var(--page-ink-3)]">&middot; its own</span>
-      </p>
-    </li>
   );
 }

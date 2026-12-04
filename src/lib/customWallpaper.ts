@@ -131,24 +131,38 @@ export function setWallpaperPickerOpen(open: boolean) {
 
 let hydrated = false;
 
-/** Restore saved picks after hydration. Ids the gallery no longer has are dropped. */
-export function hydratePicks(resolve: (id: string) => Wallpaper | undefined) {
-  if (hydrated || typeof window === "undefined") return;
-  hydrated = true;
-  let saved: Record<string, unknown> = {};
-  try {
-    saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") ?? {};
-  } catch {
-    return;
+let decodedAll = false;
+
+/**
+ * Restore saved picks after hydration. Ids the gallery no longer has are dropped.
+ *
+ * `decode: false` is for /wallpapers, which has no hero desktop: the saved
+ * picks are restored but not decoded ahead of time. A later call with decode
+ * on (the home page, after a client-side move from /wallpapers) still decodes
+ * them, once.
+ */
+export function hydratePicks(resolve: (id: string) => Wallpaper | undefined, { decode = true }: { decode?: boolean } = {}) {
+  if (typeof window === "undefined") return;
+  if (!hydrated) {
+    hydrated = true;
+    let saved: Record<string, unknown> = {};
+    try {
+      saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") ?? {};
+    } catch {
+      saved = {};
+    }
+    const picks: Partial<Record<SceneId, PickedWallpaper>> = {};
+    for (const [scene, id] of Object.entries(saved)) {
+      const w = typeof id === "string" ? resolve(id) : undefined;
+      if (w) picks[scene as SceneId] = toPick(w);
+    }
+    if (Object.keys(picks).length) {
+      set({ picks: { ...picks, ...state.picks } });
+      for (const [scene, p] of Object.entries(state.picks) as [SceneId, PickedWallpaper][]) engine.setPick(scene, p.src);
+    }
   }
-  const picks: Partial<Record<SceneId, PickedWallpaper>> = {};
-  for (const [scene, id] of Object.entries(saved)) {
-    const w = typeof id === "string" ? resolve(id) : undefined;
-    if (w) picks[scene as SceneId] = toPick(w);
-  }
-  if (!Object.keys(picks).length) return;
-  set({ picks: { ...picks, ...state.picks } });
-  for (const [scene, p] of Object.entries(state.picks) as [SceneId, PickedWallpaper][]) engine.setPick(scene, p.src);
+  if (!decode || decodedAll) return;
+  decodedAll = true;
   // Decode every Scene's pick in idle time, one at a time (img.decode() runs off
   // the main thread), so a Scene switch never waits on decoding: it crossfades.
   const srcs = Object.values(state.picks).map((p) => p!.src);

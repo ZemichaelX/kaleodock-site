@@ -115,16 +115,16 @@
   "tone": "light",
   "veil": "near",
   "lum": 0.22,
-  "p10": 0.157,
-  "p90": 0.251,
+  "p10": 0.158,
+  "p90": 0.249,
   "color": "#B76A62",
   "top": {
    "tone": "light",
    "veil": "mid",
-   "lum": 0.439,
-   "p10": 0.243,
-   "p90": 0.648,
-   "color": "#D7A17F"
+   "lum": 0.448,
+   "p10": 0.249,
+   "p90": 0.659,
+   "color": "#D8A382"
   }
  },
  "/painted/chill/03.webp": {
@@ -265,10 +265,10 @@
   "top": {
    "tone": "dark",
    "veil": "near",
-   "lum": 0.072,
+   "lum": 0.069,
    "p10": 0.005,
-   "p90": 0.22,
-   "color": "#3A3969"
+   "p90": 0.193,
+   "color": "#3B3A62"
   }
  },
  "/painted/code/03.webp": {
@@ -313,10 +313,10 @@
   "top": {
    "tone": "light",
    "veil": "mid",
-   "lum": 0.646,
-   "p10": 0.349,
+   "lum": 0.653,
+   "p10": 0.356,
    "p90": 0.851,
-   "color": "#E5C9B8"
+   "color": "#E5CBBB"
   }
  },
  "/painted/create/03.webp": {
@@ -361,10 +361,10 @@
   "top": {
    "tone": "light",
    "veil": "mid",
-   "lum": 0.595,
-   "p10": 0.338,
-   "p90": 0.786,
-   "color": "#D2C7B1"
+   "lum": 0.601,
+   "p10": 0.327,
+   "p90": 0.795,
+   "color": "#D2C7B2"
   }
  },
  "/painted/focus/03.webp": {
@@ -409,10 +409,10 @@
   "top": {
    "tone": "dark",
    "veil": "near",
-   "lum": 0.145,
+   "lum": 0.18,
    "p10": 0.017,
-   "p90": 0.346,
-   "color": "#9F3D2A"
+   "p90": 0.405,
+   "color": "#A84835"
   }
  },
  "/painted/game/03.webp": {
@@ -441,10 +441,10 @@
   "top": {
    "tone": "light",
    "veil": "near",
-   "lum": 0.313,
+   "lum": 0.348,
    "p10": 0.079,
-   "p90": 0.651,
-   "color": "#BF7663"
+   "p90": 0.71,
+   "color": "#C57F6A"
   }
  },
  "/painted/glass/02.webp": {
@@ -466,17 +466,17 @@
  "/painted/glass/03.webp": {
   "tone": "light",
   "veil": "far",
-  "lum": 0.75,
+  "lum": 0.751,
   "p10": 0.667,
   "p90": 0.796,
   "color": "#EADFD0",
   "top": {
    "tone": "light",
    "veil": "far",
-   "lum": 0.692,
-   "p10": 0.51,
-   "p90": 0.796,
-   "color": "#DAD9CA"
+   "lum": 0.716,
+   "p10": 0.52,
+   "p90": 0.804,
+   "color": "#DEDCCD"
   }
  },
  "/painted/glass/04.webp": {
@@ -484,15 +484,15 @@
   "veil": "near",
   "lum": 0.131,
   "p10": 0.018,
-  "p90": 0.253,
+  "p90": 0.252,
   "color": "#864D2D",
   "top": {
    "tone": "dark",
    "veil": "near",
-   "lum": 0.106,
-   "p10": 0.022,
-   "p90": 0.216,
-   "color": "#6C4B31"
+   "lum": 0.117,
+   "p10": 0.021,
+   "p90": 0.229,
+   "color": "#6F4F36"
   }
  },
  "/painted/glass/05.webp": {
@@ -745,10 +745,10 @@
   "top": {
    "tone": "light",
    "veil": "near",
-   "lum": 0.221,
+   "lum": 0.207,
    "p10": 0.005,
-   "p90": 0.574,
-   "color": "#785B3D"
+   "p90": 0.549,
+   "color": "#74583E"
   }
  },
  "/painted/night/03.webp": {
@@ -889,10 +889,10 @@
   "top": {
    "tone": "light",
    "veil": "near",
-   "lum": 0.26,
+   "lum": 0.295,
    "p10": 0.019,
-   "p90": 0.617,
-   "color": "#3E8662"
+   "p90": 0.715,
+   "color": "#458C6B"
   }
  },
  "/painted/stream/03.webp": {

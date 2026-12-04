@@ -4969,27 +4969,6 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
   }
 }
 
-/* ---------- Round 9 fixes (hero glass) ----------
-   The hero card reads as clean, even glass: the engine tints it more evenly
-   (HeroCard.tsx) and large panes refract less (shader.ts), so the veil only
-   offsets what's left of the wallpaper darkening toward the bottom. A crisp
-   rim stays. Overrides the "Round 9 fixes (hero)" .hero-card .hc-body veil. */
-@layer components {
-  .hero-card .hc-body {
-    background: linear-gradient(
-      180deg,
-      rgb(var(--hc-veil) / calc(0.16 * var(--hc-veil-k))) 0%,
-      rgb(var(--hc-veil) / calc(0.22 * var(--hc-veil-k))) 45%,
-      rgb(var(--hc-veil) / calc(0.34 * var(--hc-veil-k))) 100%
-    );
-  }
-  /* CSS glass (no WebGL): the same even off-white body, a little deeper toward
-     the bottom to offset a wallpaper that darkens downward. */
-  html[data-glass="css"] .experience[data-ink="dark"] .desktop:not([data-wall-ink="light"]) .hero-card,
-  html[data-glass="css"] .desktop[data-wall-ink="dark"] .hero-card {
-    background-image: linear-gradient(180deg, rgb(250 247 240 / 0.18), rgb(250 247 240 / 0.34));
-  }
-}
 /* Round 9 fixes: the Island and the glass switcher follow the wallpaper's tone at
    the top of the desktop (HeroCustomWall's data-wall-ink, like the dock follows the
    tone behind it), with stronger secondary and tertiary ink so the artist line and

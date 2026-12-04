@@ -45,9 +45,7 @@ export function HeroCard({
   useEffect(() => {
     const el = glass.current;
     if (!el || !live) return;
-    // An even tint across the whole card: the wallpaper's darker lower half no
-    // longer turns the glass muddy (the veil in CSS evens out what's left).
-    return engine.register(el, "desktop", { tint: scene.ink === "dark" ? 0.36 : 0.42, shadow: 0.22 });
+    return engine.register(el, "desktop", { tint: scene.ink === "dark" ? 0.12 : 0.3, shadow: 0.22 });
   }, [live, scene.ink]);
 
   useLayoutEffect(() => {

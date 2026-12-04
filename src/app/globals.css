@@ -4990,3 +4990,14 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
     background-image: linear-gradient(180deg, rgb(250 247 240 / 0.18), rgb(250 247 240 / 0.34));
   }
 }
+/* Round 9 fixes: the Island and the glass switcher follow the wallpaper's tone at
+   the top of the desktop (HeroCustomWall's data-wall-ink, like the dock follows the
+   tone behind it), with stronger secondary and tertiary ink so the artist line and
+   the GLASS label hold AA over busy wallpapers too. */
+@layer components {
+  .desktop .island,
+  .desktop .tray {
+    --ink-2: rgb(var(--ink-rgb) / 0.9);
+    --ink-3: rgb(var(--ink-rgb) / 0.86);
+  }
+}

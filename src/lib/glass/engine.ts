@@ -199,7 +199,7 @@ class Engine {
     const pick = this.picks[id];
     this.wallB = pick && this.uploaded(pick) ? pick : id;
     if (pick && this.wallB !== pick) this.loadCustom(pick, 1);
-    this.mix = instant ? 1 : 0;
+    this.mix = instant || document.hidden ? 1 : 0;
     this.mixStart = performance.now();
     this.mixDur = this.reduced ? 200 : 520;
     this.kick(this.mixDur + 200);
@@ -284,7 +284,7 @@ class Engine {
     this.wallA = this.mix > 0.5 ? this.wallB : this.wallA;
     this.sceneA = this.mix > 0.5 ? this.sceneB : this.sceneA;
     this.wallB = wall;
-    this.mix = this.reduced ? 1 : 0;
+    this.mix = this.reduced || document.hidden ? 1 : 0;
     this.mixStart = performance.now();
     this.mixDur = 400;
     this.kick(this.mixDur + 200);
@@ -494,7 +494,13 @@ class Engine {
     if (!this.raf) this.raf = requestAnimationFrame(this.frame);
   };
 
+  // A crossfade running when the tab is hidden or shown again finishes at once:
+  // frames don't run in a hidden tab, and two wallpapers must never stay blended.
   private onVisibility = () => {
+    if (this.mix < 1) {
+      this.mix = 1;
+      this.emit();
+    }
     if (!document.hidden) this.kick(200);
   };
   private onResize = () => this.kick(400);

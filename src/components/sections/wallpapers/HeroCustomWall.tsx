@@ -5,7 +5,7 @@ import { prepareWallpaper, useScenePick } from "@/lib/customWallpaper";
 import { engine } from "@/lib/glass/engine";
 import { useScene } from "@/lib/state";
 
-type Layer = { src: string; out?: boolean };
+type Layer = { src: string; out?: boolean; instant?: boolean };
 
 /** The crossfade between wallpapers, as in the engine. */
 const FADE_MS = 400;
@@ -51,6 +51,14 @@ export function HeroCustomWall() {
   // The pick counts as shown once it is on screen: on the WebGL canvas when that
   // draws the wallpaper (it covers this layer), else here once decoded. So the
   // text's tone changes with the wallpaper, not before it.
+  // A fade running when the tab is hidden or shown again finishes at once: the
+  // old wallpaper goes, the new one shows fully, nothing stays blended.
+  useEffect(() => {
+    const settle = () => setLayers((prev) => prev.filter((l) => !l.out).slice(-1).map((l) => ({ ...l, instant: true })));
+    document.addEventListener("visibilitychange", settle);
+    return () => document.removeEventListener("visibilitychange", settle);
+  }, []);
+
   const glWall = useSyncExternalStore(
     (cb) => engine.subscribe(cb),
     () => (engine.effective === "webgl" ? engine.shownWall : null),
@@ -108,7 +116,7 @@ export function HeroCustomWall() {
   return (
     <div ref={ref} className="pointer-events-none absolute inset-0" aria-hidden>
       {layers.map((l) => (
-        <div key={l.src} className={`hero-custom-wall absolute inset-0 ${l.out ? "is-out" : ""}`} style={{ backgroundImage: `url("${l.src}")` }} />
+        <div key={l.src} className={`hero-custom-wall absolute inset-0 ${l.out ? "is-out" : ""} ${l.instant ? "is-instant" : ""}`} style={{ backgroundImage: `url("${l.src}")` }} />
       ))}
     </div>
   );

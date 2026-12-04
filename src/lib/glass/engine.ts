@@ -175,7 +175,9 @@ class Engine {
   private deskInk: "dark" | "light" | null = null;
   private deskVeil = 0;
   setDeskTint(ink: "dark" | "light" | null, veil: "far" | "mid" | "near" | null) {
-    const extra = veil === "near" ? DESK_VEIL.near : veil === "mid" ? DESK_VEIL.mid : 0;
+    // Light text on dark glass gets a little tint even over a calm wallpaper:
+    // thin bright detail (contour lines, stars) mustn't run through the text.
+    const extra = veil === "near" ? DESK_VEIL.near : veil === "mid" ? DESK_VEIL.mid : ink === "light" ? 0.1 : 0;
     if (this.deskInk === ink && this.deskVeil === extra) return;
     this.deskInk = ink;
     this.deskVeil = extra;

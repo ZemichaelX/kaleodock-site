@@ -72,15 +72,24 @@ export function useEditingLate(): boolean {
   useEffect(() => {
     let last = state.editing;
     if (last) startTransition(() => setV(true));
+    let raf = 0;
+    let t: number | undefined;
     const fn = () => {
       if (state.editing === last) return;
       last = state.editing;
       const on = last;
-      startTransition(() => setV(on));
+      // After the frame that shows the button and the tray has been painted.
+      cancelAnimationFrame(raf);
+      window.clearTimeout(t);
+      raf = requestAnimationFrame(() => {
+        t = window.setTimeout(() => startTransition(() => setV(on)), 0);
+      });
     };
     listeners.add(fn);
     return () => {
       listeners.delete(fn);
+      cancelAnimationFrame(raf);
+      window.clearTimeout(t);
     };
   }, []);
   return v;

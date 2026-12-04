@@ -4997,7 +4997,7 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
 @layer components {
   .desktop .island,
   .desktop .tray {
-    --ink-2: rgb(var(--ink-rgb) / 0.9);
-    --ink-3: rgb(var(--ink-rgb) / 0.86);
+    --ink-2: rgb(var(--ink-rgb) / 0.95);
+    --ink-3: rgb(var(--ink-rgb) / 0.88);
   }
 }

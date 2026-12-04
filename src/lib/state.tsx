@@ -2,15 +2,18 @@
 
 import {
   createContext,
+  startTransition,
   useCallback,
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
 import { IDLE_MS } from "./autoTour";
+import { applySceneToRoot } from "./sceneVars";
 import { edit } from "./editMode";
 import { isWallpaperPickerOpen } from "./customWallpaper";
 import { engine, type GlassMode } from "./glass/engine";
@@ -29,7 +32,16 @@ type Ctx = {
   icons: Record<string, string>;
 };
 
+type Flags = Omit<Ctx, "scene" | "ink">;
+
+/*
+ * Two contexts. The Scene itself (and the glass ink, which follows it) changes
+ * on every switch; everything else (setScene, style, mode, reduced motion,
+ * demo, icons) does not. Components that only need the second read
+ * useSceneFlags() and never re-render on a Scene switch.
+ */
 const SceneCtx = createContext<Ctx | null>(null);
+const FlagsCtx = createContext<Flags | null>(null);
 
 export function useScene() {
   const c = useContext(SceneCtx);
@@ -37,9 +49,43 @@ export function useScene() {
   return c;
 }
 
+/** Everything but the Scene: stable across Scene switches. */
+export function useSceneFlags() {
+  const c = useContext(FlagsCtx);
+  if (!c) throw new Error("useSceneFlags outside provider");
+  return c;
+}
+
 /** The Scene context if there is one (the home page), or null (legal pages, /widgets without a provider). */
 export function useSceneOptional() {
   return useContext(SceneCtx);
+}
+
+/*
+ * The Scene the visitor just picked, updated synchronously in the click (or
+ * key) handler. Only the controls that show the choice read it (the Scene
+ * cards, Kai, the hero's Scene keys), so they answer in the same frame; the
+ * page-wide switch follows in a transition (see setScene).
+ */
+let activeId: SceneId = "desktop";
+const activeListeners = new Set<() => void>();
+function setActiveId(id: SceneId) {
+  if (id === activeId) return;
+  activeId = id;
+  activeListeners.forEach((fn) => fn());
+}
+/** The picked Scene, read at event time (no subscription): for handlers that only need it when clicked. */
+export const getActiveSceneId = () => activeId;
+
+export function useActiveSceneId(): SceneId {
+  return useSyncExternalStore(
+    (cb) => {
+      activeListeners.add(cb);
+      return () => activeListeners.delete(cb);
+    },
+    () => activeId,
+    () => "desktop" as SceneId,
+  );
 }
 
 export function useMedia(q: string, fallback = false) {
@@ -101,11 +147,39 @@ export function SceneProvider({
     if (weak) engine.setMode("css");
   }, []);
 
+  const styleRef = useRef(style);
+  useEffect(() => {
+    styleRef.current = style;
+  }, [style]);
+
+  /*
+   * A Scene switch, in two steps, so the click answers at once:
+   * 1. now: the controls that show the choice (useActiveSceneId), the page's
+   *    colour tokens on the root (one style write, no layout reads) and the
+   *    glass engine's crossfade;
+   * 2. in a transition: the React state every section reads. It renders in
+   *    interruptible slices after the next paint, so it never holds the frame
+   *    that shows the click.
+   * A picked wallpaper belongs to its Scene (lib/customWallpaper.ts): switching
+   * Scene shows that Scene's own pick, so nothing is cleared here.
+   */
+  const pending = useRef(0);
   const setScene = useCallback((id: SceneId) => {
-    // A picked wallpaper belongs to its Scene (lib/customWallpaper.ts): switching
-    // Scene shows that Scene's own pick, so nothing is cleared here.
-    setSceneId(id);
-    engine.setScene(id);
+    setActiveId(id);
+    const next = SCENE_BY_ID[id];
+    applySceneToRoot(next, inkFor(next, styleRef.current));
+    // The glass crossfade starts with the page's tokens, in the frame after the
+    // one that shows the click.
+    requestAnimationFrame(() => requestAnimationFrame(() => activeId === id && engine.setScene(id)));
+    // The page-wide update starts once the frame that shows the click has been
+    // painted (a frame, then a task), so its commit never delays that paint.
+    // Quick successive picks: only the last one renders.
+    cancelAnimationFrame(pending.current);
+    pending.current = requestAnimationFrame(() => {
+      window.setTimeout(() => {
+        if (activeId === id) startTransition(() => setSceneId(id));
+      }, 0);
+    });
   }, []);
 
   const setStyle = useCallback((s: GlassStyle) => {
@@ -145,12 +219,8 @@ export function SceneProvider({
       const quiet = performance.now() - lastInput;
       if (quiet < IDLE_MS) return schedule(IDLE_MS - quiet);
       if (document.hidden || window.scrollY > window.innerHeight * 0.8 || edit.get().editing || isWallpaperPickerOpen()) return schedule(DEMO_INTERVAL);
-      setSceneId((cur) => {
-        const i = ALL_SCENES.findIndex((s) => s.id === cur);
-        const next = ALL_SCENES[(i + 1) % ALL_SCENES.length].id;
-        engine.setScene(next);
-        return next;
-      });
+      const i = ALL_SCENES.findIndex((s) => s.id === activeId);
+      setScene(ALL_SCENES[(i + 1) % ALL_SCENES.length].id);
       schedule(DEMO_INTERVAL);
     };
     const onInput = () => {
@@ -165,7 +235,7 @@ export function SceneProvider({
       for (const t of events) window.removeEventListener(t, onInput, { capture: true });
       if (timer !== undefined) window.clearTimeout(timer);
     };
-  }, [demo, reduced]);
+  }, [demo, reduced, setScene]);
 
   const scene = SCENE_BY_ID[sceneId];
   const value = useMemo<Ctx>(
@@ -182,8 +252,13 @@ export function SceneProvider({
     }),
     [scene, setScene, style, setStyle, mode, reduced, demo, icons],
   );
+  const flags = useMemo<Flags>(() => ({ setScene, style, setStyle, mode, reduced, demo, icons }), [setScene, style, setStyle, mode, reduced, demo, icons]);
 
-  return <SceneCtx.Provider value={value}>{children}</SceneCtx.Provider>;
+  return (
+    <FlagsCtx.Provider value={flags}>
+      <SceneCtx.Provider value={value}>{children}</SceneCtx.Provider>
+    </FlagsCtx.Provider>
+  );
 }
 
 /**

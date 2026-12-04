@@ -547,7 +547,7 @@ export function IslandMorph({
       {prev && (
         <motion.span
           key={`out-${prev}`}
-          className="pointer-events-none absolute left-1/2 top-0 flex h-10 -translate-x-1/2 items-center whitespace-nowrap px-4"
+          className="pointer-events-none absolute left-1/2 top-0 flex h-10 -translate-x-1/2 items-center whitespace-nowrap px-4 [&:has([data-lead])]:pl-[9px] [&:has([data-lead])]:pr-[14px]"
           initial={{ opacity: 1, y: 0 }}
           animate={{ opacity: 0, y: -6 }}
           transition={{ duration: reduced ? 0 : 0.16 }}
@@ -558,7 +558,7 @@ export function IslandMorph({
       )}
       <motion.span
         key={cur}
-        className="relative flex h-10 items-center whitespace-nowrap px-4"
+        className="relative flex h-10 items-center whitespace-nowrap px-4 [&:has([data-lead])]:pl-[9px] [&:has([data-lead])]:pr-[14px]"
         initial={prev && !reduced ? { opacity: 0, y: 6 } : false}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.28, delay: 0.08 }}

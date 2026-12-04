@@ -227,7 +227,10 @@ void main() {
     // Circular edge profile: slope rises sharply at the rim.
     float prof = 1.0 - sqrt(max(1.0 - t * t, 0.0));
 
-    float strength = bevel * 1.15;
+    // Large panes (the hero card) bend less, so a dark band of wallpaper under
+    // part of the pane isn't pulled across it: the glass reads clean and even.
+    float big = smoothstep(110.0, 200.0, min(R.z, R.w) / max(sc, 0.001));
+    float strength = bevel * 1.15 * mix(1.0, 0.55, big);
     float chroma = 0.05;
     float tintAmt = P.z;
     if (uStyle > 0.5 && uStyle < 1.5) { chroma = 0.12; }
@@ -236,7 +239,7 @@ void main() {
 
     // Edge refraction pulls the wallpaper in from the rim; the body adds a
     // very slight magnification, like a thick, flat lens.
-    vec2 disp = -n * prof * strength - rel * 0.025;
+    vec2 disp = -n * prof * strength - rel * mix(0.025, 0.01, big);
     if (uStyle > 1.5 && uStyle < 2.5) {
       disp += (vec2(hash(vp), hash(vp + 17.0)) - 0.5) * 16.0 * sc;
     }
@@ -278,7 +281,8 @@ void main() {
     vec3 hiCol = vec3(0.985, 0.975, 0.955);
     if (uStyle > 0.5 && uStyle < 1.5) hiCol = mix(hiCol, uAccent, 0.55);
     col *= 1.0 - body * (clearish ? 0.035 : 0.02);
-    col += hiCol * (rim * 0.12 + spec * 0.14);
+    // A crisp edge highlight, a little stronger on large panes.
+    col += hiCol * (rim * mix(0.12, 0.2, big) + spec * 0.14);
     col *= 1.0 - far * 0.07;
     // Soft specular wash from the light side, kept faint on clear glass.
     float wash = clamp(dot(-rel / max(R.zw, vec2(1.0)), uLight) * 0.5 + 0.5, 0.0, 1.0);

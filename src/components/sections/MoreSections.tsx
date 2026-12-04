@@ -8,6 +8,7 @@ import { TrialButton } from "@/components/BuyButton";
 import { Ring } from "@/components/hero/widgets";
 import { AppIcon, StartGlyph } from "@/components/icons";
 import { GLASS_STYLES, SCENES, wallpaperCss, type GlassStyle } from "@/lib/scenes";
+import { sectionScene } from "@/lib/sectionWalls";
 import { useScene } from "@/lib/state";
 
 
@@ -23,7 +24,9 @@ const STYLE_LINES: Record<GlassStyle, string> = {
 const SOLID_INK = { "--ink": "#F6F2EA", "--ink-rgb": "246 242 234" } as CSSProperties;
 
 export function StylesSection() {
-  const { scene, style, setStyle } = useScene();
+  const { scene: active, style, setStyle } = useScene();
+  // Create's wallpaper while no Scene is on; the hero keeps the landscape.
+  const scene = sectionScene(active, "styles");
   return (
     <section id="styles" className={SECTION}>
       <SectionHeader title="Four kinds of glass." sub="The dock and the Island come in four finishes. Pick one here and the whole page switches to it." />
@@ -114,11 +117,15 @@ export function LightSection() {
             <TileIcon icon={Gauge20Regular} />
             <h3 className={TILE_TITLE}>CPU when idle</h3>
           </div>
-          <p className="mt-6 font-display text-[88px] font-medium leading-[0.9] tracking-[-0.04em] text-[var(--page-ink)] md:text-[120px]">
-            &lt;1<span className="align-top text-[0.55em]">%</span>
-          </p>
+          {/* The row height comes from the small tiles; the number takes the middle of whatever
+              height is left, so there is never one tall empty band above the meter. */}
+          <div className="flex flex-1 items-center py-6">
+            <p className="font-display text-[88px] font-medium leading-[0.9] tracking-[-0.04em] text-[var(--page-ink)] md:text-[120px]">
+              &lt;1<span className="align-top text-[0.55em]">%</span>
+            </p>
+          </div>
           {/* The meter: the whole bar is 100% of your CPU; the sliver is what Kaleo Dock uses at rest. */}
-          <div className="mt-auto pt-8" aria-hidden>
+          <div aria-hidden>
             <div className="bento-meter relative h-3 overflow-hidden rounded-[4px]">
               <div className="absolute inset-y-0 left-0 w-[1%] min-w-[4px] rounded-[4px] bg-[var(--accent)]" />
             </div>

@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { Funnel_Display, Funnel_Sans } from "next/font/google";
 import "./globals.css";
 import { SCENE_COUNT_WORD } from "@/lib/scenes";
+import { OverlayScrollbar } from "@/components/OverlayScrollbar";
 
 const display = Funnel_Display({
   variable: "--font-funnel-display",
@@ -40,7 +41,11 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${sans.variable} antialiased`} data-glass="css">
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* The page's thin overlay scrollbar (mouse and trackpad screens). */}
+        <OverlayScrollbar />
+      </body>
     </html>
   );
 }

@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, type CSSProperties } from "react";
-import { setScrolled, useScrolled } from "@/lib/scrolled";
+import { memo, useEffect, useMemo } from "react";
+import { asStyle, sceneVars } from "@/lib/sceneVars";
+import { setScrolled } from "@/lib/scrolled";
 import { TopNav } from "@/components/TopNav";
 import { rasterizeWallpapers } from "@/lib/wallpaperRaster";
-import { Dock } from "@/components/playground/Dock";
-import { EditTray } from "@/components/playground/EditTray";
 import { DragLayer } from "@/components/playground/Layers";
 import { SmoothScroll } from "@/lib/smoothScroll";
 import { Hero } from "@/components/hero/Hero";
@@ -26,10 +25,6 @@ import { ArtContext, type ArtName } from "@/components/hero/art";
 import type { SceneId } from "@/lib/scenes";
 import { SceneProvider, useMedia, useScene } from "@/lib/state";
 
-const INK = {
-  dark: { ink: "#1B1F1D", rgb: "27 31 29" },
-  light: { ink: "#F6F2EA", rgb: "246 242 234" },
-};
 
 function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, string>>; gallery: Gallery }) {
   const { scene, ink, style, reduced } = useScene();
@@ -53,24 +48,7 @@ function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, st
     document.documentElement.dataset.scene = scene.id;
   }, [scene]);
 
-  const vars = useMemo(() => {
-    const i = INK[ink];
-    const pageInk = INK[scene.ink];
-    return {
-      "--accent": scene.accent,
-      "--accent-ink": scene.accentInk,
-      "--ink": i.ink,
-      "--ink-rgb": i.rgb,
-      "--light-angle": scene.lightAngle,
-      "--lx": scene.light[0],
-      "--ly": scene.light[1],
-      "--hlx": `${Math.round(50 - scene.light[0] * 50)}%`,
-      "--hly": `${Math.round(50 - scene.light[1] * 50)}%`,
-      "--page": scene.page,
-      "--page-ink": scene.pageInk,
-      "--page-ink-rgb": pageInk.rgb,
-    } as CSSProperties;
-  }, [scene, ink]);
+  const vars = useMemo(() => asStyle(sceneVars(scene, ink)), [scene, ink]);
 
   return (
     <div
@@ -81,42 +59,48 @@ function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, st
       data-style={style}
       data-reduced={reduced ? "" : undefined}
     >
+      <div className="page-fade" aria-hidden />
       <p className="sr-only" aria-live="polite">
         {scene.name} scene
       </p>
-      <main>
-        <Hero onScrolled={setScrolled} />
-        {(reduced || narrow) && <ScenesStatic />}
-        <LiveScope margin="15%"><IslandSection /></LiveScope>
-        <LiveScope margin="15%"><ControlCenter /></LiveScope>
-        <LiveScope margin="15%"><ShowcaseSection wallpapers={wallpapers} gallery={gallery} /></LiveScope>
-        <LiveScope margin="15%"><BeforeAfter /></LiveScope>
-        <LiveScope margin="15%"><TourSection wallpapers={wallpapers} gallery={gallery} /></LiveScope>
-        <LiveScope margin="15%"><WidgetsSection /></LiveScope>
-        {/* Wallpapers: try one on the hero desktop (gallery read at build time in page.tsx). */}
-        <LiveScope margin="15%"><WallpapersSection gallery={gallery} /></LiveScope>
-        <LiveScope margin="15%"><StylesSection /></LiveScope>
-        <LiveScope margin="15%"><LightSection /></LiveScope>
-        <LiveScope margin="15%"><SetupSection /></LiveScope>
-        <LiveScope margin="15%"><PricingSection /></LiveScope>
-        <LiveScope margin="15%"><FaqSection /></LiveScope>
-      </main>
-      <SiteFooter className="site-footer-clear px-3 pt-10 md:px-[max(24px,4vw)] md:pt-16" />
-      <ScrolledDock />
+      <PageSections wallpapers={wallpapers} gallery={gallery} narrow={narrow} reduced={reduced} />
+      {/* The dock and its edit tray live in the hero desktop (Hero.tsx), so nothing fixed sits over the page. */}
+      <SiteFooter className="site-wrap is-bleed pb-12 pt-10 md:pt-16" />
       <TopNav home />
-      <EditTray />
       <DragLayer />
       <SmoothScroll />
     </div>
   );
 }
 
-/** The dock reads the scroll flag itself, so flipping it re-renders only the dock. */
-const EMPTY_GALLERY: Gallery = {};
+/**
+ * The page's sections, memoised: a Scene switch re-renders only the sections
+ * that read the Scene themselves, never all of them from the top. The Scene's
+ * colours reach the rest through the root's CSS custom properties.
+ */
+const PageSections = memo(function PageSections({ wallpapers, gallery, narrow, reduced }: { wallpapers: Partial<Record<SceneId, string>>; gallery: Gallery; narrow: boolean; reduced: boolean }) {
+  return (
+          <main>
+            <Hero onScrolled={setScrolled} />
+            {(reduced || narrow) && <ScenesStatic />}
+            <LiveScope margin="15%"><IslandSection /></LiveScope>
+            <LiveScope margin="15%"><ControlCenter /></LiveScope>
+            <LiveScope margin="15%"><ShowcaseSection wallpapers={wallpapers} gallery={gallery} /></LiveScope>
+            <LiveScope margin="15%"><BeforeAfter /></LiveScope>
+            <LiveScope margin="15%"><TourSection wallpapers={wallpapers} gallery={gallery} /></LiveScope>
+            <LiveScope margin="15%"><WidgetsSection /></LiveScope>
+            {/* Wallpapers: try one on the hero desktop (gallery read at build time in page.tsx). */}
+            <LiveScope margin="15%"><WallpapersSection /></LiveScope>
+            <LiveScope margin="15%"><StylesSection /></LiveScope>
+            <LiveScope margin="15%"><LightSection /></LiveScope>
+            <LiveScope margin="15%"><SetupSection /></LiveScope>
+            <LiveScope margin="15%"><PricingSection /></LiveScope>
+            <LiveScope margin="15%"><FaqSection /></LiveScope>
+          </main>
+  );
+});
 
-function ScrolledDock() {
-  return <Dock scrolled={useScrolled()} />;
-}
+const EMPTY_GALLERY: Gallery = {};
 
 export function Experience({
   icons,

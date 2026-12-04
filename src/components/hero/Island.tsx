@@ -224,7 +224,8 @@ export function Island({ deskWidth, onPillClick }: { deskWidth: number; onPillCl
   const contentW = measured[scene.id];
   const pillW = Math.min(maxW, contentW === undefined ? scene.pillWidth : contentW + PILL_PAD_L + PILL_PAD_R);
 
-  useGlass(ref, "desktop", { tint: 0.06, shadow: 0.18 });
+  // Enough tint that busy detail behind it (thin bright lines, stars) never runs through the text.
+  useGlass(ref, "desktop", { tint: 0.18, shadow: 0.18 });
 
   return (
     <motion.button

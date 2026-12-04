@@ -70,7 +70,7 @@ function GlassTray({ className = "", vertical = false, place }: { className?: st
   const { style, setStyle } = useSceneFlags();
   const ref = useRef<HTMLDivElement>(null);
   const pillId = useId();
-  useGlass(ref, "desktop", { tint: 0.08, shadow: 0.18 });
+  useGlass(ref, "desktop", { tint: 0.18, shadow: 0.18 });
   return (
     <div
       ref={ref}

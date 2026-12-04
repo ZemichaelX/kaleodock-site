@@ -61,6 +61,9 @@ export function QuickSettings({ vertical, edge, marginBottom, lift }: { vertical
   // The panel mounts on the first open (nothing extra in the hero at load), then stays.
   const [mounted, setMounted] = useState(false);
   const [open, setOpen] = useState(false);
+  // Hidden (display: none) until its first open, like the edit tray.
+  const [opened, setOpened] = useState(false);
+  if (open && !opened) setOpened(true);
   const focusOnOpen = useRef(false);
 
   // Edit mode takes the dock over: the panel closes.
@@ -71,10 +74,8 @@ export function QuickSettings({ vertical, edge, marginBottom, lift }: { vertical
   }
 
   const show = () => {
-    if (mounted) return setOpen(true);
     setMounted(true);
-    // One frame closed first, so the panel's CSS transition runs on the first open too.
-    requestAnimationFrame(() => requestAnimationFrame(() => setOpen(true)));
+    setOpen(true);
   };
   const close = (refocus: boolean) => {
     setOpen(false);
@@ -179,6 +180,7 @@ export function QuickSettings({ vertical, edge, marginBottom, lift }: { vertical
           id={panelId}
           role="dialog"
           aria-label="Control Center"
+          hidden={!open && !opened}
           inert={!open}
           data-open={open ? "" : undefined}
           className={`cc-panel qs-panel demo-glass ${glass} absolute text-left`}

@@ -310,6 +310,11 @@ const TrayPanel = memo(function TrayPanel({ open, side, sideInset }: { open: boo
   const [frozen, setFrozen] = useState(scene.id);
   if (open && frozen !== scene.id) setFrozen(scene.id);
   const gridScene = open ? scene.id : frozen;
+  // Hidden (display: none) until it first opens: a closed tray can never be
+  // painted, whatever the CSS or JS state. After that it's hidden by CSS, so
+  // later opens are a style change only.
+  const [opened, setOpened] = useState(open);
+  if (open && !opened) setOpened(true);
 
   // The tray is a drop zone only while it is open.
   useLayoutEffect(() => {
@@ -380,6 +385,7 @@ const TrayPanel = memo(function TrayPanel({ open, side, sideInset }: { open: boo
       role="dialog"
       aria-modal="false"
       aria-labelledby="tray-title"
+      hidden={!opened}
       aria-hidden={open ? undefined : true}
       inert={!open}
       data-open={open ? "" : undefined}

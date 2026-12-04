@@ -5001,3 +5001,21 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
     --ink-3: rgb(var(--ink-rgb) / 0.88);
   }
 }
+
+/* ---------- Glass freeze fix: panels hidden until their first open ----------
+   The edit tray, the Control Center panel and the dock's quick-settings panel
+   carry the hidden attribute (display: none) until they first open, so a
+   closed panel is never painted, with or without JS. The first open still
+   animates: @starting-style gives the transition its closed starting point. */
+@layer components {
+  @starting-style {
+    .edit-tray[data-open] {
+      opacity: 0;
+      transform: translateY(14px) scale(0.985);
+    }
+    .cc-panel[data-open] {
+      opacity: 0;
+      transform: translateY(18px) scale(0.96);
+    }
+  }
+}

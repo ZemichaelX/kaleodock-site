@@ -55,6 +55,9 @@ export function ControlCenter() {
   const s = useCCState();
   const dispatch = dispatchCC;
   const [open, setOpen] = useState(false);
+  // The panel is in the server HTML with the hidden attribute until it first opens.
+  const [opened, setOpened] = useState(false);
+  if (open && !opened) setOpened(true);
   const panelId = useId();
 
   const screenRef = useRef<HTMLDivElement>(null);
@@ -214,11 +217,14 @@ export function ControlCenter() {
                   rendered with the section and only shown or hidden, so opening
                   it (by hand or the first time it scrolls in) mounts nothing:
                   CSS moves opacity and transform, and visibility hides it.
+                  Until its first open it also carries the hidden attribute, so
+                  the server HTML never shows it, with or without JS.
                 */}
                 <div
                   id={panelId}
                   role="dialog"
                   aria-label="Control Center"
+                  hidden={!opened}
                   inert={!open}
                   data-open={open ? "" : undefined}
                   className={`cc-panel demo-glass ${panelGlass} absolute bottom-[calc(100%+10px)]`}

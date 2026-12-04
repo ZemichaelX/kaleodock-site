@@ -21,7 +21,7 @@ import { AccentWash, SceneCaps, sceneIntro } from "@/components/sections/ScenePi
 import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import { siteLeft, sitePad } from "@/lib/siteContainer";
 import { Island, PILL_H } from "./Island";
-import { HeroCard, type CardVariant } from "./card/HeroCard";
+import { HeroCard } from "./card/HeroCard";
 import { SceneKeys } from "./SceneKeys";
 import { DesktopIcons } from "./desktopApps";
 
@@ -43,7 +43,6 @@ const FRAME_RADIUS = 16;
 /** Desktop icons never sit closer than this to the frame's edge. */
 const ICON_INSET = 24;
 /** The desktop icons' column (DesktopIcons: 76px wide). */
-const ICON_COL = 76;
 /** The Island's top edge: below the top nav from md up. */
 const ISLAND_TOP = 80;
 const ISLAND_TOP_NARROW = 14;
@@ -53,19 +52,6 @@ const KEYS_GAP_NARROW = 12;
 const KEYS_H = 40;
 /** The least room between the card and the Island, the Scene keys or the dock. */
 const CARD_CLEAR = 16;
-
-/**
- * ?card=center shows the second layout of the hero card (centred, low on the
- * desktop) so the owner can compare it with the default (left-anchored).
- * Read after hydration; the server HTML always has the default.
- */
-function useCardVariant(): CardVariant {
-  return useSyncExternalStore(
-    () => () => {},
-    () => (new URLSearchParams(window.location.search).get("card") === "center" ? "center" : "left"),
-    () => "left",
-  );
-}
 
 function useViewport(): [number, number] {
   const size = useSyncExternalStore(
@@ -275,7 +261,6 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   const [collapsed, setCollapsed] = useState(false);
   const [card, setCard] = useState({ w: 576, h: 340 });
   const onCardSize = useCallback((w: number, h: number) => setCard((c) => (c.w === w && c.h === h ? c : { w, h })), []);
-  const variant = useCardVariant();
 
   const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
   const { scrollY } = useScroll();
@@ -339,21 +324,14 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   const dockRoom = side ? 0 : DOCK_BOTTOM + DOCK_SIZES[setup.size].bar;
   const keysBottom = side ? 24 : dockRoom + (narrow ? KEYS_GAP_NARROW : KEYS_GAP);
   const keysLeft = narrow ? sitePad(vw) : Math.max(12, left - workLeft);
-  // The card: left-anchored, one clear gap right of the icon column (the icons
-  // keep their room), or centred. Either way centred in the height between the
-  // Island and the dock, and moved up if it would reach the Scene keys.
-  const cardGap = Math.min(72, Math.max(40, vw * 0.033));
-  const cardLeft = narrow
-    ? sitePad(vw)
-    : variant === "center"
-      ? Math.max(12, (workW - card.w) / 2)
-      : Math.max(12, left + ICON_COL + cardGap - workLeft);
+  // The card: centred on the desktop, horizontally in the work area and
+  // vertically in the room between the Island and the Scene keys above the dock.
+  const cardLeft = narrow ? sitePad(vw) : Math.max(12, (workW - card.w) / 2);
   const h = deskH ?? vh;
-  const boxTop = islandBottom + CARD_CLEAR;
-  const mid = (boxTop + (h - dockRoom - CARD_CLEAR)) / 2;
   const keysTop = h - keysBottom - KEYS_H;
-  const over = mid + card.h / 2 - (keysTop - CARD_CLEAR);
-  const cardTop = Math.max(boxTop, mid - card.h / 2 - Math.max(0, over));
+  const boxTop = islandBottom + CARD_CLEAR;
+  const boxBottom = keysTop - CARD_CLEAR;
+  const cardTop = Math.max(boxTop, (boxTop + boxBottom) / 2 - card.h / 2);
   // The open card, for desktop widgets to keep clear of.
   const avoid = shown ? { x0: cardLeft - 16, x1: cardLeft + card.w + 16, bottom: cardTop + card.h + 16 } : null;
   // The card leaves toward the Island's centre.
@@ -410,7 +388,7 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
 
         {/* The hero card: the headline and the way to buy, on the desktop like a window. */}
         <div className="absolute z-[12] max-md:right-5" style={{ left: cardLeft, top: cardTop }}>
-          <HeroCard shown={shown} narrow={narrow} variant={variant} origin={cardOrigin} onSize={onCardSize} />
+          <HeroCard shown={shown} narrow={narrow} origin={cardOrigin} onSize={onCardSize} />
         </div>
 
         {/* The Scene keys: part of the desktop, just above the dock on the left, on the

@@ -11,7 +11,6 @@ import { Headline } from "./Headline";
 import { TrustRow } from "./TrustRow";
 import { useCardTilt } from "./useCardTilt";
 
-export type CardVariant = "left" | "center";
 
 /** How the card leaves while the hero settles into its frame: toward the Island, small and faded. */
 const AWAY = { opacity: 0, scale: 0.4 };
@@ -29,13 +28,11 @@ const EASE = [0.2, 0.8, 0.2, 1] as const;
 export function HeroCard({
   shown,
   narrow,
-  variant,
   origin,
   onSize,
 }: {
   shown: boolean;
   narrow: boolean;
-  variant: CardVariant;
   origin: { x: number; y: number };
   onSize?: (w: number, h: number) => void;
 }) {
@@ -62,7 +59,8 @@ export function HeroCard({
   }, [onSize]);
 
   const { tilt, sheen, glint } = useCardTilt(shown && !narrow && !reduced && !demo);
-  const center = variant === "center" && !narrow;
+  // Centred on the desktop (owner, round 9); on phones it spans the width, left-aligned text.
+  const center = !narrow;
 
   return (
     <motion.div

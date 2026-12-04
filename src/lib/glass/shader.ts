@@ -203,6 +203,7 @@ uniform sampler2D uScene;   // pass 1's wallpaper, the canvas's size
 uniform int uCount;
 uniform vec4 uRect[${MAX_RECTS}];  // cx, cy, half w, half h
 uniform vec4 uRectP[${MAX_RECTS}]; // radius, visual scale, tint amount, shadow
+uniform float uRectA[${MAX_RECTS}]; // opacity: the pane fades with its content
 uniform vec3 uTint;
 uniform vec3 uAccent;
 uniform vec2 uLight;
@@ -237,6 +238,7 @@ void main() {
   // layout (wall() inside the pane loop) took D3D on Windows tens of seconds
   // to compile on a first visit, blocking the page.
   float hit = 0.0;
+  float A = 1.0;
   vec4 R = vec4(0.0);
   vec4 P = vec4(0.0);
   vec2 rel = vec2(0.0);
@@ -246,6 +248,7 @@ void main() {
     if (i >= uCount) break;
     vec4 Ri = uRect[i];
     vec4 Pi = uRectP[i];
+    float Ai = uRectA[i];
     vec2 reli = vp - Ri.xy;
     float radi = min(Pi.x, min(Ri.z, Ri.w));
     float di = sdRoundRect(reli, Ri.zw, radi);
@@ -253,7 +256,7 @@ void main() {
     // Contact shadow, cast away from the light.
     if (Pi.w > 0.0 && di > -2.0) {
       float sd = sdRoundRect(reli - uLight * 6.0 * Pi.y, Ri.zw, radi);
-      float s = (1.0 - smoothstep(-8.0 * Pi.y, 30.0 * Pi.y, sd)) * Pi.w * 0.8;
+      float s = (1.0 - smoothstep(-8.0 * Pi.y, 30.0 * Pi.y, sd)) * Pi.w * 0.8 * Ai;
       s *= smoothstep(-aa, aa * 2.0, di);
       outc.rgb *= 1.0 - s;
       outc.a = outc.a * (1.0 - s) + s;
@@ -262,6 +265,7 @@ void main() {
     // Later panes sit on top: the last one under this pixel is the one drawn.
     if (di <= aa) {
       hit = 1.0;
+      A = Ai;
       R = Ri;
       P = Pi;
       rel = reli;
@@ -272,7 +276,7 @@ void main() {
 
   if (hit > 0.5) {
     float sc = P.y;
-    float cover = 1.0 - smoothstep(-aa, aa, d);
+    float cover = (1.0 - smoothstep(-aa, aa, d)) * A;
     float e = 0.75;
     vec2 g = vec2(
       sdRoundRect(rel + vec2(e, 0.0), R.zw, rad) - sdRoundRect(rel - vec2(e, 0.0), R.zw, rad),

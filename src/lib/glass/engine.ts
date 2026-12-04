@@ -25,6 +25,18 @@ type Pane = {
   layer: GlassLayer;
   tint: number;
   shadow: number;
+  /**
+   * How much of the wallpaper veil (setDeskTint) this pane takes while the
+   * desktop's text is dark (light glass): 1 by default. The hero card has its
+   * own veil in CSS, so it takes none and stays clear glass on light wallpapers.
+   */
+  lightVeil: number;
+  /**
+   * An element whose opacity the pane takes (its inline opacity, which Framer
+   * Motion writes while it animates): the glass fades out with its content
+   * instead of staying at full strength until the content is gone.
+   */
+  fade: HTMLElement | null;
 };
 
 type Surface = {
@@ -82,7 +94,8 @@ const DESK_VEIL = { mid: 0.28, near: 0.55 };
  * The safety net (fix-glass-freeze): the page must never freeze because of the
  * glass. WebGL is dropped for the rest of the session, and the CSS glass and
  * wallpaper take over, when
- * - creating the context and the program blocks the main thread for over 200ms,
+ * - setting up the shaders blocks the main thread for over 200ms, or creating
+ *   the WebGL context takes over 2s (a first context can be slow once),
  * - any one frame takes over 200ms: its drawing calls on the main thread, or
  *   the GPU finishing it (a WebGL2 fence, polled without blocking),
  * - the first frame isn't on screen 2s after the canvas is attached. The
@@ -96,12 +109,12 @@ const DESK_VEIL = { mid: 0.28, near: 0.55 };
  * first frame (the browser repaints the page and the GPU picks up again).
  * The reason is kept in sessionStorage, so a reload in the same tab goes
  * straight to CSS glass. ?glassdebug logs every step to the console;
- * ?glassretry clears the flag; ?glassfault=init|frame|first simulates a fault
+ * ?glassretry clears the flag; ?glassfault=init|context|frame|first simulates a fault
  * (with ?glassdebug) to test the fallback; ?glassdebug&glassguard=off turns the
  * net off (for looking at the WebGL glass on a software GPU, which is too slow
  * for it).
  */
-const GUARD = { initMs: 200, frameMs: 200, firstFrameMs: 2000, showGraceMs: 1000 };
+const GUARD = { initMs: 200, contextMs: 2000, frameMs: 200, firstFrameMs: 2000, showGraceMs: 1000 };
 const OFF_KEY = "kd-glass-off";
 const PARALLEL_COMPLETION = 0x91b1; // KHR_parallel_shader_compile COMPLETION_STATUS_KHR
 
@@ -432,8 +445,8 @@ class Engine {
    * ResizeObserver, so the glass never stays at an old geometry. A pane whose
    * element is hidden (display, visibility, opacity 0) or has no size draws nothing.
    */
-  register(el: HTMLElement, layer: GlassLayer, opts: { tint?: number; shadow?: number } = {}) {
-    const pane: Pane = { el, layer, tint: opts.tint ?? 0.12, shadow: opts.shadow ?? 0.22 };
+  register(el: HTMLElement, layer: GlassLayer, opts: { tint?: number; shadow?: number; lightVeil?: number; fade?: HTMLElement | null } = {}) {
+    const pane: Pane = { el, layer, tint: opts.tint ?? 0.12, shadow: opts.shadow ?? 0.22, lightVeil: opts.lightVeil ?? 1, fade: opts.fade ?? null };
     this.panes.add(pane);
     if (!this.paneRO && typeof ResizeObserver !== "undefined") this.paneRO = new ResizeObserver(() => this.kick(200));
     this.paneRO?.observe(el);
@@ -509,14 +522,25 @@ class Engine {
       this.setMode("css");
       return () => {};
     }
+    // Creating the context has its own allowance, the first frame's 2s: a laptop's
+    // first WebGL context can take a few hundred ms (the GPU process starting up),
+    // once, without anything freezing after it.
+    const contextMs = performance.now() - t0;
+    if (this.fault("context") || contextMs > GUARD.contextMs) {
+      this.release(canvas);
+      this.fail(`context creation ${Math.round(this.fault("context") ? GUARD.contextMs + 1 : contextMs)}ms`);
+      return () => {};
+    }
+    const t1 = performance.now();
     // Compile and link without waiting: with KHR_parallel_shader_compile the
     // driver compiles on its own thread and the program is polled once a frame,
     // so a slow shader compiler (D3D on Windows) never blocks the page.
     const parallel = !!gl.getExtension("KHR_parallel_shader_compile");
     const built = this.build(gl);
-    const initMs = performance.now() - t0;
+    // The shader setup (the 200ms rule): queueing the shaders and the links.
+    const initMs = performance.now() - t1;
     const kind = typeof WebGL2RenderingContext !== "undefined" && gl instanceof WebGL2RenderingContext ? "webgl2" : "webgl";
-    this.log(`${layer}: ${kind} context and program queued in ${initMs.toFixed(1)}ms (parallel compile: ${parallel})`);
+    this.log(`${layer}: ${kind} context in ${contextMs.toFixed(1)}ms, shaders queued in ${initMs.toFixed(1)}ms (parallel compile: ${parallel})`);
     if (this.fault("init") || initMs > GUARD.initMs) {
       this.release(canvas);
       this.fail(`init ${Math.round(this.fault("init") ? GUARD.initMs + 1 : initMs)}ms`);
@@ -609,6 +633,7 @@ class Engine {
       "uCount",
       "uRect",
       "uRectP",
+      "uRectA",
       "uTint",
       "uAccent",
       "uLight",
@@ -673,8 +698,8 @@ class Engine {
     console.info(`[glass] ${line}`);
   }
 
-  /** ?glassdebug&glassfault=init|frame|first: simulate one fault, to test the fallback. */
-  private fault(kind: "init" | "frame" | "first") {
+  /** ?glassdebug&glassfault=init|context|frame|first: simulate one fault, to test the fallback. */
+  private fault(kind: "init" | "context" | "frame" | "first") {
     return this.debug && new RegExp(`[?&]glassfault=${kind}\\b`).test(window.location.search);
   }
 
@@ -936,7 +961,7 @@ class Engine {
   private measured: {
     desk: { x: number; y: number; w: number; h: number; scale: number; radius: number };
     surf: Map<Surface, { cssW: number; cssH: number; cr: DOMRect }>;
-    panes: Map<Pane, { r: DOMRect; visual: number; radius: number }>;
+    panes: Map<Pane, { r: DOMRect; visual: number; radius: number; alpha: number }>;
   } | null = null;
 
   private schedule() {
@@ -960,7 +985,7 @@ class Engine {
       if (s.layer === "desktop" && !this.deskVisible && s.w) continue;
       surf.set(s, { cssW: s.canvas.offsetWidth, cssH: s.canvas.offsetHeight, cr: s.canvas.getBoundingClientRect() });
     }
-    const panes = new Map<Pane, { r: DOMRect; visual: number; radius: number }>();
+    const panes = new Map<Pane, { r: DOMRect; visual: number; radius: number; alpha: number }>();
     if (this.mode === "webgl") {
       for (const p of this.panes) {
         if (!p.el.isConnected) continue;
@@ -969,7 +994,10 @@ class Engine {
         if (p.el.checkVisibility && !p.el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
         const visual = p.el.offsetWidth ? r.width / p.el.offsetWidth : 1;
         const radius = (parseFloat(p.el.style.borderRadius || getComputedStyle(p.el).borderTopLeftRadius) || 0) * visual;
-        panes.set(p, { r, visual, radius });
+        const op = p.fade ? parseFloat(p.fade.style.opacity) : 1;
+        const alpha = Number.isFinite(op) ? Math.min(1, Math.max(0, op)) : 1;
+        if (alpha < 0.005) continue;
+        panes.set(p, { r, visual, radius, alpha });
       }
     }
     this.measured = { desk: d, surf, panes };
@@ -1031,6 +1059,8 @@ class Engine {
     ly /= ll;
     const styleN = { clear: 0, prism: 1, frost: 2, solid: 3 }[this.style];
     const glassOn = this.mode === "webgl";
+    // The desktop's text ink: the picked wallpaper's, or the Scene's (light glass under dark text).
+    const darkInk = (this.deskInk ?? b.ink) === "dark";
 
     for (const s of this.surfaces) {
       // The desktop canvas is off screen: skip it (its last frame stays put).
@@ -1113,22 +1143,26 @@ class Engine {
 
       const rects = new Float32Array(MAX_RECTS * 4);
       const params = new Float32Array(MAX_RECTS * 4);
+      const alphas = new Float32Array(MAX_RECTS);
       let n = 0;
       if (glassOn) {
         for (const p of this.panes) {
           if (p.layer !== s.layer || n >= MAX_RECTS) continue;
           const pm = m.panes.get(p);
           if (!pm) continue;
-          const { r, visual, radius } = pm;
+          const { r, visual, radius, alpha } = pm;
           if (r.bottom < cr.top - 40 || r.top > cr.bottom + 40) continue;
           rects.set([r.left + r.width / 2, r.top + r.height / 2, r.width / 2, r.height / 2], n * 4);
-          params.set([radius, visual, p.layer === "desktop" ? Math.min(0.9, p.tint + this.deskVeil) : p.tint, p.shadow], n * 4);
+          const veil = darkInk ? this.deskVeil * p.lightVeil : this.deskVeil;
+          params.set([radius, visual, p.layer === "desktop" ? Math.min(0.9, p.tint + veil) : p.tint, p.shadow], n * 4);
+          alphas[n] = alpha;
           n++;
         }
       }
       gl.uniform1i(loc.uCount, n);
       gl.uniform4fv(loc.uRect, rects);
       gl.uniform4fv(loc.uRectP, params);
+      gl.uniform1fv(loc.uRectA, alphas);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       this.watchGpu(s);
       // Canvases stay hidden through the warm-up, so nothing flashes; the

@@ -38,6 +38,7 @@ export function HeroCard({
 }) {
   const { scene, reduced, demo } = useScene();
   const glass = useRef<HTMLDivElement>(null);
+  const wrap = useRef<HTMLDivElement>(null);
   // In the glass engine while it shows, and until its exit has finished.
   const [live, setLive] = useState(shown);
   if (shown && !live) setLive(true);
@@ -47,7 +48,12 @@ export function HeroCard({
     if (!el || !live) return;
     // An even tint across the whole card: the wallpaper's darker lower half no
     // longer turns the glass muddy (the veil in CSS evens out what's left).
-    return engine.register(el, "desktop", { tint: scene.ink === "dark" ? 0.36 : 0.42, shadow: 0.22 });
+    // Under dark text the card skips the engine's wallpaper veil (that one is for
+    // the Island's small text): with it, light wallpapers turned the card into a
+    // flat white slab. 0.36 keeps the card's text at 5:1 or more (see the PR).
+    // The glass fades with the card as it leaves for the Island (scrolling past
+    // the top), so no empty slab is left behind while the text fades.
+    return engine.register(el, "desktop", { tint: scene.ink === "dark" ? 0.36 : 0.42, shadow: 0.22, lightVeil: 0, fade: wrap.current });
   }, [live, scene.ink]);
 
   useLayoutEffect(() => {
@@ -66,6 +72,7 @@ export function HeroCard({
 
   return (
     <motion.div
+      ref={wrap}
       className="hero-card-wrap"
       initial={false}
       animate={shown ? { opacity: 1, scale: 1 } : AWAY}

@@ -322,3 +322,91 @@ export function IslandSection() {
     </section>
   );
 }
+
+/**
+ * "Useful every day" (round 10): the Island as a compact bento tile. A strip of
+ * the section's wallpaper with the real 40px pill morphing between moments, and
+ * the moments as a 2 x 3 grid of buttons under it. It plays through the moments
+ * on its own while in view; any input hands it over, 6s idle hands it back.
+ */
+export function IslandMomentsTile({ className = "" }: { className?: string }) {
+  const { scene, ink, reduced } = useScene();
+  const wall = sectionScene(scene, "island");
+  const wallInk = sectionInk(scene, "island", ink);
+  const [i, setI] = useState(0);
+  const base = useId();
+  const tileRef = useRef<HTMLDivElement>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(tileRef, { margin: "100px" });
+  const held = useUserControl(tileRef, { enabled: !reduced });
+  const playing = !reduced && inView && !held;
+  const s = STATES[i];
+  const next = () => setI((n) => (n + 1) % STATES.length);
+  const onKey = (e: KeyboardEvent, n: number) => {
+    const last = STATES.length - 1;
+    const to = e.key === "ArrowRight" || e.key === "ArrowDown" ? (n + 1) % STATES.length : e.key === "ArrowLeft" || e.key === "ArrowUp" ? (n + last) % STATES.length : e.key === "Home" ? 0 : e.key === "End" ? last : -1;
+    if (to < 0) return;
+    e.preventDefault();
+    setI(to);
+    (tabsRef.current?.children[to] as HTMLElement | undefined)?.focus();
+  };
+  return (
+    <div ref={tileRef} className="flex min-w-0 flex-1 flex-col gap-3">
+      <div
+        id={`${base}-panel`}
+        role="tabpanel"
+        aria-labelledby={`${base}-tab-${i}`}
+        data-wall-ink={wallInk}
+        className={`sec-wall relative grid h-[148px] place-items-center overflow-hidden rounded-[12px] ${className}`}
+        style={{ background: wallpaperCss(wall) }}
+      >
+        <div className="origin-center scale-[1.15] sm:scale-[1.25]">
+          <Morph w={s.pill} dep={i} reduced={reduced}>
+            <AnimatePresence initial={false}>
+              <motion.span
+                key={s.id}
+                className="absolute inset-0 flex items-center gap-2.5 whitespace-nowrap text-[13px]"
+                style={{ paddingLeft: s.pad[0], paddingRight: s.pad[1] }}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0, transition: reduced ? SNAP : { duration: 0.28, delay: 0.08 } }}
+                exit={{ opacity: 0, y: -4, transition: { duration: reduced ? 0 : 0.14 } }}
+              >
+                <Pill id={s.id} />
+              </motion.span>
+            </AnimatePresence>
+          </Morph>
+        </div>
+      </div>
+      <div ref={tabsRef} role="tablist" aria-label="Island moments" className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+        {STATES.map((x, n) => {
+          const on = n === i;
+          const Icon = x.icon;
+          return (
+            <button
+              key={x.id}
+              id={`${base}-tab-${n}`}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              aria-controls={`${base}-panel`}
+              tabIndex={on ? 0 : -1}
+              title={x.line}
+              onClick={() => setI(n)}
+              onKeyDown={(e) => onKey(e, n)}
+              className="moment-row relative flex h-11 items-center gap-2 overflow-hidden rounded-[10px] px-2.5 text-left"
+            >
+              <span className="moment-icon grid h-7 w-7 shrink-0 place-items-center rounded-[7px]" aria-hidden>
+                <Icon className="h-4 w-4" />
+              </span>
+              <span className="min-w-0 truncate text-[13.5px] font-semibold text-[var(--page-ink)]">{x.label}</span>
+              {on && <RowLine key={`${i}-${playing}`} playing={playing} onDone={next} />}
+            </button>
+          );
+        })}
+      </div>
+      <p className="min-h-[21px] text-[14px] leading-[21px] text-[var(--page-ink-2)]" aria-live="polite">
+        {s.line}
+      </p>
+    </div>
+  );
+}

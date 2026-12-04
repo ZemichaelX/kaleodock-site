@@ -1,5 +1,6 @@
 /**
- * The one site-wide container (owner, round 9): side padding clamp(20px, 3.5vw, 80px),
+ * The one site-wide container (owner, round 10): side padding clamp(20px, 4.3vw, 96px)
+ * (66px at 1536),
  * content at most 1600px wide, centred. Every section's header and visual sit on it;
  * the widget wall is the only thing that runs edge to edge.
  *
@@ -8,9 +9,9 @@
  */
 export const SITE_MAX = 1600;
 
-/** The side padding at a given viewport width: clamp(20px, 3.5vw, 80px). */
+/** The side padding at a given viewport width: clamp(20px, 4.3vw, 96px). */
 export function sitePad(vw: number) {
-  return Math.min(80, Math.max(20, vw * 0.035));
+  return Math.min(96, Math.max(20, vw * 0.043));
 }
 
 /** The container's left content edge, in px from the viewport's left. */

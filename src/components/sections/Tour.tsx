@@ -18,10 +18,11 @@ import type { Gallery } from "@/lib/wallpaperGallery";
 export const DemoVideoContext = createContext<string | null>(null);
 
 /**
- * See it in action: five short chapters on a small desk. The dock, the
- * Island, Scenes, Edit mode and Control Center, each played by a scripted
- * cursor that clicks the same controls a visitor can. Pick any chapter, or
- * click anything on the desk, at any time.
+ * Try it (round 10): one interactive desk with four chapters, Scenes, the
+ * Island, Control Center and Edit mode, picked from tabs above the desk. Each
+ * chapter is played by a scripted cursor that clicks the same controls a
+ * visitor can; any input hands the desk over. It replaces "Your desk" and
+ * "See it in action".
  */
 export function TourSection({ wallpapers = {}, gallery = {} }: { wallpapers?: Partial<Record<SceneId, string>>; gallery?: Gallery }) {
   const video = useContext(DemoVideoContext);
@@ -115,74 +116,35 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
   const strip = box ? (BAR + DOCK_BOTTOM + 8) * box.scale : 86;
 
   return (
-    <section id="tour" className={SECTION}>
-      {/* Header and desk sit on the site container: one left edge, the full width (see SectionHeader.tsx). */}
+    <section id="try" className={SECTION}>
+      {/* Header, chapter tabs and desk sit on the site container: one left edge, the full width (see SectionHeader.tsx). */}
       <div>
-      <SectionHeader title="See it in action." sub="The dock, the Island, Scenes, Edit mode and Control Center, one at a time. Pick a chapter, or click anything on the desk." />
-      <div ref={rootRef} className="relative">
-        <div
-          ref={frameRef}
-          data-has-dock
-          // With no Scene on, the desk sits on Code's dark wallpaper, so its glass and text go dark-glass, light-ink (globals.css, Round 9).
-          data-wall-ink={s.scene === "desktop" ? SCENE_BY_ID[SECTION_WALL.tour].ink : undefined}
-          role="group"
-          aria-label={`Kaleo Dock demo desk: ${ch.title}`}
-          className={`sec-desk relative aspect-[4/5] w-full select-none overflow-hidden rounded-[16px] shadow-[0_24px_60px_-30px_rgb(0_0_0/0.5)] sm:aspect-[16/10] ${DESK_FRAME}`}
-          style={{ background: wallpaperCss(SCENE_BY_ID[s.scene === "desktop" ? SECTION_WALL.tour : s.scene]) }}
-        >
-          <Activity mode={near ? "visible" : "hidden"}>
-            <LiveContext.Provider value={seen}>{mounted && box && <TourStage box={box} s={s} dispatch={dispatch} reduced={reduced} walls={walls} />}</LiveContext.Provider>
-          </Activity>
-          {/* Stable marker where the desk's dock sits, so the site dock can tuck away (see useTuck). */}
-          <div data-own-dock className="pointer-events-none absolute inset-x-0 bottom-0" style={{ height: strip }} aria-hidden />
-        </div>
-        {!reduced && mounted && <DemoCursor layerRef={layerRef} />}
-      </div>
+        <SectionHeader title="Try it." sub="One desk, four things to try. Pick a chapter and watch, or click anything on the desk yourself." />
 
-      {/* data-dock-clear: the site dock tucks away instead of covering these controls on phones. */}
-      <div data-dock-clear className="mt-4 flex flex-col gap-3 md:flex-row md:items-start md:justify-between md:gap-8">
-        <div className="grid min-h-[72px] md:max-w-[60ch]" aria-live="polite">
-          <AnimatePresence initial={false}>
-            <motion.div
-              key={chapter}
-              className="[grid-area:1/1]"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: reduced ? 0 : 0.25 }}
-            >
-              <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[var(--accent)]">
-                {chapter + 1} / {CHAPTERS.length} · {ch.title}
-              </p>
-              <p className="mt-1 text-[15.5px] leading-[23px] text-[var(--page-ink)]">{ch.caption}</p>
-            </motion.div>
-          </AnimatePresence>
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <div className="flex items-center" role="group" aria-label="Chapters">
-            {CHAPTERS.map((c, i) => (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => pick(i)}
-                aria-label={`Chapter ${i + 1}: ${c.title}`}
-                aria-current={i === chapter ? "step" : undefined}
-                title={c.title}
-                className="group flex w-[52px] flex-col gap-1.5 px-1 py-2.5 text-left sm:w-[68px]"
-              >
-                <span className="tour-dot relative block h-1.5 w-full overflow-hidden rounded-full">
-                  <span
-                    className="absolute inset-0 origin-left bg-[var(--accent)] transition-transform duration-500 ease-out"
-                    style={{ transform: `scaleX(${i < chapter ? 1 : i > chapter ? 0 : reduced ? 1 : progress})` }}
-                  />
-                </span>
-                <span
-                  className={`text-[12px] font-medium leading-[14px] transition-colors ${i === chapter ? "text-[var(--page-ink)]" : "text-[var(--page-ink-2)] group-hover:text-[var(--page-ink)]"}`}
+        {/* The chapters, above the desk. data-dock-clear: never under a dock on phones. */}
+        <div data-dock-clear className="mb-4 flex items-center justify-between gap-3">
+          <div className="try-tabs flex min-w-0 flex-1 gap-1 overflow-x-auto rounded-[14px] p-1 md:flex-none" role="tablist" aria-label="Chapters">
+            {CHAPTERS.map((c, i) => {
+              const on = i === chapter;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  onClick={() => pick(i)}
+                  className={`try-tab relative flex h-10 shrink-0 flex-col justify-center overflow-hidden rounded-[10px] px-3.5 text-[14px] font-semibold sm:px-4 ${on ? "is-on" : ""}`}
                 >
-                  {c.short}
-                </span>
-              </button>
-            ))}
+                  <span className="relative">{c.short}</span>
+                  {/* The playing chapter's progress, along the bottom of its tab. */}
+                  {on && (
+                    <span className="absolute inset-x-3 bottom-1 h-[2px] overflow-hidden rounded-full bg-[rgb(var(--ink-rgb)/0.12)]" aria-hidden>
+                      <span className="absolute inset-0 origin-left bg-[var(--accent)] transition-transform duration-500 ease-out" style={{ transform: `scaleX(${reduced ? 1 : progress})` }} />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
           {!reduced && (
             <button
@@ -190,13 +152,47 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
               data-demo-control
               onClick={() => send({ type: showsPause ? "userPause" : "userPlay" })}
               aria-label={showsPause ? "Pause the tour" : "Play the tour"}
-              className="btn-page-ghost ml-1 grid h-9 w-9 shrink-0 place-items-center rounded-[12px]"
+              className="btn-page-ghost grid h-10 w-10 shrink-0 place-items-center rounded-[12px]"
             >
               {showsPause ? <Pause16Filled /> : <Play16Filled />}
             </button>
           )}
         </div>
-      </div>
+
+        <div ref={rootRef} className="relative">
+          <div
+            ref={frameRef}
+            data-has-dock
+            // With no Scene on, the desk sits on Code's dark wallpaper, so its glass and text go dark-glass, light-ink (globals.css, Round 9).
+            data-wall-ink={s.scene === "desktop" ? SCENE_BY_ID[SECTION_WALL.tour].ink : undefined}
+            role="tabpanel"
+            aria-label={`Kaleo Dock desk: ${ch.title}`}
+            className={`sec-desk relative aspect-[4/5] w-full select-none overflow-hidden rounded-[16px] shadow-[0_24px_60px_-30px_rgb(0_0_0/0.5)] sm:aspect-[16/10] ${DESK_FRAME}`}
+            style={{ background: wallpaperCss(SCENE_BY_ID[s.scene === "desktop" ? SECTION_WALL.tour : s.scene]) }}
+          >
+            <Activity mode={near ? "visible" : "hidden"}>
+              <LiveContext.Provider value={seen}>{mounted && box && <TourStage box={box} s={s} dispatch={dispatch} reduced={reduced} walls={walls} />}</LiveContext.Provider>
+            </Activity>
+            <div data-own-dock className="pointer-events-none absolute inset-x-0 bottom-0" style={{ height: strip }} aria-hidden />
+          </div>
+          {!reduced && mounted && <DemoCursor layerRef={layerRef} />}
+        </div>
+
+        {/* What the chapter shows, under the desk. */}
+        <div className="mt-4 grid min-h-[48px] max-w-[66ch]" aria-live="polite">
+          <AnimatePresence initial={false}>
+            <motion.p
+              key={chapter}
+              className="text-[15.5px] leading-[23px] text-[var(--page-ink)] [grid-area:1/1]"
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: reduced ? 0 : 0.25 }}
+            >
+              {ch.caption}
+            </motion.p>
+          </AnimatePresence>
+        </div>
       </div>
     </section>
   );
@@ -217,9 +213,9 @@ function VideoTour({ src }: { src: string }) {
     return () => io.disconnect();
   }, [reduced]);
   return (
-    <section id="tour" className={SECTION}>
+    <section id="try" className={SECTION}>
       <div>
-        <SectionHeader title="See it in action." sub="The dock, the Island, Scenes, Edit mode and Control Center, on a real desk." />
+        <SectionHeader title="Try it." sub="Scenes, the Island, Control Center and Edit mode, on a real desk." />
         {/* Capped to the screen like the simulated desk; the recording is letterboxed, never cropped. */}
         <div className={`relative aspect-[16/10] w-full overflow-hidden rounded-[16px] bg-[#101214] ${DESK_FRAME}`}>
           <video ref={ref} src={src} muted loop playsInline controls preload="metadata" className="absolute inset-0 h-full w-full object-contain" />

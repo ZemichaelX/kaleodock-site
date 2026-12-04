@@ -112,8 +112,6 @@ export type Scene = {
   pillWidth: number;
   /** "landscape" draws a scenic wallpaper instead of the abstract one. */
   kind?: "abstract" | "landscape";
-  /** Shows Windows desktop icons top left. */
-  desktopIcons?: boolean;
 };
 
 export const SCENES: Scene[] = [
@@ -573,7 +571,6 @@ export const DESKTOP: Scene = {
   ],
   pillWidth: 280,
   kind: "landscape",
-  desktopIcons: true,
 };
 
 /** Every scene, the desktop first. SCENES are the product Scenes (SCENE_COUNT of them). */

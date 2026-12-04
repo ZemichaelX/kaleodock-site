@@ -896,7 +896,10 @@ function AppArea({ dm, bar, m, edge, scrolls, len, dragApp, ids, settled, reduce
       style={scrolls ? (vertical ? { height: len, width: m.icon } : { width: len, height: m.icon }) : vertical ? { width: m.icon } : { height: m.icon }}
       onPointerDown={onPointerDown}
     >
-      <motion.div className="h-full w-full" style={vertical ? { y: areaS } : { x: areaS }}>
+      {/* No pointer events of its own: the scroller's negative top margin (room
+          for magnified icons) collapses through this wrapper and lifts it 58px
+          above the dock, where it covered the hero's Scene keys 4 to 7. The row inside takes the pointer. */}
+      <motion.div className="pointer-events-none h-full w-full" style={vertical ? { y: areaS } : { x: areaS }}>
         <motion.div
           ref={sc}
           layoutScroll

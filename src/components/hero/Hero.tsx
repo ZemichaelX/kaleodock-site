@@ -377,11 +377,10 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
             <GlassTray vertical className="right-4 z-10 hidden lg:max-xl:flex" place={{ top: islandTop + 2 }} />
           </>
         )}
-        {scene.desktopIcons && (
-          <motion.div className="absolute top-[80px] z-[6] hidden md:block" style={{ left: iconLeft, x: iconX }}>
-            <DesktopIcons />
-          </motion.div>
-        )}
+        {/* Desktop icons are part of the desktop: there in every Scene. */}
+        <motion.div className="absolute top-[80px] z-[6] hidden md:block" style={{ left: iconLeft, x: iconX }}>
+          <DesktopIcons />
+        </motion.div>
         {/* The hero is wallpaper, the Island, desktop icons and the dock: no app
             windows at any scroll position. Real windows live in the tour and the
             Real desktop showcase. */}

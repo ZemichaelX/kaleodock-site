@@ -85,9 +85,15 @@ const DESK_VEIL = { mid: 0.28, near: 0.55 };
  * - creating the context and the program blocks the main thread for over 200ms,
  * - any one frame takes over 200ms: its drawing calls on the main thread, or
  *   the GPU finishing it (a WebGL2 fence, polled without blocking),
- * - the first frame isn't on screen 2s after the canvas is attached (time the
- *   tab is hidden doesn't count). The first frame carries the one-time shader
- *   compile, so the GPU side of that frame has the 2s rule, not the 200ms one.
+ * - the first frame isn't on screen 2s after the canvas is attached. The
+ *   first frame carries the one-time shader compile, so the GPU side of that
+ *   frame has the 2s rule, not the 200ms one.
+ * Only visible time counts: a tab loaded in the background (middle-click,
+ * Ctrl+click) runs no frames, so WebGL doesn't start until the tab is first
+ * shown; the timers run only while the tab is visible, pause on hide and pick
+ * up on show; a frame that spans a hidden period never counts as slow; and
+ * frames in the first second after the tab is shown again get 2s, like the
+ * first frame (the browser repaints the page and the GPU picks up again).
  * The reason is kept in sessionStorage, so a reload in the same tab goes
  * straight to CSS glass. ?glassdebug logs every step to the console;
  * ?glassretry clears the flag; ?glassfault=init|frame|first simulates a fault
@@ -95,7 +101,7 @@ const DESK_VEIL = { mid: 0.28, near: 0.55 };
  * net off (for looking at the WebGL glass on a software GPU, which is too slow
  * for it).
  */
-const GUARD = { initMs: 200, frameMs: 200, firstFrameMs: 2000 };
+const GUARD = { initMs: 200, frameMs: 200, firstFrameMs: 2000, showGraceMs: 1000 };
 const OFF_KEY = "kd-glass-off";
 const PARALLEL_COMPLETION = 0x91b1; // KHR_parallel_shader_compile COMPLETION_STATUS_KHR
 
@@ -145,10 +151,18 @@ class Engine {
   failed: string | null = null;
   /** ?glassdebug: what the safety net saw, in order. */
   diag: string[] = [];
+  /** Visible time (see visibleNow) when the first canvas was attached. */
   private attachedAt = 0;
-  private hiddenFor = 0;
-  private hiddenAt = 0;
+  /** Hidden time so far, and when the current hidden period began (0 while visible). */
+  private hiddenTotal = 0;
+  private hiddenSince = 0;
+  /** Counts hides: a measurement that started before the latest hide never counts as slow. */
+  private hideEpoch = 0;
+  /** Visible time when the tab was last shown (0: never hidden). */
+  private shownAt = 0;
+  private visListening = false;
   private drewAt = 0;
+  private drewEpoch = 0;
   private firstFrameAt = 0;
   private firstTimer = 0;
 
@@ -166,7 +180,7 @@ class Engine {
     if (this.started || typeof window === "undefined") return;
     this.started = true;
     this.t0 = performance.now();
-    document.addEventListener("visibilitychange", this.onVisibility);
+    this.listenVisibility();
     window.addEventListener("resize", this.onResize);
     window.addEventListener("scroll", this.onScroll, { passive: true });
     this.kick(1200);
@@ -460,6 +474,24 @@ class Engine {
       this.setMode("css");
       return () => {};
     }
+    this.listenVisibility();
+    // Loaded in a background tab: nothing starts until the tab is shown (a
+    // hidden tab runs no frames, and its GPU and CPU work is deprioritized, so
+    // nothing measured there would be fair). The CSS wallpaper and glass show meanwhile.
+    if (document.hidden) {
+      this.log(`${layer}: tab is hidden, WebGL starts when it is shown`);
+      let stop: (() => void) | null = null;
+      const onShow = () => {
+        if (document.hidden) return;
+        document.removeEventListener("visibilitychange", onShow);
+        stop = this.attach(canvas, layer);
+      };
+      document.addEventListener("visibilitychange", onShow);
+      return () => {
+        document.removeEventListener("visibilitychange", onShow);
+        stop?.();
+      };
+    }
     const t0 = performance.now();
     const attrs: WebGLContextAttributes = {
       alpha: layer === "dock",
@@ -679,21 +711,37 @@ class Engine {
     this.emit();
   }
 
+  /** Milliseconds of visible time: performance.now() less every period the tab was hidden. */
+  private visibleNow() {
+    const now = performance.now();
+    return now - this.hiddenTotal - (this.hiddenSince ? now - this.hiddenSince : 0);
+  }
+
+  /** The engine's own visibility listener (attach may run before start()). */
+  private listenVisibility() {
+    if (this.visListening) return;
+    this.visListening = true;
+    if (document.hidden) this.hiddenSince = performance.now();
+    document.addEventListener("visibilitychange", this.onVisibility);
+  }
+
   /** The first frame must be on screen within 2s of the first attach (visible time only). */
   private watchFirstFrame() {
     if (this.attachedAt) return;
-    this.attachedAt = performance.now();
-    this.hiddenFor = 0;
-    this.hiddenAt = document.hidden ? this.attachedAt : 0;
+    this.attachedAt = this.visibleNow();
     this.armFirstFrame();
   }
+  /** Armed only while the tab is visible, with what is left of the 2s; cleared on hide. */
   private armFirstFrame() {
     window.clearTimeout(this.firstTimer);
     if (this.firstFrameAt || this.failed || !this.attachedAt || document.hidden) return;
-    const spent = performance.now() - this.attachedAt - this.hiddenFor;
+    const epoch = this.hideEpoch;
+    const spent = this.visibleNow() - this.attachedAt;
     this.firstTimer = window.setTimeout(() => {
-      if (this.firstFrameAt || this.failed || document.hidden) return;
-      const waited = performance.now() - this.attachedAt - this.hiddenFor;
+      if (this.firstFrameAt || this.failed) return;
+      // Hidden since it was armed (even briefly, or with the event not seen yet): wait for the next arm.
+      if (document.hidden || this.hideEpoch !== epoch) return this.armFirstFrame();
+      const waited = this.visibleNow() - this.attachedAt;
       if (waited < GUARD.firstFrameMs) return this.armFirstFrame();
       this.fail(`no first frame after ${Math.round(waited)}ms`);
     }, Math.max(0, GUARD.firstFrameMs - spent));
@@ -703,7 +751,7 @@ class Engine {
     if (this.firstFrameAt || this.failed) return;
     this.firstFrameAt = performance.now();
     window.clearTimeout(this.firstTimer);
-    this.log(`first frame on screen ${(this.firstFrameAt - this.attachedAt - this.hiddenFor).toFixed(0)}ms after attach`);
+    this.log(`first frame on screen ${(this.visibleNow() - this.attachedAt).toFixed(0)}ms (visible time) after attach`);
     // Warm-up over: the next frame draws at full resolution and shows the canvas.
     this.kick(300);
   };
@@ -721,21 +769,27 @@ class Engine {
     if (!fence) return;
     gl.flush();
     s.fence = fence;
-    s.fenceAt = performance.now();
+    s.fenceAt = this.visibleNow();
+    const epoch = this.hideEpoch;
+    const drop = () => {
+      gl.deleteSync(fence);
+      s.fence = null;
+    };
     const check = () => {
       if (this.failed || !this.surfaces.includes(s) || s.fence !== fence) return;
       if (gl.isContextLost()) return;
-      if (gl.getSyncParameter(fence, gl.SYNC_STATUS) === gl.SIGNALED) {
-        gl.deleteSync(fence);
-        s.fence = null;
-        return;
-      }
-      // A hidden tab may not run the GPU work at all: wait until it's shown again.
-      if (document.hidden) return void window.setTimeout(check, 500);
-      const ms = performance.now() - s.fenceAt;
+      if (gl.getSyncParameter(fence, gl.SYNC_STATUS) === gl.SIGNALED) return drop();
+      // A frame that spans a hidden period never counts as slow: a hidden tab's
+      // GPU work can wait until it is shown. Forget this fence; later frames get their own.
+      if (document.hidden || this.hideEpoch !== epoch) return drop();
+      const ms = this.visibleNow() - s.fenceAt;
       // The first frame carries the one-time shader compile: the 2s first-frame
-      // rule (armFirstFrame) covers it. Every later frame gets 200ms.
-      if (ms > GUARD.frameMs && this.firstFrameAt) this.fail(`GPU frame over ${Math.round(ms)}ms`);
+      // rule (armFirstFrame) covers it. Frames in the first second after the
+      // tab is shown again get 2s too (the browser repaints the whole page and
+      // the GPU picks up again). Every other frame gets 200ms.
+      const fresh = this.shownAt > 0 && s.fenceAt - this.shownAt < GUARD.showGraceMs;
+      const limit = fresh ? GUARD.firstFrameMs : GUARD.frameMs;
+      if (ms > limit && this.firstFrameAt) this.fail(`GPU frame over ${Math.round(ms)}ms`);
       // Still on (the guard is off for testing): keep polling until it signals.
       if (!this.failed) window.setTimeout(check, 50);
     };
@@ -756,13 +810,19 @@ class Engine {
       this.mix = 1;
       this.emit();
     }
-    // The first-frame clock (safety net) only runs while the tab is shown.
+    // The safety net's clocks only run while the tab is shown.
     if (document.hidden) {
-      this.hiddenAt = performance.now();
+      if (!this.hiddenSince) this.hiddenSince = performance.now();
+      this.hideEpoch++;
       window.clearTimeout(this.firstTimer);
     } else {
-      if (this.hiddenAt) this.hiddenFor += performance.now() - this.hiddenAt;
-      this.hiddenAt = 0;
+      if (this.hiddenSince) this.hiddenTotal += performance.now() - this.hiddenSince;
+      this.hiddenSince = 0;
+      this.shownAt = this.visibleNow();
+      // The frame gap across the hidden period isn't a slow frame.
+      this.lastFrame = 0;
+      // A first frame drawn before the hide but not confirmed: draw it again now.
+      if (!this.firstFrameAt && this.drewAt && this.drewEpoch !== this.hideEpoch) this.drewAt = 0;
       this.armFirstFrame();
     }
     if (!document.hidden) this.kick(200);
@@ -933,11 +993,14 @@ class Engine {
     if (ms > GUARD.frameMs) return this.fail(`frame ${Math.round(ms)}ms`);
     if (!this.drewAt && !this.failed) {
       this.drewAt = performance.now();
+      this.drewEpoch = this.hideEpoch;
       // The first frame is through once two more frames have run and, on WebGL2,
       // its own fences have signalled (watchGpu clears a signalled fence).
       const fences = this.surfaces.map((s) => [s, s.fence] as const);
       const mark = () => {
         if (this.failed || this.fault("first")) return;
+        // Hidden before it was confirmed: the next frame after showing is the first frame again.
+        if (this.hideEpoch !== this.drewEpoch) return;
         if (fences.some(([s, f]) => f && s.fence === f)) return void requestAnimationFrame(mark);
         this.onFirstFrame();
       };

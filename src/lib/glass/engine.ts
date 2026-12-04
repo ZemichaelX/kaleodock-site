@@ -284,7 +284,8 @@ class Engine {
     this.wallA = this.mix > 0.5 ? this.wallB : this.wallA;
     this.sceneA = this.mix > 0.5 ? this.sceneB : this.sceneA;
     this.wallB = wall;
-    this.mix = this.reduced || document.hidden ? 1 : 0;
+    // Instant before the canvas has first shown: nothing on screen to fade from.
+    this.mix = this.reduced || document.hidden || !this.ready ? 1 : 0;
     this.mixStart = performance.now();
     this.mixDur = 400;
     this.kick(this.mixDur + 200);
@@ -743,7 +744,12 @@ class Engine {
       gl.uniform4fv(loc.uRect, rects);
       gl.uniform4fv(loc.uRectP, params);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      // Canvases stay hidden until their first frame, so nothing flashes.
+      // Canvases stay hidden until their first frame, so nothing flashes; the
+      // desktop's also until the pick saved for the Scene on screen is on it,
+      // so the canvas never shows the Scene's own wallpaper over the pick the
+      // CSS layer (and the text's tone) already shows.
+      const pickPending = s.layer === "desktop" && !!this.picks[this.sceneB] && this.wallB !== this.picks[this.sceneB];
+      if (pickPending && !canvas.dataset.drawn) continue;
       if (!canvas.dataset.drawn) canvas.dataset.drawn = "1";
       if (!this.ready && s.layer === "desktop") {
         this.ready = true;

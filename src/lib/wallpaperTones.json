@@ -466,17 +466,17 @@
  "/painted/glass/03.webp": {
   "tone": "light",
   "veil": "far",
-  "lum": 0.751,
+  "lum": 0.75,
   "p10": 0.667,
   "p90": 0.796,
   "color": "#EADFD0",
   "top": {
    "tone": "light",
    "veil": "far",
-   "lum": 0.716,
-   "p10": 0.52,
-   "p90": 0.804,
-   "color": "#DEDCCD"
+   "lum": 0.692,
+   "p10": 0.51,
+   "p90": 0.796,
+   "color": "#DAD9CA"
   }
  },
  "/painted/glass/04.webp": {
@@ -484,15 +484,15 @@
   "veil": "near",
   "lum": 0.131,
   "p10": 0.018,
-  "p90": 0.252,
+  "p90": 0.253,
   "color": "#864D2D",
   "top": {
    "tone": "dark",
    "veil": "near",
-   "lum": 0.117,
-   "p10": 0.021,
-   "p90": 0.229,
-   "color": "#6F4F36"
+   "lum": 0.106,
+   "p10": 0.022,
+   "p90": 0.216,
+   "color": "#6C4B31"
   }
  },
  "/painted/glass/05.webp": {

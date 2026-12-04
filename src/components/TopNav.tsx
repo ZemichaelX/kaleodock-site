@@ -3,6 +3,7 @@
 import { Dismiss20Regular, Navigation20Regular } from "@fluentui/react-icons";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BuyButton, TrialButton } from "@/components/BuyButton";
 import { PriceChip } from "@/components/PriceChip";
@@ -27,12 +28,14 @@ export function TopNav({ home = false }: { home?: boolean }) {
   const ink = sc?.style === "solid" ? "light" : (sc?.ink ?? "dark");
   const reduced = sc?.reduced ?? false;
   const [open, setOpen] = useState(false);
+  const path = usePathname();
   const box = useRef<HTMLDivElement>(null);
   const hidden = home && narrow && !scrolled && !open;
   const at = (hash: string) => (home ? hash : `/${hash}`);
   const links = [
     { label: "Scenes", href: at("#scenes") },
     { label: "Widgets", href: "/widgets" },
+    { label: "Wallpapers", href: "/wallpapers" },
     { label: "Pricing", href: at("#pricing") },
     { label: "FAQ", href: at("#faq") },
   ];
@@ -66,7 +69,7 @@ export function TopNav({ home = false }: { home?: boolean }) {
         </Link>
         <div className="ml-auto hidden items-center gap-0.5 md:flex">
           {links.map((l) => (
-            <Link key={l.label} href={l.href} className="inline-flex h-10 items-center rounded-[12px] px-3 text-[13.5px] font-semibold leading-none text-[var(--ink)] hover:bg-[var(--chip)]">
+            <Link key={l.label} href={l.href} aria-current={l.href === path ? "page" : undefined} className="inline-flex h-10 items-center rounded-[12px] px-3 text-[13.5px] font-semibold leading-none text-[var(--ink)] hover:bg-[var(--chip)]">
               {l.label}
             </Link>
           ))}
@@ -98,7 +101,7 @@ export function TopNav({ home = false }: { home?: boolean }) {
             transition={{ duration: 0.16 }}
           >
             {links.map((l) => (
-              <Link key={l.label} href={l.href} onClick={() => setOpen(false)} className="block rounded-[12px] px-3 py-3 text-[15px] font-semibold text-[var(--menu-ink)] hover:bg-[var(--menu-chip)]">
+              <Link key={l.label} href={l.href} aria-current={l.href === path ? "page" : undefined} onClick={() => setOpen(false)} className="block rounded-[12px] px-3 py-3 text-[15px] font-semibold text-[var(--menu-ink)] hover:bg-[var(--menu-chip)]">
                 {l.label}
               </Link>
             ))}

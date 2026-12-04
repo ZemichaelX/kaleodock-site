@@ -4745,3 +4745,146 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="frost"] .hk-keys {
 html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
   background: color-mix(in srgb, var(--accent) 8%, rgb(var(--wt-tint) / var(--wt-b)));
 }
+
+/* ---------- Round 9 fixes (wallpapers page) ----------
+   /wallpapers (wallpapers/WallpaperBrowser.tsx) and the home page's teaser
+   (sections/Wallpapers.tsx). The rail, the sticky chip row and the scrollbars
+   reuse the /widgets classes (.cat-rail-*, .wcat-bar, .wcat-chips,
+   .wwall-chip, .kd-scroll). Hover and fades move transform and opacity only.
+   The old gallery's tab rules (.wp-tabs, .wp-tab, .wp-grid) are no longer used. */
+@layer components {
+  /* Thumbnails: a soft placeholder until the image arrives; the picked one is
+     ringed in the target Scene's accent, darkened a little so light accents
+     (Stream's lime) still hold on the light page. */
+  .wpg {
+    --ring: color-mix(in srgb, var(--target) 78%, var(--page-ink));
+  }
+  .wpg-tile {
+    background: color-mix(in srgb, var(--page-ink) 8%, transparent);
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.08),
+      0 14px 28px -18px rgb(0 0 0 / 0.4);
+    transition: box-shadow 0.2s;
+  }
+  .wpg-tile[aria-pressed="true"] {
+    box-shadow:
+      0 0 0 2px var(--page),
+      0 0 0 4px var(--ring),
+      0 14px 28px -18px rgb(0 0 0 / 0.4);
+  }
+  .wpg-img,
+  .wpt-img {
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .wpg-tile:hover .wpg-img,
+  .wp-tile:hover .wpt-img {
+    transform: scale(1.04);
+  }
+
+  /* The large preview: the page's glass caption over the wallpaper. */
+  .wpg-preview {
+    background: color-mix(in srgb, var(--page-ink) 8%, transparent);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--page-ink) 8%, transparent),
+      0 24px 48px -28px rgb(0 0 0 / 0.5);
+  }
+  .wpg-full {
+    opacity: 0;
+    transition: opacity 0.3s ease-out;
+  }
+  .wpg-full.is-in {
+    opacity: 1;
+  }
+  .wpg-cap {
+    color: #1b1f1d;
+    background: rgb(250 247 240 / 0.72);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5);
+    backdrop-filter: blur(18px) saturate(1.5);
+    box-shadow:
+      inset 0 1px 0 rgb(255 253 248 / 0.5),
+      inset 0 0 0 1px rgb(27 31 29 / 0.08),
+      0 8px 20px -10px rgb(0 0 0 / 0.35);
+  }
+  /* Accent dots get a thin off-white ring, so lime and amber read on light. */
+  .wpg-dot {
+    box-shadow: 0 0 0 1.5px rgb(250 247 240 / 0.8);
+  }
+
+  /* "Apply to": rows with the Scene's accent; the chosen one is filled and ringed. */
+  .wpg-target {
+    color: var(--page-ink-2);
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+  .wpg-target:hover {
+    color: var(--page-ink);
+    background: color-mix(in srgb, var(--page-ink) 6%, transparent);
+  }
+  .wpg-target[aria-checked="true"] {
+    color: var(--page-ink);
+    background: color-mix(in srgb, var(--row) 14%, var(--page));
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--row) 78%, var(--page-ink));
+  }
+  @media (max-width: 767px) {
+    .wpg-target:not([aria-checked="true"]) {
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 12%, transparent);
+    }
+  }
+  .wpg-rail-target,
+  .wpg-chip-target {
+    color: var(--page-ink);
+    background: color-mix(in srgb, var(--target) 12%, var(--page));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--target) 45%, transparent);
+    transition: background-color 0.15s ease;
+  }
+  .wpg-rail-target:hover,
+  .wpg-chip-target:hover {
+    background: color-mix(in srgb, var(--target) 20%, var(--page));
+  }
+
+  /* Jumps (a set picked from the rail or chips, the live row) stop clear of
+     the nav (html's scroll-padding-top) and, below lg, of the sticky chip row. */
+  .wpg-results,
+  .wpg-live {
+    scroll-margin-top: 56px;
+  }
+  @media (min-width: 1024px) {
+    .wpg-results,
+    .wpg-live {
+      scroll-margin-top: 8px;
+    }
+  }
+
+  /* The home teaser on phones: a swipe row with snap, no scrollbar. */
+  .wpt-row {
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .wpt-row::-webkit-scrollbar {
+    display: none;
+  }
+  /* Rings and shadows in the swipe row: room above and below inside the scroll box. */
+  @media (max-width: 767px) {
+    .wpt-row {
+      padding-block: 6px 24px;
+      margin-block: -6px -24px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wpg-tile,
+    .wpg-img,
+    .wpt-img,
+    .wpg-full,
+    .wpg-target,
+    .wpg-rail-target,
+    .wpg-chip-target {
+      transition: none;
+    }
+    .wpg-tile:hover .wpg-img,
+    .wp-tile:hover .wpt-img {
+      transform: none;
+    }
+  }
+}

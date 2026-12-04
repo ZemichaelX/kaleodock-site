@@ -1,7 +1,8 @@
 "use client";
 
-import { ArrowCounterclockwise16Regular, Checkmark12Filled } from "@fluentui/react-icons";
+import { ArrowCounterclockwise16Regular, ArrowRight16Regular, Checkmark12Filled } from "@fluentui/react-icons";
 import { motion, useIsPresent, useMotionValue } from "framer-motion";
+import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { useGallery } from "@/components/sections/wallpapers/WallpaperProvider";
@@ -191,6 +192,17 @@ export function WallpaperPicker({
       </div>
 
       <Grid key={cat} id={`${id}-grid`} items={items} cols={cols} scene={scene.id} current={pick?.id ?? null} />
+
+      {/* The full gallery, opened on the Scene on screen. Quiet: a small text link under the grid. */}
+      <div className="mt-2 flex justify-end">
+        <Link
+          href={scene.id === "desktop" ? "/wallpapers" : `/wallpapers?for=${scene.id}`}
+          className="wpk-all inline-flex h-7 items-center gap-1 rounded-[8px] px-2 text-[12.5px] font-semibold text-[var(--wpk-ink-2)] hover:text-[var(--ink)]"
+        >
+          See all wallpapers
+          <ArrowRight16Regular aria-hidden style={{ width: 14, height: 14 }} />
+        </Link>
+      </div>
     </>
   );
 

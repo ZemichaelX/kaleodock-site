@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useSceneFlags } from "@/lib/state";
+import { useReducedMotion } from "@/lib/state";
 
 /**
  * "Live wallpapers, coming soon": three slow loops made of painted CSS layers.
  * Transform and opacity only, so the compositor runs them without repainting.
  *
  * - They run only while the row is on screen (an IntersectionObserver sets
- *   data-run; without it every animation is paused). Off-screen sections are
- *   also paused by Experience's data-off.
+ *   data-run; without it every animation is paused). The row lives on
+ *   /wallpapers (WallpaperBrowser.tsx), outside the home page's SceneProvider.
  * - With reduced motion they are still pictures (data-still: no animations at all).
  */
 
@@ -81,7 +81,8 @@ const LOOPS = [
 ];
 
 export function LiveRow() {
-  const { reduced } = useSceneFlags();
+  // A media query, not the Scene context: the row lives on /wallpapers, outside SceneProvider.
+  const reduced = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const [onScreen, setOnScreen] = useState(false);
 

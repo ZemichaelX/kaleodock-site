@@ -90,7 +90,7 @@ const PageSections = memo(function PageSections({ wallpapers, gallery, narrow, r
             <LiveScope margin="15%"><TourSection wallpapers={wallpapers} gallery={gallery} /></LiveScope>
             <LiveScope margin="15%"><WidgetsSection /></LiveScope>
             {/* Wallpapers: try one on the hero desktop (gallery read at build time in page.tsx). */}
-            <LiveScope margin="15%"><WallpapersSection gallery={gallery} /></LiveScope>
+            <LiveScope margin="15%"><WallpapersSection /></LiveScope>
             <LiveScope margin="15%"><StylesSection /></LiveScope>
             <LiveScope margin="15%"><LightSection /></LiveScope>
             <LiveScope margin="15%"><SetupSection /></LiveScope>

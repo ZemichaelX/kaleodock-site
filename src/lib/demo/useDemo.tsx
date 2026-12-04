@@ -1,58 +1,42 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
-import { DemoController, type DemoApi } from "./controller";
-import type { DemoEvent, DemoStatus } from "./machine";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { DemoController, type DemoApi, type DemoState } from "./controller";
 
 export type Demo = {
   /** The demo root: input inside it stops the script; the cursor layer covers it. */
   rootRef: RefObject<HTMLDivElement | null>;
   /** Cursor layer ref (pass to <DemoCursor>). */
   layerRef: (el: HTMLDivElement | null) => void;
-  /** The machine's status: draw the play/pause button from this alone. */
-  status: DemoStatus;
-  /** Send the machine an event (userPause, userPlay, chapterSelect). */
-  send: (e: DemoEvent) => void;
+  state: DemoState;
+  /** Play the script again from now (after a chapter pick), dropping any hold. */
+  restart: () => void;
 };
 
 /**
  * Wires a DemoController to a section: the root element, the cursor layer, and
- * `ready` (the stage is mounted and motion isn't reduced). Visibility, the tab,
- * input and the idle timer are the controller's own. `script` and `reset` can
- * change every render; the latest ones are used.
+ * whether autoplay is allowed (`enabled`: motion not reduced and not paused).
+ * `script` and `reset` can change every render; the latest ones are used.
  */
-export function useDemo({
-  name,
-  ready,
-  script,
-  reset,
-  stageRef,
-}: {
-  name: string;
-  ready: boolean;
-  script: (api: DemoApi) => Promise<void>;
-  reset: () => void;
-  /** What must be 40% in view to play, when the root holds more than the desk (controls, a caption). */
-  stageRef?: RefObject<HTMLElement | null>;
-}): Demo {
+export function useDemo({ name, enabled, script, reset }: { name: string; enabled: boolean; script: (api: DemoApi) => Promise<void>; reset: () => void }): Demo {
   const rootRef = useRef<HTMLDivElement>(null);
-  const [ctl] = useState(() => new DemoController({ name, script, reset }));
-  const m = useSyncExternalStore(ctl.subscribe, ctl.getSnapshot, ctl.getSnapshot);
+  const [state, setState] = useState<DemoState>("off");
+  const [ctl] = useState(() => new DemoController({ name, script, reset, onState: setState }));
   // The latest script and reset, without re-creating the controller.
   useEffect(() => {
-    ctl.setOptions({ name, script, reset });
+    ctl.setOptions({ name, script, reset, onState: setState });
   }, [ctl, name, script, reset]);
 
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    ctl.attach(root, root.closest("section"), stageRef?.current ?? root);
+    ctl.attach(root, root.closest("section"));
     return () => ctl.dispose();
-  }, [ctl, stageRef]);
+  }, [ctl]);
 
   useEffect(() => {
-    ctl.setReady(ready);
-  }, [ctl, ready]);
+    ctl.setEnabled(enabled);
+  }, [ctl, enabled]);
 
   const layerRef = useCallback(
     (el: HTMLDivElement | null) => {
@@ -65,5 +49,7 @@ export function useDemo({
     [ctl],
   );
 
-  return { rootRef, layerRef, status: m.status, send: ctl.send };
+  const restart = useCallback(() => ctl.restart(), [ctl]);
+
+  return { rootRef, layerRef, state, restart };
 }

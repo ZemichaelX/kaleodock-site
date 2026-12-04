@@ -19,19 +19,8 @@ export function SmoothScroll() {
   const reduced = useReducedMotion();
   useEffect(() => {
     if (reduced || window.matchMedia("(hover: none)").matches || debugFlag("nolenis")) return;
-    // A wheel tick that can't scroll (already at the top or the bottom in its
-    // direction) is dropped before Lenis sees it: no animation, no state, no
-    // frames. Lenis's cached limit and target; no layout reads.
-    let ref: Lenis | null = null;
     const l = new Lenis({
       autoRaf: false,
-      virtualScroll: ({ deltaY, event }) => {
-        const me = ref;
-        if (!me || !event.type.includes("wheel")) return true;
-        if (deltaY > 0 && me.targetScroll >= me.limit - 0.5) return false;
-        if (deltaY < 0 && me.targetScroll <= 0.5) return false;
-        return true;
-      },
       lerp: 0.12,
       wheelMultiplier: 1,
       // Anchor links stop 24px above their target, clear of the dock.
@@ -39,139 +28,18 @@ export function SmoothScroll() {
       // Scrollable insides (the edit tray, menus) keep their own scrolling.
       prevent: (node) => node.closest?.("[data-lenis-prevent]") != null,
     });
-    ref = l;
-    // Lenis toggles lenis-scrolling / lenis-smooth on <html> as it starts and
-    // stops, and a class change on the root makes the browser restyle the page.
-    // Nothing here styles those classes, so only the static "lenis" class stays
-    // (it switches the page's CSS smooth scrolling off while Lenis runs).
-    (l as unknown as { updateClassName: () => void }).updateClassName = () => {};
     lenis = l;
     if (locked) l.stop();
-    // Lenis only needs frames while it is moving. A frame loop kept alive at rest
-    // runs every frame forever (and every wheel tick at the top or the bottom of
-    // the page restarts a no-op animation in it), so it runs from the first
-    // scrollTo (wheel, anchors, our own calls) until Lenis has settled.
-    let running = false;
-    let idle = 0;
-    const update = (d: FrameData) => {
-      l.raf(d.timestamp);
-      if (l.isScrolling) idle = 0;
-      else if (++idle > 2) {
-        cancelFrame(update);
-        running = false;
-      }
-    };
-    const kick = () => {
-      idle = 0;
-      if (running) return;
-      running = true;
-      frame.update(update, true);
-    };
-    const scrollTo = l.scrollTo.bind(l);
-    l.scrollTo = (...args: Parameters<Lenis["scrollTo"]>) => {
-      scrollTo(...args);
-      if (l.isScrolling) kick();
-    };
+    const update = (d: FrameData) => l.raf(d.timestamp);
+    frame.update(update, true);
     return () => {
       cancelFrame(update);
       l.destroy();
       lenis = null;
     };
   }, [reduced]);
-
-  // Reload and back/forward land where you were. The browser's own restoration
-  // runs while the pinned hero and the lazily mounted sections are still settling
-  // (and, with smooth scrolling on, as an animation Lenis then interrupts), so on
-  // desktop it often landed far above. Instead we save the section you were in
-  // and how far into it, and jump back there, instantly, as the layout settles.
-  useEffect(() => {
-    if (!("scrollRestoration" in history)) return;
-    history.scrollRestoration = "manual";
-
-    // Section offsets, measured only when the page's size changes (never on scroll or wheel).
-    let marks: { id: string; top: number }[] = [];
-    let measureT: number | undefined;
-    const measure = () => {
-      marks = [...document.querySelectorAll<HTMLElement>("main section[id]")]
-        .map((sec) => ({ id: sec.id, top: sec.getBoundingClientRect().top + window.scrollY }))
-        .sort((x, y) => x.top - y.top);
-    };
-    const remeasure = () => {
-      window.clearTimeout(measureT);
-      measureT = window.setTimeout(measure, 250);
-    };
-    const ro = new ResizeObserver(remeasure);
-    ro.observe(document.body);
-
-    // Saved once scrolling has stopped for 200ms, and only when the position changed.
-    // No layout reads here: scrollY plus the cached offsets.
-    let lastSaved = -1;
-    const save = () => {
-      const y = Math.round(window.scrollY);
-      if (y === lastSaved) return;
-      lastSaved = y;
-      let at: { id: string; off: number } | null = null;
-      for (const m of marks) {
-        if (m.top <= y + 1) at = { id: m.id, off: y - m.top };
-        else break;
-      }
-      try {
-        sessionStorage.setItem(RESTORE_KEY, JSON.stringify({ path: location.pathname, y, at }));
-      } catch {}
-    };
-    let saveT: number | undefined;
-    const onScroll = () => {
-      window.clearTimeout(saveT);
-      saveT = window.setTimeout(save, 200);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("pagehide", save);
-
-    let raw: string | null = null;
-    try {
-      raw = sessionStorage.getItem(RESTORE_KEY);
-      sessionStorage.removeItem(RESTORE_KEY);
-    } catch {}
-    const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-    let saved: { path: string; y: number; at: { id: string; off: number } | null } | null = null;
-    try {
-      saved = raw ? JSON.parse(raw) : null;
-    } catch {}
-    const timers: number[] = [];
-    let stop = () => {};
-    if (saved && saved.path === location.pathname && !location.hash && (nav?.type === "reload" || nav?.type === "back_forward")) {
-      let touched = false;
-      const go = () => {
-        if (touched) return;
-        const el = saved.at && document.getElementById(saved.at.id);
-        const y = el ? el.getBoundingClientRect().top + window.scrollY + saved.at!.off : saved.y;
-        window.scrollTo({ top: y, behavior: "instant" });
-        lenis?.scrollTo(y, { immediate: true, force: true });
-      };
-      // Stop correcting as soon as the visitor scrolls themselves.
-      const hands = () => (touched = true);
-      const kinds = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
-      for (const k of kinds) window.addEventListener(k, hands, { passive: true, once: true });
-      stop = () => kinds.forEach((k) => window.removeEventListener(k, hands));
-      go();
-      requestAnimationFrame(go);
-      for (const ms of [150, 400, 900]) timers.push(window.setTimeout(go, ms));
-      document.fonts?.ready.then(go);
-    }
-    return () => {
-      window.removeEventListener("pagehide", save);
-      window.removeEventListener("scroll", onScroll);
-      window.clearTimeout(saveT);
-      window.clearTimeout(measureT);
-      ro.disconnect();
-      timers.forEach(clearTimeout);
-      stop();
-    };
-  }, []);
   return null;
 }
-
-const RESTORE_KEY = "kd-scroll-restore";
 
 /** Scrolls to a y position, smoothly unless motion is reduced. */
 export function scrollToY(y: number, opts: { immediate?: boolean } = {}) {

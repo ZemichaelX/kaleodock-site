@@ -46,7 +46,7 @@ function Quota({ v, s, rows, z, tone, week }: { v: string; s: string; rows: [str
   if (z === "s")
     return (
       <span className="flex w-full min-w-0 flex-col gap-2">
-        <Val v={v} s={s} z="s" />
+        <Val v={rows[0][2]} s={rows[0][0]} z="s" tone={undefined} />
         <Bar p={rows[0][1]} tone={tone} />
       </span>
     );
@@ -282,8 +282,8 @@ export function Build({ id, z }: { id: BuildId; z: Z }): ReactNode {
           z="m"
           n={2}
           rows={[
-            { l: "$18.40", r: "75%", brand: "Anthropic" },
-            { l: "$6.12", r: "25%", brand: "OpenAI" },
+            { l: "Anthropic", r: "$18.40", brand: "Anthropic" },
+            { l: "OpenAI", r: "$6.12", brand: "OpenAI" },
           ]}
         />
       );
@@ -310,12 +310,12 @@ export function Build({ id, z }: { id: BuildId; z: Z }): ReactNode {
     }
     case "prs": {
       const rows: Row[] = [
-        { l: "#482 Dock fix", r: "Review", c: WARN },
+        { l: "#482 Fix dock overflow", r: "Review", c: WARN },
         { l: "#479 Widgets page", r: "Approved", c: OK },
-        { l: "#477 Hotkeys", r: "Draft", c: MUTED },
+        { l: "#477 Scene hotkeys", r: "Draft", c: MUTED },
         { l: "#471 Bump deps", r: "Changes", c: BAD },
       ];
-      if (s) return <Val v="4 open" s="2 to review" z="s" />;
+      if (s) return <Val v="4 open" s="2 need your review" z="s" />;
       if (z === "m") return <MSplit left={<Val v="4" s="open, 2 to review" z="m" />} right={<Rows rows={rows} z="s" n={3} />} />;
       return <LTop top={<Val v="4 open" s="2 need your review" z="l" />} foot={<Rows rows={rows} z="l" n={4} lines />} />;
     }
@@ -352,7 +352,7 @@ export function Build({ id, z }: { id: BuildId; z: Z }): ReactNode {
         return (
           <span className="flex flex-col gap-1.5">
             <Val v="23 days" z="s" />
-            <Contrib weeks={14} cell={6} gap={1} />
+            <Contrib weeks={11} cell={8} gap={2} />
           </span>
         );
       if (z === "m")
@@ -407,7 +407,7 @@ export function Build({ id, z }: { id: BuildId; z: Z }): ReactNode {
           </span>
         );
       if (z === "m") return <Rows rows={rows} z="m" n={3} />;
-      return <Rows rows={rows} z="l" n={4} lines fill />;
+      return <Rows rows={rows} z="l" n={4} lines />;
     }
     case "devservers":
       if (s)
@@ -417,7 +417,7 @@ export function Build({ id, z }: { id: BuildId; z: Z }): ReactNode {
             <span className={`${T.label} ${T.ink2} truncate font-mono`}>:3000 :5173 :5432</span>
           </span>
         );
-      return <Rows rows={SERVERS} z={z} n={l ? 6 : 3} lines={l} fill={l} />;
+      return <Rows rows={SERVERS} z={z} n={l ? 6 : 3} />;
     case "docker": {
       const rows: Row[] = [
         { l: "web", r: "0.4%", c: OK },
@@ -491,15 +491,18 @@ export function Build({ id, z }: { id: BuildId; z: Z }): ReactNode {
     case "meeting":
       if (s)
         return (
-          <Val v="in 6 min" s="Design review" z="s" />
+          <span className="flex w-full flex-col items-start gap-2">
+            <Val v="in 6 min" s="Design review" z="s" />
+            <Join brand="Google Meet" />
+          </span>
         );
       {
         const head = (
           <span className="flex w-full min-w-0 items-center gap-3">
             <span className="w-[3px] shrink-0 self-stretch rounded-full bg-[var(--accent)]" />
             <span className="flex min-w-0 flex-1 flex-col">
-              <span className={`${z === "m" ? T.d18 : T.d24} ${T.ink} whitespace-nowrap`}>Design review</span>
-              <span className={`${T.label} ${T.ink2} ${T.num} whitespace-nowrap`}>11:00, in 6 min</span>
+              <span className={`${T.d24} ${T.ink} truncate`}>Design review</span>
+              <span className={`${T.label} ${T.ink2} ${T.num} truncate`}>11:00, in 6 min</span>
             </span>
             <Join brand="Google Meet" big />
           </span>

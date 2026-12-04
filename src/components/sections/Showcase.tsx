@@ -2,12 +2,12 @@
 
 import { Pause16Filled, Play16Filled } from "@fluentui/react-icons";
 import { Activity, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { DESK_FRAME, SECTION, SectionHeader } from "@/components/sections/SectionHeader";
+import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import { BAR, DOCK_BOTTOM, useStageBox, wallSources } from "@/components/sections/showcase/deskKit";
 import { ShowcaseStage } from "@/components/sections/showcase/ShowcaseStage";
-import { DemoCursor, offersPause, useDemo, useLazyMount, type DemoApi } from "@/lib/demo";
+import { DemoCursor, useDemo, useLazyMount, type DemoApi } from "@/lib/demo";
 import { SCENES, SCENE_BY_ID, wallpaperCss, type SceneId } from "@/lib/scenes";
-import { LiveContext, useSceneFlags } from "@/lib/state";
+import { LiveContext, useScene } from "@/lib/state";
 import type { Gallery } from "@/lib/wallpaperGallery";
 
 /** The loop the demo plays: your desktop, then four Scenes, then back. */
@@ -39,18 +39,13 @@ const HELLO_MS = 1500;
  * whenever the desk is off screen or the tab is hidden.
  */
 export function ShowcaseSection({ wallpapers = {}, gallery = {} }: { wallpapers?: Partial<Record<SceneId, string>>; gallery?: Gallery }) {
-  const { reduced } = useSceneFlags();
+  const { reduced } = useScene();
   const [frameRef, box] = useStageBox(560);
+  const [paused, setPaused] = useState(false);
   const [scene, setScene] = useState<SceneId>("desktop");
   const [hello, setHello] = useState(false);
   const current = useRef(scene);
-  // The mountains belong to the hero; the showcase's desktop step shows a light
-  // glass painting instead (the desktop's ink is dark), and Stream's is not in the loop.
-  const walls = useMemo(() => {
-    const w = wallSources(wallpapers, gallery);
-    const glass = gallery.glass?.find((p) => !p.hidden && p.tone === "light")?.full;
-    return glass ? { ...w, desktop: glass } : w;
-  }, [wallpapers, gallery]);
+  const walls = useMemo(() => wallSources(wallpapers, gallery), [wallpapers, gallery]);
 
   const [near, mounted, seen] = useLazyMount(frameRef);
 
@@ -101,25 +96,21 @@ export function ShowcaseSection({ wallpapers = {}, gallery = {} }: { wallpapers?
     }
   }, []);
 
-  // When the script plays is the demo machine's call (src/lib/demo/machine.ts); the button only sends it events.
-  const { rootRef, layerRef, status, send } = useDemo({ name: "showcase", ready: mounted && !reduced, script, reset, stageRef: frameRef });
-  const showsPause = offersPause(status);
+  const { rootRef, layerRef } = useDemo({ name: "showcase", enabled: mounted && !reduced && !paused, script, reset });
 
   const s = SCENE_BY_ID[scene];
   const strip = box ? (BAR + DOCK_BOTTOM + 8) * box.scale : 86;
 
   return (
     <section id="showcase" className={SECTION}>
-      {/* Header and desk sit on the site container: one left edge, the full width (see SectionHeader.tsx). */}
-      <div>
       <SectionHeader title="Your desk, with Kaleo Dock." sub="One key re-dresses the whole desk: wallpaper, dock, widgets and the Island. Press a Scene under the desk and watch it change." />
-      <div ref={rootRef} className="relative">
+      <div ref={rootRef} className="relative mx-auto max-w-[1240px] sm:max-w-[min(1240px,calc((100svh-140px)*1.6))]">
         <div
           ref={frameRef}
           data-has-dock
           role="group"
           aria-label={`Kaleo Dock on a Windows desktop, ${s.name === "Your desktop" ? "your desktop" : `${s.name} scene`}`}
-          className={`relative aspect-[4/5] w-full overflow-hidden rounded-[16px] shadow-[0_30px_70px_-34px_rgb(0_0_0/0.55)] sm:aspect-[16/10] ${DESK_FRAME}`}
+          className="relative aspect-[4/5] w-full overflow-hidden rounded-[16px] shadow-[0_30px_70px_-34px_rgb(0_0_0/0.55)] sm:aspect-[16/10]"
           style={{ background: wallpaperCss(SCENE_BY_ID.desktop) }}
         >
           <Activity mode={near ? "visible" : "hidden"}>
@@ -141,12 +132,11 @@ export function ShowcaseSection({ wallpapers = {}, gallery = {} }: { wallpapers?
           {!reduced && (
             <button
               type="button"
-              data-demo-control
-              onClick={() => send({ type: showsPause ? "userPause" : "userPlay" })}
-              aria-label={showsPause ? "Pause the desk demo" : "Play the desk demo"}
+              onClick={() => setPaused((p) => !p)}
+              aria-label={paused ? "Play the desk demo" : "Pause the desk demo"}
               className="btn-page-ghost grid h-9 w-9 shrink-0 place-items-center rounded-[12px]"
             >
-              {showsPause ? <Pause16Filled /> : <Play16Filled />}
+              {paused ? <Play16Filled /> : <Pause16Filled />}
             </button>
           )}
         </div>
@@ -154,7 +144,6 @@ export function ShowcaseSection({ wallpapers = {}, gallery = {} }: { wallpapers?
           {CAPTION[scene]}
         </p>
         {!reduced && mounted && <DemoCursor layerRef={layerRef} />}
-      </div>
       </div>
     </section>
   );

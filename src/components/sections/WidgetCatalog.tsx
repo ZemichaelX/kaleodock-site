@@ -114,10 +114,8 @@ function ChipRow({ pick, onPick, count }: { pick: Pick; onPick: (p: Pick) => voi
     const s = strip.current;
     const b = s?.querySelector<HTMLElement>(`[data-key="${CSS.escape(pick)}"]`);
     if (!s || !b) return;
-    // The strip runs edge to edge with the container's padding inside it: keep the chip inside that padding.
-    const pad = parseFloat(getComputedStyle(s).paddingLeft) || 16;
-    const left = b.offsetLeft - s.offsetLeft - pad;
-    const right = b.offsetLeft - s.offsetLeft + b.offsetWidth + pad - s.clientWidth;
+    const left = b.offsetLeft - 16;
+    const right = b.offsetLeft + b.offsetWidth + 16 - s.clientWidth;
     if (s.scrollLeft > left) s.scrollLeft = left;
     else if (s.scrollLeft < right) s.scrollLeft = right;
   }, [pick]);
@@ -127,7 +125,7 @@ function ChipRow({ pick, onPick, count }: { pick: Pick; onPick: (p: Pick) => voi
     ...CATALOG_CATEGORIES.map((c) => ({ p: c as Pick, label: c })),
   ];
   return (
-    <div className="cat-tabs-bar wcat-bar sticky top-[68px] z-20 py-1">
+    <div className="cat-tabs-bar sticky top-[68px] z-20 -mx-4 px-4 py-2 md:-mx-[max(24px,4vw)] md:px-[max(24px,4vw)]">
       <nav aria-label="Widget categories">
         <div ref={strip} className="wcat-chips flex gap-1.5 overflow-x-auto overscroll-x-contain">
           {items.map(({ p, label }) => (
@@ -320,7 +318,7 @@ export function WidgetCatalog() {
       <div className="lg:grid lg:grid-cols-[224px_minmax(0,1fr)] lg:gap-10 xl:grid-cols-[240px_minmax(0,1fr)] xl:gap-12">
         {desktop && (
           <aside className="sticky top-[92px] flex max-h-[calc(100svh-116px)] flex-col self-start">
-            <div className="wcat-rail-scroll kd-scroll min-h-0 overflow-y-auto pb-24" data-lenis-prevent>
+            <div className="min-h-0 overflow-y-auto pb-24 pr-1" data-lenis-prevent>
               <Rail pick={pick} onPick={choose} count={count} />
             </div>
           </aside>

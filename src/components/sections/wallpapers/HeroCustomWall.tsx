@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { prepareWallpaper, useScenePick } from "@/lib/customWallpaper";
-import { engine } from "@/lib/glass/engine";
 import { useScene } from "@/lib/state";
 
-type Layer = { src: string; out?: boolean; instant?: boolean };
+type Layer = { src: string; out?: boolean };
 
 /** The crossfade between wallpapers, as in the engine. */
 const FADE_MS = 400;
@@ -21,8 +20,6 @@ const FADE_MS = 400;
  *
  * It also marks the desktop with the wallpaper's tone (data-wall-ink), so text
  * on the glass stays readable: light ink on a dark wallpaper, dark on a light one.
- * And <html> with the tone behind the dock (data-wall-tone, data-wall-veil), for
- * the dock's ink and tint: the dock sits outside the desktop.
  */
 export function HeroCustomWall() {
   const { scene, ink: sceneInk, reduced } = useScene();
@@ -48,75 +45,28 @@ export function HeroCustomWall() {
     return () => window.clearTimeout(t);
   }, [layers, shown, reduced]);
 
-  // The pick counts as shown once it is on screen: on the WebGL canvas when that
-  // draws the wallpaper (it covers this layer), else here once decoded. So the
-  // text's tone changes with the wallpaper, not before it.
-  // A fade running when the tab is hidden or shown again finishes at once: the
-  // old wallpaper goes, the new one shows fully, nothing stays blended.
-  useEffect(() => {
-    const settle = () => setLayers((prev) => prev.filter((l) => !l.out).slice(-1).map((l) => ({ ...l, instant: true })));
-    document.addEventListener("visibilitychange", settle);
-    return () => document.removeEventListener("visibilitychange", settle);
-  }, []);
-
-  const glWall = useSyncExternalStore(
-    (cb) => engine.subscribe(cb),
-    () => (engine.effective === "webgl" ? engine.shownWall : null),
-    () => null,
-  );
-  const shownPick = pick && (glWall === null ? pick.ready : glWall === `custom:${pick.src}`) ? pick : null;
-  // The desktop (Island, widgets) follows the picked wallpaper's tone behind the Island.
-  const topTone = shownPick?.topTone ?? shownPick?.tone;
-  const ink = topTone ? (topTone === "dark" ? "light" : "dark") : null;
+  const tone = pick?.ready ? pick.tone : undefined;
+  const ink = tone ? (tone === "dark" ? "light" : "dark") : null;
   // The top nav sits outside the desktop and keeps the Scene's ink; when the picked
   // wallpaper's tone is the opposite, its glass gets more opaque (data-wall-clash).
   const clash = !!ink && ink !== sceneInk;
-  // The dock follows the tone behind it (the bottom centre strip): the pick's, or
-  // the Scene's own wallpaper's. Round 9: data-wall-tone and data-wall-veil on <html>,
-  // read by CSS only (globals.css, "Round 9 (tone)"), so nothing re-renders for it.
-  const wallTone = shownPick?.tone ?? scene.wallTone;
-  const veil = (shownPick ? shownPick.veil : scene.wallVeil) ?? "near";
-  // How much tint the desktop's glass (the Island) needs over what's behind it.
-  const topVeil = (shownPick ? shownPick.topVeil : scene.topVeil) ?? "near";
 
   useLayoutEffect(() => {
     const desk = ref.current?.parentElement;
     if (!desk) return;
     if (ink) desk.dataset.wallInk = ink;
     else delete desk.dataset.wallInk;
-    desk.dataset.wallTopVeil = topVeil;
-    // The WebGL glass on the desktop (the Island) takes a tint for that ink and level too.
-    engine.setDeskTint(ink, topVeil);
-  }, [ink, topVeil]);
-  useEffect(() => () => engine.setDeskTint(null, null), []);
+  }, [ink]);
 
   useLayoutEffect(() => {
     document.documentElement.toggleAttribute("data-wall-clash", clash);
     return () => document.documentElement.removeAttribute("data-wall-clash");
   }, [clash]);
 
-  // The dock lives on the hero desktop (it scrolls away with it), so it is always
-  // over this wallpaper: its ink and tint follow the wallpaper's tone while the hero is mounted.
-  useEffect(() => {
-    const html = document.documentElement;
-    html.setAttribute("data-wall-dock", "");
-    return () => html.removeAttribute("data-wall-dock");
-  }, []);
-
-  useLayoutEffect(() => {
-    const html = document.documentElement;
-    html.dataset.wallTone = wallTone;
-    html.dataset.wallVeil = veil;
-    return () => {
-      delete html.dataset.wallTone;
-      delete html.dataset.wallVeil;
-    };
-  }, [wallTone, veil]);
-
   return (
     <div ref={ref} className="pointer-events-none absolute inset-0" aria-hidden>
       {layers.map((l) => (
-        <div key={l.src} className={`hero-custom-wall absolute inset-0 ${l.out ? "is-out" : ""} ${l.instant ? "is-instant" : ""}`} style={{ backgroundImage: `url("${l.src}")` }} />
+        <div key={l.src} className={`hero-custom-wall absolute inset-0 ${l.out ? "is-out" : ""}`} style={{ backgroundImage: `url("${l.src}")` }} />
       ))}
     </div>
   );

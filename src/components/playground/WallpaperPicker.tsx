@@ -1,15 +1,14 @@
 "use client";
 
-import { ArrowCounterclockwise16Regular, ArrowRight16Regular, Checkmark12Filled } from "@fluentui/react-icons";
+import { ArrowCounterclockwise16Regular, Checkmark12Filled } from "@fluentui/react-icons";
 import { motion, useIsPresent, useMotionValue } from "framer-motion";
-import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { useGallery } from "@/components/sections/wallpapers/WallpaperProvider";
-import { pickWallpaper, resetWallpaper, useScenePick, warmWallpaper } from "@/lib/customWallpaper";
+import { pickWallpaper, resetWallpaper, useScenePick } from "@/lib/customWallpaper";
 import { heroDockLift } from "@/lib/heroFrame";
 import { SCENE_BY_ID, type SceneId } from "@/lib/scenes";
-import { useMedia, useScene, useSceneFlags } from "@/lib/state";
+import { useMedia, useScene } from "@/lib/state";
 import { GENERIC_CATEGORIES, visible, type Wallpaper, type WallpaperCategory } from "@/lib/wallpapers";
 
 /**
@@ -21,10 +20,7 @@ import { GENERIC_CATEGORIES, visible, type Wallpaper, type WallpaperCategory } f
  * - Chips on top: the Scene on screen's own set first, then the six kinds. Only
  *   the open chip's thumbnails mount, and they load lazily.
  * - Clicking a thumbnail puts it on the Scene on screen (the store crossfades
- *   the hero, 400ms) and it stays open, so you can try a few. Pointing at or
- *   focusing a thumbnail fetches its full image ahead of the click; the WebGL
- *   canvas uploads the pick in the next frame (engine.queueUpload), so it shows
- *   at once. It closes on an outside click, Esc, or when Edit opens.
+ *   the hero, 400ms) and it stays open, so you can try a few.
  * - Arrow keys move between thumbnails, Enter applies, Esc closes. Opened from
  *   the keyboard, focus moves in; closing puts it back on the button.
  * - Under 640px wide it's a bottom sheet.
@@ -192,17 +188,6 @@ export function WallpaperPicker({
       </div>
 
       <Grid key={cat} id={`${id}-grid`} items={items} cols={cols} scene={scene.id} current={pick?.id ?? null} />
-
-      {/* The full gallery, opened on the Scene on screen. Quiet: a small text link under the grid. */}
-      <div className="mt-2 flex justify-end">
-        <Link
-          href={scene.id === "desktop" ? "/wallpapers" : `/wallpapers?for=${scene.id}`}
-          className="wpk-all inline-flex h-7 items-center gap-1 rounded-[8px] px-2 text-[12.5px] font-semibold text-[var(--wpk-ink-2)] hover:text-[var(--ink)]"
-        >
-          See all wallpapers
-          <ArrowRight16Regular aria-hidden style={{ width: 14, height: 14 }} />
-        </Link>
-      </div>
     </>
   );
 
@@ -262,7 +247,7 @@ export function WallpaperPicker({
 function Grid({ id, items, cols, scene, current }: { id: string; items: Wallpaper[]; cols: number; scene: SceneId; current: string | null }) {
   const start = Math.max(0, items.findIndex((w) => w.id === current));
   const [focus, setFocus] = useState(start);
-  const { setScene } = useSceneFlags();
+  const { setScene } = useScene();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const move = (to: number) => {
     const i = Math.max(0, Math.min(items.length - 1, to));
@@ -293,11 +278,7 @@ function Grid({ id, items, cols, scene, current }: { id: string; items: Wallpape
               tabIndex={i === focus ? 0 : -1}
               aria-pressed={on}
               aria-label={`${w.name}: use on ${sceneName}`}
-              onFocus={() => {
-                setFocus(i);
-                warmWallpaper(w.full);
-              }}
-              onPointerEnter={() => warmWallpaper(w.full)}
+              onFocus={() => setFocus(i)}
               onKeyDown={(e) => onKey(e, i)}
               onClick={() => {
                 pickWallpaper(scene, w);

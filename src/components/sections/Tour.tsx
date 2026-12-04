@@ -3,15 +3,14 @@
 import { Pause16Filled, Play16Filled } from "@fluentui/react-icons";
 import { AnimatePresence, motion } from "framer-motion";
 import { Activity, createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { DESK_FRAME, SECTION, SectionHeader } from "@/components/sections/SectionHeader";
+import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import { BAR, DOCK_BOTTOM, useStageBox, wallSources } from "@/components/sections/showcase/deskKit";
 import { TourStage } from "@/components/sections/tour/TourStage";
 import { CHAPTERS, tourReduce, type TourAction } from "@/components/sections/tour/model";
 import { CHAPTER_SCRIPTS } from "@/components/sections/tour/scripts";
-import { DemoCursor, offersPause, useDemo, useLazyMount, type DemoApi } from "@/lib/demo";
+import { DemoCursor, useDemo, useLazyMount, type DemoApi } from "@/lib/demo";
 import { SCENES, SCENE_BY_ID, wallpaperCss, type SceneId } from "@/lib/scenes";
-import { SECTION_WALL } from "@/lib/sectionWalls";
-import { LiveContext, useSceneFlags } from "@/lib/state";
+import { LiveContext, useScene } from "@/lib/state";
 import type { Gallery } from "@/lib/wallpaperGallery";
 
 /** Set when public/demo/demo.mp4 exists; the video then replaces the simulation. */
@@ -29,8 +28,9 @@ export function TourSection({ wallpapers = {}, gallery = {} }: { wallpapers?: Pa
 }
 
 function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, string>>; gallery: Gallery }) {
-  const { reduced } = useSceneFlags();
+  const { reduced } = useScene();
   const [frameRef, box] = useStageBox(600);
+  const [paused, setPaused] = useState(false);
   const [chapter, setChapter] = useState(0);
   const [progress, setProgress] = useState(0);
   const current = useRef(0);
@@ -84,13 +84,11 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
     dispatch({ type: "reset", state: stateFor(current.current) });
   }, [stateFor]);
 
-  // When the script plays is the demo machine's call (src/lib/demo/machine.ts); the button only sends it events.
-  const { rootRef, layerRef, status, send } = useDemo({ name: "tour", ready: mounted && !reduced, script, reset });
-  const showsPause = offersPause(status);
+  const { rootRef, layerRef, restart } = useDemo({ name: "tour", enabled: mounted && !reduced && !paused, script, reset });
 
   const pick = (c: number) => {
     show(c);
-    send({ type: "chapterSelect" });
+    restart();
   };
 
   // Alt + a number works on this desk too while it's on screen (the page's own Scene changes as well).
@@ -116,19 +114,15 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
 
   return (
     <section id="tour" className={SECTION}>
-      {/* Header and desk sit on the site container: one left edge, the full width (see SectionHeader.tsx). */}
-      <div>
       <SectionHeader title="See it in action." sub="The dock, the Island, Scenes, Edit mode and Control Center, one at a time. Pick a chapter, or click anything on the desk." />
-      <div ref={rootRef} className="relative">
+      <div ref={rootRef} className="relative mx-auto max-w-[1120px] sm:max-w-[min(1120px,calc((100svh-170px)*1.6))]">
         <div
           ref={frameRef}
           data-has-dock
-          // With no Scene on, the desk sits on Code's dark wallpaper, so its glass and text go dark-glass, light-ink (globals.css, Round 9).
-          data-wall-ink={s.scene === "desktop" ? SCENE_BY_ID[SECTION_WALL.tour].ink : undefined}
           role="group"
           aria-label={`Kaleo Dock demo desk: ${ch.title}`}
-          className={`sec-desk relative aspect-[4/5] w-full select-none overflow-hidden rounded-[16px] shadow-[0_24px_60px_-30px_rgb(0_0_0/0.5)] sm:aspect-[16/10] ${DESK_FRAME}`}
-          style={{ background: wallpaperCss(SCENE_BY_ID[s.scene === "desktop" ? SECTION_WALL.tour : s.scene]) }}
+          className="relative aspect-[4/5] w-full select-none overflow-hidden rounded-[16px] shadow-[0_24px_60px_-30px_rgb(0_0_0/0.5)] sm:aspect-[16/10]"
+          style={{ background: wallpaperCss(SCENE_BY_ID[s.scene]) }}
         >
           <Activity mode={near ? "visible" : "hidden"}>
             <LiveContext.Provider value={seen}>{mounted && box && <TourStage box={box} s={s} dispatch={dispatch} reduced={reduced} walls={walls} />}</LiveContext.Provider>
@@ -140,7 +134,7 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
       </div>
 
       {/* data-dock-clear: the site dock tucks away instead of covering these controls on phones. */}
-      <div data-dock-clear className="mt-4 flex flex-col gap-3 md:flex-row md:items-start md:justify-between md:gap-8">
+      <div data-dock-clear className="mx-auto mt-4 flex max-w-[1120px] flex-col gap-3 md:flex-row md:items-start md:justify-between md:gap-8 sm:max-w-[min(1120px,calc((100svh-170px)*1.6))]">
         <div className="grid min-h-[72px] md:max-w-[60ch]" aria-live="polite">
           <AnimatePresence initial={false}>
             <motion.div
@@ -187,16 +181,14 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
           {!reduced && (
             <button
               type="button"
-              data-demo-control
-              onClick={() => send({ type: showsPause ? "userPause" : "userPlay" })}
-              aria-label={showsPause ? "Pause the tour" : "Play the tour"}
+              onClick={() => setPaused((p) => !p)}
+              aria-label={paused ? "Play the tour" : "Pause the tour"}
               className="btn-page-ghost ml-1 grid h-9 w-9 shrink-0 place-items-center rounded-[12px]"
             >
-              {showsPause ? <Pause16Filled /> : <Play16Filled />}
+              {paused ? <Play16Filled /> : <Pause16Filled />}
             </button>
           )}
         </div>
-      </div>
       </div>
     </section>
   );
@@ -204,7 +196,7 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
 
 /** A real recording, when there is one: plays muted while on screen. */
 function VideoTour({ src }: { src: string }) {
-  const { reduced } = useSceneFlags();
+  const { reduced } = useScene();
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const v = ref.current;
@@ -218,12 +210,9 @@ function VideoTour({ src }: { src: string }) {
   }, [reduced]);
   return (
     <section id="tour" className={SECTION}>
-      <div>
-        <SectionHeader title="See it in action." sub="The dock, the Island, Scenes, Edit mode and Control Center, on a real desk." />
-        {/* Capped to the screen like the simulated desk; the recording is letterboxed, never cropped. */}
-        <div className={`relative aspect-[16/10] w-full overflow-hidden rounded-[16px] bg-[#101214] ${DESK_FRAME}`}>
-          <video ref={ref} src={src} muted loop playsInline controls preload="metadata" className="absolute inset-0 h-full w-full object-contain" />
-        </div>
+      <SectionHeader title="See it in action." sub="The dock, the Island, Scenes, Edit mode and Control Center, on a real desk." />
+      <div className="relative mx-auto aspect-[16/10] w-full max-w-[1120px] overflow-hidden rounded-[16px] bg-[#101214]">
+        <video ref={ref} src={src} muted loop playsInline controls preload="metadata" className="absolute inset-0 h-full w-full object-cover" />
       </div>
     </section>
   );

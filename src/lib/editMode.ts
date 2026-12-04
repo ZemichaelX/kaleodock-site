@@ -1,7 +1,7 @@
 "use client";
 
 import { motionValue } from "framer-motion";
-import { startTransition, useEffect, useState, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { saveSetup, type DockItem, type OverlaySize } from "./dockSetup";
 import type { WidgetId } from "./scenes";
 
@@ -50,51 +50,6 @@ export function useEditing(): boolean {
   );
 }
 
-/** Just the drag in progress: the dock re-renders while something is dragged, not when edit mode flips. */
-export function useDrag(): DragState | null {
-  return useSyncExternalStore(
-    (cb) => {
-      listeners.add(cb);
-      return () => listeners.delete(cb);
-    },
-    () => state.drag,
-    () => null,
-  );
-}
-
-/**
- * Whether edit mode is on, for everything but the Edit button and the tray:
- * it follows in a transition, after the frame that shows the tray, so the
- * click's frame only flips the button and opens the (pre-rendered) tray.
- */
-export function useEditingLate(): boolean {
-  const [v, setV] = useState(false);
-  useEffect(() => {
-    let last = state.editing;
-    if (last) startTransition(() => setV(true));
-    let raf = 0;
-    let t: number | undefined;
-    const fn = () => {
-      if (state.editing === last) return;
-      last = state.editing;
-      const on = last;
-      // After the frame that shows the button and the tray has been painted.
-      cancelAnimationFrame(raf);
-      window.clearTimeout(t);
-      raf = requestAnimationFrame(() => {
-        t = window.setTimeout(() => startTransition(() => setV(on)), 0);
-      });
-    };
-    listeners.add(fn);
-    return () => {
-      listeners.delete(fn);
-      cancelAnimationFrame(raf);
-      window.clearTimeout(t);
-    };
-  }, []);
-  return v;
-}
-
 export const edit = {
   get: () => state,
   start() {
@@ -134,12 +89,8 @@ export const DOCK_GAP = 4;
 /** Elements the drag code hit-tests against. Registered by the components. */
 export const zones: {
   dock: HTMLElement | null;
-  /** The dock's app area: the scroll container the app icons live in. */
-  apps: HTMLElement | null;
-  /** Rendered dock items, keyed by their index in the layout. Each carries data-k ("app" or "widget"). */
+  /** Rendered dock items, keyed by their index in the layout. */
   dockItems: Map<number, HTMLElement>;
-  /** How many items the dock's layout holds. */
-  count: number;
   /** The gap a drag from the tray or the desktop opens in the dock. */
   gap: HTMLElement | null;
   desktop: HTMLElement | null;
@@ -147,7 +98,7 @@ export const zones: {
   vertical: boolean;
   /** Bumped by the dock whenever what it renders changes, so cached geometry is read again. */
   version: number;
-} = { dock: null, apps: null, dockItems: new Map(), count: 0, gap: null, desktop: null, tray: null, vertical: false, version: 0 };
+} = { dock: null, dockItems: new Map(), gap: null, desktop: null, tray: null, vertical: false, version: 0 };
 
 function inside(r: { left: number; top: number; right: number; bottom: number }, x: number, y: number, pad = 0) {
   return x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad;
@@ -158,78 +109,49 @@ function inside(r: { left: number; top: number; right: number; bottom: number },
  * Hit-testing never reads animated rects: while neighbours spring apart their
  * transforms are mid-flight, and testing against them makes the gap jump back
  * and forth. Instead the dock's layout (offsets, which ignore transforms) is
- * read when a drag starts and again only after the dock re-renders. Offsets
- * are where the items will rest with the current gap open, so the slot under
- * the pointer cannot flip back and forth: moving the gap past an item moves
- * that item away from the pointer, not under it.
- *
- * Apps and widgets are two groups (apps scroll, widgets stay put), so an item
- * lands among items of its own kind. Centres of items inside the app area (the
- * apps, and on a crowded phone dock its first widgets) are kept in the area's
- * own coordinates and its scroll offset is read at each hit, so auto-scrolling
- * during a drag moves the slot with the content.
- *
- * The hero desktop may be scaled (the framed state): offsets are layout px, so
- * they are converted with the scale read from the frame's rect.
+ * read when a drag starts and again only after the dock re-renders, and the
+ * element the drag inserted (the gap) is subtracted, so the slot under the
+ * pointer comes from where the items rest, not from where they are drawn.
  */
-
-/** An item's centre: in the app area's unscrolled layout px when it sits in the area (s), else in frame layout px. */
-type Spot = { i: number; c: number; s: boolean };
 
 type Geo = {
   version: number;
   vertical: boolean;
   box: { left: number; top: number; right: number; bottom: number };
-  /** Screen px per layout px (the hero frame's scale). */
-  k: number;
-  /** The frame's start on screen, along the dock's axis. */
-  origin: number;
-  widgets: Spot[];
-  apps: Spot[];
-  /** Where the app area starts, in frame layout px. */
-  appsAt: number;
+  /** Resting centres of the rendered items (not the dragged one), as if no gap were open. The
+   * dock is centred, so opening a gap moves every item half a gap out from here. */
+  items: { i: number; c: number }[];
   tray: DOMRect | null;
   desktop: DOMRect | null;
 };
-
-/** Sum of layout offsets from el up to (not including) root, along one axis. Transforms are not in it. */
-export function offsetIn(el: HTMLElement, root: HTMLElement, vertical: boolean) {
-  let v = 0;
-  let n: HTMLElement | null = el;
-  while (n && n !== root) {
-    v += vertical ? n.offsetTop : n.offsetLeft;
-    n = n.offsetParent as HTMLElement | null;
-  }
-  return v;
-}
 
 function readGeo(source: DragSource, prev: Geo | null): Geo | null {
   const bar = zones.dock;
   const frame = bar?.parentElement;
   if (!bar || !frame) return null;
   const v = zones.vertical;
-  // The wrapper hugs the dock's layout box and never animates; its rect does include the hero's scale.
+  // The wrapper hugs the dock's layout box; the dock's own transform (its layout animation) is not in it.
   const f = frame.getBoundingClientRect();
-  const k = (v ? f.height / (frame.offsetHeight || 1) : f.width / (frame.offsetWidth || 1)) || 1;
-  const scroller = zones.apps && frame.contains(zones.apps) ? zones.apps : null;
-  const skip = source.from === "dock" ? source.index : -1;
+  const origin = v ? f.top : f.left;
+  const at = (el: HTMLElement) => (v ? el.offsetTop + el.offsetHeight / 2 : el.offsetLeft + el.offsetWidth / 2);
   const size = (el: HTMLElement) => (v ? el.offsetHeight : el.offsetWidth);
-  const widgets: Spot[] = [];
-  const apps: Spot[] = [];
+  const skip = source.from === "dock" ? source.index : -1;
+  const placeholder = skip >= 0 ? zones.dockItems.get(skip) : undefined;
+  const inserted = placeholder?.isConnected ? placeholder : zones.gap?.isConnected ? zones.gap : null;
+  const insAt = inserted ? at(inserted) : 0;
+  const insW = inserted ? size(inserted) + DOCK_GAP : 0;
+  const items: Geo["items"] = [];
   for (const [i, el] of zones.dockItems) {
     if (i === skip || !el.isConnected) continue;
-    const s = !!scroller && scroller.contains(el);
-    (el.dataset.k === "app" ? apps : widgets).push({ i, c: offsetIn(el, s && scroller ? scroller : frame, v) + size(el) / 2, s });
+    const m = at(el);
+    items.push({ i, c: origin + m + (inserted ? insW / 2 - (m > insAt ? insW : 0) : 0) });
   }
+  items.sort((a, b) => a.i - b.i);
   return {
     version: zones.version,
     vertical: v,
     box: { left: f.left, top: f.top, right: f.right, bottom: f.bottom },
-    k,
-    origin: v ? f.top : f.left,
-    widgets,
-    apps,
-    appsAt: scroller ? offsetIn(scroller, frame, v) : 0,
+    items,
     tray: prev ? prev.tray : (zones.tray?.getBoundingClientRect() ?? null),
     desktop: prev ? prev.desktop : (zones.desktop?.getBoundingClientRect() ?? null),
   };
@@ -239,18 +161,15 @@ function readGeo(source: DragSource, prev: Geo | null): Geo | null {
 function hitGeo(geo: Geo, source: DragSource, x: number, y: number): DropTarget {
   const isWidget = source.from === "overlay" || source.item.k === "widget";
   if (inside(geo.box, x, y, 24)) {
+    const p = geo.vertical ? y : x;
+    // With the gap open before it, an item sits half a gap right of its
+    // resting centre; with the gap after it, half a gap left. So the resting
+    // centre is the midpoint: past it, the item goes before the gap.
     const skip = source.from === "dock" ? source.index : -1;
     const idx = (i: number) => (skip >= 0 && i > skip ? i - 1 : i);
-    // Everything in frame layout px; items in the app area move with its scroll offset (read now).
-    const p = ((geo.vertical ? y : x) - geo.origin) / geo.k;
-    const scroller = zones.apps;
-    const scroll = scroller ? (geo.vertical ? scroller.scrollTop : scroller.scrollLeft) : 0;
-    const list = (isWidget ? geo.widgets : geo.apps).map((it) => ({ i: it.i, c: it.s ? geo.appsAt + it.c - scroll : it.c })).sort((a, b) => a.c - b.c);
-    const n = list.filter((it) => it.c < p).length;
-    const total = zones.count - (skip >= 0 ? 1 : 0);
-    // Apps sit before widgets. Past the last of its kind an item goes right after it;
-    // with none of its kind in the dock, an app goes first and a widget last.
-    const index = n < list.length ? idx(list[n].i) : list.length ? idx(list[list.length - 1].i) + 1 : isWidget ? total : 0;
+    const before = geo.items.filter((it) => it.c < p);
+    const next = geo.items[before.length];
+    const index = next ? idx(next.i) : geo.items.length ? idx(geo.items[geo.items.length - 1].i) + 1 : 0;
     return { kind: "dock", index };
   }
   if (geo.tray && inside(geo.tray, x, y)) return { kind: "away" };
@@ -281,12 +200,6 @@ export function touchGuard(e: TouchEvent) {
 
 const LONG_PRESS = 380;
 let nextId = 1;
-let rehit: (() => void) | null = null;
-
-/** Works out the drop target again at the last pointer position (after the dock's app area scrolled). */
-export function rehitDrag() {
-  rehit?.();
-}
 
 /** A click right after a drag ends belongs to the drag, not to whatever is under the pointer. */
 function swallowNextClick() {
@@ -336,13 +249,6 @@ export function beginDrag(
     pointer.y.set(y);
     if (touch) navigator.vibrate?.(10);
     edit.drag({ id, source, x, y, target: hit(x, y), touch });
-    // The dock's app area may scroll under a still pointer (auto-scroll near its edges).
-    rehit = () => {
-      const cur = state.drag;
-      if (cur?.id !== id) return;
-      const t = hit(pointer.x.get(), pointer.y.get());
-      if (!sameTarget(cur.target, t)) edit.drag({ ...cur, target: t });
-    };
   };
 
   const move = (ev: PointerEvent) => {
@@ -372,7 +278,6 @@ export function beginDrag(
     window.removeEventListener("pointerup", up);
     window.removeEventListener("pointercancel", cancel);
     touchDragging = false;
-    rehit = null;
     flagged.forEach((el) => el.removeAttribute("data-dragging"));
     flagged = [];
   };

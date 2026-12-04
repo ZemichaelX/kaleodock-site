@@ -10,7 +10,7 @@ import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import { KAI_BOX, KAI_FOOT, Kai } from "@/components/brand/Kai";
 import { moodOf } from "@/components/brand/SceneKai";
 import { SCENE_COUNT } from "@/lib/scenes";
-import { useScene, useSceneFlags } from "@/lib/state";
+import { useScene } from "@/lib/state";
 
 /** Kai on the FAQ's "still stuck" line, in the current Scene's mood. */
 function StuckKai() {
@@ -127,7 +127,7 @@ const GROUPS: { title: string; items: QA[] }[] = [
 ];
 
 function Row({ item, open, onToggle }: { item: QA; open: boolean; onToggle: () => void }) {
-  const { reduced } = useSceneFlags();
+  const { reduced } = useScene();
   const id = useId();
   return (
     <div className="border-b border-[var(--page-line)]">

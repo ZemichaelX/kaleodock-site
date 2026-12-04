@@ -83,7 +83,7 @@ export function RingKind({ p, v, s, d, z }: { p: number; v: string; s?: string; 
     return (
       <span className="flex min-w-0 items-center gap-3">
         <Ring p={p} v={v} d={64} />
-        {s && <span className={`${T.label} ${T.ink2} min-w-0`}>{s}</span>}
+        {s && <span className={`${T.label} ${T.ink2} min-w-0 ${s.includes(" ") ? "line-clamp-2" : "truncate"}`}>{s}</span>}
       </span>
     );
   if (z === "m")
@@ -194,18 +194,18 @@ export function ToggleKind({ v, on, s, opts, z }: { v: string; on: boolean; s?: 
   const state = s ?? (on ? "On" : "Off");
   if (z === "s")
     return (
-      <span className="flex w-full min-w-0 flex-col items-start gap-2">
-        <Toggle on={on} label={v} />
+      <span className="flex w-full min-w-0 items-center justify-between gap-2">
         <span className="flex min-w-0 flex-col">
-          <span className={`${T.title} ${T.ink}`}>{v}</span>
-          <span className={`${T.label} ${T.ink2}`}>{state}</span>
+          <span className={`${T.title} ${T.ink} truncate`}>{v}</span>
+          <span className={`${T.label} ${T.ink2} truncate`}>{state}</span>
         </span>
+        <Toggle on={on} />
       </span>
     );
   const head = (
     <span className="flex w-full min-w-0 items-center justify-between gap-3">
       <Val v={v} s={state} z="m" />
-      <Toggle on={on} big label={v} />
+      <Toggle on={on} big />
     </span>
   );
   if (z === "m") return head;
@@ -218,7 +218,7 @@ export function ToggleKind({ v, on, s, opts, z }: { v: string; on: boolean; s?: 
             {opts.slice(0, 3).map(([k, x]) => (
               <span key={k} className={`flex h-10 min-w-0 items-center justify-between gap-3 ${T.row}`}>
                 <span className={`${T.ink} truncate`}>{k}</span>
-                {typeof x === "boolean" ? <Toggle on={x} label={k} /> : <span className={`${T.ink2} ${T.num} shrink-0`}>{x}</span>}
+                {typeof x === "boolean" ? <Toggle on={x} /> : <span className={`${T.ink2} ${T.num} shrink-0`}>{x}</span>}
               </span>
             ))}
           </span>
@@ -259,17 +259,17 @@ export function ListKind({ items, check, r, v, s, z }: { items: string[]; check?
       );
     return <span className="flex w-full min-w-0 flex-col gap-1.5">{items.slice(0, 3).map((t, i) => row(t, i, true, true))}</span>;
   }
-  const list = (n: number, fill = false) => (
-    <span className={`flex w-full flex-col divide-y divide-[var(--ink-4)] ${fill ? "min-h-0 flex-1" : ""}`}>
+  const list = (n: number) => (
+    <span className="flex w-full flex-col divide-y divide-[var(--ink-4)]">
       {items.slice(0, n).map((t, i) => (
-        <span key={t} className={`flex items-center ${fill ? "flex-1 py-1" : "h-9"}`}>
+        <span key={t} className="flex h-9 items-center">
           {row(t, i, true, true)}
         </span>
       ))}
     </span>
   );
   if (v) return <LTop top={<Val v={v} s={s} z={items.length > 4 ? "m" : "l"} />} foot={list(items.length > 4 ? 4 : items.length)} />;
-  return <span className="flex h-full w-full min-w-0 flex-col">{list(6, true)}</span>;
+  return <span className="flex h-full w-full min-w-0 flex-col">{list(6)}</span>;
 }
 
 // Deep enough for the 7px type label on each to read on its colour.
@@ -313,9 +313,9 @@ export function FilesKind({ items, z }: { items: [string, string][]; z: Z }) {
       </span>
     );
   return (
-    <span className="flex h-full w-full flex-col divide-y divide-[var(--ink-4)]">
+    <span className="flex w-full flex-col divide-y divide-[var(--ink-4)]">
       {items.slice(0, 4).map(([n, meta]) => (
-        <span key={n} className="flex min-w-0 flex-1 items-center gap-3 py-1">
+        <span key={n} className="flex h-[52px] min-w-0 items-center gap-3">
           <FileGlyph name={n} big />
           <span className="flex min-w-0 flex-1 flex-col">
             <span className={`${T.row} ${T.ink} truncate font-semibold`}>{n}</span>
@@ -340,7 +340,10 @@ export function SparkKind({ v, s, seed, cores, d, z }: { v: string; s?: string; 
   if (z === "m") return <MSplit align="items-end" left={<Val v={v} s={s} z="m" />} right={<Spark seed={seed} n={18} h={56} />} />;
   return (
     <span className="flex h-full w-full min-w-0 flex-col">
-      <Val v={v} s={s} z="l" />
+      <span className="flex items-end justify-between gap-3">
+        <Val v={v} z="l" />
+        {s && <span className={`${T.label} ${T.ink2} truncate pb-1.5`}>{s}</span>}
+      </span>
       <span className="mt-3 flex min-h-0 flex-1 items-center">
         <Spark seed={seed} n={28} grid h={84} />
       </span>
@@ -383,7 +386,7 @@ export function WaveKind({ seed, v, s, d, z }: { seed: number; v: string; s?: st
   if (z === "s")
     return (
       <span className="flex w-full min-w-0 flex-col gap-1.5">
-        {/[a-z]{3}/i.test(v) ? <span className={`${T.title} ${T.ink}`}>{v}</span> : <Val v={v} z="s" />}
+        <Val v={v} z="s" />
         <Wave seed={seed} n={18} h={32} />
       </span>
     );
@@ -406,8 +409,7 @@ export function WaveKind({ seed, v, s, d, z }: { seed: number; v: string; s?: st
 function BatteryGlyph({ p, w, h }: { p: number; w: number; h: number }) {
   const low = p < 0.2;
   return (
-    // The nub sits outside the body, so a 4px right margin keeps it inside the card's padding line.
-    <span className="relative mr-1 block shrink-0 rounded-[5px] p-[2.5px] shadow-[inset_0_0_0_1.5px_rgb(var(--ink-rgb)/0.5)]" style={{ width: w, height: h }}>
+    <span className="relative block shrink-0 rounded-[5px] p-[2.5px] shadow-[inset_0_0_0_1.5px_rgb(var(--ink-rgb)/0.5)]" style={{ width: w, height: h }}>
       <span className="block h-full rounded-[3px]" style={{ width: `${Math.round(p * 100)}%`, background: low ? BAD : "var(--accent)" }} />
       <span className="absolute -right-[4px] top-1/2 block w-[3px] -translate-y-1/2 rounded-r-[2px] bg-[rgb(var(--ink-rgb)/0.5)]" style={{ height: h * 0.4 }} />
     </span>
@@ -647,7 +649,7 @@ export function CodeKind({ v, dot, s, more, hist, z }: { v: string; dot?: string
   const chip = (size: "s" | "m" | "l") => (
     <span className={`flex min-w-0 max-w-full items-center gap-2 rounded-[8px] bg-[var(--chip)] ${size === "l" ? "h-14 px-4" : size === "m" ? "h-11 px-3" : "h-8 px-2.5"}`}>
       {dot && <span className={`block shrink-0 rounded-[4px] ${size === "s" ? "h-3.5 w-3.5" : size === "m" ? "h-5 w-5" : "h-6 w-6"}`} style={{ background: dot }} />}
-      <span className={`${T.ink} truncate font-mono ${size === "l" ? "text-[24px] leading-[30px]" : size === "m" ? "text-[18px] leading-[24px]" : "text-[12px] leading-[16px]"}`}>{v}</span>
+      <span className={`${T.ink} truncate font-mono ${size === "l" ? "text-[24px] leading-[30px]" : size === "m" ? "text-[18px] leading-[24px]" : "text-[13px] leading-[18px]"}`}>{v}</span>
     </span>
   );
   if (z === "s")
@@ -914,12 +916,12 @@ export function StoriesKind({ items, z }: { items: Story[]; z: Z }) {
       </span>
     );
   return (
-    <span className="flex h-full w-full min-w-0 flex-col divide-y divide-[var(--ink-4)]">
+    <span className="flex w-full min-w-0 flex-col divide-y divide-[var(--ink-4)]">
       {items.slice(0, 4).map(([t, src, when], i) => (
-        <span key={t} className="flex min-w-0 flex-1 items-center gap-3 py-1">
+        <span key={t} className="flex min-w-0 items-center gap-3 py-2 first:pt-0 last:pb-0">
           <Thumb i={i} w={44} h={40} />
           <span className="flex min-w-0 flex-col">
-            <span className={`${T.row} ${T.ink} font-semibold`}>{t}</span>
+            <span className={`${T.row} ${T.ink} line-clamp-1 font-semibold`}>{t}</span>
             <span className={`${T.cap} ${T.ink2} truncate`}>
               {src}, {when}
             </span>

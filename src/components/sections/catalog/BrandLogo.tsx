@@ -37,8 +37,6 @@ const LOGOS: Partial<Record<Brand, { src: string; mono?: boolean }>> = {
   X: { src: "/logos/x.svg", mono: true },
   Instagram: { src: "/logos/instagram.svg" },
   TikTok: { src: "/logos/tiktok.svg", mono: true },
-  // Simple Icons (CC0): svgl has no Spotify mark.
-  Spotify: { src: "/logos/spotify.svg" },
 };
 
 export function hasLogo(b: Brand) {

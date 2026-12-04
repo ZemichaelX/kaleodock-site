@@ -1,16 +1,13 @@
 "use client";
 
-import { Airplane20Regular, Battery820Regular, WeatherMoon20Filled, WifiOff20Regular } from "@fluentui/react-icons";
+import { Airplane20Regular, Battery820Regular, BatterySaver20Regular, WeatherMoon20Filled, Wifi120Regular, WifiOff20Regular } from "@fluentui/react-icons";
 import { AnimatePresence, motion, useInView } from "framer-motion";
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useId, useReducer, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
-import { Panel, volumeGlyph, volumePreset } from "@/components/sections/control/Panel";
-import { BatterySaverGlyph, IconSwap, PRESETS, WifiGlyph, type Preset } from "@/components/motion";
-import { dimness, summary, warmth } from "@/components/sections/control/model";
-import { dispatchCC, useCCState } from "@/components/sections/control/store";
+import { Panel, volumeGlyph } from "@/components/sections/control/Panel";
+import { INITIAL, dimness, reduce, summary, warmth } from "@/components/sections/control/model";
 import { AppIcon, StartGlyph } from "@/components/icons";
 import { wallpaperCss } from "@/lib/scenes";
-import { sectionScene } from "@/lib/sectionWalls";
 import { useScene } from "@/lib/state";
 
 const SPRING = { type: "spring" as const, stiffness: 380, damping: 32, mass: 0.9 };
@@ -24,24 +21,17 @@ const NOTES = [
   { title: "At a glance", body: "The dock shows what is on: a moon for Do not disturb, a leaf for Battery saver." },
 ];
 
-const POP: Preset = { from: { opacity: 0, scale: 0.6 }, to: { opacity: 0, scale: 0.6 } };
-const AT_REST = { opacity: 1, scale: 1, x: 0, rotate: 0 };
-
-/**
- * A glyph that appears in, or leaves, the status cluster, by preset: the
- * plane glides in from the left and out to the right, the moon rotates in.
- * Its slot FLIPs (position only) while the others make room.
- */
-function Indicator({ k, dep, reduced, preset = POP, children }: { k: string; dep: string; reduced: boolean; preset?: Preset; children: ReactNode }) {
+/** A glyph that appears in, or leaves, the status cluster. */
+function Indicator({ k, dep, reduced, children }: { k: string; dep: string; reduced: boolean; children: ReactNode }) {
   return (
     <motion.span
       key={k}
       layout="position"
       layoutDependency={dep}
       className="grid h-[18px] w-[18px] place-items-center"
-      initial={preset.from}
-      animate={AT_REST}
-      exit={reduced ? { opacity: 0, transition: SNAP } : preset.to}
+      initial={{ opacity: 0, scale: 0.6 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.6 }}
       transition={reduced ? SNAP : SPRING}
     >
       {children}
@@ -49,11 +39,29 @@ function Indicator({ k, dep, reduced, preset = POP, children }: { k: string; dep
   );
 }
 
+/** A fixed slot whose glyph crossfades when it changes, so the cluster keeps its width. */
+function Swap({ k, reduced, children }: { k: string; reduced: boolean; children: ReactNode }) {
+  return (
+    <span className="relative block h-[18px] w-[18px]">
+      <AnimatePresence initial={false}>
+        <motion.span
+          key={k}
+          className="absolute inset-0 grid place-items-center"
+          initial={{ opacity: 0, scale: 0.8 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.8 }}
+          transition={reduced ? SNAP : { duration: 0.18 }}
+        >
+          {children}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  );
+}
+
 export function ControlCenter() {
   const { scene, style, reduced } = useScene();
-  // One state with the dock's quick-settings panel (control/store.ts).
-  const s = useCCState();
-  const dispatch = dispatchCC;
+  const [s, dispatch] = useReducer(reduce, INITIAL);
   const [open, setOpen] = useState(false);
   const panelId = useId();
 
@@ -135,7 +143,7 @@ export function ControlCenter() {
             ref={screenRef}
             data-has-dock
             className="cc-screen relative h-[520px] w-full overflow-hidden rounded-[16px] sm:h-[540px] lg:h-[560px] min-[100rem]:h-[600px]"
-            style={{ background: wallpaperCss(sectionScene(scene, "control")) }}
+            style={{ background: wallpaperCss(scene) }}
             onPointerDown={onScreenDown}
           >
             <div className="absolute inset-x-0 bottom-3 flex justify-center px-3 sm:bottom-[22px]">
@@ -178,29 +186,27 @@ export function ControlCenter() {
                     <span className="relative flex items-center gap-2 px-2.5" aria-hidden>
                       <AnimatePresence initial={false} mode="popLayout">
                         {s.airplane && (
-                          <Indicator key="air" k="air" dep={dep} reduced={reduced} preset={PRESETS.glide}>
+                          <Indicator key="air" k="air" dep={dep} reduced={reduced}>
                             <Airplane20Regular style={GLYPH} />
                           </Indicator>
                         )}
                         <Indicator key="wifi" k="wifi" dep={dep} reduced={reduced}>
-                          {/* Wi-Fi coming back fills its bars one by one. */}
-                          <IconSwap k={wifiOn ? "on" : "off"} size={18}>
-                            {wifiOn ? <WifiGlyph on variant="regular" size={18} appear /> : <WifiOff20Regular style={GLYPH} />}
-                          </IconSwap>
+                          <Swap k={wifiOn ? "on" : "off"} reduced={reduced}>
+                            {wifiOn ? <Wifi120Regular style={GLYPH} /> : <WifiOff20Regular style={GLYPH} />}
+                          </Swap>
                         </Indicator>
                         <Indicator key="vol" k="vol" dep={dep} reduced={reduced}>
-                          <IconSwap k={vol.key} preset={volumePreset(vol.key)} size={18}>
+                          <Swap k={vol.key} reduced={reduced}>
                             <vol.Icon style={GLYPH} />
-                          </IconSwap>
+                          </Swap>
                         </Indicator>
                         <Indicator key="bat" k="bat" dep={dep} reduced={reduced}>
-                          {/* Battery saver grows its leaf. */}
-                          <IconSwap k={s.saver ? "saver" : "bat"} size={18}>
-                            {s.saver ? <BatterySaverGlyph on variant="regular" size={18} appear /> : <Battery820Regular style={GLYPH} />}
-                          </IconSwap>
+                          <Swap k={s.saver ? "saver" : "bat"} reduced={reduced}>
+                            {s.saver ? <BatterySaver20Regular style={GLYPH} /> : <Battery820Regular style={GLYPH} />}
+                          </Swap>
                         </Indicator>
                         {s.dnd && (
-                          <Indicator key="dnd" k="dnd" dep={dep} reduced={reduced} preset={PRESETS.rotate}>
+                          <Indicator key="dnd" k="dnd" dep={dep} reduced={reduced}>
                             <WeatherMoon20Filled style={GLYPH} />
                           </Indicator>
                         )}

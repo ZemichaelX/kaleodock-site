@@ -39,7 +39,7 @@ export function MiniCard({ name, z, className = "", extra }: { name: string; z: 
     <div className={`kwidget wq-card flex flex-col overflow-hidden rounded-[16px] ${size === "s" ? "p-3" : "p-4"} ${className}`} style={{ width: box.w, height: box.h, ["--wq-ink" as string]: "var(--ink)", ["--wq-ink-rgb" as string]: "var(--ink-rgb)" }}>
       <div className="flex min-h-5 items-center gap-2">
         <MiniIcon name={name} className={`h-4 w-4 shrink-0 ${T.ink2}`} />
-        <span className={`${T.label} ${T.ink2} whitespace-nowrap font-semibold`}>{name}</span>
+        <span className={`${T.label} ${T.ink2} min-w-0 truncate font-semibold`}>{name}</span>
         {extra}
       </div>
       <div className={`mt-2 flex min-h-0 min-w-0 flex-1 ${size === "l" ? "items-stretch" : "items-center"}`}>

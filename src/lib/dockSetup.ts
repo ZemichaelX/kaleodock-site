@@ -53,37 +53,22 @@ export const DOCK_SIZES: Record<DockSize, { icon: number; max: number; bar: numb
 };
 
 const KEY = "kaleo-dock-setup-v1";
-/** Every playground widget fits in the dock at once. */
-export const MAX_WIDGETS_IN_DOCK = TRAY_WIDGETS.length;
+export const MAX_WIDGETS_IN_DOCK = 4;
 
-/** Everyday apps that fill each Scene's default dock up to six. */
+/** Everyday apps that fill each Scene's default dock up to eight. */
 const EVERYDAY: AppId[] = ["chrome", "vscode", "spotify", "notion", "discord", "figma", "obsidian", "steam", "firefox"];
-const DEFAULT_APPS = 6;
-/** Live widgets that fill each Scene's default dock up to five, after the Scene's own. */
-const EVERYDAY_WIDGETS: WidgetId[] = ["weather", "clock", "nowplaying", "calendar", "pomodoro"];
-const DEFAULT_WIDGETS = 5;
-/**
- * Where each widget sits in a default dock, left to right: the work chips
- * (focus timer, system, next event), then music and weather, and the clock
- * last, beside the quick settings, as on a Windows taskbar.
- */
-const WIDGET_ORDER: WidgetId[] = ["pomodoro", "system", "calendar", "nowplaying", "weather", "clock"];
+const DEFAULT_APPS = 8;
 
 /**
- * A wide default dock (owner, round 9, B6): the Scene's own apps, filled up
- * to six with everyday ones, then five live widgets (the Scene's own, then
- * everyday ones). A saved dock is kept as it is: only the default changed, and
- * the stored format did not, so nothing in localStorage needs migrating.
- * Narrower screens scroll the apps.
+ * A rich default dock: the Scene's own apps, filled up to eight with everyday
+ * ones, then its live widgets (up to three). Narrow screens fold the rest into
+ * the "+N" chip.
  */
 export function defaultLayout(scene: SceneId): Layout {
   const s = SCENE_BY_ID[scene];
   const apps = [...s.apps, ...EVERYDAY.filter((a) => !s.apps.includes(a))].slice(0, Math.max(DEFAULT_APPS, s.apps.length));
-  const widgets = [...s.widgets, ...EVERYDAY_WIDGETS.filter((w) => !s.widgets.includes(w))]
-    .slice(0, Math.max(DEFAULT_WIDGETS, s.widgets.length))
-    .sort((a, b) => WIDGET_ORDER.indexOf(a) - WIDGET_ORDER.indexOf(b));
   return {
-    items: [...apps.map((id) => ({ k: "app" as const, id })), ...widgets.map((id) => ({ k: "widget" as const, id }))],
+    items: [...apps.map((id) => ({ k: "app" as const, id })), ...s.widgets.slice(0, 3).map((id) => ({ k: "widget" as const, id }))],
     overlays: [],
   };
 }

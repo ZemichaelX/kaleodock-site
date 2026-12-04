@@ -7,7 +7,7 @@
 - 2026-12-02: $12.99 is the regular price after launch. The site shows "$6.99", a "Launch price" tag and "$12.99 after launch" in small text; $12.99 is never struck through (it has not been charged). No countdown timers. Both live in src/lib/pricing.ts (LAUNCH_PRICE, REGULAR_PRICE).
 - 2026-11-30: 7-day free trial, handled inside the app: every feature for 7 days from first install, then Buy or Activate. Replaces "no trial".
 - License: one license covers 3 PCs. Lifetime includes all future updates, major versions too.
-- Support email: hello@kaleodock.com. Socials: Instagram @kaleodock. X and TikTok accounts do not exist yet (2026-12-03, owner); the footer lists only live accounts, from one list in the code.
+- Support email: hello@kaleodock.com. Socials: @kaleodock on X, Instagram and TikTok.
 - Seller: Zemichael Muluken Belay (individual, Addis Ababa, Ethiopia). Paddle is Merchant of Record. Governing law: Ethiopia.
 - 2026-12-01: on the site and in legal pages the seller is named "Kaleo Dock". No personal name or city anywhere public. Governing law stays Ethiopia.
 - Planned (not built yet): setup codes. The site's "Build your dock" playground makes a short code for a dock setup; the Windows app will import the same code. Until the app ships it, the site says "coming to the app".
@@ -36,8 +36,3 @@
 - 2026-12-03: wallpaper picks are per Scene. The dock's wallpaper picker and the Wallpapers section share one choice; each Scene remembers its own pick, and "Use the Scene's wallpaper" resets that Scene only. Picks persist in localStorage. The list lives in src/lib/wallpapers.ts. Cities "Harbour at night" and "Rain at night" are hidden until the owner replaces them.
 - 2026-12-03: widget groups for filtering on the home wall and /widgets: Builders (Builders, Code), Everyday (Utilities, Time, Weather, Calendar, Productivity, Health, Home, Money, Travel, News), Media (Music, Streaming, Creative), System (System, Gaming), Trading, Social. Search matches name, category, group, brand and keyword tags in src/lib/widgetCatalog.ts. The tags, one-line descriptions and "What it needs" text NEED THE OWNER'S SIGN-OFF.
 - 2026-12-03: Edit mode never moves the dock. The add tray is a separate panel 12px above it; the order saves to localStorage on Done.
-
-- 2026-12-03 (round 9, owner): the dock belongs to the hero desktop only. It stays inside the hero frame and scrolls away with it; past the hero nothing fixed covers section content except the top nav.
-- 2026-12-03: the mountain wallpaper is the hero default only. While no Scene is on, each section shows its own Scene wallpaper (src/lib/sectionWalls.ts): Island Night, Control Center Focus, before/after Chill, tour Code, glass styles Create. Once a Scene is on, every section follows it.
-- 2026-12-03: every wallpaper carries a tone (light or dark) measured behind the dock and the Island (scripts/wallpaper-tone.mjs writes src/lib/wallpaperTones.json). The dock and Island switch ink and tint from it so text passes WCAG AA. Re-run the script after adding owner wallpapers.
-- 2026-12-03: social links come from one list, src/lib/socials.ts. Only Instagram @kaleodock is live.

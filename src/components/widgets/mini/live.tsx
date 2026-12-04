@@ -100,8 +100,12 @@ export function LiveFace({ z }: { z: Z }) {
   const d = now ?? FALLBACK_DAY;
   if (z === "s")
     return (
-      <span className="flex w-full items-center justify-center">
+      <span className="flex items-center gap-3">
         <Face h={d.getHours()} m={d.getMinutes()} d={72} />
+        <span className="flex min-w-0 flex-col">
+          <span className={`${T.d18} ${T.ink}`}>{hm(d)}</span>
+          <span className={`${T.label} ${T.ink2}`}>{DAYS[d.getDay()]}</span>
+        </span>
       </span>
     );
   if (z === "m")
@@ -178,9 +182,9 @@ export function Zones({ rows, z }: { rows: [string, string][]; z: Z }) {
       </span>
     );
   return (
-    <span className="flex h-full w-full flex-col divide-y divide-[var(--ink-4)]">
+    <span className="flex w-full flex-col divide-y divide-[var(--ink-4)]">
       {list.slice(0, 4).map((r) => (
-        <span key={r.city} className="flex min-h-0 flex-1 items-center gap-3">
+        <span key={r.city} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
           <Face h={r.h} m={r.m} d={36} night={r.night} />
           <span className="flex min-w-0 flex-1 flex-col">
             <span className={`${T.row} ${T.ink} truncate font-semibold`}>{r.city}</span>
@@ -236,7 +240,7 @@ export function LiveDate({ z }: { z: Z }) {
       <span className="flex items-center gap-3">
         <DateChip d={d} />
         <span className="flex min-w-0 flex-col">
-          <span className={`${T.title} ${T.ink}`}>{MONTHS[d.getMonth()].slice(0, 3)}</span>
+          <span className={`${T.title} ${T.ink} truncate`}>{MONTHS[d.getMonth()]}</span>
           <span className={`${T.label} ${T.ink2}`}>{d.getFullYear()}</span>
         </span>
       </span>
@@ -356,12 +360,12 @@ export function Month({ z }: { z: Z }) {
     );
   }
   return (
-    <span className="flex h-full w-full flex-col gap-2">
+    <span className="flex w-full flex-col gap-2">
       <span className="flex items-baseline justify-between">
         <span className={`${T.d24} ${T.ink}`}>{MONTHS[now.getMonth()]}</span>
         <span className={`${T.label} ${T.ink2} ${T.num}`}>{now.getFullYear()}</span>
       </span>
-      <span className={`grid min-h-0 flex-1 grid-cols-7 content-between text-center ${T.label} ${T.num}`}>
+      <span className={`grid grid-cols-7 gap-y-0.5 text-center ${T.label} ${T.num}`}>
         {LETTERS.map((l, i) => (
           <span key={`h${i}`} className={`${T.cap} ${T.ink2} pb-1`}>
             {l}
@@ -382,9 +386,9 @@ export function Month({ z }: { z: Z }) {
 const EVENTS: [string, string, string][] = [
   ["09:30", "Standup", "Video call"],
   ["11:00", "Design review", "Room 2.14"],
-  ["13:00", "Lunch with Sami", "Cafe Lumen"],
+  ["13:00", "Lunch with Sami", "Tomoca"],
   ["15:00", "Seminar", "Room 1.02"],
-  ["17:00", "Gym", "Downtown"],
+  ["17:00", "Gym", "Bole"],
 ];
 
 export function Today({ z }: { z: Z }) {
@@ -411,18 +415,18 @@ export function Today({ z }: { z: Z }) {
       </span>
     );
   return (
-    <span className="flex h-full w-full flex-col gap-3">
+    <span className="flex w-full flex-col gap-3">
       <span className="flex items-baseline gap-2">
         <span className={`${T.d32} ${T.ink}`}>{now.getDate()}</span>
         <span className={`${T.title} ${T.ink}`}>{now.toLocaleDateString("en-GB", { weekday: "long" })}</span>
         <span className={`${T.label} ${T.ink2} ml-auto`}>{EVENTS.length} events</span>
       </span>
-      <span className="flex min-h-0 flex-1 flex-col justify-between">
+      <span className="flex flex-col gap-1">
         {EVENTS.slice(0, 4).map(([t, name, place], i) => (
           <span key={t} className={`grid h-9 grid-cols-[44px_minmax(0,1fr)_auto] items-center gap-2 rounded-[8px] px-2 ${i === 0 ? "bg-[var(--accent)] text-[var(--accent-ink)]" : ""}`}>
             <span className={`${T.label} ${T.num} ${i === 0 ? "" : T.ink2}`}>{t}</span>
             <span className={`${T.row} truncate font-semibold ${i === 0 ? "" : T.ink}`}>{name}</span>
-            <span className={`${T.label} whitespace-nowrap ${i === 0 ? "" : T.ink2}`}>{place}</span>
+            <span className={`${T.label} max-w-[96px] truncate ${i === 0 ? "" : T.ink2}`}>{place}</span>
           </span>
         ))}
       </span>
@@ -636,8 +640,7 @@ export function Sun({ z }: { z: Z }) {
   const x = 2 + p * 96;
   const y = 28 - 72 * p * (1 - p);
   const arc = (h: number) => (
-    // Inset by half the sun, so it never pokes past the card's padding at sunrise or sunset.
-    <span className="relative mx-[7px] block w-[calc(100%-14px)]" style={{ height: h }}>
+    <span className="relative block w-full" style={{ height: h }}>
       <svg viewBox="0 0 100 30" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden>
         <path d="M2 28 Q50 -8 98 28" fill="none" stroke="rgb(var(--ink-rgb) / 0.3)" strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
         <line x1="0" x2="100" y1="28" y2="28" stroke="rgb(var(--ink-rgb) / 0.16)" vectorEffect="non-scaling-stroke" />
@@ -735,9 +738,9 @@ export function MarketHours({ z }: { z: Z }) {
   const list = rows.map((r) => ({ l: r.city, r: r.label, c: r.open ? OK : MUTED }));
   if (z === "m") return <Rows z="m" n={3} rows={list} />;
   return (
-    <span className="flex h-full w-full min-w-0 flex-col gap-3">
+    <span className="flex w-full min-w-0 flex-col gap-3">
       <Val v={now ? `${open} of ${rows.length} open` : "Markets"} s="Regular sessions, your time" z="m" />
-      <Rows z="l" n={6} rows={list} lines fill />
+      <Rows z="l" n={6} rows={list} />
     </span>
   );
 }

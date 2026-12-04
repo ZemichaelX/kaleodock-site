@@ -21,10 +21,9 @@ const tiles = (col: number, row: number): Record<WidgetShape, { w: number; h: nu
   w: { w: col * 2 + GAP, h: row * 2 + GAP },
 });
 
-function Inner({ sceneId, part, cat, phone, unit }: { sceneId: SceneId; part: string; cat?: string; phone?: boolean; unit?: number }) {
-  // `unit` draws square cells of that size: 128 is the home wall on phones, the tightest real case.
-  const ROW = unit ?? (phone ? 136 : 148);
-  const TILE = tiles(unit ?? (phone ? 174 : 155), ROW);
+function Inner({ sceneId, part, cat, phone }: { sceneId: SceneId; part: string; cat?: string; phone?: boolean }) {
+  const ROW = phone ? 136 : 148;
+  const TILE = tiles(phone ? 174 : 155, ROW);
   const { scene, setScene, ink, style, reduced } = useScene();
   useEffect(() => setScene(sceneId, { fromUser: false }), [sceneId, setScene]);
   const vars = useMemo(() => {
@@ -109,11 +108,11 @@ function Inner({ sceneId, part, cat, phone, unit }: { sceneId: SceneId; part: st
   );
 }
 
-export function Sheet({ sceneId, part, cat, phone, unit }: { sceneId: string; part: string; cat?: string; phone?: boolean; unit?: number }) {
+export function Sheet({ sceneId, part, cat, phone }: { sceneId: string; part: string; cat?: string; phone?: boolean }) {
   const id = (sceneId in SCENE_BY_ID ? sceneId : "focus") as SceneId;
   return (
     <SceneProvider icons={{}} wallpapers={{}}>
-      <Inner sceneId={id} part={part} cat={cat} phone={phone} unit={unit} />
+      <Inner sceneId={id} part={part} cat={cat} phone={phone} />
     </SceneProvider>
   );
 }

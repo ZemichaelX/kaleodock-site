@@ -650,9 +650,8 @@ def P_glass(i, rng):
     if i == 0:
         bg = stripes_bg(["#F2D9C0", "#E9A37C", "#D9654A", "#8C2F3A", "#E9C58F", "#F6E9D6"], angle=1.2, width=0.16, soft=0.09)
         bg = blur(bg, 6)
-        # An organic pebble on the right, not a pill: a pill shape reads as a UI pane.
-        d = smin(sd_circle(1.16, 0.47, 0.21), sd_circle(1.34, 0.63, 0.12), 0.13)
-        return "Pebble", glass(bg, d, bevel_height(d, 0.1), strength=150, chroma=0.08, magnify=0.04, center=(1.2, 0.52))
+        d = sd_box(0.8, 0.5, 0.45, 0.17, 0.17)
+        return "Capsule", glass(bg, d, bevel_height(d, 0.1), strength=150, chroma=0.08, magnify=0.04, center=(0.8, 0.5))
     if i == 1:
         bg = orbs(rng, "#0F1716", [(0.3, 0.3, 0.45, "#2BA38A", 0.9), (1.3, 0.75, 0.5, "#E57B3A", 0.9), (0.9, 0.1, 0.3, "#F2C46B", 0.5)])
         d = smin(smin(sd_circle(0.62, 0.52, 0.2), sd_circle(0.92, 0.42, 0.15), 0.12), sd_circle(1.05, 0.7, 0.1), 0.1)
@@ -661,15 +660,14 @@ def P_glass(i, rng):
         bg = grid_bg("#EDE6D8", "#A89C86", cell=0.055)
         bg = mix(bg, hx("#E0673E"), glow(1.12, 0.66, 0.2) * 0.75)
         bg = mix(bg, hx("#2E8C7A"), glow(0.58, 0.3, 0.16) * 0.6)
-        # In the right third: a glass shape mid-screen sits behind the hero card and reads as UI.
-        d = sd_circle(1.22, 0.48, 0.24)
-        hgt = np.sqrt(np.clip(1 - (np.hypot(X - 1.22, Y - 0.48) / 0.24) ** 2, 0, 1))
-        return "Lens", glass(bg, d, hgt, strength=90, chroma=0.05, magnify=0.25, center=(1.22, 0.48), shadow=0.22)
+        d = sd_circle(0.85, 0.5, 0.27)
+        hgt = np.sqrt(np.clip(1 - (np.hypot(X - 0.85, Y - 0.5) / 0.27) ** 2, 0, 1))
+        return "Lens", glass(bg, d, hgt, strength=90, chroma=0.05, magnify=0.25, center=(0.85, 0.5), shadow=0.22)
     if i == 3:
         bg = ramp(Y, [(0, "#0B1311"), (1, "#152420")])
         bg = add(bg, hx("#F07A3A"), glow(1.1, 0.75, 0.35) * 0.9)
         bg = add(bg, hx("#F5C37A"), glow(0.45, 0.25, 0.2) * 0.5)
-        d = np.abs(np.hypot((X - 1.2) * 1.0, Y - 0.5) - 0.22) - 0.065
+        d = np.abs(np.hypot((X - 0.8) * 1.0, Y - 0.5) - 0.26) - 0.075
         return "Ring", glass(bg, d, bevel_height(d, 0.075), strength=110, chroma=0.08, shadow=0.4)
     if i == 4:
         bg = orbs(rng, "#1A1210", [(0.4, 0.45, 0.3, "#F06A43", 1.1), (0.85, 0.75, 0.26, "#F4C152", 0.9), (1.25, 0.3, 0.3, "#2A9C8A", 0.9), (1.4, 0.9, 0.2, "#D94C64", 0.6)])
@@ -991,12 +989,10 @@ def P_scene(sid, i, rng):
         img = silk(rng, top, bot, [r1, b1, r2, b3], sheen=hi, n=4)
         return f"{name} ribbons", img
     if i == 1:
-        # Glass drops over the Scene's own ribbons, softened, so the bend shows. They sit
-        # in the right third: a capsule mid-screen read as a stray UI pane behind the
-        # hero card, so nothing here may look like a panel, a pill or a card.
+        # Glass over the Scene's own ribbons, softened, so the bend shows.
         bg = blur(silk(np.random.default_rng(rng.integers(1 << 30)), top, bot, [r1, b1, r2, b3], sheen=hi, n=4), 4)
-        d = smin(smin(sd_circle(1.25, 0.44, 0.15), sd_circle(1.42, 0.64, 0.085), 0.09), sd_circle(1.1, 0.68, 0.055), 0.07)
-        return f"{name} glass", glass(bg, d, bevel_height(d, 0.09), strength=130, chroma=0.07, magnify=0.03, center=(1.25, 0.46), shadow=0.35 if dark else 0.22)
+        d = np.minimum(sd_box(0.74, 0.52, 0.38, 0.14, 0.14), sd_circle(1.27, 0.36, 0.085))
+        return f"{name} glass", glass(bg, d, bevel_height(d, 0.09), strength=130, chroma=0.07, magnify=0.03, center=(0.74, 0.52), shadow=0.35 if dark else 0.22)
     img = ramp(Y, [(0, top), (1, bot)])
     img = add(img, hx(hi), glow(1.15, 0.3, 0.35) * (0.08 if dark else 0.35))
     for k, col in enumerate([b2, r1, b1, r2]):

@@ -60,22 +60,16 @@ export function Moon({ z }: { z: Z }) {
   const toNew = Math.round(((1 - p) % 1) * 29.53);
   if (z === "s")
     return (
-      <span className="flex min-w-0 flex-col gap-2">
-        <span className="flex items-center gap-2">
-          <MoonDisc p={p} d={32} />
-          <Val v={lit.replace(" lit", "")} z="s" />
-        </span>
-        <span className={`${T.label} ${T.ink2}`}>{moonName(p)}</span>
+      <span className="flex min-w-0 items-center gap-3">
+        <MoonDisc p={p} d={48} />
+        <Val v={lit.replace(" lit", "")} s={moonName(p)} z="s" />
       </span>
     );
   if (z === "m")
     return (
       <span className="flex w-full min-w-0 items-center gap-4">
         <MoonDisc p={p} d={72} />
-        <span className="flex min-w-0 flex-col">
-          <Val v={lit.replace(" lit", "")} s={moonName(p)} z="m" />
-          <span className={`${T.cap} ${T.ink2} mt-1`}>Full moon in {toFull} days</span>
-        </span>
+        <Val v={lit.replace(" lit", "")} s={`${moonName(p)}, full moon in ${toFull} days`} z="m" />
       </span>
     );
   return (
@@ -117,8 +111,8 @@ export function Radar({ z }: { z: Z }) {
   if (z === "s")
     return (
       <span className="flex min-w-0 items-center gap-3">
-        <RadarDisc d={56} />
-        <Val v="Dry" s="for now" z="s" />
+        <RadarDisc d={64} />
+        <Val v="Dry" s="next hour" z="s" />
       </span>
     );
   if (z === "m")
@@ -152,7 +146,7 @@ export function Radar({ z }: { z: Z }) {
 
 /* ---------- Music ---------- */
 
-/** Spotify's brand green, kept for the now-playing preview; its logo (Simple Icons, CC0) sits in the title row. */
+/** Spotify's brand green, kept for the now-playing preview (no logo: there is none in public/logos). */
 const SPOTIFY = "#1DB954";
 const ART = "bg-[linear-gradient(135deg,#C6F24E,#2FD1A8_55%,#0E3B33)]";
 
@@ -163,8 +157,8 @@ function Art({ d, r = 8 }: { d: number; r?: number }) {
 function Track({ big }: { big?: boolean }) {
   return (
     <span className="flex min-w-0 flex-col">
-      <span className={`${big ? T.d18 : T.title} ${T.ink} whitespace-nowrap`}>Overpass</span>
-      <span className={`${T.label} ${T.ink2}`}>Night Bus Club</span>
+      <span className={`${big ? T.d18 : T.title} ${T.ink} truncate`}>Overpass</span>
+      <span className={`${T.label} ${T.ink2} truncate`}>Night Bus Club</span>
     </span>
   );
 }
@@ -181,15 +175,13 @@ function Progress({ tone, p = 0.38 }: { tone?: string; p?: number }) {
   );
 }
 
-function Transport({ tone = "var(--accent)", ink = "var(--accent-ink)", big, playing = true, compact }: { tone?: string; ink?: string; big?: boolean; playing?: boolean; compact?: boolean }) {
+function Transport({ tone = "var(--accent)", ink = "var(--accent-ink)", big, playing = true }: { tone?: string; ink?: string; big?: boolean; playing?: boolean }) {
   const P = playing ? Pause16Filled : Play16Filled;
   return (
-    <span className={`flex shrink-0 items-center ${big ? "gap-4" : "gap-2"}`}>
-      {!compact && (
-        <span className="grid h-8 w-8 place-items-center">
-          <Previous16Filled className={`h-4 w-4 ${big ? T.ink : T.ink2}`} aria-hidden />
-        </span>
-      )}
+    <span className={`flex items-center ${big ? "gap-4" : "gap-2"}`}>
+      <span className="grid h-8 w-8 place-items-center">
+        <Previous16Filled className={`h-4 w-4 ${big ? T.ink : T.ink2}`} aria-hidden />
+      </span>
       <span className={`grid place-items-center rounded-full ${big ? "h-11 w-11" : "h-8 w-8"}`} style={{ background: tone, color: ink }}>
         <P className="h-4 w-4" aria-hidden />
       </span>
@@ -223,7 +215,10 @@ export function NowPlaying({ z }: { z: Z }) {
       <span className="flex min-w-0 items-end gap-4">
         <Art d={104} r={12} />
         <span className="flex min-w-0 flex-col gap-1 pb-1">
-          <span className={`${T.cap} ${T.ink2}`}>Playing on Spotify</span>
+          <span className={`${T.cap} ${T.ink2} flex items-center gap-1.5`}>
+            <span className="block h-2 w-2 rounded-full" style={{ background: SPOTIFY }} />
+            Spotify
+          </span>
           <Track big />
         </span>
       </span>
@@ -252,7 +247,7 @@ export function MiniPlayer({ z }: { z: Z }) {
         <span className="min-w-0 flex-1">
           <Track />
         </span>
-        <Transport compact />
+        <Transport />
       </span>
     );
   return (
@@ -283,21 +278,19 @@ const LYRICS = ["under the overpass", "the city hums along", "and we drive with 
 
 export function Lyrics({ z }: { z: Z }) {
   const n = z === "l" ? 5 : 3;
-  const at = z === "s" ? 0 : 1;
-  const lines = z === "s" ? LYRICS.slice(1, 3) : LYRICS.slice(0, n);
-  const text = lines.map((l, i) => (
-    <span key={l} className={i === at ? `${z === "s" ? T.title : T.d18} ${T.ink}` : `${z === "s" ? T.label : T.row} ${T.ink2}`}>
-      {l}
-    </span>
-  ));
-  if (z !== "l") return <span className="flex w-full min-w-0 flex-col gap-0.5">{text}</span>;
-  // L: the verse centred in the card, the track anchored to the foot.
+  const at = 1;
   return (
-    <span className="flex h-full w-full min-w-0 flex-col">
-      <span className="flex min-h-0 flex-1 flex-col justify-center gap-2">{text}</span>
-      <span className="pt-3">
-        <Cap right="1:24">Overpass, Night Bus Club</Cap>
-      </span>
+    <span className={`flex w-full min-w-0 flex-col ${z === "l" ? "h-full gap-2" : "gap-0.5"}`}>
+      {LYRICS.slice(0, n).map((l, i) => (
+        <span key={l} className={`truncate ${i === at ? `${z === "s" ? T.title : T.d18} ${T.ink}` : `${z === "s" ? T.label : T.row} ${T.ink2}`}`}>
+          {l}
+        </span>
+      ))}
+      {z === "l" && (
+        <span className="mt-auto">
+          <Cap right="1:24">Overpass, Night Bus Club</Cap>
+        </span>
+      )}
     </span>
   );
 }
@@ -306,9 +299,8 @@ const BANDS = [0.3, 0.6, 0.45, 0.7, 0.4, 0.55, 0.65, 0.35, 0.5, 0.42];
 const BAND_LABELS = ["32", "64", "125", "250", "500", "1k", "2k", "4k", "8k", "16k"];
 
 function Sliders({ n, h, labels }: { n: number; h: number; labels?: boolean }) {
-  // Inset by half a knob, so the end knobs sit inside the card's padding line.
   return (
-    <span className="flex w-full justify-between px-1">
+    <span className="flex w-full justify-between">
       {BANDS.slice(0, n).map((y, i) => (
         <span key={i} className="flex flex-col items-center gap-1.5">
           <span className="relative block w-1 rounded-full" style={{ height: h, background: TRACK }}>
@@ -335,7 +327,7 @@ export function Eq({ z }: { z: Z }) {
           <Chip v="Bass" />
         </span>
       }
-      mid={<Sliders n={10} h={150} labels />}
+      mid={<Sliders n={10} h={120} labels />}
     />
   );
 }
@@ -347,25 +339,25 @@ const AGENDA: Record<string, [string, number, number, string][]> = {
   // title, start hour (from 8), length in hours, day
   default: [
     ["Standup", 1.5, 0.5, "Mon"],
-    ["Review", 3, 1, "Tue"],
-    ["Class", 7, 1.5, "Wed"],
+    ["Design review", 3, 1, "Tue"],
+    ["Seminar", 7, 1.5, "Wed"],
     ["1:1 with Jo", 2, 0.5, "Thu"],
     ["Demo", 6, 1, "Fri"],
     ["Gym", 9, 1, "Mon"],
     ["Lunch", 5, 1, "Wed"],
   ],
   focus: [
-    ["Deep", 1, 2.5, "Mon"],
-    ["Deep", 1, 2, "Tue"],
-    ["Write", 6, 2, "Wed"],
-    ["Deep", 1, 3, "Thu"],
+    ["Deep work", 1, 2.5, "Mon"],
+    ["Deep work", 1, 2, "Tue"],
+    ["Writing", 6, 2, "Wed"],
+    ["Deep work", 1, 3, "Thu"],
     ["Review", 6, 1.5, "Fri"],
   ],
   stream: [
     ["Ranked", 8, 2, "Mon"],
-    ["Chat", 7, 1.5, "Wed"],
-    ["Co-op", 8, 3, "Fri"],
-    ["Retro", 7, 2, "Thu"],
+    ["Just chatting", 7, 1.5, "Wed"],
+    ["Co-op night", 8, 3, "Fri"],
+    ["Speedrun", 7, 2, "Thu"],
   ],
 };
 
@@ -374,7 +366,7 @@ export function Agenda({ z, focus, seed }: { z: Z; focus?: boolean; seed?: numbe
   const hours = 12;
   // h 0 fills the column (L).
   const col = (day: string, h: number, labels: boolean) => (
-    <span key={day} className={`wq-agenda-col flex min-w-0 flex-col gap-1 ${h ? "" : "h-full"}`}>
+    <span key={day} className={`flex min-w-0 flex-col gap-1 ${h ? "" : "h-full"}`}>
       {labels && <span className={`${T.cap} ${T.ink2} text-center`}>{day}</span>}
       <span className={`relative block overflow-hidden rounded-[6px] bg-[var(--chip)] ${h ? "" : "min-h-0 flex-1"}`} style={h ? { height: h } : undefined}>
         {set
@@ -385,7 +377,7 @@ export function Agenda({ z, focus, seed }: { z: Z; focus?: boolean; seed?: numbe
               className="absolute inset-x-[2px] overflow-hidden rounded-[4px] bg-[var(--accent)] px-1 text-[var(--accent-ink)]"
               style={{ top: `${(start / hours) * 100}%`, height: `${(len / hours) * 100}%`, minHeight: 6 }}
             >
-              {z === "l" && len >= 1 && <span className={`wq-agenda-label block whitespace-nowrap ${T.cap} font-semibold`}>{t}</span>}
+              {z === "l" && len >= 1 && <span className="block truncate text-[10px] font-semibold leading-[14px]">{t}</span>}
             </span>
           ))}
       </span>
@@ -395,14 +387,14 @@ export function Agenda({ z, focus, seed }: { z: Z; focus?: boolean; seed?: numbe
   if (z === "m")
     return (
       <MSplit
-        left={<Val v={`${set.length}`} s={`${focus ? "blocks" : seed ? "streams" : "events"} this week`} z="m" />}
+        left={<Val v={`${set.length} ${focus ? "blocks" : seed ? "streams" : "events"}`} s="this week" z="m" />}
         right={<span className="grid w-full grid-cols-5 gap-1">{WEEKDAYS.map((d) => col(d, 56, true))}</span>}
       />
     );
   return (
     <span className="flex h-full w-full min-w-0 flex-col">
       <span className="flex items-baseline justify-between gap-2">
-        <span className={`${T.title} ${T.ink}`}>This week</span>
+        <span className={`${T.title} ${T.ink}`}>{focus ? "Focus blocks" : seed ? "Stream schedule" : "This week"}</span>
         <span className={`${T.label} ${T.ink2}`}>{focus ? "11 h planned" : seed ? "8.5 h live" : "7 events"}</span>
       </span>
       <span className="mt-3 grid min-h-0 flex-1 grid-cols-5 gap-1.5">{WEEKDAYS.map((d) => col(d, 0, true))}</span>
@@ -524,8 +516,9 @@ export function Apps({ z }: { z: Z }) {
     return (
       <span className="grid w-full grid-cols-6 gap-2">
         {APPS.slice(0, 6).map(([n, src]) => (
-          <span key={n} className="flex min-w-0 justify-center">
+          <span key={n} className="flex min-w-0 flex-col items-center gap-1">
             <AppIcon src={src} d={40} />
+            <span className={`${T.cap} ${T.ink2} max-w-full truncate`}>{n}</span>
           </span>
         ))}
       </span>
@@ -540,7 +533,7 @@ export function Apps({ z }: { z: Z }) {
         {APPS.map(([n, src]) => (
           <span key={n} className="flex min-w-0 flex-col items-center gap-1">
             <AppIcon src={src} d={48} />
-            <span className={`${T.cap} ${T.ink2} whitespace-nowrap`}>{n}</span>
+            <span className={`${T.cap} ${T.ink2} max-w-full truncate`}>{n}</span>
           </span>
         ))}
       </span>
@@ -555,7 +548,7 @@ const COVERS: [string, string, string][] = [
   ["Paper Kites", "#F29A7C", "New"],
 ];
 const HOME: [string, string][] = [
-  ["Relax", "#F2B45A"],
+  ["Evening", "#F2B45A"],
   ["Movie", "#4F8BE0"],
   ["Focus", "#8B7CF6"],
   ["Away", "#4FBF8A"],
@@ -570,9 +563,10 @@ export function Tiles({ z, home }: { z: Z; home?: boolean }) {
     if (z === "s")
       return (
         <span className="grid w-full grid-cols-2 gap-1.5">
-          {HOME.map(([n], i) => (
-            <span key={n} className={`flex h-[30px] min-w-0 items-center justify-center rounded-[8px] px-1.5 ${T.cap} font-semibold ${i === 0 ? "bg-[var(--accent)] text-[var(--accent-ink)]" : `bg-[var(--chip)] ${T.ink}`}`}>
-              <span className="whitespace-nowrap">{n}</span>
+          {HOME.map(([n, c], i) => (
+            <span key={n} className={`flex h-[30px] min-w-0 items-center gap-1.5 rounded-[8px] px-2 ${T.cap} font-semibold ${i === 0 ? "bg-[var(--accent)] text-[var(--accent-ink)]" : `bg-[var(--chip)] ${T.ink}`}`}>
+              <span className="block h-2 w-2 shrink-0 rounded-full" style={{ background: c }} />
+              <span className="truncate">{n}</span>
             </span>
           ))}
         </span>
@@ -604,11 +598,11 @@ export function Tiles({ z, home }: { z: Z; home?: boolean }) {
     );
   if (z === "m")
     return (
-      <span className="grid w-full grid-cols-3 gap-2">
-        {COVERS.slice(0, 3).map(([n, c]) => (
+      <span className="grid w-full grid-cols-4 gap-2">
+        {COVERS.map(([n, c]) => (
           <span key={n} className="flex min-w-0 flex-col gap-1">
             <Cover c={c} w="100%" h={56} />
-            <span className={`${T.cap} ${T.ink2} whitespace-nowrap`}>{n}</span>
+            <span className={`${T.cap} ${T.ink2} truncate`}>{n}</span>
           </span>
         ))}
       </span>
@@ -718,9 +712,6 @@ export function SearchKind({ z }: { z: Z }) {
           </span>
         ))}
       </span>
-      <span className="mt-auto">
-        <Cap right="4 of 12">Enter to open, Tab for actions</Cap>
-      </span>
     </span>
   );
 }
@@ -762,7 +753,7 @@ export function Friends({ z }: { z: Z }) {
         <span key={name} className={`flex min-w-0 items-center gap-2.5 ${big ? "h-10" : ""}`}>
           <Avatar c={c} d={big ? 28 : 20} on={on} letter={big ? name[0].toUpperCase() : undefined} />
           <span className={`${T.row} ${T.ink} shrink-0 font-semibold`}>{name}</span>
-          {big && <span className={`${T.label} ${T.ink2} min-w-0 whitespace-nowrap`}>{what}</span>}
+          <span className={`${T.label} ${T.ink2} min-w-0 truncate`}>{what}</span>
         </span>
       ))}
     </span>
@@ -880,11 +871,11 @@ const MSGS: [string, string, string][] = [
 ];
 
 export function ChatKind({ z }: { z: Z }) {
-  const n = z === "l" ? 6 : z === "s" ? 2 : 3;
+  const n = z === "l" ? 6 : 3;
   const msgs = (
     <span className={`flex w-full min-w-0 flex-col ${z === "l" ? "min-h-0 flex-1 justify-end gap-2" : "gap-1"}`}>
       {MSGS.slice(0, n).map(([who, c, t], i) => (
-        <span key={i} className={z === "s" ? T.label : T.row}>
+        <span key={i} className={`truncate ${z === "s" ? T.label : T.row}`}>
           <span className="mr-1.5 inline-block h-2 w-2 rounded-full align-middle" style={{ background: c }} />
           <b className={`font-semibold ${T.ink}`}>{who}</b> <span className={T.ink2}>{t}</span>
         </span>
@@ -919,7 +910,7 @@ export function SceneSwitch({ z }: { z: Z }) {
       <span className="grid w-full grid-cols-2 gap-1.5">
         {SCENES.map(([n], i) => (
           <span key={n} className={`flex h-[30px] min-w-0 items-center justify-center rounded-[8px] px-1.5 ${T.cap} font-semibold ${i === on ? "bg-[var(--accent)] text-[var(--accent-ink)]" : `bg-[var(--chip)] ${T.ink}`}`}>
-            <span className="whitespace-nowrap">{n === "Be right back" ? "BRB" : n === "Just chatting" ? "Chat" : n}</span>
+            <span className="truncate">{n === "Be right back" ? "BRB" : n === "Just chatting" ? "Chat" : n}</span>
           </span>
         ))}
       </span>
@@ -932,7 +923,7 @@ export function SceneSwitch({ z }: { z: Z }) {
           <span className={`relative block w-full flex-1 rounded-[8px] ${big ? "" : "h-12 flex-none"} ${i === on ? "shadow-[0_0_0_2px_var(--accent)]" : ""}`} style={{ background: bg }}>
             {i === on && <span className="absolute left-1.5 top-1.5 rounded-[4px] bg-[#B83A26] px-1 text-[9px] font-bold leading-[14px] text-[#FBEDEC]">ON AIR</span>}
           </span>
-          <span className={`${T.label} ${i === on ? `${T.ink} font-semibold` : T.ink2} whitespace-nowrap`}>{big ? n : n === "Be right back" ? "BRB" : n === "Just chatting" ? "Chat" : n}</span>
+          <span className={`${T.label} ${i === on ? `${T.ink} font-semibold` : T.ink2} truncate`}>{n}</span>
         </span>
       ))}
     </span>
@@ -1004,7 +995,7 @@ export function Swatches({ z }: { z: Z }) {
         {SWATCHES.map(([c]) => (
           <span key={c} className="flex min-w-0 flex-col gap-1">
             <span className="block h-11 rounded-[8px]" style={{ background: c }} />
-            <span className={`${T.cap} ${T.ink2} whitespace-nowrap`}>{SWATCHES.find((x) => x[0] === c)?.[1]}</span>
+            <span className={`${T.cap} ${T.ink2} truncate font-mono`}>{c}</span>
           </span>
         ))}
       </span>
@@ -1152,12 +1143,9 @@ export function Contrast({ z }: { z: Z }) {
   );
   if (z === "s")
     return (
-      <span className="flex min-w-0 flex-col gap-2">
-        <span className="flex items-center gap-2">
-          {sample(32)}
-          <Val v="7.2:1" z="s" />
-        </span>
-        <span className={`${T.label} ${T.ink2}`}>Passes AAA</span>
+      <span className="flex min-w-0 items-center gap-3">
+        {sample(44)}
+        <Val v="7.2:1" s="Passes AAA" z="s" />
       </span>
     );
   if (z === "m")

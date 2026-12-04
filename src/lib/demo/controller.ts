@@ -10,18 +10,14 @@
  * hit; if anything covers it, or it is missing or off screen, the step is
  * skipped and nothing is clicked through.
  *
- * When the script runs is decided by one state machine (./machine.ts): it
- * plays while at least 40% of the stage is on screen, the tab is visible,
- * motion isn't reduced and the visitor hasn't paused it. Any real use of the
- * stage (a click or tap, a key, a real mouse move, keyboard focus) stops it at
- * once and hands over control; after 6 s without input the section resets to
- * a clean state and the script starts again. Scrolling the page past the
- * stage (wheel, a swipe, the mouse resting while the page moves) is not input.
+ * The script runs only while the stage is on screen, the tab is visible,
+ * motion isn't reduced and the visitor hasn't paused it. Any real input in
+ * the stage (pointer down, touch, wheel, a real mouse move, a key) stops it
+ * at once and hands over control; after 6 s without input the section resets
+ * to a clean state and the script starts again.
  */
 
 import { centerOf, inViewport, moveDuration, moveKeyframes, place, type CursorEls, type Point } from "./cursor";
-import { watchInView } from "./inView";
-import { DEMO_INITIAL, IN_VIEW, demoTransition, type DemoEvent, type DemoMachine } from "./machine";
 
 export type Target = string | Element | null | undefined | (() => Element | null | undefined);
 
@@ -61,8 +57,12 @@ export type DemoOptions = {
   script: (api: DemoApi) => Promise<void>;
   /** Put the stage back into a clean state before the script (re)starts. */
   reset: () => void;
+  /** Called when the run state changes (for a play/pause label, say). */
+  onState?: (s: DemoState) => void;
   idleMs?: number;
 };
+
+export type DemoState = "off" | "idle" | "running" | "held";
 
 class Stop extends Error {
   constructor() {
@@ -73,31 +73,25 @@ class Stop extends Error {
 
 const isStop = (e: unknown) => e instanceof Stop || (e instanceof DOMException && e.name === "AbortError");
 
-/** The section's own play/pause button: using it is not taking over the stage. */
-const isControl = (e: Event) => (e.target as Element | null)?.closest?.("[data-demo-control]") != null;
-
-/** Keys that move focus or are half of a shortcut, not a use of the stage. */
-const PASSIVE_KEYS = new Set(["Tab", "Shift", "Alt", "Control", "Meta", "CapsLock"]);
-
 export class DemoController {
   private opts: DemoOptions;
   private root: HTMLElement | null = null;
   private els: CursorEls | null = null;
   private ac: AbortController | null = null;
   private running = false;
-  /** The machine's `run` the script was started for. */
-  private runOf = -1;
+  private enabled = false;
+  private visible = false;
+  private held = false;
   /** Something ran (or was interrupted) since the last reset. */
   private dirty = false;
   private idleTimer: number | undefined;
-  private retryTimer: number | undefined;
   private pos: Point = { x: 0, y: 0 };
   private hoverEl: Element | null = null;
   private anims = new Set<Animation>();
   private lastMove: Point | null = null;
+  private io: IntersectionObserver | null = null;
   private detach: (() => void) | null = null;
-  private listeners = new Set<() => void>();
-  private m: DemoMachine = DEMO_INITIAL;
+  state: DemoState = "off";
 
   constructor(opts: DemoOptions) {
     this.opts = opts;
@@ -107,169 +101,135 @@ export class DemoController {
     this.opts = opts;
   }
 
-  /** For useSyncExternalStore: the machine's current state, and change notices. */
-  getSnapshot = () => this.m;
-  subscribe = (fn: () => void) => {
-    this.listeners.add(fn);
-    return () => {
-      this.listeners.delete(fn);
-    };
-  };
-
   /** The cursor's elements, once they are on the page. */
   setCursor(els: CursorEls | null) {
     this.els = els;
     if (els) els.body.style.opacity = this.running ? "1" : "0";
   }
 
-  /**
-   * Feed the machine one event, then make the script match its new status:
-   * running exactly while `playing`, started over (from a clean state) when
-   * the run number changes, and the idle timer armed only in `userControl`.
-   */
-  send = (e: DemoEvent) => {
-    const prev = this.m;
-    const next = demoTransition(prev, e);
-    this.m = next;
-
-    if (e.type === "chapterSelect") this.dirty = false; // the section has just shown the chapter's first state
-    if (e.type === "userInput" && next.ready) this.dirty = true; // the visitor changed the stage
-
-    if (next.status === "userControl") {
-      if (e.type === "userInput" || prev.status !== "userControl") this.armIdle();
-    } else window.clearTimeout(this.idleTimer);
-
-    if (next.status === "playing") {
-      if (!this.running) this.start(next.run);
-      else if (this.runOf !== next.run) {
-        this.stop();
-        this.start(next.run);
-      }
-    } else if (this.running) this.stop();
-
-    if (next !== prev) {
-      if (this.root) this.root.dataset.demoState = next.status;
-      this.listeners.forEach((fn) => fn());
-    }
-  };
-
-  private armIdle() {
-    window.clearTimeout(this.idleTimer);
-    this.idleTimer = window.setTimeout(() => this.send({ type: "idleTimeout" }), this.opts.idleMs ?? 6000);
-  }
-
-  /** The stage is mounted and motion isn't reduced (or no longer). */
-  setReady(on: boolean) {
-    this.send({ type: "ready", on });
-  }
-
-  /**
-   * Attach to the demo root (which receives input and frames the cursor); keys are listened for in
-   * `keyScope`, and `stage` (the desk itself, the root by default) is what must be 40% in view.
-   */
-  attach(root: HTMLElement, keyScope: HTMLElement | null, stage: HTMLElement = root) {
+  /** Attach to the demo root (which receives input and frames the cursor); keys are listened for in `keyScope`. */
+  attach(root: HTMLElement, keyScope: HTMLElement | null) {
     this.root = root;
-    root.dataset.demoState = this.m.status;
-    const input = () => this.send({ type: "userInput" });
-
-    // Page scrolling moves the stage under a resting mouse: moves right after a scroll aren't the visitor's.
-    let lastScroll = -Infinity;
-    const onScroll = () => {
-      lastScroll = performance.now();
-    };
-    // A touch counts when it ends as a tap or a press; a swipe that scrolls the page is cancelled by the browser.
-    let touchId: number | null = null;
-    const onPointer = (ev: Event) => {
-      const e = ev as PointerEvent;
-      if (!e.isTrusted || isControl(e)) return;
-      if (e.pointerType === "mouse") {
-        if (e.type === "pointerdown") return input();
-        if (e.type !== "pointermove") return;
-        const last = this.lastMove;
-        this.lastMove = { x: e.clientX, y: e.clientY };
-        // A resting mouse gets fake moves after scrolling: only real travel counts.
-        if (!last || Math.hypot(e.clientX - last.x, e.clientY - last.y) < 3) return;
-        if (performance.now() - lastScroll < 200) return;
-        return input();
-      }
-      if (e.type === "pointerdown") touchId = e.pointerId;
-      else if (e.type === "pointercancel") touchId = null;
-      else if (e.type === "pointerup" && touchId === e.pointerId) {
-        touchId = null;
-        input();
-      }
-    };
-    // The wheel scrolls the page past the stage; it counts only inside the stage's own scrolling parts.
-    const onWheel = (e: Event) => {
+    const onInput = (e: Event) => {
       if (!e.isTrusted) return;
-      const inner = (e.target as Element | null)?.closest?.("[data-lenis-prevent]");
-      if (inner && root.contains(inner)) input();
-    };
-    const onKey = (e: Event) => {
-      if (!e.isTrusted || isControl(e) || PASSIVE_KEYS.has((e as KeyboardEvent).key)) return;
-      input();
+      if (e.type === "pointermove") {
+        const p = e as PointerEvent;
+        if (p.pointerType !== "mouse") return;
+        const last = this.lastMove;
+        this.lastMove = { x: p.clientX, y: p.clientY };
+        // A resting mouse gets fake moves after scrolling: only real travel counts.
+        if (!last || Math.hypot(p.clientX - last.x, p.clientY - last.y) < 3) return;
+      }
+      this.interrupt();
     };
     const onLeave = () => {
       this.lastMove = null;
     };
+    const opts = { passive: true, capture: true } as const;
+    root.addEventListener("pointerdown", onInput, opts);
+    root.addEventListener("touchstart", onInput, opts);
+    root.addEventListener("wheel", onInput, opts);
+    root.addEventListener("pointermove", onInput, opts);
+    root.addEventListener("pointerleave", onLeave);
+    const keys = keyScope ?? root;
+    keys.addEventListener("keydown", onInput, { capture: true });
     // Keyboard focus arriving in the stage is the visitor taking over too.
     const onFocus = (e: FocusEvent) => {
-      if (!isControl(e) && (e.target as Element | null)?.matches?.(":focus-visible")) input();
+      if ((e.target as Element | null)?.matches?.(":focus-visible")) this.interrupt();
     };
-    const opts = { passive: true, capture: true } as const;
-    const kinds = ["pointerdown", "pointermove", "pointerup", "pointercancel"] as const;
-    for (const k of kinds) root.addEventListener(k, onPointer, opts);
-    root.addEventListener("wheel", onWheel, opts);
-    root.addEventListener("pointerleave", onLeave);
     root.addEventListener("focusin", onFocus);
-    const keys = keyScope ?? root;
-    keys.addEventListener("keydown", onKey, { capture: true });
-    window.addEventListener("scroll", onScroll, { passive: true });
 
-    // At least 40% of the stage in view (or 40% of the viewport filled by it). The observer answers as
-    // soon as it starts, and is re-checked when the page stops scrolling, so arriving by an anchor or
-    // reloading mid-page (both smooth scrolls here) is seen too.
-    const stopView = watchInView(stage, { ratio: IN_VIEW }, (on) => this.send({ type: on ? "visible" : "hidden" }));
-    const onVis = () => this.send({ type: document.visibilityState === "hidden" ? "tabHidden" : "tabVisible" });
+    this.io = new IntersectionObserver(
+      ([e]) => {
+        this.visible = e.isIntersecting && e.intersectionRatio >= 0.55;
+        this.update();
+      },
+      { threshold: [0, 0.55, 0.75, 1] },
+    );
+    this.io.observe(root);
+    const onVis = () => this.update();
     document.addEventListener("visibilitychange", onVis);
-    onVis();
 
     this.detach = () => {
-      for (const k of kinds) root.removeEventListener(k, onPointer, opts);
-      root.removeEventListener("wheel", onWheel, opts);
+      root.removeEventListener("pointerdown", onInput, opts);
+      root.removeEventListener("touchstart", onInput, opts);
+      root.removeEventListener("wheel", onInput, opts);
+      root.removeEventListener("pointermove", onInput, opts);
       root.removeEventListener("pointerleave", onLeave);
+      keys.removeEventListener("keydown", onInput, { capture: true });
       root.removeEventListener("focusin", onFocus);
-      keys.removeEventListener("keydown", onKey, { capture: true });
-      window.removeEventListener("scroll", onScroll);
       document.removeEventListener("visibilitychange", onVis);
-      stopView();
+      this.io?.disconnect();
     };
   }
 
   dispose() {
-    this.detach?.();
-    this.detach = null;
-    // Off screen until an observer says otherwise, should it attach again.
-    this.send({ type: "hidden" });
     this.stop();
     window.clearTimeout(this.idleTimer);
-    window.clearTimeout(this.retryTimer);
+    this.detach?.();
+    this.detach = null;
     this.root = null;
+    this.els = null;
   }
 
-  private start(run: number) {
+  /** On when motion is allowed and the visitor hasn't paused the demo. */
+  setEnabled(on: boolean) {
+    if (on === this.enabled) return;
+    this.enabled = on;
+    if (!on) {
+      window.clearTimeout(this.idleTimer);
+      this.held = false;
+    }
+    this.update();
+  }
+
+  /** Real input: stop now, give control, and come back after a quiet spell. */
+  interrupt() {
+    if (!this.enabled) return;
+    this.held = true;
+    window.clearTimeout(this.idleTimer);
+    this.idleTimer = window.setTimeout(() => {
+      this.held = false;
+      this.dirty = true;
+      this.update();
+    }, this.opts.idleMs ?? 6000);
+    this.update();
+  }
+
+  /** Start the script again now (a chapter was picked): drops any hold. */
+  restart() {
+    window.clearTimeout(this.idleTimer);
+    this.held = false;
+    this.stop();
+    this.dirty = false;
+    this.update();
+  }
+
+  private setState(s: DemoState) {
+    if (s === this.state) return;
+    this.state = s;
+    if (this.root) this.root.dataset.demoState = s;
+    this.opts.onState?.(s);
+  }
+
+  private update() {
+    const can = this.enabled && this.visible && !document.hidden && !this.held;
+    if (can && !this.running) this.start();
+    else if (!can && this.running) this.stop();
+    this.setState(!this.enabled ? "off" : this.held ? "held" : this.running ? "running" : "idle");
+  }
+
+  private start() {
     if (!this.root) return;
-    window.clearTimeout(this.retryTimer);
     const ac = new AbortController();
     this.ac = ac;
     this.running = true;
-    this.runOf = run;
     if (this.dirty) this.opts.reset();
     this.dirty = true;
     const api = this.api(ac.signal);
     const loop = async () => {
       // Let a reset render before the first move.
-      await api.wait(250);
+      await api.wait(500);
       if (this.els) {
         const r = this.root!.getBoundingClientRect();
         this.pos = { x: r.width * 0.62, y: r.height * 0.42 };
@@ -286,20 +246,19 @@ export class DemoController {
         if (!isStop(e)) console.error(e);
       })
       .finally(() => {
-        if (this.ac !== ac) return;
-        // The script broke rather than being stopped: try again in a moment if it should still play.
-        this.stop();
-        this.retryTimer = window.setTimeout(() => {
-          if (this.m.status === "playing" && !this.running) this.start(this.m.run);
-        }, 1000);
+        if (this.ac === ac) {
+          this.running = false;
+          this.ac = null;
+          this.update();
+        }
       });
   }
 
   private stop() {
-    this.running = false;
     if (!this.ac) return;
     this.ac.abort();
     this.ac = null;
+    this.running = false;
     this.anims.forEach((a) => a.cancel());
     this.anims.clear();
     this.leaveNow();

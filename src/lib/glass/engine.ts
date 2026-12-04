@@ -84,7 +84,9 @@ const DESK_VEIL = { mid: 0.28, near: 0.55 };
  * The reason is kept in sessionStorage, so a reload in the same tab goes
  * straight to CSS glass. ?glassdebug logs every step to the console;
  * ?glassretry clears the flag; ?glassfault=init|frame|first simulates a fault
- * (with ?glassdebug) to test the fallback.
+ * (with ?glassdebug) to test the fallback; ?glassdebug&glassguard=off turns the
+ * net off (for looking at the WebGL glass on a software GPU, which is too slow
+ * for it).
  */
 const GUARD = { initMs: 200, frameMs: 200, firstFrameMs: 2000 };
 const OFF_KEY = "kd-glass-off";
@@ -477,7 +479,7 @@ class Engine {
     const kind = typeof WebGL2RenderingContext !== "undefined" && gl instanceof WebGL2RenderingContext ? "webgl2" : "webgl";
     this.log(`${layer}: ${kind} context and program queued in ${initMs.toFixed(1)}ms (parallel compile: ${parallel})`);
     if (this.fault("init") || initMs > GUARD.initMs) {
-      this.release(canvas, gl);
+      this.release(canvas);
       this.fail(`init ${Math.round(this.fault("init") ? GUARD.initMs + 1 : initMs)}ms`);
       return () => {};
     }
@@ -489,10 +491,11 @@ class Engine {
     let alive = true;
     let poll = 0;
     let surface: Surface | null = null;
-    const onLost = (e: Event) => {
-      e.preventDefault();
+    // A lost context (on Windows, the driver resetting a GPU that took too
+    // long) ends WebGL for the session: drawing on would only hit the GPU again.
+    const onLost = () => {
       this.log(`${layer}: context lost`);
-      this.setMode("css");
+      this.fail("context lost");
     };
     canvas.addEventListener("webglcontextlost", onLost);
 
@@ -504,7 +507,7 @@ class Engine {
       const linkMs = performance.now() - t1;
       this.log(`${layer}: program ready ${(performance.now() - t0).toFixed(0)}ms after attach (status check ${linkMs.toFixed(1)}ms)`);
       if (linkMs > GUARD.initMs) {
-        this.release(canvas, gl);
+        this.release(canvas);
         this.fail(`init ${Math.round(linkMs)}ms (shader compile)`);
         return;
       }
@@ -614,17 +617,23 @@ class Engine {
     return this.debug && new RegExp(`[?&]glassfault=${kind}\\b`).test(window.location.search);
   }
 
-  private release(canvas: HTMLCanvasElement, gl: WebGLRenderingContext) {
+  /**
+   * Hide a canvas and send it nothing more. No loseContext(): it waits for the
+   * GPU to finish what's queued, which is exactly the stall to avoid (9s on a
+   * software GPU). The context goes with the canvas.
+   */
+  private release(canvas: HTMLCanvasElement) {
     delete canvas.dataset.drawn;
     canvas.style.visibility = "hidden";
-    try {
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
-    } catch {}
   }
 
   /** Drop WebGL for this session: every canvas is released and the CSS glass and wallpaper take over. */
   private fail(reason: string) {
     if (this.failed) return;
+    if (this.debug && /[?&]glassguard=off\b/.test(window.location.search)) {
+      this.log(`would fall back (guard off): ${reason}`);
+      return;
+    }
     this.failed = reason;
     try {
       sessionStorage.setItem(OFF_KEY, reason);
@@ -634,7 +643,7 @@ class Engine {
     window.clearTimeout(this.firstTimer);
     const surfaces = this.surfaces;
     this.surfaces = [];
-    for (const s of surfaces) this.release(s.canvas, s.gl);
+    for (const s of surfaces) this.release(s.canvas);
     this.ready = false;
     this.setMode("css");
     document.documentElement.dataset.glass = "css";
@@ -666,12 +675,14 @@ class Engine {
     this.firstFrameAt = performance.now();
     window.clearTimeout(this.firstTimer);
     this.log(`first frame on screen ${(this.firstFrameAt - this.attachedAt - this.hiddenFor).toFixed(0)}ms after attach`);
+    // Warm-up over: the next frame draws at full resolution and shows the canvas.
+    this.kick(300);
   };
 
   /**
-   * WebGL2: a fence after a frame, checked a little over 200ms later without
-   * blocking (the status is read asynchronously). Not signalled by then: the
-   * GPU took over 200ms on that frame. One fence at a time, per surface.
+   * WebGL2: a fence after a frame, polled every 50ms without blocking (the
+   * status is read asynchronously). Not signalled after 200ms: the GPU took
+   * over 200ms on that frame. One fence at a time, per surface.
    */
   private watchGpu(s: Surface) {
     if (s.fence || this.failed) return;
@@ -694,9 +705,9 @@ class Engine {
       if (document.hidden) return void window.setTimeout(check, 500);
       const ms = performance.now() - s.fenceAt;
       if (ms > GUARD.frameMs) this.fail(`GPU frame over ${Math.round(ms)}ms`);
-      else window.setTimeout(check, GUARD.frameMs - ms + 20);
+      else window.setTimeout(check, 50);
     };
-    window.setTimeout(check, GUARD.frameMs + 20);
+    window.setTimeout(check, 50);
   }
 
   /** Keep rendering at full rate for the next `ms` milliseconds. */
@@ -883,10 +894,12 @@ class Engine {
     if (ms > GUARD.frameMs) return this.fail(`frame ${Math.round(ms)}ms`);
     if (!this.drewAt && !this.failed) {
       this.drewAt = performance.now();
-      // Two frames later the first one has been through the GPU (and its fence, on WebGL2, has signalled).
+      // The first frame is through once two more frames have run and, on WebGL2,
+      // its own fences have signalled (watchGpu clears a signalled fence).
+      const fences = this.surfaces.map((s) => [s, s.fence] as const);
       const mark = () => {
         if (this.failed || this.fault("first")) return;
-        if (this.surfaces.some((s) => s.fence)) return void requestAnimationFrame(mark);
+        if (fences.some(([s, f]) => f && s.fence === f)) return void requestAnimationFrame(mark);
         this.onFirstFrame();
       };
       requestAnimationFrame(() => requestAnimationFrame(mark));
@@ -929,6 +942,12 @@ class Engine {
       // Cap the big canvas at about 2.4 megapixels.
       if (s.layer === "desktop") px = Math.min(px, Math.sqrt(2.4e6 / (cssW * cssH)));
       if (this.mode === "css" && s.layer === "desktop") px = Math.min(px, 1);
+      // Warm-up (safety net): until the first frame is through the GPU, frames
+      // draw at a quarter of the resolution (1/16 of the pixels) and stay
+      // hidden, so a GPU that can't keep up is caught on a cheap frame and the
+      // page never waits on a full one.
+      const warm = !this.firstFrameAt;
+      if (warm) px *= 0.25;
       const w = Math.max(1, Math.round(cssW * px));
       const h = Math.max(1, Math.round(cssH * px));
       if (w !== s.w || h !== s.h) {
@@ -988,12 +1007,12 @@ class Engine {
       gl.uniform4fv(loc.uRectP, params);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       this.watchGpu(s);
-      // Canvases stay hidden until their first frame, so nothing flashes; the
+      // Canvases stay hidden through the warm-up, so nothing flashes; the
       // desktop's also until the pick saved for the Scene on screen is on it,
       // so the canvas never shows the Scene's own wallpaper over the pick the
       // CSS layer (and the text's tone) already shows.
       const pickPending = s.layer === "desktop" && !!this.picks[this.sceneB] && this.wallB !== this.picks[this.sceneB];
-      if (pickPending && !canvas.dataset.drawn) continue;
+      if (warm || (pickPending && !canvas.dataset.drawn)) continue;
       if (!canvas.dataset.drawn) canvas.dataset.drawn = "1";
       if (!this.ready && s.layer === "desktop") {
         this.ready = true;

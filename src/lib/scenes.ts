@@ -56,6 +56,9 @@ export type WindowSpec = {
   behindDock?: boolean;
 };
 
+/** How much tint glass needs over a wallpaper to hold AA: "far" from trouble needs the least. */
+export type WallVeil = "far" | "mid" | "near";
+
 export type Scene = {
   id: SceneId;
   name: string;
@@ -67,6 +70,17 @@ export type Scene = {
   accentInk: string;
   /** Text colour on clear glass over this wallpaper. */
   ink: "dark" | "light";
+  /**
+   * The Scene's own wallpaper behind the dock (bottom centre strip): light or
+   * dark, and its average colour. Measured from the WebGL and CSS renders by
+   * scripts/wallpaper-tone.mjs --scenes, never at runtime. Picks the dock's ink.
+   */
+  wallTone: "light" | "dark";
+  wallColor: string;
+  /** How much tint the dock's glass needs there to hold AA ("far": the least). Same script. */
+  wallVeil: WallVeil;
+  /** The same behind the Island (top centre), for the desktop's glass. Same script. */
+  topVeil: WallVeil;
   /** Page colour around the desktop once it minimises. */
   page: string;
   pageInk: string;
@@ -98,8 +112,6 @@ export type Scene = {
   pillWidth: number;
   /** "landscape" draws a scenic wallpaper instead of the abstract one. */
   kind?: "abstract" | "landscape";
-  /** Shows Windows desktop icons top left. */
-  desktopIcons?: boolean;
 };
 
 export const SCENES: Scene[] = [
@@ -111,6 +123,10 @@ export const SCENES: Scene[] = [
     accent: "#1F7A6B",
     accentInk: "#F4F1EA",
     ink: "dark",
+    wallTone: "light",
+    wallColor: "#BBC9C0",
+    wallVeil: "mid",
+    topVeil: "far",
     page: "#ECE8DE",
     pageInk: "#1B2220",
     light: [0.18, 1],
@@ -157,6 +173,10 @@ export const SCENES: Scene[] = [
     accent: "#FF5A36",
     accentInk: "#1A0B08",
     ink: "light",
+    wallTone: "dark",
+    wallColor: "#713325",
+    wallVeil: "near",
+    topVeil: "near",
     page: "#150E0D",
     pageInk: "#F4ECE6",
     light: [-1, 0.25],
@@ -213,6 +233,10 @@ export const SCENES: Scene[] = [
     accent: "#C6F24E",
     accentInk: "#0F1A0B",
     ink: "light",
+    wallTone: "dark",
+    wallColor: "#4F673A",
+    wallVeil: "near",
+    topVeil: "near",
     page: "#0C1413",
     pageInk: "#EAF2EC",
     light: [0, 1],
@@ -267,8 +291,12 @@ export const SCENES: Scene[] = [
     key: 4,
     line: "Now playing in the Island, weather and music on the dock.",
     accent: "#D8542F",
-    accentInk: "#FBF1E8",
+    accentInk: "#1A0B08",
     ink: "dark",
+    wallTone: "light",
+    wallColor: "#D39D88",
+    wallVeil: "near",
+    topVeil: "mid",
     page: "#F0DFD2",
     pageInk: "#2A1712",
     light: [-1, 0.3],
@@ -315,6 +343,10 @@ export const SCENES: Scene[] = [
     accent: "#F2B45A",
     accentInk: "#1A1206",
     ink: "light",
+    wallTone: "dark",
+    wallColor: "#90654E",
+    wallVeil: "near",
+    topVeil: "mid",
     page: "#0B0E16",
     pageInk: "#EDE7DA",
     light: [0.1, -1],
@@ -361,6 +393,10 @@ export const SCENES: Scene[] = [
     accent: "#8B7CF6",
     accentInk: "#0E0B1F",
     ink: "light",
+    wallTone: "dark",
+    wallColor: "#273755",
+    wallVeil: "mid",
+    topVeil: "far",
     page: "#0D0F17",
     pageInk: "#E7E6F2",
     light: [-0.2, 1],
@@ -415,8 +451,12 @@ export const SCENES: Scene[] = [
     key: 7,
     line: "Figma, a colour picker and your reference board, in good light.",
     accent: "#E8558B",
-    accentInk: "#FFF4F7",
+    accentInk: "#1F0A12",
     ink: "dark",
+    wallTone: "light",
+    wallColor: "#EAD1D8",
+    wallVeil: "far",
+    topVeil: "far",
     page: "#F6EEE9",
     pageInk: "#241A1E",
     light: [0.3, 1],
@@ -485,6 +525,10 @@ export const DESKTOP: Scene = {
   accent: "#2A6FB8",
   accentInk: "#F4F1EA",
   ink: "dark",
+  wallTone: "dark",
+  wallColor: "#476176",
+  wallVeil: "near",
+  topVeil: "mid",
   page: "#E9EBEC",
   pageInk: "#1A2026",
   light: [0.2, 1],
@@ -527,7 +571,6 @@ export const DESKTOP: Scene = {
   ],
   pillWidth: 280,
   kind: "landscape",
-  desktopIcons: true,
 };
 
 /** Every scene, the desktop first. SCENES are the product Scenes (SCENE_COUNT of them). */

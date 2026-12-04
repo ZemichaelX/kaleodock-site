@@ -15,5 +15,25 @@ export function SectionHeader({ title, sub, id, className = "" }: { title: React
   );
 }
 
-/** Horizontal padding and vertical rhythm shared by every section. */
-export const SECTION = "scroll-mt-6 px-4 pb-20 pt-10 md:px-[max(24px,4vw)] md:pb-24 md:pt-12";
+/**
+ * Horizontal padding and vertical rhythm shared by every section.
+ *
+ * One container for the whole site (owner, round 9): side padding
+ * clamp(20px, 3.5vw, 80px), content at most 1600px, centred. It is the
+ * .site-wrap container from globals.css; "is-bleed" puts the same content box
+ * on a full-width element (by padding, not max-width), so a section's own
+ * background or wash still runs edge to edge. Every header and visual sits
+ * on it: one left edge and one right edge for the whole page. The widget
+ * wall is the only thing that runs edge to edge (WidgetsSection.tsx).
+ */
+export const SECTION_Y = "scroll-mt-6 pb-20 pt-10 md:pb-24 md:pt-12";
+export const SECTION = `site-wrap is-bleed ${SECTION_Y}`;
+
+/**
+ * The desks (showcase, before/after, tour) fill the container's width. From
+ * 640px up the frame is 16:10 until that would be taller than the screen
+ * allows (100svh - 170px, the same cap the desks had before); then it keeps
+ * the full width and gets a wider aspect instead. The desk inside is laid out
+ * at the frame's real size (useStageBox), so nothing is squashed.
+ */
+export const DESK_FRAME = "sm:max-h-[max(420px,calc(100svh-170px))]";

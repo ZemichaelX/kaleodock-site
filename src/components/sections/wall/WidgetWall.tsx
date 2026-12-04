@@ -130,7 +130,7 @@ export function WidgetWall() {
 
   return (
     <div className="wwall-block">
-      <div role="group" aria-label="Filter the widgets" className="wwall-chips -mx-4 mb-5 flex gap-1.5 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
+      <div role="group" aria-label="Filter the widgets" className="site-wrap wwall-chips -mt-1 mb-4 flex gap-1.5 overflow-x-auto py-1 md:flex-wrap">
         {CHIPS.map((c) => (
           <button key={c.key} type="button" aria-pressed={key === c.key} onClick={() => pick(c.key)} className="wwall-chip flex h-9 shrink-0 items-center gap-1.5 rounded-[8px] px-3 text-[13.5px] font-medium">
             {c.key}

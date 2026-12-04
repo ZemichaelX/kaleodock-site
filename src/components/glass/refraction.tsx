@@ -104,10 +104,16 @@ function useSlow() {
   );
 }
 
-/** False while the page scrolls (and briefly after), so a filter can step aside. */
-export function usePageStill(delay = 220) {
+/**
+ * False while the page scrolls (and briefly after), so a filter can step aside.
+ * Only real scrolling counts: a wheel tick that can't scroll (at the top or the
+ * bottom of the page) changes nothing. Pass active=false while the caller is
+ * off screen, so scrolling elsewhere never re-renders it.
+ */
+export function usePageStill(delay = 220, active = true) {
   const [still, setStill] = useState(true);
   useEffect(() => {
+    if (!active) return;
     let t: number | undefined;
     let moving = false;
     const onScroll = () => {
@@ -122,14 +128,13 @@ export function usePageStill(delay = 220) {
       }, delay);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("wheel", onScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("wheel", onScroll);
       window.clearTimeout(t);
+      if (moving) setStill(true);
     };
-  }, [delay]);
-  return still;
+  }, [delay, active]);
+  return active ? still : true;
 }
 
 export function useRefractionSupported() {

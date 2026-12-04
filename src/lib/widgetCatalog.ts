@@ -75,6 +75,8 @@ export type CatalogWidget = {
   lives: WidgetHome;
   /** A brand colour that makes it recognisable at a glance; everything else uses the Scene accent. */
   tint?: string;
+  /** A shorter title for the small (1 x 1) card, where the full name would not fit. Titles never truncate. */
+  short?: string;
 };
 
 export type WidgetHome = "dock" | "desktop" | "both";
@@ -139,7 +141,8 @@ export type Brand =
   | "YouTube"
   | "X"
   | "Instagram"
-  | "TikTok";
+  | "TikTok"
+  | "Spotify";
 
 /** The small print wherever brand names and logos appear. */
 export const NOT_AFFILIATED = "Not affiliated with these companies.";
@@ -158,6 +161,7 @@ const BRANDS: Record<string, Brand[]> = {
   "Vercel deploys": ["Vercel"],
   "Netlify deploys": ["Netlify"],
   "Docker containers": ["Docker"],
+  "Now playing": ["Spotify"],
   "Jira tickets": ["Jira"],
   "Linear issues": ["Linear"],
   "Slack unread": ["Slack"],
@@ -547,6 +551,54 @@ const TINT: Record<string, string> = {
   "Price alert": "#F7931A",
 };
 
+/**
+ * Titles for the small card (round 9): the header holds a 16px icon, an 8px
+ * gap and about 80px of title at the tightest wall (128px cells on phones),
+ * so every name wider than that gets a short form here. Medium and large
+ * cards, search and the panel keep the full name.
+ */
+const SHORT: Record<string, string> = {
+  "YouTube channel counter": "YouTube",
+  "Countdown to event": "Countdown",
+  "Instagram followers": "Instagram",
+  "Currency converter": "Currency",
+  "Claude Code usage": "Claude Code",
+  "Headphone battery": "Headphones",
+  "Sunrise and sunset": "Daylight",
+  "Room temperature": "Room temp",
+  "Product Hunt rank": "Product Hunt",
+  "Docker containers": "Docker",
+  "Windows updates": "Updates",
+  "Frame time graph": "Frame time",
+  "Controller battery": "Controller",
+  "GPU temperature": "GPU temp",
+  "Clipboard history": "Clipboard",
+  "Contrast checker": "Contrast",
+  "Reference image": "Reference",
+  "Download queue": "Downloads",
+  "Stream schedule": "Schedule",
+  "Crypto watchlist": "Watchlist",
+  "Quote of the day": "Quote",
+  "Word count goal": "Word goal",
+  "Cursor requests": "Cursor",
+  "Dropped frames": "Drops",
+  "TikTok followers": "TikTok",
+  "Screen recorder": "Recorder",
+  "Recently played": "Recent",
+  "Export progress": "Export",
+  "Scenes at home": "Home scenes",
+  "Trip countdown": "Trip",
+  "JSON formatter": "JSON",
+  "Break reminder": "Breaks",
+  "Word of the day": "Daily word",
+  "Hourly forecast": "Hourly",
+  "Scene switcher": "Scenes",
+  "Exchange rates": "Rates",
+  "Network speed": "Network",
+  "Quick launcher": "Launcher",
+  "Netlify deploys": "Netlify",
+};
+
 const tagList = (s?: string) => (s ? s.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean) : []);
 
 const L = true;
@@ -876,6 +928,7 @@ export const WIDGET_CATALOG: CatalogWidget[] = RAW.flatMap(([category, list]) =>
     // The six playground widgets already sit in the dock as tiles; other large ones live on the desktop.
     lives: shape === "w" && !IN_PLAYGROUND[name] ? ("desktop" as const) : ("both" as const),
     ...(TINT[name] ? { tint: TINT[name] } : {}),
+    ...(SHORT[name] ? { short: SHORT[name] } : {}),
   })),
 );
 

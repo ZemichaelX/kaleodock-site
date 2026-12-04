@@ -1,7 +1,7 @@
 "use client";
 
 import { frame as frameloop } from "framer-motion";
-import { FRAG, MAX_RECTS, VERT } from "./shader";
+import { FRAG, MAX_RECTS, VERT, WALL_FRAG } from "./shader";
 import { whenIdle } from "../idle";
 import { SCENE_BY_ID, hexToRgb, type GlassStyle, type SceneId } from "../scenes";
 
@@ -25,14 +25,35 @@ type Pane = {
   layer: GlassLayer;
   tint: number;
   shadow: number;
+  /**
+   * How much of the wallpaper veil (setDeskTint) this pane takes while the
+   * desktop's text is dark (light glass): 1 by default. The hero card has its
+   * own veil in CSS, so it takes none and stays clear glass on light wallpapers.
+   */
+  lightVeil: number;
+  /**
+   * An element whose opacity the pane takes (its inline opacity, which Framer
+   * Motion writes while it animates): the glass fades out with its content
+   * instead of staying at full strength until the content is gone.
+   */
+  fade: HTMLElement | null;
 };
 
 type Surface = {
   canvas: HTMLCanvasElement;
   layer: GlassLayer;
   gl: WebGLRenderingContext;
+  /** WebGL2 only: a fence after the last timed frame, and when it was set (see watchGpu). */
+  fence: WebGLSync | null;
+  fenceAt: number;
+  /** Pass 2: the glass over the wallpaper texture (see shader.ts). */
   prog: WebGLProgram;
   loc: Record<string, WebGLUniformLocation | null>;
+  /** Pass 1: the wallpaper, painted into `scene` through `fbo`. */
+  progW: WebGLProgram;
+  locW: Record<string, WebGLUniformLocation | null>;
+  fbo: WebGLFramebuffer | null;
+  scene: WebGLTexture | null;
   /** Blank textures, bound while a Scene's wallpaper isn't uploaded yet. */
   texA: WebGLTexture | null;
   texB: WebGLTexture | null;
@@ -61,6 +82,41 @@ const sceneUniforms = (id: SceneId) => {
   uniformCache.set(id, out);
   return out;
 };
+
+/**
+ * Extra tint for the desktop's glass panes over a busy or mid-tone wallpaper
+ * (Engine.setDeskTint). The WebGL glass refracts the wallpaper sharply, with no
+ * blur to average out highlights under the text, so it takes more than the CSS glass.
+ */
+const DESK_VEIL = { mid: 0.28, near: 0.55 };
+
+/*
+ * The safety net (fix-glass-freeze): the page must never freeze because of the
+ * glass. WebGL is dropped for the rest of the session, and the CSS glass and
+ * wallpaper take over, when
+ * - setting up the shaders blocks the main thread for over 200ms, or creating
+ *   the WebGL context takes over 2s (a first context can be slow once),
+ * - any one frame takes over 200ms: its drawing calls on the main thread, or
+ *   the GPU finishing it (a WebGL2 fence, polled without blocking),
+ * - the first frame isn't on screen 2s after the canvas is attached. The
+ *   first frame carries the one-time shader compile, so the GPU side of that
+ *   frame has the 2s rule, not the 200ms one.
+ * Only visible time counts: a tab loaded in the background (middle-click,
+ * Ctrl+click) runs no frames, so WebGL doesn't start until the tab is first
+ * shown; the timers run only while the tab is visible, pause on hide and pick
+ * up on show; a frame that spans a hidden period never counts as slow; and
+ * frames in the first second after the tab is shown again get 2s, like the
+ * first frame (the browser repaints the page and the GPU picks up again).
+ * The reason is kept in sessionStorage, so a reload in the same tab goes
+ * straight to CSS glass. ?glassdebug logs every step to the console;
+ * ?glassretry clears the flag; ?glassfault=init|context|frame|first simulates a fault
+ * (with ?glassdebug) to test the fallback; ?glassdebug&glassguard=off turns the
+ * net off (for looking at the WebGL glass on a software GPU, which is too slow
+ * for it).
+ */
+const GUARD = { initMs: 200, contextMs: 2000, frameMs: 200, firstFrameMs: 2000, showGraceMs: 1000 };
+const OFF_KEY = "kd-glass-off";
+const PARALLEL_COMPLETION = 0x91b1; // KHR_parallel_shader_compile COMPLETION_STATUS_KHR
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -104,6 +160,24 @@ class Engine {
   private texLoading: Partial<Record<SceneId, boolean>> = {};
   private io: IntersectionObserver | null = null;
   private started = false;
+  /** Why WebGL is off for this session (the safety net), or null. */
+  failed: string | null = null;
+  /** ?glassdebug: what the safety net saw, in order. */
+  diag: string[] = [];
+  /** Visible time (see visibleNow) when the first canvas was attached. */
+  private attachedAt = 0;
+  /** Hidden time so far, and when the current hidden period began (0 while visible). */
+  private hiddenTotal = 0;
+  private hiddenSince = 0;
+  /** Counts hides: a measurement that started before the latest hide never counts as slow. */
+  private hideEpoch = 0;
+  /** Visible time when the tab was last shown (0: never hidden). */
+  private shownAt = 0;
+  private visListening = false;
+  private drewAt = 0;
+  private drewEpoch = 0;
+  private firstFrameAt = 0;
+  private firstTimer = 0;
 
   subscribe(fn: Listener) {
     this.listeners.add(fn);
@@ -119,7 +193,7 @@ class Engine {
     if (this.started || typeof window === "undefined") return;
     this.started = true;
     this.t0 = performance.now();
-    document.addEventListener("visibilitychange", this.onVisibility);
+    this.listenVisibility();
     window.addEventListener("resize", this.onResize);
     window.addEventListener("scroll", this.onScroll, { passive: true });
     this.kick(1200);
@@ -131,7 +205,7 @@ class Engine {
   }
 
   setMode(mode: GlassMode) {
-    if (this.mode === mode) return;
+    if (this.mode === mode || (mode === "webgl" && this.failed)) return;
     this.mode = mode;
     document.documentElement.dataset.glass = this.effective;
     this.emit();
@@ -156,6 +230,33 @@ class Engine {
     this.kick(300);
   }
 
+  /**
+   * Round 9 (tone), from HeroCustomWall:
+   * - the ink the desktop's text uses over a picked wallpaper, or null for the
+   *   Scene's own. When it is the opposite of the Scene's ink, the glass takes a
+   *   neutral tint for that ink instead of the Scene's (a pale tint under light
+   *   text would wash it out);
+   * - how much tint the desktop's glass needs over what's behind the Island
+   *   (scripts/wallpaper-tone.mjs): added to each desktop pane's own amount.
+   */
+  private deskInk: "dark" | "light" | null = null;
+  private deskVeil = 0;
+  setDeskTint(ink: "dark" | "light" | null, veil: "far" | "mid" | "near" | null) {
+    // Light text on dark glass gets a little tint even over a calm wallpaper:
+    // thin bright detail (contour lines, stars) mustn't run through the text.
+    const extra = veil === "near" ? DESK_VEIL.near : veil === "mid" ? DESK_VEIL.mid : ink === "light" ? 0.1 : 0;
+    if (this.deskInk === ink && this.deskVeil === extra) return;
+    this.deskInk = ink;
+    this.deskVeil = extra;
+    this.kick(200);
+  }
+  private tintOf(id: SceneId) {
+    if (this.style === "solid") return "#0E1013";
+    const s = SCENE_BY_ID[id];
+    if (this.deskInk && this.deskInk !== s.ink) return this.deskInk === "light" ? "#14171C" : "#F6F2EA";
+    return s.tint;
+  }
+
   setScene(id: SceneId, instant = false) {
     if (id === this.sceneB && this.mix >= 1) return;
     // Continue from whatever is most visible right now.
@@ -167,7 +268,7 @@ class Engine {
     const pick = this.picks[id];
     this.wallB = pick && this.uploaded(pick) ? pick : id;
     if (pick && this.wallB !== pick) this.loadCustom(pick, 1);
-    this.mix = instant ? 1 : 0;
+    this.mix = instant || document.hidden ? 1 : 0;
     this.mixStart = performance.now();
     this.mixDur = this.reduced ? 200 : 520;
     this.kick(this.mixDur + 200);
@@ -252,11 +353,19 @@ class Engine {
     this.wallA = this.mix > 0.5 ? this.wallB : this.wallA;
     this.sceneA = this.mix > 0.5 ? this.sceneB : this.sceneA;
     this.wallB = wall;
-    this.mix = this.reduced ? 1 : 0;
+    // Instant before the canvas has first shown: nothing on screen to fade from.
+    this.mix = this.reduced || document.hidden || !this.ready ? 1 : 0;
     this.mixStart = performance.now();
     this.mixDur = 400;
     this.kick(this.mixDur + 200);
     window.setTimeout(() => this.prune(), this.mixDur + 400);
+    // HeroCustomWall switches the text's tone as the new wallpaper fades in (shownWall).
+    this.emit();
+  }
+
+  /** The wallpaper fading in or shown on the canvas: a Scene id, or "custom:<src>" for a pick. */
+  get shownWall() {
+    return this.wallB;
   }
 
   /** Free picked wallpapers that no Scene uses and nothing shows any more (GPU textures and bitmaps). */
@@ -291,9 +400,15 @@ class Engine {
     }
   }
 
-  /** Upload one wallpaper (a Scene's, or a custom one) to one surface, in its own idle slice. */
+  /**
+   * Upload one wallpaper (a Scene's, or a custom one) to one surface, in its own
+   * idle slice. Round 9: the pick for the Scene on screen (priority > 0) goes up
+   * in the next frame instead, so a click in the picker shows it at once (one
+   * texImage2D of an already decoded bitmap); everything else waits for idle time.
+   */
   private queueUpload(s: Surface, id: string, priority = -1) {
-    whenIdle(() => {
+    const when = priority > 0 ? (fn: () => void) => requestAnimationFrame(() => fn()) : (fn: () => void) => whenIdle(fn, priority);
+    when(() => {
       const img = this.textures[id];
       if (!img || s.tex[id] || !this.surfaces.includes(s)) return;
       const { gl } = s;
@@ -308,7 +423,7 @@ class Engine {
       s.tex[id] = tex;
       if (id === this.wallA || id === this.wallB) this.kick(200);
       if (id === this.picks[this.sceneB]) this.showPick();
-    }, priority);
+    });
   }
 
   setDesktop(el: HTMLElement | null) {
@@ -323,17 +438,75 @@ class Engine {
     }
   }
 
-  register(el: HTMLElement, layer: GlassLayer, opts: { tint?: number; shadow?: number } = {}) {
-    const pane: Pane = { el, layer, tint: opts.tint ?? 0.12, shadow: opts.shadow ?? 0.22 };
+  /**
+   * A glass pane follows a live element: its rect is read from the DOM in every
+   * rendered frame (see measure), and a size change of the element (layout, the
+   * card variant, the card collapsing) renders a fresh frame through the
+   * ResizeObserver, so the glass never stays at an old geometry. A pane whose
+   * element is hidden (display, visibility, opacity 0) or has no size draws nothing.
+   */
+  register(el: HTMLElement, layer: GlassLayer, opts: { tint?: number; shadow?: number; lightVeil?: number; fade?: HTMLElement | null } = {}) {
+    const pane: Pane = { el, layer, tint: opts.tint ?? 0.12, shadow: opts.shadow ?? 0.22, lightVeil: opts.lightVeil ?? 1, fade: opts.fade ?? null };
     this.panes.add(pane);
+    if (!this.paneRO && typeof ResizeObserver !== "undefined") this.paneRO = new ResizeObserver(() => this.kick(200));
+    this.paneRO?.observe(el);
     this.kick(300);
     return () => {
       this.panes.delete(pane);
+      this.paneRO?.unobserve(el);
+      this.kick(200);
     };
   }
 
+  private paneRO: ResizeObserver | null = null;
+  private debug = typeof window !== "undefined" && /[?&]glassdebug\b/.test(window.location.search);
+
+  /** Debugging and tests (?glassdebug): the panes drawn in the last measured frame, in CSS px. */
+  debugPanes() {
+    return [...(this.lastPanes ?? [])];
+  }
+  private lastPanes: { cls: string; x: number; y: number; w: number; h: number }[] | null = null;
+
   attach(canvas: HTMLCanvasElement, layer: GlassLayer): () => void {
-    const gl = canvas.getContext("webgl", {
+    if (!this.failed && typeof window !== "undefined") {
+      if (/[?&]glassretry\b/.test(window.location.search)) {
+        try {
+          sessionStorage.removeItem(OFF_KEY);
+        } catch {}
+      }
+      let off: string | null = null;
+      try {
+        off = sessionStorage.getItem(OFF_KEY);
+      } catch {}
+      if (off) {
+        this.failed = off;
+        this.log(`WebGL is off for this session (${off}); ?glassretry turns it back on`);
+      }
+    }
+    if (this.failed) {
+      this.setMode("css");
+      return () => {};
+    }
+    this.listenVisibility();
+    // Loaded in a background tab: nothing starts until the tab is shown (a
+    // hidden tab runs no frames, and its GPU and CPU work is deprioritized, so
+    // nothing measured there would be fair). The CSS wallpaper and glass show meanwhile.
+    if (document.hidden) {
+      this.log(`${layer}: tab is hidden, WebGL starts when it is shown`);
+      let stop: (() => void) | null = null;
+      const onShow = () => {
+        if (document.hidden) return;
+        document.removeEventListener("visibilitychange", onShow);
+        stop = this.attach(canvas, layer);
+      };
+      document.addEventListener("visibilitychange", onShow);
+      return () => {
+        document.removeEventListener("visibilitychange", onShow);
+        stop?.();
+      };
+    }
+    const t0 = performance.now();
+    const attrs: WebGLContextAttributes = {
       alpha: layer === "dock",
       antialias: false,
       depth: false,
@@ -341,16 +514,101 @@ class Engine {
       premultipliedAlpha: true,
       powerPreference: "low-power",
       preserveDrawingBuffer: false,
-    }) as WebGLRenderingContext | null;
+    };
+    // WebGL2 where there is one, for its fences (a frame's GPU time, read without blocking);
+    // the shader is GLSL ES 1.00 and runs on either.
+    const gl = (canvas.getContext("webgl2", attrs) ?? canvas.getContext("webgl", attrs)) as WebGLRenderingContext | null;
     if (!gl) {
       this.setMode("css");
       return () => {};
     }
-    const prog = this.compile(gl);
-    if (!prog) {
+    // Creating the context has its own allowance, the first frame's 2s: a laptop's
+    // first WebGL context can take a few hundred ms (the GPU process starting up),
+    // once, without anything freezing after it.
+    const contextMs = performance.now() - t0;
+    if (this.fault("context") || contextMs > GUARD.contextMs) {
+      this.release(canvas);
+      this.fail(`context creation ${Math.round(this.fault("context") ? GUARD.contextMs + 1 : contextMs)}ms`);
+      return () => {};
+    }
+    const t1 = performance.now();
+    // Compile and link without waiting: with KHR_parallel_shader_compile the
+    // driver compiles on its own thread and the program is polled once a frame,
+    // so a slow shader compiler (D3D on Windows) never blocks the page.
+    const parallel = !!gl.getExtension("KHR_parallel_shader_compile");
+    const built = this.build(gl);
+    // The shader setup (the 200ms rule): queueing the shaders and the links.
+    const initMs = performance.now() - t1;
+    const kind = typeof WebGL2RenderingContext !== "undefined" && gl instanceof WebGL2RenderingContext ? "webgl2" : "webgl";
+    this.log(`${layer}: ${kind} context in ${contextMs.toFixed(1)}ms, shaders queued in ${initMs.toFixed(1)}ms (parallel compile: ${parallel})`);
+    if (this.fault("init") || initMs > GUARD.initMs) {
+      this.release(canvas);
+      this.fail(`init ${Math.round(this.fault("init") ? GUARD.initMs + 1 : initMs)}ms`);
+      return () => {};
+    }
+    if (!built) {
       this.setMode("css");
       return () => {};
     }
+
+    let alive = true;
+    let poll = 0;
+    let surface: Surface | null = null;
+    // A lost context (on Windows, the driver resetting a GPU that took too
+    // long) ends WebGL for the session: drawing on would only hit the GPU again.
+    const onLost = () => {
+      this.log(`${layer}: context lost`);
+      this.fail("context lost");
+    };
+    canvas.addEventListener("webglcontextlost", onLost);
+
+    const finish = () => {
+      poll = 0;
+      if (!alive || this.failed) return;
+      const t1 = performance.now();
+      const progs = this.link(gl, built);
+      const linkMs = performance.now() - t1;
+      this.log(`${layer}: program ready ${(performance.now() - t0).toFixed(0)}ms after attach (status check ${linkMs.toFixed(1)}ms)`);
+      if (linkMs > GUARD.initMs) {
+        this.release(canvas);
+        this.fail(`init ${Math.round(linkMs)}ms (shader compile)`);
+        return;
+      }
+      if (!progs) {
+        this.setMode("css");
+        return;
+      }
+      surface = this.setup(canvas, layer, gl, progs);
+      this.surfaces.push(surface);
+      // Wallpapers decoded before this canvas existed: upload them to it too, in idle time.
+      (Object.keys(this.textures) as SceneId[]).forEach((id) => this.queueUpload(surface!, id));
+      // Wallpapers picked while there was no canvas (a remount, a layout switch): load them now.
+      for (const [scene, key] of Object.entries(this.picks)) if (key) this.loadCustom(key, scene === this.sceneB ? 1 : -1);
+      this.kick(400);
+    };
+    const check = () => {
+      poll = 0;
+      if (!alive || this.failed) return;
+      if (gl.isContextLost()) return;
+      if (gl.getProgramParameter(built.wallpaper.prog, PARALLEL_COMPLETION) && gl.getProgramParameter(built.glass.prog, PARALLEL_COMPLETION)) finish();
+      else poll = requestAnimationFrame(check);
+    };
+    if (parallel) poll = requestAnimationFrame(check);
+    else finish();
+
+    this.watchFirstFrame();
+    return () => {
+      alive = false;
+      if (poll) cancelAnimationFrame(poll);
+      canvas.removeEventListener("webglcontextlost", onLost);
+      if (surface) this.surfaces = this.surfaces.filter((s) => s !== surface);
+      // No forced loseContext(): a remount (Strict Mode, layout switch) may reuse this canvas.
+      // The context is freed with the canvas.
+    };
+  }
+
+  /** Uniform locations and blank textures for a linked program. */
+  private setup(canvas: HTMLCanvasElement, layer: GlassLayer, gl: WebGLRenderingContext, progs: { wallpaper: WebGLProgram; glass: WebGLProgram }): Surface {
     const names = [
       "uCanvasPx",
       "uOrigin",
@@ -375,19 +633,44 @@ class Engine {
       "uCount",
       "uRect",
       "uRectP",
+      "uRectA",
       "uTint",
       "uAccent",
       "uLight",
       "uStyle",
+      "uScene",
     ];
+    // Each pass has its own uniforms; a name the program doesn't use gets null (a no-op when set).
     const loc: Surface["loc"] = {};
-    names.forEach((n) => (loc[n] = gl.getUniformLocation(prog, n)));
+    const locW: Surface["loc"] = {};
+    names.forEach((n) => {
+      loc[n] = gl.getUniformLocation(progs.glass, n);
+      locW[n] = gl.getUniformLocation(progs.wallpaper, n);
+    });
+    // Pass 1's target: a texture the canvas's size (sized on the first frame), through a framebuffer.
+    const scene = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, scene);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, scene, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     const surface: Surface = {
       canvas,
       layer,
       gl,
-      prog,
+      fence: null,
+      fenceAt: 0,
+      prog: progs.glass,
       loc,
+      progW: progs.wallpaper,
+      locW,
+      fbo,
+      scene,
       texA: gl.createTexture(),
       texB: gl.createTexture(),
       tex: {},
@@ -403,23 +686,139 @@ class Engine {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     });
-    const onLost = (e: Event) => {
-      e.preventDefault();
-      this.setMode("css");
+    return surface;
+  }
+
+  /* ---------- The safety net ---------- */
+
+  private log(msg: string) {
+    if (!this.debug) return;
+    const line = `${(performance.now() / 1000).toFixed(2)}s ${msg}`;
+    this.diag.push(line);
+    console.info(`[glass] ${line}`);
+  }
+
+  /** ?glassdebug&glassfault=init|context|frame|first: simulate one fault, to test the fallback. */
+  private fault(kind: "init" | "context" | "frame" | "first") {
+    return this.debug && new RegExp(`[?&]glassfault=${kind}\\b`).test(window.location.search);
+  }
+
+  /**
+   * Hide a canvas and send it nothing more. No loseContext(): it waits for the
+   * GPU to finish what's queued, which is exactly the stall to avoid (9s on a
+   * software GPU). The context goes with the canvas.
+   */
+  private release(canvas: HTMLCanvasElement) {
+    delete canvas.dataset.drawn;
+    canvas.style.visibility = "hidden";
+  }
+
+  /** Drop WebGL for this session: every canvas is released and the CSS glass and wallpaper take over. */
+  private fail(reason: string) {
+    if (this.failed) return;
+    if (this.debug && /[?&]glassguard=off\b/.test(window.location.search)) {
+      this.log(`would fall back (guard off): ${reason}`);
+      return;
+    }
+    this.failed = reason;
+    try {
+      sessionStorage.setItem(OFF_KEY, reason);
+    } catch {}
+    if (this.debug) console.warn(`[glass] falling back to CSS glass for this session: ${reason}`);
+    this.diag.push(`${(performance.now() / 1000).toFixed(2)}s fallback: ${reason}`);
+    window.clearTimeout(this.firstTimer);
+    const surfaces = this.surfaces;
+    this.surfaces = [];
+    for (const s of surfaces) this.release(s.canvas);
+    this.ready = false;
+    this.setMode("css");
+    document.documentElement.dataset.glass = "css";
+    this.emit();
+  }
+
+  /** Milliseconds of visible time: performance.now() less every period the tab was hidden. */
+  private visibleNow() {
+    const now = performance.now();
+    return now - this.hiddenTotal - (this.hiddenSince ? now - this.hiddenSince : 0);
+  }
+
+  /** The engine's own visibility listener (attach may run before start()). */
+  private listenVisibility() {
+    if (this.visListening) return;
+    this.visListening = true;
+    if (document.hidden) this.hiddenSince = performance.now();
+    document.addEventListener("visibilitychange", this.onVisibility);
+  }
+
+  /** The first frame must be on screen within 2s of the first attach (visible time only). */
+  private watchFirstFrame() {
+    if (this.attachedAt) return;
+    this.attachedAt = this.visibleNow();
+    this.armFirstFrame();
+  }
+  /** Armed only while the tab is visible, with what is left of the 2s; cleared on hide. */
+  private armFirstFrame() {
+    window.clearTimeout(this.firstTimer);
+    if (this.firstFrameAt || this.failed || !this.attachedAt || document.hidden) return;
+    const epoch = this.hideEpoch;
+    const spent = this.visibleNow() - this.attachedAt;
+    this.firstTimer = window.setTimeout(() => {
+      if (this.firstFrameAt || this.failed) return;
+      // Hidden since it was armed (even briefly, or with the event not seen yet): wait for the next arm.
+      if (document.hidden || this.hideEpoch !== epoch) return this.armFirstFrame();
+      const waited = this.visibleNow() - this.attachedAt;
+      if (waited < GUARD.firstFrameMs) return this.armFirstFrame();
+      this.fail(`no first frame after ${Math.round(waited)}ms`);
+    }, Math.max(0, GUARD.firstFrameMs - spent));
+  }
+  /** A frame after the first drawn one: the first frame got through the GPU and onto the screen. */
+  private onFirstFrame = () => {
+    if (this.firstFrameAt || this.failed) return;
+    this.firstFrameAt = performance.now();
+    window.clearTimeout(this.firstTimer);
+    this.log(`first frame on screen ${(this.visibleNow() - this.attachedAt).toFixed(0)}ms (visible time) after attach`);
+    // Warm-up over: the next frame draws at full resolution and shows the canvas.
+    this.kick(300);
+  };
+
+  /**
+   * WebGL2: a fence after a frame, polled every 50ms without blocking (the
+   * status is read asynchronously). Not signalled after 200ms: the GPU took
+   * over 200ms on that frame. One fence at a time, per surface.
+   */
+  private watchGpu(s: Surface) {
+    if (s.fence || this.failed) return;
+    const gl = s.gl as unknown as WebGL2RenderingContext;
+    if (typeof gl.fenceSync !== "function") return;
+    const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    if (!fence) return;
+    gl.flush();
+    s.fence = fence;
+    s.fenceAt = this.visibleNow();
+    const epoch = this.hideEpoch;
+    const drop = () => {
+      gl.deleteSync(fence);
+      s.fence = null;
     };
-    canvas.addEventListener("webglcontextlost", onLost);
-    this.surfaces.push(surface);
-    // Wallpapers decoded before this canvas existed: upload them to it too, in idle time.
-    (Object.keys(this.textures) as SceneId[]).forEach((id) => this.queueUpload(surface, id));
-    // Wallpapers picked while there was no canvas (a remount, a layout switch): load them now.
-    for (const [scene, key] of Object.entries(this.picks)) if (key) this.loadCustom(key, scene === this.sceneB ? 1 : -1);
-    this.kick(400);
-    return () => {
-      canvas.removeEventListener("webglcontextlost", onLost);
-      this.surfaces = this.surfaces.filter((s) => s !== surface);
-      // No forced loseContext(): a remount (Strict Mode, layout switch) may reuse this canvas.
-      // The context is freed with the canvas.
+    const check = () => {
+      if (this.failed || !this.surfaces.includes(s) || s.fence !== fence) return;
+      if (gl.isContextLost()) return;
+      if (gl.getSyncParameter(fence, gl.SYNC_STATUS) === gl.SIGNALED) return drop();
+      // A frame that spans a hidden period never counts as slow: a hidden tab's
+      // GPU work can wait until it is shown. Forget this fence; later frames get their own.
+      if (document.hidden || this.hideEpoch !== epoch) return drop();
+      const ms = this.visibleNow() - s.fenceAt;
+      // The first frame carries the one-time shader compile: the 2s first-frame
+      // rule (armFirstFrame) covers it. Frames in the first second after the
+      // tab is shown again get 2s too (the browser repaints the whole page and
+      // the GPU picks up again). Every other frame gets 200ms.
+      const fresh = this.shownAt > 0 && s.fenceAt - this.shownAt < GUARD.showGraceMs;
+      const limit = fresh ? GUARD.firstFrameMs : GUARD.frameMs;
+      if (ms > limit && this.firstFrameAt) this.fail(`GPU frame over ${Math.round(ms)}ms`);
+      // Still on (the guard is off for testing): keep polling until it signals.
+      if (!this.failed) window.setTimeout(check, 50);
     };
+    window.setTimeout(check, 50);
   }
 
   /** Keep rendering at full rate for the next `ms` milliseconds. */
@@ -429,7 +828,28 @@ class Engine {
     if (!this.raf) this.raf = requestAnimationFrame(this.frame);
   };
 
+  // A crossfade running when the tab is hidden or shown again finishes at once:
+  // frames don't run in a hidden tab, and two wallpapers must never stay blended.
   private onVisibility = () => {
+    if (this.mix < 1) {
+      this.mix = 1;
+      this.emit();
+    }
+    // The safety net's clocks only run while the tab is shown.
+    if (document.hidden) {
+      if (!this.hiddenSince) this.hiddenSince = performance.now();
+      this.hideEpoch++;
+      window.clearTimeout(this.firstTimer);
+    } else {
+      if (this.hiddenSince) this.hiddenTotal += performance.now() - this.hiddenSince;
+      this.hiddenSince = 0;
+      this.shownAt = this.visibleNow();
+      // The frame gap across the hidden period isn't a slow frame.
+      this.lastFrame = 0;
+      // A first frame drawn before the hide but not confirmed: draw it again now.
+      if (!this.firstFrameAt && this.drewAt && this.drewEpoch !== this.hideEpoch) this.drewAt = 0;
+      this.armFirstFrame();
+    }
     if (!document.hidden) this.kick(200);
   };
   private onResize = () => this.kick(400);
@@ -444,35 +864,42 @@ class Engine {
     this.scrollingUntil = performance.now() + 180;
   };
 
-  private compile(gl: WebGLRenderingContext) {
-    const sh = (type: number, src: string) => {
-      const s = gl.createShader(type)!;
-      gl.shaderSource(s, src);
-      gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-        console.warn("[glass] shader error", gl.getShaderInfoLog(s));
+  /** Queue the shaders and the links (two programs, see shader.ts); no status is read here, so nothing waits for the driver. */
+  private build(gl: WebGLRenderingContext) {
+    const one = (frag: string) => {
+      const vs = gl.createShader(gl.VERTEX_SHADER);
+      const fs = gl.createShader(gl.FRAGMENT_SHADER);
+      const prog = gl.createProgram();
+      if (!vs || !fs || !prog) return null;
+      gl.shaderSource(vs, VERT);
+      gl.compileShader(vs);
+      gl.shaderSource(fs, frag);
+      gl.compileShader(fs);
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.bindAttribLocation(prog, 0, "aPos");
+      gl.linkProgram(prog);
+      return { vs, fs, prog };
+    };
+    const wallpaper = one(WALL_FRAG);
+    const glass = one(FRAG);
+    return wallpaper && glass ? { wallpaper, glass } : null;
+  }
+
+  /** Once compiled: check both links (and the shaders, on failure) and set up the one triangle. */
+  private link(gl: WebGLRenderingContext, built: NonNullable<ReturnType<Engine["build"]>>) {
+    for (const b of [built.wallpaper, built.glass]) {
+      if (!gl.getProgramParameter(b.prog, gl.LINK_STATUS)) {
+        console.warn("[glass] shader error", gl.getShaderInfoLog(b.vs), gl.getShaderInfoLog(b.fs), gl.getProgramInfoLog(b.prog));
         return null;
       }
-      return s;
-    };
-    const vs = sh(gl.VERTEX_SHADER, VERT);
-    const fs = sh(gl.FRAGMENT_SHADER, FRAG);
-    if (!vs || !fs) return null;
-    const prog = gl.createProgram()!;
-    gl.attachShader(prog, vs);
-    gl.attachShader(prog, fs);
-    gl.bindAttribLocation(prog, 0, "aPos");
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-      console.warn("[glass] link error", gl.getProgramInfoLog(prog));
-      return null;
     }
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    return prog;
+    return { wallpaper: built.wallpaper.prog, glass: built.glass.prog };
   }
 
   /** Bind the two Scenes' textures. Binding is cheap; uploads happen once, in idle time. */
@@ -534,7 +961,7 @@ class Engine {
   private measured: {
     desk: { x: number; y: number; w: number; h: number; scale: number; radius: number };
     surf: Map<Surface, { cssW: number; cssH: number; cr: DOMRect }>;
-    panes: Map<Pane, { r: DOMRect; visual: number; radius: number }>;
+    panes: Map<Pane, { r: DOMRect; visual: number; radius: number; alpha: number }>;
   } | null = null;
 
   private schedule() {
@@ -558,24 +985,58 @@ class Engine {
       if (s.layer === "desktop" && !this.deskVisible && s.w) continue;
       surf.set(s, { cssW: s.canvas.offsetWidth, cssH: s.canvas.offsetHeight, cr: s.canvas.getBoundingClientRect() });
     }
-    const panes = new Map<Pane, { r: DOMRect; visual: number; radius: number }>();
+    const panes = new Map<Pane, { r: DOMRect; visual: number; radius: number; alpha: number }>();
     if (this.mode === "webgl") {
       for (const p of this.panes) {
+        if (!p.el.isConnected) continue;
         const r = p.el.getBoundingClientRect();
         if (r.width < 2 || r.height < 2) continue;
+        if (p.el.checkVisibility && !p.el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
         const visual = p.el.offsetWidth ? r.width / p.el.offsetWidth : 1;
         const radius = (parseFloat(p.el.style.borderRadius || getComputedStyle(p.el).borderTopLeftRadius) || 0) * visual;
-        panes.set(p, { r, visual, radius });
+        const op = p.fade ? parseFloat(p.fade.style.opacity) : 1;
+        const alpha = Number.isFinite(op) ? Math.min(1, Math.max(0, op)) : 1;
+        if (alpha < 0.005) continue;
+        panes.set(p, { r, visual, radius, alpha });
       }
     }
     this.measured = { desk: d, surf, panes };
+    if (this.debug) this.lastPanes = [...panes].map(([p, { r }]) => ({ cls: String(p.el.className).slice(0, 40), x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }));
   };
 
   private draw = () => {
     this.pending = false;
     const m = this.measured;
     this.measured = null;
-    if (!m || !this.surfaces.length) return;
+    if (!m || !this.surfaces.length || this.failed) return;
+    const t0 = performance.now();
+    this.paint(m);
+    // Safety net: a frame whose drawing calls block the main thread for over
+    // 200ms (a full command buffer waits on a stuck GPU) turns WebGL off.
+    if (this.fault("frame") && !this.drewAt) {
+      const until = performance.now() + GUARD.frameMs + 20;
+      while (performance.now() < until);
+    }
+    const ms = performance.now() - t0;
+    if (ms > GUARD.frameMs) return this.fail(`frame ${Math.round(ms)}ms`);
+    if (!this.drewAt && !this.failed) {
+      this.drewAt = performance.now();
+      this.drewEpoch = this.hideEpoch;
+      // The first frame is through once two more frames have run and, on WebGL2,
+      // its own fences have signalled (watchGpu clears a signalled fence).
+      const fences = this.surfaces.map((s) => [s, s.fence] as const);
+      const mark = () => {
+        if (this.failed || this.fault("first")) return;
+        // Hidden before it was confirmed: the next frame after showing is the first frame again.
+        if (this.hideEpoch !== this.drewEpoch) return;
+        if (fences.some(([s, f]) => f && s.fence === f)) return void requestAnimationFrame(mark);
+        this.onFirstFrame();
+      };
+      requestAnimationFrame(() => requestAnimationFrame(mark));
+    }
+  };
+
+  private paint(m: NonNullable<Engine["measured"]>) {
     const deskRect = m.desk;
     const deskScale = m.desk.scale;
     const deskRadius = m.desk.radius;
@@ -585,8 +1046,8 @@ class Engine {
     const b = SCENE_BY_ID[this.sceneB];
     const ua = sceneUniforms(this.sceneA);
     const ub = sceneUniforms(this.sceneB);
-    const tintA = hexToRgb(this.style === "solid" ? "#0E1013" : a.tint);
-    const tintB = hexToRgb(this.style === "solid" ? "#0E1013" : b.tint);
+    const tintA = hexToRgb(this.tintOf(a.id));
+    const tintB = hexToRgb(this.tintOf(b.id));
     const tint = tintA.map((v, i) => lerp(v, tintB[i], mix));
     const accA = hexToRgb(a.accent);
     const accB = hexToRgb(b.accent);
@@ -598,6 +1059,8 @@ class Engine {
     ly /= ll;
     const styleN = { clear: 0, prism: 1, frost: 2, solid: 3 }[this.style];
     const glassOn = this.mode === "webgl";
+    // The desktop's text ink: the picked wallpaper's, or the Scene's (light glass under dark text).
+    const darkInk = (this.deskInk ?? b.ink) === "dark";
 
     for (const s of this.surfaces) {
       // The desktop canvas is off screen: skip it (its last frame stays put).
@@ -611,6 +1074,12 @@ class Engine {
       // Cap the big canvas at about 2.4 megapixels.
       if (s.layer === "desktop") px = Math.min(px, Math.sqrt(2.4e6 / (cssW * cssH)));
       if (this.mode === "css" && s.layer === "desktop") px = Math.min(px, 1);
+      // Warm-up (safety net): until the first frame is through the GPU, frames
+      // draw at a quarter of the resolution (1/16 of the pixels) and stay
+      // hidden, so a GPU that can't keep up is caught on a cheap frame and the
+      // page never waits on a full one.
+      const warm = !this.firstFrameAt;
+      if (warm) px *= 0.25;
       const w = Math.max(1, Math.round(cssW * px));
       const h = Math.max(1, Math.round(cssH * px));
       if (w !== s.w || h !== s.h) {
@@ -619,32 +1088,54 @@ class Engine {
         s.w = w;
         s.h = h;
         s.px = px;
+        // Pass 1's texture follows the canvas size.
+        gl.activeTexture(gl.TEXTURE2);
+        gl.bindTexture(gl.TEXTURE_2D, s.scene);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
       }
       const canvasScale = cssW ? cr.width / cssW : 1;
 
       gl.viewport(0, 0, w, h);
-      gl.useProgram(s.prog);
+      const common = (L: Surface["loc"]) => {
+        gl.uniform2f(L.uCanvasPx, w, h);
+        gl.uniform2f(L.uOrigin, cr.left, cr.top);
+        gl.uniform1f(L.uPx, px);
+        gl.uniform1f(L.uCanvasScale, canvasScale);
+        gl.uniform4f(L.uDesk, deskRect.x, deskRect.y, deskRect.w, deskRect.h);
+        gl.uniform1f(L.uDeskScale, deskScale);
+        gl.uniform1f(L.uDeskRadius, deskRadius);
+        gl.uniform1f(L.uMaskOutside, s.layer === "dock" ? 1 : 0);
+      };
+
+      // Pass 1: the wallpaper (the two Scenes, crossfading) into the scene texture.
+      gl.bindFramebuffer(gl.FRAMEBUFFER, s.fbo);
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, null);
+      gl.useProgram(s.progW);
       this.bindTextures(s);
-      gl.uniform2f(loc.uCanvasPx, w, h);
-      gl.uniform2f(loc.uOrigin, cr.left, cr.top);
-      gl.uniform1f(loc.uPx, px);
-      gl.uniform1f(loc.uCanvasScale, canvasScale);
-      gl.uniform4f(loc.uDesk, deskRect.x, deskRect.y, deskRect.w, deskRect.h);
-      gl.uniform1f(loc.uDeskScale, deskScale);
-      gl.uniform1f(loc.uDeskRadius, deskRadius);
-      gl.uniform1f(loc.uMaskOutside, s.layer === "dock" ? 1 : 0);
-      gl.uniform1f(loc.uTime, this.timeAcc);
-      gl.uniform1f(loc.uMix, mix);
-      gl.uniform3fv(loc.uColA, ua.col);
-      gl.uniform3fv(loc.uColB, ub.col);
-      gl.uniform4fv(loc.uLayA, ua.lay);
-      gl.uniform4fv(loc.uLayB, ub.lay);
-      gl.uniform1i(loc.uTexA, 0);
-      gl.uniform1i(loc.uTexB, 1);
-      gl.uniform2f(loc.uTexInfoA, s.tex[this.wallA] ? 1 : 0, this.texAspect[this.wallA] ?? 1.78);
-      gl.uniform2f(loc.uTexInfoB, s.tex[this.wallB] ? 1 : 0, this.texAspect[this.wallB] ?? 1.78);
-      gl.uniform1f(loc.uKindA, a.kind === "landscape" ? 1 : 0);
-      gl.uniform1f(loc.uKindB, b.kind === "landscape" ? 1 : 0);
+      const lw = s.locW;
+      common(lw);
+      gl.uniform1f(lw.uTime, this.timeAcc);
+      gl.uniform1f(lw.uMix, mix);
+      gl.uniform3fv(lw.uColA, ua.col);
+      gl.uniform3fv(lw.uColB, ub.col);
+      gl.uniform4fv(lw.uLayA, ua.lay);
+      gl.uniform4fv(lw.uLayB, ub.lay);
+      gl.uniform1i(lw.uTexA, 0);
+      gl.uniform1i(lw.uTexB, 1);
+      gl.uniform2f(lw.uTexInfoA, s.tex[this.wallA] ? 1 : 0, this.texAspect[this.wallA] ?? 1.78);
+      gl.uniform2f(lw.uTexInfoB, s.tex[this.wallB] ? 1 : 0, this.texAspect[this.wallB] ?? 1.78);
+      gl.uniform1f(lw.uKindA, a.kind === "landscape" ? 1 : 0);
+      gl.uniform1f(lw.uKindB, b.kind === "landscape" ? 1 : 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      // Pass 2: the wallpaper texture on the canvas, and the glass panes over it.
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.useProgram(s.prog);
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, s.scene);
+      common(loc);
+      gl.uniform1i(loc.uScene, 2);
       gl.uniform3f(loc.uTint, tint[0], tint[1], tint[2]);
       gl.uniform3f(loc.uAccent, accent[0], accent[1], accent[2]);
       gl.uniform2f(loc.uLight, lx, ly);
@@ -652,24 +1143,34 @@ class Engine {
 
       const rects = new Float32Array(MAX_RECTS * 4);
       const params = new Float32Array(MAX_RECTS * 4);
+      const alphas = new Float32Array(MAX_RECTS);
       let n = 0;
       if (glassOn) {
         for (const p of this.panes) {
           if (p.layer !== s.layer || n >= MAX_RECTS) continue;
           const pm = m.panes.get(p);
           if (!pm) continue;
-          const { r, visual, radius } = pm;
+          const { r, visual, radius, alpha } = pm;
           if (r.bottom < cr.top - 40 || r.top > cr.bottom + 40) continue;
           rects.set([r.left + r.width / 2, r.top + r.height / 2, r.width / 2, r.height / 2], n * 4);
-          params.set([radius, visual, p.tint, p.shadow], n * 4);
+          const veil = darkInk ? this.deskVeil * p.lightVeil : this.deskVeil;
+          params.set([radius, visual, p.layer === "desktop" ? Math.min(0.9, p.tint + veil) : p.tint, p.shadow], n * 4);
+          alphas[n] = alpha;
           n++;
         }
       }
       gl.uniform1i(loc.uCount, n);
       gl.uniform4fv(loc.uRect, rects);
       gl.uniform4fv(loc.uRectP, params);
+      gl.uniform1fv(loc.uRectA, alphas);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      // Canvases stay hidden until their first frame, so nothing flashes.
+      this.watchGpu(s);
+      // Canvases stay hidden through the warm-up, so nothing flashes; the
+      // desktop's also until the pick saved for the Scene on screen is on it,
+      // so the canvas never shows the Scene's own wallpaper over the pick the
+      // CSS layer (and the text's tone) already shows.
+      const pickPending = s.layer === "desktop" && !!this.picks[this.sceneB] && this.wallB !== this.picks[this.sceneB];
+      if (warm || (pickPending && !canvas.dataset.drawn)) continue;
       if (!canvas.dataset.drawn) canvas.dataset.drawn = "1";
       if (!this.ready && s.layer === "desktop") {
         this.ready = true;
@@ -677,7 +1178,8 @@ class Engine {
         this.emit();
       }
     }
-  };
+  }
 }
 
 export const engine = new Engine();
+if (typeof window !== "undefined" && /[?&]glassdebug\b/.test(window.location.search)) (window as unknown as { __kdGlass: Engine }).__kdGlass = engine;

@@ -1,13 +1,16 @@
 "use client";
 
-import { Airplane20Regular, Battery820Regular, BatterySaver20Regular, WeatherMoon20Filled, Wifi120Regular, WifiOff20Regular } from "@fluentui/react-icons";
+import { Airplane20Regular, Battery820Regular, WeatherMoon20Filled, WifiOff20Regular } from "@fluentui/react-icons";
 import { AnimatePresence, motion, useInView } from "framer-motion";
-import { useEffect, useId, useReducer, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
-import { Panel, volumeGlyph } from "@/components/sections/control/Panel";
-import { INITIAL, dimness, reduce, summary, warmth } from "@/components/sections/control/model";
+import { Panel, volumeGlyph, volumePreset } from "@/components/sections/control/Panel";
+import { BatterySaverGlyph, IconSwap, PRESETS, WifiGlyph, type Preset } from "@/components/motion";
+import { dimness, summary, warmth } from "@/components/sections/control/model";
+import { dispatchCC, useCCState } from "@/components/sections/control/store";
 import { AppIcon, StartGlyph } from "@/components/icons";
 import { wallpaperCss } from "@/lib/scenes";
+import { sectionScene } from "@/lib/sectionWalls";
 import { useScene } from "@/lib/state";
 
 const SPRING = { type: "spring" as const, stiffness: 380, damping: 32, mass: 0.9 };
@@ -21,17 +24,24 @@ const NOTES = [
   { title: "At a glance", body: "The dock shows what is on: a moon for Do not disturb, a leaf for Battery saver." },
 ];
 
-/** A glyph that appears in, or leaves, the status cluster. */
-function Indicator({ k, dep, reduced, children }: { k: string; dep: string; reduced: boolean; children: ReactNode }) {
+const POP: Preset = { from: { opacity: 0, scale: 0.6 }, to: { opacity: 0, scale: 0.6 } };
+const AT_REST = { opacity: 1, scale: 1, x: 0, rotate: 0 };
+
+/**
+ * A glyph that appears in, or leaves, the status cluster, by preset: the
+ * plane glides in from the left and out to the right, the moon rotates in.
+ * Its slot FLIPs (position only) while the others make room.
+ */
+function Indicator({ k, dep, reduced, preset = POP, children }: { k: string; dep: string; reduced: boolean; preset?: Preset; children: ReactNode }) {
   return (
     <motion.span
       key={k}
       layout="position"
       layoutDependency={dep}
       className="grid h-[18px] w-[18px] place-items-center"
-      initial={{ opacity: 0, scale: 0.6 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.6 }}
+      initial={preset.from}
+      animate={AT_REST}
+      exit={reduced ? { opacity: 0, transition: SNAP } : preset.to}
       transition={reduced ? SNAP : SPRING}
     >
       {children}
@@ -39,30 +49,15 @@ function Indicator({ k, dep, reduced, children }: { k: string; dep: string; redu
   );
 }
 
-/** A fixed slot whose glyph crossfades when it changes, so the cluster keeps its width. */
-function Swap({ k, reduced, children }: { k: string; reduced: boolean; children: ReactNode }) {
-  return (
-    <span className="relative block h-[18px] w-[18px]">
-      <AnimatePresence initial={false}>
-        <motion.span
-          key={k}
-          className="absolute inset-0 grid place-items-center"
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          exit={{ opacity: 0, scale: 0.8 }}
-          transition={reduced ? SNAP : { duration: 0.18 }}
-        >
-          {children}
-        </motion.span>
-      </AnimatePresence>
-    </span>
-  );
-}
-
 export function ControlCenter() {
   const { scene, style, reduced } = useScene();
-  const [s, dispatch] = useReducer(reduce, INITIAL);
+  // One state with the dock's quick-settings panel (control/store.ts).
+  const s = useCCState();
+  const dispatch = dispatchCC;
   const [open, setOpen] = useState(false);
+  // The panel is in the server HTML with the hidden attribute until it first opens.
+  const [opened, setOpened] = useState(false);
+  if (open && !opened) setOpened(true);
   const panelId = useId();
 
   const screenRef = useRef<HTMLDivElement>(null);
@@ -143,7 +138,7 @@ export function ControlCenter() {
             ref={screenRef}
             data-has-dock
             className="cc-screen relative h-[520px] w-full overflow-hidden rounded-[16px] sm:h-[540px] lg:h-[560px] min-[100rem]:h-[600px]"
-            style={{ background: wallpaperCss(scene) }}
+            style={{ background: wallpaperCss(sectionScene(scene, "control")) }}
             onPointerDown={onScreenDown}
           >
             <div className="absolute inset-x-0 bottom-3 flex justify-center px-3 sm:bottom-[22px]">
@@ -186,27 +181,29 @@ export function ControlCenter() {
                     <span className="relative flex items-center gap-2 px-2.5" aria-hidden>
                       <AnimatePresence initial={false} mode="popLayout">
                         {s.airplane && (
-                          <Indicator key="air" k="air" dep={dep} reduced={reduced}>
+                          <Indicator key="air" k="air" dep={dep} reduced={reduced} preset={PRESETS.glide}>
                             <Airplane20Regular style={GLYPH} />
                           </Indicator>
                         )}
                         <Indicator key="wifi" k="wifi" dep={dep} reduced={reduced}>
-                          <Swap k={wifiOn ? "on" : "off"} reduced={reduced}>
-                            {wifiOn ? <Wifi120Regular style={GLYPH} /> : <WifiOff20Regular style={GLYPH} />}
-                          </Swap>
+                          {/* Wi-Fi coming back fills its bars one by one. */}
+                          <IconSwap k={wifiOn ? "on" : "off"} size={18}>
+                            {wifiOn ? <WifiGlyph on variant="regular" size={18} appear /> : <WifiOff20Regular style={GLYPH} />}
+                          </IconSwap>
                         </Indicator>
                         <Indicator key="vol" k="vol" dep={dep} reduced={reduced}>
-                          <Swap k={vol.key} reduced={reduced}>
+                          <IconSwap k={vol.key} preset={volumePreset(vol.key)} size={18}>
                             <vol.Icon style={GLYPH} />
-                          </Swap>
+                          </IconSwap>
                         </Indicator>
                         <Indicator key="bat" k="bat" dep={dep} reduced={reduced}>
-                          <Swap k={s.saver ? "saver" : "bat"} reduced={reduced}>
-                            {s.saver ? <BatterySaver20Regular style={GLYPH} /> : <Battery820Regular style={GLYPH} />}
-                          </Swap>
+                          {/* Battery saver grows its leaf. */}
+                          <IconSwap k={s.saver ? "saver" : "bat"} size={18}>
+                            {s.saver ? <BatterySaverGlyph on variant="regular" size={18} appear /> : <Battery820Regular style={GLYPH} />}
+                          </IconSwap>
                         </Indicator>
                         {s.dnd && (
-                          <Indicator key="dnd" k="dnd" dep={dep} reduced={reduced}>
+                          <Indicator key="dnd" k="dnd" dep={dep} reduced={reduced} preset={PRESETS.rotate}>
                             <WeatherMoon20Filled style={GLYPH} />
                           </Indicator>
                         )}
@@ -220,11 +217,14 @@ export function ControlCenter() {
                   rendered with the section and only shown or hidden, so opening
                   it (by hand or the first time it scrolls in) mounts nothing:
                   CSS moves opacity and transform, and visibility hides it.
+                  Until its first open it also carries the hidden attribute, so
+                  the server HTML never shows it, with or without JS.
                 */}
                 <div
                   id={panelId}
                   role="dialog"
                   aria-label="Control Center"
+                  hidden={!opened}
                   inert={!open}
                   data-open={open ? "" : undefined}
                   className={`cc-panel demo-glass ${panelGlass} absolute bottom-[calc(100%+10px)]`}

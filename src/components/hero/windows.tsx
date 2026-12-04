@@ -7,7 +7,7 @@ import { AppIcon } from "@/components/icons";
 import { engine } from "@/lib/glass/engine";
 import { stream } from "@/lib/live";
 import type { WindowSpec } from "@/lib/scenes";
-import { useScene, useTick } from "@/lib/state";
+import { useTick, useSceneFlags } from "@/lib/state";
 import { BrowserApp, BrowserTabIcon, ExplorerApp, GradientIcon, TabBar } from "./desktopApps";
 import { Painted, paintCover } from "./art";
 import { FigmaApp, FigmaTitle, PinwallApp, PinwallTitle, TerminalApp, TerminalTitle, VsCodeApp, VsCodeTitle } from "./apps2";
@@ -72,7 +72,7 @@ export function AppWindow({
   children: ReactNode;
 }) {
   const controls = useDragControls();
-  const { reduced } = useScene();
+  const { reduced } = useSceneFlags();
   const theme = THEME[spec.id];
   return (
     <motion.section

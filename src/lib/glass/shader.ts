@@ -1,8 +1,20 @@
 /**
- * One shader draws the wallpaper and every glass pane on top of it.
- * Because the wallpaper is computed (or sampled) in the same pass, the glass
- * can refract it for real: each glass pixel looks up the wallpaper at a
- * displaced position, with a small per-channel split at the rim.
+ * The desktop's glass, in two passes per frame (round 9 freeze fix):
+ *
+ * 1. WALL_FRAG paints the wallpaper (the Scene's texture or its painted
+ *    landscape/abstract, crossfading between two Scenes) into an offscreen
+ *    texture the size of the canvas.
+ * 2. FRAG draws that texture to the canvas and every glass pane on top of it.
+ *    Because the wallpaper is a texture, the glass can refract it for real:
+ *    each glass pixel looks it up at a displaced position, with a small
+ *    per-channel split at the rim.
+ *
+ * Why two passes: shader compilers inline every call and unroll every loop.
+ * With the wallpaper computed inside the glass shader, it was inlined once for
+ * the background and again for each pane and colour tap (about 50 copies), and
+ * D3D on Windows took tens of seconds to compile that on a first visit, with
+ * the page blocked. Now the wallpaper is compiled twice (two Scenes) and the
+ * glass shader only reads a texture (headless SwiftShader: 8.1s to 0.7s).
  *
  * Coordinates: everything is in viewport CSS pixels, y down.
  */
@@ -14,7 +26,7 @@ attribute vec2 aPos;
 void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
 `;
 
-export const FRAG = /* glsl */ `
+const COMMON = /* glsl */ `
 precision highp float;
 
 uniform vec2 uCanvasPx;     // canvas size in device px
@@ -25,6 +37,27 @@ uniform vec4 uDesk;         // desktop visual rect: x, y, w, h (viewport css px)
 uniform float uDeskScale;
 uniform float uDeskRadius;
 uniform float uMaskOutside; // 1: transparent outside the desktop (dock canvas)
+
+/** This pixel, in viewport css px. */
+vec2 viewportPos() {
+  vec2 fc = vec2(gl_FragCoord.x, uCanvasPx.y - gl_FragCoord.y);
+  return uOrigin + fc / uPx * uCanvasScale;
+}
+
+float hash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
+float sdRoundRect(vec2 p, vec2 b, float r) {
+  vec2 q = abs(p) - b + r;
+  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+}
+`;
+
+/** Pass 1: the wallpaper, into the offscreen texture. */
+export const WALL_FRAG = COMMON + /* glsl */ `
 uniform float uTime;
 uniform float uMix;
 
@@ -39,28 +72,9 @@ uniform vec2 uTexInfoB;
 uniform float uKindA;       // 1 = landscape, 0 = abstract
 uniform float uKindB;
 
-uniform int uCount;
-uniform vec4 uRect[${MAX_RECTS}];  // cx, cy, half w, half h
-uniform vec4 uRectP[${MAX_RECTS}]; // radius, visual scale, tint amount, shadow
-uniform vec3 uTint;
-uniform vec3 uAccent;
-uniform vec2 uLight;
-uniform float uStyle;       // 0 clear, 1 prism, 2 frost, 3 solid
-
-float hash(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
-}
-
 vec3 screen(vec3 a, vec3 b) { return 1.0 - (1.0 - a) * (1.0 - b); }
 
 mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
-
-float sdRoundRect(vec2 p, vec2 b, float r) {
-  vec2 q = abs(p) - b + r;
-  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
-}
 
 vec3 proc(vec2 uv, float aspect, vec3 c[8], vec4 L[4]) {
   float t = uTime * L[3].z;
@@ -136,13 +150,13 @@ vec3 landscape(vec2 uv, float aspect, vec3 c[8], vec4 L[4]) {
   float t = uTime * L[3].z;
   vec2 p = vec2(uv.x / aspect, uv.y);
   float lake = 0.8;
-  vec3 col;
-  if (p.y < lake) {
-    col = land(p, aspect, c, L, t);
-  } else {
-    float ripple = sin(p.y * 220.0 - t * 2.0 + sin(p.x * 30.0) * 2.0) * 0.0025;
-    vec3 refl = land(vec2(p.x + ripple, 2.0 * lake - p.y), aspect, c, L, t);
-    col = mix(refl, c[6], 0.35 + (p.y - lake) * 1.2);
+  // Below the shore the lake mirrors the land: one land() lookup either way
+  // (a second call site would double what the shader compiler has to inline).
+  bool below = p.y >= lake;
+  float ripple = below ? sin(p.y * 220.0 - t * 2.0 + sin(p.x * 30.0) * 2.0) * 0.0025 : 0.0;
+  vec3 col = land(below ? vec2(p.x + ripple, 2.0 * lake - p.y) : p, aspect, c, L, t);
+  if (below) {
+    col = mix(col, c[6], 0.35 + (p.y - lake) * 1.2);
     col += c[7] * exp(-abs(p.x - L[2].x) * 9.0) * 0.06 * (1.0 - (p.y - lake) * 4.0);
   }
   vec2 vc = (uv - vec2(aspect * 0.5, 0.5)) / vec2(aspect, 1.0);
@@ -178,8 +192,30 @@ vec3 wall(vec2 vp) {
 }
 
 void main() {
-  vec2 fc = vec2(gl_FragCoord.x, uCanvasPx.y - gl_FragCoord.y);
-  vec2 vp = uOrigin + fc / uPx * uCanvasScale;
+  gl_FragColor = vec4(wall(viewportPos()), 1.0);
+}
+`;
+
+/** Pass 2: the wallpaper texture, and the glass panes over it. */
+export const FRAG = COMMON + /* glsl */ `
+uniform sampler2D uScene;   // pass 1's wallpaper, the canvas's size
+
+uniform int uCount;
+uniform vec4 uRect[${MAX_RECTS}];  // cx, cy, half w, half h
+uniform vec4 uRectP[${MAX_RECTS}]; // radius, visual scale, tint amount, shadow
+uniform vec3 uTint;
+uniform vec3 uAccent;
+uniform vec2 uLight;
+uniform float uStyle;       // 0 clear, 1 prism, 2 frost, 3 solid
+
+/** The wallpaper at a viewport position (a lookup in pass 1's texture). */
+vec3 wall(vec2 vp) {
+  vec2 c = (vp - uOrigin) / uCanvasScale * uPx;
+  return texture2D(uScene, vec2(c.x, uCanvasPx.y - c.y) / uCanvasPx).rgb;
+}
+
+void main() {
+  vec2 vp = viewportPos();
   float aa = uCanvasScale / uPx;
 
   vec2 dc = uDesk.xy + uDesk.zw * 0.5;
@@ -193,26 +229,49 @@ void main() {
 
   float dither = (hash(gl_FragCoord.xy) - 0.5) / 255.0 * 1.6;
 
+  // Panes, in two steps. The loop does the cheap part for every pane (its
+  // contact shadow) and finds the topmost pane under this pixel; the glass
+  // itself (refraction, tint, rim) is drawn once, after the loop, for that pane.
+  // wall() then appears four times in the shader instead of once per pane
+  // and tap: shader compilers inline and unroll everything, and the old
+  // layout (wall() inside the pane loop) took D3D on Windows tens of seconds
+  // to compile on a first visit, blocking the page.
+  float hit = 0.0;
+  vec4 R = vec4(0.0);
+  vec4 P = vec4(0.0);
+  vec2 rel = vec2(0.0);
+  float rad = 0.0;
+  float d = 1e5;
   for (int i = 0; i < ${MAX_RECTS}; i++) {
     if (i >= uCount) break;
-    vec4 R = uRect[i];
-    vec4 P = uRectP[i];
-    vec2 rel = vp - R.xy;
-    float rad = min(P.x, min(R.z, R.w));
-    float sc = P.y;
-    float d = sdRoundRect(rel, R.zw, rad);
+    vec4 Ri = uRect[i];
+    vec4 Pi = uRectP[i];
+    vec2 reli = vp - Ri.xy;
+    float radi = min(Pi.x, min(Ri.z, Ri.w));
+    float di = sdRoundRect(reli, Ri.zw, radi);
 
     // Contact shadow, cast away from the light.
-    if (P.w > 0.0 && d > -2.0) {
-      float sd = sdRoundRect(rel - uLight * 6.0 * sc, R.zw, rad);
-      float s = (1.0 - smoothstep(-8.0 * sc, 30.0 * sc, sd)) * P.w * 0.8;
-      s *= smoothstep(-aa, aa * 2.0, d);
+    if (Pi.w > 0.0 && di > -2.0) {
+      float sd = sdRoundRect(reli - uLight * 6.0 * Pi.y, Ri.zw, radi);
+      float s = (1.0 - smoothstep(-8.0 * Pi.y, 30.0 * Pi.y, sd)) * Pi.w * 0.8;
+      s *= smoothstep(-aa, aa * 2.0, di);
       outc.rgb *= 1.0 - s;
       outc.a = outc.a * (1.0 - s) + s;
     }
 
-    if (d > aa) continue;
+    // Later panes sit on top: the last one under this pixel is the one drawn.
+    if (di <= aa) {
+      hit = 1.0;
+      R = Ri;
+      P = Pi;
+      rel = reli;
+      rad = radi;
+      d = di;
+    }
+  }
 
+  if (hit > 0.5) {
+    float sc = P.y;
     float cover = 1.0 - smoothstep(-aa, aa, d);
     float e = 0.75;
     vec2 g = vec2(
@@ -244,7 +303,7 @@ void main() {
       disp += (vec2(hash(vp), hash(vp + 17.0)) - 0.5) * 16.0 * sc;
     }
 
-    vec3 refr;
+    vec3 refr = uTint;
     float localDesk = 1.0;
     if (uMaskOutside > 0.5) {
       vec2 sp = vp + disp;
@@ -252,19 +311,13 @@ void main() {
       localDesk = 1.0 - smoothstep(-2.0, 2.0, sdd);
     }
     if (localDesk > 0.0) {
-      if (chroma > 0.0) {
-        // Dispersion grows towards the rim.
-        float k = chroma * (0.35 + prof);
-        refr = vec3(
-          wall(vp + disp * (1.0 - k)).r,
-          wall(vp + disp).g,
-          wall(vp + disp * (1.0 + k)).b
-        );
-      } else {
-        refr = wall(vp + disp);
-      }
-    } else {
-      refr = uTint;
+      // Dispersion grows towards the rim (no split on Solid, where chroma is 0).
+      float k = chroma * (0.35 + prof);
+      refr = vec3(
+        wall(vp + disp * (1.0 - k)).r,
+        wall(vp + disp).g,
+        wall(vp + disp * (1.0 + k)).b
+      );
     }
 
     vec3 col = mix(refr, uTint, tintAmt);

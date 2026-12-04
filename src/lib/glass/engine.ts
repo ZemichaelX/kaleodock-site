@@ -1,7 +1,7 @@
 "use client";
 
 import { frame as frameloop } from "framer-motion";
-import { FRAG, MAX_RECTS, VERT } from "./shader";
+import { FRAG, MAX_RECTS, VERT, WALL_FRAG } from "./shader";
 import { whenIdle } from "../idle";
 import { SCENE_BY_ID, hexToRgb, type GlassStyle, type SceneId } from "../scenes";
 
@@ -34,8 +34,14 @@ type Surface = {
   /** WebGL2 only: a fence after the last timed frame, and when it was set (see watchGpu). */
   fence: WebGLSync | null;
   fenceAt: number;
+  /** Pass 2: the glass over the wallpaper texture (see shader.ts). */
   prog: WebGLProgram;
   loc: Record<string, WebGLUniformLocation | null>;
+  /** Pass 1: the wallpaper, painted into `scene` through `fbo`. */
+  progW: WebGLProgram;
+  locW: Record<string, WebGLUniformLocation | null>;
+  fbo: WebGLFramebuffer | null;
+  scene: WebGLTexture | null;
   /** Blank textures, bound while a Scene's wallpaper isn't uploaded yet. */
   texA: WebGLTexture | null;
   texB: WebGLTexture | null;
@@ -80,7 +86,8 @@ const DESK_VEIL = { mid: 0.28, near: 0.55 };
  * - any one frame takes over 200ms: its drawing calls on the main thread, or
  *   the GPU finishing it (a WebGL2 fence, polled without blocking),
  * - the first frame isn't on screen 2s after the canvas is attached (time the
- *   tab is hidden doesn't count).
+ *   tab is hidden doesn't count). The first frame carries the one-time shader
+ *   compile, so the GPU side of that frame has the 2s rule, not the 200ms one.
  * The reason is kept in sessionStorage, so a reload in the same tab goes
  * straight to CSS glass. ?glassdebug logs every step to the console;
  * ?glassretry clears the flag; ?glassfault=init|frame|first simulates a fault
@@ -503,7 +510,7 @@ class Engine {
       poll = 0;
       if (!alive || this.failed) return;
       const t1 = performance.now();
-      const prog = this.link(gl, built);
+      const progs = this.link(gl, built);
       const linkMs = performance.now() - t1;
       this.log(`${layer}: program ready ${(performance.now() - t0).toFixed(0)}ms after attach (status check ${linkMs.toFixed(1)}ms)`);
       if (linkMs > GUARD.initMs) {
@@ -511,11 +518,11 @@ class Engine {
         this.fail(`init ${Math.round(linkMs)}ms (shader compile)`);
         return;
       }
-      if (!prog) {
+      if (!progs) {
         this.setMode("css");
         return;
       }
-      surface = this.setup(canvas, layer, gl, prog);
+      surface = this.setup(canvas, layer, gl, progs);
       this.surfaces.push(surface);
       // Wallpapers decoded before this canvas existed: upload them to it too, in idle time.
       (Object.keys(this.textures) as SceneId[]).forEach((id) => this.queueUpload(surface!, id));
@@ -527,7 +534,7 @@ class Engine {
       poll = 0;
       if (!alive || this.failed) return;
       if (gl.isContextLost()) return;
-      if (gl.getProgramParameter(built.prog, PARALLEL_COMPLETION)) finish();
+      if (gl.getProgramParameter(built.wallpaper.prog, PARALLEL_COMPLETION) && gl.getProgramParameter(built.glass.prog, PARALLEL_COMPLETION)) finish();
       else poll = requestAnimationFrame(check);
     };
     if (parallel) poll = requestAnimationFrame(check);
@@ -545,7 +552,7 @@ class Engine {
   }
 
   /** Uniform locations and blank textures for a linked program. */
-  private setup(canvas: HTMLCanvasElement, layer: GlassLayer, gl: WebGLRenderingContext, prog: WebGLProgram): Surface {
+  private setup(canvas: HTMLCanvasElement, layer: GlassLayer, gl: WebGLRenderingContext, progs: { wallpaper: WebGLProgram; glass: WebGLProgram }): Surface {
     const names = [
       "uCanvasPx",
       "uOrigin",
@@ -574,17 +581,39 @@ class Engine {
       "uAccent",
       "uLight",
       "uStyle",
+      "uScene",
     ];
+    // Each pass has its own uniforms; a name the program doesn't use gets null (a no-op when set).
     const loc: Surface["loc"] = {};
-    names.forEach((n) => (loc[n] = gl.getUniformLocation(prog, n)));
+    const locW: Surface["loc"] = {};
+    names.forEach((n) => {
+      loc[n] = gl.getUniformLocation(progs.glass, n);
+      locW[n] = gl.getUniformLocation(progs.wallpaper, n);
+    });
+    // Pass 1's target: a texture the canvas's size (sized on the first frame), through a framebuffer.
+    const scene = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, scene);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, scene, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     const surface: Surface = {
       canvas,
       layer,
       gl,
       fence: null,
       fenceAt: 0,
-      prog,
+      prog: progs.glass,
       loc,
+      progW: progs.wallpaper,
+      locW,
+      fbo,
+      scene,
       texA: gl.createTexture(),
       texB: gl.createTexture(),
       tex: {},
@@ -704,8 +733,11 @@ class Engine {
       // A hidden tab may not run the GPU work at all: wait until it's shown again.
       if (document.hidden) return void window.setTimeout(check, 500);
       const ms = performance.now() - s.fenceAt;
-      if (ms > GUARD.frameMs) this.fail(`GPU frame over ${Math.round(ms)}ms`);
-      else window.setTimeout(check, 50);
+      // The first frame carries the one-time shader compile: the 2s first-frame
+      // rule (armFirstFrame) covers it. Every later frame gets 200ms.
+      if (ms > GUARD.frameMs && this.firstFrameAt) this.fail(`GPU frame over ${Math.round(ms)}ms`);
+      // Still on (the guard is off for testing): keep polling until it signals.
+      if (!this.failed) window.setTimeout(check, 50);
     };
     window.setTimeout(check, 50);
   }
@@ -747,35 +779,42 @@ class Engine {
     this.scrollingUntil = performance.now() + 180;
   };
 
-  /** Queue the shaders and the link; no status is read here, so nothing waits for the driver. */
+  /** Queue the shaders and the links (two programs, see shader.ts); no status is read here, so nothing waits for the driver. */
   private build(gl: WebGLRenderingContext) {
-    const vs = gl.createShader(gl.VERTEX_SHADER);
-    const fs = gl.createShader(gl.FRAGMENT_SHADER);
-    const prog = gl.createProgram();
-    if (!vs || !fs || !prog) return null;
-    gl.shaderSource(vs, VERT);
-    gl.compileShader(vs);
-    gl.shaderSource(fs, FRAG);
-    gl.compileShader(fs);
-    gl.attachShader(prog, vs);
-    gl.attachShader(prog, fs);
-    gl.bindAttribLocation(prog, 0, "aPos");
-    gl.linkProgram(prog);
-    return { vs, fs, prog };
+    const one = (frag: string) => {
+      const vs = gl.createShader(gl.VERTEX_SHADER);
+      const fs = gl.createShader(gl.FRAGMENT_SHADER);
+      const prog = gl.createProgram();
+      if (!vs || !fs || !prog) return null;
+      gl.shaderSource(vs, VERT);
+      gl.compileShader(vs);
+      gl.shaderSource(fs, frag);
+      gl.compileShader(fs);
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.bindAttribLocation(prog, 0, "aPos");
+      gl.linkProgram(prog);
+      return { vs, fs, prog };
+    };
+    const wallpaper = one(WALL_FRAG);
+    const glass = one(FRAG);
+    return wallpaper && glass ? { wallpaper, glass } : null;
   }
 
-  /** Once compiled: check the link (and the shaders, on failure) and set up the one triangle. */
-  private link(gl: WebGLRenderingContext, b: { vs: WebGLShader; fs: WebGLShader; prog: WebGLProgram }) {
-    if (!gl.getProgramParameter(b.prog, gl.LINK_STATUS)) {
-      console.warn("[glass] shader error", gl.getShaderInfoLog(b.vs), gl.getShaderInfoLog(b.fs), gl.getProgramInfoLog(b.prog));
-      return null;
+  /** Once compiled: check both links (and the shaders, on failure) and set up the one triangle. */
+  private link(gl: WebGLRenderingContext, built: NonNullable<ReturnType<Engine["build"]>>) {
+    for (const b of [built.wallpaper, built.glass]) {
+      if (!gl.getProgramParameter(b.prog, gl.LINK_STATUS)) {
+        console.warn("[glass] shader error", gl.getShaderInfoLog(b.vs), gl.getShaderInfoLog(b.fs), gl.getProgramInfoLog(b.prog));
+        return null;
+      }
     }
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    return b.prog;
+    return { wallpaper: built.wallpaper.prog, glass: built.glass.prog };
   }
 
   /** Bind the two Scenes' textures. Binding is cheap; uploads happen once, in idle time. */
@@ -956,32 +995,54 @@ class Engine {
         s.w = w;
         s.h = h;
         s.px = px;
+        // Pass 1's texture follows the canvas size.
+        gl.activeTexture(gl.TEXTURE2);
+        gl.bindTexture(gl.TEXTURE_2D, s.scene);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
       }
       const canvasScale = cssW ? cr.width / cssW : 1;
 
       gl.viewport(0, 0, w, h);
-      gl.useProgram(s.prog);
+      const common = (L: Surface["loc"]) => {
+        gl.uniform2f(L.uCanvasPx, w, h);
+        gl.uniform2f(L.uOrigin, cr.left, cr.top);
+        gl.uniform1f(L.uPx, px);
+        gl.uniform1f(L.uCanvasScale, canvasScale);
+        gl.uniform4f(L.uDesk, deskRect.x, deskRect.y, deskRect.w, deskRect.h);
+        gl.uniform1f(L.uDeskScale, deskScale);
+        gl.uniform1f(L.uDeskRadius, deskRadius);
+        gl.uniform1f(L.uMaskOutside, s.layer === "dock" ? 1 : 0);
+      };
+
+      // Pass 1: the wallpaper (the two Scenes, crossfading) into the scene texture.
+      gl.bindFramebuffer(gl.FRAMEBUFFER, s.fbo);
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, null);
+      gl.useProgram(s.progW);
       this.bindTextures(s);
-      gl.uniform2f(loc.uCanvasPx, w, h);
-      gl.uniform2f(loc.uOrigin, cr.left, cr.top);
-      gl.uniform1f(loc.uPx, px);
-      gl.uniform1f(loc.uCanvasScale, canvasScale);
-      gl.uniform4f(loc.uDesk, deskRect.x, deskRect.y, deskRect.w, deskRect.h);
-      gl.uniform1f(loc.uDeskScale, deskScale);
-      gl.uniform1f(loc.uDeskRadius, deskRadius);
-      gl.uniform1f(loc.uMaskOutside, s.layer === "dock" ? 1 : 0);
-      gl.uniform1f(loc.uTime, this.timeAcc);
-      gl.uniform1f(loc.uMix, mix);
-      gl.uniform3fv(loc.uColA, ua.col);
-      gl.uniform3fv(loc.uColB, ub.col);
-      gl.uniform4fv(loc.uLayA, ua.lay);
-      gl.uniform4fv(loc.uLayB, ub.lay);
-      gl.uniform1i(loc.uTexA, 0);
-      gl.uniform1i(loc.uTexB, 1);
-      gl.uniform2f(loc.uTexInfoA, s.tex[this.wallA] ? 1 : 0, this.texAspect[this.wallA] ?? 1.78);
-      gl.uniform2f(loc.uTexInfoB, s.tex[this.wallB] ? 1 : 0, this.texAspect[this.wallB] ?? 1.78);
-      gl.uniform1f(loc.uKindA, a.kind === "landscape" ? 1 : 0);
-      gl.uniform1f(loc.uKindB, b.kind === "landscape" ? 1 : 0);
+      const lw = s.locW;
+      common(lw);
+      gl.uniform1f(lw.uTime, this.timeAcc);
+      gl.uniform1f(lw.uMix, mix);
+      gl.uniform3fv(lw.uColA, ua.col);
+      gl.uniform3fv(lw.uColB, ub.col);
+      gl.uniform4fv(lw.uLayA, ua.lay);
+      gl.uniform4fv(lw.uLayB, ub.lay);
+      gl.uniform1i(lw.uTexA, 0);
+      gl.uniform1i(lw.uTexB, 1);
+      gl.uniform2f(lw.uTexInfoA, s.tex[this.wallA] ? 1 : 0, this.texAspect[this.wallA] ?? 1.78);
+      gl.uniform2f(lw.uTexInfoB, s.tex[this.wallB] ? 1 : 0, this.texAspect[this.wallB] ?? 1.78);
+      gl.uniform1f(lw.uKindA, a.kind === "landscape" ? 1 : 0);
+      gl.uniform1f(lw.uKindB, b.kind === "landscape" ? 1 : 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      // Pass 2: the wallpaper texture on the canvas, and the glass panes over it.
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.useProgram(s.prog);
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, s.scene);
+      common(loc);
+      gl.uniform1i(loc.uScene, 2);
       gl.uniform3f(loc.uTint, tint[0], tint[1], tint[2]);
       gl.uniform3f(loc.uAccent, accent[0], accent[1], accent[2]);
       gl.uniform2f(loc.uLight, lx, ly);

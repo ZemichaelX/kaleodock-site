@@ -70,6 +70,10 @@ export function SmoothScroll() {
       idle = 0;
       if (running) return;
       running = true;
+      // Lenis eases by the time since its last frame: after the loop has rested, that
+      // gap is seconds long and the first frame would cover the whole distance (a
+      // smooth scroll arriving in one jump). The restarted loop starts the clock afresh.
+      (l as unknown as { time: number }).time = 0;
       frame.update(update, true);
     };
     const scrollTo = l.scrollTo.bind(l);

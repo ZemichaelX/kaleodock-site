@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { socialMeta } from "@/lib/site";
 import Link from "next/link";
 import { PageShell } from "@/components/PageShell";
 import { WallpaperBrowser } from "@/components/sections/wallpapers/WallpaperBrowser";
@@ -14,8 +15,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/wallpapers" },
-  openGraph: { type: "website", url: "/wallpapers", siteName: "Kaleo Dock", title: TITLE, description: DESCRIPTION },
-  twitter: { card: "summary_large_image", site: "@kaleodock", title: TITLE, description: DESCRIPTION },
+  ...socialMeta("/wallpapers", TITLE, DESCRIPTION),
 };
 
 /**

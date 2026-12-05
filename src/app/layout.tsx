@@ -4,7 +4,7 @@ import { Funnel_Display, Funnel_Sans } from "next/font/google";
 import "./globals.css";
 import { SCENE_COUNT_WORD } from "@/lib/scenes";
 import { OverlayScrollbar } from "@/components/OverlayScrollbar";
-import { SITE_URL, SUPPORT_EMAIL } from "@/lib/site";
+import { SITE_URL, SUPPORT_EMAIL, socialMeta } from "@/lib/site";
 import { SOCIALS } from "@/lib/socials";
 
 const display = Funnel_Display({
@@ -28,8 +28,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/" },
-  openGraph: { type: "website", url: "/", siteName: "Kaleo Dock", title: TITLE, description: DESCRIPTION, locale: "en_US" },
-  twitter: { card: "summary_large_image", site: "@kaleodock", creator: "@kaleodock", title: TITLE, description: DESCRIPTION },
+  ...socialMeta("/", TITLE, DESCRIPTION),
 };
 
 // Who we are, for search engines: the site, the contact address and the social accounts.

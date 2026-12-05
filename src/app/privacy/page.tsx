@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/PageShell";
-import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/site";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO, socialMeta } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Privacy (draft) | Kaleo Dock",
   description: "What Kaleo Dock and this website collect, and why.",
   robots: { index: false, follow: true },
   alternates: { canonical: "/privacy" },
+  ...socialMeta("/privacy", "Privacy (draft) | Kaleo Dock", "What Kaleo Dock and this website collect, and why."),
 };
 
 export default function PrivacyPage() {

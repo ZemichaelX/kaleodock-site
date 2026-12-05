@@ -2,13 +2,14 @@ import { AFTER_LAUNCH_TEXT, LAUNCH_PRICE_TEXT, REGULAR_PRICE_TEXT } from "@/lib/
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/PageShell";
-import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/site";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO, socialMeta } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Terms (draft) | Kaleo Dock",
   description: "The terms for buying and using Kaleo Dock.",
   robots: { index: false, follow: true },
   alternates: { canonical: "/terms" },
+  ...socialMeta("/terms", "Terms (draft) | Kaleo Dock", "The terms for buying and using Kaleo Dock."),
 };
 
 export default function TermsPage() {

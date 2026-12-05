@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/PageShell";
-import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/site";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO, socialMeta } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Refund policy (draft) | Kaleo Dock",
   description: "A full refund within 14 days of buying Kaleo Dock.",
   robots: { index: false, follow: true },
   alternates: { canonical: "/refund" },
+  ...socialMeta("/refund", "Refund policy (draft) | Kaleo Dock", "A full refund within 14 days of buying Kaleo Dock."),
 };
 
 export default function RefundPage() {

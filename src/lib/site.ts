@@ -17,3 +17,30 @@ export function installerFileName(downloadUrl: string) {
   const base = downloadUrl ? decodeURIComponent(downloadUrl.split(/[?#]/)[0].split("/").pop() ?? "") : "";
   return /\.(exe|msi|msix)$/i.test(base) ? base : "Kaleo Dock Setup.exe";
 }
+
+/**
+ * Open Graph and Twitter tags for a page: its own URL, title and description, and
+ * the site's social image. Next replaces a parent's openGraph object instead of
+ * merging it, so every page that sets its own spells the images out (round 11).
+ */
+export function socialMeta(path: string, title: string, description: string) {
+  return {
+    openGraph: {
+      type: "website" as const,
+      url: path,
+      siteName: "Kaleo Dock",
+      locale: "en_US",
+      title,
+      description,
+      images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "Kaleo Dock: Windows finally feels like yours." }],
+    },
+    twitter: {
+      card: "summary_large_image" as const,
+      site: "@kaleodock",
+      creator: "@kaleodock",
+      title,
+      description,
+      images: [{ url: "/twitter-image.png", width: 1200, height: 630, alt: "Kaleo Dock: Windows finally feels like yours." }],
+    },
+  };
+}

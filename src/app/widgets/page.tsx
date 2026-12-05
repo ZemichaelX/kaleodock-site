@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { socialMeta } from "@/lib/site";
 import Link from "next/link";
 import { PageShell } from "@/components/PageShell";
 import { WidgetCatalog } from "@/components/sections/WidgetCatalog";
@@ -12,8 +13,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/widgets" },
-  openGraph: { type: "website", url: "/widgets", siteName: "Kaleo Dock", title: TITLE, description: DESCRIPTION },
-  twitter: { card: "summary_large_image", site: "@kaleodock", title: TITLE, description: DESCRIPTION },
+  ...socialMeta("/widgets", TITLE, DESCRIPTION),
 };
 
 /**

@@ -5597,6 +5597,11 @@ html[data-glass="css"] .desktop[data-wall-ink="light"] .hero-card.glass {
   .experience:not([data-style="solid"]) .dm-glass {
     background: transparent;
   }
+  /* Where the glass is only a fill layer (the Try it dock), its text sits beside it:
+     the stronger secondary ink goes on the panel that holds both. */
+  .experience:not([data-style="solid"]) :has(> .dm-glass) {
+    --ink-2: rgb(var(--ink-rgb) / 0.9);
+  }
   .experience:not([data-style="solid"]) .dm-fill,
   .experience:not([data-style="solid"]) .dm-fill.is-strong {
     background: linear-gradient(rgb(from var(--ink) calc(255 - r) calc(255 - g) calc(255 - b) / calc(0.13 + r / 255 * 0.21)) 35%, rgb(from var(--ink) calc(255 - r) calc(255 - g) calc(255 - b) / calc(0.21 + r / 255 * 0.21)));

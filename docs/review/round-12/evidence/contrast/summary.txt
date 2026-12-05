@@ -1,0 +1,18 @@
+Text contrast on every desktop widget and panel that sits on a wallpaper (WCAG AA = 4.5:1).
+1536x864 (Scene previews at 390), headed Chromium, WebGL on; six Scenes: Desktop, Focus, Game, Night, Code, Create.
+
+Surfaces: hero desktop widgets (System, Today, Weather, added through Edit), the hero dock's Control Center panel,
+Before and after widgets, Useful every day's Control Center and Island moments pill, the Try it desk (its widget,
+Scene keys, top pill, dock; Control Center panel and edit tray opened by a real click on Code's desk), Scene previews.
+
+Method: for each surface, screenshot; hide its text; screenshot again. Text counts only where hiding it changes pixels,
+the background is read under those glyph pixels only, the 5th-percentile contrast is kept. Selected segments, toggled-on
+tiles and accent buttons are measured too, against their own fill. Infinite animations are held still while measuring.
+Blind spot: text the same colour as its fill barely changes pixels, so it cannot be measured; the selected Speakers
+segment (off-white on off-white on main) was found by eye in the contact sheet and fixed.
+
+main (cc9f714)  90 surfaces measured, 13 below 4.5:1, lowest 1.32:1 (Night, Try it widget)
+round-12 final  90 surfaces measured,  0 below 4.5:1, lowest 4.58:1 (Wi-Fi on its accent tile)
+
+Files: before-main.json, after-round12.json, contact-sheet.jpg (each widget type per Scene, before above after,
+worst ratio on each label, red below AA).

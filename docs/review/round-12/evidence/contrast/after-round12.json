@@ -1,0 +1,722 @@
+[
+ {
+  "surface": "hero-widget-1",
+  "scene": "desktop",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(1.2)",
+  "worst": "Sample",
+  "ratio": 7.23
+ },
+ {
+  "surface": "hero-widget-2",
+  "scene": "desktop",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(1.28)",
+  "worst": "Sample events",
+  "ratio": 9.99
+ },
+ {
+  "surface": "hero-widget-3",
+  "scene": "desktop",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.8)",
+  "worst": "°F",
+  "ratio": 5.99
+ },
+ {
+  "surface": "hero-qs-panel",
+  "scene": "desktop",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.78)",
+  "worst": "Wi-Fi",
+  "ratio": 4.58
+ },
+ {
+  "surface": "compare-widget-1",
+  "scene": "desktop",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(1.28)",
+  "worst": "Sample events",
+  "ratio": 7.63
+ },
+ {
+  "surface": "compare-widget-2",
+  "scene": "desktop",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(1.28)",
+  "worst": "GPU temp",
+  "ratio": 6.1
+ },
+ {
+  "surface": "everyday-cc-panel-1",
+  "scene": "desktop",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Low Tide Study",
+  "ratio": 13.12
+ },
+ {
+  "surface": "everyday-cc-panel-2",
+  "scene": "desktop",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(1.12)",
+  "worst": "Wi-Fi",
+  "ratio": 4.58
+ },
+ {
+  "surface": "hero-widget-1",
+  "scene": "focus",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(1.12)",
+  "worst": "Sample",
+  "ratio": 8.02
+ },
+ {
+  "surface": "hero-widget-2",
+  "scene": "focus",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(1.12)",
+  "worst": "Today, Sat 5 Dec",
+  "ratio": 8.09
+ },
+ {
+  "surface": "hero-widget-3",
+  "scene": "focus",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(1.12)",
+  "worst": "Sample",
+  "ratio": 5.5
+ },
+ {
+  "surface": "hero-qs-panel",
+  "scene": "focus",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(1.12)",
+  "worst": "Wi-Fi",
+  "ratio": 4.59
+ },
+ {
+  "surface": "compare-widget-1",
+  "scene": "focus",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(1.12)",
+  "worst": "Sample",
+  "ratio": 8.1
+ },
+ {
+  "surface": "compare-widget-2",
+  "scene": "focus",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(1.12)",
+  "worst": "Playing",
+  "ratio": 8.23
+ },
+ {
+  "surface": "everyday-cc-panel-1",
+  "scene": "focus",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Low Tide Study",
+  "ratio": 10.14
+ },
+ {
+  "surface": "everyday-cc-panel-2",
+  "scene": "focus",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(1.12)",
+  "worst": "Wi-Fi",
+  "ratio": 4.59
+ },
+ {
+  "surface": "hero-widget-1",
+  "scene": "game",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.82)",
+  "worst": "GPU temp",
+  "ratio": 6.61
+ },
+ {
+  "surface": "hero-widget-2",
+  "scene": "game",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.8)",
+  "worst": "Sample events",
+  "ratio": 5.61
+ },
+ {
+  "surface": "hero-widget-3",
+  "scene": "game",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.82)",
+  "worst": "°F",
+  "ratio": 4.85
+ },
+ {
+  "surface": "hero-qs-panel",
+  "scene": "game",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.82)",
+  "worst": "Speakers",
+  "ratio": 5.26
+ },
+ {
+  "surface": "compare-widget-1",
+  "scene": "game",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.82)",
+  "worst": "°F",
+  "ratio": 8.48
+ },
+ {
+  "surface": "compare-widget-2",
+  "scene": "game",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.82)",
+  "worst": "Sample events",
+  "ratio": 6.63
+ },
+ {
+  "surface": "everyday-cc-panel-1",
+  "scene": "game",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Afterburn",
+  "ratio": 8.1
+ },
+ {
+  "surface": "everyday-cc-panel-2",
+  "scene": "game",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.82)",
+  "worst": "Wi-Fi",
+  "ratio": 6.18
+ },
+ {
+  "surface": "hero-widget-1",
+  "scene": "night",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.82)",
+  "worst": "Down",
+  "ratio": 11.06
+ },
+ {
+  "surface": "hero-widget-2",
+  "scene": "night",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.82)",
+  "worst": "Today, Sat 5 Dec",
+  "ratio": 8.29
+ },
+ {
+  "surface": "hero-widget-3",
+  "scene": "night",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.82)",
+  "worst": "°F",
+  "ratio": 7.45
+ },
+ {
+  "surface": "hero-qs-panel",
+  "scene": "night",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.82)",
+  "worst": "Speakers",
+  "ratio": 6.09
+ },
+ {
+  "surface": "compare-widget-1",
+  "scene": "night",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.82)",
+  "worst": "Playing",
+  "ratio": 12.12
+ },
+ {
+  "surface": "compare-widget-2",
+  "scene": "night",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.82)",
+  "worst": "Sample events",
+  "ratio": 11.77
+ },
+ {
+  "surface": "everyday-cc-panel-1",
+  "scene": "night",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Rain on Tin",
+  "ratio": 14.19
+ },
+ {
+  "surface": "everyday-cc-panel-2",
+  "scene": "night",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.82)",
+  "worst": "Headphones",
+  "ratio": 6.8
+ },
+ {
+  "surface": "hero-widget-1",
+  "scene": "code",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.82)",
+  "worst": "Sample",
+  "ratio": 12.24
+ },
+ {
+  "surface": "hero-widget-2",
+  "scene": "code",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.82)",
+  "worst": "Home",
+  "ratio": 11.52
+ },
+ {
+  "surface": "hero-widget-3",
+  "scene": "code",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.82)",
+  "worst": "°F",
+  "ratio": 9.67
+ },
+ {
+  "surface": "hero-qs-panel",
+  "scene": "code",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.82)",
+  "worst": "Wi-Fi",
+  "ratio": 5.81
+ },
+ {
+  "surface": "compare-widget-1",
+  "scene": "code",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.82)",
+  "worst": "Playing",
+  "ratio": 11.99
+ },
+ {
+  "surface": "compare-widget-2",
+  "scene": "code",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.82)",
+  "worst": "Sample events",
+  "ratio": 10.91
+ },
+ {
+  "surface": "everyday-cc-panel-1",
+  "scene": "code",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Overpass",
+  "ratio": 13.89
+ },
+ {
+  "surface": "everyday-cc-panel-2",
+  "scene": "code",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.82)",
+  "worst": "Wi-Fi",
+  "ratio": 5.81
+ },
+ {
+  "surface": "hero-widget-1",
+  "scene": "create",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(1.12)",
+  "worst": "Sample",
+  "ratio": 9.21
+ },
+ {
+  "surface": "hero-widget-2",
+  "scene": "create",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(1.12)",
+  "worst": "Sample events",
+  "ratio": 6
+ },
+ {
+  "surface": "hero-widget-3",
+  "scene": "create",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(1.12)",
+  "worst": "Sample",
+  "ratio": 6.22
+ },
+ {
+  "surface": "hero-qs-panel",
+  "scene": "create",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(1.12)",
+  "worst": "Wi-Fi",
+  "ratio": 5.5
+ },
+ {
+  "surface": "compare-widget-1",
+  "scene": "create",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(1.12)",
+  "worst": "Sample",
+  "ratio": 7.95
+ },
+ {
+  "surface": "compare-widget-2",
+  "scene": "create",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(1.12)",
+  "worst": "Sample events",
+  "ratio": 8.49
+ },
+ {
+  "surface": "everyday-cc-panel-1",
+  "scene": "create",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Paper Lanterns",
+  "ratio": 10.14
+ },
+ {
+  "surface": "everyday-cc-panel-2",
+  "scene": "create",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(1.12)",
+  "worst": "Wi-Fi",
+  "ratio": 5.5
+ },
+ {
+  "surface": "tryit-widget",
+  "scene": "desktop",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.82)",
+  "worst": "Home",
+  "ratio": 10.11
+ },
+ {
+  "surface": "tryit-panel-1",
+  "scene": "desktop",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.82)",
+  "worst": "Desktop",
+  "ratio": 5.02
+ },
+ {
+  "surface": "tryit-panel-2",
+  "scene": "desktop",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Sat 5 Dec",
+  "ratio": 9.92
+ },
+ {
+  "surface": "tryit-panel-3",
+  "scene": "desktop",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Paused",
+  "ratio": 10.09
+ },
+ {
+  "surface": "tryit-widget",
+  "scene": "focus",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(1.12)",
+  "worst": "Focus timer",
+  "ratio": 4.97
+ },
+ {
+  "surface": "tryit-panel-1",
+  "scene": "focus",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(1.12)",
+  "worst": "1",
+  "ratio": 5.04
+ },
+ {
+  "surface": "tryit-panel-2",
+  "scene": "focus",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Focus 18:11",
+  "ratio": 7.81
+ },
+ {
+  "surface": "tryit-panel-3",
+  "scene": "focus",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "New York",
+  "ratio": 4.68
+ },
+ {
+  "surface": "tryit-widget",
+  "scene": "game",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.82)",
+  "worst": "GPU",
+  "ratio": 7.16
+ },
+ {
+  "surface": "tryit-panel-1",
+  "scene": "game",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.82)",
+  "worst": "2",
+  "ratio": 5.5
+ },
+ {
+  "surface": "tryit-panel-2",
+  "scene": "game",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "GPU 65°",
+  "ratio": 6.88
+ },
+ {
+  "surface": "tryit-panel-3",
+  "scene": "game",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Edit",
+  "ratio": 6.63
+ },
+ {
+  "surface": "tryit-widget",
+  "scene": "night",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.82)",
+  "worst": "Sunset 16:29",
+  "ratio": 5.05
+ },
+ {
+  "surface": "tryit-panel-1",
+  "scene": "night",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.82)",
+  "worst": "5",
+  "ratio": 8.96
+ },
+ {
+  "surface": "tryit-panel-2",
+  "scene": "night",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Quiet until 07:00",
+  "ratio": 13.23
+ },
+ {
+  "surface": "tryit-panel-3",
+  "scene": "night",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Paper Lanterns",
+  "ratio": 7.06
+ },
+ {
+  "surface": "tryit-widget",
+  "scene": "code",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.82)",
+  "worst": "Down",
+  "ratio": 8.91
+ },
+ {
+  "surface": "tryit-panel-1",
+  "scene": "code",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.82)",
+  "worst": "6",
+  "ratio": 5.21
+ },
+ {
+  "surface": "tryit-panel-2",
+  "scene": "code",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "↑2",
+  "ratio": 9.83
+ },
+ {
+  "surface": "tryit-panel-3",
+  "scene": "code",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Paused",
+  "ratio": 10.09
+ },
+ {
+  "surface": "tryit-widget",
+  "scene": "create",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(1.12)",
+  "worst": "Focus timer",
+  "ratio": 4.7
+ },
+ {
+  "surface": "tryit-panel-1",
+  "scene": "create",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(1.12)",
+  "worst": "7",
+  "ratio": 4.91
+ },
+ {
+  "surface": "tryit-panel-2",
+  "scene": "create",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Exported 24 assets",
+  "ratio": 9.25
+ },
+ {
+  "surface": "tryit-panel-3",
+  "scene": "create",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Paused",
+  "ratio": 8.82
+ },
+ {
+  "surface": "tryit-cc-panel-1",
+  "scene": "code-desk",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Sat 5 Dec",
+  "ratio": 9.92
+ },
+ {
+  "surface": "tryit-cc-panel-2",
+  "scene": "code-desk",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Paused",
+  "ratio": 10.09
+ },
+ {
+  "surface": "tryit-cc-panel-3",
+  "scene": "code-desk",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.82)",
+  "worst": "Wi-Fi",
+  "ratio": 5.02
+ },
+ {
+  "surface": "tryit-edit-panel-1",
+  "scene": "code-desk",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Sat 5 Dec",
+  "ratio": 9.92
+ },
+ {
+  "surface": "tryit-edit-panel-2",
+  "scene": "code-desk",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.82)",
+  "worst": "Done",
+  "ratio": 5.02
+ },
+ {
+  "surface": "tryit-edit-panel-3",
+  "scene": "code-desk",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Done",
+  "ratio": 5.02
+ },
+ {
+  "surface": "scene-preview-1",
+  "scene": "desktop",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(1.12)",
+  "worst": "Focus 18:38",
+  "ratio": 12.32
+ },
+ {
+  "surface": "scene-preview-2",
+  "scene": "desktop",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Focus 18:37",
+  "ratio": 12.31
+ },
+ {
+  "surface": "scene-preview-1",
+  "scene": "focus",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(1.12)",
+  "worst": "Focus 18:38",
+  "ratio": 12.32
+ },
+ {
+  "surface": "scene-preview-2",
+  "scene": "focus",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Focus 18:37",
+  "ratio": 12.31
+ },
+ {
+  "surface": "scene-preview-1",
+  "scene": "game",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.82)",
+  "worst": "1% low 120",
+  "ratio": 11.31
+ },
+ {
+  "surface": "scene-preview-2",
+  "scene": "game",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "1% low 117",
+  "ratio": 11.37
+ },
+ {
+  "surface": "scene-preview-1",
+  "scene": "night",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.82)",
+  "worst": "Quiet until 07:00",
+  "ratio": 12.35
+ },
+ {
+  "surface": "scene-preview-2",
+  "scene": "night",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Quiet until 07:00",
+  "ratio": 12.36
+ },
+ {
+  "surface": "scene-preview-1",
+  "scene": "code",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(0.82)",
+  "worst": "CPU 25%",
+  "ratio": 12.57
+ },
+ {
+  "surface": "scene-preview-2",
+  "scene": "code",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "CPU 17%",
+  "ratio": 12.5
+ },
+ {
+  "surface": "scene-preview-1",
+  "scene": "create",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "blur(18px) saturate(1.45) brightness(1.12)",
+  "worst": "Exporting 24 asset",
+  "ratio": 11.77
+ },
+ {
+  "surface": "scene-preview-2",
+  "scene": "create",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Exporting 24 asset",
+  "ratio": 11.77
+ }
+]

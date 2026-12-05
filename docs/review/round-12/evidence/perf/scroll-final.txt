@@ -1,0 +1,10 @@
+main     {"frames":415,"p50":50,"p95":183,"over50":157,"longTasks":40,"maxLong":522}
+round12  {"frames":347,"p50":50,"p95":133,"over50":104,"longTasks":0,"maxLong":0}
+main     {"frames":344,"p50":33,"p95":150,"over50":106,"longTasks":0,"maxLong":0}
+round12  {"frames":338,"p50":50,"p95":133,"over50":110,"longTasks":0,"maxLong":0}
+main     {"frames":343,"p50":50,"p95":133,"over50":98,"longTasks":0,"maxLong":0}
+round12  {"frames":335,"p50":50,"p95":117,"over50":107,"longTasks":0,"maxLong":0}
+main     {"frames":337,"p50":50,"p95":150,"over50":110,"longTasks":0,"maxLong":0}
+round12  {"frames":339,"p50":50,"p95":117,"over50":109,"longTasks":0,"maxLong":0}
+main runs 4 p50 45.8 p95 154.0 over50 % 32.5 longTasks 10.0 maxLong 130.5
+round12 runs 4 p50 50.0 p95 125.0 over50 % 31.7 longTasks 0.0 maxLong 0.0

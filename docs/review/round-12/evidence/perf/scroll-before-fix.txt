@@ -1,0 +1,8 @@
+main     {"frames":604,"p50":33,"p95":150,"over50":162,"longTasks":64,"maxLong":470}
+round12  {"frames":345,"p50":50,"p95":150,"over50":122,"longTasks":4,"maxLong":76}
+main     {"frames":353,"p50":33,"p95":133,"over50":93,"longTasks":0,"maxLong":0}
+round12  {"frames":401,"p50":50,"p95":133,"over50":127,"longTasks":6,"maxLong":58}
+main     {"frames":351,"p50":33,"p95":133,"over50":82,"longTasks":0,"maxLong":0}
+round12  {"frames":343,"p50":50,"p95":133,"over50":123,"longTasks":4,"maxLong":83}
+main     {"frames":348,"p50":33,"p95":133,"over50":87,"longTasks":0,"maxLong":0}
+round12  {"frames":338,"p50":50,"p95":117,"over50":125,"longTasks":1,"maxLong":52}

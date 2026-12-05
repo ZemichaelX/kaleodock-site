@@ -5490,6 +5490,13 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
       margin-inline: auto;
     }
   }
+  /* On phones the line wraps to two rows: a rounded box, not a capsule. */
+  @media (max-width: 767px) {
+    .hero-card .hc-trust {
+      border-radius: 12px;
+      padding: 6px 12px;
+    }
+  }
 }
 /* CSS glass for the hero card (unlayered, like the CSS glass rule it overrides): the
    blur does the work, with a thin tint (12% light under dark text, 20% dark under

@@ -1,0 +1,282 @@
+{
+ "before-http1 desktop": [
+  {
+   "perf": 56,
+   "a11y": 97,
+   "bp": 96,
+   "seo": 100,
+   "FCP": "0.4 s",
+   "LCP": "1.4 s",
+   "TBT": "10,550 ms",
+   "CLS": "0.022",
+   "observedLCP": 5817
+  },
+  {
+   "perf": 56,
+   "a11y": 97,
+   "bp": 96,
+   "seo": 100,
+   "FCP": "0.4 s",
+   "LCP": "1.4 s",
+   "TBT": "11,990 ms",
+   "CLS": "0.022",
+   "observedLCP": 5418
+  },
+  {
+   "perf": 98,
+   "a11y": 97,
+   "bp": 96,
+   "seo": 100,
+   "FCP": "0.4 s",
+   "LCP": "0.9 s",
+   "TBT": "70 ms",
+   "CLS": "0.022",
+   "observedLCP": 384
+  }
+ ],
+ "before-http1 mobile": [
+  {
+   "perf": 53,
+   "a11y": 97,
+   "bp": 96,
+   "seo": 100,
+   "FCP": "1.4 s",
+   "LCP": "5.8 s",
+   "TBT": "1,280 ms",
+   "CLS": "0.001",
+   "observedLCP": 951
+  },
+  {
+   "perf": 54,
+   "a11y": 97,
+   "bp": 96,
+   "seo": 100,
+   "FCP": "1.4 s",
+   "LCP": "5.8 s",
+   "TBT": "1,190 ms",
+   "CLS": "0.001",
+   "observedLCP": 821
+  },
+  {
+   "perf": 55,
+   "a11y": 97,
+   "bp": 96,
+   "seo": 100,
+   "FCP": "1.4 s",
+   "LCP": "5.7 s",
+   "TBT": "1,050 ms",
+   "CLS": "0.001",
+   "observedLCP": 796
+  }
+ ],
+ "before-http2 desktop": [
+  {
+   "perf": 57,
+   "a11y": 97,
+   "bp": null,
+   "seo": 100,
+   "FCP": "0.4 s",
+   "LCP": "1.2 s",
+   "TBT": "9,670 ms",
+   "CLS": "0.022",
+   "observedLCP": 5571
+  },
+  {
+   "perf": 100,
+   "a11y": 97,
+   "bp": 96,
+   "seo": 100,
+   "FCP": "0.3 s",
+   "LCP": "0.7 s",
+   "TBT": "20 ms",
+   "CLS": "0.022",
+   "observedLCP": 296
+  },
+  {
+   "perf": 100,
+   "a11y": 97,
+   "bp": 96,
+   "seo": 100,
+   "FCP": "0.3 s",
+   "LCP": "0.7 s",
+   "TBT": "20 ms",
+   "CLS": "0.022",
+   "observedLCP": 265
+  }
+ ],
+ "before-http2 mobile": [
+  {
+   "perf": 57,
+   "a11y": 97,
+   "bp": 96,
+   "seo": 100,
+   "FCP": "1.4 s",
+   "LCP": "5.1 s",
+   "TBT": "1,180 ms",
+   "CLS": "0",
+   "observedLCP": 774
+  },
+  {
+   "perf": 62,
+   "a11y": 97,
+   "bp": null,
+   "seo": 100,
+   "FCP": "1.4 s",
+   "LCP": "4.2 s",
+   "TBT": "1,130 ms",
+   "CLS": "0.001",
+   "observedLCP": 806
+  },
+  {
+   "perf": 64,
+   "a11y": 97,
+   "bp": 96,
+   "seo": 100,
+   "FCP": "1.4 s",
+   "LCP": "4.1 s",
+   "TBT": "1,000 ms",
+   "CLS": "0.001",
+   "observedLCP": 708
+  }
+ ],
+ "after-http1 desktop": [
+  {
+   "perf": 99,
+   "a11y": 100,
+   "bp": null,
+   "seo": 100,
+   "FCP": "0.3 s",
+   "LCP": "0.9 s",
+   "TBT": "20 ms",
+   "CLS": "0.016",
+   "observedLCP": 341
+  },
+  {
+   "perf": 99,
+   "a11y": 100,
+   "bp": 96,
+   "seo": 100,
+   "FCP": "0.3 s",
+   "LCP": "0.9 s",
+   "TBT": "0 ms",
+   "CLS": "0.016",
+   "observedLCP": 237
+  },
+  {
+   "perf": 99,
+   "a11y": 100,
+   "bp": 96,
+   "seo": 100,
+   "FCP": "0.3 s",
+   "LCP": "0.9 s",
+   "TBT": "0 ms",
+   "CLS": "0.016",
+   "observedLCP": 284
+  }
+ ],
+ "after-http1 mobile": [
+  {
+   "perf": 75,
+   "a11y": 100,
+   "bp": 96,
+   "seo": 100,
+   "FCP": "1.2 s",
+   "LCP": "4.1 s",
+   "TBT": "450 ms",
+   "CLS": "0.001",
+   "observedLCP": 252
+  },
+  {
+   "perf": 80,
+   "a11y": 100,
+   "bp": 96,
+   "seo": 100,
+   "FCP": "1.2 s",
+   "LCP": "4.2 s",
+   "TBT": "300 ms",
+   "CLS": "0.001",
+   "observedLCP": 213
+  },
+  {
+   "perf": 80,
+   "a11y": 100,
+   "bp": 96,
+   "seo": 100,
+   "FCP": "1.2 s",
+   "LCP": "4.2 s",
+   "TBT": "290 ms",
+   "CLS": "0.001",
+   "observedLCP": 202
+  }
+ ],
+ "after-http2 desktop": [
+  {
+   "perf": 100,
+   "a11y": 100,
+   "bp": 96,
+   "seo": 100,
+   "FCP": "0.3 s",
+   "LCP": "0.7 s",
+   "TBT": "0 ms",
+   "CLS": "0.016",
+   "observedLCP": 232
+  },
+  {
+   "perf": 100,
+   "a11y": 100,
+   "bp": 96,
+   "seo": 100,
+   "FCP": "0.3 s",
+   "LCP": "0.6 s",
+   "TBT": "0 ms",
+   "CLS": "0.016",
+   "observedLCP": 262
+  },
+  {
+   "perf": 100,
+   "a11y": 100,
+   "bp": 96,
+   "seo": 100,
+   "FCP": "0.3 s",
+   "LCP": "0.7 s",
+   "TBT": "10 ms",
+   "CLS": "0.016",
+   "observedLCP": 343
+  }
+ ],
+ "after-http2 mobile": [
+  {
+   "perf": 85,
+   "a11y": 100,
+   "bp": 96,
+   "seo": 100,
+   "FCP": "1.2 s",
+   "LCP": "3.2 s",
+   "TBT": "340 ms",
+   "CLS": "0.001",
+   "observedLCP": 229
+  },
+  {
+   "perf": 86,
+   "a11y": 100,
+   "bp": 96,
+   "seo": 100,
+   "FCP": "1.2 s",
+   "LCP": "3.2 s",
+   "TBT": "300 ms",
+   "CLS": "0.001",
+   "observedLCP": 207
+  },
+  {
+   "perf": 84,
+   "a11y": 100,
+   "bp": null,
+   "seo": 100,
+   "FCP": "1.2 s",
+   "LCP": "3.2 s",
+   "TBT": "360 ms",
+   "CLS": "0",
+   "observedLCP": 293
+  }
+ ]
+}

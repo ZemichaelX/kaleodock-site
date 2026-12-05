@@ -1,0 +1,82 @@
+[
+ {
+  "name": "15a 1440: equal preview heights, titles and lines on one baseline",
+  "ok": true,
+  "detail": "mocks 172/172/172 titles y 430/430/430 lines y 458/458/458"
+ },
+ {
+  "name": "15a 1440: nothing clipped inside the previews, no horizontal overflow",
+  "ok": true,
+  "detail": "clipped false, overflow 0"
+ },
+ {
+  "name": "15b 1440: one CTA under the row, none inside the steps",
+  "ok": true,
+  "detail": "ctas 1, in steps 0"
+ },
+ {
+  "name": "15c 1440: step 1 is a download card (file name, Open, no progress bar)",
+  "ok": true,
+  "detail": "{\"file\":\"DownloadsKaleo Dock Setup.exe\",\"open\":true,\"bar\":false}"
+ },
+ {
+  "name": "15a 1536: equal preview heights, titles and lines on one baseline",
+  "ok": true,
+  "detail": "mocks 172/172/172 titles y 313/313/313 lines y 341/341/341"
+ },
+ {
+  "name": "15a 1536: nothing clipped inside the previews, no horizontal overflow",
+  "ok": true,
+  "detail": "clipped false, overflow 0"
+ },
+ {
+  "name": "15b 1536: one CTA under the row, none inside the steps",
+  "ok": true,
+  "detail": "ctas 1, in steps 0"
+ },
+ {
+  "name": "15c 1536: step 1 is a download card (file name, Open, no progress bar)",
+  "ok": true,
+  "detail": "{\"file\":\"DownloadsKaleo Dock Setup.exe\",\"open\":true,\"bar\":false}"
+ },
+ {
+  "name": "15a 1920: equal preview heights, titles and lines on one baseline",
+  "ok": true,
+  "detail": "mocks 172/172/172 titles y 469/469/469 lines y 497/497/497"
+ },
+ {
+  "name": "15a 1920: nothing clipped inside the previews, no horizontal overflow",
+  "ok": true,
+  "detail": "clipped false, overflow 0"
+ },
+ {
+  "name": "15b 1920: one CTA under the row, none inside the steps",
+  "ok": true,
+  "detail": "ctas 1, in steps 0"
+ },
+ {
+  "name": "15c 1920: step 1 is a download card (file name, Open, no progress bar)",
+  "ok": true,
+  "detail": "{\"file\":\"DownloadsKaleo Dock Setup.exe\",\"open\":true,\"bar\":false}"
+ },
+ {
+  "name": "15a 390: equal preview heights (stacked on phones)",
+  "ok": true,
+  "detail": "mocks 172/172/172"
+ },
+ {
+  "name": "15a 390: nothing clipped inside the previews, no horizontal overflow",
+  "ok": true,
+  "detail": "clipped false, overflow 0"
+ },
+ {
+  "name": "15b 390: one CTA under the row, none inside the steps",
+  "ok": true,
+  "detail": "ctas 1, in steps 0"
+ },
+ {
+  "name": "15c 390: step 1 is a download card (file name, Open, no progress bar)",
+  "ok": true,
+  "detail": "{\"file\":\"DownloadsKaleo Dock Setup.exe\",\"open\":true,\"bar\":false}"
+ }
+]

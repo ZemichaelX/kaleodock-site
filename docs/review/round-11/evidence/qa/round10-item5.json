@@ -1,0 +1,37 @@
+[
+ {
+  "name": "5a a click applies it to the hero (WebGL canvas), the ring/check moves at once, the panel stays open",
+  "ok": true,
+  "detail": "on the canvas after 2952ms, pressed abstract/02, panel open true"
+ },
+ {
+  "name": "5b 10 rapid clicks: the last click wins (canvas, CSS layer, ring), no stuck or blended layers, no flash of the default",
+  "ok": true,
+  "detail": "last abstract/06; canvas custom:/painted/abstract/06.webp mix 1; css layers 1 (1 in); pressed abstract/06; flashes 0 "
+ },
+ {
+  "name": "5c pick, then reload: the hero shows it again and the picker marks it",
+  "ok": true,
+  "detail": "shown 3373ms after reload, pressed abstract/06"
+ },
+ {
+  "name": "5d pick in Focus, switch to Night and back: Night keeps its own, Focus its pick",
+  "ok": true,
+  "detail": "focus custom:/painted/focus/03.webp; night night; back custom:/painted/focus/03.webp"
+ },
+ {
+  "name": "5e WebGL off (?nogl=1): 10 rapid clicks, the last wins, one layer, never an empty moment",
+  "ok": true,
+  "detail": "layers [{\"src\":\"/painted/abstract/05.webp\",\"out\":false}], empty moments 0"
+ },
+ {
+  "name": "5f teaser: smooth-scrolls to the hero, applies it, opens the picker with that thumbnail highlighted and in view",
+  "ok": true,
+  "detail": "at the top after 3292ms (34 samples), highlighted {\"id\":\"space/01\",\"pressed\":\"true\",\"inView\":true}, canvas custom:/painted/space/01.webp"
+ },
+ {
+  "name": "5g /wallpapers (for Focus): goes to /, Focus on, the pick on the hero, the picker open with it highlighted",
+  "ok": true,
+  "detail": "landed after 4317ms, scene focus, highlighted {\"id\":\"abstract/06\",\"pressed\":\"true\"}, hero layer /painted/abstract/06.webp"
+ }
+]

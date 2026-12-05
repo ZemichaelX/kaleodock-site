@@ -1,0 +1,27 @@
+[
+ {
+  "name": "anchor 1536: footer /#setup lands on the section (84px below the top), every section mounted",
+  "ok": true,
+  "detail": "setup top 84px, placeholders left 0, hash #setup"
+ },
+ {
+  "name": "restore 1536: reload inside Useful every day lands back on it",
+  "ok": true,
+  "detail": "top before -12px, after reload -12px"
+ },
+ {
+  "name": "anchor 390: footer /#setup lands on the section (84px below the top), every section mounted",
+  "ok": true,
+  "detail": "setup top 84px, placeholders left 0, hash #setup"
+ },
+ {
+  "name": "restore 390: reload inside Useful every day lands back on it",
+  "ok": true,
+  "detail": "top before -12px, after reload -12px"
+ },
+ {
+  "name": "hash from another page: /widgets -> /#widgets lands on the section",
+  "ok": true,
+  "detail": "widgets top 84px"
+ }
+]

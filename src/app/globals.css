@@ -5552,7 +5552,7 @@ html[data-glass="css"] .desktop[data-wall-ink="light"] .hero-card.glass {
     --dg-a: 0.13;
     --dg-blur: 18px;
     /* Secondary text a little stronger than on the old opaque fill: the glass now shows the wallpaper. */
-    --ink-2: rgb(var(--ink-rgb) / 0.86);
+    --ink-2: rgb(var(--ink-rgb) / 0.9);
     --dg-tint: rgb(from var(--ink) calc(255 - r) calc(255 - g) calc(255 - b) / calc(var(--dg-a) + r / 255 * 0.21));
     /* A little deeper toward the bottom, where wallpapers darken toward the horizon and small labels sit. */
     --dg-tint-low: rgb(from var(--ink) calc(255 - r) calc(255 - g) calc(255 - b) / calc(var(--dg-a) + 0.08 + r / 255 * 0.21));

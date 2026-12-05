@@ -5501,3 +5501,12 @@ html[data-glass="css"] .experience[data-ink="light"] .desktop:not([data-wall-ink
 html[data-glass="css"] .desktop[data-wall-ink="light"] .hero-card.glass {
   background: rgb(14 16 20 / 0.2);
 }
+/* The hero card's ghost button: a frosted backing in the glass's own colour (light
+   under dark text, dark under light text), so its label holds 4.5:1 over a clear body. */
+.hero-card .btn-ghost {
+  background: rgb(var(--hc-veil) / 0.42);
+  box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.16);
+}
+.hero-card .btn-ghost:hover {
+  background: rgb(var(--hc-veil) / 0.6);
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUp20Regular } from "@fluentui/react-icons";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { scrollToY } from "@/lib/smoothScroll";
 
 /**
@@ -41,7 +41,9 @@ export function BackToTop() {
     };
   }, []);
 
-  useEffect(() => {
+  // A layout effect: the first probe runs before the button is first painted, so
+  // it never shows over a control even for a frame.
+  useLayoutEffect(() => {
     if (!shown) return;
     const footer = document.querySelector("footer");
     let raf = 0;
@@ -49,7 +51,6 @@ export function BackToTop() {
     // Controls, and drag surfaces that ask for room ([data-btt-avoid]: the before-and-after frame).
     const INTERACTIVE = "a, button, input, select, textarea, [role=button], [role=tab], [role=radio], [role=slider], [data-btt-avoid]";
     const update = () => {
-      raf = 0;
       const b = btn.current;
       if (!b) return;
       // The button's resting bottom edge (CSS bottom, before any lift).
@@ -80,15 +81,18 @@ export function BackToTop() {
         b.removeAttribute("aria-hidden");
       }
     };
+    // In the scroll event itself (before that frame paints), at most once a frame.
     const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
+      if (raf) return;
+      update();
+      raf = requestAnimationFrame(() => (raf = 0));
     };
     const io = new IntersectionObserver(([e]) => {
       footerOn = e.isIntersecting;
       onScroll();
     });
     if (footer) io.observe(footer);
-    onScroll();
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {

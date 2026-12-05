@@ -494,9 +494,10 @@ section[data-off] .skeleton::after {
 }
 
 @layer components {
-  /* WebGL canvases stay hidden until they have drawn a frame. */
+  /* WebGL canvases stay hidden until they have drawn a frame, then crossfade in
+     over the CSS glass in 300ms (the CSS glass fades out in the same 300ms). */
   .gl {
-    transition: opacity 0.35s ease;
+    transition: opacity 0.3s ease;
   }
   .gl:not([data-drawn]) {
     opacity: 0;
@@ -505,9 +506,9 @@ section[data-off] .skeleton::after {
   /* Before WebGL is ready the glass is CSS; fade between the two. */
   .glass {
     transition:
-      background-color 0.45s ease,
-      backdrop-filter 0.45s ease,
-      -webkit-backdrop-filter 0.45s ease;
+      background-color 0.3s ease,
+      backdrop-filter 0.3s ease,
+      -webkit-backdrop-filter 0.3s ease;
   }
 
   /* Keep the headline readable on clear glass over a busy wallpaper. */
@@ -3887,7 +3888,10 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
     opacity: 0.35;
   }
 
-  /* The headline rises into place once, line by line. Movement and opacity only. */
+  /* The headline rises into place once, line by line. Movement and opacity only.
+     Round 11: it starts faint, not invisible (opacity 0.2), so the text counts as
+     painted with the first frame (an element at opacity 0 isn't, and this
+     animation runs on the compositor, so Chrome would only see it at the end: LCP). */
   .hc-line {
     display: block;
   }
@@ -3899,7 +3903,7 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
   }
   @keyframes hc-line {
     from {
-      opacity: 0;
+      opacity: 0.2;
       translate: 0 0.3em;
     }
     to {
@@ -5358,6 +5362,25 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
     }
     .setup-done {
       opacity: 1;
+    }
+  }
+}
+
+/* ---------- Round 11 (performance): the hero card before hydration ---------- */
+@layer components {
+  /* The same place Hero.tsx computes: centred in the room between the Island and
+     the Scene keys above the dock; on phones, on the site margin. */
+  .hero-card-pos {
+    left: 50%;
+    top: calc((var(--card-a) + 100% - var(--card-b)) / 2);
+    translate: -50% -50%;
+  }
+  @media (max-width: 767px) {
+    .hero-card-pos {
+      left: var(--site-pad);
+      right: var(--site-pad);
+      top: calc((var(--card-an) + 100% - var(--card-bn)) / 2);
+      translate: 0 -50%;
     }
   }
 }

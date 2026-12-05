@@ -47,6 +47,8 @@ export function SmoothScroll() {
     // (it switches the page's CSS smooth scrolling off while Lenis runs).
     (l as unknown as { updateClassName: () => void }).updateClassName = () => {};
     lenis = l;
+    // ?glassdebug: tests can read Lenis's state.
+    if (/[?&]glassdebug\b/.test(window.location.search)) (window as unknown as { __lenis: Lenis }).__lenis = l;
     if (locked) l.stop();
     // Lenis moves the page inside its frame: tell whoever must read positions then (BackToTop).
     l.on("scroll", () => lenisScrollFns.forEach((fn) => fn()));

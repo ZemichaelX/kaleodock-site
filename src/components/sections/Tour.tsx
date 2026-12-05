@@ -123,7 +123,7 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
 
         {/* The chapters, above the desk. data-dock-clear: never under a dock on phones. */}
         <div data-dock-clear className="mb-4 flex items-center justify-between gap-3">
-          <div className="try-tabs flex min-w-0 flex-1 gap-1 overflow-x-auto rounded-[14px] p-1 md:flex-none" role="tablist" aria-label="Chapters">
+          <div className="page-seg flex min-w-0 flex-1 gap-1 overflow-x-auto rounded-[14px] p-1 md:flex-none" role="tablist" aria-label="Chapters">
             {CHAPTERS.map((c, i) => {
               const on = i === chapter;
               return (
@@ -133,7 +133,7 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
                   role="tab"
                   aria-selected={on}
                   onClick={() => pick(i)}
-                  className={`try-tab relative flex h-10 shrink-0 flex-col justify-center overflow-hidden rounded-[10px] px-3.5 text-[14px] font-semibold sm:px-4 ${on ? "is-on" : ""}`}
+                  className={`page-seg-btn relative flex h-10 shrink-0 flex-col justify-center overflow-hidden rounded-[10px] px-3.5 text-[14px] font-semibold sm:px-4 ${on ? "is-on" : ""}`}
                 >
                   <span className="relative">{c.short}</span>
                   {/* The playing chapter's progress, along the bottom of its tab. */}

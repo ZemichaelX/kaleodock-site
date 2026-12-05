@@ -2049,30 +2049,11 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
     transition: none;
   }
 
-  /* Island moments: equal rows; the picked one is highlighted and carries the progress line. */
-  .moment-row:hover {
-    background: color-mix(in srgb, var(--page-ink) 4%, transparent);
-  }
-  .moment-row[aria-selected="true"] {
-    background: color-mix(in srgb, var(--page-ink) 7%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 9%, transparent);
-  }
-  .moment-row:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: -2px;
-  }
-  .moment-icon {
-    color: var(--page-ink-2);
-    background: color-mix(in srgb, var(--page-ink) 6%, transparent);
-  }
-  .moment-row[aria-selected="true"] .moment-icon {
-    color: var(--accent-ink);
-    background: var(--accent);
-  }
+  /* Island moments (Useful every day): the active cell's autoplay line, inside its bottom edge. */
   .moment-line {
     position: absolute;
-    left: 16px;
-    right: 16px;
+    left: 12px;
+    right: 12px;
     bottom: 4px;
     height: 2px;
     overflow: hidden;
@@ -2124,9 +2105,9 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
   outline: none;
   border-radius: 16px;
 }
-.moment-row:focus-visible {
+.page-seg-btn:focus-visible {
   outline-offset: -2px;
-  border-radius: 12px;
+  border-radius: 10px;
 }
 .compare-input:focus-visible {
   outline: none;
@@ -5022,34 +5003,154 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
 
 /* ---------- Round 10: Try it tabs, Useful every day ---------- */
 @layer components {
-  /* The chapter tabs above the Try it desk: a quiet segmented row in the page's ink. */
-  .try-tabs {
+  /* The page's segmented control (round 10): the Try it chapter tabs, the Island
+     moments and keep awake's durations share it, one active state for all. */
+  .page-seg {
     background: color-mix(in srgb, var(--page-ink) 5%, transparent);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 9%, transparent);
     scrollbar-width: none;
   }
-  .try-tabs::-webkit-scrollbar {
+  .page-seg::-webkit-scrollbar {
     display: none;
   }
-  .try-tab {
+  .page-seg-btn {
     color: var(--page-ink-2);
     transition:
       background-color 0.2s ease,
       color 0.2s ease,
       box-shadow 0.2s ease;
   }
-  .try-tab:hover {
+  .page-seg-btn:hover {
     color: var(--page-ink);
     background: color-mix(in srgb, var(--page-ink) 5%, transparent);
   }
-  .try-tab.is-on {
+  .page-seg-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .page-seg-btn:disabled {
+    cursor: default;
+  }
+  .page-seg-btn.is-on svg {
+    color: var(--accent);
+  }
+  .page-seg-btn.is-on {
     color: var(--page-ink);
     background: color-mix(in srgb, var(--page-ink) 10%, transparent);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 12%, transparent);
+  }
+  /* Keep awake, off: the durations dim; picking one still works (it turns it on). */
+  .page-seg.is-dim .page-seg-btn {
+    opacity: 0.5;
+  }
+  .page-seg.is-dim .page-seg-btn:hover,
+  .page-seg.is-dim .page-seg-btn:focus-visible {
+    opacity: 1;
   }
   /* Clipboard rows: a soft fill on hover, like the moment rows. */
   .clip-row:hover,
   .clip-row:focus-within {
     background: color-mix(in srgb, var(--page-ink) 6%, transparent);
+  }
+}
+
+/* ---------- Round 10: Back to top ----------
+   A round glass button in the container's right margin (centred in it), over
+   the page's own colours. Phones: 12px in, above the safe area. Hidden: no
+   pointer, not focusable (tabindex -1 in BackToTop.tsx). */
+.back-to-top {
+  --btt: 44px;
+  --gutter: max(var(--site-pad), calc((100vw - var(--site-max)) / 2));
+  position: fixed;
+  z-index: 70;
+  right: max(8px, calc((var(--gutter) - var(--btt)) / 2));
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  width: var(--btt);
+  height: var(--btt);
+  color: var(--page-ink);
+  background: color-mix(in srgb, var(--page) 62%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  backdrop-filter: blur(16px) saturate(1.6);
+  box-shadow:
+    inset 0 1px 0 rgb(255 253 248 / 0.45),
+    inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 12%, transparent),
+    0 10px 28px -12px rgb(0 0 0 / 0.35);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.25s ease,
+    visibility 0s linear 0.25s,
+    transform 0.2s ease,
+    background-color 0.2s ease;
+}
+.back-to-top.is-shown {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 0.25s ease,
+    visibility 0s,
+    transform 0.2s ease,
+    background-color 0.2s ease;
+}
+.back-to-top:hover {
+  background: color-mix(in srgb, var(--page) 82%, transparent);
+}
+.back-to-top:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (max-width: 767px) {
+  .back-to-top {
+    --btt: 44px;
+    right: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .back-to-top,
+  .back-to-top.is-shown {
+    transition: none;
+  }
+}
+
+/* ---------- Round 10: the tour cursor's hover state ----------
+   The scripted cursor can't trigger CSS :hover, so on arrival it marks its
+   target [data-demo-hover]; these copy each target's own :hover rule. The
+   dock's widget chips and the tray's Done had none: a small lift for both. */
+@layer components {
+  .edit-btn[data-demo-hover] {
+    background: rgb(var(--ink-rgb) / 0.12);
+  }
+  .cc-tile[data-demo-hover]::after {
+    opacity: 1;
+  }
+  .cc-status[data-demo-hover] .cc-status-bg {
+    opacity: 1;
+  }
+  .dm-key[data-demo-hover]:not(.is-on) {
+    background: color-mix(in srgb, var(--page-ink) 11%, transparent);
+  }
+  button.dm-cap[data-demo-hover]:not(.is-on) {
+    background: rgb(var(--ink-rgb) / 0.16);
+  }
+  .dm-tile[data-demo-hover] {
+    background: rgb(var(--ink-rgb) / 0.13);
+  }
+  .dm-chip-btn[data-demo-hover] {
+    background: rgb(var(--ink-rgb) / 0.14);
+  }
+  .hc-seg-key:not(.is-active)[data-demo-hover] {
+    background: rgb(var(--ink-rgb) / 0.09);
+  }
+  .cc-tile[data-demo-hover] .cc-switch .mo-switch-dot {
+    transform: scale(1.17);
+  }
+  .hk-keys .hc-seg-key:not(.is-active)[data-demo-hover] {
+    background: rgb(var(--ink-rgb) / 0.1);
+  }
+  .dm-widget:is(:hover, [data-demo-hover]),
+  .dm-done:is(:hover, [data-demo-hover]) {
+    filter: brightness(1.07);
   }
 }

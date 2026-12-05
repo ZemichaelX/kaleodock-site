@@ -8,6 +8,7 @@ import {
   Color16Regular,
   Copy16Regular,
   DesktopPulse20Regular,
+  PanelTopExpand20Regular,
   Link16Regular,
   Pause16Filled,
   Pin16Filled,
@@ -22,7 +23,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import { Ring, usePomodoro } from "@/components/hero/widgets";
 import { Switch } from "@/components/motion";
-import { IslandMomentsTile } from "@/components/sections/IslandSection";
+import { IslandMomentsTile } from "@/components/sections/everyday/IslandMoments";
 import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import { Panel } from "@/components/sections/control/Panel";
 import { dispatchCC, useCCState } from "@/components/sections/control/store";
@@ -47,14 +48,15 @@ export function EverydaySection() {
   return (
     <section id="everyday" className={SECTION}>
       <SectionHeader title="Useful every day." sub="The small tools you reach for all day, one click from the dock. Every tile here works, so try them." />
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <Tile icon={SlideSettings20Regular} title="Island moments" line="The Island changes shape for what's happening now." className="md:col-span-2 lg:col-span-2">
+      {/* Phones: two columns, the timer and keep awake side by side. md: two columns. lg: three (see above). */}
+      <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-3">
+        <Tile icon={PanelTopExpand20Regular} title="Island moments" line="The Island changes shape for what's happening now." className="col-span-2 lg:col-span-2">
           <IslandMomentsTile />
         </Tile>
-        <ControlCenterTile className="md:col-span-1 lg:col-start-3 lg:row-span-2 lg:row-start-1" />
-        <FocusTimerTile className="lg:col-start-1 lg:row-span-2 lg:row-start-2" />
-        <ClipboardTile className="lg:col-start-2 lg:row-span-2 lg:row-start-2" />
-        <KeepAwakeTile className="md:col-span-2 lg:col-span-1 lg:col-start-3 lg:row-start-3" />
+        <ControlCenterTile className="col-span-2 md:col-span-1 lg:col-start-3 lg:row-span-2 lg:row-start-1" />
+        <FocusTimerTile className="col-span-1 lg:col-start-1 lg:row-span-2 lg:row-start-2" />
+        <KeepAwakeTile className="col-span-1 lg:col-start-3 lg:row-start-3" />
+        <ClipboardTile className="col-span-2 md:col-span-1 lg:col-start-2 lg:row-span-2 lg:row-start-2" />
       </div>
     </section>
   );
@@ -62,16 +64,31 @@ export function EverydaySection() {
 
 /* ---------- The tile shell ---------- */
 
-function Tile({ icon: Icon, title, line, className = "", children }: { icon: ComponentType<{ className?: string }>; title: string; line: string; className?: string; children: ReactNode }) {
+function Tile({
+  icon: Icon,
+  title,
+  line,
+  narrow = false,
+  className = "",
+  children,
+}: {
+  icon: ComponentType<{ className?: string }>;
+  title: string;
+  line: string;
+  /** Half width on phones: the description line shows from sm up only. */
+  narrow?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <div className={`bento-tile flex min-w-0 flex-col gap-4 rounded-[16px] p-4 md:p-5 ${className}`}>
+    <div className={`bento-tile flex min-w-0 flex-col gap-3 rounded-[16px] p-3.5 sm:gap-4 md:p-5 ${className}`}>
       <div className="flex items-start gap-3">
         <span className="bento-icon grid h-9 w-9 shrink-0 place-items-center rounded-[8px]" aria-hidden>
           <Icon className="h-5 w-5" />
         </span>
-        <div className="min-w-0">
-          <h3 className="font-display text-[19px] font-medium leading-[24px] tracking-[-0.01em] text-[var(--page-ink)]">{title}</h3>
-          <p className="mt-0.5 text-[14px] leading-[20px] text-[var(--page-ink-2)]">{line}</p>
+        <div className="min-w-0 self-center">
+          <h3 className="font-display text-[18px] font-medium leading-[22px] tracking-[-0.01em] text-[var(--page-ink)] md:text-[19px] md:leading-[24px]">{title}</h3>
+          <p className={`mt-0.5 text-[14px] leading-[20px] text-[var(--page-ink-2)] ${narrow ? "max-sm:hidden" : ""}`}>{line}</p>
         </div>
       </div>
       {children}
@@ -90,10 +107,10 @@ function ControlCenterTile({ className = "" }: { className?: string }) {
     <Tile icon={SlideSettings20Regular} title="Control Center" line="Wi-Fi, sound, brightness and Night light, one click from the dock." className={className}>
       <div
         data-wall-ink={sectionInk(scene, "control", ink)}
-        className="sec-wall relative flex flex-1 items-center justify-center overflow-hidden rounded-[12px] p-3 sm:p-5"
+        className="sec-wall relative flex flex-1 items-center justify-center overflow-hidden rounded-[12px] p-2.5 sm:p-5"
         style={{ background: wallpaperCss(wall) }}
       >
-        <div role="group" aria-label="Control Center" className={`demo-glass ${style === "solid" ? "is-solid" : "is-frost"} relative w-full max-w-[344px]`} style={{ borderRadius: 16 }}>
+        <div role="group" aria-label="Control Center" className={`demo-glass ${style === "solid" ? "is-solid" : "is-frost"} relative w-full max-w-[344px] max-sm:[zoom:0.86]`} style={{ borderRadius: 16 }}>
           <Panel s={s} dispatch={dispatchCC} firstRef={first} />
         </div>
       </div>
@@ -105,24 +122,27 @@ function ControlCenterTile({ className = "" }: { className?: string }) {
 
 function FocusTimerTile({ className = "" }: { className?: string }) {
   const p = usePomodoro();
+  const state = p.running ? `Session ${p.session}` : p.left === 25 * 60 ? "Ready" : "Paused";
   return (
-    <Tile icon={Timer20Regular} title="Focus timer" line="25 minutes of focus, with notifications held until it's done." className={className}>
-      <div className="flex flex-1 flex-col items-center justify-center gap-5 py-2">
-        <div className="relative grid place-items-center">
-          <Ring progress={p.progress} size={168} stroke={10} />
-          <div className="absolute inset-0 grid place-items-center text-center">
-            <div>
-              <p className="font-display text-[40px] font-medium leading-none tracking-[-0.02em] tabular-nums text-[var(--page-ink)]">{p.label}</p>
-              <p className="mt-1.5 text-[13px] text-[var(--page-ink-2)]">{p.running ? `Session ${p.session} · focus` : p.left === 25 * 60 ? "Ready" : "Paused"}</p>
-            </div>
+    <Tile icon={Timer20Regular} title="Focus timer" line="25 minutes of focus, with notifications held until it's done." narrow className={className}>
+      <div className="flex flex-1 flex-col items-center justify-center gap-3 sm:gap-4">
+        <div className="relative grid h-[116px] w-[116px] place-items-center sm:h-[152px] sm:w-[152px]">
+          <span className="absolute inset-0 grid place-items-center [&>svg]:h-full [&>svg]:w-full" aria-hidden>
+            <Ring progress={p.progress} size={152} stroke={9} />
+          </span>
+          <div className="relative text-center">
+            <p className="font-display text-[28px] font-medium leading-none tracking-[-0.02em] tabular-nums text-[var(--page-ink)] sm:text-[36px]" role="timer" aria-live="off">
+              {p.label}
+            </p>
+            <p className="mt-1 text-[12.5px] text-[var(--page-ink-2)]">{state}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => pomodoro.toggle()} className="btn-primary inline-flex h-10 items-center gap-2 rounded-[12px] px-4 text-[14px] font-semibold">
+          <button type="button" onClick={() => pomodoro.toggle()} className="btn-primary inline-flex h-9 items-center gap-1.5 rounded-[12px] px-3.5 text-[14px] font-semibold sm:h-10 sm:px-4">
             {p.running ? <Pause16Filled aria-hidden /> : <Play16Filled aria-hidden />}
             {p.running ? "Pause" : "Start"}
           </button>
-          <button type="button" onClick={() => pomodoro.reset()} aria-label="Reset the timer" title="Reset" className="btn-page-ghost grid h-10 w-10 place-items-center rounded-[12px]">
+          <button type="button" onClick={() => pomodoro.reset()} aria-label="Reset the timer" title="Reset" className="btn-page-ghost grid h-9 w-9 place-items-center rounded-[12px] sm:h-10 sm:w-10">
             <ArrowCounterclockwise16Regular aria-hidden />
           </button>
         </div>
@@ -182,14 +202,14 @@ function ClipboardTile({ className = "" }: { className?: string }) {
   const shown = [...clips.filter((c) => c.pinned), ...clips.filter((c) => !c.pinned)].slice(0, 6);
 
   return (
-    <Tile icon={ClipboardTextLtr20Regular} title="Clipboard history" line="What you copied today, pinned items first. Copy text on this page and it shows up here." className={className}>
-      <ul className="flex flex-1 flex-col gap-1.5">
+    <Tile icon={ClipboardTextLtr20Regular} title="Clipboard history" line="What you copied today, pinned first. Copy text on this page and it shows up here." className={className}>
+      <ul className="flex flex-1 flex-col gap-1 max-sm:[&>li:nth-child(n+5)]:hidden">
         <AnimatePresence initial={false}>
           {shown.map((c) => {
             const Icon = KIND_ICON[c.kind];
             return (
               <motion.li key={c.id} layout="position" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="clip-row group relative flex items-center gap-2 rounded-[10px] pr-1">
-                <button type="button" onClick={() => copy(c)} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-left" aria-label={`Copy ${c.text}`}>
+                <button type="button" onClick={() => copy(c)} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[10px] px-2.5 py-[7px] text-left" aria-label={`Copy ${c.text}`}>
                   {c.kind === "colour" ? (
                     <span className="h-4 w-4 shrink-0 rounded-[4px] ring-1 ring-[color-mix(in_srgb,var(--page-ink)_14%,transparent)]" style={{ background: c.text }} aria-hidden />
                   ) : (
@@ -227,39 +247,44 @@ const SPANS: { id: string; label: string; min: number | null }[] = [
   { id: "off", label: "Until off", min: null },
 ];
 
+/**
+ * Off, nothing is selected and the durations are dimmed; picking one turns it
+ * on for that long. The switch turns it on with the last duration used (1 h at
+ * first). The state line is worked out from the same state, so it always matches.
+ */
 function KeepAwakeTile({ className = "" }: { className?: string }) {
-  const [on, setOn] = useState(false);
-  const [span, setSpan] = useState("60");
-  const [from, setFrom] = useState<number | null>(null);
+  const [span, setSpan] = useState<string | null>(null);
+  const [last, setLast] = useState("60");
+  const [from, setFrom] = useState(0);
   const now = useNow();
-  const pick = SPANS.find((x) => x.id === span)!;
-  const until = on && from !== null && pick.min !== null ? new Date(from + pick.min * 60000) : null;
+  const on = span !== null;
+  const pick = SPANS.find((x) => x.id === span);
+  const until = on && pick?.min != null ? new Date(from + pick.min * 60000) : null;
   const fmt = (d: Date) => d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-  const toggle = (next: boolean) => {
-    setOn(next);
-    setFrom(next ? Date.now() : null);
+  const turnOn = (id: string) => {
+    setSpan(id);
+    setLast(id);
+    setFrom(Date.now());
   };
+  const line = !on ? "Sleeps as usual" : until ? (now ? `Awake until ${fmt(until)}` : "Awake") : "Awake until you turn it off";
   return (
-    <Tile icon={on ? DesktopPulse20Regular : WeatherMoon20Regular} title="Keep awake" line="Your PC stays awake for a download or a long render, then sleeps as usual." className={className}>
-      <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-3 rounded-[12px] bg-[color-mix(in_srgb,var(--page-ink)_5%,transparent)] px-3 py-2.5">
-          <span className="text-[14.5px] font-semibold text-[var(--page-ink)]" aria-live="polite">
-            {on ? (until && now ? `Awake until ${fmt(until)}` : "Awake until you turn it off") : "Sleeps as usual"}
+    <Tile icon={on ? DesktopPulse20Regular : WeatherMoon20Regular} title="Keep awake" line="Your PC stays awake for a download or a long render, then sleeps as usual." narrow className={className}>
+      <div className="flex flex-1 flex-col justify-end gap-2.5">
+        <div className="flex items-center justify-between gap-2 rounded-[12px] bg-[color-mix(in_srgb,var(--page-ink)_5%,transparent)] px-3 py-2.5">
+          <span className="min-w-0 text-[14px] font-semibold leading-[18px] text-[var(--page-ink)]" aria-live="polite" data-awake-line>
+            {line}
           </span>
-          <Switch checked={on} onChange={toggle} label="Keep awake" />
+          <Switch checked={on} onChange={(v) => (v ? turnOn(last) : setSpan(null))} label="Keep awake" />
         </div>
-        <div role="radiogroup" aria-label="For how long" className="seg flex rounded-[12px] p-0.5">
+        <div role="radiogroup" aria-label="Keep awake for" className={`page-seg grid grid-cols-2 gap-1 rounded-[12px] p-1 transition-opacity sm:grid-cols-4 ${on ? "" : "is-dim"}`}>
           {SPANS.map((x) => (
             <button
               key={x.id}
               type="button"
               role="radio"
               aria-checked={span === x.id}
-              onClick={() => {
-                setSpan(x.id);
-                if (on) setFrom(Date.now());
-              }}
-              className={`relative h-8 flex-1 rounded-[9px] text-[12.5px] font-semibold ${span === x.id ? "bg-[var(--accent)] text-[var(--accent-ink)]" : "text-[var(--page-ink)] hover:bg-[color-mix(in_srgb,var(--page-ink)_7%,transparent)]"}`}
+              onClick={() => turnOn(x.id)}
+              className={`page-seg-btn h-8 rounded-[9px] px-1 text-[12.5px] font-semibold ${span === x.id ? "is-on" : ""}`}
             >
               {x.label}
             </button>

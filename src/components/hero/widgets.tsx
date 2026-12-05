@@ -44,7 +44,7 @@ export function Ring({
   // The sweep eases between ticks; under reduced motion it steps.
   const reduced = useReducedMotion() || !smooth;
   return (
-    <svg width={size} height={size} className="-rotate-90 shrink-0" aria-hidden>
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90 shrink-0" aria-hidden>
       <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={track} strokeWidth={stroke} />
       <circle
         cx={size / 2}

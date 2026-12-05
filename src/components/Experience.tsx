@@ -12,6 +12,7 @@ import { ScenesStatic } from "@/components/sections/ScenePicker";
 import { BeforeAfter } from "@/components/sections/BeforeAfter";
 import { LiveScope } from "@/components/sections/catalog/LiveScope";
 import { EverydaySection } from "@/components/sections/Everyday";
+import { BackToTop } from "@/components/BackToTop";
 import { LightSection, SetupSection, StylesSection } from "@/components/sections/MoreSections";
 import { FaqSection, PricingSection } from "@/components/sections/Sections";
 import { WidgetsSection } from "@/components/sections/WidgetsSection";
@@ -65,6 +66,7 @@ function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, st
       {/* The dock and its edit tray live in the hero desktop (Hero.tsx), so nothing fixed sits over the page. */}
       <SiteFooter className="site-wrap is-bleed pb-12 pt-10 md:pt-16" />
       <TopNav home />
+      <BackToTop />
       <DragLayer />
       <SmoothScroll />
     </div>

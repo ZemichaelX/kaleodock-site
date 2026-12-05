@@ -1,3 +1,4 @@
+import { BackToTop } from "@/components/BackToTop";
 import type { CSSProperties, ReactNode } from "react";
 import { SiteFooter } from "@/components/SiteFooter";
 import { TopNav } from "@/components/TopNav";
@@ -26,6 +27,7 @@ export function PageShell({ children }: { children: ReactNode }) {
       <TopNav />
       <main className="site-wrap is-bleed flex-1 pb-20 pt-[104px] md:pt-[120px]">{children}</main>
       <SiteFooter className="site-wrap is-bleed pb-12 pt-10 md:pt-16" />
+      <BackToTop />
     </div>
   );
 }

@@ -289,12 +289,12 @@ void main() {
     // text stays clean, a bright top-left edge and a darker bottom-right one.
     float big = smoothstep(110.0, 200.0, min(R.z, R.w) / max(sc, 0.001));
     // A wide, rounded bevel: the band where the glass bends light.
-    float bevel = max(min(min(R.z, R.w), (clearish ? 26.0 : 20.0) * sc * mix(1.0, 1.9, big)), 1.0);
+    float bevel = max(min(min(R.z, R.w), (clearish ? 26.0 : 20.0) * sc * mix(1.0, 2.6, big)), 1.0);
     float t = clamp(1.0 + d / bevel, 0.0, 1.0);
     // Circular edge profile: slope rises sharply at the rim.
     float prof = 1.0 - sqrt(max(1.0 - t * t, 0.0));
 
-    float strength = bevel * 1.15 * mix(1.0, 0.8, big);
+    float strength = bevel * 1.15 * mix(1.0, 1.1, big);
     float chroma = 0.05 * mix(1.0, 1.6, big);
     float tintAmt = P.z;
     if (uStyle > 0.5 && uStyle < 1.5) { chroma = 0.12; }
@@ -344,11 +344,12 @@ void main() {
     // The slab's thickness: light from the top left catches the top and left
     // rim; the bottom and right rim fall into shade (large panes mostly).
     vec2 tl = normalize(vec2(-0.55, -1.0));
-    float edge = pow(t, 12.0);
+    float edge = pow(t, 14.0);
+    float band = smoothstep(0.62, 1.0, t);
     float lit = clamp(dot(n, tl), 0.0, 1.0);
     float shade = clamp(dot(n, -tl), 0.0, 1.0);
-    col += hiCol * edge * lit * mix(0.12, 0.5, big);
-    col *= 1.0 - edge * shade * mix(0.05, 0.24, big);
+    col += hiCol * lit * (edge * mix(0.12, 0.6, big) + band * mix(0.0, 0.1, big));
+    col *= 1.0 - shade * (edge * mix(0.05, 0.3, big) + band * mix(0.0, 0.12, big));
     col *= 1.0 - far * 0.07;
     // Soft specular wash from the light side, kept faint on clear glass.
     float wash = clamp(dot(-rel / max(R.zw, vec2(1.0)), uLight) * 0.5 + 0.5, 0.0, 1.0);

@@ -419,8 +419,15 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
           {!editing && !qsOver.keys && (
             <motion.div
               key="keys"
-              className="absolute z-[14] max-md:right-5"
-              style={{ left: keysLeft, bottom: keysBottom }}
+              className={`absolute z-[14] max-md:right-5 ${hydrated ? "" : "hero-keys-pos"}`}
+              style={
+                hydrated
+                  ? { left: keysLeft, bottom: keysBottom }
+                  : ({
+                      "--keys-b": `${DOCK_BOTTOM + DOCK_SIZES[setup.size].bar + KEYS_GAP}px`,
+                      "--keys-bn": `${DOCK_BOTTOM + DOCK_SIZES[setup.size].bar + KEYS_GAP_NARROW}px`,
+                    } as CSSProperties)
+              }
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 8 }}

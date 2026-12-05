@@ -5368,21 +5368,40 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
   }
 }
 
-/* ---------- Round 11 (performance): the hero card before hydration ---------- */
+/* ---------- Round 11 (performance): the hero card and Scene keys before hydration ---------- */
 @layer components {
-  /* The same place Hero.tsx computes: centred in the room between the Island and
-     the Scene keys above the dock; on phones, on the site margin. */
+  /* The same places Hero.tsx computes, from insets and auto margins (no transforms:
+     a layout shift is measured on the layout box, so the box must already sit where
+     the script will put it). The card: centred across the work area and in the room
+     between the Island and the Scene keys above the dock (at its top if that room is
+     too short); on phones, on the site margins. */
   .hero-card-pos {
-    left: 50%;
-    top: calc((var(--card-a) + 100% - var(--card-b)) / 2);
-    translate: -50% -50%;
+    left: 0;
+    right: 0;
+    width: fit-content;
+    margin-inline: auto;
+    top: var(--card-a);
+    bottom: var(--card-b);
+    height: fit-content;
+    margin-block: auto;
+  }
+  /* The Scene keys: on the site container's left edge, just above the dock. */
+  .hero-keys-pos {
+    left: max(12px, var(--site-pad), (100vw - var(--site-max)) / 2);
+    bottom: var(--keys-b);
   }
   @media (max-width: 767px) {
     .hero-card-pos {
       left: var(--site-pad);
       right: var(--site-pad);
-      top: calc((var(--card-an) + 100% - var(--card-bn)) / 2);
-      translate: 0 -50%;
+      width: auto;
+      margin-inline: 0;
+      top: var(--card-an);
+      bottom: var(--card-bn);
+    }
+    .hero-keys-pos {
+      left: var(--site-pad);
+      bottom: var(--keys-bn);
     }
   }
 }

@@ -5390,7 +5390,23 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
     left: max(12px, var(--site-pad), (100vw - var(--site-max)) / 2);
     bottom: var(--keys-b);
   }
+  /* The Island: 80px down from md up, 14px on phones (ISLAND_TOP, ISLAND_TOP_NARROW). */
+  .hero-island-pos {
+    top: 80px;
+  }
+  /* The dock lays itself out for the screen in script: on a phone, the server's
+     desktop guess would show and then jump, so it waits for hydration and fades in. */
+  .kdock {
+    transition: opacity 0.25s ease;
+  }
   @media (max-width: 767px) {
+    html:not([data-hydrated]) .kdock {
+      visibility: hidden;
+      opacity: 0;
+    }
+    .hero-island-pos {
+      top: 14px;
+    }
     .hero-card-pos {
       left: var(--site-pad);
       right: var(--site-pad);

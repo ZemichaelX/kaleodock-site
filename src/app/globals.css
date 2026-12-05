@@ -102,7 +102,7 @@ body {
   --ink: var(--page-ink);
   --ink-rgb: var(--page-ink-rgb);
   /* Round 12: how much desk glass lifts (light glass) or deepens (dark glass) what is behind it; set wherever the ink is. */
-  --dg-bright: 1.25;
+  --dg-bright: 1.35;
 }
 
 /* Fallback glass tint, used by CSS glass and the scrolled dock. */
@@ -1782,7 +1782,7 @@ html.lenis {
   .desktop[data-wall-ink="dark"] {
     --ink: #1b1f1d;
     --ink-rgb: 27 31 29;
-    --dg-bright: 1.25;
+    --dg-bright: 1.35;
     --glass-fb: rgb(250 247 240 / 0.46);
     --chip-solid: rgb(250 247 240);
   }
@@ -3071,7 +3071,7 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
   .sec-wall[data-wall-ink="dark"] {
     --ink: #1b1f1d;
     --ink-rgb: 27 31 29;
-    --dg-bright: 1.25;
+    --dg-bright: 1.35;
     --glass-fb: rgb(250 247 240 / 0.46);
     --chip-solid: rgb(250 247 240);
   }
@@ -4047,7 +4047,7 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
 html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"]) .kdock {
   --ink: #1b1f1d;
   --ink-rgb: 27 31 29;
-  --dg-bright: 1.25;
+  --dg-bright: 1.35;
   --wt-tint: 250 247 240;
   --glass-fb: rgb(250 247 240 / 0.46);
   --chip-solid: rgb(250 247 240);
@@ -4721,7 +4721,7 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .kdock .qs-
 html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"]) .hk-keys {
   --ink: #1b1f1d;
   --ink-rgb: 27 31 29;
-  --dg-bright: 1.25;
+  --dg-bright: 1.35;
   --ink-4: rgb(27 31 29 / 0.2);
   --wt-tint: 250 247 240;
 }
@@ -5551,8 +5551,10 @@ html[data-glass="css"] .desktop[data-wall-ink="light"] .hero-card.glass {
   .experience:not([data-style="solid"]) .dm-glass {
     --dg-a: 0.13;
     --dg-blur: 18px;
-    --dg-tint: rgb(from var(--ink) calc(255 - r) calc(255 - g) calc(255 - b) / calc(var(--dg-a) + r / 255 * 0.17));
-    background: var(--dg-tint);
+    --dg-tint: rgb(from var(--ink) calc(255 - r) calc(255 - g) calc(255 - b) / calc(var(--dg-a) + r / 255 * 0.21));
+    /* A little deeper toward the bottom, where wallpapers darken toward the horizon and small labels sit. */
+    --dg-tint-low: rgb(from var(--ink) calc(255 - r) calc(255 - g) calc(255 - b) / calc(var(--dg-a) + 0.08 + r / 255 * 0.21));
+    background: linear-gradient(var(--dg-tint) 35%, var(--dg-tint-low));
     /* Light glass lifts what is behind it, dark glass deepens it (--dg-bright, set with the ink):
        so a dark patch of a light wallpaper (Desktop's hills) still reads under dark text. */
     -webkit-backdrop-filter: blur(var(--dg-blur)) saturate(1.45) brightness(var(--dg-bright, 1));
@@ -5576,7 +5578,7 @@ html[data-glass="css"] .desktop[data-wall-ink="light"] .hero-card.glass {
   }
   /* The dock's Control Center panel: over the dock's own tone tint (Round 9 fixes, dock). */
   html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdock .qs-panel.dg-panel {
-    background: var(--dg-tint);
+    background: linear-gradient(var(--dg-tint) 35%, var(--dg-tint-low));
   }
   /* Frost: the frosted style, heavier on purpose. */
   .experience[data-style="frost"] :is(.desktop, .sec-desk, .sec-wall, #compare, .wwall) .kwidget,
@@ -5591,9 +5593,9 @@ html[data-glass="css"] .desktop[data-wall-ink="light"] .hero-card.glass {
   }
   .experience:not([data-style="solid"]) .dm-fill,
   .experience:not([data-style="solid"]) .dm-fill.is-strong {
-    background: rgb(from var(--ink) calc(255 - r) calc(255 - g) calc(255 - b) / calc(0.13 + r / 255 * 0.17));
+    background: linear-gradient(rgb(from var(--ink) calc(255 - r) calc(255 - g) calc(255 - b) / calc(0.13 + r / 255 * 0.21)) 35%, rgb(from var(--ink) calc(255 - r) calc(255 - g) calc(255 - b) / calc(0.21 + r / 255 * 0.21)));
   }
   .experience[data-style="frost"] .dm-fill {
-    background: rgb(from var(--ink) calc(255 - r) calc(255 - g) calc(255 - b) / calc(0.3 + r / 255 * 0.17));
+    background: rgb(from var(--ink) calc(255 - r) calc(255 - g) calc(255 - b) / calc(0.3 + r / 255 * 0.21));
   }
 }

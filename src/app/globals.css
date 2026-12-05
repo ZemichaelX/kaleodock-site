@@ -5450,12 +5450,15 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
    halo on the text. Light glass under dark text; on dark wallpapers a slightly
    darker glass under light text. */
 @layer components {
+  /* Clear down to the buttons; only the bottom band, under the small trust line,
+     takes a little more, where wallpapers darken toward the horizon. */
   .hero-card .hc-body {
     background: linear-gradient(
       180deg,
       rgb(var(--hc-veil) / calc(0.02 * var(--hc-veil-k))) 0%,
-      rgb(var(--hc-veil) / calc(0.05 * var(--hc-veil-k))) 45%,
-      rgb(var(--hc-veil) / calc(0.12 * var(--hc-veil-k))) 100%
+      rgb(var(--hc-veil) / calc(0.05 * var(--hc-veil-k))) 55%,
+      rgb(var(--hc-veil) / calc(0.12 * var(--hc-veil-k))) 72%,
+      rgb(var(--hc-veil) / calc(0.3 * var(--hc-veil-k))) 100%
     );
   }
   /* A very soft halo, in the glass's own colour, so text holds over a busy patch. */
@@ -5468,6 +5471,12 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
     text-shadow:
       0 0 1px rgb(var(--hc-veil) / 0.4),
       0 0 12px rgb(var(--hc-veil) / 0.6);
+  }
+  .hero-card .hc-trust {
+    text-shadow:
+      0 0 1px rgb(var(--hc-veil) / 0.6),
+      0 0 8px rgb(var(--hc-veil) / 0.8),
+      0 0 16px rgb(var(--hc-veil) / 0.6);
   }
 }
 /* CSS glass for the hero card (unlayered, like the CSS glass rule it overrides): the

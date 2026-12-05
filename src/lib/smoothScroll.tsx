@@ -5,6 +5,7 @@ import Lenis from "lenis";
 import { useEffect } from "react";
 import { debugFlag } from "./debugFlags";
 import { useReducedMotion } from "./state";
+import { mountAllSections } from "@/components/DeferredSection";
 
 /**
  * Smooth scrolling with Lenis, driven by Framer Motion's frame loop so scroll
@@ -159,6 +160,9 @@ export function SmoothScroll() {
       requestAnimationFrame(go);
       for (const ms of [150, 400, 900]) timers.push(window.setTimeout(go, ms));
       document.fonts?.ready.then(go);
+      // The sections that load later (DeferredSection.tsx) mount first, so the saved
+      // section and offset land on the real layout.
+      void mountAllSections().then(go);
     }
     return () => {
       window.removeEventListener("pagehide", save);

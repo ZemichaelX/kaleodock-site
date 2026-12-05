@@ -2,7 +2,7 @@
 
 import { Pause16Filled, Play16Filled } from "@fluentui/react-icons";
 import { AnimatePresence, motion } from "framer-motion";
-import { Activity, createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { Activity, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { DESK_FRAME, SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import { BAR, DOCK_BOTTOM, useStageBox, wallSources } from "@/components/sections/showcase/deskKit";
 import { TourStage } from "@/components/sections/tour/TourStage";
@@ -15,7 +15,8 @@ import { LiveContext, useSceneFlags } from "@/lib/state";
 import type { Gallery } from "@/lib/wallpaperGallery";
 
 /** Set when public/demo/demo.mp4 exists; the video then replaces the simulation. */
-export const DemoVideoContext = createContext<string | null>(null);
+import { DemoVideoContext } from "./DemoVideo";
+export { DemoVideoContext };
 
 /**
  * Try it (round 10): one interactive desk with four chapters, Scenes, the

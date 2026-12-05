@@ -5386,3 +5386,15 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
     }
   }
 }
+
+/* ---------- Round 11 (performance): a section that loads later holds about its height ---------- */
+@layer components {
+  .deferred-section {
+    min-height: var(--ph-m);
+  }
+  @media (min-width: 768px) {
+    .deferred-section {
+      min-height: var(--ph-d);
+    }
+  }
+}

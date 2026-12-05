@@ -5598,8 +5598,9 @@ html[data-glass="css"] .desktop[data-wall-ink="light"] .hero-card.glass {
     background: transparent;
   }
   /* Where the glass is only a fill layer (the Try it dock), its text sits beside it:
-     the stronger secondary ink goes on the panel that holds both. */
-  .experience:not([data-style="solid"]) :has(> .dm-glass) {
+     the stronger secondary ink goes on what sits beside it (the panel itself carries the
+     desk's ink tokens inline, deskVars). */
+  .experience:not([data-style="solid"]) :has(> .dm-glass) > :not(.dm-glass) {
     --ink-2: rgb(var(--ink-rgb) / 0.9);
   }
   .experience:not([data-style="solid"]) .dm-fill,

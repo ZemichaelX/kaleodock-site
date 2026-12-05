@@ -20,6 +20,10 @@ export function inkTokens(ink: "dark" | "light"): Record<string, string | number
     "--ink-3": `rgb(${rgb} / 0.58)`,
     "--ink-4": `rgb(${rgb} / 0.18)`,
     "--chip": `rgb(${rgb} / 0.08)`,
+    // The selected segment's solid fill: the opposite of the text, as the page sets it per ink.
+    "--chip-solid": ink === "light" ? "rgb(28 30 34)" : "rgb(250 247 240)",
+    "--wq-pill": ink === "light" ? "rgb(255 253 248 / 0.2)" : "rgb(253 251 246)",
+    "--wq-pill-edge": ink === "light" ? "rgb(255 253 248 / 0.1)" : "rgb(0 0 0 / 0.06)",
     "--glass-fb": ink === "light" ? "rgb(16 18 22 / 0.56)" : "rgb(250 247 240 / 0.66)",
     "--dg-bright": ink === "light" ? 0.8 : 1.35,
   };

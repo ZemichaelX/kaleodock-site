@@ -12,6 +12,7 @@ const vars = {
   "--accent-ink": focus.accentInk,
   "--ink": focus.pageInk,
   "--ink-rgb": "27 34 32",
+  "--dg-bright": 1.35,
   "--page": focus.page,
   "--page-ink": focus.pageInk,
   "--page-ink-rgb": "27 34 32",

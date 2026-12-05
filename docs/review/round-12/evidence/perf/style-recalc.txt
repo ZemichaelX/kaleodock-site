@@ -1,0 +1,9 @@
+Devtools timeline trace of one full wheel scroll down the page at 1536x864, WebGL off (?nogl=1), headed Chromium, software GPU.
+UpdateLayoutTree = style recalculation on the main thread, summed over the scroll; elements = elements restyled.
+
+main (cc9f714)                         UpdateLayoutTree 207-234 ms | recalcs 885-1038, max 5-7 ms, elements 5.8k-6.4k
+round-12 with `:has(> .dm-glass) > *`  UpdateLayoutTree 915-950 ms | recalcs 873-910, max 45-58 ms, elements 154k
+round-12, that one rule stripped       UpdateLayoutTree 205-234 ms | recalcs 869-903, max 4-5 ms,  elements 5.7k-6.0k
+round-12 final (class .dg-host)        UpdateLayoutTree 223 ms     | recalcs 878, max 4 ms,          elements 5.7k
+
+Fix: 3c2ea99 replaces the :has() rule with a class on the two panels whose glass is a fill layer.

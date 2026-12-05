@@ -24,6 +24,7 @@ import { Island, PILL_H } from "./Island";
 import { HeroCard } from "./card/HeroCard";
 import { SceneKeys } from "./SceneKeys";
 import { DesktopIcons } from "./desktopApps";
+import { wallLift } from "@/lib/wallLuma";
 
 /**
  * The scroll stage (from md up, without reduced motion): the desktop is pinned
@@ -356,7 +357,7 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
     <motion.div
       ref={setDesk}
       className="desktop absolute inset-0 overflow-hidden"
-      style={stage ? { scale, borderRadius: radius, transformOrigin: `50% ${Math.round(frame.originY)}px` } : { borderRadius: 0 }}
+      style={{ ...(stage ? { scale, borderRadius: radius, transformOrigin: `50% ${Math.round(frame.originY)}px` } : { borderRadius: 0 }), ...wallLift(scene.id) }}
     >
       <div className="absolute inset-0 transition-opacity duration-500" style={{ background: wallpaperCss(scene) }} aria-hidden />
       {/* The wallpaper picked for this Scene; subscribes on its own, so Hero never re-renders for a pick. */}

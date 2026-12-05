@@ -40,10 +40,16 @@ export function deskVars(id: SceneId): CSSProperties {
   return {
     "--ink": light ? "#F6F2EA" : "#1B1F1D",
     "--ink-rgb": rgb,
+    "--dg-bright": light ? 0.8 : 1.35,
     "--ink-2": `rgb(${rgb} / 0.72)`,
     "--ink-3": `rgb(${rgb} / 0.5)`,
     "--ink-4": `rgb(${rgb} / 0.18)`,
     "--chip": `rgb(${rgb} / 0.08)`,
+    // The selected segment and solid chips follow the desk's ink, not the page's Scene
+    // (a light desk ink on the page's off-white pill made "Speakers" unreadable).
+    "--chip-solid": light ? "rgb(28 30 34)" : "rgb(250 247 240)",
+    "--wq-pill": light ? "rgb(255 253 248 / 0.2)" : "rgb(253 251 246)",
+    "--wq-pill-edge": light ? "rgb(255 253 248 / 0.1)" : "rgb(0 0 0 / 0.06)",
     "--accent": s.accent,
     "--accent-ink": s.accentInk,
     "--glass-fb": light ? "rgb(16 18 22 / 0.56)" : "rgb(250 247 240 / 0.66)",
@@ -334,7 +340,7 @@ export function StageDock({
         role="toolbar"
         aria-label={label}
         data-demo={demo}
-        className={`relative flex items-center ${className}`}
+        className={`dg-host relative flex items-center ${className}`}
         style={{
           height: BAR,
           gap: DOCK_GAP,
@@ -540,7 +546,7 @@ export function IslandMorph({
   }, [cur, reduced]);
 
   return (
-    <div ref={box} data-demo={demo} className={`relative inline-flex h-10 items-center justify-center text-[13px] ${className}`} style={deskVars(scene)}>
+    <div ref={box} data-demo={demo} className={`dg-host relative inline-flex h-10 items-center justify-center text-[13px] ${className}`} style={deskVars(scene)}>
       <span ref={glass} className="dm-glass absolute inset-0 block rounded-[16px]" aria-hidden>
         <GlassFill scene={scene} reduced={reduced} />
       </span>

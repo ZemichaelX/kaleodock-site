@@ -20,6 +20,7 @@ import { AppIcon, ExplorerGlyph, StartGlyph } from "@/components/icons";
 import { sectionScene } from "@/lib/sectionWalls";
 import { wallpaperCss,type AppId, type Scene, type WidgetId } from "@/lib/scenes";
 import { useNow, useScene } from "@/lib/state";
+import { wallLift } from "@/lib/wallLuma";
 
 /**
  * Both sides are one whole desktop, scaled to the section: 1440 x 900 from
@@ -306,7 +307,7 @@ export function BeforeAfter() {
           data-has-dock
           data-btt-avoid
           className={`relative cursor-ew-resize touch-pan-y select-none overflow-hidden rounded-[16px] shadow-[0_24px_60px_-30px_rgb(0_0_0/0.5)] ${DESK_FRAME}`}
-          style={{ height: desk.h * scale }}
+          style={{ height: desk.h * scale, ...wallLift(after.id) }}
           onPointerDown={onDown}
           onPointerMove={onMove}
           onTouchStart={takeOver}

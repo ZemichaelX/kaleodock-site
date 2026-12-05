@@ -16,6 +16,7 @@ import type { Gallery } from "@/lib/wallpaperGallery";
 
 /** Set when public/demo/demo.mp4 exists; the video then replaces the simulation. */
 import { DemoVideoContext } from "./DemoVideo";
+import { wallLift } from "@/lib/wallLuma";
 export { DemoVideoContext };
 
 /**
@@ -169,7 +170,7 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
             role="tabpanel"
             aria-label={`Kaleo Dock desk: ${ch.title}`}
             className={`sec-desk relative aspect-[4/5] w-full select-none overflow-hidden rounded-[16px] shadow-[0_24px_60px_-30px_rgb(0_0_0/0.5)] sm:aspect-[16/10] ${DESK_FRAME}`}
-            style={{ background: wallpaperCss(SCENE_BY_ID[s.scene === "desktop" ? SECTION_WALL.tour : s.scene]) }}
+            style={{ background: wallpaperCss(SCENE_BY_ID[s.scene === "desktop" ? SECTION_WALL.tour : s.scene]), ...wallLift(s.scene === "desktop" ? SECTION_WALL.tour : s.scene) }}
           >
             <Activity mode={near ? "visible" : "hidden"}>
               <LiveContext.Provider value={seen}>{mounted && box && <TourStage box={box} s={s} dispatch={dispatch} reduced={reduced} walls={walls} />}</LiveContext.Provider>

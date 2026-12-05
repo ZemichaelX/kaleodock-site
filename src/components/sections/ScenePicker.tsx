@@ -2,13 +2,14 @@
 
 import { CheckDraw } from "@/components/motion";
 import { AnimatePresence, motion, motionValue, useAnimationControls, useTransform, type MotionValue } from "framer-motion";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import { CAP_LIFT, ScenesWithKai } from "@/components/brand/SceneKai";
 import { IslandLive } from "@/components/hero/Island";
 import { AppIcon } from "@/components/icons";
 import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import { SCENES, SCENE_COUNT_WORD, wallpaperCss, type Scene } from "@/lib/scenes";
 import { useScene, useSceneFlags, useActiveSceneId } from "@/lib/state";
+import { wallLift } from "@/lib/wallLuma";
 
 export const sceneIntro = {
   title: `${SCENE_COUNT_WORD[0].toUpperCase()}${SCENE_COUNT_WORD.slice(1)} moods. One key.`,
@@ -121,6 +122,7 @@ function ScenePreview() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}
           data-ink={s.ink}
+          style={wallLift(s.id) as CSSProperties}
         >
           <div className="absolute inset-0" style={{ background: wallpaperCss(s) }} />
           <div className="preview-glass absolute left-1/2 top-3 flex h-8 max-w-[86%] -translate-x-1/2 items-center overflow-hidden rounded-[16px] px-3 text-[12px] [&:has([data-lead])]:pl-[5px] [&:has([data-lead])]:pr-[10px]">

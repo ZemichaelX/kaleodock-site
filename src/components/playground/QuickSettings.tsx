@@ -183,7 +183,7 @@ export function QuickSettings({ vertical, edge, marginBottom, lift }: { vertical
           hidden={!open && !opened}
           inert={!open}
           data-open={open ? "" : undefined}
-          className={`cc-panel qs-panel demo-glass ${glass} absolute text-left`}
+          className={`cc-panel qs-panel demo-glass dg-panel ${glass} absolute text-left`}
           style={{ borderRadius: 16, ...place }}
         >
           <Panel s={s} dispatch={dispatch} firstRef={firstRef} />

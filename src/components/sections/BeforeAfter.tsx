@@ -97,7 +97,8 @@ function Windows11Taskbar({ small }: { small: boolean }) {
 /** The same desktop icons on both sides, top left as on Windows. */
 function DeskIcons({ small }: { small: boolean }) {
   return (
-    <div className="absolute" style={{ left: small ? 12 : 20, top: small ? 12 : 20 }}>
+    // Below the corner labels ("Windows 11", "Kaleo Dock").
+    <div className="absolute" style={{ left: small ? 12 : 20, top: small ? 44 : 60 }}>
       <DesktopIcons plain />
     </div>
   );
@@ -139,7 +140,7 @@ function KaleoDesk({ scene, small, split, deskW }: { scene: Scene; small: boolea
   });
   return (
     <div className="pointer-events-none absolute inset-0">
-      <motion.div className="absolute top-3.5 -translate-x-1/2" style={{ left: islandLeft, opacity: islandOpacity }}>
+      <motion.div className="absolute top-[56px] -translate-x-1/2" style={{ left: islandLeft, opacity: islandOpacity }}>
         <span ref={pill} data-compare-island className="demo-glass is-clear flex h-10 items-center whitespace-nowrap pl-[9px] pr-[14px] text-[13px]" style={{ borderRadius: 16 }}>
           <IslandLive scene={scene.id} />
         </span>

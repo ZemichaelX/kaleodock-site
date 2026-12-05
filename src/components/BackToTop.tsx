@@ -15,12 +15,17 @@ import { scrollToY } from "@/lib/smoothScroll";
  *   the margin is too narrow: it sits 12px in from the edge, above the safe area.
  * - Near the end of the page it rides up with the footer, so it never covers
  *   the footer's links (only while the footer is on screen: one rect read per frame).
+ * - It never sits over another control: while shown, each scroll frame probes
+ *   a few points under it (elementsFromPoint); over a link, button, tab or
+ *   input it fades out of the way (the edge-to-edge widget wall, a phone's
+ *   full-width buttons) and comes back when the way is clear.
  * - Smooth scroll (instant with reduced motion, see scrollToY); a real button,
  *   so Tab, Enter and Space work.
  */
 export function BackToTop() {
   const [shown, setShown] = useState(false);
   const [lift, setLift] = useState(0);
+  const [blocked, setBlocked] = useState(false);
   const btn = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -38,29 +43,45 @@ export function BackToTop() {
   }, []);
 
   useEffect(() => {
+    if (!shown) return;
     const footer = document.querySelector("footer");
-    if (!footer) return;
     let raf = 0;
-    let visible = false;
+    let footerOn = false;
+    const INTERACTIVE = "a, button, input, select, textarea, [role=button], [role=tab], [role=radio], [role=slider]";
     const update = () => {
       raf = 0;
       const b = btn.current;
       if (!b) return;
-      const gap = 16;
-      const top = footer.getBoundingClientRect().top;
-      // How far the footer's top reaches above the button's resting bottom edge.
-      const rest = window.innerHeight - parseFloat(getComputedStyle(b).bottom || "0");
-      setLift(Math.max(0, Math.round(rest - top + gap)));
+      // The button's resting bottom edge (CSS bottom, before any lift).
+      const restBottom = window.innerHeight - parseFloat(getComputedStyle(b).bottom || "0");
+      let up = 0;
+      // How far the footer's top reaches above that edge.
+      if (footer && footerOn) up = Math.max(0, Math.round(restBottom - footer.getBoundingClientRect().top + 16));
+      setLift(up);
+      // Where the button will be (its resting box, lifted), probed at its centre and four inner points.
+      const r = b.getBoundingClientRect();
+      const y0 = restBottom - up - r.height;
+      const pts = [
+        [0.5, 0.5],
+        [0.2, 0.2],
+        [0.8, 0.2],
+        [0.2, 0.8],
+        [0.8, 0.8],
+      ].map(([fx, fy]) => [r.left + r.width * fx, y0 + r.height * fy] as const);
+      const hit = pts.some(([x, y]) =>
+        document.elementsFromPoint(x, y).some((el) => el !== b && !b.contains(el) && el.closest(INTERACTIVE) && !el.closest("[data-back-to-top]")),
+      );
+      setBlocked(hit);
     };
     const onScroll = () => {
-      if (visible && !raf) raf = requestAnimationFrame(update);
+      if (!raf) raf = requestAnimationFrame(update);
     };
     const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-      if (visible) update();
-      else setLift(0);
+      footerOn = e.isIntersecting;
+      onScroll();
     });
-    io.observe(footer);
+    if (footer) io.observe(footer);
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
@@ -69,7 +90,8 @@ export function BackToTop() {
       window.removeEventListener("resize", onScroll);
       cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [shown]);
+  const on = shown && !blocked;
 
   return (
     <button
@@ -78,14 +100,14 @@ export function BackToTop() {
       data-back-to-top
       aria-label="Back to top"
       title="Back to top"
-      tabIndex={shown ? 0 : -1}
-      aria-hidden={shown ? undefined : true}
+      tabIndex={on ? 0 : -1}
+      aria-hidden={on ? undefined : true}
       onClick={() => {
         scrollToY(0);
         // Keyboard users land at the top of the page, not on a button that has gone.
         document.querySelector<HTMLElement>("#top, main, body")?.focus?.({ preventScroll: true });
       }}
-      className={`back-to-top grid place-items-center rounded-full ${shown ? "is-shown" : ""}`}
+      className={`back-to-top grid place-items-center rounded-full ${on ? "is-shown" : ""}`}
       style={{ transform: `translateY(${-lift}px)` }}
     >
       <ArrowUp20Regular aria-hidden />

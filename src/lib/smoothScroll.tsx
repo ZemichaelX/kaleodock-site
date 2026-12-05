@@ -177,7 +177,8 @@ const RESTORE_KEY = "kd-scroll-restore";
 export function scrollToY(y: number, opts: { immediate?: boolean } = {}) {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (lenis) lenis.scrollTo(y, { immediate: opts.immediate || reduced, force: true });
-  else window.scrollTo({ top: y, behavior: opts.immediate || reduced ? "auto" : "smooth" });
+  // "instant", not "auto": auto follows the page's CSS scroll-behavior, which is smooth while Lenis is off.
+  else window.scrollTo({ top: y, behavior: opts.immediate || reduced ? "instant" : "smooth" });
 }
 
 /** Scrolls an element into view, clear of the dock. */
@@ -185,7 +186,7 @@ export function scrollToEl(el: Element | null, offset = -84) {
   if (!el) return;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (lenis) lenis.scrollTo(el as HTMLElement, { offset, immediate: reduced });
-  else el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  else el.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "start" });
 }
 
 /*

@@ -4,10 +4,16 @@ import { PageShell } from "@/components/PageShell";
 import { WidgetCatalog } from "@/components/sections/WidgetCatalog";
 import { CATALOG_CATEGORIES, CATALOG_LAUNCH, CATALOG_TOTAL } from "@/lib/widgetCatalog";
 
+const TITLE = "Widgets | Kaleo Dock";
+const DESCRIPTION =
+  `All ${CATALOG_TOTAL} Kaleo Dock widgets, ${CATALOG_LAUNCH} ready at launch. Everyday tools like timers, clipboard history and screen time, clocks, weather, music, gaming, crypto prices, and Builders widgets for GitHub, deploys, Docker and your Claude Code usage.`;
+
 export const metadata: Metadata = {
-  title: "Widgets | Kaleo Dock",
-  description: `All ${CATALOG_TOTAL} Kaleo Dock widgets, ${CATALOG_LAUNCH} ready at launch. Everyday tools like timers, clipboard history and screen time, clocks, weather, music, gaming, crypto prices, and Builders widgets for GitHub, deploys, Docker and your Claude Code usage.`,
+  title: TITLE,
+  description: DESCRIPTION,
   alternates: { canonical: "/widgets" },
+  openGraph: { type: "website", url: "/widgets", siteName: "Kaleo Dock", title: TITLE, description: DESCRIPTION },
+  twitter: { card: "summary_large_image", site: "@kaleodock", title: TITLE, description: DESCRIPTION },
 };
 
 /**

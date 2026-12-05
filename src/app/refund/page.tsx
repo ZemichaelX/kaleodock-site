@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/PageShell";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Refund policy (draft) | Kaleo Dock",
   description: "A full refund within 14 days of buying Kaleo Dock.",
   robots: { index: false, follow: true },
+  alternates: { canonical: "/refund" },
 };
 
 export default function RefundPage() {
@@ -16,7 +18,7 @@ export default function RefundPage() {
       summary={
         <ul>
           <li>Full refund within 14 days of buying. No reason needed.</li>
-          <li>Ask at paddle.net, or email hello@kaleodock.com.</li>
+          <li>Ask at paddle.net, or email {SUPPORT_EMAIL}.</li>
           <li>After 14 days, we look at each request case by case.</li>
         </ul>
       }
@@ -34,7 +36,7 @@ export default function RefundPage() {
           Go to <a href="https://paddle.net">paddle.net</a>, find your order with the email you used, and ask for a refund there.
         </li>
         <li>
-          Or email us at <a href="mailto:hello@kaleodock.com">hello@kaleodock.com</a> with the email you bought with. We&rsquo;ll ask Paddle to refund you.
+          Or email us at <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a> with the email you bought with. We&rsquo;ll ask Paddle to refund you.
         </li>
       </ul>
 
@@ -53,7 +55,7 @@ export default function RefundPage() {
 
       <h2>Questions</h2>
       <p>
-        Write to us at <a href="mailto:hello@kaleodock.com">hello@kaleodock.com</a>. The full <Link href="/terms">terms</Link> cover the rest of the purchase.
+        Write to us at <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>. The full <Link href="/terms">terms</Link> cover the rest of the purchase.
       </p>
     </LegalPage>
   );

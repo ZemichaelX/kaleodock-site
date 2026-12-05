@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/PageShell";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Privacy (draft) | Kaleo Dock",
   description: "What Kaleo Dock and this website collect, and why.",
   robots: { index: false, follow: true },
+  alternates: { canonical: "/privacy" },
 };
 
 export default function PrivacyPage() {
@@ -27,7 +29,7 @@ export default function PrivacyPage() {
     >
       <h2>Who is responsible</h2>
       <p>
-        Kaleo Dock is responsible for the personal data described here. You can reach us at <a href="mailto:hello@kaleodock.com">hello@kaleodock.com</a>.
+        Kaleo Dock is responsible for the personal data described here. You can reach us at <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>.
       </p>
 
       <h2>The app</h2>

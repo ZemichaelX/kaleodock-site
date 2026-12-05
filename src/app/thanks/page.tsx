@@ -4,6 +4,7 @@ import { EdgeKai } from "@/components/brand/LostKai";
 import { PageShell } from "@/components/PageShell";
 import { SCENES, SCENE_COUNT } from "@/lib/scenes";
 import { SentTo } from "./SentTo";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Thanks | Kaleo Dock",
@@ -63,8 +64,11 @@ export default function ThanksPage() {
             <strong className="font-semibold text-[var(--page-ink)]">
               No key after 15 minutes?
             </strong>{" "}
-            Check your spam folder first. Your receipt from Paddle has your
-            order number if you need to get in touch.
+            Check your spam folder first, then write to{" "}
+            <a href={SUPPORT_MAILTO} className="text-[var(--page-ink)] underline underline-offset-4">
+              {SUPPORT_EMAIL}
+            </a>{" "}
+            with the order number from your Paddle receipt.
           </p>
           <p className="mt-3">
             Changed your mind? You can get a full refund within 14 days. The{" "}

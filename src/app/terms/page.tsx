@@ -2,11 +2,13 @@ import { AFTER_LAUNCH_TEXT, LAUNCH_PRICE_TEXT, REGULAR_PRICE_TEXT } from "@/lib/
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/PageShell";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Terms (draft) | Kaleo Dock",
   description: "The terms for buying and using Kaleo Dock.",
   robots: { index: false, follow: true },
+  alternates: { canonical: "/terms" },
 };
 
 export default function TermsPage() {
@@ -81,7 +83,7 @@ export default function TermsPage() {
 
       <h2>Support</h2>
       <p>
-        If something isn&rsquo;t working, email us at <a href="mailto:hello@kaleodock.com">hello@kaleodock.com</a>. For questions about a payment, a receipt or a refund, you can also contact Paddle at{" "}
+        If something isn&rsquo;t working, email us at <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>. For questions about a payment, a receipt or a refund, you can also contact Paddle at{" "}
         <a href="https://paddle.net">paddle.net</a>.
       </p>
 
@@ -109,7 +111,7 @@ export default function TermsPage() {
 
       <h2>Contact</h2>
       <p>
-        Kaleo Dock. Email: <a href="mailto:hello@kaleodock.com">hello@kaleodock.com</a>.
+        Kaleo Dock. Email: <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>.
       </p>
     </LegalPage>
   );

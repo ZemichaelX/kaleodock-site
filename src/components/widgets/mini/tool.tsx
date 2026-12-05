@@ -39,7 +39,7 @@ const CLIPS: Row[] = [
   { l: "npm run dev", r: "9m", mono: true },
   { l: "Moved to 3pm", r: "14m" },
   { l: "Invoice 0142.pdf", r: "1h" },
-  { l: "hello@kaleodock.com", r: "2h" },
+  { l: "support@kaleodock.com", r: "2h" },
 ];
 
 const COINS: { b: Brand; sym: string; price: string; ch: string; seed: number }[] = [

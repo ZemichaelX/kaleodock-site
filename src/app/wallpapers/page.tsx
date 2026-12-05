@@ -6,11 +6,16 @@ import { WallpaperProvider } from "@/components/sections/wallpapers/WallpaperPro
 import { readGallery } from "@/lib/wallpaperGallery.server";
 import { CATEGORIES, visible } from "@/lib/wallpapers";
 
+const TITLE = "Wallpapers | Kaleo Dock";
+const DESCRIPTION =
+  "The Kaleo Dock wallpaper gallery: Abstract, Glass, Nature, Cities, Space and Minimal, plus a set for each Scene. Use your own folder of images or a video. Live wallpapers are coming soon.";
+
 export const metadata: Metadata = {
-  title: "Wallpapers | Kaleo Dock",
-  description:
-    "The Kaleo Dock wallpaper gallery: Abstract, Glass, Nature, Cities, Space and Minimal, plus a set for each Scene. Use your own folder of images or a video. Live wallpapers are coming soon.",
+  title: TITLE,
+  description: DESCRIPTION,
   alternates: { canonical: "/wallpapers" },
+  openGraph: { type: "website", url: "/wallpapers", siteName: "Kaleo Dock", title: TITLE, description: DESCRIPTION },
+  twitter: { card: "summary_large_image", site: "@kaleodock", title: TITLE, description: DESCRIPTION },
 };
 
 /**

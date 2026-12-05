@@ -11,6 +11,7 @@ import { KAI_BOX, KAI_FOOT, Kai } from "@/components/brand/Kai";
 import { moodOf } from "@/components/brand/SceneKai";
 import { SCENE_COUNT } from "@/lib/scenes";
 import { useScene, useSceneFlags } from "@/lib/state";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/site";
 
 /** Kai on the FAQ's "still stuck" line, in the current Scene's mood. */
 function StuckKai() {
@@ -176,8 +177,8 @@ export function FaqSection() {
             <StuckKai />
             <p className="pb-2.5 text-[15px] text-[var(--page-ink-2)]">
               Still stuck?{" "}
-              <a href="mailto:hello@kaleodock.com" className="font-semibold text-[var(--page-ink)] underline decoration-[var(--page-line)] underline-offset-4 hover:decoration-[var(--page-ink)]">
-                hello@kaleodock.com
+              <a href={SUPPORT_MAILTO} className="font-semibold text-[var(--page-ink)] underline decoration-[var(--page-line)] underline-offset-4 hover:decoration-[var(--page-ink)]">
+                {SUPPORT_EMAIL}
               </a>
             </p>
           </div>

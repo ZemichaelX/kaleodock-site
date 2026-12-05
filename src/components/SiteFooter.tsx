@@ -4,6 +4,7 @@ import Link from "next/link";
 import { FanLockup } from "@/components/brand/Fan";
 import { BuyButton, TrialButton } from "@/components/BuyButton";
 import { SOCIALS } from "@/lib/socials";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/site";
 
 /*
  * The footer: a dark base under a glass panel tinted with the Scene's accent.
@@ -27,7 +28,7 @@ const COLUMNS: { title: string; links: { href: string; label: string; external?:
     links: [
       { href: "/#faq", label: "FAQ" },
       { href: "/#setup", label: "Set up in a minute" },
-      { href: "mailto:hello@kaleodock.com", label: "hello@kaleodock.com", external: true },
+      { href: SUPPORT_MAILTO, label: SUPPORT_EMAIL, external: true },
     ],
   },
   {

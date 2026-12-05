@@ -1,0 +1,397 @@
+[
+ {
+  "name": "B1 1440x900 /: section headers on the margin (61.9px)",
+  "ok": true,
+  "detail": "at 61.9"
+ },
+ {
+  "name": "B1 1440x900 /: footer panel on the margin; nav: logo and Buy on the margin",
+  "ok": true,
+  "detail": "footer 61.9,61.9, logo 61.9, Buy right gap 61.9"
+ },
+ {
+  "name": "B1 1440x900 /: the widget wall runs edge to edge",
+  "ok": true,
+  "detail": "left 0, right gap 0"
+ },
+ {
+  "name": "B1 1440x900 /: desktop icons align to the margin",
+  "ok": true,
+  "detail": "icons at 61.9"
+ },
+ {
+  "name": "QA 1440x900 /: no page errors, no horizontal overflow",
+  "ok": true,
+  "detail": "overflow 0, errors []"
+ },
+ {
+  "name": "B1 1440x900 /widgets: page content on the margin (61.9px)",
+  "ok": true,
+  "detail": "at 61.9"
+ },
+ {
+  "name": "B1 1440x900 /widgets: footer panel on the margin; nav: logo and Buy on the margin",
+  "ok": true,
+  "detail": "footer 61.9,61.9, logo 61.9, Buy right gap 61.9"
+ },
+ {
+  "name": "QA 1440x900 /widgets: no page errors, no horizontal overflow",
+  "ok": true,
+  "detail": "overflow 0, errors []"
+ },
+ {
+  "name": "B1 1440x900 /wallpapers: page content on the margin (61.9px)",
+  "ok": true,
+  "detail": "at 61.9"
+ },
+ {
+  "name": "B1 1440x900 /wallpapers: footer panel on the margin; nav: logo and Buy on the margin",
+  "ok": true,
+  "detail": "footer 61.9,61.9, logo 61.9, Buy right gap 61.9"
+ },
+ {
+  "name": "QA 1440x900 /wallpapers: no page errors, no horizontal overflow",
+  "ok": true,
+  "detail": "overflow 0, errors []"
+ },
+ {
+  "name": "B1 1440x900 /terms: page content on the margin (61.9px)",
+  "ok": true,
+  "detail": "at 61.9"
+ },
+ {
+  "name": "B1 1440x900 /terms: footer panel on the margin; nav: logo and Buy on the margin",
+  "ok": true,
+  "detail": "footer 61.9,61.9, logo 61.9, Buy right gap 61.9"
+ },
+ {
+  "name": "QA 1440x900 /terms: no page errors, no horizontal overflow",
+  "ok": true,
+  "detail": "overflow 0, errors []"
+ },
+ {
+  "name": "B1 1440x900 /privacy: page content on the margin (61.9px)",
+  "ok": true,
+  "detail": "at 61.9"
+ },
+ {
+  "name": "B1 1440x900 /privacy: footer panel on the margin; nav: logo and Buy on the margin",
+  "ok": true,
+  "detail": "footer 61.9,61.9, logo 61.9, Buy right gap 61.9"
+ },
+ {
+  "name": "QA 1440x900 /privacy: no page errors, no horizontal overflow",
+  "ok": true,
+  "detail": "overflow 0, errors []"
+ },
+ {
+  "name": "B1 1440x900 /refund: page content on the margin (61.9px)",
+  "ok": true,
+  "detail": "at 61.9"
+ },
+ {
+  "name": "B1 1440x900 /refund: footer panel on the margin; nav: logo and Buy on the margin",
+  "ok": true,
+  "detail": "footer 61.9,61.9, logo 61.9, Buy right gap 61.9"
+ },
+ {
+  "name": "QA 1440x900 /refund: no page errors, no horizontal overflow",
+  "ok": true,
+  "detail": "overflow 0, errors []"
+ },
+ {
+  "name": "B1 1536x864 /: section headers on the margin (66px)",
+  "ok": true,
+  "detail": "at 66"
+ },
+ {
+  "name": "B1 1536x864 /: footer panel on the margin; nav: logo and Buy on the margin",
+  "ok": true,
+  "detail": "footer 66,66, logo 66, Buy right gap 66"
+ },
+ {
+  "name": "B1 1536x864 /: the widget wall runs edge to edge",
+  "ok": true,
+  "detail": "left 0, right gap 0"
+ },
+ {
+  "name": "B1 1536x864 /: desktop icons align to the margin",
+  "ok": true,
+  "detail": "icons at 66"
+ },
+ {
+  "name": "QA 1536x864 /: no page errors, no horizontal overflow",
+  "ok": true,
+  "detail": "overflow 0, errors []"
+ },
+ {
+  "name": "B1 1536x864 /widgets: page content on the margin (66px)",
+  "ok": true,
+  "detail": "at 66"
+ },
+ {
+  "name": "B1 1536x864 /widgets: footer panel on the margin; nav: logo and Buy on the margin",
+  "ok": true,
+  "detail": "footer 66,66, logo 66, Buy right gap 66"
+ },
+ {
+  "name": "QA 1536x864 /widgets: no page errors, no horizontal overflow",
+  "ok": true,
+  "detail": "overflow 0, errors []"
+ },
+ {
+  "name": "B1 1536x864 /wallpapers: page content on the margin (66px)",
+  "ok": true,
+  "detail": "at 66"
+ },
+ {
+  "name": "B1 1536x864 /wallpapers: footer panel on the margin; nav: logo and Buy on the margin",
+  "ok": true,
+  "detail": "footer 66,66, logo 66, Buy right gap 66"
+ },
+ {
+  "name": "QA 1536x864 /wallpapers: no page errors, no horizontal overflow",
+  "ok": true,
+  "detail": "overflow 0, errors []"
+ },
+ {
+  "name": "B1 1536x864 /terms: page content on the margin (66px)",
+  "ok": true,
+  "detail": "at 66"
+ },
+ {
+  "name": "B1 1536x864 /terms: footer panel on the margin; nav: logo and Buy on the margin",
+  "ok": true,
+  "detail": "footer 66,66, logo 66, Buy right gap 66"
+ },
+ {
+  "name": "QA 1536x864 /terms: no page errors, no horizontal overflow",
+  "ok": true,
+  "detail": "overflow 0, errors []"
+ },
+ {
+  "name": "B1 1536x864 /privacy: page content on the margin (66px)",
+  "ok": true,
+  "detail": "at 66"
+ },
+ {
+  "name": "B1 1536x864 /privacy: footer panel on the margin; nav: logo and Buy on the margin",
+  "ok": true,
+  "detail": "footer 66,66, logo 66, Buy right gap 66"
+ },
+ {
+  "name": "QA 1536x864 /privacy: no page errors, no horizontal overflow",
+  "ok": true,
+  "detail": "overflow 0, errors []"
+ },
+ {
+  "name": "B1 1536x864 /refund: page content on the margin (66px)",
+  "ok": true,
+  "detail": "at 66"
+ },
+ {
+  "name": "B1 1536x864 /refund: footer panel on the margin; nav: logo and Buy on the margin",
+  "ok": true,
+  "detail": "footer 66,66, logo 66, Buy right gap 66"
+ },
+ {
+  "name": "QA 1536x864 /refund: no page errors, no horizontal overflow",
+  "ok": true,
+  "detail": "overflow 0, errors []"
+ },
+ {
+  "name": "B1 1920x1080 /: section headers on the margin (160px)",
+  "ok": true,
+  "detail": "at 160"
+ },
+ {
+  "name": "B1 1920x1080 /: footer panel on the margin; nav: logo and Buy on the margin",
+  "ok": true,
+  "detail": "footer 160,160, logo 160, Buy right gap 160"
+ },
+ {
+  "name": "B1 1920x1080 /: the widget wall runs edge to edge",
+  "ok": true,
+  "detail": "left 0, right gap 0"
+ },
+ {
+  "name": "B1 1920x1080 /: desktop icons align to the margin",
+  "ok": true,
+  "detail": "icons at 160"
+ },
+ {
+  "name": "QA 1920x1080 /: no page errors, no horizontal overflow",
+  "ok": true,
+  "detail": "overflow 0, errors []"
+ },
+ {
+  "name": "B1 1920x1080 /widgets: page content on the margin (160px)",
+  "ok": true,
+  "detail": "at 160"
+ },
+ {
+  "name": "B1 1920x1080 /widgets: footer panel on the margin; nav: logo and Buy on the margin",
+  "ok": true,
+  "detail": "footer 160,160, logo 160, Buy right gap 160"
+ },
+ {
+  "name": "QA 1920x1080 /widgets: no page errors, no horizontal overflow",
+  "ok": true,
+  "detail": "overflow 0, errors []"
+ },
+ {
+  "name": "B1 1920x1080 /wallpapers: page content on the margin (160px)",
+  "ok": true,
+  "detail": "at 160"
+ },
+ {
+  "name": "B1 1920x1080 /wallpapers: footer panel on the margin; nav: logo and Buy on the margin",
+  "ok": true,
+  "detail": "footer 160,160, logo 160, Buy right gap 160"
+ },
+ {
+  "name": "QA 1920x1080 /wallpapers: no page errors, no horizontal overflow",
+  "ok": true,
+  "detail": "overflow 0, errors []"
+ },
+ {
+  "name": "B1 1920x1080 /terms: page content on the margin (160px)",
+  "ok": true,
+  "detail": "at 160"
+ },
+ {
+  "name": "B1 1920x1080 /terms: footer panel on the margin; nav: logo and Buy on the margin",
+  "ok": true,
+  "detail": "footer 160,160, logo 160, Buy right gap 160"
+ },
+ {
+  "name": "QA 1920x1080 /terms: no page errors, no horizontal overflow",
+  "ok": true,
+  "detail": "overflow 0, errors []"
+ },
+ {
+  "name": "B1 1920x1080 /privacy: page content on the margin (160px)",
+  "ok": true,
+  "detail": "at 160"
+ },
+ {
+  "name": "B1 1920x1080 /privacy: footer panel on the margin; nav: logo and Buy on the margin",
+  "ok": true,
+  "detail": "footer 160,160, logo 160, Buy right gap 160"
+ },
+ {
+  "name": "QA 1920x1080 /privacy: no page errors, no horizontal overflow",
+  "ok": true,
+  "detail": "overflow 0, errors []"
+ },
+ {
+  "name": "B1 1920x1080 /refund: page content on the margin (160px)",
+  "ok": true,
+  "detail": "at 160"
+ },
+ {
+  "name": "B1 1920x1080 /refund: footer panel on the margin; nav: logo and Buy on the margin",
+  "ok": true,
+  "detail": "footer 160,160, logo 160, Buy right gap 160"
+ },
+ {
+  "name": "QA 1920x1080 /refund: no page errors, no horizontal overflow",
+  "ok": true,
+  "detail": "overflow 0, errors []"
+ },
+ {
+  "name": "B1 390 /: section headers on the margin (20px)",
+  "ok": true,
+  "detail": "at 20"
+ },
+ {
+  "name": "B1 390 /: footer panel on the margin; nav: phone bar",
+  "ok": true,
+  "detail": "footer 20,20, logo 20, Buy right gap 20"
+ },
+ {
+  "name": "B1 390 /: the widget wall runs edge to edge",
+  "ok": true,
+  "detail": "left 0, right gap 0"
+ },
+ {
+  "name": "QA 390 /: no page errors, no horizontal overflow",
+  "ok": true,
+  "detail": "overflow 0, errors []"
+ },
+ {
+  "name": "B1 390 /widgets: page content on the margin (20px)",
+  "ok": true,
+  "detail": "at 20"
+ },
+ {
+  "name": "B1 390 /widgets: footer panel on the margin; nav: phone bar",
+  "ok": true,
+  "detail": "footer 20,20, logo 20, Buy right gap 20"
+ },
+ {
+  "name": "QA 390 /widgets: no page errors, no horizontal overflow",
+  "ok": true,
+  "detail": "overflow 0, errors []"
+ },
+ {
+  "name": "B1 390 /wallpapers: page content on the margin (20px)",
+  "ok": true,
+  "detail": "at 20"
+ },
+ {
+  "name": "B1 390 /wallpapers: footer panel on the margin; nav: phone bar",
+  "ok": true,
+  "detail": "footer 20,20, logo 20, Buy right gap 20"
+ },
+ {
+  "name": "QA 390 /wallpapers: no page errors, no horizontal overflow",
+  "ok": true,
+  "detail": "overflow 0, errors []"
+ },
+ {
+  "name": "B1 390 /terms: page content on the margin (20px)",
+  "ok": true,
+  "detail": "at 20"
+ },
+ {
+  "name": "B1 390 /terms: footer panel on the margin; nav: phone bar",
+  "ok": true,
+  "detail": "footer 20,20, logo 20, Buy right gap 20"
+ },
+ {
+  "name": "QA 390 /terms: no page errors, no horizontal overflow",
+  "ok": true,
+  "detail": "overflow 0, errors []"
+ },
+ {
+  "name": "B1 390 /privacy: page content on the margin (20px)",
+  "ok": true,
+  "detail": "at 20"
+ },
+ {
+  "name": "B1 390 /privacy: footer panel on the margin; nav: phone bar",
+  "ok": true,
+  "detail": "footer 20,20, logo 20, Buy right gap 20"
+ },
+ {
+  "name": "QA 390 /privacy: no page errors, no horizontal overflow",
+  "ok": true,
+  "detail": "overflow 0, errors []"
+ },
+ {
+  "name": "B1 390 /refund: page content on the margin (20px)",
+  "ok": true,
+  "detail": "at 20"
+ },
+ {
+  "name": "B1 390 /refund: footer panel on the margin; nav: phone bar",
+  "ok": true,
+  "detail": "footer 20,20, logo 20, Buy right gap 20"
+ },
+ {
+  "name": "QA 390 /refund: no page errors, no horizontal overflow",
+  "ok": true,
+  "detail": "overflow 0, errors []"
+ }
+]

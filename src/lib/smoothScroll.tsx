@@ -47,6 +47,8 @@ export function SmoothScroll() {
     (l as unknown as { updateClassName: () => void }).updateClassName = () => {};
     lenis = l;
     if (locked) l.stop();
+    // Lenis moves the page inside its frame: tell whoever must read positions then (BackToTop).
+    l.on("scroll", () => lenisScrollFns.forEach((fn) => fn()));
     // Lenis only needs frames while it is moving. A frame loop kept alive at rest
     // runs every frame forever (and every wheel tick at the top or the bottom of
     // the page restarts a no-op animation in it), so it runs from the first
@@ -174,10 +176,20 @@ export function SmoothScroll() {
 const RESTORE_KEY = "kd-scroll-restore";
 
 /** Scrolls to a y position, smoothly unless motion is reduced. */
+/** Called whenever Lenis moves the page (in its own frame, right after it scrolls), so positions read there are current. */
+const lenisScrollFns = new Set<() => void>();
+export function onLenisScroll(fn: () => void) {
+  lenisScrollFns.add(fn);
+  return () => {
+    lenisScrollFns.delete(fn);
+  };
+}
+
 export function scrollToY(y: number, opts: { immediate?: boolean } = {}) {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (lenis) lenis.scrollTo(y, { immediate: opts.immediate || reduced, force: true });
-  else window.scrollTo({ top: y, behavior: opts.immediate || reduced ? "auto" : "smooth" });
+  // "instant", not "auto": auto follows the page's CSS scroll-behavior, which is smooth while Lenis is off.
+  else window.scrollTo({ top: y, behavior: opts.immediate || reduced ? "instant" : "smooth" });
 }
 
 /** Scrolls an element into view, clear of the dock. */
@@ -185,7 +197,7 @@ export function scrollToEl(el: Element | null, offset = -84) {
   if (!el) return;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (lenis) lenis.scrollTo(el as HTMLElement, { offset, immediate: reduced });
-  else el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  else el.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "start" });
 }
 
 /*

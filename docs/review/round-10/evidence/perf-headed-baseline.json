@@ -1,0 +1,48 @@
+{
+ "cold": {
+  "lcp": 0,
+  "longTasks": 5,
+  "maxLong": 2514,
+  "glass": "css",
+  "diag": [
+   "2.67s fallback: context creation 2342ms"
+  ],
+  "load": 216
+ },
+ "scroll": {
+  "frames": 415,
+  "p50": 33,
+  "p95": 167,
+  "max": 483,
+  "longTasks": 33,
+  "maxLong": 483,
+  "atBottom": true,
+  "glass": "css"
+ },
+ "sceneINP": {
+  "each": [
+   264,
+   832,
+   0,
+   1152,
+   1136,
+   944,
+   1240
+  ],
+  "median": 944,
+  "max": 1240
+ },
+ "wallpaperINP": {
+  "each": [
+   384,
+   528,
+   536,
+   544,
+   456,
+   536
+  ],
+  "median": 536,
+  "max": 544,
+  "glass": "css"
+ }
+}

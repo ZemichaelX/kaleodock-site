@@ -1,10 +1,11 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { ArrowCounterclockwise16Regular, Checkmark12Filled, FolderOpen20Regular, Video20Regular } from "@fluentui/react-icons";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { LiveRow } from "@/components/sections/wallpapers/LiveRow";
 import { useGallery } from "@/components/sections/wallpapers/WallpaperProvider";
-import { pickWallpaper, resetWallpaper, useScenePick, warmWallpaper } from "@/lib/customWallpaper";
+import { pickWallpaper, requestPickerOpen, resetWallpaper, useScenePick, warmWallpaper } from "@/lib/customWallpaper";
 import { ALL_SCENES, SCENE_BY_ID, wallpaperCss, type SceneId } from "@/lib/scenes";
 import { CATEGORIES, visible, type Gallery, type Wallpaper, type WallpaperCategory } from "@/lib/wallpapers";
 
@@ -111,7 +112,18 @@ export function WallpaperBrowser() {
   const toStudio = () => studio.current?.scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" });
   const toLive = () => live.current?.scrollIntoView({ block: "start", behavior: reduced() ? "auto" : "smooth" });
 
-  const onPick = useCallback((w: Wallpaper) => pickWallpaper(target, w), [target]);
+  // Round 10 (owner): a pick here goes to the home page's hero. The pick is saved
+  // for the Scene in hand, then the home page opens at the hero with the dock's
+  // picker open on it (the request rides along in sessionStorage).
+  const router = useRouter();
+  const onPick = useCallback(
+    (w: Wallpaper) => {
+      pickWallpaper(target, w);
+      requestPickerOpen({ scene: target, id: w.id }, { acrossPages: true });
+      router.push("/");
+    },
+    [target, router],
+  );
 
   const shown = set === "all" ? sets : sets.filter((s) => s.id === set);
   const scene = SCENE_BY_ID[target];

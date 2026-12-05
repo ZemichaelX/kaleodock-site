@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useId, useMemo, useState } from "react";
 import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import { useGallery } from "@/components/sections/wallpapers/WallpaperProvider";
-import { pickWallpaper, useScenePick, warmWallpaper } from "@/lib/customWallpaper";
+import { pickWallpaper, requestPickerOpen, useScenePick, warmWallpaper } from "@/lib/customWallpaper";
 import type { SceneId } from "@/lib/scenes";
 import { useScene, useSceneFlags } from "@/lib/state";
 import { CATEGORIES, GENERIC_CATEGORIES, findWallpaper, visible, type Gallery, type Wallpaper, type WallpaperCategory } from "@/lib/wallpapers";
@@ -61,7 +61,7 @@ export function WallpapersSection() {
 
   return (
     <section id="wallpapers" aria-labelledby={`${base}-title`} className={SECTION}>
-      <SectionHeader id={`${base}-title`} title="Try on a wallpaper." sub="Pick one and it goes on the desktop at the top of this page. Each Scene keeps its own." />
+      <SectionHeader id={`${base}-title`} title="Try on a wallpaper." sub="Pick one and the page takes you up to the desktop, wearing it. Each Scene keeps its own." />
 
       <ul
         aria-label={`Wallpapers for ${where}`}
@@ -81,6 +81,8 @@ export function WallpapersSection() {
                   pickWallpaper(scene.id, w);
                   // A user choice for this Scene: also holds the phones-only Scene loop for a while.
                   setScene(scene.id);
+                  // Round 10: up to the hero, where it now shows, with the dock's picker open on it.
+                  requestPickerOpen({ scene: scene.id, id: w.id });
                 }}
                 className="wp-tile group relative block w-full overflow-hidden rounded-[12px]"
               >

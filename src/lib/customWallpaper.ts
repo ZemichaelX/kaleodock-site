@@ -129,6 +129,49 @@ export function setWallpaperPickerOpen(open: boolean) {
   pickerOpen = open;
 }
 
+/*
+ * Round 10 (owner): a wallpaper picked in the home page's teaser or on
+ * /wallpapers is shown where it lands. The page scrolls (or navigates) to the
+ * hero, the pick goes on, and the dock's wallpaper picker opens with that
+ * thumbnail highlighted and scrolled into view. The request is kept here for
+ * the dock's wallpaper button (WallpaperButton), and in sessionStorage across
+ * the move from /wallpapers to /.
+ */
+export type PickerRequest = { scene: SceneId; id: string };
+const OPEN_KEY = "kaleo:open-wallpaper-picker";
+let pendingOpen: PickerRequest | null = null;
+const openListeners = new Set<() => void>();
+
+/** Ask the dock's picker to open on the hero for this pick (now, or after navigating to /). */
+export function requestPickerOpen(req: PickerRequest, { acrossPages = false } = {}) {
+  pendingOpen = req;
+  if (acrossPages) {
+    try {
+      sessionStorage.setItem(OPEN_KEY, JSON.stringify(req));
+    } catch {}
+  }
+  openListeners.forEach((fn) => fn());
+}
+
+/** The pending request, taken once (and cleared from sessionStorage). */
+export function takePickerRequest(): PickerRequest | null {
+  let req = pendingOpen;
+  pendingOpen = null;
+  try {
+    const raw = sessionStorage.getItem(OPEN_KEY);
+    sessionStorage.removeItem(OPEN_KEY);
+    if (!req && raw) req = JSON.parse(raw) as PickerRequest;
+  } catch {}
+  return req;
+}
+
+export function onPickerRequest(fn: () => void) {
+  openListeners.add(fn);
+  return () => {
+    openListeners.delete(fn);
+  };
+}
+
 let hydrated = false;
 
 let decodedAll = false;

@@ -15,7 +15,7 @@ const COLUMNS: { title: string; links: { href: string; label: string; external?:
     title: "Product",
     links: [
       { href: "/#scenes", label: "Scenes" },
-      { href: "/#island", label: "Island" },
+      { href: "/#everyday", label: "Everyday tools" },
       { href: "/widgets", label: "Widgets" },
       { href: "/wallpapers", label: "Wallpapers" },
       { href: "/#styles", label: "Glass styles" },

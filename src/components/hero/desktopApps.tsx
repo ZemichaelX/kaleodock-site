@@ -271,10 +271,13 @@ const ICONS: { label: string; icon: ReactNode }[] = [
   },
 ];
 
-export function DesktopIcons({ className = "" }: { className?: string }) {
+/** Before and after (round 10): the stock icons plus a plain folder, the same on both sides. */
+const PLAIN: { label: string; icon: ReactNode }[] = [...ICONS.slice(0, 3), { label: "Projects", icon: <GradientIcon {...FOLDER} size={36} /> }];
+
+export function DesktopIcons({ className = "", plain = false }: { className?: string; plain?: boolean }) {
   return (
     <ul className={`flex flex-col gap-1 ${className}`} aria-label="Desktop icons">
-      {ICONS.map((i) => (
+      {(plain ? PLAIN : ICONS).map((i) => (
         <li key={i.label}>
           <span className="desktop-icon flex w-[76px] flex-col items-center gap-1 rounded-[8px] px-1 py-1.5 text-center">
             {i.icon}

@@ -258,7 +258,11 @@ class Engine {
   }
 
   setScene(id: SceneId, instant = false) {
-    if (id === this.sceneB && this.mix >= 1) return;
+    // The Scene already showing (or fading in): nothing to do. Round 10: the
+    // wallpaper picker re-sends the Scene on screen after a pick; mid-crossfade
+    // that used to point the canvas back at the Scene's own wallpaper until the
+    // pick was uploaded (a flash of the default, then the pick).
+    if (id === this.sceneB && !instant) return;
     // Continue from whatever is most visible right now.
     this.sceneA = this.mix > 0.5 ? this.sceneB : this.sceneA;
     this.sceneB = id;
@@ -311,7 +315,11 @@ class Engine {
   /** The Scene on screen: fade to its pick once that's uploaded, or back to its own wallpaper. */
   private showPick() {
     const pick = this.picks[this.sceneB];
-    const want = pick && this.uploaded(pick) ? pick : this.sceneB;
+    // A new pick still loading: keep what's on screen (its upload calls this
+    // again). Round 10: falling back to the Scene's own wallpaper here flashed
+    // the default between rapid picks.
+    if (pick && !this.uploaded(pick)) return;
+    const want = pick ?? this.sceneB;
     if (want !== this.wallB) this.crossfadeTo(want);
   }
 
@@ -526,9 +534,8 @@ class Engine {
     // first WebGL context can take a few hundred ms (the GPU process starting up),
     // once, without anything freezing after it.
     const contextMs = performance.now() - t0;
-    if (this.fault("context") || contextMs > GUARD.contextMs) {
+    if ((this.fault("context") || contextMs > GUARD.contextMs) && this.fail(`context creation ${Math.round(this.fault("context") ? GUARD.contextMs + 1 : contextMs)}ms`)) {
       this.release(canvas);
-      this.fail(`context creation ${Math.round(this.fault("context") ? GUARD.contextMs + 1 : contextMs)}ms`);
       return () => {};
     }
     const t1 = performance.now();
@@ -541,9 +548,8 @@ class Engine {
     const initMs = performance.now() - t1;
     const kind = typeof WebGL2RenderingContext !== "undefined" && gl instanceof WebGL2RenderingContext ? "webgl2" : "webgl";
     this.log(`${layer}: ${kind} context in ${contextMs.toFixed(1)}ms, shaders queued in ${initMs.toFixed(1)}ms (parallel compile: ${parallel})`);
-    if (this.fault("init") || initMs > GUARD.initMs) {
+    if ((this.fault("init") || initMs > GUARD.initMs) && this.fail(`init ${Math.round(this.fault("init") ? GUARD.initMs + 1 : initMs)}ms`)) {
       this.release(canvas);
-      this.fail(`init ${Math.round(this.fault("init") ? GUARD.initMs + 1 : initMs)}ms`);
       return () => {};
     }
     if (!built) {
@@ -569,9 +575,8 @@ class Engine {
       const progs = this.link(gl, built);
       const linkMs = performance.now() - t1;
       this.log(`${layer}: program ready ${(performance.now() - t0).toFixed(0)}ms after attach (status check ${linkMs.toFixed(1)}ms)`);
-      if (linkMs > GUARD.initMs) {
+      if (linkMs > GUARD.initMs && this.fail(`init ${Math.round(linkMs)}ms (shader compile)`)) {
         this.release(canvas);
-        this.fail(`init ${Math.round(linkMs)}ms (shader compile)`);
         return;
       }
       if (!progs) {
@@ -714,11 +719,12 @@ class Engine {
   }
 
   /** Drop WebGL for this session: every canvas is released and the CSS glass and wallpaper take over. */
-  private fail(reason: string) {
-    if (this.failed) return;
+  /** True when WebGL is now off (false only with ?glassguard=off, which logs instead). */
+  private fail(reason: string): boolean {
+    if (this.failed) return true;
     if (this.debug && /[?&]glassguard=off\b/.test(window.location.search)) {
       this.log(`would fall back (guard off): ${reason}`);
-      return;
+      return false;
     }
     this.failed = reason;
     try {
@@ -734,6 +740,7 @@ class Engine {
     this.setMode("css");
     document.documentElement.dataset.glass = "css";
     this.emit();
+    return true;
   }
 
   /** Milliseconds of visible time: performance.now() less every period the tab was hidden. */
@@ -1018,7 +1025,7 @@ class Engine {
       while (performance.now() < until);
     }
     const ms = performance.now() - t0;
-    if (ms > GUARD.frameMs) return this.fail(`frame ${Math.round(ms)}ms`);
+    if (ms > GUARD.frameMs && this.fail(`frame ${Math.round(ms)}ms`)) return;
     if (!this.drewAt && !this.failed) {
       this.drewAt = performance.now();
       this.drewEpoch = this.hideEpoch;

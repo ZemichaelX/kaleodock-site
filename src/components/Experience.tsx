@@ -10,10 +10,9 @@ import { SmoothScroll } from "@/lib/smoothScroll";
 import { Hero } from "@/components/hero/Hero";
 import { ScenesStatic } from "@/components/sections/ScenePicker";
 import { BeforeAfter } from "@/components/sections/BeforeAfter";
-import { IslandSection } from "@/components/sections/IslandSection";
 import { LiveScope } from "@/components/sections/catalog/LiveScope";
-import { ControlCenter } from "@/components/sections/ControlCenter";
-import { ShowcaseSection } from "@/components/sections/Showcase";
+import { EverydaySection } from "@/components/sections/Everyday";
+import { BackToTop } from "@/components/BackToTop";
 import { LightSection, SetupSection, StylesSection } from "@/components/sections/MoreSections";
 import { FaqSection, PricingSection } from "@/components/sections/Sections";
 import { WidgetsSection } from "@/components/sections/WidgetsSection";
@@ -67,6 +66,7 @@ function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, st
       {/* The dock and its edit tray live in the hero desktop (Hero.tsx), so nothing fixed sits over the page. */}
       <SiteFooter className="site-wrap is-bleed pb-12 pt-10 md:pt-16" />
       <TopNav home />
+      <BackToTop />
       <DragLayer />
       <SmoothScroll />
     </div>
@@ -83,11 +83,10 @@ const PageSections = memo(function PageSections({ wallpapers, gallery, narrow, r
           <main>
             <Hero onScrolled={setScrolled} />
             {(reduced || narrow) && <ScenesStatic />}
-            <LiveScope margin="15%"><IslandSection /></LiveScope>
-            <LiveScope margin="15%"><ControlCenter /></LiveScope>
-            <LiveScope margin="15%"><ShowcaseSection wallpapers={wallpapers} gallery={gallery} /></LiveScope>
+            {/* Round 10: the why (before and after), one desk to try, then the everyday tools. */}
             <LiveScope margin="15%"><BeforeAfter /></LiveScope>
             <LiveScope margin="15%"><TourSection wallpapers={wallpapers} gallery={gallery} /></LiveScope>
+            <LiveScope margin="15%"><EverydaySection /></LiveScope>
             <LiveScope margin="15%"><WidgetsSection /></LiveScope>
             {/* Wallpapers: try one on the hero desktop (gallery read at build time in page.tsx). */}
             <LiveScope margin="15%"><WallpapersSection /></LiveScope>

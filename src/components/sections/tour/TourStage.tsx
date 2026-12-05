@@ -15,7 +15,7 @@ import {
   WifiOff20Regular,
 } from "@fluentui/react-icons";
 import { AnimatePresence, motion } from "framer-motion";
-import { useRef, type Dispatch, type ReactNode } from "react";
+import { useRef, useState, type Dispatch, type ReactNode } from "react";
 import { IslandLive } from "@/components/hero/Island";
 import { AlbumArt, Ring, WIDGET_WIDTH, Waveform, Widget, fmt } from "@/components/hero/widgets";
 import { AppIcon, StartGlyph } from "@/components/icons";
@@ -424,44 +424,56 @@ function Tick() {
 /* ---------- Scene keys on screen ---------- */
 
 function SceneKeysHud({ s, dispatch, size, reduced }: { s: TourState; dispatch: Dispatch<TourAction>; size: Box["size"]; reduced: boolean }) {
-  const named = size === "lg";
-  const keys = [{ id: "desktop" as SceneId, key: 0, name: "Desktop" }, ...SCENES.map((x) => ({ id: x.id, key: x.key, name: x.name }))];
+  // Round 10 (owner): the same compact glass row as the hero's Scene keys
+  // (Desktop | 1 to 7, a sliding accent pill, the key's name and Alt shortcut),
+  // just above the desk's dock, so the wallpaper stays in view.
+  const [peek, setPeek] = useState<SceneId | null>(null);
+  const keys = [{ id: "desktop" as SceneId, key: 0, label: "Desktop", name: "Your desktop" }, ...SCENES.map((x) => ({ id: x.id, key: x.key, label: String(x.key), name: x.name }))];
+  const shown = keys.find((k) => k.id === (peek ?? s.scene)) ?? keys[0];
   return (
     <AnimatePresence>
       {s.keys && (
         <motion.div
           key="keys"
           className="absolute inset-x-0 z-20 flex justify-center"
-          style={{ top: size === "sm" ? 300 : 286 }}
-          initial={reduced ? false : { opacity: 0, y: 10 }}
+          style={{ bottom: DOCK_BOTTOM + BAR + 14 }}
+          initial={reduced ? false : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, transition: { duration: reduced ? 0 : 0.2 } }}
           transition={{ duration: reduced ? 0 : 0.3 }}
         >
-          <div className="dm-glass relative flex items-center gap-2 rounded-[16px] p-3" role="group" aria-label="Scene keys">
-            <GlassFill scene={s.scene} reduced={reduced} strong />
-            <kbd className="dm-cap relative grid h-12 place-items-center rounded-[12px] px-3 text-[15px] font-semibold">Alt</kbd>
-            <span className="relative text-[18px] font-medium text-[var(--ink-2)]" aria-hidden>
-              +
-            </span>
-            {keys.map((k) => {
-              const on = s.scene === k.id;
-              return (
-                <button
-                  key={k.id}
-                  type="button"
-                  data-demo={`skey-${k.key}`}
-                  aria-pressed={on}
-                  aria-label={`${k.name}${k.key ? " scene" : ""}, Alt + ${k.key}`}
-                  onClick={() => dispatch({ type: "scene", id: k.id })}
-                  className={`dm-cap relative flex h-12 flex-col items-center justify-center rounded-[12px] ${named ? "w-[62px]" : "w-11"} ${on ? "is-on" : ""}`}
-                  style={on ? ({ "--cap": SCENE_BY_ID[k.id].accent, "--cap-ink": SCENE_BY_ID[k.id].accentInk } as React.CSSProperties) : undefined}
-                >
-                  <span className="text-[15px] font-semibold leading-[18px] tabular-nums">{k.key}</span>
-                  {named && <span className={`text-[10px] font-medium leading-[12px] ${on ? "" : "opacity-75"}`}>{k.name}</span>}
-                </button>
-              );
-            })}
+          <div className="dm-glass hk-keys relative flex h-10 items-center rounded-[12px]" style={{ borderRadius: 12 }}>
+            <GlassFill scene={s.scene} reduced={reduced} />
+            <div role="group" aria-label="Scenes" className="relative flex h-full items-center p-[3px]" onPointerLeave={() => setPeek(null)}>
+              {keys.map((k, i) => {
+                const on = s.scene === k.id;
+                return (
+                  <span key={k.id} className="contents">
+                    {i === 1 && <span className="hc-seg-rule mx-[3px] h-4 w-px shrink-0" aria-hidden />}
+                    <button
+                      type="button"
+                      data-demo={`skey-${k.key}`}
+                      aria-pressed={on}
+                      aria-label={`${k.name}, Alt + ${k.key}`}
+                      onClick={() => dispatch({ type: "scene", id: k.id })}
+                      onPointerEnter={() => setPeek(k.id)}
+                      className={`hc-seg-key relative grid h-[34px] place-items-center rounded-[9px] text-[12.5px] font-semibold tabular-nums ${i === 0 ? "px-2.5" : "w-[32px]"} ${on ? "is-active" : ""}`}
+                      style={on ? ({ "--accent": SCENE_BY_ID[k.id].accent, "--accent-ink": SCENE_BY_ID[k.id].accentInk } as React.CSSProperties) : undefined}
+                    >
+                      {on && <motion.span layoutId="tour-key-pill" className="hc-seg-pill absolute inset-0 rounded-[9px]" transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 38 }} />}
+                      <span className="relative">{k.label}</span>
+                    </button>
+                  </span>
+                );
+              })}
+            </div>
+            {size !== "sm" && <span className="hc-seg-hint relative flex w-[140px] items-center gap-1.5 whitespace-nowrap pl-1.5 pr-3 text-[12.5px]" aria-hidden>
+              <span className="min-w-0 flex-1 truncate">{shown.name}</span>
+              <span className="flex shrink-0 items-center gap-1">
+                <kbd className="keycap hc-kbd">Alt</kbd>
+                <kbd className="keycap hc-kbd">{shown.key}</kbd>
+              </span>
+            </span>}
           </div>
         </motion.div>
       )}

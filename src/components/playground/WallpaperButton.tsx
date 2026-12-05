@@ -2,7 +2,9 @@
 
 import { AnimatePresence } from "framer-motion";
 import { useEffect, useId, useRef, useState } from "react";
-import { setWallpaperPickerOpen, useScenePick } from "@/lib/customWallpaper";
+import { onPickerRequest, setWallpaperPickerOpen, takePickerRequest, useScenePick } from "@/lib/customWallpaper";
+import { scrollToY } from "@/lib/smoothScroll";
+import { getActiveSceneId } from "@/lib/state";
 import { useEditingLate } from "@/lib/editMode";
 import { wallpaperCss } from "@/lib/scenes";
 import { useScene } from "@/lib/state";
@@ -24,7 +26,7 @@ import { WallpaperPicker, placePicker, type PickerPos } from "./WallpaperPicker"
  * the same lines.
  */
 export function WallpaperButton({ vertical, marginBottom }: { vertical: boolean; marginBottom?: number }) {
-  const [open, setOpen] = useState<false | { keyboard: boolean; at: PickerPos }>(false);
+  const [open, setOpen] = useState<false | { keyboard: boolean; at: PickerPos; arrive?: string }>(false);
   const btn = useRef<HTMLButtonElement>(null);
   const panelId = useId();
   const editing = useEditingLate();
@@ -45,6 +47,40 @@ export function WallpaperButton({ vertical, marginBottom }: { vertical: boolean;
     setWallpaperPickerOpen(showing);
     return () => setWallpaperPickerOpen(false);
   }, [showing]);
+
+  /*
+   * Round 10 (owner): a pick made in the home page's teaser or on /wallpapers
+   * lands here. The page smooth-scrolls to the hero (instant with reduced
+   * motion), the Scene it was picked for comes on, and the picker opens with
+   * that wallpaper's set and thumbnail highlighted. Checked on mount too: the
+   * request survives the move from /wallpapers to / (sessionStorage).
+   */
+  useEffect(() => {
+    let cancelled = false;
+    const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
+    const go = async () => {
+      const req = takePickerRequest();
+      if (!req) return;
+      if (window.scrollY > 2) {
+        scrollToY(0);
+        const t0 = performance.now();
+        while (!cancelled && window.scrollY > 2 && performance.now() - t0 < 3000) await frame();
+      }
+      if (cancelled) return;
+      if (getActiveSceneId() !== req.scene) setScene(req.scene);
+      // The Scene's switch and the dock settle in the next frames.
+      for (let i = 0; i < 6; i++) await frame();
+      const el = btn.current;
+      if (cancelled || !el) return;
+      setOpen({ keyboard: false, at: placePicker(el, vertical), arrive: req.id });
+    };
+    void go();
+    const off = onPickerRequest(() => void go());
+    return () => {
+      cancelled = true;
+      off();
+    };
+  }, [vertical, setScene]);
 
   // If the dock steps aside (over a section with its own dock), the picker goes with it.
   useEffect(() => {
@@ -95,6 +131,7 @@ export function WallpaperButton({ vertical, marginBottom }: { vertical: boolean;
             at={open.at}
             vertical={vertical}
             focusOnOpen={open.keyboard}
+            arrive={open.arrive}
             onClose={(refocus) => {
               setOpen(false);
               if (refocus) btn.current?.focus();

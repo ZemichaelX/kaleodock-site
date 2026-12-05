@@ -165,6 +165,11 @@ export function SceneProvider({
    */
   const pending = useRef(0);
   const setScene = useCallback((id: SceneId) => {
+    // Already the Scene in hand (the wallpaper picker and the teaser re-send it
+    // after a pick): nothing to do. Re-applying it restyled the whole page, the
+    // largest part of a wallpaper click's INP. The phones-only loop is held by
+    // the input events themselves.
+    if (id === activeId) return;
     setActiveId(id);
     const next = SCENE_BY_ID[id];
     applySceneToRoot(next, inkFor(next, styleRef.current));

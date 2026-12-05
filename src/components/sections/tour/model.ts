@@ -132,7 +132,7 @@ export function dockApps(s: TourState, room: number, sceneApps: AppId[]): AppId[
   return [...own, ...s.addedApps.filter((a) => !own.includes(a))];
 }
 
-export type ChapterId = "dock" | "island" | "scenes" | "edit" | "control";
+export type ChapterId = "island" | "scenes" | "edit" | "control";
 
 export type Chapter = {
   id: ChapterId;
@@ -147,22 +147,6 @@ export type Chapter = {
 
 export const CHAPTERS: Chapter[] = [
   {
-    id: "dock",
-    title: "The dock",
-    short: "Dock",
-    caption: "Glide along the dock and the icons grow under the cursor. Click a widget and it opens above the dock.",
-    start: BASE,
-    still: { ...BASE, popover: "weather" },
-  },
-  {
-    id: "island",
-    title: "The Island",
-    short: "Island",
-    caption: "The Island follows what's going on: the song you started, your focus timer, a meeting in five minutes.",
-    start: BASE,
-    still: { ...BASE, music: true, moment: "music" },
-  },
-  {
     id: "scenes",
     title: "Scenes",
     short: "Scenes",
@@ -171,19 +155,27 @@ export const CHAPTERS: Chapter[] = [
     still: { ...BASE, keys: true, scene: "game" },
   },
   {
+    id: "island",
+    title: "The Island",
+    short: "Island",
+    caption: "The Island follows what's going on: the song you started, your focus timer, a reminder that needs you.",
+    start: BASE,
+    still: { ...BASE, music: true, moment: "music" },
+  },
+  {
+    id: "control",
+    title: "Control Center",
+    short: "Control Center",
+    caption: "Click the status icons in the dock for Control Center: Wi-Fi, Bluetooth, sound, brightness, Do not disturb and Night light.",
+    start: BASE,
+    still: { ...BASE, cc: true },
+  },
+  {
     id: "edit",
     title: "Edit mode",
     short: "Edit",
     caption: "Press Edit and a tray rises above the dock. Click apps and widgets to add them, then Done.",
     start: BASE,
     still: { ...BASE, editing: true },
-  },
-  {
-    id: "control",
-    title: "Control Center",
-    short: "Control",
-    caption: "Click the status icons for Control Center: Wi-Fi, Bluetooth, sound, brightness, Do not disturb and Night light.",
-    start: BASE,
-    still: { ...BASE, cc: true },
   },
 ];

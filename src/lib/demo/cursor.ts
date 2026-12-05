@@ -40,10 +40,10 @@ function bezierEase(x1: number, y1: number, x2: number, y2: number) {
 /** A hand's glide: a soft start, most of the travel early, a careful landing. */
 export const glide = bezierEase(0.42, 0, 0.18, 1);
 
-/** 300 to 600 ms, longer for longer trips. */
+/** 400 to 700 ms, longer for longer trips (round 10, owner). */
 export function moveDuration(from: Point, to: Point) {
   const d = Math.hypot(to.x - from.x, to.y - from.y);
-  return Math.round(Math.min(600, Math.max(300, 260 + d * 0.42)));
+  return Math.round(Math.min(700, Math.max(400, 360 + d * 0.42)));
 }
 
 /**

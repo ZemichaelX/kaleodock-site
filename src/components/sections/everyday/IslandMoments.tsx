@@ -1,6 +1,5 @@
 "use client";
 
-import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import {
   ArrowDownload16Filled,
   ArrowDownload20Regular,
@@ -21,7 +20,6 @@ import { fps } from "@/lib/live";
 import { wallpaperCss } from "@/lib/scenes";
 import { sectionInk, sectionScene } from "@/lib/sectionWalls";
 import { useScene, useTick } from "@/lib/state";
-import { AppIcon, StartGlyph } from "@/components/icons";
 
 type StateId = "music" | "timer" | "download" | "meeting" | "charging" | "game";
 
@@ -192,133 +190,89 @@ function RowLine({ playing, onDone }: { playing: boolean; onDone: () => void }) 
   );
 }
 
-export function IslandSection() {
+/**
+ * "Useful every day" (round 10): the Island as a compact bento tile. A strip of
+ * the section's wallpaper with the real 40px pill morphing between moments, and
+ * the moments as a 2 x 3 grid of buttons under it. It plays through the moments
+ * on its own while in view; any input hands it over, 6s idle hands it back.
+ */
+export function IslandMomentsTile({ className = "" }: { className?: string }) {
   const { scene, ink, reduced } = useScene();
-  // Its own Scene wallpaper (Night) while no Scene is on, so the hero's landscape doesn't repeat.
   const wall = sectionScene(scene, "island");
   const wallInk = sectionInk(scene, "island", ink);
   const [i, setI] = useState(0);
   const base = useId();
-  const tabId = (n: number) => `${base}-tab-${n}`;
-  const panelId = `${base}-panel`;
-
-  const sectionRef = useRef<HTMLElement>(null);
+  const tileRef = useRef<HTMLDivElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
-  const inView = useInView(sectionRef, { margin: "100px" });
-  // Any pointer, touch or key input in the section hands control over; 6s idle hands it back.
-  const held = useUserControl(sectionRef, { enabled: !reduced });
-  // When it plays again the line remounts (its key), so it starts from a clean, empty line.
+  const inView = useInView(tileRef, { margin: "100px" });
+  const held = useUserControl(tileRef, { enabled: !reduced });
   const playing = !reduced && inView && !held;
-
   const s = STATES[i];
-  const pick = (n: number) => setI(n);
   const next = () => setI((n) => (n + 1) % STATES.length);
   const onKey = (e: KeyboardEvent, n: number) => {
     const last = STATES.length - 1;
-    const to =
-      e.key === "ArrowDown" || e.key === "ArrowRight"
-        ? (n + 1) % STATES.length
-        : e.key === "ArrowUp" || e.key === "ArrowLeft"
-          ? (n + last) % STATES.length
-          : e.key === "Home"
-            ? 0
-            : e.key === "End"
-              ? last
-              : -1;
+    const to = e.key === "ArrowRight" || e.key === "ArrowDown" ? (n + 1) % STATES.length : e.key === "ArrowLeft" || e.key === "ArrowUp" ? (n + last) % STATES.length : e.key === "Home" ? 0 : e.key === "End" ? last : -1;
     if (to < 0) return;
     e.preventDefault();
-    pick(to);
+    setI(to);
     (tabsRef.current?.children[to] as HTMLElement | undefined)?.focus();
   };
-
   return (
-    <section id="island" ref={sectionRef} className={SECTION}>
-      <SectionHeader title="One Island, many moments." sub={<>The Island floats at the top of your screen and changes shape for what&rsquo;s happening now. Pick a moment to see it.</>} />
-
-      {/* One row: the list of moments and the desktop share their top and bottom edges. */}
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-12 lg:gap-6">
-        {/* The desktop: the Island as its real pill at the top, the dock at the bottom. */}
-        <div id={panelId} role="tabpanel" aria-labelledby={tabId(i)} className="min-w-0 lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:self-stretch">
-          <div
-            data-has-dock
-            data-wall-ink={wallInk}
-            className="sec-wall relative aspect-[16/10] w-full overflow-hidden rounded-[16px] lg:h-full"
-            style={{ background: wallpaperCss(wall) }}
-            aria-hidden
-          >
-            <div className="absolute inset-x-0 top-[7%] flex justify-center">
-              <div className="origin-top scale-[1.15] sm:scale-[1.35] lg:scale-[1.4] min-[100rem]:scale-[1.6]">
-                <Morph w={s.pill} dep={i} reduced={reduced}>
-                  {/* Old and new content share the box, so the swap needs no measuring. */}
-                  <AnimatePresence initial={false}>
-                    <motion.span
-                      key={s.id}
-                      className="absolute inset-0 flex items-center gap-2.5 whitespace-nowrap text-[13px]"
-                      style={{ paddingLeft: s.pad[0], paddingRight: s.pad[1] }}
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0, transition: reduced ? SNAP : { duration: 0.28, delay: 0.08 } }}
-                      exit={{ opacity: 0, y: -4, transition: { duration: reduced ? 0 : 0.14 } }}
-                    >
-                      <Pill id={s.id} />
-                    </motion.span>
-                  </AnimatePresence>
-                </Morph>
-              </div>
-            </div>
-            {/* The scene's own dock along the bottom, as on the desktop. */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-[5%] flex justify-center px-3">
-              <span data-own-dock className="demo-glass is-clear flex h-12 items-center gap-1 px-2 sm:h-14 sm:gap-1.5" style={{ borderRadius: 16 }}>
-                <span className="grid h-8 w-8 place-items-center sm:h-10 sm:w-10">
-                  <StartGlyph size={22} />
-                </span>
-                <span className="mx-0.5 h-6 w-px bg-[var(--ink-4)]" />
-                {scene.apps.map((a) => (
-                  <span key={a} className="grid h-8 w-8 place-items-center sm:h-10 sm:w-10">
-                    <AppIcon app={a} size={30} onDark={wallInk ? wallInk === "light" : undefined} />
-                  </span>
-                ))}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* The moments: equal rows, the picked one highlighted with its progress line. */}
-        <div
-          ref={tabsRef}
-          role="tablist"
-          aria-label="Island moments"
-          aria-orientation="vertical"
-          className="flex flex-col gap-1 lg:col-span-5 lg:col-start-1 lg:row-start-1"
-        >
-          {STATES.map((x, n) => {
-            const on = n === i;
-            const Icon = x.icon;
-            return (
-              <button
-                key={x.id}
-                id={tabId(n)}
-                type="button"
-                role="tab"
-                aria-selected={on}
-                aria-controls={panelId}
-                tabIndex={on ? 0 : -1}
-                onClick={() => pick(n)}
-                onKeyDown={(e) => onKey(e, n)}
-                className="moment-row relative flex min-h-[56px] flex-1 items-center gap-3 overflow-hidden rounded-[12px] px-4 py-2 text-left"
+    <div ref={tileRef} className="flex min-w-0 flex-1 flex-col gap-3">
+      <div
+        id={`${base}-panel`}
+        role="tabpanel"
+        aria-labelledby={`${base}-tab-${i}`}
+        data-wall-ink={wallInk}
+        className={`sec-wall relative grid h-[148px] place-items-center overflow-hidden rounded-[12px] ${className}`}
+        style={{ background: wallpaperCss(wall) }}
+      >
+        <div className="origin-center scale-[1.15] sm:scale-[1.25]">
+          <Morph w={s.pill} dep={i} reduced={reduced}>
+            <AnimatePresence initial={false}>
+              <motion.span
+                key={s.id}
+                className="absolute inset-0 flex items-center gap-2.5 whitespace-nowrap text-[13px]"
+                style={{ paddingLeft: s.pad[0], paddingRight: s.pad[1] }}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0, transition: reduced ? SNAP : { duration: 0.28, delay: 0.08 } }}
+                exit={{ opacity: 0, y: -4, transition: { duration: reduced ? 0 : 0.14 } }}
               >
-                <span className="moment-icon grid h-9 w-9 shrink-0 place-items-center rounded-[8px]" aria-hidden>
-                  <Icon className="h-5 w-5" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[15px] font-semibold leading-[20px] text-[var(--page-ink)]">{x.label}</span>
-                  <span className="block text-[13.5px] sm:truncate leading-[19px] text-[var(--page-ink-2)]">{x.line}</span>
-                </span>
-                {on && <RowLine key={`${i}-${playing}`} playing={playing} onDone={next} />}
-              </button>
-            );
-          })}
+                <Pill id={s.id} />
+              </motion.span>
+            </AnimatePresence>
+          </Morph>
         </div>
       </div>
-    </section>
+      {/* The moments: one segmented control, six equal cells (3 x 2, phones 2 x 3), the same active state as the page's other segmented controls. */}
+      <div ref={tabsRef} role="tablist" aria-label="Island moments" className="page-seg grid grid-cols-2 gap-1 rounded-[14px] p-1 sm:grid-cols-3">
+        {STATES.map((x, n) => {
+          const on = n === i;
+          const Icon = x.icon;
+          return (
+            <button
+              key={x.id}
+              id={`${base}-tab-${n}`}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              aria-controls={`${base}-panel`}
+              tabIndex={on ? 0 : -1}
+              title={x.line}
+              onClick={() => setI(n)}
+              onKeyDown={(e) => onKey(e, n)}
+              className={`page-seg-btn relative flex h-10 min-w-0 items-center gap-2 overflow-hidden rounded-[10px] px-3 text-left ${on ? "is-on" : ""}`}
+            >
+              <Icon className="h-4 w-4 shrink-0" aria-hidden />
+              <span className="min-w-0 truncate text-[13.5px] font-semibold">{x.label}</span>
+              {on && <RowLine key={`${i}-${playing}`} playing={playing} onDone={next} />}
+            </button>
+          );
+        })}
+      </div>
+      <p className="min-h-[21px] text-[14px] leading-[21px] text-[var(--page-ink-2)]" aria-live="polite">
+        {s.line}
+      </p>
+    </div>
   );
 }

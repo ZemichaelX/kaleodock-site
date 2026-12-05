@@ -284,17 +284,18 @@ void main() {
     );
     vec2 n = normalize(g + vec2(1e-5));
     bool clearish = uStyle < 1.5; // Clear and Prism
+    // Large panes (the hero card): a thick slab (round 10, owner). A wider lens
+    // band at the rim that visibly bends the wallpaper, a flat middle so the
+    // text stays clean, a bright top-left edge and a darker bottom-right one.
+    float big = smoothstep(110.0, 200.0, min(R.z, R.w) / max(sc, 0.001));
     // A wide, rounded bevel: the band where the glass bends light.
-    float bevel = max(min(min(R.z, R.w), (clearish ? 26.0 : 20.0) * sc), 1.0);
+    float bevel = max(min(min(R.z, R.w), (clearish ? 26.0 : 20.0) * sc * mix(1.0, 2.6, big)), 1.0);
     float t = clamp(1.0 + d / bevel, 0.0, 1.0);
     // Circular edge profile: slope rises sharply at the rim.
     float prof = 1.0 - sqrt(max(1.0 - t * t, 0.0));
 
-    // Large panes (the hero card) bend less, so a dark band of wallpaper under
-    // part of the pane isn't pulled across it: the glass reads clean and even.
-    float big = smoothstep(110.0, 200.0, min(R.z, R.w) / max(sc, 0.001));
-    float strength = bevel * 1.15 * mix(1.0, 0.55, big);
-    float chroma = 0.05;
+    float strength = bevel * 1.15 * mix(1.0, 1.1, big);
+    float chroma = 0.05 * mix(1.0, 1.6, big);
     float tintAmt = P.z;
     if (uStyle > 0.5 && uStyle < 1.5) { chroma = 0.12; }
     if (uStyle > 1.5 && uStyle < 2.5) { strength *= 0.4; chroma = 0.02; tintAmt = min(tintAmt + 0.3, 0.9); }
@@ -340,6 +341,15 @@ void main() {
     col *= 1.0 - body * (clearish ? 0.035 : 0.02);
     // A crisp edge highlight, a little stronger on large panes.
     col += hiCol * (rim * mix(0.12, 0.2, big) + spec * 0.14);
+    // The slab's thickness: light from the top left catches the top and left
+    // rim; the bottom and right rim fall into shade (large panes mostly).
+    vec2 tl = normalize(vec2(-0.55, -1.0));
+    float edge = pow(t, 14.0);
+    float band = smoothstep(0.62, 1.0, t);
+    float lit = clamp(dot(n, tl), 0.0, 1.0);
+    float shade = clamp(dot(n, -tl), 0.0, 1.0);
+    col += hiCol * lit * (edge * mix(0.12, 0.6, big) + band * mix(0.0, 0.1, big));
+    col *= 1.0 - shade * (edge * mix(0.05, 0.3, big) + band * mix(0.0, 0.12, big));
     col *= 1.0 - far * 0.07;
     // Soft specular wash from the light side, kept faint on clear glass.
     float wash = clamp(dot(-rel / max(R.zw, vec2(1.0)), uLight) * 0.5 + 0.5, 0.0, 1.0);

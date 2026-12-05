@@ -4,14 +4,16 @@ import { DESK_FRAME, SECTION, SectionHeader } from "@/components/sections/Sectio
 import {
   ArrowBidirectionalLeftRight16Regular,
   Battery820Regular,
+  Edit16Regular,
   ChevronUp16Regular,
   Search24Regular,
   Speaker220Regular,
   Wifi120Regular,
 } from "@fluentui/react-icons";
-import { animate, motion, useMotionValue, useMotionValueEvent, useTransform } from "framer-motion";
+import { animate, motion, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from "framer-motion";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { IslandLive } from "@/components/hero/Island";
+import { DesktopIcons } from "@/components/hero/desktopApps";
 import { WIDGET_WIDTH, Widget } from "@/components/hero/widgets";
 import { SIZE_PX, WIDGET_ORDER, WidgetCard } from "@/components/widgets/Widgets";
 import { AppIcon, ExplorerGlyph, StartGlyph } from "@/components/icons";
@@ -92,6 +94,16 @@ function Windows11Taskbar({ small }: { small: boolean }) {
   );
 }
 
+/** The same desktop icons on both sides, top left as on Windows. */
+function DeskIcons({ small }: { small: boolean }) {
+  return (
+    // Below the corner labels ("Windows 11", "Kaleo Dock").
+    <div className="absolute" style={{ left: small ? 12 : 20, top: small ? 44 : 60 }}>
+      <DesktopIcons plain />
+    </div>
+  );
+}
+
 /** Where the divider rests: half and half, so each bar shows from its centre out. */
 const START = 50;
 
@@ -103,19 +115,36 @@ const EXTRA_WIDGETS: WidgetId[] = ["clock", "weather", "system", "pomodoro", "no
  * the bottom (a still copy of the hero dock: Start, Search, apps, live widget
  * chips) and two widgets on the desktop. Nothing here takes input.
  */
-function KaleoDesk({ scene, small }: { scene: Scene; small: boolean }) {
+function KaleoDesk({ scene, small, split, deskW }: { scene: Scene; small: boolean; split: MotionValue<number>; deskW: number }) {
   const apps = [...scene.apps, ...EXTRA_APPS.filter((a) => !scene.apps.includes(a))].slice(0, small ? 5 : 9);
   const chips = [...scene.widgets, ...EXTRA_WIDGETS.filter((w) => !scene.widgets.includes(w))].slice(0, small ? 1 : 3);
   // Two desktop widgets that aren't already in the dock.
   const desk = WIDGET_ORDER.filter((w) => !chips.includes(w)).slice(0, small ? 1 : 2);
   const size = SIZE_PX.M;
+  // The Island is Kaleo Dock's, so it lives in the Kaleo half: centred in the part
+  // right of the divider, and faded out when that part is too narrow for it, so it is
+  // never cut by the divider (round 10, owner).
+  const pill = useRef<HTMLSpanElement>(null);
+  const [pillW, setPillW] = useState(220);
+  useEffect(() => {
+    const el = pill.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setPillW(el.offsetWidth));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const islandLeft = useTransform(split, (v) => `${(v + 100) / 2}%`);
+  const islandOpacity = useTransform(split, (v) => {
+    const room = ((100 - v) / 100) * deskW - pillW;
+    return Math.max(0, Math.min(1, (room - 24) / 48));
+  });
   return (
     <div className="pointer-events-none absolute inset-0">
-      <div className="absolute inset-x-0 top-3.5 flex justify-center px-4">
-        <span className="demo-glass is-clear flex h-10 max-w-full items-center pl-[9px] pr-[14px] text-[13px]" style={{ borderRadius: 16 }}>
+      <motion.div className="absolute top-[56px] -translate-x-1/2" style={{ left: islandLeft, opacity: islandOpacity }}>
+        <span ref={pill} data-compare-island className="demo-glass is-clear flex h-10 items-center whitespace-nowrap pl-[9px] pr-[14px] text-[13px]" style={{ borderRadius: 16 }}>
           <IslandLive scene={scene.id} />
         </span>
-      </div>
+      </motion.div>
       <div className="absolute flex flex-col gap-4" style={{ right: small ? 32 : 56, top: small ? 80 : 104 }}>
         {desk.map((id) => (
           <div key={id} style={{ width: size.w, height: size.h }}>
@@ -144,6 +173,19 @@ function KaleoDesk({ scene, small }: { scene: Scene; small: boolean }) {
               <Widget id={id} scene={scene.id} />
             </span>
           ))}
+          {/* The dock's own end, as in the hero: quick settings and Edit. */}
+          <span className="mx-1 h-6 w-px bg-[var(--ink-4)]" />
+          <span className="flex h-10 items-center gap-2 rounded-[12px] px-2.5 text-[var(--ink)]">
+            <Wifi120Regular style={ico} />
+            <Speaker220Regular style={ico} />
+            <Battery820Regular style={ico} />
+          </span>
+          {!small && (
+            <span className="flex h-10 items-center gap-1.5 rounded-[12px] bg-[var(--chip)] px-3 text-[13px] font-semibold text-[var(--ink)]">
+              <Edit16Regular />
+              Edit
+            </span>
+          )}
         </div>
       </div>
     </div>
@@ -187,9 +229,10 @@ export function BeforeAfter() {
     setTouched(true);
   };
 
-  // The first time it comes into view, the handle sweeps once (to about 80%,
-  // back to about 20%, then settles at 50%) so it reads as draggable. Leaving
-  // the screen mid-sweep ends it at rest; reduced motion skips it.
+  // The first time it comes into view (40% of the frame), the handle glides once,
+  // to about 30%, then 70%, and rests at 50%, so it reads as draggable; then the
+  // divider is the visitor's. Any drag, key or focus stops it where it is.
+  // Leaving the screen mid-sweep ends it at rest; reduced motion skips it.
   const swept = useRef(false);
   useEffect(() => {
     const el = box.current;
@@ -205,12 +248,13 @@ export function BeforeAfter() {
           }
           return;
         }
-        if (swept.current || entry.intersectionRatio < 0.6) return;
+        if (swept.current || entry.intersectionRatio < 0.4) return;
         swept.current = true;
-        glide.current = animate(xv, [START, 80, 20, START], { duration: 2.5, ease: "easeInOut", times: [0, 0.36, 0.74, 1] });
+        // A short hold at each turn, so 30% and 70% show even on a frame that runs long.
+        glide.current = animate(xv, [START, 30, 30, 70, 70, START], { duration: 2.8, ease: "easeInOut", times: [0, 0.27, 0.31, 0.7, 0.74, 1] });
         glide.current.then(() => (glide.current = null));
       },
-      { threshold: [0, 0.6] },
+      { threshold: [0, 0.2, 0.4, 0.6] },
     );
     io.observe(el);
     return () => {
@@ -260,6 +304,7 @@ export function BeforeAfter() {
         <div
           ref={box}
           data-has-dock
+          data-btt-avoid
           className={`relative cursor-ew-resize touch-pan-y select-none overflow-hidden rounded-[16px] shadow-[0_24px_60px_-30px_rgb(0_0_0/0.5)] ${DESK_FRAME}`}
           style={{ height: desk.h * scale }}
           onPointerDown={onDown}
@@ -270,12 +315,14 @@ export function BeforeAfter() {
           <div className="absolute left-0 top-0 origin-top-left" style={{ ...layer, background: wall }} aria-hidden />
           <motion.div className="absolute inset-0" style={{ clipPath: clipBefore }} aria-hidden>
             <div className="absolute left-0 top-0 origin-top-left" style={layer}>
+              <DeskIcons small={small} />
               <Windows11Taskbar small={small} />
             </div>
           </motion.div>
           <motion.div className="absolute inset-0" style={{ clipPath: clipAfter }} aria-hidden>
             <div className="absolute left-0 top-0 origin-top-left" style={layer}>
-              <KaleoDesk scene={after} small={small} />
+              <DeskIcons small={small} />
+              <KaleoDesk scene={after} small={small} split={xv} deskW={desk.w} />
             </div>
           </motion.div>
 

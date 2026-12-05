@@ -1,0 +1,133 @@
+"use client";
+
+import { ArrowUp20Regular } from "@fluentui/react-icons";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { onLenisScroll, scrollToY } from "@/lib/smoothScroll";
+
+/**
+ * Back to top (round 10): a round glass button in the page's right-hand margin.
+ *
+ * - It shows once the page has scrolled about one screen and fades out again
+ *   near the top. One IntersectionObserver on a marker one screen down, so
+ *   there is no scroll listener for that.
+ * - It sits in the site container's right margin, centred in it, where no
+ *   section content lives, so it never covers a section's buttons. On phones
+ *   the margin is too narrow: it sits 12px in from the edge, above the safe area.
+ * - Near the end of the page it rides up with the footer, so it never covers
+ *   the footer's links (only while the footer is on screen: one rect read per frame).
+ * - It never sits over another control: while shown, each scroll frame probes
+ *   its centre and rim (elementsFromPoint); over a link, button, tab or
+ *   input it fades out of the way (the edge-to-edge widget wall, a phone's
+ *   full-width buttons) and comes back when the way is clear.
+ * - Smooth scroll (instant with reduced motion, see scrollToY); a real button,
+ *   so Tab, Enter and Space work.
+ */
+export function BackToTop() {
+  const [shown, setShown] = useState(false);
+  const [lift, setLift] = useState(0);
+  const btn = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    // Shown while a marker one screen down the page is above the viewport's top.
+    const mark = document.createElement("div");
+    mark.setAttribute("aria-hidden", "true");
+    mark.style.cssText = "position:absolute;left:0;top:100svh;width:1px;height:1px;pointer-events:none;";
+    document.body.appendChild(mark);
+    const io = new IntersectionObserver(([e]) => setShown(!e.isIntersecting && e.boundingClientRect.top < 0));
+    io.observe(mark);
+    return () => {
+      io.disconnect();
+      mark.remove();
+    };
+  }, []);
+
+  // A layout effect: the first probe runs before the button is first painted, so
+  // it never shows over a control even for a frame.
+  useLayoutEffect(() => {
+    if (!shown) return;
+    const footer = document.querySelector("footer");
+    let raf = 0;
+    let footerOn = false;
+    // Controls, and drag surfaces that ask for room ([data-btt-avoid]: the before-and-after frame).
+    const INTERACTIVE = "a, button, input, select, textarea, [role=button], [role=tab], [role=radio], [role=slider], [data-btt-avoid]";
+    const update = () => {
+      const b = btn.current;
+      if (!b) return;
+      // The button's resting bottom edge (CSS bottom, before any lift).
+      const restBottom = window.innerHeight - parseFloat(getComputedStyle(b).bottom || "0");
+      let up = 0;
+      // How far the footer's top reaches above that edge.
+      if (footer && footerOn) up = Math.max(0, Math.round(restBottom - footer.getBoundingClientRect().top + 16));
+      setLift(up);
+      // Where the button will be (its resting box, lifted), probed at its centre and four inner points.
+      const r = b.getBoundingClientRect();
+      const y0 = restBottom - up - r.height;
+      // Its centre and eight points just inside its round edge: a control reaching only under the rim counts too.
+      const cx = r.left + r.width / 2;
+      const cy = y0 + r.height / 2;
+      const rad = (r.width / 2) * 0.94;
+      const pts = [[cx, cy] as const, ...Array.from({ length: 8 }, (_, k) => [cx + Math.cos((k * Math.PI) / 4) * rad, cy + Math.sin((k * Math.PI) / 4) * rad] as const)];
+      const hit = pts.some(([x, y]) =>
+        document.elementsFromPoint(x, y).some((el) => el !== b && !b.contains(el) && el.closest(INTERACTIVE) && !el.closest("[data-back-to-top]")),
+      );
+      // Straight on the element, in this frame: no React render, no fade, so it is
+      // never over a control even for a frame.
+      b.classList.toggle("is-blocked", hit);
+      if (hit) {
+        b.tabIndex = -1;
+        b.setAttribute("aria-hidden", "true");
+      } else {
+        b.tabIndex = 0;
+        b.removeAttribute("aria-hidden");
+      }
+    };
+    // In the scroll event itself (before that frame paints), at most once a frame.
+    const onScroll = () => {
+      if (raf) return;
+      update();
+      raf = requestAnimationFrame(() => (raf = 0));
+    };
+    const io = new IntersectionObserver(([e]) => {
+      footerOn = e.isIntersecting;
+      onScroll();
+    });
+    if (footer) io.observe(footer);
+    update();
+    // With Lenis, the page moves inside Lenis's frame (after that frame's scroll
+    // event): probe right then too, so a smooth scroll never shows it over a control.
+    const offLenis = onLenisScroll(() => {
+      update();
+    });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      io.disconnect();
+      offLenis();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, [shown]);
+  const on = shown;
+
+  return (
+    <button
+      ref={btn}
+      type="button"
+      data-back-to-top
+      aria-label="Back to top"
+      title="Back to top"
+      tabIndex={on ? 0 : -1}
+      aria-hidden={on ? undefined : true}
+      onClick={() => {
+        scrollToY(0);
+        // Keyboard users land at the top of the page, not on a button that has gone.
+        document.querySelector<HTMLElement>("#top, main, body")?.focus?.({ preventScroll: true });
+      }}
+      className={`back-to-top grid place-items-center rounded-full ${on ? "is-shown" : ""}`}
+      style={{ transform: `translateY(${-lift}px)` }}
+    >
+      <ArrowUp20Regular aria-hidden />
+    </button>
+  );
+}

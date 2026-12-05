@@ -13,20 +13,9 @@ import type { ChapterId, TourAction } from "./model";
 type Step = (api: DemoApi, dispatch: Dispatch<TourAction>) => Promise<unknown>;
 
 /** A Control Center tile, found by its label inside the open panel. */
-const ccTile = (label: string) => () => document.querySelector(`#tour [data-demo="cc"] [aria-label="${label}"]`);
+const ccTile = (label: string) => () => document.querySelector(`#try [data-demo="cc"] [aria-label="${label}"]`);
 
 export const CHAPTER_SCRIPTS: Record<ChapterId, Step[]> = {
-  dock: [
-    async (api) => {
-      await api.wait(500);
-      // Along the dock from Start across the apps: they grow under the cursor.
-      await api.glideOver("dock", { x: 0.05, y: 0.55 }, { x: 0.5, y: 0.55 }, 1700, "dock sweep");
-      await api.wait(300);
-      api.leave();
-    },
-    (api) => api.click("w-weather", { beat: 2400, label: "open weather" }),
-    (api) => api.click("w-weather", { beat: 600, label: "close weather" }),
-  ],
   island: [
     (api) => api.wait(400),
     (api) => api.click("w-music", { beat: 2000, label: "play music" }),

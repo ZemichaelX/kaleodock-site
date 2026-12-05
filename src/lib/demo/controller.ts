@@ -93,6 +93,10 @@ export class DemoController {
   private retryTimer: number | undefined;
   private pos: Point = { x: 0, y: 0 };
   private hoverEl: Element | null = null;
+  /** The target showing its hover state ([data-demo-hover]). */
+  private hoverTarget: Element | null = null;
+  /** The cursor is on screen (it fades out whenever it isn't on a real target). */
+  private visible = false;
   private anims = new Set<Animation>();
   private lastMove: Point | null = null;
   private detach: (() => void) | null = null;
@@ -270,12 +274,8 @@ export class DemoController {
     const loop = async () => {
       // Let a reset render before the first move.
       await api.wait(250);
-      if (this.els) {
-        const r = this.root!.getBoundingClientRect();
-        this.pos = { x: r.width * 0.62, y: r.height * 0.42 };
-        place(this.els.body, this.pos);
-        this.show(true);
-      }
+      // The cursor stays hidden until its first move: it appears near its first target, never on empty space.
+      if (this.els) this.show(false);
       while (!ac.signal.aborted) {
         await this.opts.script(api);
         await api.wait(400);
@@ -297,6 +297,7 @@ export class DemoController {
 
   private stop() {
     this.running = false;
+    this.clearHover();
     if (!this.ac) return;
     this.ac.abort();
     this.ac = null;
@@ -307,9 +308,24 @@ export class DemoController {
   }
 
   private show(on: boolean) {
+    this.visible = on;
     const b = this.els?.body;
     if (!b) return;
+    b.style.transition = "opacity 180ms ease";
     b.style.opacity = on ? "1" : "0";
+  }
+
+  /** The target shows its hover state, and pointer events reach what's under the tip (for hover done in script, like the dock's magnification). */
+  private setHover(el: Element, c: Point) {
+    this.clearHover();
+    el.setAttribute("data-demo-hover", "");
+    this.hoverTarget = el;
+    this.emitAt(c);
+  }
+
+  private clearHover() {
+    this.hoverTarget?.removeAttribute("data-demo-hover");
+    this.hoverTarget = null;
   }
 
   private log(entry: Omit<DemoLog, "demo">) {
@@ -469,12 +485,24 @@ export class DemoController {
         this.log({ step: label, kind: "act", ok: true });
       },
       leave: () => this.leaveNow(),
-      rest: async (rel = { x: 0.62, y: 0.42 }) => {
+      // Between chapters the cursor steps away: it fades out rather than parking on empty space.
+      rest: async () => {
         check();
-        const r = this.root!.getBoundingClientRect();
+        this.clearHover();
         this.leaveNow();
-        await this.moveTo({ x: r.width * rel.x, y: r.height * rel.y }, signal);
+        this.show(false);
+        await wait(180);
       },
+      /*
+       * One step (round 10, owner): the target is a real element; its centre is
+       * measured from getBoundingClientRect right before the move and checked
+       * with elementFromPoint, before moving and again on arrival. Covered,
+       * missing or off screen: the step is skipped, with no move and no pause.
+       * The move is an eased arc (400 to 700 ms); on arrival the target shows
+       * its hover state, then the press, then the real action. While the beat
+       * plays the cursor stays on the target; if the target goes away (a tray
+       * closing), the cursor fades out instead of waiting on empty space.
+       */
       click: async (target, o = {}) => {
         check();
         const step = nameOf(target, o.label);
@@ -482,30 +510,57 @@ export class DemoController {
         let r = measure(el, step, "click");
         if (!r) return false;
         const pt = (rr: DOMRect) => (o.at ? o.at(rr) : centerOf(rr));
-        if (!inViewport(pt(r))) {
-          this.log({ step, kind: "click", ok: false, reason: "off screen", rect: rectLog(r) });
+        let c = pt(r);
+        const onTop = (p: Point) => {
+          const hit = inViewport(p) ? document.elementFromPoint(p.x, p.y) : null;
+          return hit && el!.contains(hit) ? hit : null;
+        };
+        if (!inViewport(c) || !onTop(c)) {
+          this.log({ step, kind: "click", ok: false, reason: inViewport(c) ? "covered" : "off screen", rect: rectLog(r) });
           return false;
         }
+        this.clearHover();
         this.leaveNow();
-        await this.moveTo(this.toLocal(pt(r)), signal);
+        let to = this.toLocal(c);
+        if (!this.visible && this.els) {
+          // Appear a short way below and right of the target, then glide in.
+          const rr = this.root!.getBoundingClientRect();
+          this.pos = { x: Math.min(rr.width - 24, to.x + 90), y: Math.min(rr.height - 24, to.y + 70) };
+          place(this.els.body, this.pos);
+          this.show(true);
+        }
+        await this.moveTo(to, signal);
         check();
         // Measure again where the cursor landed: the target may have moved.
         r = measure(el, step, "click");
-        if (!r) return false;
-        const c = pt(r);
-        const local = this.toLocal(c);
-        if (Math.hypot(local.x - this.pos.x, local.y - this.pos.y) > 2) await this.moveTo(local, signal, 160);
-        const hit = inViewport(c) ? document.elementFromPoint(c.x, c.y) : null;
-        if (!hit || !el!.contains(hit)) {
-          this.log({ step, kind: "click", ok: false, reason: hit ? "covered" : "off screen", rect: rectLog(r), cursor: c });
-          await wait(300);
+        if (!r) {
+          this.show(false);
           return false;
         }
-        await this.press(local, signal);
+        c = pt(r);
+        to = this.toLocal(c);
+        if (Math.hypot(to.x - this.pos.x, to.y - this.pos.y) > 2) await this.moveTo(to, signal, 160);
+        if (!onTop(c)) {
+          this.log({ step, kind: "click", ok: false, reason: "covered", rect: rectLog(r), cursor: c });
+          this.show(false);
+          return false;
+        }
+        this.setHover(el!, c);
+        await wait(200);
+        await this.press(to, signal);
         check();
         (el as HTMLElement).click();
         this.log({ step, kind: "click", ok: true, rect: rectLog(r), cursor: c });
-        await wait(o.beat ?? 520);
+        // The beat: on the target while it is there; gone, the cursor fades out.
+        const until = performance.now() + (o.beat ?? 520);
+        while (performance.now() < until) {
+          await wait(Math.min(120, Math.max(0, until - performance.now())));
+          if (this.visible && (!el!.isConnected || !onTop(c))) {
+            this.clearHover();
+            this.leaveNow();
+            this.show(false);
+          }
+        }
         return true;
       },
       hover: async (target, o = {}) => {

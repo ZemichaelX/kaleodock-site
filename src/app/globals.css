@@ -4604,8 +4604,10 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .kdock .qs-
       0 40px 80px -40px rgb(0 0 0 / 0.42),
       0 14px 30px -18px rgb(0 0 0 / 0.26);
   }
-  .hero-card.is-center {
-    width: clamp(560px, 44vw, 780px);
+  @media (min-width: 768px) {
+    .hero-card.is-center {
+      width: clamp(560px, 44vw, 780px);
+    }
   }
   .hero-card-text {
     padding: clamp(30px, 2.8vw, 52px);

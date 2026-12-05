@@ -264,8 +264,10 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   }, []);
 
   const [collapsed, setCollapsed] = useState(false);
-  const [card, setCard] = useState({ w: 576, h: 340 });
-  const onCardSize = useCallback((w: number, h: number) => setCard((c) => (c.w === w && c.h === h ? c : { w, h })), []);
+  const [card, setCard] = useState({ w: 576, h: 340, measured: false });
+  const onCardSize = useCallback((w: number, h: number) => setCard((c) => (c.measured && c.w === w && c.h === h ? c : { w, h, measured: true })), []);
+  // Script places the card once it has hydrated and the card has been measured; CSS until then.
+  const placed = hydrated && card.measured;
 
   const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
   const { scrollY } = useScroll();
@@ -395,9 +397,9 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
             numbers), so the server's HTML already shows the headline in place at any width:
             the text paints with the first frame, not after the scripts (LCP). */}
         <div
-          className={`absolute z-[12] max-md:right-5 ${hydrated ? "" : "hero-card-pos"}`}
+          className={`absolute z-[12] max-md:right-5 ${placed ? "" : "hero-card-pos"}`}
           style={
-            hydrated
+            placed
               ? { left: cardLeft, top: cardTop }
               : ({
                   "--card-a": `${ISLAND_TOP + PILL_H + CARD_CLEAR}px`,

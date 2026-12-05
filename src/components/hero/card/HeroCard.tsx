@@ -68,7 +68,8 @@ export function HeroCard({
 
   const { tilt, sheen, glint } = useCardTilt(shown && !narrow && !reduced && !demo);
   // Centred on the desktop (owner, round 9); on phones it spans the width, left-aligned text.
-  const center = !narrow;
+  // Round 11: by breakpoint in CSS (md, the same 768px as `narrow`), not from `narrow`, so
+  // the server's HTML is already right on a phone and hydration changes nothing (LCP, CLS).
 
   return (
     <motion.div
@@ -85,20 +86,20 @@ export function HeroCard({
       }}
     >
       <div ref={tilt} className="hc-tilt">
-        <div ref={glass} className={`glass hero-card relative overflow-hidden ${reduced ? "" : "island-intro"} ${center ? "is-center" : ""}`} style={{ borderRadius: 16 }}>
+        <div ref={glass} className={`glass hero-card relative overflow-hidden ${reduced ? "" : "island-intro"} is-center`} style={{ borderRadius: 16 }}>
           {/* The slab's body: a bevel lit from the Scene's light, the veil under the text, and a sheen that follows the cursor. */}
           <span className="hc-body" aria-hidden>
             <span ref={sheen} className="hc-sheen" />
           </span>
 
-          <div className={`hero-card-text relative ${center ? "text-center" : ""}`}>
+          <div className="hero-card-text relative md:text-center">
             <Headline className="font-display text-[38px] font-medium leading-[40px] tracking-[-0.025em] text-[var(--ink)] md:text-[clamp(44px,3.7vw,68px)] md:leading-[1.02]" />
             {/* One line: what it is, and the useful side. */}
-            <p className={`hc-sub mt-3 text-balance text-[15px] leading-[22px] md:mt-4 md:text-[16px] md:leading-[24px] min-[100rem]:text-[17px] min-[100rem]:leading-[26px] ${center ? "mx-auto max-w-[34em]" : "max-w-[30em]"}`}>
+            <p className={`hc-sub mt-3 text-balance text-[15px] leading-[22px] md:mt-4 md:text-[16px] md:leading-[24px] min-[100rem]:text-[17px] min-[100rem]:leading-[26px] max-w-[30em] md:mx-auto md:max-w-[34em]`}>
               A dock, a live Island and {SCENE_COUNT_WORD} Scenes, with quick settings one click away.
             </p>
 
-            <div className={`mt-6 flex flex-wrap items-center gap-2.5 md:mt-7 ${center ? "justify-center" : ""}`}>
+            <div className="mt-6 flex flex-wrap items-center gap-2.5 md:mt-7 md:justify-center">
               <BuyButton
                 theme={scene.ink === "dark" ? "light" : "dark"}
                 className="btn-primary inline-flex h-12 items-center justify-between gap-3 rounded-[12px] pl-5 pr-2 text-[15px] font-semibold max-md:w-full"
@@ -111,7 +112,7 @@ export function HeroCard({
                 Download free trial
               </TrialButton>
             </div>
-            <TrustRow className={`mt-5 ${center ? "justify-center" : ""}`} />
+            <TrustRow className="mt-5 md:justify-center" />
           </div>
 
           {/* The refraction edge: the rim catches the Scene's light, and a glint where the cursor is. */}

@@ -5540,8 +5540,8 @@ html[data-glass="css"] .desktop[data-wall-ink="light"] .hero-card.glass {
    the dock, the Island and the card.
    The tint is the opposite of the text's own colour, read from --ink wherever it is
    set (the page's Scene, a section's own wallpaper, the Try it desk, a picked
-   wallpaper): light glass under dark text (about 16%), slightly dark glass under
-   light text (about 29%). So a light slab under light text can't happen, whichever
+   wallpaper): light glass under dark text (about 15%, 23% at the bottom edge), slightly
+   dark glass under light text (about 33%, 41% at the bottom edge). So a light slab under light text can't happen, whichever
    scope set the ink. Browsers without relative colours keep the earlier fills.
    Solid keeps its solid panels; Frost is heavier. Unlayered, over the layered fills. */
 @supports (color: rgb(from red r g b)) {

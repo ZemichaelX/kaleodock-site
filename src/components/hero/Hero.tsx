@@ -53,6 +53,8 @@ const KEYS_H = 40;
 /** The least room between the card and the Island, the Scene keys or the dock. */
 const CARD_CLEAR = 16;
 
+const NOOP_SUBSCRIBE = () => () => {};
+
 function useViewport(): [number, number] {
   const size = useSyncExternalStore(
     (cb) => {
@@ -250,6 +252,8 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
     };
   }, []);
   const [vw, vh] = useViewport();
+  // False while hydrating (the server's 1440x900 guess), true from the first client render after.
+  const hydrated = useSyncExternalStore(NOOP_SUBSCRIBE, () => true, () => false);
   const narrow = vw < 768;
   const stage = !reduced && !narrow;
   // A dock on the left or right edge pushes the desktop's contents aside.
@@ -260,8 +264,10 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   }, []);
 
   const [collapsed, setCollapsed] = useState(false);
-  const [card, setCard] = useState({ w: 576, h: 340 });
-  const onCardSize = useCallback((w: number, h: number) => setCard((c) => (c.w === w && c.h === h ? c : { w, h })), []);
+  const [card, setCard] = useState({ w: 576, h: 340, measured: false });
+  const onCardSize = useCallback((w: number, h: number) => setCard((c) => (c.measured && c.w === w && c.h === h ? c : { w, h, measured: true })), []);
+  // Script places the card once it has hydrated and the card has been measured; CSS until then.
+  const placed = hydrated && card.measured;
 
   const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
   const { scrollY } = useScroll();
@@ -358,7 +364,7 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
       <GlassCanvas layer="desktop" className="absolute inset-0 h-full w-full" />
 
       {/* The Island sits below the top nav (from md up), never merged into it. */}
-      <div className="pointer-events-none absolute inset-x-0 z-20 flex justify-center" style={{ top: islandTop }}>
+      <div className={`pointer-events-none absolute inset-x-0 z-20 flex justify-center ${hydrated ? "" : "hero-island-pos"}`} style={hydrated ? { top: islandTop } : undefined}>
         <div className="pointer-events-auto">
           <Island deskWidth={vw} onPillClick={() => scrollToY(0)} />
         </div>
@@ -387,7 +393,22 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
         <DesktopWidgets avoid={avoid} />
 
         {/* The hero card: the headline and the way to buy, on the desktop like a window. */}
-        <div className="absolute z-[12] max-md:right-5" style={{ left: cardLeft, top: cardTop }}>
+        {/* Until the page has hydrated, CSS places the card (hero-card-pos, from the same
+            numbers), so the server's HTML already shows the headline in place at any width:
+            the text paints with the first frame, not after the scripts (LCP). */}
+        <div
+          className={`absolute z-[12] max-md:right-5 ${placed ? "" : "hero-card-pos"}`}
+          style={
+            placed
+              ? { left: cardLeft, top: cardTop }
+              : ({
+                  "--card-a": `${ISLAND_TOP + PILL_H + CARD_CLEAR}px`,
+                  "--card-b": `${DOCK_BOTTOM + DOCK_SIZES[setup.size].bar + KEYS_GAP + KEYS_H + CARD_CLEAR}px`,
+                  "--card-an": `${ISLAND_TOP_NARROW + PILL_H + CARD_CLEAR}px`,
+                  "--card-bn": `${DOCK_BOTTOM + DOCK_SIZES[setup.size].bar + KEYS_GAP_NARROW + KEYS_H + CARD_CLEAR}px`,
+                } as CSSProperties)
+          }
+        >
           <HeroCard shown={shown} narrow={narrow} origin={cardOrigin} onSize={onCardSize} />
         </div>
 
@@ -398,8 +419,15 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
           {!editing && !qsOver.keys && (
             <motion.div
               key="keys"
-              className="absolute z-[14] max-md:right-5"
-              style={{ left: keysLeft, bottom: keysBottom }}
+              className={`absolute z-[14] max-md:right-5 ${hydrated ? "" : "hero-keys-pos"}`}
+              style={
+                hydrated
+                  ? { left: keysLeft, bottom: keysBottom }
+                  : ({
+                      "--keys-b": `${DOCK_BOTTOM + DOCK_SIZES[setup.size].bar + KEYS_GAP}px`,
+                      "--keys-bn": `${DOCK_BOTTOM + DOCK_SIZES[setup.size].bar + KEYS_GAP_NARROW}px`,
+                    } as CSSProperties)
+              }
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 8 }}
@@ -416,34 +444,32 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
     </motion.div>
   );
 
-  if (!stage) {
-    return (
-      <section id="top" className="relative h-[100svh] min-h-[640px] overflow-hidden" aria-label="Kaleo Dock desktop">
-        <div ref={topMark} className="pointer-events-none absolute left-0 top-0 h-[9px] w-px" aria-hidden />
-        {desktop}
-      </section>
-    );
-  }
-
+  // One element tree for both layouts (the framed stage, and the flat desktop on
+  // phones and with reduced motion): the server renders the stage (it can't know the
+  // width), and a phone switching to the flat layout after hydration only changes
+  // attributes. Nothing remounts, so the headline painted from the HTML is the one
+  // that stays (LCP), with no second paint after the scripts.
   return (
     <>
-      <section id="top" className="hero-stage relative" aria-label="Kaleo Dock desktop">
+      <section id="top" className={stage ? "hero-stage relative" : "relative h-[100svh] min-h-[640px] overflow-hidden"} aria-label="Kaleo Dock desktop">
         <div ref={topMark} className="pointer-events-none absolute left-0 top-0 h-[9px] w-px" aria-hidden />
-        <div ref={track} className="relative" style={{ height: `${100 + PIN}svh` }}>
-          <div className="sticky top-0 h-[100svh]">
-            <HeroGlow />
+        <div ref={track} className="relative" style={{ height: stage ? `${100 + PIN}svh` : "100%" }}>
+          <div className={stage ? "sticky top-0 h-[100svh]" : "relative h-full"}>
+            {stage && <HeroGlow />}
             {desktop}
           </div>
         </div>
       </section>
       {/* The Scenes intro follows the framed desktop: switch a Scene here and the frame above changes with it. */}
-      <section id="scenes" ref={intro} className={`relative ${SECTION}`} aria-labelledby="scenes-title">
-        <AccentWash className="[mask-image:linear-gradient(#000_60%,transparent)]" />
-        <div className="relative">
-          <SectionHeader id="scenes-title" title={sceneIntro.title} sub={sceneIntro.body} />
-          <SceneCaps progress={introProgress} gridClass="grid grid-cols-4 gap-3 lg:grid-cols-7 [&>*]:h-[104px]" />
-        </div>
-      </section>
+      {stage && (
+        <section id="scenes" ref={intro} className={`relative ${SECTION}`} aria-labelledby="scenes-title">
+          <AccentWash className="[mask-image:linear-gradient(#000_60%,transparent)]" />
+          <div className="relative">
+            <SectionHeader id="scenes-title" title={sceneIntro.title} sub={sceneIntro.body} />
+            <SceneCaps progress={introProgress} gridClass="grid grid-cols-4 gap-3 lg:grid-cols-7 [&>*]:h-[104px]" />
+          </div>
+        </section>
+      )}
     </>
   );
 }

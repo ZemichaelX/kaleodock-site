@@ -1,0 +1,47 @@
+[
+ {
+  "name": "13a the server HTML starts on CSS glass; the page shows CSS glass first",
+  "ok": true,
+  "detail": "html data-glass=css: true, at load: css"
+ },
+ {
+  "name": "13b WebGL starts only after the load event and an idle callback (no input)",
+  "ok": true,
+  "detail": "load 225ms, first WebGL context 2003ms; \"2.00s WebGL may start: load + idle (2003ms after navigation)\""
+ },
+ {
+  "name": "13c shaders compile off the critical path: the engine asks for KHR_parallel_shader_compile and polls the program per frame when the GPU has it",
+  "ok": true,
+  "detail": "requested: true; this software GPU: \"parallel compile: false\" (SwiftShader has no such extension, so here it compiles directly, after load + idle)"
+ },
+ {
+  "name": "13d the canvas crossfades in over 300ms (CSS glass fades out in the same 300ms)",
+  "ok": true,
+  "detail": "canvas transition \"opacity 0.3s\", glass 0.3s, 0.3s, 0.3s; transitionstart 3830ms, transitionend 4509ms (elapsedTime 0.3s)"
+ },
+ {
+  "name": "13e LCP is the first paint (the headline from the HTML)",
+  "ok": true,
+  "detail": "FCP 892ms, LCP [[892,\"hc-line\"]]"
+ },
+ {
+  "name": "13f nothing heavy before input: 8 sections wait as placeholders, Paddle not loaded",
+  "ok": true,
+  "detail": "8 placeholders, 0 Paddle requests"
+ },
+ {
+  "name": "13g the first input fetches the deferred sections; Paddle.js is its own chunk, not in the first scripts (loads on Buy hover)",
+  "ok": true,
+  "detail": "43 chunk requests after the first input; Paddle chunk(s) 2k_neb1b6n2nd.js, in the first scripts: 0; checkout isn't configured in this local build, so the hover itself loads nothing here"
+ },
+ {
+  "name": "13h the first input starts WebGL even before the load event",
+  "ok": true,
+  "detail": "\"1.76s WebGL may start: first input (1762ms after navigation)\", context at 1763ms, load not yet"
+ },
+ {
+  "name": "13i a software renderer (no GPU) stays on CSS glass, for the session",
+  "ok": true,
+  "detail": "{\"glass\":\"css\",\"failed\":\"software renderer (ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftSh)\",\"off\":\"software renderer (ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftSh)\"}"
+ }
+]

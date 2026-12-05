@@ -1,11 +1,8 @@
 /**
  * Kaleo Dock's social accounts: the one list the site reads (footer, and any
  * metadata that names an account). List only accounts that exist
- * (docs/decisions.md). To add one, add a row here with its icon in
- * public/social/ (x.svg and x-on-dark.svg, tiktok.svg and tiktok-on-dark.svg
- * are already there), for example:
- *   { name: "X", handle: "@kaleodock", url: "https://x.com/kaleodock", icon: "/social/x.svg", iconOnDark: "/social/x-on-dark.svg" },
- *   { name: "TikTok", handle: "@kaleodock", url: "https://www.tiktok.com/@kaleodock", icon: "/social/tiktok.svg", iconOnDark: "/social/tiktok-on-dark.svg" },
+ * (docs/decisions.md), in the owner's order. Each icon lives in public/social/;
+ * single-colour ones have an -on-dark version for the dark footer.
  */
 export type Social = {
   name: string;
@@ -17,4 +14,9 @@ export type Social = {
   iconOnDark?: string;
 };
 
-export const SOCIALS: Social[] = [{ name: "Instagram", handle: "@kaleodock", url: "https://www.instagram.com/kaleodock", icon: "/social/instagram.svg" }];
+export const SOCIALS: Social[] = [
+  { name: "Instagram", handle: "@kaleodock", url: "https://instagram.com/kaleodock", icon: "/social/instagram.svg" },
+  { name: "Threads", handle: "@kaleodock", url: "https://threads.net/@kaleodock", icon: "/social/threads.svg", iconOnDark: "/social/threads-on-dark.svg" },
+  { name: "X", handle: "@kaleodock", url: "https://x.com/kaleodock", icon: "/social/x.svg", iconOnDark: "/social/x-on-dark.svg" },
+  { name: "TikTok", handle: "@kaleodock", url: "https://tiktok.com/@kaleodock", icon: "/social/tiktok.svg", iconOnDark: "/social/tiktok-on-dark.svg" },
+];

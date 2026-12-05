@@ -97,7 +97,7 @@ This is the "license check" the privacy policy describes.
 ## Email
 
 - **Provider:** Resend. Put the API key in `EMAIL_API_KEY` (Sensitive).
-- **Sender:** `licenses@kaleodock.com` (replies go to `hello@kaleodock.com`) once the domain is bought, with SPF, DKIM and DMARC records set up. Until then, test with the provider's sandbox sender.
+- **Sender:** `licenses@kaleodock.com` (replies go to `support@kaleodock.com`), with SPF, DKIM and DMARC records set up. Until then, test with the provider's sandbox sender.
 - **Content (plain, matching the site):**
   - Subject: "Your Kaleo Dock license"
   - Body: thanks, the Activate button, the key with a copy button, the download link, "Press Alt + 1 to 5", and how refunds work, linking to `/refund`.
@@ -139,7 +139,7 @@ Vercel preview deployments may be protected by Vercel Authentication, which woul
 
 1. One license covers **3 PCs**. Enforce it with the anonymous device ID described under the license check (a random install id, not a hardware fingerprint).
 2. A lifetime license includes **all future updates, major versions too**.
-3. Email provider: **Resend**. Support address: **hello@kaleodock.com**.
+3. Email provider: **Resend**. Support address: **support@kaleodock.com**.
 4. The license check sends **only the license key and an anonymous device ID**. That means the app sends the key (not just the license id) to `/api/license/check`; the server derives the license id from it after checking the signature.
 5. Records: Paddle keeps transaction records; we keep license records while the license is active.
 6. **Free trial:** 7 days with every feature, handled inside the app from first install, then Buy or Activate. The webhook isn't involved: the trial needs no key, and activating with a bought key ends it.

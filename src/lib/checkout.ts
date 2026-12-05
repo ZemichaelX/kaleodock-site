@@ -1,6 +1,6 @@
 "use client";
 
-import { initializePaddle, type Paddle, type PaddleEventData } from "@paddle/paddle-js";
+import type { Paddle, PaddleEventData } from "@paddle/paddle-js";
 import { useSyncExternalStore } from "react";
 
 /**
@@ -77,11 +77,15 @@ export function warmCheckout() {
     if (!TOKEN.startsWith(expected)) {
       console.warn(`[checkout] NEXT_PUBLIC_PADDLE_ENV is "${ENV}" but the client token does not start with "${expected}".`);
     }
-    paddle = initializePaddle({ environment: ENV, token: TOKEN, eventCallback: onEvent }).catch((err) => {
-      console.warn("[checkout] Paddle.js failed to load", err);
-      paddle = null;
-      return undefined;
-    });
+    // The Paddle.js loader is its own chunk, fetched on the first hover or focus of a Buy
+    // button (round 11): nothing of checkout loads with the page.
+    paddle = import("@paddle/paddle-js")
+      .then(({ initializePaddle }) => initializePaddle({ environment: ENV, token: TOKEN, eventCallback: onEvent }))
+      .catch((err) => {
+        console.warn("[checkout] Paddle.js failed to load", err);
+        paddle = null;
+        return undefined;
+      });
   }
   return paddle;
 }

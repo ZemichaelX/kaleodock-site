@@ -1,0 +1,62 @@
+[
+ {
+  "name": "2a plays on its own once the desk is 40%+ in view",
+  "ok": true,
+  "detail": "playing after 656ms"
+ },
+ {
+  "name": "2b chapters play in order and loop",
+  "ok": true,
+  "detail": "Scenes > Island > Control Center > Edit > Scenes > Island"
+ },
+ {
+  "name": "2c the button says Pause while it plays",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "3a every step hit its real target (none covered or missing)",
+  "ok": true,
+  "detail": "21 clicks ok, 0 skipped []"
+ },
+ {
+  "name": "3b the target shows its hover state on arrival, before the press",
+  "ok": true,
+  "detail": "21/21 with [data-demo-hover] on the clicked target"
+ },
+ {
+  "name": "3c moves are eased arcs of 400 to 700ms",
+  "ok": true,
+  "detail": "22 moves, 400 to 683ms"
+ },
+ {
+  "name": "3d never rests on empty space (visible and still 400ms+ only over a target)",
+  "ok": true,
+  "detail": "no rests on empty space"
+ },
+ {
+  "name": "2d leaves view: pauses; back in view: plays",
+  "ok": true,
+  "detail": "pausedOffscreen then playing"
+ },
+ {
+  "name": "2e tab hidden: pauses; shown: plays (visibility emulated)",
+  "ok": true,
+  "detail": "pausedHidden then playing"
+ },
+ {
+  "name": "2f a real click stops it, the button offers Play; 6s idle resumes it, the button offers Pause",
+  "ok": true,
+  "detail": "userControl/Play the tour, 5.5s: userControl, 7.3s: playing/Pause the tour"
+ },
+ {
+  "name": "2g the button pauses and plays, and says so",
+  "ok": true,
+  "detail": "pausedByUser/Play the tour then playing/Pause the tour"
+ },
+ {
+  "name": "2h Scenes chapter: compact keys row (<=44px) just above the dock (gap <= 24px)",
+  "ok": true,
+  "detail": "{\"keysTop\":706,\"keysBottom\":746,\"keysH\":40,\"dockTop\":752}"
+ }
+]

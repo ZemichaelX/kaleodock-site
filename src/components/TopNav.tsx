@@ -79,7 +79,8 @@ export function TopNav({ home = false }: { home?: boolean }) {
           className="btn-primary ml-auto inline-flex h-10 shrink-0 items-center gap-2 rounded-[12px] pl-3.5 pr-1.5 text-[13.5px] font-semibold md:ml-2"
         >
           Buy
-          <PriceChip className="bg-[var(--accent-ink)]/15" />
+          {/* As in the hero card: the chip deepens the accent under light text and lifts it under dark text, so the small price holds AA. */}
+          <PriceChip className={`[&>span:first-child]:opacity-100 ${ink === "dark" ? "bg-[rgb(0_0_0/0.22)]" : "bg-[rgb(255_253_248/0.3)]"}`} />
         </BuyButton>
         <button
           type="button"

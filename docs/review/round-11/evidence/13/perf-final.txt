@@ -1,0 +1,25 @@
+== lighthouse http1 after
+desktop 1 perf 99 a11y 100 bp 0 seo 100 | FCP 0.3 s LCP 0.9 s TBT 20 ms CLS 0.016 SI 0.9 s
+desktop 2 perf 99 a11y 100 bp 96 seo 100 | FCP 0.3 s LCP 0.9 s TBT 0 ms CLS 0.016 SI 0.8 s
+desktop 3 perf 99 a11y 100 bp 96 seo 100 | FCP 0.3 s LCP 0.9 s TBT 0 ms CLS 0.016 SI 0.8 s
+mobile 1 perf 75 a11y 100 bp 96 seo 100 | FCP 1.2 s LCP 4.1 s TBT 450 ms CLS 0.001 SI 2.1 s
+mobile 2 perf 80 a11y 100 bp 96 seo 100 | FCP 1.2 s LCP 4.2 s TBT 300 ms CLS 0.001 SI 2.1 s
+mobile 3 perf 80 a11y 100 bp 96 seo 100 | FCP 1.2 s LCP 4.2 s TBT 290 ms CLS 0.001 SI 2.0 s
+== lighthouse http2 after
+desktop 1 perf 100 a11y 100 bp 96 seo 100 | FCP 0.3 s LCP 0.7 s TBT 0 ms CLS 0.016 SI 0.7 s
+desktop 2 perf 100 a11y 100 bp 96 seo 100 | FCP 0.3 s LCP 0.6 s TBT 0 ms CLS 0.016 SI 0.7 s
+desktop 3 perf 100 a11y 100 bp 96 seo 100 | FCP 0.3 s LCP 0.7 s TBT 10 ms CLS 0.016 SI 0.7 s
+mobile 1 perf 85 a11y 100 bp 96 seo 100 | FCP 1.2 s LCP 3.2 s TBT 340 ms CLS 0.001 SI 1.7 s
+mobile 2 perf 86 a11y 100 bp 96 seo 100 | FCP 1.2 s LCP 3.2 s TBT 300 ms CLS 0.001 SI 1.7 s
+mobile 3 perf 84 a11y 100 bp 0 seo 100 | FCP 1.2 s LCP 3.2 s TBT 360 ms CLS 0 SI 1.8 s
+== cold
+main  {"glass":"webgl","loadEvent":230,"lcp":0,"webglAt":1419,"diag":["0.39s desktop: webgl2 context in 7.6ms, shaders queued in 0.2ms (parallel compile: false)","1.11s first frame on screen 711ms (visible time) after attach"],"longBeforeLoad":5}
+main  {"glass":"webgl","loadEvent":222,"lcp":0,"webglAt":1377,"diag":["0.34s desktop: webgl2 context in 5.3ms, shaders queued in 0.1ms (parallel compile: false)","1.10s first frame on screen 757ms (visible time) after attach"],"longBeforeLoad":3}
+main  {"glass":"webgl","loadEvent":193,"lcp":0,"webglAt":1266,"diag":["0.32s desktop: webgl2 context in 5.2ms, shaders queued in 0.3ms (parallel compile: false)","1.09s first frame on screen 760ms (visible time) after attach"],"longBeforeLoad":3}
+r11   {"glass":"webgl","loadEvent":217,"lcp":0,"webglAt":1486,"diag":["0.49s WebGL may start: load + idle (494ms after navigation)","0.50s desktop: webgl2 context in 9.4ms, shaders queued in 0.5ms (parallel compile: false)","1.14s first frame on screen 629ms (visible time) after attach"],"longBeforeLoad":3}
+r11   {"glass":"webgl","loadEvent":205,"lcp":0,"webglAt":1396,"diag":["0.49s WebGL may start: load + idle (486ms after navigation)","0.50s desktop: webgl2 context in 9.5ms, shaders queued in 0.3ms (parallel compile: false)","1.19s first frame on screen 681ms (visible time) after attach"],"longBeforeLoad":2}
+r11   {"glass":"webgl","loadEvent":210,"lcp":0,"webglAt":1309,"diag":["0.52s WebGL may start: load + idle (523ms after navigation)","0.53s desktop: webgl2 context in 4.7ms, shaders queued in 0.2ms (parallel compile: false)","1.16s first frame on screen 618ms (visible time) after attach"],"longBeforeLoad":2}
+== inp
+http://localhost:3204 INP median/max ms {"1x":{"scene":"96/168","wallpaper":"200/200"},"4x":{"scene":"128/224","wallpaper":"280/320"}}
+http://localhost:3202 INP median/max ms {"1x":{"scene":"88/120","wallpaper":"152/200"},"4x":{"scene":"136/200","wallpaper":"280/344"}}
+PERFDONE

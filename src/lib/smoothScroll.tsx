@@ -5,6 +5,7 @@ import Lenis from "lenis";
 import { useEffect } from "react";
 import { debugFlag } from "./debugFlags";
 import { useReducedMotion } from "./state";
+import { mountAllSections } from "@/components/DeferredSection";
 
 /**
  * Smooth scrolling with Lenis, driven by Framer Motion's frame loop so scroll
@@ -46,6 +47,8 @@ export function SmoothScroll() {
     // (it switches the page's CSS smooth scrolling off while Lenis runs).
     (l as unknown as { updateClassName: () => void }).updateClassName = () => {};
     lenis = l;
+    // ?glassdebug: tests can read Lenis's state.
+    if (/[?&]glassdebug\b/.test(window.location.search)) (window as unknown as { __lenis: Lenis }).__lenis = l;
     if (locked) l.stop();
     // Lenis moves the page inside its frame: tell whoever must read positions then (BackToTop).
     l.on("scroll", () => lenisScrollFns.forEach((fn) => fn()));
@@ -67,6 +70,10 @@ export function SmoothScroll() {
       idle = 0;
       if (running) return;
       running = true;
+      // Lenis eases by the time since its last frame: after the loop has rested, that
+      // gap is seconds long and the first frame would cover the whole distance (a
+      // smooth scroll arriving in one jump). The restarted loop starts the clock afresh.
+      (l as unknown as { time: number }).time = 0;
       frame.update(update, true);
     };
     const scrollTo = l.scrollTo.bind(l);
@@ -148,6 +155,7 @@ export function SmoothScroll() {
         const el = saved.at && document.getElementById(saved.at.id);
         const y = el ? el.getBoundingClientRect().top + window.scrollY + saved.at!.off : saved.y;
         window.scrollTo({ top: y, behavior: "instant" });
+        lenis?.resize();
         lenis?.scrollTo(y, { immediate: true, force: true });
       };
       // Stop correcting as soon as the visitor scrolls themselves.
@@ -159,6 +167,9 @@ export function SmoothScroll() {
       requestAnimationFrame(go);
       for (const ms of [150, 400, 900]) timers.push(window.setTimeout(go, ms));
       document.fonts?.ready.then(go);
+      // The sections that load later (DeferredSection.tsx) mount first, so the saved
+      // section and offset land on the real layout.
+      void mountAllSections().then(go);
     }
     return () => {
       window.removeEventListener("pagehide", save);
@@ -185,17 +196,51 @@ export function onLenisScroll(fn: () => void) {
   };
 }
 
+/**
+ * Lenis can miss a native scroll (a scrollbar drag, a scrollIntoView, a key) that
+ * lands right after one of its own: it then animates from where it last was, which
+ * reads as a jump. Before we scroll, an idle Lenis catches up with the real position.
+ */
+function syncLenis(l: Lenis) {
+  if (!l.isScrolling && Math.abs(l.animatedScroll - l.actualScroll) > 1) l.scrollTo(l.actualScroll, { immediate: true, force: true });
+}
+
 export function scrollToY(y: number, opts: { immediate?: boolean } = {}) {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (lenis) syncLenis(lenis);
   if (lenis) lenis.scrollTo(y, { immediate: opts.immediate || reduced, force: true });
   // "instant", not "auto": auto follows the page's CSS scroll-behavior, which is smooth while Lenis is off.
   else window.scrollTo({ top: y, behavior: opts.immediate || reduced ? "instant" : "smooth" });
+}
+
+/** Lenis re-reads the page's size (after sections mount, its cached limit would cut a scroll short). */
+export function refreshScroll() {
+  lenis?.resize();
+}
+
+/**
+ * Lands on a section after the page has changed under it (sections that load
+ * later, DeferredSection.tsx): a fresh size, the scroll, then one correction
+ * once it has arrived, if anything still moved under it.
+ */
+export function scrollToSettled(el: Element, offset = -84) {
+  refreshScroll();
+  scrollToEl(el, offset);
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.setTimeout(() => {
+    const off = el.getBoundingClientRect().top + offset;
+    if (Math.abs(off) > 4) {
+      refreshScroll();
+      scrollToY(window.scrollY + off, { immediate: true });
+    }
+  }, reduced ? 50 : 1400);
 }
 
 /** Scrolls an element into view, clear of the dock. */
 export function scrollToEl(el: Element | null, offset = -84) {
   if (!el) return;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (lenis) syncLenis(lenis);
   if (lenis) lenis.scrollTo(el as HTMLElement, { offset, immediate: reduced });
   else el.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "start" });
 }

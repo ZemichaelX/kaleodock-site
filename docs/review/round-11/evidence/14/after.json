@@ -1,0 +1,58 @@
+[
+ {
+  "mode": "webgl",
+  "name": "desktop",
+  "glass": "webgl",
+  "worst": "A dock, a live I",
+  "ratio": 5.66
+ },
+ {
+  "mode": "webgl",
+  "name": "focus",
+  "glass": "webgl",
+  "worst": "A dock, a live I",
+  "ratio": 5.42
+ },
+ {
+  "mode": "webgl",
+  "name": "night",
+  "glass": "webgl",
+  "worst": "feels like yours",
+  "ratio": 8.71
+ },
+ {
+  "mode": "webgl",
+  "name": "create",
+  "glass": "webgl",
+  "worst": "A dock, a live I",
+  "ratio": 5.19
+ },
+ {
+  "mode": "nogl",
+  "name": "desktop",
+  "glass": "css",
+  "worst": "A dock, a live I",
+  "ratio": 5.65
+ },
+ {
+  "mode": "nogl",
+  "name": "focus",
+  "glass": "css",
+  "worst": "A dock, a live I",
+  "ratio": 5.97
+ },
+ {
+  "mode": "nogl",
+  "name": "night",
+  "glass": "css",
+  "worst": "A dock, a live I",
+  "ratio": 5.74
+ },
+ {
+  "mode": "nogl",
+  "name": "create",
+  "glass": "css",
+  "worst": "A dock, a live I",
+  "ratio": 6.13
+ }
+]

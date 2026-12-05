@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowClockwise16Regular, Next16Filled, Play16Filled, Previous16Filled } from "@fluentui/react-icons";
+import { ArrowClockwise16Regular, CalendarToday16Regular, Clock16Regular, DeveloperBoard16Regular, Next16Filled, Play16Filled, Previous16Filled, TargetArrow16Regular, WeatherPartlyCloudyDay16Regular } from "@fluentui/react-icons";
 import { PlayPause, RollingNumber } from "@/components/motion";
 import type { CSSProperties, ReactNode } from "react";
 import {
@@ -14,7 +14,7 @@ import {
   useMusic,
   usePomodoro,
 } from "@/components/hero/widgets";
-import { MiniIcon } from "@/components/widgets/mini/spec";
+import { BrandLogo } from "@/components/sections/catalog/BrandLogo";
 import { WeatherGlyph } from "@/components/widgets/WeatherGlyph";
 import { GLYPH, IconButton, LiveTag, Meter, SegmentedControl, StatCell, T, Tag, WidgetFrame } from "@/components/widgets/ui";
 import { fps, series, sparkPath } from "@/lib/live";
@@ -46,14 +46,19 @@ export const WIDGET_NAMES: Record<WidgetId, string> = {
   pomodoro: "Focus timer",
 };
 
-/** Header icons: the catalogue's icon for the same widget, so a card and its live widget match. */
+/**
+ * Header icons: the catalogue's icon for the same widget (mini/spec.tsx: Clock,
+ * Weather, Now playing, Today, CPU, Focus timer), so a card and its live widget
+ * match. Imported directly (round 11): reading them from the catalogue's table
+ * pulled every catalogue preview into the page's first scripts.
+ */
 const TITLE_ICON: Record<WidgetId, ReactNode> = {
-  clock: <MiniIcon name="Clock" />,
-  weather: <MiniIcon name="Weather" />,
-  nowplaying: <MiniIcon name="Now playing" />,
-  calendar: <MiniIcon name="Today" />,
-  system: <MiniIcon name="CPU" />,
-  pomodoro: <MiniIcon name="Focus timer" />,
+  clock: <Clock16Regular aria-hidden />,
+  weather: <WeatherPartlyCloudyDay16Regular aria-hidden />,
+  nowplaying: <BrandLogo brand="Spotify" />,
+  calendar: <CalendarToday16Regular aria-hidden />,
+  system: <DeveloperBoard16Regular aria-hidden />,
+  pomodoro: <TargetArrow16Regular aria-hidden />,
 };
 
 export const WIDGET_ORDER: WidgetId[] = ["clock", "weather", "nowplaying", "calendar", "system", "pomodoro"];

@@ -121,6 +121,20 @@ const PARALLEL_COMPLETION = 0x91b1; // KHR_parallel_shader_compile COMPLETION_ST
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
+/**
+ * The renderer's name when it is a software one (SwiftShader, llvmpipe, Microsoft
+ * Basic Render Driver), else null. Chrome hides the name behind WEBGL_debug_renderer_info;
+ * other browsers return it as RENDERER already (Firefox warns on the extension).
+ */
+function softwareRenderer(gl: WebGLRenderingContext): string | null {
+  let name = String(gl.getParameter(gl.RENDERER) ?? "");
+  if (/webkit webgl/i.test(name)) {
+    const ext = gl.getExtension("WEBGL_debug_renderer_info");
+    if (ext) name = String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) ?? name);
+  }
+  return /swiftshader|llvmpipe|softpipe|lavapipe|software|basic render driver/i.test(name) ? name.slice(0, 80) : null;
+}
+
 class Engine {
   mode: GlassMode = "webgl";
   /** True once the desktop canvas has drawn a frame. */
@@ -495,6 +509,20 @@ class Engine {
       this.setMode("css");
       return () => {};
     }
+    // Round 11: the page loads on CSS glass. WebGL waits until the load event and
+    // an idle moment after it, or the first input, whichever comes first, so its
+    // context, shader compile and first frame never compete with the page's own load.
+    if (!this.gateOpen) {
+      let stop: (() => void) | null = null;
+      let gone = false;
+      this.afterGate(() => {
+        if (!gone) stop = this.attach(canvas, layer);
+      });
+      return () => {
+        gone = true;
+        stop?.();
+      };
+    }
     this.listenVisibility();
     // Loaded in a background tab: nothing starts until the tab is shown (a
     // hidden tab runs no frames, and its GPU and CPU work is deprioritized, so
@@ -535,6 +563,13 @@ class Engine {
     // once, without anything freezing after it.
     const contextMs = performance.now() - t0;
     if ((this.fault("context") || contextMs > GUARD.contextMs) && this.fail(`context creation ${Math.round(this.fault("context") ? GUARD.contextMs + 1 : contextMs)}ms`)) {
+      this.release(canvas);
+      return () => {};
+    }
+    // A software renderer (no GPU, a blocklisted driver, a VM) draws the glass on
+    // the CPU: far too slow for it. CSS glass from the start, before any frame janks.
+    const software = softwareRenderer(gl);
+    if (software && this.fail(`software renderer (${software})`)) {
       this.release(canvas);
       return () => {};
     }
@@ -720,6 +755,40 @@ class Engine {
 
   /** Drop WebGL for this session: every canvas is released and the CSS glass and wallpaper take over. */
   /** True when WebGL is now off (false only with ?glassguard=off, which logs instead). */
+  /** Whether WebGL may start (see attach), and who waits for it. */
+  private gateOpen = false;
+  private gateArmed = false;
+  private gateWaiters: (() => void)[] = [];
+  private afterGate(fn: () => void) {
+    if (this.gateOpen) return fn();
+    this.gateWaiters.push(fn);
+    if (this.gateArmed) return;
+    this.gateArmed = true;
+    const INPUT = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
+    let idleId = 0;
+    const open = (why: string) => {
+      if (this.gateOpen) return;
+      this.gateOpen = true;
+      window.removeEventListener("load", onLoad);
+      INPUT.forEach((t) => window.removeEventListener(t, onInput, true));
+      if (idleId) window.cancelIdleCallback(idleId);
+      this.log(`WebGL may start: ${why} (${Math.round(performance.now())}ms after navigation)`);
+      const waiters = this.gateWaiters;
+      this.gateWaiters = [];
+      waiters.forEach((w) => w());
+    };
+    const onInput = () => open("first input");
+    // An idle moment after load; the timeout only caps the wait on a page that never idles.
+    const onLoad = () => {
+      // Safari has no requestIdleCallback: a short timeout instead.
+      if (typeof window.requestIdleCallback === "function") idleId = window.requestIdleCallback(() => open("load + idle"), { timeout: 2000 });
+      else setTimeout(() => open("load + idle"), 300);
+    };
+    INPUT.forEach((t) => window.addEventListener(t, onInput, { capture: true, passive: true }));
+    if (document.readyState === "complete") onLoad();
+    else window.addEventListener("load", onLoad, { once: true });
+  }
+
   private fail(reason: string): boolean {
     if (this.failed) return true;
     if (this.debug && /[?&]glassguard=off\b/.test(window.location.search)) {

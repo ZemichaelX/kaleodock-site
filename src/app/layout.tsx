@@ -4,6 +4,8 @@ import { Funnel_Display, Funnel_Sans } from "next/font/google";
 import "./globals.css";
 import { SCENE_COUNT_WORD } from "@/lib/scenes";
 import { OverlayScrollbar } from "@/components/OverlayScrollbar";
+import { SITE_URL, SUPPORT_EMAIL, socialMeta } from "@/lib/site";
+import { SOCIALS } from "@/lib/socials";
 
 const display = Funnel_Display({
   variable: "--font-funnel-display",
@@ -17,21 +19,28 @@ const sans = Funnel_Sans({
   display: "swap",
 });
 
-// Absolute URLs for the social images. The domain isn't bought yet (docs/decisions.md),
-// so use NEXT_PUBLIC_SITE_URL once it is, and the Vercel deployment URL until then.
-const site =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL_ENV === "production" && process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : process.env.VERCEL_URL
-      ? `https://${process.env.VERCEL_URL}`
-      : "http://localhost:3000");
+const TITLE = "Kaleo Dock: Windows finally feels like yours";
+const DESCRIPTION = `Kaleo Dock replaces the Windows taskbar with a dock, a live Island and ${SCENE_COUNT_WORD} Scenes. Windows 10 and 11. ${LAUNCH_PRICE_TEXT} once at launch, 14-day refund.`;
 
+// Absolute URLs (OG and Twitter images, canonical links) resolve against the live domain.
 export const metadata: Metadata = {
-  metadataBase: new URL(site),
-  title: "Kaleo Dock: Windows finally feels like yours",
-  description:
-    `Kaleo Dock replaces the Windows taskbar with a dock, a live Island and ${SCENE_COUNT_WORD} Scenes. Windows 10 and 11. ${LAUNCH_PRICE_TEXT} once at launch, 14-day refund.`,
+  metadataBase: new URL(SITE_URL),
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: "/" },
+  ...socialMeta("/", TITLE, DESCRIPTION),
+};
+
+// Who we are, for search engines: the site, the contact address and the social accounts.
+const ORGANIZATION = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "Kaleo Dock",
+  url: SITE_URL,
+  logo: `${SITE_URL}/icon.svg`,
+  email: SUPPORT_EMAIL,
+  contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: SUPPORT_EMAIL },
+  sameAs: SOCIALS.map((s) => s.url),
 };
 
 export const viewport: Viewport = {
@@ -42,6 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${display.variable} ${sans.variable} antialiased`} data-glass="css">
       <body>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION) }} />
         {children}
         {/* The page's thin overlay scrollbar (mouse and trackpad screens). */}
         <OverlayScrollbar />

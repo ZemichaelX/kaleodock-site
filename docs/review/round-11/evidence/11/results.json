@@ -1,0 +1,52 @@
+[
+ {
+  "name": "11a footer lists Instagram, Threads, X, TikTok in that order with the given URLs",
+  "ok": true,
+  "detail": "[\"Instagram @kaleodock -> https://instagram.com/kaleodock\",\"Threads @kaleodock -> https://threads.net/@kaleodock\",\"X @kaleodock -> https://x.com/kaleodock\",\"TikTok @kaleodock -> https://tiktok.com/@kaleodock\"]"
+ },
+ {
+  "name": "11b each has its own icon, loaded",
+  "ok": true,
+  "detail": "/social/instagram.svg, /social/threads-on-dark.svg, /social/x-on-dark.svg, /social/tiktok-on-dark.svg"
+ },
+ {
+  "name": "11c a real click on each opens that account in a new tab",
+  "ok": true,
+  "detail": "https://instagram.com/kaleodock, https://threads.net/@kaleodock, https://x.com/kaleodock, https://tiktok.com/@kaleodock"
+ },
+ {
+  "name": "12a no hello@ anywhere (rendered HTML of all 7 pages)",
+  "ok": true,
+  "detail": "{\"/\":false,\"/widgets\":false,\"/wallpapers\":false,\"/terms\":false,\"/privacy\":false,\"/refund\":false,\"/thanks\":false}"
+ },
+ {
+  "name": "12b every mailto and visible address is support@kaleodock.com",
+  "ok": true,
+  "detail": "mailto:support@kaleodock.com, text:support@kaleodock.com"
+ },
+ {
+  "name": "12c support@ on the footer, FAQ, terms, privacy, refunds and /thanks",
+  "ok": true,
+  "detail": "/:2 /widgets:1 /wallpapers:1 /terms:3 /privacy:2 /refund:3 /thanks:2"
+ },
+ {
+  "name": "12d the FAQ links support@",
+  "ok": true,
+  "detail": "mailto:support@kaleodock.com"
+ },
+ {
+  "name": "12e canonical, og:url, og:image and twitter:image are absolute https://kaleodock.com URLs",
+  "ok": true,
+  "detail": "{\"canonical\":\"https://kaleodock.com\",\"ogUrl\":\"https://kaleodock.com\",\"ogImage\":\"https://kaleodock.com/opengraph-image.png?opengraph-image.3vwutkjy_pq93.png\",\"twImage\":\"https://kaleodock.com/twitter-image.png?twitter-image.3vwutkjy_pq93.png\",\"twSite\":\"@kaleodock\",\"ld\":[{\"@context\":\"https://schema.org | widgets canonical https://kaleodock.com/widgets"
+ },
+ {
+  "name": "12f JSON-LD names support@ and the four accounts",
+  "ok": true,
+  "detail": "{\"@context\":\"https://schema.org\",\"@type\":\"Organization\",\"name\":\"Kaleo Dock\",\"url\":\"https://kaleodock.com\",\"logo\":\"https://kaleodock.com/icon.svg\",\"email\":\"support@kaleodock.com\",\"contactPoint\":{\"@type\":\"ContactPoint\",\"contactType\":\"customer support\",\"email\":\"support@kaleodock.com\"},\"sameAs\":[\"https://instagram.com/kaleodock\",\"https://threads.net/@kaleodock\",\"https://x.com/kaleodock\",\"https://tiktok.com/@kaleodock\"]}"
+ },
+ {
+  "name": "12g sitemap lists kaleodock.com pages; robots points at it",
+  "ok": true,
+  "detail": "<loc>https://kaleodock.com <loc>https://kaleodock.com/widgets <loc>https://kaleodock.com/wallpapers | User-Agent: * Allow: / Disallow: /dev/ Disallow: /thanks  Host: https://kaleodock.com Sitemap: https://kaleodock.com/sitemap.xml "
+ }
+]

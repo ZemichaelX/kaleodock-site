@@ -66,8 +66,10 @@ body {
   --chip: rgb(var(--ink-rgb) / 0.08);
 }
 .experience {
-  --page-ink-2: color-mix(in srgb, var(--page-ink) 72%, transparent);
-  --page-ink-3: color-mix(in srgb, var(--page-ink) 52%, transparent);
+  /* Round 11: secondary and tertiary text hold 4.5:1 on every page surface (axe, all pages):
+     tertiary at 70% clears the darkest tinted chips and rails, secondary steps up to 80%. */
+  --page-ink-2: color-mix(in srgb, var(--page-ink) 80%, transparent);
+  --page-ink-3: color-mix(in srgb, var(--page-ink) 70%, transparent);
   --page-line: color-mix(in srgb, var(--page-ink) 14%, transparent);
   --rim-cool: 186 214 236;
   /* No transition on the Scene tokens: animating inherited custom properties
@@ -494,9 +496,10 @@ section[data-off] .skeleton::after {
 }
 
 @layer components {
-  /* WebGL canvases stay hidden until they have drawn a frame. */
+  /* WebGL canvases stay hidden until they have drawn a frame, then crossfade in
+     over the CSS glass in 300ms (the CSS glass fades out in the same 300ms). */
   .gl {
-    transition: opacity 0.35s ease;
+    transition: opacity 0.3s ease;
   }
   .gl:not([data-drawn]) {
     opacity: 0;
@@ -505,9 +508,9 @@ section[data-off] .skeleton::after {
   /* Before WebGL is ready the glass is CSS; fade between the two. */
   .glass {
     transition:
-      background-color 0.45s ease,
-      backdrop-filter 0.45s ease,
-      -webkit-backdrop-filter 0.45s ease;
+      background-color 0.3s ease,
+      backdrop-filter 0.3s ease,
+      -webkit-backdrop-filter 0.3s ease;
   }
 
   /* Keep the headline readable on clear glass over a busy wallpaper. */
@@ -2306,7 +2309,8 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
     background: color-mix(in srgb, var(--page-ink) 8%, transparent);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 65%, transparent);
   }
-  .wwall-chip-count { color: var(--page-ink-3); font-weight: 500; }
+  /* Round 11: --page-ink-2, not -3: the counts sit on the tinted chip and need 4.5:1. */
+  .wwall-chip-count { color: var(--page-ink-2); font-weight: 500; }
 
   /* ---------- The wall: a full-bleed strip of the Scene's wallpaper ---------- */
   .wwall {
@@ -2477,7 +2481,7 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
     box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--accent) 80%, black);
   }
   .wwall-cta:hover { filter: brightness(1.05); }
-  .wwall-cta-meta { opacity: 0.72; }
+  .wwall-cta-meta { opacity: 1; }
   @media (max-width: 479px) {
     .wwall-cta-meta { display: none; }
   }
@@ -3887,7 +3891,10 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
     opacity: 0.35;
   }
 
-  /* The headline rises into place once, line by line. Movement and opacity only. */
+  /* The headline rises into place once, line by line. Movement and opacity only.
+     Round 11: it starts faint, not invisible (opacity 0.2), so the text counts as
+     painted with the first frame (an element at opacity 0 isn't, and this
+     animation runs on the compositor, so Chrome would only see it at the end: LCP). */
   .hc-line {
     display: block;
   }
@@ -3899,7 +3906,7 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
   }
   @keyframes hc-line {
     from {
-      opacity: 0;
+      opacity: 0.2;
       translate: 0 0.3em;
     }
     to {
@@ -4600,8 +4607,10 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .kdock .qs-
       0 40px 80px -40px rgb(0 0 0 / 0.42),
       0 14px 30px -18px rgb(0 0 0 / 0.26);
   }
-  .hero-card.is-center {
-    width: clamp(560px, 44vw, 780px);
+  @media (min-width: 768px) {
+    .hero-card.is-center {
+      width: clamp(560px, 44vw, 780px);
+    }
   }
   .hero-card-text {
     padding: clamp(30px, 2.8vw, 52px);
@@ -5040,12 +5049,16 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 12%, transparent);
   }
   /* Keep awake, off: the durations dim; picking one still works (it turns it on). */
+  /* Dimmed by colour, not opacity (round 11): the durations stay clickable (a pick
+     turns Keep awake on), so their text keeps 4.5:1 (tertiary ink, 70%) while
+     reading quieter than the secondary ink they have when it is on. */
   .page-seg.is-dim .page-seg-btn {
-    opacity: 0.5;
+    color: var(--page-ink-3);
+    font-weight: 500;
   }
   .page-seg.is-dim .page-seg-btn:hover,
   .page-seg.is-dim .page-seg-btn:focus-visible {
-    opacity: 1;
+    color: var(--page-ink);
   }
   /* Clipboard rows: a soft fill on hover, like the moment rows. */
   .clip-row:hover,
@@ -5233,13 +5246,15 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
   }
 
   /* Setup: the mocks sit on a slightly deeper fill inside each step's tile. */
+  /* One fixed height for all three previews (round 11), so the step titles and
+     their lines share one baseline across the row. */
   .setup-mock {
-    min-height: 152px;
+    height: 172px;
     background: color-mix(in srgb, var(--page-ink) 4%, transparent);
     border-bottom: 1px solid color-mix(in srgb, var(--page-ink) 8%, transparent);
   }
   .setup-card {
-    background: color-mix(in srgb, var(--page) 82%, white 18%);
+    background: color-mix(in srgb, var(--page) 82%, rgb(255 253 248) 18%);
     box-shadow:
       inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 10%, transparent),
       0 10px 24px -16px rgb(0 0 0 / 0.35);
@@ -5252,16 +5267,18 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
     color: var(--accent);
     background: color-mix(in srgb, var(--accent) 13%, transparent);
   }
+  /* The download card's Open: a small button in the browser's style (part of the picture, not a control). */
+  .setup-open {
+    color: var(--accent-ink);
+    background: var(--accent);
+  }
   .setup-bar {
     background: color-mix(in srgb, var(--page-ink) 10%, transparent);
   }
-  /* The bars fill by transform, on a loop: the download in 2.4s, the install in 3.6s. */
+  /* The installer bar fills by transform, on a loop (about 3s, then "Ready"). */
   .setup-fill {
     transform-origin: left;
     transform: scaleX(0);
-  }
-  .setup-fill.is-download {
-    animation: setup-fill 4.8s cubic-bezier(0.35, 0, 0.2, 1) infinite;
   }
   .setup-fill.is-install {
     animation: setup-fill 4.8s cubic-bezier(0.5, 0, 0.3, 1) 0.6s infinite;
@@ -5360,4 +5377,146 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
       opacity: 1;
     }
   }
+}
+
+/* ---------- Round 11 (performance): the hero card and Scene keys before hydration ---------- */
+@layer components {
+  /* The same places Hero.tsx computes, from insets and auto margins (no transforms:
+     a layout shift is measured on the layout box, so the box must already sit where
+     the script will put it). The card: centred across the work area and in the room
+     between the Island and the Scene keys above the dock (at its top if that room is
+     too short); on phones, on the site margins. */
+  .hero-card-pos {
+    left: 0;
+    right: 0;
+    width: fit-content;
+    margin-inline: auto;
+    top: var(--card-a);
+    bottom: var(--card-b);
+    height: fit-content;
+    margin-block: auto;
+  }
+  /* The Scene keys: on the site container's left edge, just above the dock. */
+  .hero-keys-pos {
+    left: max(12px, var(--site-pad), (100vw - var(--site-max)) / 2);
+    bottom: var(--keys-b);
+  }
+  /* The Island: 80px down from md up, 14px on phones (ISLAND_TOP, ISLAND_TOP_NARROW). */
+  .hero-island-pos {
+    top: 80px;
+  }
+  /* The dock lays itself out for the screen in script: on a phone, the server's
+     desktop guess would show and then jump, so it waits for hydration and fades in. */
+  .kdock {
+    transition: opacity 0.25s ease;
+  }
+  @media (max-width: 767px) {
+    html:not([data-hydrated]) .kdock {
+      visibility: hidden;
+      opacity: 0;
+    }
+    .hero-island-pos {
+      top: 14px;
+    }
+    .hero-card-pos {
+      left: var(--site-pad);
+      right: var(--site-pad);
+      width: auto;
+      margin-inline: 0;
+      top: var(--card-an);
+      bottom: var(--card-bn);
+    }
+    .hero-keys-pos {
+      left: var(--site-pad);
+      bottom: var(--keys-bn);
+    }
+  }
+}
+
+/* ---------- Round 11 (performance): a section that loads later holds about its height ---------- */
+@layer components {
+  .deferred-section {
+    min-height: var(--ph-m);
+  }
+  @media (min-width: 768px) {
+    .deferred-section {
+      min-height: var(--ph-d);
+    }
+  }
+}
+
+/* ---------- Round 11 (owner): the hero card's body is clear, not milky ----------
+   Same material as the dock and the Island, just bigger: the wallpaper's colours
+   and shapes show through the whole card. Text reads through blur (WebGL: a
+   blurred body in shader.ts; CSS: a stronger backdrop blur), a thin veil that
+   only deepens toward the bottom, where the small text sits, and a very soft
+   halo on the text. Light glass under dark text; on dark wallpapers a slightly
+   darker glass under light text. */
+@layer components {
+  /* Clear down to the buttons; only the bottom band, under the small trust line,
+     takes a little more, where wallpapers darken toward the horizon. */
+  .hero-card .hc-body {
+    background: linear-gradient(
+      180deg,
+      rgb(var(--hc-veil) / calc(0.02 * var(--hc-veil-k))) 0%,
+      rgb(var(--hc-veil) / calc(0.05 * var(--hc-veil-k))) 55%,
+      rgb(var(--hc-veil) / calc(0.1 * var(--hc-veil-k))) 75%,
+      rgb(var(--hc-veil) / calc(0.18 * var(--hc-veil-k))) 100%
+    );
+  }
+  /* A very soft halo, in the glass's own colour, so text holds over a busy patch. */
+  .hero-card h1 {
+    text-shadow: 0 0 18px rgb(var(--hc-veil) / 0.35);
+  }
+  .hero-card .btn-ghost,
+  .hero-card .hc-sub,
+  .hero-card .hc-trust {
+    text-shadow:
+      0 0 1px rgb(var(--hc-veil) / 0.4),
+      0 0 12px rgb(var(--hc-veil) / 0.6);
+  }
+  /* The small trust line sits low, where wallpapers darken toward the horizon:
+     it carries its own soft frosted pill, so it holds 4.5:1 while the card stays clear. */
+  .hero-card .hc-trust {
+    width: fit-content;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgb(var(--hc-veil) / 0.5);
+    box-shadow: inset 0 0 0 1px rgb(var(--hc-veil) / 0.35);
+    text-shadow: none;
+  }
+  @media (min-width: 768px) {
+    .hero-card .hc-trust {
+      margin-inline: auto;
+    }
+  }
+  /* On phones the line wraps to two rows: a rounded box, not a capsule. */
+  @media (max-width: 767px) {
+    .hero-card .hc-trust {
+      border-radius: 12px;
+      padding: 6px 12px;
+    }
+  }
+}
+/* CSS glass for the hero card (unlayered, like the CSS glass rule it overrides): the
+   blur does the work, with a thin tint (12% light under dark text, 20% dark under
+   light text) and no extra white gradient. */
+html[data-glass="css"] .hero-card.glass {
+  background: rgb(250 247 240 / 0.12);
+  background-image: none;
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  backdrop-filter: blur(28px) saturate(1.6);
+}
+html[data-glass="css"] .experience[data-ink="light"] .desktop:not([data-wall-ink="dark"]) .hero-card.glass,
+html[data-glass="css"] .desktop[data-wall-ink="light"] .hero-card.glass {
+  background: rgb(14 16 20 / 0.2);
+}
+/* The hero card's ghost button: a frosted backing in the glass's own colour (light
+   under dark text, dark under light text), so its label holds 4.5:1 over a clear body. */
+.hero-card .btn-ghost {
+  background: rgb(var(--hc-veil) / 0.42);
+  box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.16);
+}
+.hero-card .btn-ghost:hover {
+  background: rgb(var(--hc-veil) / 0.6);
 }

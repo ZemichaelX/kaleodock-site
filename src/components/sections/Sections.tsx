@@ -186,7 +186,7 @@ export function FaqSection() {
         <div className="space-y-10">
           {GROUPS.map((g) => (
             <div key={g.title}>
-              <h3 className="border-b border-[var(--page-line)] pb-3 text-[12px] font-semibold uppercase tracking-[0.08em] text-[var(--page-ink-3)]">{g.title}</h3>
+              <h3 className="border-b border-[var(--page-line)] pb-3 text-[12px] font-semibold uppercase tracking-[0.08em] text-[var(--page-ink-2)]">{g.title}</h3>
               {g.items.map((item) => (
                 <Row key={item.q} item={item} open={open === item.q} onToggle={() => setOpen((o) => (o === item.q ? null : item.q))} />
               ))}

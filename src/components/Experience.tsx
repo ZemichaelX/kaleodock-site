@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, Suspense, useEffect, useMemo } from "react";
+import { memo, useEffect, useMemo } from "react";
 import { asStyle, sceneVars } from "@/lib/sceneVars";
 import { setScrolled } from "@/lib/scrolled";
 import { TopNav } from "@/components/TopNav";
@@ -93,13 +93,8 @@ function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, st
       </p>
       <PageSections wallpapers={wallpapers} gallery={gallery} narrow={narrow} reduced={reduced} />
       {/* The dock and its edit tray live in the hero desktop (Hero.tsx), so nothing fixed sits over the page. */}
-      {/* Suspense boundaries (here and in Hero.tsx) let hydration commit each part in its own task, not the whole page in one (round 11). */}
-      <Suspense>
-        <SiteFooter className="site-wrap is-bleed pb-12 pt-10 md:pt-16" />
-      </Suspense>
-      <Suspense>
-        <TopNav home />
-      </Suspense>
+      <SiteFooter className="site-wrap is-bleed pb-12 pt-10 md:pt-16" />
+      <TopNav home />
       <BackToTop />
       <DragLayer />
       <SmoothScroll />
@@ -116,11 +111,7 @@ const PageSections = memo(function PageSections({ wallpapers, gallery, narrow, r
   return (
           <main>
             <Hero onScrolled={setScrolled} />
-            {(reduced || narrow) && (
-              <Suspense>
-                <ScenesStatic />
-              </Suspense>
-            )}
+            {(reduced || narrow) && <ScenesStatic />}
             {/* Round 10: the why (before and after), one desk to try, then the everyday tools. */}
             <LiveScope margin="15%"><BeforeAfter /></LiveScope>
             <LiveScope margin="15%"><TourSection wallpapers={wallpapers} gallery={gallery} /></LiveScope>
@@ -131,8 +122,8 @@ const PageSections = memo(function PageSections({ wallpapers, gallery, narrow, r
             <LiveScope margin="15%"><StylesSection /></LiveScope>
             <LiveScope margin="15%"><LightSection /></LiveScope>
             <LiveScope margin="15%"><SetupSection /></LiveScope>
-            <LiveScope margin="15%"><Suspense><PricingSection /></Suspense></LiveScope>
-            <LiveScope margin="15%"><Suspense><FaqSection /></Suspense></LiveScope>
+            <LiveScope margin="15%"><PricingSection /></LiveScope>
+            <LiveScope margin="15%"><FaqSection /></LiveScope>
           </main>
   );
 });

@@ -2,7 +2,7 @@
 
 import { Drop16Regular } from "@fluentui/react-icons";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
-import { Suspense, useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { GlassCanvas, useGlass } from "@/components/glass";
 import { engine } from "@/lib/glass/engine";
 import { frameFor, heroDockLift } from "@/lib/heroFrame";
@@ -366,9 +366,7 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
       {/* The Island sits below the top nav (from md up), never merged into it. */}
       <div className={`pointer-events-none absolute inset-x-0 z-20 flex justify-center ${hydrated ? "" : "hero-island-pos"}`} style={hydrated ? { top: islandTop } : undefined}>
         <div className="pointer-events-auto">
-          <Suspense>
-            <Island deskWidth={vw} onPillClick={() => scrollToY(0)} />
-          </Suspense>
+          <Island deskWidth={vw} onPillClick={() => scrollToY(0)} />
         </div>
       </div>
 
@@ -387,16 +385,12 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
         )}
         {/* Desktop icons are part of the desktop: there in every Scene. */}
         <motion.div className="absolute top-[80px] z-[6] hidden md:block" style={{ left: iconLeft, x: iconX }}>
-          <Suspense>
-            <DesktopIcons />
-          </Suspense>
+          <DesktopIcons />
         </motion.div>
         {/* The hero is wallpaper, the Island, desktop icons and the dock: no app
             windows at any scroll position. Real windows live in the tour and the
             Real desktop showcase. */}
-        <Suspense>
-          <DesktopWidgets avoid={avoid} />
-        </Suspense>
+        <DesktopWidgets avoid={avoid} />
 
         {/* The hero card: the headline and the way to buy, on the desktop like a window. */}
         {/* Until the page has hydrated, CSS places the card (hero-card-pos, from the same
@@ -446,9 +440,7 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
       </div>
 
       {/* The dock and its edit tray: part of the desktop, so they stay in the frame and scroll away with it. */}
-      <Suspense>
-        <Dock />
-      </Suspense>
+      <Dock />
     </motion.div>
   );
 

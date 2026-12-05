@@ -2307,7 +2307,8 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
     background: color-mix(in srgb, var(--page-ink) 8%, transparent);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 65%, transparent);
   }
-  .wwall-chip-count { color: var(--page-ink-3); font-weight: 500; }
+  /* Round 11: --page-ink-2, not -3: the counts sit on the tinted chip and need 4.5:1. */
+  .wwall-chip-count { color: var(--page-ink-2); font-weight: 500; }
 
   /* ---------- The wall: a full-bleed strip of the Scene's wallpaper ---------- */
   .wwall {
@@ -5046,12 +5047,15 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 12%, transparent);
   }
   /* Keep awake, off: the durations dim; picking one still works (it turns it on). */
+  /* Dimmed by colour, not opacity (round 11): the durations stay clickable (a pick
+     turns Keep awake on), so their text keeps 4.5:1 while reading quieter. */
   .page-seg.is-dim .page-seg-btn {
-    opacity: 0.5;
+    color: var(--page-ink-2);
+    font-weight: 500;
   }
   .page-seg.is-dim .page-seg-btn:hover,
   .page-seg.is-dim .page-seg-btn:focus-visible {
-    opacity: 1;
+    color: var(--page-ink);
   }
   /* Clipboard rows: a soft fill on hover, like the moment rows. */
   .clip-row:hover,

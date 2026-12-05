@@ -66,8 +66,10 @@ body {
   --chip: rgb(var(--ink-rgb) / 0.08);
 }
 .experience {
-  --page-ink-2: color-mix(in srgb, var(--page-ink) 72%, transparent);
-  --page-ink-3: color-mix(in srgb, var(--page-ink) 52%, transparent);
+  /* Round 11: secondary and tertiary text hold 4.5:1 on every page surface (axe, all pages):
+     tertiary at 70% clears the darkest tinted chips and rails, secondary steps up to 80%. */
+  --page-ink-2: color-mix(in srgb, var(--page-ink) 80%, transparent);
+  --page-ink-3: color-mix(in srgb, var(--page-ink) 70%, transparent);
   --page-line: color-mix(in srgb, var(--page-ink) 14%, transparent);
   --rim-cool: 186 214 236;
   /* No transition on the Scene tokens: animating inherited custom properties
@@ -2479,7 +2481,7 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
     box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--accent) 80%, black);
   }
   .wwall-cta:hover { filter: brightness(1.05); }
-  .wwall-cta-meta { opacity: 0.72; }
+  .wwall-cta-meta { opacity: 0.9; }
   @media (max-width: 479px) {
     .wwall-cta-meta { display: none; }
   }

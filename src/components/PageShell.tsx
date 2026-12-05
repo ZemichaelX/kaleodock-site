@@ -66,7 +66,7 @@ export function LegalPage({
             <span className="legal-meta rounded-[8px] px-2 py-1">Draft</span>
           </p>
           <div className="legal-summary mt-7 rounded-[16px] p-5 md:p-6">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[var(--accent)]">In plain words</p>
+            <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[color-mix(in_srgb,var(--accent)_70%,var(--page-ink))]">In plain words</p>
             <div className="legal-summary-body mt-2 text-[16px] leading-[25px] text-[var(--page-ink)]">{summary ?? intro}</div>
           </div>
           {summary && <div className="legal-intro mt-7 text-[17px] leading-[27px] text-[var(--page-ink-2)]">{intro}</div>}

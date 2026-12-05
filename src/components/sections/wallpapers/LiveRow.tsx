@@ -109,7 +109,9 @@ export function LiveRow() {
         ref={ref}
         role="group"
         aria-label="Live wallpapers"
-        className="wp-live wp-live-row -mx-[var(--site-pad)] flex snap-x snap-mandatory scroll-px-[var(--site-pad)] gap-3 overflow-x-auto px-[var(--site-pad)] pb-1 sm:mx-0 sm:grid sm:snap-none sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:col-span-3"
+        // On phones it scrolls sideways: focusable, so the arrow keys scroll it too.
+        tabIndex={0}
+        className="wp-live wp-live-row rounded-[12px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] -mx-[var(--site-pad)] flex snap-x snap-mandatory scroll-px-[var(--site-pad)] gap-3 overflow-x-auto px-[var(--site-pad)] pb-1 sm:mx-0 sm:grid sm:snap-none sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:px-0 sm:pb-0 lg:col-span-3"
         data-run={onScreen && !reduced ? "" : undefined}
         data-still={reduced ? "" : undefined}
       >

@@ -149,6 +149,7 @@ export function SmoothScroll() {
         const el = saved.at && document.getElementById(saved.at.id);
         const y = el ? el.getBoundingClientRect().top + window.scrollY + saved.at!.off : saved.y;
         window.scrollTo({ top: y, behavior: "instant" });
+        lenis?.resize();
         lenis?.scrollTo(y, { immediate: true, force: true });
       };
       // Stop correcting as soon as the visitor scrolls themselves.
@@ -194,6 +195,29 @@ export function scrollToY(y: number, opts: { immediate?: boolean } = {}) {
   if (lenis) lenis.scrollTo(y, { immediate: opts.immediate || reduced, force: true });
   // "instant", not "auto": auto follows the page's CSS scroll-behavior, which is smooth while Lenis is off.
   else window.scrollTo({ top: y, behavior: opts.immediate || reduced ? "instant" : "smooth" });
+}
+
+/** Lenis re-reads the page's size (after sections mount, its cached limit would cut a scroll short). */
+export function refreshScroll() {
+  lenis?.resize();
+}
+
+/**
+ * Lands on a section after the page has changed under it (sections that load
+ * later, DeferredSection.tsx): a fresh size, the scroll, then one correction
+ * once it has arrived, if anything still moved under it.
+ */
+export function scrollToSettled(el: Element, offset = -84) {
+  refreshScroll();
+  scrollToEl(el, offset);
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.setTimeout(() => {
+    const off = el.getBoundingClientRect().top + offset;
+    if (Math.abs(off) > 4) {
+      refreshScroll();
+      scrollToY(window.scrollY + off, { immediate: true });
+    }
+  }, reduced ? 50 : 1400);
 }
 
 /** Scrolls an element into view, clear of the dock. */

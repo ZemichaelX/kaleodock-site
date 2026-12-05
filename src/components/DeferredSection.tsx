@@ -64,7 +64,18 @@ export async function mountAllSections() {
     everything = true;
     subscribers.forEach((fn) => fn());
   }
-  await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
+  // Wait for the layout to settle: the page's height unchanged for three frames
+  // (sections lay out their own insides after mounting), at most 2s.
+  const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
+  let last = -1;
+  let same = 0;
+  const t0 = performance.now();
+  while (same < 3 && performance.now() - t0 < 2000) {
+    await frame();
+    const h = document.documentElement.scrollHeight;
+    same = h === last ? same + 1 : 0;
+    last = h;
+  }
 }
 
 /** True once mountAllSections has run, or when nothing is deferred (server render: false). */

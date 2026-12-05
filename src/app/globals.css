@@ -5050,9 +5050,10 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
   }
   /* Keep awake, off: the durations dim; picking one still works (it turns it on). */
   /* Dimmed by colour, not opacity (round 11): the durations stay clickable (a pick
-     turns Keep awake on), so their text keeps 4.5:1 while reading quieter. */
+     turns Keep awake on), so their text keeps 4.5:1 (tertiary ink, 70%) while
+     reading quieter than the secondary ink they have when it is on. */
   .page-seg.is-dim .page-seg-btn {
-    color: var(--page-ink-2);
+    color: var(--page-ink-3);
     font-weight: 500;
   }
   .page-seg.is-dim .page-seg-btn:hover,

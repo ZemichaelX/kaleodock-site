@@ -15,7 +15,7 @@ import { FaqSection, PricingSection } from "@/components/sections/Sections";
 import type { Gallery } from "@/lib/wallpaperGallery";
 import { DemoVideoContext } from "@/components/sections/DemoVideo";
 import { deferred, useDeferredSections } from "@/components/DeferredSection";
-import { scrollToEl } from "@/lib/smoothScroll";
+import { scrollToSettled } from "@/lib/smoothScroll";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ArtContext, type ArtName } from "@/components/hero/art";
 import type { SceneId } from "@/lib/scenes";
@@ -31,7 +31,7 @@ const WallpapersSection = deferred("wallpapers", () => import("@/components/sect
 const StylesSection = deferred("styles", () => import("@/components/sections/MoreSections").then((m) => m.StylesSection), { id: "styles", height: [1530, 612] });
 const LightSection = deferred("light", () => import("@/components/sections/MoreSections").then((m) => m.LightSection), { id: "light", height: [1310, 657] });
 const SetupSection = deferred("setup", () => import("@/components/sections/MoreSections").then((m) => m.SetupSection), { id: "setup", height: [1085, 637] });
-const scrollToSection = (el: Element) => scrollToEl(el);
+const scrollToSection = (el: Element) => scrollToSettled(el);
 
 function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, string>>; gallery: Gallery }) {
   const { scene, ink, style, reduced } = useScene();

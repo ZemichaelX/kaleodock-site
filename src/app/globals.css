@@ -5599,3 +5599,13 @@ html[data-glass="css"] .desktop[data-wall-ink="light"] .hero-card.glass {
     background: rgb(from var(--ink) calc(255 - r) calc(255 - g) calc(255 - b) / calc(0.3 + r / 255 * 0.21));
   }
 }
+/* Round 12: Try it's Scene keys sit on the desk's own wallpaper, not on the hero's
+   dock strip: they keep the desk's ink (set by its Scene) instead of the hero's
+   dock tone above, and their tint comes from their own GlassFill, like the desk's other glass. */
+html[data-wall-dock][data-wall-tone] .experience .sec-desk .hk-keys {
+  --ink: inherit;
+  --ink-rgb: inherit;
+  --ink-4: inherit;
+  --dg-bright: inherit;
+  background: transparent;
+}

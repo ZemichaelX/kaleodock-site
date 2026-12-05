@@ -2,13 +2,16 @@
 
 import { Subtract12Filled } from "@fluentui/react-icons";
 import { AnimatePresence, motion, useTransform } from "framer-motion";
-import { useRef, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useRef, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { AppIcon } from "@/components/icons";
 import { SIZE_PX, WIDGET_NAMES, WidgetCard, WidgetTile } from "@/components/widgets/Widgets";
 import { dock, layoutOf, snap, useSetup, type Overlay, type OverlaySize } from "@/lib/dockSetup";
 import { beginDrag, edit, pointer, useEdit, zones, type DragState, useEditingLate, useDrag } from "@/lib/editMode";
 import type { SceneId } from "@/lib/scenes";
 import { useScene, useSceneFlags } from "@/lib/state";
+import { useScenePick } from "@/lib/customWallpaper";
+import { inkTokens } from "@/lib/sceneVars";
+import { wallToneAt } from "@/lib/wallLuma";
 import { applyDrop, NEW_GRAB } from "./drop";
 
 const SIZES: OverlaySize[] = ["S", "M", "L"];
@@ -20,12 +23,38 @@ const BOTTOM_ROOM = 96;
 /** A band at the top of the work area the widgets keep clear of (the open Island card). */
 export type Avoid = { x0: number; x1: number; bottom: number } | null;
 
+const subscribeResize = (cb: () => void) => {
+  window.addEventListener("resize", cb);
+  return () => window.removeEventListener("resize", cb);
+};
+const viewportKey = () => `${window.innerWidth}x${window.innerHeight}`;
+
+/**
+ * The ink for a widget at a place on the hero desktop (round 12): from the
+ * wallpaper behind that place, not the Scene's one ink. Desktop's and Chill's
+ * wallpapers are light above and dark below; a widget over the dark hills takes
+ * dark glass and light text, one over the sky light glass and dark text. A picked
+ * wallpaper uses its measured tones (behind the Island above, behind the dock below).
+ */
+function useWidgetInk(sceneId: SceneId, x: number, y: number, w: number, h: number): "dark" | "light" {
+  const vp = useSyncExternalStore(subscribeResize, viewportKey, () => "1440x900");
+  const pick = useScenePick(sceneId);
+  const [vw, vh] = vp.split("x").map(Number);
+  const top = y + h / 2 < vh / 2;
+  const tone = pick ? ((top ? pick.topTone : undefined) ?? pick.tone) : wallToneAt(sceneId, x / vw, y / vh, (x + w) / vw, (y + h) / vh);
+  return tone === "dark" ? "light" : "dark";
+}
+
 function OverlayWidget({ o, editing, hidden, sceneId, avoid }: { o: Overlay; editing: boolean; hidden: boolean; sceneId: SceneId; avoid: Avoid }) {
   const ref = useRef<HTMLDivElement>(null);
   const { w, h } = SIZE_PX[o.size];
   const name = WIDGET_NAMES[o.id];
   // Slide down below the Island card when it opens over the widget.
   const minTop = avoid && o.x < avoid.x1 && o.x + w > avoid.x0 ? avoid.bottom : 8;
+  // Where it really sits (as the CSS below clamps it), for the ink of the wallpaper behind it.
+  const ink = useWidgetInk(sceneId, o.x, Math.max(minTop, o.y), w, h);
+  // Solid is a dark panel with light text whatever is behind it: the Scene's ink stays.
+  const { style } = useSceneFlags();
 
   const remove = () => {
     const r = ref.current?.getBoundingClientRect();
@@ -105,6 +134,7 @@ function OverlayWidget({ o, editing, hidden, sceneId, avoid }: { o: Overlay; edi
         height: h,
         opacity: hidden ? 0 : 1,
         borderRadius: 16,
+        ...(style === "solid" ? null : (inkTokens(ink) as CSSProperties)),
       }}
       initial={{ opacity: 0, scale: 0.94 }}
       animate={{ opacity: hidden ? 0 : 1, scale: 1, width: w, height: h }}

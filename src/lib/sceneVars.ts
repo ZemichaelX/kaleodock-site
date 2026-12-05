@@ -7,6 +7,25 @@ const INK = {
 };
 
 /**
+ * The ink tokens for one text colour on desk glass (round 12): dark text on light
+ * glass, or light text on dark glass. Set on a widget whose own wallpaper patch
+ * calls for it (Layers.tsx, wallLuma.ts), over the Scene's ink.
+ */
+export function inkTokens(ink: "dark" | "light"): Record<string, string | number> {
+  const { ink: c, rgb } = INK[ink];
+  return {
+    "--ink": c,
+    "--ink-rgb": rgb,
+    "--ink-2": `rgb(${rgb} / 0.8)`,
+    "--ink-3": `rgb(${rgb} / 0.58)`,
+    "--ink-4": `rgb(${rgb} / 0.18)`,
+    "--chip": `rgb(${rgb} / 0.08)`,
+    "--glass-fb": ink === "light" ? "rgb(16 18 22 / 0.56)" : "rgb(250 247 240 / 0.66)",
+    "--dg-bright": ink === "light" ? 0.8 : 1.35,
+  };
+}
+
+/**
  * The page-wide Scene tokens: accent, inks, light direction and page colour, as
  * CSS custom properties on the one root element (.experience). Everything that
  * follows the Scene's colours reads them, so a Scene switch is one style write,

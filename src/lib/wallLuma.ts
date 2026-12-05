@@ -27,8 +27,8 @@ export function wallToneAt(scene: SceneId, x0: number, y0: number, x1: number, y
  */
 export function liftFor(luma: number): Record<"--lift-l" | "--lift-d", number> {
   return {
-    "--lift-l": luma >= 60 ? 1 : luma >= 45 ? 1.12 : luma >= 30 ? 1.25 : 1.35,
-    "--lift-d": luma <= 5 ? 0.95 : luma <= 15 ? 0.86 : 0.78,
+    "--lift-l": luma >= 60 ? 1.12 : luma >= 45 ? 1.2 : luma >= 30 ? 1.28 : 1.35,
+    "--lift-d": luma <= 5 ? 0.82 : luma <= 15 ? 0.8 : 0.78,
   };
 }
 

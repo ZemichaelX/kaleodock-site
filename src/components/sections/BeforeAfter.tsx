@@ -250,7 +250,8 @@ export function BeforeAfter() {
         }
         if (swept.current || entry.intersectionRatio < 0.4) return;
         swept.current = true;
-        glide.current = animate(xv, [START, 30, 70, START], { duration: 2.6, ease: "easeInOut", times: [0, 0.3, 0.72, 1] });
+        // A short hold at each turn, so 30% and 70% show even on a frame that runs long.
+        glide.current = animate(xv, [START, 30, 30, 70, 70, START], { duration: 2.8, ease: "easeInOut", times: [0, 0.27, 0.31, 0.7, 0.74, 1] });
         glide.current.then(() => (glide.current = null));
       },
       { threshold: [0, 0.2, 0.4, 0.6] },

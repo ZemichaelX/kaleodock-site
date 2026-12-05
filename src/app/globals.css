@@ -2481,7 +2481,7 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
     box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--accent) 80%, black);
   }
   .wwall-cta:hover { filter: brightness(1.05); }
-  .wwall-cta-meta { opacity: 0.9; }
+  .wwall-cta-meta { opacity: 1; }
   @media (max-width: 479px) {
     .wwall-cta-meta { display: none; }
   }

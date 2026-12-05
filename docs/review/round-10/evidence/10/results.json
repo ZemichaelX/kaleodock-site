@@ -1,0 +1,27 @@
+[
+ {
+  "name": "10a Light: a Task Manager-style readout, labelled an illustration and \"not a benchmark\"; Kaleo Dock under 1% in every sample",
+  "ok": true,
+  "detail": "Kaleo Dock: 0.3, 0.3, 0.2, 0.2, 0.3, 0.3%"
+ },
+ {
+  "name": "10b Light: the four promises from docs/decisions.md, each with an icon",
+  "ok": true,
+  "detail": "No telemetry, No account, Steps aside in games, Never modifies Windows"
+ },
+ {
+  "name": "10c Setup: three connected steps (one line through three nodes), each with a mock that animates",
+  "ok": true,
+  "detail": "{\"steps\":[\"1: Download\",\"2: Install\",\"3: Pick a Scene\"],\"nodes\":3,\"line\":[936,2]}, fills moving: true (9 distinct states in 5s)"
+ },
+ {
+  "name": "10d Setup: the Pick a Scene keys work",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "10e phones (390): both sections fit, no horizontal overflow",
+  "ok": true,
+  "detail": "overflow 0px"
+ }
+]

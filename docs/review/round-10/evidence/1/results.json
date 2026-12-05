@@ -1,0 +1,27 @@
+[
+ {
+  "name": "1a sweep reaches about 30%, then about 70%, rests at 50%",
+  "ok": true,
+  "detail": "min 30.0 at 1029ms, max 70.0 at 2365ms, end 50.0"
+ },
+ {
+  "name": "1b Windows side: icons (This PC, Recycle Bin, Documents, a folder) + stock taskbar",
+  "ok": true,
+  "detail": "[\"This PC\",\"Recycle Bin\",\"Documents\",\"Projects\"]"
+ },
+ {
+  "name": "1b Kaleo side: same icons + Island + 2-3 widgets + full dock, no app windows",
+  "ok": true,
+  "detail": "{\"winIcons\":[\"This PC\",\"Recycle Bin\",\"Documents\",\"Projects\"],\"kaleoIcons\":[\"This PC\",\"Recycle Bin\",\"Documents\",\"Projects\"],\"winTaskbar\":true,\"kaleoIsland\":true,\"kaleoWidgets\":2,\"kaleoDock\":true,\"windows\":0}"
+ },
+ {
+  "name": "1c Island never crosses the divider at any position (0 to 100%, real drag)",
+  "ok": true,
+  "detail": "42 positions"
+ },
+ {
+  "name": "1d a press during the sweep stops it where the user put it",
+  "ok": true,
+  "detail": "after press 62.0, 2.5s later 62.0"
+ }
+]

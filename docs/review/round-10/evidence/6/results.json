@@ -1,0 +1,57 @@
+[
+ {
+  "name": "6a 1536: hidden at the top and before one screen; shown after one screen",
+  "ok": true,
+  "detail": "top 0, at 0.6 screen 0, at 1.4 screens 1"
+ },
+ {
+  "name": "6b 1536: round, aria-label \"Back to top\", in the right margin",
+  "ok": true,
+  "detail": "left 1481, right 1525, gutter 66, bottom gap 24px"
+ },
+ {
+  "name": "6c 1536: never over the footer links or another link or button (every 60px of the page)",
+  "ok": true,
+  "detail": "none"
+ },
+ {
+  "name": "6d 1536: click scrolls smoothly to the top, then the button fades out",
+  "ok": true,
+  "detail": "scrollY 2592 > 1766 > 1315 > 864 > 371 > 371 > 371 > 135 ... 0 (18 frames in between)"
+ },
+ {
+  "name": "6e 1536: keyboard: focusable when shown, Enter scrolls to the top",
+  "ok": true,
+  "detail": "focused \"Back to top\""
+ },
+ {
+  "name": "6a 390: hidden at the top and before one screen; shown after one screen",
+  "ok": true,
+  "detail": "top 0, at 0.6 screen 0, at 1.4 screens 1"
+ },
+ {
+  "name": "6b 390: round, aria-label \"Back to top\", phone: 12px in, above the safe area",
+  "ok": true,
+  "detail": "left 334, right 378, gutter 20, bottom gap 24px"
+ },
+ {
+  "name": "6c 390: never over the footer links or another link or button (every 60px of the page)",
+  "ok": true,
+  "detail": "none"
+ },
+ {
+  "name": "6d 390: click scrolls smoothly to the top, then the button fades out",
+  "ok": true,
+  "detail": "scrollY 1992 > 1982 > 1869 > 1574 > 896 > 779 > 468 > 253 ... 0 (13 frames in between)"
+ },
+ {
+  "name": "6f reduced motion: the jump is instant",
+  "ok": true,
+  "detail": "scrollY 0 50ms after the click"
+ },
+ {
+  "name": "6g also on /widgets (PageShell)",
+  "ok": true,
+  "detail": ""
+ }
+]

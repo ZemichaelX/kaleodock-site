@@ -1,0 +1,72 @@
+[
+ {
+  "mode": "webgl",
+  "name": "desktop",
+  "glass": "webgl",
+  "worst": "One payment",
+  "ratio": 5.36
+ },
+ {
+  "mode": "webgl",
+  "name": "focus",
+  "glass": "webgl",
+  "worst": "A dock, a live I",
+  "ratio": 6.53
+ },
+ {
+  "mode": "webgl",
+  "name": "night",
+  "glass": "webgl",
+  "worst": "A dock, a live I",
+  "ratio": 10.59
+ },
+ {
+  "mode": "webgl",
+  "name": "create",
+  "glass": "webgl",
+  "worst": "A dock, a live I",
+  "ratio": 6.43
+ },
+ {
+  "mode": "webgl",
+  "name": "contours",
+  "glass": "webgl",
+  "worst": "Download free tr",
+  "ratio": 7.89
+ },
+ {
+  "mode": "nogl",
+  "name": "desktop",
+  "glass": "css",
+  "worst": "A dock, a live I",
+  "ratio": 7.52
+ },
+ {
+  "mode": "nogl",
+  "name": "focus",
+  "glass": "css",
+  "worst": "A dock, a live I",
+  "ratio": 7.44
+ },
+ {
+  "mode": "nogl",
+  "name": "night",
+  "glass": "css",
+  "worst": "Download free tr",
+  "ratio": 8.3
+ },
+ {
+  "mode": "nogl",
+  "name": "create",
+  "glass": "css",
+  "worst": "A dock, a live I",
+  "ratio": 7.49
+ },
+ {
+  "mode": "nogl",
+  "name": "contours",
+  "glass": "css",
+  "worst": "A dock, a live I",
+  "ratio": 9.42
+ }
+]

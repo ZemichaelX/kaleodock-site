@@ -1,0 +1,52 @@
+[
+ {
+  "name": "7a six equal cells in 3 columns, even gaps",
+  "ok": true,
+  "detail": "widths 292, heights 40, columns 3, gaps 4.00"
+ },
+ {
+  "name": "7b the active cell has the same active state as the other segmented controls (Try it tabs)",
+  "ok": true,
+  "detail": "color(srgb 0.101961 0.12549 0.14902 / 0.1) | color(srgb 0.101961 0.12549 0.14902 / 0.12) 0px 0px 0px 1px inset | 10px  vs  color(srgb 0.101961 0.12549 0.14902 / 0.1) | color(srgb 0.101961 0.12549 0.14902 / 0.12) 0px 0px 0px 1px inset | 10px"
+ },
+ {
+  "name": "7c every cell selects its moment on a real click",
+  "ok": true,
+  "detail": "6/6"
+ },
+ {
+  "name": "8a off: nothing selected, durations dimmed, \"Sleeps as usual\"",
+  "ok": true,
+  "detail": "{\"sw\":\"false\",\"checked\":[],\"dim\":[0.5,0.5,0.5,0.5],\"line\":\"Sleeps as usual\"}"
+ },
+ {
+  "name": "8b picking \"2 h\" turns it on; the line says until when",
+  "ok": true,
+  "detail": "{\"sw\":\"true\",\"checked\":[\"2 h\"],\"dim\":[1,1,1,1],\"line\":\"Awake until 09:01\"}"
+ },
+ {
+  "name": "8c switch off: nothing selected, \"Sleeps as usual\"; on: the last duration; \"Until off\" line",
+  "ok": true,
+  "detail": "Sleeps as usual / 2 h Awake until 09:01 / Awake until you turn it off"
+ },
+ {
+  "name": "9a the Island tile has its own icon (not Control Center's)",
+  "ok": true,
+  "detail": "5 tile icons, all different: true"
+ },
+ {
+  "name": "9b the focus timer works (start/pause, reset to 25:00)",
+  "ok": true,
+  "detail": "18:31 Pause -> 18:30 Start -> reset 25:00"
+ },
+ {
+  "name": "9c phone (390): Useful every day well under 2,200px, timer and keep awake side by side",
+  "ok": true,
+  "detail": "1664px tall, side by side: true"
+ },
+ {
+  "name": "9d the unused section files are deleted",
+  "ok": true,
+  "detail": "Showcase, ControlCenter, IslandSection, ShowcaseStage gone"
+ }
+]

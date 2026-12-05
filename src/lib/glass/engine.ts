@@ -258,7 +258,11 @@ class Engine {
   }
 
   setScene(id: SceneId, instant = false) {
-    if (id === this.sceneB && this.mix >= 1) return;
+    // The Scene already showing (or fading in): nothing to do. Round 10: the
+    // wallpaper picker re-sends the Scene on screen after a pick; mid-crossfade
+    // that used to point the canvas back at the Scene's own wallpaper until the
+    // pick was uploaded (a flash of the default, then the pick).
+    if (id === this.sceneB && !instant) return;
     // Continue from whatever is most visible right now.
     this.sceneA = this.mix > 0.5 ? this.sceneB : this.sceneA;
     this.sceneB = id;

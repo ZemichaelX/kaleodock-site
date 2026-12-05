@@ -5097,6 +5097,13 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
 .back-to-top:hover {
   background: color-mix(in srgb, var(--page) 82%, transparent);
 }
+/* Over a control (see BackToTop.tsx): out of the way at once, no fade. */
+.back-to-top.is-shown.is-blocked {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: none;
+}
 .back-to-top:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -5152,5 +5159,205 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
   .dm-widget:is(:hover, [data-demo-hover]),
   .dm-done:is(:hover, [data-demo-hover]) {
     filter: brightness(1.07);
+  }
+}
+
+/* ---------- Round 10: a pick made elsewhere, highlighted in the dock's picker ---------- */
+@layer components {
+  .wpk-thumb.is-arrived::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 11px;
+    box-shadow: 0 0 0 2px var(--accent);
+    animation: wpk-arrive 1.4s ease-out 2;
+    pointer-events: none;
+  }
+  @keyframes wpk-arrive {
+    0% { box-shadow: 0 0 0 2px var(--accent), 0 0 0 2px color-mix(in srgb, var(--accent) 50%, transparent); }
+    100% { box-shadow: 0 0 0 2px var(--accent), 0 0 0 10px transparent; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wpk-thumb.is-arrived::after { animation: none; }
+  }
+}
+
+/* ---------- Round 10: the hero card as a thick glass slab ----------
+   Both glass modes: a bright hairline on the top and left edges, a darker one
+   on the bottom and right, a subtle inner shadow toward the bottom, and a
+   soft, wide drop shadow. WebGL adds the lens at the rim, the lit and shaded
+   rim and a faint colour fringe (shader.ts). */
+@layer components {
+  .hero-card {
+    box-shadow:
+      inset 0 1.5px 0 rgb(255 253 248 / 0.62),
+      inset 1.5px 0 0 rgb(255 253 248 / 0.4),
+      inset 0 -1.5px 0 rgb(0 0 0 / 0.2),
+      inset -1.5px 0 0 rgb(0 0 0 / 0.12),
+      inset 0 -26px 40px -30px rgb(0 0 0 / 0.22),
+      inset 0 20px 36px -30px rgb(255 253 248 / 0.28),
+      0 60px 110px -50px rgb(0 0 0 / 0.5),
+      0 22px 44px -26px rgb(0 0 0 / 0.3),
+      0 2px 6px rgb(0 0 0 / 0.08);
+  }
+  .experience[data-ink="light"] .hero-card,
+  .desktop[data-wall-ink="light"] .hero-card {
+    box-shadow:
+      inset 0 1.5px 0 rgb(255 253 248 / 0.34),
+      inset 1.5px 0 0 rgb(255 253 248 / 0.2),
+      inset 0 -1.5px 0 rgb(0 0 0 / 0.4),
+      inset -1.5px 0 0 rgb(0 0 0 / 0.28),
+      inset 0 -26px 40px -30px rgb(0 0 0 / 0.34),
+      inset 0 20px 36px -30px rgb(255 253 248 / 0.12),
+      0 60px 110px -50px rgb(0 0 0 / 0.6),
+      0 22px 44px -26px rgb(0 0 0 / 0.36),
+      0 2px 6px rgb(0 0 0 / 0.12);
+  }
+}
+
+/* ---------- Round 10: Light on your PC and Set up in a minute ---------- */
+@layer components {
+  /* The readout's "Illustration" label and Kaleo Dock's row. */
+  .light-chip {
+    color: var(--page-ink-2);
+    background: color-mix(in srgb, var(--page-ink) 8%, transparent);
+  }
+  .light-me {
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  .light-promise-icon {
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 13%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+
+  /* Setup: the mocks sit on a slightly deeper fill inside each step's tile. */
+  .setup-mock {
+    min-height: 152px;
+    background: color-mix(in srgb, var(--page-ink) 4%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--page-ink) 8%, transparent);
+  }
+  .setup-card {
+    background: color-mix(in srgb, var(--page) 82%, white 18%);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 10%, transparent),
+      0 10px 24px -16px rgb(0 0 0 / 0.35);
+  }
+  .setup-titlebar {
+    background: color-mix(in srgb, var(--page-ink) 5%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--page-ink) 8%, transparent);
+  }
+  .setup-file {
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 13%, transparent);
+  }
+  .setup-bar {
+    background: color-mix(in srgb, var(--page-ink) 10%, transparent);
+  }
+  /* The bars fill by transform, on a loop: the download in 2.4s, the install in 3.6s. */
+  .setup-fill {
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  .setup-fill.is-download {
+    animation: setup-fill 4.8s cubic-bezier(0.35, 0, 0.2, 1) infinite;
+  }
+  .setup-fill.is-install {
+    animation: setup-fill 4.8s cubic-bezier(0.5, 0, 0.3, 1) 0.6s infinite;
+  }
+  @keyframes setup-fill {
+    0% { transform: scaleX(0); }
+    62% { transform: scaleX(1); }
+    100% { transform: scaleX(1); }
+  }
+  /* "Installing" gives way to "Ready" when the bar is full. */
+  .setup-install-label {
+    animation: setup-label 4.8s steps(1) 0.6s infinite;
+  }
+  .setup-done {
+    opacity: 0;
+    animation: setup-done 4.8s ease 0.6s infinite;
+  }
+  @keyframes setup-label {
+    0% { opacity: 1; }
+    62% { opacity: 0; }
+    100% { opacity: 0; }
+  }
+  @keyframes setup-done {
+    0%, 60% { opacity: 0; transform: translateY(3px); }
+    66%, 96% { opacity: 1; transform: none; }
+    100% { opacity: 0; }
+  }
+
+  /* The journey: one line through the three nodes, and a soft light running along it. */
+  .setup-line {
+    background: color-mix(in srgb, var(--page-ink) 14%, transparent);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .setup-line-run {
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    transform: translateX(-100%);
+    animation: setup-run 3.2s ease-in-out infinite;
+  }
+  @media (max-width: 767px) {
+    .setup-line-run {
+      background: linear-gradient(180deg, transparent, var(--accent), transparent);
+      animation-name: setup-run-y;
+    }
+  }
+  @keyframes setup-run {
+    to { transform: translateX(100%); }
+  }
+  @keyframes setup-run-y {
+    from { transform: translateY(-100%); }
+    to { transform: translateY(100%); }
+  }
+  .setup-node {
+    color: var(--accent-ink);
+    background: var(--accent);
+    box-shadow:
+      0 0 0 5px var(--page),
+      0 6px 16px -6px color-mix(in srgb, var(--accent) 70%, black);
+  }
+
+  section[data-off] .setup-fill,
+  section[data-off] .setup-install-label,
+  section[data-off] .setup-done,
+  section[data-off] .setup-line-run {
+    animation-play-state: paused;
+  }
+  .experience[data-reduced] .setup-fill,
+  .experience[data-reduced] .setup-line-run,
+  .experience[data-reduced] .setup-install-label,
+  .experience[data-reduced] .setup-done {
+    animation: none;
+  }
+  .experience[data-reduced] .setup-fill {
+    transform: none;
+  }
+  .experience[data-reduced] .setup-install-label {
+    opacity: 0;
+  }
+  .experience[data-reduced] .setup-done {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .setup-fill,
+    .setup-line-run,
+    .setup-install-label,
+    .setup-done {
+      animation: none !important;
+    }
+    .setup-fill {
+      transform: none;
+    }
+    .setup-install-label {
+      opacity: 0;
+    }
+    .setup-done {
+      opacity: 1;
+    }
   }
 }

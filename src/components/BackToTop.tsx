@@ -16,7 +16,7 @@ import { scrollToY } from "@/lib/smoothScroll";
  * - Near the end of the page it rides up with the footer, so it never covers
  *   the footer's links (only while the footer is on screen: one rect read per frame).
  * - It never sits over another control: while shown, each scroll frame probes
- *   a few points under it (elementsFromPoint); over a link, button, tab or
+ *   a 3 x 3 grid of points under it (elementsFromPoint); over a link, button, tab or
  *   input it fades out of the way (the edge-to-edge widget wall, a phone's
  *   full-width buttons) and comes back when the way is clear.
  * - Smooth scroll (instant with reduced motion, see scrollToY); a real button,
@@ -25,7 +25,6 @@ import { scrollToY } from "@/lib/smoothScroll";
 export function BackToTop() {
   const [shown, setShown] = useState(false);
   const [lift, setLift] = useState(0);
-  const [blocked, setBlocked] = useState(false);
   const btn = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -61,17 +60,22 @@ export function BackToTop() {
       // Where the button will be (its resting box, lifted), probed at its centre and four inner points.
       const r = b.getBoundingClientRect();
       const y0 = restBottom - up - r.height;
-      const pts = [
-        [0.5, 0.5],
-        [0.2, 0.2],
-        [0.8, 0.2],
-        [0.2, 0.8],
-        [0.8, 0.8],
-      ].map(([fx, fy]) => [r.left + r.width * fx, y0 + r.height * fy] as const);
+      // A 3 x 3 grid out to its edges: a control reaching only under its rim counts too.
+      const F = [0.06, 0.5, 0.94];
+      const pts = F.flatMap((fx) => F.map((fy) => [r.left + r.width * fx, y0 + r.height * fy] as const));
       const hit = pts.some(([x, y]) =>
         document.elementsFromPoint(x, y).some((el) => el !== b && !b.contains(el) && el.closest(INTERACTIVE) && !el.closest("[data-back-to-top]")),
       );
-      setBlocked(hit);
+      // Straight on the element, in this frame: no React render, no fade, so it is
+      // never over a control even for a frame.
+      b.classList.toggle("is-blocked", hit);
+      if (hit) {
+        b.tabIndex = -1;
+        b.setAttribute("aria-hidden", "true");
+      } else {
+        b.tabIndex = 0;
+        b.removeAttribute("aria-hidden");
+      }
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -91,7 +95,7 @@ export function BackToTop() {
       cancelAnimationFrame(raf);
     };
   }, [shown]);
-  const on = shown && !blocked;
+  const on = shown;
 
   return (
     <button

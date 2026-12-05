@@ -28,18 +28,23 @@ export function HeroCustomWall() {
   const { scene, ink: sceneInk, reduced } = useScene();
   const pick = useScenePick(scene.id);
   const ref = useRef<HTMLDivElement>(null);
-  const cur = pick?.ready ? pick.src : null;
+  // Layers: the one showing, plus any still fading out under or over it.
+  const [shown, setShown] = useState<string | null>(null);
+  const [shownFor, setShownFor] = useState(scene.id);
+  // The pick once decoded. While a new pick for the same Scene is still
+  // decoding, the one already on screen stays (round 10): rapid picks never
+  // flash the Scene's own wallpaper. Another Scene's pick never stays over this one.
+  const cur = !pick ? null : pick.ready ? pick.src : shownFor === scene.id ? shown : null;
 
   // A pick restored from the last visit is decoded once its Scene is on screen.
   useEffect(() => {
     if (pick && !pick.ready) prepareWallpaper(pick.src);
   }, [pick]);
 
-  // Layers: the one showing, plus any still fading out under or over it.
-  const [shown, setShown] = useState<string | null>(null);
   const [layers, setLayers] = useState<Layer[]>([]);
-  if (cur !== shown) {
+  if (cur !== shown || shownFor !== scene.id) {
     setShown(cur);
+    setShownFor(scene.id);
     setLayers((prev) => (cur ? [...prev.filter((l) => l.src !== cur && !l.out), { src: cur }] : prev.map((l) => ({ ...l, out: true }))));
   }
   useEffect(() => {

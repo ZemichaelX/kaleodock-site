@@ -62,6 +62,7 @@ export function WallpaperPicker({
   at,
   vertical,
   focusOnOpen,
+  arrive,
   onClose,
 }: {
   id: string;
@@ -70,6 +71,8 @@ export function WallpaperPicker({
   at: PickerPos;
   vertical: boolean;
   focusOnOpen: boolean;
+  /** Opened for a pick made elsewhere (teaser, /wallpapers): its set opens and its thumbnail is highlighted. */
+  arrive?: string;
   onClose: (refocus: boolean) => void;
 }) {
   const { scene, reduced } = useScene();
@@ -90,7 +93,7 @@ export function WallpaperPicker({
     ...(sceneSet ? [{ id: sceneSet, label: scene.name, dot: scene.accent }] : []),
     ...GENERIC_CATEGORIES.filter((c) => visible(gallery[c.id]).length),
   ];
-  const pickCat = pick ? (pick.id.split("/")[0] as WallpaperCategory) : null;
+  const pickCat = arrive ? (arrive.split("/")[0] as WallpaperCategory) : pick ? (pick.id.split("/")[0] as WallpaperCategory) : null;
   const [chosen, setCat] = useState<WallpaperCategory>(() => (pickCat && chips.some((c) => c.id === pickCat) ? pickCat : (chips[0]?.id ?? "abstract")));
   // A Scene switch while open can take away the Scene chip that was open.
   const cat = chips.some((c) => c.id === chosen) ? chosen : (chips[0]?.id ?? "abstract");
@@ -130,6 +133,20 @@ export function WallpaperPicker({
       window.removeEventListener("keydown", onKey);
     };
   }, [anchor, onClose]);
+
+  // Opened for a pick made elsewhere: its chip and thumbnail scroll into view (inside the
+  // panel only) and the thumbnail pulses once.
+  useEffect(() => {
+    if (!arrive) return;
+    const t = window.setTimeout(() => {
+      const root = panel.current;
+      const thumb = root?.querySelector<HTMLElement>(`[data-thumb][data-id="${CSS.escape(arrive)}"]`);
+      const chip = root?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+      for (const el of [chip, thumb]) el?.scrollIntoView({ block: "nearest", inline: "nearest" });
+      thumb?.classList.add("is-arrived");
+    }, 60);
+    return () => window.clearTimeout(t);
+  }, [arrive]);
 
   // Opened from the keyboard: focus the wallpaper on screen, or the first one.
   useEffect(() => {
@@ -290,6 +307,7 @@ function Grid({ id, items, cols, scene, current }: { id: string; items: Wallpape
               }}
               type="button"
               data-thumb
+              data-id={w.id}
               tabIndex={i === focus ? 0 : -1}
               aria-pressed={on}
               aria-label={`${w.name}: use on ${sceneName}`}

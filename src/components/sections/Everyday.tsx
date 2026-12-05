@@ -31,6 +31,7 @@ import { wallpaperCss } from "@/lib/scenes";
 import { sectionInk, sectionScene } from "@/lib/sectionWalls";
 import { useNow, useScene } from "@/lib/state";
 import { pomodoro } from "@/lib/widgetState";
+import { wallLift } from "@/lib/wallLuma";
 
 /**
  * "Useful every day" (round 10): the everyday tools as compact tiles that
@@ -108,7 +109,7 @@ function ControlCenterTile({ className = "" }: { className?: string }) {
       <div
         data-wall-ink={sectionInk(scene, "control", ink)}
         className="sec-wall relative flex flex-1 items-center justify-center overflow-hidden rounded-[12px] p-2.5 sm:p-5"
-        style={{ background: wallpaperCss(wall) }}
+        style={{ background: wallpaperCss(wall), ...wallLift(wall.id) }}
       >
         <div role="group" aria-label="Control Center" className={`demo-glass dg-panel ${style === "solid" ? "is-solid" : "is-frost"} relative w-full max-w-[344px] max-sm:[zoom:0.86]`} style={{ borderRadius: 16 }}>
           <Panel s={s} dispatch={dispatchCC} firstRef={first} />

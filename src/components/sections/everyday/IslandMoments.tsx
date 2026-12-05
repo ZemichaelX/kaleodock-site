@@ -20,6 +20,7 @@ import { fps } from "@/lib/live";
 import { wallpaperCss } from "@/lib/scenes";
 import { sectionInk, sectionScene } from "@/lib/sectionWalls";
 import { useScene, useTick } from "@/lib/state";
+import { wallLift } from "@/lib/wallLuma";
 
 type StateId = "music" | "timer" | "download" | "meeting" | "charging" | "game";
 
@@ -225,7 +226,7 @@ export function IslandMomentsTile({ className = "" }: { className?: string }) {
         aria-labelledby={`${base}-tab-${i}`}
         data-wall-ink={wallInk}
         className={`sec-wall relative grid h-[148px] place-items-center overflow-hidden rounded-[12px] ${className}`}
-        style={{ background: wallpaperCss(wall) }}
+        style={{ background: wallpaperCss(wall), ...wallLift(wall.id) }}
       >
         <div className="origin-center scale-[1.15] sm:scale-[1.25]">
           <Morph w={s.pill} dep={i} reduced={reduced}>

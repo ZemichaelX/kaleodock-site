@@ -11,7 +11,7 @@ import type { SceneId } from "@/lib/scenes";
 import { useScene, useSceneFlags } from "@/lib/state";
 import { useScenePick } from "@/lib/customWallpaper";
 import { inkTokens } from "@/lib/sceneVars";
-import { wallToneAt } from "@/lib/wallLuma";
+import { liftFor, wallLumaAt } from "@/lib/wallLuma";
 import { applyDrop, NEW_GRAB } from "./drop";
 
 const SIZES: OverlaySize[] = ["S", "M", "L"];
@@ -36,13 +36,21 @@ const viewportKey = () => `${window.innerWidth}x${window.innerHeight}`;
  * dark glass and light text, one over the sky light glass and dark text. A picked
  * wallpaper uses its measured tones (behind the Island above, behind the dock below).
  */
-function useWidgetInk(sceneId: SceneId, x: number, y: number, w: number, h: number): "dark" | "light" {
+function useWidgetInk(sceneId: SceneId, x: number, y: number, w: number, h: number): { ink: "dark" | "light"; lift: CSSProperties } {
   const vp = useSyncExternalStore(subscribeResize, viewportKey, () => "1440x900");
   const pick = useScenePick(sceneId);
   const [vw, vh] = vp.split("x").map(Number);
-  const top = y + h / 2 < vh / 2;
-  const tone = pick ? ((top ? pick.topTone : undefined) ?? pick.tone) : wallToneAt(sceneId, x / vw, y / vh, (x + w) / vw, (y + h) / vh);
-  return tone === "dark" ? "light" : "dark";
+  if (pick) {
+    const top = y + h / 2 < vh / 2;
+    const tone = (top ? pick.topTone : undefined) ?? pick.tone;
+    const veil = (top ? pick.topVeil : undefined) ?? pick.veil;
+    // A calm, light picture needs no lift; a busy one more (the veil levels measured with it).
+    const luma = tone === "dark" ? (veil === "far" ? 4 : 10) : veil === "far" ? 65 : veil === "mid" ? 50 : 35;
+    return { ink: tone === "dark" ? "light" : "dark", lift: liftFor(luma) as CSSProperties };
+  }
+  const luma = wallLumaAt(sceneId, x / vw, y / vh, (x + w) / vw, (y + h) / vh);
+  // Under 20% luminance, light text on dark glass reads best; above it, dark text on light glass.
+  return { ink: luma < 20 ? "light" : "dark", lift: liftFor(luma) as CSSProperties };
 }
 
 function OverlayWidget({ o, editing, hidden, sceneId, avoid }: { o: Overlay; editing: boolean; hidden: boolean; sceneId: SceneId; avoid: Avoid }) {
@@ -52,7 +60,7 @@ function OverlayWidget({ o, editing, hidden, sceneId, avoid }: { o: Overlay; edi
   // Slide down below the Island card when it opens over the widget.
   const minTop = avoid && o.x < avoid.x1 && o.x + w > avoid.x0 ? avoid.bottom : 8;
   // Where it really sits (as the CSS below clamps it), for the ink of the wallpaper behind it.
-  const ink = useWidgetInk(sceneId, o.x, Math.max(minTop, o.y), w, h);
+  const { ink, lift } = useWidgetInk(sceneId, o.x, Math.max(minTop, o.y), w, h);
   // Solid is a dark panel with light text whatever is behind it: the Scene's ink stays.
   const { style } = useSceneFlags();
 
@@ -134,7 +142,7 @@ function OverlayWidget({ o, editing, hidden, sceneId, avoid }: { o: Overlay; edi
         height: h,
         opacity: hidden ? 0 : 1,
         borderRadius: 16,
-        ...(style === "solid" ? null : (inkTokens(ink) as CSSProperties)),
+        ...(style === "solid" ? null : { ...(inkTokens(ink) as CSSProperties), ...lift }),
       }}
       initial={{ opacity: 0, scale: 0.94 }}
       animate={{ opacity: hidden ? 0 : 1, scale: 1, width: w, height: h }}

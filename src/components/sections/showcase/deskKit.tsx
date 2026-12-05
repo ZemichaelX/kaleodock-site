@@ -340,7 +340,7 @@ export function StageDock({
         role="toolbar"
         aria-label={label}
         data-demo={demo}
-        className={`relative flex items-center ${className}`}
+        className={`dg-host relative flex items-center ${className}`}
         style={{
           height: BAR,
           gap: DOCK_GAP,
@@ -546,7 +546,7 @@ export function IslandMorph({
   }, [cur, reduced]);
 
   return (
-    <div ref={box} data-demo={demo} className={`relative inline-flex h-10 items-center justify-center text-[13px] ${className}`} style={deskVars(scene)}>
+    <div ref={box} data-demo={demo} className={`dg-host relative inline-flex h-10 items-center justify-center text-[13px] ${className}`} style={deskVars(scene)}>
       <span ref={glass} className="dm-glass absolute inset-0 block rounded-[16px]" aria-hidden>
         <GlassFill scene={scene} reduced={reduced} />
       </span>

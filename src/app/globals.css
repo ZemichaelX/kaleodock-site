@@ -5605,10 +5605,11 @@ html[data-glass="css"] .desktop[data-wall-ink="light"] .hero-card.glass {
   .experience:not([data-style="solid"]) .dm-glass {
     background: transparent;
   }
-  /* Where the glass is only a fill layer (the Try it dock), its text sits beside it:
-     the stronger secondary ink goes on what sits beside it (the panel itself carries the
-     desk's ink tokens inline, deskVars). */
-  .experience:not([data-style="solid"]) :has(> .dm-glass) > :not(.dm-glass) {
+  /* Where the glass is only a fill layer (the Try it dock and top pill, .dg-host), its
+     text sits beside it: the stronger secondary ink goes on what sits beside it (the
+     panel itself carries the desk's ink tokens inline, deskVars). A class, not :has():
+     a :has() here made every style change restyle about 25 times as many elements. */
+  .experience:not([data-style="solid"]) .dg-host > :not(.dm-glass) {
     --ink-2: rgb(var(--ink-rgb) / 0.9);
   }
   .experience:not([data-style="solid"]) .dm-fill,

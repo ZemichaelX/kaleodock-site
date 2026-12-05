@@ -2,7 +2,7 @@
 
 import { ArrowUp20Regular } from "@fluentui/react-icons";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { scrollToY } from "@/lib/smoothScroll";
+import { onLenisScroll, scrollToY } from "@/lib/smoothScroll";
 
 /**
  * Back to top (round 10): a round glass button in the page's right-hand margin.
@@ -93,10 +93,16 @@ export function BackToTop() {
     });
     if (footer) io.observe(footer);
     update();
+    // With Lenis, the page moves inside Lenis's frame (after that frame's scroll
+    // event): probe right then too, so a smooth scroll never shows it over a control.
+    const offLenis = onLenisScroll(() => {
+      update();
+    });
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
       io.disconnect();
+      offLenis();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       cancelAnimationFrame(raf);

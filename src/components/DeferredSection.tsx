@@ -10,8 +10,9 @@ import { createElement, useEffect, useRef, useState, useSyncExternalStore, type 
  * height until it is needed:
  * - its code starts downloading on the first input (scroll, wheel, touch, key,
  *   pointer), so nothing below the hero costs anything before the visitor moves;
- * - it mounts once it is within one and a half screens of the viewport, so it is
- *   there before it scrolls in;
+ * - after that first input, it mounts once it is within a screen of the viewport,
+ *   so it is there before it scrolls in (no section below the hero can be in
+ *   view before the visitor scrolls: the hero fills the first screen);
  * - an in-page link (#faq, /#setup), a page loaded with a hash, and scroll
  *   restoration mount every section first (mountAllSections), so they land on
  *   the real layout.
@@ -27,6 +28,8 @@ const loaded = new Map<string, AnyComponent>();
 const pending = new Map<string, Promise<AnyComponent>>();
 
 let everything = false;
+/** Set by the first input: from then on a section near the viewport mounts. */
+let moved = false;
 const subscribers = new Set<() => void>();
 const subscribe = (fn: () => void) => {
   subscribers.add(fn);
@@ -67,6 +70,7 @@ export async function mountAllSections() {
 /** True once mountAllSections has run, or when nothing is deferred (server render: false). */
 const getAll = () => everything;
 const getAllServer = () => false;
+const getMoved = () => moved;
 
 /**
  * A section that loads later. `id` is the section's own id (the placeholder
@@ -77,15 +81,16 @@ export function deferred<P extends object = Record<string, never>>(key: string, 
   loaders.set(key, loader);
   function Deferred(props: P) {
     const all = useSyncExternalStore(subscribe, getAll, getAllServer);
+    const active = useSyncExternalStore(subscribe, getMoved, getAllServer);
     const [near, setNear] = useState(false);
     const [C, setC] = useState<AnyComponent | null>(() => loaded.get(key) ?? null);
     const box = useRef<HTMLDivElement>(null);
-    const want = all || near;
+    const want = all || (near && active);
 
     useEffect(() => {
       const el = box.current;
       if (!el || near) return;
-      const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "150% 0px 150% 0px" });
+      const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "100% 0px 100% 0px" });
       io.observe(el);
       return () => io.disconnect();
     }, [near, C]);
@@ -121,6 +126,8 @@ export function useDeferredSections(scrollTo: (el: Element) => void) {
     const INPUT = ["pointerdown", "keydown", "wheel", "touchstart", "scroll"] as const;
     const onInput = () => {
       INPUT.forEach((t) => window.removeEventListener(t, onInput, true));
+      moved = true;
+      subscribers.forEach((fn) => fn());
       void preloadSections();
     };
     INPUT.forEach((t) => window.addEventListener(t, onInput, { capture: true, passive: true }));

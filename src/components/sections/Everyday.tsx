@@ -110,7 +110,7 @@ function ControlCenterTile({ className = "" }: { className?: string }) {
         className="sec-wall relative flex flex-1 items-center justify-center overflow-hidden rounded-[12px] p-2.5 sm:p-5"
         style={{ background: wallpaperCss(wall) }}
       >
-        <div role="group" aria-label="Control Center" className={`demo-glass ${style === "solid" ? "is-solid" : "is-frost"} relative w-full max-w-[344px] max-sm:[zoom:0.86]`} style={{ borderRadius: 16 }}>
+        <div role="group" aria-label="Control Center" className={`demo-glass dg-panel ${style === "solid" ? "is-solid" : "is-frost"} relative w-full max-w-[344px] max-sm:[zoom:0.86]`} style={{ borderRadius: 16 }}>
           <Panel s={s} dispatch={dispatchCC} firstRef={first} />
         </div>
       </div>

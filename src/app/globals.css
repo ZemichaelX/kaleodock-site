@@ -5520,3 +5520,61 @@ html[data-glass="css"] .desktop[data-wall-ink="light"] .hero-card.glass {
 .hero-card .btn-ghost:hover {
   background: rgb(var(--hc-veil) / 0.6);
 }
+
+/* ---------- Round 12 (owner): desk glass for every widget and panel on a wallpaper ----------
+   The hero card's material, smaller: a thin tint and a real backdrop blur, so the
+   wallpaper's colours and shapes show through; a crisp rim and a soft shadow, as on
+   the dock, the Island and the card.
+   The tint is the opposite of the text's own colour, read from --ink wherever it is
+   set (the page's Scene, a section's own wallpaper, the Try it desk, a picked
+   wallpaper): light glass under dark text (about 16%), slightly dark glass under
+   light text (about 29%). So a light slab under light text can't happen, whichever
+   scope set the ink. Browsers without relative colours keep the earlier fills.
+   Solid keeps its solid panels; Frost is heavier. Unlayered, over the layered fills. */
+@supports (color: rgb(from red r g b)) {
+  .experience:not([data-style="solid"]) :is(.desktop, .sec-desk, .sec-wall, #compare, .wwall) .kwidget,
+  .experience:not([data-style="solid"]) .dg-panel,
+  .experience:not([data-style="solid"]) .preview-glass,
+  .experience:not([data-style="solid"]) .dm-glass {
+    --dg-a: 0.13;
+    --dg-blur: 18px;
+    --dg-tint: rgb(from var(--ink) calc(255 - r) calc(255 - g) calc(255 - b) / calc(var(--dg-a) + r / 255 * 0.17));
+    background: var(--dg-tint);
+    -webkit-backdrop-filter: blur(var(--dg-blur)) saturate(1.45);
+    backdrop-filter: blur(var(--dg-blur)) saturate(1.45);
+    box-shadow:
+      inset 0 1px 0 rgb(255 253 248 / 0.42),
+      inset 1px 0 0 rgb(255 253 248 / 0.16),
+      inset 0 -1px 0 rgb(0 0 0 / 0.16),
+      inset -1px 0 0 rgb(0 0 0 / 0.08),
+      0 1px 2px rgb(0 0 0 / 0.08),
+      0 16px 36px -18px rgb(0 0 0 / 0.4);
+  }
+  .experience:not([data-style="solid"]) :is(.desktop, .sec-desk, .sec-wall, #compare, .wwall) .kwidget:hover {
+    box-shadow:
+      inset 0 1px 0 rgb(255 253 248 / 0.42),
+      inset 1px 0 0 rgb(255 253 248 / 0.16),
+      inset 0 -1px 0 rgb(0 0 0 / 0.16),
+      inset -1px 0 0 rgb(0 0 0 / 0.08),
+      0 1px 2px rgb(0 0 0 / 0.08),
+      0 22px 42px -18px rgb(0 0 0 / 0.46);
+  }
+  /* Frost: the frosted style, heavier on purpose. */
+  .experience[data-style="frost"] :is(.desktop, .sec-desk, .sec-wall, #compare, .wwall) .kwidget,
+  .experience[data-style="frost"] :is(.dg-panel, .preview-glass, .dm-glass) {
+    --dg-a: 0.3;
+    --dg-blur: 26px;
+  }
+  /* Try it's panels carry their fill in a crossfading layer (GlassFill, deskKit.tsx):
+     it takes the same tint, from the desk's own ink. */
+  .experience:not([data-style="solid"]) .dm-glass {
+    background: transparent;
+  }
+  .experience:not([data-style="solid"]) .dm-fill,
+  .experience:not([data-style="solid"]) .dm-fill.is-strong {
+    background: rgb(from var(--ink) calc(255 - r) calc(255 - g) calc(255 - b) / calc(0.13 + r / 255 * 0.17));
+  }
+  .experience[data-style="frost"] .dm-fill {
+    background: rgb(from var(--ink) calc(255 - r) calc(255 - g) calc(255 - b) / calc(0.3 + r / 255 * 0.17));
+  }
+}

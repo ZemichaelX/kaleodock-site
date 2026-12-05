@@ -40,6 +40,7 @@ export function deskVars(id: SceneId): CSSProperties {
   return {
     "--ink": light ? "#F6F2EA" : "#1B1F1D",
     "--ink-rgb": rgb,
+    "--dg-bright": light ? 0.8 : 1.25,
     "--ink-2": `rgb(${rgb} / 0.72)`,
     "--ink-3": `rgb(${rgb} / 0.5)`,
     "--ink-4": `rgb(${rgb} / 0.18)`,

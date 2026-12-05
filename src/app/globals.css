@@ -101,6 +101,8 @@ body {
 .on-page {
   --ink: var(--page-ink);
   --ink-rgb: var(--page-ink-rgb);
+  /* Round 12: how much desk glass lifts (light glass) or deepens (dark glass) what is behind it; set wherever the ink is. */
+  --dg-bright: 1.25;
 }
 
 /* Fallback glass tint, used by CSS glass and the scrolled dock. */
@@ -1459,6 +1461,7 @@ html.lenis {
 .experience[data-style="solid"] .topnav {
   --ink: #f4f1ea;
   --ink-rgb: 244 241 234;
+  --dg-bright: 0.8;
   --chip: rgb(244 241 234 / 0.08);
   background: rgb(16 18 22 / 0.9);
   color: var(--ink);
@@ -1779,12 +1782,14 @@ html.lenis {
   .desktop[data-wall-ink="dark"] {
     --ink: #1b1f1d;
     --ink-rgb: 27 31 29;
+    --dg-bright: 1.25;
     --glass-fb: rgb(250 247 240 / 0.46);
     --chip-solid: rgb(250 247 240);
   }
   .desktop[data-wall-ink="light"] {
     --ink: #f6f2ea;
     --ink-rgb: 246 242 234;
+    --dg-bright: 0.8;
     --glass-fb: rgb(16 18 22 / 0.4);
     --chip-solid: rgb(28 30 34);
   }
@@ -1803,6 +1808,7 @@ html.lenis {
   .experience[data-style="solid"] .desktop[data-wall-ink] {
     --ink: #f6f2ea;
     --ink-rgb: 246 242 234;
+    --dg-bright: 0.8;
     --glass-fb: rgb(14 16 19 / 0.86);
   }
   .desktop[data-wall-ink="light"] .island-text {
@@ -3065,12 +3071,14 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
   .sec-wall[data-wall-ink="dark"] {
     --ink: #1b1f1d;
     --ink-rgb: 27 31 29;
+    --dg-bright: 1.25;
     --glass-fb: rgb(250 247 240 / 0.46);
     --chip-solid: rgb(250 247 240);
   }
   .sec-wall[data-wall-ink="light"] {
     --ink: #f6f2ea;
     --ink-rgb: 246 242 234;
+    --dg-bright: 0.8;
     --glass-fb: rgb(16 18 22 / 0.4);
     --chip-solid: rgb(28 30 34);
   }
@@ -3093,6 +3101,7 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
   .sec-desk[data-wall-ink="light"] [style*="--ink"] {
     --ink: #f6f2ea !important;
     --ink-rgb: 246 242 234 !important;
+    --dg-bright: 0.8 !important;
     --ink-2: rgb(246 242 234 / 0.8) !important;
     --ink-3: rgb(246 242 234 / 0.58) !important;
     --ink-4: rgb(246 242 234 / 0.18) !important;
@@ -4038,6 +4047,7 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
 html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"]) .kdock {
   --ink: #1b1f1d;
   --ink-rgb: 27 31 29;
+  --dg-bright: 1.25;
   --wt-tint: 250 247 240;
   --glass-fb: rgb(250 247 240 / 0.46);
   --chip-solid: rgb(250 247 240);
@@ -4047,6 +4057,7 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
 html[data-wall-dock][data-wall-tone="dark"] .experience:not([data-style="solid"]) .kdock {
   --ink: #f6f2ea;
   --ink-rgb: 246 242 234;
+  --dg-bright: 0.8;
   --wt-tint: 18 20 24;
   --glass-fb: rgb(16 18 22 / 0.4);
   --chip-solid: rgb(28 30 34);
@@ -4710,12 +4721,14 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .kdock .qs-
 html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"]) .hk-keys {
   --ink: #1b1f1d;
   --ink-rgb: 27 31 29;
+  --dg-bright: 1.25;
   --ink-4: rgb(27 31 29 / 0.2);
   --wt-tint: 250 247 240;
 }
 html[data-wall-dock][data-wall-tone="dark"] .experience:not([data-style="solid"]) .hk-keys {
   --ink: #f6f2ea;
   --ink-rgb: 246 242 234;
+  --dg-bright: 0.8;
   --ink-4: rgb(246 242 234 / 0.2);
   --wt-tint: 18 20 24;
 }
@@ -5540,8 +5553,10 @@ html[data-glass="css"] .desktop[data-wall-ink="light"] .hero-card.glass {
     --dg-blur: 18px;
     --dg-tint: rgb(from var(--ink) calc(255 - r) calc(255 - g) calc(255 - b) / calc(var(--dg-a) + r / 255 * 0.17));
     background: var(--dg-tint);
-    -webkit-backdrop-filter: blur(var(--dg-blur)) saturate(1.45);
-    backdrop-filter: blur(var(--dg-blur)) saturate(1.45);
+    /* Light glass lifts what is behind it, dark glass deepens it (--dg-bright, set with the ink):
+       so a dark patch of a light wallpaper (Desktop's hills) still reads under dark text. */
+    -webkit-backdrop-filter: blur(var(--dg-blur)) saturate(1.45) brightness(var(--dg-bright, 1));
+    backdrop-filter: blur(var(--dg-blur)) saturate(1.45) brightness(var(--dg-bright, 1));
     box-shadow:
       inset 0 1px 0 rgb(255 253 248 / 0.42),
       inset 1px 0 0 rgb(255 253 248 / 0.16),
@@ -5558,6 +5573,10 @@ html[data-glass="css"] .desktop[data-wall-ink="light"] .hero-card.glass {
       inset -1px 0 0 rgb(0 0 0 / 0.08),
       0 1px 2px rgb(0 0 0 / 0.08),
       0 22px 42px -18px rgb(0 0 0 / 0.46);
+  }
+  /* The dock's Control Center panel: over the dock's own tone tint (Round 9 fixes, dock). */
+  html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdock .qs-panel.dg-panel {
+    background: var(--dg-tint);
   }
   /* Frost: the frosted style, heavier on purpose. */
   .experience[data-style="frost"] :is(.desktop, .sec-desk, .sec-wall, #compare, .wwall) .kwidget,

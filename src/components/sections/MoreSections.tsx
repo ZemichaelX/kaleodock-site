@@ -24,7 +24,7 @@ const STYLE_LINES: Record<GlassStyle, string> = {
   solid: "An opaque dark finish, for the most contrast.",
 };
 
-const SOLID_INK = { "--ink": "#F6F2EA", "--ink-rgb": "246 242 234" } as CSSProperties;
+const SOLID_INK = { "--ink": "#F6F2EA", "--ink-rgb": "246 242 234", "--dg-bright": 0.8 } as CSSProperties;
 
 export function StylesSection() {
   const { scene: active, style, setStyle } = useScene();

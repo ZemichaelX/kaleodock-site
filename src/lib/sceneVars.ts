@@ -20,6 +20,8 @@ export function sceneVars(scene: Scene, ink: "dark" | "light"): Record<string, s
     "--accent-ink": scene.accentInk,
     "--ink": i.ink,
     "--ink-rgb": i.rgb,
+    // Round 12: desk glass lifts what is behind it under dark text, deepens it under light text.
+    "--dg-bright": ink === "light" ? 0.8 : 1.25,
     "--light-angle": scene.lightAngle,
     "--lx": scene.light[0],
     "--ly": scene.light[1],

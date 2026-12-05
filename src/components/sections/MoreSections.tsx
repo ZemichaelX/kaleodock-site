@@ -3,9 +3,11 @@
 import { SCENE_COUNT } from "@/lib/scenes";
 import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import type { ComponentType, CSSProperties } from "react";
-import { ArrowDownload20Regular, CheckmarkCircle16Filled, EyeOff20Regular, Games20Regular, Gauge20Regular, PersonProhibited20Regular, WindowShield20Regular } from "@fluentui/react-icons";
+import { CheckmarkCircle16Filled, EyeOff20Regular, Games20Regular, Gauge20Regular, PersonProhibited20Regular, WindowShield20Regular } from "@fluentui/react-icons";
 import { FanAppIcon } from "@/components/brand/Fan";
 import { TrialButton } from "@/components/BuyButton";
+import { DOWNLOAD_URL } from "@/lib/checkout";
+import { INSTALLER_SIZE, installerFileName } from "@/lib/site";
 import { Ring } from "@/components/hero/widgets";
 import { AppIcon, StartGlyph } from "@/components/icons";
 import { GLASS_STYLES, SCENES, wallpaperCss, type AppId, type GlassStyle } from "@/lib/scenes";
@@ -177,22 +179,27 @@ export function LightSection() {
 
 /* ---------- Set up in a minute ---------- */
 
-/** Step 1: a download in the browser's downloads list, filling and done, on a loop. */
+/** Step 1: the finished download, as the browser's downloads list shows it: the file, its size, Open. */
 function DownloadMock() {
+  const size = INSTALLER_SIZE;
   return (
-    <div className="setup-mock flex flex-col justify-center gap-2.5 p-4" aria-hidden>
-      <div className="setup-card flex items-center gap-3 rounded-[12px] px-3 py-2.5">
-        <span className="setup-file grid h-9 w-9 shrink-0 place-items-center rounded-[10px]">
-          <ArrowDownload20Regular className="h-5 w-5" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13.5px] font-semibold text-[var(--page-ink)]">Kaleo Dock Setup</span>
-          <span className="setup-bar mt-1.5 block h-1.5 overflow-hidden rounded-full">
-            <span className="setup-fill is-download block h-full rounded-full bg-[var(--accent)]" />
+    <div className="setup-mock flex items-center justify-center p-4" aria-hidden>
+      <div className="setup-card w-full max-w-[280px] rounded-[12px] p-3">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--page-ink-2)]">Downloads</p>
+        <div className="mt-2.5 flex items-center gap-3">
+          <span className="setup-file grid h-10 w-10 shrink-0 place-items-center rounded-[10px]">
+            <FanAppIcon size={22} />
           </span>
-        </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[13.5px] font-semibold text-[var(--page-ink)]">{installerFileName(DOWNLOAD_URL)}</span>
+            <span className="mt-0.5 flex items-center gap-1 text-[12px] text-[var(--page-ink-2)]">
+              <CheckmarkCircle16Filled className="h-3.5 w-3.5 text-[var(--accent)]" />
+              {size ? `${size}, done` : "Done"}
+            </span>
+          </span>
+          <span className="setup-open grid h-8 shrink-0 place-items-center rounded-[8px] px-3 text-[12.5px] font-semibold">Open</span>
+        </div>
       </div>
-      <p className="text-[12.5px] text-[var(--page-ink-2)]">Free trial: every feature for 7 days</p>
     </div>
   );
 }
@@ -229,7 +236,7 @@ function SceneMock() {
   const { scene, setScene } = useScene();
   return (
     <div className="setup-mock flex flex-col gap-2.5 p-3">
-      <div className="relative h-[92px] overflow-hidden rounded-[10px] transition-[background] duration-500" style={{ background: wallpaperCss(scene) }} aria-hidden>
+      <div className="relative min-h-0 flex-1 overflow-hidden rounded-[10px] transition-[background] duration-500" style={{ background: wallpaperCss(scene) }} aria-hidden>
         <span className="demo-glass is-clear absolute bottom-2 left-1/2 flex h-7 -translate-x-1/2 items-center gap-1 px-1.5" style={{ borderRadius: 9 }}>
           <StartGlyph size={14} />
           {scene.apps.slice(0, 4).map((a) => (
@@ -237,7 +244,7 @@ function SceneMock() {
           ))}
         </span>
       </div>
-      <div className="flex flex-wrap gap-1" role="group" aria-label="Scenes">
+      <div className="flex shrink-0 flex-wrap gap-1" role="group" aria-label="Scenes">
         {SCENES.map((s) => {
           const on = s.id === scene.id;
           return (
@@ -292,16 +299,16 @@ export function SetupSection() {
                   {title}
                 </h3>
                 <p className="mt-1 text-[14.5px] leading-[21px] text-[var(--page-ink-2)]">{line}</p>
-                {n === 1 && (
-                  <div className="mt-auto pt-4">
-                    <TrialButton className="btn-primary inline-flex h-11 w-fit items-center rounded-[12px] px-5 text-[14.5px] font-semibold">Download free trial</TrialButton>
-                  </div>
-                )}
               </div>
             </div>
           </li>
         ))}
       </ol>
+      {/* One action for the whole journey (round 11). */}
+      <div className="mt-8 flex flex-col items-center gap-2 text-center md:mt-10">
+        <TrialButton className="btn-primary inline-flex h-12 items-center rounded-[12px] px-6 text-[15px] font-semibold">Download free trial</TrialButton>
+        <p className="text-[13px] text-[var(--page-ink-2)]">Windows 10 and 11. Every feature for 7 days.</p>
+      </div>
     </section>
   );
 }

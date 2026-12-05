@@ -325,6 +325,24 @@ void main() {
       );
     }
 
+    // Round 11 (owner): the slab's body is frosted, not milky. Under the text the
+    // wallpaper is blurred (a 16-tap disc, golden-angle spiral), so its colours and
+    // shapes clearly show through while its edges soften; the rim keeps its sharp
+    // lens. Large panes only (the hero card), Clear and Prism only.
+    if (big > 0.01 && clearish && localDesk > 0.0) {
+      float br = 18.0 * sc;
+      vec3 acc = refr;
+      for (int k = 0; k < 16; k++) {
+        float fk = float(k);
+        float ang = fk * 2.39996;
+        float r = br * sqrt((fk + 0.5) / 16.0);
+        acc += wall(vp + disp + vec2(cos(ang), sin(ang)) * r);
+      }
+      vec3 frosted = acc / 17.0;
+      float inner = big * (1.0 - smoothstep(0.5, 0.88, t));
+      refr = mix(refr, frosted, inner);
+    }
+
     vec3 col = mix(refr, uTint, tintAmt);
     if (uStyle > 1.5 && uStyle < 2.5) col = mix(col * 1.03 + 0.012, vec3(0.95, 0.94, 0.92), 0.1);
 

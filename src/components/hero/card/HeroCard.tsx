@@ -50,10 +50,14 @@ export function HeroCard({
     // longer turns the glass muddy (the veil in CSS evens out what's left).
     // Under dark text the card skips the engine's wallpaper veil (that one is for
     // the Island's small text): with it, light wallpapers turned the card into a
-    // flat white slab. 0.36 keeps the card's text at 5:1 or more (see the PR).
+    // flat white slab.
     // The glass fades with the card as it leaves for the Island (scrolling past
     // the top), so no empty slab is left behind while the text fades.
-    return engine.register(el, "desktop", { tint: scene.ink === "dark" ? 0.36 : 0.42, shadow: 0.22, lightVeil: 0, fade: wrap.current });
+    // Round 11 (owner): a clear body, not a milky one. The tint is cut to 0.12 (light
+    // glass under dark text) and 0.22 (a darker glass under light text, on dark
+    // wallpapers); the wallpaper under the text is blurred instead (shader.ts), and
+    // the CSS veil only deepens a little toward the bottom (globals.css, round 11).
+    return engine.register(el, "desktop", { tint: scene.ink === "dark" ? 0.12 : 0.22, shadow: 0.22, lightVeil: 0, fade: wrap.current });
   }, [live, scene.ink]);
 
   useLayoutEffect(() => {

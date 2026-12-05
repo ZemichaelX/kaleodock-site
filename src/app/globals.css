@@ -5274,7 +5274,7 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
   .setup-bar {
     background: color-mix(in srgb, var(--page-ink) 10%, transparent);
   }
-  /* The bars fill by transform, on a loop: the download in 2.4s, the install in 3.6s. */
+  /* The installer bar fills by transform, on a loop (about 3s, then "Ready"). */
   .setup-fill {
     transform-origin: left;
     transform: scaleX(0);

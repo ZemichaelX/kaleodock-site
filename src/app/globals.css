@@ -3107,6 +3107,8 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
     --ink-4: rgb(246 242 234 / 0.18) !important;
     --chip: rgb(246 242 234 / 0.08) !important;
     --chip-solid: rgb(28 30 34) !important;
+    --wq-pill: rgb(255 253 248 / 0.2) !important;
+    --wq-pill-edge: rgb(255 253 248 / 0.1) !important;
     --glass-fb: rgb(16 18 22 / 0.56) !important;
   }
   .experience:not([data-style="solid"]) .sec-desk[data-wall-ink="light"] .kwidget {
@@ -5553,6 +5555,12 @@ html[data-glass="css"] .desktop[data-wall-ink="light"] .hero-card.glass {
     --dg-blur: 18px;
     /* Secondary text a little stronger than on the old opaque fill: the glass now shows the wallpaper. */
     --ink-2: rgb(var(--ink-rgb) / 0.9);
+    /* The selected segment: solid off-white under dark text; under light text a faint
+       12% pill with a brighter edge, so it doesn't lift the glass under its own label.
+       (--dg-bright marks the ink: 0.8 light, 1.35 dark; --dg-on is 1 under light text.) */
+    --dg-on: calc((1.35 - var(--dg-bright, 1.35)) / 0.55);
+    --wq-pill: rgb(253 251 246 / calc(1 - var(--dg-on) * 0.88));
+    --wq-pill-edge: rgb(calc(255 * var(--dg-on)) calc(253 * var(--dg-on)) calc(248 * var(--dg-on)) / calc(0.06 + var(--dg-on) * 0.12));
     --dg-tint: rgb(from var(--ink) calc(255 - r) calc(255 - g) calc(255 - b) / calc(var(--dg-a) + r / 255 * 0.21));
     /* A little deeper toward the bottom, where wallpapers darken toward the horizon and small labels sit. */
     --dg-tint-low: rgb(from var(--ink) calc(255 - r) calc(255 - g) calc(255 - b) / calc(var(--dg-a) + 0.08 + r / 255 * 0.21));

@@ -45,6 +45,11 @@ export function deskVars(id: SceneId): CSSProperties {
     "--ink-3": `rgb(${rgb} / 0.5)`,
     "--ink-4": `rgb(${rgb} / 0.18)`,
     "--chip": `rgb(${rgb} / 0.08)`,
+    // The selected segment and solid chips follow the desk's ink, not the page's Scene
+    // (a light desk ink on the page's off-white pill made "Speakers" unreadable).
+    "--chip-solid": light ? "rgb(28 30 34)" : "rgb(250 247 240)",
+    "--wq-pill": light ? "rgb(255 253 248 / 0.2)" : "rgb(253 251 246)",
+    "--wq-pill-edge": light ? "rgb(255 253 248 / 0.1)" : "rgb(0 0 0 / 0.06)",
     "--accent": s.accent,
     "--accent-ink": s.accentInk,
     "--glass-fb": light ? "rgb(16 18 22 / 0.56)" : "rgb(250 247 240 / 0.66)",

@@ -190,8 +190,18 @@ export function onLenisScroll(fn: () => void) {
   };
 }
 
+/**
+ * Lenis can miss a native scroll (a scrollbar drag, a scrollIntoView, a key) that
+ * lands right after one of its own: it then animates from where it last was, which
+ * reads as a jump. Before we scroll, an idle Lenis catches up with the real position.
+ */
+function syncLenis(l: Lenis) {
+  if (!l.isScrolling && Math.abs(l.animatedScroll - l.actualScroll) > 1) l.scrollTo(l.actualScroll, { immediate: true, force: true });
+}
+
 export function scrollToY(y: number, opts: { immediate?: boolean } = {}) {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (lenis) syncLenis(lenis);
   if (lenis) lenis.scrollTo(y, { immediate: opts.immediate || reduced, force: true });
   // "instant", not "auto": auto follows the page's CSS scroll-behavior, which is smooth while Lenis is off.
   else window.scrollTo({ top: y, behavior: opts.immediate || reduced ? "instant" : "smooth" });
@@ -224,6 +234,7 @@ export function scrollToSettled(el: Element, offset = -84) {
 export function scrollToEl(el: Element | null, offset = -84) {
   if (!el) return;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (lenis) syncLenis(lenis);
   if (lenis) lenis.scrollTo(el as HTMLElement, { offset, immediate: reduced });
   else el.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "start" });
 }

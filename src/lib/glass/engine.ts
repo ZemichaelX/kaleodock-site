@@ -315,7 +315,11 @@ class Engine {
   /** The Scene on screen: fade to its pick once that's uploaded, or back to its own wallpaper. */
   private showPick() {
     const pick = this.picks[this.sceneB];
-    const want = pick && this.uploaded(pick) ? pick : this.sceneB;
+    // A new pick still loading: keep what's on screen (its upload calls this
+    // again). Round 10: falling back to the Scene's own wallpaper here flashed
+    // the default between rapid picks.
+    if (pick && !this.uploaded(pick)) return;
+    const want = pick ?? this.sceneB;
     if (want !== this.wallB) this.crossfadeTo(want);
   }
 

@@ -303,6 +303,7 @@ export function BeforeAfter() {
         <div
           ref={box}
           data-has-dock
+          data-btt-avoid
           className={`relative cursor-ew-resize touch-pan-y select-none overflow-hidden rounded-[16px] shadow-[0_24px_60px_-30px_rgb(0_0_0/0.5)] ${DESK_FRAME}`}
           style={{ height: desk.h * scale }}
           onPointerDown={onDown}

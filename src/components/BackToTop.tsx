@@ -16,7 +16,7 @@ import { scrollToY } from "@/lib/smoothScroll";
  * - Near the end of the page it rides up with the footer, so it never covers
  *   the footer's links (only while the footer is on screen: one rect read per frame).
  * - It never sits over another control: while shown, each scroll frame probes
- *   a 3 x 3 grid of points under it (elementsFromPoint); over a link, button, tab or
+ *   its centre and rim (elementsFromPoint); over a link, button, tab or
  *   input it fades out of the way (the edge-to-edge widget wall, a phone's
  *   full-width buttons) and comes back when the way is clear.
  * - Smooth scroll (instant with reduced motion, see scrollToY); a real button,
@@ -46,7 +46,8 @@ export function BackToTop() {
     const footer = document.querySelector("footer");
     let raf = 0;
     let footerOn = false;
-    const INTERACTIVE = "a, button, input, select, textarea, [role=button], [role=tab], [role=radio], [role=slider]";
+    // Controls, and drag surfaces that ask for room ([data-btt-avoid]: the before-and-after frame).
+    const INTERACTIVE = "a, button, input, select, textarea, [role=button], [role=tab], [role=radio], [role=slider], [data-btt-avoid]";
     const update = () => {
       raf = 0;
       const b = btn.current;
@@ -60,9 +61,11 @@ export function BackToTop() {
       // Where the button will be (its resting box, lifted), probed at its centre and four inner points.
       const r = b.getBoundingClientRect();
       const y0 = restBottom - up - r.height;
-      // A 3 x 3 grid out to its edges: a control reaching only under its rim counts too.
-      const F = [0.06, 0.5, 0.94];
-      const pts = F.flatMap((fx) => F.map((fy) => [r.left + r.width * fx, y0 + r.height * fy] as const));
+      // Its centre and eight points just inside its round edge: a control reaching only under the rim counts too.
+      const cx = r.left + r.width / 2;
+      const cy = y0 + r.height / 2;
+      const rad = (r.width / 2) * 0.94;
+      const pts = [[cx, cy] as const, ...Array.from({ length: 8 }, (_, k) => [cx + Math.cos((k * Math.PI) / 4) * rad, cy + Math.sin((k * Math.PI) / 4) * rad] as const)];
       const hit = pts.some(([x, y]) =>
         document.elementsFromPoint(x, y).some((el) => el !== b && !b.contains(el) && el.closest(INTERACTIVE) && !el.closest("[data-back-to-top]")),
       );

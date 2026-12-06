@@ -6,23 +6,22 @@ import {
   BatteryCharge20Regular,
   CalendarClock16Filled,
   CalendarClock20Regular,
-  Games16Filled,
-  Games20Regular,
   MusicNote220Regular,
+  Open20Regular,
   Timer20Regular,
 } from "@fluentui/react-icons";
 import { AnimatePresence, motion, useInView } from "framer-motion";
 import { useId, useRef, useState, type ComponentType, type KeyboardEvent, type ReactNode } from "react";
 import { IslandArt, Lead, PILL_PAD_L, PILL_PAD_R } from "@/components/hero/Island";
+import { AppIcon } from "@/components/icons";
 import { ProgressBar, Ring, Waveform, useMusic, usePomodoro } from "@/components/hero/widgets";
 import { useUserControl } from "@/lib/autoTour";
-import { fps } from "@/lib/live";
 import { wallpaperCss } from "@/lib/scenes";
 import { sectionInk, sectionScene } from "@/lib/sectionWalls";
 import { useScene, useTick } from "@/lib/state";
 import { wallLift } from "@/lib/wallLuma";
 
-type StateId = "music" | "timer" | "download" | "meeting" | "charging" | "game";
+type StateId = "music" | "timer" | "download" | "meeting" | "charging" | "launched";
 
 /**
  * The moments the Island shows. `pill` is the width of its real 40px pill, so a
@@ -42,7 +41,8 @@ const STATES: { id: StateId; label: string; line: string; pill: number; pad: [nu
   { id: "meeting", label: "Next meeting", line: "A heads-up five minutes before, with Join.", pill: 184, pad: [PILL_PAD_L, PILL_PAD_L], icon: CalendarClock20Regular },
   // The battery is 14px tall: 13px in on every side.
   { id: "charging", label: "Charging", line: "Battery level the moment you plug in.", pill: 92, pad: [13, PILL_PAD_R], icon: BatteryCharge20Regular },
-  { id: "game", label: "Game", line: "Frame rate and GPU temperature while you play.", pill: 172, pad: [PILL_PAD_L, PILL_PAD_R], icon: Games20Regular },
+  // Round 13 (v1 truth): the app launched toast, in place of Game's frame rate (now a dock widget).
+  { id: "launched", label: "App launched", line: "A quick note when an app opens, then it gets out of the way.", pill: 168, pad: [PILL_PAD_L, PILL_PAD_R], icon: Open20Regular },
 ];
 
 /** Seconds each moment stays before the next, while the section plays on its own. */
@@ -52,10 +52,6 @@ const SNAP = { duration: 0 };
 
 const STRONG = "font-semibold text-[var(--ink)] tabular-nums";
 const SOFT = "text-[var(--ink-2)] tabular-nums";
-
-function Sep() {
-  return <span className="h-3.5 w-px shrink-0 bg-[var(--ink-4)]" aria-hidden />;
-}
 
 function Battery({ level, big = false }: { level: number; big?: boolean }) {
   return (
@@ -82,7 +78,6 @@ function JoinChip() {
 /* ---------- The pill: one row, 40px tall ---------- */
 
 function Pill({ id }: { id: StateId }) {
-  const tick = useTick();
   const m = useMusic();
   const p = usePomodoro();
   const d = useDownload();
@@ -135,21 +130,16 @@ function Pill({ id }: { id: StateId }) {
           <span className={`${STRONG} ml-auto`}>82%</span>
         </>
       );
-    case "game": {
-      const f = fps(tick);
+    case "launched":
       return (
         <>
           <Lead>
-            <Games16Filled style={{ width: 16, height: 16, color: "var(--accent)" }} />
+            <AppIcon app="discord" size={22} />
           </Lead>
-          <span className={STRONG}>
-            {f.fps} <span className="font-medium text-[var(--ink-2)]">FPS</span>
-          </span>
-          <Sep />
-          <span className={`${SOFT} ml-auto`}>GPU {f.gpu}°</span>
+          <span className={`${STRONG} min-w-0 truncate`}>Discord</span>
+          <span className={`${SOFT} ml-auto`}>Launched</span>
         </>
       );
-    }
   }
 }
 

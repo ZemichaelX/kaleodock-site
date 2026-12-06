@@ -25,7 +25,12 @@ export type WidgetId =
   | "weather"
   | "system"
   | "nowplaying"
-  | "clock";
+  | "clock"
+  // Round 13: Game's and Stream's dock widgets (the Island at launch doesn't show these).
+  | "fps"
+  | "gputemp"
+  | "livetimer"
+  | "viewers";
 export type WindowId =
   | "notes"
   | "library"
@@ -169,7 +174,7 @@ export const SCENES: Scene[] = [
     id: "game",
     name: "Game",
     key: 2,
-    line: "FPS and GPU temp in the Island. The dock steps aside in fullscreen.",
+    line: "FPS and GPU temp in the dock. It steps aside in fullscreen.",
     accent: "#FF5A36",
     accentInk: "#1A0B08",
     ink: "light",
@@ -200,7 +205,7 @@ export const SCENES: Scene[] = [
     ],
     apps: ["steam", "epic", "xbox", "discord", "spotify"],
     open: ["steam", "discord"],
-    widgets: ["system", "nowplaying"],
+    widgets: ["fps", "gputemp", "nowplaying"],
     windows: [
       {
         id: "library",
@@ -229,7 +234,7 @@ export const SCENES: Scene[] = [
     id: "stream",
     name: "Stream",
     key: 3,
-    line: "Live timer and viewers in the Island. Alerts stay off your screen.",
+    line: "Live timer and viewers in the dock. Alerts stay off your screen.",
     accent: "#C6F24E",
     accentInk: "#0F1A0B",
     ink: "light",
@@ -260,7 +265,7 @@ export const SCENES: Scene[] = [
     ],
     apps: ["obs", "twitch", "youtube", "discord", "chrome"],
     open: ["obs", "twitch"],
-    widgets: ["system", "clock"],
+    widgets: ["livetimer", "viewers", "clock"],
     windows: [
       {
         id: "studio",

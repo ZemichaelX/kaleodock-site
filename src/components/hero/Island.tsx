@@ -1,13 +1,12 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Branch16Regular, Games16Filled, WeatherMoon24Filled } from "@fluentui/react-icons";
+import { AlertOff16Filled, Branch16Regular, WeatherMoon24Filled } from "@fluentui/react-icons";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useGlass } from "@/components/glass";
 import { engine } from "@/lib/glass/engine";
-import { fmtHms, fps, stream } from "@/lib/live";
 import { type SceneId } from "@/lib/scenes";
-import { useScene, useTick } from "@/lib/state";
+import { useScene } from "@/lib/state";
 import { useCpu, useExport } from "./apps2";
 import { AlbumArt, Ring, Waveform, useMusic, usePomodoro } from "./widgets";
 
@@ -128,7 +127,6 @@ function IslandCreate({ compact }: { compact: boolean }) {
 
 /** The scene's live moment, as the Island shows it. */
 export function IslandLive({ scene, compact = false }: { scene: SceneId; compact?: boolean }) {
-  const tick = useTick();
   switch (scene) {
     case "desktop":
       // The default desk is alive: a song playing, with its waveform and progress.
@@ -137,46 +135,26 @@ export function IslandLive({ scene, compact = false }: { scene: SceneId; compact
       return <IslandFocus compact={compact} />;
     case "chill":
       return <IslandMusic compact={compact} />;
-    case "game": {
-      const f = fps(tick);
+    // Round 13 (v1 truth): the Island at launch shows now playing, the timer, charging and
+    // the "app launched" toast. Game's FPS and GPU temperature, and Stream's live timer and
+    // viewers, are dock widgets (scenes.ts); here Game plays music and Stream holds alerts.
+    case "game":
+      return <IslandMusic compact={compact} />;
+    case "stream":
       return (
         <span className={ROW}>
           <Lead>
-            <Games16Filled style={{ width: 16, height: 16, color: "var(--accent)" }} />
+            <AlertOff16Filled style={{ width: 16, height: 16, color: "var(--accent)" }} />
           </Lead>
-          <span className={STRONG}>
-            {f.fps} <span className="text-[var(--ink-2)] font-medium">FPS</span>
-          </span>
-          <Sep />
-          <span className={SOFT_FIT}>1% low {f.low}</span>
+          <span className={STRONG}>Do Not Disturb on</span>
           {!compact && (
             <>
               <Sep />
-              <span className={SOFT_FIT}>GPU {f.gpu}°</span>
+              <span className={SOFT_FIT}>alerts held</span>
             </>
           )}
         </span>
       );
-    }
-    case "stream": {
-      const s = stream(tick);
-      return (
-        <span className={ROW}>
-          {/* As tall as the lead slot, so it too sits 9px in on every side. */}
-          <span className="flex h-[22px] shrink-0 items-center gap-1.5 rounded-[8px] bg-[#CC3138] px-2 text-[11px] font-bold tracking-[0.06em] text-[#FFF5F3]" data-lead>
-            <span className="live-dot h-1.5 w-1.5 rounded-full bg-[#FFF5F3]" />
-            LIVE
-          </span>
-          <span className={STRONG}>{fmtHms(s.live)}</span>
-          {!compact && (
-            <>
-              <Sep />
-              <span className={SOFT_FIT}>{s.viewers.toLocaleString("en-US")} watching</span>
-            </>
-          )}
-        </span>
-      );
-    }
     case "code":
       return <IslandCode compact={compact} />;
     case "create":

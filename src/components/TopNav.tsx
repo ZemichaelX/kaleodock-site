@@ -58,6 +58,7 @@ export function TopNav({ home = false }: { home?: boolean }) {
 
   return (
     <motion.header
+      data-capture-hide
       ref={box}
       className="pointer-events-none fixed inset-x-0 top-0 z-[55] px-[calc(var(--site-pad)-12px)] pt-3"
       initial={false}

@@ -5734,3 +5734,20 @@ html[data-wall-dock][data-wall-tone] .experience .sec-desk .hk-keys {
     overflow: hidden;
   }
 }
+
+/* ---------- Round 13: capture mode (?capture=1, src/lib/capture.ts) ----------
+   For recording the desk: no nav, no headline card, nothing marked
+   data-capture-hide (the back-to-top button; any banner or hint added later),
+   and only the hero: the desk fills the viewport and the page doesn't scroll.
+   Everything on the desk stays live. */
+html[data-capture] [data-capture-hide],
+html[data-capture] .hero-card-wrap,
+html[data-capture] main > :not(#top),
+html[data-capture] .site-footer,
+html[data-capture] .kd-sbar {
+  display: none !important;
+}
+html[data-capture],
+html[data-capture] body {
+  overflow: hidden;
+}

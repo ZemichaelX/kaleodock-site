@@ -112,6 +112,7 @@ export function BackToTop() {
 
   return (
     <button
+      data-capture-hide
       ref={btn}
       type="button"
       data-back-to-top

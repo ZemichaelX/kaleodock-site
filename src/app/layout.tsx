@@ -1,3 +1,4 @@
+import { CAPTURE_SCRIPT } from "@/lib/capture";
 import { PRICE_LINE } from "@/lib/pricing";
 import type { Metadata, Viewport } from "next";
 import { Funnel_Display, Funnel_Sans } from "next/font/google";
@@ -49,8 +50,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable} antialiased`} data-glass="css">
+    // data-capture (and data-glass) are set on <html> by script: React leaves them be.
+    <html lang="en" className={`${display.variable} ${sans.variable} antialiased`} data-glass="css" suppressHydrationWarning>
       <body>
+        {/* Capture mode (?capture=1): set before anything paints, so the nav and card never flash. */}
+        <script dangerouslySetInnerHTML={{ __html: CAPTURE_SCRIPT }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION) }} />
         {children}
         {/* The page's thin overlay scrollbar (mouse and trackpad screens). */}

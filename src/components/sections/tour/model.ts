@@ -23,7 +23,7 @@ export type TourState = {
   /** Tick when the focus timer started. */
   timerFrom: number | null;
   moment: Moment;
-  /** What the Island showed before a reminder came in. */
+  /** What the Island showed before Timer done came in. */
   before: Moment;
   /** The Island names the Scene for a moment after a switch. */
   hello: boolean;
@@ -158,7 +158,7 @@ export const CHAPTERS: Chapter[] = [
     id: "island",
     title: "The Island",
     short: "Island",
-    caption: "The Island follows what's going on: the song you started, your focus timer, a reminder that needs you.",
+    caption: "The Island follows what's going on: the song you started, your focus timer, and Timer done when it ends.",
     start: BASE,
     still: { ...BASE, music: true, moment: "music" },
   },

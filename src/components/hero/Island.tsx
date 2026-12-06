@@ -1,13 +1,12 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertOff16Filled, Branch16Regular, WeatherMoon24Filled } from "@fluentui/react-icons";
+import { AlertOff16Filled, WeatherMoon24Filled } from "@fluentui/react-icons";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useGlass } from "@/components/glass";
 import { engine } from "@/lib/glass/engine";
 import { type SceneId } from "@/lib/scenes";
 import { useScene } from "@/lib/state";
-import { useCpu, useExport } from "./apps2";
 import { AlbumArt, Ring, Waveform, useMusic, usePomodoro } from "./widgets";
 
 const spring = { type: "spring" as const, stiffness: 320, damping: 32, mass: 0.9 };
@@ -17,7 +16,6 @@ function Sep() {
 }
 
 const STRONG = "shrink-0 font-semibold text-[var(--ink)] tabular-nums";
-const SOFT = "shrink-0 text-[var(--ink-2)] tabular-nums";
 /** Text that gives way first when the pill is short of room: an ellipsis, never a clip. */
 const FIT = "min-w-0 truncate";
 const SOFT_FIT = "min-w-0 truncate text-[var(--ink-2)] tabular-nums";
@@ -49,7 +47,7 @@ export function Lead({ children }: { children: ReactNode }) {
   );
 }
 
-function IslandFocus({ compact }: { compact: boolean }) {
+function IslandFocus({ compact, held = true }: { compact: boolean; held?: boolean }) {
   const p = usePomodoro();
   return (
     <span className={ROW}>
@@ -59,7 +57,7 @@ function IslandFocus({ compact }: { compact: boolean }) {
       <span className={STRONG}>
         {p.running ? "Focus" : "Paused"} {p.label}
       </span>
-      {!compact && (
+      {held && !compact && (
         <>
           <Sep />
           <span className={SOFT_FIT}>Notifications held</span>
@@ -92,39 +90,6 @@ function IslandMusic({ compact }: { compact: boolean }) {
   );
 }
 
-/** Code: the branch you're on, and CPU. */
-function IslandCode({ compact }: { compact: boolean }) {
-  const cpu = useCpu();
-  return (
-    <span className={ROW}>
-      <Lead>
-        <Branch16Regular className="shrink-0" style={{ width: 16, height: 16, color: "var(--accent)" }} />
-      </Lead>
-      <span className={`font-semibold text-[var(--ink)] ${FIT}`}>feat/island-moments</span>
-      {!compact && <span className={SOFT}>↑2</span>}
-      <Sep />
-      {/* Two digits' room, so the row keeps its width as the number moves. */}
-      <span className={SOFT}>
-        CPU <span className="inline-block min-w-[2ch] text-right">{cpu}</span>%
-      </span>
-    </span>
-  );
-}
-
-/** Create: an export in progress. */
-function IslandCreate({ compact }: { compact: boolean }) {
-  const p = useExport();
-  return (
-    <span className={ROW}>
-      <Lead>
-        <Ring progress={p} size={20} stroke={2.6} />
-      </Lead>
-      <span className={`font-semibold text-[var(--ink)] tabular-nums ${FIT}`}>{p >= 1 ? "Exported 24 assets" : `Exporting 24 assets`}</span>
-      {!compact && p < 1 && <span className={`${SOFT} inline-block min-w-[3.5ch] text-right`}>{Math.round(p * 100)}%</span>}
-    </span>
-  );
-}
-
 /** The scene's live moment, as the Island shows it. */
 export function IslandLive({ scene, compact = false }: { scene: SceneId; compact?: boolean }) {
   switch (scene) {
@@ -135,8 +100,8 @@ export function IslandLive({ scene, compact = false }: { scene: SceneId; compact
       return <IslandFocus compact={compact} />;
     case "chill":
       return <IslandMusic compact={compact} />;
-    // Round 13 (v1 truth): the Island at launch shows now playing, the timer, charging and
-    // the "app launched" toast. Game's FPS and GPU temperature, and Stream's live timer and
+    // Round 13 (v1 truth): the Island at launch shows now playing, the timer, charging,
+    // the "app launched" toast and Do Not Disturb. Game's FPS and GPU temperature, and Stream's live timer and
     // viewers, are dock widgets (scenes.ts); here Game plays music and Stream holds alerts.
     case "game":
       return <IslandMusic compact={compact} />;
@@ -155,10 +120,11 @@ export function IslandLive({ scene, compact = false }: { scene: SceneId; compact
           )}
         </span>
       );
+    // v1: Code plays music, Create runs the focus timer (round 13, owner).
     case "code":
-      return <IslandCode compact={compact} />;
+      return <IslandMusic compact={compact} />;
     case "create":
-      return <IslandCreate compact={compact} />;
+      return <IslandFocus compact={compact} held={false} />;
     case "night":
       return (
         <span className={`${ROW} !gap-2`}>

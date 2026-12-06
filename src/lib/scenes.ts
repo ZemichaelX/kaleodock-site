@@ -394,7 +394,7 @@ export const SCENES: Scene[] = [
     id: "code",
     name: "Code",
     key: 6,
-    line: "Editor and terminal side by side, your branch and CPU in the Island.",
+    line: "Editor and terminal side by side, your music in the Island.",
     accent: "#8B7CF6",
     accentInk: "#0E0B1F",
     ink: "light",

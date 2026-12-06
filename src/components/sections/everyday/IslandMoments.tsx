@@ -1,27 +1,27 @@
 "use client";
 
 import {
-  ArrowDownload16Filled,
-  ArrowDownload20Regular,
-  BatteryCharge20Regular,
-  CalendarClock16Filled,
-  CalendarClock20Regular,
+  AlertOff16Filled,
+  AlertOff20Regular,
+  CheckmarkCircle20Regular,
   MusicNote220Regular,
   Open20Regular,
+  PlugConnected16Filled,
+  PlugConnected20Regular,
   Timer20Regular,
 } from "@fluentui/react-icons";
 import { AnimatePresence, motion, useInView } from "framer-motion";
 import { useId, useRef, useState, type ComponentType, type KeyboardEvent, type ReactNode } from "react";
 import { IslandArt, Lead, PILL_PAD_L, PILL_PAD_R } from "@/components/hero/Island";
 import { AppIcon } from "@/components/icons";
-import { ProgressBar, Ring, Waveform, useMusic, usePomodoro } from "@/components/hero/widgets";
+import { Ring, Waveform, useMusic, usePomodoro } from "@/components/hero/widgets";
 import { useUserControl } from "@/lib/autoTour";
 import { wallpaperCss } from "@/lib/scenes";
 import { sectionInk, sectionScene } from "@/lib/sectionWalls";
-import { useScene, useTick } from "@/lib/state";
+import { useScene } from "@/lib/state";
 import { wallLift } from "@/lib/wallLuma";
 
-type StateId = "music" | "timer" | "download" | "meeting" | "charging" | "launched";
+type StateId = "music" | "timer" | "charging" | "done" | "dnd" | "launched";
 
 /**
  * The moments the Island shows. `pill` is the width of its real 40px pill, so a
@@ -37,10 +37,12 @@ type StateId = "music" | "timer" | "download" | "meeting" | "charging" | "launch
 const STATES: { id: StateId; label: string; line: string; pill: number; pad: [number, number]; icon: ComponentType<{ className?: string }> }[] = [
   { id: "music", label: "Now playing", line: "The song and a waveform. Click it to pause.", pill: 188, pad: [PILL_PAD_L, 13], icon: MusicNote220Regular },
   { id: "timer", label: "Focus timer", line: "A countdown you can see, with notifications held.", pill: 132, pad: [PILL_PAD_L, PILL_PAD_R], icon: Timer20Regular },
-  { id: "download", label: "Download", line: "Downloads and game updates, launcher closed.", pill: 146, pad: [PILL_PAD_L, PILL_PAD_R], icon: ArrowDownload20Regular },
-  { id: "meeting", label: "Next meeting", line: "A heads-up five minutes before, with Join.", pill: 184, pad: [PILL_PAD_L, PILL_PAD_L], icon: CalendarClock20Regular },
-  // The battery is 14px tall: 13px in on every side.
-  { id: "charging", label: "Charging", line: "Battery level the moment you plug in.", pill: 92, pad: [13, PILL_PAD_R], icon: BatteryCharge20Regular },
+  // Round 13 (owner, v1): the Island at launch shows now playing, the timer, charging, the app
+  // launched toast and Do Not Disturb. Download became Charging, Next meeting became Timer done,
+  // and the old battery Charging became Do Not Disturb, so no moment shows twice.
+  { id: "charging", label: "Charging", line: "Battery level the moment you plug in.", pill: 150, pad: [PILL_PAD_L, PILL_PAD_R], icon: PlugConnected20Regular },
+  { id: "done", label: "Timer done", line: "A quiet nudge when your focus timer ends.", pill: 176, pad: [PILL_PAD_L, PILL_PAD_R], icon: CheckmarkCircle20Regular },
+  { id: "dnd", label: "Do Not Disturb", line: "Alerts wait while you work. They're there when you're done.", pill: 246, pad: [PILL_PAD_L, PILL_PAD_R], icon: AlertOff20Regular },
   // Round 13 (v1 truth): the app launched toast, in place of Game's frame rate (now a dock widget).
   { id: "launched", label: "App launched", line: "A quick note when an app opens, then it gets out of the way.", pill: 168, pad: [PILL_PAD_L, PILL_PAD_R], icon: Open20Regular },
 ];
@@ -53,34 +55,11 @@ const SNAP = { duration: 0 };
 const STRONG = "font-semibold text-[var(--ink)] tabular-nums";
 const SOFT = "text-[var(--ink-2)] tabular-nums";
 
-function Battery({ level, big = false }: { level: number; big?: boolean }) {
-  return (
-    <span className="flex shrink-0 items-center gap-[2px]" data-lead aria-hidden>
-      <span className={`relative rounded-[4px] border-[1.5px] border-[var(--ink-2)] p-[1.5px] ${big ? "h-[16px] w-[30px]" : "h-[14px] w-[26px]"}`}>
-        <span className="battery-fill block h-full rounded-[2px] bg-[#3FD574]" style={{ width: `${level}%` }} />
-      </span>
-      <span className="h-[5px] w-[2px] rounded-[1px] bg-[var(--ink-2)]" />
-    </span>
-  );
-}
-
-/** One shared download: the pill, the card and the big preview all show the same number. */
-function useDownload() {
-  const tick = useTick();
-  const pct = (tick * 3 + 64) % 101;
-  return { pct, got: ((pct / 100) * 3.4).toFixed(1) };
-}
-
-function JoinChip() {
-  return <span className="grid h-[22px] shrink-0 place-items-center rounded-[8px] bg-[var(--accent)] px-2.5 text-[11.5px] font-semibold text-[var(--accent-ink)]">Join</span>;
-}
-
 /* ---------- The pill: one row, 40px tall ---------- */
 
 function Pill({ id }: { id: StateId }) {
   const m = useMusic();
   const p = usePomodoro();
-  const d = useDownload();
   switch (id) {
     case "music":
       return (
@@ -102,32 +81,34 @@ function Pill({ id }: { id: StateId }) {
           <span className={`${SOFT} ml-auto`}>{p.running ? "Focus" : "Paused"}</span>
         </>
       );
-    case "download":
-      return (
-        <>
-          <Lead>
-            <ArrowDownload16Filled style={{ width: 16, height: 16, color: "var(--accent)" }} />
-          </Lead>
-          <ProgressBar value={d.pct / 100} height={3} className="w-[52px] shrink-0" />
-          {/* Three digits' room, so the bar never moves. */}
-          <span className={`${STRONG} ml-auto min-w-[4ch] text-right`}>{d.pct}%</span>
-        </>
-      );
-    case "meeting":
-      return (
-        <>
-          <Lead>
-            <CalendarClock16Filled style={{ width: 16, height: 16, color: "var(--accent)" }} />
-          </Lead>
-          <span className={`${STRONG} min-w-0 flex-1 truncate`}>Design review</span>
-          <JoinChip />
-        </>
-      );
     case "charging":
       return (
         <>
-          <Battery level={82} />
-          <span className={`${STRONG} ml-auto`}>82%</span>
+          <Lead>
+            <PlugConnected16Filled style={{ width: 16, height: 16, color: "#3FD574" }} />
+          </Lead>
+          <span className={STRONG}>Charging</span>
+          <span className={`${SOFT} ml-auto`}>82%</span>
+        </>
+      );
+    case "done":
+      return (
+        <>
+          <Lead>
+            <Ring progress={1} size={20} stroke={2.6} />
+          </Lead>
+          <span className={STRONG}>Timer done</span>
+          <span className={`${SOFT} ml-auto`}>25 min</span>
+        </>
+      );
+    case "dnd":
+      return (
+        <>
+          <Lead>
+            <AlertOff16Filled style={{ width: 16, height: 16, color: "var(--accent)" }} />
+          </Lead>
+          <span className={STRONG}>Do Not Disturb on</span>
+          <span className={`${SOFT} ml-auto`}>alerts held</span>
         </>
       );
     case "launched":

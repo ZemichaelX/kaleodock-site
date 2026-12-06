@@ -23,3 +23,12 @@ Scroll (full page by wheel, 1536x864, WebGL off)
 
 Result: round 13 adds no long task to scroll or Scene switching. Zero long tasks is not
 shown here: this container's software GPU stalls both builds, and the pre-existing idle steps remain.
+
+Follow-up (Island v1 everywhere, build ede31d2), the same passes again:
+  switch-loaf-followup.txt   long tasks per run: main 32, 0, 1   round-13 21, 23, 29 (all compositor stalls:
+                             round-13's longest script 36 to 648ms, forced layout 16 to 634ms, same as main's)
+  switch-nogl-followup.txt   long tasks per run: main 1, 0, 3 (max 81ms)   round-13 2, 0, 5 (max 64ms)
+  scroll-loaf-followup.txt   long tasks per run: main 2, 1, 1   round-13 71, 70, 70
+  To check that last row, 0ce0f9b (before the follow-up) was built again and run against ede31d2,
+  interleaved: 0ce0f9b 1 then 72, ede31d2 2 then 67. Both builds flip between the calm and the stalled
+  mode run to run; main did the same in the first pass (63 to 67 in some runs). The follow-up adds none.

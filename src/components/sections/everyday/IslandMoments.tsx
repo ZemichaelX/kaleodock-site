@@ -53,8 +53,9 @@ const SPRING = { type: "spring" as const, stiffness: 320, damping: 32, mass: 0.9
 const SNAP = { duration: 0 };
 
 const STRONG = "font-semibold text-[var(--ink)] tabular-nums";
-// Secondary text a step stronger than the page's ink-2: the pill sits on the section's own (sometimes dark, busy) wallpaper, and must hold AA there.
-const SOFT = "font-medium text-[rgb(var(--ink-rgb)/0.9)] tabular-nums";
+// Secondary text in full ink, a lighter weight than the primary: the pill sits on the section's
+// own (sometimes dark, busy) wallpaper and holds AA there (90% ink measured 4.0 on Game and Stream).
+const SOFT = "font-medium text-[var(--ink)] tabular-nums";
 
 /* ---------- The pill: one row, 40px tall ---------- */
 

@@ -1,0 +1,1842 @@
+[
+ {
+  "name": "1440 Alt+0: Scene is desktop",
+  "ok": true,
+  "info": "desktop"
+ },
+ {
+  "name": "1440 desktop: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":91,\"r\":1349,\"b\":888}"
+ },
+ {
+  "name": "1440 desktop: dock widgets inside the dock",
+  "ok": true,
+  "info": "pomodoro,calendar,nowplaying,weather,clock"
+ },
+ {
+  "name": "1440 desktop: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1440 desktop: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Low Tide Study Mara Ilse"
+ },
+ {
+  "name": "1440: nav and card there without capture",
+  "ok": true,
+  "info": "{\"nav\":true,\"card\":true}"
+ },
+ {
+  "name": "1440 Alt+1: Scene is focus",
+  "ok": true,
+  "info": "focus"
+ },
+ {
+  "name": "1440 focus: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":91,\"r\":1349,\"b\":888}"
+ },
+ {
+  "name": "1440 focus: dock widgets inside the dock",
+  "ok": true,
+  "info": "pomodoro,calendar,nowplaying,weather,clock"
+ },
+ {
+  "name": "1440 focus: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1440 focus: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Focus 18:32 Notifications held"
+ },
+ {
+  "name": "1440 Alt+2: Scene is game",
+  "ok": true,
+  "info": "game"
+ },
+ {
+  "name": "1440 game: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":124,\"r\":1316,\"b\":888}"
+ },
+ {
+  "name": "1440 game: dock widgets inside the dock",
+  "ok": true,
+  "info": "fps,gputemp,nowplaying,weather,clock"
+ },
+ {
+  "name": "1440 game: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1440 game: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Afterburn Kilns"
+ },
+ {
+  "name": "1440 game: Island shows now playing",
+  "ok": true,
+  "info": "Afterburn Kilns"
+ },
+ {
+  "name": "1440 game: dock has FPS and GPU temp",
+  "ok": true,
+  "info": "fps,gputemp,nowplaying,weather,clock"
+ },
+ {
+  "name": "1440 game: 4 to 5 widgets in the dock",
+  "ok": true,
+  "info": "5"
+ },
+ {
+  "name": "1440 Alt+3: Scene is stream",
+  "ok": true,
+  "info": "stream"
+ },
+ {
+  "name": "1440 stream: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":122,\"r\":1318,\"b\":888}"
+ },
+ {
+  "name": "1440 stream: dock widgets inside the dock",
+  "ok": true,
+  "info": "livetimer,viewers,nowplaying,weather,clock"
+ },
+ {
+  "name": "1440 stream: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1440 stream: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Do Not Disturb on alerts held"
+ },
+ {
+  "name": "1440 stream: Island shows Do Not Disturb on, alerts held",
+  "ok": true,
+  "info": "Do Not Disturb on alerts held"
+ },
+ {
+  "name": "1440 stream: dock has Live timer and Viewer count",
+  "ok": true,
+  "info": "livetimer,viewers,nowplaying,weather,clock"
+ },
+ {
+  "name": "1440 stream: 4 to 5 widgets in the dock",
+  "ok": true,
+  "info": "5"
+ },
+ {
+  "name": "1440 Alt+4: Scene is chill",
+  "ok": true,
+  "info": "chill"
+ },
+ {
+  "name": "1440 chill: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":91,\"r\":1349,\"b\":888}"
+ },
+ {
+  "name": "1440 chill: dock widgets inside the dock",
+  "ok": true,
+  "info": "pomodoro,calendar,nowplaying,weather,clock"
+ },
+ {
+  "name": "1440 chill: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1440 chill: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Paper Lanterns Soft Harbor"
+ },
+ {
+  "name": "1440 Alt+5: Scene is night",
+  "ok": true,
+  "info": "night"
+ },
+ {
+  "name": "1440 night: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":91,\"r\":1349,\"b\":888}"
+ },
+ {
+  "name": "1440 night: dock widgets inside the dock",
+  "ok": true,
+  "info": "pomodoro,calendar,nowplaying,weather,clock"
+ },
+ {
+  "name": "1440 night: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1440 night: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Quiet until 07:00"
+ },
+ {
+  "name": "1440 Alt+6: Scene is code",
+  "ok": true,
+  "info": "code"
+ },
+ {
+  "name": "1440 code: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":108,\"r\":1332,\"b\":888}"
+ },
+ {
+  "name": "1440 code: dock widgets inside the dock",
+  "ok": true,
+  "info": "system,calendar,nowplaying,weather,clock"
+ },
+ {
+  "name": "1440 code: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1440 code: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "feat/island-moments ↑2 CPU 31%"
+ },
+ {
+  "name": "1440 Alt+7: Scene is create",
+  "ok": true,
+  "info": "create"
+ },
+ {
+  "name": "1440 create: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":91,\"r\":1349,\"b\":888}"
+ },
+ {
+  "name": "1440 create: dock widgets inside the dock",
+  "ok": true,
+  "info": "pomodoro,calendar,nowplaying,weather,clock"
+ },
+ {
+  "name": "1440 create: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1440 create: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Exporting 24 assets 2%"
+ },
+ {
+  "name": "1440: no page errors",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "1440-capture Alt+0: Scene is desktop",
+  "ok": true,
+  "info": "desktop"
+ },
+ {
+  "name": "1440-capture desktop: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":91,\"r\":1349,\"b\":888}"
+ },
+ {
+  "name": "1440-capture desktop: dock widgets inside the dock",
+  "ok": true,
+  "info": "pomodoro,calendar,nowplaying,weather,clock"
+ },
+ {
+  "name": "1440-capture desktop: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1440-capture desktop: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Low Tide Study Mara Ilse"
+ },
+ {
+  "name": "1440-capture desktop: no nav, no card, no back-to-top",
+  "ok": true,
+  "info": "{\"nav\":false,\"card\":false,\"back\":false}"
+ },
+ {
+  "name": "1440-capture desktop: the desk fills the viewport",
+  "ok": true,
+  "info": "{\"x\":0,\"y\":0,\"w\":1440,\"h\":900}"
+ },
+ {
+  "name": "1440-capture desktop: nothing to scroll",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1440-capture Alt+1: Scene is focus",
+  "ok": true,
+  "info": "focus"
+ },
+ {
+  "name": "1440-capture focus: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":91,\"r\":1349,\"b\":888}"
+ },
+ {
+  "name": "1440-capture focus: dock widgets inside the dock",
+  "ok": true,
+  "info": "pomodoro,calendar,nowplaying,weather,clock"
+ },
+ {
+  "name": "1440-capture focus: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1440-capture focus: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Focus 18:36 Notifications held"
+ },
+ {
+  "name": "1440-capture focus: no nav, no card, no back-to-top",
+  "ok": true,
+  "info": "{\"nav\":false,\"card\":false,\"back\":false}"
+ },
+ {
+  "name": "1440-capture focus: the desk fills the viewport",
+  "ok": true,
+  "info": "{\"x\":0,\"y\":0,\"w\":1440,\"h\":900}"
+ },
+ {
+  "name": "1440-capture focus: nothing to scroll",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1440-capture Alt+2: Scene is game",
+  "ok": true,
+  "info": "game"
+ },
+ {
+  "name": "1440-capture game: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":124,\"r\":1316,\"b\":888}"
+ },
+ {
+  "name": "1440-capture game: dock widgets inside the dock",
+  "ok": true,
+  "info": "fps,gputemp,nowplaying,weather,clock"
+ },
+ {
+  "name": "1440-capture game: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1440-capture game: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Afterburn Kilns"
+ },
+ {
+  "name": "1440-capture game: Island shows now playing",
+  "ok": true,
+  "info": "Afterburn Kilns"
+ },
+ {
+  "name": "1440-capture game: dock has FPS and GPU temp",
+  "ok": true,
+  "info": "fps,gputemp,nowplaying,weather,clock"
+ },
+ {
+  "name": "1440-capture game: 4 to 5 widgets in the dock",
+  "ok": true,
+  "info": "5"
+ },
+ {
+  "name": "1440-capture game: no nav, no card, no back-to-top",
+  "ok": true,
+  "info": "{\"nav\":false,\"card\":false,\"back\":false}"
+ },
+ {
+  "name": "1440-capture game: the desk fills the viewport",
+  "ok": true,
+  "info": "{\"x\":0,\"y\":0,\"w\":1440,\"h\":900}"
+ },
+ {
+  "name": "1440-capture game: nothing to scroll",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1440-capture Alt+3: Scene is stream",
+  "ok": true,
+  "info": "stream"
+ },
+ {
+  "name": "1440-capture stream: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":122,\"r\":1318,\"b\":888}"
+ },
+ {
+  "name": "1440-capture stream: dock widgets inside the dock",
+  "ok": true,
+  "info": "livetimer,viewers,nowplaying,weather,clock"
+ },
+ {
+  "name": "1440-capture stream: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1440-capture stream: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Do Not Disturb on alerts held"
+ },
+ {
+  "name": "1440-capture stream: Island shows Do Not Disturb on, alerts held",
+  "ok": true,
+  "info": "Do Not Disturb on alerts held"
+ },
+ {
+  "name": "1440-capture stream: dock has Live timer and Viewer count",
+  "ok": true,
+  "info": "livetimer,viewers,nowplaying,weather,clock"
+ },
+ {
+  "name": "1440-capture stream: 4 to 5 widgets in the dock",
+  "ok": true,
+  "info": "5"
+ },
+ {
+  "name": "1440-capture stream: no nav, no card, no back-to-top",
+  "ok": true,
+  "info": "{\"nav\":false,\"card\":false,\"back\":false}"
+ },
+ {
+  "name": "1440-capture stream: the desk fills the viewport",
+  "ok": true,
+  "info": "{\"x\":0,\"y\":0,\"w\":1440,\"h\":900}"
+ },
+ {
+  "name": "1440-capture stream: nothing to scroll",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1440-capture Alt+4: Scene is chill",
+  "ok": true,
+  "info": "chill"
+ },
+ {
+  "name": "1440-capture chill: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":91,\"r\":1349,\"b\":888}"
+ },
+ {
+  "name": "1440-capture chill: dock widgets inside the dock",
+  "ok": true,
+  "info": "pomodoro,calendar,nowplaying,weather,clock"
+ },
+ {
+  "name": "1440-capture chill: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1440-capture chill: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Paper Lanterns Soft Harbor"
+ },
+ {
+  "name": "1440-capture chill: no nav, no card, no back-to-top",
+  "ok": true,
+  "info": "{\"nav\":false,\"card\":false,\"back\":false}"
+ },
+ {
+  "name": "1440-capture chill: the desk fills the viewport",
+  "ok": true,
+  "info": "{\"x\":0,\"y\":0,\"w\":1440,\"h\":900}"
+ },
+ {
+  "name": "1440-capture chill: nothing to scroll",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1440-capture Alt+5: Scene is night",
+  "ok": true,
+  "info": "night"
+ },
+ {
+  "name": "1440-capture night: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":91,\"r\":1349,\"b\":888}"
+ },
+ {
+  "name": "1440-capture night: dock widgets inside the dock",
+  "ok": true,
+  "info": "pomodoro,calendar,nowplaying,weather,clock"
+ },
+ {
+  "name": "1440-capture night: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1440-capture night: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Quiet until 07:00"
+ },
+ {
+  "name": "1440-capture night: no nav, no card, no back-to-top",
+  "ok": true,
+  "info": "{\"nav\":false,\"card\":false,\"back\":false}"
+ },
+ {
+  "name": "1440-capture night: the desk fills the viewport",
+  "ok": true,
+  "info": "{\"x\":0,\"y\":0,\"w\":1440,\"h\":900}"
+ },
+ {
+  "name": "1440-capture night: nothing to scroll",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1440-capture Alt+6: Scene is code",
+  "ok": true,
+  "info": "code"
+ },
+ {
+  "name": "1440-capture code: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":108,\"r\":1332,\"b\":888}"
+ },
+ {
+  "name": "1440-capture code: dock widgets inside the dock",
+  "ok": true,
+  "info": "system,calendar,nowplaying,weather,clock"
+ },
+ {
+  "name": "1440-capture code: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1440-capture code: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "feat/island-moments ↑2 CPU 30%"
+ },
+ {
+  "name": "1440-capture code: no nav, no card, no back-to-top",
+  "ok": true,
+  "info": "{\"nav\":false,\"card\":false,\"back\":false}"
+ },
+ {
+  "name": "1440-capture code: the desk fills the viewport",
+  "ok": true,
+  "info": "{\"x\":0,\"y\":0,\"w\":1440,\"h\":900}"
+ },
+ {
+  "name": "1440-capture code: nothing to scroll",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1440-capture Alt+7: Scene is create",
+  "ok": true,
+  "info": "create"
+ },
+ {
+  "name": "1440-capture create: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":91,\"r\":1349,\"b\":888}"
+ },
+ {
+  "name": "1440-capture create: dock widgets inside the dock",
+  "ok": true,
+  "info": "pomodoro,calendar,nowplaying,weather,clock"
+ },
+ {
+  "name": "1440-capture create: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1440-capture create: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Exporting 24 assets 94%"
+ },
+ {
+  "name": "1440-capture create: no nav, no card, no back-to-top",
+  "ok": true,
+  "info": "{\"nav\":false,\"card\":false,\"back\":false}"
+ },
+ {
+  "name": "1440-capture create: the desk fills the viewport",
+  "ok": true,
+  "info": "{\"x\":0,\"y\":0,\"w\":1440,\"h\":900}"
+ },
+ {
+  "name": "1440-capture create: nothing to scroll",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1440-capture: Scene key 3 by click switches to Stream",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "1440-capture: glass switcher sets Frost",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "1440-capture: Edit opens the tray",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "1440-capture: the wheel doesn't scroll the page away",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1440-capture: no page errors",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "1920 Alt+0: Scene is desktop",
+  "ok": true,
+  "info": "desktop"
+ },
+ {
+  "name": "1920 desktop: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":331,\"r\":1589,\"b\":1068}"
+ },
+ {
+  "name": "1920 desktop: dock widgets inside the dock",
+  "ok": true,
+  "info": "pomodoro,calendar,nowplaying,weather,clock"
+ },
+ {
+  "name": "1920 desktop: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1920 desktop: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Low Tide Study Mara Ilse"
+ },
+ {
+  "name": "1920: nav and card there without capture",
+  "ok": true,
+  "info": "{\"nav\":true,\"card\":true}"
+ },
+ {
+  "name": "1920 Alt+1: Scene is focus",
+  "ok": true,
+  "info": "focus"
+ },
+ {
+  "name": "1920 focus: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":331,\"r\":1589,\"b\":1068}"
+ },
+ {
+  "name": "1920 focus: dock widgets inside the dock",
+  "ok": true,
+  "info": "pomodoro,calendar,nowplaying,weather,clock"
+ },
+ {
+  "name": "1920 focus: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1920 focus: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Focus 18:35 Notifications held"
+ },
+ {
+  "name": "1920 Alt+2: Scene is game",
+  "ok": true,
+  "info": "game"
+ },
+ {
+  "name": "1920 game: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":364,\"r\":1556,\"b\":1068}"
+ },
+ {
+  "name": "1920 game: dock widgets inside the dock",
+  "ok": true,
+  "info": "fps,gputemp,nowplaying,weather,clock"
+ },
+ {
+  "name": "1920 game: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1920 game: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Afterburn Kilns"
+ },
+ {
+  "name": "1920 game: Island shows now playing",
+  "ok": true,
+  "info": "Afterburn Kilns"
+ },
+ {
+  "name": "1920 game: dock has FPS and GPU temp",
+  "ok": true,
+  "info": "fps,gputemp,nowplaying,weather,clock"
+ },
+ {
+  "name": "1920 game: 4 to 5 widgets in the dock",
+  "ok": true,
+  "info": "5"
+ },
+ {
+  "name": "1920 Alt+3: Scene is stream",
+  "ok": true,
+  "info": "stream"
+ },
+ {
+  "name": "1920 stream: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":362,\"r\":1558,\"b\":1068}"
+ },
+ {
+  "name": "1920 stream: dock widgets inside the dock",
+  "ok": true,
+  "info": "livetimer,viewers,nowplaying,weather,clock"
+ },
+ {
+  "name": "1920 stream: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1920 stream: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Do Not Disturb on alerts held"
+ },
+ {
+  "name": "1920 stream: Island shows Do Not Disturb on, alerts held",
+  "ok": true,
+  "info": "Do Not Disturb on alerts held"
+ },
+ {
+  "name": "1920 stream: dock has Live timer and Viewer count",
+  "ok": true,
+  "info": "livetimer,viewers,nowplaying,weather,clock"
+ },
+ {
+  "name": "1920 stream: 4 to 5 widgets in the dock",
+  "ok": true,
+  "info": "5"
+ },
+ {
+  "name": "1920 Alt+4: Scene is chill",
+  "ok": true,
+  "info": "chill"
+ },
+ {
+  "name": "1920 chill: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":331,\"r\":1589,\"b\":1068}"
+ },
+ {
+  "name": "1920 chill: dock widgets inside the dock",
+  "ok": true,
+  "info": "pomodoro,calendar,nowplaying,weather,clock"
+ },
+ {
+  "name": "1920 chill: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1920 chill: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Paper Lanterns Soft Harbor"
+ },
+ {
+  "name": "1920 Alt+5: Scene is night",
+  "ok": true,
+  "info": "night"
+ },
+ {
+  "name": "1920 night: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":331,\"r\":1589,\"b\":1068}"
+ },
+ {
+  "name": "1920 night: dock widgets inside the dock",
+  "ok": true,
+  "info": "pomodoro,calendar,nowplaying,weather,clock"
+ },
+ {
+  "name": "1920 night: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1920 night: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Quiet until 07:00"
+ },
+ {
+  "name": "1920 Alt+6: Scene is code",
+  "ok": true,
+  "info": "code"
+ },
+ {
+  "name": "1920 code: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":328,\"r\":1592,\"b\":1068}"
+ },
+ {
+  "name": "1920 code: dock widgets inside the dock",
+  "ok": true,
+  "info": "system,calendar,nowplaying,weather,clock"
+ },
+ {
+  "name": "1920 code: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1920 code: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "feat/island-moments ↑2 CPU 20%"
+ },
+ {
+  "name": "1920 Alt+7: Scene is create",
+  "ok": true,
+  "info": "create"
+ },
+ {
+  "name": "1920 create: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":331,\"r\":1589,\"b\":1068}"
+ },
+ {
+  "name": "1920 create: dock widgets inside the dock",
+  "ok": true,
+  "info": "pomodoro,calendar,nowplaying,weather,clock"
+ },
+ {
+  "name": "1920 create: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1920 create: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Exporting 24 assets 11%"
+ },
+ {
+  "name": "1920: no page errors",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "1920-capture Alt+0: Scene is desktop",
+  "ok": true,
+  "info": "desktop"
+ },
+ {
+  "name": "1920-capture desktop: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":331,\"r\":1589,\"b\":1068}"
+ },
+ {
+  "name": "1920-capture desktop: dock widgets inside the dock",
+  "ok": true,
+  "info": "pomodoro,calendar,nowplaying,weather,clock"
+ },
+ {
+  "name": "1920-capture desktop: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1920-capture desktop: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Low Tide Study Mara Ilse"
+ },
+ {
+  "name": "1920-capture desktop: no nav, no card, no back-to-top",
+  "ok": true,
+  "info": "{\"nav\":false,\"card\":false,\"back\":false}"
+ },
+ {
+  "name": "1920-capture desktop: the desk fills the viewport",
+  "ok": true,
+  "info": "{\"x\":0,\"y\":0,\"w\":1920,\"h\":1080}"
+ },
+ {
+  "name": "1920-capture desktop: nothing to scroll",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1920-capture Alt+1: Scene is focus",
+  "ok": true,
+  "info": "focus"
+ },
+ {
+  "name": "1920-capture focus: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":331,\"r\":1589,\"b\":1068}"
+ },
+ {
+  "name": "1920-capture focus: dock widgets inside the dock",
+  "ok": true,
+  "info": "pomodoro,calendar,nowplaying,weather,clock"
+ },
+ {
+  "name": "1920-capture focus: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1920-capture focus: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Focus 18:36 Notifications held"
+ },
+ {
+  "name": "1920-capture focus: no nav, no card, no back-to-top",
+  "ok": true,
+  "info": "{\"nav\":false,\"card\":false,\"back\":false}"
+ },
+ {
+  "name": "1920-capture focus: the desk fills the viewport",
+  "ok": true,
+  "info": "{\"x\":0,\"y\":0,\"w\":1920,\"h\":1080}"
+ },
+ {
+  "name": "1920-capture focus: nothing to scroll",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1920-capture Alt+2: Scene is game",
+  "ok": true,
+  "info": "game"
+ },
+ {
+  "name": "1920-capture game: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":364,\"r\":1556,\"b\":1068}"
+ },
+ {
+  "name": "1920-capture game: dock widgets inside the dock",
+  "ok": true,
+  "info": "fps,gputemp,nowplaying,weather,clock"
+ },
+ {
+  "name": "1920-capture game: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1920-capture game: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Afterburn Kilns"
+ },
+ {
+  "name": "1920-capture game: Island shows now playing",
+  "ok": true,
+  "info": "Afterburn Kilns"
+ },
+ {
+  "name": "1920-capture game: dock has FPS and GPU temp",
+  "ok": true,
+  "info": "fps,gputemp,nowplaying,weather,clock"
+ },
+ {
+  "name": "1920-capture game: 4 to 5 widgets in the dock",
+  "ok": true,
+  "info": "5"
+ },
+ {
+  "name": "1920-capture game: no nav, no card, no back-to-top",
+  "ok": true,
+  "info": "{\"nav\":false,\"card\":false,\"back\":false}"
+ },
+ {
+  "name": "1920-capture game: the desk fills the viewport",
+  "ok": true,
+  "info": "{\"x\":0,\"y\":0,\"w\":1920,\"h\":1080}"
+ },
+ {
+  "name": "1920-capture game: nothing to scroll",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1920-capture Alt+3: Scene is stream",
+  "ok": true,
+  "info": "stream"
+ },
+ {
+  "name": "1920-capture stream: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":362,\"r\":1558,\"b\":1068}"
+ },
+ {
+  "name": "1920-capture stream: dock widgets inside the dock",
+  "ok": true,
+  "info": "livetimer,viewers,nowplaying,weather,clock"
+ },
+ {
+  "name": "1920-capture stream: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1920-capture stream: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Do Not Disturb on alerts held"
+ },
+ {
+  "name": "1920-capture stream: Island shows Do Not Disturb on, alerts held",
+  "ok": true,
+  "info": "Do Not Disturb on alerts held"
+ },
+ {
+  "name": "1920-capture stream: dock has Live timer and Viewer count",
+  "ok": true,
+  "info": "livetimer,viewers,nowplaying,weather,clock"
+ },
+ {
+  "name": "1920-capture stream: 4 to 5 widgets in the dock",
+  "ok": true,
+  "info": "5"
+ },
+ {
+  "name": "1920-capture stream: no nav, no card, no back-to-top",
+  "ok": true,
+  "info": "{\"nav\":false,\"card\":false,\"back\":false}"
+ },
+ {
+  "name": "1920-capture stream: the desk fills the viewport",
+  "ok": true,
+  "info": "{\"x\":0,\"y\":0,\"w\":1920,\"h\":1080}"
+ },
+ {
+  "name": "1920-capture stream: nothing to scroll",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1920-capture Alt+4: Scene is chill",
+  "ok": true,
+  "info": "chill"
+ },
+ {
+  "name": "1920-capture chill: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":331,\"r\":1589,\"b\":1068}"
+ },
+ {
+  "name": "1920-capture chill: dock widgets inside the dock",
+  "ok": true,
+  "info": "pomodoro,calendar,nowplaying,weather,clock"
+ },
+ {
+  "name": "1920-capture chill: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1920-capture chill: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Paper Lanterns Soft Harbor"
+ },
+ {
+  "name": "1920-capture chill: no nav, no card, no back-to-top",
+  "ok": true,
+  "info": "{\"nav\":false,\"card\":false,\"back\":false}"
+ },
+ {
+  "name": "1920-capture chill: the desk fills the viewport",
+  "ok": true,
+  "info": "{\"x\":0,\"y\":0,\"w\":1920,\"h\":1080}"
+ },
+ {
+  "name": "1920-capture chill: nothing to scroll",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1920-capture Alt+5: Scene is night",
+  "ok": true,
+  "info": "night"
+ },
+ {
+  "name": "1920-capture night: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":331,\"r\":1589,\"b\":1068}"
+ },
+ {
+  "name": "1920-capture night: dock widgets inside the dock",
+  "ok": true,
+  "info": "pomodoro,calendar,nowplaying,weather,clock"
+ },
+ {
+  "name": "1920-capture night: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1920-capture night: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Quiet until 07:00"
+ },
+ {
+  "name": "1920-capture night: no nav, no card, no back-to-top",
+  "ok": true,
+  "info": "{\"nav\":false,\"card\":false,\"back\":false}"
+ },
+ {
+  "name": "1920-capture night: the desk fills the viewport",
+  "ok": true,
+  "info": "{\"x\":0,\"y\":0,\"w\":1920,\"h\":1080}"
+ },
+ {
+  "name": "1920-capture night: nothing to scroll",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1920-capture Alt+6: Scene is code",
+  "ok": true,
+  "info": "code"
+ },
+ {
+  "name": "1920-capture code: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":328,\"r\":1592,\"b\":1068}"
+ },
+ {
+  "name": "1920-capture code: dock widgets inside the dock",
+  "ok": true,
+  "info": "system,calendar,nowplaying,weather,clock"
+ },
+ {
+  "name": "1920-capture code: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1920-capture code: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "feat/island-moments ↑2 CPU 30%"
+ },
+ {
+  "name": "1920-capture code: no nav, no card, no back-to-top",
+  "ok": true,
+  "info": "{\"nav\":false,\"card\":false,\"back\":false}"
+ },
+ {
+  "name": "1920-capture code: the desk fills the viewport",
+  "ok": true,
+  "info": "{\"x\":0,\"y\":0,\"w\":1920,\"h\":1080}"
+ },
+ {
+  "name": "1920-capture code: nothing to scroll",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1920-capture Alt+7: Scene is create",
+  "ok": true,
+  "info": "create"
+ },
+ {
+  "name": "1920-capture create: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":331,\"r\":1589,\"b\":1068}"
+ },
+ {
+  "name": "1920-capture create: dock widgets inside the dock",
+  "ok": true,
+  "info": "pomodoro,calendar,nowplaying,weather,clock"
+ },
+ {
+  "name": "1920-capture create: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1920-capture create: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Exporting 24 assets 94%"
+ },
+ {
+  "name": "1920-capture create: no nav, no card, no back-to-top",
+  "ok": true,
+  "info": "{\"nav\":false,\"card\":false,\"back\":false}"
+ },
+ {
+  "name": "1920-capture create: the desk fills the viewport",
+  "ok": true,
+  "info": "{\"x\":0,\"y\":0,\"w\":1920,\"h\":1080}"
+ },
+ {
+  "name": "1920-capture create: nothing to scroll",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1920-capture: Scene key 3 by click switches to Stream",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "1920-capture: glass switcher sets Frost",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "1920-capture: Edit opens the tray",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "1920-capture: the wheel doesn't scroll the page away",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "1920-capture: no page errors",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "390 Alt+0: Scene is desktop",
+  "ok": true,
+  "info": "desktop"
+ },
+ {
+  "name": "390 desktop: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":13,\"r\":378,\"b\":652}"
+ },
+ {
+  "name": "390 desktop: dock widgets inside the dock",
+  "ok": true,
+  "info": "nowplaying,weather,clock"
+ },
+ {
+  "name": "390 desktop: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "390 desktop: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Low Tide Study Mara Ilse"
+ },
+ {
+  "name": "390: nav and card there without capture",
+  "ok": true,
+  "info": "{\"nav\":false,\"card\":true}"
+ },
+ {
+  "name": "390 Alt+1: Scene is focus",
+  "ok": true,
+  "info": "focus"
+ },
+ {
+  "name": "390 focus: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":13,\"r\":378,\"b\":652}"
+ },
+ {
+  "name": "390 focus: dock widgets inside the dock",
+  "ok": true,
+  "info": "pomodoro,calendar,clock"
+ },
+ {
+  "name": "390 focus: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "390 focus: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Focus 18:35 Notifications held"
+ },
+ {
+  "name": "390 Alt+2: Scene is game",
+  "ok": true,
+  "info": "game"
+ },
+ {
+  "name": "390 game: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":13,\"r\":378,\"b\":652}"
+ },
+ {
+  "name": "390 game: dock widgets inside the dock",
+  "ok": true,
+  "info": "fps,gputemp,nowplaying"
+ },
+ {
+  "name": "390 game: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "390 game: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Afterburn Kilns"
+ },
+ {
+  "name": "390 game: Island shows now playing",
+  "ok": true,
+  "info": "Afterburn Kilns"
+ },
+ {
+  "name": "390 game: dock has FPS and GPU temp",
+  "ok": true,
+  "info": "fps,gputemp,nowplaying"
+ },
+ {
+  "name": "390 game: 4 to 5 widgets in the dock",
+  "ok": true,
+  "info": "5"
+ },
+ {
+  "name": "390 Alt+3: Scene is stream",
+  "ok": true,
+  "info": "stream"
+ },
+ {
+  "name": "390 stream: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":13,\"r\":378,\"b\":652}"
+ },
+ {
+  "name": "390 stream: dock widgets inside the dock",
+  "ok": true,
+  "info": "livetimer,viewers,clock"
+ },
+ {
+  "name": "390 stream: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "390 stream: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Do Not Disturb on alerts held"
+ },
+ {
+  "name": "390 stream: Island shows Do Not Disturb on, alerts held",
+  "ok": true,
+  "info": "Do Not Disturb on alerts held"
+ },
+ {
+  "name": "390 stream: dock has Live timer and Viewer count",
+  "ok": true,
+  "info": "livetimer,viewers,clock"
+ },
+ {
+  "name": "390 stream: 4 to 5 widgets in the dock",
+  "ok": true,
+  "info": "5"
+ },
+ {
+  "name": "390 Alt+4: Scene is chill",
+  "ok": true,
+  "info": "chill"
+ },
+ {
+  "name": "390 chill: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":13,\"r\":378,\"b\":652}"
+ },
+ {
+  "name": "390 chill: dock widgets inside the dock",
+  "ok": true,
+  "info": "nowplaying,weather,clock"
+ },
+ {
+  "name": "390 chill: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "390 chill: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Paper Lanterns Soft Harbor"
+ },
+ {
+  "name": "390 Alt+5: Scene is night",
+  "ok": true,
+  "info": "night"
+ },
+ {
+  "name": "390 night: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":13,\"r\":378,\"b\":652}"
+ },
+ {
+  "name": "390 night: dock widgets inside the dock",
+  "ok": true,
+  "info": "nowplaying,weather,clock"
+ },
+ {
+  "name": "390 night: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "390 night: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Quiet until 07:00"
+ },
+ {
+  "name": "390 Alt+6: Scene is code",
+  "ok": true,
+  "info": "code"
+ },
+ {
+  "name": "390 code: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":13,\"r\":378,\"b\":652}"
+ },
+ {
+  "name": "390 code: dock widgets inside the dock",
+  "ok": true,
+  "info": "system,weather,clock"
+ },
+ {
+  "name": "390 code: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "390 code: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "feat/island-moments ↑2 CPU 20%"
+ },
+ {
+  "name": "390 Alt+7: Scene is create",
+  "ok": true,
+  "info": "create"
+ },
+ {
+  "name": "390 create: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":13,\"r\":378,\"b\":652}"
+ },
+ {
+  "name": "390 create: dock widgets inside the dock",
+  "ok": true,
+  "info": "pomodoro,nowplaying,clock"
+ },
+ {
+  "name": "390 create: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "390 create: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Exporting 24 assets 17%"
+ },
+ {
+  "name": "390: no page errors",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "390-capture Alt+0: Scene is desktop",
+  "ok": true,
+  "info": "desktop"
+ },
+ {
+  "name": "390-capture desktop: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":13,\"r\":378,\"b\":652}"
+ },
+ {
+  "name": "390-capture desktop: dock widgets inside the dock",
+  "ok": true,
+  "info": "nowplaying,weather,clock"
+ },
+ {
+  "name": "390-capture desktop: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "390-capture desktop: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Low Tide Study Mara Ilse"
+ },
+ {
+  "name": "390-capture desktop: no nav, no card, no back-to-top",
+  "ok": true,
+  "info": "{\"nav\":false,\"card\":false,\"back\":false}"
+ },
+ {
+  "name": "390-capture desktop: the desk fills the viewport",
+  "ok": true,
+  "info": "{\"x\":0,\"y\":0,\"w\":390,\"h\":664}"
+ },
+ {
+  "name": "390-capture desktop: nothing to scroll",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "390-capture Alt+1: Scene is focus",
+  "ok": true,
+  "info": "focus"
+ },
+ {
+  "name": "390-capture focus: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":13,\"r\":378,\"b\":652}"
+ },
+ {
+  "name": "390-capture focus: dock widgets inside the dock",
+  "ok": true,
+  "info": "pomodoro,calendar,clock"
+ },
+ {
+  "name": "390-capture focus: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "390-capture focus: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Focus 18:36 Notifications held"
+ },
+ {
+  "name": "390-capture focus: no nav, no card, no back-to-top",
+  "ok": true,
+  "info": "{\"nav\":false,\"card\":false,\"back\":false}"
+ },
+ {
+  "name": "390-capture focus: the desk fills the viewport",
+  "ok": true,
+  "info": "{\"x\":0,\"y\":0,\"w\":390,\"h\":664}"
+ },
+ {
+  "name": "390-capture focus: nothing to scroll",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "390-capture Alt+2: Scene is game",
+  "ok": true,
+  "info": "game"
+ },
+ {
+  "name": "390-capture game: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":13,\"r\":378,\"b\":652}"
+ },
+ {
+  "name": "390-capture game: dock widgets inside the dock",
+  "ok": true,
+  "info": "fps,gputemp,nowplaying"
+ },
+ {
+  "name": "390-capture game: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "390-capture game: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Afterburn Kilns"
+ },
+ {
+  "name": "390-capture game: Island shows now playing",
+  "ok": true,
+  "info": "Afterburn Kilns"
+ },
+ {
+  "name": "390-capture game: dock has FPS and GPU temp",
+  "ok": true,
+  "info": "fps,gputemp,nowplaying"
+ },
+ {
+  "name": "390-capture game: 4 to 5 widgets in the dock",
+  "ok": true,
+  "info": "5"
+ },
+ {
+  "name": "390-capture game: no nav, no card, no back-to-top",
+  "ok": true,
+  "info": "{\"nav\":false,\"card\":false,\"back\":false}"
+ },
+ {
+  "name": "390-capture game: the desk fills the viewport",
+  "ok": true,
+  "info": "{\"x\":0,\"y\":0,\"w\":390,\"h\":664}"
+ },
+ {
+  "name": "390-capture game: nothing to scroll",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "390-capture Alt+3: Scene is stream",
+  "ok": true,
+  "info": "stream"
+ },
+ {
+  "name": "390-capture stream: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":13,\"r\":378,\"b\":652}"
+ },
+ {
+  "name": "390-capture stream: dock widgets inside the dock",
+  "ok": true,
+  "info": "livetimer,viewers,clock"
+ },
+ {
+  "name": "390-capture stream: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "390-capture stream: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Do Not Disturb on alerts held"
+ },
+ {
+  "name": "390-capture stream: Island shows Do Not Disturb on, alerts held",
+  "ok": true,
+  "info": "Do Not Disturb on alerts held"
+ },
+ {
+  "name": "390-capture stream: dock has Live timer and Viewer count",
+  "ok": true,
+  "info": "livetimer,viewers,clock"
+ },
+ {
+  "name": "390-capture stream: 4 to 5 widgets in the dock",
+  "ok": true,
+  "info": "5"
+ },
+ {
+  "name": "390-capture stream: no nav, no card, no back-to-top",
+  "ok": true,
+  "info": "{\"nav\":false,\"card\":false,\"back\":false}"
+ },
+ {
+  "name": "390-capture stream: the desk fills the viewport",
+  "ok": true,
+  "info": "{\"x\":0,\"y\":0,\"w\":390,\"h\":664}"
+ },
+ {
+  "name": "390-capture stream: nothing to scroll",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "390-capture Alt+4: Scene is chill",
+  "ok": true,
+  "info": "chill"
+ },
+ {
+  "name": "390-capture chill: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":13,\"r\":378,\"b\":652}"
+ },
+ {
+  "name": "390-capture chill: dock widgets inside the dock",
+  "ok": true,
+  "info": "nowplaying,weather,clock"
+ },
+ {
+  "name": "390-capture chill: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "390-capture chill: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Paper Lanterns Soft Harbor"
+ },
+ {
+  "name": "390-capture chill: no nav, no card, no back-to-top",
+  "ok": true,
+  "info": "{\"nav\":false,\"card\":false,\"back\":false}"
+ },
+ {
+  "name": "390-capture chill: the desk fills the viewport",
+  "ok": true,
+  "info": "{\"x\":0,\"y\":0,\"w\":390,\"h\":664}"
+ },
+ {
+  "name": "390-capture chill: nothing to scroll",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "390-capture Alt+5: Scene is night",
+  "ok": true,
+  "info": "night"
+ },
+ {
+  "name": "390-capture night: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":13,\"r\":378,\"b\":652}"
+ },
+ {
+  "name": "390-capture night: dock widgets inside the dock",
+  "ok": true,
+  "info": "nowplaying,weather,clock"
+ },
+ {
+  "name": "390-capture night: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "390-capture night: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Quiet until 07:00"
+ },
+ {
+  "name": "390-capture night: no nav, no card, no back-to-top",
+  "ok": true,
+  "info": "{\"nav\":false,\"card\":false,\"back\":false}"
+ },
+ {
+  "name": "390-capture night: the desk fills the viewport",
+  "ok": true,
+  "info": "{\"x\":0,\"y\":0,\"w\":390,\"h\":664}"
+ },
+ {
+  "name": "390-capture night: nothing to scroll",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "390-capture Alt+6: Scene is code",
+  "ok": true,
+  "info": "code"
+ },
+ {
+  "name": "390-capture code: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":13,\"r\":378,\"b\":652}"
+ },
+ {
+  "name": "390-capture code: dock widgets inside the dock",
+  "ok": true,
+  "info": "system,weather,clock"
+ },
+ {
+  "name": "390-capture code: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "390-capture code: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "feat/island-moments ↑2 CPU 34%"
+ },
+ {
+  "name": "390-capture code: no nav, no card, no back-to-top",
+  "ok": true,
+  "info": "{\"nav\":false,\"card\":false,\"back\":false}"
+ },
+ {
+  "name": "390-capture code: the desk fills the viewport",
+  "ok": true,
+  "info": "{\"x\":0,\"y\":0,\"w\":390,\"h\":664}"
+ },
+ {
+  "name": "390-capture code: nothing to scroll",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "390-capture Alt+7: Scene is create",
+  "ok": true,
+  "info": "create"
+ },
+ {
+  "name": "390-capture create: dock inside the screen",
+  "ok": true,
+  "info": "{\"l\":13,\"r\":378,\"b\":652}"
+ },
+ {
+  "name": "390-capture create: dock widgets inside the dock",
+  "ok": true,
+  "info": "pomodoro,nowplaying,clock"
+ },
+ {
+  "name": "390-capture create: no horizontal overflow",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "390-capture create: Island says nothing of FPS, GPU, viewers or watching",
+  "ok": true,
+  "info": "Exported 24 assets"
+ },
+ {
+  "name": "390-capture create: no nav, no card, no back-to-top",
+  "ok": true,
+  "info": "{\"nav\":false,\"card\":false,\"back\":false}"
+ },
+ {
+  "name": "390-capture create: the desk fills the viewport",
+  "ok": true,
+  "info": "{\"x\":0,\"y\":0,\"w\":390,\"h\":664}"
+ },
+ {
+  "name": "390-capture create: nothing to scroll",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "390-capture: Scene key 3 by click switches to Stream",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "390-capture: Edit opens the tray",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "390-capture: the wheel doesn't scroll the page away",
+  "ok": true,
+  "info": "0"
+ },
+ {
+  "name": "390-capture: no page errors",
+  "ok": true,
+  "info": ""
+ }
+]

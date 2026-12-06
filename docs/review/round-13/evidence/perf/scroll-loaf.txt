@@ -1,0 +1,12 @@
+main     longTasks 63 [678,305,158,205,574,758,195,282,63,183,58,54,54,53,246,51,103,103,229,439,241,174,73,154,75,425,202,90,149,150,238,177,176,112,202,216,128,80,78,84,245,65,86,63,61,96,67,62,169,58,52,64,51,53,61,58,68,63,76,79,70,67,51] | LoAF 194, blocking 13, max script 2946ms, max forced 23ms
+    script total 5407ms, scripts over 50ms: 327 MessagePort.onmessage; 2946 TimerHandler:setTimeout; 306 IdleRequestCallback; 63 MessagePort.onmessage; 52 MessagePort.onmessage; 229 MessagePort.onmessage; 440 MessagePort.onmessage; 245 MessagePort.onmessage; 62 IntersectionObserverCallback; 54 MessagePort.onmessage; 68 MessagePort.onmessage
+round13  longTasks 0 [] | LoAF 223, blocking 2, max script 345ms, max forced 18ms
+    script total 1264ms, scripts over 50ms: 142 IdleRequestCallback; 345 IdleRequestCallback
+main     longTasks 67 [117,148,127,192,182,90,118,53,53,50,57,68,76,102,90,135,61,149,144,166,139,79,240,60,77,132,53,56,67,220,184,96,79,237,206,200,81,86,148,74,73,61,64,71,71,90,67,66,151,67,76,91,61,61,67,80,75,70,72,65,90,54,79,66,70,66,57] | LoAF 226, blocking 9, max script 295ms, max forced 17ms
+    script total 1639ms, scripts over 50ms: 123 IdleRequestCallback; 295 IdleRequestCallback; 136 MessagePort.onmessage; 77 MessagePort.onmessage; 133 MessagePort.onmessage; 74 MessagePort.onmessage; 67 IntersectionObserverCallback
+round13  longTasks 2 [338,57] | LoAF 227, blocking 4, max script 338ms, max forced 14ms
+    script total 1319ms, scripts over 50ms: 210 IdleRequestCallback; 338 IdleRequestCallback
+main     longTasks 0 [] | LoAF 238, blocking 3, max script 334ms, max forced 14ms
+    script total 1199ms, scripts over 50ms: 201 IdleRequestCallback; 334 IdleRequestCallback
+round13  longTasks 10 [128,164,138,52,231,172,197,58,86,82] | LoAF 205, blocking 7, max script 287ms, max forced 23ms
+    script total 1576ms, scripts over 50ms: 212 IdleRequestCallback; 287 IdleRequestCallback; 53 IntersectionObserverCallback; 231 MessagePort.onmessage; 58 MessagePort.onmessage

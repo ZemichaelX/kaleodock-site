@@ -1,0 +1,25 @@
+Round 13 perf pass: scroll and Scene switching, main (8c6d467) vs round-13 (0ce0f9b), interleaved runs.
+Headed Chromium on SwiftShader (no GPU in this container), so absolute frame times are slow; compare the builds.
+
+Scene switching (Alt + 1..7, Alt + 0, twice, 1.2s apart, at the top of the page, 1440x900)
+  switch.txt       WebGL on (it falls back to CSS glass here): long tasks per run
+                   main 4, 1, 5 (max 74ms)        round-13 4, 3, 2 (max 65ms)
+  switch-nogl.txt  WebGL off: main 4, 0, 2 (max 60ms)   round-13 1, 2, 0 (max 65ms)
+  Long Animation Frames (script attribution), 3 runs each:
+                   in runs without software-GPU commit stalls: main 2 long tasks (69, 51ms), round-13 0 and 1 (62ms)
+                   about half the runs of either build stall in compositor commits (100 to 700ms, no script in them):
+                   that is the software GPU, not page code.
+                   The script per switch is React's render plus the style recalc a Scene change needs
+                   (every colour changes): 30 to 60ms here in both builds.
+
+Scroll (full page by wheel, 1536x864, WebGL off)
+  scroll.txt       frames over 50ms: main 296/500, 229/335, 213/338   round-13 274/434, 286/430, 299/500
+  scroll-loaf.txt  script time per scroll: main 5.4s, 1.6s, 1.2s   round-13 1.3s, 1.3s, 1.6s
+                   long tasks per scroll vary 0 to 138 in both builds, run to run (compositor stalls).
+                   Script long tasks that repeat in both builds: one or two idle-time steps after the
+                   scroll stops (140 to 345ms here), from the idle work queue (src/lib/idle.ts).
+                   Not new in round 13. A try at splitting the wallpaper raster
+                   further didn't shorten them and was dropped.
+
+Result: round 13 adds no long task to scroll or Scene switching. Zero long tasks is not
+shown here: this container's software GPU stalls both builds, and the pre-existing idle steps remain.

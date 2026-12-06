@@ -31,7 +31,8 @@ export function BackToTop() {
     // Shown while a marker one screen down the page is above the viewport's top.
     const mark = document.createElement("div");
     mark.setAttribute("aria-hidden", "true");
-    mark.style.cssText = "position:absolute;left:0;top:100svh;width:1px;height:1px;pointer-events:none;";
+    // Its own 1px inside the first screen, so a page exactly one screen tall (capture mode) has nothing to scroll.
+    mark.style.cssText = "position:absolute;left:0;top:calc(100svh - 1px);width:1px;height:1px;pointer-events:none;";
     document.body.appendChild(mark);
     const io = new IntersectionObserver(([e]) => setShown(!e.isIntersecting && e.boundingClientRect.top < 0));
     io.observe(mark);

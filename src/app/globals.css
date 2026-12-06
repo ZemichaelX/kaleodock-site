@@ -5726,16 +5726,22 @@ html[data-wall-dock][data-wall-tone] .experience .sec-desk .hk-keys {
     color: var(--accent-ink);
   }
   /* On the hero card: the card's own treatment for small text (a soft halo in the veil
-     colour, a stronger secondary ink), so the helper line holds AA over the dark hills. */
+     colour, full ink for the helper line), so it holds AA over Desktop's dark hills. */
   .hero-card .ls {
-    --ls-ink-2: rgb(var(--ink-rgb) / 0.9);
+    --ls-ink-2: var(--ink);
   }
   .hero-card .ls-label,
-  .hero-card .ls-msg,
   .hero-card .ls-done {
     text-shadow:
       0 0 1px rgb(var(--hc-veil) / 0.45),
       0 0 10px rgb(var(--hc-veil) / 0.7);
+  }
+  /* The helper line sits lowest on the card, nearest the darker horizon: a little more halo. */
+  .hero-card .ls-msg {
+    text-shadow:
+      0 0 1px rgb(var(--hc-veil) / 0.6),
+      0 0 6px rgb(var(--hc-veil) / 0.8),
+      0 0 14px rgb(var(--hc-veil) / 0.7);
   }
   /* The honeypot: present for bots, never seen or reached by people. */
   .ls-hp {

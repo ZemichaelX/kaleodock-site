@@ -40,11 +40,11 @@ const STATES: { id: StateId; label: string; line: string; pill: number; pad: [nu
   // Round 13 (owner, v1): the Island at launch shows now playing, the timer, charging, the app
   // launched toast and Do Not Disturb. Download became Charging, Next meeting became Timer done,
   // and the old battery Charging became Do Not Disturb, so no moment shows twice.
-  { id: "charging", label: "Charging", line: "Battery level the moment you plug in.", pill: 150, pad: [PILL_PAD_L, PILL_PAD_R], icon: PlugConnected20Regular },
-  { id: "done", label: "Timer done", line: "A quiet nudge when your focus timer ends.", pill: 176, pad: [PILL_PAD_L, PILL_PAD_R], icon: CheckmarkCircle20Regular },
-  { id: "dnd", label: "Do Not Disturb", line: "Alerts wait while you work. They're there when you're done.", pill: 246, pad: [PILL_PAD_L, PILL_PAD_R], icon: AlertOff20Regular },
+  { id: "charging", label: "Charging", line: "Battery level the moment you plug in.", pill: 146, pad: [PILL_PAD_L, PILL_PAD_R], icon: PlugConnected20Regular },
+  { id: "done", label: "Timer done", line: "A quiet nudge when your focus timer ends.", pill: 174, pad: [PILL_PAD_L, PILL_PAD_R], icon: CheckmarkCircle20Regular },
+  { id: "dnd", label: "Do Not Disturb", line: "Alerts wait while you work. They're there when you're done.", pill: 234, pad: [PILL_PAD_L, PILL_PAD_R], icon: AlertOff20Regular },
   // Round 13 (v1 truth): the app launched toast, in place of Game's frame rate (now a dock widget).
-  { id: "launched", label: "App launched", line: "A quick note when an app opens, then it gets out of the way.", pill: 168, pad: [PILL_PAD_L, PILL_PAD_R], icon: Open20Regular },
+  { id: "launched", label: "App launched", line: "A quick note when an app opens, then it gets out of the way.", pill: 172, pad: [PILL_PAD_L, PILL_PAD_R], icon: Open20Regular },
 ];
 
 /** Seconds each moment stays before the next, while the section plays on its own. */

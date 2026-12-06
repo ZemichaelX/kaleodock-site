@@ -1,3 +1,5 @@
+"use client";
+
 import { useSyncExternalStore } from "react";
 
 /**
@@ -6,12 +8,10 @@ import { useSyncExternalStore } from "react";
  * the hero desk fills the viewport, still fully live (Scenes, dock, Island,
  * Edit, the glass switcher, Alt + 0 to 7). Never on by default, no own route.
  *
- * An inline script in the root layout sets html[data-capture] before the first
- * paint, so nothing flashes and the CSS (globals.css) applies from frame one.
+ * An inline script in the root layout (captureScript.ts) sets html[data-capture]
+ * before the first paint, so nothing flashes and the CSS (globals.css) applies
+ * from frame one.
  */
-export const CAPTURE_SCRIPT =
-  "try{var q=new URLSearchParams(location.search);if(q.has('capture')&&!/^(0|false)$/.test(q.get('capture')||''))document.documentElement.setAttribute('data-capture','')}catch(e){}";
-
 const read = () => document.documentElement.hasAttribute("data-capture");
 const noop = () => () => {};
 

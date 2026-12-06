@@ -1,4 +1,4 @@
-import { CAPTURE_SCRIPT } from "@/lib/capture";
+import { CAPTURE_SCRIPT } from "@/lib/captureScript";
 import { PRICE_LINE } from "@/lib/pricing";
 import type { Metadata, Viewport } from "next";
 import { Funnel_Display, Funnel_Sans } from "next/font/google";

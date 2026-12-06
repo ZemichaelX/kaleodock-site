@@ -141,6 +141,11 @@ export function LaunchSignup({
       <label htmlFor={`${id}-email`} className={`ls-label block text-[13.5px] font-semibold leading-[18px] ${signedUp ? "sr-only" : ""}`}>
         {COPY.label}
       </label>
+      {/* The helper (and any alert) between the label and the field: read before typing, and
+          higher on the hero card, where the glass is lighter than at its foot (AA on every Scene). */}
+      <p id={`${id}-msg`} role={signedUp ? undefined : "status"} aria-live="polite" className={`ls-msg mt-1 text-[12.5px] leading-[18px] ${bad || state.kind === "error" ? "is-alert" : ""} ${signedUp ? "sr-only" : ""}`}>
+        {signedUp ? "" : msg}
+      </p>
       {signedUp ? (
         <p className="ls-done mt-2 flex items-center gap-2.5 rounded-[12px] px-4 text-left text-[14.5px] font-semibold leading-[20px] max-md:py-3 md:h-12" role="status">
           <span className="ls-done-mark grid h-6 w-6 shrink-0 place-items-center rounded-full" aria-hidden>
@@ -150,7 +155,7 @@ export function LaunchSignup({
         </p>
       ) : (
         <>
-          <div className="mt-2 flex gap-2 max-[359px]:flex-col">
+          <div className="mt-3 flex gap-2 max-[359px]:flex-col">
             <input
               ref={input}
               id={`${id}-email`}
@@ -181,9 +186,6 @@ export function LaunchSignup({
           </div>
         </>
       )}
-      <p id={`${id}-msg`} role={signedUp ? undefined : "status"} aria-live="polite" className={`ls-msg mt-2 text-[12.5px] leading-[18px] ${bad || state.kind === "error" ? "is-alert" : ""} ${signedUp ? "sr-only" : ""}`}>
-        {signedUp ? "" : msg}
-      </p>
     </form>
   );
 }

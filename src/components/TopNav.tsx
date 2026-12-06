@@ -7,6 +7,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BuyButton, TrialButton } from "@/components/BuyButton";
 import { PriceChip } from "@/components/PriceChip";
+import { LaunchButton } from "@/components/LaunchSignup";
+import { LAUNCHED } from "@/lib/launch";
 import { FanLockup } from "@/components/brand/Fan";
 import { useScrolled } from "@/lib/scrolled";
 import { useMedia, useSceneOptional } from "@/lib/state";
@@ -74,6 +76,7 @@ export function TopNav({ home = false }: { home?: boolean }) {
             </Link>
           ))}
         </div>
+        {LAUNCHED ? (
         <BuyButton
           theme={ink === "dark" ? "light" : "dark"}
           className="btn-primary ml-auto inline-flex h-10 shrink-0 items-center gap-2 rounded-[12px] pl-3.5 pr-1.5 text-[13.5px] font-semibold md:ml-2"
@@ -82,6 +85,9 @@ export function TopNav({ home = false }: { home?: boolean }) {
           {/* As in the hero card: the chip deepens the accent under light text and lifts it under dark text, so the small price holds AA. */}
           <PriceChip className={`[&>span:first-child]:opacity-100 ${ink === "dark" ? "bg-[rgb(0_0_0/0.22)]" : "bg-[rgb(255_253_248/0.3)]"}`} />
         </BuyButton>
+        ) : (
+          <LaunchButton className="btn-primary ml-auto inline-flex h-10 shrink-0 items-center rounded-[12px] px-3.5 text-[13.5px] font-semibold md:ml-2" />
+        )}
         <button
           type="button"
           aria-expanded={open}
@@ -106,9 +112,13 @@ export function TopNav({ home = false }: { home?: boolean }) {
                 {l.label}
               </Link>
             ))}
-            <TrialButton onClick={() => setOpen(false)} className="mt-1 block rounded-[12px] px-3 py-3 text-[15px] font-semibold text-[var(--menu-ink)] hover:bg-[var(--menu-chip)]">
-              Download free trial
-            </TrialButton>
+            {LAUNCHED ? (
+              <TrialButton onClick={() => setOpen(false)} className="mt-1 block rounded-[12px] px-3 py-3 text-[15px] font-semibold text-[var(--menu-ink)] hover:bg-[var(--menu-chip)]">
+                Download free trial
+              </TrialButton>
+            ) : (
+              <LaunchButton onClick={() => setOpen(false)} className="mt-1 block w-full rounded-[12px] px-3 py-3 text-left text-[15px] font-semibold text-[var(--menu-ink)] hover:bg-[var(--menu-chip)]" />
+            )}
           </motion.div>
         )}
       </AnimatePresence>

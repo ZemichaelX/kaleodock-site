@@ -5630,3 +5630,107 @@ html[data-wall-dock][data-wall-tone] .experience .sec-desk .hk-keys {
   --dg-bright: inherit;
   background: transparent;
 }
+
+/* ---------- Round 13: the launch email signup (LaunchSignup.tsx) ----------
+   A glass field and the accent button, on three surfaces: the hero's glass card
+   (the Scene's ink), the page (Pricing) and the dark footer panel. The Scene's
+   accent rings the field on focus. No pure white anywhere. */
+@layer components {
+  .ls {
+    --ls-ink: var(--ink);
+    --ls-ink-2: rgb(var(--ink-rgb) / 0.78);
+    --ls-field: rgb(var(--ink-rgb) / 0.07);
+    --ls-line: rgb(var(--ink-rgb) / 0.22);
+    --ls-ph: rgb(var(--ink-rgb) / 0.55);
+    --ls-alert: var(--ink);
+  }
+  .ls[data-surface="page"] {
+    --ls-ink: var(--page-ink);
+    --ls-ink-2: var(--page-ink-2);
+    --ls-field: color-mix(in srgb, var(--page-ink) 6%, transparent);
+    --ls-line: color-mix(in srgb, var(--page-ink) 22%, transparent);
+    --ls-ph: color-mix(in srgb, var(--page-ink) 55%, transparent);
+    --ls-alert: var(--page-ink);
+  }
+  .ls[data-surface="footer"] {
+    --ls-ink: #f4f1ea;
+    --ls-ink-2: rgb(244 241 234 / 0.72);
+    --ls-field: rgb(244 241 234 / 0.07);
+    --ls-line: rgb(244 241 234 / 0.2);
+    --ls-ph: rgb(244 241 234 / 0.5);
+    --ls-alert: #f4f1ea;
+  }
+  .ls-label {
+    color: var(--ls-ink);
+  }
+  .ls-input {
+    color: var(--ls-ink);
+    background: var(--ls-field);
+    box-shadow:
+      inset 0 0 0 1px var(--ls-line),
+      inset 0 1px 0 rgb(255 253 248 / 0.12);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    backdrop-filter: blur(14px) saturate(1.3);
+    transition:
+      box-shadow 0.18s,
+      background 0.18s;
+  }
+  .ls-input::placeholder {
+    color: var(--ls-ph);
+    opacity: 1;
+  }
+  .ls-input:hover:not(:disabled) {
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--ls-line) 100%, var(--ls-ink) 20%),
+      inset 0 1px 0 rgb(255 253 248 / 0.12);
+  }
+  /* The Scene's accent on focus: a 2px ring outside the field, plus a soft halo. */
+  .ls-input:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+    border-radius: 12px;
+    box-shadow:
+      inset 0 0 0 1px var(--ls-line),
+      0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  .ls-input[aria-invalid="true"] {
+    box-shadow:
+      inset 0 0 0 1.5px var(--ls-alert),
+      inset 0 1px 0 rgb(255 253 248 / 0.12);
+  }
+  .ls-input:disabled {
+    opacity: 0.7;
+  }
+  .ls-btn:disabled {
+    cursor: progress;
+    filter: saturate(0.7);
+    opacity: 0.75;
+  }
+  .ls-btn:focus-visible {
+    border-radius: 12px;
+  }
+  .ls-msg {
+    color: var(--ls-ink-2);
+  }
+  .ls-msg.is-alert {
+    color: var(--ls-alert);
+    font-weight: 600;
+  }
+  .ls-done {
+    color: var(--ls-ink);
+    background: var(--ls-field);
+    box-shadow: inset 0 0 0 1px var(--ls-line);
+  }
+  .ls-done-mark {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  /* The honeypot: present for bots, never seen or reached by people. */
+  .ls-hp {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+}

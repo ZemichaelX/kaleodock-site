@@ -45,8 +45,9 @@ function planDesk(category: WidgetCategory, items: CatalogWidget[], size: Catalo
   const cards = six.map((s) => {
     const repeat = seen.has(s.w.name);
     seen.add(s.w.name);
-    const alt = two.find((t) => t.w.name === s.w.name && t.size !== s.size)?.size;
-    return { size: s.size, alt: repeat ? undefined : alt, optional: !plain && (repeat || s.w.category !== category) };
+    // A second size: the one the phone desk uses, or else S for M and M for S (every widget comes in all three).
+    const alt = two.find((t) => t.w.name === s.w.name && t.size !== s.size)?.size ?? (s.size === "S" ? "M" : s.size === "M" ? "S" : undefined);
+    return { size: s.size, alt: repeat || size ? undefined : alt, optional: !plain && (repeat || s.w.category !== category) };
   });
   const four = packClosed(cards, 4);
   out[4] = { slots: six.map((s, i) => ({ w: s.w, size: four.sizes[i] ?? s.size })), layout: four.layout };

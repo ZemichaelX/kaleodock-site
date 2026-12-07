@@ -683,7 +683,9 @@ const R15: Record<string, Fig> = {
             ["Next rest", "21:39"],
             ["Rests today", "14"],
             ["Skipped", "2"],
-          ].map(([k, v]) => (
+          ]
+            .slice(0, z === "m" ? 2 : 3)
+            .map(([k, v]) => (
             <span key={k} className="flex flex-col">
               <span className={`t-caption ${INK2}`}>{k}</span>
               <span className={`t-title ${INK}`}>{v}</span>

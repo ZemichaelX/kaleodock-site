@@ -113,7 +113,7 @@ export function Meter({ p, tone = ACCENT, h = 6 }: { p: number; tone?: string; h
 /** Limit rows: label, bar, value (DeepSeek, Copilot, Antigravity, Devin, Mistral). */
 function Limits({ rows, z, fill, loose }: { rows: [string, number | null, string][]; z: Z; fill?: boolean; loose?: boolean }) {
   return (
-    <span className={`grid w-full items-center ${z === "s" ? "gap-x-2" : "gap-x-3"} ${fill ? "h-full content-between" : ""}`} style={{ gridTemplateColumns: z === "s" ? "minmax(0,1fr) auto" : "112px minmax(0,1fr) 72px", rowGap: fill ? 0 : loose ? 22 : 10 }}>
+    <span className={`grid w-full items-center ${z === "s" ? "gap-x-2" : "gap-x-3"} ${fill ? "h-full content-between" : ""}`} style={{ gridTemplateColumns: z === "s" ? "minmax(0,1fr) auto" : "minmax(0,112px) minmax(24px,1fr) auto", rowGap: fill ? 0 : loose ? 22 : 10 }}>
       {rows.map(([l, p, v]) => (
         <Row3 key={l} l={l} p={p} v={v} z={z} />
       ))}
@@ -1344,7 +1344,8 @@ export const FIG: Record<string, Fig> = {
         <span className={z === "m" ? "fg-m-split" : "flex h-full w-full flex-col justify-between"}>
           <Col top={top} foot={foot} />
           <Limits
-            z="m"
+            z={z === "m" ? "s" : "m"}
+            fill={z === "m"}
             rows={[
               ["Thinking", 0.56, "56%"],
               ["Deep research", 0.2, "20%"],
@@ -1364,7 +1365,8 @@ export const FIG: Record<string, Fig> = {
         <span className={z === "m" ? "fg-m-split" : "flex h-full w-full flex-col justify-between"}>
           <Col top={top} foot={foot} />
           <Limits
-            z="m"
+            z={z === "m" ? "s" : "m"}
+            fill={z === "m"}
             rows={[
               ["Pro prompts", 0.24, "24%"],
               ["Deep Research", 0.5, "50%"],

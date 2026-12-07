@@ -9440,17 +9440,18 @@ button.tt-chip:hover { --kt-glass: var(--kt-well-strong); }
 /* One header style on every size: 16px inset, a 22px header row (icon,
    title, at most one chip), the body 8px under it. Numbers line up. */
 .wpg-card { font-variant-numeric: tabular-nums; }
-.wpg-card[data-size="S"] { padding: 16px; }
+/* Figma's 16px inset is measured from the card's edge (its rim is drawn
+   inside); here the 1px rim is a border, so the padding is 15px. */
+.wpg-card,
+.wpg-card[data-size="S"] { padding: 15px; }
 .wpg-head,
 .wpg-card[data-size="S"] .wpg-head { height: 22px; }
-.wpg-soon-chip:not(:has(svg)) { padding: 0 9px; }
+.wpg-card[data-size="S"] .wpg-head { gap: 5px; }
 
-/* Detail on phones (Figma Detail 390): the preview sits 16px in from the
-   stage's sides, the sheet 17px in from the screen's. */
+/* Detail on phones (Figma Detail 390): the stage is 356 wide (17px in from
+   the screen, the sheet's 1px rim plus its 16px padding) and the preview sits
+   16px in from the stage's sides, 324 wide for an M. */
 .wpg-stage { --stage-inset: 16px; font-variant-numeric: tabular-nums; }
-@media (max-width: 767px) {
-  .wpg-sheet { padding-inline: 17px; }
-}
 @media (min-width: 768px) {
   .wpg-stage { --stage-inset: 6px; }
 }

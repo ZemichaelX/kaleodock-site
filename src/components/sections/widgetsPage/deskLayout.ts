@@ -74,7 +74,13 @@ function tile(options: CatalogSize[][], cols: number, budget = 20000): { placed:
   const n = options.length;
   const minArea = options.reduce((a, o) => a + Math.min(...o.map((s) => SIZE_CELLS[s].c * SIZE_CELLS[s].r)), 0);
   const maxArea = options.reduce((a, o) => a + Math.max(...o.map((s) => SIZE_CELLS[s].c * SIZE_CELLS[s].r)), 0);
-  for (let rows = Math.ceil(minArea / cols); rows * cols <= maxArea; rows++) {
+  // Row counts nearest the cards' own sizes first, so as few cards as possible take their second size.
+  const ownArea = options.reduce((a, o) => a + SIZE_CELLS[o[0]].c * SIZE_CELLS[o[0]].r, 0);
+  const r0 = Math.ceil(ownArea / cols);
+  const counts: number[] = [];
+  for (let r = Math.ceil(minArea / cols); r * cols <= maxArea; r++) counts.push(r);
+  counts.sort((a, b) => Math.abs(a - r0) - Math.abs(b - r0) || b - a);
+  for (const rows of counts) {
     const grid: boolean[] = new Array(rows * cols).fill(false);
     const used = new Array<boolean>(n).fill(false);
     const placed: Placed[] = new Array(n);

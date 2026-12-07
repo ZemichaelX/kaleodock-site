@@ -31,7 +31,7 @@ export default function ThanksPage() {
   // Production keeps the current page until launch; previews show the new one.
   if (IS_PRODUCTION && !LAUNCHED) return <ThanksBeforeLaunch />;
   return (
-    <PageShell flush>
+    <PageShell flush band={false}>
       <div className="lgl">
         <header className="lgl-head">
           {/* eslint-disable-next-line @next/next/no-img-element -- a pre-sized WebP export with its own blur placeholder */}
@@ -50,13 +50,13 @@ export default function ThanksPage() {
               <p className="lgl-plain-label">Your license key</p>
               <div className="lgl-plain-body">
                 <SentTo />
-                <a href={INSTALLER_URL} className="btn-primary t-button mt-6 inline-flex h-[52px] items-center justify-center gap-2 rounded-[14px] px-[22px] max-md:w-full">
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden>
-                    <path d="M3.5 13h9a.5.5 0 0 1 .09 1H3.5a.5.5 0 0 1-.09-1h9.09-9ZM7.91 1.01 8 1a.5.5 0 0 1 .5.41V10.3l2.65-2.65a.5.5 0 0 1 .64-.06l.07.06c.17.17.2.44.06.64l-.06.07-3.5 3.5a.5.5 0 0 1-.64.06l-.07-.06-3.5-3.5a.5.5 0 0 1 .64-.76l.07.06L7.5 10.3V1.5a.5.5 0 0 1 .41-.5L8 1l-.09.01Z" />
-                  </svg>
-                  Download Kaleo Dock
-                </a>
               </div>
+              <a href={INSTALLER_URL} className="btn-primary t-button mt-5 inline-flex h-[52px] items-center justify-center gap-2 rounded-[14px] px-[22px] max-md:w-full">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden>
+                  <path d="M3.5 13h9a.5.5 0 0 1 .09 1H3.5a.5.5 0 0 1-.09-1h9.09-9ZM7.91 1.01 8 1a.5.5 0 0 1 .5.41V10.3l2.65-2.65a.5.5 0 0 1 .64-.06l.07.06c.17.17.2.44.06.64l-.06.07-3.5 3.5a.5.5 0 0 1-.64.06l-.07-.06-3.5-3.5a.5.5 0 0 1 .64-.76l.07.06L7.5 10.3V1.5a.5.5 0 0 1 .41-.5L8 1l-.09.01Z" />
+                </svg>
+                Download Kaleo Dock
+              </a>
             </div>
 
             {STEPS.map((s, i) => (

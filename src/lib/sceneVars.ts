@@ -88,9 +88,65 @@ export function applySceneToRoot(scene: Scene, ink: "dark" | "light") {
       fade.className = "page-fade is-on";
       requestAnimationFrame(() => (fade.className = "page-fade is-fading"));
     }
+    // Round 15: sections far from the screen sit out the restyle (parked), then
+    // come back one per frame, so no single frame restyles the whole page.
+    park(root);
     const v = sceneVars(scene, ink);
     for (const k in v) root.style.setProperty(k, String(v[k]));
     root.dataset.ink = ink;
     root.dataset.pageTone = scene.ink === "dark" ? "light" : "dark";
+    unparkLater();
   }
+}
+
+/*
+ * Parking (round 15, the Scene recolour hitch). Writing the Scene tokens on the
+ * root restyles every element under it in one frame, and on the home page that
+ * was a 30 to 60 ms task. A parked section has content-visibility: hidden at its
+ * measured height, so the browser skips its subtree until it is released: the
+ * switch frame restyles only what is on screen, and each parked section catches
+ * up in a frame of its own, nearest first. Its height is fixed while parked, so
+ * nothing moves. A section holding focus is never parked.
+ */
+let parked: HTMLElement[] = [];
+let unparkRaf = 0;
+
+function park(root: HTMLElement) {
+  cancelAnimationFrame(unparkRaf);
+  const vh = window.innerHeight;
+  const focus = document.activeElement;
+  const found: { el: HTMLElement; d: number }[] = [];
+  for (const el of root.querySelectorAll<HTMLElement>(":scope > main > *, :scope > footer")) {
+    if (el.classList.contains("is-parked")) {
+      found.push({ el, d: Math.abs(el.getBoundingClientRect().top) });
+      continue;
+    }
+    const r = el.getBoundingClientRect();
+    if (r.height === 0 || (r.bottom > -vh * 0.5 && r.top < vh * 1.5)) continue;
+    if (focus && el.contains(focus)) continue;
+    el.style.containIntrinsicBlockSize = `${r.height}px`;
+    found.push({ el, d: r.top < 0 ? -r.bottom : r.top });
+  }
+  for (const { el } of found) el.classList.add("is-parked");
+  parked = found.sort((a, b) => a.d - b.d).map((f) => f.el);
+}
+
+function unparkLater() {
+  cancelAnimationFrame(unparkRaf);
+  if (!parked.length) return;
+  // Two frames clear of the switch frame, then one section per frame.
+  let wait = 2;
+  const step = () => {
+    if (wait-- > 0) {
+      unparkRaf = requestAnimationFrame(step);
+      return;
+    }
+    const el = parked.shift();
+    if (el) {
+      el.classList.remove("is-parked");
+      el.style.containIntrinsicBlockSize = "";
+    }
+    if (parked.length) unparkRaf = requestAnimationFrame(step);
+  };
+  unparkRaf = requestAnimationFrame(step);
 }

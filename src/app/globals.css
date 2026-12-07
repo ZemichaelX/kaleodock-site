@@ -14,21 +14,13 @@
  * No full pills. Dots and rings stay circular; bars 4px tall or less use 2px.
  */
 
-/* Registered so scene changes can animate them. */
-@property --accent {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #1f7a6b;
-}
-@property --page {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #ece8de;
-}
-@property --page-ink {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #1b2220;
+/* Scene token defaults. Not registered with @property (round 15): nothing animates
+   them, and registered colour tokens cost a typed computed value on every element
+   at each Scene switch. */
+:root {
+  --accent: #1f7a6b;
+  --page: #ece8de;
+  --page-ink: #1b2220;
 }
 
 html {
@@ -81,6 +73,9 @@ body {
 }
 /* The previous Scene's page colour, laid over the page's own background (under
    all content) and faded out: a compositor-only crossfade. */
+.is-parked {
+  content-visibility: hidden;
+}
 .page-fade {
   position: fixed;
   inset: 0;

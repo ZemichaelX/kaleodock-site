@@ -5,10 +5,14 @@
 
 import { INITIAL, reduce as ccReduce, type CCAction, type CCState } from "@/components/sections/control/model";
 import type { AppId, SceneId, WidgetId } from "@/lib/scenes";
+import { SECTION_WALL } from "@/lib/sectionWalls";
 
 /** Dock widgets in the tour. Music and the timer are the stage's own, so the Island can follow them. */
 export type TourWidget = "music" | "timer" | WidgetId;
-export type Moment = "idle" | "music" | "timer" | "note";
+/** What the Island shows: the Scene's own (idle), the song, the timer, Timer done ("note") or an app launched. */
+export type Moment = "idle" | "music" | "timer" | "note" | "app";
+export type DockSize = "S" | "M" | "L";
+export type GlassStyle = "clear" | "prism" | "frost" | "solid";
 
 export type TourState = {
   scene: SceneId;
@@ -23,7 +27,7 @@ export type TourState = {
   /** Tick when the focus timer started. */
   timerFrom: number | null;
   moment: Moment;
-  /** What the Island showed before Timer done came in. */
+  /** What the Island showed before Timer done or an app launch came in. */
   before: Moment;
   /** The Island names the Scene for a moment after a switch. */
   hello: boolean;
@@ -33,6 +37,11 @@ export type TourState = {
   ccs: CCState;
   /** Items added this edit session pop in. */
   fresh: string[];
+  /** The app the Island says just launched. */
+  app: AppId | null;
+  /** The edit tray's Size and Style (round 14). */
+  dockSize: DockSize;
+  glass: GlassStyle;
 };
 
 export type TourAction =
@@ -51,11 +60,21 @@ export type TourAction =
   | { type: "cc" }
   | { type: "ccClose" }
   | { type: "closeAll" }
-  | { type: "ccAct"; a: CCAction };
+  | { type: "ccAct"; a: CCAction }
+  | { type: "launch"; app: AppId }
+  | { type: "launchDone" }
+  | { type: "dockSize"; size: DockSize }
+  | { type: "glass"; style: GlassStyle }
+  | { type: "resetDock" };
 
 export const BASE_WIDGETS: TourWidget[] = ["music", "timer", "weather"];
-export const TRAY_APPS: AppId[] = ["obsidian", "firefox", "spotify", "discord", "netflix", "twitch", "terminal", "figma"];
-export const TRAY_WIDGETS: TourWidget[] = ["music", "timer", "weather", "clock", "calendar", "system"];
+/** Round 14 (Figma 373:20524): the edit tray's apps and widgets. */
+export const TRAY_APPS: AppId[] = ["chrome", "vscode", "spotify", "discord", "figma", "notion", "steam", "obs"];
+export const TRAY_WIDGETS: TourWidget[] = ["clock", "weather", "music", "calendar", "system", "timer"];
+/** The dock's apps on the tour's desk (Figma Try it desk): the same five on the desktop and on Code and Night glass. */
+export const TOUR_APPS: AppId[] = ["chrome", "vscode", "notion", "discord", "spotify"];
+/** On a phone the dock keeps three of them (Figma 145:5724). */
+export const PHONE_APPS: AppId[] = ["chrome", "spotify", "discord"];
 
 export const BASE: TourState = {
   scene: "desktop",
@@ -73,14 +92,20 @@ export const BASE: TourState = {
   cc: false,
   ccs: INITIAL,
   fresh: [],
+  app: null,
+  dockSize: "M",
+  glass: "clear",
 };
+
+/** Timer done and an app launch are passing moments: the Island goes back to what it showed before them. */
+const passing = (m: Moment) => m === "note" || m === "app";
 
 export function tourReduce(s: TourState, a: TourAction): TourState {
   switch (a.type) {
     case "reset":
       return a.state;
     case "scene":
-      return { ...s, scene: a.id, hello: true, moment: s.moment === "note" ? s.before : s.moment, popover: null };
+      return { ...s, scene: a.id, hello: true, moment: passing(s.moment) ? s.before : s.moment, popover: null };
     case "helloDone":
       return { ...s, hello: false };
     case "edit":
@@ -104,17 +129,21 @@ export function tourReduce(s: TourState, a: TourAction): TourState {
       const on = !s.music;
       // Playing takes the Island; pausing hands it back to the timer if one is running.
       const moment: Moment = on ? "music" : s.moment === "music" ? (s.timerFrom !== null ? "timer" : "idle") : s.moment;
-      return { ...s, music: on, moment, before: moment === "note" ? s.before : moment };
+      return { ...s, music: on, moment, before: passing(moment) ? s.before : moment };
     }
     case "timer": {
       const on = s.timerFrom === null;
       const moment: Moment = on ? "timer" : s.moment === "timer" ? (s.music ? "music" : "idle") : s.moment;
-      return { ...s, timerFrom: on ? a.tick : null, moment, before: moment };
+      return { ...s, timerFrom: on ? a.tick : null, moment, before: passing(moment) ? s.before : moment };
     }
     case "note":
-      return s.moment === "note" ? s : { ...s, before: s.moment, moment: "note" };
+      return s.moment === "note" ? s : { ...s, before: passing(s.moment) ? s.before : s.moment, moment: "note" };
     case "snooze":
       return { ...s, moment: s.before };
+    case "launch":
+      return { ...s, app: a.app, moment: "app", before: passing(s.moment) ? s.before : s.moment };
+    case "launchDone":
+      return s.moment === "app" ? { ...s, moment: s.before } : s;
     case "cc":
       return { ...s, cc: !s.cc, popover: null };
     case "ccClose":
@@ -123,10 +152,16 @@ export function tourReduce(s: TourState, a: TourAction): TourState {
       return s.cc || s.popover ? { ...s, cc: false, popover: null } : s;
     case "ccAct":
       return { ...s, ccs: ccReduce(s.ccs, a.a) };
+    case "dockSize":
+      return { ...s, dockSize: a.size };
+    case "glass":
+      return { ...s, glass: a.style };
+    case "resetDock":
+      return { ...s, addedApps: [], removedApps: [], widgets: BASE_WIDGETS, fresh: [], dockSize: "M", glass: "clear" };
   }
 }
 
-/** Apps in the dock for this state and how many the frame has room for. */
+/** Apps in the dock for this state: the Scene's own (up to `room`), less what was taken out, plus what was added. */
 export function dockApps(s: TourState, room: number, sceneApps: AppId[]): AppId[] {
   const own = sceneApps.slice(0, room).filter((a) => !s.removedApps.includes(a));
   return [...own, ...s.addedApps.filter((a) => !own.includes(a))];
@@ -143,6 +178,8 @@ export type Chapter = {
   start: TourState;
   /** What it shows when motion is reduced: the chapter's point, still. */
   still: TourState;
+  /** The wallpaper while no Scene is on (lib/sectionWalls.ts: Code for Scenes, Night for the rest). */
+  wall: Exclude<SceneId, "desktop">;
 };
 
 export const CHAPTERS: Chapter[] = [
@@ -151,16 +188,19 @@ export const CHAPTERS: Chapter[] = [
     title: "Scenes",
     short: "Scenes",
     caption: "Alt and a number switch the whole desk: wallpaper, dock, widgets and the Island. Alt + 0 brings your desktop back.",
-    start: { ...BASE, keys: true },
-    still: { ...BASE, keys: true, scene: "game" },
+    // Round 14 (Figma 145:4855): the chapter opens on Code, the key row naming it, the song playing.
+    start: { ...BASE, keys: true, scene: "code", music: true },
+    still: { ...BASE, keys: true, scene: "code", music: true },
+    wall: SECTION_WALL.tour,
   },
   {
     id: "island",
     title: "The Island",
     short: "Island",
-    caption: "The Island follows what's going on: the song you started, your focus timer, and Timer done when it ends.",
+    caption: "The Island follows what's going on: the song you started, your focus timer, the app you just opened.",
     start: BASE,
     still: { ...BASE, music: true, moment: "music" },
+    wall: SECTION_WALL.island,
   },
   {
     id: "control",
@@ -169,6 +209,7 @@ export const CHAPTERS: Chapter[] = [
     caption: "Click the status icons in the dock for Control Center: Wi-Fi, Bluetooth, sound, brightness, Do not disturb and Night light.",
     start: BASE,
     still: { ...BASE, cc: true },
+    wall: SECTION_WALL.island,
   },
   {
     id: "edit",
@@ -177,5 +218,6 @@ export const CHAPTERS: Chapter[] = [
     caption: "Press Edit and a tray rises above the dock. Click apps and widgets to add them, then Done.",
     start: BASE,
     still: { ...BASE, editing: true },
+    wall: SECTION_WALL.island,
   },
 ];

@@ -6017,36 +6017,33 @@ html[data-capture] body {
 .island-big .island-wave {
   gap: 2.5px;
 }
-/* Round 14: the Scene keys (Figma 121:139): dark glass like the dock, light ink, the
-   active key in a light accent pill with dark text, a coloured dot under each Scene. */
+/* Round 14: the Scene keys (Figma 121:139). They take the dock's glass and ink (the
+   rules above, by the wallpaper's tone behind the dock); over a dark strip, as on the
+   Desktop hero, the active key is a light accent pill with dark text, and each Scene
+   has a coloured dot under its number. */
 .experience .hk-keys.hk14 {
-  --ink: #f4f1ea;
-  --ink-rgb: 244 241 234;
-  color: var(--ink) !important;
-  background: rgb(14 16 20 / 0.3) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(1.4) !important;
-  backdrop-filter: blur(16px) saturate(1.4) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
   box-shadow:
     inset 0 1px 0.5px rgb(251 250 247 / 0.3),
-    inset 0 -1px 2px rgb(0 0 0 / 0.38),
-    0 0 0 1px rgb(251 250 247 / 0.14),
-    0 12px 28px rgb(0 0 0 / 0.3) !important;
+    inset 0 -1px 2px rgb(0 0 0 / 0.2),
+    0 0 0 1px rgb(var(--ink-rgb) / 0.12),
+    0 12px 28px rgb(0 0 0 / 0.22);
 }
-.hk14 .hc-seg-key {
-  color: #f4f1ea;
-}
-.hk14 .hc-seg-key.is-active {
+html[data-wall-tone="dark"] .hk14 .hc-seg-key.is-active,
+.experience[data-style="solid"] .hk14 .hc-seg-key.is-active {
   color: #16181b;
 }
-.hk14 .hc-seg-pill {
+html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
+.experience[data-style="solid"] .hk14 .hc-seg-pill {
   background: color-mix(in oklch, var(--accent) 52%, #f4f1ea);
   box-shadow: inset 0 1px 0 rgb(251 250 247 / 0.5), 0 2px 8px -3px rgb(0 0 0 / 0.4);
 }
 .hk14 .hc-seg-key:not(.is-active):hover {
-  background: rgb(244 241 234 / 0.1);
+  background: rgb(var(--ink-rgb) / 0.1);
 }
 .hk14 .hc-seg-hint {
-  color: rgb(244 241 234 / 0.78) !important;
+  color: rgb(var(--ink-rgb) / 0.78);
 }
 /* Round 14: dock chips are pills (Figma dock: 40 tall, radius 20). */
 .widget-chip {

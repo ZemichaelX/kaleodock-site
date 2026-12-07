@@ -61,7 +61,8 @@ export const MAX_WIDGETS_IN_DOCK = 6;
 const EVERYDAY: AppId[] = ["chrome", "vscode", "spotify", "notion", "discord", "figma", "obsidian", "steam", "firefox"];
 const DEFAULT_APPS = 6;
 /** Live widgets that fill each Scene's default dock up to five, after the Scene's own. */
-const EVERYDAY_WIDGETS: WidgetId[] = ["weather", "clock", "nowplaying", "calendar", "pomodoro"];
+// Round 14: no clock widget by default: the taskbar clock is in the status cluster (Figma dock).
+const EVERYDAY_WIDGETS: WidgetId[] = ["weather", "nowplaying", "calendar", "pomodoro"];
 const DEFAULT_WIDGETS = 5;
 /**
  * Where each widget sits in a default dock, left to right: the work chips

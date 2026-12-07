@@ -269,7 +269,7 @@ export const SCENES: Scene[] = [
     ],
     apps: ["obs", "twitch", "youtube", "discord", "chrome"],
     open: ["obs", "twitch"],
-    widgets: ["livetimer", "viewers", "clock"],
+    widgets: ["livetimer", "viewers"],
     windows: [
       {
         id: "studio",
@@ -379,7 +379,7 @@ export const SCENES: Scene[] = [
     ],
     apps: ["firefox", "obsidian", "notion", "spotify", "netflix"],
     open: [],
-    widgets: ["clock", "weather"],
+    widgets: ["weather", "nowplaying"],
     windows: [
       {
         id: "reader",
@@ -429,7 +429,7 @@ export const SCENES: Scene[] = [
     ],
     apps: ["vscode", "terminal", "chrome", "notion", "spotify"],
     open: ["vscode", "terminal"],
-    widgets: ["system", "clock"],
+    widgets: ["system", "nowplaying"],
     windows: [
       {
         id: "editor",

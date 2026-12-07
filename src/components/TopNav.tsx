@@ -88,7 +88,7 @@ export function TopNav({ home = false }: { home?: boolean }) {
         </BuyButton>
         ) : (
           <LaunchButton
-            icon={<Mail16Regular className="max-md:hidden" aria-hidden />}
+            icon={<span className="max-md:hidden" aria-hidden><Mail16Regular className="block" /></span>}
             className="btn-primary t-button ml-auto inline-flex h-10 shrink-0 items-center gap-2 justify-self-end rounded-[12px] px-2.5 max-md:text-[14px] max-[359px]:hidden md:ml-0 md:h-11 md:rounded-[11px] md:px-3.5"
           />
         )}

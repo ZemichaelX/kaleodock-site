@@ -14,12 +14,15 @@ export const metadata: Metadata = {
 export default function RefundPage() {
   return (
     <LegalPage
+      page="refund"
       title="Refund policy"
       updated="30 November 2026"
       summary={
         <ul>
           <li>Full refund within 14 days of buying. No reason needed.</li>
-          <li>Ask at paddle.net, or email {SUPPORT_EMAIL}.</li>
+          <li>
+            Ask at <a href="https://paddle.net">paddle.net</a>, or email <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>.
+          </li>
           <li>After 14 days, we look at each request case by case.</li>
         </ul>
       }

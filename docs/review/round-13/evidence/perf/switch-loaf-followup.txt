@@ -1,0 +1,6 @@
+main     longTasks 32 [97,546,176,161,533,649,229,297,694,480,324,133,446,52,627,61,311,623,647,277,419,476,645,678,385,479,707,120,362,549,861,397] | LoAF 34, blocking 10, max script 649ms, max forced 636ms
+round13  longTasks 21 [189,185,629,50,247,560,427,479,679,504,513,357,579,605,563,405,152,123,156,447,420] | LoAF 38, blocking 3, max script 648ms, max forced 634ms
+main     longTasks 0 [] | LoAF 62, blocking 3, max script 49ms, max forced 34ms
+round13  longTasks 23 [214,390,578,229,595,576,238,599,566,719,333,91,168,146,212,672,524,251,574,556,558,514,111] | LoAF 39, blocking 4, max script 40ms, max forced 16ms
+main     longTasks 1 [50] | LoAF 59, blocking 8, max script 50ms, max forced 37ms
+round13  longTasks 29 [267,371,354,673,690,57,383,754,53,678,56,650,792,490,849,400,131,461,56,679,400,159,714,503,172,649,667,303,141] | LoAF 31, blocking 6, max script 36ms, max forced 19ms

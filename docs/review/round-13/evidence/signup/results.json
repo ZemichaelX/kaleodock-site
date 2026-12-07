@@ -1,0 +1,202 @@
+[
+ {
+  "name": "valid email: the page doesn’t move",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "valid email: one POST to the Loops URL",
+  "ok": true,
+  "info": "requests 1"
+ },
+ {
+  "name": "valid email: form-encoded email, userGroup=waitlist, source=hero",
+  "ok": true,
+  "info": "{\"email\":\"reader@example.com\",\"userGroup\":\"waitlist\",\"source\":\"hero\"}"
+ },
+ {
+  "name": "valid email: success copy",
+  "ok": true,
+  "info": "\"You’re on the list. We’ll email you once, at launch.\""
+ },
+ {
+  "name": "valid email: no page errors",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "source on /?ref=tiktok (hero form) is \"tiktok\"",
+  "ok": true,
+  "info": "email=a%40b.co&userGroup=waitlist&source=tiktok"
+ },
+ {
+  "name": "source on /?utm_source=x (hero form) is \"x\"",
+  "ok": true,
+  "info": "email=a%40b.co&userGroup=waitlist&source=x"
+ },
+ {
+  "name": "source on / (pricing form) is \"pricing\"",
+  "ok": true,
+  "info": "email=a%40b.co&userGroup=waitlist&source=pricing"
+ },
+ {
+  "name": "source on /terms (footer form) is \"footer\"",
+  "ok": true,
+  "info": "email=a%40b.co&userGroup=waitlist&source=footer"
+ },
+ {
+  "name": "empty: no request, says so, field flagged",
+  "ok": true,
+  "info": "Enter your email address first."
+ },
+ {
+  "name": "empty: focus goes back to the field",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "invalid \"name@\": no request, message shown",
+  "ok": true,
+  "info": "That doesn’t look like an email address. Check it and try again."
+ },
+ {
+  "name": "invalid \"name@example\": no request, message shown",
+  "ok": true,
+  "info": "That doesn’t look like an email address. Check it and try again."
+ },
+ {
+  "name": "invalid \"name example.com\": no request, message shown",
+  "ok": true,
+  "info": "That doesn’t look like an email address. Check it and try again."
+ },
+ {
+  "name": "invalid \"@example.com\": no request, message shown",
+  "ok": true,
+  "info": "That doesn’t look like an email address. Check it and try again."
+ },
+ {
+  "name": "invalid \"a@b.c\": no request, message shown",
+  "ok": true,
+  "info": "That doesn’t look like an email address. Check it and try again."
+ },
+ {
+  "name": "typing again clears the alert",
+  "ok": true,
+  "info": "One email when it’s out, with the $6.99 launch price. No spam."
+ },
+ {
+  "name": "double submit: button disabled and reads Sending while sending",
+  "ok": true,
+  "info": "true \"Sending\""
+ },
+ {
+  "name": "double submit: one request only",
+  "ok": true,
+  "info": "requests 1"
+ },
+ {
+  "name": "server error: error copy, field kept",
+  "ok": true,
+  "info": "That didn’t go through. Try again in a moment."
+ },
+ {
+  "name": "retry after an error succeeds",
+  "ok": true,
+  "info": "requests 2"
+ },
+ {
+  "name": "Loops says success:false: error copy",
+  "ok": true,
+  "info": "That didn’t go through. Try again in a moment."
+ },
+ {
+  "name": "network down: error copy",
+  "ok": true,
+  "info": "That didn’t go through. Try again in a moment."
+ },
+ {
+  "name": "honeypot: off screen, out of tab order, hidden from AT",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "honeypot filled: no request",
+  "ok": true,
+  "info": "requests 0"
+ },
+ {
+  "name": "focus ring: 2px solid in the Scene accent",
+  "ok": true,
+  "info": "solid 2px rgb(42, 111, 184) (accent rgb(42, 111, 184))"
+ },
+ {
+  "name": "focus ring follows the Scene (Night)",
+  "ok": true,
+  "info": "rgb(242, 180, 90)"
+ },
+ {
+  "name": "nav button at the top focuses the hero field",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "nav button further down brings Pricing’s form into view and focuses it",
+  "ok": true,
+  "info": "{\"form\":\"pricing\",\"inView\":true}"
+ },
+ {
+  "name": "Set up in a minute button focuses Pricing’s form",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "on /terms the nav button focuses the footer form",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "390: hero form inside the screen, no horizontal overflow",
+  "ok": true,
+  "info": "x 42 w 306 overflow 0"
+ },
+ {
+  "name": "390: submit by tap works",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "390: menu button leads to Pricing’s form",
+  "ok": true,
+  "info": "pricing"
+ },
+ {
+  "name": "no analytics or tracking: no other third-party requests on a full scroll and a signup",
+  "ok": true,
+  "info": "hosts: api.open-meteo.com, app.loops.so"
+ },
+ {
+  "name": "no third-party script tags",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "no env var /: no form and no launch buttons",
+  "ok": true,
+  "info": "forms 0, buttons 0, buy/trial 0"
+ },
+ {
+  "name": "no env var /: no page errors",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "name": "no env var /terms: no form and no launch buttons",
+  "ok": true,
+  "info": "forms 0, buttons 0, buy/trial 0"
+ },
+ {
+  "name": "no env var /terms: no page errors",
+  "ok": true,
+  "info": ""
+ }
+]

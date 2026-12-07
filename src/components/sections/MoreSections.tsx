@@ -6,6 +6,8 @@ import type { ComponentType, CSSProperties } from "react";
 import { CheckmarkCircle16Filled, EyeOff20Regular, Games20Regular, Gauge20Regular, PersonProhibited20Regular, WindowShield20Regular } from "@fluentui/react-icons";
 import { FanAppIcon } from "@/components/brand/Fan";
 import { TrialButton } from "@/components/BuyButton";
+import { LaunchButton } from "@/components/LaunchSignup";
+import { LAUNCHED } from "@/lib/launch";
 import { DOWNLOAD_URL } from "@/lib/checkout";
 import { INSTALLER_SIZE, installerFileName } from "@/lib/site";
 import { Ring } from "@/components/hero/widgets";
@@ -306,7 +308,11 @@ export function SetupSection() {
       </ol>
       {/* One action for the whole journey (round 11). */}
       <div className="mt-8 flex flex-col items-center gap-2 text-center md:mt-10">
-        <TrialButton className="btn-primary inline-flex h-12 items-center rounded-[12px] px-6 text-[15px] font-semibold">Download free trial</TrialButton>
+        {LAUNCHED ? (
+          <TrialButton className="btn-primary inline-flex h-12 items-center rounded-[12px] px-6 text-[15px] font-semibold">Download free trial</TrialButton>
+        ) : (
+          <LaunchButton className="btn-primary inline-flex h-12 items-center rounded-[12px] px-6 text-[15px] font-semibold" />
+        )}
         <p className="text-[13px] text-[var(--page-ink-2)]">Windows 10 and 11. Every feature for 7 days.</p>
       </div>
     </section>

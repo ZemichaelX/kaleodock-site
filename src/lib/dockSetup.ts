@@ -44,7 +44,8 @@ export const TRAY_APPS: AppId[] = [
   "terminal",
   "pinwall",
 ];
-export const TRAY_WIDGETS: WidgetId[] = ["clock", "weather", "nowplaying", "calendar", "system", "pomodoro"];
+// Round 13: Game's and Stream's dock widgets, appended so older setup codes still decode.
+export const TRAY_WIDGETS: WidgetId[] = ["clock", "weather", "nowplaying", "calendar", "system", "pomodoro", "fps", "gputemp", "livetimer", "viewers"];
 
 export const DOCK_SIZES: Record<DockSize, { icon: number; max: number; bar: number; pad: number; zoom: number }> = {
   S: { icon: 30, max: 42, bar: 48, pad: 9, zoom: 0.84 },
@@ -53,8 +54,8 @@ export const DOCK_SIZES: Record<DockSize, { icon: number; max: number; bar: numb
 };
 
 const KEY = "kaleo-dock-setup-v1";
-/** Every playground widget fits in the dock at once. */
-export const MAX_WIDGETS_IN_DOCK = TRAY_WIDGETS.length;
+/** Widgets the dock holds at once (the tray offers more than fit). */
+export const MAX_WIDGETS_IN_DOCK = 6;
 
 /** Everyday apps that fill each Scene's default dock up to six. */
 const EVERYDAY: AppId[] = ["chrome", "vscode", "spotify", "notion", "discord", "figma", "obsidian", "steam", "firefox"];
@@ -67,7 +68,7 @@ const DEFAULT_WIDGETS = 5;
  * (focus timer, system, next event), then music and weather, and the clock
  * last, beside the quick settings, as on a Windows taskbar.
  */
-const WIDGET_ORDER: WidgetId[] = ["pomodoro", "system", "calendar", "nowplaying", "weather", "clock"];
+const WIDGET_ORDER: WidgetId[] = ["pomodoro", "fps", "gputemp", "livetimer", "viewers", "system", "calendar", "nowplaying", "weather", "clock"];
 
 /**
  * A wide default dock (owner, round 9, B6): the Scene's own apps, filled up

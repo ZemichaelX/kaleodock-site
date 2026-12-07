@@ -4,7 +4,6 @@ import {
   Airplane20Regular,
   Battery820Regular,
   BatterySaver20Regular,
-  CalendarClock20Regular,
   Checkmark16Regular,
   Edit16Regular,
   Pause16Filled,
@@ -18,13 +17,13 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useRef, useState, type Dispatch, type ReactNode } from "react";
 import { IslandLive } from "@/components/hero/Island";
 import { AlbumArt, Ring, WIDGET_WIDTH, Waveform, Widget, fmt } from "@/components/hero/widgets";
-import { AppIcon, StartGlyph } from "@/components/icons";
+import { AppIcon } from "@/components/icons";
 import { Panel, volumeGlyph } from "@/components/sections/control/Panel";
 import { dimness, warmth } from "@/components/sections/control/model";
 import { WIDGET_NAMES, WidgetCard, WidgetTile } from "@/components/widgets/Widgets";
 import { APP_LABELS, SCENES, SCENE_BY_ID, type SceneId } from "@/lib/scenes";
 import { SECTION_WALL } from "@/lib/sectionWalls";
-import { useNow, useTick } from "@/lib/state";
+import { useTick } from "@/lib/state";
 import { QUEUE } from "@/lib/widgetState";
 import {
   BAR,
@@ -38,7 +37,6 @@ import {
   GlassFill,
   ICON,
   IslandMorph,
-  Keys,
   SCENE_APPS,
   SNAP,
   StageDock,
@@ -94,56 +92,34 @@ function FocusMoment({ from, compact }: { from: number | null; compact: boolean 
   );
 }
 
-function MusicMoment({ compact }: { compact: boolean }) {
+function MusicMoment({ compact, paused = false }: { compact: boolean; paused?: boolean }) {
   const t = QUEUE[TRACK];
   return (
     <span className="flex items-center gap-2.5">
       <AlbumArt track={TRACK} size={22} radius={8} />
       <span className={STRONG}>{t.title}</span>
-      {!compact && <span className={SOFT}>{t.artist}</span>}
-      <Waveform bars={9} height={14} />
+      {paused ? <span className={SOFT}>Paused</span> : !compact && <span className={SOFT}>{t.artist}</span>}
+      {!paused && <Waveform bars={9} height={14} />}
     </span>
   );
 }
 
-function NoteMoment({ onSnooze, compact }: { onSnooze: () => void; compact: boolean }) {
+/** Timer done (v1): the focus timer ended. Dismiss hands the Island back. */
+function DoneMoment({ onDismiss, compact }: { onDismiss: () => void; compact: boolean }) {
   return (
     <span className="flex items-center gap-2.5">
-      <CalendarClock20Regular style={{ width: 18, height: 18, color: "var(--accent)" }} />
-      <span className={STRONG}>Design review in 5 min</span>
-      {!compact && <span className={SOFT}>Room 2.14</span>}
-      <button type="button" data-demo="snooze" onClick={onSnooze} className="dm-chip-btn -mr-1.5 h-7 rounded-[8px] px-2.5 text-[12px] font-semibold">
-        Snooze
+      <Ring progress={1} size={20} stroke={2.6} />
+      <span className={STRONG}>Timer done</span>
+      {!compact && <span className={SOFT}>25 min</span>}
+      <button type="button" data-demo="dismiss" onClick={onDismiss} className="dm-chip-btn -mr-1.5 h-7 rounded-[8px] px-2.5 text-[12px] font-semibold">
+        Dismiss
       </button>
     </span>
   );
 }
 
-function IdleMoment() {
-  const now = useNow();
-  return (
-    <span className="flex items-center gap-2.5">
-      <StartGlyph size={16} />
-      <span className={STRONG}>{now ? `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}` : " "}</span>
-      <Sep />
-      <span className={SOFT}>{now ? now.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) : " "}</span>
-    </span>
-  );
-}
-
-function Hello({ scene }: { scene: SceneId }) {
-  const s = SCENE_BY_ID[scene];
-  return (
-    <span className="flex items-center gap-2.5">
-      {scene === "desktop" ? <StartGlyph size={16} /> : <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent)]" />}
-      <span className="font-semibold text-[var(--ink)]">{s.name}</span>
-      <Keys keys={["Alt", String(s.key)]} />
-    </span>
-  );
-}
-
 export function islandKey(s: TourState) {
-  if (s.hello) return `hello:${s.scene}`;
+  // No Scene-name moment after a switch (v1): the Island morphs straight to the Scene's own.
   if (s.moment !== "idle") return s.moment;
   return `live:${s.scene}`;
 }
@@ -495,12 +471,12 @@ export function TourStage({ box, s, dispatch, reduced, walls }: { box: Box; s: T
   const trayW = Math.min(720, box.w - 32);
 
   const render = (k: string): ReactNode => {
-    if (k.startsWith("hello:")) return <Hello scene={k.slice(6) as SceneId} />;
     if (k === "music") return <MusicMoment compact={compact} />;
     if (k === "timer") return <FocusMoment from={s.timerFrom} compact={compact} />;
-    if (k === "note") return <NoteMoment compact={compact} onSnooze={() => dispatch({ type: "snooze" })} />;
+    if (k === "note") return <DoneMoment compact={compact} onDismiss={() => dispatch({ type: "snooze" })} />;
     const id = k.slice(5) as SceneId;
-    return id === "desktop" ? <IdleMoment /> : <IslandLive scene={id} compact={size !== "lg"} />;
+    // With no Scene on, the Island holds the tour's song, paused, until the visitor plays it.
+    return id === "desktop" ? <MusicMoment compact={compact} paused /> : <IslandLive scene={id} compact={size !== "lg"} />;
   };
 
   return (

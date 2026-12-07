@@ -3,6 +3,7 @@
 import {
   ArrowDown12Regular,
   ArrowDownload16Regular,
+  ArrowTrending16Regular,
   ArrowUp12Regular,
   ArrowUpload16Regular,
   Battery1016Regular,
@@ -20,9 +21,9 @@ import {
   Server16Regular,
   Trophy16Regular,
   WeatherPartlyCloudyNight20Regular,
-  Wifi120Regular,
 } from "@fluentui/react-icons";
 import { useState } from "react";
+import { TrayWifi } from "@/components/trayIcons";
 import { KBar, KCard, KChip, KHead, KLogo, KRound } from "./kit";
 
 /**
@@ -46,7 +47,7 @@ export function ClaudeCodeWidget() {
         <span className="tabular-nums">{Math.round(p * 100)}%</span>
       </div>
       <KBar value={p} color="#d97757" />
-      <span className="t-caption text-[var(--ink-2)]">{reset}</span>
+      <span className="t-caption tabular-nums text-[var(--ink-2)]">{reset}</span>
     </div>
   );
   return (
@@ -66,36 +67,48 @@ export function ClaudeCodeWidget() {
   );
 }
 
-/** A year of contributions, the last five months: 16 weeks by 7 days, the same every render. */
+/**
+ * A year of contributions, the last five months: 16 weeks by 7 days, column
+ * by column, the levels as Figma's streak M (65:2403) has them.
+ */
 const GREENS = ["var(--kt-cell)", "#0e4429", "#006d32", "#26a641", "#39d353"];
-const CELLS = Array.from({ length: 16 * 7 }, (_, i) => {
-  const x = Math.sin(i * 12.9898 + 4.1) * 43758.5453;
-  const r = x - Math.floor(x);
-  return r < 0.28 ? 0 : r < 0.5 ? 1 : r < 0.68 ? 2 : r < 0.86 ? 3 : 4;
-});
+const CELLS = [
+  1, 2, 3, 1, 4, 0, 0, 0, 3, 4, 0, 1, 0, 0, 0, 4, 1, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 2, 0, 2, 2, 3, 2, 1, 1, 0, 0, 0, 0, 2, 3, 3, 1, 3, 4, 2, 4, 2, 4, 3, 3, 2, 0, 3, 2, 4,
+  2, 3, 0, 2, 3, 0, 1, 0, 2, 0, 3, 0, 1, 1, 2, 3, 4, 0, 2, 3, 0, 0, 2, 3, 1, 0, 2, 4, 0, 1, 1, 0, 0, 1, 3, 2, 2, 1, 3, 2, 1, 3, 4, 4, 2, 4, 4, 2, 1, 1, 1, 3, 3, 4, 2, 2,
+];
 
-/** GitHub streak, M: the streak and the best one, the contribution grid. */
+/**
+ * GitHub streak, M (Figma 65:2403): the header, then one row. On the left the
+ * streak with the best one right under it; on the right the contribution
+ * grid, 186 wide (9.26px cells, 2.5px apart), centred on the row. That width
+ * leaves the left column 110px, so the chip never meets the cells.
+ */
 export function StreakWidget() {
   return (
-    <KCard size="M" label="GitHub streak" className="!flex-row items-center gap-4">
-      <div className="flex h-full min-w-0 flex-1 flex-col items-start justify-between">
-        <KHead icon={<KLogo src="/logos/github.svg" mono />} title="Streak" />
-        <div className="flex flex-col">
-          <span className="t-d-xl t-trim !font-medium text-[var(--ink)]">23</span>
-          <span className="t-label mt-1 text-[var(--ink-2)]">day streak</span>
+    <KCard size="M" label="GitHub streak" className="gap-2.5">
+      <KHead icon={<KLogo src="/logos/github.svg" mono />} title="Streak" />
+      <div className="flex min-h-0 w-full flex-1 items-center gap-4">
+        <div className="flex h-full min-w-0 flex-1 flex-col items-start justify-end">
+          <div className="flex flex-col gap-1.5">
+            <span className="t-d-xl t-trim !font-medium tracking-[-0.03em] text-[var(--ink)]">23</span>
+            <span className="t-label text-[var(--ink-2)]">day streak</span>
+          </div>
+          <KChip icon={<Trophy16Regular style={g12} />}>
+            Best <span className="tabular-nums">41</span> days
+          </KChip>
         </div>
-        <KChip icon={<Trophy16Regular style={g12} />}>Best 41 days</KChip>
-      </div>
-      <div className="flex shrink-0 flex-col gap-1.5" aria-hidden>
-        <div className="t-caption flex w-[221px] justify-between text-[var(--ink-2)]">
-          {["Aug", "Sep", "Oct", "Nov", "Dec"].map((m) => (
-            <span key={m}>{m}</span>
-          ))}
-        </div>
-        <div className="grid h-[95px] w-[221px] grid-flow-col grid-cols-[repeat(16,11px)] grid-rows-[repeat(7,11px)] gap-[3px]">
-          {CELLS.map((c, i) => (
-            <span key={i} className="block h-[11px] w-[11px] rounded-[3px]" style={{ background: GREENS[c] }} />
-          ))}
+        {/* Figma centres an 87.5 tall frame whose grid runs 9px past its bottom: the same here. */}
+        <div className="flex h-[87.5px] w-[186px] shrink-0 flex-col gap-[5px]" aria-hidden>
+          <div className="flex w-full justify-between text-[9.26px] font-medium leading-[11.8px] tracking-[0.01em] text-[var(--ink-2)]">
+            {["Aug", "Sep", "Oct", "Nov", "Dec"].map((m) => (
+              <span key={m}>{m}</span>
+            ))}
+          </div>
+          <div className="grid grid-flow-col grid-cols-[repeat(16,9.26px)] grid-rows-[repeat(7,9.26px)] gap-[2.52px]">
+            {CELLS.map((c, i) => (
+              <span key={i} className="block rounded-[2.5px]" style={{ background: GREENS[c] }} />
+            ))}
+          </div>
         </div>
       </div>
     </KCard>
@@ -157,7 +170,7 @@ export function CiWidget() {
         ))}
       </ul>
       <div className="flex w-full flex-col gap-1.5">
-        <div className="t-caption flex justify-between text-[var(--ink-2)]">
+        <div className="t-caption flex justify-between tabular-nums text-[var(--ink-2)]">
           <span>Last 20 runs</span>
           <span>19 passed</span>
         </div>
@@ -184,7 +197,7 @@ export function ClockWidget() {
       </div>
       <span className="flex items-center gap-1.5 text-[var(--ink-2)]">
         <ClockAlarm16Regular style={g16} className="shrink-0 text-[var(--ink)]" aria-hidden />
-        <span className="t-caption truncate">Alarm 07:00 tomorrow</span>
+        <span className="t-caption truncate tabular-nums">Alarm 07:00 tomorrow</span>
       </span>
     </KCard>
   );
@@ -201,7 +214,7 @@ export function WeatherWidget() {
       <div className="flex flex-col">
         <span className="t-d-hero t-trim !font-medium text-[var(--ink)]">64°</span>
         <span className="t-label mt-1.5 text-[var(--ink)]">Partly cloudy</span>
-        <span className="t-label whitespace-pre text-[var(--ink-2)]">{"H 68°  L 55°"}</span>
+        <span className="t-label whitespace-pre tabular-nums text-[var(--ink-2)]">{"H 68°  L 55°"}</span>
       </div>
     </KCard>
   );
@@ -257,15 +270,19 @@ function Spark({ pts, up }: { pts: number[]; up: boolean }) {
   );
 }
 
-/** Crypto watchlist, M: three coins, a sparkline, the price and the day's move. */
+/**
+ * Crypto watchlist, M (Figma 66:1396): the Watchlist header (a 16px glyph,
+ * 6px to its title), then two coins, each with a sparkline, the price and
+ * the day's move.
+ */
 export function CryptoWidget() {
   const coins = [
     { name: "Bitcoin", sym: "BTC", logo: "/logos/bitcoin.svg", price: "$97,420", move: "2.4%", up: true, pts: [3, 4, 3.4, 5, 4.6, 6, 5.5, 7, 6.6, 8] },
     { name: "Ethereum", sym: "ETH", logo: "/logos/ethereum.svg", price: "$3,612", move: "1.1%", up: true, pts: [3, 4.4, 3.2, 4.8, 4.1, 5.4, 4.6, 6.2, 5.6, 7] },
-    { name: "Solana", sym: "SOL", logo: "/logos/solana.svg", price: "$214.30", move: "0.8%", up: false, pts: [6, 7.2, 5.6, 6.4, 4.8, 5.6, 4, 4.8, 3.6, 3] },
   ];
   return (
-    <KCard size="M" label="Crypto watchlist" className="justify-between gap-2">
+    <KCard size="M" label="Crypto watchlist" className="justify-between">
+      <KHead icon={<ArrowTrending16Regular style={g16} />} title="Watchlist" />
       {coins.map((c) => (
         <div key={c.sym} className="flex w-full items-center gap-3">
           <KLogo src={c.logo} size={28} />
@@ -278,7 +295,7 @@ export function CryptoWidget() {
             <span className="t-title tabular-nums text-[var(--ink)]">{c.price}</span>
             <KChip tone={c.up ? "up" : "down"} icon={c.up ? <ArrowUp12Regular style={g12} /> : <ArrowDown12Regular style={g12} />}>
               <span className="sr-only">{c.up ? "Up " : "Down "}</span>
-              {c.move}
+              <span className="tabular-nums">{c.move}</span>
             </KChip>
           </span>
         </div>
@@ -299,7 +316,15 @@ function calc(a: number, op: string, b: number) {
   return a;
 }
 
-const show = (n: number) => (Number.isFinite(n) ? String(Math.round(n * 1e6) / 1e6) : "Error");
+/** A result as the calculator shows it: six decimals at most, a long one in short scientific form. */
+const show = (n: number) => {
+  if (!Number.isFinite(n)) return "Error";
+  const t = String(Math.round(n * 1e6) / 1e6);
+  return t.replace("-", "").length > 9 ? n.toPrecision(4).replace(/\.?0+e/, "e") : t;
+};
+
+/** The answer's size: Display XL (48) while it fits the 112px column, smaller as it grows. */
+const resultSize = (v: string) => Math.max(20, Math.min(48, Math.floor(112 / (v.length * 0.6))));
 
 /**
  * Calculator, M: the sum above the answer, a keypad on the right. It works:
@@ -329,12 +354,16 @@ export function CalculatorWidget() {
     <KCard size="M" label="Calculator" className="!flex-row gap-4">
       <div className="flex h-full w-[112px] shrink-0 flex-col justify-between">
         <KHead icon={<Calculator16Regular style={g16} />} title="Calculator" />
-        <div className="flex min-w-0 flex-col" aria-live="polite">
-          <span className="t-label truncate text-[var(--ink-2)]">{s.line || " "}</span>
-          <span className="t-d-xl t-trim mt-1.5 truncate !font-medium text-[var(--ink)]">{s.value}</span>
+        {/* Figma 103:1911: the sum, 2px, then the answer, cap-trimmed so its baseline sits on the padding. */}
+        <div className="flex min-w-0 flex-col gap-0.5" aria-live="polite">
+          <span className="t-label truncate tabular-nums text-[var(--ink-2)]">{s.line || " "}</span>
+          <span className="t-d-xl t-trim whitespace-nowrap !font-medium tracking-[-0.03em] text-[var(--ink)]" style={{ fontSize: resultSize(s.value) }}>
+            {s.value}
+          </span>
         </div>
       </div>
-      <div className="grid min-w-0 flex-1 grid-cols-4 gap-1" role="group" aria-label="Keypad">
+      {/* Four rows of 27px keys, 4px apart, from the top (Figma 103:1914). */}
+      <div className="grid min-w-0 flex-1 auto-rows-[27px] grid-cols-4 content-start gap-1" role="group" aria-label="Keypad">
         {KEYS.map((k) => (
           <button
             key={k}
@@ -359,7 +388,7 @@ export function NetworkWidget() {
   return (
     <KCard size="M" label="Network speed" className="!flex-row gap-4">
       <div className="flex h-full w-[112px] shrink-0 flex-col justify-between">
-        <KHead icon={<Wifi120Regular style={g16} />} title="Studio 5G" />
+        <KHead icon={<TrayWifi />} title="Studio 5G" />
         <div className="flex flex-col gap-1">
           <span className="flex items-center gap-1.5">
             <ArrowDownload16Regular style={g16} className="shrink-0 text-[var(--ink)]" aria-hidden />
@@ -378,7 +407,7 @@ export function NetworkWidget() {
           <path d={`${line} L${w} 96 L0 96 Z`} fill="var(--accent)" fillOpacity="0.16" />
           <path d={line} fill="none" stroke="var(--accent)" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         </svg>
-        <div className="t-caption flex justify-between text-[var(--ink-2)]">
+        <div className="t-caption flex justify-between tabular-nums text-[var(--ink-2)]">
           <span>1 min ago</span>
           <span>Now</span>
         </div>
@@ -410,7 +439,7 @@ export function ScreenTimeWidget() {
         <span className="t-d-l t-trim !font-medium whitespace-nowrap text-[var(--ink)]">5 h 12 m</span>
         <span className="t-label mt-1 text-[var(--ink-2)]">today</span>
       </div>
-      <KChip>38 m under Friday</KChip>
+      <KChip><span className="tabular-nums">38 m under Friday</span></KChip>
     </KCard>
   );
 }
@@ -425,7 +454,7 @@ export function TodosWidget() {
   const done = 2 + items.filter((i) => i.done).length;
   return (
     <KCard size="M" label="To-dos" className="justify-between">
-      <KHead icon={<CheckboxChecked16Regular style={g16} />} title="Today" chip={<KChip>{`${done} of 6 done`}</KChip>} />
+      <KHead icon={<CheckboxChecked16Regular style={g16} />} title="Today" chip={<KChip><span className="tabular-nums">{`${done} of 6 done`}</span></KChip>} />
       <ul className="flex w-full flex-col gap-1.5">
         {items.map((it, n) => (
           <li key={it.t}>

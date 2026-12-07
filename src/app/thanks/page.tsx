@@ -47,7 +47,7 @@ export default function ThanksPage() {
         <div className="lgl-main site-wrap is-bleed">
           <article className="lgl-col mx-auto">
             <div className="lgl-plain">
-              <p className="lgl-plain-label">Your license key</p>
+              <h2 className="t-h3 text-[var(--lgl-ink)]">Your license key</h2>
               <div className="lgl-plain-body">
                 <SentTo />
               </div>

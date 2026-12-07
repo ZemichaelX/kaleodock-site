@@ -7128,14 +7128,14 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
   gap: 14px;
   margin-top: 14px;
 }
-.lgl a:not(.lgl-tab):not(.lgl-toc-link) {
+.lgl a:not(.lgl-tab):not(.lgl-toc-link):not(.btn-primary) {
   color: var(--lgl-ink);
   text-decoration: underline;
   text-decoration-thickness: from-font;
   text-underline-position: from-font;
   transition: color 0.15s;
 }
-.lgl a:not(.lgl-tab):not(.lgl-toc-link):hover {
+.lgl a:not(.lgl-tab):not(.lgl-toc-link):not(.btn-primary):hover {
   color: var(--lgl-accent);
 }
 .lgl strong {
@@ -9395,4 +9395,14 @@ button.tt-chip:hover { --kt-glass: var(--kt-well-strong); }
 @media (min-width: 768px) {
   .r14-head > div > p { max-width: 600px; }
   .wteaser-head h2 { max-width: 640px; }
+}
+
+/* ---------- Checkout review: the nav over page content ----------
+   Over a page (scrolled, or any page but the hero) the nav's glass doesn't boost
+   colour and blurs less: a saturated button scrolling under it used to bloom into a
+   large blur. A little more opaque instead, so the links read the same. */
+.topnav.is-over-page {
+  background: color-mix(in srgb, var(--glass-fb, rgb(250 247 240 / 0.5)) 94%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }

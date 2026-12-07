@@ -5,6 +5,7 @@
 import http from "node:http";
 import crypto from "node:crypto";
 import pg from "pg";
+import fs from "node:fs";
 
 const BASE = process.env.BASE, SECRET = process.env.SECRET, MOCK_PORT = +process.env.MOCK_PORT;
 const pub = crypto.createPublicKey({ key: Buffer.from(process.env.PUBKEY, "base64"), format: "der", type: "spki" });
@@ -44,7 +45,9 @@ const deriveKey = (txn, env = "sandbox") => {
 
 
 const LAUNCH = "pri_01m8k0xd1dm24hmqqrntvbybh4", REGULAR = "pri_01m98qfqhk1k5f5ztqfew6yxsc";
-const completed = (id, price = LAUNCH) => ({ event_id: `evt_${id}`, event_type: "transaction.completed", data: { id, status: "completed", customer_id: "ctm_test1", items: [{ price: { id: price }, quantity: 1 }] } });
+// Paddle's transaction.completed carries the paid total in details.totals.total (smallest unit).
+const completed = (id, price = LAUNCH, total = price === LAUNCH ? "699" : "999") => ({ event_id: `evt_${id}`, event_type: "transaction.completed", data: { id, status: "completed", customer_id: "ctm_test1", currency_code: "USD", items: [{ price: { id: price }, quantity: 1 }], ...(total ? { details: { totals: { total } } } : {}) } });
+const fixture = (name) => JSON.parse(fs.readFileSync(new URL(`../fixtures/${name}`, import.meta.url), "utf8"));
 await db.query("delete from activations; delete from licenses");
 
 // ---- signatures ----
@@ -104,13 +107,34 @@ check("wrong key: 404 invalid_key", (await api("activate", { key: "KD-2345-6789-
 check("malformed key: refused", (await api("activate", { key: "hello", deviceId: devs[0] })).status >= 400);
 check("missing device id: 400", (await api("activate", { key })).status === 400);
 
-// ---- refunds and chargebacks ----
-const adj = (txn, action, type, status) => ({ event_id: `evt_adj_${txn}_${action}_${type}_${status}`, event_type: "adjustment.updated", data: { id: "adj_1", action, type, status, transaction_id: txn } });
-check("a partial refund leaves the key alone", (await hook(adj(e1.data.id, "refund", "partial", "approved"))) === 200 && (await api("validate", { key, deviceId: devs[1] })).json.ok === true);
-check("a full refund awaiting approval leaves the key alone", (await hook(adj(e1.data.id, "refund", "full", "pending_approval"))) === 200 && (await api("validate", { key, deviceId: devs[1] })).json.ok === true);
-check("an approved full refund revokes the key", (await hook(adj(e1.data.id, "refund", "full", "approved"))) === 200 && (await api("validate", { key, deviceId: devs[1] })).json.error === "revoked");
+// ---- refunds and chargebacks (review fix: never by the top-level type alone) ----
+const valid = async (k, d = devs[1]) => (await api("validate", { key: k, deviceId: d })).json;
+const partial = fixture("adjustment-partial-refund.json"); partial.data.transaction_id = e1.data.id;
+check("a genuinely partial refund ($3.00 of $6.99, item partial): 200, key still works", (await hook(partial)) === 200 && (await valid(key)).ok === true);
+const pending = { event_type: "adjustment.created", data: { action: "refund", type: "full", status: "pending_approval", transaction_id: e1.data.id, items: [{ type: "full" }], totals: { total: "699", currency_code: "USD" } } };
+check("a full refund still pending approval: key still works", (await hook(pending)) === 200 && (await valid(key)).ok === true);
+const byTotal = { event_type: "adjustment.updated", data: { action: "refund", type: "partial", status: "approved", transaction_id: e1.data.id, items: [{ type: "partial" }], totals: { total: "699", currency_code: "USD" } } };
+check("refunded total equals the paid total ($6.99): revoked, even with type partial everywhere", (await hook(byTotal)) === 200 && (await valid(key)).error === "revoked");
 check("a revoked key can't activate (403)", (await api("activate", { key, deviceId: "dev-eeeeeeee-5" })).status === 403);
-check("a chargeback revokes the other key", (await hook(adj(e2.data.id, "chargeback", "full", "approved"))) === 200 && (await api("activate", { key: key2, deviceId: devs[0] })).json.error === "revoked");
+
+// The owner's exact payload from the sandbox: top-level "partial", its one item "full".
+const dash = fixture("adjustment-full-refund-from-dashboard.json");
+check("the dashboard purchase (txn_01m99134...) gets a key", (await hook(completed(dash.data.transaction_id))) === 200);
+const dashKey = deriveKey(dash.data.transaction_id);
+check("that key activates", (await api("activate", { key: dashKey, deviceId: "dev-dash-00001" })).status === 200);
+check("the owner's exact full-refund payload revokes it", (await hook(dash)) === 200 && (await valid(dashKey, "dev-dash-00001")).error === "revoked");
+check("delivered again: still 200, still revoked", (await hook(dash)) === 200 && (await valid(dashKey, "dev-dash-00001")).error === "revoked");
+
+// A license from before the paid total was stored (like the preview's first test purchase).
+const legacy = completed("txn_01legacy000000000000001", LAUNCH, null);
+check("a purchase without a stored total gets a key", (await hook(legacy)) === 200 && (await db.query("select paid_total from licenses where paddle_transaction_id = $1", [legacy.data.id])).rows[0].paid_total === null);
+const legacyRefund = structuredClone(dash); legacyRefund.data.transaction_id = legacy.data.id;
+check("its full refund (items all full) still revokes", (await hook(legacyRefund)) === 200 && (await valid(deriveKey(legacy.data.id))).error === "revoked");
+
+check("a chargeback revokes the other key", (await hook({ event_type: "adjustment.created", data: { action: "chargeback", type: "full", status: "approved", transaction_id: e2.data.id, items: [{ type: "full" }], totals: { total: "999", currency_code: "USD" } } })) === 200 && (await api("activate", { key: key2, deviceId: devs[0] })).json.error === "revoked");
+const unknown = structuredClone(dash); unknown.data.transaction_id = "txn_01nolicense000000000001";
+check("a full refund with no license to revoke: 500, so Paddle retries", (await hook(unknown)) === 500);
+check("the paid total is stored with the license", (await db.query("select paid_total, currency_code from licenses where paddle_transaction_id = $1", [e1.data.id])).rows[0].paid_total === "699");
 
 // ---- rate limit ----
 let limited = 0; for (let i = 0; i < 25; i++) if ((await api("validate", { key: "KD-2345-6789-ABCD-EFGH", deviceId: `dev-rate-${i}xx` })).status === 429) limited++;

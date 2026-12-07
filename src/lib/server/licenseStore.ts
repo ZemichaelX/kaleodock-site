@@ -13,12 +13,12 @@ type LicenseRow = { id: string; email: string | null; emailed_at: Date | null; r
  * claimed in the database before sending; if sending fails the claim is released
  * and the error goes back to Paddle, which retries. The retry derives the same key.
  */
-export async function onTransactionCompleted(t: { transactionId: string; customerId: string; priceId: string }) {
+export async function onTransactionCompleted(t: { transactionId: string; customerId: string; priceId: string; paidTotal: number | null; currency: string | null }) {
   const key = deriveKey(t.transactionId);
   await db().query(
-    `insert into licenses (key_hash, env, paddle_transaction_id, paddle_customer_id, price_id)
-     values ($1, $2, $3, $4, $5) on conflict (paddle_transaction_id) do nothing`,
-    [hashKey(key), ENV, t.transactionId, t.customerId, t.priceId],
+    `insert into licenses (key_hash, env, paddle_transaction_id, paddle_customer_id, price_id, paid_total, currency_code)
+     values ($1, $2, $3, $4, $5, $6, $7) on conflict (paddle_transaction_id) do nothing`,
+    [hashKey(key), ENV, t.transactionId, t.customerId, t.priceId, t.paidTotal, t.currency],
   );
   const { rows } = await db().query<LicenseRow>("select id, email, emailed_at, revoked_at from licenses where paddle_transaction_id = $1", [t.transactionId]);
   const lic = rows[0];
@@ -40,10 +40,52 @@ export async function onTransactionCompleted(t: { transactionId: string; custome
   return { created: true, emailed: true };
 }
 
-/** A full refund or a chargeback revokes the key. Repeats keep the first time. */
-export async function revokeForTransaction(transactionId: string) {
-  const r = await db().query("update licenses set revoked_at = coalesce(revoked_at, now()) where paddle_transaction_id = $1 returning id", [transactionId]);
-  return r.rowCount ?? 0;
+export type Adjustment = {
+  action?: string;
+  type?: string;
+  status?: string;
+  transaction_id?: string;
+  currency_code?: string;
+  items?: { type?: string }[];
+  totals?: { total?: string; currency_code?: string };
+};
+
+/**
+ * Should this adjustment revoke the key? A chargeback (unless rejected) always does.
+ * An approved refund does when it is full, which Paddle doesn't always say at the
+ * top: a full refund made in the dashboard arrives as type "partial" with one item of
+ * type "full". So a refund counts as full when every item is "full", or when the
+ * refunded total equals what was paid (one item, quantity 1). The top-level type
+ * alone is never trusted.
+ */
+export function revokes(a: Adjustment, paid: { total: number | null; currency: string | null } | null): boolean {
+  if (a.action === "chargeback") return a.status !== "rejected";
+  if (a.action !== "refund" || a.status !== "approved") return false;
+  const items = a.items ?? [];
+  if (items.length > 0 && items.every((i) => i.type === "full")) return true;
+  const refunded = Number(a.totals?.total);
+  const currency = a.totals?.currency_code ?? a.currency_code;
+  return !!paid && paid.total !== null && Number.isFinite(refunded) && refunded === paid.total && (!paid.currency || !currency || paid.currency === currency);
+}
+
+/**
+ * adjustment.created / adjustment.updated. Returns what happened; throws when a
+ * revoking adjustment can't be applied (no license for the transaction yet, or the
+ * database fails), so the webhook answers 500 and Paddle retries.
+ */
+export async function onAdjustment(a: Adjustment): Promise<"ignored" | "revoked"> {
+  if (!a.transaction_id || (a.action !== "refund" && a.action !== "chargeback")) return "ignored";
+  const { rows } = await db().query<{ paid_total: string | null; currency_code: string | null }>(
+    "select paid_total, currency_code from licenses where paddle_transaction_id = $1 and env = $2",
+    [a.transaction_id, ENV],
+  );
+  const lic = rows[0];
+  const paid = lic ? { total: lic.paid_total === null ? null : Number(lic.paid_total), currency: lic.currency_code } : null;
+  if (!revokes(a, paid)) return "ignored";
+  if (!lic) throw new Error(`no license for ${a.transaction_id} to revoke`);
+  const r = await db().query("update licenses set revoked_at = coalesce(revoked_at, now()) where paddle_transaction_id = $1 and env = $2", [a.transaction_id, ENV]);
+  if (!r.rowCount) throw new Error(`revoking ${a.transaction_id} changed nothing`);
+  return "revoked";
 }
 
 export type LicenseResult =

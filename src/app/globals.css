@@ -6739,6 +6739,8 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
     .wpx-tile:hover {
       transform: none;
     }
+  }
+}
 /* ---------- Round 14: legal pages and closing band ----------
    Figma "Legal" (164:9 / 164:669, 164:282 / 164:880, 164:504 / 164:1053), the
    closing band (125:1239 / 128:1664, 235:693 / 235:846) and the footer under it.

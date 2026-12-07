@@ -1,0 +1,42 @@
+PASS  valid email: the page doesn’t move  
+PASS  valid email: one POST to the Loops URL  requests 1
+PASS  valid email: form-encoded email, userGroup=waitlist, source=hero  {"email":"reader@example.com","userGroup":"waitlist","source":"hero"}
+PASS  valid email: success copy  "You’re on the list. We’ll email you once, at launch."
+PASS  valid email: no page errors  
+PASS  source on /?ref=tiktok (hero form) is "tiktok"  email=a%40b.co&userGroup=waitlist&source=tiktok
+PASS  source on /?utm_source=x (hero form) is "x"  email=a%40b.co&userGroup=waitlist&source=x
+PASS  source on / (pricing form) is "pricing"  email=a%40b.co&userGroup=waitlist&source=pricing
+PASS  source on /terms (footer form) is "footer"  email=a%40b.co&userGroup=waitlist&source=footer
+PASS  empty: no request, says so, field flagged  Enter your email address first.
+PASS  empty: focus goes back to the field  
+PASS  invalid "name@": no request, message shown  That doesn’t look like an email address. Check it and try again.
+PASS  invalid "name@example": no request, message shown  That doesn’t look like an email address. Check it and try again.
+PASS  invalid "name example.com": no request, message shown  That doesn’t look like an email address. Check it and try again.
+PASS  invalid "@example.com": no request, message shown  That doesn’t look like an email address. Check it and try again.
+PASS  invalid "a@b.c": no request, message shown  That doesn’t look like an email address. Check it and try again.
+PASS  typing again clears the alert  One email when it’s out, with the $6.99 launch price. No spam.
+PASS  double submit: button disabled and reads Sending while sending  true "Sending"
+PASS  double submit: one request only  requests 1
+PASS  server error: error copy, field kept  That didn’t go through. Try again in a moment.
+PASS  retry after an error succeeds  requests 2
+PASS  Loops says success:false: error copy  That didn’t go through. Try again in a moment.
+PASS  network down: error copy  That didn’t go through. Try again in a moment.
+PASS  honeypot: off screen, out of tab order, hidden from AT  
+PASS  honeypot filled: no request  requests 0
+PASS  focus ring: 2px solid in the Scene accent  solid 2px rgb(45, 98, 201) (accent rgb(45, 98, 201))
+PASS  focus ring follows the Scene (Night)  rgb(242, 180, 90)
+PASS  nav button at the top focuses the hero field  
+PASS  nav button further down brings Pricing’s form into view and focuses it  {"form":"pricing","inView":true}
+PASS  Set up in a minute button scrolls back to the hero form and focuses it (handoff section 4)  {"form":"hero","inView":true,"y":0}
+PASS  on /terms the nav button focuses the footer form  
+PASS  390: hero form inside the screen, no horizontal overflow  x 36 w 318 overflow 0
+PASS  390: submit by tap works  
+PASS  390: menu button leads to Pricing’s form  pricing
+PASS  no analytics or tracking: no other third-party requests on a full scroll and a signup  hosts: api.open-meteo.com, app.loops.so
+PASS  no third-party script tags  
+PASS  no env var /: no form and no launch buttons  forms 0, buttons 0, buy/trial 0
+PASS  no env var /: no page errors  
+PASS  no env var /terms: no form and no launch buttons  forms 0, buttons 0, buy/trial 0
+PASS  no env var /terms: no page errors  
+
+40/40 pass

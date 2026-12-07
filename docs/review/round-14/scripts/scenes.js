@@ -39,7 +39,8 @@ const IDS = ['desktop', 'focus', 'game', 'stream', 'chill', 'night', 'code', 'cr
       const id = IDS[k];
       await p.screenshot({ path: `${OUT}/${tag}-${k}-${id}.png` });
       check(`${tag} Alt+${k}: Scene is ${id}`, s.scene === id, s.scene);
-      check(`${tag} ${id}: dock inside the screen`, s.dock && s.dock.l >= 0 && s.dock.r <= s.vw && s.dock.b <= s.vh, JSON.stringify(s.dock));
+      // Round 14: the phone hero is taller than the screen (Figma 127:1080, 1000 tall), the dock at its foot.
+      check(`${tag} ${id}: dock inside the screen${size === '390' && !capture ? ' (sideways; at the hero foot)' : ''}`, s.dock && s.dock.l >= 0 && s.dock.r <= s.vw && (s.dock.b <= s.vh || (size === '390' && !capture && s.desk && s.dock.b <= s.desk.y + s.desk.h)), JSON.stringify(s.dock));
       check(`${tag} ${id}: dock widgets inside the dock`, s.widgets.every((w) => w.l >= s.dock.l - 0.5 && w.r <= s.dock.r + 0.5), s.widgets.map((w) => w.id).join(','));
       check(`${tag} ${id}: no horizontal overflow`, s.overflowX <= 0, String(s.overflowX));
       check(`${tag} ${id}: Island says nothing of FPS, GPU, viewers or watching`, !/FPS|GPU|watching|viewers|LIVE/i.test(s.island || ''), s.island);

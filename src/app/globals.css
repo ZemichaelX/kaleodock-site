@@ -9402,3 +9402,201 @@ button.tt-chip:hover { --kt-glass: var(--kt-well-strong); }
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
+
+/* ---------- Round 15: Island, hero widgets, motion ---------- */
+/* Figma 392:21586 (Island, six states), 392:21289 (motion spec), 122:38 (hero desk widgets).
+   Only transform and opacity animate here. */
+
+/* The Island's type scale: Text/Title 14/18 SemiBold -0.5%, Text/Caption 11/14 Medium +1%. */
+.isl-title { letter-spacing: -0.005em; font-variant-numeric: tabular-nums; }
+.isl-cap { letter-spacing: 0.01em; font-variant-numeric: tabular-nums; }
+
+/* The 32px leading circle: the accent's soft tint (18%) with an ink glyph; Timer done: the accent mark and its ink. */
+.isl-lead {
+  color: var(--ink);
+  background: var(--accent-soft, color-mix(in srgb, var(--accent) 18%, transparent));
+}
+.experience .isl-site .isl-lead {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.isl-lead.is-mark,
+.experience .isl-site .isl-lead.is-mark {
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+/* Timer done's Dismiss: fill/well-strong (ink at 10%), no colour transition. */
+.isl-dismiss { background: rgb(var(--ink-rgb) / 0.1); }
+.isl-dismiss:hover { background: rgb(var(--ink-rgb) / 0.16); }
+.isl-dismiss:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* The waveform: Figma's seven bars at rest (--s is each bar's height of 16), breathing while it plays. */
+.isl-wave-bar {
+  background: var(--accent);
+  transform: scaleY(var(--s));
+  animation: isl-wave 900ms ease-in-out infinite alternate;
+}
+.isl-wave.is-paused .isl-wave-bar,
+.experience[data-reduced] .isl-wave-bar { animation: none; }
+@keyframes isl-wave {
+  from { transform: scaleY(calc(var(--s) * 0.45)); }
+  to { transform: scaleY(var(--s)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .isl-wave-bar { animation: none; }
+}
+
+/* The Island's glass (kit/IslandShell). The skin sets six values; every layer reads them, so a
+   recipe can be pointed at these classes (or these variables) in one place.
+     .isl-pill            the whole pill, still: at rest, before the first measure, per moment when reduced
+     .isl-slice           the 3-slice layers, only while it morphs: .isl-cap-l, .isl-mid, .isl-cap-r
+     .isl-shadow          the drop shadow under the 3-slice while it morphs
+   The lit top and shaded foot are vertical gradients, not inset shadows: an inset shadow would also
+   shade the slices' open sides and show the seams. */
+.isl-site {
+  --isl-fill: transparent; /* WebGL draws the refraction and fill under .isl-pane */
+  --isl-blur: none;
+  --isl-rim: var(--kd-rim-edge);
+  --isl-hi: var(--kd-rim-highlight);
+  --isl-shade: var(--kd-rim-shade);
+  --isl-drop: var(--kd-shadow-drop);
+}
+html[data-glass="css"] .isl-site {
+  --isl-fill: var(--glass-fb);
+  --isl-blur: blur(18px) saturate(1.5);
+}
+.isl-kit {
+  --isl-fill: var(--kt-glass);
+  --isl-blur: blur(16px) saturate(1.5);
+  --isl-rim: var(--kt-rim);
+  --isl-hi: var(--kt-hi);
+  --isl-shade: var(--kt-shade);
+  --isl-drop: var(--kt-drop);
+}
+[data-glass="frost"] .isl-kit { --isl-blur: blur(30px) saturate(1.3); }
+[data-glass="solid"] .isl-kit { --isl-blur: none; }
+.isl-md {
+  --isl-fill: var(--md-glass);
+  --isl-blur: var(--md-blur);
+  --isl-rim: var(--md-rim);
+  --isl-hi: var(--md-hi);
+  --isl-shade: var(--md-shade);
+  --isl-drop: var(--md-drop);
+}
+.experience[data-style="frost"] .isl-md {
+  --isl-fill: color-mix(in srgb, var(--md-glass), var(--md-solid) 30%);
+  --isl-blur: blur(28px) saturate(1.2);
+}
+.experience[data-style="solid"] .isl-md {
+  --isl-fill: var(--md-solid);
+  --isl-blur: none;
+}
+.isl-pill,
+.isl-slice {
+  box-sizing: border-box;
+  border: 1px solid var(--isl-rim);
+  background:
+    linear-gradient(to bottom, var(--isl-hi), transparent 1.5px),
+    linear-gradient(to top, var(--isl-shade), transparent 10px),
+    var(--isl-fill);
+  -webkit-backdrop-filter: var(--isl-blur);
+  backdrop-filter: var(--isl-blur);
+}
+.isl-pill {
+  border-radius: 22px;
+  box-shadow: 0 12px 32px var(--isl-drop);
+}
+.isl-cap-l {
+  border-right-width: 0;
+  border-radius: 22px 0 0 22px;
+}
+.isl-mid {
+  border-left-width: 0;
+  border-right-width: 0;
+  transform-origin: 50% 50%;
+}
+.isl-cap-r {
+  border-left-width: 0;
+  border-radius: 0 22px 22px 0;
+}
+.isl-shadow {
+  border-radius: 22px;
+  box-shadow: 0 12px 32px var(--isl-drop);
+}
+.isl-pane {
+  border-radius: 22px;
+}
+.isl .truncate {
+  overflow: clip;
+  overflow-clip-margin: 4px;
+}
+
+/* ---------- Hero desk widgets (kit/HeroDesk, Figma 122:38) ---------- */
+.kit-d-hero {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 64px;
+  line-height: 60px;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.kit-d-timer {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 38px;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.kit-cap { letter-spacing: 0.01em; }
+/* Clock M's day: the night after sunset in ink/secondary at 28%, the sunset tick in ink/secondary. */
+.kit-night { background: color-mix(in srgb, var(--ink-2) 28%, transparent); }
+.kit-sunset { background: var(--ink-2); }
+.kit-chip {
+  border: 1px solid rgb(var(--ink-rgb) / 0.1);
+  box-shadow: inset 0 1.5px 0.5px var(--kd-rim-highlight), 0 1px 6px rgb(22 24 27 / 0.12);
+}
+
+/* Widget hover (motion spec 392:21289): 160ms cubic-bezier(0.2, 0.8, 0.2, 1), a 2px lift, a
+   rim-highlight layer 0 to 1, the shadow layer 0.6 to 1. Layers fade; box-shadow never animates.
+   Reduced motion: the rim highlight only, 120ms, no lift. */
+.kit-hover {
+  transition:
+    transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.3s ease;
+}
+.kit-shadow,
+.kit-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  transition: opacity 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.kit-shadow {
+  z-index: -1;
+  box-shadow: 0 12px 32px var(--kd-shadow-drop);
+  opacity: 0.6;
+}
+.kit-rim {
+  z-index: 2;
+  box-shadow:
+    inset 0 1px 0.5px var(--kd-rim-highlight),
+    inset 0 0 0 1px var(--kd-rim-edge);
+  opacity: 0;
+}
+@media (hover: hover) {
+  .kit-hover:hover { transform: translateY(-2px); }
+  .kit-hover:hover .kit-shadow,
+  .kit-hover:hover .kit-rim { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-hover { transition: background-color 0.3s ease; }
+  .kit-hover:hover { transform: none; }
+  .kit-hover:hover .kit-shadow { opacity: 0.6; }
+  .kit-rim { transition-duration: 120ms; transition-timing-function: linear; }
+}
+.experience[data-reduced] .kit-hover { transition: background-color 0.3s ease; }
+.experience[data-reduced] .kit-hover:hover { transform: none; }
+.experience[data-reduced] .kit-hover:hover .kit-shadow { opacity: 0.6; }
+.experience[data-reduced] .kit-rim { transition-duration: 120ms; transition-timing-function: linear; }

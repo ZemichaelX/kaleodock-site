@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/PageShell";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO, socialMeta } from "@/lib/site";
+import { SHOW_CHECKOUT_FLOW } from "@/lib/launch";
 
 export const metadata: Metadata = {
   title: "Privacy (draft) | Kaleo Dock",
@@ -44,6 +45,13 @@ export default function PrivacyPage() {
         <li>
           <strong>License check.</strong> Kaleo Dock checks your license key with our license server. That request sends only your license key and an anonymous device
           ID, which lets one license work on up to 3 PCs. We use it only to confirm your license is valid.
+          {SHOW_CHECKOUT_FLOW && (
+            <>
+              {" "}
+              We store a scrambled form (a hash) of that device ID, with when it was activated and deactivated, and never the ID itself. We don&rsquo;t store your key either,
+              only a hash of it.
+            </>
+          )}
         </li>
         <li>
           <strong>Widgets you turn on.</strong> A widget that shows outside information connects to that information&rsquo;s service. For example, a weather widget asks a
@@ -58,15 +66,22 @@ export default function PrivacyPage() {
         needed for that, such as your email address, country and payment method, under{" "}
         <a href="https://www.paddle.com/legal/privacy">Paddle&rsquo;s privacy policy</a>. We never see your full card details.
       </p>
-      <p>
-        Paddle shares order details with us, including your email address, country, what you bought and when. We use them to send your license key, answer support requests and
-        process refunds.
-      </p>
+      {SHOW_CHECKOUT_FLOW ? (
+        <p>
+          From each order we keep your email address, Paddle&rsquo;s order and customer numbers, which price you paid and when. We use them to send your license key, answer support
+          requests and process refunds.
+        </p>
+      ) : (
+        <p>
+          Paddle shares order details with us, including your email address, country, what you bought and when. We use them to send your license key, answer support requests and
+          process refunds.
+        </p>
+      )}
 
       <h2>Emails</h2>
       <p>
-        We email you your license key and reply when you write to us. We don&rsquo;t send marketing emails. License emails are sent through Resend, which processes your
-        email address only to deliver them.
+        We email you your license key and reply when you write to us. We don&rsquo;t send marketing emails. License emails are sent through{" "}
+        {SHOW_CHECKOUT_FLOW ? "Loops" : "Resend"}, which processes your email address only to deliver them.
       </p>
 
       <h2>This website</h2>
@@ -88,7 +103,10 @@ export default function PrivacyPage() {
 
       <h2>How long we keep things</h2>
       <p>
-        Paddle keeps the transaction records for your purchase, under its own policy. We keep license records while your license is active. We keep support emails as long as they&rsquo;re useful for helping you, then delete them.
+        Paddle keeps the transaction records for your purchase, under its own policy.{" "}
+        {SHOW_CHECKOUT_FLOW
+          ? "We keep license records as long as the license exists, and after a refund too, so a refunded key stays switched off."
+          : "We keep license records while your license is active."} We keep support emails as long as they&rsquo;re useful for helping you, then delete them.
       </p>
 
       <h2>Your choices</h2>

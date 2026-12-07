@@ -34,3 +34,10 @@ export const CHECKOUT_SWITCH_ALLOWED = process.env.NEXT_PUBLIC_KD_DEPLOY_ENV !==
 
 /** The installer behind the Download buttons. A placeholder until the real file is published. */
 export const INSTALLER_URL = process.env.NEXT_PUBLIC_DOWNLOAD_URL || "https://kaleodock.com/download/KaleoDockSetup.exe";
+
+/**
+ * Server-rendered pages that describe the checkout and license flow (/thanks, the
+ * legal pages' new lines): shown at launch, and on previews already. Production
+ * keeps today's wording until LAUNCHED is true.
+ */
+export const SHOW_CHECKOUT_FLOW = LAUNCHED || CHECKOUT_SWITCH_ALLOWED;

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageShell } from "@/components/PageShell";
-import { INSTALLER_URL } from "@/lib/launch";
+import { INSTALLER_URL, LAUNCHED } from "@/lib/launch";
+import { IS_PRODUCTION } from "@/lib/paddle";
+import { ThanksBeforeLaunch } from "./BeforeLaunch";
 import { BLUR } from "@/lib/paintedBlur";
 import { SCENE_COUNT } from "@/lib/scenes";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/site";
@@ -26,6 +28,8 @@ const STEPS = [
  * (INSTALLER_URL in src/lib/launch.ts).
  */
 export default function ThanksPage() {
+  // Production keeps the current page until launch; previews show the new one.
+  if (IS_PRODUCTION && !LAUNCHED) return <ThanksBeforeLaunch />;
   return (
     <PageShell flush>
       <div className="lgl">

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/PageShell";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO, socialMeta } from "@/lib/site";
+import { SHOW_CHECKOUT_FLOW } from "@/lib/launch";
 
 export const metadata: Metadata = {
   title: "Terms (draft) | Kaleo Dock",
@@ -65,10 +66,22 @@ export default function TermsPage() {
       </p>
 
       <h2>Your license key</h2>
-      <p>
-        After you buy, you get a license key by email. The key is for you. Please don&rsquo;t share it, sell it or post it publicly. Kaleo Dock checks the key with our license
-        server, as described in the <Link href="/privacy">privacy policy</Link>.
-      </p>
+      {SHOW_CHECKOUT_FLOW ? (
+        <>
+          <p>
+            After you buy, you get a license key by email from Kaleo Dock, a few minutes after Paddle&rsquo;s receipt. The key is for you. Please don&rsquo;t share it, sell it or post it
+            publicly. Kaleo Dock checks the key with our license server, as described in the <Link href="/privacy">privacy policy</Link>.
+          </p>
+          <p>
+            You can activate one key on up to 3 PCs at a time. To use it on another PC, deactivate it on one of them first in Kaleo Dock, or write to us and we&rsquo;ll free a slot.
+          </p>
+        </>
+      ) : (
+        <p>
+          After you buy, you get a license key by email. The key is for you. Please don&rsquo;t share it, sell it or post it publicly. Kaleo Dock checks the key with our license
+          server, as described in the <Link href="/privacy">privacy policy</Link>.
+        </p>
+      )}
 
       <h2>What you can&rsquo;t do</h2>
       <ul>

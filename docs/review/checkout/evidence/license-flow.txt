@@ -1,0 +1,40 @@
+PASS  unsigned webhook is refused (401)  
+PASS  webhook signed with another secret is refused  
+PASS  webhook signed 10 minutes ago is refused  
+PASS  nothing stored after refused webhooks  
+PASS  transaction.completed accepted (200)  
+PASS  one license stored  
+PASS  one email sent through Loops  "buyer@example.com"
+PASS  key looks like KD-XXXX-XXXX-XXXX-XXXX with no ambiguous characters  KD-25ZE-SPQV-V663-DNZ6
+PASS  only the key's hash is stored  
+PASS  stored: transaction, customer, email, price, created  
+PASS  email carries the download link and an idempotency key  
+PASS  same event again: 200, still one license, no second email  
+PASS  same transaction under a new event id: still one key  
+PASS  email failure returns 500 so Paddle retries  
+PASS  license kept, email not marked sent  
+PASS  retry succeeds and sends one email  
+PASS  retry emails the key whose hash was stored first  
+PASS  two purchases, two different keys  
+PASS  a transaction for another price makes no key  
+PASS  activate device 1: ok, token signed (Ed25519)  {"used":1,"max":3}
+PASS  activate device 2: ok, token signed (Ed25519)  {"used":2,"max":3}
+PASS  activate device 3: ok, token signed (Ed25519)  {"used":3,"max":3}
+PASS  same device again is fine (no extra slot)  
+PASS  a 4th device is refused (409 device_limit)  {"ok":false,"error":"device_limit","devices":{"used":3,"max":3}}
+PASS  validate an active device: ok with a fresh token  
+PASS  validate a device that isn't active: not_activated  
+PASS  deactivate frees a slot  {"ok":true,"released":true,"devices":{"used":2,"max":3}}
+PASS  then the 4th device activates  
+PASS  activations store only device hashes  
+PASS  wrong key: 404 invalid_key  
+PASS  malformed key: refused  
+PASS  missing device id: 400  
+PASS  a partial refund leaves the key alone  
+PASS  a full refund awaiting approval leaves the key alone  
+PASS  an approved full refund revokes the key  
+PASS  a revoked key can't activate (403)  
+PASS  a chargeback revokes the other key  
+PASS  rate limit kicks in (25 calls in a minute from one caller)  15 limited
+PASS  checkout price: sandbox launch price before a launch date  {"price":{"phase":"prelaunch","kind":"launch","amountText":"$6.99","chipLabel":"Launch price","line":"$6.99 for the first 14 days after launch, then $9.99","launchUntil":null},"priceId":"pri_01m8k0xd1dm24hmqqrntvbybh4"}
+39/39 pass

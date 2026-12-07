@@ -1,0 +1,102 @@
+# Checkout and license keys: owner setup
+
+Everything here is done once, in the Vercel, Neon, Paddle and Loops dashboards. Nothing in this list changes the live site: the checkout stays off in production until `LAUNCHED` is true in `src/lib/launch.ts`.
+
+Order: 1 database, 2 signing keys, 3 Loops, 4 Paddle, 5 Vercel variables, 6 redeploy, 7 test.
+
+## 1. Database: Neon Postgres (Vercel Marketplace, free)
+
+1. vercel.com > the **kaleodock-site** project > **Storage** tab > **Create Database**.
+2. Under Marketplace Database Providers pick **Neon** (Serverless Postgres) > **Continue**.
+3. Region: **Washington, D.C., USA (iad1)**, the same as the site's functions. Plan: **Free**. Click **Continue**.
+4. Database name: `kaleodock`. Click **Create**.
+5. On **Connect Project**: project **kaleodock-site**, environments **Development, Preview, Production** all ticked. Leave "Create database branch for deployment" unticked (one database; sandbox and live licenses are kept apart by a column). Click **Connect**.
+
+This adds `DATABASE_URL` (and a few `PG*` variables) to the project. The tables are created automatically on the next deploy: `npm run build` runs `scripts/db-migrate.mjs` first (migrations in `db/migrations/`).
+
+## 2. License signing keys (Ed25519)
+
+Make two key pairs on your own computer (Node 18 or later), one for Production and one for Preview. Run this twice:
+
+```bash
+node -e "const k=require('crypto').generateKeyPairSync('ed25519');console.log('PRIVATE (Vercel, secret):',k.privateKey.export({type:'pkcs8',format:'der'}).toString('base64'));console.log('PUBLIC (the app):',k.publicKey.export({type:'spki',format:'der'}).toString('base64'))"
+```
+
+- The **PRIVATE** line goes into Vercel as `LICENSE_SIGNING_KEY` (step 5). Never share it, never commit it.
+- The **PUBLIC** line is not secret: the app uses it to check activation tokens offline. Keep the Production one for the app build.
+- Keys are derived from the signing key too, so don't change the Production key after launch.
+
+## 3. Loops: the license email
+
+1. Loops > **Settings > API** > **Generate key**. Copy it: `LOOPS_API_KEY`.
+2. Loops > **Transactional** > **New**. Name: "License key". From: `Kaleo Dock <support@mail.kaleodock.com>`, Reply-to: `support@kaleodock.com`. Subject: `Your Kaleo Dock license key`.
+3. Paste the HTML from `emails/license-key.html` (the editor's custom HTML / import option). It uses two data variables, `licenseKey` and `downloadUrl`, written `{DATA_VARIABLE:licenseKey}` and `{DATA_VARIABLE:downloadUrl}`. If your editor shows them differently, insert those two variables with the editor's data variable button in the same places.
+4. **Publish**. Copy the transactional ID from the page: `LOOPS_LICENSE_EMAIL_ID`.
+
+## 4. Paddle
+
+Do this twice: in the **sandbox** dashboard (sandbox-vendors.paddle.com) and in the **live** dashboard (vendors.paddle.com).
+
+### Notification destination
+
+1. **Developer tools > Notifications > + New destination**.
+2. Description: `Kaleo Dock site (sandbox)` or `Kaleo Dock site (live)`.
+3. Notification type: **Webhook**. Usage type: **Platform and simulation** (sandbox) or **Platform** (live).
+4. URL:
+   - Sandbox: `https://kaleodock-site-git-checkout-zemichael-projects.vercel.app/api/paddle/webhook?x-vercel-protection-bypass=<bypass secret>`. Previews sit behind Vercel's login, so Paddle needs the bypass: Vercel > kaleodock-site > **Settings > Deployment Protection > Protection Bypass for Automation > Add**, copy the secret into the URL.
+   - Live: `https://kaleodock.com/api/paddle/webhook`
+5. Events: tick **transaction.completed**, **adjustment.created**, **adjustment.updated**. Nothing else.
+6. **Save destination**. Open it again (... > Edit destination) and copy the **secret key** (`pdl_ntfset_...`): `PADDLE_WEBHOOK_SECRET`.
+
+### API key (to read the buyer's email)
+
+Webhooks only carry the customer ID, so the site asks Paddle for the email once per purchase.
+
+1. **Developer tools > Authentication > API keys > + New API key**.
+2. Name: `kaleodock-site`. Permissions: **Customers: Read** only.
+3. Save and copy the key: `PADDLE_API_KEY` (sandbox keys start `pdl_sdbx_apikey_`, live `pdl_live_apikey_`).
+
+## 5. Vercel environment variables
+
+vercel.com > kaleodock-site > **Settings > Environment Variables**. Add each as **Sensitive**.
+
+| Name | What it is | Where it comes from | Production | Preview |
+|---|---|---|---|---|
+| `PADDLE_WEBHOOK_SECRET` | Checks that webhooks really come from Paddle | Paddle > Notifications > destination secret (step 4) | live destination's secret | sandbox destination's secret |
+| `PADDLE_API_KEY` | Reads the buyer's email from Paddle | Paddle > API keys, Customers: Read (step 4) | live key | sandbox key |
+| `LOOPS_API_KEY` | Sends the license email | Loops > Settings > API (step 3) | yes | same key |
+| `LOOPS_LICENSE_EMAIL_ID` | Which Loops email to send | Loops > Transactional > the email's ID (step 3) | yes | same ID |
+| `LICENSE_SIGNING_KEY` | Signs activation tokens; derives keys | Your computer (step 2), the PRIVATE line | Production pair | Preview pair |
+| `DATABASE_URL` | The database | Added by the Neon integration (step 1) | automatic | automatic |
+| `NEXT_PUBLIC_DOWNLOAD_URL` (optional) | The installer link in the email, /thanks and the trial buttons | Where you host `KaleoDockSetup.exe` | when published | optional |
+
+Development: only if you run the site locally with real services; otherwise leave it out.
+
+## 6. Redeploy
+
+Deployments > the latest `checkout` deployment > ... > **Redeploy** (without the build cache). The build log should show `[db] applied 0001_licenses.sql`.
+
+## 7. Test on the preview (sandbox)
+
+1. Open `https://kaleodock-site-git-checkout-zemichael-projects.vercel.app/?checkout=1`. The buttons say Buy and Download free trial (only on previews; production ignores `?checkout=1`).
+2. Click **Buy Kaleo Dock**. The Paddle sandbox overlay opens at $6.99.
+3. Pay with your own email and Paddle's test card: `4242 4242 4242 4242`, any future expiry, CVC `100`, any name. You land on /thanks.
+4. Paddle sandbox > Developer tools > Notifications > the destination > **Logs**: `transaction.completed` answered **200**.
+5. The license email arrives (check spam). Copy the key.
+6. Activate three devices, then a fourth (replace KEY):
+
+```bash
+for d in pc-one-0001 pc-two-0002 pc-three-0003 pc-four-0004; do curl -s -X POST https://kaleodock-site-git-checkout-zemichael-projects.vercel.app/api/license/activate -H 'content-type: application/json' -H 'x-vercel-protection-bypass: <bypass secret>' -d "{\"key\":\"KEY\",\"deviceId\":\"$d\"}"; echo; done
+```
+
+Expected: three `{"ok":true,"token":...}`, then `{"ok":false,"error":"device_limit",...}`.
+
+7. Paddle sandbox > **Transactions** > the purchase > **Refund** > full amount. When it shows approved, Notifications logs show `adjustment.updated` 200.
+8. Validate again (same command with `/api/license/validate` and `pc-one-0001`): `{"ok":false,"error":"revoked"}`.
+9. Optional, in Neon (Vercel > Storage > kaleodock > Open in Neon > SQL Editor): `select paddle_transaction_id, email, price_id, created_at, emailed_at, revoked_at from licenses;` One row, `revoked_at` set. No key in it, only `key_hash`.
+
+## For the app later
+
+- `POST /api/license/activate`, `/deactivate`, `/validate`, all with JSON `{ "key": "KD-XXXX-XXXX-XXXX-XXXX", "deviceId": "<anonymous id, 8 to 128 of A-Z a-z 0-9 - _>" }`. Nothing else is read or stored.
+- Answers: `200 {ok:true, token, expiresAt, devices:{used,max}}`; errors `400 invalid_request`, `404 invalid_key` / `not_activated`, `403 revoked`, `409 device_limit`, `429 rate_limited`, `503 unavailable`.
+- Token: `base64url(JSON payload).base64url(Ed25519 signature of the first part)`. Payload `{v:1, lic, dev, env, max, iat, exp}` (`dev` is the sha256 of `"device:" + deviceId`, `env` is `live` or `sandbox`, `exp` is 30 days). The app checks the signature with the public key from step 2, checks `env` is `live`, and re-validates online before `exp`.

@@ -1,0 +1,10 @@
+PASS  preview without ?checkout=1: pre-launch (launch email, no Buy)  
+PASS  no Paddle request on load  
+PASS  preview with ?checkout=1: Buy and Download free trial in the hero  
+PASS  the hero price chip reads Launch price $6.99  Buy Kaleo Dock Launch price $6.99
+PASS  still no Paddle request after a full scroll  
+PASS  first Buy click asks the server for the price  
+PASS  then requests Paddle.js (blocked in this container)  https://cdn.paddle.com/paddle/v2/paddle.js
+PASS  /thanks: the key is on its way, with a Download button  
+PASS  /privacy on preview: says what activation stores, and Loops  
+9/9 pass

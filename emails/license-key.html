@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light only" />
+    <title>Your Kaleo Dock license key</title>
+  </head>
+  <!--
+    Kaleo Dock license email (checkout round). A Loops transactional email.
+    Data variables, filled in by the site (src/lib/server/licenseEmail.ts):
+      {DATA_VARIABLE:licenseKey}   KD-XXXX-XXXX-XXXX-XXXX
+      {DATA_VARIABLE:downloadUrl}  the installer
+    Subject: Your Kaleo Dock license key
+    Preview text: Your key, the download, and how to activate it.
+  -->
+  <body style="margin:0;padding:0;background:#f2f0eb;font-family:'Segoe UI',Helvetica,Arial,sans-serif;color:#16181b;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f0eb;">
+      <tr>
+        <td align="center" style="padding:40px 16px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#f8f6f1;border:1px solid #e4e1da;border-radius:20px;">
+            <tr>
+              <td style="padding:32px 32px 8px 32px;">
+                <p style="margin:0 0 20px 0;font-size:15px;line-height:20px;font-weight:600;">Kaleo Dock</p>
+                <h1 style="margin:0 0 12px 0;font-size:26px;line-height:30px;font-weight:600;letter-spacing:-0.01em;">Your license key</h1>
+                <p style="margin:0 0 20px 0;font-size:16px;line-height:24px;color:#2a2e33;">Thanks for buying Kaleo Dock. Here is your key.</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:0 32px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #d9d5cc;border-radius:12px;">
+                  <tr>
+                    <td align="center" style="padding:18px 12px;font-family:Consolas,'Cascadia Mono',Menlo,monospace;font-size:20px;line-height:26px;letter-spacing:0.04em;font-weight:600;color:#16181b;">{DATA_VARIABLE:licenseKey}</td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:24px 32px 8px 32px;">
+                <table role="presentation" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td style="border-radius:12px;background:#2d62c9;">
+                      <a href="{DATA_VARIABLE:downloadUrl}" style="display:inline-block;padding:14px 22px;font-size:15px;line-height:20px;font-weight:600;color:#f4f1ea;text-decoration:none;">Download Kaleo Dock</a>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:16px 32px 8px 32px;font-size:15px;line-height:23px;color:#2a2e33;">
+                <p style="margin:0 0 12px 0;">Install it, open Kaleo Dock, choose Activate and paste the key.</p>
+                <p style="margin:0 0 12px 0;">One key works on up to 3 PCs at a time. To move it to another PC, deactivate it on one of them first.</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:8px 32px 32px 32px;font-size:14px;line-height:20px;color:#2a2e33;border-top:0;">
+                <p style="margin:12px 0 0 0;">Questions or a problem? Reply to this email or write to <a href="mailto:support@kaleodock.com" style="color:#1d4ba8;">support@kaleodock.com</a>.</p>
+              </td>
+            </tr>
+          </table>
+          <p style="margin:16px 0 0 0;font-size:12px;line-height:16px;color:#5b5f66;">Kaleo Dock. Sold through Paddle, who sent your receipt.</p>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

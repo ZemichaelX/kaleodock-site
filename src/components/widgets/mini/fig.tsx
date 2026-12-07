@@ -111,9 +111,9 @@ function Meter({ p, tone = ACCENT, h = 6 }: { p: number; tone?: string; h?: numb
 }
 
 /** Limit rows: label, bar, value (DeepSeek, Copilot, Antigravity, Devin, Mistral). */
-function Limits({ rows, z }: { rows: [string, number | null, string][]; z: Z }) {
+function Limits({ rows, z, fill, loose }: { rows: [string, number | null, string][]; z: Z; fill?: boolean; loose?: boolean }) {
   return (
-    <span className={`grid w-full items-center ${z === "s" ? "gap-x-2 gap-y-2" : "gap-x-3"} justify-between`} style={{ gridTemplateColumns: z === "s" ? "minmax(0,1fr) auto" : "112px minmax(0,1fr) 72px", rowGap: z === "l" ? 18 : 10 }}>
+    <span className={`grid w-full items-center ${z === "s" ? "gap-x-2" : "gap-x-3"} ${fill ? "h-full content-between" : ""}`} style={{ gridTemplateColumns: z === "s" ? "minmax(0,1fr) auto" : "112px minmax(0,1fr) 72px", rowGap: fill ? 0 : loose ? 22 : 10 }}>
       {rows.map(([l, p, v]) => (
         <Row3 key={l} l={l} p={p} v={v} z={z} />
       ))}
@@ -1313,7 +1313,7 @@ export const FIG: Record<string, Fig> = {
       if (z === "s") return <Col top={<span className="pt-3"><Stat v="$18.40" size="l" sub="balance" /></span>} foot={<Cap>$0.41 today, 64% cache hits</Cap>} />;
       return (
         <Col
-          top={<Limits z="m" rows={rows} />}
+          top={<Limits z="m" rows={rows} fill={z === "m"} loose={z === "l"} />}
           foot={z === "l" ? <span className="flex flex-col gap-1.5"><Pills seed={51} n={14} h={80} /><Cap>Spend, last 14 days</Cap></span> : undefined}
           gap={z === "m" ? 0 : 16}
         />
@@ -1370,7 +1370,7 @@ export const FIG: Record<string, Fig> = {
         ["Session", 0.25, "25%"],
       ];
       if (z === "s") return <Col top={<span className="pt-3"><Stat v="184" size="l" sub="of 300 requests" /></span>} foot={<Cap>Resets 1 Jan, 00:00 UTC</Cap>} />;
-      return <Col top={<Limits z="m" rows={rows} />} foot={z === "l" ? <Cap>Premium requests reset 1 Jan, 00:00 UTC</Cap> : undefined} />;
+      return <Col top={<Limits z="m" rows={rows} fill={z === "m"} loose={z === "l"} />} foot={z === "l" ? <Cap>Premium requests reset 1 Jan, 00:00 UTC</Cap> : undefined} />;
     },
   },
   Antigravity: {
@@ -1382,7 +1382,7 @@ export const FIG: Record<string, Fig> = {
         ["Weekly", 0.22, "22%"],
       ];
       if (z === "s") return <Col top={<span className="pt-3"><Big v="52" unit="%" /></span>} foot={<Cap>Claude and GPT, 5-hour</Cap>} />;
-      return <Col top={<Limits z="m" rows={rows} />} foot={z === "l" ? <Cap>5-hour quotas reset 23:05</Cap> : undefined} />;
+      return <Col top={<Limits z="m" rows={rows} fill={z === "m"} loose={z === "l"} />} foot={z === "l" ? <Cap>5-hour quotas reset 23:05</Cap> : undefined} />;
     },
   },
   "Devin Desktop": {
@@ -1394,7 +1394,7 @@ export const FIG: Record<string, Fig> = {
         ["Extra usage", null, "Off"],
       ];
       if (z === "s") return <Col top={<span className="pt-3"><Big v="55" unit="%" /></span>} foot={<Cap>Daily quota, resets 00:00</Cap>} />;
-      return <Col top={<Limits z="m" rows={rows} />} foot={z === "l" ? <Cap>Devin Desktop was Windsurf</Cap> : undefined} />;
+      return <Col top={<Limits z="m" rows={rows} fill={z === "m"} loose={z === "l"} />} foot={z === "l" ? <Cap>Devin Desktop was Windsurf</Cap> : undefined} />;
     },
   },
   "Mistral Vibe": {
@@ -1406,7 +1406,7 @@ export const FIG: Record<string, Fig> = {
         ["Web searches", 0.3, "30%"],
       ];
       if (z === "s") return <Col top={<span className="pt-3"><Big v="44" unit="%" /></span>} foot={<Cap>Code mode, today</Cap>} />;
-      return <Col top={<Limits z="m" rows={rows} />} foot={z === "l" ? <Cap>Mistral Vibe was Le Chat</Cap> : undefined} />;
+      return <Col top={<Limits z="m" rows={rows} fill={z === "m"} loose={z === "l"} />} foot={z === "l" ? <Cap>Mistral Vibe was Le Chat</Cap> : undefined} />;
     },
   },
 

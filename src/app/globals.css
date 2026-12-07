@@ -6072,3 +6072,434 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
   background: var(--page);
   color: var(--page-ink);
 }
+
+/* ---------- Round 14: lower home sections ---------- */
+/* Try on a wallpaper, Four kinds of glass, Light on your PC, Set up in a minute,
+   Pay once. Keep it. and Questions. (Figma 125:996 to 125:1193, 144:4775,
+   144:4956; phones 128:1523 to 128:1632, 146:6158, 146:6317). Each section is
+   .lw on a .sec-dark or .sec-light tone and carries its accent tokens inline
+   (sectionAccentVars in src/lib/sectionWalls.ts): --mark, --on-mark,
+   --mark-text, --mark-glow. The defaults below are the page's own accent. */
+.lw {
+  --mark: var(--accent);
+  --on-mark: var(--accent-ink);
+  --mark-text: var(--accent);
+  --mark-glow: color-mix(in srgb, var(--accent) 55%, transparent);
+  --lw-well: rgb(22 24 27 / 0.1);
+  --lw-raised: #f8f6f1;
+}
+.lw.sec-dark {
+  --lw-well: rgb(244 241 234 / 0.08);
+  --lw-raised: #181a1f;
+}
+.lw :focus-visible {
+  outline: 2px solid var(--mark);
+  outline-offset: 2px;
+}
+.lw .lw-mark {
+  color: var(--on-mark);
+  background: var(--mark);
+}
+/* Site button (Figma 121:20): a soft well with a hairline. */
+.lw-site-btn {
+  color: var(--page-ink);
+  background: rgb(var(--page-ink-rgb) / 0.1);
+  box-shadow: inset 0 0 0 1px var(--page-line);
+  transition: background 0.2s;
+}
+.lw-site-btn:hover {
+  background: rgb(var(--page-ink-rgb) / 0.14);
+}
+.lw-site-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Try on a wallpaper: 16:10 tiles with a hairline; the one in use gets a 2.5px accent ring
+   and a Soft "In use" pill. */
+.lw-wp-tile {
+  isolation: isolate;
+  background: rgb(var(--page-ink-rgb) / 0.06);
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.lw-wp-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px var(--page-line);
+}
+.lw-wp-tile[data-on]::after {
+  box-shadow: inset 0 0 0 2.5px var(--mark);
+}
+.lw-wp-tile:hover {
+  transform: translateY(-2px);
+}
+.lw-wp-tile:active {
+  transform: translateY(0);
+}
+.lw-wp-badge {
+  z-index: 3;
+  color: #2a2e33;
+  background: rgb(251 250 247 / 0.62);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  backdrop-filter: blur(12px) saturate(1.3);
+}
+.lw-wp-badge svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Four kinds of glass: sample cards on a Scene's ribbons. CSS glass with the Figma
+   materials (Clear/Surface, Prism glass, Frost, Solid): tint, rim and shadows. */
+.lw-glass-card[data-on]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 2.5px var(--mark);
+}
+.lw-glass {
+  isolation: isolate;
+  color: #16181b;
+  background: rgb(251 250 247 / 0.26);
+  -webkit-backdrop-filter: blur(2px) saturate(1.6) brightness(1.04);
+  backdrop-filter: blur(2px) saturate(1.6) brightness(1.04);
+  box-shadow:
+    inset 0 0 0 1px rgb(251 250 247 / 0.55),
+    inset 0 1.5px 0.5px rgb(251 250 247 / 0.75),
+    inset 0 -1.5px 2px rgb(22 24 27 / 0.1),
+    0 12px 28px rgb(22 24 27 / 0.16);
+}
+.lw-glass-icon {
+  color: #9a2b18;
+}
+.lw-glass.is-prism {
+  box-shadow:
+    inset 0 0 0 1.5px var(--mark-glow),
+    inset -6px -8px 14px var(--mark-glow),
+    inset 0 1.5px 0.5px rgb(251 250 247 / 0.75),
+    inset 0 -1.5px 2px rgb(22 24 27 / 0.1),
+    0 12px 28px rgb(22 24 27 / 0.16);
+}
+.lw-glass.is-frost {
+  background: rgb(251 250 247 / 0.38);
+  -webkit-backdrop-filter: blur(15px) saturate(1.3);
+  backdrop-filter: blur(15px) saturate(1.3);
+}
+.lw-glass.is-solid {
+  color: #f4f1ea;
+  background: #17191d;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow:
+    inset 0 0 0 1px rgb(251 250 247 / 0.14),
+    inset 0 1px 0.5px rgb(251 250 247 / 0.3),
+    inset 0 -1px 1px rgb(0 0 0 / 0.38),
+    0 10px 24px rgb(0 0 0 / 0.34);
+}
+.lw-glass.is-solid .lw-glass-icon {
+  color: #f4a08c;
+}
+/* On a dark Scene's ribbons (a Scene is on): dark-tinted glass and off-white ink. */
+[data-wall-ink="light"] .lw-glass:not(.is-solid) {
+  color: #f4f1ea;
+  background: rgb(23 25 29 / 0.3);
+  box-shadow:
+    inset 0 0 0 1px rgb(251 250 247 / 0.22),
+    inset 0 1px 0.5px rgb(251 250 247 / 0.3),
+    inset 0 -1px 2px rgb(0 0 0 / 0.2),
+    0 12px 28px rgb(0 0 0 / 0.28);
+}
+[data-wall-ink="light"] .lw-glass.is-frost {
+  background: rgb(23 25 29 / 0.46);
+}
+[data-wall-ink="light"] .lw-glass.is-prism {
+  box-shadow:
+    inset 0 0 0 1.5px var(--mark-glow),
+    inset -6px -8px 14px var(--mark-glow),
+    inset 0 1px 0.5px rgb(251 250 247 / 0.3),
+    0 12px 28px rgb(0 0 0 / 0.28);
+}
+[data-wall-ink="light"] .lw-glass .lw-glass-icon {
+  color: #f4a08c;
+}
+.lw-card-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 18px;
+  letter-spacing: -0.01em;
+}
+@media (min-width: 768px) {
+  .lw-card-title {
+    font-size: 18px;
+    line-height: 22px;
+  }
+}
+.lw-use {
+  color: var(--page-ink);
+  background: rgb(244 241 234 / 0.08);
+  transition: background 0.2s;
+}
+.lw-use:hover {
+  background: rgb(244 241 234 / 0.14);
+}
+.lw-use.is-on {
+  color: var(--on-mark);
+  background: var(--mark);
+}
+
+/* Light on your PC: the raised card, the accent number, and the Task Manager-style bars. */
+.lw-raised {
+  background: var(--lw-raised);
+  box-shadow: inset 0 0 0 1px var(--page-line);
+}
+.lw-under {
+  color: var(--mark-text);
+}
+.lw-track {
+  background: rgb(var(--page-ink-rgb) / 0.12);
+}
+.lw-track-fill {
+  background: #4a4f56;
+  transition: width 0.7s ease-out;
+}
+.lw-track-fill.is-me {
+  background: var(--mark);
+}
+
+/* Set up in a minute: nodes on a line, step cards with a well, small dark mocks. */
+.lw-node {
+  color: var(--on-mark);
+  background: var(--mark);
+  box-shadow: 0 0 0 4px var(--page);
+}
+.lw-line {
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--mark) 55%, transparent);
+}
+.lw-line-run {
+  background: linear-gradient(90deg, transparent, var(--mark), transparent);
+  transform: translateX(-100%);
+  animation: lw-run 3.2s ease-in-out infinite;
+}
+.lw-line-run.is-y {
+  background: linear-gradient(180deg, transparent, var(--mark), transparent);
+  transform: translateY(-100%);
+  animation-name: lw-run-y;
+}
+@keyframes lw-run {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes lw-run-y {
+  to {
+    transform: translateY(100%);
+  }
+}
+.lw-step {
+  background: var(--lw-raised);
+  box-shadow: inset 0 0 0 1px var(--page-line);
+}
+.lw-well {
+  background: var(--lw-well);
+}
+.lw-mock-card {
+  background: rgb(14 16 20 / 0.45);
+  box-shadow:
+    inset 0 0 0 1px var(--page-line),
+    0 6px 18px rgb(0 0 0 / 0.18);
+}
+.lw-caption {
+  color: var(--page-ink-2);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
+  letter-spacing: 0.01em;
+}
+.lw-bar {
+  background: rgb(244 241 234 / 0.18);
+}
+/* The installer bar fills to where Figma shows it, holds, and starts again (transform only). */
+.lw-bar-fill {
+  background: var(--mark);
+  transform-origin: left;
+  animation: lw-fill 4.8s cubic-bezier(0.5, 0, 0.3, 1) 0.4s infinite;
+}
+@keyframes lw-fill {
+  0% {
+    transform: scaleX(0);
+  }
+  55%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+.lw-key {
+  color: var(--page-ink);
+  background: rgb(244 241 234 / 0.14);
+  transition: background 0.2s;
+}
+.lw-key:hover {
+  background: rgb(244 241 234 / 0.22);
+}
+.lw-key.is-on {
+  color: var(--on-mark);
+  background: var(--mark);
+}
+.lw-cta {
+  transition:
+    filter 0.2s,
+    transform 0.2s;
+}
+.lw-cta:hover {
+  filter: brightness(1.06);
+}
+.lw-cta:active {
+  transform: translateY(1px);
+}
+.lw-cta svg {
+  width: 16px;
+  height: 16px;
+}
+section[data-off] .lw-line-run,
+section[data-off] .lw-bar-fill {
+  animation-play-state: paused;
+}
+.experience[data-reduced] .lw-line-run,
+.experience[data-reduced] .lw-bar-fill {
+  animation: none;
+}
+.experience[data-reduced] .lw-line-run {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lw-line-run,
+  .lw-bar-fill {
+    animation: none;
+  }
+  .lw-line-run {
+    opacity: 0;
+  }
+  .lw-wp-tile,
+  .lw-track-fill {
+    transition: none;
+  }
+  .lw-wp-tile:hover {
+    transform: none;
+  }
+}
+
+/* Pay once. Keep it.: the painted backdrop, a clear glass card on it, the Soft pill. */
+.lw .lw-price-panel.pricing-panel {
+  background-color: #e9e2d6;
+  background-position: center;
+  background-size: cover;
+  box-shadow: inset 0 0 0 1px var(--page-line);
+}
+.lw-price-card {
+  color: var(--page-ink);
+  background: rgb(251 250 247 / 0.26);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  backdrop-filter: blur(16px) saturate(1.3);
+  box-shadow:
+    inset 0 0 0 1px rgb(251 250 247 / 0.55),
+    inset 0 1.5px 0.5px rgb(251 250 247 / 0.75),
+    inset 0 -1.5px 2px rgb(22 24 27 / 0.1),
+    0 12px 28px rgb(22 24 27 / 0.16);
+}
+.lw-pill {
+  color: #2a2e33;
+  background: rgb(251 250 247 / 0.42);
+}
+.lw-pill svg {
+  width: 16px;
+  height: 16px;
+}
+.lw-price {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 64px;
+  line-height: 60px;
+  letter-spacing: -0.03em;
+}
+@media (min-width: 768px) {
+  .lw-price {
+    font-size: 96px;
+    line-height: 92px;
+    letter-spacing: -0.04em;
+  }
+}
+.lw-check {
+  color: var(--on-mark);
+  background: var(--mark);
+}
+/* The launch signup on the card (Figma "Launch signup"): label, helper, then the field. */
+.lw-signup .ls-label {
+  font-size: 14px;
+  line-height: 18px;
+  letter-spacing: -0.005em;
+}
+.lw-signup .ls-msg {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.lw-signup .mt-3 {
+  margin-top: 10px;
+}
+.lw-signup .ls-input {
+  color: #16181b;
+  background: #f8f6f1;
+  box-shadow: inset 0 0 0 1px rgb(22 24 27 / 0.1);
+}
+.lw-signup .ls-input::placeholder {
+  color: rgb(22 24 27 / 0.62);
+}
+.lw-signup .ls-field-icon {
+  color: rgb(22 24 27 / 0.62);
+}
+.lw-signup .ls-btn {
+  padding-inline: 20px;
+  color: var(--on-mark);
+  background: var(--mark);
+}
+/* After launch: Buy with its price in a paper chip (Figma Buy button). */
+.lw .lw-buy {
+  color: var(--on-mark);
+  background: var(--mark);
+}
+.lw .lw-price-chip {
+  color: var(--mark-text);
+  background: #f4f1ea;
+  gap: 1px;
+}
+.lw .lw-price-chip > span:first-child {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  opacity: 1;
+}
+.lw .lw-price-chip > span:last-child {
+  margin-top: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+/* Questions.: rows with a hairline (Figma FAQ row 121:151). */
+.lw-faq-q {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 22px;
+  letter-spacing: -0.01em;
+}

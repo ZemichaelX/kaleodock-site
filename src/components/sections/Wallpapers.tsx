@@ -1,47 +1,134 @@
 "use client";
 
-import { ArrowRight16Regular, Checkmark12Filled } from "@fluentui/react-icons";
+import { ArrowRight16Regular, Checkmark16Regular } from "@fluentui/react-icons";
 import Link from "next/link";
-import { useId, useMemo, useState } from "react";
-import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
+import { useId, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { SECTION_LIGHT, SectionHeader } from "@/components/sections/SectionHeader";
 import { useGallery } from "@/components/sections/wallpapers/WallpaperProvider";
-import { pickWallpaper, requestPickerOpen, useScenePick, warmWallpaper } from "@/lib/customWallpaper";
-import type { SceneId } from "@/lib/scenes";
+import { pickWallpaper, requestPickerOpen, resetWallpaper, useScenePick, warmWallpaper } from "@/lib/customWallpaper";
+import { wallpaperCss, type Scene, type SceneId } from "@/lib/scenes";
+import { sectionAccentVars } from "@/lib/sectionWalls";
 import { useScene, useSceneFlags } from "@/lib/state";
 import { CATEGORIES, GENERIC_CATEGORIES, findWallpaper, visible, type Gallery, type Wallpaper, type WallpaperCategory } from "@/lib/wallpapers";
 
 /**
- * Wallpapers on the home page: a teaser for /wallpapers. One row of six
- * thumbnails; clicking one puts it on the hero desktop for the Scene on screen
- * (the store crossfades it, and each Scene keeps its own pick, shared with the
- * dock's picker and /wallpapers through lib/customWallpaper.ts).
+ * Try on a wallpaper (round 14, Figma 125:996 / 128:1523): a teaser for
+ * /wallpapers. Clicking a tile puts it on the hero desktop for the Scene on
+ * screen (the store crossfades it, and each Scene keeps its own pick, shared
+ * with the dock's picker and /wallpapers through lib/customWallpaper.ts).
  *
- * The six: the Scene on screen's own set first, then one from each kind. The
- * current pick is always among them: when it isn't already, it takes the last
- * place, and keeps it while that Scene is on screen (so picking another
- * thumbnail never swaps a tile under the pointer).
- *
- * One row at every width: six columns from md up, a swipe row with snap below
- * (the next thumbnail peeks in). Thumbnails load lazily at a fixed 16:10.
+ * Eight tiles, four to a row (six on phones, two to a row):
+ * - first, the Scene's own wallpaper (Glass sunrise on the desktop); picking
+ *   it takes the Scene back to its own;
+ * - then one from each kind (Nature, Abstract, Glass, Cities, Space, Minimal,
+ *   and any set added after them, such as the Windows classics);
+ * - the current pick takes the last place when it isn't already shown, and
+ *   keeps it while that Scene is on screen (so picking another tile never
+ *   swaps a tile under the pointer).
+ * Thumbnails load lazily at 16:10.
  */
-const COUNT = 6;
-/** The kinds, in the order the mix takes them. */
-const MIX: WallpaperCategory[] = ["nature", "abstract", "space", "glass", "minimal", "cities"];
+const COUNT = 8;
+/** The kinds, in the order Figma shows them; any generic set not named here follows. */
+const MIX: WallpaperCategory[] = ["nature", "abstract", "glass", "cities", "space", "minimal"];
+/** The one Figma shows for a kind, where it isn't the set's first. */
+const FEATURED: Partial<Record<WallpaperCategory, string>> = { minimal: "minimal/05" };
+/** Hidden on phones, in this order, so six show there (Figma 128:1523 leaves out Nature and Minimal). */
+const PHONE_DROP = ["nature", "minimal", "space", "cities"];
+
+const NUMBER = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+
+function featured(gallery: Gallery, c: WallpaperCategory): Wallpaper | undefined {
+  const set = visible(gallery[c]);
+  return set.find((w) => w.id === FEATURED[c]) ?? set[0];
+}
 
 function teaserItems(gallery: Gallery, scene: SceneId, extraId: string | null): Wallpaper[] {
-  const own = scene === "desktop" ? [] : visible(gallery[scene as WallpaperCategory]);
-  const mix = MIX.map((c) => visible(gallery[c])[0]).filter((w): w is Wallpaper => !!w);
+  const kinds = [...MIX, ...GENERIC_CATEGORIES.map((c) => c.id).filter((c) => !MIX.includes(c))];
+  const mix = kinds.map((c) => featured(gallery, c)).filter((w): w is Wallpaper => !!w);
+  // Then the Scene's own set (or, on the desktop, the Scene sets), so the row is always full.
+  const scenes = scene === "desktop" ? CATEGORIES.filter((c) => c.scene).map((c) => visible(gallery[c.id])[1] ?? visible(gallery[c.id])[0]) : visible(gallery[scene as WallpaperCategory]);
   const out: Wallpaper[] = [];
-  for (const w of [...own, ...mix, ...GENERIC_CATEGORIES.flatMap((c) => visible(gallery[c.id]))]) {
-    if (out.length >= COUNT) break;
+  for (const w of [...mix, ...scenes]) {
+    if (!w || out.length >= COUNT - 1) break;
     if (!out.some((x) => x.id === w.id)) out.push(w);
   }
   if (extraId && !out.some((w) => w.id === extraId)) {
     const p = findWallpaper(gallery, extraId);
-    if (p) out[Math.min(out.length, COUNT) - 1] = p;
+    if (p) out[Math.min(out.length, COUNT - 1) - 1] = p;
   }
   return out;
 }
+
+/** Which tiles phones leave out: two kinds from PHONE_DROP, never the one in use. */
+function phoneHidden(items: Wallpaper[], onId: string | null): Set<string> {
+  const out = new Set<string>();
+  for (const c of PHONE_DROP) {
+    if (out.size >= 2) break;
+    const w = items.find((x) => x.category === c && x.id !== onId);
+    if (w) out.add(w.id);
+  }
+  return out;
+}
+
+/** "abstract, glass, nature, cities, space and minimal" */
+function kindList(gallery: Gallery) {
+  const names = GENERIC_CATEGORIES.filter((c) => visible(gallery[c.id]).length).map((c) => c.label.toLowerCase().replace(/\bwindows\b/, "Windows"));
+  return { count: names.length, text: names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : (names[0] ?? "") };
+}
+
+function Tile({
+  label,
+  tag,
+  on,
+  where,
+  phoneHide,
+  onPick,
+  onWarm,
+  children,
+}: {
+  label: string;
+  tag: string;
+  on: boolean;
+  where: string;
+  phoneHide?: boolean;
+  onPick: () => void;
+  onWarm?: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <li className={`min-w-0 ${phoneHide ? "max-md:hidden" : ""}`}>
+      <button
+        type="button"
+        aria-pressed={on}
+        aria-label={`${label}: use on ${where}`}
+        onPointerEnter={onWarm}
+        onFocus={onWarm}
+        onClick={onPick}
+        className="lw-wp-tile group relative block aspect-[308/193] w-full overflow-hidden rounded-[14px] md:rounded-[16px]"
+        data-on={on || undefined}
+      >
+        {children}
+        {on && (
+          <span className="lw-wp-badge t-label absolute left-[9.5px] top-[9.5px] flex items-center gap-1.5 rounded-[8px] py-1 pl-2 pr-2.5 max-md:hidden">
+            <Checkmark16Regular aria-hidden />
+            In use
+          </span>
+        )}
+      </button>
+      <p className="mt-2 flex flex-col items-start md:mt-2.5 md:flex-row md:items-center md:justify-between md:gap-3" aria-hidden>
+        <span className="t-title truncate tracking-[-0.005em] text-[var(--page-ink)]">{label}</span>
+        <span className="lw-wp-tag shrink-0 text-[11px] font-medium leading-[14px] tracking-[0.01em] text-[var(--page-ink-2)] md:text-[12px] md:leading-[16px] md:tracking-normal">{tag}</span>
+      </p>
+    </li>
+  );
+}
+
+/** The Scene's own wallpaper as a tile: its painted image (Glass sunrise on the desktop) or its drawn one. */
+function OwnThumb({ scene }: { scene: Scene }) {
+  return <span aria-hidden className="absolute inset-0" style={{ background: wallpaperCss(scene) }} />;
+}
+
+const CATEGORY_LABEL = Object.fromEntries(CATEGORIES.map((c) => [c.id, c.label])) as Record<WallpaperCategory, string>;
 
 export function WallpapersSection() {
   const gallery = useGallery();
@@ -49,77 +136,82 @@ export function WallpapersSection() {
   const { scene } = useScene();
   const { setScene } = useSceneFlags();
   const pick = useScenePick(scene.id);
-  // A pick from outside the six (the dock's picker, /wallpapers) joins the row for this Scene.
+  // A pick from outside the row (the dock's picker, /wallpapers) joins it for this Scene.
   const [extra, setExtra] = useState<{ scene: SceneId; id: string } | null>(null);
   const plain = useMemo(() => teaserItems(gallery, scene.id, null), [gallery, scene.id]);
   if (pick && !plain.some((w) => w.id === pick.id) && (extra?.scene !== scene.id || extra.id !== pick.id)) setExtra({ scene: scene.id, id: pick.id });
   const extraId = extra?.scene === scene.id ? extra.id : null;
   const items = useMemo(() => (extraId ? teaserItems(gallery, scene.id, extraId) : plain), [gallery, scene.id, extraId, plain]);
-  const total = useMemo(() => CATEGORIES.reduce((n, c) => n + visible(gallery[c.id]).length, 0), [gallery]);
+  const hidden = useMemo(() => phoneHidden(items, pick?.id ?? null), [items, pick?.id]);
+  const kinds = useMemo(() => kindList(gallery), [gallery]);
   const base = useId();
   const where = scene.id === "desktop" ? "your desktop" : `the ${scene.name} Scene`;
+  const more = NUMBER[kinds.count] ?? String(kinds.count);
+  const vars = useMemo(() => sectionAccentVars(scene, "wallpapers", "light"), [scene]);
+
+  const go = (id: string) => {
+    // A user choice for this Scene: also holds the phones-only Scene loop for a while.
+    setScene(scene.id);
+    // Round 10: up to the hero, where it now shows, with the dock's picker open on it.
+    requestPickerOpen({ scene: scene.id, id });
+  };
 
   return (
-    <section id="wallpapers" aria-labelledby={`${base}-title`} className={SECTION}>
-      <SectionHeader id={`${base}-title`} title="Try on a wallpaper." sub="Pick one and the page takes you up to the desktop, wearing it. Each Scene keeps its own." />
+    <section id="wallpapers" aria-labelledby={`${base}-title`} className={`${SECTION_LIGHT} lw`} style={vars as CSSProperties}>
+      <SectionHeader
+        id={`${base}-title`}
+        className="!mb-8 md:!mb-12"
+        title="Try on a wallpaper."
+        sub={
+          <>
+            A set for every Scene, and {more} more to pick from<span className="max-md:hidden">: {kinds.text}</span>. Or point it at your own folder.
+          </>
+        }
+      />
 
-      <ul
-        aria-label={`Wallpapers for ${where}`}
-        className="wpt-row -mx-[var(--site-pad)] flex snap-x snap-mandatory scroll-px-[var(--site-pad)] gap-3 overflow-x-auto px-[var(--site-pad)] md:mx-0 md:grid md:snap-none md:grid-cols-6 md:overflow-visible md:px-0 lg:gap-4"
-      >
-        {items.map((w) => {
-          const on = pick?.id === w.id;
-          return (
-            <li key={w.id} className="w-[62%] min-w-0 shrink-0 snap-start sm:w-[38%] md:w-auto md:shrink">
-              <button
-                type="button"
-                aria-pressed={on}
-                aria-label={`${w.name}: use on ${where}`}
-                onPointerEnter={() => warmWallpaper(w.full)}
-                onFocus={() => warmWallpaper(w.full)}
-                onClick={() => {
-                  pickWallpaper(scene.id, w);
-                  // A user choice for this Scene: also holds the phones-only Scene loop for a while.
-                  setScene(scene.id);
-                  // Round 10: up to the hero, where it now shows, with the dock's picker open on it.
-                  requestPickerOpen({ scene: scene.id, id: w.id });
-                }}
-                className="wp-tile group relative block w-full overflow-hidden rounded-[12px]"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element -- static 480x300 thumbnails, lazy and async; the image optimiser adds nothing here */}
-                <img
-                  src={w.thumb}
-                  alt=""
-                  width={480}
-                  height={300}
-                  loading="lazy"
-                  decoding="async"
-                  draggable={false}
-                  className="wpt-img block aspect-[16/10] h-auto w-full object-cover"
-                />
-                {on && (
-                  <span className="wp-badge absolute left-2 top-2 flex h-6 items-center gap-1 rounded-[8px] px-2 text-[11.5px] font-semibold">
-                    <Checkmark12Filled aria-hidden />
-                    On the desktop
-                  </span>
-                )}
-              </button>
-              <p className="mt-2 text-[13.5px] font-medium leading-[18px] text-[var(--page-ink)]">{w.name}</p>
-            </li>
-          );
-        })}
+      <ul aria-label={`Wallpapers for ${where}`} className="grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-4 md:gap-y-7">
+        <Tile
+          label={scene.id === "desktop" ? "Glass sunrise" : "Scene default"}
+          tag={scene.id === "desktop" ? "Desktop" : scene.name}
+          on={!pick}
+          where={where}
+          onPick={() => {
+            resetWallpaper(scene.id);
+            go("");
+          }}
+        >
+          <OwnThumb scene={scene} />
+        </Tile>
+        {items.map((w) => (
+          <Tile
+            key={w.id}
+            label={w.name}
+            tag={CATEGORY_LABEL[w.category] ?? ""}
+            on={pick?.id === w.id}
+            where={where}
+            phoneHide={hidden.has(w.id)}
+            onWarm={() => warmWallpaper(w.full)}
+            onPick={() => {
+              pickWallpaper(scene.id, w);
+              go(w.id);
+            }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- static 480x300 thumbnails, lazy and async; the image optimiser adds nothing here */}
+            <img src={w.thumb} alt="" width={480} height={300} loading="lazy" decoding="async" draggable={false} className="absolute inset-0 h-full w-full object-cover" />
+          </Tile>
+        ))}
       </ul>
 
-      <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 md:mt-10">
+      <div className="mt-8 flex flex-col gap-4 md:mt-12 md:flex-row md:items-center md:gap-4">
         <Link
           href={scene.id === "desktop" ? "/wallpapers" : `/wallpapers?for=${scene.id}`}
-          className="btn-page-ghost inline-flex h-11 items-center gap-2 rounded-[12px] px-4 text-[14px] font-semibold"
+          className="lw-site-btn t-button inline-flex h-[52px] items-center justify-center gap-2 rounded-[14px] px-5 max-md:w-full"
         >
-          See all wallpapers
           <ArrowRight16Regular aria-hidden />
+          See all wallpapers
         </Link>
-        <p className="text-[14px] leading-[20px] text-[var(--page-ink-2)]">
-          {total} wallpapers in {CATEGORIES.filter((c) => visible(gallery[c.id]).length).length} sets, with a set for each Scene. Live wallpapers are coming soon.
+        <p className="t-small max-w-[520px] text-[var(--page-ink-2)] max-md:hidden">
+          Live wallpapers are coming later. They pause when a game runs, a window is maximised or you are on battery.
         </p>
       </div>
     </section>

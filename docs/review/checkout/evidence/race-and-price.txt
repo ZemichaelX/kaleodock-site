@@ -1,0 +1,10 @@
+# Run against a server started with a DIFFERENT LICENSE_SIGNING_KEY than license-flow.txt, same LICENSE_KEY_SECRET:
+# the race key below is derived from LICENSE_KEY_SECRET alone and still matches (keys do not depend on the signing key).
+PASS  two simultaneous deliveries of one event: both 200, one license, one email  200,200 emails 1
+PASS  8 devices at once: exactly 3 activate, 5 refused  200,200,200,409,409,409,409,409
+PASS  no launch date: pre-launch line  
+PASS  the day before launch: pre-launch, $6.99  
+PASS  launch day: launch price, until 17 January 2027  Launch price until 17 January 2027, then $9.99
+PASS  day 14, last second: still launch price  
+PASS  day 15: regular price $9.99  
+7/7 pass

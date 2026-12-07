@@ -31,12 +31,12 @@ const vars = {
  * and the footer. `flush` drops main's container and top padding, for pages
  * that draw their own full-bleed header (the legal pages).
  */
-export function PageShell({ children, flush = false }: { children: ReactNode; flush?: boolean }) {
+export function PageShell({ children, flush = false, band = true, page }: { children: ReactNode; flush?: boolean; /** The closing band above the footer (not on /thanks). */ band?: boolean; /** Marks the page for page-only styles (data-page). */ page?: string }) {
   return (
-    <div className="experience flex min-h-screen flex-col bg-[var(--page)] text-[var(--page-ink)]" data-ink="dark" data-page-tone="light" style={vars}>
+    <div className="experience flex min-h-screen flex-col bg-[var(--page)] text-[var(--page-ink)]" data-ink="dark" data-page-tone="light" data-page={page} style={vars}>
       <TopNav />
       <main className={flush ? "flex-1" : "site-wrap is-bleed flex-1 pb-20 pt-[104px] md:pt-[120px]"}>{children}</main>
-      <ClosingBand />
+      {band && <ClosingBand />}
       <SiteFooter />
       <BackToTop />
     </div>

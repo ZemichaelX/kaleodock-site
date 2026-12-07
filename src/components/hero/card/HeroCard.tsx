@@ -13,7 +13,7 @@ import { BuyButton, TrialButton } from "@/components/BuyButton";
 import { PriceChip } from "@/components/PriceChip";
 import { LaunchSignup } from "@/components/LaunchSignup";
 import { engine } from "@/lib/glass/engine";
-import { LAUNCHED, signupOpen } from "@/lib/launch";
+import { useLaunched, useSignupOpen } from "@/lib/useLaunched";
 import { SCENE_COUNT_WORD } from "@/lib/scenes";
 import { useScene } from "@/lib/state";
 import { Headline } from "./Headline";
@@ -49,6 +49,8 @@ export function HeroCard({
   onSize?: (w: number, h: number) => void;
 }) {
   const { scene, reduced } = useScene();
+  const LAUNCHED = useLaunched();
+  const signupOpen = useSignupOpen();
   const card = useRef<HTMLDivElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
   // In the glass engine while it shows, and until its exit has finished.

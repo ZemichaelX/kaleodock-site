@@ -1,0 +1,18 @@
+PASS  /: same visible text as main  7912 chars
+PASS  /: Paddle not loaded (load + full scroll)  
+PASS  /widgets: same visible text as main  17176 chars
+PASS  /widgets: Paddle not loaded (load + full scroll)  
+PASS  /wallpapers: same visible text as main  3982 chars
+PASS  /wallpapers: Paddle not loaded (load + full scroll)  
+PASS  /terms: same visible text as main  4788 chars
+PASS  /terms: Paddle not loaded (load + full scroll)  
+PASS  /privacy: same visible text as main  4533 chars
+PASS  /privacy: Paddle not loaded (load + full scroll)  
+PASS  /refund: same visible text as main  2189 chars
+PASS  /refund: Paddle not loaded (load + full scroll)  
+PASS  /thanks: same visible text as main  1447 chars
+PASS  /thanks: Paddle not loaded (load + full scroll)  
+PASS  production /?checkout=1: still "Get the launch email", no Buy  launch buttons 1, buy 0
+PASS  production: clicking the launch button loads nothing from Paddle  
+PASS  production: the price API is closed (404)  
+17/17 pass

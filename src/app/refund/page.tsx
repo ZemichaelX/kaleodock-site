@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/PageShell";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO, socialMeta } from "@/lib/site";
+import { SHOW_CHECKOUT_FLOW } from "@/lib/launch";
 
 export const metadata: Metadata = {
   title: "Refund policy (draft) | Kaleo Dock",
@@ -16,7 +17,7 @@ export default function RefundPage() {
     <LegalPage
       page="refund"
       title="Refund policy"
-      updated="30 November 2026"
+      updated={SHOW_CHECKOUT_FLOW ? "7 December 2026" : "30 November 2026"}
       summary={
         <ul>
           <li>Full refund within 14 days of buying. No reason needed.</li>
@@ -48,7 +49,11 @@ export default function RefundPage() {
       <ul>
         <li>The refund goes back to the payment method you used, for the full amount you paid, tax included.</li>
         <li>Your bank or card provider decides how long it takes to show up.</li>
-        <li>Your license key stops working once the refund goes through. Close Kaleo Dock and uninstall it, and your normal taskbar is back.</li>
+        <li>
+          {SHOW_CHECKOUT_FLOW
+            ? "Your license key stops working once the refund goes through, on every PC it was activated on, the next time Kaleo Dock checks it. Close Kaleo Dock and uninstall it, and your normal taskbar is back."
+            : "Your license key stops working once the refund goes through. Close Kaleo Dock and uninstall it, and your normal taskbar is back."}
+        </li>
       </ul>
 
       <h2>After 14 days</h2>

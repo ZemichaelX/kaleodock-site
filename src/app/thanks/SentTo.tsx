@@ -20,14 +20,13 @@ export function SentTo() {
     () => null,
   );
   return (
-    <p className="mt-5 max-w-[34em] text-[18px] leading-[28px] text-[var(--page-ink-2)]">
-      Your payment went through.{" "}
+    <p>
       {email ? (
         <>
-          Your license key is on its way to <strong className="font-semibold text-[var(--page-ink)]">{email}</strong>.
+          It&rsquo;s on its way to <strong className="font-semibold">{email}</strong>, in an email from Kaleo Dock a few minutes after Paddle&rsquo;s receipt.
         </>
       ) : (
-        <>Your license key is on its way to the email address you used at checkout.</>
+        <>It&rsquo;s on its way to the email address you used at checkout, a few minutes after Paddle&rsquo;s receipt.</>
       )}
     </p>
   );

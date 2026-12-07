@@ -17,3 +17,27 @@ export const LOOPS_FORM_URL = process.env.NEXT_PUBLIC_LOOPS_FORM_URL ?? "";
 
 /** True when the launch email signup can show. */
 export const signupOpen = !LAUNCHED && Boolean(LOOPS_FORM_URL);
+
+/**
+ * Launch day (checkout round), as "YYYY-MM-DD" in UTC, or null until the owner
+ * fixes it. The launch price applies from this day for LAUNCH_WINDOW_DAYS days
+ * (src/lib/pricing.ts), then the regular price. Never shown as a countdown.
+ */
+export const LAUNCH_DATE: string | null = null;
+
+/**
+ * Previews only: ?checkout=1 turns the checkout on before launch, so the sandbox
+ * flow can be tested. In a production build this is the constant false, so the
+ * switch is compiled out and can never work there.
+ */
+export const CHECKOUT_SWITCH_ALLOWED = process.env.NEXT_PUBLIC_KD_DEPLOY_ENV !== "production";
+
+/** The installer behind the Download buttons. A placeholder until the real file is published. */
+export const INSTALLER_URL = process.env.NEXT_PUBLIC_DOWNLOAD_URL || "https://kaleodock.com/download/KaleoDockSetup.exe";
+
+/**
+ * Server-rendered pages that describe the checkout and license flow (/thanks, the
+ * legal pages' new lines): shown at launch, and on previews already. Production
+ * keeps today's wording until LAUNCHED is true.
+ */
+export const SHOW_CHECKOUT_FLOW = LAUNCHED || CHECKOUT_SWITCH_ALLOWED;

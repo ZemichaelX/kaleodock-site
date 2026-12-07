@@ -2,7 +2,8 @@
 
 import type { ReactNode } from "react";
 import { scrollToEl } from "@/lib/smoothScroll";
-import { DOWNLOAD_URL, noteMissingDownload, openCheckout, useCheckoutStatus, warmCheckout } from "@/lib/checkout";
+import { DOWNLOAD_URL, noteMissingDownload, openCheckout, useCheckoutStatus } from "@/lib/checkout";
+import { useSetPrice } from "@/components/PriceProvider";
 
 function showPricing() {
   const el = document.querySelector("#pricing .pricing-panel");
@@ -33,19 +34,19 @@ export function BuyButton({
   onOpened?: () => void;
 }) {
   const status = useCheckoutStatus();
+  const setPrice = useSetPrice();
   const busy = status === "loading";
   return (
     // A plain link is the no-JS fallback; with JS the click opens Paddle.
     // eslint-disable-next-line @next/next/no-html-link-for-pages
     <a
       href="/#pricing"
+      data-own-click
       aria-busy={busy || undefined}
       className={`${className} ${busy ? "cursor-progress" : ""}`}
-      onPointerEnter={() => warmCheckout()}
-      onFocus={() => warmCheckout()}
       onClick={async (e) => {
         e.preventDefault();
-        const opened = await openCheckout(theme);
+        const opened = await openCheckout(theme, setPrice);
         if (opened) onOpened?.();
         else showPricing();
       }}
@@ -63,6 +64,7 @@ export function TrialButton({ className = "", children, onClick }: { className?:
   return (
     <a
       href={DOWNLOAD_URL || "/#pricing"}
+      data-own-click
       className={className}
       onClick={(e) => {
         onClick?.();
@@ -80,8 +82,8 @@ export function TrialButton({ className = "", children, onClick }: { className?:
 /** Shown near the main Buy button when checkout or the download can't open. */
 export function CheckoutNote({ className = "" }: { className?: string }) {
   const status = useCheckoutStatus();
-  if (status === "unconfigured") {
-    return <p className={className}>Checkout isn&rsquo;t connected yet. It opens here once Paddle is set up.</p>;
+  if (status === "unavailable") {
+    return <p className={className}>Checkout opens here at launch.</p>;
   }
   if (status === "nodownload") {
     return <p className={className}>The free trial download goes live at launch.</p>;

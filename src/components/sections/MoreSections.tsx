@@ -8,7 +8,7 @@ import { FanMark } from "@/components/brand/Fan";
 import { TrialButton } from "@/components/BuyButton";
 import { LaunchButton } from "@/components/LaunchSignup";
 import { useGallery } from "@/components/sections/wallpapers/WallpaperProvider";
-import { LAUNCHED, signupOpen } from "@/lib/launch";
+import { useLaunched, useSignupOpen } from "@/lib/useLaunched";
 import { DOWNLOAD_URL } from "@/lib/checkout";
 import { installerFileName } from "@/lib/site";
 import { AppIcon, StartGlyph } from "@/components/icons";
@@ -311,7 +311,9 @@ const STEPS = [
 export function SetupSection() {
   const { scene: active } = useScene();
   const vars = useMemo(() => sectionAccentVars(active, "setup", "dark"), [active]);
-  const cta = LAUNCHED || signupOpen;
+  const launched = useLaunched();
+  const signupOpen = useSignupOpen();
+  const cta = launched || signupOpen;
   return (
     <section id="setup" className={`${SECTION_DARK} lw`} style={vars as CSSProperties}>
       <SectionHeader className="!mb-8 md:!mb-14" title="Set up in a minute." sub="Download, install, pick a Scene: one short journey from the trial to your first Scene." />
@@ -358,7 +360,7 @@ export function SetupSection() {
       {/* One action for the whole journey: the launch email until launch, then the trial. */}
       {cta && (
         <div className="mt-8 flex justify-center md:mt-10">
-          {LAUNCHED ? (
+          {launched ? (
             <TrialButton className="lw-mark lw-cta t-button inline-flex h-[52px] items-center justify-center gap-2 rounded-[14px] px-[22px] max-md:w-full">
               <ArrowDownload16Regular aria-hidden />
               Download free trial

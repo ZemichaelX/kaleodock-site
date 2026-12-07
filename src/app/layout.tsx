@@ -1,5 +1,4 @@
 import { CAPTURE_SCRIPT } from "@/lib/captureScript";
-import { PRICE_LINE } from "@/lib/pricing";
 import type { Metadata, Viewport } from "next";
 import { Funnel_Display, Funnel_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
@@ -7,6 +6,8 @@ import { SCENE_COUNT_WORD } from "@/lib/scenes";
 import { OverlayScrollbar } from "@/components/OverlayScrollbar";
 import { SITE_URL, SUPPORT_EMAIL, socialMeta } from "@/lib/site";
 import { SOCIALS } from "@/lib/socials";
+import { PriceProvider } from "@/components/PriceProvider";
+import { currentPrice } from "@/lib/server/price";
 
 const display = Funnel_Display({
   variable: "--font-funnel-display",
@@ -29,16 +30,24 @@ const mono = JetBrains_Mono({
 });
 
 const TITLE = "Kaleo Dock: Windows finally feels like yours";
-const DESCRIPTION = `Kaleo Dock replaces the Windows taskbar with a dock, a live Island and ${SCENE_COUNT_WORD} Scenes. Windows 10 and 11. ${PRICE_LINE}.`;
+/**
+ * Checkout round: pages are regenerated at most hourly, so the price line follows
+ * LAUNCH_DATE (launch price, then the regular price) without a redeploy. Before a
+ * launch date is set the output is the same every time.
+ */
+export const revalidate = 3600;
 
 // Absolute URLs (OG and Twitter images, canonical links) resolve against the live domain.
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: TITLE,
-  description: DESCRIPTION,
-  alternates: { canonical: "/" },
-  ...socialMeta("/", TITLE, DESCRIPTION),
-};
+export function generateMetadata(): Metadata {
+  const description = `Kaleo Dock replaces the Windows taskbar with a dock, a live Island and ${SCENE_COUNT_WORD} Scenes. Windows 10 and 11. ${currentPrice().line}.`;
+  return {
+    metadataBase: new URL(SITE_URL),
+    title: TITLE,
+    description,
+    alternates: { canonical: "/" },
+    ...socialMeta("/", TITLE, description),
+  };
+}
 
 // Who we are, for search engines: the site, the contact address and the social accounts.
 const ORGANIZATION = {
@@ -64,7 +73,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Capture mode (?capture=1): set before anything paints, so the nav and card never flash. */}
         <script dangerouslySetInnerHTML={{ __html: CAPTURE_SCRIPT }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION) }} />
-        {children}
+        <PriceProvider initial={currentPrice()}>{children}</PriceProvider>
         {/* The page's thin overlay scrollbar (mouse and trackpad screens). */}
         <OverlayScrollbar />
       </body>

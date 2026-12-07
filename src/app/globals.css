@@ -6285,9 +6285,6 @@ html[data-capture] body {
     margin-inline: calc(-1 * var(--site-pad));
     padding: 48px 0 var(--pb-2);
     background: #d8d3c8 var(--wall) center / cover no-repeat;
-    /* Off screen, a desk skips layout and paint; its exact height comes from the layout, so nothing shifts. */
-    content-visibility: auto;
-    contain-intrinsic-height: var(--h-2);
   }
   @media (min-width: 768px) {
     .wpg-desk { margin-inline: 0; border-radius: 32px; }
@@ -6316,17 +6313,17 @@ html[data-capture] body {
   }
   .wpg-item { position: relative; grid-area: var(--a2); min-width: 0; }
   @media (min-width: 860px) {
-    .wpg-desk { --cols: 4; padding-bottom: var(--pb-4); contain-intrinsic-height: var(--h-4); }
+    .wpg-desk { --cols: 4; padding-bottom: var(--pb-4); }
     .wpg-grid { grid-template-rows: var(--rows-4); }
     .wpg-item { grid-area: var(--a4); }
   }
   @media (min-width: 1260px) {
-    .wpg-desk { --cols: 6; padding-bottom: var(--pb-6); contain-intrinsic-height: var(--h-6); }
+    .wpg-desk { --cols: 6; padding-bottom: var(--pb-6); }
     .wpg-grid { grid-template-rows: var(--rows-6); }
     .wpg-item { grid-area: var(--a6); }
   }
   @media (min-width: 1760px) {
-    .wpg-desk { --cols: 8; padding-bottom: var(--pb-8); contain-intrinsic-height: var(--h-8); }
+    .wpg-desk { --cols: 8; padding-bottom: var(--pb-8); }
     .wpg-grid { grid-template-rows: var(--rows-8); }
     .wpg-item { grid-area: var(--a8); }
   }
@@ -6384,6 +6381,8 @@ html[data-capture] body {
   .wpg-card[data-size="S"] .wpg-head { height: 16px; }
   .wpg-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ink-2); }
   .wpg-icon { color: var(--ink-2); }
+  /* One-colour logos follow the card's ink (light on dark glass). */
+  .wpg-card .brand-mono { background-color: var(--ink); }
   .wpg-body { display: flex; flex: 1; min-height: 0; min-width: 0; margin-top: 8px; }
   .wpg-tools {
     position: absolute;

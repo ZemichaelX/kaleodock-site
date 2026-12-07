@@ -1617,7 +1617,7 @@ export const FIG: Record<string, Fig> = {
           <Big v="Muted" size="m" />
         </span>
       );
-      const foot = <Cap>Discord and OBS hear nothing</Cap>;
+      const foot = <Cap>No app can hear you</Cap>;
       if (z === "s") return <Col top={top} foot={foot} />;
       return (
         <Col

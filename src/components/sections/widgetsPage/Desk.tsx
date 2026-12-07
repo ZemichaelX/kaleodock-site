@@ -95,7 +95,8 @@ export const Desk = memo(function Desk({
     if (near) return;
     const el = ref.current;
     if (!el) return;
-    const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && setNear(true), { rootMargin: "1200px 0px" });
+    // Mount within 1200px below the screen, or anywhere above it (a fast jump past a desk still mounts it).
+    const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && setNear(true), { rootMargin: "100000px 0px 1200px 0px" });
     io.observe(el);
     return () => io.disconnect();
   }, [near]);
@@ -106,7 +107,6 @@ export const Desk = memo(function Desk({
       const l = layouts[c];
       v[`--rows-${c}`] = l.template;
       v[`--pb-${c}`] = `${deskBottom(l)}px`;
-      v[`--h-${c}`] = `${l.height}px`;
     }
     return v as CSSProperties;
   }, [layouts, wall.src]);

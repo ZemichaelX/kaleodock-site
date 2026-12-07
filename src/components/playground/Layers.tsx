@@ -134,6 +134,7 @@ function OverlayWidget({ o, editing, hidden, sceneId, avoid }: { o: Overlay; edi
     <motion.div
       ref={ref}
       // Desktop widgets sit on the desktop, under app windows, like on Windows.
+      data-desk-w
       className={`absolute z-[4] ${editing ? "overlay-editing" : ""}`}
       style={{
         left: `max(8px, min(${o.x}px, calc(100% - ${w + 8}px)))`,

@@ -120,7 +120,19 @@ const OFF_KEY = "kd-glass-off";
 const PARALLEL_COMPLETION = 0x91b1; // KHR_parallel_shader_compile COMPLETION_STATUS_KHR
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+/** cubic-bezier(0.2, 0.8, 0.2, 1): the Scene switch's curve (Figma 392:21289). */
+function sceneEase(t: number) {
+  // Solve x(u) = t for u (Newton), then return y(u).
+  const bx = (u: number) => 3 * (1 - u) * (1 - u) * u * 0.2 + 3 * (1 - u) * u * u * 0.2 + u * u * u;
+  const by = (u: number) => 3 * (1 - u) * (1 - u) * u * 0.8 + 3 * (1 - u) * u * u + u * u * u;
+  let u = t;
+  for (let i = 0; i < 6; i++) {
+    const d = (bx(u + 1e-4) - bx(u - 1e-4)) / 2e-4;
+    if (Math.abs(d) < 1e-6) break;
+    u = Math.min(1, Math.max(0, u - (bx(u) - t) / d));
+  }
+  return by(u);
+}
 
 /**
  * The renderer's name when it is a software one (SwiftShader, llvmpipe, Microsoft
@@ -1122,7 +1134,7 @@ class Engine {
     const deskScale = m.desk.scale;
     const deskRadius = m.desk.radius;
 
-    const mix = ease(this.mix);
+    const mix = sceneEase(this.mix);
     const a = SCENE_BY_ID[this.sceneA];
     const b = SCENE_BY_ID[this.sceneB];
     const ua = sceneUniforms(this.sceneA);

@@ -9606,3 +9606,37 @@ html[data-glass="webgl"] :is(#gc-, .glass) {
 .tray-wifi path:nth-child(4) { --i: 0; }
 /* The tray's volume icon at a low volume: the inner wave only (Panel.tsx TrayVolumeLow). */
 .tray-vol[data-waves="1"] path:nth-child(3) { display: none; }
+/* Round 15: tabular figures everywhere (owner: every clock, timer, countdown, price and
+   stat). Figma can't set it, so it is set once for the whole site: digits keep one
+   width, so a ticking value never shifts what is next to it. */
+html {
+  font-variant-numeric: tabular-nums;
+}
+/* Round 15, Scene switch (Figma 392:21289): 520ms on cubic-bezier(0.2, 0.8, 0.2, 1).
+   The page colour fades out over the new one; the desk widgets rise in, staggered. */
+.page-fade.is-fading {
+  transition: opacity 0.52s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes scene-in-a { from { opacity: 0; transform: translateY(8px); } }
+@keyframes scene-in-b { from { opacity: 0; transform: translateY(8px); } }
+.desktop[data-scene-in="a"] :is(.kit-w, [data-desk-w]) {
+  animation: scene-in-a 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) var(--sd, 0ms) both;
+}
+.desktop[data-scene-in="b"] :is(.kit-w, [data-desk-w]) {
+  animation: scene-in-b 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) var(--sd, 0ms) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .desktop[data-scene-in] :is(.kit-w, [data-desk-w]) {
+    animation: none;
+  }
+}
+@keyframes wall-in { from { opacity: 0; } }
+.wall-in {
+  animation: wall-in 0.52s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wall-in { animation-duration: 0.2s; }
+}
+.experience[data-reduced] .wall-in {
+  animation-duration: 0.2s;
+}

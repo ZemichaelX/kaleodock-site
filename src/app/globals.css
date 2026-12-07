@@ -9400,10 +9400,10 @@ button.tt-chip:hover { --kt-glass: var(--kt-well-strong); }
 /* ---------- Checkout review: the nav on /thanks only ----------
    The big solid Download button scrolls under the nav there, and the nav's colour
    boost (saturate 1.5) turned it into a large green bloom. On /thanks only: no boost,
-   and a little more tint, so the button stays a soft shape. Every other page keeps
+   a shorter blur and a 90% tint, so nothing blooms. Every other page keeps
    the nav as on main (its proper glass comes in round 15). */
 .experience[data-page="thanks"] .topnav.is-over-page {
-  background: color-mix(in srgb, var(--glass-fb, rgb(250 247 240 / 0.5)) 96%, transparent);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
+  background: rgb(248 246 241 / 0.9);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }

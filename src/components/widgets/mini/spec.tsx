@@ -181,7 +181,7 @@ import type { ReactNode } from "react";
 import { BrandLogo } from "@/components/sections/catalog/BrandLogo";
 import { useAAAccent } from "@/components/widgets/ui";
 import type { Brand } from "@/lib/widgetCatalog";
-import { FIG } from "./fig";
+import { figFor, figIcon } from "./fig15";
 import {
   BatteryKind,
   ButtonKind,
@@ -412,7 +412,7 @@ export const SPEC: Record<string, [TitleIcon, Mini]> = {
   "CPU": [DeveloperBoard16Regular, { k: "spark", v: "24%", seed: 1, s: "8 cores, 3.6 GHz", cores: true }],
   "GPU": [Gauge16Regular, { k: "spark", v: "33%", seed: 4, s: "Load", d: [["VRAM", "3.1 GB"], ["Temp", "54°C"], ["Clock", "1.8 GHz"]] }],
   "Memory": [Ram16Regular, { k: "meter", p: 0.52, v: "8.3 GB", s: "of 16 GB in use", d: [["Browser", "3.2 GB"], ["Editor", "1.4 GB"], ["System", "2.1 GB"]] }],
-  "Battery": [Battery720Regular, { k: "battery", p: 0.82, s: "4 h 10 m left", d: [["Mode", "Balanced"], ["Health", "92%"], ["Plugged in", "No"]] }],
+  "Battery": [Battery720Regular, { k: "battery", p: 0.82, s: "4h 10m left", d: [["Mode", "Balanced"], ["Health", "92%"], ["Plugged in", "No"]] }],
   "Temperatures": [Temperature16Regular, { k: "t", v: "52°C", s: "CPU", d: [["GPU", "48°C"], ["SSD", "41°C"], ["Board", "38°C"]] }],
   "Fan speed": [ArrowSync16Regular, { k: "t", v: "1,240", s: "rpm, CPU fan", d: [["Case fan", "880 rpm"], ["GPU fan", "Idle"], ["Mode", "Quiet"]] }],
   "Wi-Fi": [Wifi120Regular, { k: "toggle", v: "Home", on: true, s: "Connected", opts: [["Home 5G", "Connected"], ["Office", "Saved"], ["Cafe Lumen", "Open"]] }],
@@ -425,7 +425,7 @@ export const SPEC: Record<string, [TitleIcon, Mini]> = {
   "Focus timer": [TargetArrow16Regular, { k: "ring", p: 0.72, v: "18", s: "Round 2 of 4", d: [["Focus", "25 min"], ["Break", "5 min"], ["Today", "1h 15m"]] }],
   "Sticky note": [NoteEdit20Regular, { k: "sticky" }],
   "Pinned files": [Pin16Regular, { k: "files", items: [["Thesis.docx", "Edited today"], ["Budget.xlsx", "Edited Mon"], ["Slides.pptx", "Edited 2 Dec"], ["Contract.pdf", "Opened Sun"]] }],
-  "Recent files": [DocumentMultiple16Regular, { k: "files", items: [["Notes.txt", "10 min ago"], ["Trip.zip", "1 h ago"], ["Invoice.pdf", "Yesterday"], ["Draft.docx", "Mon"]] }],
+  "Recent files": [DocumentMultiple16Regular, { k: "files", items: [["Notes.txt", "10 min ago"], ["Trip.zip", "1h ago"], ["Invoice.pdf", "Yesterday"], ["Draft.docx", "Mon"]] }],
   "Do Not Disturb": [AlertOff16Regular, { k: "toggle", v: "Do Not Disturb", on: true, s: "Until 18:00", opts: [["Allow alarms", true], ["Allow calls from favourites", true], ["Show badges", false]] }],
   "Habit tracker": [CheckmarkCircle16Regular, { k: "habit" }],
   "Word count goal": [TextWordCount20Regular, { k: "meter", p: 0.6, v: "1,200", s: "of 2,000 words today", d: [["Chapter", "4"], ["This week", "6,840"], ["Streak", "5 days"]] }],
@@ -441,7 +441,7 @@ export const SPEC: Record<string, [TitleIcon, Mini]> = {
   "Friends online": [People16Regular, { k: "avatars" }],
   "Session timer": [Timer220Regular, { k: "t", v: "1:42", s: "this session", mono: true, d: [["Started", "19:20"], ["Today", "3h 05m"], ["Break", "in 18 min"]] }],
   "Latency": [WifiWarning20Regular, { k: "spark", v: "12 ms", seed: 9, s: "Ping", d: [["Jitter", "2 ms"], ["Loss", "0%"], ["Server", "Frankfurt"]] }],
-  "Controller battery": [XboxController16Regular, { k: "battery", p: 0.6, s: "Wireless pad", d: [["Link", "Bluetooth"], ["Play time", "About 9 h"], ["Charged", "Monday"]] }],
+  "Controller battery": [XboxController16Regular, { k: "battery", p: 0.6, s: "Wireless pad", d: [["Link", "Bluetooth"], ["Play time", "About 9h"], ["Charged", "Monday"]] }],
   "Download queue": [ArrowDownload16Regular, { k: "meter", p: 0.45, v: "2 of 3", s: "4.1 GB left, about 6 min", d: [["Speed", "92 Mb/s"], ["Next", "Tidewalk"], ["Done", "1"]] }],
   "Screenshot": [Screenshot16Regular, { k: "shot" }],
   "Clip recorder": [Record16Regular, { k: "rec", v: "Last 30s", s: "Saved on Alt F10" }],
@@ -472,7 +472,7 @@ export const SPEC: Record<string, [TitleIcon, Mini]> = {
   "JSON formatter": [Braces16Regular, { k: "code", v: "{\"ok\":true}", s: "Valid, 3 keys", more: ["{", "  \"edge\": \"bottom\",", "  \"scene\": \"focus\",", "  \"widgets\": 4", "}"] }],
   "Colour codes": [NumberSymbol16Regular, { k: "code", v: "#8B7CF6", dot: "#8B7CF6", s: "rgb 139 124 246", hist: [["#1F7A6B", "Pine"], ["#F2B45A", "Amber"], ["#D8452F", "Brick"]] }],
   "Base64": [BracesVariable20Regular, { k: "code", v: "RmllbGQ=", s: "Field", hist: [["Tm90ZXM=", "Notes"], ["VGFncw==", "Tags"], ["U2VhcmNo", "Search"]] }],
-  "UUID": [Fingerprint16Regular, { k: "code", v: "4f9a-1c2e", s: "Click to copy", hist: [["b27e-90d4", "2 min ago"], ["0c3f-5a1b", "10 min ago"], ["e81d-7f62", "1 h ago"]] }],
+  "UUID": [Fingerprint16Regular, { k: "code", v: "4f9a-1c2e", s: "Click to copy", hist: [["b27e-90d4", "2 min ago"], ["0c3f-5a1b", "10 min ago"], ["e81d-7f62", "1h ago"]] }],
   "Regex tester": [Code16Regular, { k: "code", v: "/^\\d+$/", s: "3 of 5 lines match", hist: [["2026", "Match"], ["14b", "No match"], ["42", "Match"]] }],
   "Break reminder": [DrinkCoffee16Regular, { k: "ring", p: 0.3, v: "12m", s: "until a break", d: [["Every", "50 min"], ["Length", "5 min"], ["Today", "3 taken"]] }],
   "Water": [Drop16Regular, { k: "cups", p: 4 }],
@@ -638,10 +638,12 @@ function Body({ m, z }: { m: Mini; z: Z }): ReactNode {
 }
 
 /** The widget's own icon, for the preview's title row (the Figma face's icon where it sets one). */
-export function MiniIcon({ name, className }: { name: string; className?: string }) {
-  const own = FIG[name]?.icon;
+export function MiniIcon({ name, className, z }: { name: string; className?: string; z?: Z }) {
+  const own = figIcon(name, z);
   if (typeof own === "string") return <BrandLogo brand={own} className={className} />;
   const Icon = own ?? SPEC[name]?.[0];
+  // The icon is a module-level component looked up by name, not one made during render.
+  // eslint-disable-next-line react-hooks/static-components
   return Icon ? <Icon className={className} aria-hidden /> : null;
 }
 
@@ -655,7 +657,7 @@ export function MiniBody({ name, z }: { name: string; z: MiniSize }) {
   const spec = SPEC[name];
   if (!spec) return null;
   const size = zOf(z);
-  const fig = FIG[name];
+  const fig = figFor(name, size);
   if (fig)
     return (
       <div className="wq-mini fg-body flex h-full w-full min-w-0 flex-col" data-z={size} style={accent}>

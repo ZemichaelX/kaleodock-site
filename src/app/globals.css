@@ -9025,3 +9025,295 @@ section[data-off] .lw-bar-fill {
   overflow: clip;
   overflow-clip-margin: 4px;
 }
+/* ---------- Round 14: try it, everyday, widgets teaser ----------
+   Figma 145:6265 (Try it), 124:398 (Useful every day), 124:515 (widgets teaser).
+   The kit's tones (teaser/tone.ts): .kt-dark and .kt-light set the Figma "Kaleo -
+   Tone" glass, ink and fill variables, plus the names older pieces read (--ink,
+   --ink-2, --ink-rgb, --chip). .kg is Clear/Surface: the tinted glass, its hairline
+   rim, the lit top and shaded bottom edges and the drop shadow. */
+.kt-dark {
+  --ink: #f4f1ea;
+  --ink-rgb: 244 241 234;
+  --ink-2: #e2ded6;
+  --ink-3: rgb(244 241 234 / 0.7);
+  --ink-4: rgb(244 241 234 / 0.18);
+  --chip: rgb(244 241 234 / 0.08);
+  --chip-solid: rgb(28 30 34);
+  --kt-glass: rgb(14 16 20 / 0.28);
+  --kt-rim: rgb(251 250 247 / 0.14);
+  --kt-hi: rgb(251 250 247 / 0.3);
+  --kt-shade: rgb(0 0 0 / 0.38);
+  --kt-drop: rgb(0 0 0 / 0.34);
+  --kt-well: rgb(244 241 234 / 0.08);
+  --kt-well-strong: rgb(244 241 234 / 0.14);
+  --kt-track: rgb(244 241 234 / 0.18);
+  --kt-line: rgb(244 241 234 / 0.12);
+  --kt-chip-base: rgb(14 16 20 / 0.45);
+  --kt-up: #8be8b8;
+  --kt-down: #ffad9e;
+  --kt-cell: rgb(244 241 234 / 0.1);
+  --wq-pill: rgb(14 16 20 / 0.5);
+  --wq-pill-edge: rgb(251 250 247 / 0.14);
+  color: var(--ink);
+}
+.kt-light {
+  --ink: #16181b;
+  --ink-rgb: 22 24 27;
+  --ink-2: #2a2e33;
+  --ink-3: rgb(22 24 27 / 0.72);
+  --ink-4: rgb(22 24 27 / 0.14);
+  --chip: rgb(251 250 247 / 0.42);
+  --chip-solid: rgb(250 247 240);
+  --kt-glass: rgb(251 250 247 / 0.26);
+  --kt-rim: rgb(251 250 247 / 0.55);
+  --kt-hi: rgb(251 250 247 / 0.75);
+  --kt-shade: rgb(22 24 27 / 0.1);
+  --kt-drop: rgb(22 24 27 / 0.16);
+  --kt-well: rgb(251 250 247 / 0.42);
+  --kt-well-strong: rgb(251 250 247 / 0.62);
+  --kt-track: rgb(22 24 27 / 0.12);
+  --kt-line: rgb(22 24 27 / 0.1);
+  --kt-chip-base: rgb(251 250 247 / 0.72);
+  --kt-up: #0f6340;
+  --kt-down: #9a2b18;
+  --kt-cell: rgb(22 24 27 / 0.08);
+  --wq-pill: rgb(251 250 247 / 0.78);
+  --wq-pill-edge: rgb(22 24 27 / 0.06);
+  color: var(--ink);
+}
+/* The tour's edit tray picks the glass: Frost is thicker, Solid opaque, Prism catches colour at the rim. */
+.kt-dark[data-glass="frost"] { --kt-glass: rgb(20 22 27 / 0.55); }
+.kt-light[data-glass="frost"] { --kt-glass: rgb(251 250 247 / 0.6); }
+.kt-dark[data-glass="solid"] { --kt-glass: #17191d; }
+.kt-light[data-glass="solid"] { --kt-glass: #f4f1ea; }
+.kg {
+  background-color: var(--kt-glass);
+  border: 1px solid var(--kt-rim);
+  box-shadow:
+    inset 0 1.5px 0.5px var(--kt-hi),
+    inset 0 -1.5px 2px var(--kt-shade),
+    0 12px 28px var(--kt-drop);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+  color: var(--ink);
+}
+[data-glass="frost"] .kg {
+  -webkit-backdrop-filter: blur(30px) saturate(1.3);
+  backdrop-filter: blur(30px) saturate(1.3);
+}
+[data-glass="solid"] .kg {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+[data-glass="prism"] .kg {
+  background-image: linear-gradient(125deg, rgb(255 140 190 / 0.13), rgb(120 200 255 / 0.1) 45%, rgb(255 214 120 / 0.13));
+  border-color: rgb(251 250 247 / 0.3);
+}
+.kt-dark :focus-visible,
+.kt-light :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Chips (Figma Chip 59:118): a hairline, the well over the chip base, a small drop. */
+.kchip {
+  color: var(--ink-2);
+  border: 1px solid var(--kt-line);
+  background: linear-gradient(var(--kt-well), var(--kt-well)), var(--kt-chip-base);
+  box-shadow:
+    inset 0 1.5px 0.5px var(--kt-hi),
+    inset 0 -1.5px 2px var(--kt-shade),
+    0 1px 6px var(--kt-drop);
+}
+.kchip-dot { background: currentColor; }
+.kchip.is-up { color: var(--kt-up); }
+.kchip.is-down { color: var(--kt-down); }
+.kchip.is-accent {
+  color: var(--accent-text);
+  background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--kt-chip-base);
+}
+.kround {
+  color: var(--ink);
+  background: var(--kt-glass);
+  border: 1px solid var(--kt-rim);
+  box-shadow: inset 0 1.5px 0.5px var(--kt-hi), inset 0 -1.5px 2px var(--kt-shade);
+}
+button.kround:hover { background: var(--kt-well-strong); }
+.kround.is-primary {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: transparent;
+}
+button.kround.is-primary:hover { filter: brightness(1.06); background: var(--accent); }
+.kkey {
+  color: var(--ink);
+  background: var(--kt-well);
+  transition: background 0.15s, transform 0.12s;
+}
+.kkey:hover { background: var(--kt-well-strong); }
+.kkey:active { transform: scale(0.95); }
+.kkey.is-op { color: var(--accent-text); }
+.kkey.is-eq { color: var(--accent-ink); background: var(--accent); }
+.ktodo {
+  margin-inline: -4px;
+  padding-inline: 4px;
+}
+.ktodo:hover { background: var(--kt-well); }
+.kt-logo-mono {
+  background-color: var(--ink);
+  -webkit-mask: var(--logo) center / contain no-repeat;
+  mask: var(--logo) center / contain no-repeat;
+}
+.kt-wave { gap: 2px; }
+.kt-wave .wave-bar {
+  width: 2.5px;
+  border-radius: 1.25px;
+}
+.knote {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  border-radius: 6px;
+}
+.knote:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--accent-soft); }
+
+/* Segmented tabs (Figma 59:103) and the Site button (121:20), on the page. */
+.kseg { background: rgb(var(--page-ink-rgb) / 0.08); }
+.kseg-btn {
+  color: var(--page-ink-2);
+  transition: background 0.15s, color 0.15s;
+}
+.kseg-btn:hover { color: var(--page-ink); }
+.kseg-btn.is-on {
+  color: var(--page-ink);
+  background: rgb(var(--page-ink-rgb) / 0.18);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+.ksite-btn {
+  color: var(--page-ink);
+  background: rgb(var(--page-ink-rgb) / 0.14);
+  border: 1px solid var(--page-line);
+  transition: background 0.15s;
+}
+.ksite-btn:hover { background: rgb(var(--page-ink-rgb) / 0.2); }
+.ksite-btn .kd-arrow { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.ksite-btn:hover .kd-arrow { transform: translateX(3px); }
+
+/* The widgets teaser's desk: one M column on phones (four widgets), two from 704px of
+   desk, three from 1064 (Figma 124:530: 344 columns, 16 gaps, 40 above and below). */
+.wteaser-desk {
+  container-type: inline-size;
+  padding: 14px 7px;
+}
+@media (min-width: 768px) {
+  .wteaser-desk { padding: 40px 24px; }
+}
+.wteaser-grid {
+  display: grid;
+  gap: 16px;
+  width: 344px;
+  grid-template-columns: 344px;
+  grid-template-areas: "claude" "streak" "clock" "crypto";
+}
+.wteaser-grid > .wt-more { display: none; }
+@container (min-width: 704px) {
+  .wteaser-grid {
+    width: 704px;
+    grid-template-columns: repeat(2, 344px);
+    grid-template-rows: repeat(6, 164px);
+    grid-template-areas: "claude crypto" "streak pc" "ci dev" "ci clock" "calc net" "music todo";
+  }
+  .wteaser-grid > .wt-more { display: flex; }
+}
+@container (min-width: 1064px) {
+  .wteaser-grid {
+    width: 1064px;
+    grid-template-columns: repeat(3, 344px);
+    grid-template-rows: repeat(4, 164px);
+    grid-template-areas: "claude ci crypto" "streak ci pc" "dev clock net" "calc music todo";
+  }
+}
+.wteaser-item { transition: opacity 0.3s ease, filter 0.3s ease; }
+.wteaser-item[data-dim] {
+  opacity: 0.28;
+  filter: saturate(0.5);
+}
+
+/* Useful every day: the raised cards (Figma page/raised, a page/line hairline, radius 28). */
+@media (min-width: 768px) {
+  .every-card {
+    padding: 28px;
+    border-radius: 28px;
+    background: var(--kd-page-raised);
+    border: 1px solid var(--kd-page-line);
+  }
+}
+
+/* Try it: the chapter tabs and the play button wear the desk's accent mark (--tt-mark). */
+.tt-tabs { background: rgb(244 241 234 / 0.08); scrollbar-width: none; }
+.tt-tabs::-webkit-scrollbar { display: none; }
+.tt-tab {
+  color: #f4f1ea;
+  transition: color 0.2s, background 0.15s;
+}
+.tt-tab:not(.is-on):hover { background: rgb(244 241 234 / 0.08); }
+.tt-tab.is-on { color: #16181b; }
+.tt-tab-pill { background: var(--tt-mark); }
+.tt-play {
+  color: #16181b;
+  background: var(--tt-mark);
+  transition: filter 0.15s;
+}
+.tt-play:hover { filter: brightness(1.06); }
+.tt-app { transition: background 0.15s; }
+.tt-app:hover { background: var(--kt-well); }
+.tt-app img, .tt-app > span { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.tt-app:hover img, .tt-app:hover > span { transform: translateY(-2px) scale(1.06); }
+.tt-status { transition: background 0.15s; }
+.tt-status:hover,
+.tt-status[data-open] { background: var(--kt-well); }
+.tt-edit {
+  color: var(--ink);
+  background: var(--kt-well);
+  transition: background 0.15s, color 0.15s;
+}
+.tt-edit:hover { background: var(--kt-well-strong); }
+.tt-edit.is-on { color: var(--accent-ink); background: var(--accent); }
+button.tt-chip:hover { --kt-glass: var(--kt-well-strong); }
+.tt-key { color: var(--ink); transition: background 0.15s, color 0.15s; }
+.tt-key:not(.is-on):hover { background: var(--kt-well); }
+.tt-key.is-cur { background: var(--kt-well-strong); }
+.tt-key.is-on { color: var(--accent-ink); }
+.tt-key-pill { color: var(--accent-ink); background: var(--accent); }
+.tt-thumb { box-shadow: 0 0 0 1px var(--kt-rim); }
+.tt-tile {
+  background: var(--kt-well);
+  transition: background 0.15s, box-shadow 0.15s;
+}
+.tt-tile:hover { background: var(--kt-well-strong); }
+.tt-tile.is-on {
+  background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--kt-well);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.tt-seg { color: var(--ink); transition: background 0.15s, color 0.15s; }
+.tt-seg:not(.is-on):not(:disabled):hover { background: var(--kt-well); }
+.tt-seg.is-on { color: var(--accent-ink); background: var(--accent); }
+.tt-seg:disabled { opacity: 0.45; cursor: not-allowed; }
+.tt-reset { color: var(--ink); background: var(--kt-well); transition: background 0.15s; }
+.tt-reset:hover { background: var(--kt-well-strong); }
+.tt-done { color: var(--accent-ink); background: var(--accent); transition: filter 0.15s; }
+.tt-done:hover { filter: brightness(1.06); }
+.tt-scene { box-shadow: 0 0 0 1px var(--kt-rim); }
+.tt-scene.is-on { box-shadow: 0 0 0 2px var(--accent); }
+.kt-btn { color: var(--ink); background: var(--kt-well-strong); }
+.kt-btn:hover { background: rgb(var(--ink-rgb) / 0.22); }
+@media (prefers-reduced-motion: reduce) {
+  .wteaser-item, .kkey, .tt-app img, .tt-app > span, .ksite-btn .kd-arrow { transition: none; }
+  .tt-app:hover img, .tt-app:hover > span, .ksite-btn:hover .kd-arrow { transform: none; }
+}
+/* Figma header widths for these three: the Lead runs 600 wide on Try it and Useful every day, and
+ the widgets headline breaks after "launch," on two lines (640 wide). */
+@media (min-width: 768px) {
+  .r14-head > div > p { max-width: 600px; }
+  .wteaser-head h2 { max-width: 640px; }
+}

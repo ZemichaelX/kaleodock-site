@@ -2,46 +2,157 @@
 
 import { ArrowRight16Regular } from "@fluentui/react-icons";
 import Link from "next/link";
-import { Suspense } from "react";
-import { SECTION_Y, SectionHeader } from "@/components/sections/SectionHeader";
+import { Suspense, useState, type CSSProperties, type ReactNode } from "react";
+import { SECTION_DARK, SectionHeader } from "@/components/sections/SectionHeader";
 import { AddFromQuery } from "@/components/sections/catalog/AddFromQuery";
-import { WidgetWall } from "@/components/sections/wall/WidgetWall";
-import { CATALOG_CATEGORIES, CATALOG_LAUNCH, CATALOG_TOTAL, NOT_AFFILIATED, WIDGET_COUNT_LINE } from "@/lib/widgetCatalog";
+import { toneClass, toneVars } from "@/components/sections/teaser/tone";
+import { useFitWidth } from "@/components/sections/teaser/useFitWidth";
+import {
+  BatteryHealthWidget,
+  CalculatorWidget,
+  CiWidget,
+  ClaudeCodeWidget,
+  ClockWidget,
+  CryptoWidget,
+  DevServersWidget,
+  NetworkWidget,
+  NowPlayingWidget,
+  ScreenTimeWidget,
+  StreakWidget,
+  TodosWidget,
+  WeatherWidget,
+} from "@/components/sections/teaser/widgets";
+import { SCENE_BY_ID, wallpaperCss } from "@/lib/scenes";
+
+type Filter = "all" | "builders" | "utilities";
+const FILTERS: { id: Filter; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "builders", label: "Builders" },
+  { id: "utilities", label: "Utilities" },
+];
+
+/** A widget on the desk: dimmed when the tab shows the other kind. */
+function W({ kind, filter, className = "", children }: { kind: Exclude<Filter, "all">; filter: Filter; className?: string; children: ReactNode }) {
+  const dim = filter !== "all" && filter !== kind;
+  return (
+    <div className={`wteaser-item ${className}`} data-dim={dim ? "" : undefined} inert={dim || undefined}>
+      {children}
+    </div>
+  );
+}
 
 /**
- * Widgets, in one section (round 8): the count line, one sentence, then a
- * living wall of real widgets with chips to filter it. Click one to open it
- * large; six of them work right there. Ends with the way to /widgets.
+ * Widgets teaser (round 14, Figma 124:515 / 127:1384): the count line, one
+ * sentence, then a desk on Code glass (code/02) with thirteen widgets at their
+ * Figma sizes, and the way to /widgets. The tabs light up the Builders or the
+ * Utilities on the desk and dim the rest. Phones show four of them.
  *
- * The one section that isn't wholly on the site container: the wall runs edge
- * to edge, while the header, the chips and the closing line sit on the
- * container (.site-wrap), like every other section.
+ * The headline is the launch claim, as signed off: 118 widgets ready on day
+ * one and 211 in the library (docs/claude/decisions.md).
  */
 export function WidgetsSection() {
+  const [filter, setFilter] = useState<Filter>("all");
+  const [fitRef, fit] = useFitWidth(344);
+
+  const tabs = (
+    <div role="radiogroup" aria-label="Show widgets" className="kseg flex h-7 items-center gap-0.5 rounded-[10px] p-0.5">
+      {FILTERS.map((f) => (
+        <button
+          key={f.id}
+          type="button"
+          role="radio"
+          aria-checked={filter === f.id}
+          onClick={() => setFilter(f.id)}
+          className={`kseg-btn t-label h-6 rounded-[8px] px-3 ${filter === f.id ? "is-on" : ""}`}
+        >
+          {f.label}
+        </button>
+      ))}
+    </div>
+  );
+
+  const code = SCENE_BY_ID.code;
+
   return (
-    <section id="widgets" className={SECTION_Y}>
-      <div className="site-wrap">
-        <SectionHeader
-          title={`${WIDGET_COUNT_LINE}.`}
-          sub="Widgets sit in the dock next to your apps, or on the desktop. Your GitHub, the music, the weather, your PC. Click one to open it."
-        />
+    <section id="widgets" className={SECTION_DARK}>
+      <SectionHeader
+        title={
+          <>
+            100+ widgets at launch,
+            <br />
+            200+ on the way.
+          </>
+        }
+        sub={
+          <>
+            In the dock next to your apps, or on the desktop.<span className="max-md:hidden"> Your GitHub, the music, the weather, your PC.</span> Each comes in S, M and L.
+          </>
+        }
+        className="wteaser-head"
+        aside={<div className="max-md:hidden">{tabs}</div>}
+      />
+
+      {/* The desk: Code glass, the widgets centred on it. */}
+      <div
+        ref={fitRef}
+        className={`wteaser-desk ${toneClass("dark")} relative overflow-hidden rounded-[20px] md:rounded-[28px]`}
+        style={{ background: wallpaperCss(code), ...toneVars("code", "dark") } as CSSProperties}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- a painted wallpaper, already sized */}
+        <img src="/painted/code/02.webp" alt="" decoding="async" loading="lazy" className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover" draggable={false} />
+        <div className="wteaser-grid relative mx-auto" style={{ zoom: fit < 1 ? fit : undefined } as CSSProperties}>
+          <W filter={filter} kind="builders" className="[grid-area:claude]">
+            <ClaudeCodeWidget />
+          </W>
+          <W filter={filter} kind="builders" className="[grid-area:streak]">
+            <StreakWidget />
+          </W>
+          <W filter={filter} kind="builders" className="[grid-area:dev] wt-more">
+            <DevServersWidget />
+          </W>
+          <W filter={filter} kind="utilities" className="[grid-area:calc] wt-more">
+            <CalculatorWidget />
+          </W>
+          <W filter={filter} kind="builders" className="[grid-area:ci] wt-more">
+            <CiWidget />
+          </W>
+          <div className="flex gap-4 [grid-area:clock]">
+            <W filter={filter} kind="utilities">
+              <ClockWidget />
+            </W>
+            <W filter={filter} kind="utilities">
+              <WeatherWidget />
+            </W>
+          </div>
+          <W filter={filter} kind="utilities" className="[grid-area:music] wt-more">
+            <NowPlayingWidget />
+          </W>
+          <W filter={filter} kind="utilities" className="[grid-area:crypto]">
+            <CryptoWidget />
+          </W>
+          <div className="flex gap-4 [grid-area:pc] wt-more">
+            <W filter={filter} kind="utilities">
+              <ScreenTimeWidget />
+            </W>
+            <W filter={filter} kind="utilities">
+              <BatteryHealthWidget />
+            </W>
+          </div>
+          <W filter={filter} kind="utilities" className="[grid-area:net] wt-more">
+            <NetworkWidget />
+          </W>
+          <W filter={filter} kind="utilities" className="[grid-area:todo] wt-more">
+            <TodosWidget />
+          </W>
+        </div>
       </div>
-      <WidgetWall />
-      <div className="site-wrap mt-5 flex flex-col gap-6 md:flex-row md:items-start md:justify-between md:gap-10">
-        <p className="max-w-[70ch] text-[12px] leading-[18px] text-[var(--page-ink-3)]">
-          Sample numbers. {NOT_AFFILIATED} Weather is live for New York, data by{" "}
-          <a href="https://open-meteo.com/" className="underline underline-offset-2 hover:text-[var(--page-ink)]">
-            Open-Meteo.com
-          </a>
-          . Clock, weather, music, the focus timer, Today and CPU work in the panel; in the app every widget shows your own numbers.
-        </p>
-        <Link href="/widgets" className="wwall-cta group flex h-11 w-fit shrink-0 items-center gap-2 rounded-[12px] px-4 text-[14px] font-semibold">
-          See all {CATALOG_TOTAL} widgets
-          <span className="wwall-cta-meta font-normal tabular-nums">
-            {CATALOG_CATEGORIES.length} categories, {CATALOG_LAUNCH} at launch
-          </span>
-          <ArrowRight16Regular aria-hidden className="wwall-cta-arrow" />
+
+      <div className="mt-8 flex flex-col gap-8 md:mt-12 md:flex-row-reverse md:items-center md:justify-between">
+        <Link href="/widgets" className="ksite-btn t-button group flex h-[52px] items-center justify-center gap-2 rounded-[14px] px-5 md:w-fit">
+          <ArrowRight16Regular aria-hidden className="kd-arrow shrink-0" style={{ width: 16, height: 16 }} />
+          See all widgets
         </Link>
+        <p className="t-small text-[var(--page-ink-2)]">Sample numbers. Not affiliated with these companies.</p>
       </div>
       <Suspense fallback={null}>
         <AddFromQuery />

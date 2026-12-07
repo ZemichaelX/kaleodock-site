@@ -25,9 +25,9 @@ import { SceneProvider, useMedia, useScene } from "@/lib/state";
 // Below the fold: each heavy section is its own chunk, loaded on the first input and
 // mounted as it comes near (DeferredSection.tsx). Heights: phones, then md up.
 const BeforeAfter = deferred("compare", () => import("@/components/sections/BeforeAfter").then((m) => m.BeforeAfter), { id: "compare", height: [600, 1050] });
-const TourSection = deferred<{ wallpapers: Partial<Record<SceneId, string>>; gallery: Gallery }>("try", () => import("@/components/sections/Tour").then((m) => m.TourSection), { id: "try", height: [850, 1150] });
-const EverydaySection = deferred("everyday", () => import("@/components/sections/Everyday").then((m) => m.EverydaySection), { id: "everyday", height: [1660, 1050] });
-const WidgetsSection = deferred("widgets", () => import("@/components/sections/WidgetsSection").then((m) => m.WidgetsSection), { id: "widgets", height: [1440, 1485] });
+const TourSection = deferred<{ wallpapers: Partial<Record<SceneId, string>>; gallery: Gallery }>("try", () => import("@/components/sections/Tour").then((m) => m.TourSection), { id: "try", height: [970, 1280] });
+const EverydaySection = deferred("everyday", () => import("@/components/sections/Everyday").then((m) => m.EverydaySection), { id: "everyday", height: [1280, 1315] });
+const WidgetsSection = deferred("widgets", () => import("@/components/sections/WidgetsSection").then((m) => m.WidgetsSection), { id: "widgets", height: [1215, 1375] });
 const WallpapersSection = deferred("wallpapers", () => import("@/components/sections/Wallpapers").then((m) => m.WallpapersSection), { id: "wallpapers", height: [830, 990] });
 const StylesSection = deferred("styles", () => import("@/components/sections/MoreSections").then((m) => m.StylesSection), { id: "styles", height: [780, 730] });
 const LightSection = deferred("light", () => import("@/components/sections/MoreSections").then((m) => m.LightSection), { id: "light", height: [800, 795] });

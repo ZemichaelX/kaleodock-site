@@ -73,8 +73,8 @@ export const TRAY_APPS: AppId[] = ["chrome", "vscode", "spotify", "discord", "fi
 export const TRAY_WIDGETS: TourWidget[] = ["clock", "weather", "music", "calendar", "system", "timer"];
 /** The dock's apps on the tour's desk (Figma Try it desk): the same five on the desktop and on Code and Night glass. */
 export const TOUR_APPS: AppId[] = ["chrome", "vscode", "notion", "discord", "spotify"];
-/** On a phone the dock keeps three of them (Figma 145:5724). */
-export const PHONE_APPS: AppId[] = ["chrome", "spotify", "discord"];
+/** On a phone the dock keeps two of them, so it fits inside the 358 desk (round 15, Figma 146:6077). */
+export const PHONE_APPS: AppId[] = ["chrome", "spotify"];
 
 export const BASE: TourState = {
   scene: "desktop",

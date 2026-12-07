@@ -33,7 +33,7 @@ function Well({ className = "", children, label }: { className?: string; childre
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- a painted wallpaper, already sized */}
       <img src={WALL_SRC} alt="" decoding="async" loading="lazy" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover" />
-      <div className="relative">{children}</div>
+      <div className="relative max-w-full">{children}</div>
     </div>
   );
 }
@@ -87,7 +87,8 @@ export function EverydaySection() {
 
         <article className="every-card flex flex-col gap-4 max-md:contents">
           <CardHead className="max-md:mt-6" title="Control Center" line="Wi-Fi, Bluetooth, sound, brightness, Do not disturb and Night light, one click from the dock." />
-          <Well className="min-h-[404px] flex-1 rounded-[16px] p-2 md:min-h-[444px]">
+          {/* Phones (Figma 141:2857): the panel 16px from the wallpaper's edges, 20px from its top and bottom. */}
+          <Well className="min-h-[404px] min-w-0 flex-1 rounded-[16px] px-4 py-5 max-[374px]:px-2 md:min-h-[444px] md:p-2">
             <ControlCenterPanel />
           </Well>
         </article>

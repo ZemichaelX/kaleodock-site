@@ -9596,3 +9596,13 @@ html[data-glass="webgl"] :is(#gc-, .glass) {
     padding-inline: 32px;
   }
 }
+/* ---------- Round 15: home fixes ---------- */
+/* Control Center's Wi-Fi tile wears the tray icon (sections/control/Panel.tsx) and keeps
+   WifiGlyph's fill from the dot out (.mo-wifi above). The tray icon draws its outer arc
+   first and the dot last, so the order (--i, 0 = the dot) runs the other way here. */
+.tray-wifi path:nth-child(1) { --i: 3; }
+.tray-wifi path:nth-child(2) { --i: 2; }
+.tray-wifi path:nth-child(3) { --i: 1; }
+.tray-wifi path:nth-child(4) { --i: 0; }
+/* The tray's volume icon at a low volume: the inner wave only (Panel.tsx TrayVolumeLow). */
+.tray-vol[data-waves="1"] path:nth-child(3) { display: none; }

@@ -3,15 +3,13 @@
 import { DESK_FRAME, SECTION_LIGHT, SectionHeader } from "@/components/sections/SectionHeader";
 import {
   ArrowBidirectionalLeftRight16Regular,
-  Battery1020Regular,
   ChevronUp16Regular,
   Search16Regular,
-  Speaker216Regular,
-  Wifi120Regular,
 } from "@fluentui/react-icons";
 import { animate, motion, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from "framer-motion";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { FanMark } from "@/components/brand/Fan";
+import { TrayBattery, TrayVolume, TrayWifi } from "@/components/trayIcons";
 import { Waveform, useMusic } from "@/components/hero/widgets";
 import { IslandBig } from "@/components/hero/Island";
 import { DesktopIcons } from "@/components/hero/desktopApps";
@@ -89,9 +87,9 @@ function Windows11Taskbar({ small }: { small: boolean }) {
         <div className="absolute right-3 flex items-center gap-2.5">
           <ChevronUp16Regular style={I16} />
           <span className="flex items-center gap-2 rounded-[6px] px-2 py-1.5">
-            <Wifi120Regular style={I16} />
-            <Speaker216Regular style={I16} />
-            <Battery1020Regular style={I16} />
+            <TrayWifi style={I16} />
+            <TrayVolume style={I16} />
+            <TrayBattery style={I16} />
           </span>
           <span className="flex flex-col items-end text-[11px] font-medium leading-[14px] tracking-[0.01em] tabular-nums">
             <span>{now ? `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}` : "21:27"}</span>
@@ -126,11 +124,11 @@ function KaleoDock({ small }: { small: boolean }) {
       ))}
       <span className={`md-line-bg mx-0.5 w-px ${small ? "h-5" : "h-7"}`} />
       <span className={`md-ink flex items-center gap-2.5 ${small ? "px-1" : "px-1.5"}`}>
-        <Wifi120Regular style={I16} />
+        <TrayWifi style={I16} />
         {!small && (
           <>
-            <Speaker216Regular style={I16} />
-            <Battery1020Regular style={I16} />
+            <TrayVolume style={I16} />
+            <TrayBattery style={I16} />
             <span className="flex flex-col items-end">
               <span className="md-title tabular-nums">{now ? `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}` : "21:27"}</span>
               <span className="md-caption md-ink-2">{now ? now.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) : "Sat 5 Dec"}</span>

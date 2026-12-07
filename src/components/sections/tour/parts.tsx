@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  Battery1016Regular,
   CalendarLtr16Regular,
   Checkmark16Regular,
   DeveloperBoard16Regular,
@@ -12,7 +11,6 @@ import {
   Search20Regular,
   Subtract12Filled,
   WeatherMoon16Filled,
-  Wifi120Regular,
   WifiOff20Regular,
   Airplane20Regular,
   BatterySaver20Regular,
@@ -22,6 +20,7 @@ import type { CSSProperties, Dispatch, ReactNode } from "react";
 import { Ring, fmt, usePomodoro } from "@/components/hero/widgets";
 import { AppIcon, StartGlyph } from "@/components/icons";
 import { volumeGlyph } from "@/components/sections/control/Panel";
+import { TrayBattery, TrayWifi } from "@/components/trayIcons";
 import { DndGlyph, MomentApp, MomentMusic, MomentValue, TimerGlyph } from "@/components/sections/teaser/island";
 import { APP_LABELS, SCENES, SCENE_BY_ID, type AppId, type SceneId } from "@/lib/scenes";
 import { useTick } from "@/lib/state";
@@ -380,9 +379,9 @@ export function StatusButton({ s, dispatch, phone }: { s: TourState; dispatch: D
       className={`tt-status flex h-11 shrink-0 items-center rounded-[12px] px-1.5 text-[var(--ink)] ${phone ? "gap-2" : "gap-2.5"}`}
       data-open={s.cc ? "" : undefined}
     >
-      {c.airplane ? <Airplane20Regular style={g} /> : c.wifi ? <Wifi120Regular style={g} /> : <WifiOff20Regular style={g} />}
+      {c.airplane ? <Airplane20Regular style={g} /> : c.wifi ? <TrayWifi style={g} /> : <WifiOff20Regular style={g} />}
       <vol.Icon style={g} />
-      {c.saver ? <BatterySaver20Regular style={g} /> : <Battery1016Regular style={g} />}
+      {c.saver ? <BatterySaver20Regular style={g} /> : <TrayBattery style={g} />}
       {c.dnd && <WeatherMoon16Filled style={g} />}
       {!phone && (
         <span className="ml-0.5 flex flex-col items-end">

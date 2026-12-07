@@ -21,7 +21,7 @@ import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/site";
 /** What a license includes (Figma); `phone` marks the five the phone card lists. */
 const INCLUDED: { text: string; phone?: true }[] = [
   { text: "7-day free trial with every feature", phone: true },
-  { text: "Lifetime license for up to 3 PCs" },
+  { text: "Lifetime license for up to 3\u00a0PCs" },
   { text: "All future updates, major versions too", phone: true },
   { text: "Windows 10 and 11", phone: true },
   { text: "No account and no telemetry", phone: true },
@@ -76,7 +76,7 @@ export function PricingSection() {
             <span className="text-[14px] leading-5 text-[var(--page-ink-2)] md:text-[19px] md:leading-7 md:tracking-[-0.005em]">once, tax included</span>
           </p>
           {/* The regular price, never struck through (it has not been charged), and no countdown. */}
-          <p className="t-body text-[var(--page-ink-2)]">{price.line}. One license covers up to 3 PCs.</p>
+          <p className="t-body text-pretty tabular-nums text-[var(--page-ink-2)]">{price.line}. One license covers up to 3&nbsp;PCs.</p>
           <Included items={INCLUDED.filter((x) => x.phone)} className="md:hidden" />
           {launched ? (
             <div className="flex w-full flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
@@ -96,7 +96,7 @@ export function PricingSection() {
           ) : (
             <LaunchSignup source="pricing" surface="page" className="lw-signup !max-w-none" />
           )}
-          <p className="text-[11px] font-medium leading-[14px] tracking-[0.01em] text-[var(--page-ink-2)] md:text-[14px] md:font-normal md:leading-5 md:tracking-normal">
+          <p className="text-pretty text-[11px] font-medium leading-[14px] tracking-[0.01em] text-[var(--page-ink-2)] md:text-[14px] md:font-normal md:leading-5 md:tracking-normal">
             Checkout by Paddle, who handle payment, tax and{" "}
             <Link href="/refund" className="underline decoration-[var(--page-line)] underline-offset-4 hover:decoration-[var(--page-ink)]">
               refunds
@@ -120,7 +120,7 @@ function questions(priceLine: string): QA[] {
 
   { q: "Does Kaleo Dock change Windows?", a: "No. It runs on top of Windows and never modifies it. Close Kaleo Dock and your normal taskbar is back." },
   { q: "What does it cost?", a: `${priceLine}. You pay once, tax included. No subscription and no renewals.` },
-  { q: "How many PCs can I use it on?", a: "One license works on up to 3 PCs." },
+  { q: "How many PCs can I use it on?", a: "One license works on up to 3\u00a0PCs." },
   { q: "Do I get updates?", a: "Yes. A license includes all future updates, major versions too." },
   { q: "Will it slow down my games?", a: "It uses under 1% CPU when idle and steps aside when a game goes fullscreen." },
   { q: "Is there a free trial?", a: "Yes. Every feature is free for 7 days from the day you install. When the trial ends, buy a license or activate one you already have." },

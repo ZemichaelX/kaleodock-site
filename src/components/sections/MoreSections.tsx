@@ -300,7 +300,7 @@ function SceneMock() {
 const STEPS = [
   { n: 1, title: "Download", line: "Get the installer from this page. No account to make.", Mock: DownloadMock },
   { n: 2, title: "Install", line: "About 30 seconds, and nothing in Windows changes.", Mock: InstallMock },
-  { n: 3, title: "Pick a Scene", line: `Press Alt + 1 to ${SCENE_COUNT}, or let Scenes switch by app or time of day.`, Mock: SceneMock },
+  { n: 3, title: "Pick a Scene", line: `Press Alt + 1 to ${SCENE_COUNT}, or let it switch by app or time.`, Mock: SceneMock },
 ];
 
 /**
@@ -329,7 +329,7 @@ export function SetupSection() {
             </span>
           ))}
         </div>
-        <ol className="relative flex flex-col gap-5 lg:grid lg:grid-cols-3 lg:items-start">
+        <ol className="relative flex flex-col gap-5 lg:grid lg:grid-cols-3 lg:items-stretch">
           {STEPS.map(({ n, title, line, Mock }) => (
             <li key={n} className="relative flex min-w-0 gap-3.5">
               {/* Below lg: the line runs down from this node to the next one (20px gap, 20px to its centre). */}
@@ -341,7 +341,7 @@ export function SetupSection() {
               <span className="lw-node t-d-s relative z-[1] grid h-10 w-10 shrink-0 place-items-center rounded-full lg:hidden" aria-hidden>
                 {n}
               </span>
-              <div className="lw-step flex min-w-0 flex-1 flex-col overflow-hidden rounded-[16px]">
+              <div className="lw-step flex min-w-0 flex-1 flex-col overflow-hidden rounded-[16px] lg:h-full">
                 <div className="lw-well flex items-center justify-center px-[26px] py-5 md:h-[188px] md:px-5 md:py-6" aria-hidden={n < 3 || undefined}>
                   <Mock />
                 </div>
@@ -350,7 +350,7 @@ export function SetupSection() {
                     <span className="sr-only">Step {n}: </span>
                     {title}
                   </h3>
-                  <p className="t-small text-[var(--page-ink-2)]">{line}</p>
+                  <p className="t-small text-pretty text-[var(--page-ink-2)]">{line}</p>
                 </div>
               </div>
             </li>

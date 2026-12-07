@@ -14,6 +14,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <LegalPage
+      page="privacy"
       title="Privacy"
       updated="30 November 2026"
       intro={
@@ -39,7 +40,7 @@ export default function PrivacyPage() {
         handled inside the app and doesn&rsquo;t need an account either.
       </p>
       <p>The app connects to the internet in two cases only:</p>
-      <ul>
+      <ul className="is-compact">
         <li>
           <strong>License check.</strong> Kaleo Dock checks your license key with our license server. That request sends only your license key and an anonymous device
           ID, which lets one license work on up to 3 PCs. We use it only to confirm your license is valid.

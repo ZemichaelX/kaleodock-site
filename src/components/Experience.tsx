@@ -17,6 +17,7 @@ import { DemoVideoContext } from "@/components/sections/DemoVideo";
 import { deferred, useDeferredSections } from "@/components/DeferredSection";
 import { scrollToSettled } from "@/lib/smoothScroll";
 import { SiteFooter } from "@/components/SiteFooter";
+import { ClosingBand } from "@/components/ClosingBand";
 import { ArtContext, type ArtName } from "@/components/hero/art";
 import type { SceneId } from "@/lib/scenes";
 import { SceneProvider, useMedia, useScene } from "@/lib/state";
@@ -93,7 +94,9 @@ function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, st
       </p>
       <PageSections wallpapers={wallpapers} gallery={gallery} narrow={narrow} reduced={reduced} />
       {/* The dock and its edit tray live in the hero desktop (Hero.tsx), so nothing fixed sits over the page. */}
-      <SiteFooter className="site-wrap is-bleed pb-12 pt-10 md:pt-16" />
+      {/* Round 14: "Be there on launch day." (after launch "Try it free for 7 days."), as on every page. */}
+      <ClosingBand />
+      <SiteFooter />
       <TopNav home />
       <BackToTop />
       <DragLayer />

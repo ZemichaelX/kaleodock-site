@@ -6739,5 +6739,797 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
     .wpx-tile:hover {
       transform: none;
     }
+/* ---------- Round 14: legal pages and closing band ----------
+   Figma "Legal" (164:9 / 164:669, 164:282 / 164:880, 164:504 / 164:1053), the
+   closing band (125:1239 / 128:1664, 235:693 / 235:846) and the footer under it.
+   Unlayered on purpose: these rules replace the older legal, footer and signup
+   looks (earlier @layer components rules) on these elements only. Colours are
+   the Figma Light tone (page, ink, accent text) and the Night band (dark base,
+   #ffd99a mark). No pure white. */
+
+/* Legal pages: PageShell's LegalPage. */
+.lgl {
+  --lgl-page: #f2f0eb;
+  --lgl-raised: var(--kd-page-raised);
+  --lgl-line: var(--kd-page-line);
+  --lgl-ink: var(--kd-ink-primary);
+  --lgl-ink-2: var(--kd-ink-secondary);
+  --lgl-accent: var(--kd-accent-text);
+  --lgl-soft: rgb(45 98 201 / 0.18);
+  --lgl-well: rgb(22 24 27 / 0.1);
+  --lgl-well-light: rgb(251 250 247 / 0.42);
+  background: var(--lgl-page);
+  color: var(--lgl-ink);
+}
+.lgl a:focus-visible,
+.lgl summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Header: the pricing backdrop, the three pages as tabs, the title and the date. */
+.lgl-head {
+  position: relative;
+  overflow: hidden;
+  padding-top: 96px;
+  padding-bottom: 40px;
+}
+.lgl-head-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background-size: cover;
+  background-position: center;
+  pointer-events: none;
+  user-select: none;
+}
+.lgl-head-in {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+.lgl-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 14px;
+  border: 1px solid var(--kd-rim-edge);
+  background: var(--kd-glass-clear);
+  box-shadow: var(--kd-surface-shadow);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+}
+.lgl-tab {
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--lgl-ink);
+  transition: background-color 0.15s;
+}
+.lgl-tab:hover {
+  background: rgb(22 24 27 / 0.06);
+}
+.lgl-tab.is-on {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.lgl-title {
+  margin: 0;
+  color: var(--lgl-ink);
+}
+.lgl-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lgl-chip {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--lgl-line);
+  background: var(--lgl-well-light);
+  color: var(--lgl-ink-2);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+}
+.lgl-chip.is-strong {
+  background: var(--lgl-well);
+  color: var(--lgl-ink);
+}
+
+/* Body: contents beside a 674 px column at 1440 (x 436 to 1110). */
+.lgl-main {
+  padding-top: 32px;
+  padding-bottom: 72px;
+}
+.lgl-toc {
+  margin-bottom: 32px;
+}
+.lgl-col {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  min-width: 0;
+}
+
+/* Contents: a card on desktop, a folded row on phones. */
+.lgl-toc-card {
+  display: none;
+  padding: 12px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--lgl-line);
+  background: var(--lgl-raised);
+}
+.lgl-toc-head {
+  padding: 0 10px 10px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--lgl-ink-2);
+}
+.lgl-toc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.lgl-toc-card .lgl-toc-list {
+  margin-top: 2px;
+}
+.lgl-toc-link {
+  display: flex;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--lgl-ink-2);
+  transition: background-color 0.15s;
+}
+.lgl-toc-link:hover {
+  background: rgb(22 24 27 / 0.05);
+  color: var(--lgl-ink);
+}
+.lgl-toc-link.is-on {
+  background: var(--lgl-well);
+  color: var(--lgl-ink);
+  font-weight: 600;
+}
+.lgl-toc-n {
+  width: 18px;
+  flex-shrink: 0;
+  text-align: right;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.lgl-toc-fold {
+  border-radius: 12px;
+  border: 1px solid var(--lgl-line);
+  background: var(--lgl-well-light);
+}
+.lgl-toc-fold summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px 12px 16px;
+  cursor: pointer;
+  list-style: none;
+}
+.lgl-toc-fold summary::-webkit-details-marker {
+  display: none;
+}
+.lgl-toc-fold-title {
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--lgl-ink);
+}
+.lgl-toc-fold-count {
+  margin-left: 8px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--lgl-ink-2);
+}
+.lgl-toc-fold .lgl-toc-list {
+  padding: 0 6px 8px;
+}
+.lgl-toc-fold .lgl-toc-link {
+  font-size: 14px;
+  line-height: 20px;
+  padding: 8px 10px;
+}
+.lgl-toc-fold[open] .lgl-toc-chevron {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lgl-toc-chevron {
+    transition: transform 0.2s;
+  }
+}
+
+/* In plain words: the full column, soft accent. */
+.lgl-plain {
+  /* Figma's phone card gives the text 310 px of its 358 (22 px on the right). */
+  padding: 24px 22px 24px 24px;
+  border-radius: 16px;
+  border: 1px solid var(--lgl-line);
+  background: var(--lgl-soft);
+}
+.lgl-plain-label {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--lgl-accent);
+}
+.lgl-plain-body {
+  margin-top: 12px;
+  font-size: 17px;
+  line-height: 28px;
+  color: var(--lgl-ink);
+}
+.lgl-plain-body p + ul,
+.lgl-plain-body ul + p {
+  margin-top: 8px;
+}
+
+/* Lists: a 6 px dot, 12 px before the text, 8 px between items. */
+.lgl-plain-body ul,
+.lgl-sec-body ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lgl-plain-body li,
+.lgl-sec-body li {
+  position: relative;
+  padding-left: 18px;
+}
+.lgl-plain-body li::before,
+.lgl-sec-body li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 11px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lgl-ink-2);
+}
+.lgl-plain-body li::before {
+  background: var(--lgl-accent);
+}
+.lgl-sec-body ul.is-compact {
+  font-size: 16px;
+  line-height: 24px;
+}
+.lgl-sec-body ul.is-compact li::before {
+  top: 9px;
+}
+
+/* Sections: "1." in the accent, Site/H3 heading, Site/Body long text. */
+.lgl-intro,
+.lgl-sec-body {
+  font-size: 17px;
+  line-height: 28px;
+  color: var(--lgl-ink-2);
+}
+.lgl-h {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 30px;
+  letter-spacing: -0.015em;
+  color: var(--lgl-ink);
+  scroll-margin-top: 96px;
+}
+.lgl-n {
+  flex-shrink: 0;
+  color: var(--lgl-accent);
+}
+.lgl-sec-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 14px;
+}
+.lgl a:not(.lgl-tab):not(.lgl-toc-link) {
+  color: var(--lgl-ink);
+  text-decoration: underline;
+  text-decoration-thickness: from-font;
+  text-underline-position: from-font;
+  transition: color 0.15s;
+}
+.lgl a:not(.lgl-tab):not(.lgl-toc-link):hover {
+  color: var(--lgl-accent);
+}
+.lgl strong {
+  color: var(--lgl-ink);
+  font-weight: 600;
+}
+
+/* Write to us. */
+.lgl-write {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 24px;
+  border-radius: 16px;
+  border: 1px solid var(--lgl-line);
+  background: var(--lgl-raised);
+}
+.lgl-write-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--lgl-soft);
+  color: var(--lgl-accent);
+}
+.lgl-write-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+.lgl-write-label {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--lgl-ink-2);
+}
+.lgl .lgl-write-mail {
+  font-family: var(--font-display);
+  font-weight: 500;
+  /* 22 px in Figma; a touch smaller on narrow phones so the address stays on one line. */
+  font-size: clamp(19px, 5.4vw, 22px);
+  line-height: 28px;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+.lgl-write-note {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--lgl-ink-2);
+}
+
+@media (min-width: 768px) {
+  .lgl-head {
+    padding-top: 152px;
+    padding-bottom: 64px;
+  }
+  .lgl-head-in {
+    gap: 18px;
+  }
+  .lgl-tab {
+    padding: 8px 14px;
+  }
+  .lgl-main {
+    padding-top: 64px;
+    padding-bottom: 128px;
+  }
+  .lgl-col {
+    gap: 40px;
+  }
+  .lgl-h {
+    font-size: 28px;
+    line-height: 32px;
+  }
+  .lgl-sec-body {
+    margin-top: 16px;
+  }
+  .lgl .lgl-write-mail {
+    font-size: 28px;
+    line-height: 32px;
+  }
+}
+@media (min-width: 1024px) {
+  .lgl-grid {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 674px);
+    column-gap: clamp(40px, 6.67vw, 96px);
+    align-items: start;
+  }
+  .lgl-toc {
+    position: sticky;
+    top: 88px;
+    margin-bottom: 0;
+    max-height: calc(100vh - 108px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .lgl-toc-card {
+    display: block;
+  }
+  .lgl-toc-fold {
+    display: none;
+  }
+}
+
+/* Closing band: the Night glass painting. Phone first (the tall crop, 150 px of
+   sky so the glass ball shows), stacked words from 768, one row from 1132 px, where the ball fits between
+   the words and the form. */
+.cband-wrap {
+  background: var(--kd-page-base);
+  padding: 16px 16px 0;
+}
+.cband {
+  --accent: #ffd99a;
+  --accent-ink: #16181b;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 1856px;
+  margin-inline: auto;
+  padding: 150px 28px 28px;
+  border-radius: 24px;
+  color: #f4f1ea;
+  background: #14152a var(--cband-blur-phone) center top / cover no-repeat;
+}
+.cband-art,
+.cband-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.cband-art img {
+  object-fit: cover;
+  object-position: 50% 0;
+  user-select: none;
+}
+.cband-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.cband-title {
+  margin: 0;
+  max-width: 300px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 36px;
+  line-height: 38px;
+  letter-spacing: -0.025em;
+  color: #f4f1ea;
+  text-wrap: balance;
+}
+.cband-sub {
+  font-size: 16px;
+  line-height: 24px;
+  color: #e2ded6;
+}
+/* The launch signup on the band: label hidden (the headline says it), a dark
+   field with the mail glyph, the Night mark on the button. */
+.cband .ls {
+  --ls-ink: #f4f1ea;
+  --ls-ink-2: #e2ded6;
+  --ls-field: #181a1f;
+  --ls-line: rgb(244 241 234 / 0.12);
+  --ls-ph: rgb(226 222 214 / 0.78);
+  --ls-alert: #f4f1ea;
+  max-width: 460px;
+}
+.cband .ls-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.cband .ls-msg {
+  margin-top: 0;
+  font-size: 14px;
+  line-height: 20px;
+  text-wrap: balance;
+}
+.cband .ls-msg + div {
+  margin-top: 16px;
+}
+.cband .ls-input {
+  padding-left: 42px;
+  font-size: 16px;
+  font-weight: 400;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath fill='%23E2DED6' d='M2 6.04V11c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v1.04ZM4 4h8a1 1 0 0 1 1 1v.74L8 8.44 3 5.74V5a1 1 0 0 1 1-1Zm-1 2.88 4.76 2.56a.5.5 0 0 0 .48 0L13 6.88V11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6.88Z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 16px 50%;
+  background-size: 16px 16px;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+@media (max-width: 767px) {
+  /* Phones: the subtitle carries "One email, no spam."; the helper line only shows for an alert. */
+  .cband .ls-msg:not(.is-alert) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .cband .ls-msg + div {
+    margin-top: 10px;
+  }
+  .cband .ls-msg.is-alert + div {
+    margin-top: 12px;
+  }
+  /* The narrow field still fits the whole placeholder at 16 px (no zoom on focus). */
+  .cband .ls-input {
+    padding-left: 38px;
+    padding-right: 12px;
+    background-position: 14px 50%;
+  }
+}
+/* After launch: Download free trial (Site button) and Buy (Buy button, Size L). */
+.cband-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.cband-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  border-radius: 14px;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s,
+    filter 0.15s;
+}
+.cband-btn-ghost {
+  gap: 8px;
+  padding: 0 20px;
+  color: #f4f1ea;
+  background: rgb(244 241 234 / 0.14);
+  box-shadow: inset 0 0 0 1px rgb(244 241 234 / 0.12);
+}
+.cband-btn-ghost:hover {
+  background: rgb(244 241 234 / 0.2);
+}
+.cband-btn-buy {
+  gap: 14px;
+  padding: 6px 6px 6px 20px;
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+.cband-btn-buy:hover {
+  filter: brightness(1.05);
+}
+.cband-btn:focus-visible {
+  outline: 2px solid #f4f1ea;
+  outline-offset: 2px;
+}
+.cband-chip {
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: #16181b;
+  color: #ffd99a;
+}
+.cband-chip > span:first-child {
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  opacity: 1;
+}
+.cband-chip > span:last-child {
+  margin-top: 0;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+}
+@media (max-width: 767px) {
+  .cband-btn {
+    flex: 1 1 auto;
+  }
+}
+@media (min-width: 768px) {
+  .cband-wrap {
+    padding: 32px 32px 0;
+  }
+  .cband {
+    gap: 32px;
+    padding: 56px;
+    border-radius: 32px;
+    background-image: var(--cband-blur);
+    background-position: left center;
+  }
+  /* Stacked words: show the left of the painting (sky and horizon). At this
+     height the ball sits past 1067 px, off the band until the row layout. */
+  .cband-art img {
+    object-position: 0% 50%;
+  }
+  .cband-br,
+  .cband-sub-phone {
+    display: none;
+  }
+  .cband-copy {
+    gap: 12px;
+  }
+  .cband-title {
+    max-width: none;
+    font-size: 56px;
+    line-height: 58px;
+    letter-spacing: -0.03em;
+  }
+  .cband-sub {
+    font-size: 19px;
+    line-height: 28px;
+    letter-spacing: -0.005em;
+  }
+}
+@media (min-width: 1132px) {
+  .cband {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 48px;
+    background-position: center;
+  }
+  .cband-art img {
+    object-position: 50% 50%;
+  }
+  .cband-title {
+    font-size: clamp(44px, 3.9vw, 56px);
+    line-height: 1.036;
+    white-space: nowrap;
+  }
+  .cband-form {
+    width: clamp(340px, calc(47vw - 217px), 460px);
+    flex-shrink: 0;
+  }
+  .cband-actions {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
+}
+/* After launch, until the two buttons fit beside the ball: one above the other. */
+@media (min-width: 1132px) and (max-width: 1359px) {
+  .cband-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* Footer: the dark base under the band (Figma 235:701 / 235:731). Padding here
+   wins over container classes a caller may still pass. */
+.kd-foot {
+  background: var(--kd-page-base);
+  border-top: 0;
+  color: #f4f1ea;
+  padding: 40px 16px 32px;
+}
+.kd-foot-in {
+  max-width: 1856px;
+  margin-inline: auto;
+}
+.kd-foot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 16px;
+}
+.kd-foot-brand {
+  grid-column: 1 / -1;
+}
+.kd-foot-blurb {
+  margin-top: 14px;
+  max-width: 320px;
+  color: #e2ded6;
+}
+.kd-foot-head {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: #e2ded6;
+}
+.kd-foot-col ul {
+  font-size: 14px;
+  line-height: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+.kd-foot-link {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: #f4f1ea;
+  overflow-wrap: anywhere;
+  text-underline-offset: 3px;
+}
+.kd-foot-link:hover {
+  text-decoration: underline;
+}
+.kd-foot-link:focus-visible,
+.kd-foot-lockup:focus-visible {
+  outline: 2px solid #f4f1ea;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.kd-foot-base {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 40px;
+  padding-top: 16px;
+  border-top: 1px solid rgb(244 241 234 / 0.12);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: #e2ded6;
+}
+@media (min-width: 768px) {
+  .kd-foot {
+    padding: 64px 32px 40px;
+  }
+  .kd-foot-grid {
+    gap: 48px 24px;
+    padding-inline: 24px;
+  }
+  .kd-foot-base {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin-top: 64px;
+    padding: 20px 24px 0;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+}
+@media (min-width: 1024px) {
+  .kd-foot-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 48px;
+  }
+}
+/* The brand beside the columns once every column fits the support address. */
+@media (min-width: 1360px) {
+  .kd-foot-grid {
+    grid-template-columns: 360px repeat(4, minmax(0, 1fr));
+  }
+  .kd-foot-brand {
+    grid-column: auto;
+  }
+}
+/* Merge (round 14): the form draws its own mail icon (LaunchSignup .ls-field-icon); the band's background icon goes. */
+.cband .ls-input {
+  background-image: none;
+}
+.cband .ls-field-icon {
+  color: #e2ded6;
+}
+@media (max-width: 767px) {
+  .cband .ls-field-icon {
+    left: 14px;
   }
 }

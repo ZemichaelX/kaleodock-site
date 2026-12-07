@@ -3,34 +3,19 @@
 import { ChevronDown16Regular } from "@fluentui/react-icons";
 import { useEffect, useState } from "react";
 
-type Item = { id: string; n: number; text: string };
-
-function slug(t: string) {
-  return t
-    .toLowerCase()
-    .replace(/[’']/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-}
+export type TocItem = { id: string; text: string };
 
 /**
- * Table of contents for a legal page, built from its section headings:
- * sticky beside the text on desktop, a folded list on phones. The section
- * being read is highlighted.
+ * Table of contents for a legal page (round 14, Figma "Legal"). The sections
+ * come from the server, so the list is in the first HTML: a sticky card beside
+ * the text from 1024 px, a folded "On this page" row above it on phones. The
+ * section being read is highlighted.
  */
-export function LegalToc() {
-  const [items, setItems] = useState<Item[]>([]);
-  const [active, setActive] = useState("");
+export function LegalToc({ items }: { items: TocItem[] }) {
+  const [active, setActive] = useState(items[0]?.id ?? "");
 
   useEffect(() => {
-    const hs = [...document.querySelectorAll<HTMLHeadingElement>(".legal-body h2")];
-    const list = hs.map((h, i) => {
-      const text = h.textContent ?? "";
-      if (!h.id) h.id = slug(text);
-      return { id: h.id, n: i + 1, text };
-    });
-    // After paint: the headings are in the server HTML, the list fills in once mounted.
-    const raf = requestAnimationFrame(() => setItems(list));
+    const hs = items.map((it) => document.getElementById(it.id)).filter((h): h is HTMLElement => Boolean(h));
     const io = new IntersectionObserver(
       (entries) => {
         const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
@@ -39,21 +24,15 @@ export function LegalToc() {
       { rootMargin: "0px 0px -70% 0px" },
     );
     hs.forEach((h) => io.observe(h));
-    return () => {
-      cancelAnimationFrame(raf);
-      io.disconnect();
-    };
-  }, []);
+    return () => io.disconnect();
+  }, [items]);
 
   const list = (
-    <ol className="space-y-0.5">
-      {items.map((it) => (
+    <ol className="lgl-toc-list">
+      {items.map((it, i) => (
         <li key={it.id}>
-          <a
-            href={`#${it.id}`}
-            className={`legal-toc-link flex gap-2.5 rounded-[8px] px-2.5 py-1.5 text-[13.5px] leading-[19px] ${active === it.id ? "is-on" : ""}`}
-          >
-            <span className="w-4 shrink-0 text-right tabular-nums text-[var(--page-ink-3)]">{it.n}</span>
+          <a href={`#${it.id}`} className={`lgl-toc-link ${active === it.id ? "is-on" : ""}`} aria-current={active === it.id ? "location" : undefined}>
+            <span className="lgl-toc-n">{i + 1}</span>
             <span>{it.text}</span>
           </a>
         </li>
@@ -62,14 +41,25 @@ export function LegalToc() {
   );
 
   return (
-    <nav aria-label="On this page" className="lg:sticky lg:top-8 lg:self-start lg:pt-[92px]">
-      <p className="hidden px-2.5 pb-2 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[var(--page-ink-3)] lg:block">On this page</p>
-      <div className="hidden lg:block">{list}</div>
-      <details className="legal-toc-mobile rounded-[12px] lg:hidden">
-        <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-[14px] font-semibold">
-          On this page <ChevronDown16Regular className="legal-toc-chevron" />
+    <nav aria-label="On this page" className="lgl-toc">
+      <div className="lgl-toc-card">
+        <p className="lgl-toc-head">On this page</p>
+        {list}
+      </div>
+      <details
+        className="lgl-toc-fold"
+        onClick={(e) => {
+          // Picking a section folds the list again.
+          if ((e.target as HTMLElement).closest("a")) e.currentTarget.open = false;
+        }}
+      >
+        <summary>
+          <span className="lgl-toc-fold-title">
+            On this page <span className="lgl-toc-fold-count">{items.length} sections</span>
+          </span>
+          <ChevronDown16Regular className="lgl-toc-chevron" aria-hidden />
         </summary>
-        <div className="px-1.5 pb-2">{list}</div>
+        {list}
       </details>
     </nav>
   );

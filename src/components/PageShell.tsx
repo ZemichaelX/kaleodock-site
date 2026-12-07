@@ -1,9 +1,13 @@
+import Link from "next/link";
+import { Children, cloneElement, isValidElement, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { BackToTop } from "@/components/BackToTop";
-import type { CSSProperties, ReactNode } from "react";
+import { ClosingBand } from "@/components/ClosingBand";
+import { LegalToc, type TocItem } from "@/components/LegalToc";
 import { SiteFooter } from "@/components/SiteFooter";
 import { TopNav } from "@/components/TopNav";
-import { LegalToc } from "@/components/LegalToc";
+import { BLUR } from "@/lib/paintedBlur";
 import { SCENE_BY_ID } from "@/lib/scenes";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/site";
 
 /** Pages outside the desktop (legal, thanks) use the Focus scene's palette. */
 const focus = SCENE_BY_ID.focus;
@@ -22,29 +26,97 @@ const vars = {
   "--hly": "0%",
 } as CSSProperties;
 
-export function PageShell({ children }: { children: ReactNode }) {
+/**
+ * Every page outside the home page: the nav, the page, then the closing band
+ * and the footer. `flush` drops main's container and top padding, for pages
+ * that draw their own full-bleed header (the legal pages).
+ */
+export function PageShell({ children, flush = false }: { children: ReactNode; flush?: boolean }) {
   return (
     <div className="experience flex min-h-screen flex-col bg-[var(--page)] text-[var(--page-ink)]" data-ink="dark" data-page-tone="light" style={vars}>
       <TopNav />
-      <main className="site-wrap is-bleed flex-1 pb-20 pt-[104px] md:pt-[120px]">{children}</main>
-      <SiteFooter className="site-wrap is-bleed pb-12 pt-10 md:pt-16" />
+      <main className={flush ? "flex-1" : "site-wrap is-bleed flex-1 pb-20 pt-[104px] md:pt-[120px]"}>{children}</main>
+      <ClosingBand />
+      <SiteFooter />
       <BackToTop />
     </div>
   );
 }
 
+/* ---------- Legal pages (round 14, Figma "Legal": 164:9, 164:282, 164:504) ---------- */
+
+const LEGAL_PAGES = [
+  { id: "terms", href: "/terms", label: "Terms" },
+  { id: "privacy", href: "/privacy", label: "Privacy" },
+  { id: "refund", href: "/refund", label: "Refund policy" },
+] as const;
+type LegalId = (typeof LEGAL_PAGES)[number]["id"];
+
+/** The plain text of a heading's JSX (strings, numbers and nested elements). */
+function textOf(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join("");
+  if (isValidElement<{ children?: ReactNode }>(node)) return textOf(node.props.children);
+  return "";
+}
+
+function slug(t: string) {
+  return t
+    .toLowerCase()
+    .replace(/[’']/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
 /**
- * A legal page laid out as a document: a plain-words summary, a numbered
- * body at most 70 characters wide, and a table of contents (sticky beside the
- * text on desktop, folded above it on phones).
+ * Splits a legal page's body (a flat run of h2, p and ul) into numbered
+ * sections, one per h2, and lists them for the table of contents. Done on the
+ * server, so the numbers, ids and the contents are all in the first HTML.
+ */
+function toSections(children: ReactNode) {
+  const toc: TocItem[] = [];
+  const groups: { head: ReactElement<{ children?: ReactNode }>; body: ReactNode[] }[] = [];
+  const lead: ReactNode[] = [];
+  Children.toArray(children).forEach((child) => {
+    if (isValidElement<{ children?: ReactNode }>(child) && child.type === "h2") groups.push({ head: child, body: [] });
+    else (groups.at(-1)?.body ?? lead).push(child);
+  });
+  const sections = groups.map((g, i) => {
+    const text = textOf(g.head.props.children);
+    const id = slug(text);
+    toc.push({ id, text });
+    return (
+      <section key={id} className="lgl-sec" aria-labelledby={id}>
+        {cloneElement(
+          g.head as ReactElement<{ id?: string; className?: string; children?: ReactNode }>,
+          { id, className: "lgl-h" },
+          <span className="lgl-n" aria-hidden>
+            {i + 1}.
+          </span>,
+          <span>{g.head.props.children}</span>,
+        )}
+        <div className="lgl-sec-body">{g.body}</div>
+      </section>
+    );
+  });
+  return { toc, lead, sections };
+}
+
+/**
+ * A legal page laid out as a document: a header on the pricing backdrop with
+ * the three legal pages as tabs, then the contents beside the text (folded
+ * above it on phones), the "In plain words" card, the numbered sections and a
+ * card to write to us.
  */
 export function LegalPage({
+  page,
   title,
   updated,
   intro,
   summary,
   children,
 }: {
+  page: LegalId;
   title: string;
   updated: string;
   intro: ReactNode;
@@ -52,27 +124,71 @@ export function LegalPage({
   summary?: ReactNode;
   children: ReactNode;
 }) {
+  const { toc, lead, sections } = toSections(children);
   return (
-    <PageShell>
-      <div className="grid max-w-[1080px] gap-10 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-16">
-        <LegalToc />
-        <article className="legal min-w-0 max-w-[70ch]">
-          <aside className="sticky-note relative mb-8 -rotate-1 p-4 text-[14px] leading-[20px] text-[#3A3112]" role="note">
-            <strong className="font-semibold">Draft for review.</strong> This page was written for the owner to check before launch. It isn&rsquo;t final and
-            isn&rsquo;t legal advice.
-          </aside>
-          <h1 className="font-display text-[40px] font-medium leading-[1.05] tracking-[-0.025em] md:text-[52px]">{title}</h1>
-          <p className="mt-4 flex flex-wrap items-center gap-2 text-[13.5px] text-[var(--page-ink-2)]">
-            <span className="legal-meta rounded-[8px] px-2 py-1 font-semibold text-[var(--page-ink)]">Last updated {updated}</span>
-            <span className="legal-meta rounded-[8px] px-2 py-1">Draft</span>
-          </p>
-          <div className="legal-summary mt-7 rounded-[16px] p-5 md:p-6">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[color-mix(in_srgb,var(--accent)_70%,var(--page-ink))]">In plain words</p>
-            <div className="legal-summary-body mt-2 text-[16px] leading-[25px] text-[var(--page-ink)]">{summary ?? intro}</div>
+    <PageShell flush>
+      <div className="lgl">
+        <header className="lgl-head">
+          {/* eslint-disable-next-line @next/next/no-img-element -- a pre-sized WebP export with its own blur placeholder */}
+          <img
+            className="lgl-head-art"
+            src="/painted/backdrop/pricing.webp"
+            alt=""
+            aria-hidden
+            width={1920}
+            height={1200}
+            decoding="async"
+            fetchPriority="high"
+            draggable={false}
+            style={{ backgroundImage: `url("${BLUR.pricing}")` }}
+          />
+          <div className="lgl-head-in site-wrap is-bleed">
+            <nav aria-label="Legal pages" className="lgl-tabs">
+              {LEGAL_PAGES.map((p) => (
+                <Link key={p.id} href={p.href} className={`lgl-tab ${p.id === page ? "is-on" : ""}`} aria-current={p.id === page ? "page" : undefined}>
+                  {p.label}
+                </Link>
+              ))}
+            </nav>
+            <h1 className="t-hero lgl-title">{title}</h1>
+            <p className="lgl-meta">
+              <span className="lgl-chip is-strong">Last updated {updated}</span>
+              <span className="lgl-chip">Draft</span>
+            </p>
           </div>
-          {summary && <div className="legal-intro mt-7 text-[17px] leading-[27px] text-[var(--page-ink-2)]">{intro}</div>}
-          <div className="legal-body">{children}</div>
-        </article>
+        </header>
+
+        <div className="lgl-main site-wrap is-bleed">
+          <div className="lgl-grid">
+            <LegalToc items={toc} />
+            <article className="lgl-col">
+              <div className="lgl-plain">
+                <p className="lgl-plain-label">In plain words</p>
+                <div className="lgl-plain-body">{summary ?? intro}</div>
+              </div>
+              {summary && <div className="lgl-intro">{intro}</div>}
+              {lead}
+              {sections}
+              <aside className="lgl-write" aria-label="Write to us">
+                <span className="lgl-write-icon" aria-hidden>
+                  {/* Fluent UI System Icons, Mail Regular (the Figma Icon/Mail/16 at 20 px); inline, as this is a server component. */}
+                  <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden>
+                    <path d="M2 6.04V11c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v1.04ZM4 4h8a1 1 0 0 1 1 1v.74L8 8.44 3 5.74V5a1 1 0 0 1 1-1Zm-1 2.88 4.76 2.56a.5.5 0 0 0 .48 0L13 6.88V11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6.88Z" />
+                  </svg>
+                </span>
+                <div className="lgl-write-text">
+                  <p className="lgl-write-label">Write to us</p>
+                  <a href={SUPPORT_MAILTO} className="lgl-write-mail">
+                    {SUPPORT_EMAIL}
+                  </a>
+                  <p className="lgl-write-note">
+                    Payments, receipts and refunds: <a href="https://paddle.net">paddle.net</a>
+                  </p>
+                </div>
+              </aside>
+            </article>
+          </div>
+        </div>
       </div>
     </PageShell>
   );

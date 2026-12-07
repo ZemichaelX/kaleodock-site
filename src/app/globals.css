@@ -9982,3 +9982,22 @@ html[data-glass="webgl"] .isl.isl-site {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+/* The Scenes hint sits on the dock's strip of wallpaper, like the Scene keys: it takes
+   that strip's tone (data-wall-tone), so its text reads on the clear glass. */
+html[data-wall-dock][data-wall-tone="dark"] .experience:not([data-style="solid"]) .scene-hint {
+  --ink: #f4f1ea;
+  --ink-rgb: 244 241 234;
+  --ink-2: rgb(244 241 234 / 0.8);
+}
+html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"]) .scene-hint {
+  --ink: #16181b;
+  --ink-rgb: 22 24 27;
+  --ink-2: rgb(22 24 27 / 0.78);
+}
+/* Phones: the hero has no Scene keys to point at (Figma 127:1080) and the hint would sit
+   on the clock widget, so it isn't shown there. */
+@media (max-width: 767px) {
+  .scene-hint {
+    display: none;
+  }
+}

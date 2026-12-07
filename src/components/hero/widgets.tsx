@@ -212,7 +212,7 @@ export const WIDGET_WIDTH: Record<WidgetId, number> = {
 export const WIDGET_COMPACT: Partial<Record<WidgetId, number>> = { calendar: 44, nowplaying: 72 };
 
 /* Type: values in Display S (18/22 SemiBold), titles 12/16 Medium, captions 11/14 Medium. */
-const val = "t-d-s t-trim tracking-[-0.01em] text-[var(--ink)] tabular-nums";
+const val = "t-d-s t-trim whitespace-nowrap tracking-[-0.01em] text-[var(--ink)] tabular-nums";
 const ttl = "block whitespace-nowrap text-[12px] leading-[16px] font-medium text-[var(--ink)]";
 const cap = "block whitespace-nowrap t-caption tracking-[0.01em] text-[var(--ink-2)]";
 const row = "flex h-full w-full min-w-0 items-center gap-2 pl-1.5 pr-3 text-left";

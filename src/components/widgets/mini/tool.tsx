@@ -35,11 +35,11 @@ export type ToolId =
 
 const CLIPS: Row[] = [
   { l: "#1F7A6B", r: "now", c: "#1F7A6B", mono: true },
-  { l: "kaleodock.com", r: "2m" },
+  { l: "fieldnote.app", r: "2m" },
   { l: "npm run dev", r: "9m", mono: true },
   { l: "Moved to 3pm", r: "14m" },
   { l: "Invoice 0142.pdf", r: "1h" },
-  { l: "support@kaleodock.com", r: "2h" },
+  { l: "hello@fieldnote.app", r: "2h" },
 ];
 
 const COINS: { b: Brand; sym: string; price: string; ch: string; seed: number }[] = [

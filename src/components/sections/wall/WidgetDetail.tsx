@@ -13,12 +13,9 @@ import { getSetup, layoutOf, MAX_WIDGETS_IN_DOCK } from "@/lib/dockSetup";
 import { SCENE_BY_ID, wallpaperCss } from "@/lib/scenes";
 import { lockScroll } from "@/lib/smoothScroll";
 import { useSceneOptional } from "@/lib/state";
-import { NOT_AFFILIATED, type CatalogWidget, type WidgetShape } from "@/lib/widgetCatalog";
-import { PreviewFace, SOON_CHIP, tintStyle } from "./WallCard";
+import { NOT_AFFILIATED, type CatalogWidget } from "@/lib/widgetCatalog";
+import { PreviewFace, SIZE_CLASS, SOON_CHIP, tintStyle } from "./WallCard";
 
-/** Catalogue shapes as the app's sizes: s, m, w are Small, Medium and Large. */
-export const SHAPE_SIZE: Record<WidgetShape, WSize> = { s: "S", m: "M", w: "L" };
-const SIZE_SHAPE: Record<WSize, WidgetShape> = { S: "s", M: "m", L: "w" };
 const SIZE_NAME: Record<WSize, string> = { S: "Small", M: "Medium", L: "Large" };
 
 /**
@@ -82,7 +79,7 @@ function Stage({ w, size }: { w: CatalogWidget; size: WSize }) {
   const scene = ctx?.scene ?? SCENE_BY_ID.focus;
   const box = useRef<HTMLDivElement>(null);
   const px = w.family ? SIZE_PX[size] : null;
-  const shape = SIZE_SHAPE[size];
+  const shape = SIZE_CLASS[size];
   // Catalogue previews at 168px cells: 168, 348 by 168, 348 square.
   const width = px ? px.w : shape === "s" ? 168 : 348;
   const fit = useFit(box, width);
@@ -94,7 +91,7 @@ function Stage({ w, size }: { w: CatalogWidget; size: WSize }) {
         </div>
       ) : (
         <div className={`wstage-item wcard wcard-${shape} is-static ${w.launch ? "" : "is-soon"}`} style={{ ...tintStyle(w), "--fit": fit } as CSSProperties}>
-          <PreviewFace w={w} shape={shape} live />
+          <PreviewFace w={w} size={size} live />
         </div>
       )}
     </div>
@@ -206,7 +203,7 @@ function DockButton({ w, asLink, onLeave }: { w: CatalogWidget; asLink: boolean;
  * launch. Used by the home page's panel and the /widgets drawer.
  */
 export function WidgetDetail({ w, asLink = false, onClose, titleId, stacked = false }: { w: CatalogWidget; asLink?: boolean; onClose: () => void; titleId: string; stacked?: boolean }) {
-  const [size, setSize] = useState<WSize>(w.family ? "L" : SHAPE_SIZE[w.shape]);
+  const [size, setSize] = useState<WSize>(w.family ? "L" : w.size);
   const brands = (w.brands ?? []).filter(hasLogo);
   return (
     <div className={`wdetail ${stacked ? "is-stacked" : ""}`}>

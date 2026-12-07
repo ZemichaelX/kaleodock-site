@@ -1,5 +1,7 @@
 /**
- * The widget catalogue shown on the site.
+ * The widget catalogue shown on the site: the Figma Widgets library (2026-12-07),
+ * 211 widgets in 19 categories, 118 at launch and 93 coming soon. Counts in
+ * copy are always derived from this list.
  *
  * NEEDS THE OWNER'S SIGN-OFF BEFORE LAUNCH: every entry with launch: true is
  * a promise that the widget ships at launch. Names are generic on purpose,
@@ -11,49 +13,49 @@
 
 import type { WidgetId } from "./scenes";
 
-/** Copy reads these; never write the numbers by hand. */
-export const WIDGETS_AT_LAUNCH = 100;
-export const WIDGETS_PLANNED = 200;
-/** "100+ widgets at launch, 200+ on the way" */
-export const WIDGET_COUNT_LINE = `${WIDGETS_AT_LAUNCH}+ widgets at launch, ${WIDGETS_PLANNED}+ on the way`;
-
 export type WidgetCategory =
   | "Builders"
   | "Utilities"
   | "Time"
   | "Weather"
-  | "Music"
   | "Calendar"
+  | "Music"
   | "System"
   | "Productivity"
   | "Gaming"
   | "Streaming"
+  | "Social"
   | "Creative"
   | "Code"
   | "Health"
   | "Home"
-  | "Social"
   | "Money"
   | "Trading"
   | "Travel"
   | "News";
 
 /**
- * The widget's footprint, as in the app's widget grid:
- * s = small (1 x 1), m = medium (2 x 1), w = wide (2 x 2).
- * Picked per widget by what it shows: a single reading is small, a row of
- * values or a short list is medium, a chart, a month or a player is wide.
+ * The app's three widget sizes (Figma, Widgets page): S 164 x 164, M 344 x
+ * 164, L 344 x 344. Every widget comes in all three; `size` is the one the
+ * catalogue shows it at (the Figma marketing grid). On a 164px grid with 16px
+ * gutters, S covers 1 x 1 cells, M 2 x 1 and L 2 x 2.
  */
-export type WidgetShape = "s" | "m" | "w";
-export const SHAPE_LABEL: Record<WidgetShape, string> = { s: "Small", m: "Medium", w: "Wide" };
-/** Grid cells each shape covers, for "about two rows" budgets. */
-export const SHAPE_AREA: Record<WidgetShape, number> = { s: 1, m: 2, w: 4 };
+export type CatalogSize = "S" | "M" | "L";
+export const CATALOG_SIZES: CatalogSize[] = ["S", "M", "L"];
+export const SIZE_LABEL: Record<CatalogSize, string> = { S: "Small", M: "Medium", L: "Large" };
+/** Outer size in px. */
+export const SIZE_PX: Record<CatalogSize, { w: number; h: number }> = { S: { w: 164, h: 164 }, M: { w: 344, h: 164 }, L: { w: 344, h: 344 } };
+/** Grid cells each size covers (columns x rows). */
+export const SIZE_CELLS: Record<CatalogSize, { c: number; r: number }> = { S: { c: 1, r: 1 }, M: { c: 2, r: 1 }, L: { c: 2, r: 2 } };
+/** Cell area, for "about two rows" budgets. */
+export const SIZE_AREA: Record<CatalogSize, number> = { S: 1, M: 2, L: 4 };
 
 export type CatalogWidget = {
   name: string;
   category: WidgetCategory;
   launch: boolean;
-  shape: WidgetShape;
+  /** The size the catalogue shows it at. Every widget comes in S, M and L. */
+  size: CatalogSize;
   /** The playground widget this is, for "Add to dock"; null for all but the six in IN_PLAYGROUND. */
   family: WidgetId | null;
   /** Featured at the top of its category, with a one-line note. */
@@ -71,11 +73,11 @@ export type CatalogWidget = {
   tags: string[];
   /** What it needs before it shows your numbers: a sign-in, or something running on your PC. Absent when it needs neither. */
   needs?: string;
-  /** Where it can live in the app. Large (w) widgets are desktop only, except the six the playground puts in the dock. */
+  /** Where it can live in the app. Large widgets are desktop only, except the six the playground puts in the dock. */
   lives: WidgetHome;
   /** A brand colour that makes it recognisable at a glance; everything else uses the Scene accent. */
   tint?: string;
-  /** A shorter title for the small (1 x 1) card, where the full name would not fit. Titles never truncate. */
+  /** A shorter title for the S card, where the full name would not fit. Titles never truncate. */
   short?: string;
 };
 
@@ -119,10 +121,20 @@ export type Brand =
   | "Grok"
   | "Anthropic"
   | "OpenAI"
+  | "DeepSeek"
+  | "Gemini"
+  | "GitHub Copilot"
+  | "Antigravity"
+  | "Devin"
+  | "Mistral"
   | "GitHub"
   | "Vercel"
   | "Netlify"
   | "Docker"
+  | "Supabase"
+  | "Shopify"
+  | "Search Console"
+  | "LeetCode"
   | "Jira"
   | "Linear"
   | "Slack"
@@ -134,6 +146,7 @@ export type Brand =
   | "Plausible"
   | "Product Hunt"
   | "Sentry"
+  | "Twitch"
   | "Bitcoin"
   | "Ethereum"
   | "Solana"
@@ -151,9 +164,24 @@ export const NOT_AFFILIATED = "Not affiliated with these companies.";
 const BRANDS: Record<string, Brand[]> = {
   "Claude Code usage": ["Claude Code"],
   "Codex usage": ["Codex"],
-  "Cursor requests": ["Cursor"],
-  "Grok Build": ["Grok"],
+  // Grok Build was Cursor (renamed 30 Nov 2026) and keeps the Cursor logo; Grok is xAI's assistant.
+  "Grok Build": ["Cursor"],
+  Grok: ["Grok"],
   "API spend": ["Anthropic", "OpenAI"],
+  "AI limits": ["Claude Code", "Codex", "Cursor", "GitHub Copilot", "Gemini"],
+  DeepSeek: ["DeepSeek"],
+  ChatGPT: ["OpenAI"],
+  Gemini: ["Gemini"],
+  "GitHub Copilot": ["GitHub Copilot"],
+  Antigravity: ["Antigravity"],
+  "Devin Desktop": ["Devin"],
+  "Mistral Vibe": ["Mistral"],
+  "Shopify orders": ["Shopify"],
+  "Site visitors": ["Plausible"],
+  "Total revenue": ["Stripe"],
+  "Search Console": ["Search Console"],
+  "Supabase usage": ["Supabase"],
+  "LeetCode streak": ["LeetCode"],
   "GitHub PRs": ["GitHub"],
   "GitHub CI": ["GitHub"],
   "GitHub streak": ["GitHub"],
@@ -166,8 +194,10 @@ const BRANDS: Record<string, Brand[]> = {
   "Linear issues": ["Linear"],
   "Slack unread": ["Slack"],
   "Next meeting": ["Google Meet", "Zoom", "Microsoft Teams"],
+  "Live timer": ["Twitch"],
+  Chat: ["Twitch"],
   "Stripe revenue": ["Stripe"],
-  "Live users": ["PostHog", "Plausible"],
+  "Live users": ["Plausible"],
   "Product Hunt rank": ["Product Hunt"],
   "Sentry errors": ["Sentry"],
   "Crypto price": ["Bitcoin"],
@@ -210,8 +240,22 @@ const CATEGORY_TAGS: Record<WidgetCategory, string> = {
 const TAGS: Record<string, string> = {
   "Claude Code usage": "ai, tokens, limits, usage",
   "Codex usage": "ai, limits, usage",
-  "Cursor requests": "ai, usage",
-  "Grok Build": "ai",
+  "Grok Build": "ai, cursor, agent, usage",
+  Grok: "ai, xai, chat",
+  "AI limits": "ai, limits, usage, claude, codex, copilot, gemini",
+  DeepSeek: "ai, api, balance",
+  ChatGPT: "ai, openai, limits",
+  Gemini: "ai, google, limits",
+  "GitHub Copilot": "ai, github, copilot, requests",
+  Antigravity: "ai, google, quota",
+  "Devin Desktop": "ai, windsurf, quota",
+  "Mistral Vibe": "ai, le chat, mistral",
+  "Shopify orders": "shop, store, orders, ecommerce",
+  "Site visitors": "analytics, visitors, traffic",
+  "Total revenue": "revenue, sales, stripe, paddle, lemon squeezy",
+  "Search Console": "seo, google, search, clicks",
+  "Supabase usage": "database, postgres, backend",
+  "LeetCode streak": "coding, practice, streak",
   "API spend": "ai, cost, billing",
   "GitHub streak": "github, contributions, commits",
   "GitHub PRs": "github, pull requests, review",
@@ -243,6 +287,22 @@ const TAGS: Record<string, string> = {
   "Network speed": "internet, download, upload, wifi",
   "Disk space": "storage, drive, ssd",
   "Battery health": "battery, laptop",
+  "Photo frame": "photos, slideshow, pictures",
+  Downloads: "files, download",
+  Emoji: "emoji, symbols, copy",
+  "QR code": "qr, scan, phone, wifi",
+  "Day progress": "progress, day, year",
+  Tides: "tide, sea, water",
+  "Top apps": "apps, processes, task manager",
+  "Quick settings": "toggles, switches, settings",
+  Microphone: "mic, mute",
+  "Device batteries": "battery, phone, mouse, keyboard",
+  "Disk activity": "disk, read, write, ssd",
+  "Power mode": "power, battery, performance",
+  "Keyboard layout": "keyboard, language, input",
+  "Camera and mic": "privacy, camera, webcam, mic",
+  "Unread mail": "email, inbox, mail",
+  "Window layouts": "snap, windows, layout",
   "Headphone battery": "bluetooth, earbuds, battery",
   Clock: "digital clock",
   "Analog clock": "watch, face",
@@ -268,7 +328,7 @@ const TAGS: Record<string, string> = {
   "Recently played": "history",
   Waveform: "visualiser, visualizer",
   "Mini player": "player, controls",
-  Today: "agenda, events",
+  "Calendar - Today": "today, agenda, events",
   "Next event": "meeting",
   Month: "month view",
   "Week agenda": "week",
@@ -371,8 +431,22 @@ const LINES: Record<string, string> = {
   "GitHub stars": "Stars on your repo and this week's new ones.",
   "Netlify deploys": "The last deploy of your site and how long it took.",
   "Codex usage": "How much of your Codex limit is left.",
-  "Cursor requests": "Requests used this month in Cursor.",
-  "Grok Build": "Your Grok Build usage at a glance.",
+  "Grok Build": "The agent's current step and the requests left this month. Grok Build was Cursor.",
+  Grok: "Your Grok chat, image and DeepSearch limits.",
+  "AI limits": "The tightest limit across your AI coding tools, in one number.",
+  DeepSeek: "Your DeepSeek API balance, today's spend and cache hits.",
+  ChatGPT: "Your ChatGPT plan limits: Thinking, deep research and images.",
+  Gemini: "Gemini's daily limits for Pro prompts, Deep Research and video.",
+  "GitHub Copilot": "Premium requests this month, plus weekly and session limits.",
+  Antigravity: "Antigravity's 5-hour quotas per model group and the weekly baseline.",
+  "Devin Desktop": "Daily and weekly quota, plus extra usage. Devin Desktop was Windsurf.",
+  "Mistral Vibe": "Code mode, messages and web searches used. Mistral Vibe was Le Chat.",
+  "Shopify orders": "New orders from your store, and what still needs sending.",
+  "Site visitors": "Who is on your site now, and how today compares.",
+  "Total revenue": "Sales from every store you sell through, added up.",
+  "Search Console": "Clicks from Google search over the last 28 days.",
+  "Supabase usage": "How much of your Supabase plan a project uses.",
+  "LeetCode streak": "Your daily LeetCode streak and what you've solved.",
   "API spend": "What your AI API keys cost this month.",
   "Jira tickets": "Tickets assigned to you, by status.",
   "Linear issues": "Your open issues and the cycle's progress.",
@@ -499,14 +573,44 @@ const LINES: Record<string, string> = {
   "On this day": "What happened on this date.",
   Notifications: "Your latest notifications in one place.",
   "Sports scores": "Live scores for your teams.",
+  "Photo frame": "A slow slideshow of photos you pick.",
+  Downloads: "What's downloading and what just finished.",
+  Emoji: "The emoji you use most, one click to copy.",
+  "QR code": "A link, your Wi-Fi or any text as a code your phone can scan.",
+  "Day progress": "How much of the day, week, month and year has gone.",
+  Tides: "High and low water for a place you pick.",
+  "Top apps": "The apps working your PC hardest right now.",
+  "Quick settings": "The switches you reach for most, one click each.",
+  Microphone: "One switch that mutes your mic for every app.",
+  "Device batteries": "Every battery your PC can see, in one place.",
+  "Disk activity": "How hard your drive is working right now.",
+  "Power mode": "The Windows power mode, one click from the desktop.",
+  "Keyboard layout": "The layout you're typing in, and a quick switch.",
+  "Camera and mic": "Which apps can see or hear you right now.",
+  "Unread mail": "New mail across your inboxes, without opening them.",
+  "Window layouts": "Snap open windows into a layout with one click.",
 };
 
 /** What a widget needs before it shows your own numbers. Widgets not listed need neither a sign-in nor a running app. */
 const NEEDS: Record<string, string> = {
   "Claude Code usage": "Claude Code on this PC",
   "Codex usage": "A Codex sign-in",
-  "Cursor requests": "A Cursor sign-in",
-  "Grok Build": "A Grok sign-in",
+  "Grok Build": "A Grok Build sign-in",
+  Grok: "A Grok sign-in",
+  "AI limits": "Your AI coding tools, signed in or on this PC",
+  DeepSeek: "A DeepSeek API key",
+  ChatGPT: "A ChatGPT sign-in",
+  Gemini: "A Google sign-in",
+  "GitHub Copilot": "GitHub sign-in",
+  Antigravity: "A Google sign-in",
+  "Devin Desktop": "A Devin Desktop sign-in",
+  "Mistral Vibe": "A Mistral sign-in",
+  "Shopify orders": "A read-only Shopify app key",
+  "Site visitors": "A Plausible API key",
+  "Total revenue": "Read-only keys for Stripe, Paddle or Lemon Squeezy",
+  "Search Console": "A Google Search Console property",
+  "Supabase usage": "A Supabase access token",
+  "LeetCode streak": "Your public LeetCode profile name",
   "API spend": "An Anthropic or OpenAI API key",
   "GitHub streak": "GitHub sign-in",
   "GitHub PRs": "GitHub sign-in",
@@ -521,9 +625,9 @@ const NEEDS: Record<string, string> = {
   "Slack unread": "Slack sign-in",
   "Next meeting": "Your calendar, linked in the app",
   "Stripe revenue": "Stripe sign-in",
-  "Live users": "PostHog or Plausible sign-in",
+  "Live users": "Plausible sign-in",
   "Sentry errors": "Sentry sign-in",
-  Today: "Your calendar, linked in the app",
+  "Calendar - Today": "Your calendar, linked in the app",
   "Next event": "Your calendar, linked in the app",
   "Week agenda": "Your calendar, linked in the app",
   "Join meeting": "Your calendar, linked in the app",
@@ -536,6 +640,9 @@ const NEEDS: Record<string, string> = {
   "X followers": "An X account",
   "TikTok followers": "A TikTok account",
   "MT5 positions": "A MetaTrader 5 terminal on this PC",
+  "Unread mail": "Gmail or Outlook, read only",
+  "Photo frame": "A folder on this PC or in OneDrive",
+  Tides: "A place with public tide data",
 };
 
 /** Brand colours people know at a glance (round 8, owner): GitHub's greens, Claude's terracotta, Spotify green for the player, YouTube red, Bitcoin orange. */
@@ -552,9 +659,9 @@ const TINT: Record<string, string> = {
 };
 
 /**
- * Titles for the small card (round 9): the header holds a 16px icon, an 8px
- * gap and about 80px of title at the tightest wall (128px cells on phones),
- * so every name wider than that gets a short form here. Medium and large
+ * Titles for the S card (164px, 12px padding): the header holds a 16px icon,
+ * a 6px gap and about 118px of 12px title, so every name wider than that gets
+ * a short form here (the Figma S widgets use the same short titles). M and L
  * cards, search and the panel keep the full name.
  */
 const SHORT: Record<string, string> = {
@@ -566,7 +673,6 @@ const SHORT: Record<string, string> = {
   "Headphone battery": "Headphones",
   "Sunrise and sunset": "Daylight",
   "Room temperature": "Room temp",
-  "Product Hunt rank": "Product Hunt",
   "Docker containers": "Docker",
   "Windows updates": "Updates",
   "Frame time graph": "Frame time",
@@ -580,7 +686,7 @@ const SHORT: Record<string, string> = {
   "Crypto watchlist": "Watchlist",
   "Quote of the day": "Quote",
   "Word count goal": "Word goal",
-  "Cursor requests": "Cursor",
+  "Product Hunt rank": "Product Hunt",
   "Dropped frames": "Drops",
   "TikTok followers": "TikTok",
   "Screen recorder": "Recorder",
@@ -597,6 +703,12 @@ const SHORT: Record<string, string> = {
   "Network speed": "Network",
   "Quick launcher": "Launcher",
   "Netlify deploys": "Netlify",
+  "Shopify orders": "Orders",
+  "Site visitors": "Visitors",
+  "Search Console": "Search clicks",
+  "Supabase usage": "Database",
+  "LeetCode streak": "LeetCode",
+  "Keyboard layout": "Keyboard",
 };
 
 const tagList = (s?: string) => (s ? s.split(",").map((t) => t.trim().toLowerCase()).filter(Boolean) : []);
@@ -613,311 +725,337 @@ const IN_PLAYGROUND: Record<string, WidgetId> = {
   Clock: "clock",
   Weather: "weather",
   "Now playing": "nowplaying",
-  Today: "calendar",
+  "Calendar - Today": "calendar",
   "Focus timer": "pomodoro",
   CPU: "system",
 };
 
-type Row = [name: string, launch: boolean, shape: WidgetShape, featured?: string];
+type Row = [name: string, launch: boolean, size: CatalogSize, featured?: string];
 
 const RAW: [WidgetCategory, Row[]][] = [
   [
-    // For vibe coders, developers and founders (2026-12-02, owner). At launch:
-    // GitHub, Vercel and Netlify deploys, local dev servers, Docker and Claude
-    // Code usage (read from its local files). The rest are coming soon.
+    // For vibe coders, developers and founders (2026-12-02, owner; Figma 2026-12-07).
+    // At launch (9): Claude Code usage, Dev servers, Vercel and Netlify deploys,
+    // Docker, GitHub streak, PRs, CI and stars. The rest are coming soon. Cursor
+    // requests merged into Grok Build (Cursor was renamed Grok Build on 30 Nov
+    // 2026; the Cursor logo stays).
     "Builders",
     [
-      ["Claude Code usage", L, "m", "Today's tokens and your current block, read from local files."],
-      ["GitHub streak", L, "m", "Your contribution graph and streak, next to your apps."],
-      ["Dev servers", L, "m", "Every local server and its port, one click to open."],
-      ["Vercel deploys", L, "m"],
-      ["Docker containers", L, "w"],
-      ["GitHub PRs", L, "s"],
-      ["GitHub CI", L, "s"],
-      ["GitHub stars", L, "s"],
-      ["Netlify deploys", L, "s"],
-      ["Codex usage", S, "s"],
-      ["Cursor requests", S, "s"],
-      ["Grok Build", S, "s"],
-      ["API spend", S, "m"],
-      ["Jira tickets", S, "m"],
-      ["Linear issues", S, "m"],
-      ["Slack unread", S, "s"],
-      ["Next meeting", S, "m"],
-      ["Stripe revenue", S, "m"],
-      ["Live users", S, "s"],
-      ["Product Hunt rank", S, "s"],
-      ["Sentry errors", S, "s"],
-      ["Uptime status", S, "s"],
+      ["Claude Code usage", L, "M", "Today's tokens and your current block, read from local files."],
+      ["GitHub streak", L, "M", "Your contribution graph and streak, next to your apps."],
+      ["Dev servers", L, "M", "Every local server and its port, one click to open."],
+      ["Vercel deploys", L, "M"],
+      ["Docker containers", L, "L"],
+      ["GitHub PRs", L, "S"],
+      ["GitHub CI", L, "S"],
+      ["GitHub stars", L, "S"],
+      ["Netlify deploys", L, "S"],
+      ["Codex usage", S, "S"],
+      ["Grok", S, "S"],
+      ["Grok Build", S, "S"],
+      ["API spend", S, "M"],
+      ["Jira tickets", S, "M"],
+      ["Slack unread", S, "S"],
+      ["Linear issues", S, "M"],
+      ["Next meeting", S, "M"],
+      ["Stripe revenue", S, "M"],
+      ["Live users", S, "S"],
+      ["Product Hunt rank", S, "S"],
+      ["Sentry errors", S, "S"],
+      ["Uptime status", S, "S"],
+      ["Shopify orders", S, "S"],
+      ["Site visitors", S, "S"],
+      ["AI limits", S, "S"],
+      ["Total revenue", S, "M"],
+      ["Search Console", S, "S"],
+      ["Supabase usage", S, "S"],
+      ["LeetCode streak", S, "S"],
+      ["DeepSeek", S, "M"],
+      ["ChatGPT", S, "S"],
+      ["Gemini", S, "S"],
+      ["GitHub Copilot", S, "M"],
+      ["Antigravity", S, "M"],
+      ["Devin Desktop", S, "M"],
+      ["Mistral Vibe", S, "M"],
     ],
   ],
   [
-    // Everyday tools (2026-12-03, owner), all at launch. Stopwatch and Timer
-    // (was "Countdown") came from Time; Clipboard history (was "Clipboard"),
-    // Disk space and Network speed from System; Colour picker from Creative;
-    // Screen time, Quick note, To-dos (was "To-do"), Calculator and Unit
-    // converter from Productivity. Screen time stays on the PC.
     "Utilities",
     [
-      ["Clipboard history", L, "m", "The last things you copied, ready to copy again."],
-      ["Screen time", L, "m", "Tracked on your PC only, never sent anywhere."],
-      ["Keep awake", L, "s", "No sleep until the download is done."],
-      ["Timer", L, "s"],
-      ["Stopwatch", L, "s"],
-      ["To-dos", L, "w"],
-      ["Quick note", L, "s"],
-      ["Calculator", L, "s"],
-      ["Unit converter", L, "s"],
-      ["Colour picker", L, "m"],
-      ["Network speed", L, "m"],
-      ["Disk space", L, "s"],
-      ["Battery health", L, "s"],
-      ["Headphone battery", L, "s"],
+      ["Clipboard history", L, "M", "The last things you copied, ready to copy again."],
+      ["Screen time", L, "M", "Tracked on your PC only, never sent anywhere."],
+      ["Keep awake", L, "S", "No sleep until the download is done."],
+      ["Timer", L, "S"],
+      ["Stopwatch", L, "S"],
+      ["To-dos", L, "L"],
+      ["Quick note", L, "S"],
+      ["Calculator", L, "S"],
+      ["Unit converter", L, "S"],
+      ["Disk space", L, "S"],
+      ["Colour picker", L, "M"],
+      ["Battery health", L, "S"],
+      ["Network speed", L, "M"],
+      ["Headphone battery", L, "S"],
+      ["Photo frame", S, "S"],
+      ["Downloads", S, "M"],
+      ["Emoji", S, "M"],
+      ["QR code", S, "M"],
     ],
   ],
   [
     "Time",
     [
-      ["Clock", L, "m", "Big, clear time with the date under it."],
-      ["Analog clock", L, "s", "A quiet face for the corner of the dock."],
-      ["World clock", L, "w", "Your people's time zones at a glance."],
-      ["Date", L, "s"],
-      ["Alarm", L, "s"],
-      ["Sunrise and sunset", L, "m"],
-      ["Week number", L, "s"],
-      ["Moon phase", S, "s"],
+      ["Clock", L, "M", "Big, clear time with the date under it."],
+      ["Analog clock", L, "L", "A quiet face for the corner of the dock."],
+      ["World clock", L, "M", "Your people's time zones at a glance."],
+      ["Date", L, "S"],
+      ["Alarm", L, "S"],
+      ["Sunrise and sunset", L, "M"],
+      ["Week number", L, "M"],
+      ["Moon phase", S, "M"],
+      ["Day progress", S, "M"],
     ],
   ],
   [
     "Weather",
     [
-      ["Weather", L, "m", "Now, feels like, and today's high and low."],
-      ["Hourly forecast", L, "m", "The next six hours, hour by hour."],
-      ["5-day forecast", L, "w", "Highs and lows for the week ahead."],
-      ["Rain radar", S, "s"],
-      ["Air quality", L, "s"],
-      ["UV index", L, "s"],
-      ["Wind", L, "s"],
-      ["Pollen", S, "s"],
-      ["Weather alerts", S, "s"],
-    ],
-  ],
-  [
-    "Music",
-    [
-      ["Now playing", L, "w", "Art, track and controls for whatever plays."],
-      ["Up next", L, "m", "The next few tracks in the queue."],
-      ["Lyrics", S, "m"],
-      ["Volume", L, "s"],
-      ["Audio output", L, "s"],
-      ["Equaliser", S, "m"],
-      ["Recently played", L, "s"],
-      ["Waveform", L, "s"],
-      ["Sleep timer", L, "s"],
-      ["Mini player", L, "m", "Play, skip and scrub in one slim strip."],
+      ["Weather", L, "M", "Now, feels like, and today's high and low."],
+      ["Hourly forecast", L, "L", "The next six hours, hour by hour."],
+      ["5-day forecast", L, "M", "Highs and lows for the week ahead."],
+      ["Air quality", L, "S"],
+      ["UV index", L, "S"],
+      ["Wind", L, "M"],
+      ["Rain radar", S, "M"],
+      ["Pollen", S, "S"],
+      ["Weather alerts", S, "S"],
+      ["Tides", S, "M"],
     ],
   ],
   [
     "Calendar",
     [
-      ["Today", L, "m", "What's on today, in order."],
-      ["Next event", L, "s"],
-      ["Month", L, "w", "The whole month, today marked."],
-      ["Week agenda", L, "m", "Five days of meetings side by side."],
-      ["Join meeting", L, "s"],
-      ["Birthdays", S, "s"],
-      ["Holidays", L, "s"],
-      ["Time until", L, "s"],
-      ["Countdown to event", S, "m"],
-      ["Focus blocks", S, "m"],
+      ["Calendar - Today", L, "M", "What's on today, in order."],
+      ["Month", L, "L", "The whole month, today marked."],
+      ["Next event", L, "S"],
+      ["Join meeting", L, "S"],
+      ["Week agenda", L, "M", "Five days of meetings side by side."],
+      ["Holidays", L, "S"],
+      ["Time until", L, "S"],
+      ["Birthdays", S, "S"],
+      ["Countdown to event", S, "M"],
+      ["Focus blocks", S, "M"],
+    ],
+  ],
+  [
+    "Music",
+    [
+      ["Now playing", L, "L", "Art, track and controls for whatever plays."],
+      ["Up next", L, "M", "The next few tracks in the queue."],
+      ["Mini player", L, "M", "Play, skip and scrub in one slim strip."],
+      ["Volume", L, "S"],
+      ["Audio output", L, "S"],
+      ["Recently played", L, "S"],
+      ["Waveform", L, "S"],
+      ["Sleep timer", L, "M"],
+      ["Lyrics", S, "M"],
+      ["Equaliser", S, "M"],
     ],
   ],
   [
     "System",
     [
-      ["CPU", L, "w", "Load over the last minute, per core."],
-      ["GPU", L, "s"],
-      ["Memory", L, "s", "How much RAM is in use right now."],
-      ["Battery", L, "s"],
-      ["Temperatures", L, "s"],
-      ["Fan speed", S, "s"],
-      ["Wi-Fi", L, "s"],
-      ["Bluetooth", L, "s"],
-      ["Brightness", L, "s"],
-      ["Night light", L, "s"],
-      ["Recycle Bin", L, "s"],
-      ["Uptime", L, "s"],
-      ["Windows updates", S, "s"],
+      ["CPU", L, "L", "Load over the last minute, per core."],
+      ["Wi-Fi", L, "M"],
+      ["Memory", L, "S", "How much RAM is in use right now."],
+      ["GPU", L, "S"],
+      ["Battery", L, "M"],
+      ["Bluetooth", L, "S"],
+      ["Brightness", L, "S"],
+      ["Temperatures", L, "M"],
+      ["Night light", L, "S"],
+      ["Recycle Bin", L, "S"],
+      ["Uptime", L, "S"],
+      ["Fan speed", S, "S"],
+      ["Windows updates", S, "M"],
+      ["Top apps", S, "M"],
+      ["Quick settings", S, "S"],
+      ["Microphone", S, "S"],
+      ["Device batteries", S, "M"],
+      ["Disk activity", S, "S"],
+      ["Power mode", S, "S"],
+      ["Keyboard layout", S, "S"],
+      ["Camera and mic", S, "S"],
     ],
   ],
   [
     "Productivity",
     [
-      ["Focus timer", L, "m", "Pomodoro rounds with a ring you can read across the room."],
-      ["Sticky note", L, "s"],
-      ["Pinned files", L, "m"],
-      ["Recent files", L, "s"],
-      ["Do Not Disturb", L, "s"],
-      ["Habit tracker", S, "m"],
-      ["Word count goal", S, "s"],
-      ["Quick launcher", L, "m", "Your four most used apps, one click away."],
-      ["Currency converter", L, "s"],
-      ["Search", L, "m"],
-      ["Snippets", S, "s"],
+      ["Focus timer", L, "M", "Pomodoro rounds with a ring you can read across the room."],
+      ["Sticky note", L, "L"],
+      ["Quick launcher", L, "M", "Your four most used apps, one click away."],
+      ["Search", L, "M"],
+      ["Pinned files", L, "M"],
+      ["Recent files", L, "S"],
+      ["Do Not Disturb", L, "S"],
+      ["Currency converter", L, "S"],
+      ["Habit tracker", S, "M"],
+      ["Word count goal", S, "S"],
+      ["Snippets", S, "S"],
+      ["Unread mail", S, "M"],
+      ["Window layouts", S, "M"],
     ],
   ],
   [
     "Gaming",
     [
-      ["FPS counter", L, "s", "Frames per second, big enough to read mid-game."],
-      ["1% lows", L, "s"],
-      ["GPU temperature", L, "s"],
-      ["Frame time graph", L, "w", "Spot the stutter before you feel it."],
-      ["Game library", L, "m", "Recent games, ready to launch."],
-      ["Friends online", S, "m"],
-      ["Session timer", L, "s"],
-      ["Latency", L, "s"],
-      ["Controller battery", L, "s"],
-      ["Download queue", L, "m"],
-      ["Screenshot", L, "s"],
-      ["Clip recorder", S, "s"],
+      ["FPS counter", L, "L", "Frames per second, big enough to read mid-game."],
+      ["GPU temperature", L, "M"],
+      ["Latency", L, "S"],
+      ["1% lows", L, "S"],
+      ["Frame time graph", L, "M", "Spot the stutter before you feel it."],
+      ["Session timer", L, "M"],
+      ["Game library", L, "L", "Recent games, ready to launch."],
+      ["Download queue", L, "M"],
+      ["Controller battery", L, "S"],
+      ["Screenshot", L, "S"],
+      ["Friends online", S, "M"],
+      ["Clip recorder", S, "M"],
     ],
   ],
   [
     "Streaming",
     [
-      ["Live timer", L, "m", "How long you've been live."],
-      ["Viewer count", L, "s", "Who's watching, updated as it changes."],
-      ["Chat", S, "w"],
-      ["Bitrate", L, "m", "Upload bitrate over time, so drops stand out."],
-      ["Dropped frames", L, "s"],
-      ["Scene switcher", S, "m"],
-      ["Mic level", L, "s"],
-      ["Stream schedule", L, "m"],
-      ["Goal tracker", S, "s"],
-      ["Recording", L, "s"],
+      ["Live timer", L, "L", "How long you've been live."],
+      ["Viewer count", L, "M", "Who's watching, updated as it changes."],
+      ["Dropped frames", L, "S"],
+      ["Mic level", L, "S"],
+      ["Bitrate", L, "M", "Upload bitrate over time, so drops stand out."],
+      ["Stream schedule", L, "M"],
+      ["Recording", L, "M"],
+      ["Chat", S, "M"],
+      ["Scene switcher", S, "M"],
+      ["Goal tracker", S, "S"],
     ],
   ],
   [
     // Follower counts (2026-12-03, owner): YouTube at launch, the rest coming soon.
     "Social",
     [
-      ["YouTube channel counter", L, "m", "Subscribers and this week's views, next to your apps."],
-      ["Instagram followers", S, "s", "Followers and the week's change, at a glance."],
-      ["X followers", S, "s"],
-      ["TikTok followers", S, "s"],
+      ["YouTube channel counter", L, "L", "Subscribers and this week's views, next to your apps."],
+      ["Instagram followers", S, "M", "Followers and the week's change, at a glance."],
+      ["X followers", S, "S"],
+      ["TikTok followers", S, "S"],
     ],
   ],
   [
     "Creative",
     [
-      ["Palette", L, "m", "Keep a project's colours one click away."],
-      ["Export progress", L, "s"],
-      ["Render queue", S, "m"],
-      ["Font preview", S, "s"],
-      ["Reference image", L, "w", "Pin a reference above your canvas."],
-      ["Ruler", L, "m"],
-      ["Pen pressure", S, "s"],
-      ["Screen recorder", S, "s"],
-      ["Contrast checker", L, "s"],
+      ["Palette", L, "L", "Keep a project's colours one click away."],
+      ["Export progress", L, "M"],
+      ["Ruler", L, "S"],
+      ["Contrast checker", L, "S"],
+      ["Reference image", L, "M", "Pin a reference above your canvas."],
+      ["Render queue", S, "M"],
+      ["Font preview", S, "M"],
+      ["Pen pressure", S, "S"],
+      ["Screen recorder", S, "S"],
     ],
   ],
   [
     "Code",
     [
-      ["Git branch", L, "s", "The branch you're on and how far ahead."],
-      ["Build status", L, "s", "Passing or failing, without opening the terminal."],
-      ["Pull requests", S, "s"],
-      ["Terminal", S, "w"],
-      ["Port monitor", L, "s"],
-      ["JSON formatter", L, "m", "Paste JSON, get it tidy."],
-      ["Colour codes", L, "s"],
-      ["Base64", L, "s"],
-      ["UUID", L, "s"],
-      ["Regex tester", S, "s"],
+      ["Git branch", L, "M", "The branch you're on and how far ahead."],
+      ["Port monitor", L, "L"],
+      ["Colour codes", L, "S"],
+      ["UUID", L, "S"],
+      ["Build status", L, "M", "Passing or failing, without opening the terminal."],
+      ["JSON formatter", L, "M", "Paste JSON, get it tidy."],
+      ["Base64", L, "M"],
+      ["Terminal", S, "M"],
+      ["Pull requests", S, "S"],
+      ["Regex tester", S, "S"],
     ],
   ],
   [
     "Health",
     [
-      ["Break reminder", L, "s", "A nudge to step away, on your schedule."],
-      ["Water", L, "m", "Count glasses with one click."],
-      ["Stand up", L, "s"],
-      ["Breathing", L, "s"],
-      ["Eye rest", L, "s"],
-      ["Steps", S, "m"],
-      ["Sleep", S, "s"],
+      ["Break reminder", L, "M", "A nudge to step away, on your schedule."],
+      ["Eye rest", L, "L"],
+      ["Stand up", L, "S"],
+      ["Water", L, "S", "Count glasses with one click."],
+      ["Breathing", L, "M"],
+      ["Steps", S, "M"],
+      ["Sleep", S, "M"],
     ],
   ],
   [
     "Home",
     [
-      ["Lights", S, "s", "Switch the desk lamp without your phone."],
-      ["Thermostat", S, "s", "Nudge the heating from the dock."],
-      ["Doorbell", S, "s"],
-      ["Room temperature", S, "s"],
-      ["Plugs", S, "s"],
-      ["Scenes at home", S, "m"],
+      ["Lights", S, "L", "Switch the desk lamp without your phone."],
+      ["Thermostat", S, "M", "Nudge the heating from the dock."],
+      ["Room temperature", S, "S"],
+      ["Doorbell", S, "S"],
+      ["Plugs", S, "M"],
+      ["Scenes at home", S, "M"],
     ],
   ],
   [
     "Money",
     [
-      ["Exchange rates", L, "s", "The rates you check, always current."],
-      ["Budget", S, "m"],
-      ["Subscriptions", S, "m"],
-      ["Bills due", S, "s"],
-      ["Savings goal", S, "s"],
+      ["Exchange rates", L, "L", "The rates you check, always current."],
+      ["Budget", S, "M"],
+      ["Bills due", S, "S"],
+      ["Savings goal", S, "S"],
+      ["Subscriptions", S, "M"],
     ],
   ],
   [
-    // Markets (2026-12-03, owner): crypto at launch; forex, stocks, market
-    // hours and MetaTrader 5 coming soon. "Crypto price" was Money's "Crypto"
-    // (coming soon, now at launch); "Stock ticker" was Money's "Stocks" (at
-    // launch, now coming soon with the other non-crypto markets).
+    // Markets (2026-12-03, owner): crypto at launch; forex, stocks, market hours
+    // and MetaTrader 5 coming soon. Crypto watchlist isn't placed in the Figma
+    // grid (its pill counts it); it sits third here, at M.
     "Trading",
     [
-      ["Crypto watchlist", L, "w", "Your coins in one list, with today's move."],
-      ["Price alert", L, "s", "Set a price for a coin and get a nudge when it crosses."],
-      ["Crypto price", L, "s"],
-      ["Forex pairs", S, "m"],
-      ["Stock ticker", S, "m"],
-      ["Market hours", S, "m"],
-      ["MT5 positions", S, "w"],
+      ["Crypto price", L, "L"],
+      ["Price alert", L, "M", "Set a price for a coin and get a nudge when it crosses."],
+      ["Crypto watchlist", L, "M", "Your coins in one list, with today's move."],
+      ["Forex pairs", S, "M"],
+      ["Market hours", S, "S"],
+      ["Stock ticker", S, "S"],
+      ["MT5 positions", S, "M"],
     ],
   ],
   [
     "Travel",
     [
-      ["Flight", S, "m"],
-      ["Commute", S, "s"],
-      ["Time zones", L, "m", "Where your next trip's clock is at."],
-      ["Packing list", S, "s"],
-      ["Trip countdown", L, "s", "Days to go, on the dock."],
-      ["Transit", S, "s"],
+      ["Time zones", L, "L", "Where your next trip's clock is at."],
+      ["Trip countdown", L, "M", "Days to go, on the dock."],
+      ["Flight", S, "M"],
+      ["Packing list", S, "S"],
+      ["Transit", S, "S"],
+      ["Commute", S, "M"],
     ],
   ],
   [
     "News",
     [
-      ["Headlines", L, "m", "Top stories from the feeds you pick."],
-      ["RSS feed", L, "m"],
-      ["Read later", L, "s"],
-      ["Quote of the day", L, "m", "One line to start the day."],
-      ["Word of the day", L, "s"],
-      ["On this day", L, "s"],
-      ["Notifications", L, "s"],
-      ["Sports scores", S, "m"],
+      ["Headlines", L, "M", "Top stories from the feeds you pick."],
+      ["RSS feed", L, "L"],
+      ["Quote of the day", L, "M", "One line to start the day."],
+      ["Read later", L, "S"],
+      ["On this day", L, "S"],
+      ["Notifications", L, "S"],
+      ["Word of the day", L, "S"],
+      ["Sports scores", S, "M"],
     ],
   ],
 ];
 
 export const WIDGET_CATALOG: CatalogWidget[] = RAW.flatMap(([category, list]) =>
-  list.map(([name, launch, shape, featured]) => ({
+  list.map(([name, launch, size, featured]) => ({
     name,
     category,
     launch,
-    shape,
+    size,
     family: IN_PLAYGROUND[name] ?? null,
     ...(featured ? { featured } : {}),
     ...(BRANDS[name] ? { brands: BRANDS[name] } : {}),
@@ -926,7 +1064,7 @@ export const WIDGET_CATALOG: CatalogWidget[] = RAW.flatMap(([category, list]) =>
     tags: [...new Set([...tagList(TAGS[name]), ...tagList(CATEGORY_TAGS[category])])],
     ...(NEEDS[name] ? { needs: NEEDS[name] } : {}),
     // The six playground widgets already sit in the dock as tiles; other large ones live on the desktop.
-    lives: shape === "w" && !IN_PLAYGROUND[name] ? ("desktop" as const) : ("both" as const),
+    lives: size === "L" && !IN_PLAYGROUND[name] ? ("desktop" as const) : ("both" as const),
     ...(TINT[name] ? { tint: TINT[name] } : {}),
     ...(SHORT[name] ? { short: SHORT[name] } : {}),
   })),
@@ -950,7 +1088,7 @@ export const searchWords = (q: string) => q.trim().toLowerCase().split(/\s+/).fi
 /**
  * The home page's widget wall (round 8): 45 widgets, recognisable ones first
  * (GitHub, Claude Code, the player, weather, timers, crypto, YouTube, the PC).
- * Shapes mix S, M and L at their real sizes.
+ * Sizes mix S, M and L.
  */
 const WALL_NAMES = [
   "Claude Code usage",
@@ -977,7 +1115,7 @@ const WALL_NAMES = [
   "Mini player",
   "Memory",
   "Battery",
-  "Today",
+  "Calendar - Today",
   "Month",
   "Analog clock",
   "Keep awake",
@@ -1007,9 +1145,58 @@ export const WALL: CatalogWidget[] = WALL_NAMES.map((n) => {
 
 export const CATALOG_CATEGORIES: WidgetCategory[] = RAW.map(([c]) => c);
 
+/** Every count in copy comes from here, never from a number typed by hand. */
 export const CATALOG_LAUNCH = WIDGET_CATALOG.filter((w) => w.launch).length;
 /** Every widget listed, at launch or coming soon. */
 export const CATALOG_TOTAL = WIDGET_CATALOG.length;
+export const CATALOG_SOON = CATALOG_TOTAL - CATALOG_LAUNCH;
+
+/** A count rounded down to the hundred, as "100+": the home teaser's headline. */
+const hundreds = (n: number) => `${Math.floor(n / 100) * 100}+`;
+/** "100+ widgets at launch, 200+ on the way" (118 at launch, 211 in all). */
+export const WIDGET_COUNT_LINE = `${hundreds(CATALOG_LAUNCH)} widgets at launch, ${hundreds(CATALOG_TOTAL)} on the way`;
+
+/** One line per category, under its name on /widgets (Figma, Widgets page). */
+export const CATEGORY_BLURB: Record<WidgetCategory, string> = {
+  Builders: "For vibe coders, developers and founders: AI coding limits, repos, deploys, local servers and the numbers behind a launch.",
+  Utilities: "The small tools you reach for all day: timers, your clipboard, notes and sums, and how your PC is holding up.",
+  Time: "Clocks for here and elsewhere, the date and week, alarms and how much daylight is left.",
+  Weather: "The hour ahead, the week ahead and the air outside, for the city you pick.",
+  Calendar: "The next event, the week ahead, the month and the call to join, from the calendars you already use.",
+  Music: "What is playing, what plays next and where the sound goes, with Spotify or any app that plays through Windows.",
+  System: "Wi-Fi, Bluetooth, the screen and what your PC is working on, with the switches you reach for most.",
+  Productivity: "Notes, files, focus and one box to open anything, so the work stays on the desk and not in menus.",
+  Gaming: "Frame rate, temperatures, ping and your library, in the dock and on the desktop while you play.",
+  Streaming: "How long you have been live, who is watching and whether the stream is healthy, without opening OBS.",
+  Social: "Your channel and follower counts, with the week's change, without opening the app.",
+  Creative: "Palettes, references, exports and quick checks that sit next to your canvas.",
+  Code: "Branches, builds, ports and small dev tools that sit next to your editor.",
+  Health: "Small nudges to take a break, drink water, stand up and rest your eyes.",
+  Home: "Lights, heating, the front door and plugs, a glance from the desk.",
+  Money: "Exchange rates today, with budgets, bills and savings on the way.",
+  Trading: "Prices, alerts and positions, so you can stop refreshing the chart.",
+  Travel: "Time zones and the days to your next trip, with flights and commutes on the way.",
+  News: "Top stories, the feeds you follow and what you saved to read, plus a word, a quote and a date in history.",
+};
+
+/** Total, at launch and coming soon for a list of widgets. */
+export function countOf(list: CatalogWidget[]) {
+  const launch = list.filter((w) => w.launch).length;
+  return { total: list.length, launch, soon: list.length - launch };
+}
+
+/** Per category, in catalogue order. */
+export const CATEGORY_COUNT = Object.fromEntries(
+  CATALOG_CATEGORIES.map((c) => [c, countOf(WIDGET_CATALOG.filter((w) => w.category === c))]),
+) as Record<WidgetCategory, ReturnType<typeof countOf>>;
+
+/** "36 widgets, 9 at launch", "6 widgets, all coming soon", "12 widgets, all at launch". */
+export function categoryPill(c: { total: number; launch: number }) {
+  const n = `${c.total} widget${c.total === 1 ? "" : "s"}`;
+  if (c.launch === 0) return `${n}, all coming soon`;
+  if (c.launch === c.total) return `${n}, all at launch`;
+  return `${n}, ${c.launch} at launch`;
+}
 
 /** Whether any of these widgets shows a brand name and logo (and so needs NOT_AFFILIATED). */
 export const anyBranded = (list: CatalogWidget[]) => list.some((w) => w.brands?.length);
@@ -1020,10 +1207,8 @@ export const anyBranded = (list: CatalogWidget[]) => list.some((w) => w.brands?.
     if (seen.has(w.name)) throw new Error(`Widget catalogue lists ${w.name} twice`);
     seen.add(w.name);
   }
-  for (const [label, map] of [["Brand", BRANDS], ["Tag", TAGS], ["Line", LINES], ["Needs", NEEDS], ["Tint", TINT]] as const)
+  for (const [label, map] of [["Brand", BRANDS], ["Tag", TAGS], ["Line", LINES], ["Needs", NEEDS], ["Tint", TINT], ["Short", SHORT]] as const)
     for (const n of Object.keys(map)) if (!seen.has(n)) throw new Error(`${label} entry for ${n}, which isn't in the catalogue`);
   for (const w of WIDGET_CATALOG) if (!w.line) throw new Error(`Widget ${w.name} has no line`);
 }
 
-// The catalogue must back up the headline.
-if (CATALOG_LAUNCH < WIDGETS_AT_LAUNCH) throw new Error(`Widget catalogue lists ${CATALOG_LAUNCH} launch widgets, fewer than WIDGETS_AT_LAUNCH`);

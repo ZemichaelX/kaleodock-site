@@ -9976,3 +9976,9 @@ html[data-glass="webgl"] .isl.isl-site {
   --isl-hi: rgb(251 250 247 / 0.22);
   --isl-shade: rgb(0 0 0 / 0.32);
 }
+/* Dock chips sit on the dock's own frosted glass: a second backdrop blur under each
+   chip costs a full filter pass per chip and changes nothing you can see. */
+.kdock .dock-chip.gc-surface {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

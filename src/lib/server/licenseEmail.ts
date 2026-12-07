@@ -1,5 +1,6 @@
 import "server-only";
 import { INSTALLER_URL } from "@/lib/launch";
+import { IS_PRODUCTION } from "@/lib/paddle";
 
 /**
  * The license email, through a Loops transactional email (LOOPS_API_KEY and the
@@ -11,7 +12,9 @@ export async function sendLicenseEmail(to: string, licenseKey: string, transacti
   const apiKey = process.env.LOOPS_API_KEY;
   const transactionalId = process.env.LOOPS_LICENSE_EMAIL_ID;
   if (!apiKey || !transactionalId) throw new Error("LOOPS_API_KEY or LOOPS_LICENSE_EMAIL_ID is not set");
-  const res = await fetch("https://app.loops.so/api/v1/transactional", {
+  // Local tests point this at a mock (never in production).
+  const base = (!IS_PRODUCTION && process.env.KD_TEST_LOOPS_API) || "https://app.loops.so";
+  const res = await fetch(`${base}/api/v1/transactional`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${apiKey}`,

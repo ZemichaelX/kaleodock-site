@@ -1,6 +1,6 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { paddle } from "@/lib/paddle";
+import { IS_PRODUCTION, paddle } from "@/lib/paddle";
 
 /**
  * Paddle Billing webhook signatures: the Paddle-Signature header is
@@ -32,7 +32,9 @@ export function verifyPaddleSignature(raw: string, header: string | null, secret
 export async function customerEmail(customerId: string): Promise<string | null> {
   const key = process.env.PADDLE_API_KEY;
   if (!key) throw new Error("PADDLE_API_KEY is not set");
-  const res = await fetch(`${paddle.api}/customers/${encodeURIComponent(customerId)}`, {
+  // Local tests point this at a mock (never in production).
+  const base = (!IS_PRODUCTION && process.env.KD_TEST_PADDLE_API) || paddle.api;
+  const res = await fetch(`${base}/customers/${encodeURIComponent(customerId)}`, {
     headers: { Authorization: `Bearer ${key}` },
     cache: "no-store",
   });

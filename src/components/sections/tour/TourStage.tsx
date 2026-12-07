@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useRef, type CSSProperties, type Dispatch } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type Dispatch, type RefObject } from "react";
 import { Panel } from "@/components/sections/control/Panel";
 import { dimness, warmth } from "@/components/sections/control/model";
 import { DeskLayer, SCENE_APPS, Wallpaper, type Box, type WallSources } from "@/components/sections/showcase/deskKit";
@@ -39,7 +39,9 @@ import { TourTray, widgetName } from "./TourTray";
  * frame's size: the Island at the top, the desk widget top left, the Scene keys
  * on the dock's left edge, the dock 18px off the bottom, Control Center and the
  * edit tray rising from it. A phone frame (under 640) gets the phone layout:
- * the S calendar, digit keys and a dock that runs past both edges.
+ * the S calendar, digit keys and a dock inside the desk (round 15, Figma
+ * 146:6077): Start, two apps, the tray, the wallpaper and Edit, 7px from
+ * each edge.
  */
 
 const RISE = { type: "spring" as const, stiffness: 340, damping: 30, mass: 0.9 };
@@ -48,6 +50,27 @@ const DOCK_H = 60;
 const PHONE_DOCK_H = 56;
 const ABOVE = 12;
 const DOCK_SCALE = { S: 0.9, M: 1, L: 1.08 } as const;
+/** The least room between the dock and the desk's sides: Figma's phone dock sits 7px in. */
+const DOCK_MARGIN = { phone: 7, desk: 24 } as const;
+
+/**
+ * The dock's own width (its layout box, which the scale below leaves alone),
+ * so a dock that grows past the desk (size L, apps and widgets added in Edit)
+ * shrinks to fit inside it, as a full dock does in the app.
+ */
+function useNaturalWidth(ref: RefObject<HTMLElement | null>) {
+  const [w, setW] = useState(0);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const read = () => setW(el.offsetWidth);
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref]);
+  return w;
+}
 
 /** Chips that open a widget above them; the rest are just shown. */
 const POPS: Partial<Record<TourWidget, () => React.ReactNode>> = { weather: () => <WeatherWidget />, clock: () => <ClockWidget /> };
@@ -144,14 +167,21 @@ export function TourStage({ box, s, dispatch, reduced, walls, wall }: { box: Box
   const tone = toneOf(look);
   const onDark = tone === "dark";
   const own: AppId[] = s.scene === "desktop" || s.scene === "code" || s.scene === "night" ? TOUR_APPS : SCENE_APPS[s.scene].slice(0, 5);
-  const base = phone ? (own === TOUR_APPS ? PHONE_APPS : own.slice(0, 3)) : own;
+  const base = phone ? (own === TOUR_APPS ? PHONE_APPS : own.slice(0, PHONE_APPS.length)) : own;
   const apps = dockApps(s, base.length, base);
   const slot = phone ? PHONE_SLOT : SLOT;
   const dockH = phone ? PHONE_DOCK_H : DOCK_H;
   const above = DOCK_BOTTOM + dockH + ABOVE;
-  // On a phone the dock keeps the song only, as a square tile.
-  const widgets = phone ? s.widgets.filter((w) => w === "music") : s.widgets;
+  // On a phone the dock has no widgets (Figma 146:6077: they live in Control Center there).
+  const widgets = phone ? [] : s.widgets;
   const thumb = (id: SceneId) => thumbOf(id === "desktop" ? wall : id);
+  const dockRef = useRef<HTMLDivElement>(null);
+  const natural = useNaturalWidth(dockRef);
+  const room = box.w - 2 * (phone ? DOCK_MARGIN.phone : DOCK_MARGIN.desk);
+  const dockScale = natural > 0 ? Math.min(DOCK_SCALE[s.dockSize], room / natural) : DOCK_SCALE[s.dockSize];
+  // The dock scales about its centre: how far its scaled edges sit inside its layout box, for
+  // the keys on its left edge and Control Center on its right (none on a phone, where both are centred).
+  const inset = phone || !natural ? 0 : (natural * (1 - dockScale)) / 2;
 
   return (
     <DeskLayer box={box} style={{ ...toneVars(look, tone) }}>
@@ -171,15 +201,15 @@ export function TourStage({ box, s, dispatch, reduced, walls, wall }: { box: Box
 
         <TourTray s={s} dispatch={dispatch} apps={apps} width={phone ? box.w - 16 : Math.min(1074, box.w - 32)} phone={phone} reduced={reduced} bottom={above} thumb={thumb} />
 
-        {/* The keys sit on the dock's left edge; on a phone they are centred and the dock runs past both edges (Figma 145:5724). */}
-        <div className={`absolute inset-x-0 z-30 flex ${phone ? "flex-col items-center gap-2" : "justify-center"}`} style={{ bottom: DOCK_BOTTOM }}>
+        {/* The keys sit on the dock's left edge; on a phone both are centred, 12px apart, the dock inside the desk (Figma 146:6077). */}
+        <div className={`absolute inset-x-0 z-30 flex ${phone ? "flex-col items-center gap-3" : "justify-center"}`} style={{ bottom: DOCK_BOTTOM }}>
           <div className={phone ? "contents" : "relative flex flex-col items-start gap-3.5"}>
             <AnimatePresence initial={false}>
               {s.keys && (
                 <motion.div
                   key="keys"
-                  initial={reduced ? false : { opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
+                  initial={reduced ? false : { opacity: 0, y: 8, x: inset }}
+                  animate={{ opacity: 1, y: 0, x: inset }}
                   exit={{ opacity: 0, y: 6, transition: { duration: reduced ? 0 : 0.18 } }}
                   transition={{ duration: reduced ? 0 : 0.3 }}
                 >
@@ -188,14 +218,15 @@ export function TourStage({ box, s, dispatch, reduced, walls, wall }: { box: Box
               )}
             </AnimatePresence>
 
-            <div className={phone ? "relative -ml-4 w-max self-start" : "relative"}>
+            <div className={phone ? "relative w-max" : "relative"}>
               <motion.div
+                ref={dockRef}
                 role="toolbar"
                 aria-label="Dock"
                 data-demo="dock"
                 className={`tt-dock kg flex items-center gap-1.5 ${phone ? "rounded-[22px] py-2 pl-2.5 pr-2" : "rounded-[24px] px-2.5 py-2"}`}
                 style={{ height: dockH, originY: 1 }}
-                animate={{ scale: DOCK_SCALE[s.dockSize] }}
+                animate={{ scale: dockScale }}
                 transition={reduced ? SNAP : RISE}
               >
                 <DockGlyph kind="start" size={slot} />
@@ -221,12 +252,12 @@ export function TourStage({ box, s, dispatch, reduced, walls, wall }: { box: Box
                 <DockSep />
                 <StatusButton s={s} dispatch={dispatch} phone={phone} />
                 <DockSep />
-                {!phone && <WallThumb src={thumbOf(look)} bg={wallpaperCss(SCENE_BY_ID[look])} />}
+                <WallThumb src={thumbOf(look)} bg={wallpaperCss(SCENE_BY_ID[look])} />
                 <EditButton on={s.editing} onClick={() => dispatch({ type: "edit" })} phone={phone} />
               </motion.div>
 
               {/* Control Center rises from the status glyphs, on the dock's right edge. */}
-              {!phone && <ControlCenter s={s} dispatch={dispatch} reduced={reduced} className="absolute right-0" style={{ bottom: dockH + ABOVE, width: 340 }} />}
+              {!phone && <ControlCenter s={s} dispatch={dispatch} reduced={reduced} className="absolute" style={{ right: inset, bottom: dockH + ABOVE, width: 340 }} />}
             </div>
           </div>
         </div>

@@ -9640,3 +9640,29 @@ html {
 .experience[data-reduced] .wall-in {
   animation-duration: 0.2s;
 }
+/* Dock hover, reduced motion (Figma 392:21289): no magnify; a well fades in behind
+   the icon, opacity only, 120ms. */
+.kdock.is-wide .dock-item {
+  isolation: isolate;
+}
+.kdock.is-wide .dock-item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 12px;
+  background: var(--gc-well);
+  opacity: 0;
+  transition: opacity 0.12s linear;
+  pointer-events: none;
+}
+.experience[data-reduced] .kdock.is-wide .dock-item:hover::before,
+.experience[data-reduced] .kdock.is-wide .dock-item:focus-within::before {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kdock.is-wide .dock-item:hover::before,
+  .kdock.is-wide .dock-item:focus-within::before {
+    opacity: 1;
+  }
+}

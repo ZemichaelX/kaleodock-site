@@ -1261,6 +1261,17 @@ export const Dock = memo(function Dock() {
     list.push(entry(item, restIdx[j], false));
   });
   if (!placed && srcItem) (srcItem.k === "app" ? appNodes : inArea >= realWidgets.length && inArea > 0 ? areaWidgetNodes : widgetNodes).push(insertion);
+  // Phones (Figma 127:1080): the Desktop Scene's dock leads with Chrome, Spotify and Discord.
+  // Display order only, and never in Edit mode, where positions are the layout's.
+  if (phone && !editing && scene.id === "desktop") {
+    const first = ["app:chrome", "app:spotify", "app:discord"];
+    const rank = (n: ReactNode) => {
+      const k = (n as { key?: string } | null)?.key ?? "";
+      const i = first.indexOf(k);
+      return i < 0 ? first.length : i;
+    };
+    appNodes.sort((x, y) => rank(x) - rank(y));
+  }
   const appIds = rest
     .filter((i) => i.k === "app")
     .map((i) => i.id)

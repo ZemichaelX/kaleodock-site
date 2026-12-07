@@ -114,7 +114,7 @@ for d in pc-one-0001 pc-two-0002 pc-three-0003 pc-four-0004; do curl -s -X POST 
 
 Expected: three `{"ok":true,"token":...}`, then `{"ok":false,"error":"device_limit",...}`.
 
-7. Paddle sandbox > **Transactions** > the purchase > **Refund** > full amount. When it shows approved, Notifications logs show `adjustment.updated` 200.
+7. Paddle sandbox > **Transactions** > the purchase > **Refund** > full amount. When it shows approved, Notifications logs show `adjustment.updated` 200. (A refund counts as full when every refunded item is "full" or the refunded total equals what was paid; Paddle's top-level `type` can say "partial" for a full refund made in the dashboard, so it isn't used on its own. A partial refund leaves the key working.)
 8. Validate again (same command with `/api/license/validate` and `pc-one-0001`): `{"ok":false,"error":"revoked"}`.
 9. Optional, in Neon (Vercel > Storage > kaleodock > Open in Neon > SQL Editor): `select paddle_transaction_id, email, price_id, created_at, emailed_at, revoked_at from licenses;` One row, `revoked_at` set. No key in it, only `key_hash`.
 

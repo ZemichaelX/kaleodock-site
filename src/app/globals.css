@@ -4,6 +4,8 @@
   --font-sans: var(--font-funnel-sans), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-funnel-display), var(--font-funnel-sans), ui-sans-serif, sans-serif;
   --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  /* JetBrains Mono: code content inside widgets only (round 14). */
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, "Cascadia Mono", Consolas, monospace;
 }
 
 /*
@@ -4265,8 +4267,14 @@ html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdoc
    Side padding clamp(20px, 4.3vw, 96px), content at most 1600px. Mirrored in
    src/lib/siteContainer.ts for script-placed things. */
 :root {
-  --site-pad: clamp(20px, 4.3vw, 96px);
+  /* Round 14 (Figma, Marketing site): 80px at 1440 (5.56vw), 16px on phones. */
+  --site-pad: 16px;
   --site-max: 1600px;
+}
+@media (min-width: 768px) {
+  :root {
+    --site-pad: clamp(20px, 5.56vw, 96px);
+  }
 }
 @layer components {
   .site-wrap {
@@ -5768,4 +5776,70 @@ html[data-capture] .kd-sbar {
 html[data-capture],
 html[data-capture] body {
   overflow: hidden;
+}
+
+/* ---------- Round 14: design tokens and type styles from the Figma file ----------
+   Variables from the "Kaleo - Tone" (Light) and "Kaleo - Scene" (Desktop) modes,
+   with their Figma web names. Type styles mirror the Figma text styles; widget
+   numbers (Display) trim to the cap height. docs/claude/site-rebuild-handoff.md. */
+:root {
+  --kd-page-base: #101114;
+  --kd-page-raised: #f8f6f1;
+  --kd-page-line: #16181b1a;
+  --kd-ink-primary: #16181b;
+  --kd-ink-secondary: #2a2e33;
+  --kd-ink-tertiary: #b5b1a9;
+  --kd-accent-mark: #2d62c9;
+  --kd-accent-on-mark: #f4f1ea;
+  --kd-accent-text: #1d4ba8;
+  --kd-glass-clear: #fbfaf742;
+  --kd-glass-frost: #fbfaf761;
+  --kd-glass-solid: #17191d;
+  --kd-rim-edge: #fbfaf78c;
+  --kd-rim-highlight: #fbfaf7bf;
+  --kd-rim-shade: #16181b1a;
+  --kd-shadow-drop: #16181b29;
+  --kd-fill-well: #fbfaf76b;
+  --kd-fill-well-strong: #f4f1ea24;
+  --kd-fill-track: #16181b1f;
+  --kd-chip-base: #fbfaf7b8;
+  --kd-line-divider: #16181b1a;
+  --kd-state-up: #0f6340;
+  --kd-state-warn: #6a4208;
+  --kd-state-down: #9a2b18;
+  /* Clear / Surface: the glass every site surface and widget wears. */
+  --kd-surface-shadow: inset 0 1.5px 0.5px var(--kd-rim-highlight), inset 0 -1.5px 2px var(--kd-rim-shade), 0 12px 28px var(--kd-shadow-drop);
+}
+@layer components {
+  .t-hero { font-family: var(--font-display); font-weight: 500; font-size: 46px; line-height: 46px; letter-spacing: -0.03em; }
+  .t-h2 { font-family: var(--font-display); font-weight: 500; font-size: 36px; line-height: 38px; letter-spacing: -0.025em; }
+  @media (min-width: 768px) {
+    .t-hero { font-size: clamp(56px, 5.84vw, 96px); line-height: 0.952; letter-spacing: -0.035em; }
+    .t-h2 { font-size: 56px; line-height: 58px; letter-spacing: -0.03em; }
+  }
+  .t-h3 { font-family: var(--font-display); font-weight: 500; font-size: 28px; line-height: 32px; letter-spacing: -0.015em; }
+  .t-price { font-family: var(--font-display); font-weight: 500; font-size: 96px; line-height: 92px; letter-spacing: -0.04em; }
+  .t-lead { font-size: 19px; line-height: 28px; letter-spacing: -0.005em; }
+  .t-body { font-size: 16px; line-height: 24px; }
+  .t-body-long { font-size: 17px; line-height: 28px; }
+  .t-small { font-size: 14px; line-height: 20px; }
+  .t-nav { font-size: 14px; line-height: 20px; font-weight: 500; }
+  .t-button { font-size: 15px; line-height: 20px; font-weight: 600; letter-spacing: -0.005em; }
+  .t-title { font-size: 14px; line-height: 18px; font-weight: 600; }
+  .t-text { font-size: 13px; line-height: 18px; }
+  .t-label { font-size: 12px; line-height: 16px; font-weight: 500; }
+  .t-caption { font-size: 11px; line-height: 14px; font-weight: 500; }
+  .t-d-hero, .t-d-xl, .t-d-l, .t-d-m, .t-d-s { font-family: var(--font-display); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .t-d-hero { font-size: 64px; line-height: 60px; letter-spacing: -0.02em; }
+  .t-d-xl { font-size: 48px; line-height: 48px; letter-spacing: -0.02em; }
+  .t-d-l { font-size: 36px; line-height: 38px; letter-spacing: -0.015em; }
+  .t-d-m { font-size: 26px; line-height: 30px; letter-spacing: -0.01em; }
+  .t-d-s { font-size: 18px; line-height: 22px; }
+  /* Widget numbers trim to the cap height (Figma: cap trim). The site's Display styles don't. */
+  .t-trim { text-box: trim-both cap alphabetic; }
+  .t-code-xl, .t-code-l, .t-code-m, .t-code-s { font-family: var(--font-mono); }
+  .t-code-xl { font-size: 18px; line-height: 24px; }
+  .t-code-l { font-size: 13px; line-height: 20px; }
+  .t-code-m { font-size: 12px; line-height: 18px; }
+  .t-code-s { font-size: 11px; line-height: 16px; }
 }

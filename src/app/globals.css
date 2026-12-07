@@ -9548,3 +9548,51 @@ html[data-glass="webgl"] :is(#gc-, .glass) {
 .kdock.is-wide .dock-edit {
   box-shadow: none;
 }
+/* Search (round 15): the app icons fade out under the field; the results are the
+   recipe in its Light tone with raised frost, attached to the field. */
+.dock-apps-group > :not(.dock-search):not(:first-child) {
+  transition: opacity 0.12s ease;
+}
+.dock-apps-group.is-searching > :not(.dock-search):not(:first-child) {
+  opacity: 0;
+  pointer-events: none;
+}
+.dock-search-panel {
+  --ink: #16181b;
+  --ink-rgb: 22 24 27;
+  --ink-2: #2a2e33;
+  border-radius: 20px 20px 14px 14px;
+}
+.dock-search-panel .dock-search-row.is-on {
+  background: rgb(251 250 247 / 0.42);
+}
+.dock-search-join {
+  background: rgb(22 24 27 / 0.1);
+}
+.dock-search-esc {
+  background: var(--gc-well);
+}
+.dock-search-input::placeholder {
+  color: var(--ink-2);
+}
+.dock-search-input {
+  caret-color: var(--accent);
+}
+.experience[data-style="solid"] .dock-search-panel {
+  --ink: #f4f1ea;
+  --ink-rgb: 244 241 234;
+  --ink-2: #e2ded6;
+}
+.experience[data-style="solid"] .dock-search-panel .dock-search-row.is-on {
+  background: rgb(244 241 234 / 0.1);
+}
+.dock-search-input:focus-visible {
+  outline: none;
+}
+/* Round 15 (Figma 392:21241): the nav and the dock line up, 32px in from each screen
+   edge at every desktop width (16px on phones). */
+@media (min-width: 768px) {
+  .topnav-wrap {
+    padding-inline: 32px;
+  }
+}

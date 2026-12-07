@@ -13,6 +13,7 @@ import {
 import { AnimatePresence, motion, motionValue, useAnimationControls, useMotionValue, useSpring, useTransform, type MotionValue } from "framer-motion";
 import {
   memo,
+  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -42,6 +43,7 @@ import { applyDrop, itemName } from "./drop";
 import { EditTray } from "./EditTray";
 import { QS_CLOCK, QS_LEN, QuickSettings, QuickSettingsOverlay } from "./QuickSettings";
 import { WallpaperButton } from "./WallpaperButton";
+import { DockSearch } from "./DockSearch";
 
 /**
  * The hero dock (round 9). It lives inside the hero desktop: it scales with
@@ -1032,6 +1034,10 @@ export const Dock = memo(function Dock() {
     return () => ro.disconnect();
   }, []);
   const [dm] = useState(() => new DockMotion());
+  // Round 15: search opens inline in the dock (DockSearch.tsx).
+  const searchBtn = useRef<HTMLButtonElement>(null);
+  const [searching, setSearching] = useState(false);
+  const closeSearch = useCallback(() => setSearching(false), []);
   const still = reduced || editing;
   // Hold layout animations until the saved setup and the real viewport are in.
   const [settled, setSettled] = useState(false);
@@ -1182,6 +1188,8 @@ export const Dock = memo(function Dock() {
     if (tight.scrolls) fitted = tight;
   }
   const { tiles, inArea, scrolls, len, shown, slim } = fitted;
+  // The apps group's width (bottom dock): Start, Search and the app strip.
+  const appsGroupW = 2 * m.icon + 2 * GAP + len;
 
   const width = (i: DockItem) => span(i, tiles) - GAP;
 
@@ -1355,7 +1363,7 @@ export const Dock = memo(function Dock() {
     </FixedIcon>
   );
   const searchIcon = (
-    <FixedIcon label="Search" m={m} dm={dm} edge={edge} still={still}>
+    <FixedIcon label="Search" m={m} dm={dm} edge={edge} still={still} btnRef={searchBtn} expanded={!vertical ? searching : undefined} onClick={vertical || editing ? undefined : () => setSearching((v) => !v)}>
       <Search24Regular style={{ width: Math.round((m.max * 20) / 44), height: Math.round((m.max * 20) / 44), color: "var(--ink)" }} />
     </FixedIcon>
   );
@@ -1383,10 +1391,21 @@ export const Dock = memo(function Dock() {
               aria-orientation="horizontal"
             >
               <DockGlass glassRef={glassRef} active={glass.active} refraction={glass.style} grow={growS} width={barW} sliced={hover && !still} />
-              <div data-g="apps" className="flex shrink-0 items-center" style={{ gap: GAP }}>
+              <div data-g="apps" className={`dock-apps-group relative flex shrink-0 items-center ${searching ? "is-searching" : ""}`} style={{ gap: GAP }}>
                 {startIcon}
                 {!phone && searchIcon}
                 {appArea}
+                {!phone && (
+                  <DockSearch
+                    open={searching && !editing}
+                    onClose={closeSearch}
+                    returnTo={searchBtn}
+                    left={m.icon + GAP}
+                    width={Math.min(294, appsGroupW - m.icon - GAP)}
+                    dockApps={rest.filter((i): i is Extract<DockItem, { k: "app" }> => i.k === "app").map((i) => i.id)}
+                    reduced={reduced}
+                  />
+                )}
               </div>
               {widgetNodes.length > 0 && (
                 <motion.span className="flex shrink-0" style={{ x: midS }}>
@@ -1563,14 +1582,34 @@ function DropGap({ size, m, vertical }: { size: number; m: Metrics; vertical: bo
   );
 }
 
-function FixedIcon({ label, m, dm, edge, still, children }: { label: string; m: Metrics; dm: DockMotion; edge: Edge; still: boolean; children: ReactNode }) {
+function FixedIcon({
+  label,
+  m,
+  dm,
+  edge,
+  still,
+  children,
+  onClick,
+  btnRef,
+  expanded,
+}: {
+  label: string;
+  m: Metrics;
+  dm: DockMotion;
+  edge: Edge;
+  still: boolean;
+  children: ReactNode;
+  onClick?: () => void;
+  btnRef?: RefObject<HTMLButtonElement | null>;
+  expanded?: boolean;
+}) {
   const vertical = edge !== "bottom";
   return (
     <div className="dock-item relative shrink-0">
       <Magnify dm={dm} app={false} vertical={vertical} m={m}>
         {(scale) => (
           <>
-            <button type="button" aria-label={label} className="absolute inset-0">
+            <button ref={btnRef} type="button" aria-label={label} aria-expanded={expanded} className="absolute inset-0" onClick={onClick}>
               <motion.span className="absolute grid place-items-center" style={{ width: m.max, height: m.max, scale, ...anchorFor(edge) }}>
                 {children}
               </motion.span>

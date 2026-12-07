@@ -2,7 +2,7 @@
 
 import { Dismiss12Regular } from "@fluentui/react-icons";
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useCapture } from "@/lib/capture";
 import { engine } from "@/lib/glass/engine";
 import { SCENE_BY_ID, type SceneId } from "@/lib/scenes";
@@ -70,6 +70,12 @@ export function SceneHint({ place, narrow }: { place: { bottom: number; right?: 
   const [dockRight, setDockRight] = useState<number | null>(null);
   const switches = useRef(0);
   const ref = useRef<HTMLDivElement>(null);
+  // The toast's element while it is on screen, its exit included (AnimatePresence keeps it until it has faded).
+  const [toast, setToast] = useState<HTMLDivElement | null>(null);
+  const setRef = useCallback((n: HTMLDivElement | null) => {
+    ref.current = n;
+    setToast(n);
+  }, []);
 
   // Count the visitor's own switches from load, so a quick visitor skips ahead.
   useEffect(() => {
@@ -146,75 +152,94 @@ export function SceneHint({ place, narrow }: { place: { bottom: number; right?: 
     };
   }, [visible, narrow, place?.right, step]);
 
-  // Clear glass on the desktop layer while it shows (CSS glass without WebGL).
+  // Clear glass on the desktop layer while it shows, fading with it (CSS glass without WebGL).
   useEffect(() => {
-    const el = ref.current;
-    if (!visible || !el) return;
-    return engine.register(el, "desktop", { tint: 0.24, shadow: 0.2 });
-  }, [visible]);
+    if (!toast) return;
+    return engine.register(toast, "desktop", { shadow: 0, fade: toast });
+  }, [toast]);
 
-  if (!visible) return null;
-
-  const game = SCENE_BY_ID.game;
-  const next = SCENE_BY_ID[second];
-  const accent = step === 1 ? game.accent : step === 2 ? next.accent : SCENE_BY_ID.desktop.accent;
-  const body = tap ? (
-    step === 3 ? (
-      <span>That&rsquo;s Scenes.</span>
+  let node: ReactNode = null;
+  if (visible && place) {
+    const game = SCENE_BY_ID.game;
+    const next = SCENE_BY_ID[second];
+    const accent = step === 1 ? game.accent : step === 2 ? next.accent : SCENE_BY_ID.desktop.accent;
+    const body = tap ? (
+      step === 3 ? (
+        <span>That&rsquo;s Scenes.</span>
+      ) : (
+        <span>Tap a number to switch Scenes</span>
+      )
+    ) : step === 1 ? (
+      <>
+        <span>Press</span> <Cap>Alt</Cap> <Plus /> <Cap scene="game">{game.key}</Cap> <span>to switch to {game.name}</span>
+      </>
+    ) : step === 2 ? (
+      <>
+        <span>Nice. Try</span> <Cap>Alt</Cap> <Plus /> <Cap scene={second}>{next.key}</Cap> <span>for {next.name}</span>
+      </>
     ) : (
-      <span>Tap a number to switch Scenes</span>
-    )
-  ) : step === 1 ? (
-    <>
-      <span>Press</span> <Cap>Alt</Cap> <Plus /> <Cap scene="game">{game.key}</Cap> <span>to switch to {game.name}</span>
-    </>
-  ) : step === 2 ? (
-    <>
-      <span>Nice. Try</span> <Cap>Alt</Cap> <Plus /> <Cap scene={second}>{next.key}</Cap> <span>for {next.name}</span>
-    </>
-  ) : (
-    <>
-      <span>That&rsquo;s Scenes.</span> <Cap>Alt</Cap> <Plus /> <Cap scene="desktop">0</Cap> <span>brings your desktop back</span>
-    </>
-  );
+      <>
+        <span>That&rsquo;s Scenes.</span> <Cap>Alt</Cap> <Plus /> <Cap scene="desktop">0</Cap> <span>brings your desktop back</span>
+      </>
+    );
 
-  const style: CSSProperties = narrow
-    ? { bottom: place!.bottom, right: 16, maxWidth: "calc(100% - 32px)" }
-    : { bottom: place!.bottom, right: place!.right ?? dockRight ?? 12, visibility: dockRight === null && place!.right === undefined ? "hidden" : undefined };
-  if (blocked) style.visibility = "hidden";
+    const style: CSSProperties = narrow
+      ? { bottom: place.bottom, right: 16, maxWidth: "calc(100% - 32px)" }
+      : { bottom: place.bottom, right: place.right ?? dockRight ?? 12, visibility: dockRight === null && place.right === undefined ? "hidden" : undefined };
+    if (blocked) style.visibility = "hidden";
 
-  return (
-    <motion.div
-      ref={ref}
-      role="status"
-      aria-live="polite"
-      className="scene-hint glass absolute z-[15] flex h-11 items-center gap-2 rounded-[16px] pl-3.5 pr-1.5"
-      style={{ ...style, "--sh-accent": accent } as CSSProperties}
-      initial={reduced ? { opacity: 0 } : { opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }}
-    >
-      <span className="sh-dot h-2 w-2 shrink-0 rounded-full" aria-hidden />
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.span
-          key={`${step}-${second}`}
-          className="t-text sh-ink flex items-center gap-1.5 whitespace-nowrap font-medium"
-          initial={reduced ? false : { opacity: 0, y: 4 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={reduced ? undefined : { opacity: 0, y: -4 }}
-          transition={{ duration: reduced ? 0 : 0.18 }}
-        >
-          {body}
-        </motion.span>
-      </AnimatePresence>
-      <button
-        type="button"
-        onClick={() => setClosed(true)}
-        aria-label="Close the Scenes hint"
-        className="sh-close grid h-7 w-7 shrink-0 place-items-center rounded-full"
+    node = (
+      <motion.div
+        key="scene-hint"
+        ref={setRef}
+        role="status"
+        aria-live="polite"
+        className="scene-hint glass absolute z-[15] flex h-11 items-center gap-2 rounded-[16px] pl-3.5 pr-1.5"
+        style={{ ...style, "--sh-accent": accent } as CSSProperties}
+        initial={reduced ? { opacity: 0 } : { opacity: 0, y: 14 }}
+        animate={reduced ? IN_REDUCED : IN}
+        exit={reduced ? OUT_REDUCED : OUT}
       >
-        <Dismiss12Regular aria-hidden />
-      </button>
-    </motion.div>
-  );
+        <span className="sh-dot h-2 w-2 shrink-0 rounded-full" aria-hidden />
+        {/* A text change crossfades: the old line fades out in place while the new one fades in and rises 4px. */}
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.span
+            key={`${step}-${second}`}
+            className="t-text sh-ink flex items-center gap-1.5 whitespace-nowrap font-medium"
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 4 }}
+            animate={reduced ? TEXT_IN_REDUCED : TEXT_IN}
+            exit={reduced ? TEXT_OUT_REDUCED : TEXT_OUT}
+          >
+            {body}
+          </motion.span>
+        </AnimatePresence>
+        <button
+          type="button"
+          onClick={() => setClosed(true)}
+          aria-label="Close the Scenes hint"
+          className="sh-close grid h-7 w-7 shrink-0 place-items-center rounded-full"
+        >
+          <Dismiss12Regular aria-hidden />
+        </button>
+      </motion.div>
+    );
+  }
+
+  return <AnimatePresence>{node}</AnimatePresence>;
 }
+
+/*
+ * Round 15 motion (Figma 392:21289). Toast in: a 420/34 spring (about 280ms),
+ * opacity 0 to 1 and 14px up. A text change inside: a crossfade, the new line
+ * rising 4px, 180ms. Toast out: 180ms cubic-bezier(0.4, 0, 1, 1), opacity to 0
+ * and 8px down. Reduced motion: opacity only, 150ms in and 120ms out (and a
+ * plain 150ms crossfade for a text change).
+ */
+const IN = { opacity: 1, y: 0, transition: { type: "spring" as const, stiffness: 420, damping: 34 } };
+const OUT = { opacity: 0, y: 8, transition: { duration: 0.18, ease: [0.4, 0, 1, 1] as const } };
+const IN_REDUCED = { opacity: 1, transition: { duration: 0.15, ease: "linear" as const } };
+const OUT_REDUCED = { opacity: 0, transition: { duration: 0.12, ease: "linear" as const } };
+const TEXT_IN = { opacity: 1, y: 0, transition: { duration: 0.18, ease: [0.2, 0.8, 0.2, 1] as const } };
+const TEXT_OUT = { opacity: 0, transition: { duration: 0.18, ease: "linear" as const } };
+const TEXT_IN_REDUCED = { opacity: 1, transition: { duration: 0.15, ease: "linear" as const } };
+const TEXT_OUT_REDUCED = { opacity: 0, transition: { duration: 0.15, ease: "linear" as const } };

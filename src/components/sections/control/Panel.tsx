@@ -5,7 +5,6 @@ import {
   Airplane20Regular,
   Battery820Regular,
   BatterySaver20Regular,
-  Bluetooth20Filled,
   BluetoothDisabled20Regular,
   BrightnessHigh16Regular,
   BrightnessLow16Regular,
@@ -13,12 +12,6 @@ import {
   Headphones20Regular,
   Mic16Regular,
   MicOff16Regular,
-  Speaker016Regular,
-  Speaker020Regular,
-  Speaker116Regular,
-  Speaker120Regular,
-  Speaker216Regular,
-  Speaker220Regular,
   SpeakerMute16Regular,
   SpeakerMute20Regular,
   WeatherMoon20Filled,
@@ -28,7 +21,8 @@ import {
   WifiOff20Regular,
 } from "@fluentui/react-icons";
 import { useState, type ComponentType, type CSSProperties, type Dispatch, type ReactNode, type Ref } from "react";
-import { BatterySaverGlyph, IconSwap, SwitchMark, PillGroup, Pulse, RollingNumber, StateGlyph, ValueBubble, WifiGlyph, useValueBubble, type Preset } from "@/components/motion";
+import { BatterySaverGlyph, IconSwap, SwitchMark, PillGroup, Pulse, RollingNumber, StateGlyph, ValueBubble, useValueBubble, type Preset } from "@/components/motion";
+import { TrayBluetooth, TrayVolume, TrayWifi } from "@/components/trayIcons";
 import { GLYPH, IconButton, T, useAAAccent } from "@/components/widgets/ui";
 import { BATTERY, MIN_BRIGHTNESS, batteryLeft, type CCAction, type CCState, type Output, type ToggleKey } from "./model";
 
@@ -36,6 +30,32 @@ type Glyph = ComponentType<{ style?: CSSProperties; className?: string }>;
 
 /** Tile glyphs are 20px; every control glyph (icon buttons, the output switch) is 16px. */
 const TILE_GLYPH = { width: 20, height: 20 };
+
+/**
+ * Round 15: Wi-Fi, Bluetooth and sound use the dock's tray icons (trayIcons.tsx,
+ * Figma Tray icon/*). The Wi-Fi arcs still fill one by one from the dot out:
+ * the tray icon takes WifiGlyph's classes (globals.css, .mo-wifi), and its
+ * paths, drawn outer arc first, get their order from .tray-wifi.
+ */
+function TrayWifiGlyph({ on, delay }: { on: boolean; delay: number }) {
+  return (
+    <TrayWifi
+      size={20}
+      className="mo-wifi tray-wifi block shrink-0 overflow-visible"
+      data-on={on ? "" : undefined}
+      style={{ "--mo-d": `${Math.round(delay * 1000)}ms` } as CSSProperties}
+    />
+  );
+}
+
+/**
+ * The tray's volume icon at a low volume: one wave (.tray-vol in globals.css).
+ * From a third of the way up it has both, as Figma draws it at the sample 64%.
+ * Mute and headphones keep their Fluent glyphs.
+ */
+function TrayVolumeLow({ style, className = "" }: { style?: CSSProperties; className?: string }) {
+  return <TrayVolume style={style} className={`tray-vol ${className}`} data-waves={1} />;
+}
 
 /** Bluetooth's glyph comes in small and settles, under its pulse ring. */
 const BT_IN: Preset = { from: { opacity: 0, scale: 0.7 }, to: { opacity: 0, scale: 0.85 } };
@@ -46,11 +66,11 @@ const BT_IN: Preset = { from: { opacity: 0, scale: 0.7 }, to: { opacity: 0, scal
  * left and out to the right, the moon rotates in, the sun turns, the leaf grows.
  */
 const ON_GLYPH: Record<ToggleKey, (on: boolean, delay: number) => ReactNode> = {
-  wifi: (on, d) => <WifiGlyph on={on} delay={d} />,
+  wifi: (on, d) => <TrayWifiGlyph on={on} delay={d} />,
   bt: (on, d) => (
     <>
       <StateGlyph on={on} preset={BT_IN} delay={d}>
-        <Bluetooth20Filled style={TILE_GLYPH} />
+        <TrayBluetooth style={TILE_GLYPH} />
       </StateGlyph>
       <Pulse on={on} size={30} delay={d} />
     </>
@@ -90,8 +110,8 @@ type Level = "mute" | "phones" | "v0" | "v1" | "v2";
 const level = (s: CCState): Level =>
   s.muted || s.volume === 0 ? "mute" : s.output === "headphones" ? "phones" : s.volume < 34 ? "v0" : s.volume < 67 ? "v1" : "v2";
 
-const DOCK_GLYPH: Record<Level, Glyph> = { mute: SpeakerMute20Regular, phones: Headphones20Regular, v0: Speaker020Regular, v1: Speaker120Regular, v2: Speaker220Regular };
-const PANEL_GLYPH: Record<Level, Glyph> = { mute: SpeakerMute16Regular, phones: Headphones16Regular, v0: Speaker016Regular, v1: Speaker116Regular, v2: Speaker216Regular };
+const DOCK_GLYPH: Record<Level, Glyph> = { mute: SpeakerMute20Regular, phones: Headphones20Regular, v0: TrayVolumeLow, v1: TrayVolume, v2: TrayVolume };
+const PANEL_GLYPH: Record<Level, Glyph> = { mute: SpeakerMute16Regular, phones: Headphones16Regular, v0: TrayVolumeLow, v1: TrayVolume, v2: TrayVolume };
 
 /** The speaker glyph for a volume, mute and output, shared by the panel and the dock. */
 export function volumeGlyph(s: CCState): { key: string; Icon: Glyph } {
@@ -222,7 +242,7 @@ function SliderRow({
 const pct = `w-[36px] shrink-0 text-right ${T.label} font-semibold ${T.num} text-[var(--ink-2)]`;
 
 const OUTPUTS: { value: Output; label: string; icon: ReactNode }[] = [
-  { value: "speakers", label: "Speakers", icon: <Speaker216Regular style={GLYPH} /> },
+  { value: "speakers", label: "Speakers", icon: <TrayVolume style={GLYPH} /> },
   { value: "headphones", label: "Headphones", icon: <Headphones16Regular style={GLYPH} /> },
 ];
 

@@ -14,7 +14,8 @@
  * WebGL panes belong to the hero.
  */
 
-import { Search16Regular, Speaker216Regular, Wifi120Regular, Battery1020Regular } from "@fluentui/react-icons";
+import { Search16Regular } from "@fluentui/react-icons";
+import { TrayBattery, TrayVolume, TrayWifi } from "@/components/trayIcons";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { IslandBig } from "@/components/hero/Island";
@@ -194,9 +195,9 @@ function DeskDock({ id, phone }: { id: MoodId; phone: boolean }) {
         <>
           <span className="md-line-bg mx-0.5 h-7 w-px" />
           <span className="md-ink flex items-center gap-2.5 px-1.5">
-            <Wifi120Regular style={I16} />
-            <Speaker216Regular style={I16} />
-            <Battery1020Regular style={I16} />
+            <TrayWifi style={I16} />
+            <TrayVolume style={I16} />
+            <TrayBattery style={I16} />
             <StatusClock />
           </span>
         </>

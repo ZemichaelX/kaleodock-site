@@ -1,4 +1,5 @@
-import { LAUNCH_PRICE_TEXT } from "@/lib/pricing";
+import { CAPTURE_SCRIPT } from "@/lib/captureScript";
+import { PRICE_LINE } from "@/lib/pricing";
 import type { Metadata, Viewport } from "next";
 import { Funnel_Display, Funnel_Sans } from "next/font/google";
 import "./globals.css";
@@ -20,7 +21,7 @@ const sans = Funnel_Sans({
 });
 
 const TITLE = "Kaleo Dock: Windows finally feels like yours";
-const DESCRIPTION = `Kaleo Dock replaces the Windows taskbar with a dock, a live Island and ${SCENE_COUNT_WORD} Scenes. Windows 10 and 11. ${LAUNCH_PRICE_TEXT} once at launch, 14-day refund.`;
+const DESCRIPTION = `Kaleo Dock replaces the Windows taskbar with a dock, a live Island and ${SCENE_COUNT_WORD} Scenes. Windows 10 and 11. ${PRICE_LINE}.`;
 
 // Absolute URLs (OG and Twitter images, canonical links) resolve against the live domain.
 export const metadata: Metadata = {
@@ -49,8 +50,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable} antialiased`} data-glass="css">
+    // data-capture (and data-glass) are set on <html> by script: React leaves them be.
+    <html lang="en" className={`${display.variable} ${sans.variable} antialiased`} data-glass="css" suppressHydrationWarning>
       <body>
+        {/* Capture mode (?capture=1): set before anything paints, so the nav and card never flash. */}
+        <script dangerouslySetInnerHTML={{ __html: CAPTURE_SCRIPT }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION) }} />
         {children}
         {/* The page's thin overlay scrollbar (mouse and trackpad screens). */}

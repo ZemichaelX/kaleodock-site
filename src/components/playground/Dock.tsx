@@ -1045,6 +1045,10 @@ export const Dock = memo(function Dock() {
   const appCount = rest.filter((i) => i.k === "app").length + (srcItem?.k === "app" && insertAt >= 0 ? 1 : 0);
   const minApps = Math.min(appCount, 3) * pitch - GAP;
   const realWidgets = rest.filter((i) => i.k === "widget");
+  // When widgets must join the app area (phones), the everyday ones go first, so the
+  // Scene's own (Game's FPS and GPU, Stream's live timer and viewers) stay in view (round 13).
+  const own = (i: DockItem) => (scene.widgets as string[]).includes(i.id);
+  const areaOrder = [...realWidgets.filter((i) => !own(i)), ...realWidgets.filter(own)];
   /** How the dock fits when `grow` px are kept free for it to grow while magnified. */
   const fit = (grow: number) => {
     const room = space - grow;
@@ -1055,8 +1059,8 @@ export const Dock = memo(function Dock() {
     // widgets join the end of the app area (still in order), so three apps show.
     let appRoom = fixedRoom(tiles);
     let inArea = 0;
-    while (appRoom < minApps && inArea < realWidgets.length) appRoom += span(realWidgets[inArea++], tiles);
-    const areaLen = (appCount ? appCount * pitch - GAP : 0) + realWidgets.slice(0, inArea).reduce((a, i) => a + span(i, tiles), 0);
+    while (appRoom < minApps && inArea < areaOrder.length) appRoom += span(areaOrder[inArea++], tiles);
+    const areaLen = (appCount ? appCount * pitch - GAP : 0) + areaOrder.slice(0, inArea).reduce((a, i) => a + span(i, tiles), 0);
     const scrolls = areaLen > appRoom + 0.5;
     // Whole icons only: the area is a whole number of icons long.
     const len = Math.max(pitch - GAP, Math.floor((appRoom + GAP) / pitch) * pitch - GAP);
@@ -1127,9 +1131,9 @@ export const Dock = memo(function Dock() {
   const areaWidgetNodes: ReactNode[] = [];
   const widgetNodes: ReactNode[] = [];
   let placed = !insertion;
-  let w = 0;
+  const inAreaIds = new Set(areaOrder.slice(0, inArea).map((i) => i.id));
   rest.forEach((item, j) => {
-    const list = item.k === "app" ? appNodes : w++ < inArea ? areaWidgetNodes : widgetNodes;
+    const list = item.k === "app" ? appNodes : inAreaIds.has(item.id) ? areaWidgetNodes : widgetNodes;
     if (!placed && srcItem?.k === item.k && j >= insertAt) {
       list.push(insertion);
       placed = true;

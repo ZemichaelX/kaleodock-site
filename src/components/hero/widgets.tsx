@@ -1,10 +1,10 @@
 "use client";
 
-import { Play16Filled } from "@fluentui/react-icons";
+import { Eye16Regular, Play16Filled, TemperatureDegreeCelsius16Regular } from "@fluentui/react-icons";
 import { PlayPause, RollingNumber } from "@/components/motion";
 import { useEffect } from "react";
 import { WeatherGlyph } from "@/components/widgets/WeatherGlyph";
-import { fps, series, sparkPath } from "@/lib/live";
+import { fmtHms, fps, series, sparkPath, stream } from "@/lib/live";
 import type { SceneId, WidgetId } from "@/lib/scenes";
 import { useMinuteLive, useNow, useNowMs, useReducedMotion, useTick } from "@/lib/state";
 import { CITY, describe, temp, useTempUnit, useWeather } from "@/lib/weather";
@@ -193,6 +193,10 @@ export const WIDGET_WIDTH: Record<WidgetId, number> = {
   system: 128,
   nowplaying: 180,
   clock: 96,
+  fps: 104,
+  gputemp: 108,
+  livetimer: 112,
+  viewers: 104,
 };
 
 /* One type scale for the 44px dock row: a value in Funnel Display at 17px, a title at 13px, a label at 11px; 12px side padding. */
@@ -320,6 +324,72 @@ function DockClock() {
   );
 }
 
+/* ---------- Game and Stream (round 13): what used to be in the Island now sits in the dock ---------- */
+
+/** Game: frames per second, the 1% low under it. */
+function DockFps() {
+  const f = fps(useTick());
+  return (
+    <div className={row}>
+      <span className="min-w-0">
+        <span className={`${val} flex items-baseline gap-1 text-[17px] leading-[20px]`}>
+          <RollingNumber value={String(f.fps)} />
+          <span className="text-[11px] font-semibold text-[var(--ink-2)]">FPS</span>
+        </span>
+        <span className={`${lbl} tabular-nums`}>1% low {f.low}</span>
+      </span>
+    </div>
+  );
+}
+
+/** Game: the GPU's temperature. */
+function DockGpuTemp() {
+  const f = fps(useTick());
+  return (
+    <div className={row}>
+      <TemperatureDegreeCelsius16Regular className="shrink-0 text-[var(--accent)]" style={{ width: 20, height: 20 }} aria-hidden />
+      <span className="min-w-0">
+        <span className={`${val} block text-[17px] leading-[20px]`}>
+          <RollingNumber value={`${f.gpu}°C`} />
+        </span>
+        <span className={lbl}>GPU temp</span>
+      </span>
+    </div>
+  );
+}
+
+/** Stream: how long you've been live. */
+function DockLiveTimer() {
+  const s = stream(useTick());
+  return (
+    <div className={row}>
+      <span className="min-w-0">
+        <span className={`${val} block text-[17px] leading-[20px]`}>{fmtHms(s.live)}</span>
+        <span className={`${lbl} flex items-center gap-1.5`}>
+          <span className="live-dot h-1.5 w-1.5 shrink-0 rounded-full bg-[#E5484D]" aria-hidden />
+          Live
+        </span>
+      </span>
+    </div>
+  );
+}
+
+/** Stream: viewers right now. */
+function DockViewers() {
+  const s = stream(useTick());
+  return (
+    <div className={row}>
+      <Eye16Regular className="shrink-0 text-[var(--accent)]" style={{ width: 20, height: 20 }} aria-hidden />
+      <span className="min-w-0">
+        <span className={`${val} block text-[17px] leading-[20px]`}>
+          <RollingNumber value={s.viewers.toLocaleString("en-US")} />
+        </span>
+        <span className={lbl}>Viewers</span>
+      </span>
+    </div>
+  );
+}
+
 export function Widget({ id, scene }: { id: WidgetId; scene: SceneId }) {
   switch (id) {
     case "pomodoro":
@@ -334,5 +404,13 @@ export function Widget({ id, scene }: { id: WidgetId; scene: SceneId }) {
       return <DockNowPlaying />;
     case "clock":
       return <DockClock />;
+    case "fps":
+      return <DockFps />;
+    case "gputemp":
+      return <DockGpuTemp />;
+    case "livetimer":
+      return <DockLiveTimer />;
+    case "viewers":
+      return <DockViewers />;
   }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowClockwise16Regular, CalendarToday16Regular, Clock16Regular, DeveloperBoard16Regular, Next16Filled, Play16Filled, Previous16Filled, TargetArrow16Regular, WeatherPartlyCloudyDay16Regular } from "@fluentui/react-icons";
+import { ArrowClockwise16Regular, CalendarToday16Regular, Clock16Regular, DeveloperBoard16Regular, Eye16Regular, Fps12020Regular, Live16Regular, Next16Filled, Play16Filled, Previous16Filled, TargetArrow16Regular, TemperatureDegreeCelsius16Regular, WeatherPartlyCloudyDay16Regular } from "@fluentui/react-icons";
 import { PlayPause, RollingNumber } from "@/components/motion";
 import type { CSSProperties, ReactNode } from "react";
 import {
@@ -17,7 +17,7 @@ import {
 import { BrandLogo } from "@/components/sections/catalog/BrandLogo";
 import { WeatherGlyph } from "@/components/widgets/WeatherGlyph";
 import { GLYPH, IconButton, LiveTag, Meter, SegmentedControl, StatCell, T, Tag, WidgetFrame } from "@/components/widgets/ui";
-import { fps, series, sparkPath } from "@/lib/live";
+import { fmtHms, fps, series, sparkPath, stream } from "@/lib/live";
 import type { SceneId, WidgetId } from "@/lib/scenes";
 import { useMinuteLive, useNow, useTick } from "@/lib/state";
 import { CITY, describe, temp, toggleTempUnit, useTempUnit, useWeather, type TempUnit } from "@/lib/weather";
@@ -44,6 +44,10 @@ export const WIDGET_NAMES: Record<WidgetId, string> = {
   calendar: "Today",
   system: "System",
   pomodoro: "Focus timer",
+  fps: "FPS counter",
+  gputemp: "GPU temperature",
+  livetimer: "Live timer",
+  viewers: "Viewer count",
 };
 
 /**
@@ -59,6 +63,10 @@ const TITLE_ICON: Record<WidgetId, ReactNode> = {
   calendar: <CalendarToday16Regular aria-hidden />,
   system: <DeveloperBoard16Regular aria-hidden />,
   pomodoro: <TargetArrow16Regular aria-hidden />,
+  fps: <Fps12020Regular aria-hidden />,
+  gputemp: <TemperatureDegreeCelsius16Regular aria-hidden />,
+  livetimer: <Live16Regular aria-hidden />,
+  viewers: <Eye16Regular aria-hidden />,
 };
 
 export const WIDGET_ORDER: WidgetId[] = ["clock", "weather", "nowplaying", "calendar", "system", "pomodoro"];
@@ -741,6 +749,139 @@ function FocusWidget({ size }: { size: WSize }) {
   );
 }
 
+/* ---------- Game and Stream readings (round 13): FPS, GPU temperature, live timer, viewers ---------- */
+
+/**
+ * One reading at the three desktop sizes, like the catalogue's (mini/spec.tsx):
+ * S shows the number, M adds a trace, L a taller trace; M and L end on three
+ * small stats. Sample numbers, tagged so.
+ */
+function ReadingWidget({
+  id,
+  size,
+  value,
+  unit,
+  trace,
+  stats,
+  live = false,
+}: {
+  id: WidgetId;
+  size: WSize;
+  value: string;
+  unit?: string;
+  trace?: number[];
+  stats: { k: string; v: string }[];
+  live?: boolean;
+}) {
+  const big = (
+    <span className={`${size === "L" ? T.d48 : T.d32} ${T.ink} flex items-baseline gap-1.5`}>
+      <RollingNumber value={value} />
+      {unit && <span className={`${T.label} ${T.ink2} font-semibold`}>{unit}</span>}
+    </span>
+  );
+  if (size === "S") {
+    return (
+      <WidgetFrame size="S" bodyClassName="flex-row items-end gap-3">
+        <div className="shrink-0">
+          <span className={`${T.label} ${T.ink2} flex items-center gap-1.5`}>
+            {live && <span className="live-dot h-1.5 w-1.5 rounded-full bg-[#E5484D]" aria-hidden />}
+            {WIDGET_NAMES[id]}
+          </span>
+          {big}
+        </div>
+        {trace && (
+          <div className="mb-1.5 min-w-0 flex-1">
+            <Spark values={trace.slice(-16)} h={28} />
+          </div>
+        )}
+      </WidgetFrame>
+    );
+  }
+  return (
+    <WidgetFrame size={size} icon={TITLE_ICON[id]} label={WIDGET_NAMES[id]} meta={live ? <LiveTag /> : <Tag>Sample</Tag>}>
+      {big}
+      {trace && <Spark values={trace} h={size === "L" ? 120 : 36} className="mt-2" />}
+      <dl className="mt-auto grid grid-cols-3 gap-2 border-t border-[var(--ink-4)] pt-3">
+        {stats.map((s) => (
+          <StatCell key={s.k} k={<dt className="truncate">{s.k}</dt>} v={<dd className="truncate">{s.v}</dd>} />
+        ))}
+      </dl>
+    </WidgetFrame>
+  );
+}
+
+function FpsWidget({ size }: { size: WSize }) {
+  const tick = useTick();
+  const f = fps(tick);
+  return (
+    <ReadingWidget
+      id="fps"
+      size={size}
+      value={String(f.fps)}
+      unit="FPS"
+      trace={series(tick, 0.7, 0.18, 5)}
+      stats={[
+        { k: "Average", v: "139" },
+        { k: "1% low", v: String(f.low) },
+        { k: "GPU", v: "88%" },
+      ]}
+    />
+  );
+}
+
+function GpuTempWidget({ size }: { size: WSize }) {
+  const tick = useTick();
+  const f = fps(tick);
+  return (
+    <ReadingWidget
+      id="gputemp"
+      size={size}
+      value={`${f.gpu}°C`}
+      trace={series(tick, 0.62, 0.12, 3)}
+      stats={[
+        { k: "Hot spot", v: `${f.gpu + 12}°C` },
+        { k: "Fan", v: "1,620 rpm" },
+        { k: "Power", v: "182 W" },
+      ]}
+    />
+  );
+}
+
+function LiveTimerWidget({ size }: { size: WSize }) {
+  const s = stream(useTick());
+  return (
+    <ReadingWidget
+      id="livetimer"
+      size={size}
+      value={fmtHms(s.live)}
+      live
+      stats={[
+        { k: "Viewers", v: s.viewers.toLocaleString("en-US") },
+        { k: "Bitrate", v: "6,000 kb/s" },
+        { k: "Dropped", v: "0" },
+      ]}
+    />
+  );
+}
+
+function ViewersWidget({ size }: { size: WSize }) {
+  const tick = useTick();
+  const s = stream(tick);
+  return (
+    <ReadingWidget
+      id="viewers"
+      size={size}
+      value={s.viewers.toLocaleString("en-US")}
+      trace={series(tick, 0.55, 0.2, 13)}
+      stats={[
+        { k: "Peak", v: "1,410" },
+        { k: "Followers today", v: "+38" },
+        { k: "Chatters", v: "212" },
+      ]}
+    />
+  );
+}
+
 /** A widget at one of the three desktop sizes. */
 export function WidgetCard({ id, size }: { id: WidgetId; size: WSize; scene?: SceneId }) {
   switch (id) {
@@ -756,6 +897,14 @@ export function WidgetCard({ id, size }: { id: WidgetId; size: WSize; scene?: Sc
       return <SystemWidget size={size} />;
     case "pomodoro":
       return <FocusWidget size={size} />;
+    case "fps":
+      return <FpsWidget size={size} />;
+    case "gputemp":
+      return <GpuTempWidget size={size} />;
+    case "livetimer":
+      return <LiveTimerWidget size={size} />;
+    case "viewers":
+      return <ViewersWidget size={size} />;
   }
 }
 
@@ -835,6 +984,36 @@ export function WidgetTile({ id, size = 40, still = false }: { id: WidgetId; siz
           <Ring progress={p.progress} size={size - 6} stroke={3} />
           <span className={`${NUM} absolute text-[11px] leading-none`}>{p.label.slice(0, 2)}</span>
         </Press>
+      );
+    case "fps":
+      return (
+        <span className={`${base} content-center gap-0.5`} style={box}>
+          <span className={`${NUM} text-[12px] leading-none`}>{fps(tick).fps}</span>
+          <span className="text-[8px] font-bold uppercase leading-none tracking-[0.06em] text-[var(--ink-2)]">FPS</span>
+        </span>
+      );
+    case "gputemp":
+      return (
+        <span className={`${base} content-center gap-0.5`} style={box}>
+          <TemperatureDegreeCelsius16Regular style={{ width: Math.round(size * 0.34), height: Math.round(size * 0.34) }} aria-hidden />
+          <span className={`${NUM} text-[11px] leading-none`}>{fps(tick).gpu}°</span>
+        </span>
+      );
+    case "livetimer": {
+      const m = Math.floor(stream(tick).live / 60);
+      return (
+        <span className={`${base} content-center gap-1`} style={box}>
+          <span className="live-dot h-1.5 w-1.5 rounded-full bg-[#E5484D]" aria-hidden />
+          <span className={`${NUM} text-[11px] leading-none`}>{`${Math.floor(m / 60)}:${pad(m % 60)}`}</span>
+        </span>
+      );
+    }
+    case "viewers":
+      return (
+        <span className={`${base} content-center gap-0.5`} style={box}>
+          <Eye16Regular style={{ width: Math.round(size * 0.34), height: Math.round(size * 0.34) }} aria-hidden />
+          <span className={`${NUM} text-[11px] leading-none`}>{(stream(tick).viewers / 1000).toFixed(1)}k</span>
+        </span>
       );
   }
 }

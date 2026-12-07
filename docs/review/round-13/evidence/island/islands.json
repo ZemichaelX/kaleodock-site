@@ -1,0 +1,625 @@
+{
+ "results": [
+  {
+   "name": "hero Island, desktop: music",
+   "ok": true,
+   "info": "\"Low Tide Study Mara Ilse\""
+  },
+  {
+   "name": "hero Island, focus: timer+held",
+   "ok": true,
+   "info": "\"Focus 18:21 Notifications held\""
+  },
+  {
+   "name": "hero Island, game: music",
+   "ok": true,
+   "info": "\"Afterburn Kilns\""
+  },
+  {
+   "name": "hero Island, stream: dnd",
+   "ok": true,
+   "info": "\"Do Not Disturb on alerts held\""
+  },
+  {
+   "name": "hero Island, chill: music",
+   "ok": true,
+   "info": "\"Paper Lanterns Soft Harbor\""
+  },
+  {
+   "name": "hero Island, night: quiet",
+   "ok": true,
+   "info": "\"Quiet until 07:00\""
+  },
+  {
+   "name": "hero Island, code: music",
+   "ok": true,
+   "info": "\"Overpass Night Bus Club\""
+  },
+  {
+   "name": "hero Island, create: timer",
+   "ok": true,
+   "info": "\"Focus 17:02\""
+  },
+  {
+   "name": "moments tile: Now playing, Focus timer, Charging, Timer done, Do Not Disturb, App launched",
+   "ok": true,
+   "info": "Now playing | Focus timer | Charging | Timer done | Do Not Disturb | App launched"
+  },
+  {
+   "name": "moments tile, Now playing: text",
+   "ok": true,
+   "info": "\"Low Tide Study\""
+  },
+  {
+   "name": "moments tile, Now playing: fits its pill, balanced",
+   "ok": true,
+   "info": "padL 9.0 padR 13.0 min gap 10.0"
+  },
+  {
+   "name": "moments tile, Focus timer: text",
+   "ok": true,
+   "info": "\"18:09 Focus\""
+  },
+  {
+   "name": "moments tile, Focus timer: fits its pill, balanced",
+   "ok": true,
+   "info": "padL 9.0 padR 13.7 min gap 10.0"
+  },
+  {
+   "name": "moments tile, Charging: text",
+   "ok": true,
+   "info": "\"Charging 82%\""
+  },
+  {
+   "name": "moments tile, Charging: fits its pill, balanced",
+   "ok": true,
+   "info": "padL 9.0 padR 14.0 min gap 10.0"
+  },
+  {
+   "name": "moments tile, Timer done: text",
+   "ok": true,
+   "info": "\"Timer done 25 min\""
+  },
+  {
+   "name": "moments tile, Timer done: fits its pill, balanced",
+   "ok": true,
+   "info": "padL 9.0 padR 14.0 min gap 10.0"
+  },
+  {
+   "name": "moments tile, Do Not Disturb: text",
+   "ok": true,
+   "info": "\"Do Not Disturb on alerts held\""
+  },
+  {
+   "name": "moments tile, Do Not Disturb: fits its pill, balanced",
+   "ok": true,
+   "info": "padL 9.0 padR 14.0 min gap 10.0"
+  },
+  {
+   "name": "moments tile, App launched: text",
+   "ok": true,
+   "info": "\"Discord Launched\""
+  },
+  {
+   "name": "moments tile, App launched: fits its pill, balanced",
+   "ok": true,
+   "info": "padL 9.0 padR 14.0 min gap 10.0"
+  },
+  {
+   "name": "Island contrast (hero Island 8 Scenes, moments tile 8 Scenes x 6 moments): 58 measured, all AA",
+   "ok": true,
+   "info": " lowest 4.6"
+  },
+  {
+   "name": "Try it caption: \"... your focus timer, and Timer done when it ends.\"",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "Try it, Desktop: the Island holds the song, paused",
+   "ok": true,
+   "info": "Paper Lanterns Paused"
+  },
+  {
+   "name": "play: the Island shows the song playing",
+   "ok": true,
+   "info": "Paper Lanterns Soft Harbor"
+  },
+  {
+   "name": "timer: the Island shows the focus timer",
+   "ok": true,
+   "info": "Focus 24:58 Notifications held"
+  },
+  {
+   "name": "the chapter plays Timer done",
+   "ok": true,
+   "info": "\"Timer done 25 min Dismiss\""
+  },
+  {
+   "name": "Dismiss hands the Island back",
+   "ok": true,
+   "info": "Paper Lanterns Paused"
+  },
+  {
+   "name": "Try it, code: no Scene-name moment after the switch",
+   "ok": true,
+   "info": "\"Low Tide Study Mara Ilse\" then \"Low Tide Study Mara Ilse\""
+  },
+  {
+   "name": "Try it, create: no Scene-name moment after the switch",
+   "ok": true,
+   "info": "\"Focus 18:11\" then \"Focus 18:10\""
+  },
+  {
+   "name": "Try it, stream: no Scene-name moment after the switch",
+   "ok": true,
+   "info": "\"Do Not Disturb on alerts held\" then \"Do Not Disturb on alerts held\""
+  }
+ ],
+ "contrast": [
+  {
+   "surface": "hero-island",
+   "scene": "desktop",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "Mara Ilse",
+   "ratio": 8.97
+  },
+  {
+   "surface": "hero-island",
+   "scene": "focus",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "Notifications held",
+   "ratio": 12.01
+  },
+  {
+   "surface": "hero-island",
+   "scene": "game",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "Kilns",
+   "ratio": 14.45
+  },
+  {
+   "surface": "hero-island",
+   "scene": "stream",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "alerts held",
+   "ratio": 12.29
+  },
+  {
+   "surface": "hero-island",
+   "scene": "chill",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "Soft Harbor",
+   "ratio": 10.22
+  },
+  {
+   "surface": "hero-island",
+   "scene": "night",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "Quiet until 07:00",
+   "ratio": 16.17
+  },
+  {
+   "surface": "hero-island",
+   "scene": "code",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "Night Bus Club",
+   "ratio": 9.59
+  },
+  {
+   "surface": "hero-island",
+   "scene": "create",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "Focus 16:59",
+   "ratio": 14.54
+  },
+  {
+   "surface": "moment-now-playing",
+   "scene": "desktop",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "Low Tide Study",
+   "ratio": 12.88
+  },
+  {
+   "surface": "moment-focus-timer",
+   "scene": "desktop",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "Focus",
+   "ratio": 9.85
+  },
+  {
+   "surface": "moment-charging",
+   "scene": "desktop",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "82%",
+   "ratio": 8.77
+  },
+  {
+   "surface": "moment-timer-done",
+   "scene": "desktop",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "25 min",
+   "ratio": 6.63
+  },
+  {
+   "surface": "moment-do-not-disturb",
+   "scene": "desktop",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "alerts held",
+   "ratio": 5.86
+  },
+  {
+   "surface": "moment-app-launched",
+   "scene": "desktop",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "Launched",
+   "ratio": 6.86
+  },
+  {
+   "surface": "moment-now-playing",
+   "scene": "focus",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "Low Tide Study",
+   "ratio": 10.09
+  },
+  {
+   "surface": "moment-focus-timer",
+   "scene": "focus",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "Focus",
+   "ratio": 10.02
+  },
+  {
+   "surface": "moment-charging",
+   "scene": "focus",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "82%",
+   "ratio": 10.02
+  },
+  {
+   "surface": "moment-timer-done",
+   "scene": "focus",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "25 min",
+   "ratio": 10.02
+  },
+  {
+   "surface": "moment-do-not-disturb",
+   "scene": "focus",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "alerts held",
+   "ratio": 10.24
+  },
+  {
+   "surface": "moment-app-launched",
+   "scene": "focus",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "Launched",
+   "ratio": 10.02
+  },
+  {
+   "surface": "moment-now-playing",
+   "scene": "game",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "Afterburn",
+   "ratio": 8.07
+  },
+  {
+   "surface": "moment-focus-timer",
+   "scene": "game",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "Focus",
+   "ratio": 4.85
+  },
+  {
+   "surface": "moment-charging",
+   "scene": "game",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "82%",
+   "ratio": 4.77
+  },
+  {
+   "surface": "moment-timer-done",
+   "scene": "game",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "25 min",
+   "ratio": 4.77
+  },
+  {
+   "surface": "moment-do-not-disturb",
+   "scene": "game",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "alerts held",
+   "ratio": 5.25
+  },
+  {
+   "surface": "moment-app-launched",
+   "scene": "game",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "Launched",
+   "ratio": 4.85
+  },
+  {
+   "surface": "moment-now-playing",
+   "scene": "stream",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "Overpass",
+   "ratio": 6.57
+  },
+  {
+   "surface": "moment-focus-timer",
+   "scene": "stream",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "Focus",
+   "ratio": 4.6
+  },
+  {
+   "surface": "moment-charging",
+   "scene": "stream",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "82%",
+   "ratio": 4.6
+  },
+  {
+   "surface": "moment-timer-done",
+   "scene": "stream",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "25 min",
+   "ratio": 4.62
+  },
+  {
+   "surface": "moment-do-not-disturb",
+   "scene": "stream",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "alerts held",
+   "ratio": 4.73
+  },
+  {
+   "surface": "moment-app-launched",
+   "scene": "stream",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "Launched",
+   "ratio": 4.65
+  },
+  {
+   "surface": "moment-now-playing",
+   "scene": "chill",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "Paper Lanterns",
+   "ratio": 8.29
+  },
+  {
+   "surface": "moment-focus-timer",
+   "scene": "chill",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "18:06",
+   "ratio": 8.47
+  },
+  {
+   "surface": "moment-charging",
+   "scene": "chill",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "Charging",
+   "ratio": 8.42
+  },
+  {
+   "surface": "moment-timer-done",
+   "scene": "chill",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "Timer done",
+   "ratio": 8.37
+  },
+  {
+   "surface": "moment-do-not-disturb",
+   "scene": "chill",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "Do Not Disturb on",
+   "ratio": 8.12
+  },
+  {
+   "surface": "moment-app-launched",
+   "scene": "chill",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "Discord",
+   "ratio": 8.37
+  },
+  {
+   "surface": "moment-now-playing",
+   "scene": "night",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "Rain on Tin",
+   "ratio": 14.09
+  },
+  {
+   "surface": "moment-focus-timer",
+   "scene": "night",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "Focus",
+   "ratio": 9.85
+  },
+  {
+   "surface": "moment-charging",
+   "scene": "night",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "82%",
+   "ratio": 8.77
+  },
+  {
+   "surface": "moment-timer-done",
+   "scene": "night",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "25 min",
+   "ratio": 6.63
+  },
+  {
+   "surface": "moment-do-not-disturb",
+   "scene": "night",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "alerts held",
+   "ratio": 5.86
+  },
+  {
+   "surface": "moment-app-launched",
+   "scene": "night",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "Launched",
+   "ratio": 6.86
+  },
+  {
+   "surface": "moment-now-playing",
+   "scene": "code",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "Overpass",
+   "ratio": 13.89
+  },
+  {
+   "surface": "moment-focus-timer",
+   "scene": "code",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "Focus",
+   "ratio": 12.41
+  },
+  {
+   "surface": "moment-charging-1",
+   "scene": "code",
+   "bg": "",
+   "blur": "",
+   "worst": null,
+   "ratio": 99
+  },
+  {
+   "surface": "moment-charging-2",
+   "scene": "code",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "alerts held",
+   "ratio": 11.06
+  },
+  {
+   "surface": "moment-timer-done",
+   "scene": "code",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "25 min",
+   "ratio": 11.33
+  },
+  {
+   "surface": "moment-do-not-disturb",
+   "scene": "code",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "alerts held",
+   "ratio": 11.06
+  },
+  {
+   "surface": "moment-app-launched",
+   "scene": "code",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "Launched",
+   "ratio": 11.45
+  },
+  {
+   "surface": "moment-now-playing",
+   "scene": "create",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "Paper Lanterns",
+   "ratio": 10
+  },
+  {
+   "surface": "moment-focus-timer",
+   "scene": "create",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "Focus",
+   "ratio": 9.91
+  },
+  {
+   "surface": "moment-charging-1",
+   "scene": "create",
+   "bg": "",
+   "blur": "",
+   "worst": null,
+   "ratio": 99
+  },
+  {
+   "surface": "moment-charging-2",
+   "scene": "create",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "alerts held",
+   "ratio": 10.31
+  },
+  {
+   "surface": "moment-timer-done",
+   "scene": "create",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "25 min",
+   "ratio": 9.93
+  },
+  {
+   "surface": "moment-do-not-disturb",
+   "scene": "create",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "alerts held",
+   "ratio": 10.34
+  },
+  {
+   "surface": "moment-app-launched",
+   "scene": "create",
+   "bg": "rgba(0, 0, 0, 0)",
+   "blur": "none",
+   "worst": "Launched",
+   "ratio": 9.95
+  }
+ ]
+}

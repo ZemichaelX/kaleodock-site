@@ -16,6 +16,7 @@ import { DesktopWidgets } from "@/components/playground/Layers";
 import { DOCK_SIZES, useSetup } from "@/lib/dockSetup";
 import { DOCK_BOTTOM } from "@/lib/trayHeight";
 import { zones, useEditingLate } from "@/lib/editMode";
+import { useCapture } from "@/lib/capture";
 import { scrollToY } from "@/lib/smoothScroll";
 import { AccentWash, SceneCaps, sceneIntro } from "@/components/sections/ScenePicker";
 import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
@@ -256,7 +257,9 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   // False while hydrating (the server's 1440x900 guess), true from the first client render after.
   const hydrated = useSyncExternalStore(NOOP_SUBSCRIBE, () => true, () => false);
   const narrow = vw < 768;
-  const stage = !reduced && !narrow;
+  // Capture mode (?capture=1): no headline card, and the desk fills the viewport (no framing stage).
+  const capture = useCapture();
+  const stage = !reduced && !narrow && !capture;
   // A dock on the left or right edge pushes the desktop's contents aside.
   const side = !narrow && setup.edge !== "bottom" ? setup.edge : null;
   const sideInset = side ? DOCK_SIZES[setup.size].bar + 24 : 0;
@@ -319,7 +322,7 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
     return () => io.disconnect();
   }, [onScrolled, stage]);
 
-  const shown = !collapsed && !editing && !qsOver.card;
+  const shown = !capture && !collapsed && !editing && !qsOver.card;
   const workLeft = side === "left" ? sideInset : 0;
   const workW = vw - sideInset;
   const left = siteLeft(vw);

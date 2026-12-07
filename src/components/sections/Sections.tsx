@@ -1,6 +1,8 @@
 "use client";
 
-import { AFTER_LAUNCH_TEXT, LAUNCH_PRICE_TEXT, REGULAR_PRICE_TEXT } from "@/lib/pricing";
+import { LAUNCH_PRICE_TEXT, LAUNCH_WINDOW_TEXT, PRICE_LINE } from "@/lib/pricing";
+import { LaunchSignup } from "@/components/LaunchSignup";
+import { LAUNCHED } from "@/lib/launch";
 import { Checkmark12Filled } from "@fluentui/react-icons";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
@@ -52,8 +54,12 @@ export function PricingSection() {
             <span className="font-display text-[72px] font-medium leading-none tracking-[-0.03em] text-[var(--page-ink)] tabular-nums md:text-[96px]">{LAUNCH_PRICE_TEXT}</span>
             <span className="text-[15px] text-[var(--page-ink-2)]">one time, tax included</span>
           </p>
-          {/* The regular price, never struck through: it has not been charged yet. */}
-          <p className="mt-2 text-[14px] text-[var(--page-ink-3)] tabular-nums">{AFTER_LAUNCH_TEXT}</p>
+          {/* The regular price, never struck through (it has not been charged), and no countdown. */}
+          <p className="mt-2 text-[14px] text-[var(--page-ink-2)] tabular-nums">
+            {LAUNCH_WINDOW_TEXT.charAt(0).toUpperCase() + LAUNCH_WINDOW_TEXT.slice(1)}.
+          </p>
+          {LAUNCHED ? (
+          <>
           <div className="mt-8 flex flex-wrap items-center gap-2">
             <BuyButton
               theme={scene.ink === "dark" ? "light" : "dark"}
@@ -64,6 +70,10 @@ export function PricingSection() {
             <TrialButton className="btn-page-ghost inline-flex h-12 items-center rounded-[12px] px-5 text-[15px] font-semibold">Download free trial</TrialButton>
           </div>
           <CheckoutNote className="mt-3 max-w-[40ch] text-[13.5px] font-medium text-[var(--page-ink)]" />
+          </>
+          ) : (
+            <LaunchSignup source="pricing" surface="page" className="mt-8" />
+          )}
           <p className="mt-4 text-[12.5px] text-[var(--page-ink-3)]">
             Checkout by Paddle, who handle payment, tax and refunds. See the{" "}
             <Link href="/refund" className="underline underline-offset-4 hover:text-[var(--page-ink)]">
@@ -96,7 +106,7 @@ const GROUPS: { title: string; items: QA[] }[] = [
     title: "Buying",
     items: [
       { q: "Is there a free trial?", a: "Yes. Every feature is free for 7 days from the day you install. When the trial ends, buy a license or activate one you already have." },
-      { q: "What does it cost?", a: `${LAUNCH_PRICE_TEXT} at launch, once, tax included. After launch the price is ${REGULAR_PRICE_TEXT}. No subscription and no renewals.` },
+      { q: "What does it cost?", a: `${PRICE_LINE}. You pay once, tax included. No subscription and no renewals.` },
       { q: "How many PCs can I use it on?", a: "One license works on up to 3 PCs." },
       { q: "Do I get updates?", a: "Yes. A license includes all future updates, major versions too." },
       { q: "Can I get a refund?", a: "Yes. Ask within 14 days of buying and you get a full refund, no reason needed. After that, requests are looked at case by case." },

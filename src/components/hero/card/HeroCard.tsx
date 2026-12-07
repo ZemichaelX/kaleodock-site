@@ -8,6 +8,8 @@ import { engine } from "@/lib/glass/engine";
 import { SCENE_COUNT_WORD } from "@/lib/scenes";
 import { useScene } from "@/lib/state";
 import { Headline } from "./Headline";
+import { LaunchSignup } from "@/components/LaunchSignup";
+import { LAUNCHED } from "@/lib/launch";
 import { TrustRow } from "./TrustRow";
 import { useCardTilt } from "./useCardTilt";
 
@@ -103,6 +105,7 @@ export function HeroCard({
               A dock, a live Island and {SCENE_COUNT_WORD} Scenes, with quick settings one click away.
             </p>
 
+            {LAUNCHED ? (
             <div className="mt-6 flex flex-wrap items-center gap-2.5 md:mt-7 md:justify-center">
               <BuyButton
                 theme={scene.ink === "dark" ? "light" : "dark"}
@@ -116,6 +119,10 @@ export function HeroCard({
                 Download free trial
               </TrialButton>
             </div>
+            ) : (
+              // Until launch: the launch email, right under the headline (round 13).
+              <LaunchSignup source="hero" surface="glass" align="center" className="mt-6 md:mt-7" />
+            )}
             <TrustRow className="mt-5 md:justify-center" />
           </div>
 

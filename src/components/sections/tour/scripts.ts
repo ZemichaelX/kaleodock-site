@@ -3,7 +3,7 @@
  * (a data-demo attribute on the stage) and clicks it the way a visitor would;
  * a step whose target is missing or covered is skipped by the controller.
  * The only things that happen without a click are what the real app does on
- * its own: a reminder arriving.
+ * its own: the focus timer finishing (Timer done).
  */
 
 import type { Dispatch } from "react";
@@ -21,10 +21,10 @@ export const CHAPTER_SCRIPTS: Record<ChapterId, Step[]> = {
     (api) => api.click("w-music", { beat: 2000, label: "play music" }),
     (api) => api.click("w-timer", { beat: 2000, label: "start focus timer" }),
     async (api, dispatch) => {
-      api.act(() => dispatch({ type: "note" }), "reminder arrives");
+      api.act(() => dispatch({ type: "note" }), "timer done");
       await api.wait(1500);
     },
-    (api) => api.click("snooze", { beat: 1500, label: "snooze reminder" }),
+    (api) => api.click("dismiss", { beat: 1500, label: "dismiss timer done" }),
   ],
   scenes: [
     (api) => api.wait(500),

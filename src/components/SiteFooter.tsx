@@ -1,5 +1,7 @@
 import { PriceChip } from "@/components/PriceChip";
-import { AFTER_LAUNCH_TEXT, LAUNCH_PRICE_TEXT } from "@/lib/pricing";
+import { PRICE_LINE } from "@/lib/pricing";
+import { LaunchSignup } from "@/components/LaunchSignup";
+import { LAUNCHED } from "@/lib/launch";
 import Link from "next/link";
 import { FanLockup } from "@/components/brand/Fan";
 import { BuyButton, TrialButton } from "@/components/BuyButton";
@@ -51,15 +53,21 @@ export function SiteFooter({ className = "" }: { className?: string }) {
         {/* Final call to action */}
         <div className="flex flex-col gap-5 border-b border-[rgb(244_241_234/0.1)] pb-8 md:flex-row md:items-center md:justify-between md:pb-10">
           <div>
-            <p className="font-display text-[28px] font-medium leading-[1.05] tracking-[-0.02em] text-[#F4F1EA] md:text-[40px]">Try it free for 7 days.</p>
-            <p className="mt-2 text-[15px] leading-[23px] text-[rgb(244_241_234/0.7)]">Every feature, no account. {LAUNCH_PRICE_TEXT} once at launch if you keep it, {AFTER_LAUNCH_TEXT}.</p>
+            <p className="font-display text-[28px] font-medium leading-[1.05] tracking-[-0.02em] text-[#F4F1EA] md:text-[40px]">{LAUNCHED ? "Try it free for 7 days." : "Be there at launch."}</p>
+            <p className="mt-2 max-w-[34em] text-[15px] leading-[23px] text-[rgb(244_241_234/0.7)]">
+              {LAUNCHED ? "Every feature, no account." : "Every feature free for 7 days, no account."} {PRICE_LINE}.
+            </p>
           </div>
+          {LAUNCHED ? (
           <div className="flex flex-wrap gap-2">
             <TrialButton className="footer-btn-primary inline-flex h-11 items-center rounded-[12px] px-5 text-[14.5px] font-semibold">Download free trial</TrialButton>
             <BuyButton theme="dark" className="footer-btn-ghost inline-flex h-11 items-center gap-2 rounded-[12px] pl-5 pr-2 text-[14.5px] font-semibold">
               Buy Kaleo Dock <PriceChip className="bg-[rgb(244_241_234/0.12)]" />
             </BuyButton>
           </div>
+          ) : (
+            <LaunchSignup source="footer" surface="footer" className="md:max-w-[440px] md:shrink-0" />
+          )}
         </div>
 
         <div className="mt-8 grid gap-10 md:mt-10 md:grid-cols-[minmax(0,1.5fr)_repeat(4,minmax(0,1fr))] md:gap-8">

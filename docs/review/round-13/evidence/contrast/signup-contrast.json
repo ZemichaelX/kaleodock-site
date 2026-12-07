@@ -1,0 +1,194 @@
+[
+ {
+  "surface": "signup-hero",
+  "scene": "desktop",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Notify me",
+  "ratio": 4.58
+ },
+ {
+  "surface": "signup-pricing",
+  "scene": "desktop",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Notify me",
+  "ratio": 4.58
+ },
+ {
+  "surface": "signup-footer",
+  "scene": "desktop",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Notify me",
+  "ratio": 4.58
+ },
+ {
+  "surface": "signup-hero",
+  "scene": "focus",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Notify me",
+  "ratio": 4.59
+ },
+ {
+  "surface": "signup-pricing",
+  "scene": "focus",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Notify me",
+  "ratio": 4.59
+ },
+ {
+  "surface": "signup-footer",
+  "scene": "focus",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Notify me",
+  "ratio": 4.59
+ },
+ {
+  "surface": "signup-hero",
+  "scene": "game",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Notify me",
+  "ratio": 6.18
+ },
+ {
+  "surface": "signup-pricing",
+  "scene": "game",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Notify me",
+  "ratio": 6.18
+ },
+ {
+  "surface": "signup-footer",
+  "scene": "game",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Notify me",
+  "ratio": 6.18
+ },
+ {
+  "surface": "signup-hero",
+  "scene": "stream",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Get the launch ema",
+  "ratio": 12.71
+ },
+ {
+  "surface": "signup-pricing",
+  "scene": "stream",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "One email when it’",
+  "ratio": 9.75
+ },
+ {
+  "surface": "signup-footer",
+  "scene": "stream",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "One email when it’",
+  "ratio": 8.67
+ },
+ {
+  "surface": "signup-hero",
+  "scene": "chill",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Notify me",
+  "ratio": 4.77
+ },
+ {
+  "surface": "signup-pricing",
+  "scene": "chill",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Notify me",
+  "ratio": 4.77
+ },
+ {
+  "surface": "signup-footer",
+  "scene": "chill",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Notify me",
+  "ratio": 4.77
+ },
+ {
+  "surface": "signup-hero",
+  "scene": "night",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Notify me",
+  "ratio": 10.11
+ },
+ {
+  "surface": "signup-pricing",
+  "scene": "night",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "One email when it’",
+  "ratio": 9.46
+ },
+ {
+  "surface": "signup-footer",
+  "scene": "night",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "One email when it’",
+  "ratio": 8.67
+ },
+ {
+  "surface": "signup-hero",
+  "scene": "code",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Notify me",
+  "ratio": 5.81
+ },
+ {
+  "surface": "signup-pricing",
+  "scene": "code",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Notify me",
+  "ratio": 5.81
+ },
+ {
+  "surface": "signup-footer",
+  "scene": "code",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Notify me",
+  "ratio": 5.81
+ },
+ {
+  "surface": "signup-hero",
+  "scene": "create",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Notify me",
+  "ratio": 5.5
+ },
+ {
+  "surface": "signup-pricing",
+  "scene": "create",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Notify me",
+  "ratio": 5.5
+ },
+ {
+  "surface": "signup-footer",
+  "scene": "create",
+  "bg": "rgba(0, 0, 0, 0)",
+  "blur": "none",
+  "worst": "Notify me",
+  "ratio": 5.5
+ }
+]

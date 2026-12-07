@@ -49,16 +49,16 @@ import { wave, type Z } from "./parts";
 /* ---------- Tones ---------- */
 
 /** Status colours (state/up, warn, down): deep on light glass, bright on dark (--wq-ok and friends in globals.css). */
-const UP = "var(--wq-ok, #0F6340)";
-const WARNC = "var(--wq-warn, #6A4208)";
-const DOWN = "var(--wq-bad, #9A2B18)";
-const NEUTRAL = "rgb(var(--ink-rgb) / 0.55)";
-const ACCENT = "var(--accent)";
+export const UP = "var(--wq-ok, #0F6340)";
+export const WARNC = "var(--wq-warn, #6A4208)";
+export const DOWN = "var(--wq-bad, #9A2B18)";
+export const NEUTRAL = "rgb(var(--ink-rgb) / 0.55)";
+export const ACCENT = "var(--accent)";
 const CLAUDE = "#D97757";
-const TRACK = "rgb(var(--ink-rgb) / 0.12)";
+export const TRACK = "rgb(var(--ink-rgb) / 0.12)";
 
-const INK = "text-[var(--ink)]";
-const INK2 = "text-[var(--ink-2)]";
+export const INK = "text-[var(--ink)]";
+export const INK2 = "text-[var(--ink-2)]";
 
 /* ---------- Pieces ---------- */
 
@@ -76,7 +76,7 @@ export function Pill({ v, tone = "neutral", icon, arrow }: { v: string; tone?: C
 }
 
 /** A display number with an optional unit riding its baseline 4px after it. */
-function Big({ v, unit, size = "xl", tone }: { v: ReactNode; unit?: string; size?: "xl" | "l" | "m" | "s"; tone?: string }) {
+export function Big({ v, unit, size = "xl", tone }: { v: ReactNode; unit?: string; size?: "xl" | "l" | "m" | "s"; tone?: string }) {
   return (
     <span className="flex min-w-0 items-end gap-1">
       <span className={`fd-${size} ${INK} whitespace-nowrap`} style={tone ? { color: tone } : undefined}>
@@ -88,7 +88,7 @@ function Big({ v, unit, size = "xl", tone }: { v: ReactNode; unit?: string; size
 }
 
 /** A number with a label under it (4px). */
-function Stat({ v, unit, sub, size = "xl" }: { v: ReactNode; unit?: string; sub?: ReactNode; size?: "xl" | "l" | "m" | "s" }) {
+export function Stat({ v, unit, sub, size = "xl" }: { v: ReactNode; unit?: string; sub?: ReactNode; size?: "xl" | "l" | "m" | "s" }) {
   return (
     <span className="flex min-w-0 flex-col gap-1">
       <Big v={v} unit={unit} size={size} />
@@ -97,12 +97,12 @@ function Stat({ v, unit, sub, size = "xl" }: { v: ReactNode; unit?: string; sub?
   );
 }
 
-function Cap({ children }: { children: ReactNode }) {
+export function Cap({ children }: { children: ReactNode }) {
   return <span className={`t-caption ${INK2} truncate`}>{children}</span>;
 }
 
 /** A thin bar for a share. */
-function Meter({ p, tone = ACCENT, h = 6 }: { p: number; tone?: string; h?: number }) {
+export function Meter({ p, tone = ACCENT, h = 6 }: { p: number; tone?: string; h?: number }) {
   return (
     <span className="relative block w-full shrink-0 overflow-hidden rounded-full" style={{ height: h, background: TRACK }}>
       <span className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${Math.round(Math.max(0, Math.min(1, p)) * 100)}%`, background: tone }} />
@@ -138,7 +138,7 @@ function Row3({ l, p, v, z }: { l: string; p: number | null; v: string; z: Z }) 
 }
 
 /** A column: top block, then the rest pushed to the bottom (the footer zone). */
-function Col({ top, foot, gap }: { top: ReactNode; foot?: ReactNode; gap?: number }) {
+export function Col({ top, foot, gap }: { top: ReactNode; foot?: ReactNode; gap?: number }) {
   return (
     <span className="flex h-full w-full min-w-0 flex-col justify-between" style={gap ? { gap } : undefined}>
       {top}
@@ -148,7 +148,7 @@ function Col({ top, foot, gap }: { top: ReactNode; foot?: ReactNode; gap?: numbe
 }
 
 /** Ten dots, n filled (Codex's weekly limit). */
-function Dots({ n, of = 10 }: { n: number; of?: number }) {
+export function Dots({ n, of = 10 }: { n: number; of?: number }) {
   return (
     <span className="flex items-center gap-1.5">
       {Array.from({ length: of }, (_, i) => (
@@ -159,7 +159,7 @@ function Dots({ n, of = 10 }: { n: number; of?: number }) {
 }
 
 /** Rounded bars from a seed; one highlighted (CI runs, revenue by day). */
-function Pills({ seed, n, h, hi, tones, labels }: { seed: number; n: number; h: number; hi?: number; tones?: (i: number) => string; labels?: string[] }) {
+export function Pills({ seed, n, h, hi, tones, labels }: { seed: number; n: number; h: number; hi?: number; tones?: (i: number) => string; labels?: string[] }) {
   const v = wave(seed, n);
   return (
     <span className="flex w-full flex-col gap-1.5">
@@ -198,7 +198,7 @@ function Contrib({ weeks, cell, gap }: { weeks: number; cell: number; gap: numbe
 }
 
 /** A list row: a status dot, a title with a caption under it, a value on the right. */
-function Item({ c, t, sub, r, mono, rChip }: { c?: string; t: string; sub?: string; r?: ReactNode; mono?: boolean; rChip?: boolean }) {
+export function Item({ c, t, sub, r, mono, rChip }: { c?: string; t: string; sub?: string; r?: ReactNode; mono?: boolean; rChip?: boolean }) {
   return (
     <span className="flex min-w-0 items-center gap-2.5">
       {c && <span className="block h-2 w-2 shrink-0 rounded-full" style={{ background: c }} aria-hidden />}
@@ -211,7 +211,7 @@ function Item({ c, t, sub, r, mono, rChip }: { c?: string; t: string; sub?: stri
   );
 }
 
-function List({ children, gap = 10, spread }: { children: ReactNode; gap?: number; spread?: boolean }) {
+export function List({ children, gap = 10, spread }: { children: ReactNode; gap?: number; spread?: boolean }) {
   return (
     <span className={`flex w-full min-w-0 flex-col ${spread ? "h-full justify-between" : ""}`} style={spread ? undefined : { gap }}>
       {children}
@@ -220,7 +220,7 @@ function List({ children, gap = 10, spread }: { children: ReactNode; gap?: numbe
 }
 
 /** A small status word with its dot, right-aligned in a row. */
-function State({ v, c }: { v: string; c: string }) {
+export function State({ v, c }: { v: string; c: string }) {
   return (
     <span className={`inline-flex items-center gap-1.5 t-caption ${INK2}`}>
       <span className="block h-1.5 w-1.5 rounded-full" style={{ background: c }} aria-hidden />
@@ -246,9 +246,20 @@ export type Fig = {
   icon?: Brand | FluentIcon;
   /** The header's chip, at most one, on the right. */
   chip?: (z: Z) => ReactNode;
+  /** On a coming-soon card the Soon chip takes the header's chip slot; true keeps this face's own chip beside it (M and L). */
+  keepChip?: boolean;
+  /** A header icon for one size (a coin's logo on S), over `icon`. */
+  iconAt?: (z: Z) => Brand | FluentIcon | undefined;
+  /** The sizes this face draws; the other sizes use the catalogue preview (spec.tsx). All three when absent. */
+  only?: Z[];
   /** The body under the header. */
   body: (z: Z) => ReactNode;
 };
+
+/** "+N more" and "Then ..." footers under a list's two rows (Figma round 15: lists show two rows, then this line). */
+export function More({ children }: { children: ReactNode }) {
+  return <span className={`t-label ${INK2} block truncate`}>{children}</span>;
+}
 
 const avatars = (list: string[]) => (
   <span className="flex items-center gap-1">
@@ -441,11 +452,13 @@ export const FIG: Record<string, Fig> = {
             foot={<Pill v="1 building" tone="warn" />}
           />
         );
+      // M: two rows, then the rest as one line (Figma round 15).
       return (
         <List spread>
-          {rows.slice(0, z === "m" ? 3 : 5).map(([t, sub, r, c], i) => (
+          {rows.slice(0, z === "m" ? 2 : 5).map(([t, sub, r, c], i) => (
             <Item key={i} c={c} t={t} sub={sub} r={r} />
           ))}
+          {z === "m" && <More>1 more: fix/mobile-nav, 1h</More>}
         </List>
       );
     },
@@ -795,16 +808,16 @@ export const FIG: Record<string, Fig> = {
     chip: (z) => (z === "s" ? null : <Pill v="2 due today" tone="warn" />),
     body: (z) => {
       const rows: [string, string, string, string][] = [
-        ["Card hover states", "KD-214", "In progress", WARNC],
-        ["Refund webhook", "KD-209", "To do", NEUTRAL],
-        ["Trial ended email copy", "KD-198", "In review", UP],
-        ["Search empty state", "KD-193", "To do", NEUTRAL],
-        ["Export to CSV", "KD-190", "To do", NEUTRAL],
+        ["Card hover states", "FN-214", "In progress", WARNC],
+        ["Refund webhook", "FN-209", "To do", NEUTRAL],
+        ["Trial ended email copy", "FN-198", "In review", UP],
+        ["Search empty state", "FN-193", "To do", NEUTRAL],
+        ["Export to CSV", "FN-190", "To do", NEUTRAL],
       ];
       if (z === "s") return <Col top={<span className="pt-3"><Big v="5" unit="tickets" /></span>} foot={<Pill v="2 due today" tone="warn" />} />;
       return (
         <List spread>
-          {rows.slice(0, z === "m" ? 3 : 5).map(([t, k, st, c]) => (
+          {rows.slice(0, z === "m" ? 2 : 5).map(([t, k, st, c]) => (
             <span key={k} className="flex min-w-0 items-center gap-2.5">
               <span className="block h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ background: UP }} aria-hidden />
               <span className="flex min-w-0 flex-1 flex-col">
@@ -814,6 +827,7 @@ export const FIG: Record<string, Fig> = {
               <State v={st} c={c} />
             </span>
           ))}
+          {z === "m" && <More>1 more: Trial ended email copy</More>}
         </List>
       );
     },
@@ -951,7 +965,7 @@ export const FIG: Record<string, Fig> = {
     },
   },
   "Stripe revenue": {
-    head: "Today",
+    head: "Stripe",
     body: (z) => {
       const big = <Big v="$1,248" size={z === "s" ? "l" : "l"} />;
       const chip = <Pill v="18%" tone="up" arrow />;
@@ -1014,7 +1028,7 @@ export const FIG: Record<string, Fig> = {
     },
   },
   "Product Hunt rank": {
-    head: "Today",
+    head: "Rank",
     body: (z) => {
       const top = <span className="pt-3"><Stat v="#3" sub="412 upvotes" /></span>;
       const foot = <Pill v="28 last hour" tone="up" arrow />;
@@ -1031,7 +1045,7 @@ export const FIG: Record<string, Fig> = {
     },
   },
   "Sentry errors": {
-    head: "Errors, 24 h",
+    head: "Errors, 24h",
     body: (z) => {
       const top = <span className="pt-3"><Big v="14" unit="events" /></span>;
       const foot = <Pill v="3 new issues" tone="down" />;
@@ -1210,7 +1224,7 @@ export const FIG: Record<string, Fig> = {
     },
   },
   "Search Console": {
-    head: (z) => (z === "s" ? "Search clicks" : "Search Console"),
+    head: (z) => (z === "s" ? "Clicks" : "Search Console"),
     body: (z) => {
       const top = (
         <span className="flex flex-col items-start gap-2 pt-2">
@@ -1688,7 +1702,7 @@ export const FIG: Record<string, Fig> = {
       const foot = (
         <span className="flex flex-col gap-1.5">
           <Meter p={0.5} />
-          <Cap>On battery, 4 h 10 m left</Cap>
+          <Cap>On battery, 4h 10m left</Cap>
         </span>
       );
       if (z === "s") return <Col top={top} foot={foot} />;
@@ -1702,7 +1716,7 @@ export const FIG: Record<string, Fig> = {
                 <span data-on>Balanced</span>
                 <span>Best</span>
               </span>
-              <Cap>On battery, 4 h 10 m left</Cap>
+              <Cap>On battery, 4h 10m left</Cap>
             </span>
           }
         />
@@ -1759,7 +1773,7 @@ export const FIG: Record<string, Fig> = {
       if (z === "s") return <Col top={<span className="pt-3"><Big v="12" unit="unread" /></span>} foot={<Cap>2 inboxes</Cap>} />;
       return (
         <List spread gap={12}>
-          <Item c={ACCENT} t="Lena Fischer" sub="November invoice" r="21:21" />
+          <Item c={ACCENT} t="Lena Fischer" sub="November invoice" r="21:23" />
           <Item c={ACCENT} t="Daniel Okoye" sub="Photos from Saturday" r="20:58" />
           {z === "l" && <Item c={ACCENT} t="Sami Haddad" sub="Lunch on Tuesday?" r="18:04" />}
           {z === "l" && <Item c={NEUTRAL} t="Fieldnote team" sub="Weekly notes" r="Fri" />}

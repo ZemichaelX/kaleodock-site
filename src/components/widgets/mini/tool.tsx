@@ -391,7 +391,7 @@ export function Tool({ id, z }: { id: ToolId; z: Z }): ReactNode {
       if (z === "m") return rings(60);
       return (
         <LTop
-          top={<Val v="Earbuds" s="Connected, about 5 h left" z="m" />}
+          top={<Val v="Earbuds" s="Connected, about 5h left" z="m" />}
           mid={rings(76)}
           foot={<Rows z="l" n={1} rows={[{ l: "Headset", r: "64%", c: MUTED, tag: "Not connected" }]} />}
         />

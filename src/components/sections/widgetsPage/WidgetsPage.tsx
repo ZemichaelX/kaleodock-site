@@ -148,7 +148,7 @@ export function WidgetsPage() {
   const [status, setStatus] = useState<Status>("all");
   const [size, setSize] = useState<CatalogSize | "any">("any");
   const [active, setActive] = useState<WidgetCategory | null>(null);
-  const [open, setOpen] = useState<CatalogWidget | null>(null);
+  const [open, setOpen] = useState<{ w: CatalogWidget; size: CatalogSize } | null>(null);
   const returnTo = useRef<HTMLElement | null>(null);
   const search = useRef<HTMLInputElement>(null);
   const bar = useRef<HTMLDivElement>(null);
@@ -222,7 +222,8 @@ export function WidgetsPage() {
 
   const onOpen = useCallback((w: CatalogWidget, el: HTMLElement) => {
     returnTo.current = el;
-    setOpen(w);
+    // The detail opens at the size of the card that was clicked (a desk can show a widget at two sizes).
+    setOpen({ w, size: (el.dataset.size as CatalogSize | undefined) ?? w.size });
   }, []);
   const onClose = useCallback(() => setOpen(null), []);
   const onMore = useCallback(
@@ -382,7 +383,7 @@ export function WidgetsPage() {
           <span>{countLine}</span>
         </div>
       </div>
-      <WidgetSheet w={open} onClose={onClose} returnTo={returnTo} onMore={onMore} />
+      <WidgetSheet w={open?.w ?? null} size={open?.size} onClose={onClose} returnTo={returnTo} onMore={onMore} />
     </div>
   );
 }

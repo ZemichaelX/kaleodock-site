@@ -47,7 +47,9 @@ function Stage({ w, size, onClose }: { w: CatalogWidget; size: CatalogSize; onCl
     const measure = () => {
       const cs = getComputedStyle(el);
       const room = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-      setFit(Math.min(1, (el.clientWidth - 12) / px.w, room / px.h));
+      // The preview keeps --stage-inset clear on each side (16px on phones, as in Figma Detail 390).
+      const inset = parseFloat(cs.getPropertyValue("--stage-inset")) || 6;
+      setFit(Math.min(1, (el.clientWidth - inset * 2) / px.w, room / px.h));
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -76,7 +78,7 @@ function Stage({ w, size, onClose }: { w: CatalogWidget; size: CatalogSize; onCl
  * sheet with a grab handle on phones. Closes with the X, Esc or a click on
  * the dimmed page; focus goes back to the card.
  */
-export function WidgetSheet({ w, onClose, returnTo, onMore }: { w: CatalogWidget | null; onClose: () => void; returnTo: RefObject<HTMLElement | null>; onMore: (w: CatalogWidget) => void }) {
+export function WidgetSheet({ w, size, onClose, returnTo, onMore }: { w: CatalogWidget | null; size?: CatalogSize; onClose: () => void; returnTo: RefObject<HTMLElement | null>; onMore: (w: CatalogWidget) => void }) {
   const panel = useRef<HTMLDivElement>(null);
   useDialog(!!w, onClose, panel, returnTo);
   // Close on a click that starts and ends on the dimmed page (closing on press would let the release click what's underneath).
@@ -97,15 +99,15 @@ export function WidgetSheet({ w, onClose, returnTo, onMore }: { w: CatalogWidget
     <div className="wpg-scrim" onPointerDown={onDown} onClick={onScrim} data-lenis-prevent>
       <div ref={panel} role="dialog" aria-modal="true" aria-labelledby="wpg-sheet-title" tabIndex={-1} className="wpg-sheet" data-lenis-prevent>
         <span className="wpg-grab" aria-hidden />
-        <SheetBody key={w.name} w={w} onClose={onClose} onMore={onMore} />
+        <SheetBody key={w.name} w={w} start={size ?? w.size} onClose={onClose} onMore={onMore} />
       </div>
     </div>,
     host,
   );
 }
 
-function SheetBody({ w, onClose, onMore }: { w: CatalogWidget; onClose: () => void; onMore: (w: CatalogWidget) => void }) {
-  const [size, setSize] = useState<CatalogSize>(w.size);
+function SheetBody({ w, start, onClose, onMore }: { w: CatalogWidget; start: CatalogSize; onClose: () => void; onMore: (w: CatalogWidget) => void }) {
+  const [size, setSize] = useState<CatalogSize>(start);
   const brands = (w.brands ?? []).filter(hasLogo);
   return (
     <>

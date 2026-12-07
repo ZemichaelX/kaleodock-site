@@ -9407,3 +9407,71 @@ button.tt-chip:hover { --kt-glass: var(--kt-well-strong); }
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
+
+/* ---------- Round 15: widgets page ---------- */
+/* Desks (Figma round 15, Widgets 1440 and 390): one 16px gap between cards
+   both ways, no "Coming soon" pills under cards (the chip sits in the card's
+   header), 48px above and below the cards from 768px, 28px on phones. Six
+   columns from 1260px, also on wide screens, so every desk keeps the Figma
+   1440 composition without holes. Card places come from deskLayout.ts as
+   --a2, --a4, --a6 (and --dN: none where a card sits out at that width). */
+.wpg-desk { padding: 28px 0; }
+@media (min-width: 768px) {
+  .wpg-desk { padding: 48px 0; }
+}
+@media (min-width: 1760px) {
+  .wpg-desk { --cols: 6; }
+}
+.wpg-grid { grid-template-rows: none; grid-auto-rows: 164px; row-gap: 16px; height: var(--gh2); }
+.wpg-item { display: var(--d2, block); grid-area: var(--a2); }
+@media (min-width: 860px) {
+  .wpg-grid { height: var(--gh4); }
+  .wpg-item { display: var(--d4, block); grid-area: var(--a4); }
+}
+@media (min-width: 1260px) {
+  .wpg-grid { height: var(--gh6); }
+  .wpg-item { display: var(--d6, block); grid-area: var(--a6); }
+}
+.wpg-frost { mask-position: 50% 52px; -webkit-mask-position: 50% 52px; }
+@media (min-width: 768px) {
+  .wpg-frost { mask-position: 50% 72px; -webkit-mask-position: 50% 72px; }
+}
+
+/* One header style on every size: 16px inset, a 22px header row (icon,
+   title, at most one chip), the body 8px under it. Numbers line up. */
+.wpg-card { font-variant-numeric: tabular-nums; }
+.wpg-card[data-size="S"] { padding: 16px; }
+.wpg-head,
+.wpg-card[data-size="S"] .wpg-head { height: 22px; }
+.wpg-soon-chip:not(:has(svg)) { padding: 0 9px; }
+
+/* Detail on phones (Figma Detail 390): the preview sits 16px in from the
+   stage's sides, the sheet 17px in from the screen's. */
+.wpg-stage { --stage-inset: 16px; font-variant-numeric: tabular-nums; }
+@media (max-width: 767px) {
+  .wpg-sheet { padding-inline: 17px; }
+}
+@media (min-width: 768px) {
+  .wpg-stage { --stage-inset: 6px; }
+}
+
+/* Round 15 face pieces (mini/fig15.tsx): stat wells, the amount field, soft
+   buttons and the photo thumbnails, on light and dark glass. */
+.fg15-well { padding: 10px 12px; border-radius: 12px; background: rgb(var(--ink-rgb) / 0.06); }
+.fg15-field { display: flex; align-items: center; justify-content: space-between; height: 34px; padding: 0 12px; border-radius: 10px; background: rgb(var(--ink-rgb) / 0.06); }
+.fg15-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: rgb(var(--ink-rgb) / 0.07);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.fg15-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+.fg15-btn.is-accent { background: var(--accent); color: var(--accent-ink, #f4f1ea); }
+.fg15-thumb { background: linear-gradient(180deg, #f2b45a 0 45%, #b8603f 45% 70%, #3a1e3f 70%); box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.08); }
+.fg15-btn.is-wide { width: 100%; justify-content: center; }

@@ -794,7 +794,7 @@ export function Tool({ id, z }: { id: ToolId; z: Z }): ReactNode {
             <Ring p={0.6} v="12d" d={76} />
             <span className="flex min-w-0 flex-col">
               <span className={`${T.title} ${T.ink} truncate`}>Launch party</span>
-              <span className={`${T.label} ${T.ink2}`}>Tuesday 15 December, 19:00</span>
+              <span className={`${T.label} ${T.ink2}`}>Thursday 17 December, 21:30</span>
             </span>
           </span>
         );
@@ -805,7 +805,7 @@ export function Tool({ id, z }: { id: ToolId; z: Z }): ReactNode {
               <Ring p={0.6} v="12" d={104} sub="days" />
               <span className="flex min-w-0 flex-col">
                 <span className={`${T.d24} ${T.ink}`}>Launch party</span>
-                <span className={`${T.label} ${T.ink2}`}>Tue 15 Dec, 19:00</span>
+                <span className={`${T.label} ${T.ink2}`}>Thu 17 Dec, 21:30</span>
               </span>
             </span>
           }
@@ -813,7 +813,7 @@ export function Tool({ id, z }: { id: ToolId; z: Z }): ReactNode {
             <KV
               d={[
                 ["Sami's birthday", "31 days"],
-                ["Trip to Lisbon", "48 days"],
+                ["Trip to Lisbon", "13 days"],
               ]}
               n={2}
             />

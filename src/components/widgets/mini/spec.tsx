@@ -496,7 +496,7 @@ export const SPEC: Record<string, [TitleIcon, Mini]> = {
   "Commute": [VehicleSubway16Regular, { k: "t", v: "24 min", s: "to work, on time", d: [["Leave by", "08:36"], ["Arrive", "09:00"], ["Route", "Line 6"]] }],
   "Time zones": [Globe16Regular, { k: "zones", rows: [["Paris", "Europe/Paris"], ["Dubai", "Asia/Dubai"], ["Sydney", "Australia/Sydney"], ["Mexico City", "America/Mexico_City"]] }],
   "Packing list": [Luggage16Regular, { k: "list", items: ["Charger", "Passport", "Socks", "Adapter", "Headphones"], check: true, v: "4 to pack", s: "for Lisbon, Friday" }],
-  "Trip countdown": [AirplaneTakeOff16Regular, { k: "t", v: "12", s: "days to Lisbon", d: [["Flight", "Fri 19:40"], ["Hotel", "Booked"], ["Packing", "1 of 5"]] }],
+  "Trip countdown": [AirplaneTakeOff16Regular, { k: "t", v: "13", s: "days to Lisbon", d: [["Flight", "Fri 19:40"], ["Hotel", "Booked"], ["Packing", "1 of 5"]] }],
   "Transit": [VehicleBus16Regular, { k: "t", v: "4 min", s: "M15 to South Ferry", d: [["Next", "16 min"], ["Then", "28 min"], ["Stop", "1 Av and E 14 St"]] }],
   "Headlines": [News16Regular, { k: "lines", items: HEADLINES }],
   "RSS feed": [Rss16Regular, { k: "lines", items: FEED }],

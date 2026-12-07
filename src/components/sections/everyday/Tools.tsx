@@ -49,7 +49,7 @@ export function KeepAwake() {
       <KHead icon={<DrinkCoffee16Regular style={g16} />} title="Keep awake" />
       <div className="flex flex-col">
         <span className="t-d-xl t-trim !font-medium tabular-nums text-[var(--ink)]">1:40</span>
-        <span className="t-label mt-1 text-[var(--ink-2)]">left, until 23:30</span>
+        <span className="t-label mt-1 text-[var(--ink-2)]">left, until 23:07</span>
       </div>
       <span className="flex w-full items-center justify-between">
         <span className="t-label text-[var(--ink)]" id="kt-screen-on">

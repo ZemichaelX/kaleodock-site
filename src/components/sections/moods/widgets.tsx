@@ -57,8 +57,7 @@ import {
 } from "@fluentui/react-icons";
 import type { CSSProperties, ReactNode } from "react";
 import { AlbumArt, fmt, useMusic, usePomodoro } from "@/components/hero/widgets";
-import { useMinuteLive } from "@/lib/state";
-import { CITY } from "@/lib/weather";
+import { clockParts, useMinuteLive } from "@/lib/state";
 
 export const S = 164;
 export const M = 344;
@@ -159,16 +158,11 @@ function Art({ index, size, radius }: { index: number; size: number | string; ra
 const two = (n: number) => String(n).padStart(2, "0");
 const hhmm = (d: Date) => `${two(d.getHours())}:${two(d.getMinutes())}`;
 
-const nyParts = new Intl.DateTimeFormat("en-GB", { timeZone: CITY.tz, weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-function nyNow(d: Date | null) {
-  if (!d) return { date: "Saturday 5 December", time: "21:27", mins: 21 * 60 + 27 };
-  const p = Object.fromEntries(nyParts.formatToParts(d).map((x) => [x.type, x.value]));
-  return { date: `${p.weekday} ${p.day} ${p.month}`, time: `${p.hour}:${p.minute}`, mins: Number(p.hour) * 60 + Number(p.minute) };
-}
+const nyNow = clockParts;
 
 /* ---------- Time and focus ---------- */
 
-/** Clock M (live, New York): the date and alarm, the time, the day's light. */
+/** Clock M (the sample clock, New York): the date and alarm, the time, the day's light. */
 export function ClockM() {
   const t = nyNow(useMinuteLive());
   const day = 24 * 60;
@@ -195,11 +189,11 @@ export function ClockM() {
   );
 }
 
-/** Clock S (live, New York): the date, the time, the city, tomorrow's alarm. */
+/** Clock S (the sample clock, New York): the date, the time, the city, tomorrow's alarm. */
 export function ClockS() {
   const now = useMinuteLive();
   const t = nyNow(now);
-  const short = now ? new Intl.DateTimeFormat("en-GB", { timeZone: CITY.tz, weekday: "short", day: "numeric", month: "short" }).format(now) : "Sat 5 Dec";
+  const short = t.short;
   return (
     <Card size="S" label="Clock">
       <span className="md-label md-accent-text">{short}</span>
@@ -295,7 +289,7 @@ export function KeepAwakeS() {
       <Head icon={<DrinkCoffee16Regular style={I16} />} title="Keep awake" />
       <span className="flex flex-col gap-0.5">
         <span className="md-d-xl md-ink tabular-nums">1:40</span>
-        <span className="md-label md-ink-2">left, until 23:30</span>
+        <span className="md-label md-ink-2">left, until 23:07</span>
       </span>
       <span className="flex items-center justify-between">
         <span className="md-label md-ink">Screen on</span>

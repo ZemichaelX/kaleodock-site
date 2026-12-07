@@ -7,7 +7,7 @@ import { LiveScope } from "@/components/sections/catalog/LiveScope";
 import { SECTION_DARK, SectionHeader } from "@/components/sections/SectionHeader";
 import { SCENES } from "@/lib/scenes";
 import { sectionScene } from "@/lib/sectionWalls";
-import { useActiveSceneId, useMedia, useScene, useSceneFlags } from "@/lib/state";
+import { useIsActiveScene, useMedia, useScene, useSceneFlags } from "@/lib/state";
 import { MoodKeys } from "./MoodKeys";
 import { MOOD_ON_DARK, moodName, moodThumb, moodWall, type MoodId } from "./tone";
 
@@ -36,7 +36,7 @@ const loadDesk = () =>
  */
 function SceneCard({ s, i, shown, progress }: { s: (typeof SCENES)[number]; i: number; shown: boolean; progress?: MotionValue<number> }) {
   const { setScene, demo } = useSceneFlags();
-  const active = useActiveSceneId() === s.id;
+  const active = useIsActiveScene(s.id);
   const p = progress ?? DONE;
   const y = useTransform(p, [0.3 + i * 0.04, 0.75 + i * 0.025], [32, 0]);
   const opacity = useTransform(p, [0.3 + i * 0.04, 0.65 + i * 0.025], [0, 1]);

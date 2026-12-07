@@ -1,5 +1,7 @@
 "use client";
 
+import { LiveScope } from "@/components/sections/catalog/LiveScope";
+import { SceneHint } from "@/components/hero/SceneHint";
 import { Drop16Regular } from "@fluentui/react-icons";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
@@ -440,6 +442,20 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
             </motion.div>
           )}
         </AnimatePresence>
+
+        {/* The Scenes hint: a small toast above the right end of the dock, once per visit. */}
+        <SceneHint
+          narrow={narrow}
+          place={
+            !shown || qsOver.keys
+              ? null
+              : narrow
+                ? { bottom: DOCK_BOTTOM + DOCK_SIZES[setup.size].bar + 16 }
+                : side
+                  ? { bottom: 24, right: deskRight }
+                  : { bottom: keysBottom }
+          }
+        />
       </div>
 
       {/* The dock and its edit tray: part of the desktop, so they stay in the frame and scroll away with it. */}
@@ -464,7 +480,12 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
         </div>
       </section>
       {/* The Scenes intro follows the framed desktop: switch a Scene here and the frame above changes with it. */}
-      {stage && <MoodsSection progress={introProgress} sectionRef={intro} />}
+      {/* Held while off screen (LiveScope): a Scene switch at the top of the page skips its React work. */}
+      {stage && (
+        <LiveScope margin="15%">
+          <MoodsSection progress={introProgress} sectionRef={intro} />
+        </LiveScope>
+      )}
     </>
   );
 }

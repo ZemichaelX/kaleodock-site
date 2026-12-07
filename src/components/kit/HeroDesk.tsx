@@ -5,8 +5,8 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { useGlass } from "@/components/glass";
 import { useWeatherReading } from "@/components/hero/widgets";
 import { WeatherGlyph } from "@/components/widgets/WeatherGlyph";
-import { useMinuteLive, useNowMs } from "@/lib/state";
-import { CITY, temp, useTempUnit } from "@/lib/weather";
+import { clockParts, useMinuteLive, useNowMs } from "@/lib/state";
+import { temp, useTempUnit } from "@/lib/weather";
 import { POMODORO_LENGTH, armPomodoro, pomodoroLeft, pomodoroStore, useStore } from "@/lib/widgetState";
 
 /**
@@ -16,30 +16,16 @@ import { POMODORO_LENGTH, armPomodoro, pomodoroLeft, pomodoroStore, useStore } f
  * M 344 x 164 (padding 16, radius 28). Each one is clear glass on the desktop
  * layer (the WebGL engine refracts the wallpaper under it; CSS glass otherwise).
  *
- * The readings are live for New York (the time, sunrise and sunset, the weather);
- * the Figma frames show the sample moment, Sat 5 Dec, 21:27.
+ * Every reading is the site's sample moment in New York (Sat 5 Dec, 21:27, the
+ * Figma frames), from the shared sample clock in state.tsx, ticking from load.
  */
 
 export const KIT_S = 164;
 export const KIT_M = 344;
 export const KIT_GAP = 16;
 
-/** The sample moment, shown on the server and while hydrating. */
-const SAMPLE = { date: "Saturday 5 December", short: "Sat 5 Dec", time: "21:27", mins: 21 * 60 + 27, rise: "07:05", set: "16:29" };
-
-const nyParts = new Intl.DateTimeFormat("en-GB", { timeZone: CITY.tz, weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-
-function nyNow(d: Date | null) {
-  if (!d) return SAMPLE;
-  const p = Object.fromEntries(nyParts.formatToParts(d).map((x) => [x.type, x.value]));
-  const time = `${p.hour}:${p.minute}`;
-  return {
-    date: `${p.weekday} ${p.day} ${p.month}`,
-    short: `${String(p.weekday).slice(0, 3)} ${p.day} ${String(p.month).slice(0, 3)}`,
-    time,
-    mins: Number(p.hour) * 60 + Number(p.minute),
-  };
-}
+/** Sunrise and sunset in New York on the sample day (the Figma frames). */
+const SUN = { rise: "07:05", set: "16:29" };
 
 const toMins = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
 
@@ -72,10 +58,8 @@ function Chip({ icon, children }: { icon?: ReactNode; children: ReactNode }) {
 /** Clock: S (date, time, city, alarm) or M (date and alarm, time and city, the day's light). */
 export function ClockWidget({ size }: { size: "S" | "M" }) {
   const now = useMinuteLive();
-  const t = nyNow(now);
-  const w = useWeatherReading();
-  const rise = w?.data.sunrise.slice(11, 16) ?? SAMPLE.rise;
-  const set = w?.data.sunset.slice(11, 16) ?? SAMPLE.set;
+  const t = clockParts(now);
+  const { rise, set } = SUN;
   if (size === "S")
     return (
       <Card size="S" label="Clock">

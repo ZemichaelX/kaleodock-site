@@ -731,9 +731,14 @@ function AppArea({ dm, bar, m, edge, scrolls, len, dragApp, ids, settled, reduce
     const on = () => {
       dm.setScroll(vertical ? el.scrollTop : el.scrollLeft, vertical ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth);
     };
-    on();
+    // The first read waits for the next frame: read right after a commit (a Scene
+    // switch changes the apps), it forced the page's restyle into its own long task.
+    const first = requestAnimationFrame(on);
     el.addEventListener("scroll", on, { passive: true });
-    return () => el.removeEventListener("scroll", on);
+    return () => {
+      cancelAnimationFrame(first);
+      el.removeEventListener("scroll", on);
+    };
   }, [dm, vertical, scrolls, len, ids]);
 
   // Soft edges and chevrons: two 1px markers at the ends of the row, watched by an observer.

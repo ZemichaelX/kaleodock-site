@@ -152,6 +152,8 @@ export const AGENDA = [
   { time: "15:00", end: "16:30", title: "Seminar", place: "Room 1.02" },
   { time: "17:00", end: "18:00", title: "Gym", place: "Downtown" },
   { time: "19:30", end: "20:30", title: "Dinner out", place: "Home" },
+  // The call every other calendar on the site shows as "Now" at the sample moment (21:27).
+  { time: "21:00", end: "22:00", title: "Call with Alex", place: "Video call" },
 ];
 
 export function minutesOf(time: string) {
@@ -161,25 +163,23 @@ export function minutesOf(time: string) {
 
 export function nextEvent(now: Date) {
   const mins = now.getHours() * 60 + now.getMinutes();
+  // An event under way counts as "Now", so the dock agrees with the calendars that show the call as on.
+  const on = AGENDA.find((x) => minutesOf(x.time) <= mins && mins < minutesOf(x.end));
+  if (on) return { ...on, when: `Now, to ${on.end}`, tomorrow: false, on: true };
   const e = AGENDA.find((x) => minutesOf(x.time) > mins);
   if (e) {
     const d = minutesOf(e.time) - mins;
-    return { ...e, when: d < 60 ? `in ${d} min` : e.time, tomorrow: false };
+    return { ...e, when: d < 60 ? `in ${d} min` : e.time, tomorrow: false, on: false };
   }
-  return { ...AGENDA[0], when: `Tomorrow ${AGENDA[0].time}`, tomorrow: true };
+  return { ...AGENDA[0], when: `Tomorrow ${AGENDA[0].time}`, tomorrow: true, on: false };
 }
 
-/** Live weather when it has loaded, otherwise the scene's sample reading. */
-/**
- * The one weather reading every dock, Island and taskbar shows: live New York
- * from Open-Meteo, or the shared New York sample when offline. Null while the
- * first request is still in flight.
- */
+/** The one weather reading every dock, Island and taskbar shows: the New York sample at 21:27 on Sat 5 Dec. */
 export function useWeatherReading() {
   const w = useWeather();
   if (!w.data) return null;
   const d = describe(w.data.code);
-  return { live: w.status === "ready", temp: w.data.temp, label: d.label, sky: d.sky, isDay: w.data.isDay, data: w.data };
+  return { live: false, temp: w.data.temp, label: d.label, sky: d.sky, isDay: w.data.isDay, data: w.data };
 }
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -240,7 +240,7 @@ function DockWeather() {
   const w = useWeatherReading();
   const u = useTempUnit();
   return (
-    <div className={`${row} gap-1.5`} title={w ? `${CITY.name}, ${w.live ? "live from Open-Meteo" : "sample reading (offline)"}` : undefined}>
+    <div className={`${row} gap-1.5`} title={w ? `${CITY.name}, sample reading` : undefined}>
       {w ? <WeatherGlyph sky={w.sky} isDay={w.isDay} size={20} /> : <span className="skeleton h-5 w-5 shrink-0 rounded-[6px]" aria-hidden />}
       {/* Until the first reading arrives: a shimmering bar the size of the temperature, never a bare degree sign. */}
       <span className="t-d-s text-[var(--ink)] tabular-nums">

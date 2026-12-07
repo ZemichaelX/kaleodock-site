@@ -19,7 +19,7 @@ import { AppIcon, StartGlyph } from "@/components/icons";
 import { CalendarM, CpuM, ClockS } from "@/components/sections/moods/widgets";
 import { moodTone, moodVars, moodWall } from "@/components/sections/moods/tone";
 import { BLUR } from "@/lib/paintedBlur";
-import { useMinuteLive, useScene } from "@/lib/state";
+import { useMinuteLive, useSceneFlags } from "@/lib/state";
 import type { AppId } from "@/lib/scenes";
 
 /**
@@ -244,7 +244,7 @@ export function BeforeAfter() {
     return () => ro.disconnect();
   }, []);
 
-  const { reduced } = useScene();
+  const { reduced } = useSceneFlags();
   const touchedRef = useRef(false);
   const small = frame.w < 640;
   const START = small ? START_SMALL : START_WIDE;

@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useMemo } from "react";
+import { memo, useEffect, useState } from "react";
 import { asStyle, sceneVars } from "@/lib/sceneVars";
 import { setScrolled } from "@/lib/scrolled";
 import { TopNav } from "@/components/TopNav";
@@ -72,19 +72,31 @@ function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, st
     document.documentElement.setAttribute("data-hydrated", "");
   }, []);
 
+  /*
+   * The Scene's tokens on the root: React writes them once, for the first
+   * Scene (the server's HTML has them). After that applySceneToRoot (state.tsx,
+   * setScene and setStyle) is their only writer, a frame ahead of the React
+   * update. Round 14: when React wrote them too, its commit could land before
+   * that frame and restyle the whole page inside the commit task (a long task).
+   */
+  const [root] = useState(() => ({
+    vars: asStyle(sceneVars(scene, ink)),
+    ink,
+    tone: scene.ink === "dark" ? "light" : "dark",
+    page: scene.page,
+    id: scene.id,
+  }));
   useEffect(() => {
-    document.documentElement.style.background = scene.page;
-    document.documentElement.dataset.scene = scene.id;
-  }, [scene]);
-
-  const vars = useMemo(() => asStyle(sceneVars(scene, ink)), [scene, ink]);
+    document.documentElement.style.background = root.page;
+    document.documentElement.dataset.scene = root.id;
+  }, [root]);
 
   return (
     <div
       className="experience min-h-screen bg-[var(--page)] text-[var(--page-ink)]"
-      style={vars}
-      data-ink={ink}
-      data-page-tone={scene.ink === "dark" ? "light" : "dark"}
+      style={root.vars}
+      data-ink={root.ink}
+      data-page-tone={root.tone}
       data-style={style}
       data-reduced={reduced ? "" : undefined}
     >

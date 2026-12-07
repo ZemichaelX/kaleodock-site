@@ -5447,6 +5447,42 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
   }
 }
 
+/* ---------- Round 14: the hero column on short laptop screens ----------
+   At 1366x768, 1440x800 and 1536x816 the column (headline, lead, launch card,
+   pills) did not fit between the Island and the Scene keys, and the pills ran
+   into the keys. Under 860px tall it tightens: smaller gaps, a slightly smaller
+   headline (capped by the height), a snugger card. Hero.tsx then centres it in
+   the room with 16px clear above the keys. Unlayered, so it wins over the
+   md:gap-7 utilities on the same elements. */
+@media (min-width: 768px) and (max-height: 860px) {
+  .hero-col .hero-card-wrap {
+    gap: 20px;
+  }
+  .hero-col .hi-text {
+    gap: 16px;
+  }
+  .hero-col .t-hero {
+    font-size: min(clamp(56px, 5.84vw, 96px), 9.4vh);
+  }
+  .hero-col .hi-card {
+    padding: 16px;
+  }
+  .hero-col .hi-signup .mt-3 {
+    margin-top: 14px;
+  }
+}
+@media (min-width: 768px) and (max-height: 780px) {
+  .hero-col .hero-card-wrap {
+    gap: 16px;
+  }
+  .hero-col .hi-text {
+    gap: 12px;
+  }
+  .hero-col .t-hero {
+    font-size: min(clamp(56px, 5.84vw, 96px), 9vh);
+  }
+}
+
 /* ---------- Round 11 (performance): a section that loads later holds about its height ---------- */
 @layer components {
   .deferred-section {
@@ -5948,6 +5984,49 @@ html[data-capture] body {
   }
   html[data-glass="css"] .experience[data-ink="light"] .kit-w {
     background: rgb(23 25 29 / 0.4);
+  }
+  /* The Scenes hint (SceneHint.tsx): the widgets' clear glass, a dot and the named key in that Scene's accent. */
+  .scene-hint {
+    box-shadow: inset 0 1.5px 0.5px var(--kd-rim-highlight), inset 0 -1.5px 2px var(--kd-rim-shade), 0 10px 24px rgb(16 18 22 / 0.14);
+  }
+  html[data-glass="css"] .scene-hint {
+    background: rgb(251 250 247 / 0.62);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    backdrop-filter: blur(16px) saturate(1.3);
+  }
+  html[data-glass="css"] .experience[data-ink="light"] .scene-hint {
+    background: rgb(23 25 29 / 0.6);
+  }
+  .scene-hint .sh-ink {
+    color: var(--ink);
+  }
+  .scene-hint .sh-ink-2 {
+    color: var(--ink-2);
+  }
+  .scene-hint .sh-dot {
+    background: var(--sh-accent);
+  }
+  .scene-hint .sh-cap {
+    font-size: 12px;
+    line-height: 16px;
+    box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.16);
+  }
+  .scene-hint .sh-cap-plain {
+    background: rgb(var(--ink-rgb) / 0.1);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.16), inset 0 -1px 0 rgb(var(--ink-rgb) / 0.12);
+  }
+  .scene-hint .sh-close {
+    color: var(--ink-2);
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .scene-hint .sh-close:hover {
+    background: rgb(var(--ink-rgb) / 0.1);
+    color: var(--ink);
+  }
+  .scene-hint .sh-close:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
   }
   .kit-ink {
     color: var(--ink);

@@ -49,6 +49,20 @@ export function useScene() {
   return c;
 }
 
+/**
+ * Holds the Scene for a part of the page that is off screen (LiveScope sets
+ * \`live\`). While it is off, a Scene switch re-renders nothing inside it: the
+ * readers below keep the Scene they last showed. When it comes near again it
+ * catches up in one render (LiveScope flips \`live\` in a transition). The
+ * page's colour tokens still change at once, through the root's CSS variables.
+ */
+export function SceneHold({ live, children }: { live: boolean; children: ReactNode }) {
+  const outer = useContext(SceneCtx);
+  const [held, setHeld] = useState(outer);
+  if (live && held !== outer) setHeld(outer);
+  return <SceneCtx.Provider value={live ? outer : held}>{children}</SceneCtx.Provider>;
+}
+
 /** Everything but the Scene: stable across Scene switches. */
 export function useSceneFlags() {
   const c = useContext(FlagsCtx);
@@ -74,6 +88,31 @@ function setActiveId(id: SceneId) {
   activeId = id;
   activeListeners.forEach((fn) => fn());
 }
+/*
+ * Scene switches as they happen, for the hero's Scenes hint. \`auto\` is true
+ * for the phones-only loop, which no visitor asked for.
+ */
+const switchListeners = new Set<(id: SceneId, auto: boolean) => void>();
+let autoSwitching = false;
+export function onSceneSwitch(fn: (id: SceneId, auto: boolean) => void) {
+  switchListeners.add(fn);
+  return () => {
+    switchListeners.delete(fn);
+  };
+}
+
+/** Whether one Scene is the picked one. Re-renders only the two readers whose answer flips, not every reader. */
+export function useIsActiveScene(id: SceneId): boolean {
+  return useSyncExternalStore(
+    (cb) => {
+      activeListeners.add(cb);
+      return () => activeListeners.delete(cb);
+    },
+    () => activeId === id,
+    () => id === "desktop",
+  );
+}
+
 /** The picked Scene, read at event time (no subscription): for handlers that only need it when clicked. */
 export const getActiveSceneId = () => activeId;
 
@@ -88,14 +127,27 @@ export function useActiveSceneId(): SceneId {
   );
 }
 
+/* One MediaQueryList per query, reused by every reader. Creating a new one on
+   each snapshot read cost a style lookup per component per render, which added
+   up on a Scene switch. */
+const mqls = new Map<string, MediaQueryList>();
+function mql(q: string) {
+  let m = mqls.get(q);
+  if (!m) {
+    m = window.matchMedia(q);
+    mqls.set(q, m);
+  }
+  return m;
+}
+
 export function useMedia(q: string, fallback = false) {
   return useSyncExternalStore(
     (cb) => {
-      const m = window.matchMedia(q);
+      const m = mql(q);
       m.addEventListener("change", cb);
       return () => m.removeEventListener("change", cb);
     },
-    () => window.matchMedia(q).matches,
+    () => mql(q).matches,
     () => fallback,
   );
 }
@@ -181,6 +233,7 @@ export function SceneProvider({
     // the input events themselves.
     if (id === activeId) return;
     setActiveId(id);
+    switchListeners.forEach((fn) => fn(id, autoSwitching));
     const next = SCENE_BY_ID[id];
     applySceneToRoot(next, inkFor(next, styleRef.current));
     // The glass crossfade starts with the page's tokens, in the frame after the
@@ -189,17 +242,25 @@ export function SceneProvider({
     // The page-wide update starts once the frame that shows the click has been
     // painted (a frame, then a task), so its commit never delays that paint.
     // Quick successive picks: only the last one renders.
+    // Round 14: it waits one frame more, for the frame that restyles the page
+    // with the new tokens (applySceneToRoot), so that restyle and the commit
+    // (with the layout reads Framer Motion makes after it) never share a task.
     cancelAnimationFrame(pending.current);
     pending.current = requestAnimationFrame(() => {
-      window.setTimeout(() => {
-        if (activeId === id) startTransition(() => setSceneId(id));
-      }, 0);
+      pending.current = requestAnimationFrame(() => {
+        window.setTimeout(() => {
+          if (activeId === id) startTransition(() => setSceneId(id));
+        }, 0);
+      });
     });
   }, []);
 
   const setStyle = useCallback((s: GlassStyle) => {
     setStyleState(s);
     engine.setStyle(s);
+    // The glass style can change the ink: the root's tokens follow (React only writes them once, at mount).
+    const sc = SCENE_BY_ID[activeId];
+    applySceneToRoot(sc, inkFor(sc, s));
   }, []);
 
   // Alt + 1 to SCENE_COUNT. e.code keeps it working with Option on a Mac keyboard.
@@ -235,7 +296,9 @@ export function SceneProvider({
       if (quiet < IDLE_MS) return schedule(IDLE_MS - quiet);
       if (document.hidden || window.scrollY > window.innerHeight * 0.8 || edit.get().editing || isWallpaperPickerOpen()) return schedule(DEMO_INTERVAL);
       const i = ALL_SCENES.findIndex((s) => s.id === activeId);
+      autoSwitching = true;
       setScene(ALL_SCENES[(i + 1) % ALL_SCENES.length].id);
+      autoSwitching = false;
       schedule(DEMO_INTERVAL);
     };
     const onInput = () => {
@@ -318,13 +381,51 @@ export function useTick() {
   );
 }
 
+/*
+ * The sample moment. Every clock, date, calendar "Now" marker, sun bar and
+ * countdown on the site reads this one time, the moment the Figma file shows:
+ * Saturday 5 December 2026, 21:27 in New York. It ticks forward from page load
+ * so the clocks feel alive, but it never shows the visitor's own time.
+ *
+ * The Date carries New York's wall-clock fields as local fields, so getHours(),
+ * getDate() and toLocaleDateString() (with no timeZone) read 21:27, Sat 5 Dec,
+ * wherever the visitor is. For other cities use sampleInstant(), which turns it
+ * into the real instant (New York is UTC-5 in December).
+ */
+export const SAMPLE_START = new Date(2026, 11, 5, 21, 27, 0);
+const NY_UTC_OFFSET_H = 5;
+let sampleOrigin = -1;
+function sampleDate() {
+  if (sampleOrigin < 0) sampleOrigin = performance.now();
+  return new Date(SAMPLE_START.getTime() + (performance.now() - sampleOrigin));
+}
+/** The real instant of a sample-clock Date, for formatting other time zones with Intl. */
+export function sampleInstant(d: Date) {
+  return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours() + NY_UTC_OFFSET_H, d.getMinutes(), d.getSeconds()));
+}
+
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const two = (n: number) => String(n).padStart(2, "0");
+
+/** A sample-clock Date as display strings ("Saturday 5 December", "Sat 5 Dec", "21:27"); the sample moment when null. */
+export function clockParts(d: Date | null) {
+  const x = d ?? SAMPLE_START;
+  return {
+    date: `${WEEKDAYS[x.getDay()]} ${x.getDate()} ${MONTHS[x.getMonth()]}`,
+    short: `${WEEKDAYS[x.getDay()].slice(0, 3)} ${x.getDate()} ${MONTHS[x.getMonth()].slice(0, 3)}`,
+    time: `${two(x.getHours())}:${two(x.getMinutes())}`,
+    mins: x.getHours() * 60 + x.getMinutes(),
+  };
+}
+
 let nowCache: { tick: number; d: Date } | null = null;
 function nowSnapshot() {
-  if (!nowCache || nowCache.tick !== tick) nowCache = { tick, d: new Date() };
+  if (!nowCache || nowCache.tick !== tick) nowCache = { tick, d: sampleDate() };
   return nowCache.d;
 }
 
-/** Real wall-clock time, or null on the server and during hydration. */
+/** The sample clock (New York, from 21:27 on Sat 5 Dec), or null on the server and during hydration. */
 export function useNow(): Date | null {
   const live = useContext(LiveContext);
   return useSyncExternalStore(live ? subscribeTick : noSubscribe, nowSnapshot, () => null);
@@ -357,7 +458,7 @@ function msSnapshot() {
   return msCache.ms;
 }
 
-/** Milliseconds now, refreshed every second; 0 on the server and during hydration. */
+/** Real milliseconds now (for timers and progress, not for showing a time), refreshed every second; 0 on the server and during hydration. */
 export function useNowMs(): number {
   const live = useContext(LiveContext);
   return useSyncExternalStore(live ? subscribeTick : noSubscribe, msSnapshot, () => 0);

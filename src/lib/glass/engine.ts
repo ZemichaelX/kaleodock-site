@@ -23,7 +23,8 @@ export type GlassMode = "webgl" | "css";
 type Pane = {
   el: HTMLElement;
   layer: GlassLayer;
-  tint: number;
+  /** A fixed tint amount, or null for the Glass Clear recipe's (by the ink). */
+  tint: number | null;
   shadow: number;
   /**
    * How much of the wallpaper veil (setDeskTint) this pane takes while the
@@ -264,11 +265,15 @@ class Engine {
     this.deskVeil = extra;
     this.kick(200);
   }
+  /**
+   * Round 15 (Glass Clear, Figma 389:20358): the fill is neutral, never the
+   * Scene's colour: #fbfaf7 for the Light tone (dark text), #0e1014 for the Dark
+   * tone (light text). Solid stays opaque dark.
+   */
   private tintOf(id: SceneId) {
     if (this.style === "solid") return "#0E1013";
-    const s = SCENE_BY_ID[id];
-    if (this.deskInk && this.deskInk !== s.ink) return this.deskInk === "light" ? "#14171C" : "#F6F2EA";
-    return s.tint;
+    const ink = this.deskInk ?? SCENE_BY_ID[id].ink;
+    return ink === "light" ? "#0E1014" : "#FBFAF7";
   }
 
   setScene(id: SceneId, instant = false) {
@@ -468,7 +473,7 @@ class Engine {
    * element is hidden (display, visibility, opacity 0) or has no size draws nothing.
    */
   register(el: HTMLElement, layer: GlassLayer, opts: { tint?: number; shadow?: number; lightVeil?: number; fade?: HTMLElement | null } = {}) {
-    const pane: Pane = { el, layer, tint: opts.tint ?? 0.12, shadow: opts.shadow ?? 0.22, lightVeil: opts.lightVeil ?? 1, fade: opts.fade ?? null };
+    const pane: Pane = { el, layer, tint: opts.tint ?? null, shadow: opts.shadow ?? 0.22, lightVeil: opts.lightVeil ?? 1, fade: opts.fade ?? null };
     this.panes.add(pane);
     if (!this.paneRO && typeof ResizeObserver !== "undefined") this.paneRO = new ResizeObserver(() => this.kick(200));
     this.paneRO?.observe(el);
@@ -1230,7 +1235,9 @@ class Engine {
           if (r.bottom < cr.top - 40 || r.top > cr.bottom + 40) continue;
           rects.set([r.left + r.width / 2, r.top + r.height / 2, r.width / 2, r.height / 2], n * 4);
           const veil = darkInk ? this.deskVeil * p.lightVeil : this.deskVeil;
-          params.set([radius, visual, p.layer === "desktop" ? Math.min(0.9, p.tint + veil) : p.tint, p.shadow], n * 4);
+          // Glass Clear: 10% fill under dark text, 20% under light text, plus the veil a busy wallpaper needs.
+          const base = p.tint ?? (darkInk ? 0.1 : 0.2);
+          params.set([radius, visual, p.layer === "desktop" ? Math.min(0.9, base + veil) : base, p.shadow], n * 4);
           alphas[n] = alpha;
           n++;
         }

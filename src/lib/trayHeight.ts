@@ -13,7 +13,7 @@
 export const TRAY_GAP = 12;
 
 /** Distance from the bottom of the hero desktop to the dock's bottom edge. */
-export const DOCK_BOTTOM = 12;
+export const DOCK_BOTTOM = 20;
 
 /** The tray's short rise and fade, in and out. */
 export const TRAY_SPRING = { type: "spring" as const, stiffness: 520, damping: 38, mass: 0.8 };

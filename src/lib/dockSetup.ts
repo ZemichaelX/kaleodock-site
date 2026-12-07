@@ -47,15 +47,20 @@ export const TRAY_APPS: AppId[] = [
 // Round 13: Game's and Stream's dock widgets, appended so older setup codes still decode.
 export const TRAY_WIDGETS: WidgetId[] = ["clock", "weather", "nowplaying", "calendar", "system", "pomodoro", "fps", "gputemp", "livetimer", "viewers"];
 
+/**
+ * Round 15 (Figma 392:21335): M is the Figma dock: 44px slots with 26px icons,
+ * 6px apart, 9px in from the top and bottom of a 62px bar; an icon under the
+ * cursor grows 1.35 times (max). S and L keep the same proportions.
+ */
 export const DOCK_SIZES: Record<DockSize, { icon: number; max: number; bar: number; pad: number; zoom: number }> = {
-  S: { icon: 30, max: 42, bar: 48, pad: 9, zoom: 0.84 },
-  M: { icon: 36, max: 50, bar: 56, pad: 10, zoom: 1 },
-  L: { icon: 44, max: 60, bar: 68, pad: 12, zoom: 1.2 },
+  S: { icon: 38, max: 51, bar: 56, pad: 9, zoom: 0.92 },
+  M: { icon: 44, max: 59, bar: 62, pad: 9, zoom: 1 },
+  L: { icon: 52, max: 70, bar: 70, pad: 9, zoom: 1.1 },
 };
 
 const KEY = "kaleo-dock-setup-v1";
 /** Widgets the dock holds at once (the tray offers more than fit). */
-export const MAX_WIDGETS_IN_DOCK = 6;
+export const MAX_WIDGETS_IN_DOCK = 8;
 
 /** Everyday apps that fill each Scene's default dock up to six. */
 const EVERYDAY: AppId[] = ["chrome", "vscode", "spotify", "notion", "discord", "figma", "obsidian", "steam", "firefox"];
@@ -64,6 +69,8 @@ const DEFAULT_APPS = 6;
 // Round 14: no clock widget by default: the taskbar clock is in the status cluster (Figma dock).
 const EVERYDAY_WIDGETS: WidgetId[] = ["weather", "nowplaying", "calendar", "pomodoro"];
 const DEFAULT_WIDGETS = 5;
+const DESKTOP_APPS: AppId[] = ["chrome", "vscode", "spotify", "discord", "figma", "notion", "obsidian", "steam"];
+const DESKTOP_WIDGETS: WidgetId[] = ["pomodoro", "calendar", "nowplaying", "weather", "system", "github", "todos", "network"];
 /**
  * Where each widget sits in a default dock, left to right: the work chips
  * (focus timer, system, next event), then music and weather, and the clock
@@ -82,8 +89,10 @@ export function defaultLayout(scene: SceneId): Layout {
   const s = SCENE_BY_ID[scene];
   // Round 14: the Desktop dock is the Figma hero's: six apps, then the focus timer,
   // now playing and the weather (the clock lives in the status cluster).
+  // Round 15: the Desktop dock is the Figma 1920 dock (392:21241): eight apps and
+  // eight widgets; narrower screens drop them in the table's order (Dock.tsx).
   if (scene === "desktop")
-    return { items: [...s.apps.map((id) => ({ k: "app" as const, id })), ...s.widgets.map((id) => ({ k: "widget" as const, id }))], overlays: [] };
+    return { items: [...DESKTOP_APPS.map((id) => ({ k: "app" as const, id })), ...DESKTOP_WIDGETS.map((id) => ({ k: "widget" as const, id }))], overlays: [] };
   const apps = [...s.apps, ...EVERYDAY.filter((a) => !s.apps.includes(a))].slice(0, Math.max(DEFAULT_APPS, s.apps.length));
   const widgets = [...s.widgets, ...EVERYDAY_WIDGETS.filter((w) => !s.widgets.includes(w))]
     .slice(0, Math.max(DEFAULT_WIDGETS, s.widgets.length))

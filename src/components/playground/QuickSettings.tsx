@@ -2,9 +2,10 @@
 
 import { useMinuteLive } from "@/lib/state";
 
-import { Airplane20Regular, Battery820Regular, WeatherMoon16Filled, WifiOff20Regular } from "@fluentui/react-icons";
+import { Airplane20Regular, WeatherMoon16Filled, WifiOff20Regular } from "@fluentui/react-icons";
+import { TrayBattery, TrayVolume, TrayWifi } from "@/components/trayIcons";
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { BatterySaverGlyph, IconSwap, WifiGlyph } from "@/components/motion";
+import { BatterySaverGlyph, IconSwap } from "@/components/motion";
 import { Panel, volumeGlyph, volumePreset } from "@/components/sections/control/Panel";
 import { INITIAL, dimness, summary, warmth } from "@/components/sections/control/model";
 import { dispatchCC, useCCState } from "@/components/sections/control/store";
@@ -24,17 +25,17 @@ import { useSceneFlags } from "@/lib/state";
  * screen overlays re-render when a setting changes, never the dock.
  */
 
-/** The button's length along the dock: 8px padding, three 18px glyphs, 6px apart. */
-export const QS_LEN = 82;
-/** Round 14 (Figma dock): the clock and date after the status glyphs, from 1024 up. */
-export const QS_CLOCK = 66;
+/** The button's length along the dock (round 15, Figma tray): 6px in, three 16px glyphs, 10px apart. */
+export const QS_LEN = 80;
+/** The clock and date after the status glyphs, from 1024 up: 10px, then 48px. */
+export const QS_CLOCK = 58;
 
 /* ---------- State: shared with the Control Center section (control/store.ts) ---------- */
 
 const dispatch = dispatchCC;
 const useQuickSettings = useCCState;
 
-const GLYPH = { width: 18, height: 18 };
+const GLYPH = { width: 16, height: 16 };
 
 /**
  * Night light warms the hero desktop and lowering the brightness darkens it,
@@ -154,22 +155,23 @@ export function QuickSettings({ vertical, edge, marginBottom, lift, clock = fals
         aria-disabled={editing || undefined}
         aria-label={summary(s)}
         title="Quick settings"
-        className={`edit-btn qs-btn relative flex items-center justify-center rounded-[12px] ${vertical ? "w-10 flex-col gap-1.5 py-2" : "h-10 gap-1.5 px-2"} ${open ? "is-on" : ""}`}
+        className={`edit-btn qs-btn relative flex items-center rounded-[12px] ${vertical ? "w-10 flex-col justify-center gap-1.5 py-2" : "h-8 justify-start gap-2.5 px-1.5"} ${open ? "is-on" : ""}`}
         style={vertical ? { height: QS_LEN } : { width: QS_LEN + (clock ? QS_CLOCK : 0) }}
       >
-        <span className="grid h-[18px] w-[18px] place-items-center" aria-hidden>
-          <IconSwap k={s.airplane ? "air" : s.wifi ? "on" : "off"} preset={s.airplane ? "glide" : "fade"} size={18}>
-            {s.airplane ? <Airplane20Regular style={GLYPH} /> : s.wifi ? <WifiGlyph on variant="regular" size={18} appear /> : <WifiOff20Regular style={GLYPH} />}
+        {/* Round 15: the tray glyphs drawn in Figma (16px grid, 1.5 stroke); the rarer states keep Fluent glyphs. */}
+        <span className="grid h-4 w-4 place-items-center" aria-hidden>
+          <IconSwap k={s.airplane ? "air" : s.wifi ? "on" : "off"} preset={s.airplane ? "glide" : "fade"} size={16}>
+            {s.airplane ? <Airplane20Regular style={GLYPH} /> : s.wifi ? <TrayWifi /> : <WifiOff20Regular style={GLYPH} />}
           </IconSwap>
         </span>
-        <span className="grid h-[18px] w-[18px] place-items-center" aria-hidden>
-          <IconSwap k={vol.key} preset={volumePreset(vol.key)} size={18}>
-            <vol.Icon style={GLYPH} />
+        <span className="grid h-4 w-4 place-items-center" aria-hidden>
+          <IconSwap k={vol.key} preset={volumePreset(vol.key)} size={16}>
+            {vol.key === "mute" || vol.key === "phones" ? <vol.Icon style={GLYPH} /> : <TrayVolume />}
           </IconSwap>
         </span>
-        <span className="relative grid h-[18px] w-[18px] place-items-center" aria-hidden>
-          <IconSwap k={s.saver ? "saver" : "bat"} size={18}>
-            {s.saver ? <BatterySaverGlyph on variant="regular" size={18} appear /> : <Battery820Regular style={GLYPH} />}
+        <span className="relative grid h-4 w-4 place-items-center" aria-hidden>
+          <IconSwap k={s.saver ? "saver" : "bat"} size={16}>
+            {s.saver ? <BatterySaverGlyph on variant="regular" size={16} appear /> : <TrayBattery />}
           </IconSwap>
         </span>
         {clock && !vertical && <StatusClock />}
@@ -202,7 +204,7 @@ export function QuickSettings({ vertical, edge, marginBottom, lift, clock = fals
 function StatusClock() {
   const now = useMinuteLive();
   return (
-    <span className="ml-1.5 flex w-[58px] flex-col items-end leading-none" aria-hidden>
+    <span className="flex w-12 flex-col items-end leading-none" aria-hidden>
       <span className="t-title tabular-nums text-[var(--ink)]">{now ? `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}` : "\u00a0"}</span>
       <span className="t-caption mt-0.5 whitespace-nowrap text-[var(--ink-2)]">{now ? now.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) : "\u00a0"}</span>
     </span>

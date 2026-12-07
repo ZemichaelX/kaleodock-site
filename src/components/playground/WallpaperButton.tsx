@@ -111,13 +111,13 @@ export function WallpaperButton({ vertical, marginBottom }: { vertical: boolean;
           setScene(scene.id);
           setOpen({ keyboard: e.detail === 0, at: placePicker(e.currentTarget, vertical) });
         }}
-        className={`edit-btn wpk-btn flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] ${vertical ? "self-center" : "self-end"} ${open ? "is-on" : ""}`}
+        className={`edit-btn wpk-btn flex shrink-0 items-center justify-center rounded-[12px] ${vertical ? "h-10 w-10 self-center" : "h-11 w-12 self-center"} ${open ? "is-on" : ""}`}
         style={vertical ? undefined : { marginBottom }}
       >
         {/* A tiny copy of the wallpaper on screen; keyed so a new one fades in (opacity only). */}
         <span
           key={pick ? pick.thumb : scene.id}
-          className="wpk-btn-thumb block h-[18px] w-[24px] rounded-[5px]"
+          className={`wpk-btn-thumb block rounded-[6px] ${vertical ? "h-[18px] w-[24px]" : "h-[22px] w-8"}`}
           style={pick ? { backgroundImage: `url("${pick.thumb}")` } : { background: wallpaperCss(scene) }}
           aria-hidden
         />

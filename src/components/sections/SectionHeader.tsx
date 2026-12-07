@@ -4,13 +4,17 @@ import type { ReactNode } from "react";
  * One header for every section: heading, 12px, subtext (max 56ch) under it and
  * left-aligned with it, then 40px to the content. Never side by side.
  */
-export function SectionHeader({ title, sub, id, className = "" }: { title: ReactNode; sub?: ReactNode; id?: string; className?: string }) {
+export function SectionHeader({ title, sub, id, className = "", aside }: { title: ReactNode; sub?: ReactNode; id?: string; className?: string; /** Round 14: something on the right of the header from md up (Scene keys, a button). */ aside?: ReactNode }) {
+  // Round 14 (Figma): Site/H2 56/58 (36/38 on phones), Site/Lead 19/28 under it, 520px wide.
   return (
-    <header className={`mb-10 ${className}`}>
-      <h2 id={id} className="max-w-[20ch] font-display text-[34px] font-medium leading-[1.05] tracking-[-0.02em] text-[var(--page-ink)] [text-wrap:balance] md:text-[48px]">
-        {title}
-      </h2>
-      {sub && <p className="mt-3 max-w-[56ch] text-[16px] leading-[25px] text-[var(--page-ink-2)] md:text-[17px] md:leading-[27px]">{sub}</p>}
+    <header className={`mb-10 md:mb-14 ${aside ? "md:flex md:items-end md:justify-between md:gap-10" : ""} ${className}`}>
+      <div>
+        <h2 id={id} className="t-h2 max-w-[18ch] text-[var(--page-ink)] [text-wrap:balance]">
+          {title}
+        </h2>
+        {sub && <p className="t-body mt-4 max-w-[560px] text-[var(--page-ink-2)] md:mt-5 md:text-[19px] md:leading-[28px] md:tracking-[-0.005em]">{sub}</p>}
+      </div>
+      {aside && <div className="mt-6 shrink-0 md:mt-0">{aside}</div>}
     </header>
   );
 }
@@ -26,8 +30,11 @@ export function SectionHeader({ title, sub, id, className = "" }: { title: React
  * on it: one left edge and one right edge for the whole page. The widget
  * wall is the only thing that runs edge to edge (WidgetsSection.tsx).
  */
-export const SECTION_Y = "scroll-mt-6 pb-20 pt-10 md:pb-24 md:pt-12";
+export const SECTION_Y = "scroll-mt-6 py-16 md:py-[120px]";
 export const SECTION = `site-wrap is-bleed ${SECTION_Y}`;
+/** Round 14 (Figma): sections alternate a dark page (page/base #101114) and a light one (#f2f0eb). */
+export const SECTION_DARK = `${SECTION} sec-dark`;
+export const SECTION_LIGHT = `${SECTION} sec-light`;
 
 /**
  * The desks (showcase, before/after, tour) fill the container's width. From

@@ -6049,3 +6049,26 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
 .widget-chip {
   border-radius: 999px !important;
 }
+/* ---------- Round 14: section tones (Figma Marketing site) ----------
+   Sections alternate a dark page and a light one, whatever the Scene; the Scene
+   keeps the accent. Each tone re-declares the page inks it derives. */
+.sec-dark {
+  --page: #101114;
+  --page-ink: #f4f1ea;
+  --page-ink-rgb: 244 241 234;
+  --page-ink-2: rgb(244 241 234 / 0.78);
+  --page-ink-3: rgb(244 241 234 / 0.66);
+  --page-line: rgb(244 241 234 / 0.12);
+  background: var(--page);
+  color: var(--page-ink);
+}
+.sec-light {
+  --page: #f2f0eb;
+  --page-ink: #16181b;
+  --page-ink-rgb: 22 24 27;
+  --page-ink-2: rgb(22 24 27 / 0.8);
+  --page-ink-3: rgb(22 24 27 / 0.7);
+  --page-line: rgb(22 24 27 / 0.1);
+  background: var(--page);
+  color: var(--page-ink);
+}

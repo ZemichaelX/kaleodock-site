@@ -8,6 +8,8 @@ import { SCENE_BY_ID, type Scene, type SceneId } from "@/lib/scenes";
  * that Scene, as before.
  */
 export const SECTION_WALL = {
+  /** Seven moods: the Scene desk shows Game (Figma 123:185) until a Scene is picked. */
+  moods: "game",
   island: "night",
   control: "focus",
   compare: "chill",

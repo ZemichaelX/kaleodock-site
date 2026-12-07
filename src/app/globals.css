@@ -8820,3 +8820,208 @@ section[data-off] .lw-bar-fill {
   .experience[data-reduced] .wpg-sheet,
   .experience[data-reduced] .wpg-island-wave span { animation: none; }
 }
+/* ---------- Round 14: seven moods and before/after ----------
+   "Seven moods. One key." (Figma 123:185 / 127:1188, src/components/sections/moods)
+   and "Before and after." (144:4551 / 146:5973, BeforeAfter.tsx). The desks'
+   glass is CSS (the WebGL panes belong to the hero): a thin tint, a backdrop
+   blur, the lit rim and the drop shadow of Figma's Clear / Surface. Tokens are
+   the Figma "Kaleo - Tone" values: md-tone-light (light glass, dark ink) and
+   md-tone-dark (dark glass, light ink). */
+.md-tone-light {
+  --md-ink: #16181b;
+  --md-ink-2: #2a2e33;
+  --md-ink-3: rgb(22 24 27 / 0.42);
+  --md-glass: rgb(251 250 247 / 0.3);
+  --md-rim: rgb(251 250 247 / 0.55);
+  --md-hi: rgb(251 250 247 / 0.75);
+  --md-shade: rgb(22 24 27 / 0.1);
+  --md-drop: rgb(22 24 27 / 0.16);
+  --md-well: rgb(251 250 247 / 0.42);
+  --md-well-strong: rgb(22 24 27 / 0.1);
+  --md-track: rgb(22 24 27 / 0.12);
+  --md-line: rgb(22 24 27 / 0.1);
+  --md-chip: rgb(251 250 247 / 0.72);
+  --md-selected: rgb(251 250 247 / 0.86);
+  --md-up: #0f6340;
+  --md-down: #9a2b18;
+  --md-blur: blur(18px) saturate(1.35) brightness(1.06);
+  --md-solid: #f8f6f1;
+  --ink: #16181b;
+  --ink-2: #2a2e33;
+  --ink-rgb: 22 24 27;
+}
+.md-tone-dark {
+  --md-ink: #f4f1ea;
+  --md-ink-2: #e2ded6;
+  --md-ink-3: #b5b1a9;
+  --md-glass: rgb(14 16 20 / 0.3);
+  --md-rim: rgb(251 250 247 / 0.14);
+  --md-hi: rgb(251 250 247 / 0.3);
+  --md-shade: rgb(0 0 0 / 0.38);
+  --md-drop: rgb(0 0 0 / 0.34);
+  --md-well: rgb(244 241 234 / 0.08);
+  --md-well-strong: rgb(244 241 234 / 0.14);
+  --md-track: rgb(244 241 234 / 0.18);
+  --md-line: rgb(244 241 234 / 0.12);
+  --md-chip: rgb(14 16 20 / 0.36);
+  --md-selected: rgb(244 241 234 / 0.2);
+  --md-up: #8be8b8;
+  --md-down: #ffad9e;
+  --md-blur: blur(18px) saturate(1.3) brightness(0.94);
+  --md-solid: #17191d;
+  --ink: #f4f1ea;
+  --ink-2: #e2ded6;
+  --ink-rgb: 244 241 234;
+}
+.md-glass {
+  color: var(--md-ink);
+  background: var(--md-glass);
+  -webkit-backdrop-filter: var(--md-blur);
+  backdrop-filter: var(--md-blur);
+  box-shadow:
+    inset 0 0 0 1px var(--md-rim),
+    inset 0 1.5px 0.5px var(--md-hi),
+    inset 0 -1.5px 2px var(--md-shade),
+    0 12px 28px var(--md-drop);
+}
+.md-chip-dock {
+  box-shadow:
+    inset 0 0 0 1px var(--md-rim),
+    inset 0 1.5px 0.5px var(--md-hi),
+    inset 0 -1.5px 2px var(--md-shade);
+}
+/* The page's glass styles: Frost is heavier, Solid has no see-through. */
+.experience[data-style="frost"] .md-glass {
+  --md-blur: blur(28px) saturate(1.2);
+  background: color-mix(in srgb, var(--md-glass), var(--md-solid) 30%);
+}
+.experience[data-style="solid"] .md-glass {
+  background: var(--md-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.md-ink { color: var(--md-ink); }
+.md-ink-2 { color: var(--md-ink-2); }
+.md-accent-text { color: var(--md-text); }
+.md-up { color: var(--md-up); }
+.md-down { color: var(--md-down); }
+.md-up-bg { background: var(--md-up); }
+.md-down-bg { background: var(--md-down); }
+.md-track { background: var(--md-track); }
+.md-well { background: var(--md-well); }
+.md-well-strong { background: var(--md-well-strong); }
+.md-line-bg { background: var(--md-line); }
+.md-tick { background: var(--md-ink); }
+.md-ring-track { stroke: var(--md-track); }
+.md-seg-on { background: var(--md-selected); box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
+.md-btn-main { background: var(--md-base); color: var(--md-on-base); }
+.md-chip {
+  background: linear-gradient(var(--md-well), var(--md-well)), var(--md-chip);
+  box-shadow: inset 0 0 0 1px var(--md-line), 0 1px 6px var(--md-drop), inset 0 1px 0.5px var(--md-hi);
+}
+.md-cell { box-shadow: inset 0 0 0 1.5px var(--md-ink-3); }
+.md-cell-nub { background: var(--md-ink-3); }
+.md-toggle { background: var(--md-mark); }
+.md-toggle > span { background: #f4f1ea; box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); }
+.md-pending {
+  border: 2px solid var(--md-track);
+  border-top-color: var(--md-mark);
+  border-right-color: var(--md-mark);
+}
+.md-github {
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: url("/logos/github.svg") center / contain no-repeat;
+  mask: url("/logos/github.svg") center / contain no-repeat;
+}
+/* Figma text styles inside the desks. */
+.md-title { font-size: 14px; line-height: 18px; font-weight: 600; letter-spacing: -0.005em; }
+.md-label { font-size: 12px; line-height: 16px; font-weight: 500; }
+.md-caption { font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.01em; }
+.md-d-hero, .md-d-xl, .md-d-l, .md-d-m, .md-d-s { font-family: var(--font-display); font-variant-numeric: tabular-nums; text-box: trim-both cap alphabetic; }
+.md-d-hero { font-size: 64px; line-height: 60px; font-weight: 500; letter-spacing: -0.03em; }
+.md-d-xl { font-size: 48px; line-height: 48px; font-weight: 500; letter-spacing: -0.03em; }
+.md-d-l { font-size: 36px; line-height: 38px; font-weight: 500; letter-spacing: -0.02em; }
+.md-d-m { font-size: 26px; line-height: 30px; font-weight: 500; letter-spacing: -0.015em; }
+.md-d-s { font-size: 18px; line-height: 22px; font-weight: 600; letter-spacing: -0.01em; }
+.md-mono-xl { font-family: var(--font-mono); font-size: 18px; line-height: 24px; font-weight: 500; }
+.md-mono-l { font-family: var(--font-mono); font-size: 13px; line-height: 20px; font-weight: 500; }
+/* The Island on a desk: the big moments (Island.tsx) in the desk's tone. */
+.experience .md-island.island-big .island-lead {
+  color: var(--md-text);
+  background: var(--md-soft);
+}
+.experience .md-tone-dark.md-island.island-big .island-lead { color: var(--md-mark); }
+.md-island .t-title, .md-island .t-d-s { color: var(--md-ink); }
+.md-island .t-caption, .md-island .t-label { color: var(--md-ink-2); }
+
+/* The section: Scene keys, Scene cards, the desk's frame, the footer pills. */
+.md-keys {
+  background: rgb(14 16 20 / 0.28);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow:
+    inset 0 0 0 1px rgb(251 250 247 / 0.14),
+    inset 0 1.5px 0.5px rgb(251 250 247 / 0.3),
+    inset 0 -1.5px 2px rgb(0 0 0 / 0.38),
+    0 12px 28px rgb(0 0 0 / 0.34);
+}
+.md-keys-name { color: #16181b; transition: background-color 0.3s ease; }
+.md-key { color: #f4f1ea; transition: background-color 0.2s ease; }
+.md-key:hover { background: rgb(244 241 234 / 0.08); }
+.md-key.is-on { background: rgb(244 241 234 / 0.14); }
+.md-key:focus-visible { outline: 2px solid #f4f1ea; outline-offset: 1px; }
+.md-cards li { width: 136px; }
+.md-card-img { height: 105px; box-shadow: inset 0 0 0 1px rgb(244 241 234 / 0.12); }
+.md-card-img::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(244 241 234 / 0.12);
+  pointer-events: none;
+}
+.md-card.is-on .md-card-img::after { box-shadow: inset 0 0 0 2.5px var(--card-accent); }
+.md-card-kbd {
+  left: 7px;
+  top: 7px;
+  background: #17191d;
+  box-shadow: inset 0 0 0 1px rgb(251 250 247 / 0.14), inset 0 1px 0.5px rgb(251 250 247 / 0.3), 0 10px 12px rgb(0 0 0 / 0.34);
+}
+.md-card-name { color: #f4f1ea; transition: color 0.3s ease; }
+.md-card.is-on .md-card-name { color: var(--card-accent); }
+.md-card:focus-visible { outline: none; }
+.md-card:focus-visible .md-card-img { outline: 2px solid #f4f1ea; outline-offset: 3px; }
+@media (min-width: 1024px) {
+  .md-cards li { width: auto; }
+  .md-card-img { height: auto; aspect-ratio: 169 / 105; }
+}
+.md-cards::-webkit-scrollbar { display: none; }
+.md-frame {
+  background: #1b1d21;
+  box-shadow: inset 0 0 0 1px rgb(244 241 234 / 0.12);
+}
+.md-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(244 241 234 / 0.12);
+  pointer-events: none;
+}
+.md-pill {
+  color: #f4f1ea;
+  background: rgb(14 16 20 / 0.28);
+  box-shadow: inset 0 0 0 1px rgb(251 250 247 / 0.14), inset 0 1.5px 0.5px rgb(251 250 247 / 0.3), inset 0 -1.5px 2px rgb(0 0 0 / 0.38), 0 2px 10px rgb(0 0 0 / 0.34);
+}
+.md-pill svg { color: #f4f1ea; }
+@media (prefers-reduced-motion: reduce) {
+  .md-card-img img, .md-keys-name, .md-key, .md-card-name { transition: none; }
+}
+/* Trimmed numbers and titles that truncate keep their descenders. */
+.md-glass .truncate {
+  overflow: clip;
+  overflow-clip-margin: 4px;
+}

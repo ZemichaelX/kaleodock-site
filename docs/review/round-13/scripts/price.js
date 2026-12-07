@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
     await p.goto('http://localhost:3202' + path, { waitUntil: 'load' }); await p.waitForTimeout(800);
     if (path === '/') { for (let i = 0; i < 70; i++) { await p.mouse.wheel(0, 600); await p.waitForTimeout(30); } await p.waitForFunction(() => !document.querySelector('[data-deferred]'), null, { timeout: 20000 }); }
     const html = await p.content();
-    check(`${path}: no 12.99 or 12,99 in the page (text, meta, scripts' output)`, !/12[.,]99/.test(html), (html.match(/.{40}12[.,]99.{20}/) || [''])[0]);
+    check(`${path}: no old regular price in the page (text, meta, scripts' output)`, !/12[.,]99/.test(html), (html.match(/.{40}12[.,]99.{20}/) || [''])[0]);
   }
   await p.goto('http://localhost:3202/', { waitUntil: 'load' }); await p.waitForTimeout(800);
   check('meta description', (await p.locator('meta[name=description]').getAttribute('content')).endsWith('$6.99 for the first 14 days after launch, then $9.99.'), await p.locator('meta[name=description]').getAttribute('content'));

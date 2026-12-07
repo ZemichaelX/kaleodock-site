@@ -31,11 +31,19 @@ PASS  activations store only device hashes
 PASS  wrong key: 404 invalid_key  
 PASS  malformed key: refused  
 PASS  missing device id: 400  
-PASS  a partial refund leaves the key alone  
-PASS  a full refund awaiting approval leaves the key alone  
-PASS  an approved full refund revokes the key  
+PASS  a genuinely partial refund ($3.00 of $6.99, item partial): 200, key still works  
+PASS  a full refund still pending approval: key still works  
+PASS  refunded total equals the paid total ($6.99): revoked, even with type partial everywhere  
 PASS  a revoked key can't activate (403)  
+PASS  the dashboard purchase (txn_01m99134...) gets a key  
+PASS  that key activates  
+PASS  the owner's exact full-refund payload revokes it  
+PASS  delivered again: still 200, still revoked  
+PASS  a purchase without a stored total gets a key  
+PASS  its full refund (items all full) still revokes  
 PASS  a chargeback revokes the other key  
+PASS  a full refund with no license to revoke: 500, so Paddle retries  
+PASS  the paid total is stored with the license  
 PASS  rate limit kicks in (25 calls in a minute from one caller)  15 limited
 PASS  checkout price: sandbox launch price before a launch date  {"price":{"phase":"prelaunch","kind":"launch","amountText":"$6.99","chipLabel":"Launch price","line":"$6.99 for the first 14 days after launch, then $9.99","launchUntil":null},"priceId":"pri_01m8k0xd1dm24hmqqrntvbybh4"}
-40/40 pass
+48/48 pass

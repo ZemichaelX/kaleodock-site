@@ -6552,6 +6552,140 @@ html[data-capture] body {
     box-shadow: inset 0 0 0 1px var(--kd-line-divider);
   }
 
+  /* ---- Detail: side panel at 1440, bottom sheet at 390 ---- */
+  .wpg-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: rgb(15 17 21 / 0.34);
+    animation: wpg-fade 0.2s ease both;
+  }
+  .wpg-sheet {
+    position: absolute;
+    inset: 93px 0 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 10px 16px 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 24px 24px 0 0;
+    background: var(--kd-page-raised);
+    border: 1px solid var(--kd-line-divider);
+    box-shadow: 0 -12px 48px rgb(22 24 27 / 0.24);
+    color: var(--kd-ink-primary);
+    outline: none;
+    animation: wpg-up 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  @media (min-width: 768px) {
+    .wpg-sheet {
+      inset: 12px 12px 12px auto;
+      width: min(520px, calc(100vw - 24px));
+      padding: 20px;
+      border-radius: 20px;
+      box-shadow: 0 24px 48px rgb(22 24 27 / 0.24);
+      animation-name: wpg-in;
+    }
+  }
+  .wpg-grab { align-self: center; width: 40px; height: 5px; flex-shrink: 0; border-radius: 3px; background: rgb(22 24 27 / 0.12); }
+  @media (min-width: 768px) {
+    .wpg-grab { display: none; }
+  }
+  @keyframes wpg-fade { from { opacity: 0; } }
+  @keyframes wpg-up { from { transform: translateY(40px); opacity: 0; } }
+  @keyframes wpg-in { from { transform: translateX(32px); opacity: 0; } }
+  .wpg-stage {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    flex-shrink: 0;
+    height: 252px;
+    padding: 60px 0 28px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #9fb0bd url(/painted/nature/01.webp) center / cover no-repeat;
+  }
+  @media (min-width: 768px) {
+    .wpg-stage { height: 360px; padding: 8px 0; align-items: center; }
+  }
+  .wpg-stage-item { flex-shrink: 0; transform: scale(var(--fit, 1)); transform-origin: top center; }
+  @media (min-width: 768px) {
+    .wpg-stage-item { transform-origin: center; }
+  }
+  .wpg-stage .wpg-card {
+    cursor: default;
+    background: rgb(251 250 247 / 0.26);
+    border-color: rgb(251 250 247 / 0.55);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    backdrop-filter: blur(16px) saturate(1.2);
+  }
+  .wpg-x {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    border: 1px solid rgb(251 250 247 / 0.55);
+    background: rgb(251 250 247 / 0.38);
+    box-shadow: inset 0 1.5px 0.5px var(--kd-rim-highlight), inset 0 -1.5px 2px var(--kd-rim-shade), 0 12px 28px var(--kd-shadow-drop);
+    -webkit-backdrop-filter: blur(30px);
+    backdrop-filter: blur(30px);
+    color: var(--kd-ink-primary);
+    transition: background-color 0.15s ease;
+  }
+  .wpg-x:hover { background: rgb(251 250 247 / 0.6); }
+  .wpg-x:focus-visible { outline: 2px solid var(--kd-accent-mark); outline-offset: 2px; }
+  .wpg-status {
+    padding: 3px 8px;
+    border-radius: 7px;
+    background: rgb(22 24 27 / 0.06);
+    box-shadow: inset 0 0 0 1px var(--kd-line-divider);
+    color: var(--kd-ink-secondary);
+  }
+  .wpg-status.is-launch { background: rgb(45 98 201 / 0.18); color: var(--kd-accent-text); }
+  .wpg-seg.is-wide { padding: 4px; background: rgb(22 24 27 / 0.05); }
+  .wpg-seg.is-wide button { height: 32px; color: var(--kd-ink-secondary); }
+  .wpg-seg.is-wide button[aria-checked="true"] { color: var(--kd-ink-primary); }
+  .wpg-facts > div {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--kd-line-divider);
+  }
+  .wpg-facts dt { display: flex; align-items: center; gap: 8px; width: 140px; flex-shrink: 0; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--kd-ink-secondary); }
+  .wpg-facts dd { min-width: 0; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--kd-ink-primary); }
+  .wpg-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 12px;
+    background: rgb(22 24 27 / 0.05);
+    box-shadow: inset 0 0 0 1px var(--kd-line-divider);
+    color: var(--kd-ink-primary);
+  }
+  .wpg-action.is-accent { background: var(--accent); color: var(--accent-ink, #f4f1ea); box-shadow: none; }
+  .wpg-more { display: inline-flex; align-items: center; gap: 6px; height: 40px; color: var(--kd-ink-primary); }
+  .wpg-more svg { transition: transform 0.15s ease; }
+  .wpg-more:hover svg { transform: translateX(3px); }
+  .wpg-esc { display: none; align-items: center; gap: 6px; color: var(--kd-ink-secondary); }
+  .wpg-esc kbd {
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: rgb(22 24 27 / 0.06);
+    box-shadow: inset 0 0 0 1px var(--kd-line-divider);
+    font-family: inherit;
+    color: var(--kd-ink-primary);
+  }
+  @media (min-width: 768px) {
+    .wpg-esc { display: flex; }
+  }
+
   /* Reduced motion: nothing slides, fades or waves. */
   @media (prefers-reduced-motion: reduce) {
     .wpg-scrim,

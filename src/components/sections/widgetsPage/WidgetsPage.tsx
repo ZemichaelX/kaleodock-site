@@ -23,10 +23,7 @@ import {
 } from "@/lib/widgetCatalog";
 import { Desk, deskId } from "./Desk";
 import { WidgetFace } from "./WidgetFace";
-import { WidgetDialog } from "@/components/sections/wall/WidgetDetail";
-import { NOT_AFFILIATED } from "@/lib/widgetCatalog";
-
-const SAMPLE_LINE = `Sample numbers. ${NOT_AFFILIATED}`;
+import { SAMPLE_LINE, WidgetSheet } from "./WidgetSheet";
 
 type Status = "all" | "launch" | "soon";
 type Group = "All" | WidgetGroup;
@@ -385,7 +382,7 @@ export function WidgetsPage() {
           <span>{countLine}</span>
         </div>
       </div>
-      <WidgetDialog w={open} onClose={onClose} returnTo={returnTo} kind="drawer" asLink />
+      <WidgetSheet w={open} onClose={onClose} returnTo={returnTo} onMore={onMore} />
     </div>
   );
 }

@@ -18,8 +18,7 @@ import { DOCK_BOTTOM } from "@/lib/trayHeight";
 import { zones, useEditingLate } from "@/lib/editMode";
 import { useCapture } from "@/lib/capture";
 import { scrollToY } from "@/lib/smoothScroll";
-import { AccentWash, SceneCaps, sceneIntro } from "@/components/sections/ScenePicker";
-import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
+import { MoodsSection } from "@/components/sections/moods/MoodsSection";
 import { siteLeft, sitePad } from "@/lib/siteContainer";
 import { Island, ISLAND_H as PILL_H } from "./Island";
 import { HeroCard } from "./card/HeroCard";
@@ -465,15 +464,7 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
         </div>
       </section>
       {/* The Scenes intro follows the framed desktop: switch a Scene here and the frame above changes with it. */}
-      {stage && (
-        <section id="scenes" ref={intro} className={`relative ${SECTION}`} aria-labelledby="scenes-title">
-          <AccentWash className="[mask-image:linear-gradient(#000_60%,transparent)]" />
-          <div className="relative">
-            <SectionHeader id="scenes-title" title={sceneIntro.title} sub={sceneIntro.body} />
-            <SceneCaps progress={introProgress} gridClass="grid grid-cols-4 gap-3 lg:grid-cols-7 [&>*]:h-[104px]" />
-          </div>
-        </section>
-      )}
+      {stage && <MoodsSection progress={introProgress} sectionRef={intro} />}
     </>
   );
 }

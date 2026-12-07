@@ -1,0 +1,163 @@
+"use client";
+
+import { Apps16Regular, Clock16Regular } from "@fluentui/react-icons";
+import { motion, motionValue, useTransform, type MotionValue } from "framer-motion";
+import { useEffect, useRef, useState, type ComponentType, type Ref } from "react";
+import { LiveScope } from "@/components/sections/catalog/LiveScope";
+import { SECTION_DARK, SectionHeader } from "@/components/sections/SectionHeader";
+import { SCENES } from "@/lib/scenes";
+import { sectionScene } from "@/lib/sectionWalls";
+import { useActiveSceneId, useMedia, useScene, useSceneFlags } from "@/lib/state";
+import { MoodKeys } from "./MoodKeys";
+import { MOOD_ON_DARK, moodThumb, moodWall, type MoodId } from "./tone";
+
+/** The section's copy (Figma 123:185 / 127:1188). The lead is shorter on phones. */
+export const moodsCopy = {
+  title: "Seven moods. One key.",
+  lead: "A Scene changes the wallpaper, the dock, the widgets, the accent colour and Do not disturb in one press. Set any of them to switch on by app or by time.",
+  leadPhone: "A Scene changes the wallpaper, the dock, the widgets, the accent colour and Do not disturb in one press.",
+};
+
+const DONE = motionValue(1);
+
+type DeskProps = { id: MoodId; phone: boolean; reduced: boolean };
+let DeskChunk: ComponentType<DeskProps> | null = null;
+const loadDesk = () =>
+  import("./MoodsDesk").then((m) => {
+    DeskChunk = m.MoodsDesk;
+    return m.MoodsDesk;
+  });
+
+/**
+ * A Scene card (Figma "Scene key" 121:139 on the dark page): the Scene's ribbons
+ * wallpaper with its "Alt N" chip, the name under it. The Scene on the desk wears
+ * a 2.5px ring and its name in the accent. A click switches the Scene, page-wide,
+ * as Alt + its number does.
+ */
+function SceneCard({ s, i, shown, progress }: { s: (typeof SCENES)[number]; i: number; shown: boolean; progress?: MotionValue<number> }) {
+  const { setScene, demo } = useSceneFlags();
+  const active = useActiveSceneId() === s.id;
+  const p = progress ?? DONE;
+  const y = useTransform(p, [0.3 + i * 0.04, 0.75 + i * 0.025], [32, 0]);
+  const opacity = useTransform(p, [0.3 + i * 0.04, 0.65 + i * 0.025], [0, 1]);
+  const id = s.id as MoodId;
+  return (
+    <motion.li className="md-card-li shrink-0 snap-start" style={progress ? { y, opacity } : undefined}>
+      <button
+        type="button"
+        onClick={() => setScene(s.id)}
+        aria-pressed={active}
+        aria-label={demo ? `${s.name} scene` : `${s.name} scene, Alt + ${s.key}`}
+        className={`md-card group flex w-full flex-col gap-2.5 text-left ${shown ? "is-on" : ""}`}
+        style={{ ["--card-accent" as string]: MOOD_ON_DARK[id] }}
+      >
+        <span className="md-card-img relative block w-full overflow-hidden rounded-[14px]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={moodThumb(id)} alt="" loading="lazy" decoding="async" draggable={false} className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]" />
+          <span className="md-card-kbd absolute flex items-center gap-1 rounded-[8px] px-2 py-1" aria-hidden>
+            <span className="t-caption text-[#E2DED6]">Alt</span>
+            <span className="t-title text-[#F4F1EA]">{s.key}</span>
+          </span>
+        </span>
+        <span className="md-card-name font-display text-[18px] font-semibold leading-[22px] tracking-[-0.01em]">{s.name}</span>
+      </button>
+    </motion.li>
+  );
+}
+
+/** The desk's frame: 16:9 (capped to the screen) from 640 up, the phone desk's 358:520 below. */
+function DeskFrame({ id, phone, reduced }: DeskProps) {
+  const box = useRef<HTMLDivElement>(null);
+  const [Desk, setDesk] = useState<ComponentType<DeskProps> | null>(() => DeskChunk);
+  useEffect(() => {
+    if (Desk) return;
+    const el = box.current;
+    if (!el) return;
+    let alive = true;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        void loadDesk().then((C) => alive && setDesk(() => C));
+      },
+      { rootMargin: "150% 0px 150% 0px" },
+    );
+    io.observe(el);
+    return () => {
+      alive = false;
+      io.disconnect();
+    };
+  }, [Desk]);
+  return (
+    <div
+      ref={box}
+      className="md-frame relative aspect-[358/520] w-full overflow-hidden rounded-[20px] sm:aspect-[16/9] sm:rounded-[28px] sm:max-h-[max(420px,calc(100svh-170px))]"
+      role="img"
+      aria-label={`The ${id} Scene's desk: its wallpaper, the Island, widgets and dock`}
+    >
+      {Desk ? (
+        <LiveScope margin="40%">
+          <Desk id={id} phone={phone} reduced={reduced} />
+        </LiveScope>
+      ) : (
+        // Until the desk's code is in: the Scene's wallpaper, so the frame never shows empty.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={moodWall(id)} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+      )}
+    </div>
+  );
+}
+
+/**
+ * "Seven moods. One key." (Figma 123:185 at 1440, 127:1188 at 390): the header
+ * with the Scene keys on the right, seven Scene cards, the Scene's desk, and a
+ * footer line with how Scenes switch on their own. The desk follows the Scene
+ * picked anywhere (the cards, the keys, Alt + 1 to 7); with no Scene on (Alt + 0)
+ * it shows its own, Game, as the Figma frame does.
+ */
+export function MoodsSection({ progress, sectionRef }: { progress?: MotionValue<number>; sectionRef?: Ref<HTMLElement> }) {
+  const { scene, reduced } = useScene();
+  const shown = sectionScene(scene, "moods").id as MoodId;
+  const wide = useMedia("(min-width: 1024px)");
+  const phone = !useMedia("(min-width: 640px)", true);
+  return (
+    <section id="scenes" ref={sectionRef} className={`relative ${SECTION_DARK}`} aria-labelledby="scenes-title">
+      <SectionHeader
+        id="scenes-title"
+        className="md-head"
+        title={moodsCopy.title}
+        sub={
+          <>
+            <span className="md:hidden">{moodsCopy.leadPhone}</span>
+            <span className="max-md:hidden">{moodsCopy.lead}</span>
+          </>
+        }
+        aside={wide ? <MoodKeys shown={shown} /> : undefined}
+      />
+      <ul className="md-cards -mx-[var(--site-pad)] flex snap-x snap-mandatory scroll-px-[var(--site-pad)] gap-3 overflow-x-auto px-[var(--site-pad)] pb-1 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-7 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0">
+        {SCENES.map((s, i) => (
+          <SceneCard key={s.id} s={s} i={i} shown={s.id === shown} progress={progress} />
+        ))}
+      </ul>
+      <div className="mt-8 md:mt-14">
+        <DeskFrame id={shown} phone={phone} reduced={reduced} />
+      </div>
+      <div className="mt-8 flex flex-col gap-4 md:mt-14 lg:flex-row lg:items-center lg:justify-between">
+        <p className="t-small text-[var(--page-ink-2)] md:text-[16px] md:leading-6">
+          <span className="md:hidden">Alt and a number switch the whole desk. Tap a Scene above to preview it here.</span>
+          <span className="max-md:hidden">Alt and a number switch the whole desk. Alt + 0 brings your plain desktop back.</span>
+        </p>
+        <span className="flex shrink-0 gap-2 whitespace-nowrap max-md:hidden">
+          <span className="md-pill t-label flex items-center gap-1.5 rounded-full py-1.5 pl-2.5 pr-3">
+            <Apps16Regular style={{ width: 16, height: 16 }} aria-hidden />
+            Switches by app
+          </span>
+          <span className="md-pill t-label flex items-center gap-1.5 rounded-full py-1.5 pl-2.5 pr-3">
+            <Clock16Regular style={{ width: 16, height: 16 }} aria-hidden />
+            Switches by time
+          </span>
+        </span>
+      </div>
+    </section>
+  );
+}

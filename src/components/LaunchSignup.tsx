@@ -1,9 +1,9 @@
 "use client";
 
-import { Checkmark16Filled } from "@fluentui/react-icons";
+import { Checkmark16Filled, Mail16Regular, Money16Regular } from "@fluentui/react-icons";
 import { useId, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { mountAllSections } from "@/components/DeferredSection";
-import { LAUNCH_PRICE_TEXT } from "@/lib/pricing";
+import { LAUNCH_PRICE_TEXT, PRICE_LINE } from "@/lib/pricing";
 import { LOOPS_FORM_URL, signupOpen } from "@/lib/launch";
 import { scrollToEl } from "@/lib/smoothScroll";
 
@@ -71,11 +71,14 @@ export function LaunchSignup({
   surface,
   className = "",
   align = "start",
+  priceLine = false,
 }: {
   source: SignupSource;
   surface: SignupSurface;
   className?: string;
   align?: "start" | "center";
+  /** Round 14 (Figma "Launch signup"): a divider and the price line under the field. */
+  priceLine?: boolean;
 }) {
   const id = useId();
   const signedUp = useDone();
@@ -157,6 +160,8 @@ export function LaunchSignup({
       ) : (
         <>
           <div className="mt-3 flex gap-2 max-[359px]:flex-col">
+            <span className="ls-field relative flex min-w-0 flex-1">
+            <Mail16Regular className="ls-field-icon pointer-events-none absolute left-4 top-1/2 -translate-y-1/2" aria-hidden />
             <input
               ref={input}
               id={`${id}-email`}
@@ -166,18 +171,25 @@ export function LaunchSignup({
               autoComplete="email"
               autoCapitalize="none"
               spellCheck={false}
-              placeholder="you@example.com"
+              placeholder="Your email"
               required
               aria-invalid={bad || undefined}
               aria-describedby={`${id}-msg`}
               disabled={sending}
               onChange={() => bad && setState({ kind: "idle" })}
-              className="ls-input h-12 min-w-0 flex-1 rounded-[12px] px-4 text-[15px] font-medium"
+              className="ls-input h-12 min-w-0 flex-1 rounded-[12px] pl-[42px] pr-4 text-[16px] leading-[24px]"
             />
+            </span>
             <button type="submit" disabled={sending} className={`${btn} ls-btn inline-flex h-12 shrink-0 items-center justify-center rounded-[12px] px-5 text-[15px] font-semibold`}>
               {sending ? COPY.sending : COPY.button}
             </button>
           </div>
+          {priceLine && (
+            <p className="ls-price mt-[14px] flex items-start gap-2 border-t pt-[14px] text-[14px] leading-[20px]">
+              <Money16Regular className="mt-[2px] shrink-0" aria-hidden />
+              {PRICE_LINE}
+            </p>
+          )}
           {/* The honeypot: off screen, out of the tab order, hidden from assistive tech. */}
           <div className="ls-hp" aria-hidden>
             <label>

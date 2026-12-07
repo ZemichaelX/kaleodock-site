@@ -5409,24 +5409,19 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
      the script will put it). The card: centred across the work area and in the room
      between the Island and the Scene keys above the dock (at its top if that room is
      too short); on phones, on the site margins. */
+  /* Round 14: the left column, on the container's left edge, 184px down at 900 tall. */
   .hero-card-pos {
-    left: 0;
-    right: 0;
-    width: fit-content;
-    margin-inline: auto;
-    top: var(--card-a);
-    bottom: var(--card-b);
-    height: fit-content;
-    margin-block: auto;
+    left: max(12px, var(--site-pad), (100vw - var(--site-max)) / 2);
+    top: max(var(--card-a), calc(var(--card-top) + (100svh - 900px) / 2));
   }
   /* The Scene keys: on the site container's left edge, just above the dock. */
   .hero-keys-pos {
     left: max(12px, var(--site-pad), (100vw - var(--site-max)) / 2);
     bottom: var(--keys-b);
   }
-  /* The Island: 80px down from md up, 14px on phones (ISLAND_TOP, ISLAND_TOP_NARROW). */
+  /* The Island: 96px down from md up, 80px on phones (ISLAND_TOP, ISLAND_TOP_NARROW). */
   .hero-island-pos {
-    top: 80px;
+    top: 96px;
   }
   /* The dock lays itself out for the screen in script: on a phone, the server's
      desktop guess would show and then jump, so it waits for hydration and fades in. */
@@ -5439,15 +5434,11 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
       opacity: 0;
     }
     .hero-island-pos {
-      top: 14px;
+      top: 80px;
     }
     .hero-card-pos {
-      left: var(--site-pad);
-      right: var(--site-pad);
-      width: auto;
-      margin-inline: 0;
-      top: var(--card-an);
-      bottom: var(--card-bn);
+      left: auto;
+      top: auto;
     }
     .hero-keys-pos {
       left: var(--site-pad);
@@ -5842,4 +5833,149 @@ html[data-capture] body {
   .t-code-l { font-size: 13px; line-height: 20px; }
   .t-code-m { font-size: 12px; line-height: 18px; }
   .t-code-s { font-size: 11px; line-height: 16px; }
+}
+
+/* ---------- Round 14: the home hero (Figma 122:38 / 127:1080) ---------- */
+/* The phone crop of a painted Scene wallpaper (scenes.ts, wallpaperCss). */
+@media (max-width: 767px) {
+  .desktop {
+    --wall-img-desktop: url("/painted/hero/glass-sunrise-phone.webp");
+  }
+  /* Before hydration the server renders the framed stage; phones lay the hero out in flow. */
+  .hero-stage .hero-track {
+    height: auto !important;
+  }
+  .hero-stage .hero-sticky {
+    position: relative;
+    height: auto;
+  }
+  .hero-col {
+    padding-top: var(--card-pt);
+  }
+}
+@layer components {
+  /* The headline and lead sit straight on the wallpaper. */
+  .hero-intro .hc-sub {
+    color: var(--ink-2);
+  }
+  .hero-intro .hi-title {
+    text-wrap: balance;
+  }
+  /* The launch card (Figma "Launch signup"): clear glass, 20px in, 14px between rows. */
+  .hi-card {
+    padding: 20px;
+    box-shadow: inset 0 1.5px 0.5px var(--kd-rim-highlight), inset 0 -1.5px 2px var(--kd-rim-shade);
+  }
+  html[data-glass="css"] .hi-card {
+    background: rgb(251 250 247 / 0.42);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    backdrop-filter: blur(16px) saturate(1.3);
+  }
+  html[data-glass="css"] .experience[data-ink="light"] .hi-card {
+    background: rgb(23 25 29 / 0.42);
+  }
+  .hi-signup .ls-label {
+    font-size: 14px;
+    line-height: 18px;
+  }
+  .hi-signup .ls-msg {
+    margin-top: 4px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .hi-signup .mt-3 {
+    margin-top: 18px;
+  }
+  .ls-field-icon {
+    z-index: 1;
+    width: 16px;
+    height: 16px;
+    color: rgb(var(--ink-rgb) / 0.62);
+  }
+  .hi-signup .ls-input {
+    background: var(--kd-page-raised);
+    color: var(--kd-ink-primary);
+    box-shadow: inset 0 0 0 1px var(--kd-page-line);
+  }
+  .hi-signup .ls-input::placeholder {
+    color: rgb(22 24 27 / 0.62);
+  }
+  .hi-signup .ls-field-icon {
+    color: rgb(22 24 27 / 0.62);
+  }
+  .hi-signup .ls-btn {
+    padding-inline: 20px;
+  }
+  .ls-price {
+    border-color: rgb(var(--ink-rgb) / 0.14);
+    color: var(--ink-2);
+  }
+  /* Site pill, Style Glass (Figma 239:14975). Small enough for CSS glass: the WebGL
+     panes go to the card, the Island, the switcher and the widgets. */
+  .site-pill {
+    color: var(--ink);
+    background: rgb(251 250 247 / 0.34);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    backdrop-filter: blur(16px) saturate(1.3);
+    box-shadow: inset 0 1px 0.5px var(--kd-rim-highlight), inset 0 -1px 1.5px var(--kd-rim-shade), 0 0 0 1px rgb(251 250 247 / 0.22);
+  }
+  .experience[data-ink="light"] .site-pill {
+    background: rgb(23 25 29 / 0.34);
+    box-shadow: inset 0 1px 0.5px rgb(251 250 247 / 0.24), 0 0 0 1px rgb(251 250 247 / 0.12);
+  }
+  .site-pill svg {
+    width: 16px;
+    height: 16px;
+    color: var(--ink-2);
+  }
+  /* After launch: the price chip inside Buy (Figma Buy button). */
+  .hi-price-chip {
+    background: var(--kd-page-raised);
+    color: var(--kd-accent-text);
+  }
+  .hi-trial {
+    background: rgb(251 250 247 / 0.34);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+
+  /* The desk widgets (src/components/kit): clear glass, a lit rim, Figma ink. */
+  .kit-w {
+    box-shadow: inset 0 1.5px 0.5px var(--kd-rim-highlight), inset 0 -1.5px 2px var(--kd-rim-shade);
+  }
+  html[data-glass="css"] .kit-w {
+    background: rgb(251 250 247 / 0.4);
+  }
+  html[data-glass="css"] .experience[data-ink="light"] .kit-w {
+    background: rgb(23 25 29 / 0.4);
+  }
+  .kit-ink {
+    color: var(--ink);
+  }
+  .kit-ink-2 {
+    color: var(--ink-2);
+  }
+  .kit-accent {
+    color: color-mix(in srgb, var(--accent) 82%, #16181b);
+  }
+  .experience[data-ink="light"] .kit-accent {
+    color: color-mix(in srgb, var(--accent) 55%, #f4f1ea);
+  }
+  .kit-track,
+  .kit-dot {
+    background: rgb(var(--ink-rgb) / 0.12);
+  }
+  .kit-tick {
+    background: var(--ink);
+  }
+  .kit-ring-track {
+    stroke: rgb(var(--ink-rgb) / 0.12);
+  }
+  .kit-chip {
+    color: var(--ink);
+    background: rgb(251 250 247 / 0.72);
+  }
+  .experience[data-ink="light"] .kit-chip {
+    background: rgb(251 250 247 / 0.14);
+  }
 }

@@ -1,69 +1,70 @@
 "use client";
 
+import {
+  ArrowCounterclockwise16Regular,
+  ArrowDownload16Regular,
+  CalendarLtr16Regular,
+  Desktop16Regular,
+  Money16Regular,
+} from "@fluentui/react-icons";
 import { motion } from "framer-motion";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { BuyButton, TrialButton } from "@/components/BuyButton";
 import { PriceChip } from "@/components/PriceChip";
+import { LaunchSignup } from "@/components/LaunchSignup";
 import { engine } from "@/lib/glass/engine";
+import { LAUNCHED, signupOpen } from "@/lib/launch";
 import { SCENE_COUNT_WORD } from "@/lib/scenes";
 import { useScene } from "@/lib/state";
 import { Headline } from "./Headline";
-import { LaunchSignup } from "@/components/LaunchSignup";
-import { LAUNCHED } from "@/lib/launch";
-import { TrustRow } from "./TrustRow";
-import { useCardTilt } from "./useCardTilt";
 
-
-/** How the card leaves while the hero settles into its frame: toward the Island, small and faded. */
+/** How the column leaves while the hero settles into its frame: toward the Island, small and faded. */
 const AWAY = { opacity: 0, scale: 0.4 };
 const EASE = [0.2, 0.8, 0.2, 1] as const;
 
+/** The plain facts (docs/claude/decisions.md), as Site pills (Figma 239:14975, Style Glass). */
+const PILLS = [
+  { Icon: CalendarLtr16Regular, text: "7-day free trial" },
+  { Icon: Money16Regular, text: "One payment, lifetime", short: "One payment" },
+  { Icon: ArrowCounterclockwise16Regular, text: "14-day refund" },
+  { Icon: Desktop16Regular, text: "Windows 10 and 11" },
+];
+
 /**
- * The hero's one card: a slab of clear glass on the desktop with the headline,
- * one sub line, the two CTAs and one quiet trust line. Its edge refracts the
- * Scene's light (hc-rim), it carries a soft veil for the text (hc-body), and it
- * leans a little toward the cursor (useCardTilt: mouse and pen only, from md up,
- * never with reduced motion). While the hero frames itself on scroll, or in edit
- * mode, it shrinks away toward the Island (`origin`, in px from its own top
- * left) and leaves the glass engine once it is gone.
+ * The hero's left column (round 14, Figma 122:38 / 127:1080): the headline and
+ * lead straight on the wallpaper, the launch email in a clear glass card (or,
+ * after launch, Buy and Download free trial), and the plain facts as pills.
+ * While the hero frames itself on scroll, or in edit mode, it shrinks away
+ * toward the Island (`origin`, in px from its own top left) and its card leaves
+ * the glass engine once it is gone.
  */
 export function HeroCard({
   shown,
-  narrow,
   origin,
   onSize,
 }: {
   shown: boolean;
-  narrow: boolean;
+  narrow?: boolean;
   origin: { x: number; y: number };
   onSize?: (w: number, h: number) => void;
 }) {
-  const { scene, reduced, demo } = useScene();
-  const glass = useRef<HTMLDivElement>(null);
+  const { scene, reduced } = useScene();
+  const card = useRef<HTMLDivElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
   // In the glass engine while it shows, and until its exit has finished.
   const [live, setLive] = useState(shown);
   if (shown && !live) setLive(true);
 
   useEffect(() => {
-    const el = glass.current;
+    const el = card.current;
     if (!el || !live) return;
-    // An even tint across the whole card: the wallpaper's darker lower half no
-    // longer turns the glass muddy (the veil in CSS evens out what's left).
-    // Under dark text the card skips the engine's wallpaper veil (that one is for
-    // the Island's small text): with it, light wallpapers turned the card into a
-    // flat white slab.
-    // The glass fades with the card as it leaves for the Island (scrolling past
-    // the top), so no empty slab is left behind while the text fades.
-    // Round 11 (owner): a clear body, not a milky one. The tint is cut to 0.12 (light
-    // glass under dark text) and 0.22 (a darker glass under light text, on dark
-    // wallpapers); the wallpaper under the text is blurred instead (shader.ts), and
-    // the CSS veil only deepens a little toward the bottom (globals.css, round 11).
-    return engine.register(el, "desktop", { tint: scene.ink === "dark" ? 0.12 : 0.22, shadow: 0.22, lightVeil: 0, fade: wrap.current });
+    // Clear glass under dark text: a light tint (Figma glass/clear, 26%), none of the
+    // engine's wallpaper veil; it fades with the column as it leaves for the Island.
+    return engine.register(el, "desktop", { tint: scene.ink === "dark" ? 0.2 : 0.26, shadow: 0.2, lightVeil: 0, fade: wrap.current });
   }, [live, scene.ink]);
 
   useLayoutEffect(() => {
-    const el = glass.current;
+    const el = wrap.current;
     if (!el || !onSize) return;
     const report = () => onSize(el.offsetWidth, el.offsetHeight);
     const ro = new ResizeObserver(report);
@@ -72,15 +73,10 @@ export function HeroCard({
     return () => ro.disconnect();
   }, [onSize]);
 
-  const { tilt, sheen, glint } = useCardTilt(shown && !narrow && !reduced && !demo);
-  // Centred on the desktop (owner, round 9); on phones it spans the width, left-aligned text.
-  // Round 11: by breakpoint in CSS (md, the same 768px as `narrow`), not from `narrow`, so
-  // the server's HTML is already right on a phone and hydration changes nothing (LCP, CLS).
-
   return (
     <motion.div
       ref={wrap}
-      className="hero-card-wrap"
+      className="hero-card-wrap hero-intro flex flex-col items-start gap-5 md:gap-7"
       initial={false}
       animate={shown ? { opacity: 1, scale: 1 } : AWAY}
       transition={reduced ? { duration: 0 } : { duration: shown ? 0.5 : 0.36, ease: EASE }}
@@ -91,48 +87,51 @@ export function HeroCard({
         if (!shown) setLive(false);
       }}
     >
-      <div ref={tilt} className="hc-tilt">
-        <div ref={glass} className={`glass hero-card relative overflow-hidden ${reduced ? "" : "island-intro"} is-center`} style={{ borderRadius: 16 }}>
-          {/* The slab's body: a bevel lit from the Scene's light, the veil under the text, and a sheen that follows the cursor. */}
-          <span className="hc-body" aria-hidden>
-            <span ref={sheen} className="hc-sheen" />
-          </span>
-
-          <div className="hero-card-text relative md:text-center">
-            <Headline className="font-display text-[38px] font-medium leading-[40px] tracking-[-0.025em] text-[var(--ink)] md:text-[clamp(44px,3.7vw,68px)] md:leading-[1.02]" />
-            {/* One line: what it is, and the useful side. */}
-            <p className={`hc-sub mt-3 text-balance text-[15px] leading-[22px] md:mt-4 md:text-[16px] md:leading-[24px] min-[100rem]:text-[17px] min-[100rem]:leading-[26px] max-w-[30em] md:mx-auto md:max-w-[34em]`}>
-              A dock, a live Island and {SCENE_COUNT_WORD} Scenes, with quick settings one click away.
-            </p>
-
-            {LAUNCHED ? (
-            <div className="mt-6 flex flex-wrap items-center gap-2.5 md:mt-7 md:justify-center">
-              <BuyButton
-                theme={scene.ink === "dark" ? "light" : "dark"}
-                className="btn-primary inline-flex h-12 items-center justify-between gap-3 rounded-[12px] pl-5 pr-2 text-[15px] font-semibold max-md:w-full"
-              >
-                Buy Kaleo Dock
-                {/* The chip deepens the accent under light text and lifts it under dark text, so the small price holds AA. */}
-                <PriceChip className={`[&>span:first-child]:opacity-100 ${scene.ink === "dark" ? "bg-[rgb(0_0_0/0.22)]" : "bg-[rgb(255_253_248/0.3)]"}`} />
-              </BuyButton>
-              <TrialButton className="btn-ghost inline-flex h-12 items-center justify-center rounded-[12px] px-5 text-[15px] font-semibold max-md:w-full">
-                Download free trial
-              </TrialButton>
-            </div>
-            ) : (
-              // Until launch: the launch email, right under the headline (round 13).
-              <LaunchSignup source="hero" surface="glass" align="center" className="mt-6 md:mt-7" />
-            )}
-            <TrustRow className="mt-5 md:justify-center" />
-          </div>
-
-          {/* The refraction edge: the rim catches the Scene's light, and a glint where the cursor is. */}
-          <span className="hc-rim" aria-hidden>
-            <span className="hc-rim-light" />
-            <span ref={glint} className="hc-rim-glint" />
-          </span>
-        </div>
+      <div className="hero-card-text flex flex-col gap-4 md:gap-7">
+        <Headline className="t-hero hi-title max-w-[640px] text-[var(--ink)]" />
+        <p className="hc-sub t-body max-w-[520px] md:text-[19px] md:leading-[28px] md:tracking-[-0.005em]">
+          A dock, a live Island and {SCENE_COUNT_WORD} Scenes for Windows 10 and 11. Pick a mood and the whole desk follows.
+        </p>
       </div>
+
+      {LAUNCHED ? (
+        <div className="flex w-full flex-wrap items-center gap-3">
+          <BuyButton
+            theme={scene.ink === "dark" ? "light" : "dark"}
+            className="btn-primary t-button inline-flex h-[52px] items-center justify-between gap-4 rounded-[14px] pl-5 pr-[5px] max-md:w-full"
+          >
+            Buy Kaleo Dock
+            <PriceChip className="hi-price-chip h-[42px] justify-center rounded-[10px] px-2.5" />
+          </BuyButton>
+          <TrialButton className="btn-ghost hi-trial t-button inline-flex h-[52px] items-center justify-center gap-2 rounded-[14px] px-5 max-md:w-full">
+            <ArrowDownload16Regular aria-hidden />
+            Download free trial
+          </TrialButton>
+        </div>
+      ) : (
+        signupOpen && (
+          // Until launch: the launch email (round 13) in a clear glass card, with the price line.
+          <div ref={card} className={`glass hi-card w-full max-w-[480px] ${reduced ? "" : "island-intro"}`} style={{ borderRadius: 22 }}>
+            <LaunchSignup source="hero" surface="glass" priceLine className="hi-signup max-w-none" />
+          </div>
+        )
+      )}
+
+      <ul className="flex flex-wrap gap-2" aria-label="In short">
+        {PILLS.map(({ Icon, text, short }) => (
+          <li key={text} className="site-pill t-label inline-flex h-7 items-center gap-1.5 rounded-full pl-2.5 pr-3">
+            <Icon className="shrink-0" aria-hidden />
+            {short ? (
+              <>
+                <span className="md:hidden">{short}</span>
+                <span className="max-md:hidden">{text}</span>
+              </>
+            ) : (
+              text
+            )}
+          </li>
+        ))}
+      </ul>
     </motion.div>
   );
 }

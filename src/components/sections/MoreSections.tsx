@@ -44,7 +44,7 @@ export function StylesSection() {
                 <div className="absolute inset-x-0 top-5 flex justify-center px-4">
                   <span className={`demo-glass is-${g.id} flex h-10 items-center gap-2.5 px-3.5 text-[13px]`} style={{ borderRadius: 16, ...(g.id === "solid" ? SOLID_INK : {}) }}>
                     <Ring progress={0.3} size={20} stroke={2.6} />
-                    <span className="font-semibold tabular-nums text-[var(--ink)]">Focus 18:42</span>
+                    <span className="font-semibold tabular-nums text-[var(--ink)]">Focus 18:24</span>
                   </span>
                 </div>
                 <div className="absolute inset-x-0 bottom-5 flex justify-center px-4">

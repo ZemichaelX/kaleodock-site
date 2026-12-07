@@ -132,7 +132,17 @@ export function SceneProvider({
 
   useEffect(() => {
     engine.start();
-    engine.setWallpapers(wallpapers);
+    // Round 14: a Scene with a painted wallpaper (Desktop's Glass sunrise) uses it
+    // unless the owner put a file in public/wallpapers: the phone crop on phones,
+    // the 1x file on small 1x screens, the 2x file otherwise.
+    const files = { ...wallpapers };
+    for (const s of ALL_SCENES) {
+      if (!s.image || files[s.id]) continue;
+      const phone = window.matchMedia("(max-width: 767px)").matches;
+      const big = window.innerWidth * (window.devicePixelRatio || 1) > 1600;
+      files[s.id] = phone ? s.image.phone : big ? s.image.src : s.image.src1x;
+    }
+    engine.setWallpapers(files);
   }, [wallpapers]);
 
   useEffect(() => {

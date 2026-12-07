@@ -24,7 +24,7 @@ import { siteLeft, sitePad } from "@/lib/siteContainer";
 import { Island, PILL_H } from "./Island";
 import { HeroCard } from "./card/HeroCard";
 import { SceneKeys } from "./SceneKeys";
-import { DesktopIcons } from "./desktopApps";
+import { HeroDeskWidgets, ClockWidget, KIT_M } from "@/components/kit/HeroDesk";
 import { wallLift } from "@/lib/wallLuma";
 
 /**
@@ -42,18 +42,17 @@ const PIN = 50;
 const SHRINK_END = 0.6;
 const FRAME_RADIUS = 16;
 
-/** Desktop icons never sit closer than this to the frame's edge. */
-const ICON_INSET = 24;
-/** The desktop icons' column (DesktopIcons: 76px wide). */
-/** The Island's top edge: below the top nav from md up. */
-const ISLAND_TOP = 80;
-const ISLAND_TOP_NARROW = 14;
+/** The Island's top edge, below the top nav (Figma 122:38: 96 at 1440; 127:1080: 80 on phones). */
+const ISLAND_TOP = 96;
+const ISLAND_TOP_NARROW = 80;
 /** The Scene keys sit this far above the dock, clear of its magnified icons. */
 const KEYS_GAP = 20;
 const KEYS_GAP_NARROW = 12;
 const KEYS_H = 40;
-/** The least room between the card and the Island, the Scene keys or the dock. */
+/** The least room between the left column and the Island, the Scene keys or the dock. */
 const CARD_CLEAR = 16;
+/** The left column's top at 1440 x 900 (Figma: 184), its least on taller screens. */
+const COLUMN_TOP = 184;
 
 const NOOP_SUBSCRIBE = () => () => {};
 
@@ -80,20 +79,20 @@ function GlassTray({ className = "", vertical = false, place }: { className?: st
       ref={ref}
       role="radiogroup"
       aria-labelledby={`${pillId}-label`}
-      className={`glass tray intro-rise absolute items-center gap-0.5 text-[12px] font-semibold ${
-        vertical ? "w-[92px] flex-col items-stretch p-1" : "h-9 px-1"
+      className={`glass tray intro-rise items-center gap-0.5 ${place ? "absolute" : "relative"} ${
+        vertical ? "w-[92px] flex-col items-stretch p-1" : "h-10 px-1"
       } ${className}`}
-      style={{ borderRadius: 12, ...place }}
+      style={{ borderRadius: 14, ...place }}
     >
       {/* A label, not a control: small caps with an icon, set apart by a divider. */}
       <span
         id={`${pillId}-label`}
-        className={`flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[var(--ink-2)] ${
-          vertical ? "justify-center pb-0.5 pt-1.5" : "pl-2 pr-1"
+        className={`t-label flex items-center gap-1.5 text-[var(--ink-2)] ${
+          vertical ? "justify-center pb-0.5 pt-1.5" : "pl-2.5 pr-1.5"
         }`}
       >
         <Drop16Regular style={{ width: 14, height: 14 }} aria-hidden />
-        <span className={vertical ? "" : "max-[1439px]:sr-only"}>Glass</span>
+        <span className={vertical ? "" : "min-[768px]:max-[1279px]:sr-only"}>Glass</span>
       </span>
       <span className={vertical ? "mx-2 my-1 h-px bg-[var(--ink-4)]" : "mx-1 h-4 w-px shrink-0 bg-[var(--ink-4)]"} aria-hidden />
       {GLASS_STYLES.map((g) => (
@@ -104,9 +103,9 @@ function GlassTray({ className = "", vertical = false, place }: { className?: st
           aria-checked={style === g.id}
           title={g.label}
           onClick={() => setStyle(g.id)}
-          className={`relative h-7 rounded-[8px] px-2.5 transition-colors ${style === g.id ? "text-[var(--accent-ink)]" : "text-[var(--ink)] hover:bg-[var(--chip)]"}`}
+          className={`t-title relative h-8 rounded-[10px] px-3 transition-colors max-md:flex-1 ${style === g.id ? "text-[var(--accent-ink)]" : "text-[var(--ink)] hover:bg-[var(--chip)]"}`}
         >
-          {style === g.id && <motion.span layoutId={`tray-pill-${pillId}`} className="absolute inset-0 rounded-[8px] bg-[var(--accent)]" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+          {style === g.id && <motion.span layoutId={`tray-pill-${pillId}`} className="absolute inset-0 rounded-[10px] bg-[var(--accent)]" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
           <span className="relative">{g.id === "solid" ? "Solid" : g.label}</span>
         </button>
       ))}
@@ -172,6 +171,7 @@ function glowSource(scene: Scene, pickThumb: string | null): { key: string; src:
   const [top, bottom] = scene.wall;
   const fallback = `linear-gradient(180deg, ${top}, ${bottom})`;
   if (pickThumb) return { key: pickThumb, src: pickThumb, fallback };
+  if (scene.image) return { key: scene.id, src: scene.image.src1x, fallback: `url("${scene.image.blur}") center / cover` };
   // Gradient wallpapers are soft already: the glow is the wallpaper itself.
   if (scene.kind !== "landscape") return { key: scene.id, src: null, fallback: wallpaperCss(scene) };
   return { key: scene.id, src: landscapeSvgUrl(scene), fallback };
@@ -268,7 +268,7 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   }, []);
 
   const [collapsed, setCollapsed] = useState(false);
-  const [card, setCard] = useState({ w: 576, h: 340, measured: false });
+  const [card, setCard] = useState({ w: 640, h: 530, measured: false });
   const onCardSize = useCallback((w: number, h: number) => setCard((c) => (c.measured && c.w === w && c.h === h ? c : { w, h, measured: true })), []);
   // Script places the card once it has hydrated and the card has been measured; CSS until then.
   const placed = hydrated && card.measured;
@@ -327,39 +327,36 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   const workW = vw - sideInset;
   const left = siteLeft(vw);
 
-  /* The desktop, top to bottom: the Island, the card in the room between the
-     Island and the dock, the Scene keys just above the dock on the left, the
-     dock. In work-area coordinates (a side dock moves the work area aside). */
+  /* The desktop (round 14, Figma 122:38): the Island under the nav; the left
+     column (headline, lead, the launch card, pills) on the site container's left
+     edge; the desk widgets on its right edge, level with the headline; the Scene
+     keys just above the dock on the left; the dock. In work-area coordinates (a
+     side dock moves the work area aside). Phones lay the column out in flow. */
   const islandTop = narrow ? ISLAND_TOP_NARROW : ISLAND_TOP;
   const islandBottom = islandTop + PILL_H;
   const dockRoom = side ? 0 : DOCK_BOTTOM + DOCK_SIZES[setup.size].bar;
   const keysBottom = side ? 24 : dockRoom + (narrow ? KEYS_GAP_NARROW : KEYS_GAP);
   const keysLeft = narrow ? sitePad(vw) : Math.max(12, left - workLeft);
-  // The card: centred on the desktop, horizontally in the work area and
-  // vertically in the room between the Island and the Scene keys above the dock.
-  const cardLeft = narrow ? sitePad(vw) : Math.max(12, (workW - card.w) / 2);
+  const cardLeft = narrow ? sitePad(vw) : Math.max(12, left - workLeft);
   const h = deskH ?? vh;
   const keysTop = h - keysBottom - KEYS_H;
   const boxTop = islandBottom + CARD_CLEAR;
   const boxBottom = keysTop - CARD_CLEAR;
-  const cardTop = Math.max(boxTop, (boxTop + boxBottom) / 2 - card.h / 2);
-  // The open card, for desktop widgets to keep clear of.
+  // Centred in the room between the Island and the Scene keys, never above the Island's clearance.
+  const cardTop = Math.max(boxTop, Math.min(COLUMN_TOP + (h - 900) / 2, (boxTop + boxBottom) / 2 - card.h / 2));
+  // The left column, for the user's desktop widgets to keep clear of.
   const avoid = shown ? { x0: cardLeft - 16, x1: cardLeft + card.w + 16, bottom: cardTop + card.h + 16 } : null;
-  // The card leaves toward the Island's centre.
+  // The column leaves toward the Island's centre.
   const cardOrigin = { x: vw / 2 - workLeft - cardLeft, y: islandTop + PILL_H / 2 - cardTop };
-
-  // Desktop icons on the site container: their column starts at the container's
-  // left edge (or ICON_INSET in from the frame, where the container runs closer
-  // to the edge than that), at rest and while the desktop is scaled.
-  const iconAt = (s: number) => Math.max(left, ((1 - s) * vw) / 2 + Math.min(ICON_INSET, left));
-  const iconLeft = Math.max(12, iconAt(1) - workLeft);
-  // Inside the scaled desktop, shift the column so it lands on the same screen x.
-  const iconX = useTransform(scale, (s) => (stage ? (iconAt(s) - vw / 2) / s + vw / 2 - workLeft - iconLeft : 0));
+  // The desk widgets: right edge on the container, top level with the column, while there is room beside it.
+  const deskRight = Math.max(12, left - (side === "right" ? sideInset : 0));
+  const deskRoom = workW - cardLeft - deskRight - card.w;
+  const deskShown = !editing && !narrow && deskRoom >= KIT_M + 32;
 
   const desktop = (
     <motion.div
       ref={setDesk}
-      className="desktop absolute inset-0 overflow-hidden"
+      className="desktop absolute inset-0 overflow-hidden max-md:relative max-md:inset-auto max-md:min-h-[100svh]"
       style={{ ...(stage ? { scale, borderRadius: radius, transformOrigin: `50% ${Math.round(frame.originY)}px` } : { borderRadius: 0 }), ...wallLift(scene.id) }}
     >
       <div className="absolute inset-0 transition-opacity duration-500" style={{ background: wallpaperCss(scene) }} aria-hidden />
@@ -374,46 +371,49 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
         </div>
       </div>
 
-      {/* The work area: everything but the wallpaper and the Island. Moves aside for a side dock. */}
+      {/* The work area: everything but the wallpaper and the Island. Moves aside for a side dock.
+          On phones it is in flow: the column, the glass switcher and a clock stack above the dock. */}
       <div
         ref={setWork}
-        className="absolute inset-y-0 transition-[left,right] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
+        className="absolute inset-y-0 transition-[left,right] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] max-md:relative max-md:inset-auto"
         style={{ left: side === "left" ? sideInset : 0, right: side === "right" ? sideInset : 0 }}
       >
         {!editing && (
           <>
             {/* On the container's right edge, level with the Island. */}
-            <GlassTray className="z-10 hidden xl:flex" place={{ right: Math.max(16, left - (side === "right" ? sideInset : 0)), top: islandTop + 2 }} />
+            <GlassTray className="z-10 hidden xl:flex" place={{ right: deskRight, top: islandTop + 2 }} />
             <GlassTray vertical className="right-4 z-10 hidden lg:max-xl:flex" place={{ top: islandTop + 2 }} />
           </>
         )}
-        {/* Desktop icons are part of the desktop: there in every Scene. */}
-        <motion.div className="absolute top-[80px] z-[6] hidden md:block" style={{ left: iconLeft, x: iconX }}>
-          <DesktopIcons />
-        </motion.div>
-        {/* The hero is wallpaper, the Island, desktop icons and the dock: no app
-            windows at any scroll position. Real windows live in the tour and the
-            Real desktop showcase. */}
+        {/* The hero is wallpaper, the Island, the column, a few widgets and the dock:
+            no desktop icons and no app windows (Figma 122:38). */}
         <DesktopWidgets avoid={avoid} />
+        {deskShown && (
+          <div className="kit-desk absolute z-[6] max-lg:hidden" style={{ right: deskRight, top: cardTop }}>
+            <HeroDeskWidgets />
+          </div>
+        )}
 
-        {/* The hero card: the headline and the way to buy, on the desktop like a window. */}
-        {/* Until the page has hydrated, CSS places the card (hero-card-pos, from the same
-            numbers), so the server's HTML already shows the headline in place at any width:
-            the text paints with the first frame, not after the scripts (LCP). */}
+        {/* The left column. Until the page has hydrated, CSS places it (hero-card-pos,
+            from the same numbers), so the server's HTML already shows the headline in
+            place (LCP). On phones it is in flow, on the site margins. */}
         <div
-          className={`absolute z-[12] max-md:right-5 ${placed ? "" : "hero-card-pos"}`}
+          className={`hero-col z-[12] md:absolute max-md:px-4 ${placed ? "" : "hero-card-pos"}`}
           style={
-            placed
-              ? { left: cardLeft, top: cardTop }
-              : ({
-                  "--card-a": `${ISLAND_TOP + PILL_H + CARD_CLEAR}px`,
-                  "--card-b": `${DOCK_BOTTOM + DOCK_SIZES[setup.size].bar + KEYS_GAP + KEYS_H + CARD_CLEAR}px`,
-                  "--card-an": `${ISLAND_TOP_NARROW + PILL_H + CARD_CLEAR}px`,
-                  "--card-bn": `${DOCK_BOTTOM + DOCK_SIZES[setup.size].bar + KEYS_GAP_NARROW + KEYS_H + CARD_CLEAR}px`,
-                } as CSSProperties)
+            {
+              ...(placed && !narrow ? { left: cardLeft, top: cardTop } : null),
+              "--card-a": `${ISLAND_TOP + PILL_H + CARD_CLEAR}px`,
+              "--card-top": `${COLUMN_TOP}px`,
+              "--card-pt": `${ISLAND_TOP_NARROW + PILL_H + 28}px`,
+            } as CSSProperties
           }
         >
           <HeroCard shown={shown} narrow={narrow} origin={cardOrigin} onSize={onCardSize} />
+        </div>
+        {/* Phones (Figma 127:1080): the glass switcher, then a clock, above the dock. */}
+        <div className="relative z-[11] flex flex-col gap-4 px-4 pt-4 md:hidden" style={{ paddingBottom: DOCK_BOTTOM + DOCK_SIZES[setup.size].bar + 16 }}>
+          {!editing && <GlassTray className="flex w-full" />}
+          <ClockWidget size="S" />
         </div>
 
         {/* The Scene keys: part of the desktop, just above the dock on the left, on the
@@ -423,7 +423,7 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
           {!editing && !qsOver.keys && (
             <motion.div
               key="keys"
-              className={`absolute z-[14] max-md:right-5 ${hydrated ? "" : "hero-keys-pos"}`}
+              className={`absolute z-[14] max-md:hidden ${hydrated ? "" : "hero-keys-pos"}`}
               style={
                 hydrated
                   ? { left: keysLeft, bottom: keysBottom }
@@ -455,10 +455,10 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   // that stays (LCP), with no second paint after the scripts.
   return (
     <>
-      <section id="top" className={stage ? "hero-stage relative" : "relative h-[100svh] min-h-[640px] overflow-hidden"} aria-label="Kaleo Dock desktop">
+      <section id="top" className={stage ? "hero-stage relative" : "relative h-[100svh] min-h-[640px] overflow-hidden max-md:h-auto max-md:min-h-[100svh]"} aria-label="Kaleo Dock desktop">
         <div ref={topMark} className="pointer-events-none absolute left-0 top-0 h-[9px] w-px" aria-hidden />
-        <div ref={track} className="relative" style={{ height: stage ? `${100 + PIN}svh` : "100%" }}>
-          <div className={stage ? "sticky top-0 h-[100svh]" : "relative h-full"}>
+        <div ref={track} className="hero-track relative" style={{ height: stage ? `${100 + PIN}svh` : narrow ? "auto" : "100%" }}>
+          <div className={stage ? "hero-sticky sticky top-0 h-[100svh]" : "relative h-full max-md:h-auto"}>
             {stage && <HeroGlow />}
             {desktop}
           </div>

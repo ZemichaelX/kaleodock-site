@@ -1,8 +1,8 @@
 "use client";
 
-import { LAUNCH_PRICE_TEXT, PRICE_LINE } from "@/lib/pricing";
 import { LaunchSignup } from "@/components/LaunchSignup";
-import { LAUNCHED } from "@/lib/launch";
+import { useLaunched } from "@/lib/useLaunched";
+import { usePrice } from "@/components/PriceProvider";
 import { Add20Regular, ArrowDownload16Regular, Checkmark12Filled, Flash16Regular, QuestionCircle16Regular, Subtract20Regular } from "@fluentui/react-icons";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
@@ -47,6 +47,8 @@ function Included({ items, className = "" }: { items: typeof INCLUDED; className
 
 export function PricingSection() {
   const { scene } = useScene();
+  const launched = useLaunched();
+  const price = usePrice();
   const vars = useMemo(() => sectionAccentVars(scene, null, "light"), [scene]);
   return (
     <section id="pricing" className={`${SECTION_LIGHT} lw`} style={vars}>
@@ -67,16 +69,16 @@ export function PricingSection() {
         <div className="lw-price-card relative flex w-full flex-col items-start gap-5 rounded-[20px] p-6 md:max-w-[520px] md:gap-6 md:rounded-[24px] md:p-9 xl:w-[520px] xl:shrink-0">
           <span className="lw-pill t-label inline-flex items-center gap-1.5 rounded-[8px] py-1 pl-2 pr-2.5">
             <Flash16Regular aria-hidden />
-            Launch price
+            {price.chipLabel}
           </span>
           <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 md:gap-x-3">
-            <span className="lw-price tabular-nums text-[var(--page-ink)]">{LAUNCH_PRICE_TEXT}</span>
+            <span className="lw-price tabular-nums text-[var(--page-ink)]">{price.amountText}</span>
             <span className="text-[14px] leading-5 text-[var(--page-ink-2)] md:text-[19px] md:leading-7 md:tracking-[-0.005em]">once, tax included</span>
           </p>
           {/* The regular price, never struck through (it has not been charged), and no countdown. */}
-          <p className="t-body text-[var(--page-ink-2)]">{PRICE_LINE}. One license covers up to 3 PCs.</p>
+          <p className="t-body text-[var(--page-ink-2)]">{price.line}. One license covers up to 3 PCs.</p>
           <Included items={INCLUDED.filter((x) => x.phone)} className="md:hidden" />
-          {LAUNCHED ? (
+          {launched ? (
             <div className="flex w-full flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
               <BuyButton
                 theme={scene.ink === "dark" ? "light" : "dark"}
@@ -113,9 +115,11 @@ export function PricingSection() {
 type QA = { q: string; a: string };
 
 /** Figma's seven first, in its order; then the rest of the answers the site already gave. */
-const QUESTIONS: QA[] = [
+function questions(priceLine: string): QA[] {
+  return [
+
   { q: "Does Kaleo Dock change Windows?", a: "No. It runs on top of Windows and never modifies it. Close Kaleo Dock and your normal taskbar is back." },
-  { q: "What does it cost?", a: `${PRICE_LINE}. You pay once, tax included. No subscription and no renewals.` },
+  { q: "What does it cost?", a: `${priceLine}. You pay once, tax included. No subscription and no renewals.` },
   { q: "How many PCs can I use it on?", a: "One license works on up to 3 PCs." },
   { q: "Do I get updates?", a: "Yes. A license includes all future updates, major versions too." },
   { q: "Will it slow down my games?", a: "It uses under 1% CPU when idle and steps aside when a game goes fullscreen." },
@@ -132,7 +136,8 @@ const QUESTIONS: QA[] = [
     a: "No telemetry. The app only checks your license, sending your license key and an anonymous device ID, and widgets you turn on talk to their own service, such as weather.",
   },
   { q: "Can I design my own themes?", a: "Theme Studio is coming later. So is importing setup codes from the Build your dock playground on this page." },
-];
+  ];
+}
 
 function Row({ item, open, onToggle }: { item: QA; open: boolean; onToggle: () => void }) {
   const { reduced } = useSceneFlags();
@@ -192,6 +197,8 @@ function Stuck({ className = "" }: { className?: string }) {
 export function FaqSection() {
   const { scene } = useScene();
   const vars = useMemo(() => sectionAccentVars(scene, null, "light"), [scene]);
+  const priceLine = usePrice().line;
+  const QUESTIONS = useMemo(() => questions(priceLine), [priceLine]);
   const [open, setOpen] = useState<string | null>(QUESTIONS[0].q);
   return (
     <section id="faq" className={`${SECTION_LIGHT} lw`} style={vars}>

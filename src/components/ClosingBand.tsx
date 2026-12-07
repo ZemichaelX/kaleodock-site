@@ -5,9 +5,9 @@ import type { CSSProperties } from "react";
 import { BuyButton, TrialButton } from "@/components/BuyButton";
 import { LaunchSignup } from "@/components/LaunchSignup";
 import { PriceChip } from "@/components/PriceChip";
-import { LAUNCHED, signupOpen } from "@/lib/launch";
+import { useLaunched, useSignupOpen } from "@/lib/useLaunched";
+import { usePrice } from "@/components/PriceProvider";
 import { BLUR } from "@/lib/paintedBlur";
-import { PRICE_LINE } from "@/lib/pricing";
 
 /*
  * The closing band (round 14, Figma 125:1239 / 128:1664, Legal 235:693): the
@@ -30,6 +30,9 @@ const art = {
 } as CSSProperties;
 
 export function ClosingBand({ className = "" }: { className?: string }) {
+  const LAUNCHED = useLaunched();
+  const signupOpen = useSignupOpen();
+  const PRICE_LINE = usePrice().line;
   if (!LAUNCHED && !signupOpen) return null;
   return (
     <section aria-labelledby="closing-band-title" className={`cband-wrap ${className}`} data-capture-hide>

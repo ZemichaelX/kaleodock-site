@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { BuyButton, TrialButton } from "@/components/BuyButton";
 import { PriceChip } from "@/components/PriceChip";
 import { LaunchButton } from "@/components/LaunchSignup";
-import { LAUNCHED } from "@/lib/launch";
+import { useLaunched } from "@/lib/useLaunched";
 import { FanLockup } from "@/components/brand/Fan";
 import { useScrolled } from "@/lib/scrolled";
 import { useMedia, useSceneOptional } from "@/lib/state";
@@ -29,6 +29,7 @@ export function TopNav({ home = false }: { home?: boolean }) {
   const ink = sc?.style === "solid" ? "light" : (sc?.ink ?? "dark");
   const reduced = sc?.reduced ?? false;
   const [open, setOpen] = useState(false);
+  const LAUNCHED = useLaunched();
   const path = usePathname();
   const box = useRef<HTMLDivElement>(null);
   const hidden = false;

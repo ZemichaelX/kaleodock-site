@@ -16,7 +16,16 @@ const sig = `ts=${ts};h1=${crypto.createHmac("sha256", SECRET).update(`${ts}:${r
 // Two deliveries of the same event at once: one license.
 const [a, b] = await Promise.all([1, 2].map(() => fetch(`${BASE}/api/paddle/webhook`, { method: "POST", headers: { "paddle-signature": sig }, body: raw }).then((r) => r.status)));
 check("two simultaneous deliveries of one event: both 200, one license, one email", a === 200 && b === 200 && (await db.query("select count(*)::int n from licenses where paddle_transaction_id = 'txn_01race000000000000000001'")).rows[0].n === 1 && emails.length === 1, `${a},${b} emails ${emails.length}`);
-const key = process.env.RACE_KEY;
+
+// The key a transaction should get, from LICENSE_KEY_SECRET alone (an independent copy of
+// src/lib/server/license.ts deriveKey): proves keys don't depend on the signing key.
+const deriveKey = (txn, env = "sandbox") => {
+  let n = BigInt(`0x${crypto.createHmac("sha256", Buffer.from(process.env.KEY_SECRET, "base64")).update(`${env}:${txn}`).digest().subarray(0, 16).toString("hex")}`);
+  const A = "23456789ABCDEFGHJKMNPQRSTVWXYZ"; let c = "";
+  for (let i = 0; i < 16; i++) { c += A[Number(n % 30n)]; n /= 30n; }
+  return `KD-${c.slice(0, 4)}-${c.slice(4, 8)}-${c.slice(8, 12)}-${c.slice(12, 16)}`;
+};
+const key = deriveKey("txn_01race000000000000000001");
 const outs = await Promise.all(Array.from({ length: 8 }, (_, i) => fetch(`${BASE}/api/license/activate`, { method: "POST", headers: { "content-type": "application/json", "x-real-ip": `10.0.0.${i}` }, body: JSON.stringify({ key, deviceId: `race-device-${i}` }) }).then((r) => r.status)));
 check("8 devices at once: exactly 3 activate, 5 refused", outs.filter((s) => s === 200).length === 3 && outs.filter((s) => s === 409).length === 5, outs.join(","));
 await db.end();

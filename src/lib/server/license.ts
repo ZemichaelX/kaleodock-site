@@ -7,7 +7,7 @@ import { PADDLE_MODE } from "@/lib/paddle";
  *
  * Keys look like KD-XXXX-XXXX-XXXX-XXXX, from 30 characters with nothing that can
  * be misread (no 0, O, 1, I, L or U): about 78 bits. A key is derived from the
- * Paddle transaction ID with a server secret, so a retried webhook regenerates
+ * Paddle transaction ID with LICENSE_KEY_SECRET, so a retried webhook regenerates
  * the same key to email it, and the key itself is never stored (only its hash).
  *
  * Activation tokens are signed with Ed25519 (LICENSE_SIGNING_KEY), so the app can
@@ -30,11 +30,18 @@ function signingKey(): KeyObject {
     : createPrivateKey({ key: Buffer.from(text, "base64"), format: "der", type: "pkcs8" });
 }
 
-/** A secret for deriving keys, taken from the signing key (one secret to keep, not two). */
+/**
+ * The secret keys are derived from: LICENSE_KEY_SECRET, 32 random bytes in base64,
+ * one per environment. Separate from the signing key, so rotating or losing that
+ * key never changes or exposes a customer's key. It must never change after launch:
+ * a changed secret would make every email retry derive a different key.
+ */
 function derivationSecret(): Buffer {
-  const raw = process.env.LICENSE_SIGNING_KEY;
-  if (!raw) throw new Error("LICENSE_SIGNING_KEY is not set");
-  return createHash("sha256").update("kaleo-dock license key derivation v1\0").update(raw.trim()).digest();
+  const raw = process.env.LICENSE_KEY_SECRET;
+  if (!raw) throw new Error("LICENSE_KEY_SECRET is not set");
+  const secret = Buffer.from(raw.trim(), "base64");
+  if (secret.length < 32) throw new Error("LICENSE_KEY_SECRET must be at least 32 bytes (base64)");
+  return secret;
 }
 
 /** The license key for a Paddle transaction: the same every time for the same transaction. */

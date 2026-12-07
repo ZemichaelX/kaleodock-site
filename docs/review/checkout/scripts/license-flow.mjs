@@ -1,7 +1,7 @@
 // Checkout round: the license server flow end to end on a local production build,
 // against a local Postgres, with a mock in place of the Paddle API and Loops
 // (KD_TEST_PADDLE_API / KD_TEST_LOOPS_API, ignored by production builds).
-// Usage: BASE=http://localhost:3220 DATABASE_URL=... SECRET=... PUBKEY=<base64 spki> MOCK_PORT=4010 node license-flow.mjs
+// Usage: BASE=http://localhost:3220 DATABASE_URL=... SECRET=... KEY_SECRET=<base64> PUBKEY=<base64 spki> MOCK_PORT=4010 node license-flow.mjs
 import http from "node:http";
 import crypto from "node:crypto";
 import pg from "pg";
@@ -33,6 +33,15 @@ const hook = async (event, sig) => { const raw = JSON.stringify(event); const r 
 const api = async (path, body) => { const r = await fetch(`${BASE}/api/license/${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }); return { status: r.status, json: await r.json() }; };
 const verify = (token) => { const [body, sig] = token.split("."); return crypto.verify(null, Buffer.from(body), pub, Buffer.from(sig, "base64url")) ? JSON.parse(Buffer.from(body, "base64url").toString()) : null; };
 const sha = (s) => crypto.createHash("sha256").update(s).digest("hex");
+// The key a transaction should get, from LICENSE_KEY_SECRET alone (an independent copy of
+// src/lib/server/license.ts deriveKey): proves keys don't depend on the signing key.
+const deriveKey = (txn, env = "sandbox") => {
+  let n = BigInt(`0x${crypto.createHmac("sha256", Buffer.from(process.env.KEY_SECRET, "base64")).update(`${env}:${txn}`).digest().subarray(0, 16).toString("hex")}`);
+  const A = "23456789ABCDEFGHJKMNPQRSTVWXYZ"; let c = "";
+  for (let i = 0; i < 16; i++) { c += A[Number(n % 30n)]; n /= 30n; }
+  return `KD-${c.slice(0, 4)}-${c.slice(4, 8)}-${c.slice(8, 12)}-${c.slice(12, 16)}`;
+};
+
 
 const LAUNCH = "pri_01m8k0xd1dm24hmqqrntvbybh4", REGULAR = "pri_01m98qfqhk1k5f5ztqfew6yxsc";
 const completed = (id, price = LAUNCH) => ({ event_id: `evt_${id}`, event_type: "transaction.completed", data: { id, status: "completed", customer_id: "ctm_test1", items: [{ price: { id: price }, quantity: 1 }] } });
@@ -52,6 +61,7 @@ check("one license stored", lic.length === 1);
 const key = emails[0]?.body?.dataVariables?.licenseKey;
 check("one email sent through Loops", emails.length === 1, JSON.stringify(emails[0]?.body?.email));
 check("key looks like KD-XXXX-XXXX-XXXX-XXXX with no ambiguous characters", /^KD(-[23456789ABCDEFGHJKMNPQRSTVWXYZ]{4}){4}$/.test(key || ""), key);
+check("the key comes from LICENSE_KEY_SECRET and the transaction ID only (not the signing key)", key === deriveKey(e1.data.id));
 check("only the key's hash is stored", lic[0].key_hash === sha(key) && !JSON.stringify(lic[0]).includes(key));
 check("stored: transaction, customer, email, price, created", lic[0].paddle_customer_id === "ctm_test1" && lic[0].email === "buyer@example.com" && lic[0].price_id === LAUNCH && !!lic[0].created_at && lic[0].env === "sandbox");
 check("email carries the download link and an idempotency key", !!emails[0].body.dataVariables.downloadUrl && emails[0].idem === `license-${e1.data.id}`);

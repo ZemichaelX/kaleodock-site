@@ -2,7 +2,7 @@
 
 Everything here is done once, in the Vercel, Neon, Paddle and Loops dashboards. Nothing in this list changes the live site: the checkout stays off in production until `LAUNCHED` is true in `src/lib/launch.ts`.
 
-Order: 1 database, 2 signing keys, 3 Loops, 4 Paddle, 5 Vercel variables, 6 redeploy, 7 test.
+Order: 1 database, 2 secrets, 3 Loops, 4 Paddle, 5 Vercel variables, 6 redeploy, 7 test.
 
 ## 1. Database: Neon Postgres (Vercel Marketplace, free)
 
@@ -10,13 +10,33 @@ Order: 1 database, 2 signing keys, 3 Loops, 4 Paddle, 5 Vercel variables, 6 rede
 2. Under Marketplace Database Providers pick **Neon** (Serverless Postgres) > **Continue**.
 3. Region: **Washington, D.C., USA (iad1)**, the same as the site's functions. Plan: **Free**. Click **Continue**.
 4. Database name: `kaleodock`. Click **Create**.
-5. On **Connect Project**: project **kaleodock-site**, environments **Development, Preview, Production** all ticked. Leave "Create database branch for deployment" unticked (one database; sandbox and live licenses are kept apart by a column). Click **Connect**.
+5. On **Connect Project**: project **kaleodock-site**, environments **Development, Preview, Production** all ticked. Under **Create database branch for deployment**, tick **Preview** (leave Production unticked). Click **Connect**.
 
-This adds `DATABASE_URL` (and a few `PG*` variables) to the project. The tables are created automatically on the next deploy: `npm run build` runs `scripts/db-migrate.mjs` first (migrations in `db/migrations/`).
+What that gives you:
+- **Production** uses the database's main branch. Only production deployments ever connect to it.
+- **Every preview** gets its own Neon branch (Neon names it after the git branch, `preview/<branch>`), with its own `DATABASE_URL`. Previews never touch production data, and production never sees sandbox purchases.
+- The tables are created on each deploy, in that deployment's own database: `npm run build` runs `scripts/db-migrate.mjs` before `next build`, with the build's own `DATABASE_URL` (migrations in `db/migrations/`). The script refuses to run if the build's pooled and direct connection strings point at different databases, and outside a Vercel build it only touches a database on your own machine unless you pass `--remote`.
+- Each license row also records `live` or `sandbox`, and production only accepts `live` keys, as a second guard.
 
-## 2. License signing keys (Ed25519)
+A preview branch starts from production's data at the moment it's made (Neon branches copy their parent). Before launch that's empty; after launch, test purchases on a preview still only land in that preview's branch.
 
-Make two key pairs on your own computer (Node 18 or later), one for Production and one for Preview. Run this twice:
+## 2. Secrets you make yourself
+
+Two kinds, each made on your own computer (Node 18 or later), one set for Production and one for Preview.
+
+### License key secret
+
+The secret every customer's key is derived from. Run this once for Production and once for Preview:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+```
+
+The output goes into Vercel as `LICENSE_KEY_SECRET` (step 5). **The Production value must never change after launch**: keys are derived from it, so a new value would make a retried email carry a different key from the one stored. Keep a copy somewhere safe (a password manager). It's separate from the signing key below, so rotating or losing the signing key never changes or exposes anyone's key.
+
+### Signing keys (Ed25519)
+
+These sign the activation tokens the app checks offline. Run this twice (Production, Preview):
 
 ```bash
 node -e "const k=require('crypto').generateKeyPairSync('ed25519');console.log('PRIVATE (Vercel, secret):',k.privateKey.export({type:'pkcs8',format:'der'}).toString('base64'));console.log('PUBLIC (the app):',k.publicKey.export({type:'spki',format:'der'}).toString('base64'))"
@@ -24,7 +44,7 @@ node -e "const k=require('crypto').generateKeyPairSync('ed25519');console.log('P
 
 - The **PRIVATE** line goes into Vercel as `LICENSE_SIGNING_KEY` (step 5). Never share it, never commit it.
 - The **PUBLIC** line is not secret: the app uses it to check activation tokens offline. Keep the Production one for the app build.
-- Keys are derived from the signing key too, so don't change the Production key after launch.
+- The signing key can be rotated if it ever has to be (a new pair, the new public key in an app update); customers' keys don't change.
 
 ## 3. Loops: the license email
 
@@ -45,6 +65,8 @@ Do this twice: in the **sandbox** dashboard (sandbox-vendors.paddle.com) and in 
 4. URL:
    - Sandbox: `https://kaleodock-site-git-checkout-zemichael-projects.vercel.app/api/paddle/webhook?x-vercel-protection-bypass=<bypass secret>`. Previews sit behind Vercel's login, so Paddle needs the bypass: Vercel > kaleodock-site > **Settings > Deployment Protection > Protection Bypass for Automation > Add**, copy the secret into the URL.
    - Live: `https://kaleodock.com/api/paddle/webhook`
+
+   The sandbox URL is the `checkout` branch's preview alias. Once this branch is merged and deleted, that address stops answering and sandbox webhooks fail. For testing after the merge, keep a long-lived `sandbox` branch: create it from main (`git switch -c sandbox origin/main && git push -u origin sandbox`), bring it up to date from main whenever you want to test, and point the sandbox destination at `https://kaleodock-site-git-sandbox-zemichael-projects.vercel.app/api/paddle/webhook?x-vercel-protection-bypass=<secret>`. Its previews get their own Neon branch like any other.
 5. Events: tick **transaction.completed**, **adjustment.created**, **adjustment.updated**. Nothing else.
 6. **Save destination**. Open it again (... > Edit destination) and copy the **secret key** (`pdl_ntfset_...`): `PADDLE_WEBHOOK_SECRET`.
 
@@ -66,8 +88,9 @@ vercel.com > kaleodock-site > **Settings > Environment Variables**. Add each as 
 | `PADDLE_API_KEY` | Reads the buyer's email from Paddle | Paddle > API keys, Customers: Read (step 4) | live key | sandbox key |
 | `LOOPS_API_KEY` | Sends the license email | Loops > Settings > API (step 3) | yes | same key |
 | `LOOPS_LICENSE_EMAIL_ID` | Which Loops email to send | Loops > Transactional > the email's ID (step 3) | yes | same ID |
-| `LICENSE_SIGNING_KEY` | Signs activation tokens; derives keys | Your computer (step 2), the PRIVATE line | Production pair | Preview pair |
-| `DATABASE_URL` | The database | Added by the Neon integration (step 1) | automatic | automatic |
+| `LICENSE_KEY_SECRET` | The secret license keys are derived from. Never change Production's after launch | Your computer (step 2), 32 random bytes | its own value | its own value |
+| `LICENSE_SIGNING_KEY` | Signs activation tokens | Your computer (step 2), the PRIVATE line | Production pair | Preview pair |
+| `DATABASE_URL` | The database | Added by the Neon integration (step 1) | main branch, automatic | each preview's own branch, automatic |
 | `NEXT_PUBLIC_DOWNLOAD_URL` (optional) | The installer link in the email, /thanks and the trial buttons | Where you host `KaleoDockSetup.exe` | when published | optional |
 
 Development: only if you run the site locally with real services; otherwise leave it out.
@@ -99,4 +122,5 @@ Expected: three `{"ok":true,"token":...}`, then `{"ok":false,"error":"device_lim
 
 - `POST /api/license/activate`, `/deactivate`, `/validate`, all with JSON `{ "key": "KD-XXXX-XXXX-XXXX-XXXX", "deviceId": "<anonymous id, 8 to 128 of A-Z a-z 0-9 - _>" }`. Nothing else is read or stored.
 - Answers: `200 {ok:true, token, expiresAt, devices:{used,max}}`; errors `400 invalid_request`, `404 invalid_key` / `not_activated`, `403 revoked`, `409 device_limit`, `429 rate_limited`, `503 unavailable`.
-- Token: `base64url(JSON payload).base64url(Ed25519 signature of the first part)`. Payload `{v:1, lic, dev, env, max, iat, exp}` (`dev` is the sha256 of `"device:" + deviceId`, `env` is `live` or `sandbox`, `exp` is 30 days). The app checks the signature with the public key from step 2, checks `env` is `live`, and re-validates online before `exp`.
+- Token: `base64url(JSON payload).base64url(Ed25519 signature of the first part)`. Payload `{v:1, lic, dev, env, max, iat, exp}` (`dev` is the sha256 of `"device:" + deviceId`, `env` is `live` or `sandbox`, `exp` is 30 days). The app checks the signature with the public key from step 2 and that `env` is `live`.
+- **Re-checking**: the app calls `/api/license/validate` at least once a day whenever it has a connection, and keeps the fresh token it gets back. The 30 days are only the limit for a PC that stays offline: a refunded key stops on a connected PC within a day, and on an offline PC at the latest when its token runs out. Answers of `revoked` or `invalid_key` switch the license off at once; network errors and `503` don't (the token stands until it expires).

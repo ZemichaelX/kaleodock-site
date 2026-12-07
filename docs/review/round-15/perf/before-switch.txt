@@ -1,0 +1,3 @@
+main     {"glass":"css","frames":49,"p50":383,"p95":717,"max":867,"over50":49,"longTasks":0,"maxLong":0}
+main     {"glass":"css","frames":52,"p50":383,"p95":550,"max":700,"over50":52,"longTasks":2,"maxLong":53}
+main     {"glass":"css","frames":49,"p50":400,"p95":583,"max":633,"over50":49,"longTasks":2,"maxLong":56}

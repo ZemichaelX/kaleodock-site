@@ -28,10 +28,10 @@ const BeforeAfter = deferred("compare", () => import("@/components/sections/Befo
 const TourSection = deferred<{ wallpapers: Partial<Record<SceneId, string>>; gallery: Gallery }>("try", () => import("@/components/sections/Tour").then((m) => m.TourSection), { id: "try", height: [850, 1150] });
 const EverydaySection = deferred("everyday", () => import("@/components/sections/Everyday").then((m) => m.EverydaySection), { id: "everyday", height: [1660, 1050] });
 const WidgetsSection = deferred("widgets", () => import("@/components/sections/WidgetsSection").then((m) => m.WidgetsSection), { id: "widgets", height: [1440, 1485] });
-const WallpapersSection = deferred("wallpapers", () => import("@/components/sections/Wallpapers").then((m) => m.WallpapersSection), { id: "wallpapers", height: [550, 550] });
-const StylesSection = deferred("styles", () => import("@/components/sections/MoreSections").then((m) => m.StylesSection), { id: "styles", height: [1530, 612] });
-const LightSection = deferred("light", () => import("@/components/sections/MoreSections").then((m) => m.LightSection), { id: "light", height: [1310, 657] });
-const SetupSection = deferred("setup", () => import("@/components/sections/MoreSections").then((m) => m.SetupSection), { id: "setup", height: [1085, 637] });
+const WallpapersSection = deferred("wallpapers", () => import("@/components/sections/Wallpapers").then((m) => m.WallpapersSection), { id: "wallpapers", height: [830, 990] });
+const StylesSection = deferred("styles", () => import("@/components/sections/MoreSections").then((m) => m.StylesSection), { id: "styles", height: [780, 730] });
+const LightSection = deferred("light", () => import("@/components/sections/MoreSections").then((m) => m.LightSection), { id: "light", height: [800, 795] });
+const SetupSection = deferred("setup", () => import("@/components/sections/MoreSections").then((m) => m.SetupSection), { id: "setup", height: [1110, 880] });
 const scrollToSection = (el: Element) => scrollToSettled(el);
 
 function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, string>>; gallery: Gallery }) {

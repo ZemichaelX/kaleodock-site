@@ -9,7 +9,7 @@ import { SCENES } from "@/lib/scenes";
 import { sectionScene } from "@/lib/sectionWalls";
 import { useActiveSceneId, useMedia, useScene, useSceneFlags } from "@/lib/state";
 import { MoodKeys } from "./MoodKeys";
-import { MOOD_ON_DARK, moodThumb, moodWall, type MoodId } from "./tone";
+import { MOOD_ON_DARK, moodName, moodThumb, moodWall, type MoodId } from "./tone";
 
 /** The section's copy (Figma 123:185 / 127:1188). The lead is shorter on phones. */
 export const moodsCopy = {
@@ -93,7 +93,7 @@ function DeskFrame({ id, phone, reduced }: DeskProps) {
       ref={box}
       className="md-frame relative aspect-[358/520] w-full overflow-hidden rounded-[20px] sm:aspect-[16/9] sm:rounded-[28px] sm:max-h-[max(420px,calc(100svh-170px))]"
       role="img"
-      aria-label={`The ${id} Scene's desk: its wallpaper, the Island, widgets and dock`}
+      aria-label={`The ${moodName(id)} Scene's desk: its wallpaper, the Island, widgets and dock`}
     >
       {Desk ? (
         <LiveScope margin="40%">

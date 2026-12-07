@@ -16,7 +16,7 @@ export default function TermsPage() {
   return (
     <LegalPage
       title="Terms"
-      updated="6 December 2026"
+      updated="7 December 2026"
       summary={
         <ul>
           <li>{PRICE_LINE}, paid once, buys a lifetime license for up to 3 PCs, with every future update.</li>

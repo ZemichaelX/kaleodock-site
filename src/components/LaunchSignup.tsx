@@ -3,6 +3,7 @@
 import { Checkmark16Filled } from "@fluentui/react-icons";
 import { useId, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { mountAllSections } from "@/components/DeferredSection";
+import { LAUNCH_PRICE_TEXT } from "@/lib/pricing";
 import { LOOPS_FORM_URL, signupOpen } from "@/lib/launch";
 import { scrollToEl } from "@/lib/smoothScroll";
 
@@ -25,7 +26,7 @@ const COPY = {
   label: "Get the launch email",
   button: "Notify me",
   sending: "Sending",
-  helper: "One email when it’s out, with the $6.99 launch price. No spam.",
+  helper: `One email when it’s out, with the ${LAUNCH_PRICE_TEXT} launch price. No spam.`,
   success: "You’re on the list. We’ll email you once, at launch.",
   error: "That didn’t go through. Try again in a moment.",
   empty: "Enter your email address first.",

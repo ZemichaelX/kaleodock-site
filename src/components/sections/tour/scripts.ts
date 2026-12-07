@@ -20,6 +20,8 @@ export const CHAPTER_SCRIPTS: Record<ChapterId, Step[]> = {
     (api) => api.wait(400),
     (api) => api.click("w-music", { beat: 2000, label: "play music" }),
     (api) => api.click("w-timer", { beat: 2000, label: "start focus timer" }),
+    // Round 14: opening an app shows App launched for a moment (the caption's "the app you just opened").
+    (api) => api.click("app-discord", { beat: 2600, label: "open Discord" }),
     async (api, dispatch) => {
       api.act(() => dispatch({ type: "note" }), "timer done");
       await api.wait(1500);
@@ -30,13 +32,14 @@ export const CHAPTER_SCRIPTS: Record<ChapterId, Step[]> = {
     (api) => api.wait(500),
     (api) => api.click("skey-2", { beat: 2600, label: "Alt + 2" }),
     (api) => api.click("skey-5", { beat: 2600, label: "Alt + 5" }),
-    (api) => api.click("skey-6", { beat: 2600, label: "Alt + 6" }),
-    (api) => api.click("skey-0", { beat: 1600, label: "Alt + 0" }),
+    // Round 14: the chapter opens on Code, so it goes home with Alt + 0 and ends back on Code.
+    (api) => api.click("skey-0", { beat: 2200, label: "Alt + 0" }),
+    (api) => api.click("skey-6", { beat: 1600, label: "Alt + 6" }),
   ],
   edit: [
     (api) => api.wait(400),
     (api) => api.click("edit", { beat: 1000, label: "edit" }),
-    (api) => api.click("tray-app-obsidian", { beat: 900, label: "add Obsidian" }),
+    (api) => api.click("tray-app-figma", { beat: 900, label: "add Figma" }),
     (api) => api.click("tray-widget-clock", { beat: 1000, label: "add Clock" }),
     (api) => api.click("done", { beat: 1400, label: "done" }),
   ],

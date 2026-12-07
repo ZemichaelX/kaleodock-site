@@ -8,15 +8,15 @@
 import { useWeatherReading } from "@/components/hero/widgets";
 import { WeatherGlyph } from "@/components/widgets/WeatherGlyph";
 import { T } from "@/components/widgets/ui";
-import { useMinuteLive } from "@/lib/state";
+import { SAMPLE_START, sampleInstant, useMinuteLive } from "@/lib/state";
 import { CITY, describe, temp, useTempUnit } from "@/lib/weather";
 import { Bar, Cap, Dot, MUTED, OK, Ring, Rows, Stats, TRACK, Val, pad, type Z } from "./parts";
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const LETTERS = ["M", "T", "W", "T", "F", "S", "S"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-/** Shown on the server and during hydration, before the visitor's clock is read. */
-export const FALLBACK_DAY = new Date(2026, 11, 3, 10, 8);
+/** Shown on the server and during hydration: the sample moment every clock reads (Sat 5 Dec, 21:27, New York). */
+export const FALLBACK_DAY = SAMPLE_START;
 
 function isoWeek(now: Date) {
   const d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
@@ -71,7 +71,7 @@ export function LiveClock({ z }: { z: Z }) {
           items={[
             ["Week", String(isoWeek(d))],
             ["Day", `${dayOfYear(d)}`],
-            ["Zone", `UTC${d.getTimezoneOffset() <= 0 ? "+" : "−"}${Math.abs(d.getTimezoneOffset() / 60)}`],
+            ["Zone", "UTC−5"],
           ]}
         />
       </span>
@@ -135,7 +135,7 @@ function zoneFormat(tz: string) {
 }
 
 function zoneParts(now: Date, tz: string) {
-  const parts = zoneFormat(tz).formatToParts(now);
+  const parts = zoneFormat(tz).formatToParts(sampleInstant(now));
   const get = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? 0);
   const h = get("hour");
   const m = get("minute");
@@ -619,8 +619,6 @@ export function Wind({ z }: { z: Z }) {
   );
 }
 
-/** New York's hours and minutes, for placing the sun. */
-const nyTime = new Intl.DateTimeFormat("en-GB", { timeZone: CITY.tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
 /** Sunrise and sunset from the New York reading, the sun placed by New York's time now. */
 export function Sun({ z }: { z: Z }) {
@@ -630,7 +628,7 @@ export function Sun({ z }: { z: Z }) {
   const set = w?.data.sunset.slice(11, 16) ?? "--:--";
   const mins = (s: string) => Number(s.slice(0, 2)) * 60 + Number(s.slice(3, 5));
   let p = 0.58;
-  if (w && now) p = Math.min(1, Math.max(0, (mins(nyTime.format(now)) - mins(rise)) / Math.max(1, mins(set) - mins(rise))));
+  if (w && now) p = Math.min(1, Math.max(0, (now.getHours() * 60 + now.getMinutes() - mins(rise)) / Math.max(1, mins(set) - mins(rise))));
   const len = w ? mins(set) - mins(rise) : 0;
   const daylight = w ? `${Math.floor(len / 60)}h ${len % 60}m` : "--";
   const x = 2 + p * 96;
@@ -704,7 +702,7 @@ function marketState(now: Date, tz: string, open: number, close: number) {
     f = new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
     marketFormats.set(tz, f);
   }
-  const parts = f.formatToParts(now);
+  const parts = f.formatToParts(sampleInstant(now));
   const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
   const m = Number(get("hour")) * 60 + Number(get("minute"));
   const day = get("weekday");
@@ -716,7 +714,7 @@ function marketState(now: Date, tz: string, open: number, close: number) {
   return { open: false, label: "Opens Monday" };
 }
 
-/** Which markets are open now, from the visitor's clock (the scoped minute tick). */
+/** Which markets are open at the sample moment (the scoped minute tick). */
 export function MarketHours({ z }: { z: Z }) {
   const now = useMinuteLive();
   const rows = MARKETS.map(([city, tz, o, c]) => ({ city, ...(now ? marketState(now, tz, o, c) : { open: false, label: " " }) }));

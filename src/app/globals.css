@@ -4,6 +4,8 @@
   --font-sans: var(--font-funnel-sans), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-funnel-display), var(--font-funnel-sans), ui-sans-serif, sans-serif;
   --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  /* JetBrains Mono: code content inside widgets only (round 14). */
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, "Cascadia Mono", Consolas, monospace;
 }
 
 /*
@@ -4265,8 +4267,14 @@ html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdoc
    Side padding clamp(20px, 4.3vw, 96px), content at most 1600px. Mirrored in
    src/lib/siteContainer.ts for script-placed things. */
 :root {
-  --site-pad: clamp(20px, 4.3vw, 96px);
+  /* Round 14 (Figma, Marketing site): 80px at 1440 (5.56vw), 16px on phones. */
+  --site-pad: 16px;
   --site-max: 1600px;
+}
+@media (min-width: 768px) {
+  :root {
+    --site-pad: clamp(20px, 5.56vw, 96px);
+  }
 }
 @layer components {
   .site-wrap {
@@ -5401,24 +5409,19 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
      the script will put it). The card: centred across the work area and in the room
      between the Island and the Scene keys above the dock (at its top if that room is
      too short); on phones, on the site margins. */
+  /* Round 14: the left column, on the container's left edge, 184px down at 900 tall. */
   .hero-card-pos {
-    left: 0;
-    right: 0;
-    width: fit-content;
-    margin-inline: auto;
-    top: var(--card-a);
-    bottom: var(--card-b);
-    height: fit-content;
-    margin-block: auto;
+    left: max(12px, var(--site-pad), (100vw - var(--site-max)) / 2);
+    top: max(var(--card-a), calc(var(--card-top) + (100svh - 900px) / 2));
   }
   /* The Scene keys: on the site container's left edge, just above the dock. */
   .hero-keys-pos {
     left: max(12px, var(--site-pad), (100vw - var(--site-max)) / 2);
     bottom: var(--keys-b);
   }
-  /* The Island: 80px down from md up, 14px on phones (ISLAND_TOP, ISLAND_TOP_NARROW). */
+  /* The Island: 96px down from md up, 80px on phones (ISLAND_TOP, ISLAND_TOP_NARROW). */
   .hero-island-pos {
-    top: 80px;
+    top: 96px;
   }
   /* The dock lays itself out for the screen in script: on a phone, the server's
      desktop guess would show and then jump, so it waits for hydration and fades in. */
@@ -5431,20 +5434,52 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
       opacity: 0;
     }
     .hero-island-pos {
-      top: 14px;
+      top: 80px;
     }
     .hero-card-pos {
-      left: var(--site-pad);
-      right: var(--site-pad);
-      width: auto;
-      margin-inline: 0;
-      top: var(--card-an);
-      bottom: var(--card-bn);
+      left: auto;
+      top: auto;
     }
     .hero-keys-pos {
       left: var(--site-pad);
       bottom: var(--keys-bn);
     }
+  }
+}
+
+/* ---------- Round 14: the hero column on short laptop screens ----------
+   At 1366x768, 1440x800 and 1536x816 the column (headline, lead, launch card,
+   pills) did not fit between the Island and the Scene keys, and the pills ran
+   into the keys. Under 860px tall it tightens: smaller gaps, a slightly smaller
+   headline (capped by the height), a snugger card. Hero.tsx then centres it in
+   the room with 16px clear above the keys. Unlayered, so it wins over the
+   md:gap-7 utilities on the same elements. */
+@media (min-width: 768px) and (max-height: 860px) {
+  .hero-col .hero-card-wrap {
+    gap: 20px;
+  }
+  .hero-col .hi-text {
+    gap: 16px;
+  }
+  .hero-col .t-hero {
+    font-size: min(clamp(56px, 5.84vw, 96px), 9.4vh);
+  }
+  .hero-col .hi-card {
+    padding: 16px;
+  }
+  .hero-col .hi-signup .mt-3 {
+    margin-top: 14px;
+  }
+}
+@media (min-width: 768px) and (max-height: 780px) {
+  .hero-col .hero-card-wrap {
+    gap: 16px;
+  }
+  .hero-col .hi-text {
+    gap: 12px;
+  }
+  .hero-col .t-hero {
+    font-size: min(clamp(56px, 5.84vw, 96px), 9vh);
   }
 }
 
@@ -5768,4 +5803,3596 @@ html[data-capture] .kd-sbar {
 html[data-capture],
 html[data-capture] body {
   overflow: hidden;
+}
+
+/* ---------- Round 14: design tokens and type styles from the Figma file ----------
+   Variables from the "Kaleo - Tone" (Light) and "Kaleo - Scene" (Desktop) modes,
+   with their Figma web names. Type styles mirror the Figma text styles; widget
+   numbers (Display) trim to the cap height. docs/claude/site-rebuild-handoff.md. */
+:root {
+  --kd-page-base: #101114;
+  --kd-page-raised: #f8f6f1;
+  --kd-page-line: #16181b1a;
+  --kd-ink-primary: #16181b;
+  --kd-ink-secondary: #2a2e33;
+  --kd-ink-tertiary: #b5b1a9;
+  --kd-accent-mark: #2d62c9;
+  --kd-accent-on-mark: #f4f1ea;
+  --kd-accent-text: #1d4ba8;
+  --kd-glass-clear: #fbfaf742;
+  --kd-glass-frost: #fbfaf761;
+  --kd-glass-solid: #17191d;
+  --kd-rim-edge: #fbfaf78c;
+  --kd-rim-highlight: #fbfaf7bf;
+  --kd-rim-shade: #16181b1a;
+  --kd-shadow-drop: #16181b29;
+  --kd-fill-well: #fbfaf76b;
+  --kd-fill-well-strong: #f4f1ea24;
+  --kd-fill-track: #16181b1f;
+  --kd-chip-base: #fbfaf7b8;
+  --kd-line-divider: #16181b1a;
+  --kd-state-up: #0f6340;
+  --kd-state-warn: #6a4208;
+  --kd-state-down: #9a2b18;
+  /* Clear / Surface: the glass every site surface and widget wears. */
+  --kd-surface-shadow: inset 0 1.5px 0.5px var(--kd-rim-highlight), inset 0 -1.5px 2px var(--kd-rim-shade), 0 12px 28px var(--kd-shadow-drop);
+}
+@layer components {
+  .t-hero { font-family: var(--font-display); font-weight: 500; font-size: 46px; line-height: 46px; letter-spacing: -0.03em; }
+  .t-h2 { font-family: var(--font-display); font-weight: 500; font-size: 36px; line-height: 38px; letter-spacing: -0.025em; }
+  @media (min-width: 768px) {
+    .t-hero { font-size: clamp(56px, 5.84vw, 96px); line-height: 0.952; letter-spacing: -0.035em; }
+    .t-h2 { font-size: 56px; line-height: 58px; letter-spacing: -0.03em; }
+  }
+  .t-h3 { font-family: var(--font-display); font-weight: 500; font-size: 28px; line-height: 32px; letter-spacing: -0.015em; }
+  .t-price { font-family: var(--font-display); font-weight: 500; font-size: 96px; line-height: 92px; letter-spacing: -0.04em; }
+  .t-lead { font-size: 19px; line-height: 28px; letter-spacing: -0.005em; }
+  .t-body { font-size: 16px; line-height: 24px; }
+  .t-body-long { font-size: 17px; line-height: 28px; }
+  .t-small { font-size: 14px; line-height: 20px; }
+  .t-nav { font-size: 14px; line-height: 20px; font-weight: 500; }
+  .t-button { font-size: 15px; line-height: 20px; font-weight: 600; letter-spacing: -0.005em; }
+  .t-title { font-size: 14px; line-height: 18px; font-weight: 600; }
+  .t-text { font-size: 13px; line-height: 18px; }
+  .t-label { font-size: 12px; line-height: 16px; font-weight: 500; }
+  .t-caption { font-size: 11px; line-height: 14px; font-weight: 500; }
+  .t-d-hero, .t-d-xl, .t-d-l, .t-d-m, .t-d-s { font-family: var(--font-display); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .t-d-hero { font-size: 64px; line-height: 60px; letter-spacing: -0.02em; }
+  .t-d-xl { font-size: 48px; line-height: 48px; letter-spacing: -0.02em; }
+  .t-d-l { font-size: 36px; line-height: 38px; letter-spacing: -0.015em; }
+  .t-d-m { font-size: 26px; line-height: 30px; letter-spacing: -0.01em; }
+  .t-d-s { font-size: 18px; line-height: 22px; }
+  /* Widget numbers trim to the cap height (Figma: cap trim). The site's Display styles don't. */
+  .t-trim { text-box: trim-both cap alphabetic; }
+  .t-code-xl, .t-code-l, .t-code-m, .t-code-s { font-family: var(--font-mono); }
+  .t-code-xl { font-size: 18px; line-height: 24px; }
+  .t-code-l { font-size: 13px; line-height: 20px; }
+  .t-code-m { font-size: 12px; line-height: 18px; }
+  .t-code-s { font-size: 11px; line-height: 16px; }
+}
+
+/* ---------- Round 14: the home hero (Figma 122:38 / 127:1080) ---------- */
+/* The phone crop of a painted Scene wallpaper (scenes.ts, wallpaperCss). */
+@media (max-width: 767px) {
+  .desktop {
+    --wall-img-desktop: url("/painted/hero/glass-sunrise-phone.webp");
+  }
+  /* Before hydration the server renders the framed stage; phones lay the hero out in flow. */
+  .hero-stage .hero-track {
+    height: auto !important;
+  }
+  .hero-stage .hero-sticky {
+    position: relative;
+    height: auto;
+  }
+  .hero-col {
+    padding-top: var(--card-pt);
+  }
+}
+@layer components {
+  /* The headline and lead sit straight on the wallpaper. */
+  .hero-intro .hc-sub {
+    color: var(--ink-2);
+  }
+  .hero-intro .hi-title {
+    text-wrap: balance;
+  }
+  /* The launch card (Figma "Launch signup"): clear glass, 20px in, 14px between rows. */
+  .hi-card {
+    padding: 20px;
+    box-shadow: inset 0 1.5px 0.5px var(--kd-rim-highlight), inset 0 -1.5px 2px var(--kd-rim-shade);
+  }
+  html[data-glass="css"] .hi-card {
+    background: rgb(251 250 247 / 0.42);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    backdrop-filter: blur(16px) saturate(1.3);
+  }
+  html[data-glass="css"] .experience[data-ink="light"] .hi-card {
+    background: rgb(23 25 29 / 0.42);
+  }
+  .hi-signup .ls-label {
+    font-size: 14px;
+    line-height: 18px;
+  }
+  .hi-signup .ls-msg {
+    margin-top: 4px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .hi-signup .mt-3 {
+    margin-top: 18px;
+  }
+  .ls-field-icon {
+    z-index: 1;
+    width: 16px;
+    height: 16px;
+    color: rgb(var(--ink-rgb) / 0.62);
+  }
+  .hi-signup .ls-input {
+    background: var(--kd-page-raised);
+    color: var(--kd-ink-primary);
+    box-shadow: inset 0 0 0 1px var(--kd-page-line);
+  }
+  .hi-signup .ls-input::placeholder {
+    color: rgb(22 24 27 / 0.62);
+  }
+  .hi-signup .ls-field-icon {
+    color: rgb(22 24 27 / 0.62);
+  }
+  .hi-signup .ls-btn {
+    padding-inline: 20px;
+  }
+  .ls-price {
+    border-color: rgb(var(--ink-rgb) / 0.14);
+    color: var(--ink-2);
+  }
+  /* Site pill, Style Glass (Figma 239:14975). Small enough for CSS glass: the WebGL
+     panes go to the card, the Island, the switcher and the widgets. */
+  .site-pill {
+    color: var(--ink);
+    background: rgb(251 250 247 / 0.34);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    backdrop-filter: blur(16px) saturate(1.3);
+    box-shadow: inset 0 1px 0.5px var(--kd-rim-highlight), inset 0 -1px 1.5px var(--kd-rim-shade), 0 0 0 1px rgb(251 250 247 / 0.22);
+  }
+  .experience[data-ink="light"] .site-pill {
+    background: rgb(23 25 29 / 0.34);
+    box-shadow: inset 0 1px 0.5px rgb(251 250 247 / 0.24), 0 0 0 1px rgb(251 250 247 / 0.12);
+  }
+  .site-pill svg {
+    width: 16px;
+    height: 16px;
+    color: var(--ink-2);
+  }
+  /* After launch: the price chip inside Buy (Figma Buy button). */
+  .hi-price-chip {
+    background: var(--kd-page-raised);
+    color: var(--kd-accent-text);
+  }
+  .hi-trial {
+    background: rgb(251 250 247 / 0.34);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+
+  /* The desk widgets (src/components/kit): clear glass, a lit rim, Figma ink. */
+  .kit-w {
+    box-shadow: inset 0 1.5px 0.5px var(--kd-rim-highlight), inset 0 -1.5px 2px var(--kd-rim-shade);
+  }
+  html[data-glass="css"] .kit-w {
+    background: rgb(251 250 247 / 0.4);
+  }
+  html[data-glass="css"] .experience[data-ink="light"] .kit-w {
+    background: rgb(23 25 29 / 0.4);
+  }
+  /* The Scenes hint (SceneHint.tsx): the widgets' clear glass, a dot and the named key in that Scene's accent. */
+  .scene-hint {
+    box-shadow: inset 0 1.5px 0.5px var(--kd-rim-highlight), inset 0 -1.5px 2px var(--kd-rim-shade), 0 10px 24px rgb(16 18 22 / 0.14);
+  }
+  html[data-glass="css"] .scene-hint {
+    background: rgb(251 250 247 / 0.62);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    backdrop-filter: blur(16px) saturate(1.3);
+  }
+  html[data-glass="css"] .experience[data-ink="light"] .scene-hint {
+    background: rgb(23 25 29 / 0.6);
+  }
+  .scene-hint .sh-ink {
+    color: var(--ink);
+  }
+  .scene-hint .sh-ink-2 {
+    color: var(--ink-2);
+  }
+  .scene-hint .sh-dot {
+    background: var(--sh-accent);
+  }
+  .scene-hint .sh-cap {
+    font-size: 12px;
+    line-height: 16px;
+    box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.16);
+  }
+  .scene-hint .sh-cap-plain {
+    background: rgb(var(--ink-rgb) / 0.1);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.16), inset 0 -1px 0 rgb(var(--ink-rgb) / 0.12);
+  }
+  .scene-hint .sh-close {
+    color: var(--ink-2);
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .scene-hint .sh-close:hover {
+    background: rgb(var(--ink-rgb) / 0.1);
+    color: var(--ink);
+  }
+  .scene-hint .sh-close:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .kit-ink {
+    color: var(--ink);
+  }
+  .kit-ink-2 {
+    color: var(--ink-2);
+  }
+  .kit-accent {
+    color: color-mix(in srgb, var(--accent) 82%, #16181b);
+  }
+  .experience[data-ink="light"] .kit-accent {
+    color: color-mix(in srgb, var(--accent) 55%, #f4f1ea);
+  }
+  .kit-track,
+  .kit-dot {
+    background: rgb(var(--ink-rgb) / 0.12);
+  }
+  .kit-tick {
+    background: var(--ink);
+  }
+  .kit-ring-track {
+    stroke: rgb(var(--ink-rgb) / 0.12);
+  }
+  .kit-chip {
+    color: var(--ink);
+    background: rgb(251 250 247 / 0.72);
+  }
+  .experience[data-ink="light"] .kit-chip {
+    background: rgb(251 250 247 / 0.14);
+  }
+}
+/* Round 14: the site nav (Figma 121:73): 32px in at 1440 (16 on phones), 60 tall, the Surface rim. */
+.topnav-wrap {
+  padding-inline: 16px;
+}
+@media (min-width: 768px) {
+  .topnav-wrap {
+    padding-inline: max(32px, calc((100vw - var(--site-max)) / 2 - 48px));
+  }
+}
+.topnav {
+  box-shadow:
+    inset 0 1.5px 0.5px rgb(251 250 247 / 0.6),
+    inset 0 -1.5px 2px rgb(var(--ink-rgb) / 0.08),
+    inset 0 0 0 1px rgb(var(--ink-rgb) / 0.06),
+    0 12px 28px -12px rgb(22 24 27 / 0.22);
+}
+.topnav-menu {
+  background: rgb(var(--ink-rgb) / 0.06);
+  box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.06);
+}
+.topnav-menu:hover {
+  background: rgb(var(--ink-rgb) / 0.1);
+}
+/* Round 14: the hero Island's big moments (Figma 121:124). */
+.island-big .island-lead {
+  color: color-mix(in srgb, var(--accent) 86%, #16181b);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.experience[data-ink="light"] .island-big .island-lead {
+  color: color-mix(in srgb, var(--accent) 55%, #f4f1ea);
+}
+.island-big .island-wave .wave-bar {
+  width: 2.5px;
+  border-radius: 2px;
+}
+.island-big .island-wave {
+  gap: 2.5px;
+}
+/* Round 14: the Scene keys (Figma 121:139). They take the dock's glass and ink (the
+   rules above, by the wallpaper's tone behind the dock); over a dark strip, as on the
+   Desktop hero, the active key is a light accent pill with dark text, and each Scene
+   has a coloured dot under its number. */
+.experience .hk-keys.hk14 {
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow:
+    inset 0 1px 0.5px rgb(251 250 247 / 0.3),
+    inset 0 -1px 2px rgb(0 0 0 / 0.2),
+    0 0 0 1px rgb(var(--ink-rgb) / 0.12),
+    0 12px 28px rgb(0 0 0 / 0.22);
+}
+html[data-wall-tone="dark"] .hk14 .hc-seg-key.is-active,
+.experience[data-style="solid"] .hk14 .hc-seg-key.is-active {
+  color: #16181b;
+}
+html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
+.experience[data-style="solid"] .hk14 .hc-seg-pill {
+  background: color-mix(in oklch, var(--accent) 52%, #f4f1ea);
+  box-shadow: inset 0 1px 0 rgb(251 250 247 / 0.5), 0 2px 8px -3px rgb(0 0 0 / 0.4);
+}
+.hk14 .hc-seg-key:not(.is-active):hover {
+  background: rgb(var(--ink-rgb) / 0.1);
+}
+.hk14 .hc-seg-hint {
+  color: rgb(var(--ink-rgb) / 0.78);
+}
+/* Round 14: dock chips are pills (Figma dock: 40 tall, radius 20). */
+.widget-chip {
+  border-radius: 999px !important;
+}
+/* ---------- Round 14: section tones (Figma Marketing site) ----------
+   Sections alternate a dark page and a light one, whatever the Scene; the Scene
+   keeps the accent. Each tone re-declares the page inks it derives. */
+.sec-dark {
+  --page: #101114;
+  --page-ink: #f4f1ea;
+  --page-ink-rgb: 244 241 234;
+  --page-ink-2: rgb(244 241 234 / 0.78);
+  --page-ink-3: rgb(244 241 234 / 0.66);
+  --page-line: rgb(244 241 234 / 0.12);
+  background: var(--page);
+  color: var(--page-ink);
+}
+.sec-light {
+  --page: #f2f0eb;
+  --page-ink: #16181b;
+  --page-ink-rgb: 22 24 27;
+  --page-ink-2: rgb(22 24 27 / 0.8);
+  --page-ink-3: rgb(22 24 27 / 0.7);
+  --page-line: rgb(22 24 27 / 0.1);
+  background: var(--page);
+  color: var(--page-ink);
+}
+/* ---------- Round 14: wallpapers page ----------
+   /wallpapers from the Figma frames "Wallpapers - 1440" (159:8) and "- 390"
+   (159:520): WallpaperHeader.tsx (.wph, the page as a desktop) and
+   WallpaperBrowser.tsx (.wpx, the sticky bar of sets and tones, the sets).
+   The old .wpg rules above are no longer used by this page. */
+@layer components {
+  /* The header desktop runs edge to edge under the nav: it cancels PageShell's
+     top padding and the container's side padding; its content sits back on
+     the container's edge. */
+  .wph {
+    --wph-wrap: max(var(--site-pad), calc((100vw - var(--site-max)) / 2));
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 588px;
+    margin-top: -104px;
+    margin-inline: calc(50% - 50vw);
+  }
+  @media (min-width: 768px) {
+    .wph {
+      margin-top: -120px;
+      min-height: clamp(720px, 54.2vw, 860px);
+    }
+  }
+  .wph-wall {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .wph-wall-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .wph-wall-full {
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+  .wph-wall-full.is-in {
+    opacity: 1;
+  }
+  .wph-wall-full.is-still {
+    transition: none;
+  }
+
+  /* Glass: Clear / Surface from the Figma file, toned from the wallpaper's measured tone.
+     data-veil adds tint where the wallpaper is busy, so the ink holds AA. */
+  .wph-glass {
+    position: relative;
+    border: 1px solid var(--kd-rim-edge);
+    background: var(--kd-glass-clear);
+    box-shadow: var(--kd-surface-shadow);
+    color: var(--kd-ink-primary);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
+  }
+  .wph-glass[data-tone="light"] {
+    --kd-glass-clear: rgb(251 250 247 / 0.26);
+    --kd-ink-primary: #16181b;
+    --kd-ink-secondary: #2a2e33;
+    --kd-rim-edge: rgb(251 250 247 / 0.55);
+    --kd-rim-highlight: rgb(251 250 247 / 0.75);
+    --kd-rim-shade: rgb(22 24 27 / 0.1);
+    --kd-shadow-drop: rgb(22 24 27 / 0.16);
+    --kd-fill-well: rgb(251 250 247 / 0.42);
+    --kd-line-divider: rgb(22 24 27 / 0.12);
+  }
+  .wph-glass[data-tone="light"][data-veil="mid"] {
+    --kd-glass-clear: rgb(251 250 247 / 0.42);
+  }
+  .wph-glass[data-tone="light"][data-veil="near"] {
+    --kd-glass-clear: rgb(251 250 247 / 0.58);
+  }
+  .wph-glass[data-tone="dark"] {
+    --kd-glass-clear: rgb(14 16 20 / 0.28);
+    --kd-ink-primary: #f4f1ea;
+    --kd-ink-secondary: #e2ded6;
+    --kd-rim-edge: rgb(251 250 247 / 0.14);
+    --kd-rim-highlight: rgb(251 250 247 / 0.3);
+    --kd-rim-shade: rgb(0 0 0 / 0.38);
+    --kd-shadow-drop: rgb(0 0 0 / 0.34);
+    --kd-fill-well: rgb(244 241 234 / 0.1);
+    --kd-line-divider: rgb(244 241 234 / 0.14);
+  }
+  .wph-glass[data-tone="dark"][data-veil="mid"] {
+    --kd-glass-clear: rgb(14 16 20 / 0.42);
+  }
+  .wph-glass[data-tone="dark"][data-veil="near"] {
+    --kd-glass-clear: rgb(14 16 20 / 0.56);
+  }
+
+  /* The Island: centred under the nav (desktop only, like the Figma frames). */
+  .wph-island {
+    position: absolute;
+    top: 96px;
+    left: 50%;
+    translate: -50% 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 16px 0 6px;
+  }
+  .wph-wave {
+    display: flex;
+    align-items: center;
+  }
+
+  .wph-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 88px var(--wph-wrap) 22px;
+  }
+  @media (min-width: 768px) {
+    .wph-body {
+      padding-top: 168px;
+      gap: 40px;
+    }
+  }
+  .wph-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: 560px;
+    padding: 22px;
+  }
+  @media (max-width: 767px) {
+    .wph-card {
+      border-radius: 24px !important;
+    }
+  }
+  @media (min-width: 768px) {
+    .wph-card {
+      gap: 18px;
+      padding: 32px;
+    }
+    .wph-card > p:first-of-type {
+      max-width: 496px;
+    }
+  }
+  .wph-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--kd-fill-well);
+    color: var(--kd-ink-primary);
+    transition: background-color 0.15s ease;
+  }
+  .wph-chip:hover {
+    background: color-mix(in srgb, var(--kd-fill-well), var(--kd-ink-primary) 8%);
+  }
+  .wph-chip[aria-checked="true"] {
+    background: var(--wph-accent);
+    color: var(--wph-on-accent);
+  }
+  .wph-chip:focus-visible,
+  .wph-btn:focus-visible {
+    outline: 2px solid var(--kd-ink-primary);
+    outline-offset: 2px;
+  }
+
+  .wph-foot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+  }
+  @media (min-width: 768px) {
+    .wph-foot {
+      gap: 42px;
+    }
+  }
+  .wph-now {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    align-self: stretch;
+    padding: 10px 10px 10px 16px;
+  }
+  @media (max-width: 767px) {
+    .wph-now {
+      border-radius: 18px !important;
+    }
+  }
+  @media (min-width: 768px) {
+    .wph-now {
+      align-self: flex-end;
+      max-width: min(100%, 520px);
+      padding: 12px 12px 12px 18px;
+    }
+  }
+  .wph-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--wph-accent);
+    color: var(--wph-on-accent);
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: filter 0.15s ease;
+  }
+  .wph-btn:hover {
+    filter: brightness(1.06);
+  }
+  .wph-btn.is-ghost {
+    padding-inline: 10px 12px;
+    background: var(--kd-fill-well);
+    color: var(--kd-ink-primary);
+  }
+  @media (min-width: 768px) {
+    .wph-btn {
+      padding-inline: 16px;
+    }
+  }
+
+  /* The dock, as a picture. */
+  .wph-dock {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    padding: 8px 8px 8px 10px;
+    pointer-events: none;
+    user-select: none;
+  }
+  .wph-slot {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+  .wph-slot > img {
+    width: 26.4px;
+    height: 26.4px;
+    object-fit: contain;
+  }
+  .wph-slot > svg {
+    width: 20px;
+    height: 20px;
+  }
+  .wph-slot.is-wall {
+    width: 48px;
+  }
+  .wph-slot.is-wall > img {
+    width: 32px;
+    height: 22px;
+    border-radius: 6px;
+    border: 1px solid var(--kd-rim-edge);
+    object-fit: cover;
+  }
+  .wph-sep {
+    width: 1px;
+    height: 28px;
+    flex-shrink: 0;
+    background: var(--kd-line-divider);
+  }
+  .wph-tile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    flex-shrink: 0;
+    padding: 0 12px 0 6px;
+    border-radius: 20px;
+    border: 1px solid var(--kd-rim-edge);
+    background: var(--kd-glass-clear);
+    box-shadow: var(--kd-surface-shadow);
+    color: var(--kd-ink-primary);
+  }
+  .wph-tray {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    padding-inline: 6px;
+    color: var(--kd-ink-primary);
+  }
+  .wph-tray > svg {
+    width: 16px;
+    height: 16px;
+  }
+  .wph-edit {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    flex-shrink: 0;
+    padding: 0 10px;
+    border-radius: 12px;
+    background: var(--kd-fill-well);
+    color: var(--kd-ink-primary);
+  }
+  @media (min-width: 768px) {
+    .wph-edit {
+      padding: 0 14px 0 12px;
+    }
+  }
+
+  /* ---------- The sets ---------- */
+  .wpx-main {
+    padding-top: 24px;
+  }
+  @media (min-width: 768px) {
+    .wpx-main {
+      padding-top: 48px;
+      padding-bottom: 40px;
+    }
+  }
+  /* Sets and tones: one bar, sticky under the nav. */
+  .wpx-bar {
+    position: sticky;
+    top: 76px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px;
+    border-radius: 14px;
+    border: 1px solid var(--kd-page-line);
+    background: var(--kd-page-raised);
+  }
+  @media (min-width: 768px) {
+    .wpx-bar {
+      gap: 16px;
+      padding: 8px;
+      border-radius: 18px;
+      box-shadow: 0 8px 24px rgb(26 26 38 / 0.06);
+    }
+  }
+  .wpx-sets {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    border-radius: 10px;
+  }
+  .wpx-sets::-webkit-scrollbar {
+    display: none;
+  }
+  @media (min-width: 768px) {
+    .wpx-sets {
+      gap: 2px;
+    }
+  }
+  .wpx-set {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    white-space: nowrap;
+    color: var(--kd-ink-secondary);
+    transition: background-color 0.15s ease;
+  }
+  .wpx-set-label {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    color: var(--kd-ink-primary);
+  }
+  .wpx-set-count {
+    font-size: 11px;
+    line-height: 14px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+  }
+  @media (min-width: 768px) {
+    .wpx-set-label {
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 500;
+      color: var(--kd-ink-secondary);
+    }
+    .wpx-set-count {
+      font-size: 12px;
+      line-height: 16px;
+      letter-spacing: 0;
+    }
+  }
+  .wpx-set:hover {
+    background: color-mix(in srgb, var(--kd-ink-primary) 5%, transparent);
+  }
+  .wpx-set[aria-current="true"] {
+    background: color-mix(in srgb, var(--kd-ink-primary) 10%, transparent);
+    color: var(--kd-ink-primary);
+  }
+  .wpx-set[aria-current="true"] .wpx-set-label {
+    color: var(--kd-ink-primary);
+  }
+  .wpx-set-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--kd-ink-secondary) 35%, transparent);
+  }
+  .wpx-set[aria-current="true"] .wpx-set-dot {
+    background: var(--wpx-accent);
+  }
+  /* Where the sets don't fit, the row fades at its end so it reads as scrollable. */
+  @media (max-width: 1279px) {
+    .wpx-sets {
+      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+      mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+      padding-right: 24px;
+    }
+  }
+  @media (max-width: 767px) {
+    .wpx-set-dot {
+      display: none;
+    }
+  }
+  .wpx-set:focus-visible,
+  .wpx-tone:focus-visible,
+  .wpx-link:focus-visible {
+    outline: 2px solid var(--wpx-accent);
+    outline-offset: -2px;
+  }
+  .wpx-tones {
+    display: flex;
+    flex-shrink: 0;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--kd-ink-primary) 5%, transparent);
+  }
+  .wpx-tone {
+    padding: 7px 10px;
+    border-radius: 9px;
+    color: var(--kd-ink-secondary);
+    white-space: nowrap;
+  }
+  .wpx-tone[aria-pressed="true"] {
+    background: var(--kd-page-raised);
+    color: var(--kd-ink-primary);
+    box-shadow: 0 1px 2px rgb(22 24 27 / 0.08);
+  }
+  .wpx-link {
+    font-weight: 600;
+    color: var(--kd-ink-primary);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  .wpx-results {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+    padding-top: 48px;
+    /* The results and each set land below the nav and the sticky bar. */
+    scroll-margin-top: 92px;
+  }
+  .wpx-set-section {
+    scroll-margin-top: 140px;
+  }
+  @media (min-width: 768px) {
+    .wpx-results {
+      gap: 64px;
+      padding-top: 64px;
+      scroll-margin-top: 84px;
+    }
+    .wpx-set-section {
+      scroll-margin-top: 160px;
+    }
+  }
+  .wpx-set-head {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  @media (min-width: 768px) {
+    .wpx-set-head {
+      margin-bottom: 20px;
+    }
+  }
+  .wpx-note {
+    max-width: 640px;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--kd-ink-secondary);
+  }
+  @media (min-width: 768px) {
+    .wpx-note {
+      font-size: 16px;
+      line-height: 24px;
+    }
+  }
+  /* Site pill, Soft (on page colour): counts and tone tags. */
+  .wpx-pill {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px 4px 8px;
+    border-radius: 8px;
+    background: var(--kd-fill-well);
+    color: var(--kd-ink-secondary);
+    white-space: nowrap;
+  }
+  .wpx-pill > svg {
+    width: 16px;
+    height: 16px;
+  }
+  .wpx-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 16px;
+  }
+  @media (min-width: 640px) {
+    .wpx-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 768px) {
+    .wpx-grid {
+      gap: 32px 24px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .wpx-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .wpx-tile {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: 16px;
+    box-shadow: 0 8px 18px -6px rgb(26 20 31 / 0.1);
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .wpx-tile::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--kd-page-line);
+    pointer-events: none;
+  }
+  .wpx-tile.is-on::after {
+    box-shadow:
+      inset 0 0 0 2px var(--wpx-accent),
+      inset 0 0 0 3px rgb(251 250 247 / 0.6);
+  }
+  @media (min-width: 768px) {
+    .wpx-tile {
+      border-radius: 20px;
+      box-shadow: 0 10px 24px -6px rgb(26 20 31 / 0.1);
+    }
+  }
+  .wpx-tile:focus-visible {
+    outline: 2px solid var(--wpx-accent);
+    outline-offset: 3px;
+  }
+  .wpx-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .wpx-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 8px;
+    background: var(--wpx-accent);
+    color: var(--wpx-on-accent);
+  }
+  .wpx-use {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    display: flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 9px;
+    background: rgb(16 18 22 / 0.58);
+    color: #f4f1ea;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    translate: 0 4px;
+    transition:
+      opacity 0.18s ease,
+      translate 0.18s ease;
+  }
+  @media (hover: hover) {
+    .wpx-tile:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 30px -10px rgb(26 20 31 / 0.22);
+    }
+    .wpx-tile:hover .wpx-use {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  .wpx-tile:focus-visible .wpx-use {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .wpx-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .wpx-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    color: var(--kd-ink-primary);
+  }
+  @media (min-width: 768px) {
+    .wpx-meta {
+      margin-top: 12px;
+    }
+    .wpx-name {
+      font-size: 14px;
+      line-height: 18px;
+      font-weight: 600;
+      letter-spacing: -0.005em;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wpx-tile,
+    .wpx-use,
+    .wph-chip,
+    .wph-wall-full {
+      transition: none;
+    }
+    .wpx-tile:hover {
+      transform: none;
+    }
+  }
+}
+/* ---------- Round 14: legal pages and closing band ----------
+   Figma "Legal" (164:9 / 164:669, 164:282 / 164:880, 164:504 / 164:1053), the
+   closing band (125:1239 / 128:1664, 235:693 / 235:846) and the footer under it.
+   Unlayered on purpose: these rules replace the older legal, footer and signup
+   looks (earlier @layer components rules) on these elements only. Colours are
+   the Figma Light tone (page, ink, accent text) and the Night band (dark base,
+   #ffd99a mark). No pure white. */
+
+/* Legal pages: PageShell's LegalPage. */
+.lgl {
+  --lgl-page: #f2f0eb;
+  --lgl-raised: var(--kd-page-raised);
+  --lgl-line: var(--kd-page-line);
+  --lgl-ink: var(--kd-ink-primary);
+  --lgl-ink-2: var(--kd-ink-secondary);
+  --lgl-accent: var(--kd-accent-text);
+  --lgl-soft: rgb(45 98 201 / 0.18);
+  --lgl-well: rgb(22 24 27 / 0.1);
+  --lgl-well-light: rgb(251 250 247 / 0.42);
+  background: var(--lgl-page);
+  color: var(--lgl-ink);
+}
+.lgl a:focus-visible,
+.lgl summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Header: the pricing backdrop, the three pages as tabs, the title and the date. */
+.lgl-head {
+  position: relative;
+  overflow: hidden;
+  padding-top: 96px;
+  padding-bottom: 40px;
+}
+.lgl-head-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background-size: cover;
+  background-position: center;
+  pointer-events: none;
+  user-select: none;
+}
+.lgl-head-in {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+.lgl-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 14px;
+  border: 1px solid var(--kd-rim-edge);
+  background: var(--kd-glass-clear);
+  box-shadow: var(--kd-surface-shadow);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+}
+.lgl-tab {
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--lgl-ink);
+  transition: background-color 0.15s;
+}
+.lgl-tab:hover {
+  background: rgb(22 24 27 / 0.06);
+}
+.lgl-tab.is-on {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.lgl-title {
+  margin: 0;
+  color: var(--lgl-ink);
+}
+.lgl-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lgl-chip {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--lgl-line);
+  background: var(--lgl-well-light);
+  color: var(--lgl-ink-2);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+}
+.lgl-chip.is-strong {
+  background: var(--lgl-well);
+  color: var(--lgl-ink);
+}
+
+/* Body: contents beside a 674 px column at 1440 (x 436 to 1110). */
+.lgl-main {
+  padding-top: 32px;
+  padding-bottom: 72px;
+}
+.lgl-toc {
+  margin-bottom: 32px;
+}
+.lgl-col {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  min-width: 0;
+}
+
+/* Contents: a card on desktop, a folded row on phones. */
+.lgl-toc-card {
+  display: none;
+  padding: 12px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--lgl-line);
+  background: var(--lgl-raised);
+}
+.lgl-toc-head {
+  padding: 0 10px 10px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--lgl-ink-2);
+}
+.lgl-toc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.lgl-toc-card .lgl-toc-list {
+  margin-top: 2px;
+}
+.lgl-toc-link {
+  display: flex;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--lgl-ink-2);
+  transition: background-color 0.15s;
+}
+.lgl-toc-link:hover {
+  background: rgb(22 24 27 / 0.05);
+  color: var(--lgl-ink);
+}
+.lgl-toc-link.is-on {
+  background: var(--lgl-well);
+  color: var(--lgl-ink);
+  font-weight: 600;
+}
+.lgl-toc-n {
+  width: 18px;
+  flex-shrink: 0;
+  text-align: right;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.lgl-toc-fold {
+  border-radius: 12px;
+  border: 1px solid var(--lgl-line);
+  background: var(--lgl-well-light);
+}
+.lgl-toc-fold summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px 12px 16px;
+  cursor: pointer;
+  list-style: none;
+}
+.lgl-toc-fold summary::-webkit-details-marker {
+  display: none;
+}
+.lgl-toc-fold-title {
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--lgl-ink);
+}
+.lgl-toc-fold-count {
+  margin-left: 8px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--lgl-ink-2);
+}
+.lgl-toc-fold .lgl-toc-list {
+  padding: 0 6px 8px;
+}
+.lgl-toc-fold .lgl-toc-link {
+  font-size: 14px;
+  line-height: 20px;
+  padding: 8px 10px;
+}
+.lgl-toc-fold[open] .lgl-toc-chevron {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lgl-toc-chevron {
+    transition: transform 0.2s;
+  }
+}
+
+/* In plain words: the full column, soft accent. */
+.lgl-plain {
+  /* Figma's phone card gives the text 310 px of its 358 (22 px on the right). */
+  padding: 24px 22px 24px 24px;
+  border-radius: 16px;
+  border: 1px solid var(--lgl-line);
+  background: var(--lgl-soft);
+}
+.lgl-plain-label {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--lgl-accent);
+}
+.lgl-plain-body {
+  margin-top: 12px;
+  font-size: 17px;
+  line-height: 28px;
+  color: var(--lgl-ink);
+}
+.lgl-plain-body p + ul,
+.lgl-plain-body ul + p {
+  margin-top: 8px;
+}
+
+/* Lists: a 6 px dot, 12 px before the text, 8 px between items. */
+.lgl-plain-body ul,
+.lgl-sec-body ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lgl-plain-body li,
+.lgl-sec-body li {
+  position: relative;
+  padding-left: 18px;
+}
+.lgl-plain-body li::before,
+.lgl-sec-body li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 11px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lgl-ink-2);
+}
+.lgl-plain-body li::before {
+  background: var(--lgl-accent);
+}
+.lgl-sec-body ul.is-compact {
+  font-size: 16px;
+  line-height: 24px;
+}
+.lgl-sec-body ul.is-compact li::before {
+  top: 9px;
+}
+
+/* Sections: "1." in the accent, Site/H3 heading, Site/Body long text. */
+.lgl-intro,
+.lgl-sec-body {
+  font-size: 17px;
+  line-height: 28px;
+  color: var(--lgl-ink-2);
+}
+.lgl-h {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 30px;
+  letter-spacing: -0.015em;
+  color: var(--lgl-ink);
+  scroll-margin-top: 96px;
+}
+.lgl-n {
+  flex-shrink: 0;
+  color: var(--lgl-accent);
+}
+.lgl-sec-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 14px;
+}
+.lgl a:not(.lgl-tab):not(.lgl-toc-link) {
+  color: var(--lgl-ink);
+  text-decoration: underline;
+  text-decoration-thickness: from-font;
+  text-underline-position: from-font;
+  transition: color 0.15s;
+}
+.lgl a:not(.lgl-tab):not(.lgl-toc-link):hover {
+  color: var(--lgl-accent);
+}
+.lgl strong {
+  color: var(--lgl-ink);
+  font-weight: 600;
+}
+
+/* Write to us. */
+.lgl-write {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 24px;
+  border-radius: 16px;
+  border: 1px solid var(--lgl-line);
+  background: var(--lgl-raised);
+}
+.lgl-write-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--lgl-soft);
+  color: var(--lgl-accent);
+}
+.lgl-write-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+.lgl-write-label {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--lgl-ink-2);
+}
+.lgl .lgl-write-mail {
+  font-family: var(--font-display);
+  font-weight: 500;
+  /* 22 px in Figma; a touch smaller on narrow phones so the address stays on one line. */
+  font-size: clamp(19px, 5.4vw, 22px);
+  line-height: 28px;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+.lgl-write-note {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--lgl-ink-2);
+}
+
+@media (min-width: 768px) {
+  .lgl-head {
+    padding-top: 152px;
+    padding-bottom: 64px;
+  }
+  .lgl-head-in {
+    gap: 18px;
+  }
+  .lgl-tab {
+    padding: 8px 14px;
+  }
+  .lgl-main {
+    padding-top: 64px;
+    padding-bottom: 128px;
+  }
+  .lgl-col {
+    gap: 40px;
+  }
+  .lgl-h {
+    font-size: 28px;
+    line-height: 32px;
+  }
+  .lgl-sec-body {
+    margin-top: 16px;
+  }
+  .lgl .lgl-write-mail {
+    font-size: 28px;
+    line-height: 32px;
+  }
+}
+@media (min-width: 1024px) {
+  .lgl-grid {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 674px);
+    column-gap: clamp(40px, 6.67vw, 96px);
+    align-items: start;
+  }
+  .lgl-toc {
+    position: sticky;
+    top: 88px;
+    margin-bottom: 0;
+    max-height: calc(100vh - 108px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .lgl-toc-card {
+    display: block;
+  }
+  .lgl-toc-fold {
+    display: none;
+  }
+}
+
+/* Closing band: the Night glass painting. Phone first (the tall crop, 150 px of
+   sky so the glass ball shows), stacked words from 768, one row from 1132 px, where the ball fits between
+   the words and the form. */
+.cband-wrap {
+  background: var(--kd-page-base);
+  padding: 16px 16px 0;
+}
+.cband {
+  --accent: #ffd99a;
+  --accent-ink: #16181b;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 1856px;
+  margin-inline: auto;
+  padding: 150px 28px 28px;
+  border-radius: 24px;
+  color: #f4f1ea;
+  background: #14152a var(--cband-blur-phone) center top / cover no-repeat;
+}
+.cband-art,
+.cband-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+.cband-art img {
+  object-fit: cover;
+  object-position: 50% 0;
+  user-select: none;
+}
+.cband-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.cband-title {
+  margin: 0;
+  max-width: 300px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 36px;
+  line-height: 38px;
+  letter-spacing: -0.025em;
+  color: #f4f1ea;
+  text-wrap: balance;
+}
+.cband-sub {
+  font-size: 16px;
+  line-height: 24px;
+  color: #e2ded6;
+}
+/* The launch signup on the band: label hidden (the headline says it), a dark
+   field with the mail glyph, the Night mark on the button. */
+.cband .ls {
+  --ls-ink: #f4f1ea;
+  --ls-ink-2: #e2ded6;
+  --ls-field: #181a1f;
+  --ls-line: rgb(244 241 234 / 0.12);
+  --ls-ph: rgb(226 222 214 / 0.78);
+  --ls-alert: #f4f1ea;
+  max-width: 460px;
+}
+.cband .ls-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.cband .ls-msg {
+  margin-top: 0;
+  font-size: 14px;
+  line-height: 20px;
+  text-wrap: balance;
+}
+.cband .ls-msg + div {
+  margin-top: 16px;
+}
+.cband .ls-input {
+  padding-left: 42px;
+  font-size: 16px;
+  font-weight: 400;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath fill='%23E2DED6' d='M2 6.04V11c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v1.04ZM4 4h8a1 1 0 0 1 1 1v.74L8 8.44 3 5.74V5a1 1 0 0 1 1-1Zm-1 2.88 4.76 2.56a.5.5 0 0 0 .48 0L13 6.88V11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6.88Z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 16px 50%;
+  background-size: 16px 16px;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+@media (max-width: 767px) {
+  /* Phones: the subtitle carries "One email, no spam."; the helper line only shows for an alert. */
+  .cband .ls-msg:not(.is-alert) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .cband .ls-msg + div {
+    margin-top: 10px;
+  }
+  .cband .ls-msg.is-alert + div {
+    margin-top: 12px;
+  }
+  /* The narrow field still fits the whole placeholder at 16 px (no zoom on focus). */
+  .cband .ls-input {
+    padding-left: 38px;
+    padding-right: 12px;
+    background-position: 14px 50%;
+  }
+}
+/* After launch: Download free trial (Site button) and Buy (Buy button, Size L). */
+.cband-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.cband-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  border-radius: 14px;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s,
+    filter 0.15s;
+}
+.cband-btn-ghost {
+  gap: 8px;
+  padding: 0 20px;
+  color: #f4f1ea;
+  background: rgb(244 241 234 / 0.14);
+  box-shadow: inset 0 0 0 1px rgb(244 241 234 / 0.12);
+}
+.cband-btn-ghost:hover {
+  background: rgb(244 241 234 / 0.2);
+}
+.cband-btn-buy {
+  gap: 14px;
+  padding: 6px 6px 6px 20px;
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+.cband-btn-buy:hover {
+  filter: brightness(1.05);
+}
+.cband-btn:focus-visible {
+  outline: 2px solid #f4f1ea;
+  outline-offset: 2px;
+}
+.cband-chip {
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: #16181b;
+  color: #ffd99a;
+}
+.cband-chip > span:first-child {
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  opacity: 1;
+}
+.cband-chip > span:last-child {
+  margin-top: 0;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+}
+@media (max-width: 767px) {
+  .cband-btn {
+    flex: 1 1 auto;
+  }
+}
+@media (min-width: 768px) {
+  .cband-wrap {
+    padding: 32px 32px 0;
+  }
+  .cband {
+    gap: 32px;
+    padding: 56px;
+    border-radius: 32px;
+    background-image: var(--cband-blur);
+    background-position: left center;
+  }
+  /* Stacked words: show the left of the painting (sky and horizon). At this
+     height the ball sits past 1067 px, off the band until the row layout. */
+  .cband-art img {
+    object-position: 0% 50%;
+  }
+  .cband-br,
+  .cband-sub-phone {
+    display: none;
+  }
+  .cband-copy {
+    gap: 12px;
+  }
+  .cband-title {
+    max-width: none;
+    font-size: 56px;
+    line-height: 58px;
+    letter-spacing: -0.03em;
+  }
+  .cband-sub {
+    font-size: 19px;
+    line-height: 28px;
+    letter-spacing: -0.005em;
+  }
+}
+@media (min-width: 1132px) {
+  .cband {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 48px;
+    background-position: center;
+  }
+  .cband-art img {
+    object-position: 50% 50%;
+  }
+  .cband-title {
+    font-size: clamp(44px, 3.9vw, 56px);
+    line-height: 1.036;
+    white-space: nowrap;
+  }
+  .cband-form {
+    width: clamp(340px, calc(47vw - 217px), 460px);
+    flex-shrink: 0;
+  }
+  .cband-actions {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
+}
+/* After launch, until the two buttons fit beside the ball: one above the other. */
+@media (min-width: 1132px) and (max-width: 1359px) {
+  .cband-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* Footer: the dark base under the band (Figma 235:701 / 235:731). Padding here
+   wins over container classes a caller may still pass. */
+.kd-foot {
+  background: var(--kd-page-base);
+  border-top: 0;
+  color: #f4f1ea;
+  padding: 40px 16px 32px;
+}
+.kd-foot-in {
+  max-width: 1856px;
+  margin-inline: auto;
+}
+.kd-foot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 16px;
+}
+.kd-foot-brand {
+  grid-column: 1 / -1;
+}
+.kd-foot-blurb {
+  margin-top: 14px;
+  max-width: 320px;
+  color: #e2ded6;
+}
+.kd-foot-head {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: #e2ded6;
+}
+.kd-foot-col ul {
+  font-size: 14px;
+  line-height: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+.kd-foot-link {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: #f4f1ea;
+  overflow-wrap: anywhere;
+  text-underline-offset: 3px;
+}
+.kd-foot-link:hover {
+  text-decoration: underline;
+}
+.kd-foot-link:focus-visible,
+.kd-foot-lockup:focus-visible {
+  outline: 2px solid #f4f1ea;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.kd-foot-base {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 40px;
+  padding-top: 16px;
+  border-top: 1px solid rgb(244 241 234 / 0.12);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: #e2ded6;
+}
+@media (min-width: 768px) {
+  .kd-foot {
+    padding: 64px 32px 40px;
+  }
+  .kd-foot-grid {
+    gap: 48px 24px;
+    padding-inline: 24px;
+  }
+  .kd-foot-base {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin-top: 64px;
+    padding: 20px 24px 0;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+}
+@media (min-width: 1024px) {
+  .kd-foot-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 48px;
+  }
+}
+/* The brand beside the columns once every column fits the support address. */
+@media (min-width: 1360px) {
+  .kd-foot-grid {
+    grid-template-columns: 360px repeat(4, minmax(0, 1fr));
+  }
+  .kd-foot-brand {
+    grid-column: auto;
+  }
+}
+/* Merge (round 14): the form draws its own mail icon (LaunchSignup .ls-field-icon); the band's background icon goes. */
+.cband .ls-input {
+  background-image: none;
+}
+.cband .ls-field-icon {
+  color: #e2ded6;
+}
+@media (max-width: 767px) {
+  .cband .ls-field-icon {
+    left: 14px;
+  }
+}
+/* ---------- Round 14: lower home sections ---------- */
+/* Try on a wallpaper, Four kinds of glass, Light on your PC, Set up in a minute,
+   Pay once. Keep it. and Questions. (Figma 125:996 to 125:1193, 144:4775,
+   144:4956; phones 128:1523 to 128:1632, 146:6158, 146:6317). Each section is
+   .lw on a .sec-dark or .sec-light tone and carries its accent tokens inline
+   (sectionAccentVars in src/lib/sectionWalls.ts): --mark, --on-mark,
+   --mark-text, --mark-glow. The defaults below are the page's own accent. */
+.lw {
+  --mark: var(--accent);
+  --on-mark: var(--accent-ink);
+  --mark-text: var(--accent);
+  --mark-glow: color-mix(in srgb, var(--accent) 55%, transparent);
+  --lw-well: rgb(22 24 27 / 0.1);
+  --lw-raised: #f8f6f1;
+}
+.lw.sec-dark {
+  --lw-well: rgb(244 241 234 / 0.08);
+  --lw-raised: #181a1f;
+}
+.lw :focus-visible {
+  outline: 2px solid var(--mark);
+  outline-offset: 2px;
+}
+.lw .lw-mark {
+  color: var(--on-mark);
+  background: var(--mark);
+}
+/* Site button (Figma 121:20): a soft well with a hairline. */
+.lw-site-btn {
+  color: var(--page-ink);
+  background: rgb(var(--page-ink-rgb) / 0.1);
+  box-shadow: inset 0 0 0 1px var(--page-line);
+  transition: background 0.2s;
+}
+.lw-site-btn:hover {
+  background: rgb(var(--page-ink-rgb) / 0.14);
+}
+.lw-site-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Try on a wallpaper: 16:10 tiles with a hairline; the one in use gets a 2.5px accent ring
+   and a Soft "In use" pill. */
+.lw-wp-tile {
+  isolation: isolate;
+  background: rgb(var(--page-ink-rgb) / 0.06);
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.lw-wp-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1px var(--page-line);
+}
+.lw-wp-tile[data-on]::after {
+  box-shadow: inset 0 0 0 2.5px var(--mark);
+}
+.lw-wp-tile:hover {
+  transform: translateY(-2px);
+}
+.lw-wp-tile:active {
+  transform: translateY(0);
+}
+.lw-wp-badge {
+  z-index: 3;
+  color: #2a2e33;
+  background: rgb(251 250 247 / 0.62);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  backdrop-filter: blur(12px) saturate(1.3);
+}
+.lw-wp-badge svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Four kinds of glass: sample cards on a Scene's ribbons. CSS glass with the Figma
+   materials (Clear/Surface, Prism glass, Frost, Solid): tint, rim and shadows. */
+.lw-glass-card[data-on]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 2.5px var(--mark);
+}
+.lw-glass {
+  isolation: isolate;
+  color: #16181b;
+  background: rgb(251 250 247 / 0.26);
+  -webkit-backdrop-filter: blur(2px) saturate(1.6) brightness(1.04);
+  backdrop-filter: blur(2px) saturate(1.6) brightness(1.04);
+  box-shadow:
+    inset 0 0 0 1px rgb(251 250 247 / 0.55),
+    inset 0 1.5px 0.5px rgb(251 250 247 / 0.75),
+    inset 0 -1.5px 2px rgb(22 24 27 / 0.1),
+    0 12px 28px rgb(22 24 27 / 0.16);
+}
+.lw-glass-icon {
+  color: #9a2b18;
+}
+.lw-glass.is-prism {
+  box-shadow:
+    inset 0 0 0 1.5px var(--mark-glow),
+    inset -6px -8px 14px var(--mark-glow),
+    inset 0 1.5px 0.5px rgb(251 250 247 / 0.75),
+    inset 0 -1.5px 2px rgb(22 24 27 / 0.1),
+    0 12px 28px rgb(22 24 27 / 0.16);
+}
+.lw-glass.is-frost {
+  background: rgb(251 250 247 / 0.38);
+  -webkit-backdrop-filter: blur(15px) saturate(1.3);
+  backdrop-filter: blur(15px) saturate(1.3);
+}
+.lw-glass.is-solid {
+  color: #f4f1ea;
+  background: #17191d;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow:
+    inset 0 0 0 1px rgb(251 250 247 / 0.14),
+    inset 0 1px 0.5px rgb(251 250 247 / 0.3),
+    inset 0 -1px 1px rgb(0 0 0 / 0.38),
+    0 10px 24px rgb(0 0 0 / 0.34);
+}
+.lw-glass.is-solid .lw-glass-icon {
+  color: #f4a08c;
+}
+/* On a dark Scene's ribbons (a Scene is on): dark-tinted glass and off-white ink. */
+[data-wall-ink="light"] .lw-glass:not(.is-solid) {
+  color: #f4f1ea;
+  background: rgb(23 25 29 / 0.3);
+  box-shadow:
+    inset 0 0 0 1px rgb(251 250 247 / 0.22),
+    inset 0 1px 0.5px rgb(251 250 247 / 0.3),
+    inset 0 -1px 2px rgb(0 0 0 / 0.2),
+    0 12px 28px rgb(0 0 0 / 0.28);
+}
+[data-wall-ink="light"] .lw-glass.is-frost {
+  background: rgb(23 25 29 / 0.46);
+}
+[data-wall-ink="light"] .lw-glass.is-prism {
+  box-shadow:
+    inset 0 0 0 1.5px var(--mark-glow),
+    inset -6px -8px 14px var(--mark-glow),
+    inset 0 1px 0.5px rgb(251 250 247 / 0.3),
+    0 12px 28px rgb(0 0 0 / 0.28);
+}
+[data-wall-ink="light"] .lw-glass .lw-glass-icon {
+  color: #f4a08c;
+}
+.lw-card-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 18px;
+  letter-spacing: -0.01em;
+}
+@media (min-width: 768px) {
+  .lw-card-title {
+    font-size: 18px;
+    line-height: 22px;
+  }
+}
+.lw-use {
+  color: var(--page-ink);
+  background: rgb(244 241 234 / 0.08);
+  transition: background 0.2s;
+}
+.lw-use:hover {
+  background: rgb(244 241 234 / 0.14);
+}
+.lw-use.is-on {
+  color: var(--on-mark);
+  background: var(--mark);
+}
+
+/* Light on your PC: the raised card, the accent number, and the Task Manager-style bars. */
+.lw-raised {
+  background: var(--lw-raised);
+  box-shadow: inset 0 0 0 1px var(--page-line);
+}
+.lw-under {
+  color: var(--mark-text);
+}
+.lw-track {
+  background: rgb(var(--page-ink-rgb) / 0.12);
+}
+.lw-track-fill {
+  background: #4a4f56;
+  transition: width 0.7s ease-out;
+}
+.lw-track-fill.is-me {
+  background: var(--mark);
+}
+
+/* Set up in a minute: nodes on a line, step cards with a well, small dark mocks. */
+.lw-node {
+  color: var(--on-mark);
+  background: var(--mark);
+  box-shadow: 0 0 0 4px var(--page);
+}
+.lw-line {
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--mark) 55%, transparent);
+}
+.lw-line-run {
+  background: linear-gradient(90deg, transparent, var(--mark), transparent);
+  transform: translateX(-100%);
+  animation: lw-run 3.2s ease-in-out infinite;
+}
+.lw-line-run.is-y {
+  background: linear-gradient(180deg, transparent, var(--mark), transparent);
+  transform: translateY(-100%);
+  animation-name: lw-run-y;
+}
+@keyframes lw-run {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes lw-run-y {
+  to {
+    transform: translateY(100%);
+  }
+}
+.lw-step {
+  background: var(--lw-raised);
+  box-shadow: inset 0 0 0 1px var(--page-line);
+}
+.lw-well {
+  background: var(--lw-well);
+}
+.lw-mock-card {
+  background: rgb(14 16 20 / 0.45);
+  box-shadow:
+    inset 0 0 0 1px var(--page-line),
+    0 6px 18px rgb(0 0 0 / 0.18);
+}
+.lw-caption {
+  color: var(--page-ink-2);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
+  letter-spacing: 0.01em;
+}
+.lw-bar {
+  background: rgb(244 241 234 / 0.18);
+}
+/* The installer bar fills to where Figma shows it, holds, and starts again (transform only). */
+.lw-bar-fill {
+  background: var(--mark);
+  transform-origin: left;
+  animation: lw-fill 4.8s cubic-bezier(0.5, 0, 0.3, 1) 0.4s infinite;
+}
+@keyframes lw-fill {
+  0% {
+    transform: scaleX(0);
+  }
+  55%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+.lw-key {
+  color: var(--page-ink);
+  background: rgb(244 241 234 / 0.14);
+  transition: background 0.2s;
+}
+.lw-key:hover {
+  background: rgb(244 241 234 / 0.22);
+}
+.lw-key.is-on {
+  color: var(--on-mark);
+  background: var(--mark);
+}
+.lw-cta {
+  transition:
+    filter 0.2s,
+    transform 0.2s;
+}
+.lw-cta:hover {
+  filter: brightness(1.06);
+}
+.lw-cta:active {
+  transform: translateY(1px);
+}
+.lw-cta svg {
+  width: 16px;
+  height: 16px;
+}
+section[data-off] .lw-line-run,
+section[data-off] .lw-bar-fill {
+  animation-play-state: paused;
+}
+.experience[data-reduced] .lw-line-run,
+.experience[data-reduced] .lw-bar-fill {
+  animation: none;
+}
+.experience[data-reduced] .lw-line-run {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lw-line-run,
+  .lw-bar-fill {
+    animation: none;
+  }
+  .lw-line-run {
+    opacity: 0;
+  }
+  .lw-wp-tile,
+  .lw-track-fill {
+    transition: none;
+  }
+  .lw-wp-tile:hover {
+    transform: none;
+  }
+}
+
+/* Pay once. Keep it.: the painted backdrop, a clear glass card on it, the Soft pill. */
+.lw .lw-price-panel.pricing-panel {
+  background-color: #e9e2d6;
+  background-position: center;
+  background-size: cover;
+  box-shadow: inset 0 0 0 1px var(--page-line);
+}
+.lw-price-card {
+  color: var(--page-ink);
+  background: rgb(251 250 247 / 0.26);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  backdrop-filter: blur(16px) saturate(1.3);
+  box-shadow:
+    inset 0 0 0 1px rgb(251 250 247 / 0.55),
+    inset 0 1.5px 0.5px rgb(251 250 247 / 0.75),
+    inset 0 -1.5px 2px rgb(22 24 27 / 0.1),
+    0 12px 28px rgb(22 24 27 / 0.16);
+}
+.lw-pill {
+  color: #2a2e33;
+  background: rgb(251 250 247 / 0.42);
+}
+.lw-pill svg {
+  width: 16px;
+  height: 16px;
+}
+.lw-price {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 64px;
+  line-height: 60px;
+  letter-spacing: -0.03em;
+}
+@media (min-width: 768px) {
+  .lw-price {
+    font-size: 96px;
+    line-height: 92px;
+    letter-spacing: -0.04em;
+  }
+}
+.lw-check {
+  color: var(--on-mark);
+  background: var(--mark);
+}
+/* The launch signup on the card (Figma "Launch signup"): label, helper, then the field. */
+.lw-signup .ls-label {
+  font-size: 14px;
+  line-height: 18px;
+  letter-spacing: -0.005em;
+}
+.lw-signup .ls-msg {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.lw-signup .mt-3 {
+  margin-top: 10px;
+}
+.lw-signup .ls-input {
+  color: #16181b;
+  background: #f8f6f1;
+  box-shadow: inset 0 0 0 1px rgb(22 24 27 / 0.1);
+}
+.lw-signup .ls-input::placeholder {
+  color: rgb(22 24 27 / 0.62);
+}
+.lw-signup .ls-field-icon {
+  color: rgb(22 24 27 / 0.62);
+}
+.lw-signup .ls-btn {
+  padding-inline: 20px;
+  color: var(--on-mark);
+  background: var(--mark);
+}
+/* After launch: Buy with its price in a paper chip (Figma Buy button). */
+.lw .lw-buy {
+  color: var(--on-mark);
+  background: var(--mark);
+}
+.lw .lw-price-chip {
+  color: var(--mark-text);
+  background: #f4f1ea;
+  gap: 1px;
+}
+.lw .lw-price-chip > span:first-child {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  opacity: 1;
+}
+.lw .lw-price-chip > span:last-child {
+  margin-top: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+/* Questions.: rows with a hairline (Figma FAQ row 121:151). */
+.lw-faq-q {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 22px;
+  letter-spacing: -0.01em;
+}
+/* ---------- Round 14: widgets page ----------
+   /widgets rebuilt from the Figma Widgets page (Widgets - 1440 158:8, 390
+   158:1315, Detail 310:19780 and 310:20093). Classes: wpg-* (page, desks,
+   cards, sheet), fg- and fd- (widget faces in components/widgets/mini/fig.tsx).
+   Desks: 164px cells, 16px gutters, 2 columns on phones, 4 from 860px, 6 from
+   1260px (the Figma 1440 desk), 8 from 1760px; rows and areas come from
+   deskLayout.ts as custom properties. */
+@layer components {
+  /* Display styles for widget numbers (Figma Display/XL, L, M, S: Funnel Display Medium, cap trim). */
+  .fd-xl, .fd-l, .fd-m, .fd-s {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    text-box: trim-both cap alphabetic;
+  }
+  .fd-xl { font-size: 48px; line-height: 48px; letter-spacing: -0.03em; }
+  .fd-l { font-size: 36px; line-height: 38px; letter-spacing: -0.025em; }
+  .fd-m { font-size: 26px; line-height: 30px; letter-spacing: -0.015em; }
+  .fd-s { font-size: 18px; line-height: 22px; font-weight: 600; letter-spacing: -0.005em; }
+
+  /* ---- Page ---- */
+  .wpg {
+    --wpg-glass-dark: rgb(14 16 20 / 0.28);
+    --wpg-rim-dark: rgb(251 250 247 / 0.14);
+    --wpg-ink-light: #f4f1ea;
+    --wpg-ink-light-2: #e2ded6;
+    --wpg-bar-top: 76px;
+    color: var(--kd-ink-primary);
+  }
+  @media (min-width: 768px) {
+    .wpg { --wpg-bar-top: 80px; }
+  }
+
+  /* ---- Header: "Every widget." on the Code glass wallpaper, full bleed, under the nav ---- */
+  .wpg-hero {
+    position: relative;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-top: -104px;
+    overflow: hidden;
+    isolation: isolate;
+    background: #120f2a;
+    color: var(--wpg-ink-light);
+  }
+  @media (min-width: 768px) {
+    .wpg-hero { margin-top: -120px; height: 700px; }
+  }
+  .wpg-hero-img { object-fit: cover; z-index: -2; }
+  .wpg-hero-shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgb(10 10 23 / 0.55), rgb(10 10 23 / 0.35) 60%, rgb(10 10 23 / 0.55));
+  }
+  @media (min-width: 768px) {
+    .wpg-hero-shade { background: linear-gradient(90deg, rgb(10 10 23 / 0.72), rgb(10 10 23 / 0.25) 55%, rgb(10 10 23 / 0)); }
+  }
+  .wpg-hero-inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    width: 100%;
+    max-width: calc(var(--site-max) + 2 * var(--site-pad));
+    margin-inline: auto;
+    padding: 92px var(--site-pad) 24px;
+  }
+  @media (min-width: 768px) {
+    .wpg-hero-inner {
+      display: grid;
+      grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+      grid-template-rows: auto 1fr auto;
+      column-gap: 40px;
+      height: 100%;
+      padding-top: 168px;
+      padding-bottom: 34px;
+    }
+  }
+  .wpg-hero-copy { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  @media (min-width: 768px) {
+    .wpg-hero-copy { gap: 22px; grid-column: 1; grid-row: 1; }
+  }
+  .wpg-h1 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 46px;
+    line-height: 46px;
+    letter-spacing: -0.03em;
+    color: var(--wpg-ink-light);
+  }
+  @media (min-width: 768px) {
+    .wpg-h1 { font-size: 84px; line-height: 80px; letter-spacing: -0.035em; }
+  }
+  .wpg-lead { font-size: 16px; line-height: 24px; color: var(--wpg-ink-light-2); }
+  .wpg-lead-wide { display: none; }
+  @media (min-width: 768px) {
+    .wpg-lead { font-size: 19px; line-height: 28px; letter-spacing: -0.005em; }
+    .wpg-lead-wide { display: inline; }
+    .wpg-lead-phone { display: none; }
+  }
+  /* Glass on the wallpaper (Site pill Glass, search, groups, Island). */
+  .wpg-gpill,
+  .wpg-search,
+  .wpg-groups,
+  .wpg-island {
+    background: var(--wpg-glass-dark);
+    border: 1px solid var(--wpg-rim-dark);
+    box-shadow: inset 0 1.5px 0.5px rgb(251 250 247 / 0.16), inset 0 -1.5px 2px rgb(0 0 0 / 0.12), 0 12px 28px rgb(0 0 0 / 0.16);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    backdrop-filter: blur(16px) saturate(1.3);
+  }
+  .wpg-gpill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 12px 0 10px;
+    border-radius: 999px;
+    color: var(--wpg-ink-light);
+  }
+  .wpg-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 50px;
+    padding: 0 14px 0 16px;
+    border-radius: 14px;
+    color: var(--wpg-ink-light-2);
+    cursor: text;
+  }
+  @media (min-width: 768px) {
+    .wpg-search { height: 56px; gap: 12px; padding: 0 10px 0 18px; border-radius: 16px; }
+  }
+  .wpg-search:focus-within { border-color: rgb(207 200 255 / 0.7); }
+  .wpg-search input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    background: transparent;
+    color: var(--wpg-ink-light);
+    outline: none;
+  }
+  .wpg-search input::placeholder { color: var(--wpg-ink-light-2); opacity: 1; }
+  .wpg-search input::-webkit-search-cancel-button { filter: invert(1); }
+  .wpg-search kbd {
+    display: none;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: rgb(244 241 234 / 0.08);
+    color: var(--wpg-ink-light-2);
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  @media (min-width: 768px) {
+    .wpg-search kbd { display: inline-block; }
+  }
+  /* Phones: one short placeholder (Figma 390: "Search widgets"). */
+  @media (max-width: 767px) {
+    .wpg-search input::placeholder { color: transparent; }
+    .wpg-search::after {
+      content: "Search widgets";
+      position: absolute;
+      left: 43px;
+      pointer-events: none;
+      font-size: 16px;
+      line-height: 24px;
+    }
+    .wpg-search { position: relative; }
+    .wpg-search:has(input:not(:placeholder-shown))::after,
+    .wpg-search:focus-within::after { content: none; }
+  }
+
+  .wpg-hero-widgets {
+    display: grid;
+    grid-template-columns: 344px;
+    grid-template-areas: "a";
+    gap: 16px;
+  }
+  .wpg-hero-widgets .is-more { display: none; }
+  @media (min-width: 768px) {
+    .wpg-hero-widgets { grid-column: 2; grid-row: 1 / span 2; justify-self: end; align-self: start; }
+  }
+  @media (min-width: 1200px) {
+    .wpg-hero-widgets { grid-template-columns: 164px 164px 164px; grid-template-areas: "a a b" "c d d"; }
+    .wpg-hero-widgets .is-more { display: flex; }
+  }
+  .wpg-hero-foot { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-width: 0; }
+  @media (min-width: 768px) {
+    .wpg-hero-foot { grid-column: 1 / -1; grid-row: 3; }
+  }
+  .wpg-groups {
+    display: flex;
+    gap: 4px;
+    padding: 5px;
+    border-radius: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+    margin-right: calc(-1 * var(--site-pad));
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgb(14 16 20 / 0.42);
+  }
+  .wpg-groups::-webkit-scrollbar { display: none; }
+  @media (min-width: 768px) {
+    .wpg-groups {
+      padding: 6px;
+      border-radius: 18px;
+      margin-right: 0;
+      overflow: visible;
+      background: var(--wpg-glass-dark);
+      -webkit-backdrop-filter: blur(16px) saturate(1.3);
+      backdrop-filter: blur(16px) saturate(1.3);
+    }
+  }
+  .wpg-groups button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 11px;
+    white-space: nowrap;
+    color: var(--wpg-ink-light);
+    transition: background-color 0.15s ease;
+  }
+  .wpg-groups button span { color: var(--wpg-ink-light-2); }
+  .wpg-groups button:hover { background: rgb(244 241 234 / 0.1); }
+  .wpg-groups button[aria-checked="true"] { background: #cfc8ff; color: #16181b; }
+  .wpg-groups button[aria-checked="true"] span { color: #16181b; }
+  @media (min-width: 768px) {
+    .wpg-groups button { height: 40px; padding: 0 16px; gap: 8px; border-radius: 12px; }
+  }
+  .wpg-hint { display: none; color: var(--wpg-ink-light-2); white-space: nowrap; }
+  @media (min-width: 1024px) {
+    .wpg-hint { display: block; }
+  }
+  .wpg-island {
+    display: none;
+    position: absolute;
+    top: 96px;
+    left: 50%;
+    transform: translateX(-50%);
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 6px 16px 6px 6px;
+    border-radius: 22px;
+    color: var(--wpg-ink-light);
+    z-index: 1;
+  }
+  @media (min-width: 768px) {
+    .wpg-island { display: flex; }
+  }
+  .wpg-island-art {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #e9d6b9 0 45%, #7fb7a6 45% 62%, #e6b27a 62%);
+    flex-shrink: 0;
+  }
+  .wpg-island-wave { display: flex; align-items: center; gap: 2px; height: 16px; margin-left: 6px; }
+  .wpg-island-wave span {
+    width: 2px;
+    border-radius: 2px;
+    background: #cfc8ff;
+    animation: wpg-wave 1.1s ease-in-out infinite alternate;
+    transform-origin: center;
+  }
+  @keyframes wpg-wave {
+    from { transform: scaleY(0.5); }
+    to { transform: scaleY(1); }
+  }
+
+  /* ---- The sticky bar: categories (scroll inside the bar), launch status, size ---- */
+  .wpg-bar {
+    position: sticky;
+    top: var(--wpg-bar-top);
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 24px;
+    margin-inline: calc(-1 * var(--site-pad));
+    padding: 0 var(--site-pad) 8px;
+    background: linear-gradient(var(--page) 80%, transparent);
+  }
+  @media (min-width: 768px) {
+    .wpg-bar {
+      flex-direction: row;
+      align-items: center;
+      gap: 12px;
+      height: 56px;
+      margin: 48px 0 0;
+      padding: 8px;
+      border-radius: 18px;
+      background: var(--kd-page-raised);
+      border: 1px solid var(--kd-line-divider);
+      box-shadow: 0 8px 24px rgb(22 24 27 / 0.08);
+    }
+  }
+  .wpg-strip { position: relative; min-width: 0; }
+  .wpg-cats {
+    padding: 4px;
+    border-radius: 14px;
+    background: var(--kd-page-raised);
+    border: 1px solid var(--kd-line-divider);
+  }
+  @media (min-width: 768px) {
+    .wpg-cats { flex: 1; padding: 0; border: 0; background: none; border-radius: 10px; }
+  }
+  .wpg-strip-scroll {
+    display: flex;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .wpg-strip-scroll::-webkit-scrollbar { display: none; }
+  .wpg-strip-scroll button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 10px;
+    white-space: nowrap;
+    color: var(--kd-ink-secondary);
+    transition: background-color 0.15s ease;
+  }
+  .wpg-strip-scroll button:hover { background: rgb(22 24 27 / 0.05); }
+  .wpg-strip-scroll button[aria-current="true"] { background: rgb(22 24 27 / 0.1); color: var(--kd-ink-primary); }
+  .wpg-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--kd-accent-mark); }
+  /* Fades and chevrons where more tabs wait. */
+  .wpg-strip::before,
+  .wpg-strip::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 72px;
+    pointer-events: none;
+    border-radius: inherit;
+    transition: opacity 0.15s ease;
+  }
+  .wpg-strip::before { left: 0; background: linear-gradient(90deg, var(--kd-page-raised) 40%, transparent); }
+  .wpg-strip::after { right: 0; background: linear-gradient(270deg, var(--kd-page-raised) 40%, transparent); }
+  .wpg-strip[data-start]::before,
+  .wpg-strip[data-end]::after { opacity: 0; }
+  .wpg-strip-btn {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    margin-top: -14px;
+    border-radius: 999px;
+    color: var(--kd-ink-primary);
+    transition: opacity 0.15s ease, background-color 0.15s ease;
+  }
+  .wpg-strip-btn:hover { background: rgb(22 24 27 / 0.06); }
+  .wpg-strip-btn.is-prev { left: 4px; }
+  .wpg-strip-btn.is-next { right: 4px; }
+  .wpg-strip[data-start] .is-prev,
+  .wpg-strip[data-end] .is-next { opacity: 0; pointer-events: none; }
+  .wpg-bar-filters { display: flex; gap: 8px; flex-shrink: 0; }
+  .wpg-seg {
+    display: flex;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 12px;
+    background: rgb(22 24 27 / 0.05);
+  }
+  .wpg-seg button {
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 9px;
+    white-space: nowrap;
+    color: var(--kd-ink-primary);
+    transition: background-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .wpg-seg-n { color: var(--kd-ink-secondary); }
+  .wpg-seg button:hover { background: rgb(251 250 247 / 0.6); }
+  .wpg-seg button[aria-checked="true"] { background: #fbfaf7; box-shadow: 0 1px 3px rgb(22 24 27 / 0.12); }
+  .wpg-seg.is-size button { padding: 0 10px; font-weight: 500; }
+  .wpg-bar-filters .is-status { flex: 1; }
+  .wpg-bar-filters .is-size { display: none; }
+  @media (min-width: 768px) {
+    .wpg-bar-filters .is-status { flex: none; }
+  }
+  @media (min-width: 1100px) {
+    .wpg-bar-filters .is-size { display: flex; }
+  }
+
+  /* ---- Categories and desks ---- */
+  .wpg-results { padding-top: 48px; }
+  @media (min-width: 768px) {
+    .wpg-results { padding-top: 72px; }
+  }
+  .wpg-section + .wpg-section { margin-top: 48px; }
+  @media (min-width: 768px) {
+    .wpg-section + .wpg-section { margin-top: 72px; }
+  }
+  .wpg-section-head { margin-bottom: 20px; }
+  @media (min-width: 768px) {
+    .wpg-section-head { margin-bottom: 24px; }
+  }
+  .wpg-blurb { margin-top: 10px; max-width: 720px; font-size: 14px; line-height: 20px; color: var(--kd-ink-secondary); }
+  @media (min-width: 768px) {
+    .wpg-blurb { font-size: 16px; line-height: 24px; }
+  }
+  .wpg-soft {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px 4px 8px;
+    border-radius: 8px;
+    background: var(--kd-fill-well);
+    box-shadow: inset 0 0 0 1px rgb(22 24 27 / 0.06);
+    color: var(--kd-ink-secondary);
+  }
+
+  .wpg-desk {
+    --cols: 2;
+    --wq-ink: #16181b;
+    --wq-ink-rgb: 22 24 27;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin-inline: calc(-1 * var(--site-pad));
+    padding: 48px 0 var(--pb-2);
+    background: #d8d3c8 var(--wall) center / cover no-repeat;
+  }
+  @media (min-width: 768px) {
+    .wpg-desk { margin-inline: 0; border-radius: 32px; }
+  }
+  .wpg-desk[data-tone="dark"] { --wq-ink: #f4f1ea; --wq-ink-rgb: 244 241 234; background-color: #15161a; }
+  .wpg-frost {
+    position: absolute;
+    inset: -24px;
+    z-index: 0;
+    background: var(--wall-thumb) center / cover no-repeat;
+    filter: blur(14px) saturate(1.15);
+    mask-repeat: no-repeat;
+    -webkit-mask-repeat: no-repeat;
+    mask-position: 50% 72px;
+    -webkit-mask-position: 50% 72px;
+    pointer-events: none;
+  }
+  .wpg-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(var(--cols), 164px);
+    grid-template-rows: var(--rows-2);
+    column-gap: 16px;
+    justify-content: center;
+  }
+  .wpg-item { position: relative; grid-area: var(--a2); min-width: 0; }
+  @media (min-width: 860px) {
+    .wpg-desk { --cols: 4; padding-bottom: var(--pb-4); }
+    .wpg-grid { grid-template-rows: var(--rows-4); }
+    .wpg-item { grid-area: var(--a4); }
+  }
+  @media (min-width: 1260px) {
+    .wpg-desk { --cols: 6; padding-bottom: var(--pb-6); }
+    .wpg-grid { grid-template-rows: var(--rows-6); }
+    .wpg-item { grid-area: var(--a6); }
+  }
+  @media (min-width: 1760px) {
+    .wpg-desk { --cols: 8; padding-bottom: var(--pb-8); }
+    .wpg-grid { grid-template-rows: var(--rows-8); }
+    .wpg-item { grid-area: var(--a8); }
+  }
+
+  /* ---- The widget card (Figma widget, Clear glass): S 164, M 344 x 164, L 344 x 344 ---- */
+  .wpg-card {
+    --ink: var(--wq-ink, #16181b);
+    --ink-rgb: var(--wq-ink-rgb, 22 24 27);
+    --ink-2: #2a2e33;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    padding: 16px;
+    border-radius: 28px;
+    border: 1px solid var(--kd-rim-edge);
+    background: rgb(251 250 247 / 0.26);
+    box-shadow: var(--kd-surface-shadow);
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+    outline: 2px solid transparent;
+    outline-offset: 3px;
+    transition: outline-color 0.15s ease;
+  }
+  .wpg-card[data-size="S"] { padding: 12px; border-radius: 24px; }
+  .wpg-card .wq-mini { --ink-2: #2a2e33; --ink-3: rgb(var(--ink-rgb) / 0.5); --ink-4: rgb(var(--ink-rgb) / 0.14); --chip: rgb(var(--ink-rgb) / 0.07); --wq-ok: #0f6340; --wq-warn: #6a4208; --wq-bad: #9a2b18; }
+  .wpg-card .wq-gh { --gh-0: rgb(var(--ink-rgb) / 0.09); --gh-1: #9be9a8; --gh-2: #40c463; --gh-3: #30a14e; --gh-4: #216e39; }
+  .wpg-card.is-hero { --wq-ink: #f4f1ea; --wq-ink-rgb: 244 241 234; }
+  .wpg-desk[data-tone="dark"] .wpg-card,
+  .wpg-card.is-hero {
+    --ink: #f4f1ea;
+    --ink-rgb: 244 241 234;
+    --ink-2: #e2ded6;
+    background: var(--wpg-glass-dark, rgb(14 16 20 / 0.28));
+    border-color: rgb(251 250 247 / 0.14);
+    box-shadow: inset 0 1.5px 0.5px rgb(251 250 247 / 0.16), inset 0 -1.5px 2px rgb(0 0 0 / 0.12), 0 12px 28px rgb(0 0 0 / 0.16);
+  }
+  .wpg-desk[data-tone="dark"] .wpg-card .wq-mini,
+  .wpg-card.is-hero .wq-mini { --ink-2: #e2ded6; --wq-ok: #45c489; --wq-warn: #e6aa45; --wq-bad: #f27560; }
+  .wpg-desk[data-tone="dark"] .wpg-card .wq-gh,
+  .wpg-card.is-hero .wq-gh { --gh-0: rgb(var(--ink-rgb) / 0.1); --gh-1: #0e4429; --gh-2: #006d32; --gh-3: #26a641; --gh-4: #39d353; }
+  .wpg-card.is-hero {
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    backdrop-filter: blur(16px) saturate(1.3);
+    cursor: default;
+  }
+  .wpg-hero-widgets .wpg-card[data-size="S"] { width: 164px; height: 164px; }
+  .wpg-hero-widgets .wpg-card[data-size="M"] { width: 344px; height: 164px; }
+  .wpg-card:hover,
+  .wpg-card:focus-visible { outline-color: var(--accent); }
+  .wpg-card.is-static:hover { outline-color: transparent; }
+  .wpg-head { display: flex; align-items: center; gap: 6px; height: 22px; min-width: 0; color: var(--ink-2); }
+  .wpg-card[data-size="S"] .wpg-head { height: 16px; }
+  .wpg-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ink-2); }
+  .wpg-icon { color: var(--ink-2); }
+  /* One-colour logos follow the card's ink (light on dark glass). */
+  .wpg-card .brand-mono { background-color: var(--ink); }
+  .wpg-body { display: flex; flex: 1; min-height: 0; min-width: 0; margin-top: 8px; }
+  .wpg-tools {
+    position: absolute;
+    top: -21px;
+    right: 18px;
+    padding: 7px 12px;
+    border-radius: 12px;
+    background: rgb(251 250 247 / 0.72);
+    border: 1px solid var(--kd-rim-edge);
+    box-shadow: 0 12px 28px var(--kd-shadow-drop);
+    color: var(--kd-ink-primary);
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    .wpg-card:hover .wpg-tools { opacity: 1; transform: none; }
+  }
+  .wpg-card:focus-visible .wpg-tools { opacity: 1; transform: none; }
+  .wpg-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 12px 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--kd-rim-edge);
+    background: rgb(251 250 247 / 0.26);
+    box-shadow: inset 0 1.5px 0.5px var(--kd-rim-highlight), inset 0 -1.5px 2px var(--kd-rim-shade), 0 2px 10px var(--kd-shadow-drop);
+    color: var(--kd-ink-primary);
+    white-space: nowrap;
+  }
+  .wpg-soon { position: absolute; left: 0; top: calc(100% + 10px); pointer-events: none; }
+  .wpg-desk[data-tone="dark"] .wpg-pill {
+    background: rgb(14 16 20 / 0.28);
+    border-color: rgb(251 250 247 / 0.14);
+    box-shadow: inset 0 1.5px 0.5px rgb(251 250 247 / 0.16), 0 2px 10px rgb(0 0 0 / 0.16);
+    color: #f4f1ea;
+  }
+
+  /* ---- Widget face pieces (mini/fig.tsx) ---- */
+  .fg-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    align-self: flex-start;
+    width: fit-content;
+    height: 22px;
+    padding: 0 9px 0 7px;
+    border-radius: 999px;
+    border: 1px solid rgb(var(--ink-rgb) / 0.1);
+    background: rgb(251 250 247 / 0.72);
+    box-shadow: inset 0 1.5px 0.5px rgb(251 250 247 / 0.75), inset 0 -1.5px 2px rgb(22 24 27 / 0.08), 0 1px 6px rgb(22 24 27 / 0.1);
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+  .fg-chip[data-tone="up"] { color: var(--wq-ok); }
+  .fg-chip[data-tone="down"] { color: var(--wq-bad); }
+  .fg-chip[data-tone="warn"] { color: var(--wq-warn); }
+  .fg-chip[data-tone="accent"] { color: var(--accent); }
+  .fg-chip svg { width: 12px; height: 12px; flex-shrink: 0; }
+  .wpg-desk[data-tone="dark"] .fg-chip,
+  .wpg-card.is-hero .fg-chip { background: rgb(244 241 234 / 0.1); border-color: rgb(244 241 234 / 0.12); box-shadow: none; }
+  .fg-chip-dot { width: 6px; height: 6px; border-radius: 999px; flex-shrink: 0; }
+  .fg-m-split { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 16px; width: 100%; height: 100%; }
+  .fg-roundbtn {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: rgb(var(--ink-rgb) / 0.07);
+    color: var(--ink-2);
+    flex-shrink: 0;
+  }
+  .fg-avatar {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: rgb(var(--ink-rgb) / 0.07);
+    box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.12);
+    font-weight: 600;
+  }
+  .fg-join {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: var(--accent-ink, #f4f1ea);
+  }
+  .fg-spin {
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    border: 2.5px solid rgb(var(--ink-rgb) / 0.15);
+    border-top-color: var(--ink);
+    border-left-color: var(--ink);
+  }
+  .fg-live {
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    background: var(--wq-ok);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--wq-ok) 22%, transparent);
+  }
+  .fg-photo { background: linear-gradient(180deg, #d9c6a8 0 40%, #8fa79a 40% 58%, #6f8a7e 58% 72%, #c9b495 72%); box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.08); }
+  .fg-emoji {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: 8px;
+    background: rgb(var(--ink-rgb) / 0.06);
+    font-size: 16px;
+    line-height: 1;
+  }
+  .fg-search {
+    display: flex;
+    align-items: center;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 10px;
+    background: rgb(var(--ink-rgb) / 0.06);
+  }
+  .fg-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: rgb(var(--ink-rgb) / 0.07); width: fit-content; }
+  .fg-seg > span { padding: 3px 8px; border-radius: 7px; color: var(--ink-2); white-space: nowrap; }
+  .fg-seg > span[data-on] { background: rgb(251 250 247 / 0.9); color: #16181b; box-shadow: 0 1px 2px rgb(22 24 27 / 0.12); }
+  .fg-qr { display: grid; place-items: center; border-radius: 12px; background: #f4f1ea; }
+  .fg-tile {
+    display: flex;
+    align-items: flex-end;
+    padding: 8px;
+    border-radius: 12px;
+    background: rgb(var(--ink-rgb) / 0.07);
+    color: var(--ink);
+  }
+  .fg-tile[data-on] { background: #8b7cf6; color: #f4f1ea; }
+  .fg-mic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; background: #8b7cf6; color: #f4f1ea; }
+  .fg-layout { display: flex; flex-direction: column; gap: 3px; aspect-ratio: 16 / 10; padding: 3px; border-radius: 8px; background: rgb(var(--ink-rgb) / 0.08); }
+  .fg-layout-cell { display: block; border-radius: 3px; background: rgb(var(--ink-rgb) / 0.18); }
+  .fg-layout[data-on] { background: color-mix(in srgb, var(--accent) 25%, transparent); }
+  .fg-layout[data-on] .fg-layout-cell { background: var(--accent); }
+
+  /* ---- Count line ---- */
+  .wpg-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin-top: 21px;
+    color: var(--kd-ink-secondary);
+  }
+  .wpg-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 40px 32px;
+    border-radius: 24px;
+    background: var(--kd-fill-well);
+    box-shadow: inset 0 0 0 1px var(--kd-line-divider);
+  }
+
+  /* ---- Detail: side panel at 1440, bottom sheet at 390 ---- */
+  .wpg-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: rgb(15 17 21 / 0.34);
+    animation: wpg-fade 0.2s ease both;
+  }
+  .wpg-sheet {
+    position: absolute;
+    inset: 93px 0 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 10px 16px 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 24px 24px 0 0;
+    background: var(--kd-page-raised);
+    border: 1px solid var(--kd-line-divider);
+    box-shadow: 0 -12px 48px rgb(22 24 27 / 0.24);
+    color: var(--kd-ink-primary);
+    outline: none;
+    animation: wpg-up 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  @media (min-width: 768px) {
+    .wpg-sheet {
+      inset: 12px 12px 12px auto;
+      width: min(520px, calc(100vw - 24px));
+      padding: 20px;
+      border-radius: 20px;
+      box-shadow: 0 24px 48px rgb(22 24 27 / 0.24);
+      animation-name: wpg-in;
+    }
+  }
+  .wpg-grab { align-self: center; width: 40px; height: 5px; flex-shrink: 0; border-radius: 3px; background: rgb(22 24 27 / 0.12); }
+  @media (min-width: 768px) {
+    .wpg-grab { display: none; }
+  }
+  @keyframes wpg-fade { from { opacity: 0; } }
+  @keyframes wpg-up { from { transform: translateY(40px); opacity: 0; } }
+  @keyframes wpg-in { from { transform: translateX(32px); opacity: 0; } }
+  .wpg-stage {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    flex-shrink: 0;
+    height: 252px;
+    padding: 60px 0 28px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #9fb0bd url(/painted/nature/01.webp) center / cover no-repeat;
+  }
+  @media (min-width: 768px) {
+    .wpg-stage { height: 360px; padding: 8px 0; align-items: center; }
+  }
+  .wpg-stage-item { flex-shrink: 0; transform: scale(var(--fit, 1)); transform-origin: top center; }
+  @media (min-width: 768px) {
+    .wpg-stage-item { transform-origin: center; }
+  }
+  .wpg-stage .wpg-card {
+    cursor: default;
+    background: rgb(251 250 247 / 0.26);
+    border-color: rgb(251 250 247 / 0.55);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    backdrop-filter: blur(16px) saturate(1.2);
+  }
+  .wpg-x {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    border: 1px solid rgb(251 250 247 / 0.55);
+    background: rgb(251 250 247 / 0.38);
+    box-shadow: inset 0 1.5px 0.5px var(--kd-rim-highlight), inset 0 -1.5px 2px var(--kd-rim-shade), 0 12px 28px var(--kd-shadow-drop);
+    -webkit-backdrop-filter: blur(30px);
+    backdrop-filter: blur(30px);
+    color: var(--kd-ink-primary);
+    transition: background-color 0.15s ease;
+  }
+  .wpg-x:hover { background: rgb(251 250 247 / 0.6); }
+  .wpg-x:focus-visible { outline: 2px solid var(--kd-accent-mark); outline-offset: 2px; }
+  .wpg-status {
+    padding: 3px 8px;
+    border-radius: 7px;
+    background: rgb(22 24 27 / 0.06);
+    box-shadow: inset 0 0 0 1px var(--kd-line-divider);
+    color: var(--kd-ink-secondary);
+  }
+  .wpg-status.is-launch { background: rgb(45 98 201 / 0.18); color: var(--kd-accent-text); }
+  .wpg-seg.is-wide { padding: 4px; background: rgb(22 24 27 / 0.05); }
+  .wpg-seg.is-wide button { height: 32px; color: var(--kd-ink-secondary); }
+  .wpg-seg.is-wide button[aria-checked="true"] { color: var(--kd-ink-primary); }
+  .wpg-facts > div {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--kd-line-divider);
+  }
+  .wpg-facts dt { display: flex; align-items: center; gap: 8px; width: 140px; flex-shrink: 0; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--kd-ink-secondary); }
+  .wpg-facts dd { min-width: 0; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--kd-ink-primary); }
+  .wpg-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 12px;
+    background: rgb(22 24 27 / 0.05);
+    box-shadow: inset 0 0 0 1px var(--kd-line-divider);
+    color: var(--kd-ink-primary);
+  }
+  .wpg-action.is-accent { background: var(--accent); color: var(--accent-ink, #f4f1ea); box-shadow: none; }
+  .wpg-more { display: inline-flex; align-items: center; gap: 6px; height: 40px; color: var(--kd-ink-primary); }
+  .wpg-more svg { transition: transform 0.15s ease; }
+  .wpg-more:hover svg { transform: translateX(3px); }
+  .wpg-esc { display: none; align-items: center; gap: 6px; color: var(--kd-ink-secondary); }
+  .wpg-esc kbd {
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: rgb(22 24 27 / 0.06);
+    box-shadow: inset 0 0 0 1px var(--kd-line-divider);
+    font-family: inherit;
+    color: var(--kd-ink-primary);
+  }
+  @media (min-width: 768px) {
+    .wpg-esc { display: flex; }
+  }
+
+  /* Reduced motion: nothing slides, fades or waves. */
+  @media (prefers-reduced-motion: reduce) {
+    .wpg-scrim,
+    .wpg-sheet,
+    .wpg-island-wave span { animation: none; }
+    .wpg-tools,
+    .wpg-card,
+    .wpg-strip-btn,
+    .wpg-more svg { transition: none; }
+  }
+  .experience[data-reduced] .wpg-scrim,
+  .experience[data-reduced] .wpg-sheet,
+  .experience[data-reduced] .wpg-island-wave span { animation: none; }
+}
+/* ---------- Round 14: seven moods and before/after ----------
+   "Seven moods. One key." (Figma 123:185 / 127:1188, src/components/sections/moods)
+   and "Before and after." (144:4551 / 146:5973, BeforeAfter.tsx). The desks'
+   glass is CSS (the WebGL panes belong to the hero): a thin tint, a backdrop
+   blur, the lit rim and the drop shadow of Figma's Clear / Surface. Tokens are
+   the Figma "Kaleo - Tone" values: md-tone-light (light glass, dark ink) and
+   md-tone-dark (dark glass, light ink). */
+.md-tone-light {
+  --md-ink: #16181b;
+  --md-ink-2: #2a2e33;
+  --md-ink-3: rgb(22 24 27 / 0.42);
+  --md-glass: rgb(251 250 247 / 0.3);
+  --md-rim: rgb(251 250 247 / 0.55);
+  --md-hi: rgb(251 250 247 / 0.75);
+  --md-shade: rgb(22 24 27 / 0.1);
+  --md-drop: rgb(22 24 27 / 0.16);
+  --md-well: rgb(251 250 247 / 0.42);
+  --md-well-strong: rgb(22 24 27 / 0.1);
+  --md-track: rgb(22 24 27 / 0.12);
+  --md-line: rgb(22 24 27 / 0.1);
+  --md-chip: rgb(251 250 247 / 0.72);
+  --md-selected: rgb(251 250 247 / 0.86);
+  --md-up: #0f6340;
+  --md-down: #9a2b18;
+  --md-blur: blur(18px) saturate(1.35) brightness(1.06);
+  --md-solid: #f8f6f1;
+  --ink: #16181b;
+  --ink-2: #2a2e33;
+  --ink-rgb: 22 24 27;
+}
+.md-tone-dark {
+  --md-ink: #f4f1ea;
+  --md-ink-2: #e2ded6;
+  --md-ink-3: #b5b1a9;
+  --md-glass: rgb(14 16 20 / 0.3);
+  --md-rim: rgb(251 250 247 / 0.14);
+  --md-hi: rgb(251 250 247 / 0.3);
+  --md-shade: rgb(0 0 0 / 0.38);
+  --md-drop: rgb(0 0 0 / 0.34);
+  --md-well: rgb(244 241 234 / 0.08);
+  --md-well-strong: rgb(244 241 234 / 0.14);
+  --md-track: rgb(244 241 234 / 0.18);
+  --md-line: rgb(244 241 234 / 0.12);
+  --md-chip: rgb(14 16 20 / 0.36);
+  --md-selected: rgb(244 241 234 / 0.2);
+  --md-up: #8be8b8;
+  --md-down: #ffad9e;
+  --md-blur: blur(18px) saturate(1.3) brightness(0.94);
+  --md-solid: #17191d;
+  --ink: #f4f1ea;
+  --ink-2: #e2ded6;
+  --ink-rgb: 244 241 234;
+}
+.md-glass {
+  color: var(--md-ink);
+  background: var(--md-glass);
+  -webkit-backdrop-filter: var(--md-blur);
+  backdrop-filter: var(--md-blur);
+  box-shadow:
+    inset 0 0 0 1px var(--md-rim),
+    inset 0 1.5px 0.5px var(--md-hi),
+    inset 0 -1.5px 2px var(--md-shade),
+    0 12px 28px var(--md-drop);
+}
+.md-chip-dock {
+  box-shadow:
+    inset 0 0 0 1px var(--md-rim),
+    inset 0 1.5px 0.5px var(--md-hi),
+    inset 0 -1.5px 2px var(--md-shade);
+}
+/* The page's glass styles: Frost is heavier, Solid has no see-through. */
+.experience[data-style="frost"] .md-glass {
+  --md-blur: blur(28px) saturate(1.2);
+  background: color-mix(in srgb, var(--md-glass), var(--md-solid) 30%);
+}
+.experience[data-style="solid"] .md-glass {
+  background: var(--md-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.md-ink { color: var(--md-ink); }
+.md-ink-2 { color: var(--md-ink-2); }
+.md-accent-text { color: var(--md-text); }
+.md-up { color: var(--md-up); }
+.md-down { color: var(--md-down); }
+.md-up-bg { background: var(--md-up); }
+.md-down-bg { background: var(--md-down); }
+.md-track { background: var(--md-track); }
+.md-well { background: var(--md-well); }
+.md-well-strong { background: var(--md-well-strong); }
+.md-line-bg { background: var(--md-line); }
+.md-tick { background: var(--md-ink); }
+.md-ring-track { stroke: var(--md-track); }
+.md-seg-on { background: var(--md-selected); box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); }
+.md-btn-main { background: var(--md-base); color: var(--md-on-base); }
+.md-chip {
+  background: linear-gradient(var(--md-well), var(--md-well)), var(--md-chip);
+  box-shadow: inset 0 0 0 1px var(--md-line), 0 1px 6px var(--md-drop), inset 0 1px 0.5px var(--md-hi);
+}
+.md-cell { box-shadow: inset 0 0 0 1.5px var(--md-ink-3); }
+.md-cell-nub { background: var(--md-ink-3); }
+.md-toggle { background: var(--md-mark); }
+.md-toggle > span { background: #f4f1ea; box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); }
+.md-pending {
+  border: 2px solid var(--md-track);
+  border-top-color: var(--md-mark);
+  border-right-color: var(--md-mark);
+}
+.md-github {
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  -webkit-mask: url("/logos/github.svg") center / contain no-repeat;
+  mask: url("/logos/github.svg") center / contain no-repeat;
+}
+/* Figma text styles inside the desks. */
+.md-title { font-size: 14px; line-height: 18px; font-weight: 600; letter-spacing: -0.005em; }
+.md-label { font-size: 12px; line-height: 16px; font-weight: 500; }
+.md-caption { font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.01em; }
+.md-d-hero, .md-d-xl, .md-d-l, .md-d-m, .md-d-s { font-family: var(--font-display); font-variant-numeric: tabular-nums; text-box: trim-both cap alphabetic; }
+.md-d-hero { font-size: 64px; line-height: 60px; font-weight: 500; letter-spacing: -0.03em; }
+.md-d-xl { font-size: 48px; line-height: 48px; font-weight: 500; letter-spacing: -0.03em; }
+.md-d-l { font-size: 36px; line-height: 38px; font-weight: 500; letter-spacing: -0.02em; }
+.md-d-m { font-size: 26px; line-height: 30px; font-weight: 500; letter-spacing: -0.015em; }
+.md-d-s { font-size: 18px; line-height: 22px; font-weight: 600; letter-spacing: -0.01em; }
+.md-mono-xl { font-family: var(--font-mono); font-size: 18px; line-height: 24px; font-weight: 500; }
+.md-mono-l { font-family: var(--font-mono); font-size: 13px; line-height: 20px; font-weight: 500; }
+/* The Island on a desk: the big moments (Island.tsx) in the desk's tone. */
+.experience .md-island.island-big .island-lead {
+  color: var(--md-text);
+  background: var(--md-soft);
+}
+.experience .md-tone-dark.md-island.island-big .island-lead { color: var(--md-mark); }
+.md-island .t-title, .md-island .t-d-s { color: var(--md-ink); }
+.md-island .t-caption, .md-island .t-label { color: var(--md-ink-2); }
+
+/* The section: Scene keys, Scene cards, the desk's frame, the footer pills. */
+.md-keys {
+  background: rgb(14 16 20 / 0.28);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow:
+    inset 0 0 0 1px rgb(251 250 247 / 0.14),
+    inset 0 1.5px 0.5px rgb(251 250 247 / 0.3),
+    inset 0 -1.5px 2px rgb(0 0 0 / 0.38),
+    0 12px 28px rgb(0 0 0 / 0.34);
+}
+.md-keys-name { color: #16181b; transition: background-color 0.3s ease; }
+.md-key { color: #f4f1ea; transition: background-color 0.2s ease; }
+.md-key:hover { background: rgb(244 241 234 / 0.08); }
+.md-key.is-on { background: rgb(244 241 234 / 0.14); }
+.md-key:focus-visible { outline: 2px solid #f4f1ea; outline-offset: 1px; }
+.md-cards li { width: 136px; }
+.md-card-img { height: 105px; box-shadow: inset 0 0 0 1px rgb(244 241 234 / 0.12); }
+.md-card-img::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(244 241 234 / 0.12);
+  pointer-events: none;
+}
+.md-card.is-on .md-card-img::after { box-shadow: inset 0 0 0 2.5px var(--card-accent); }
+.md-card-kbd {
+  left: 7px;
+  top: 7px;
+  background: #17191d;
+  box-shadow: inset 0 0 0 1px rgb(251 250 247 / 0.14), inset 0 1px 0.5px rgb(251 250 247 / 0.3), 0 10px 12px rgb(0 0 0 / 0.34);
+}
+.md-card-name { color: #f4f1ea; transition: color 0.3s ease; }
+.md-card.is-on .md-card-name { color: var(--card-accent); }
+.md-card:focus-visible { outline: none; }
+.md-card:focus-visible .md-card-img { outline: 2px solid #f4f1ea; outline-offset: 3px; }
+@media (min-width: 1024px) {
+  .md-cards li { width: auto; }
+  .md-card-img { height: auto; aspect-ratio: 169 / 105; }
+}
+.md-cards::-webkit-scrollbar { display: none; }
+.md-frame {
+  background: #1b1d21;
+  box-shadow: inset 0 0 0 1px rgb(244 241 234 / 0.12);
+}
+.md-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(244 241 234 / 0.12);
+  pointer-events: none;
+}
+.md-pill {
+  color: #f4f1ea;
+  background: rgb(14 16 20 / 0.28);
+  box-shadow: inset 0 0 0 1px rgb(251 250 247 / 0.14), inset 0 1.5px 0.5px rgb(251 250 247 / 0.3), inset 0 -1.5px 2px rgb(0 0 0 / 0.38), 0 2px 10px rgb(0 0 0 / 0.34);
+}
+.md-pill svg { color: #f4f1ea; }
+@media (prefers-reduced-motion: reduce) {
+  .md-card-img img, .md-keys-name, .md-key, .md-card-name { transition: none; }
+}
+/* Trimmed numbers and titles that truncate keep their descenders. */
+.md-glass .truncate {
+  overflow: clip;
+  overflow-clip-margin: 4px;
+}
+/* ---------- Round 14: try it, everyday, widgets teaser ----------
+   Figma 145:6265 (Try it), 124:398 (Useful every day), 124:515 (widgets teaser).
+   The kit's tones (teaser/tone.ts): .kt-dark and .kt-light set the Figma "Kaleo -
+   Tone" glass, ink and fill variables, plus the names older pieces read (--ink,
+   --ink-2, --ink-rgb, --chip). .kg is Clear/Surface: the tinted glass, its hairline
+   rim, the lit top and shaded bottom edges and the drop shadow. */
+.kt-dark {
+  --ink: #f4f1ea;
+  --ink-rgb: 244 241 234;
+  --ink-2: #e2ded6;
+  --ink-3: rgb(244 241 234 / 0.7);
+  --ink-4: rgb(244 241 234 / 0.18);
+  --chip: rgb(244 241 234 / 0.08);
+  --chip-solid: rgb(28 30 34);
+  --kt-glass: rgb(14 16 20 / 0.28);
+  --kt-rim: rgb(251 250 247 / 0.14);
+  --kt-hi: rgb(251 250 247 / 0.3);
+  --kt-shade: rgb(0 0 0 / 0.38);
+  --kt-drop: rgb(0 0 0 / 0.34);
+  --kt-well: rgb(244 241 234 / 0.08);
+  --kt-well-strong: rgb(244 241 234 / 0.14);
+  --kt-track: rgb(244 241 234 / 0.18);
+  --kt-line: rgb(244 241 234 / 0.12);
+  --kt-chip-base: rgb(14 16 20 / 0.45);
+  --kt-up: #8be8b8;
+  --kt-down: #ffad9e;
+  --kt-cell: rgb(244 241 234 / 0.1);
+  --wq-pill: rgb(14 16 20 / 0.5);
+  --wq-pill-edge: rgb(251 250 247 / 0.14);
+  color: var(--ink);
+}
+.kt-light {
+  --ink: #16181b;
+  --ink-rgb: 22 24 27;
+  --ink-2: #2a2e33;
+  --ink-3: rgb(22 24 27 / 0.72);
+  --ink-4: rgb(22 24 27 / 0.14);
+  --chip: rgb(251 250 247 / 0.42);
+  --chip-solid: rgb(250 247 240);
+  --kt-glass: rgb(251 250 247 / 0.26);
+  --kt-rim: rgb(251 250 247 / 0.55);
+  --kt-hi: rgb(251 250 247 / 0.75);
+  --kt-shade: rgb(22 24 27 / 0.1);
+  --kt-drop: rgb(22 24 27 / 0.16);
+  --kt-well: rgb(251 250 247 / 0.42);
+  --kt-well-strong: rgb(251 250 247 / 0.62);
+  --kt-track: rgb(22 24 27 / 0.12);
+  --kt-line: rgb(22 24 27 / 0.1);
+  --kt-chip-base: rgb(251 250 247 / 0.72);
+  --kt-up: #0f6340;
+  --kt-down: #9a2b18;
+  --kt-cell: rgb(22 24 27 / 0.08);
+  --wq-pill: rgb(251 250 247 / 0.78);
+  --wq-pill-edge: rgb(22 24 27 / 0.06);
+  color: var(--ink);
+}
+/* The tour's edit tray picks the glass: Frost is thicker, Solid opaque, Prism catches colour at the rim. */
+.kt-dark[data-glass="frost"] { --kt-glass: rgb(20 22 27 / 0.55); }
+.kt-light[data-glass="frost"] { --kt-glass: rgb(251 250 247 / 0.6); }
+.kt-dark[data-glass="solid"] { --kt-glass: #17191d; }
+.kt-light[data-glass="solid"] { --kt-glass: #f4f1ea; }
+.kg {
+  background-color: var(--kt-glass);
+  border: 1px solid var(--kt-rim);
+  box-shadow:
+    inset 0 1.5px 0.5px var(--kt-hi),
+    inset 0 -1.5px 2px var(--kt-shade),
+    0 12px 28px var(--kt-drop);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.5);
+  color: var(--ink);
+}
+[data-glass="frost"] .kg {
+  -webkit-backdrop-filter: blur(30px) saturate(1.3);
+  backdrop-filter: blur(30px) saturate(1.3);
+}
+[data-glass="solid"] .kg {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+[data-glass="prism"] .kg {
+  background-image: linear-gradient(125deg, rgb(255 140 190 / 0.13), rgb(120 200 255 / 0.1) 45%, rgb(255 214 120 / 0.13));
+  border-color: rgb(251 250 247 / 0.3);
+}
+.kt-dark :focus-visible,
+.kt-light :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Chips (Figma Chip 59:118): a hairline, the well over the chip base, a small drop. */
+.kchip {
+  color: var(--ink-2);
+  border: 1px solid var(--kt-line);
+  background: linear-gradient(var(--kt-well), var(--kt-well)), var(--kt-chip-base);
+  box-shadow:
+    inset 0 1.5px 0.5px var(--kt-hi),
+    inset 0 -1.5px 2px var(--kt-shade),
+    0 1px 6px var(--kt-drop);
+}
+.kchip-dot { background: currentColor; }
+.kchip.is-up { color: var(--kt-up); }
+.kchip.is-down { color: var(--kt-down); }
+.kchip.is-accent {
+  color: var(--accent-text);
+  background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--kt-chip-base);
+}
+.kround {
+  color: var(--ink);
+  background: var(--kt-glass);
+  border: 1px solid var(--kt-rim);
+  box-shadow: inset 0 1.5px 0.5px var(--kt-hi), inset 0 -1.5px 2px var(--kt-shade);
+}
+button.kround:hover { background: var(--kt-well-strong); }
+.kround.is-primary {
+  color: var(--accent-ink);
+  background: var(--accent);
+  border-color: transparent;
+}
+button.kround.is-primary:hover { filter: brightness(1.06); background: var(--accent); }
+.kkey {
+  color: var(--ink);
+  background: var(--kt-well);
+  transition: background 0.15s, transform 0.12s;
+}
+.kkey:hover { background: var(--kt-well-strong); }
+.kkey:active { transform: scale(0.95); }
+.kkey.is-op { color: var(--accent-text); }
+.kkey.is-eq { color: var(--accent-ink); background: var(--accent); }
+.ktodo {
+  margin-inline: -4px;
+  padding-inline: 4px;
+}
+.ktodo:hover { background: var(--kt-well); }
+.kt-logo-mono {
+  background-color: var(--ink);
+  -webkit-mask: var(--logo) center / contain no-repeat;
+  mask: var(--logo) center / contain no-repeat;
+}
+.kt-wave { gap: 2px; }
+.kt-wave .wave-bar {
+  width: 2.5px;
+  border-radius: 1.25px;
+}
+.knote {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  border-radius: 6px;
+}
+.knote:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--accent-soft); }
+
+/* Segmented tabs (Figma 59:103) and the Site button (121:20), on the page. */
+.kseg { background: rgb(var(--page-ink-rgb) / 0.08); }
+.kseg-btn {
+  color: var(--page-ink-2);
+  transition: background 0.15s, color 0.15s;
+}
+.kseg-btn:hover { color: var(--page-ink); }
+.kseg-btn.is-on {
+  color: var(--page-ink);
+  background: rgb(var(--page-ink-rgb) / 0.18);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+.ksite-btn {
+  color: var(--page-ink);
+  background: rgb(var(--page-ink-rgb) / 0.14);
+  border: 1px solid var(--page-line);
+  transition: background 0.15s;
+}
+.ksite-btn:hover { background: rgb(var(--page-ink-rgb) / 0.2); }
+.ksite-btn .kd-arrow { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.ksite-btn:hover .kd-arrow { transform: translateX(3px); }
+
+/* The widgets teaser's desk: one M column on phones (four widgets), two from 704px of
+   desk, three from 1064 (Figma 124:530: 344 columns, 16 gaps, 40 above and below). */
+.wteaser-desk {
+  container-type: inline-size;
+  padding: 14px 7px;
+}
+@media (min-width: 768px) {
+  .wteaser-desk { padding: 40px 24px; }
+}
+.wteaser-grid {
+  display: grid;
+  gap: 16px;
+  width: 344px;
+  grid-template-columns: 344px;
+  grid-template-areas: "claude" "streak" "clock" "crypto";
+}
+.wteaser-grid > .wt-more { display: none; }
+@container (min-width: 704px) {
+  .wteaser-grid {
+    width: 704px;
+    grid-template-columns: repeat(2, 344px);
+    grid-template-rows: repeat(6, 164px);
+    grid-template-areas: "claude crypto" "streak pc" "ci dev" "ci clock" "calc net" "music todo";
+  }
+  .wteaser-grid > .wt-more { display: flex; }
+}
+@container (min-width: 1064px) {
+  .wteaser-grid {
+    width: 1064px;
+    grid-template-columns: repeat(3, 344px);
+    grid-template-rows: repeat(4, 164px);
+    grid-template-areas: "claude ci crypto" "streak ci pc" "dev clock net" "calc music todo";
+  }
+}
+.wteaser-item { transition: opacity 0.3s ease, filter 0.3s ease; }
+.wteaser-item[data-dim] {
+  opacity: 0.28;
+  filter: saturate(0.5);
+}
+
+/* Useful every day: the raised cards (Figma page/raised, a page/line hairline, radius 28). */
+@media (min-width: 768px) {
+  .every-card {
+    padding: 28px;
+    border-radius: 28px;
+    background: var(--kd-page-raised);
+    border: 1px solid var(--kd-page-line);
+  }
+}
+
+/* Try it: the chapter tabs and the play button wear the desk's accent mark (--tt-mark). */
+.tt-tabs { background: rgb(244 241 234 / 0.08); scrollbar-width: none; }
+.tt-tabs::-webkit-scrollbar { display: none; }
+.tt-tab {
+  color: #f4f1ea;
+  transition: color 0.2s, background 0.15s;
+}
+.tt-tab:not(.is-on):hover { background: rgb(244 241 234 / 0.08); }
+.tt-tab.is-on { color: #16181b; }
+.tt-tab-pill { background: var(--tt-mark); }
+.tt-play {
+  color: #16181b;
+  background: var(--tt-mark);
+  transition: filter 0.15s;
+}
+.tt-play:hover { filter: brightness(1.06); }
+.tt-app { transition: background 0.15s; }
+.tt-app:hover { background: var(--kt-well); }
+.tt-app img, .tt-app > span { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.tt-app:hover img, .tt-app:hover > span { transform: translateY(-2px) scale(1.06); }
+.tt-status { transition: background 0.15s; }
+.tt-status:hover,
+.tt-status[data-open] { background: var(--kt-well); }
+.tt-edit {
+  color: var(--ink);
+  background: var(--kt-well);
+  transition: background 0.15s, color 0.15s;
+}
+.tt-edit:hover { background: var(--kt-well-strong); }
+.tt-edit.is-on { color: var(--accent-ink); background: var(--accent); }
+button.tt-chip:hover { --kt-glass: var(--kt-well-strong); }
+.tt-key { color: var(--ink); transition: background 0.15s, color 0.15s; }
+.tt-key:not(.is-on):hover { background: var(--kt-well); }
+.tt-key.is-cur { background: var(--kt-well-strong); }
+.tt-key.is-on { color: var(--accent-ink); }
+.tt-key-pill { color: var(--accent-ink); background: var(--accent); }
+.tt-thumb { box-shadow: 0 0 0 1px var(--kt-rim); }
+.tt-tile {
+  background: var(--kt-well);
+  transition: background 0.15s, box-shadow 0.15s;
+}
+.tt-tile:hover { background: var(--kt-well-strong); }
+.tt-tile.is-on {
+  background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--kt-well);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.tt-seg { color: var(--ink); transition: background 0.15s, color 0.15s; }
+.tt-seg:not(.is-on):not(:disabled):hover { background: var(--kt-well); }
+.tt-seg.is-on { color: var(--accent-ink); background: var(--accent); }
+.tt-seg:disabled { opacity: 0.45; cursor: not-allowed; }
+.tt-reset { color: var(--ink); background: var(--kt-well); transition: background 0.15s; }
+.tt-reset:hover { background: var(--kt-well-strong); }
+.tt-done { color: var(--accent-ink); background: var(--accent); transition: filter 0.15s; }
+.tt-done:hover { filter: brightness(1.06); }
+.tt-scene { box-shadow: 0 0 0 1px var(--kt-rim); }
+.tt-scene.is-on { box-shadow: 0 0 0 2px var(--accent); }
+.kt-btn { color: var(--ink); background: var(--kt-well-strong); }
+.kt-btn:hover { background: rgb(var(--ink-rgb) / 0.22); }
+@media (prefers-reduced-motion: reduce) {
+  .wteaser-item, .kkey, .tt-app img, .tt-app > span, .ksite-btn .kd-arrow { transition: none; }
+  .tt-app:hover img, .tt-app:hover > span, .ksite-btn:hover .kd-arrow { transform: none; }
+}
+/* Figma header widths for these three: the Lead runs 600 wide on Try it and Useful every day, and
+ the widgets headline breaks after "launch," on two lines (640 wide). */
+@media (min-width: 768px) {
+  .r14-head > div > p { max-width: 600px; }
+  .wteaser-head h2 { max-width: 640px; }
 }

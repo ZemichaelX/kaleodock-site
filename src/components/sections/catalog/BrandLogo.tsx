@@ -6,11 +6,24 @@ import type { Brand } from "@/lib/widgetCatalog";
  * MIT). One-colour marks are drawn as a mask in the page's ink, so they hold
  * on light and dark Scenes; coloured marks are shown as they are. TikTok's
  * mark is black and white with a colour offset, so it is drawn as a mask too.
- * Jira and MetaTrader 5 have no logo in svgl, so they fall back to a Fluent
- * icon and their name in text.
+ * MetaTrader 5 has no logo, so it falls back to a Fluent icon and its name in
+ * text. The marks added on 7 Dec 2026 (Jira, Twitch and the new Builders
+ * services) are exported from the Figma file's Foundations logos.
  */
 const LOGOS: Partial<Record<Brand, { src: string; mono?: boolean }>> = {
   "Claude Code": { src: "/logos/claude-code.svg" },
+  DeepSeek: { src: "/logos/deepseek.svg" },
+  Gemini: { src: "/logos/gemini.svg" },
+  "GitHub Copilot": { src: "/logos/github-copilot.svg", mono: true },
+  Antigravity: { src: "/logos/antigravity.svg", mono: true },
+  Devin: { src: "/logos/devin.svg" },
+  Mistral: { src: "/logos/mistral.svg" },
+  Supabase: { src: "/logos/supabase.svg" },
+  Shopify: { src: "/logos/shopify.svg" },
+  "Search Console": { src: "/logos/search-console.svg" },
+  LeetCode: { src: "/logos/leetcode.svg" },
+  Jira: { src: "/logos/jira.svg" },
+  Twitch: { src: "/logos/twitch.svg" },
   Codex: { src: "/logos/codex.svg", mono: true },
   Cursor: { src: "/logos/cursor.svg", mono: true },
   Grok: { src: "/logos/grok.svg", mono: true },

@@ -248,19 +248,33 @@ export function FanLockup({
   tone = "light",
   intro = false,
   className = "",
+  markSize,
+  gap,
+  plain = false,
 }: {
   fontSize?: number;
   tone?: FanTone;
   intro?: boolean;
   className?: string;
+  /** Round 14 (Figma site nav): a 24px colour mark beside Display S text. */
+  markSize?: number;
+  gap?: number;
+  /** Both words in one weight and colour (Figma "Logo/Kaleo Dock"). */
+  plain?: boolean;
 }) {
-  const mark = Math.round(fontSize * 0.7 * 1.5);
+  const mark = markSize ?? Math.round(fontSize * 0.7 * 1.5);
   return (
-    <span className={`inline-flex items-center whitespace-nowrap font-display leading-none ${className}`} style={{ fontSize, gap: Math.round(mark * 0.3) }}>
+    <span className={`inline-flex items-center whitespace-nowrap font-display leading-none ${className}`} style={{ fontSize, gap: gap ?? Math.round(mark * 0.3) }}>
       <FanMark size={mark} tone={tone} intro={intro} />
-      <span className="tracking-[-0.03em]" style={{ color: tone === "light" ? INK : PAPER }}>
-        <span className="font-semibold">Kaleo</span> <span className="font-normal opacity-[0.62]">Dock</span>
-      </span>
+      {plain ? (
+        <span className="font-semibold tracking-[-0.01em]" style={{ color: tone === "light" ? INK : PAPER }}>
+          Kaleo Dock
+        </span>
+      ) : (
+        <span className="tracking-[-0.03em]" style={{ color: tone === "light" ? INK : PAPER }}>
+          <span className="font-semibold">Kaleo</span> <span className="font-normal opacity-[0.62]">Dock</span>
+        </span>
+      )}
     </span>
   );
 }

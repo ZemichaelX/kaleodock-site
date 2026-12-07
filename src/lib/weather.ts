@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 
 /**
- * Live weather for one default city from Open-Meteo (free, no key, CORS
- * enabled). The visitor's location is never requested: the browser simply
- * asks for New York. Data by Open-Meteo.com, CC BY 4.0.
+ * The weather every widget, dock and Island shows: one fixed New York reading
+ * at the site's sample moment (Sat 5 Dec 2026, 21:27, see SAMPLE_START in
+ * state.tsx), as the Figma file shows it. Nothing is fetched, so it always
+ * agrees with the clocks and costs no request.
  *
- * Temperatures arrive in °C and are shown in °F by default; the visitor can
+ * Temperatures are stored in °C and shown in °F by default; the visitor can
  * switch to °C (remembered in localStorage).
  */
 
@@ -76,142 +77,47 @@ export type Weather = {
   sunset: string;
 };
 
-/**
- * "ready" is live data. "sample" means the request failed (offline, blocked):
- * every display then shows the same New York sample below, never a per-Scene
- * number, and the page tries again when the connection or the tab comes back.
- */
-type State = { status: "idle" | "loading" | "ready" | "sample"; data: Weather | null };
+/** Always "sample": the fixed New York reading below. */
+type State = { status: "sample"; data: Weather };
 
-let state: State = { status: "idle", data: null };
-const listeners = new Set<() => void>();
-function set(next: State) {
-  state = next;
-  listeners.forEach((fn) => fn());
-}
+const f = (deg: number) => ((deg - 32) * 5) / 9;
+const DAY = "2026-12-05";
+const NEXT = "2026-12-06";
 
-const URL_ =
-  `https://api.open-meteo.com/v1/forecast?latitude=${CITY.lat}&longitude=${CITY.lon}` +
-  "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,is_day,wind_speed_10m" +
-  "&hourly=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset" +
-  `&forecast_days=6&timezone=${encodeURIComponent(CITY.tz)}`;
-
-type Raw = {
-  current: { temperature_2m: number; apparent_temperature: number; relative_humidity_2m: number; weather_code: number; is_day: number; wind_speed_10m: number; time: string };
-  hourly: { time: string[]; temperature_2m: number[]; weather_code: number[]; is_day: number[] };
-  daily: { time: string[]; weather_code: number[]; temperature_2m_max: number[]; temperature_2m_min: number[]; sunrise: string[]; sunset: string[] };
+/** New York at 21:27 on Sat 5 Dec: 64°F and partly cloudy, H 68 L 55, drizzle after 2 am. */
+const SAMPLE_WEATHER: Weather = {
+  temp: f(64),
+  feels: f(63),
+  humidity: 72,
+  wind: 9,
+  code: 2,
+  isDay: false,
+  high: f(68),
+  low: f(55),
+  hours: [
+    { time: `${DAY}T22:00`, temp: f(62), code: 2, isDay: false },
+    { time: `${DAY}T23:00`, temp: f(60), code: 3, isDay: false },
+    { time: `${NEXT}T00:00`, temp: f(59), code: 3, isDay: false },
+    { time: `${NEXT}T01:00`, temp: f(57), code: 3, isDay: false },
+    { time: `${NEXT}T02:00`, temp: f(56), code: 51, isDay: false },
+    { time: `${NEXT}T03:00`, temp: f(55), code: 51, isDay: false },
+  ],
+  days: [
+    { date: DAY, code: 2, high: f(68), low: f(55) },
+    { date: NEXT, code: 51, high: f(61), low: f(50) },
+    { date: "2026-12-07", code: 3, high: f(57), low: f(46) },
+    { date: "2026-12-08", code: 1, high: f(54), low: f(43) },
+    { date: "2026-12-09", code: 0, high: f(52), low: f(41) },
+  ],
+  sunrise: `${DAY}T07:05`,
+  sunset: `${DAY}T16:29`,
 };
 
-export function parseWeather(raw: Raw): Weather {
-  const c = raw.current;
-  const start = Math.max(0, raw.hourly.time.findIndex((t) => t >= c.time.slice(0, 13)));
-  const hours = raw.hourly.time.slice(start + 1, start + 7).map((time, i) => ({
-    time,
-    temp: raw.hourly.temperature_2m[start + 1 + i],
-    code: raw.hourly.weather_code[start + 1 + i],
-    isDay: raw.hourly.is_day[start + 1 + i] === 1,
-  }));
-  // A short or partial reply falls back to the offline sample (the caller catches this).
-  if (hours.length < 6 || raw.daily.time.length < 5 || hours.some((h) => typeof h.temp !== "number")) throw new Error("partial weather");
-  return {
-    temp: c.temperature_2m,
-    feels: c.apparent_temperature,
-    humidity: c.relative_humidity_2m,
-    wind: c.wind_speed_10m,
-    code: c.weather_code,
-    isDay: c.is_day === 1,
-    high: raw.daily.temperature_2m_max[0],
-    low: raw.daily.temperature_2m_min[0],
-    hours,
-    days: raw.daily.time.slice(0, 5).map((date, i) => ({
-      date,
-      code: raw.daily.weather_code[i],
-      high: raw.daily.temperature_2m_max[i],
-      low: raw.daily.temperature_2m_min[i],
-    })),
-    sunrise: raw.daily.sunrise[0],
-    sunset: raw.daily.sunset[0],
-  };
-}
+const STATE: State = { status: "sample", data: SAMPLE_WEATHER };
 
-/** A plausible early-winter New York reading, used everywhere when offline. */
-function sample(): Weather {
-  const now = new Date();
-  const ymd = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: CITY.tz });
-  const today = ymd(now);
-  const hour = Number(now.toLocaleTimeString("en-GB", { timeZone: CITY.tz, hour: "2-digit", hour12: false }));
-  const temps = [3, 4, 5, 5, 4, 3];
-  const hours = temps.map((t, i) => {
-    const h = (hour + 1 + i) % 24;
-    return { time: `${today}T${String(h).padStart(2, "0")}:00`, temp: t, code: i < 3 ? 2 : 3, isDay: h >= 7 && h < 17 };
-  });
-  const days = [
-    [2, 6, -1],
-    [3, 5, 0],
-    [61, 7, 2],
-    [2, 4, -2],
-    [0, 3, -3],
-  ].map(([code, high, low], i) => ({ date: ymd(new Date(now.getTime() + i * 86_400_000)), code, high, low }));
-  return {
-    temp: 3,
-    feels: 0,
-    humidity: 62,
-    wind: 14,
-    code: 2,
-    isDay: hour >= 7 && hour < 17,
-    high: 6,
-    low: -1,
-    hours,
-    days,
-    sunrise: `${today}T07:06`,
-    sunset: `${today}T16:29`,
-  };
-}
-
-async function load() {
-  if (state.status === "loading" || state.status === "ready") return;
-  const prev = state;
-  set({ status: "loading", data: prev.data });
-  try {
-    const ctrl = new AbortController();
-    const timer = window.setTimeout(() => ctrl.abort(), 8000);
-    const res = await fetch(URL_, { cache: "no-store", signal: ctrl.signal });
-    window.clearTimeout(timer);
-    if (!res.ok) throw new Error(String(res.status));
-    set({ status: "ready", data: parseWeather((await res.json()) as Raw) });
-  } catch {
-    set({ status: "sample", data: prev.data ?? sample() });
-  }
-}
-
-/** Try again after a failed request (also runs when the connection or the tab comes back). */
-export function retryWeather() {
-  if (state.status === "sample") load();
-}
-
-let retryHooked = false;
-function hookRetry() {
-  if (retryHooked || typeof window === "undefined") return;
-  retryHooked = true;
-  window.addEventListener("online", retryWeather);
-  document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && retryWeather());
-}
-
-/** Weather for the default city. Fetches once per page view, on first use. */
+/** Weather for the default city: the fixed sample reading, the same on the server and in the browser. */
 export function useWeather(): State {
-  const s = useSyncExternalStore(
-    (cb) => {
-      listeners.add(cb);
-      return () => listeners.delete(cb);
-    },
-    () => state,
-    () => state,
-  );
-  useEffect(() => {
-    hookRetry();
-    load();
-  }, []);
-  return s;
+  return STATE;
 }
 
 /** WMO weather code to a sky type and a plain label. */

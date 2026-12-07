@@ -10,6 +10,19 @@
 import {
   type FluentIcon,
   Airplane16Regular,
+  Board16Regular,
+  Camera16Regular,
+  DataBarVertical16Regular,
+  Emoji16Regular,
+  Flash16Regular,
+  HardDrive20Regular,
+  ImageMultiple16Regular,
+  LocalLanguage16Regular,
+  Mail16Regular,
+  PhoneLaptop20Regular,
+  QrCode20Regular,
+  Sparkle16Regular,
+  Water16Regular,
   AirplaneTakeOff16Regular,
   AlertBadge16Regular,
   AlertOff16Regular,
@@ -46,7 +59,6 @@ import {
   CalendarToday16Regular,
   CalendarWeekNumbers20Regular,
   ChartMultiple16Regular,
-  Chat16Regular,
   CheckmarkCircle16Regular,
   Circle16Regular,
   ClipboardClock20Regular,
@@ -95,7 +107,6 @@ import {
   Library16Regular,
   Lightbulb16Regular,
   LightbulbFilament16Regular,
-  Live16Regular,
   Luggage16Regular,
   Mic16Regular,
   Money16Regular,
@@ -170,7 +181,7 @@ import type { ReactNode } from "react";
 import { BrandLogo } from "@/components/sections/catalog/BrandLogo";
 import { useAAAccent } from "@/components/widgets/ui";
 import type { Brand } from "@/lib/widgetCatalog";
-import { Build, type BuildId } from "./build";
+import { FIG } from "./fig";
 import {
   BatteryKind,
   ButtonKind,
@@ -251,8 +262,9 @@ type Mini =
   | { k: "cups"; p: number }
   | { k: "dial"; v: string }
   | { k: "lines"; items: Story[] }
-  | { k: "build"; id: BuildId }
-  | { k: "tool"; id: ToolId };
+  | { k: "tool"; id: ToolId }
+  /** Drawn from the Figma Widgets page in ./fig.tsx. */
+  | { k: "fig" };
 
 /** The title-row icon: a Fluent glyph, or a service's logo where the widget names one. */
 type TitleIcon = FluentIcon | ((p: { className?: string; "aria-hidden"?: boolean }) => ReactNode);
@@ -278,28 +290,60 @@ const FEED: Story[] = [
 
 export const SPEC: Record<string, [TitleIcon, Mini]> = {
   // Builders: sample numbers, real service logos.
-  "Claude Code usage": [logo("Claude Code"), { k: "build", id: "claude" }],
-  "GitHub streak": [logo("GitHub"), { k: "build", id: "streak" }],
-  "Dev servers": [WindowDevTools16Regular, { k: "build", id: "devservers" }],
-  "Vercel deploys": [logo("Vercel"), { k: "build", id: "vercel" }],
-  "Docker containers": [logo("Docker"), { k: "build", id: "docker" }],
-  "GitHub PRs": [logo("GitHub"), { k: "build", id: "prs" }],
-  "GitHub CI": [logo("GitHub"), { k: "build", id: "ci" }],
-  "GitHub stars": [logo("GitHub"), { k: "build", id: "stars" }],
-  "Netlify deploys": [logo("Netlify"), { k: "build", id: "netlify" }],
-  "Codex usage": [logo("Codex"), { k: "build", id: "codex" }],
-  "Cursor requests": [logo("Cursor"), { k: "build", id: "cursor" }],
-  "Grok Build": [logo("Grok"), { k: "build", id: "grok" }],
-  "API spend": [logo("Anthropic"), { k: "build", id: "spend" }],
-  "Jira tickets": [TicketDiagonal16Regular, { k: "build", id: "jira" }],
-  "Linear issues": [logo("Linear"), { k: "build", id: "linear" }],
-  "Slack unread": [logo("Slack"), { k: "build", id: "slack" }],
-  "Next meeting": [logo("Google Meet"), { k: "build", id: "meeting" }],
-  "Stripe revenue": [logo("Stripe"), { k: "build", id: "stripe" }],
-  "Live users": [logo("PostHog"), { k: "build", id: "live" }],
-  "Product Hunt rank": [logo("Product Hunt"), { k: "build", id: "ph" }],
-  "Sentry errors": [logo("Sentry"), { k: "build", id: "sentry" }],
-  "Uptime status": [HeartPulse20Regular, { k: "build", id: "uptime" }],
+  "Claude Code usage": [logo("Claude Code"), { k: "fig" }],
+  "GitHub streak": [logo("GitHub"), { k: "fig" }],
+  "Dev servers": [WindowDevTools16Regular, { k: "fig" }],
+  "Vercel deploys": [logo("Vercel"), { k: "fig" }],
+  "Docker containers": [logo("Docker"), { k: "fig" }],
+  "GitHub PRs": [logo("GitHub"), { k: "fig" }],
+  "GitHub CI": [logo("GitHub"), { k: "fig" }],
+  "GitHub stars": [logo("GitHub"), { k: "fig" }],
+  "Netlify deploys": [logo("Netlify"), { k: "fig" }],
+  "Codex usage": [logo("Codex"), { k: "fig" }],
+  Grok: [logo("Grok"), { k: "fig" }],
+  // Grok Build was Cursor (renamed 30 Nov 2026) and keeps the Cursor logo.
+  "Grok Build": [logo("Cursor"), { k: "fig" }],
+  "API spend": [logo("Anthropic"), { k: "fig" }],
+  "Jira tickets": [TicketDiagonal16Regular, { k: "fig" }],
+  "Linear issues": [logo("Linear"), { k: "fig" }],
+  "Slack unread": [logo("Slack"), { k: "fig" }],
+  "Next meeting": [logo("Google Meet"), { k: "fig" }],
+  "Stripe revenue": [logo("Stripe"), { k: "fig" }],
+  "Live users": [logo("PostHog"), { k: "fig" }],
+  "Product Hunt rank": [logo("Product Hunt"), { k: "fig" }],
+  "Sentry errors": [logo("Sentry"), { k: "fig" }],
+  "Uptime status": [HeartPulse20Regular, { k: "fig" }],
+  "Shopify orders": [logo("Shopify"), { k: "fig" }],
+  "Site visitors": [logo("Plausible"), { k: "fig" }],
+  "AI limits": [Sparkle16Regular, { k: "fig" }],
+  "Total revenue": [Money16Regular, { k: "fig" }],
+  "Search Console": [logo("Search Console"), { k: "fig" }],
+  "Supabase usage": [logo("Supabase"), { k: "fig" }],
+  "LeetCode streak": [logo("LeetCode"), { k: "fig" }],
+  DeepSeek: [logo("DeepSeek"), { k: "fig" }],
+  ChatGPT: [logo("OpenAI"), { k: "fig" }],
+  Gemini: [logo("Gemini"), { k: "fig" }],
+  "GitHub Copilot": [logo("GitHub Copilot"), { k: "fig" }],
+  Antigravity: [logo("Antigravity"), { k: "fig" }],
+  "Devin Desktop": [logo("Devin"), { k: "fig" }],
+  "Mistral Vibe": [logo("Mistral"), { k: "fig" }],
+  // Added 7 Dec outside Builders, all coming soon.
+  "Photo frame": [ImageMultiple16Regular, { k: "fig" }],
+  Downloads: [ArrowDownload16Regular, { k: "fig" }],
+  Emoji: [Emoji16Regular, { k: "fig" }],
+  "QR code": [QrCode20Regular, { k: "fig" }],
+  "Day progress": [Hourglass16Regular, { k: "fig" }],
+  Tides: [Water16Regular, { k: "fig" }],
+  "Top apps": [DataBarVertical16Regular, { k: "fig" }],
+  "Quick settings": [Wifi120Regular, { k: "fig" }],
+  Microphone: [Mic16Regular, { k: "fig" }],
+  "Device batteries": [PhoneLaptop20Regular, { k: "fig" }],
+  "Disk activity": [HardDrive20Regular, { k: "fig" }],
+  "Power mode": [Flash16Regular, { k: "fig" }],
+  "Keyboard layout": [LocalLanguage16Regular, { k: "fig" }],
+  "Camera and mic": [Camera16Regular, { k: "fig" }],
+  "Unread mail": [Mail16Regular, { k: "fig" }],
+  "Window layouts": [Board16Regular, { k: "fig" }],
   // Utilities: everyday tools.
   "Clipboard history": [ClipboardClock20Regular, { k: "tool", id: "clip" }],
   "Screen time": [ShiftsActivity16Regular, { k: "tool", id: "screen" }],
@@ -355,7 +399,7 @@ export const SPEC: Record<string, [TitleIcon, Mini]> = {
   "Waveform": [Pulse20Regular, { k: "bars", seed: 2, v: "Overpass", s: "Night Bus Club", d: [["Peak", "−3 dB"], ["Loudness", "−14 LUFS"], ["Length", "3:41"]] }],
   "Sleep timer": [Sleep20Regular, { k: "ring", p: 0.4, v: "20m", s: "then pause", d: [["Set", "30 min"], ["Ends", "23:40"], ["Fade", "On"]] }],
   "Mini player": [Play16Regular, { k: "player" }],
-  "Today": [CalendarToday16Regular, { k: "today" }],
+  "Calendar - Today": [CalendarToday16Regular, { k: "today" }],
   "Next event": [CalendarArrowRight16Regular, { k: "event", v: "Standup", s: "Video call", when: "09:30, in 20 min", d: [["Design review", "11:00"], ["Lunch with Sami", "13:00"], ["Seminar", "15:00"]] }],
   "Month": [CalendarMonth16Regular, { k: "month" }],
   "Week agenda": [CalendarAgenda16Regular, { k: "agenda" }],
@@ -388,7 +432,7 @@ export const SPEC: Record<string, [TitleIcon, Mini]> = {
   "Quick launcher": [Rocket16Regular, { k: "apps" }],
   "Currency converter": [CurrencyDollarEuro16Regular, { k: "conv", v: "$100", s: "€94", a: "US dollar", b: "Euro", d: [["£100", "$127"], ["¥10,000", "$66"], ["€50", "£42"]] }],
   "Search": [Search16Regular, { k: "search" }],
-  "Snippets": [DocumentText16Regular, { k: "list", items: ["Best, Kaleo", "Thanks, talk soon", "Call me after 3", "My address", "Invoice note"], r: [";sig", ";ty", ";call", ";addr", ";inv"], v: "5", s: "snippets" }],
+  "Snippets": [DocumentText16Regular, { k: "list", items: ["Best, Mara", "Thanks, talk soon", "Call me after 3", "My address", "Invoice note"], r: [";sig", ";ty", ";call", ";addr", ";inv"], v: "5", s: "snippets" }],
   "FPS counter": [Fps12020Regular, { k: "t", v: "146", s: "FPS", mono: true, d: [["Average", "139"], ["1% low", "117"], ["GPU", "88%"]] }],
   "1% lows": [Fps3016Regular, { k: "t", v: "117", s: "1% low FPS", mono: true, d: [["Average", "139"], ["0.1% low", "96"], ["Frame time", "7.2 ms"]] }],
   "GPU temperature": [TemperatureDegreeCelsius16Regular, { k: "t", v: "64°C", s: "GPU, under load", d: [["Hot spot", "76°C"], ["Fan", "1,620 rpm"], ["Power", "182 W"]] }],
@@ -401,9 +445,9 @@ export const SPEC: Record<string, [TitleIcon, Mini]> = {
   "Download queue": [ArrowDownload16Regular, { k: "meter", p: 0.45, v: "2 of 3", s: "4.1 GB left, about 6 min", d: [["Speed", "92 Mb/s"], ["Next", "Tidewalk"], ["Done", "1"]] }],
   "Screenshot": [Screenshot16Regular, { k: "shot" }],
   "Clip recorder": [Record16Regular, { k: "rec", v: "Last 30s", s: "Saved on Alt F10" }],
-  "Live timer": [Live16Regular, { k: "live" }],
+  "Live timer": [logo("Twitch"), { k: "live" }],
   "Viewer count": [Eye16Regular, { k: "t", v: "1,295", s: "watching", d: [["Peak", "1,410"], ["Followers today", "+38"], ["Chatters", "212"]] }],
-  "Chat": [Chat16Regular, { k: "chat" }],
+  "Chat": [logo("Twitch"), { k: "chat" }],
   "Bitrate": [DataArea20Regular, { k: "spark", v: "6,000", seed: 5, s: "kb/s, upload", d: [["Target", "6,000"], ["Dropped", "0.1%"], ["Encoder", "Hardware"]] }],
   "Dropped frames": [ErrorCircle16Regular, { k: "t", v: "0.1%", s: "12 of 9,840", d: [["Encoder", "Hardware"], ["Bitrate", "6,000 kb/s"], ["Network", "Stable"]] }],
   "Scene switcher": [SlideMultiple16Regular, { k: "scenes" }],
@@ -427,7 +471,7 @@ export const SPEC: Record<string, [TitleIcon, Mini]> = {
   "Port monitor": [PlugConnected16Regular, { k: "code", v: ":3000  open", s: "next dev", more: [":3000  next dev    open", ":5173  vite        open", ":5432  postgres    tcp", ":8080  api         closed"] }],
   "JSON formatter": [Braces16Regular, { k: "code", v: "{\"ok\":true}", s: "Valid, 3 keys", more: ["{", "  \"edge\": \"bottom\",", "  \"scene\": \"focus\",", "  \"widgets\": 4", "}"] }],
   "Colour codes": [NumberSymbol16Regular, { k: "code", v: "#8B7CF6", dot: "#8B7CF6", s: "rgb 139 124 246", hist: [["#1F7A6B", "Pine"], ["#F2B45A", "Amber"], ["#D8452F", "Brick"]] }],
-  "Base64": [BracesVariable20Regular, { k: "code", v: "S2FsZW8=", s: "Kaleo", hist: [["RG9jaw==", "Dock"], ["SXNsYW5k", "Island"], ["U2NlbmU=", "Scene"]] }],
+  "Base64": [BracesVariable20Regular, { k: "code", v: "RmllbGQ=", s: "Field", hist: [["Tm90ZXM=", "Notes"], ["VGFncw==", "Tags"], ["U2VhcmNo", "Search"]] }],
   "UUID": [Fingerprint16Regular, { k: "code", v: "4f9a-1c2e", s: "Click to copy", hist: [["b27e-90d4", "2 min ago"], ["0c3f-5a1b", "10 min ago"], ["e81d-7f62", "1 h ago"]] }],
   "Regex tester": [Code16Regular, { k: "code", v: "/^\\d+$/", s: "3 of 5 lines match", hist: [["2026", "Match"], ["14b", "No match"], ["42", "Match"]] }],
   "Break reminder": [DrinkCoffee16Regular, { k: "ring", p: 0.3, v: "12m", s: "until a break", d: [["Every", "50 min"], ["Length", "5 min"], ["Today", "3 taken"]] }],
@@ -452,7 +496,7 @@ export const SPEC: Record<string, [TitleIcon, Mini]> = {
   "Commute": [VehicleSubway16Regular, { k: "t", v: "24 min", s: "to work, on time", d: [["Leave by", "08:36"], ["Arrive", "09:00"], ["Route", "Line 6"]] }],
   "Time zones": [Globe16Regular, { k: "zones", rows: [["Paris", "Europe/Paris"], ["Dubai", "Asia/Dubai"], ["Sydney", "Australia/Sydney"], ["Mexico City", "America/Mexico_City"]] }],
   "Packing list": [Luggage16Regular, { k: "list", items: ["Charger", "Passport", "Socks", "Adapter", "Headphones"], check: true, v: "4 to pack", s: "for Lisbon, Friday" }],
-  "Trip countdown": [AirplaneTakeOff16Regular, { k: "t", v: "12", s: "days to Lisbon", d: [["Flight", "Fri 19:40"], ["Hotel", "Booked"], ["Packing", "1 of 5"]] }],
+  "Trip countdown": [AirplaneTakeOff16Regular, { k: "t", v: "13", s: "days to Lisbon", d: [["Flight", "Fri 19:40"], ["Hotel", "Booked"], ["Packing", "1 of 5"]] }],
   "Transit": [VehicleBus16Regular, { k: "t", v: "4 min", s: "M15 to South Ferry", d: [["Next", "16 min"], ["Then", "28 min"], ["Stop", "1 Av and E 14 St"]] }],
   "Headlines": [News16Regular, { k: "lines", items: HEADLINES }],
   "RSS feed": [Rss16Regular, { k: "lines", items: FEED }],
@@ -586,16 +630,18 @@ function Body({ m, z }: { m: Mini; z: Z }): ReactNode {
       return <Breathing z={z} />;
     case "flight":
       return <Flight z={z} />;
-    case "build":
-      return <Build id={m.id} z={z} />;
     case "tool":
       return <Tool id={m.id} z={z} />;
+    case "fig":
+      return null;
   }
 }
 
-/** The widget's own icon, for the preview's title row. */
+/** The widget's own icon, for the preview's title row (the Figma face's icon where it sets one). */
 export function MiniIcon({ name, className }: { name: string; className?: string }) {
-  const Icon = SPEC[name]?.[0];
+  const own = FIG[name]?.icon;
+  if (typeof own === "string") return <BrandLogo brand={own} className={className} />;
+  const Icon = own ?? SPEC[name]?.[0];
   return Icon ? <Icon className={className} aria-hidden /> : null;
 }
 
@@ -609,6 +655,13 @@ export function MiniBody({ name, z }: { name: string; z: MiniSize }) {
   const spec = SPEC[name];
   if (!spec) return null;
   const size = zOf(z);
+  const fig = FIG[name];
+  if (fig)
+    return (
+      <div className="wq-mini fg-body flex h-full w-full min-w-0 flex-col" data-z={size} style={accent}>
+        {fig.body(size)}
+      </div>
+    );
   return (
     <div className={`wq-mini flex w-full min-w-0 flex-col ${size === "l" ? "h-full" : "justify-center"}`} data-z={size} style={accent}>
       <Body m={spec[1]} z={size} />

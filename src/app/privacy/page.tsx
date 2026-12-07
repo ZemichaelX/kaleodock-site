@@ -14,8 +14,9 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <LegalPage
+      page="privacy"
       title="Privacy"
-      updated="30 November 2026"
+      updated="7 December 2026"
       intro={
         <>
           <p>The short version:</p>
@@ -39,7 +40,7 @@ export default function PrivacyPage() {
         handled inside the app and doesn&rsquo;t need an account either.
       </p>
       <p>The app connects to the internet in two cases only:</p>
-      <ul>
+      <ul className="is-compact">
         <li>
           <strong>License check.</strong> Kaleo Dock checks your license key with our license server. That request sends only your license key and an anonymous device
           ID, which lets one license work on up to 3 PCs. We use it only to confirm your license is valid.
@@ -73,8 +74,8 @@ export default function PrivacyPage() {
         <li>The site has no analytics, no ad trackers and no tracking cookies.</li>
         <li>The fonts are served from this site, not from a third party.</li>
         <li>
-          The weather widgets on this site show the weather for one fixed city, from Open-Meteo. Your browser asks Open-Meteo for it directly, so Open-Meteo sees your IP address. The
-          site never asks for your location.
+          The clocks and weather widgets on this site show a fixed sample: New York on a Saturday evening. Nothing is fetched for them, and the site never asks for your
+          location.
         </li>
         <li>
           The site is hosted by Vercel. Like most hosts, Vercel processes technical request data, such as your IP address and browser, to deliver pages and keep the site secure.

@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useMemo } from "react";
+import { memo, useEffect, useState } from "react";
 import { asStyle, sceneVars } from "@/lib/sceneVars";
 import { setScrolled } from "@/lib/scrolled";
 import { TopNav } from "@/components/TopNav";
@@ -17,6 +17,7 @@ import { DemoVideoContext } from "@/components/sections/DemoVideo";
 import { deferred, useDeferredSections } from "@/components/DeferredSection";
 import { scrollToSettled } from "@/lib/smoothScroll";
 import { SiteFooter } from "@/components/SiteFooter";
+import { ClosingBand } from "@/components/ClosingBand";
 import { ArtContext, type ArtName } from "@/components/hero/art";
 import type { SceneId } from "@/lib/scenes";
 import { SceneProvider, useMedia, useScene } from "@/lib/state";
@@ -24,13 +25,13 @@ import { SceneProvider, useMedia, useScene } from "@/lib/state";
 // Below the fold: each heavy section is its own chunk, loaded on the first input and
 // mounted as it comes near (DeferredSection.tsx). Heights: phones, then md up.
 const BeforeAfter = deferred("compare", () => import("@/components/sections/BeforeAfter").then((m) => m.BeforeAfter), { id: "compare", height: [600, 1050] });
-const TourSection = deferred<{ wallpapers: Partial<Record<SceneId, string>>; gallery: Gallery }>("try", () => import("@/components/sections/Tour").then((m) => m.TourSection), { id: "try", height: [850, 1150] });
-const EverydaySection = deferred("everyday", () => import("@/components/sections/Everyday").then((m) => m.EverydaySection), { id: "everyday", height: [1660, 1050] });
-const WidgetsSection = deferred("widgets", () => import("@/components/sections/WidgetsSection").then((m) => m.WidgetsSection), { id: "widgets", height: [1440, 1485] });
-const WallpapersSection = deferred("wallpapers", () => import("@/components/sections/Wallpapers").then((m) => m.WallpapersSection), { id: "wallpapers", height: [550, 550] });
-const StylesSection = deferred("styles", () => import("@/components/sections/MoreSections").then((m) => m.StylesSection), { id: "styles", height: [1530, 612] });
-const LightSection = deferred("light", () => import("@/components/sections/MoreSections").then((m) => m.LightSection), { id: "light", height: [1310, 657] });
-const SetupSection = deferred("setup", () => import("@/components/sections/MoreSections").then((m) => m.SetupSection), { id: "setup", height: [1085, 637] });
+const TourSection = deferred<{ wallpapers: Partial<Record<SceneId, string>>; gallery: Gallery }>("try", () => import("@/components/sections/Tour").then((m) => m.TourSection), { id: "try", height: [970, 1280] });
+const EverydaySection = deferred("everyday", () => import("@/components/sections/Everyday").then((m) => m.EverydaySection), { id: "everyday", height: [1280, 1315] });
+const WidgetsSection = deferred("widgets", () => import("@/components/sections/WidgetsSection").then((m) => m.WidgetsSection), { id: "widgets", height: [1215, 1375] });
+const WallpapersSection = deferred("wallpapers", () => import("@/components/sections/Wallpapers").then((m) => m.WallpapersSection), { id: "wallpapers", height: [830, 990] });
+const StylesSection = deferred("styles", () => import("@/components/sections/MoreSections").then((m) => m.StylesSection), { id: "styles", height: [780, 730] });
+const LightSection = deferred("light", () => import("@/components/sections/MoreSections").then((m) => m.LightSection), { id: "light", height: [800, 795] });
+const SetupSection = deferred("setup", () => import("@/components/sections/MoreSections").then((m) => m.SetupSection), { id: "setup", height: [1110, 880] });
 const scrollToSection = (el: Element) => scrollToSettled(el);
 
 function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, string>>; gallery: Gallery }) {
@@ -71,19 +72,31 @@ function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, st
     document.documentElement.setAttribute("data-hydrated", "");
   }, []);
 
+  /*
+   * The Scene's tokens on the root: React writes them once, for the first
+   * Scene (the server's HTML has them). After that applySceneToRoot (state.tsx,
+   * setScene and setStyle) is their only writer, a frame ahead of the React
+   * update. Round 14: when React wrote them too, its commit could land before
+   * that frame and restyle the whole page inside the commit task (a long task).
+   */
+  const [root] = useState(() => ({
+    vars: asStyle(sceneVars(scene, ink)),
+    ink,
+    tone: scene.ink === "dark" ? "light" : "dark",
+    page: scene.page,
+    id: scene.id,
+  }));
   useEffect(() => {
-    document.documentElement.style.background = scene.page;
-    document.documentElement.dataset.scene = scene.id;
-  }, [scene]);
-
-  const vars = useMemo(() => asStyle(sceneVars(scene, ink)), [scene, ink]);
+    document.documentElement.style.background = root.page;
+    document.documentElement.dataset.scene = root.id;
+  }, [root]);
 
   return (
     <div
       className="experience min-h-screen bg-[var(--page)] text-[var(--page-ink)]"
-      style={vars}
-      data-ink={ink}
-      data-page-tone={scene.ink === "dark" ? "light" : "dark"}
+      style={root.vars}
+      data-ink={root.ink}
+      data-page-tone={root.tone}
       data-style={style}
       data-reduced={reduced ? "" : undefined}
     >
@@ -93,7 +106,9 @@ function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, st
       </p>
       <PageSections wallpapers={wallpapers} gallery={gallery} narrow={narrow} reduced={reduced} />
       {/* The dock and its edit tray live in the hero desktop (Hero.tsx), so nothing fixed sits over the page. */}
-      <SiteFooter className="site-wrap is-bleed pb-12 pt-10 md:pt-16" />
+      {/* Round 14: "Be there on launch day." (after launch "Try it free for 7 days."), as on every page. */}
+      <ClosingBand />
+      <SiteFooter />
       <TopNav home />
       <BackToTop />
       <DragLayer />

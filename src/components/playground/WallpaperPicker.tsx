@@ -18,7 +18,7 @@ import { GENERIC_CATEGORIES, visible, type Wallpaper, type WallpaperCategory } f
  * - One glass layer (a single backdrop blur on the panel; thumbnails are plain
  *   images), rendered next to the page so its blur sees the wallpaper, not the
  *   dock. Anchored above the button; it follows the dock's lift by transform.
- * - Chips on top: the Scene on screen's own set first, then the six kinds. Only
+ * - Chips on top: the Scene on screen's own set first, then the kinds (Windows classics included). Only
  *   the open chip's thumbnails mount, and they load lazily.
  * - Clicking a thumbnail puts it on the Scene on screen (the store crossfades
  *   the hero, 400ms) and it stays open, so you can try a few. Pointing at or
@@ -87,7 +87,7 @@ export function WallpaperPicker({
   const followY = useMotionValue(0);
   const present = useIsPresent();
 
-  // Chips: this Scene's own set (when it has one), then the six kinds.
+  // Chips: this Scene's own set (when it has one), then the kinds.
   const sceneSet = scene.id !== "desktop" && visible(gallery[scene.id as WallpaperCategory]).length ? (scene.id as WallpaperCategory) : null;
   const chips: { id: WallpaperCategory; label: string; dot?: string }[] = [
     ...(sceneSet ? [{ id: sceneSet, label: scene.name, dot: scene.accent }] : []),

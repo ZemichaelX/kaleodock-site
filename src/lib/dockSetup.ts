@@ -61,7 +61,8 @@ export const MAX_WIDGETS_IN_DOCK = 6;
 const EVERYDAY: AppId[] = ["chrome", "vscode", "spotify", "notion", "discord", "figma", "obsidian", "steam", "firefox"];
 const DEFAULT_APPS = 6;
 /** Live widgets that fill each Scene's default dock up to five, after the Scene's own. */
-const EVERYDAY_WIDGETS: WidgetId[] = ["weather", "clock", "nowplaying", "calendar", "pomodoro"];
+// Round 14: no clock widget by default: the taskbar clock is in the status cluster (Figma dock).
+const EVERYDAY_WIDGETS: WidgetId[] = ["weather", "nowplaying", "calendar", "pomodoro"];
 const DEFAULT_WIDGETS = 5;
 /**
  * Where each widget sits in a default dock, left to right: the work chips
@@ -79,6 +80,10 @@ const WIDGET_ORDER: WidgetId[] = ["pomodoro", "fps", "gputemp", "livetimer", "vi
  */
 export function defaultLayout(scene: SceneId): Layout {
   const s = SCENE_BY_ID[scene];
+  // Round 14: the Desktop dock is the Figma hero's: six apps, then the focus timer,
+  // now playing and the weather (the clock lives in the status cluster).
+  if (scene === "desktop")
+    return { items: [...s.apps.map((id) => ({ k: "app" as const, id })), ...s.widgets.map((id) => ({ k: "widget" as const, id }))], overlays: [] };
   const apps = [...s.apps, ...EVERYDAY.filter((a) => !s.apps.includes(a))].slice(0, Math.max(DEFAULT_APPS, s.apps.length));
   const widgets = [...s.widgets, ...EVERYDAY_WIDGETS.filter((w) => !s.widgets.includes(w))]
     .slice(0, Math.max(DEFAULT_WIDGETS, s.widgets.length))

@@ -1,7 +1,7 @@
 "use client";
 
-import { Eye16Regular, Play16Filled, TemperatureDegreeCelsius16Regular } from "@fluentui/react-icons";
-import { PlayPause, RollingNumber } from "@/components/motion";
+import { Eye16Regular, Pause16Filled, Play16Filled, TemperatureDegreeCelsius16Regular } from "@fluentui/react-icons";
+import { RollingNumber } from "@/components/motion";
 import { useEffect } from "react";
 import { WeatherGlyph } from "@/components/widgets/WeatherGlyph";
 import { fmtHms, fps, series, sparkPath, stream } from "@/lib/live";
@@ -152,6 +152,8 @@ export const AGENDA = [
   { time: "15:00", end: "16:30", title: "Seminar", place: "Room 1.02" },
   { time: "17:00", end: "18:00", title: "Gym", place: "Downtown" },
   { time: "19:30", end: "20:30", title: "Dinner out", place: "Home" },
+  // The call every other calendar on the site shows as "Now" at the sample moment (21:27).
+  { time: "21:00", end: "22:00", title: "Call with Alex", place: "Video call" },
 ];
 
 export function minutesOf(time: string) {
@@ -161,25 +163,23 @@ export function minutesOf(time: string) {
 
 export function nextEvent(now: Date) {
   const mins = now.getHours() * 60 + now.getMinutes();
+  // An event under way counts as "Now", so the dock agrees with the calendars that show the call as on.
+  const on = AGENDA.find((x) => minutesOf(x.time) <= mins && mins < minutesOf(x.end));
+  if (on) return { ...on, when: `Now, to ${on.end}`, tomorrow: false, on: true };
   const e = AGENDA.find((x) => minutesOf(x.time) > mins);
   if (e) {
     const d = minutesOf(e.time) - mins;
-    return { ...e, when: d < 60 ? `in ${d} min` : e.time, tomorrow: false };
+    return { ...e, when: d < 60 ? `in ${d} min` : e.time, tomorrow: false, on: false };
   }
-  return { ...AGENDA[0], when: `Tomorrow ${AGENDA[0].time}`, tomorrow: true };
+  return { ...AGENDA[0], when: `Tomorrow ${AGENDA[0].time}`, tomorrow: true, on: false };
 }
 
-/** Live weather when it has loaded, otherwise the scene's sample reading. */
-/**
- * The one weather reading every dock, Island and taskbar shows: live New York
- * from Open-Meteo, or the shared New York sample when offline. Null while the
- * first request is still in flight.
- */
+/** The one weather reading every dock, Island and taskbar shows: the New York sample at 21:27 on Sat 5 Dec. */
 export function useWeatherReading() {
   const w = useWeather();
   if (!w.data) return null;
   const d = describe(w.data.code);
-  return { live: w.status === "ready", temp: w.data.temp, label: d.label, sky: d.sky, isDay: w.data.isDay, data: w.data };
+  return { live: false, temp: w.data.temp, label: d.label, sky: d.sky, isDay: w.data.isDay, data: w.data };
 }
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -187,11 +187,11 @@ const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 /* ---------- Dock widgets (44px tall) ---------- */
 
 export const WIDGET_WIDTH: Record<WidgetId, number> = {
-  pomodoro: 122,
+  pomodoro: 100,
   calendar: 156,
-  weather: 116,
+  weather: 84,
   system: 128,
-  nowplaying: 180,
+  nowplaying: 168,
   clock: 96,
   fps: 104,
   gputemp: 108,
@@ -205,21 +205,14 @@ const val = "font-display font-medium text-[var(--ink)] tabular-nums tracking-[-
 const ttl = "block whitespace-nowrap text-[13px] leading-[16px] font-semibold text-[var(--ink)]";
 const row = "flex h-full w-full min-w-0 items-center gap-2 px-3 text-left";
 
+/** Figma dock chip: a ring and the time left (Display S). A press pauses or resumes. */
 function DockPomodoro() {
   const p = usePomodoro();
   return (
-    <button type="button" onClick={pomodoro.toggle} aria-label={p.running ? "Pause focus timer" : "Start focus timer"} className={row}>
-      <span className="relative grid shrink-0 place-items-center">
-        <Ring progress={p.progress} size={30} stroke={3} smooth={false} />
-        <span className="absolute grid place-items-center text-[var(--ink)]">
-          <PlayPause playing={p.running} size={12} />
-        </span>
-      </span>
-      <span className="min-w-0">
-        <span className={`${val} block text-[17px] leading-[20px]`}>
-          <RollingNumber value={p.label} dir="down" />
-        </span>
-        <span className={lbl}>{p.running ? "Focus" : "Paused"}</span>
+    <button type="button" onClick={pomodoro.toggle} aria-label={`${p.running ? "Pause" : "Start"} focus timer, ${p.label} left`} className={`${row} gap-2 pl-2`}>
+      <Ring progress={p.progress} size={26} stroke={3} smooth={false} />
+      <span className="t-d-s text-[var(--ink)] tabular-nums">
+        <RollingNumber value={p.label} dir="down" />
       </span>
     </button>
   );
@@ -242,19 +235,18 @@ function DockCalendar() {
   );
 }
 
+/** Figma dock chip: the sky and the temperature. */
 function DockWeather() {
   const w = useWeatherReading();
   const u = useTempUnit();
   return (
-    <div className={row} title={w ? `${CITY.name}, ${w.live ? "live from Open-Meteo" : "sample reading (offline)"}` : undefined}>
-      {w ? <WeatherGlyph sky={w.sky} isDay={w.isDay} size={26} /> : <span className="skeleton h-[26px] w-[26px] shrink-0 rounded-[8px]" aria-hidden />}
-      <div className="min-w-0">
-        {/* Until the first reading arrives: a shimmering bar the size of the temperature, never a bare degree sign. */}
-        <span className={`${val} block text-[17px] leading-[20px]`}>
-          {w ? <RollingNumber value={`${temp(w.temp, u)}°`} /> : <span className="skeleton my-[2px] block h-4 w-9 rounded-[6px]" aria-label="Loading weather" />}
-        </span>
-        <span className={lbl}>{CITY.name}</span>
-      </div>
+    <div className={`${row} gap-1.5`} title={w ? `${CITY.name}, sample reading` : undefined}>
+      {w ? <WeatherGlyph sky={w.sky} isDay={w.isDay} size={20} /> : <span className="skeleton h-5 w-5 shrink-0 rounded-[6px]" aria-hidden />}
+      {/* Until the first reading arrives: a shimmering bar the size of the temperature, never a bare degree sign. */}
+      <span className="t-d-s text-[var(--ink)] tabular-nums">
+        {w ? <RollingNumber value={`${temp(w.temp, u)}°`} /> : <span className="skeleton my-[2px] block h-4 w-9 rounded-[6px]" aria-label="Loading weather" />}
+      </span>
+      <span className="sr-only">{CITY.name}</span>
     </div>
   );
 }
@@ -281,24 +273,24 @@ function DockSystem({ scene }: { scene: SceneId }) {
   );
 }
 
+/** Figma dock chip: the art, the title over the artist, play or pause. */
 function DockNowPlaying() {
   const m = useMusic();
   return (
-    <button type="button" onClick={music.toggle} aria-label={m.playing ? `Pause ${m.track.title}` : `Play ${m.track.title}`} className={`${row} gap-2.5 pl-1.5`}>
-      {/* Art inset 6 with radius 6: concentric with the 12px chip. */}
-      <span className="relative shrink-0">
-        <AlbumArt track={m.index} size={32} radius={6} />
-        {!m.playing && (
-          <span className="absolute inset-0 grid place-items-center rounded-[6px] bg-[rgb(14_16_19/0.45)] text-[#F4F1EA]">
-            <Play16Filled style={{ width: 12, height: 12 }} />
-          </span>
-        )}
-      </span>
+    <button type="button" onClick={music.toggle} aria-label={m.playing ? `Pause ${m.track.title}` : `Play ${m.track.title}`} className={`${row} gap-2 pl-1.5 pr-3`}>
+      {m.index === 0 ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src="/painted/hero/low-tide-study.webp" alt="" width={28} height={28} className="h-7 w-7 shrink-0 rounded-full object-cover" />
+      ) : (
+        <span className="shrink-0">
+          <AlbumArt track={m.index} size={28} radius={14} />
+        </span>
+      )}
       <span className="min-w-0 flex-1">
-        <span className={ttl}>{m.track.title}</span>
-        <span className={lbl}>{m.track.artist}</span>
-        <ProgressBar value={m.progress} className="mt-1" height={2} />
+        <span className="t-label block truncate font-semibold text-[var(--ink)]">{m.track.title}</span>
+        <span className="t-caption block truncate text-[var(--ink-2)]">{m.track.artist}</span>
       </span>
+      <span className="shrink-0 text-[var(--ink)]">{m.playing ? <Pause16Filled style={{ width: 16, height: 16 }} /> : <Play16Filled style={{ width: 16, height: 16 }} />}</span>
     </button>
   );
 }

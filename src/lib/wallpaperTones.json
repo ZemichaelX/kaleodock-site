@@ -95,6 +95,86 @@
    "color": "#2C3D35"
   }
  },
+ "/painted/backdrop/pricing.webp": {
+  "tone": "light",
+  "veil": "far",
+  "lum": 0.662,
+  "p10": 0.61,
+  "p90": 0.695,
+  "color": "#D8D4CA",
+  "top": {
+   "tone": "light",
+   "veil": "far",
+   "lum": 0.673,
+   "p10": 0.651,
+   "p90": 0.69,
+   "color": "#E7D3BB"
+  }
+ },
+ "/painted/band/night-glass-phone.webp": {
+  "tone": "dark",
+  "veil": "far",
+  "lum": 0.005,
+  "p10": 0.004,
+  "p90": 0.005,
+  "color": "#100D1D",
+  "top": {
+   "tone": "dark",
+   "veil": "mid",
+   "lum": 0.067,
+   "p10": 0.019,
+   "p90": 0.136,
+   "color": "#5D3842"
+  }
+ },
+ "/painted/band/night-glass-wide.webp": {
+  "tone": "dark",
+  "veil": "far",
+  "lum": 0.035,
+  "p10": 0.01,
+  "p90": 0.067,
+  "color": "#3F2739",
+  "top": {
+   "tone": "dark",
+   "veil": "mid",
+   "lum": 0.042,
+   "p10": 0.006,
+   "p90": 0.1,
+   "color": "#2C2339"
+  }
+ },
+ "/painted/before/desktop-phone.webp": {
+  "tone": "dark",
+  "veil": "near",
+  "lum": 0.151,
+  "p10": 0.101,
+  "p90": 0.212,
+  "color": "#3E6BB1",
+  "top": {
+   "tone": "light",
+   "veil": "mid",
+   "lum": 0.521,
+   "p10": 0.434,
+   "p90": 0.607,
+   "color": "#94C3F6"
+  }
+ },
+ "/painted/before/desktop.webp": {
+  "tone": "dark",
+  "veil": "near",
+  "lum": 0.133,
+  "p10": 0.08,
+  "p90": 0.203,
+  "color": "#3364AE",
+  "top": {
+   "tone": "light",
+   "veil": "mid",
+   "lum": 0.413,
+   "p10": 0.279,
+   "p90": 0.56,
+   "color": "#7AAEEB"
+  }
+ },
  "/painted/chill/01.webp": {
   "tone": "light",
   "veil": "near",
@@ -237,6 +317,54 @@
    "p10": 0.013,
    "p90": 0.045,
    "color": "#192F35"
+  }
+ },
+ "/painted/classics/01.webp": {
+  "tone": "light",
+  "veil": "near",
+  "lum": 0.206,
+  "p10": 0.109,
+  "p90": 0.273,
+  "color": "#3D79D8",
+  "top": {
+   "tone": "dark",
+   "veil": "near",
+   "lum": 0.073,
+   "p10": 0.012,
+   "p90": 0.286,
+   "color": "#1A3A77"
+  }
+ },
+ "/painted/classics/02.webp": {
+  "tone": "light",
+  "veil": "far",
+  "lum": 0.656,
+  "p10": 0.463,
+  "p90": 0.801,
+  "color": "#C0D4F3",
+  "top": {
+   "tone": "light",
+   "veil": "far",
+   "lum": 0.897,
+   "p10": 0.834,
+   "p90": 0.923,
+   "color": "#EDF4FB"
+  }
+ },
+ "/painted/classics/03.webp": {
+  "tone": "dark",
+  "veil": "mid",
+  "lum": 0.044,
+  "p10": 0.017,
+  "p90": 0.152,
+  "color": "#1A3363",
+  "top": {
+   "tone": "dark",
+   "veil": "near",
+   "lum": 0.078,
+   "p10": 0.014,
+   "p90": 0.262,
+   "color": "#1D3869"
   }
  },
  "/painted/code/01.webp": {
@@ -525,6 +653,54 @@
    "p10": 0.403,
    "p90": 0.857,
    "color": "#DCCBAB"
+  }
+ },
+ "/painted/hero/glass-sunrise-1440.webp": {
+  "tone": "dark",
+  "veil": "mid",
+  "lum": 0.054,
+  "p10": 0.038,
+  "p90": 0.071,
+  "color": "#334351",
+  "top": {
+   "tone": "light",
+   "veil": "far",
+   "lum": 0.71,
+   "p10": 0.372,
+   "p90": 0.862,
+   "color": "#DCD7D5"
+  }
+ },
+ "/painted/hero/glass-sunrise-phone.webp": {
+  "tone": "light",
+  "veil": "near",
+  "lum": 0.4,
+  "p10": 0.116,
+  "p90": 0.72,
+  "color": "#B89B86",
+  "top": {
+   "tone": "light",
+   "veil": "far",
+   "lum": 0.722,
+   "p10": 0.603,
+   "p90": 0.801,
+   "color": "#E3DBD7"
+  }
+ },
+ "/painted/hero/glass-sunrise.webp": {
+  "tone": "dark",
+  "veil": "mid",
+  "lum": 0.054,
+  "p10": 0.038,
+  "p90": 0.072,
+  "color": "#334351",
+  "top": {
+   "tone": "light",
+   "veil": "far",
+   "lum": 0.711,
+   "p10": 0.372,
+   "p90": 0.863,
+   "color": "#DCD7D5"
   }
  },
  "/painted/minimal/01.webp": {

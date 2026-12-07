@@ -1,0 +1,39 @@
+Round 14, owner's real-GPU review fixes (7 Dec 2026). Local builds: styled Turbopack production builds with local font files (test only), signup env on, Chromium + SwiftShader in xvfb (no real GPU here).
+
+== Hero at short heights (hero-heights.js): gaps in px
+1366x768 headline 69.12px gap pills->keys 37 gap keys->dock 20
+1440x800 headline 75.2px gap pills->keys 46 gap keys->dock 20
+1536x816 headline 76.704px gap pills->keys 59 gap keys->dock 20
+1440x900 headline 84.096px gap pills->keys 67 gap keys->dock 20
+1920x1080 headline 96px gap pills->keys 134 gap keys->dock 20
+
+== Scenes hint (scene-hint.js)
+1.5s: (none)
+4s: [visible] Press Alt + 2 to switch to Game
+after Alt+2: [visible] Nice. Try Alt + 5 for Night
+after Alt+5: [visible] That’s Scenes. Alt + 0 brings your desktop back
+4s later: (none)
+reload same visit: (none)
+capture: (none)
+closed: (none)
+click key: [visible] Nice. Try Alt + 5 for Night
+then Alt+5 (night->focus?): [visible] That’s Scenes. Alt + 0 brings your desktop back
+reduced: [visible] Press Alt + 2 to switch to Game
+errors []
+
+== Warm Scene switches, every section mounted, CSS glass (switch-restyles.js). 3212 = round-14 before, 3216 = this push. Two runs each, plus round 13 (3213) for reference:
+port 3213 (round 13): forced restyles 155-162 (32-58k elements, 557-598ms), script 1550-1560ms
+port 3212: forced restyles 253-261 (20-25k elements, ~400ms), script 1160-1340ms
+port 3216: forced restyles 44-55 (2.2-3.6k elements, 39-100ms), script 390-600ms
+
+== Every Scene at 1440x900, 1920x1080, 390 (scenes.js): 463/463 pass
+== Overlay (overlay.js): 19 pass, 0 fail
+== Signup (signup.js): 39/40; the 'Set up in a minute' check fails the same on the round-14 build before this push at its 2.2s wait in this slow sandbox, and passes with a 4.5s wait (the card is still animating back in).
+
+== Times and dates for a visitor in Tokyo (sample-time.js). 21:27 and Sat 5 Dec everywhere; the rest are fixed samples (song times, a 25-min timer, battery, usage resets) that agree with 21:27.
+1440 Tokyo visitor. times: {"07:00":2,"21:27":6,"07:05":1,"16:29":1,"18:19":1,"1:11":2,"3:34":2,"9:40":2,"19:00":1,"20:00":2,"21:00":1,"22:00":1,"22:15":1,"23:00":1,"18:24":5,"23:10":1,"12:30":1,"1:40":1,"23:07":1,"23:19":1,"09:00":1}
+1440 dates: {"Saturday 5 December":1,"Sat 5 Dec":4}
+Sunrise 07:05 | Sunset 16:29 | Now | Now | Today
+390 Tokyo visitor. times: {"21:27":3,"07:00":3,"1:11":1,"3:34":1,"9:40":1,"18:24":5,"23:10":1,"12:30":1,"20:00":1,"1:40":1,"23:07":1,"23:19":1,"09:00":1}
+390 dates: {"Sat 5 Dec":3}
+

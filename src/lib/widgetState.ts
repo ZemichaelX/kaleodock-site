@@ -29,13 +29,13 @@ export function useStore<T>(store: Store<T>): T {
   return useSyncExternalStore(store.subscribe, store.get, store.get);
 }
 
-/* Pomodoro: 25 minute focus blocks. Starts running from 18:42 so the demo is alive. */
+/* Pomodoro: 25 minute focus blocks. Starts running from 18:24 (the Figma sample) so the demo is alive. */
 
 export const POMODORO_LENGTH = 25 * 60;
 
 type Pomodoro = { running: boolean; /** seconds left when paused */ left: number; /** ms timestamp when it ends, while running */ endsAt: number; session: number };
 
-export const pomodoroStore = createStore<Pomodoro>({ running: true, left: 18 * 60 + 42, endsAt: 0, session: 2 });
+export const pomodoroStore = createStore<Pomodoro>({ running: true, left: 18 * 60 + 24, endsAt: 0, session: 2 });
 
 let pomodoroArmed = false;
 /** Called on the client once, so the countdown starts from page load. */

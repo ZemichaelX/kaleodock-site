@@ -19,7 +19,7 @@ import { WeatherGlyph } from "@/components/widgets/WeatherGlyph";
 import { GLYPH, IconButton, LiveTag, Meter, SegmentedControl, StatCell, T, Tag, WidgetFrame } from "@/components/widgets/ui";
 import { fmtHms, fps, series, sparkPath, stream } from "@/lib/live";
 import type { SceneId, WidgetId } from "@/lib/scenes";
-import { useMinuteLive, useNow, useTick } from "@/lib/state";
+import { sampleInstant, useMinuteLive, useNow, useTick } from "@/lib/state";
 import { CITY, describe, temp, toggleTempUnit, useTempUnit, useWeather, type TempUnit } from "@/lib/weather";
 import { QUEUE, music, pomodoro } from "@/lib/widgetState";
 
@@ -123,7 +123,8 @@ function zoneTime(now: Date, tz: string) {
     f = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23", day: "numeric" });
     zoneFmt.set(tz, f);
   }
-  const p = f.formatToParts(now);
+  // The sample clock reads New York; Intl needs the real instant for the other city.
+  const p = f.formatToParts(sampleInstant(now));
   const get = (t: string) => Number(p.find((x) => x.type === t)?.value ?? 0);
   const h = get("hour");
   const m = get("minute");
@@ -190,7 +191,7 @@ function ClockWidget({ size }: { size: WSize }) {
     const pct = (m: number) => `${(m / 1440) * 100}%`;
     const hm = (m: number) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
     return (
-      <WidgetFrame size="M" icon={TITLE_ICON.clock} label="Local time" meta={now ? <LiveTag /> : null}>
+      <WidgetFrame size="M" icon={TITLE_ICON.clock} label="New York" meta={<Tag>Sample</Tag>}>
         <div className="flex items-baseline gap-1.5">
           <HHMM now={now} className={T.d48} />
           <Seconds className={`${T.d18} ${T.ink2} ${T.num}`} />
@@ -210,7 +211,7 @@ function ClockWidget({ size }: { size: WSize }) {
     );
   }
   return (
-    <WidgetFrame size="L" icon={TITLE_ICON.clock} label="Clock" meta={now ? <LiveTag /> : null}>
+    <WidgetFrame size="L" icon={TITLE_ICON.clock} label="New York" meta={<Tag>Sample</Tag>}>
       <div className="flex items-center gap-4">
         <Face d={128} />
         <div className="min-w-0">
@@ -236,7 +237,7 @@ function ClockWidget({ size }: { size: WSize }) {
   );
 }
 
-/* ---------- Weather (live, Open-Meteo) ---------- */
+/* ---------- Weather (the New York sample) ---------- */
 
 const UNITS = [
   { value: "F" as TempUnit, label: "°F", aria: "Fahrenheit" },
@@ -295,7 +296,7 @@ function WeatherWidget({ size }: { size: WSize }) {
   }
   const meta = (
     <>
-      {d && (w.status === "ready" ? <LiveTag /> : <Tag>Sample</Tag>)}
+      {d && <Tag>Sample</Tag>}
       <UnitSwitch />
     </>
   );
@@ -543,7 +544,7 @@ function TodayWidget({ size }: { size: WSize }) {
  */
 function Timeline({ now }: { now: Date | null }) {
   const mins = now ? now.getHours() * 60 + now.getMinutes() : 10 * 60;
-  const startH = Math.min(Math.max(Math.floor(mins / 60) - 1, 8), 15);
+  const startH = Math.min(Math.max(Math.floor(mins / 60) - 1, 8), 17);
   const start = startH * 60;
   const end = start + 6 * 60;
   const span = end - start;

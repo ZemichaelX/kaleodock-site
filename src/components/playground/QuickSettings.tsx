@@ -1,5 +1,7 @@
 "use client";
 
+import { useMinuteLive } from "@/lib/state";
+
 import { Airplane20Regular, Battery820Regular, WeatherMoon16Filled, WifiOff20Regular } from "@fluentui/react-icons";
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { BatterySaverGlyph, IconSwap, WifiGlyph } from "@/components/motion";
@@ -24,6 +26,8 @@ import { useSceneFlags } from "@/lib/state";
 
 /** The button's length along the dock: 8px padding, three 18px glyphs, 6px apart. */
 export const QS_LEN = 82;
+/** Round 14 (Figma dock): the clock and date after the status glyphs, from 1024 up. */
+export const QS_CLOCK = 66;
 
 /* ---------- State: shared with the Control Center section (control/store.ts) ---------- */
 
@@ -49,7 +53,7 @@ export function QuickSettingsOverlay() {
   );
 }
 
-export function QuickSettings({ vertical, edge, marginBottom, lift }: { vertical: boolean; edge: "bottom" | "left" | "right"; marginBottom: number; lift: number }) {
+export function QuickSettings({ vertical, edge, marginBottom, lift, clock = false }: { vertical: boolean; edge: "bottom" | "left" | "right"; marginBottom: number; lift: number; clock?: boolean }) {
   const s = useQuickSettings();
   const { style } = useSceneFlags();
   const editing = useEditingLate();
@@ -151,7 +155,7 @@ export function QuickSettings({ vertical, edge, marginBottom, lift }: { vertical
         aria-label={summary(s)}
         title="Quick settings"
         className={`edit-btn qs-btn relative flex items-center justify-center rounded-[12px] ${vertical ? "w-10 flex-col gap-1.5 py-2" : "h-10 gap-1.5 px-2"} ${open ? "is-on" : ""}`}
-        style={vertical ? { height: QS_LEN } : { width: QS_LEN }}
+        style={vertical ? { height: QS_LEN } : { width: QS_LEN + (clock ? QS_CLOCK : 0) }}
       >
         <span className="grid h-[18px] w-[18px] place-items-center" aria-hidden>
           <IconSwap k={s.airplane ? "air" : s.wifi ? "on" : "off"} preset={s.airplane ? "glide" : "fade"} size={18}>
@@ -168,6 +172,7 @@ export function QuickSettings({ vertical, edge, marginBottom, lift }: { vertical
             {s.saver ? <BatterySaverGlyph on variant="regular" size={18} appear /> : <Battery820Regular style={GLYPH} />}
           </IconSwap>
         </span>
+        {clock && !vertical && <StatusClock />}
         {/* Do not disturb: a small moon on the button's corner, so the button never changes size. */}
         <span className={`qs-dnd absolute grid h-4 w-4 place-items-center rounded-full ${s.dnd ? "is-on" : ""}`} aria-hidden>
           <WeatherMoon16Filled style={{ width: 10, height: 10 }} />
@@ -189,6 +194,17 @@ export function QuickSettings({ vertical, edge, marginBottom, lift }: { vertical
           <Panel s={s} dispatch={dispatch} firstRef={firstRef} />
         </div>
       )}
+    </span>
+  );
+}
+
+/** The taskbar clock in the status cluster (Figma dock): the visitor's own time, the date under it. */
+function StatusClock() {
+  const now = useMinuteLive();
+  return (
+    <span className="ml-1.5 flex w-[58px] flex-col items-end leading-none" aria-hidden>
+      <span className="t-title tabular-nums text-[var(--ink)]">{now ? `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}` : "\u00a0"}</span>
+      <span className="t-caption mt-0.5 whitespace-nowrap text-[var(--ink-2)]">{now ? now.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) : "\u00a0"}</span>
     </span>
   );
 }

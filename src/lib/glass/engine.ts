@@ -1246,7 +1246,10 @@ class Engine {
       // so the canvas never shows the Scene's own wallpaper over the pick the
       // CSS layer (and the text's tone) already shows.
       const pickPending = s.layer === "desktop" && !!this.picks[this.sceneB] && this.wallB !== this.picks[this.sceneB];
-      if (warm || (pickPending && !canvas.dataset.drawn)) continue;
+      // Round 14: likewise a painted Scene wallpaper (Desktop's Glass sunrise) until
+      // its texture is on the canvas: the CSS layer already shows the image.
+      const ownPending = s.layer === "desktop" && b.kind === "image" && this.wallB === this.sceneB && !s.tex[this.sceneB];
+      if (warm || ((pickPending || ownPending) && !canvas.dataset.drawn)) continue;
       if (!canvas.dataset.drawn) canvas.dataset.drawn = "1";
       if (!this.ready && s.layer === "desktop") {
         this.ready = true;

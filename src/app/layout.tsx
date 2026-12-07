@@ -1,7 +1,7 @@
 import { CAPTURE_SCRIPT } from "@/lib/captureScript";
 import { PRICE_LINE } from "@/lib/pricing";
 import type { Metadata, Viewport } from "next";
-import { Funnel_Display, Funnel_Sans } from "next/font/google";
+import { Funnel_Display, Funnel_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { SCENE_COUNT_WORD } from "@/lib/scenes";
 import { OverlayScrollbar } from "@/components/OverlayScrollbar";
@@ -18,6 +18,14 @@ const sans = Funnel_Sans({
   variable: "--font-funnel-sans",
   subsets: ["latin"],
   display: "swap",
+});
+
+// Code content inside widgets only; not preloaded, so it never competes with the headline.
+const mono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
+  subsets: ["latin"],
+  display: "swap",
+  preload: false,
 });
 
 const TITLE = "Kaleo Dock: Windows finally feels like yours";
@@ -51,7 +59,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     // data-capture (and data-glass) are set on <html> by script: React leaves them be.
-    <html lang="en" className={`${display.variable} ${sans.variable} antialiased`} data-glass="css" suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable} antialiased`} data-glass="css" suppressHydrationWarning>
       <body>
         {/* Capture mode (?capture=1): set before anything paints, so the nav and card never flash. */}
         <script dangerouslySetInnerHTML={{ __html: CAPTURE_SCRIPT }} />

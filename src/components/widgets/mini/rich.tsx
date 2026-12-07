@@ -708,7 +708,7 @@ export function SearchKind({ z }: { z: Z }) {
           [
             ["Budget.xlsx", "Documents", true],
             ["Budget 2025.pdf", "Downloads", false],
-            ["Budget widget", "Kaleo Dock", false],
+            ["Budget 2026.numbers", "OneDrive", false],
             ["Bluetooth and devices", "Settings", false],
           ] as const
         ).map(([n, where, on]) => (

@@ -39,7 +39,7 @@ import { music } from "@/lib/widgetState";
 import type { SceneId } from "@/lib/scenes";
 import { applyDrop, itemName } from "./drop";
 import { EditTray } from "./EditTray";
-import { QS_LEN, QuickSettings, QuickSettingsOverlay } from "./QuickSettings";
+import { QS_CLOCK, QS_LEN, QuickSettings, QuickSettingsOverlay } from "./QuickSettings";
 import { WallpaperButton } from "./WallpaperButton";
 
 /**
@@ -731,9 +731,14 @@ function AppArea({ dm, bar, m, edge, scrolls, len, dragApp, ids, settled, reduce
     const on = () => {
       dm.setScroll(vertical ? el.scrollTop : el.scrollLeft, vertical ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth);
     };
-    on();
+    // The first read waits for the next frame: read right after a commit (a Scene
+    // switch changes the apps), it forced the page's restyle into its own long task.
+    const first = requestAnimationFrame(on);
     el.addEventListener("scroll", on, { passive: true });
-    return () => el.removeEventListener("scroll", on);
+    return () => {
+      cancelAnimationFrame(first);
+      el.removeEventListener("scroll", on);
+    };
   }, [dm, vertical, scrolls, len, ids]);
 
   // Soft edges and chevrons: two 1px markers at the ends of the row, watched by an observer.
@@ -1033,7 +1038,8 @@ export const Dock = memo(function Dock() {
   const lead = vp.w >= 640 ? 2 * pitch + 13 : 0;
   // Quick settings (from 640 up), Wallpaper and Edit, after a separator.
   const quick = vp.w >= 640;
-  const sys = 13 + (quick ? QS_LEN + GAP : 0) + 40 + GAP + (wide ? EDIT_WIDE : 40);
+  const qsClock = !vertical && vp.w >= 1024;
+  const sys = 13 + (quick ? QS_LEN + (qsClock ? QS_CLOCK : 0) + GAP : 0) + 40 + GAP + (wide ? EDIT_WIDE : 40);
   // A side dock stays clear of the top nav's band, and centred. At the bottom it
   // stays inside the site container (side padding clamp(20px, 4.3vw, 96px));
   // on touch screens it keeps 12px a side, so the dock stays at least as wide
@@ -1301,7 +1307,7 @@ export const Dock = memo(function Dock() {
                   }}
                 >
                   <Separator vertical={vertical} />
-                  {quick && <QuickSettings vertical={vertical} edge={edge} marginBottom={centerLift(m)} lift={(m.bar - 40) / 2} />}
+                  {quick && <QuickSettings vertical={vertical} edge={edge} marginBottom={centerLift(m)} lift={(m.bar - 40) / 2} clock={qsClock} />}
                   <WallpaperButton vertical={vertical} marginBottom={centerLift(m)} />
                   <EditButton wide={wide} vertical={vertical} m={m} />
                 </div>

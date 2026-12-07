@@ -1,0 +1,9 @@
+FAIL  390 desktop: dock inside the screen  {"l":13,"r":378,"b":971}
+FAIL  390 focus: dock inside the screen  {"l":13,"r":378,"b":971}
+FAIL  390 game: dock inside the screen  {"l":13,"r":378,"b":971}
+FAIL  390 stream: dock inside the screen  {"l":13,"r":378,"b":971}
+FAIL  390 chill: dock inside the screen  {"l":13,"r":378,"b":971}
+FAIL  390 night: dock inside the screen  {"l":13,"r":378,"b":971}
+FAIL  390 code: dock inside the screen  {"l":13,"r":378,"b":971}
+FAIL  390 create: dock inside the screen  {"l":13,"r":378,"b":971}
+455/463 pass

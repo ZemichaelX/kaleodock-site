@@ -1,3 +1,5 @@
+import { BLUR } from "./paintedBlur";
+
 export type SceneId = "desktop" | "focus" | "game" | "stream" | "chill" | "night" | "code" | "create";
 export type AppId =
   | "chrome"
@@ -115,8 +117,10 @@ export type Scene = {
   widgets: WidgetId[];
   windows: WindowSpec[];
   pillWidth: number;
-  /** "landscape" draws a scenic wallpaper instead of the abstract one. */
-  kind?: "abstract" | "landscape";
+  /** "landscape" draws a scenic wallpaper instead of the abstract one; "image" paints `image`. */
+  kind?: "abstract" | "landscape" | "image";
+  /** A painted wallpaper (round 14, Desktop's Glass sunrise): 2x, 1x and a phone crop. */
+  image?: { src: string; src1x: string; phone: string; /** A tiny blurred copy, painted until the image has loaded. */ blur: string };
 };
 
 export const SCENES: Scene[] = [
@@ -265,7 +269,7 @@ export const SCENES: Scene[] = [
     ],
     apps: ["obs", "twitch", "youtube", "discord", "chrome"],
     open: ["obs", "twitch"],
-    widgets: ["livetimer", "viewers", "clock"],
+    widgets: ["livetimer", "viewers"],
     windows: [
       {
         id: "studio",
@@ -375,7 +379,7 @@ export const SCENES: Scene[] = [
     ],
     apps: ["firefox", "obsidian", "notion", "spotify", "netflix"],
     open: [],
-    widgets: ["clock", "weather"],
+    widgets: ["weather", "nowplaying"],
     windows: [
       {
         id: "reader",
@@ -425,7 +429,7 @@ export const SCENES: Scene[] = [
     ],
     apps: ["vscode", "terminal", "chrome", "notion", "spotify"],
     open: ["vscode", "terminal"],
-    widgets: ["system", "clock"],
+    widgets: ["system", "nowplaying"],
     windows: [
       {
         id: "editor",
@@ -527,7 +531,7 @@ export const DESKTOP: Scene = {
   name: "Your desktop",
   key: 0,
   line: "Still Windows, just better.",
-  accent: "#2A6FB8",
+  accent: "#2D62C9",
   accentInk: "#F4F1EA",
   ink: "dark",
   wallTone: "dark",
@@ -539,8 +543,9 @@ export const DESKTOP: Scene = {
   light: [0.2, 1],
   lightAngle: "170deg",
   tint: "#F3F5F6",
-  // landscape palette: sky top, horizon haze, ridges far to near (4), lake, sunlight
-  wall: ["#7FA9D6", "#F1D9BC", "#9DB3C9", "#6F8CA8", "#4A6782", "#2C4357", "#5E7F99", "#FFF1D6"],
+  // Round 14: the "Glass sunrise" painting (image below). These colours are its
+  // gradient stand-in (sky, horizon, sun, water) while the image loads.
+  wall: ["#B9C3D6", "#5E6F84", "#F6D2AE", "#EFC9A4", "#DCE3EE", "#F3DCC4", "#E9B98F", "#FFF1D6"],
   // misc: unused, unused, sun (x, y, size, _), (_, _, drift speed, vignette)
   layout: [
     [0, 0, 0, 0],
@@ -548,9 +553,9 @@ export const DESKTOP: Scene = {
     [0.7, 0.45, 1, 0],
     [0, 0, 0.5, 0.25],
   ],
-  apps: ["chrome", "spotify", "vscode", "discord", "steam"],
+  apps: ["chrome", "vscode", "spotify", "discord", "figma", "notion"],
   open: ["chrome"],
-  widgets: ["weather", "clock", "nowplaying"],
+  widgets: ["pomodoro", "nowplaying", "weather"],
   windows: [
     {
       id: "explorer",
@@ -575,7 +580,13 @@ export const DESKTOP: Scene = {
     },
   ],
   pillWidth: 280,
-  kind: "landscape",
+  kind: "image",
+  image: {
+    src: "/painted/hero/glass-sunrise.webp",
+    src1x: "/painted/hero/glass-sunrise-1440.webp",
+    phone: "/painted/hero/glass-sunrise-phone.webp",
+    blur: BLUR.hero,
+  },
 };
 
 /** Every scene, the desktop first. SCENES are the product Scenes (SCENE_COUNT of them). */
@@ -689,6 +700,12 @@ function buildWallpaperCss(scene: Scene): string {
   const bitmap = bitmapCss.get(scene.id);
   if (bitmap) return bitmap;
   if (scene.kind === "landscape") return `var(--wall-${scene.id}, ${landscapeSvg(scene)})`;
+  // A painted image: 1x or 2x by screen density, over its gradient stand-in. The hero's
+  // desktop swaps in the phone crop below 768px (globals.css, --wall-img-desktop).
+  if (scene.image) {
+    const img = `image-set(url("${scene.image.src1x}") 1x, url("${scene.image.src}") 2x)`;
+    return `var(--wall-img-${scene.id}, ${img}) center / cover no-repeat, url("${scene.image.blur}") center / cover no-repeat`;
+  }
   const [top, bottom, b1, b2, b3, r1, r2] = scene.wall;
   const [, , bl] = scene.layout;
   const bx = Math.round(Math.min(Math.max(bl[0], 0), 1) * 100);

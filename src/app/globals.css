@@ -9397,15 +9397,13 @@ button.tt-chip:hover { --kt-glass: var(--kt-well-strong); }
   .wteaser-head h2 { max-width: 640px; }
 }
 
-/* ---------- Checkout review: the nav over page content ----------
-   Over a page (scrolled, or any page but the hero) the nav's glass doesn't boost
-   colour and blurs less: a saturated button scrolling under it used to bloom into a
-   large blur. A little more opaque instead, so the links read the same. */
-.topnav.is-over-page {
-  background: rgb(248 246 241 / 0.9);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-}
-.experience[data-ink="light"] .topnav.is-over-page {
-  background: rgb(20 22 26 / 0.88);
+/* ---------- Checkout review: the nav on /thanks only ----------
+   The big solid Download button scrolls under the nav there, and the nav's colour
+   boost (saturate 1.5) turned it into a large green bloom. On /thanks only: no boost,
+   and a little more tint, so the button stays a soft shape. Every other page keeps
+   the nav as on main (its proper glass comes in round 15). */
+.experience[data-page="thanks"] .topnav.is-over-page {
+  background: color-mix(in srgb, var(--glass-fb, rgb(250 247 240 / 0.5)) 96%, transparent);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
 }

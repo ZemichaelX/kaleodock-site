@@ -31,7 +31,7 @@ export default function ThanksPage() {
   // Production keeps the current page until launch; previews show the new one.
   if (IS_PRODUCTION && !LAUNCHED) return <ThanksBeforeLaunch />;
   return (
-    <PageShell flush band={false}>
+    <PageShell flush band={false} page="thanks">
       <div className="lgl">
         <header className="lgl-head">
           {/* eslint-disable-next-line @next/next/no-img-element -- a pre-sized WebP export with its own blur placeholder */}

@@ -13,6 +13,7 @@ import { useLaunched } from "@/lib/useLaunched";
 import { FanLockup } from "@/components/brand/Fan";
 import { useScrolled } from "@/lib/scrolled";
 import { useMedia, useSceneOptional } from "@/lib/state";
+import { asStyle, inkTokens } from "@/lib/sceneVars";
 
 /**
  * The site's own navigation, in a glass bar across the top, so nobody mistakes
@@ -27,7 +28,13 @@ export function TopNav({ home = false }: { home?: boolean }) {
   const narrow = useMedia("(max-width: 767px)", false);
   const sc = useSceneOptional();
   // Pages without a Scene (legal pages) are light with dark ink.
-  const ink = sc?.style === "solid" ? "light" : (sc?.ink ?? "dark");
+  // Round 15: over a page header with its own tone (the Widgets and Wallpapers
+  // headers, data-nav-tone), the nav takes that tone's ink, so the clear glass reads.
+  const under = useNavTone();
+  // Over the page (scrolled, or any page but home), the nav reads in the page's own ink.
+  const overPage = scrolled || !home;
+  const pageInk = sc?.scene ? (lum(sc.scene.pageInk) > 0.5 ? "light" : "dark") : "dark";
+  const ink = sc?.style === "solid" ? "light" : under ? (under === "dark" ? "light" : "dark") : overPage ? pageInk : (sc?.ink ?? "dark");
   const reduced = sc?.reduced ?? false;
   const [open, setOpen] = useState(false);
   const LAUNCHED = useLaunched();
@@ -68,7 +75,7 @@ export function TopNav({ home = false }: { home?: boolean }) {
       transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 36 }}
       inert={hidden || undefined}
     >
-      <nav aria-label="Site" className={`topnav pointer-events-auto mx-auto flex h-[52px] items-center gap-1 rounded-[18px] pl-1 pr-1.5 md:grid md:h-[60px] md:grid-cols-[1fr_auto_1fr] md:rounded-[20px] md:pl-3 md:pr-2 ${scrolled || !home ? "is-over-page" : ""}`}>
+      <nav aria-label="Site" style={asStyle(inkTokens(ink))} className={`topnav pointer-events-auto mx-auto flex h-[52px] items-center gap-1 rounded-[18px] pl-1 pr-1.5 md:grid md:h-[60px] md:grid-cols-[1fr_auto_1fr] md:rounded-[20px] md:pl-3 md:pr-2 ${scrolled || !home ? "is-over-page" : ""}`}>
         <Link href={home ? "#top" : "/"} aria-label="Kaleo Dock home" className="flex h-10 items-center justify-self-start rounded-[12px] px-1.5 hover:bg-[var(--chip)]">
           <FanLockup fontSize={18} markSize={24} gap={8} plain tone={ink === "dark" ? "light" : "dark"} intro />
         </Link>
@@ -136,4 +143,77 @@ export function TopNav({ home = false }: { home?: boolean }) {
       </AnimatePresence>
     </motion.header>
   );
+}
+
+/**
+ * The tone of what is under the nav: a page header with its own tone
+ * (data-nav-tone, the Widgets and Wallpapers headers) or one of the home page's
+ * dark and light sections (.sec-dark, .sec-light); null over anything else (the
+ * hero). An observer on a thin band at the nav's middle line across the screen (where the nav is), a watch on
+ * the attribute (the Wallpapers header changes it with the wallpaper), and a watch
+ * on main's direct children so sections that mount later are seen. No layout reads.
+ */
+const TONED = "[data-nav-tone], .sec-dark, .sec-light";
+function toneOf(el: HTMLElement): "dark" | "light" | null {
+  const t = el.dataset.navTone;
+  if (t === "dark" || t === "light") return t;
+  return el.classList.contains("sec-dark") ? "dark" : el.classList.contains("sec-light") ? "light" : null;
+}
+function useNavTone(): "dark" | "light" | null {
+  const [tone, setTone] = useState<"dark" | "light" | null>(null);
+  const path = usePathname();
+  useEffect(() => {
+    const inBand = new Map<HTMLElement, number>();
+    const read = () => {
+      // The one whose top is lowest is the innermost or the one scrolling in.
+      let best: HTMLElement | null = null;
+      let top = -Infinity;
+      for (const [el, t] of inBand) if (t > top) [best, top] = [el, t];
+      setTone(best ? toneOf(best) : null);
+    };
+    const io = new IntersectionObserver(
+      (es) => {
+        for (const e of es) {
+          if (e.isIntersecting) inBand.set(e.target as HTMLElement, e.boundingClientRect.top);
+          else inBand.delete(e.target as HTMLElement);
+        }
+        read();
+      },
+      // A thin band at the height of the nav's middle line.
+      { rootMargin: "-5% 0px -94% 0px" },
+    );
+    const attrs = new MutationObserver(read);
+    const seen = new Set<Element>();
+    const scan = () => {
+      for (const el of document.querySelectorAll<HTMLElement>(TONED)) {
+        if (seen.has(el)) continue;
+        seen.add(el);
+        io.observe(el);
+        if (el.hasAttribute("data-nav-tone")) attrs.observe(el, { attributes: true, attributeFilter: ["data-nav-tone"] });
+      }
+    };
+    const main = document.querySelector("main");
+    const kids = new MutationObserver(scan);
+    if (main) {
+      kids.observe(main, { childList: true });
+      for (const c of main.children) kids.observe(c, { childList: true });
+    }
+    const id = requestAnimationFrame(() => {
+      scan();
+      read();
+    });
+    return () => {
+      cancelAnimationFrame(id);
+      io.disconnect();
+      attrs.disconnect();
+      kids.disconnect();
+    };
+  }, [path]);
+  return tone;
+}
+
+/** Relative brightness of a #rrggbb colour, 0 to 1. */
+function lum(hex: string) {
+  const n = parseInt(hex.slice(1, 7), 16);
+  return (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255;
 }

@@ -245,7 +245,7 @@ export function WidgetsPage() {
 
   return (
     <div className="wpg">
-      <header className="wpg-hero">
+      <header className="wpg-hero" data-nav-tone="dark">
         <Image src="/painted/code/02.webp" alt="" fill priority sizes="100vw" className="wpg-hero-img" />
         <span className="wpg-hero-shade" aria-hidden />
         <Island />

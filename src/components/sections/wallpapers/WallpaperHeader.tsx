@@ -126,7 +126,7 @@ export function WallpaperHeader({
   const status = inUse ? `In use ${onTargetLower(target)}` : `${setLabel} set, ${shown?.look ?? shown?.tone ?? "light"} tone`;
 
   return (
-    <header ref={box} className="wph" style={{ ...accent, background: shown?.strip ?? "#B76A62" }} aria-labelledby="wph-title">
+    <header ref={box} className="wph" data-nav-tone={top.tone} style={{ ...accent, background: shown?.strip ?? "#B76A62" }} aria-labelledby="wph-title">
       <HeaderWallpaper w={shown} reduced={reduced} />
 
       <Glass tone={top} radius={22} live={live} className="wph-island max-md:hidden" aria-hidden>

@@ -66,9 +66,9 @@ export function TopNav({ home = false }: { home?: boolean }) {
       transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 36 }}
       inert={hidden || undefined}
     >
-      <nav aria-label="Site" className={`topnav pointer-events-auto mx-auto flex h-[52px] items-center gap-1 rounded-[18px] pl-2.5 pr-1.5 md:grid md:h-[60px] md:grid-cols-[1fr_auto_1fr] md:rounded-[20px] md:pl-3 md:pr-2 ${scrolled || !home ? "is-over-page" : ""}`}>
+      <nav aria-label="Site" className={`topnav pointer-events-auto mx-auto flex h-[52px] items-center gap-1 rounded-[18px] pl-1 pr-1.5 md:grid md:h-[60px] md:grid-cols-[1fr_auto_1fr] md:rounded-[20px] md:pl-3 md:pr-2 ${scrolled || !home ? "is-over-page" : ""}`}>
         <Link href={home ? "#top" : "/"} aria-label="Kaleo Dock home" className="flex h-10 items-center justify-self-start rounded-[12px] px-1.5 hover:bg-[var(--chip)]">
-          <FanLockup fontSize={18} markSize={24} gap={10} plain tone={ink === "dark" ? "light" : "dark"} intro />
+          <FanLockup fontSize={18} markSize={24} gap={8} plain tone={ink === "dark" ? "light" : "dark"} intro />
         </Link>
         <div className="hidden items-center gap-2 md:flex">
           {links.map((l) => (
@@ -89,7 +89,7 @@ export function TopNav({ home = false }: { home?: boolean }) {
         ) : (
           <LaunchButton
             icon={<Mail16Regular className="max-md:hidden" aria-hidden />}
-            className="btn-primary t-button ml-auto inline-flex h-10 shrink-0 items-center gap-2 justify-self-end rounded-[12px] px-3 max-md:text-[14px] md:ml-0 md:h-11 md:rounded-[11px] md:px-3.5"
+            className="btn-primary t-button ml-auto inline-flex h-10 shrink-0 items-center gap-2 justify-self-end rounded-[12px] px-2.5 max-md:text-[14px] max-[359px]:hidden md:ml-0 md:h-11 md:rounded-[11px] md:px-3.5"
           />
         )}
         <button
@@ -97,7 +97,7 @@ export function TopNav({ home = false }: { home?: boolean }) {
           aria-expanded={open}
           aria-label={open ? "Close the menu" : "Open the menu"}
           onClick={() => setOpen((o) => !o)}
-          className="topnav-menu ml-1.5 grid h-10 w-10 shrink-0 place-items-center rounded-full text-[var(--ink)] md:hidden"
+          className="topnav-menu ml-1 grid h-10 w-10 shrink-0 place-items-center rounded-full text-[var(--ink)] md:hidden"
         >
           {open ? <Dismiss20Regular /> : <Navigation20Regular />}
         </button>

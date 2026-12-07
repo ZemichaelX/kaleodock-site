@@ -6039,7 +6039,7 @@ html[data-capture] body {
   color: #16181b;
 }
 .hk14 .hc-seg-pill {
-  background: color-mix(in srgb, var(--accent) 42%, #f4f1ea);
+  background: color-mix(in oklch, var(--accent) 52%, #f4f1ea);
   box-shadow: inset 0 1px 0 rgb(251 250 247 / 0.5), 0 2px 8px -3px rgb(0 0 0 / 0.4);
 }
 .hk14 .hc-seg-key:not(.is-active):hover {

@@ -88,7 +88,7 @@ export function HeroCard({
       }}
     >
       <div className="hi-text flex flex-col gap-4 md:gap-7">
-        <Headline className="t-hero hi-title max-w-[640px] text-[var(--ink)]" />
+        <Headline className="t-hero hi-title max-w-[7.7em] text-[var(--ink)]" />
         <p className="hc-sub t-body max-w-[520px] md:text-[19px] md:leading-[28px] md:tracking-[-0.005em]">
           A dock, a live Island and {SCENE_COUNT_WORD} Scenes for Windows 10 and 11. Pick a mood and the whole desk follows.
         </p>

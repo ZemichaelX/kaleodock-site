@@ -41,6 +41,7 @@ export function BuyButton({
     // eslint-disable-next-line @next/next/no-html-link-for-pages
     <a
       href="/#pricing"
+      data-own-click
       aria-busy={busy || undefined}
       className={`${className} ${busy ? "cursor-progress" : ""}`}
       onClick={async (e) => {
@@ -63,6 +64,7 @@ export function TrialButton({ className = "", children, onClick }: { className?:
   return (
     <a
       href={DOWNLOAD_URL || "/#pricing"}
+      data-own-click
       className={className}
       onClick={(e) => {
         onClick?.();

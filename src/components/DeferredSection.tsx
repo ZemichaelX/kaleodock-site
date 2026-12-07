@@ -147,7 +147,8 @@ export function useDeferredSections(scrollTo: (el: Element) => void) {
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = (e.target as Element | null)?.closest?.("a[href*='#']") as HTMLAnchorElement | null;
-      if (!a || a.target === "_blank") return;
+      // Buttons that are links only as a no-JS fallback (Buy, Download free trial) handle their own click.
+      if (!a || a.target === "_blank" || a.hasAttribute("data-own-click")) return;
       const url = new URL(a.href, location.href);
       if (url.origin !== location.origin || url.pathname !== location.pathname || !url.hash || url.hash === "#") return;
       if (everything) return; // Everything is real already: the usual handling (Lenis) is right.

@@ -19,18 +19,23 @@ const PILLS = [
 export function IslandStack() {
   const { reduced } = useSceneFlags();
   return (
-    <ul className="flex flex-col items-center gap-3 md:gap-5" aria-label="The Island's moments">
+    // The stack comes in together (one observer on the list), each pill a beat after the one above.
+    <motion.ul
+      className="flex flex-col items-center gap-3 md:gap-5"
+      aria-label="The Island's moments"
+      initial={reduced ? false : "out"}
+      whileInView="in"
+      viewport={{ once: true, amount: 0.3 }}
+    >
       {PILLS.map((p, i) => (
         <motion.li
           key={p.key}
-          initial={reduced ? false : { opacity: 0, y: 10, scale: 0.96 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: true, margin: "-10% 0px" }}
+          variants={{ out: { opacity: 0, y: 10, scale: 0.96 }, in: { opacity: 1, y: 0, scale: 1 } }}
           transition={{ duration: 0.45, delay: reduced ? 0 : 0.08 * i, ease: [0.2, 0.8, 0.2, 1] }}
         >
           <IslandPill tight={p.tight}>{p.node}</IslandPill>
         </motion.li>
       ))}
-    </ul>
+    </motion.ul>
   );
 }

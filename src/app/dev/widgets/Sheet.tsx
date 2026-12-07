@@ -6,7 +6,7 @@ import { WallCard } from "@/components/sections/wall/WallCard";
 import { SIZE_PX, WIDGET_NAMES, WIDGET_ORDER, WidgetCard, type WSize } from "@/components/widgets/Widgets";
 import { SCENE_BY_ID, wallpaperCss, type SceneId } from "@/lib/scenes";
 import { SceneProvider, useScene } from "@/lib/state";
-import { CATALOG_CATEGORIES, WIDGET_CATALOG, type WidgetShape } from "@/lib/widgetCatalog";
+import { CATALOG_CATEGORIES, WIDGET_CATALOG, type CatalogSize } from "@/lib/widgetCatalog";
 
 const INK = {
   dark: { ink: "#1B1F1D", rgb: "27 31 29" },
@@ -15,10 +15,10 @@ const INK = {
 
 /** Catalogue tile sizes: 155px columns and 148px rows are the tightest desktop case (1920 wide); phones use 174 and 136. */
 const GAP = 12;
-const tiles = (col: number, row: number): Record<WidgetShape, { w: number; h: number }> => ({
-  s: { w: col, h: row },
-  m: { w: col * 2 + GAP, h: row },
-  w: { w: col * 2 + GAP, h: row * 2 + GAP },
+const tiles = (col: number, row: number): Record<CatalogSize, { w: number; h: number }> => ({
+  S: { w: col, h: row },
+  M: { w: col * 2 + GAP, h: row },
+  L: { w: col * 2 + GAP, h: row * 2 + GAP },
 });
 
 function Inner({ sceneId, part, cat, phone, unit }: { sceneId: SceneId; part: string; cat?: string; phone?: boolean; unit?: number }) {
@@ -88,9 +88,9 @@ function Inner({ sceneId, part, cat, phone, unit }: { sceneId: SceneId; part: st
           <div data-catalog className="flex flex-col gap-4" style={{ "--cat-row": `${ROW}px` } as CSSProperties}>
             {WIDGET_CATALOG.filter((w) => !cat || w.category === cat).map((w) => (
               <div key={w.name} className="flex items-start gap-3" data-shot={w.name}>
-                {(["s", "m", "w"] as WidgetShape[]).map((shape) => (
-                  <div key={shape} style={{ width: TILE[shape].w, height: TILE[shape].h }}>
-                    <WallCard w={{ ...w, shape }} />
+                {(["S", "M", "L"] as CatalogSize[]).map((size) => (
+                  <div key={size} style={{ width: TILE[size].w, height: TILE[size].h }}>
+                    <WallCard w={{ ...w, size }} />
                   </div>
                 ))}
               </div>

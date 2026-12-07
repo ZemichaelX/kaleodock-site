@@ -3,7 +3,7 @@
 import { PreviewLive } from "@/components/widgets/mini/parts";
 import { memo, type CSSProperties } from "react";
 import { MiniBody, MiniIcon } from "@/components/sections/CatalogMini";
-import type { CatalogWidget, WidgetShape } from "@/lib/widgetCatalog";
+import type { CatalogSize, CatalogWidget } from "@/lib/widgetCatalog";
 
 /** Text colour on a brand tint: the darker of our two inks when the tint is light. */
 export function inkOn(hex: string) {
@@ -24,8 +24,12 @@ export function tintStyle(w: CatalogWidget): CSSProperties | undefined {
 /** "Coming soon": a clear chip on a card at full opacity (nothing on a Coming soon card is greyed out). */
 export const SOON_CHIP = "wcard-soon shrink-0 whitespace-nowrap rounded-[6px] px-1.5 py-0.5 text-[11px] font-semibold leading-[14px]";
 
-/** A preview's face: title row and the widget's body at a shape. No interaction of its own. */
-export function PreviewFace({ w, shape = w.shape, tag = true, live = false }: { w: CatalogWidget; shape?: WidgetShape; tag?: boolean; live?: boolean }) {
+/** The wall's card classes per size (wcard-s, wcard-m, wcard-w in globals.css). */
+export const SIZE_CLASS: Record<CatalogSize, "s" | "m" | "w"> = { S: "s", M: "m", L: "w" };
+
+/** A preview's face: title row and the widget's body at a size. No interaction of its own. */
+export function PreviewFace({ w, size = w.size, tag = true, live = false }: { w: CatalogWidget; size?: CatalogSize; tag?: boolean; live?: boolean }) {
+  const shape = SIZE_CLASS[size];
   return (
     <span className="wcard-face">
       <span className="wcard-head">
@@ -52,7 +56,7 @@ export const WallCard = memo(function WallCard({ w, onOpen, ghost = false }: { w
   return (
     <button
       type="button"
-      className={`wcard wcard-${w.shape} ${w.launch ? "" : "is-soon"}`}
+      className={`wcard wcard-${SIZE_CLASS[w.size]} ${w.launch ? "" : "is-soon"}`}
       style={tintStyle(w)}
       data-widget={w.name}
       tabIndex={ghost ? -1 : undefined}

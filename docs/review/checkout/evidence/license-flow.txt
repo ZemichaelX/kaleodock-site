@@ -5,7 +5,8 @@ PASS  nothing stored after refused webhooks
 PASS  transaction.completed accepted (200)  
 PASS  one license stored  
 PASS  one email sent through Loops  "buyer@example.com"
-PASS  key looks like KD-XXXX-XXXX-XXXX-XXXX with no ambiguous characters  KD-25ZE-SPQV-V663-DNZ6
+PASS  key looks like KD-XXXX-XXXX-XXXX-XXXX with no ambiguous characters  KD-DMHG-QCFP-2KRM-X8S7
+PASS  the key comes from LICENSE_KEY_SECRET and the transaction ID only (not the signing key)  
 PASS  only the key's hash is stored  
 PASS  stored: transaction, customer, email, price, created  
 PASS  email carries the download link and an idempotency key  
@@ -37,4 +38,4 @@ PASS  a revoked key can't activate (403)
 PASS  a chargeback revokes the other key  
 PASS  rate limit kicks in (25 calls in a minute from one caller)  15 limited
 PASS  checkout price: sandbox launch price before a launch date  {"price":{"phase":"prelaunch","kind":"launch","amountText":"$6.99","chipLabel":"Launch price","line":"$6.99 for the first 14 days after launch, then $9.99","launchUntil":null},"priceId":"pri_01m8k0xd1dm24hmqqrntvbybh4"}
-39/39 pass
+40/40 pass

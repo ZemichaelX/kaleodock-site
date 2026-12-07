@@ -364,7 +364,7 @@ export function SetupSection() {
               Download free trial
             </TrialButton>
           ) : (
-            <LaunchButton className="lw-mark lw-cta t-button inline-flex h-[52px] items-center justify-center gap-2 rounded-[14px] px-[22px] max-md:w-full" icon={<Mail16Regular aria-hidden />} />
+            <LaunchButton target="hero" className="lw-mark lw-cta t-button inline-flex h-[52px] items-center justify-center gap-2 rounded-[14px] px-[22px] max-md:w-full" icon={<Mail16Regular aria-hidden />} />
           )}
         </div>
       )}

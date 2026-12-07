@@ -1,6 +1,6 @@
 "use client";
 
-import { Dismiss20Regular, Navigation20Regular } from "@fluentui/react-icons";
+import { Dismiss20Regular, Mail16Regular, Navigation20Regular } from "@fluentui/react-icons";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -18,9 +18,8 @@ import { useMedia, useSceneOptional } from "@/lib/state";
  * these links for something that lives in their taskbar. The dock keeps only
  * its own Edit button.
  *
- * On the home page the hero's Island sits clearly below this bar. On phones
- * the two would compete for the top of the hero, so there the bar waits until
- * the page scrolls, then slides in.
+ * On the home page the hero's Island sits clearly below this bar, on phones too
+ * (round 14, Figma 121:73: the bar is there from the first frame).
  */
 export function TopNav({ home = false }: { home?: boolean }) {
   const scrolled = useScrolled();
@@ -32,7 +31,8 @@ export function TopNav({ home = false }: { home?: boolean }) {
   const [open, setOpen] = useState(false);
   const path = usePathname();
   const box = useRef<HTMLDivElement>(null);
-  const hidden = home && narrow && !scrolled && !open;
+  const hidden = false;
+  void narrow;
   const at = (hash: string) => (home ? hash : `/${hash}`);
   const links = [
     { label: "Scenes", href: at("#scenes") },
@@ -60,19 +60,19 @@ export function TopNav({ home = false }: { home?: boolean }) {
     <motion.header
       data-capture-hide
       ref={box}
-      className="pointer-events-none fixed inset-x-0 top-0 z-[55] px-[calc(var(--site-pad)-12px)] pt-3"
+      className="topnav-wrap pointer-events-none fixed inset-x-0 top-0 z-[55] pt-4"
       initial={false}
       animate={hidden ? { y: -84, opacity: 0 } : { y: 0, opacity: 1 }}
       transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 36 }}
       inert={hidden || undefined}
     >
-      <nav aria-label="Site" className={`topnav pointer-events-auto mx-auto flex h-14 max-w-[calc(var(--site-max)+24px)] items-center gap-1 rounded-[16px] pl-1.5 pr-3 ${scrolled || !home ? "is-over-page" : ""}`}>
-        <Link href={home ? "#top" : "/"} aria-label="Kaleo Dock home" className="flex h-10 items-center rounded-[12px] px-1.5 hover:bg-[var(--chip)]">
-          <FanLockup fontSize={16} tone={ink === "dark" ? "light" : "dark"} intro />
+      <nav aria-label="Site" className={`topnav pointer-events-auto mx-auto flex h-[52px] items-center gap-1 rounded-[18px] pl-2.5 pr-1.5 md:grid md:h-[60px] md:grid-cols-[1fr_auto_1fr] md:rounded-[20px] md:pl-3 md:pr-2 ${scrolled || !home ? "is-over-page" : ""}`}>
+        <Link href={home ? "#top" : "/"} aria-label="Kaleo Dock home" className="flex h-10 items-center justify-self-start rounded-[12px] px-1.5 hover:bg-[var(--chip)]">
+          <FanLockup fontSize={18} markSize={24} gap={10} plain tone={ink === "dark" ? "light" : "dark"} intro />
         </Link>
-        <div className="ml-auto hidden items-center gap-0.5 md:flex">
+        <div className="hidden items-center gap-2 md:flex">
           {links.map((l) => (
-            <Link key={l.label} href={l.href} aria-current={l.href === path ? "page" : undefined} className="inline-flex h-10 items-center rounded-[12px] px-3 text-[13.5px] font-semibold leading-none text-[var(--ink)] hover:bg-[var(--chip)]">
+            <Link key={l.label} href={l.href} aria-current={l.href === path ? "page" : undefined} className="t-nav inline-flex h-10 items-center rounded-[12px] px-3 text-[var(--ink)] hover:bg-[var(--chip)]">
               {l.label}
             </Link>
           ))}
@@ -80,21 +80,24 @@ export function TopNav({ home = false }: { home?: boolean }) {
         {LAUNCHED ? (
         <BuyButton
           theme={ink === "dark" ? "light" : "dark"}
-          className="btn-primary ml-auto inline-flex h-10 shrink-0 items-center gap-2 rounded-[12px] pl-3.5 pr-1.5 text-[13.5px] font-semibold md:ml-2"
+          className="btn-primary t-button ml-auto inline-flex h-11 shrink-0 items-center gap-2 justify-self-end rounded-[12px] pl-3.5 pr-1.5 md:ml-0"
         >
           Buy
           {/* As in the hero card: the chip deepens the accent under light text and lifts it under dark text, so the small price holds AA. */}
           <PriceChip className={`[&>span:first-child]:opacity-100 ${ink === "dark" ? "bg-[rgb(0_0_0/0.22)]" : "bg-[rgb(255_253_248/0.3)]"}`} />
         </BuyButton>
         ) : (
-          <LaunchButton className="btn-primary ml-auto inline-flex h-10 shrink-0 items-center rounded-[12px] px-3.5 text-[13.5px] font-semibold md:ml-2" />
+          <LaunchButton
+            icon={<Mail16Regular className="max-md:hidden" aria-hidden />}
+            className="btn-primary t-button ml-auto inline-flex h-10 shrink-0 items-center gap-2 justify-self-end rounded-[12px] px-3 max-md:text-[14px] md:ml-0 md:h-11 md:rounded-[11px] md:px-3.5"
+          />
         )}
         <button
           type="button"
           aria-expanded={open}
           aria-label={open ? "Close the menu" : "Open the menu"}
           onClick={() => setOpen((o) => !o)}
-          className="ml-1 grid h-10 w-10 shrink-0 place-items-center rounded-[12px] text-[var(--ink)] hover:bg-[var(--chip)] md:hidden"
+          className="topnav-menu ml-1.5 grid h-10 w-10 shrink-0 place-items-center rounded-full text-[var(--ink)] md:hidden"
         >
           {open ? <Dismiss20Regular /> : <Navigation20Regular />}
         </button>

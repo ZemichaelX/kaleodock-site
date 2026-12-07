@@ -5979,3 +5979,76 @@ html[data-capture] body {
     background: rgb(251 250 247 / 0.14);
   }
 }
+/* Round 14: the site nav (Figma 121:73): 32px in at 1440 (16 on phones), 60 tall, the Surface rim. */
+.topnav-wrap {
+  padding-inline: 16px;
+}
+@media (min-width: 768px) {
+  .topnav-wrap {
+    padding-inline: max(32px, calc((100vw - var(--site-max)) / 2 - 48px));
+  }
+}
+.topnav {
+  box-shadow:
+    inset 0 1.5px 0.5px rgb(251 250 247 / 0.6),
+    inset 0 -1.5px 2px rgb(var(--ink-rgb) / 0.08),
+    inset 0 0 0 1px rgb(var(--ink-rgb) / 0.06),
+    0 12px 28px -12px rgb(22 24 27 / 0.22);
+}
+.topnav-menu {
+  background: rgb(var(--ink-rgb) / 0.06);
+  box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.06);
+}
+.topnav-menu:hover {
+  background: rgb(var(--ink-rgb) / 0.1);
+}
+/* Round 14: the hero Island's big moments (Figma 121:124). */
+.island-big .island-lead {
+  color: color-mix(in srgb, var(--accent) 86%, #16181b);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.experience[data-ink="light"] .island-big .island-lead {
+  color: color-mix(in srgb, var(--accent) 55%, #f4f1ea);
+}
+.island-big .island-wave .wave-bar {
+  width: 2.5px;
+  border-radius: 2px;
+}
+.island-big .island-wave {
+  gap: 2.5px;
+}
+/* Round 14: the Scene keys (Figma 121:139): dark glass like the dock, light ink, the
+   active key in a light accent pill with dark text, a coloured dot under each Scene. */
+.experience .hk-keys.hk14 {
+  --ink: #f4f1ea;
+  --ink-rgb: 244 241 234;
+  color: var(--ink) !important;
+  background: rgb(14 16 20 / 0.3) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.4) !important;
+  backdrop-filter: blur(16px) saturate(1.4) !important;
+  box-shadow:
+    inset 0 1px 0.5px rgb(251 250 247 / 0.3),
+    inset 0 -1px 2px rgb(0 0 0 / 0.38),
+    0 0 0 1px rgb(251 250 247 / 0.14),
+    0 12px 28px rgb(0 0 0 / 0.3) !important;
+}
+.hk14 .hc-seg-key {
+  color: #f4f1ea;
+}
+.hk14 .hc-seg-key.is-active {
+  color: #16181b;
+}
+.hk14 .hc-seg-pill {
+  background: color-mix(in srgb, var(--accent) 42%, #f4f1ea);
+  box-shadow: inset 0 1px 0 rgb(251 250 247 / 0.5), 0 2px 8px -3px rgb(0 0 0 / 0.4);
+}
+.hk14 .hc-seg-key:not(.is-active):hover {
+  background: rgb(244 241 234 / 0.1);
+}
+.hk14 .hc-seg-hint {
+  color: rgb(244 241 234 / 0.78) !important;
+}
+/* Round 14: dock chips are pills (Figma dock: 40 tall, radius 20). */
+.widget-chip {
+  border-radius: 999px !important;
+}

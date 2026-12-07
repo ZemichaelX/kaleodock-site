@@ -21,7 +21,7 @@ import { scrollToY } from "@/lib/smoothScroll";
 import { AccentWash, SceneCaps, sceneIntro } from "@/components/sections/ScenePicker";
 import { SECTION, SectionHeader } from "@/components/sections/SectionHeader";
 import { siteLeft, sitePad } from "@/lib/siteContainer";
-import { Island, PILL_H } from "./Island";
+import { Island, ISLAND_H as PILL_H } from "./Island";
 import { HeroCard } from "./card/HeroCard";
 import { SceneKeys } from "./SceneKeys";
 import { HeroDeskWidgets, ClockWidget, KIT_M } from "@/components/kit/HeroDesk";
@@ -48,7 +48,7 @@ const ISLAND_TOP_NARROW = 80;
 /** The Scene keys sit this far above the dock, clear of its magnified icons. */
 const KEYS_GAP = 20;
 const KEYS_GAP_NARROW = 12;
-const KEYS_H = 40;
+const KEYS_H = 44;
 /** The least room between the left column and the Island, the Scene keys or the dock. */
 const CARD_CLEAR = 16;
 /** The left column's top at 1440 x 900 (Figma: 184), its least on taller screens. */

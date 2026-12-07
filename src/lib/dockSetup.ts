@@ -79,6 +79,10 @@ const WIDGET_ORDER: WidgetId[] = ["pomodoro", "fps", "gputemp", "livetimer", "vi
  */
 export function defaultLayout(scene: SceneId): Layout {
   const s = SCENE_BY_ID[scene];
+  // Round 14: the Desktop dock is the Figma hero's: six apps, then the focus timer,
+  // now playing and the weather (the clock lives in the status cluster).
+  if (scene === "desktop")
+    return { items: [...s.apps.map((id) => ({ k: "app" as const, id })), ...s.widgets.map((id) => ({ k: "widget" as const, id }))], overlays: [] };
   const apps = [...s.apps, ...EVERYDAY.filter((a) => !s.apps.includes(a))].slice(0, Math.max(DEFAULT_APPS, s.apps.length));
   const widgets = [...s.widgets, ...EVERYDAY_WIDGETS.filter((w) => !s.widgets.includes(w))]
     .slice(0, Math.max(DEFAULT_WIDGETS, s.widgets.length))

@@ -1,7 +1,7 @@
 "use client";
 
 import { Checkmark16Filled, Mail16Regular, Money16Regular } from "@fluentui/react-icons";
-import { useId, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useId, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { mountAllSections } from "@/components/DeferredSection";
 import { LAUNCH_PRICE_TEXT, PRICE_LINE } from "@/lib/pricing";
 import { LOOPS_FORM_URL, signupOpen } from "@/lib/launch";
@@ -208,7 +208,7 @@ export function LaunchSignup({
  * It focuses the hero's form when that one is on screen; otherwise it brings
  * Pricing's form into view (the footer's off the home page) and focuses it.
  */
-export function LaunchButton({ className = "", onClick }: { className?: string; onClick?: () => void }) {
+export function LaunchButton({ className = "", onClick, icon }: { className?: string; onClick?: () => void; icon?: ReactNode }) {
   if (!signupOpen) return null;
   return (
     // A button, not a #link: the page's in-page link handler would take the click and skip the focus.
@@ -234,6 +234,7 @@ export function LaunchButton({ className = "", onClick }: { className?: string; 
         window.setTimeout(() => field(form)?.focus({ preventScroll: true }), reduced ? 0 : 1100);
       }}
     >
+      {icon}
       Get the launch email
     </button>
   );

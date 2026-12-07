@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertOff16Filled, WeatherMoon24Filled } from "@fluentui/react-icons";
+import { AlertOff16Filled, AlertOff16Regular, Timer16Regular, WeatherMoon16Regular, WeatherMoon24Filled } from "@fluentui/react-icons";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useGlass } from "@/components/glass";
 import { engine } from "@/lib/glass/engine";
@@ -33,6 +33,10 @@ const ROW = "flex min-w-0 max-w-full items-center gap-2.5 whitespace-nowrap";
  * from the left edge as from the top and bottom: 9px all round.
  */
 export const PILL_H = 40;
+/** Round 14 (Figma Island 121:124): the hero's Island is 44 tall, 6px in on the left, 16 on the right. */
+export const ISLAND_H = 44;
+const BIG_PAD_L = 6;
+const BIG_PAD_R = 16;
 export const LEAD = 22;
 export const PILL_PAD_L = (PILL_H - LEAD) / 2;
 /** The trailing side ends on text or a waveform, which reads balanced a little further in. */
@@ -88,6 +92,82 @@ function IslandMusic({ compact }: { compact: boolean }) {
       </span>
     </span>
   );
+}
+
+/** The 32px lead of a big moment: a round, accent-tinted slot with a glyph. */
+function BigLead({ children }: { children: ReactNode }) {
+  return (
+    <span className="island-lead grid h-8 w-8 shrink-0 place-items-center rounded-full" data-lead aria-hidden>
+      {children}
+    </span>
+  );
+}
+
+/** The art for a track: the painted cover for the first song, the drawn one for the rest. */
+function BigArt({ track }: { track: number }) {
+  if (track === 0)
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src="/painted/hero/low-tide-study.webp" alt="" width={32} height={32} className="h-8 w-8 shrink-0 rounded-[10px] object-cover" data-lead />;
+  return (
+    <span className="shrink-0" data-lead aria-hidden>
+      <AlbumArt track={track} size={32} radius={10} />
+    </span>
+  );
+}
+
+/** Figma Island, State=Music: art, the title over the artist, a 7-bar waveform (or a pause glyph). */
+function BigMusic() {
+  const m = useMusic();
+  return (
+    <span className="flex min-w-0 max-w-full items-center gap-2.5 whitespace-nowrap">
+      <BigArt track={m.index} />
+      <span className="flex min-w-0 flex-col text-left">
+        <span className={`t-title text-[var(--ink)] ${FIT}`}>{m.track.title}</span>
+        <span className={`t-caption text-[var(--ink-2)] ${FIT}`}>{m.track.artist}</span>
+      </span>
+      <Waveform bars={7} height={18} playing={m.playing} className="island-wave ml-1.5 shrink-0" />
+    </span>
+  );
+}
+
+/** Figma Island, State=Timer: "18:24" and "Focus, round 2 of 4". */
+function BigTimer() {
+  const p = usePomodoro();
+  return (
+    <span className="flex min-w-0 max-w-full items-center gap-2.5 whitespace-nowrap">
+      <BigLead>
+        <Timer16Regular />
+      </BigLead>
+      <span className="t-d-s min-w-[3.1em] text-[var(--ink)] tabular-nums">{p.label}</span>
+      <span className={`t-label text-[var(--ink-2)] ${FIT}`}>{p.running ? `Focus, round ${Math.min(4, Math.max(1, p.session))} of 4` : "Paused"}</span>
+    </span>
+  );
+}
+
+/** Figma Island, State=Do Not Disturb. */
+function BigDnd({ note, moon = false }: { note: string; moon?: boolean }) {
+  return (
+    <span className="flex min-w-0 max-w-full items-center gap-2.5 whitespace-nowrap">
+      <BigLead>{moon ? <WeatherMoon16Regular /> : <AlertOff16Regular />}</BigLead>
+      <span className="t-d-s text-[var(--ink)]">Do Not Disturb</span>
+      <span className={`t-label text-[var(--ink-2)] ${FIT}`}>{note}</span>
+    </span>
+  );
+}
+
+/** The hero Island's moment per Scene (docs/claude/site-rebuild-handoff.md, section 3). */
+export function IslandBig({ scene }: { scene: SceneId }) {
+  switch (scene) {
+    case "focus":
+    case "create":
+      return <BigTimer />;
+    case "stream":
+      return <BigDnd note="Alerts held" />;
+    case "night":
+      return <BigDnd note="Until 07:00" moon />;
+    default:
+      return <BigMusic />;
+  }
 }
 
 /** The scene's live moment, as the Island shows it. */
@@ -157,7 +237,7 @@ export function Island({ deskWidth, onPillClick }: { deskWidth: number; onPillCl
   }, []);
 
   const maxW = Math.max(160, deskWidth - 24);
-  const maxContent = maxW - PILL_PAD_L - PILL_PAD_R;
+  const maxContent = maxW - BIG_PAD_L - BIG_PAD_R;
   // Each moment's width, by Scene: the leaving moment may still report while it
   // fades out, and must not resize the pill for the new one. Until a moment is
   // measured, the Scene's own width stands in.
@@ -166,7 +246,7 @@ export function Island({ deskWidth, onPillClick }: { deskWidth: number; onPillCl
     setMeasured((m) => (m[id] !== undefined && Math.abs(m[id] - w) < 0.5 ? m : { ...m, [id]: w }));
   }, []);
   const contentW = measured[scene.id];
-  const pillW = Math.min(maxW, contentW === undefined ? scene.pillWidth : contentW + PILL_PAD_L + PILL_PAD_R);
+  const pillW = Math.min(maxW, contentW === undefined ? scene.pillWidth - 40 : contentW + BIG_PAD_L + BIG_PAD_R);
 
   // Enough tint that busy detail behind it (thin bright lines, stars) never runs through the text.
   useGlass(ref, "desktop", { tint: 0.18, shadow: 0.18 });
@@ -177,10 +257,10 @@ export function Island({ deskWidth, onPillClick }: { deskWidth: number; onPillCl
       type="button"
       onClick={onPillClick}
       aria-label="Kaleo Dock Island, back to top"
-      className={`glass island relative flex h-10 items-center overflow-hidden text-[13px] ${reduced ? "" : "island-intro"}`}
+      className={`glass island island-big relative flex items-center overflow-hidden text-[13px] ${reduced ? "" : "island-intro"}`}
       initial={false}
       animate={{ width: pillW }}
-      style={{ borderRadius: 16, paddingLeft: PILL_PAD_L, paddingRight: PILL_PAD_R }}
+      style={{ height: ISLAND_H, borderRadius: ISLAND_H / 2, paddingLeft: BIG_PAD_L, paddingRight: BIG_PAD_R }}
       transition={reduced || !settled ? { duration: 0 } : spring}
       onUpdate={() => engine.kick(120)}
     >
@@ -194,7 +274,7 @@ export function Island({ deskWidth, onPillClick }: { deskWidth: number; onPillCl
           transition={{ duration: reduced ? 0 : 0.32 }}
         >
           <Fit id={scene.id} max={maxContent} onWidth={onWidth}>
-            <IslandLive scene={scene.id} />
+            <IslandBig scene={scene.id} />
           </Fit>
         </motion.span>
       </AnimatePresence>

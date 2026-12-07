@@ -1,11 +1,14 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Fragment, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { SCENES, type SceneId } from "@/lib/scenes";
 import { useSceneFlags, useActiveSceneId } from "@/lib/state";
 
 type Item = { id: SceneId; label: string; key: number; name: string };
+
+/** Each Scene's dot under its key (its accent, Figma Scene key 121:139). */
+const SCENE_ACCENT = Object.fromEntries(SCENES.map((s) => [s.id, s.accent])) as Record<SceneId, string>;
 
 const ITEMS: Item[] = [
   { id: "desktop", label: "Desktop", key: 0, name: "Your desktop" },
@@ -43,53 +46,50 @@ export function SceneKeys({ className = "", style }: { className?: string; style
   };
 
   return (
-    <div className={`glass hk-keys flex h-10 items-center ${className}`} style={{ borderRadius: 12, ...style }}>
+    <div className={`hk-keys hk14 flex h-11 items-center ${className}`} style={{ borderRadius: 16, ...style }}>
       <div
         ref={row}
         role="group"
         aria-label="Scenes"
-        className="flex h-full items-center p-[3px] max-md:flex-1"
+        className="flex h-full items-center gap-0.5 p-1.5 max-md:flex-1"
         onKeyDown={onKeyDown}
         onPointerLeave={() => setPeek(null)}
       >
         {ITEMS.map((it, i) => {
           const active = it.id === sceneId;
+          const accent = i === 0 ? null : SCENE_ACCENT[it.id];
           return (
-            <Fragment key={it.id}>
-              {i === 1 && <span className="hc-seg-rule mx-[3px] h-4 w-px shrink-0" aria-hidden />}
-              <button
-                type="button"
-                aria-pressed={active}
-                aria-label={demo ? it.name : `${it.name}, Alt + ${it.key}`}
-                onClick={() => setScene(it.id)}
-                onPointerEnter={() => setPeek(it.id)}
-                onFocus={() => setPeek(it.id)}
-                onBlur={() => setPeek(null)}
-                className={`hc-seg-key relative grid h-[34px] place-items-center rounded-[9px] text-[12.5px] font-semibold tabular-nums ${
-                  i === 0 ? "px-2.5" : "w-[32px] max-md:w-auto max-md:min-w-[26px] max-md:flex-1"
-                } ${active ? "is-active" : ""}`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId={`hk-pill-${pillId}`}
-                    className="hc-seg-pill absolute inset-0 rounded-[9px]"
-                    transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 38 }}
-                  />
-                )}
-                <span className="relative">{it.label}</span>
-              </button>
-            </Fragment>
+            <button
+              key={it.id}
+              type="button"
+              aria-pressed={active}
+              aria-label={demo ? it.name : `${it.name}, Alt + ${it.key}`}
+              title={it.name}
+              onClick={() => setScene(it.id)}
+              onPointerEnter={() => setPeek(it.id)}
+              onFocus={() => setPeek(it.id)}
+              onBlur={() => setPeek(null)}
+              className={`hc-seg-key t-title relative grid h-8 place-items-center rounded-[10px] tabular-nums ${
+                i === 0 ? "px-3" : "w-[30px] max-md:w-auto max-md:min-w-[26px] max-md:flex-1"
+              } ${active ? "is-active" : ""}`}
+            >
+              {active && (
+                <motion.span
+                  layoutId={`hk-pill-${pillId}`}
+                  className="hc-seg-pill absolute inset-0 rounded-[10px]"
+                  transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 38 }}
+                />
+              )}
+              <span className={`relative ${accent ? "-mt-1" : ""}`}>{it.label}</span>
+              {accent && <span className="absolute bottom-[3px] left-1/2 h-[5px] w-[5px] -translate-x-1/2 rounded-full" style={{ background: accent }} aria-hidden />}
+            </button>
           );
         })}
       </div>
-      {/* The shortcut for the key in hand. Hidden from screen readers: each key's label says it already. */}
+      {/* The shortcut, in one quiet line. Hidden from screen readers: each key's label says it already. */}
       {!demo && (
-        <span className="hc-seg-hint flex w-[148px] items-center gap-1.5 whitespace-nowrap pl-1.5 pr-3 text-[12.5px] max-md:hidden" aria-hidden>
-          <span className="min-w-0 flex-1 truncate">{shown.name}</span>
-          <span className="flex shrink-0 items-center gap-1">
-            <kbd className="keycap hc-kbd">Alt</kbd>
-            <kbd className="keycap hc-kbd">{shown.key}</kbd>
-          </span>
+        <span className="hc-seg-hint t-caption whitespace-nowrap pl-1 pr-3.5 max-md:hidden" aria-hidden>
+          {peek && peek !== sceneId ? `${shown.name}, Alt + ${shown.key}` : "Alt + key"}
         </span>
       )}
     </div>

@@ -155,6 +155,20 @@
       "tone": "light"
     }
   ],
+  "classics": [
+    {
+      "name": "Glass petals",
+      "tone": "dark"
+    },
+    {
+      "name": "Glass petals light",
+      "tone": "light"
+    },
+    {
+      "name": "Blue window",
+      "tone": "dark"
+    }
+  ],
   "focus": [
     {
       "name": "Focus ribbons",

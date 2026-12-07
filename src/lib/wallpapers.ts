@@ -39,7 +39,7 @@ export function toneOfFile(src: string): Pick<Wallpaper, "tone" | "veil" | "topT
   return t ? { tone: t.tone, veil: t.veil, topTone: t.top.tone, topVeil: t.top.veil, strip: t.color } : {};
 }
 
-export type GenericCategory = "abstract" | "glass" | "nature" | "cities" | "space" | "minimal";
+export type GenericCategory = "abstract" | "glass" | "nature" | "cities" | "space" | "minimal" | "classics";
 /** A generic category, or a Scene's own set. */
 export type WallpaperCategory = GenericCategory | Exclude<SceneId, "desktop">;
 
@@ -62,6 +62,12 @@ export type Wallpaper = {
   topVeil?: WallVeil;
   /** Average colour of the strip behind the dock, e.g. "#2D322B". */
   strip?: string;
+  /**
+   * The picture's overall tone, as the gallery labels it ("Light", "Dark") and
+   * filters by: the manifest's tone for the painted set. Not the dock strip's
+   * (`tone`), which can differ (a dark painting with a bright glow at the bottom).
+   */
+  look?: WallTone;
   /** About 480 x 300, 16:10. */
   thumb: string;
   /** Full size (1920 x 1200 for the painted set), loaded only once the wallpaper is picked. */
@@ -79,6 +85,8 @@ export const GENERIC_CATEGORIES: { id: GenericCategory; label: string }[] = [
   { id: "cities", label: "Cities" },
   { id: "space", label: "Space" },
   { id: "minimal", label: "Minimal" },
+  // Round 14: original paintings in the deep blue Windows look (ours, not Microsoft's wallpapers).
+  { id: "classics", label: "Windows classics" },
 ];
 
 /** Every category in order: the generic ones, then each Scene's set by Scene name. */
@@ -109,6 +117,7 @@ export const PAINTED: Wallpaper[] = CATEGORIES.flatMap(({ id: category }) =>
       category,
       ...measured,
       tone: measured.tone ?? meta.tone,
+      look: meta.tone ?? measured.tone,
       topTone: measured.topTone ?? meta.tone,
       thumb: `/painted/${category}/${n}-thumb.webp`,
       full,

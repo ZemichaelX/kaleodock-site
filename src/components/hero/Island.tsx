@@ -5,7 +5,7 @@ import { IslandShell, ISLAND_H as SHELL_H } from "@/components/kit/IslandShell";
 import { MomentApp, MomentCharging, MomentDnd, MomentMusic, MomentTimer, MomentTimerDone } from "@/components/sections/teaser/island";
 import { engine } from "@/lib/glass/engine";
 import { type SceneId } from "@/lib/scenes";
-import { useScene } from "@/lib/state";
+import { useLaggedScene, useScene } from "@/lib/state";
 import { AlbumArt, useMusic, usePomodoro } from "./widgets";
 
 /**
@@ -101,7 +101,9 @@ export function IslandBig({ scene }: { scene: SceneId }) {
  * an invisible pane that follows the glass.
  */
 export function Island({ deskWidth, onPillClick }: { deskWidth: number; onPillClick?: () => void }) {
-  const { scene, reduced } = useScene();
+  const { reduced } = useScene();
+  // Round 15: its own commit, two frames after the page's (the Scene switch's long task).
+  const scene = useLaggedScene(2);
   const held = useForcedState();
   const moment = useMoment(scene.id, held);
   const pane = useCallback((el: HTMLElement) => engine.register(el, "desktop", { shadow: 0 }), []);

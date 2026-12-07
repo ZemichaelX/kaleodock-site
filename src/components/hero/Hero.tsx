@@ -26,7 +26,6 @@ import { Island, ISLAND_H as PILL_H } from "./Island";
 import { HeroCard } from "./card/HeroCard";
 import { SceneKeys } from "./SceneKeys";
 import { HeroDeskWidgets, ClockWidget, KIT_M } from "@/components/kit/HeroDesk";
-import { wallLift } from "@/lib/wallLuma";
 
 /**
  * The scroll stage (from md up, without reduced motion): the desktop is pinned
@@ -382,7 +381,7 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
     <motion.div
       ref={setDesk}
       className="desktop absolute inset-0 overflow-hidden max-md:relative max-md:inset-auto max-md:min-h-[100svh]"
-      style={{ ...(stage ? { scale, borderRadius: radius, transformOrigin: `50% ${Math.round(frame.originY)}px` } : { borderRadius: 0 }), ...wallLift(scene.id) }}
+      style={{ ...(stage ? { scale, borderRadius: radius, transformOrigin: `50% ${Math.round(frame.originY)}px` } : { borderRadius: 0 }) }}
     >
       {/* The CSS wallpaper crossfades with the Scene (520ms; 200ms reduced): the last one stays under the new one as it fades in. */}
       <div className="absolute inset-0" style={{ background: wallpaperCss(prevScene) }} aria-hidden />

@@ -62,8 +62,9 @@ export function HeroCard({
     if (!el || !live) return;
     // Clear glass under dark text: a light tint (Figma glass/clear, 26%), none of the
     // engine's wallpaper veil; it fades with the column as it leaves for the Island.
-    return engine.register(el, "desktop", { tint: scene.ink === "dark" ? 0.2 : 0.26, shadow: 0.2, lightVeil: 0, fade: wrap.current });
-  }, [live, scene.ink]);
+    // Round 15: the Glass Clear fill (the engine's recipe tint) and the CSS drop shadow.
+    return engine.register(el, "desktop", { shadow: 0, lightVeil: 0, fade: wrap.current });
+  }, [live]);
 
   useLayoutEffect(() => {
     const el = wrap.current;

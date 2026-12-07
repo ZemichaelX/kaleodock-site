@@ -13,7 +13,7 @@ import {
   type ReactNode,
 } from "react";
 import { IDLE_MS } from "./autoTour";
-import { applySceneToRoot } from "./sceneVars";
+import { applySceneToRoot, sceneCommitted } from "./sceneVars";
 import { edit } from "./editMode";
 import { isWallpaperPickerOpen } from "./customWallpaper";
 import { engine, type GlassMode } from "./glass/engine";
@@ -316,6 +316,8 @@ export function SceneProvider({
   }, [demo, reduced, setScene]);
 
   const scene = SCENE_BY_ID[sceneId];
+  // The Scene's page-wide update has committed: sections parked for the recolour come back (sceneVars.ts).
+  useEffect(() => sceneCommitted(), [sceneId]);
   const value = useMemo<Ctx>(
     () => ({
       scene,
@@ -462,4 +464,27 @@ function msSnapshot() {
 export function useNowMs(): number {
   const live = useContext(LiveContext);
   return useSyncExternalStore(live ? subscribeTick : noSubscribe, msSnapshot, () => 0);
+}
+
+/**
+ * Round 15 (the Scene switch's long task): the Scene, `frames` animation frames
+ * after the page has it, in a commit of its own. Parts of the hero with a lot to
+ * swap (the dock, the Island) take the new Scene this way, so their commits, each
+ * with Framer Motion's layout reads, don't add up to one long task with the page's.
+ */
+export function useLaggedScene(frames: number): Scene {
+  const { scene } = useScene();
+  const [id, setId] = useState(scene.id);
+  useEffect(() => {
+    if (id === scene.id) return;
+    let raf = 0;
+    let left = frames;
+    const tick = () => {
+      if (--left > 0) raf = requestAnimationFrame(tick);
+      else startTransition(() => setId(scene.id));
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [scene.id, id, frames]);
+  return SCENE_BY_ID[id];
 }

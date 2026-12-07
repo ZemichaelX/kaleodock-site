@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Scene } from "./scenes";
+import { wallLift } from "./wallLuma";
 
 const INK = {
   dark: { ink: "#1B1F1D", rgb: "27 31 29" },
@@ -53,6 +54,10 @@ export function sceneVars(scene: Scene, ink: "dark" | "light"): Record<string, s
     "--page": scene.page,
     "--page-ink": scene.pageInk,
     "--page-ink-rgb": pageInk.rgb,
+    // Round 15: the desk glass's lift for this wallpaper, here (written with the other
+    // tokens, in their parked frame) rather than by React on the hero, where it
+    // restyled the whole hero inside the Scene's commit.
+    ...wallLift(scene.id),
   };
 }
 
@@ -88,7 +93,7 @@ export function applySceneToRoot(scene: Scene, ink: "dark" | "light") {
       fade.className = "page-fade is-on";
       requestAnimationFrame(() => (fade.className = "page-fade is-fading"));
     }
-    // Round 15: sections far from the screen sit out the restyle (parked), then
+    // Round 15: sections off screen sit out the restyle (parked), then
     // come back one per frame, so no single frame restyles the whole page.
     park(root);
     const v = sceneVars(scene, ink);
@@ -105,14 +110,16 @@ export function applySceneToRoot(scene: Scene, ink: "dark" | "light") {
  * was a 30 to 60 ms task. A parked section has content-visibility: hidden at its
  * measured height, so the browser skips its subtree until it is released: the
  * switch frame restyles only what is on screen, and each parked section catches
- * up in a frame of its own, nearest first. Its height is fixed while parked, so
- * nothing moves. A section holding focus is never parked.
+ * up in a frame of its own, nearest first, once React's Scene update has
+ * committed. Its height is fixed while parked, so nothing moves. A section
+ * holding focus is never parked.
  */
 let parked: HTMLElement[] = [];
 let unparkRaf = 0;
 
 function park(root: HTMLElement) {
   cancelAnimationFrame(unparkRaf);
+  window.clearTimeout(commitTimer);
   const vh = window.innerHeight;
   const focus = document.activeElement;
   const found: { el: HTMLElement; d: number }[] = [];
@@ -122,7 +129,7 @@ function park(root: HTMLElement) {
       continue;
     }
     const r = el.getBoundingClientRect();
-    if (r.height === 0 || (r.bottom > -vh * 0.5 && r.top < vh * 1.5)) continue;
+    if (r.height === 0 || (r.bottom > 0 && r.top < vh)) continue;
     if (focus && el.contains(focus)) continue;
     el.style.containIntrinsicBlockSize = `${r.height}px`;
     found.push({ el, d: r.top < 0 ? -r.bottom : r.top });
@@ -131,22 +138,35 @@ function park(root: HTMLElement) {
   parked = found.sort((a, b) => a.d - b.d).map((f) => f.el);
 }
 
+let waitCommit = 0;
+let commitTimer = 0;
+
+/**
+ * The page-wide React update for the Scene (state.tsx) has committed: the parked
+ * sections can come back now. Before it, they stay parked, so the layout reads in
+ * that commit (Framer Motion's) restyle only what is on screen.
+ */
+export function sceneCommitted() {
+  if (!waitCommit) return;
+  waitCommit = 0;
+  window.clearTimeout(commitTimer);
+  unparkRaf = requestAnimationFrame(unparkStep);
+}
+
 function unparkLater() {
   cancelAnimationFrame(unparkRaf);
+  window.clearTimeout(commitTimer);
   if (!parked.length) return;
-  // Two frames clear of the switch frame, then one section per frame.
-  let wait = 2;
-  const step = () => {
-    if (wait-- > 0) {
-      unparkRaf = requestAnimationFrame(step);
-      return;
-    }
-    const el = parked.shift();
-    if (el) {
-      el.classList.remove("is-parked");
-      el.style.containIntrinsicBlockSize = "";
-    }
-    if (parked.length) unparkRaf = requestAnimationFrame(step);
-  };
-  unparkRaf = requestAnimationFrame(step);
+  // Wait for the React commit (or 1.5s at most), then one section per frame.
+  waitCommit = 1;
+  commitTimer = window.setTimeout(sceneCommitted, 1500);
+}
+
+function unparkStep() {
+  const el = parked.shift();
+  if (el) {
+    el.classList.remove("is-parked");
+    el.style.containIntrinsicBlockSize = "";
+  }
+  if (parked.length) unparkRaf = requestAnimationFrame(unparkStep);
 }

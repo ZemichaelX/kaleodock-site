@@ -36,7 +36,7 @@ import { WidgetTile } from "@/components/widgets/Widgets";
 import { DOCK_SIZES, MAX_WIDGETS_IN_DOCK, dock, layoutOf, loadSetup, useSetup, type DockItem, type Edge } from "@/lib/dockSetup";
 import { DOCK_GAP, beginDrag, edit, offsetIn, pointer, rehitDrag, touchGuard, zones, useEditingLate, useDrag, useEditing } from "@/lib/editMode";
 import { lockScroll } from "@/lib/smoothScroll";
-import { useScene } from "@/lib/state";
+import { useLaggedScene, useScene } from "@/lib/state";
 import { music } from "@/lib/widgetState";
 import type { SceneId, WidgetId } from "@/lib/scenes";
 import { applyDrop, itemName } from "./drop";
@@ -135,6 +135,11 @@ class DockMotion {
   /** The app area's scroll offset, kept from its scroll events (no reads on pointer moves). */
   scroll = 0;
   scrollMax = 0;
+  /** The app area changed since its scroll values were read: read them at the next measure. */
+  private stale = true;
+  markStale() {
+    this.stale = true;
+  }
   /** Reveals an element inside the app area (set by the app area). */
   reveal: (el: HTMLElement | null) => void = () => {};
   private geo: { start: number; k: number; len: number; scroll: number; spots: { s: Slot; c: number }[] } | null = null;
@@ -174,6 +179,12 @@ class DockMotion {
   private measure() {
     const bar = this.bar;
     if (!bar) return null;
+    const sc = this.scroller;
+    if (this.stale && sc) {
+      this.stale = false;
+      this.scroll = this.vertical ? sc.scrollTop : sc.scrollLeft;
+      this.scrollMax = this.vertical ? sc.scrollHeight - sc.clientHeight : sc.scrollWidth - sc.clientWidth;
+    }
     const v = this.vertical;
     const r = bar.getBoundingClientRect();
     const len = (v ? bar.offsetHeight : bar.offsetWidth) || 1;
@@ -789,12 +800,13 @@ function AppArea({ dm, bar, m, edge, scrolls, len, dragApp, ids, settled, reduce
     const on = () => {
       dm.setScroll(vertical ? el.scrollTop : el.scrollLeft, vertical ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth);
     };
-    // The first read waits for the next frame: read right after a commit (a Scene
-    // switch changes the apps), it forced the page's restyle into its own long task.
-    const first = requestAnimationFrame(on);
+    // Round 15: no read here at all. Even a frame after a commit (a Scene switch
+    // changes the apps) it forced a restyle and layout into its own long task. The
+    // values are read where the dock measures anyway, on the pointer's first move
+    // (DockMotion.measure), and on every scroll.
+    dm.markStale();
     el.addEventListener("scroll", on, { passive: true });
     return () => {
-      cancelAnimationFrame(first);
       el.removeEventListener("scroll", on);
     };
   }, [dm, vertical, scrolls, len, ids]);
@@ -1009,7 +1021,10 @@ function AppArea({ dm, bar, m, edge, scrolls, len, dragApp, ids, settled, reduce
 
 /** No props: it re-renders for its own state (setup, edit mode, Scene, viewport), never for the hero's. */
 export const Dock = memo(function Dock() {
-  const { scene, style, reduced } = useScene();
+  const { style, reduced } = useScene();
+  // Round 15 (the Scene switch's long task): the dock takes a new Scene in its own
+  // commit, a frame after the page's (useLaggedScene).
+  const scene = useLaggedScene(1);
   const setup = useSetup();
   // Edit mode reaches the dock in a transition (badges, wiggle), after the frame
   // that shows the Edit button and the tray; a drag re-renders it at once.

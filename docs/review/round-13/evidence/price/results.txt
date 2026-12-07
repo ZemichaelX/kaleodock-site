@@ -1,0 +1,18 @@
+PASS  /: no 12.99 or 12,99 in the page (text, meta, scripts' output)  
+PASS  /terms: no 12.99 or 12,99 in the page (text, meta, scripts' output)  
+PASS  /privacy: no 12.99 or 12,99 in the page (text, meta, scripts' output)  
+PASS  /refund: no 12.99 or 12,99 in the page (text, meta, scripts' output)  
+PASS  /widgets: no 12.99 or 12,99 in the page (text, meta, scripts' output)  
+PASS  /wallpapers: no 12.99 or 12,99 in the page (text, meta, scripts' output)  
+PASS  /thanks: no 12.99 or 12,99 in the page (text, meta, scripts' output)  
+PASS  meta description  Kaleo Dock replaces the Windows taskbar with a dock, a live Island and seven Scenes. Windows 10 and 11. $6.99 for the first 14 days after launch, then $9.99.
+PASS  og:description  Kaleo Dock replaces the Windows taskbar with a dock, a live Island and seven Scenes. Windows 10 and 11. $6.99 for the first 14 days after launch, then $9.99.
+PASS  hero signup helper  
+PASS  Pricing: $6.99 and "For the first 14 days after launch, then $9.99."  
+PASS  FAQ: What does it cost?  
+PASS  footer band  
+PASS  Terms: last updated 7 December 2026  
+PASS  Terms "In plain words": $6.99 for the first 14 days after launch, then $9.99, paid once  
+PASS  Terms price section: launch price $6.99 for the first 14 days after launch; $9.99 after that  
+16/16 pass
+grep -rnI '12\.99\|12,99' src docs CLAUDE.md -> 8 hits (2026-12-07)

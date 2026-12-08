@@ -23,6 +23,7 @@ import {
   WeatherWidget,
 } from "@/components/sections/teaser/widgets";
 import { SCENE_BY_ID, wallpaperCss } from "@/lib/scenes";
+import { LAUNCH_HUNDREDS, TOTAL_HUNDREDS } from "@/lib/widgetCatalog";
 
 type Filter = "all" | "builders" | "utilities";
 const FILTERS: { id: Filter; label: string }[] = [
@@ -47,8 +48,9 @@ function W({ kind, filter, className = "", children }: { kind: Exclude<Filter, "
  * Figma sizes, and the way to /widgets. The tabs light up the Builders or the
  * Utilities on the desk and dim the rest. Phones show four of them.
  *
- * The headline is the launch claim, as signed off: 118 widgets ready on day
- * one and 211 in the library (docs/claude/decisions.md).
+ * The headline is the launch claim, as signed off, rounded down to the
+ * hundred from the catalogue's own counts (CATALOG_LAUNCH, CATALOG_TOTAL in
+ * src/lib/widgetCatalog.ts), so it can't drift from the list.
  */
 export function WidgetsSection() {
   const [filter, setFilter] = useState<Filter>("all");
@@ -78,9 +80,9 @@ export function WidgetsSection() {
       <SectionHeader
         title={
           <>
-            100+ widgets at launch,
+            {LAUNCH_HUNDREDS} widgets at launch,
             <br />
-            200+ on the way.
+            {TOTAL_HUNDREDS} on the way.
           </>
         }
         sub={

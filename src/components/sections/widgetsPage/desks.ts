@@ -85,6 +85,16 @@ export const DESK_PLAN: Partial<Record<WidgetCategory, { six?: DeskCard[]; two?:
       ["Antigravity", "S"],
       ["Devin Desktop", "S"],
       ["Mistral Vibe", "M"],
+      // Round 18.
+      ["Paddle", "M"],
+      ["Polar", "S"],
+      ["Gumroad", "S"],
+      ["Lemon Squeezy", "M"],
+      ["Dodo Payments", "S"],
+      ["OpenCode", "S"],
+      ["Dub links", "M"],
+      ["Resend", "M"],
+      ["GLM", "S"],
     ],
   },
   Utilities: {
@@ -106,6 +116,8 @@ export const DESK_PLAN: Partial<Record<WidgetCategory, { six?: DeskCard[]; two?:
       ["Headphone battery", "S"],
       ["Photo frame", "S"],
       ["Downloads", "M"],
+      ["Screenshots", "M"],
+      ["Commands", "M"],
       ["Emoji", "M"],
       ["QR code", "M"],
     ],
@@ -140,7 +152,8 @@ export const DESK_PLAN: Partial<Record<WidgetCategory, { six?: DeskCard[]; two?:
     // Figma 390 draws TikTok at S beside a hole; it stays at M here, as at 1440.
     six: [
       ["YouTube channel counter", "L"],
-      ["YouTube channel counter", "M"],
+      // Round 18: WhatsApp takes the slot the YouTube M repeat filled, so the desk stays two rows.
+      ["WhatsApp", "M"],
       ["YouTube channel counter", "S"],
       ["X followers", "S"],
       ["Instagram followers", "M"],

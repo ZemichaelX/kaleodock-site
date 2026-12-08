@@ -5,11 +5,11 @@ import { AnimatePresence, motion, useMotionValue, animate } from "framer-motion"
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { MiniIcon } from "@/components/sections/CatalogMini";
+import { FrameIcon } from "@/components/widgets/frame/FrameFace";
 import { BrandLogo, hasLogo } from "@/components/sections/catalog/BrandLogo";
 import { addHref } from "@/components/sections/catalog/addLink";
-import { tintStyle } from "@/components/sections/wall/WallCard";
-import { useDialog } from "@/components/sections/wall/WidgetDetail";
+import { tintStyle } from "@/lib/widgetTint";
+import { useDialog } from "./useDialog";
 import { BEHAVIOURS, DetailProvider, SLOSH, useDetail } from "@/components/widgets/detail/context";
 import { useMedia, useReducedMotion } from "@/lib/state";
 import { CATALOG_SIZES, NOT_AFFILIATED, SIZE_LABEL, SIZE_PX, WIDGET_CATALOG, type CatalogSize, type CatalogWidget } from "@/lib/widgetCatalog";
@@ -410,7 +410,7 @@ function SheetBody({
   const head = (
     <div className="flex items-center gap-2">
       <span className="flex items-center gap-2 t-label font-semibold text-[var(--kd-ink-secondary)]">
-        <MiniIcon name={w.name} className="h-4 w-4 shrink-0" />
+        <FrameIcon name={w.name} className="h-4 w-4 shrink-0" />
         {w.category}
       </span>
       <span className={`wpg-status t-caption font-semibold ${w.launch ? "is-launch" : ""}`}>{w.launch ? "At launch" : "Coming soon"}</span>
@@ -504,7 +504,7 @@ function SheetBody({
               {more.map((m) => (
                 <li key={m.name}>
                   <button type="button" onClick={() => onSwitch?.(m)} disabled={!onSwitch}>
-                    <MiniIcon name={m.name} className="h-5 w-5 shrink-0" />
+                    <FrameIcon name={m.name} className="h-5 w-5 shrink-0" />
                     <span className="min-w-0 flex-1 truncate">{m.name}</span>
                     <span className={`wpg-status t-caption font-semibold ${m.launch ? "is-launch" : ""}`}>{m.launch ? "At launch" : "Soon"}</span>
                     <ArrowRight16Regular aria-hidden />

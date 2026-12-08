@@ -1,9 +1,9 @@
 /**
  * Every catalogue widget drawn on the WidgetFrame, by catalogue name. The /widgets
- * cards, the detail sheet and /dev/widget-audit use these faces; a widget not
- * listed here still shows its older preview (src/components/widgets/mini). To
- * migrate a category: add a file beside these (one Record<string, Face> per
- * category, as ./utilities.tsx does) and spread it in below.
+ * cards, the detail sheet and /dev/widget-audit use these faces, and all 224
+ * catalogue widgets are here (the spacing test fails any that is not). A new
+ * widget gets a face in its category file (one Record<string, Face> per
+ * category, as ./utilities.tsx does).
  */
 
 import type { Face } from "../WidgetFrame";

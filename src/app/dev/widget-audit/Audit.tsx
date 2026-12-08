@@ -4,7 +4,7 @@ import type { CSSProperties } from "react";
 import { CODE_WIDGETS, TILE, type WidgetSize } from "@/components/widgets/frame/WidgetFrame";
 import { hasFace } from "@/components/widgets/frame/FrameFace";
 import { WidgetFace } from "@/components/sections/widgetsPage/WidgetFace";
-import { tintStyle } from "@/components/sections/wall/WallCard";
+import { tintStyle } from "@/lib/widgetTint";
 import { DESK_WALL, wallUrl } from "@/components/sections/widgetsPage/desks";
 import { CATALOG_CATEGORIES, CATALOG_LAUNCH, CATALOG_SOON, CATALOG_TOTAL, GROUP_COUNT, WIDGET_CATALOG } from "@/lib/widgetCatalog";
 

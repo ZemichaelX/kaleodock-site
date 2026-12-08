@@ -67,10 +67,14 @@ export function IconButton({ size = 32, accent, children }: { size?: 32 | 40; ac
   );
 }
 
-/** A secondary button, 32 tall: an optional 16 px glyph and a Text/Title label. */
-export function Button({ icon, full, children }: { icon?: ReactNode; full?: boolean; children?: ReactNode }) {
+/**
+ * A secondary button, 32 tall: an optional 16 px glyph and a Text/Title label.
+ * `accent` (round 16, faces A) fills it with the accent for the one primary
+ * action (Join, Pause), as Figma's primary Button does.
+ */
+export function Button({ icon, full, accent, children }: { icon?: ReactNode; full?: boolean; accent?: boolean; children?: ReactNode }) {
   return (
-    <span className={`wf-btn wf-title ${full ? "is-full" : ""}`} aria-hidden>
+    <span className={`wf-btn wf-title ${full ? "is-full" : ""}`} style={accent ? { background: "var(--wf-mark)", color: "var(--wf-on-mark)" } : undefined} aria-hidden>
       {icon}
       {children}
     </span>

@@ -20,7 +20,7 @@ import { notes, notesStore, useFlyoutOpen, useStore } from "./store";
  */
 
 /** Widths along the dock (for the collapse rules in Dock.tsx). */
-export const PART_W = { overflow: 40, bell: 40, language: 48, privacy: 82, showDesktop: 8 } as const;
+export const PART_W = { overflow: 40, bell: 40, language: 48, privacy: 84, showDesktop: 8 } as const;
 
 /* ---------- Tray overflow: hidden icons (462:27203, 462:27334) ---------- */
 

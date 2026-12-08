@@ -10751,3 +10751,13 @@ section[data-off] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .t
 .td-hov:has(> [data-drag]) > .td-card {
   display: none;
 }
+/* The wide dock shows no scroll arrows, so its app strip keeps its whole width: no inset for
+   them (round 9's clip cut the last icon by 22px, the Discord badge on phones with it). */
+.kdock.is-wide .dock-scroller.is-scroll {
+  --dock-arrow-a: 0px;
+  --dock-arrow-b: 0px;
+  scroll-padding-inline: 8px;
+}
+.td-pop {
+  scrollbar-width: thin;
+}

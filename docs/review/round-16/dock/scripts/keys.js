@@ -31,9 +31,14 @@ async function keyCase(p, name, sel, key = 'Enter', arrow = 'ArrowDown') {
   const s2 = await state(p);
   check(`${name}: ${arrow} moves focus`, s2.inside && s2.active !== before, `(${before} -> ${s2.active})`);
   await p.keyboard.press('Escape');
-  // The panel's exit (140 ms) can run long under SwiftShader.
-  await p.waitForTimeout(800);
-  const s3 = await state(p);
+  // The panel's exit (140 ms) can run long under SwiftShader: wait up to 2 s for it to leave.
+  let s3 = await state(p);
+  const t0 = Date.now();
+  while (s3.open && Date.now() - t0 < 2000) {
+    await p.waitForTimeout(100);
+    s3 = await state(p);
+  }
+  if (Date.now() - t0 > 900) console.log(`  (${name}: the exit took ${Date.now() - t0} ms)`);
   const back = await btn.evaluate((e) => e === document.activeElement || e.contains(document.activeElement));
   check(`${name}: Esc closes`, !s3.open);
   check(`${name}: focus back on the button`, back, `(${s3.active})`);

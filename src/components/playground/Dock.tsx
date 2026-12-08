@@ -581,6 +581,7 @@ const DockEntry = memo(function DockEntry({
     );
   }
 
+  const icon = appIconHandlers(item.id, index, open);
   return (
     <motion.div
       ref={ref}
@@ -592,6 +593,7 @@ const DockEntry = memo(function DockEntry({
       animate={{ opacity: 1, scale: 1 }}
       exit={settled && editing ? { opacity: 0, scale: 0.6, transition: { duration: reduced ? 0 : 0.16 } } : undefined}
       transition={transition}
+      {...(editing ? {} : icon.slot)}
     >
       <Magnify dm={dm} app vertical={vertical} m={m}>
         {(scale) => (
@@ -605,7 +607,7 @@ const DockEntry = memo(function DockEntry({
                   className="absolute inset-0"
                   onClick={bounce}
                   onFocus={(e) => dm.reveal(e.currentTarget)}
-                  {...appIconHandlers(item.id, index, open)}
+                  {...icon.button}
                 >
                   <AppGlyph item={item} box={m.max} scale={scale} edge={edge} marks={<AppMarks scene={sceneId} app={item.id} box={m.max} running={open} />} />
                 </button>

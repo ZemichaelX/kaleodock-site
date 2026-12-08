@@ -104,22 +104,27 @@ export function appIconHandlers(app: AppId, index: number, running: boolean) {
     openFlyout("app-menu", byKey);
   };
   return {
-    onPointerEnter: (e: { currentTarget: HTMLElement; pointerType: string }) => e.pointerType === "mouse" && show(e.currentTarget),
-    onPointerLeave: hide,
-    onPointerDown: () => {
-      window.clearTimeout(hoverTimer);
-      flyouts.close("app-preview");
+    /** On the icon's slot, which magnification never moves (the glyph moves inside it), so hover holds steady. */
+    slot: {
+      onPointerEnter: (e: { currentTarget: HTMLElement; pointerType: string }) => e.pointerType === "mouse" && show(e.currentTarget),
+      onPointerLeave: hide,
     },
-    onContextMenu: (e: ReactMouseEvent<HTMLElement>) => {
-      e.preventDefault();
-      menu(e.currentTarget, e.detail === 0 && e.button !== 2);
-    },
-    onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => {
-      // The Menu key and Shift + F10 open the app's menu, as on Windows.
-      if (e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey)) {
+    button: {
+      onPointerDown: () => {
+        window.clearTimeout(hoverTimer);
+        flyouts.close("app-preview");
+      },
+      onContextMenu: (e: ReactMouseEvent<HTMLElement>) => {
         e.preventDefault();
-        menu(e.currentTarget, true);
-      }
+        menu(e.currentTarget, e.detail === 0 && e.button !== 2);
+      },
+      onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => {
+        // The Menu key and Shift + F10 open the app's menu, as on Windows.
+        if (e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey)) {
+          e.preventDefault();
+          menu(e.currentTarget, true);
+        }
+      },
     },
   };
 }

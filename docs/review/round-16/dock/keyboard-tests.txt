@@ -1,0 +1,68 @@
+PASS Hidden icons: Enter opens
+PASS Hidden icons: focus moves in (Discord)
+PASS Hidden icons: ArrowRight moves focus (Discord -> Steam)
+PASS Hidden icons: Esc closes
+PASS Hidden icons: focus back on the button (Show hidden icons, 8)
+PASS Hidden icons: click opens
+PASS Hidden icons: click outside closes
+PASS Privacy: Space opens
+PASS Privacy: focus moves in (CameraGoogle Meet)
+PASS Privacy: ArrowDown moves focus (CameraGoogle Meet -> MicrophoneGoogle Meet)
+PASS Privacy: Esc closes
+PASS Privacy: focus back on the button (Camera and microphone in use by Google M)
+PASS Privacy: click opens
+PASS Privacy: click outside closes
+PASS Language: Enter opens
+PASS Language: focus moves in (ENEnglish (United States)US keyboard)
+PASS Language: ArrowDown moves focus (ENEnglish (United States)US keyboard -> AMAmharicEthiopic, phonetic)
+PASS Language: Esc closes
+PASS Language: focus back on the button (Keyboard: English (United States), US ke)
+PASS Language: click opens
+PASS Language: click outside closes
+PASS Notifications: Enter opens
+PASS Notifications: focus moves in ()
+PASS Notifications: ArrowDown moves focus ( -> Clear Slack)
+PASS Notifications: Esc closes
+PASS Notifications: focus back on the button (Notifications)
+PASS Notifications: click opens
+PASS Notifications: click outside closes
+PASS Control Center (Battery): Enter opens
+PASS Control Center (Battery): focus moves in (Wi-Fi)
+PASS Control Center (Battery): ArrowDown moves focus (Wi-Fi -> Bluetooth)
+PASS Control Center (Battery): Esc closes
+PASS Control Center (Battery): focus back on the button (Battery 82%, about 5 h 10 min left. Open)
+PASS Control Center (Battery): click opens
+PASS Control Center (Battery): click outside closes
+PASS Wi-Fi: Enter opens
+PASS Wi-Fi: focus moves in (Wi-Fi)
+PASS Wi-Fi: ArrowDown moves focus (Wi-Fi -> HomeConnected)
+PASS Wi-Fi: Esc closes
+PASS Wi-Fi: focus back on the button (Wi-Fi, connected to Home)
+PASS Wi-Fi: click opens
+PASS Wi-Fi: click outside closes
+PASS Sound (icon): Space opens
+PASS Sound (icon): focus moves in (Mute)
+PASS Sound (icon): Tab moves focus (Mute -> Volume)
+PASS Sound (icon): Esc closes
+PASS Sound (icon): focus back on the button (Speakers, volume 64%)
+PASS Sound (icon): click opens
+PASS Sound (icon): click outside closes
+PASS Calendar (Clock): Enter opens
+PASS Calendar (Clock): focus moves in (Previous month)
+PASS Calendar (Clock): Tab moves focus (Previous month -> Next month)
+PASS Calendar (Clock): Esc closes
+PASS Calendar (Clock): focus back on the button (21:27, Saturday 5 December. Opens the ca)
+PASS Calendar (Clock): click opens
+PASS Calendar (Clock): click outside closes
+PASS App menu: Shift+F10 opens
+PASS App menu: focus moves in (pricing-page.tsx)
+PASS App menu: ArrowDown moves focus (pricing-page.tsx -> widget-layout-rules.md)
+PASS App menu: Esc closes, focus back
+PASS App menu: right-click opens
+PASS Previews: not before 400 ms (checked at 257 ms)
+PASS Previews: open on hover
+PASS Previews: close when the pointer leaves
+PASS Sound slider: ArrowRight +2 (64 -> 66)
+PASS Setup row: ArrowRight picks Top (top)
+PASS Setup row: ArrowLeft back to Bottom (bottom)
+67/67 passed

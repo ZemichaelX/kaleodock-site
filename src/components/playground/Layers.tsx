@@ -142,7 +142,8 @@ function OverlayWidget({ o, editing, hidden, sceneId, avoid }: { o: Overlay; edi
         width: w,
         height: h,
         opacity: hidden ? 0 : 1,
-        borderRadius: 16,
+        // Round 16: the same corners as the widget frame's glass (24 on S, 28 on M and L).
+        borderRadius: o.size === "S" ? 24 : 28,
         ...(style === "solid" ? null : { ...(inkTokens(ink) as CSSProperties), ...lift }),
       }}
       initial={{ opacity: 0, scale: 0.94 }}
@@ -157,7 +158,7 @@ function OverlayWidget({ o, editing, hidden, sceneId, avoid }: { o: Overlay; edi
             type="button"
             aria-label={`${name} widget on the desktop, size ${o.size}. Drag or use arrow keys to move. S, M or L resizes. Delete removes.`}
             // Touch: a swipe scrolls the page, a long press picks the widget up.
-            className="absolute inset-0 z-40 cursor-grab touch-pan-y rounded-[16px] active:cursor-grabbing"
+            className="absolute inset-0 z-40 cursor-grab touch-pan-y rounded-[inherit] active:cursor-grabbing"
             onContextMenu={(e) => e.preventDefault()}
             onPointerDown={onDown}
             onKeyDown={onKey}

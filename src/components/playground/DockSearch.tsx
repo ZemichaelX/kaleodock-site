@@ -56,6 +56,7 @@ export function DockSearch({
   width,
   dockApps,
   reduced,
+  down = false,
 }: {
   open: boolean;
   onClose: () => void;
@@ -66,6 +67,8 @@ export function DockSearch({
   width: number;
   dockApps: AppId[];
   reduced: boolean;
+  /** Round 16: a dock on the top edge: the results open downward (the field on top, the panel's upper 56px wraps it). */
+  down?: boolean;
 }) {
   const [q, setQ] = useState("");
   const [sel, setSel] = useState(0);
@@ -140,7 +143,7 @@ export function DockSearch({
         <motion.div
           ref={box}
           key="search"
-          className="dock-search absolute z-40"
+          className={`dock-search absolute z-40 ${down ? "is-down" : ""}`}
           style={{ left, width, bottom: 0, top: 0 }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -150,7 +153,7 @@ export function DockSearch({
           {/* The results and the field are one shape: the panel's lower 56px wraps the field. */}
           <motion.div
             className="dock-search-panel gc-surface gc-raised absolute inset-x-0 bottom-0 flex flex-col gap-0.5 px-2 pb-[56px] pt-2"
-            initial={reduced ? false : { opacity: 0, y: 8 }}
+            initial={reduced ? false : { opacity: 0, y: down ? -8 : 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={t}
           >

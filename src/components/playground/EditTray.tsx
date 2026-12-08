@@ -6,11 +6,11 @@ import { motion } from "framer-motion";
 import { memo, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AppIcon } from "@/components/icons";
 import { WIDGET_NAMES, WidgetTile } from "@/components/widgets/Widgets";
-import { MAX_WIDGETS_IN_DOCK, TRAY_APPS, TRAY_WIDGETS, applyDecoded, decodeSetup, dock, encodeSetup, getSetup, layoutOf, useSetup, type DockItem, type DockSize, type Edge } from "@/lib/dockSetup";
+import { MAX_WIDGETS_IN_DOCK, TRAY_APPS, TRAY_WIDGETS, applyDecoded, decodeSetup, dock, encodeSetup, getSetup, layoutOf, useSetup, type BatteryStyle, type DockItem, type DockShape, type DockSize, type Edge } from "@/lib/dockSetup";
 import { beginDrag, edit, useEditing, zones } from "@/lib/editMode";
 import { ALL_SCENES, APP_LABELS, GLASS_STYLES, wallpaperCss, type SceneId } from "@/lib/scenes";
 import { getActiveSceneId, useMedia, useScene, useSceneFlags } from "@/lib/state";
-import { DOCK_BOTTOM, TRAY_GAP } from "@/lib/trayHeight";
+import { DOCK_BOTTOM, DOCK_TOP, TRAY_GAP } from "@/lib/trayHeight";
 import { whenIdle } from "@/lib/idle";
 import { applyDrop, itemName } from "./drop";
 
@@ -56,48 +56,117 @@ function Segmented<T extends string>({
   );
 }
 
-/** A tiny screen with the dock drawn on one edge. */
 /**
- * Where the dock sits, as three mini screens: a monitor outline with a small
- * filled bar on the bottom, left or right edge. No top: the Island lives there.
+ * Round 16 (Figma 475:30120, Dock placement setting): Position (Bottom, Top,
+ * Left, Right) and Shape (Full width, Pill), as mini screens with a bar on the
+ * edge, a label under each, and one line on what the choice does. The pill
+ * works on the top and bottom edges. Arrow keys move within a group (radios).
  */
-function EdgePicker({ value, onChange }: { value: Edge; onChange: (e: Edge) => void }) {
-  const id = useId();
-  const options: { id: Edge; title: string }[] = [
-    { id: "bottom", title: "Bottom" },
-    { id: "left", title: "Left" },
-    { id: "right", title: "Right" },
-  ];
+const PLACE_NOTE: Record<string, string> = {
+  bottom: "The default. Every tile at full size.",
+  top: "Panels open downward. The Island moves under the dock.",
+  left: "Widgets fold into small tiles. Panels open toward the screen.",
+  right: "Widgets fold into small tiles. Panels open toward the screen.",
+  pill: "Apps, Focus, clock and battery. The rest waits in the tray menu.",
+};
+
+function MiniScreen({ bar }: { bar: { x: number; y: number; width: number; height: number } }) {
   return (
-    <div className="flex items-center justify-between gap-3">
+    <svg width="44" height="28" viewBox="0 0 44 28" aria-hidden>
+      <rect className="edge-frame" x="1" y="1" width="42" height="26" rx="4" />
+      <rect className="edge-bar" {...bar} rx="1.5" />
+    </svg>
+  );
+}
+
+function RadioRow<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: { id: T; title: string; bar: { x: number; y: number; width: number; height: number }; disabled?: string }[]; onChange: (v: T) => void }) {
+  const id = useId();
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const pick = (i: number) => {
+    const o = options[i];
+    if (!o || o.disabled) return;
+    onChange(o.id);
+    refs.current[i]?.focus();
+  };
+  return (
+    <div className="flex flex-col gap-1.5">
       <span id={id} className="text-[12px] font-medium text-[var(--tray-ink-2)]">
-        Edge
+        {label}
       </span>
-      <div role="radiogroup" aria-labelledby={id} className="flex gap-1.5">
-        {options.map((o) => {
+      <div
+        role="radiogroup"
+        aria-labelledby={id}
+        className="flex gap-1.5"
+        onKeyDown={(e) => {
+          const i = options.findIndex((o) => o.id === value);
+          const d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+          if (!d) return;
+          e.preventDefault();
+          e.stopPropagation();
+          for (let k = 1; k <= options.length; k++) {
+            const j = (i + d * k + options.length) % options.length;
+            if (!options[j].disabled) return pick(j);
+          }
+        }}
+      >
+        {options.map((o, i) => {
           const on = value === o.id;
-          const bar = o.id === "bottom" ? { x: 12, y: 21.5, width: 20, height: 3 } : o.id === "left" ? { x: 5, y: 7, width: 3, height: 13 } : { x: 36, y: 7, width: 3, height: 13 };
           return (
             <button
               key={o.id}
+              ref={(el) => {
+                refs.current[i] = el;
+              }}
               type="button"
               role="radio"
               aria-checked={on}
-              aria-label={`Dock on the ${o.title.toLowerCase()} edge`}
-              title={o.title}
-              onClick={() => onChange(o.id)}
-              className={`edge-screen grid h-10 w-[52px] place-items-center rounded-[8px] ${on ? "is-on" : ""}`}
+              aria-disabled={o.disabled ? true : undefined}
+              tabIndex={on ? 0 : -1}
+              title={o.disabled ?? o.title}
+              onClick={() => pick(i)}
+              className={`edge-pick flex min-w-0 flex-1 flex-col items-center gap-1 ${o.disabled ? "opacity-45" : ""}`}
             >
-              <svg width="44" height="32" viewBox="0 0 44 32" aria-hidden>
-                {/* Screen, then a small stand */}
-                <rect className="edge-frame" x="1.5" y="1.5" width="41" height="26" rx="3" />
-                <rect className="edge-stand" x="18" y="28.5" width="8" height="2" rx="1" />
-                <rect className="edge-bar" {...bar} rx="1.5" />
-              </svg>
+              <span className={`edge-screen grid h-9 w-full max-w-[60px] place-items-center rounded-[8px] ${on ? "is-on" : ""}`}>
+                <MiniScreen bar={o.bar} />
+              </span>
+              <span className={`text-[11px] leading-[14px] ${on ? "font-semibold text-[var(--tray-ink)]" : "font-medium text-[var(--tray-ink-2)]"}`}>{o.title}</span>
             </button>
           );
         })}
       </div>
+    </div>
+  );
+}
+
+function PlacementPicker() {
+  const setup = useSetup();
+  const side = setup.edge === "left" || setup.edge === "right";
+  const pill = setup.shape === "pill" && !side;
+  return (
+    <div className="flex flex-col gap-2.5">
+      <RadioRow<Edge>
+        label="Position"
+        value={setup.edge}
+        onChange={(v) => dock.setEdge(v)}
+        options={[
+          { id: "bottom", title: "Bottom", bar: { x: 12, y: 21, width: 20, height: 3 } },
+          { id: "top", title: "Top", bar: { x: 12, y: 4, width: 20, height: 3 } },
+          { id: "left", title: "Left", bar: { x: 4, y: 7, width: 3, height: 14 } },
+          { id: "right", title: "Right", bar: { x: 37, y: 7, width: 3, height: 14 } },
+        ]}
+      />
+      <RadioRow<DockShape>
+        label="Shape"
+        value={pill ? "pill" : "full"}
+        onChange={(v) => dock.setShape(v)}
+        options={[
+          { id: "full", title: "Full width", bar: { x: 6, y: 21, width: 32, height: 3 } },
+          { id: "pill", title: "Pill", bar: { x: 16, y: 21, width: 12, height: 3 }, disabled: side ? "The pill works on the top and bottom edges" : undefined },
+        ]}
+      />
+      <p className="text-[11.5px] leading-[16px] text-[var(--tray-ink-3)]" aria-live="polite">
+        {PLACE_NOTE[pill ? "pill" : setup.edge]}
+      </p>
     </div>
   );
 }
@@ -290,26 +359,31 @@ const PHONE_MIN = 340;
  * a mount: the Edit click flips the button and shows the tray in its own frame.
  * The dock's own edit state (badges, wiggle) follows in a transition.
  */
-export const EditTray = memo(function EditTray({ side, sideInset }: { side: Edge | null; sideInset: number }) {
+export const EditTray = memo(function EditTray({ side, sideInset, top = false, wide = false }: { side: Edge | null; sideInset: number; top?: boolean; wide?: boolean }) {
   const editing = useEditing();
   const [ready, setReady] = useState(false);
   useEffect(() => whenIdle(() => setReady(true), -1), []);
   // Round 15: the tray takes the ink of the wallpaper behind it while it is up.
   useEffect(() => {
     if (editing) measureSoon();
-  }, [editing]);
+  }, [editing, top, wide]);
   if (!ready && !editing) return null;
-  return <TrayPanel open={editing} side={side} sideInset={sideInset} />;
+  return <TrayPanel open={editing} side={side} sideInset={sideInset} top={top} wide={wide} />;
 });
 
-const TrayPanel = memo(function TrayPanel({ open, side, sideInset }: { open: boolean; side: Edge | null; sideInset: number }) {
+/**
+ * Round 16: below a top dock the tray opens downward (and grows from its top);
+ * over the pill it takes the full dock's width (the pill is too short for it).
+ */
+const TrayPanel = memo(function TrayPanel({ open, side, sideInset, top, wide }: { open: boolean; side: Edge | null; sideInset: number; top: boolean; wide: boolean }) {
   const { scene, setScene, style, setStyle } = useScene();
   const setup = useSetup();
   const touch = useMedia("(max-width: 767px)");
-  const bottom = side ? `${DOCK_BOTTOM}px` : `calc(var(--kdock-h, 56px) + ${DOCK_BOTTOM + TRAY_GAP}px)`;
+  const bottom = side ? `${DOCK_BOTTOM}px` : top ? "auto" : `calc(var(--kdock-h, 56px) + ${DOCK_BOTTOM + TRAY_GAP}px)`;
+  const topAt = top && !side ? `calc(var(--kdock-h, 56px) + ${DOCK_TOP + TRAY_GAP}px)` : undefined;
   const place = side
     ? { left: side === "left" ? sideInset : 12, right: side === "right" ? sideInset : 12, maxWidth: 1040 }
-    : { left: 0, right: 0, width: touch ? `max(var(--kdock-w, ${PHONE_MIN}px), min(100% - 24px, ${PHONE_MIN}px))` : "var(--kdock-w, 640px)" };
+    : { left: 0, right: 0, width: touch ? `max(var(--kdock-w, ${PHONE_MIN}px), min(100% - 24px, ${PHONE_MIN}px))` : wide ? "calc(100% - 64px)" : "var(--kdock-w, 640px)" };
   const ref = useRef<HTMLDivElement>(null);
   // The grids follow the Scene only while the tray is open.
   const [frozen, setFrozen] = useState(scene.id);
@@ -344,7 +418,7 @@ const TrayPanel = memo(function TrayPanel({ open, side, sideInset }: { open: boo
 
   const controls = (
     <div className="flex flex-col gap-2.5">
-      {!touch && <EdgePicker value={setup.edge} onChange={(v) => dock.setEdge(v)} />}
+      {!touch && <PlacementPicker />}
       {!touch && (
         <Segmented<DockSize>
           label="Size"
@@ -357,6 +431,17 @@ const TrayPanel = memo(function TrayPanel({ open, side, sideInset }: { open: boo
           ]}
         />
       )}
+      {/* Round 16 (Figma Dock tile/Battery, Style): the battery tile's look. */}
+      <Segmented<BatteryStyle>
+        label="Battery"
+        value={setup.battery}
+        onChange={(v) => dock.setBattery(v)}
+        options={[
+          { id: "liquid", label: "Liquid", title: "Liquid" },
+          { id: "ring", label: "Ring", title: "Ring" },
+          { id: "dots", label: "Dots", title: "Dots" },
+        ]}
+      />
       <Segmented
         label="Style"
         value={style}
@@ -398,9 +483,10 @@ const TrayPanel = memo(function TrayPanel({ open, side, sideInset }: { open: boo
       style={{
         ...place,
         bottom,
-        ["--tray-bottom" as string]: bottom,
+        top: topAt,
+        ["--tray-bottom" as string]: topAt ?? bottom,
       }}
-      className="edit-tray @container absolute mx-auto origin-bottom overflow-y-auto overscroll-contain rounded-[16px] p-4 md:p-5"
+      className={`edit-tray @container absolute mx-auto overflow-y-auto overscroll-contain rounded-[16px] p-4 md:p-5 ${topAt ? "is-top origin-top" : "origin-bottom"}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
         <div>

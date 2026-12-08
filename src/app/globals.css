@@ -52,8 +52,7 @@ body {
 
 @layer components {
 /* Ink tokens. Glass text uses --ink, page text uses --page-ink. */
-.experience,
-.on-page {
+.experience {
   --ink-2: rgb(var(--ink-rgb) / 0.72);
   --ink-3: rgb(var(--ink-rgb) / 0.5);
   --ink-4: rgb(var(--ink-rgb) / 0.18);
@@ -94,12 +93,6 @@ body {
   .page-fade {
     display: none;
   }
-}
-.on-page {
-  --ink: var(--page-ink);
-  --ink-rgb: var(--page-ink-rgb);
-  /* Round 12: how much desk glass lifts (light glass) or deepens (dark glass) what is behind it; set wherever the ink is. */
-  --dg-bright: 1.35;
 }
 
 /* Fallback glass tint, used by CSS glass and the scrolled dock. */
@@ -172,12 +165,6 @@ html[data-glass="css"] .glass {
   backdrop-filter: blur(18px) saturate(1.5);
 }
 
-
-.island-live-chip {
-  background: rgb(var(--ink-rgb) / 0.07);
-  box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.08);
-}
-
 .keycap {
   color: var(--ink);
   background: rgb(var(--ink-rgb) / 0.08);
@@ -242,20 +229,6 @@ button.keycap:hover:not(.is-active) {
   opacity: 1;
   transform: translateY(0);
 }
-.site-group,
-.widget-strip {
-  background: rgb(var(--ink-rgb) / 0.045);
-  box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.07);
-}
-.widget-slot + .widget-slot::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 12px;
-  bottom: 12px;
-  width: 1px;
-  background: rgb(var(--ink-rgb) / 0.14);
-}
 .menu-sheet {
   --menu-ink: #f4f1ea;
   --menu-chip: rgb(244 241 234 / 0.08);
@@ -270,14 +243,6 @@ button.keycap:hover:not(.is-active) {
 .desktop {
   background: #101214;
   will-change: transform;
-}
-
-.sticky-note {
-  background: linear-gradient(176deg, #fbe98c, #f4d965 70%, #eecd52);
-  border-radius: 12px;
-  box-shadow:
-    calc(var(--lx) * 6px) calc(var(--ly) * 10px) 22px -8px rgb(40 30 0 / 0.38),
-    0 1px 2px rgb(40 30 0 / 0.2);
 }
 
 .tray {
@@ -337,53 +302,8 @@ button.keycap:hover:not(.is-active) {
   background: #c42b1c;
   color: #fbf8f2;
 }
-.meter-fill {
-  background: linear-gradient(90deg, #3fd574 0 70%, #f2b45a 70% 88%, #e5484d 88%);
-  transform-origin: left;
-  animation: meter 1.3s ease-in-out infinite alternate;
-}
 
 /* ---------- Scene cards ---------- */
-
-.scene-card {
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--page-ink) 10%, transparent),
-    0 10px 30px -18px rgb(0 0 0 / 0.5);
-  transition:
-    box-shadow 0.25s,
-    transform 0.25s;
-}
-.scene-card:hover {
-  transform: translateY(-2px);
-}
-.scene-card.is-active {
-  box-shadow:
-    0 0 0 2px var(--accent),
-    0 14px 34px -16px color-mix(in srgb, var(--accent) 70%, black);
-}
-.scene-kbd {
-  display: inline-grid;
-  place-items: center;
-  height: 22px;
-  min-width: 22px;
-  padding: 0 6px;
-  border-radius: 8px;
-  font-size: 11.5px;
-  font-weight: 600;
-  font-family: var(--font-sans);
-  color: #1b1f1d;
-  background: rgb(250 247 240 / 0.6);
-  box-shadow:
-    inset 0 -1.5px 0 rgb(27 31 29 / 0.16),
-    inset 0 0 0 1px rgb(27 31 29 / 0.1);
-}
-.scene-kbd.is-dark {
-  color: #f4f1ea;
-  background: rgb(20 22 26 / 0.42);
-  box-shadow:
-    inset 0 -1.5px 0 rgb(0 0 0 / 0.3),
-    inset 0 0 0 1px rgb(244 241 234 / 0.14);
-}
 
 /* ---------- Sections ---------- */
 
@@ -482,9 +402,8 @@ section[data-off] .skeleton::after {
     scroll-behavior: auto;
   }
   .wave-bar,
-  .live-dot,
-  .clock-colon,
-  .meter-fill {
+.live-dot,
+.clock-colon {
     animation: none;
   }
   .experience {
@@ -513,9 +432,6 @@ section[data-off] .skeleton::after {
   }
 
   /* Keep the headline readable on clear glass over a busy wallpaper. */
-  .experience[data-ink="light"] .island-text {
-    text-shadow: 0 1px 14px rgb(0 0 0 / 0.22);
-  }
 
   /* Load: the card's text is there at once; light runs round its rim. */
   .island-intro::after {
@@ -563,9 +479,6 @@ section[data-off] .skeleton::after {
   /* Things around the card arrive just after it. Pure CSS, so it runs before hydration. */
   .intro-rise {
     animation: intro-rise 0.6s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  }
-  .sticky-note.intro-rise {
-    animation-delay: 0.4s;
   }
   /* Movement only: if the animation never runs, the element is still visible. */
   @keyframes intro-rise {
@@ -638,29 +551,12 @@ section[data-off] .skeleton::after {
 
 @layer components {
   /* Secondary button on the page (outside the glass). */
-  .btn-page-ghost {
-    color: var(--page-ink);
-    background: color-mix(in srgb, var(--page-ink) 6%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 18%, transparent);
-    transition: background 0.2s;
-  }
-  .btn-page-ghost:hover {
-    background: color-mix(in srgb, var(--page-ink) 11%, transparent);
-  }
 }
 
 @layer components {
-  .battery-fill {
-    animation: charge 2.4s ease-in-out infinite;
-  }
   @keyframes charge {
     50% {
       opacity: 0.72;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .battery-fill {
-      animation: none;
     }
   }
 }
@@ -718,16 +614,6 @@ section[data-off] .skeleton::after {
       radial-gradient(70% 90% at 50% 0%, rgb(255 253 248 / 0.22), rgb(255 253 248 / 0) 70%),
       linear-gradient(rgb(255 253 248 / 0.06), rgb(255 253 248 / 0.06));
   }
-
-  .setup-step {
-    background: color-mix(in srgb, var(--page-ink) 5%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 9%, transparent);
-  }
-  .install-bar {
-    width: 100%;
-    transform-origin: left;
-    animation: install 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  }
   @keyframes install {
     0% {
       transform: scaleX(0);
@@ -739,72 +625,22 @@ section[data-off] .skeleton::after {
   }
 
   /* Social logos: dark marks on light pages, light marks on dark pages. */
-  [data-page-tone="light"] .social-on-dark,
-  [data-page-tone="dark"] .social-on-light {
-    display: none;
-  }
   /* Kai's shadow: near-black on light pages, the accent glow on dark ones. */
   [data-page-tone="light"] .kai-shadow-dark,
   [data-page-tone="dark"] .kai-shadow-light {
     display: none;
   }
   /* !important: these sit on elements that also carry a display utility. */
-  [data-page-tone="light"] .tone-dark,
-  [data-page-tone="dark"] .tone-light {
-    display: none !important;
-  }
-
-  .compare-range {
-    -webkit-appearance: none;
-    appearance: none;
-  }
-  .compare-range:focus-visible {
-    opacity: 1;
-    outline: 2px solid var(--accent);
-    outline-offset: -2px;
-    background: transparent;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .install-bar {
-      animation: none;
-    }
-  }
 }
 
 @layer components {
   /* FAQ +/- : the vertical bar turns flat when the row is open. */
-  .faq-icon::before,
-  .faq-icon::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 50%;
-    height: 1.5px;
-    margin-top: -0.75px;
-    background: var(--page-ink);
-    transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .faq-icon::after {
-    transform: rotate(90deg);
-  }
-  .faq-icon[data-open]::after {
-    transform: rotate(0deg);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .faq-icon::before,
-    .faq-icon::after {
-      transition: none;
-    }
-  }
 }
 
 @layer components {
   /* Widgets: the same glass family as the dock, without a backdrop filter so
      they stay cheap while the page scrolls. Depth from a layered shadow. */
-  .experience[data-ink="dark"],
-  .on-page {
+  .experience[data-ink="dark"] {
     --chip-solid: rgb(250 247 240);
   }
   .experience[data-ink="light"] {
@@ -953,11 +789,6 @@ section[data-off] .skeleton::after {
       radial-gradient(70% 90% at var(--hlx) var(--hly), rgb(255 253 248 / 0.22), rgb(255 253 248 / 0) 70%),
       linear-gradient(rgb(255 253 248 / 0.06), rgb(255 253 248 / 0.06));
   }
-
-  .widget-chip {
-    background: rgb(var(--ink-rgb) / 0.05);
-    box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.08);
-  }
   .edit-btn {
     color: var(--ink);
     background: rgb(var(--ink-rgb) / 0.06);
@@ -1088,11 +919,6 @@ section[data-off] .skeleton::after {
     color: var(--tray-ink);
     font-weight: 600;
   }
-  .tray-check {
-    color: var(--accent-ink);
-    background: var(--accent);
-    box-shadow: 0 2px 6px -2px color-mix(in srgb, var(--accent) 80%, black);
-  }
   .seg {
     background: var(--tray-chip);
   }
@@ -1196,33 +1022,6 @@ html.lenis {
 
 @layer components {
   /* Scene key caps: a glass face over the Scene's wallpaper, on a darker skirt. */
-  .scene-cap-skirt {
-    background: color-mix(in srgb, var(--page-ink) 28%, var(--page));
-    box-shadow: 0 10px 22px -12px rgb(0 0 0 / 0.45);
-  }
-  .scene-cap {
-    box-shadow:
-      inset 0 0 0 1px rgb(255 253 248 / 0.22),
-      0 1px 0 rgb(0 0 0 / 0.12);
-  }
-  .scene-cap.is-active {
-    box-shadow:
-      inset 0 0 0 1px rgb(255 253 248 / 0.3),
-      0 0 0 2px var(--cap-accent),
-      0 0 24px -4px var(--cap-accent);
-  }
-  .scene-cap-glass {
-    background:
-      linear-gradient(180deg, rgb(255 253 248 / 0.34), rgb(255 253 248 / 0.06) 42%, rgb(0 0 0 / 0.1)),
-      radial-gradient(80% 50% at 30% 0%, rgb(255 253 248 / 0.25), transparent 70%);
-  }
-  .preview-glass {
-    color: var(--ink);
-    background: color-mix(in srgb, var(--glass-fb) 70%, transparent);
-    -webkit-backdrop-filter: blur(12px) saturate(1.4);
-    backdrop-filter: blur(12px) saturate(1.4);
-    box-shadow: inset 0 0 0 1px rgb(255 253 248 / 0.3);
-  }
 }
 
 @layer components {
@@ -1230,16 +1029,6 @@ html.lenis {
   .site-footer {
     background: #0c0e12;
     border-top: 1px solid rgb(244 241 234 / 0.08);
-  }
-  .footer-panel {
-    max-width: 1320px;
-    background:
-      radial-gradient(70% 120% at 0% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 60%),
-      radial-gradient(60% 100% at 100% 100%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 65%),
-      rgb(244 241 234 / 0.035);
-    box-shadow:
-      inset 0 1px 0 rgb(255 253 248 / 0.1),
-      inset 0 0 0 1px rgb(255 253 248 / 0.06);
   }
   .footer-btn-primary {
     color: var(--accent-ink);
@@ -1250,90 +1039,11 @@ html.lenis {
   .footer-btn-primary:hover {
     filter: brightness(1.08);
   }
-  .footer-btn-ghost {
-    color: #f4f1ea;
-    background: rgb(244 241 234 / 0.07);
-    box-shadow: inset 0 0 0 1px rgb(244 241 234 / 0.16);
-    transition: background 0.2s;
-  }
-  .footer-btn-ghost:hover {
-    background: rgb(244 241 234 / 0.12);
-  }
   /* The tour's key caps and chapter dots. */
-  .tour-key {
-    color: #1b1f1d;
-    background: linear-gradient(180deg, #fbf9f4, #e6e2d8);
-    box-shadow:
-      inset 0 -4px 0 rgb(0 0 0 / 0.12),
-      0 10px 24px -8px rgb(0 0 0 / 0.45);
-  }
-  .tour-dot {
-    background: color-mix(in srgb, var(--page-ink) 18%, transparent);
-  }
 }
 
 @layer components {
   /* Legal pages: numbered sections, a summary box, a table of contents. */
-  .legal-body {
-    counter-reset: legal;
-  }
-  .legal-body h2 {
-    counter-increment: legal;
-    scroll-margin-top: 84px;
-  }
-  .legal-body h2::before {
-    content: counter(legal) ".";
-    display: inline-block;
-    min-width: 1.6em;
-    color: var(--accent);
-    font-variant-numeric: tabular-nums;
-  }
-  .legal-meta {
-    background: color-mix(in srgb, var(--page-ink) 6%, transparent);
-  }
-  .legal-summary {
-    background: color-mix(in srgb, var(--accent) 8%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
-  }
-  .legal-summary-body ul {
-    margin-top: 0;
-    padding-left: 1.1rem;
-    list-style: disc;
-    color: var(--page-ink);
-    font-size: 16px;
-    line-height: 25px;
-  }
-  .legal-summary-body p {
-    margin-top: 0;
-    color: var(--page-ink);
-  }
-  .legal-summary-body ul + p,
-  .legal-summary-body p + ul {
-    margin-top: 0.5rem;
-  }
-  .legal-toc-link {
-    color: var(--page-ink-2);
-    transition: background-color 0.15s;
-  }
-  .legal-toc-link:hover {
-    background: color-mix(in srgb, var(--page-ink) 5%, transparent);
-    color: var(--page-ink);
-  }
-  .legal-toc-link.is-on {
-    background: color-mix(in srgb, var(--accent) 11%, transparent);
-    color: var(--page-ink);
-    font-weight: 600;
-  }
-  .legal-toc-mobile {
-    background: color-mix(in srgb, var(--page-ink) 5%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 9%, transparent);
-  }
-  .legal-toc-mobile[open] .legal-toc-chevron {
-    transform: rotate(180deg);
-  }
-  .legal-toc-mobile summary::-webkit-details-marker {
-    display: none;
-  }
 }
 
 /* Fan intro: from flat to open, only started once the mark is visible. The
@@ -1366,9 +1076,6 @@ html.lenis {
   stroke: var(--tray-ink-2);
   stroke-width: 1.4;
 }
-.edge-screen .edge-stand {
-  fill: var(--tray-ink-2);
-}
 .edge-screen .edge-bar {
   fill: var(--tray-ink-2);
 }
@@ -1391,54 +1098,15 @@ html.lenis {
    ========================================================================== */
 @layer components {
   /* Search field. */
-  .cat-search {
-    background: color-mix(in srgb, var(--page-ink) 5%, var(--page));
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 14%, transparent);
-  }
-  .cat-search:focus-within {
-    box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
-  }
-  .cat-search input::-webkit-search-cancel-button { display: none; }
 
   /* Rail. */
-  .cat-rail-btn {
-    color: var(--page-ink-2);
-    transition: background-color 0.15s ease, color 0.15s ease;
-  }
-  .cat-rail-btn:hover:not(:disabled) {
-    color: var(--page-ink);
-    background: color-mix(in srgb, var(--page-ink) 6%, transparent);
-  }
-  .cat-rail-btn[aria-current] {
-    color: var(--page-ink);
-    font-weight: 600;
-    background: color-mix(in srgb, var(--page-ink) 8%, transparent);
-  }
   /* During a search, categories with no matches stay clickable (picking one ends the search), just quieter. */
-  .cat-rail-btn[data-empty] { opacity: 0.5; }
-  .cat-rail-dot { background: transparent; }
-  .cat-rail-btn[aria-current] .cat-rail-dot { background: var(--accent); }
-  .cat-rail-count { color: var(--page-ink-3); font-weight: 500; }
   /* Solid, so widget titles don't ghost through under the chips. */
-  .cat-tabs-bar { background: var(--page); }
-
-  .cat-empty {
-    background: color-mix(in srgb, var(--page-ink) 4%, transparent);
-    box-shadow: inset 0 0 0 1px var(--page-line);
-  }
 }
 /* Unlayered, like the site-wide :focus-visible rule it replaces here: the
    search box draws its own focus ring. */
-.cat-search input:focus-visible {
-  outline: none;
-}
 
 /* "Launch price" tag on the pricing card. */
-.launch-tag {
-  color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
-}
 
 /* Top navigation: the same glass family as the dock, a touch more frosted so
    the links stay readable over any wallpaper or page. */
@@ -1475,34 +1143,12 @@ html.lenis {
     -webkit-mask: var(--logo) center / contain no-repeat;
     mask: var(--logo) center / contain no-repeat;
   }
-
-  .kd-link-arrow svg { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
-  .kd-link-arrow:hover svg { transform: translateX(3px); }
-
-  @media (prefers-reduced-motion: reduce) {
-    .kd-link-arrow svg { transition: none; }
-    .kd-link-arrow:hover svg { transform: none; }
-  }
 }
 
 /* ---------- The "Real desktop" showcase ----------
    (Showcase.tsx; added 2026-12-02. The Island moment pill rules here were removed in round 8.) */
 @layer components {
   /* Showcase windows: the focused one sits higher, and the close button lights up under the cursor. */
-  .sc-desk {
-    --lx: 0.2;
-    --ly: 1;
-  }
-  .sc-win.is-front {
-    box-shadow:
-      0 0 0 1px var(--w-edge),
-      6px 30px 70px -18px rgb(0 0 0 / 0.55),
-      0 2px 6px rgb(0 0 0 / 0.16);
-  }
-  .sc-win.is-closehot .caption-btn.is-close {
-    background: #c42b1c;
-    color: #fbf8f2;
-  }
 }
 
 /* ---------- Control Center: a desktop with quick settings that rise from the dock ----------
@@ -1555,9 +1201,6 @@ html.lenis {
     background: var(--chip);
     color: var(--ink);
   }
-  .cc-tile .cc-tile-sub {
-    color: var(--ink-2);
-  }
   .cc-tile-on {
     background: var(--accent);
     opacity: 0;
@@ -1582,28 +1225,15 @@ html.lenis {
   .cc-tile[data-on] {
     color: var(--accent-ink);
   }
-  .cc-tile[data-on] .cc-tile-sub {
-    color: color-mix(in srgb, var(--accent-ink) 74%, transparent);
-  }
   .cc-tile[data-on] .cc-tile-on {
     opacity: 1;
     transform: none;
   }
-  .cc-tile:focus-visible,
-  .cc-status:focus-visible {
+  .cc-tile:focus-visible {
     border-radius: 12px;
   }
 
   /* The status glyphs in the dock: a soft chip under the cursor, and while the panel is open. */
-  .cc-status-bg {
-    background: rgb(var(--ink-rgb) / 0.1);
-    opacity: 0;
-    transition: opacity 0.15s ease;
-  }
-  .cc-status:hover .cc-status-bg,
-  .cc-status[data-open] .cc-status-bg {
-    opacity: 1;
-  }
 
   /* Sliders: a native range with only its thumb drawn; the fill is a scaled bar behind it. */
   .cc-range {
@@ -1670,10 +1300,9 @@ html.lenis {
   }
 
   [data-reduced] .cc-panel,
-  [data-reduced] .cc-tile-on,
-  [data-reduced] .cc-tile::after,
-  [data-reduced] .cc-status-bg,
-  [data-reduced] .cc-overlay {
+[data-reduced] .cc-tile-on,
+[data-reduced] .cc-tile::after,
+[data-reduced] .cc-overlay {
     transition: none;
   }
   [data-reduced] .cc-range::-webkit-slider-thumb {
@@ -1681,11 +1310,10 @@ html.lenis {
   }
   @media (prefers-reduced-motion: reduce) {
     .cc-panel,
-    .cc-panel[data-open],
-    .cc-tile-on,
-    .cc-tile::after,
-    .cc-status-bg,
-    .cc-overlay {
+.cc-panel[data-open],
+.cc-tile-on,
+.cc-tile::after,
+.cc-overlay {
       transition: none;
     }
     .cc-range::-webkit-slider-thumb {
@@ -1700,57 +1328,9 @@ html.lenis {
 /* ---------- Wallpapers section (Wallpapers.tsx, wallpapers/LiveRow.tsx, wallpapers/HeroCustomWall.tsx) ---------- */
 @layer components {
   /* Tabs: one scrolling row on phones, wrapped from md up. */
-  .wp-tabs {
-    scrollbar-width: none;
-  }
-  .wp-tabs::-webkit-scrollbar {
-    display: none;
-  }
-  .wp-tab {
-    color: var(--page-ink-2);
-    transition:
-      background 0.2s,
-      color 0.2s;
-  }
-  .wp-tab:hover {
-    color: var(--page-ink);
-    background: color-mix(in srgb, var(--page-ink) 7%, transparent);
-  }
-  .wp-tab.is-on {
-    color: var(--accent-ink);
-    background: var(--accent);
-  }
   /* A Scene's dot on the accent pill: ringed, so it shows when the two colours match. */
-  .wp-tab.is-on .wp-dot {
-    box-shadow: 0 0 0 1.5px rgb(250 247 240 / 0.75);
-  }
 
   /* Thumbnails: a soft placeholder until the image arrives; the picked one gets an accent ring. */
-  .wp-tile {
-    background: color-mix(in srgb, var(--page-ink) 8%, transparent);
-    box-shadow:
-      0 1px 2px rgb(0 0 0 / 0.08),
-      0 14px 28px -18px rgb(0 0 0 / 0.4);
-    transition: box-shadow 0.2s;
-  }
-  .wp-tile[aria-pressed="true"] {
-    box-shadow:
-      0 0 0 2px var(--page),
-      0 0 0 4px var(--accent),
-      0 14px 28px -18px rgb(0 0 0 / 0.4);
-  }
-  .wp-badge {
-    color: #1b1f1d;
-    background: rgb(250 247 240 / 0.92);
-    box-shadow: 0 2px 8px -2px rgb(0 0 0 / 0.3);
-  }
-  .wp-soon {
-    color: var(--page-ink-2);
-    background: color-mix(in srgb, var(--page-ink) 8%, transparent);
-  }
-  .wp-grid {
-    animation: wp-grid-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  }
   @keyframes wp-grid-in {
     from {
       opacity: 0;
@@ -1770,7 +1350,6 @@ html.lenis {
       opacity: 0;
     }
   }
-  .experience[data-reduced] .wp-grid,
   .experience[data-reduced] .hero-custom-wall {
     animation: none;
   }
@@ -1808,83 +1387,11 @@ html.lenis {
     --dg-bright: 0.8;
     --glass-fb: rgb(14 16 19 / 0.86);
   }
-  .desktop[data-wall-ink="light"] .island-text {
-    text-shadow: 0 1px 14px rgb(0 0 0 / 0.22);
-  }
 
   /* Live wallpapers: painted layers moved by transform and opacity only.
      Paused unless the row is on screen (data-run); still with reduced motion (data-still). */
-  .wp-live-card {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-  }
-  .wp-live:not([data-run]) *,
-  .wp-live:not([data-run]) *::before,
-  .wp-live:not([data-run]) *::after {
-    animation-play-state: paused !important;
-  }
-  .wp-live[data-still] *,
-  .wp-live[data-still] *::before,
-  .wp-live[data-still] *::after {
-    animation: none !important;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .wp-live *,
-    .wp-live *::before,
-    .wp-live *::after {
-      animation: none !important;
-    }
-  }
-  .wp-live-ground {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 100%;
-    height: 36%;
-  }
 
   /* Tide: three wave bands sliding at different speeds under a breathing sun. */
-  .wp-tide {
-    background: linear-gradient(180deg, #e9b48c 0%, #f4d3ae 38%, #f2e3cc 52%, #a9c9c4 72%, #5f969c 100%);
-  }
-  .wp-tide-sun {
-    position: absolute;
-    left: 64%;
-    top: 34%;
-    width: 46%;
-    aspect-ratio: 1;
-    margin: -23% 0 0 -23%;
-    border-radius: 50%;
-    background: radial-gradient(circle, #fff6e6 0 9%, rgb(255 232 196 / 0.6) 16%, rgb(255 214 168 / 0.22) 38%, transparent 68%);
-    animation: wp-breathe 8s ease-in-out infinite alternate;
-  }
-  .wp-tide-wave {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 200%;
-    animation: wp-slide linear infinite;
-  }
-  .wp-tide-wave svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-  .wp-tide-wave-0 {
-    height: 58%;
-    opacity: 0.85;
-    animation-duration: 44s;
-  }
-  .wp-tide-wave-1 {
-    height: 46%;
-    animation-duration: 30s;
-    animation-direction: reverse;
-  }
-  .wp-tide-wave-2 {
-    height: 34%;
-    animation-duration: 20s;
-  }
   @keyframes wp-slide {
     to {
       transform: translateX(-50%);
@@ -1898,45 +1405,6 @@ html.lenis {
   }
 
   /* Aurora: two soft curtains swaying and brightening over dark hills. */
-  .wp-aurora {
-    background: linear-gradient(180deg, #040a10 0%, #0a1d28 58%, #15404c 100%);
-  }
-  .wp-stars {
-    position: absolute;
-    inset: 0;
-    background-image:
-      radial-gradient(1.2px 1.2px at 8% 14%, #f4efe6 99%, transparent),
-      radial-gradient(1px 1px at 19% 38%, #f4efe6 99%, transparent),
-      radial-gradient(1.4px 1.4px at 31% 9%, #f4efe6 99%, transparent),
-      radial-gradient(1px 1px at 44% 27%, #f4efe6 99%, transparent),
-      radial-gradient(1.2px 1.2px at 57% 12%, #ffe2c0 99%, transparent),
-      radial-gradient(1px 1px at 66% 33%, #f4efe6 99%, transparent),
-      radial-gradient(1.4px 1.4px at 78% 7%, #f4efe6 99%, transparent),
-      radial-gradient(1px 1px at 88% 24%, #dce8ff 99%, transparent),
-      radial-gradient(1px 1px at 94% 41%, #f4efe6 99%, transparent),
-      radial-gradient(1px 1px at 4% 46%, #f4efe6 99%, transparent),
-      radial-gradient(1px 1px at 51% 45%, #f4efe6 99%, transparent);
-    opacity: 0.85;
-  }
-  .wp-aurora-band {
-    position: absolute;
-    left: -25%;
-    right: -25%;
-    top: 2%;
-    height: 72%;
-    transform-origin: 50% 100%;
-    -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 3px, rgb(0 0 0 / 0.55) 3px 7px, #000 7px 9px, rgb(0 0 0 / 0.7) 9px 14px);
-    mask-image: repeating-linear-gradient(90deg, #000 0 3px, rgb(0 0 0 / 0.55) 3px 7px, #000 7px 9px, rgb(0 0 0 / 0.7) 9px 14px);
-  }
-  .wp-aurora-band-0 {
-    background: radial-gradient(42% 46% at 40% 70%, rgb(106 245 176 / 0.75), rgb(43 197 163 / 0.3) 50%, transparent 72%);
-    animation: wp-sway-a 12s ease-in-out infinite alternate;
-  }
-  .wp-aurora-band-1 {
-    background: radial-gradient(36% 40% at 68% 56%, rgb(70 220 190 / 0.5), rgb(201 112 140 / 0.18) 55%, transparent 74%);
-    animation: wp-sway-b 17s ease-in-out infinite alternate;
-    animation-delay: -6s;
-  }
   @keyframes wp-sway-a {
     from {
       transform: translateX(-7%) skewX(-10deg) scaleY(0.92);
@@ -1959,39 +1427,6 @@ html.lenis {
   }
 
   /* Night sky: the stars wheel round a point near the horizon, very slowly. */
-  .wp-night {
-    background: linear-gradient(180deg, #05070d 0%, #0d1522 55%, #233243 100%);
-  }
-  .wp-night-sky {
-    position: absolute;
-    left: 50%;
-    top: 92%;
-    width: 260%;
-    aspect-ratio: 1;
-    translate: -50% -50%;
-    background-image:
-      radial-gradient(1.3px 1.3px at 12px 22px, #f4efe6 99%, transparent),
-      radial-gradient(1px 1px at 61px 9px, #f4efe6 99%, transparent),
-      radial-gradient(1px 1px at 93px 58px, #dce8ff 99%, transparent),
-      radial-gradient(1.5px 1.5px at 37px 77px, #f4efe6 99%, transparent),
-      radial-gradient(1px 1px at 120px 101px, #ffe2c0 99%, transparent),
-      radial-gradient(1px 1px at 8px 128px, #f4efe6 99%, transparent),
-      radial-gradient(1.2px 1.2px at 74px 139px, #f4efe6 99%, transparent),
-      radial-gradient(1px 1px at 142px 40px, #f4efe6 99%, transparent);
-    background-size: 157px 151px;
-    opacity: 0.9;
-    animation: wp-spin 260s linear infinite;
-  }
-  .wp-night-moon {
-    position: absolute;
-    right: 17%;
-    top: 18%;
-    width: 9%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: radial-gradient(circle at 38% 38%, #fff4dc, #ead7ae 62%, #c9b285);
-    box-shadow: 0 0 36px 10px rgb(255 236 200 / 0.16);
-  }
   @keyframes wp-spin {
     to {
       transform: rotate(360deg);
@@ -2012,73 +1447,10 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
    Transform and opacity only for anything that moves. */
 @layer components {
   /* Scene cards: the chosen one rises (transform) and its deeper shadow fades in (opacity). */
-  .scene-cap-lift {
-    isolation: isolate;
-    transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .scene-cap-lift::after {
-    content: "";
-    position: absolute;
-    inset: 10px 8px -2px;
-    z-index: -1;
-    border-radius: 16px;
-    box-shadow: 0 18px 30px -12px rgb(0 0 0 / 0.5);
-    opacity: 0;
-    transition: opacity 0.28s ease;
-    pointer-events: none;
-  }
-  .scene-cap-lift.is-active {
-    transform: translateY(var(--cap-lift));
-  }
-  .scene-cap-lift.is-active::after {
-    opacity: 1;
-  }
   /* Keyboard focus gets the same 2px ring as the chosen card. */
-  .scene-cap:focus-visible {
-    outline: none;
-    box-shadow:
-      inset 0 0 0 1px rgb(255 253 248 / 0.3),
-      0 0 0 2px var(--cap-accent),
-      0 0 24px -4px var(--cap-accent);
-  }
   /* The check badge: a small glass chip (a solid fill, no backdrop blur). */
-  .scene-cap-check {
-    color: #1b1f1d;
-    background: rgb(250 247 240 / 0.8);
-    box-shadow:
-      inset 0 0 0 1px rgb(255 253 248 / 0.7),
-      inset 0 -1px 0 rgb(27 31 29 / 0.12),
-      0 2px 8px -2px rgb(0 0 0 / 0.35);
-  }
-  .experience[data-reduced] .scene-cap-lift,
-  .experience[data-reduced] .scene-cap-lift::after {
-    transition: none;
-  }
 
   /* Island moments (Useful every day): the active cell's autoplay line, inside its bottom edge. */
-  .moment-line {
-    position: absolute;
-    left: 12px;
-    right: 12px;
-    bottom: 4px;
-    height: 2px;
-    overflow: hidden;
-    border-radius: 2px;
-    background: color-mix(in srgb, var(--page-ink) 10%, transparent);
-  }
-  .moment-line > span {
-    display: block;
-    height: 100%;
-    border-radius: 2px;
-    background: var(--accent);
-    transform-origin: left;
-  }
-  .moment-line > span.is-playing {
-    transform: scaleX(0);
-    animation-name: moment-fill;
-    animation-timing-function: linear;
-    animation-fill-mode: forwards;
-  }
   @keyframes moment-fill {
     to {
       transform: scaleX(1);
@@ -2092,29 +1464,10 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
   }
 
   /* Bento tiles ("Light on your PC", "Set up in a minute"). */
-  .bento-tile {
-    background: color-mix(in srgb, var(--page-ink) 5%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 9%, transparent);
-  }
-  .bento-icon {
-    color: var(--page-ink);
-    background: color-mix(in srgb, var(--page-ink) 8%, transparent);
-  }
-  .bento-meter {
-    background: color-mix(in srgb, var(--page-ink) 10%, transparent);
-  }
 }
 /* Unlayered, like the site-wide :focus-visible rule they refine: the Scene card
    draws its own 2px accent ring and keeps its 16px radius; a moment row keeps
    its 12px radius with the ring inside; the compare input shows focus on its handle. */
-.scene-cap:focus-visible {
-  outline: none;
-  border-radius: 16px;
-}
-.page-seg-btn:focus-visible {
-  outline-offset: -2px;
-  border-radius: 10px;
-}
 .compare-input:focus-visible {
   outline: none;
 }
@@ -2296,344 +1649,28 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
    ========================================================================== */
 @layer components {
   /* ---------- Chips ---------- */
-  .wwall-chips,
-  .wcat-chips { scrollbar-width: none; }
-  .wwall-chips::-webkit-scrollbar,
-  .wcat-chips::-webkit-scrollbar { display: none; }
-  .wwall-chip {
-    color: var(--page-ink-2);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 12%, transparent);
-    transition: background-color 0.15s ease, color 0.15s ease;
-  }
-  .wwall-chip:hover { color: var(--page-ink); background: color-mix(in srgb, var(--page-ink) 5%, transparent); }
-  .wwall-chip[aria-pressed="true"],
-  .wwall-chip[aria-current="true"] {
-    color: var(--page-ink);
-    background: color-mix(in srgb, var(--page-ink) 8%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 65%, transparent);
-  }
   /* Round 11: --page-ink-2, not -3: the counts sit on the tinted chip and need 4.5:1. */
-  .wwall-chip-count { color: var(--page-ink-2); font-weight: 500; }
 
   /* ---------- The wall: a full-bleed strip of the Scene's wallpaper ---------- */
-  .wwall {
-    --u: 128px;
-    --g: 10px;
-    --gutter: 16px;
-    position: relative;
-    isolation: isolate;
-    margin-inline: calc(var(--gutter) * -1);
-    padding-block: 20px;
-    background: var(--wall-bg);
-    background-size: cover;
-    background-position: center;
-  }
-  @media (min-width: 768px) {
-    .wwall { --u: 136px; --g: 12px; --gutter: max(24px, 4vw); padding-block: 28px; }
-  }
-  @media (min-width: 1280px) {
-    .wwall { --u: 148px; }
-  }
   /* The strip fades into the page at the top and bottom. */
-  .wwall::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background: linear-gradient(var(--page), color-mix(in srgb, var(--page) 0%, transparent) 18px, color-mix(in srgb, var(--page) 0%, transparent) calc(100% - 18px), var(--page));
-  }
-  .wwall-rows {
-    display: flex;
-    flex-direction: column;
-    gap: var(--g);
-    transition: opacity 0.18s ease;
-  }
-  .wwall[data-fading] .wwall-rows { opacity: 0; }
-  .wwall-lane {
-    position: relative;
-    height: calc(var(--u) * 2 + var(--g));
-    overflow: clip;
-    touch-action: pan-y;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-  .wwall-lane[data-dragging] { cursor: grabbing; }
-  .wwall-lane[data-dragging] .wcard { pointer-events: none; }
-  .wwall-track {
-    position: relative;
-    display: flex;
-    gap: var(--g);
-    width: max-content;
-    height: 100%;
-    padding-inline: var(--gutter);
-    will-change: transform;
-  }
-  .wwall-copy {
-    display: grid;
-    grid-auto-flow: column dense;
-    grid-template-rows: repeat(2, var(--u));
-    grid-auto-columns: var(--u);
-    gap: var(--g);
-  }
   /* Reduced motion: still rows that scroll sideways together. */
-  .wwall.is-still { overflow-x: auto; overscroll-behavior-x: contain; }
-  .wwall.is-still .wwall-rows { width: max-content; }
-  .wwall.is-still .wwall-lane { overflow: visible; }
-  .wwall.is-still .wwall-track { will-change: auto; }
 
   /* ---------- A widget preview card ---------- */
-  .wcard {
-    --wcard-fill: color-mix(in srgb, var(--page) 86%, transparent);
-    position: relative;
-    display: block;
-    width: 100%;
-    height: 100%;
-    min-width: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 12px;
-    text-align: left;
-    font: inherit;
-    color: var(--page-ink);
-    background: var(--wcard-fill);
-    box-shadow:
-      0 1px 2px rgb(5 6 10 / 0.08),
-      0 14px 30px -20px rgb(5 6 10 / 0.5),
-      inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 8%, transparent);
-    contain: layout paint style;
-    cursor: pointer;
-    outline: none;
-    transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
   /* A top-lit rim, like the dock's glass. */
-  .wcard::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    border-radius: inherit;
-    padding: 1px;
-    pointer-events: none;
-    background: linear-gradient(rgb(255 253 248 / 0.6), rgb(255 253 248 / 0.08) 40%, rgb(255 253 248 / 0.04));
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-  }
-  .wcard::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    box-shadow: 0 0 0 2px var(--accent);
-    opacity: 0;
-    transition: opacity 0.18s ease;
-  }
-  .wcard:hover,
-  .wcard:focus-visible { transform: translateY(-3px); }
-  .wcard:focus-visible::after { opacity: 1; }
-  .wcard.is-static { cursor: default; transform: none; }
-  .wcard-s { grid-column: span 1; grid-row: span 1; }
-  .wcard-m { grid-column: span 2; grid-row: span 1; }
-  .wcard-w { grid-column: span 2; grid-row: span 2; }
-  .wcard-face {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    overflow: hidden;
-    border-radius: inherit;
-  }
-  .wcard-head {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-    padding: 10px 12px 0;
-  }
-  .wcard-name {
-    min-width: 0;
-    font-size: 12.5px;
-    font-weight: 600;
-    line-height: 16px;
-    color: var(--page-ink);
-  }
-  .wcard-icon { color: var(--accent); }
-  .wcard-body {
-    display: flex;
-    flex: 1;
-    min-width: 0;
-    min-height: 0;
-    padding: 6px 14px 12px;
-  }
-  .wcard-s.is-soon .wcard-body { padding-bottom: 30px; }
-  .wcard.is-soon .wcard-body { opacity: 0.45; }
-  .wcard.is-soon .wcard-icon { color: var(--page-ink-3); }
-  .wcard.is-soon .brand-logo { opacity: 0.7; }
-  .wcard-soon {
-    color: var(--page-ink-2);
-    background: color-mix(in srgb, var(--page-ink) 9%, transparent);
-  }
-  .wcard-soon-foot { position: absolute; left: 12px; bottom: 10px; }
 
   /* ---------- Under the wall ---------- */
-  .wwall-cta {
-    color: var(--accent-ink);
-    background: var(--accent);
-    box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--accent) 80%, black);
-  }
-  .wwall-cta:hover { filter: brightness(1.05); }
-  .wwall-cta-meta { opacity: 1; }
-  @media (max-width: 479px) {
-    .wwall-cta-meta { display: none; }
-  }
-  .wwall-cta-arrow { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
-  .wwall-cta:hover .wwall-cta-arrow { transform: translateX(3px); }
 
   /* ---------- The panel (home) and the drawer (/widgets) ---------- */
-  .wdialog {
-    position: fixed;
-    inset: 0;
-    z-index: 80;
-    display: grid;
-    place-items: center;
-    padding: 24px;
-    background: rgb(5 6 10 / 0.56);
-    animation: wd-fade 0.2s ease;
-  }
-  .wdialog-box {
-    position: relative;
-    width: min(940px, 100%);
-    max-height: calc(100svh - 48px);
-    overflow: auto;
-    overscroll-behavior: contain;
-    padding: 8px;
-    border-radius: 16px;
-    color: var(--page-ink);
-    background: var(--page);
-    box-shadow:
-      0 40px 80px -30px rgb(5 6 10 / 0.6),
-      0 2px 6px rgb(5 6 10 / 0.12),
-      inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 10%, transparent);
-    outline: none;
-    animation: wd-rise 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .wdetail {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 340px;
-    gap: 24px;
-    min-height: 100%;
-  }
-  .wdetail-info { padding: 16px 16px 16px 0; }
-  .wdetail.is-stacked { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .wdetail.is-stacked .wdetail-info { padding: 20px 16px 16px; }
-  .wstage {
-    display: grid;
-    place-items: center;
-    height: 100%;
-    min-height: 460px;
-    padding: 24px;
-    overflow: hidden;
-    border-radius: 8px;
-    background-size: cover !important;
-    background-position: center !important;
-  }
-  .wdetail.is-stacked .wstage { min-height: 300px; height: auto; }
-  .wstage-item {
-    flex: none;
-    transform: scale(var(--fit, 1));
-    transform-origin: center;
-  }
-  .wstage .wcard { --u: 168px; --g: 12px; }
-  .wstage .wcard-s { width: var(--u); height: var(--u); }
-  .wstage .wcard-m { width: calc(var(--u) * 2 + var(--g)); height: var(--u); }
-  .wstage .wcard-w { width: calc(var(--u) * 2 + var(--g)); height: calc(var(--u) * 2 + var(--g)); }
-  .wd-rows > div + div { border-top: 1px solid var(--page-line); }
-  .wd-close { color: var(--page-ink-2); transition: background-color 0.15s ease; }
-  .wd-close:hover { color: var(--page-ink); background: color-mix(in srgb, var(--page-ink) 7%, transparent); }
-  .wd-launch { color: var(--page-ink); background: color-mix(in srgb, var(--accent) 18%, transparent); }
-  .wd-add {
-    color: var(--accent-ink);
-    background: var(--accent);
-    box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--accent) 80%, black);
-  }
-  .wd-add:hover { filter: brightness(1.05); }
-  .wd-note { color: var(--page-ink-2); background: color-mix(in srgb, var(--page-ink) 7%, transparent); }
-  .wsize { background: color-mix(in srgb, var(--page-ink) 6%, transparent); }
-  .wsize-btn { color: var(--page-ink-2); transition: background-color 0.15s ease, color 0.15s ease; }
-  .wsize-btn:hover { color: var(--page-ink); }
-  .wsize-btn[aria-checked="true"] {
-    color: var(--page-ink);
-    background: var(--page);
-    box-shadow: 0 1px 2px rgb(5 6 10 / 0.12), inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 10%, transparent);
-  }
-  .wsize-glyph { display: inline-block; border: 1.5px solid currentColor; border-radius: 2px; opacity: 0.8; }
-  .wsize-glyph-S { width: 8px; height: 8px; }
-  .wsize-glyph-M { width: 15px; height: 8px; }
-  .wsize-glyph-L { width: 13px; height: 13px; }
 
   /* The /widgets drawer: a side sheet on wide screens. */
-  @media (min-width: 768px) {
-    .wdialog-drawer { place-items: stretch end; padding: 12px; }
-    .wdialog-drawer .wdialog-box {
-      width: min(460px, 100%);
-      max-height: none;
-      height: 100%;
-      animation: wd-slide 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-    }
-  }
   /* Phones: both are bottom sheets, widget on top. */
-  @media (max-width: 767px) {
-    .wdialog { padding: 0; place-items: end stretch; }
-    .wdialog-box {
-      width: 100%;
-      max-height: 92svh;
-      border-radius: 16px 16px 0 0;
-      animation: wd-sheet 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-    }
-    .wdetail { grid-template-columns: minmax(0, 1fr); gap: 0; }
-    .wdetail-info { padding: 20px 12px 16px; }
-    .wstage { min-height: 260px; height: auto; padding: 16px; }
-  }
   /* ---------- /widgets: the masonry of real-size previews ---------- */
-  .wgrid {
-    --u: 136px;
-    --g: 10px;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(var(--u), 1fr));
-    grid-auto-rows: var(--u);
-    grid-auto-flow: row dense;
-    gap: var(--g);
-  }
-  @media (min-width: 600px) {
-    .wgrid { --u: 148px; --g: 12px; }
-  }
   /* Categories far off screen skip rendering; their last size is remembered once seen. */
-  .wcat-section {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 640px;
-  }
-  .wcat[data-scrolling] .wcard { pointer-events: none; }
-  .wcat-chips { padding-block: 2px; }
 
   @keyframes wd-fade { from { opacity: 0; } }
   @keyframes wd-rise { from { opacity: 0; transform: translateY(16px) scale(0.98); } }
   @keyframes wd-slide { from { opacity: 0; transform: translateX(32px); } }
   @keyframes wd-sheet { from { transform: translateY(40px); opacity: 0; } }
-
-  @media (prefers-reduced-motion: reduce) {
-    .wwall-rows,
-    .wcard,
-    .wcard::after,
-    .wwall-cta-arrow,
-    .wwall-chip,
-    .wsize-btn { transition: none; }
-    .wcard:hover,
-    .wcard:focus-visible { transform: none; }
-    .wdialog,
-    .wdialog-box { animation: none; }
-  }
 }
 
 /* ---------- Scripted demos: the showcase and tour desks (round 8, demos) ----------
@@ -2748,89 +1785,17 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
   }
 
   /* Scene keys under the showcase desk, in the page's colours; the pressed one takes its Scene's accent. */
-  .dm-key {
-    color: var(--page-ink);
-    background: color-mix(in srgb, var(--page-ink) 6%, transparent);
-    box-shadow:
-      inset 0 -1.5px 0 color-mix(in srgb, var(--page-ink) 14%, transparent),
-      inset 0 0 0 1px var(--page-line);
-    transition:
-      background-color 0.2s,
-      color 0.2s,
-      transform 0.12s;
-  }
-  .dm-key:hover:not(.is-on) {
-    background: color-mix(in srgb, var(--page-ink) 11%, transparent);
-  }
-  .dm-key:active {
-    transform: translateY(1px);
-  }
-  .dm-key.is-on {
-    color: var(--k-ink);
-    background: var(--k);
-    box-shadow:
-      inset 0 -1.5px 0 rgb(0 0 0 / 0.22),
-      0 4px 14px -6px var(--k);
-  }
 
   /* Keys on the tour desk. */
-  .dm-cap {
-    color: var(--ink);
-    background: rgb(var(--ink-rgb) / 0.1);
-    box-shadow:
-      inset 0 -2px 0 rgb(var(--ink-rgb) / 0.16),
-      inset 0 0 0 1px rgb(var(--ink-rgb) / 0.14);
-    transition:
-      background-color 0.2s,
-      color 0.2s;
-  }
-  button.dm-cap:hover:not(.is-on) {
-    background: rgb(var(--ink-rgb) / 0.16);
-  }
-  .dm-cap.is-on {
-    color: var(--cap-ink);
-    background: var(--cap);
-    box-shadow:
-      inset 0 -2px 0 rgb(0 0 0 / 0.22),
-      0 6px 16px -8px var(--cap);
-  }
 
   /* The edit tray's tiles and buttons. */
-  .dm-tile {
-    background: var(--chip);
-    transition: background-color 0.2s;
-  }
-  .dm-tile:hover {
-    background: rgb(var(--ink-rgb) / 0.13);
-  }
-  .dm-tile.is-on {
-    background: color-mix(in srgb, var(--accent) 16%, transparent);
-    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 70%, transparent);
-  }
-  .dm-done {
-    color: var(--accent-ink);
-    background: var(--accent);
-    box-shadow: inset 0 1px 0 rgb(255 253 248 / 0.25);
-  }
-  .dm-chip-btn {
-    color: var(--ink);
-    background: var(--chip);
-    box-shadow: inset 0 0 0 1px var(--ink-4);
-  }
-  .dm-chip-btn:hover {
-    background: rgb(var(--ink-rgb) / 0.14);
-  }
-  .dm-app:focus-visible,
-  .dm-widget:focus-visible {
+  .dm-app:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
     border-radius: 12px;
   }
   @media (prefers-reduced-motion: reduce) {
-    .demo-cursor,
-    .dm-key,
-    .dm-cap,
-    .dm-tile {
+    .demo-cursor {
       transition: none;
     }
   }
@@ -2844,17 +1809,14 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
 @layer components {
   /* The segmented control's pill, per ink: near-white on light glass, a lifted grey on dark glass. */
   .experience[data-ink="dark"],
-  .on-page,
-  .desktop[data-wall-ink="dark"],
-  [data-page-tone="light"] .wq-mini {
+.desktop[data-wall-ink="dark"] {
     --wq-pill: rgb(253 251 246);
     --wq-pill-edge: rgb(0 0 0 / 0.06);
   }
   .experience[data-ink="light"],
-  .desktop[data-wall-ink="light"],
-  .experience[data-style="solid"] .desktop[data-wall-ink],
-  [data-page-tone="dark"] .wq-mini,
-  .cc-panel.is-solid {
+.desktop[data-wall-ink="light"],
+.experience[data-style="solid"] .desktop[data-wall-ink],
+.cc-panel.is-solid {
     --wq-pill: rgb(255 253 248 / 0.2);
     --wq-pill-edge: rgb(255 253 248 / 0.1);
   }
@@ -2941,55 +1903,15 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
    * Catalogue previews draw in the page's ink. A wall that puts them on glass
    * can set --wq-ink and --wq-ink-rgb on the tile to switch them over.
    */
-  .wq-mini {
-    --ink: var(--wq-ink, var(--page-ink));
-    --ink-rgb: var(--wq-ink-rgb, var(--page-ink-rgb));
-    --ink-2: rgb(var(--ink-rgb) / 0.74);
-    --ink-3: rgb(var(--ink-rgb) / 0.5);
-    --ink-4: rgb(var(--ink-rgb) / 0.16);
-    --chip: rgb(var(--ink-rgb) / 0.07);
-    color: var(--ink);
-  }
 
   /* Code in widgets: the Windows monospace faces first (the app runs on Windows), then the usual fallbacks. */
-  .wq-mini .font-mono,
   .kwidget .font-mono {
     font-family: "Cascadia Mono", Consolas, ui-monospace, "SF Mono", Menlo, "JetBrains Mono", "DejaVu Sans Mono", monospace;
     font-variant-ligatures: none;
   }
 
   /* GitHub's contribution greens: the light set on light glass and pages, the dark set on dark ones. */
-  .wq-gh {
-    --gh-0: rgb(var(--ink-rgb) / 0.09);
-    --gh-1: #9be9a8;
-    --gh-2: #40c463;
-    --gh-3: #30a14e;
-    --gh-4: #216e39;
-  }
-  .experience[data-ink="light"] .wq-gh,
-  .desktop[data-wall-ink="light"] .wq-gh,
-  [data-page-tone="dark"] .wq-mini .wq-gh {
-    --gh-0: rgb(var(--ink-rgb) / 0.1);
-    --gh-1: #0e4429;
-    --gh-2: #006d32;
-    --gh-3: #26a641;
-    --gh-4: #39d353;
-  }
   /* Previews on a light page take the page's tone; a preview card on glass (.wq-card) takes the glass ink. */
-  [data-page-tone="light"] .wq-mini .wq-gh {
-    --gh-0: rgb(var(--ink-rgb) / 0.09);
-    --gh-1: #9be9a8;
-    --gh-2: #40c463;
-    --gh-3: #30a14e;
-    --gh-4: #216e39;
-  }
-  .experience[data-ink="light"] .wq-card .wq-gh {
-    --gh-0: rgb(var(--ink-rgb) / 0.1);
-    --gh-1: #0e4429;
-    --gh-2: #006d32;
-    --gh-3: #26a641;
-    --gh-4: #39d353;
-  }
 
   /*
    * AA on every scene wallpaper (checked per scene by the widget contrast
@@ -3012,18 +1934,6 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
   }
 
   /* Status colours in previews (OK, WARN, BAD in mini/parts.tsx): deep on light surfaces, bright on dark ones. */
-  .wq-mini,
-  .experience[data-ink="dark"] .wq-card .wq-mini {
-    --wq-ok: #18663f;
-    --wq-warn: #85570b;
-    --wq-bad: #a8321c;
-  }
-  [data-page-tone="dark"] .wq-mini,
-  .experience[data-ink="light"] .wq-card .wq-mini {
-    --wq-ok: #45c489;
-    --wq-warn: #e6aa45;
-    --wq-bad: #f27560;
-  }
 
   .experience[data-reduced] .wq-btn,
   .experience[data-reduced] .wq-btn::before,
@@ -3065,60 +1975,17 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
   /* A section desk on its own Scene wallpaper (lib/sectionWalls.ts) whose tone
      differs from the page's: its glass text follows the wallpaper, as the
      hero's does for a picked wallpaper (.desktop[data-wall-ink] above). */
-  .sec-wall[data-wall-ink="dark"] {
-    --ink: #1b1f1d;
-    --ink-rgb: 27 31 29;
-    --dg-bright: 1.35;
-    --glass-fb: rgb(250 247 240 / 0.46);
-    --chip-solid: rgb(250 247 240);
-  }
-  .sec-wall[data-wall-ink="light"] {
-    --ink: #f6f2ea;
-    --ink-rgb: 246 242 234;
-    --dg-bright: 0.8;
-    --glass-fb: rgb(16 18 22 / 0.4);
-    --chip-solid: rgb(28 30 34);
-  }
-  .sec-wall[data-wall-ink] {
-    --ink-2: rgb(var(--ink-rgb) / 0.72);
-    --ink-3: rgb(var(--ink-rgb) / 0.5);
-    --ink-4: rgb(var(--ink-rgb) / 0.18);
-    --chip: rgb(var(--ink-rgb) / 0.08);
-  }
-  .sec-wall[data-wall-ink="light"] .island-text {
-    text-shadow: 0 1px 14px rgb(0 0 0 / 0.22);
-  }
 
   /* The tour's desk with no Scene on: Code's dark wallpaper under the desktop's
      layout. Its parts set the desktop's (light glass, dark ink) tokens inline
      (deskVars in showcase/deskKit.tsx), so the dark-glass, light-ink tokens
      go on each part that sets them (the rest inherit), and only while it is
      on that wallpaper. */
-  .sec-desk[data-wall-ink="light"],
-  .sec-desk[data-wall-ink="light"] [style*="--ink"] {
-    --ink: #f6f2ea !important;
-    --ink-rgb: 246 242 234 !important;
-    --dg-bright: 0.8 !important;
-    --ink-2: rgb(246 242 234 / 0.8) !important;
-    --ink-3: rgb(246 242 234 / 0.58) !important;
-    --ink-4: rgb(246 242 234 / 0.18) !important;
-    --chip: rgb(246 242 234 / 0.08) !important;
-    --chip-solid: rgb(28 30 34) !important;
-    --wq-pill: rgb(255 253 248 / 0.2) !important;
-    --wq-pill-edge: rgb(255 253 248 / 0.1) !important;
-    --glass-fb: rgb(16 18 22 / 0.56) !important;
-  }
-  .experience:not([data-style="solid"]) .sec-desk[data-wall-ink="light"] .kwidget {
-    background: rgb(14 16 20 / 0.5);
-  }
 
   /* Before/after on Chill's warm wallpaper: the small second lines in the
      dock and the Island (artist, city, date) at 90% ink keep 4.5:1. */
   #compare .demo-glass {
     --ink-2: rgb(var(--ink-rgb) / 0.9);
-  }
-  #compare .widget-chip {
-    --ink-2: var(--ink);
   }
   @media (prefers-reduced-motion: reduce) {
     .kai-ledge {
@@ -3138,54 +2005,14 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
    ========================================================================== */
 @layer components {
   /* The card: 12px padding on S, 16px on M and L, an 8px gap under the header. */
-  .wcard-face { padding: 16px; }
-  .wcard-s .wcard-face { padding: 12px; }
   /* The header: a 16px icon (Fluent Regular, or the service's logo), 8px, the
      title. One height and baseline on every card; titles never truncate. */
-  .wcard-head {
-    flex-shrink: 0;
-    height: 20px;
-    gap: 8px;
-    padding: 0;
-  }
-  .wcard-name {
-    font-size: 12px;
-    line-height: 16px;
-    font-weight: 600;
-    white-space: nowrap;
-    color: var(--page-ink-2);
-  }
-  .wcard-icon {
-    width: 16px;
-    height: 16px;
-    color: var(--page-ink-2);
-  }
-  .wcard-body {
-    margin-top: 8px;
-    padding: 0;
-  }
   /* S Coming soon: the chip sits on the foot padding, 8px under the body. */
-  .wcard-s.is-soon .wcard-body { padding-bottom: 24px; }
-  .wcard-soon-foot { left: 12px; bottom: 12px; }
 
   /* Week agenda (L): an event's name shows only where its day column has room for it. */
-  .wq-agenda-col { container-type: inline-size; }
-  @container (max-width: 49px) {
-    .wq-agenda-label { display: none; }
-  }
 
   /* The wall's rows fade out at the left and right edges: one mask on the
      rows' container (the rows move under it on the compositor), none per card. */
-  .wwall:not(.is-still) .wwall-rows {
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 64px, #000 calc(100% - 64px), transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 64px, #000 calc(100% - 64px), transparent);
-  }
-  @media (max-width: 479px) {
-    .wwall:not(.is-still) .wwall-rows {
-      -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
-      mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent);
-    }
-  }
 }
 
 /* ---------- Round 9 (dock) ----------
@@ -3745,28 +2572,9 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
    ========================================================================== */
 @layer components {
   /* The lean is written inline by useCardTilt; this only keeps it on its own layer while it moves. */
-  .hc-tilt {
-    transform-origin: 50% 50%;
-  }
 
   /* The slab's body: a thin bright line and a soft band on the lit edge (glass
      thickness catching light), a faint accent tint where the light leaves. */
-  .hc-body {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    overflow: hidden;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.4s ease;
-    box-shadow:
-      inset calc(var(--lx) * 1px) calc(var(--ly) * 1.5px) 0 -0.5px rgb(255 253 248 / 0.32),
-      inset calc(var(--lx) * 10px) calc(var(--ly) * 16px) 26px -20px rgb(255 253 248 / 0.3),
-      inset calc(var(--lx) * -10px) calc(var(--ly) * -14px) 26px -20px color-mix(in srgb, var(--accent) 34%, transparent);
-  }
-  .island.is-card .hc-body {
-    opacity: 1;
-  }
 
   /* The veil: the opposite of the text colour, so text always has something to
      stand on. Light under dark text, dark under light text, a little deeper
@@ -3790,22 +2598,10 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
     --hc-veil: 250 247 240;
     --hc-veil-k: 1;
   }
-  .hc-body {
-    background: linear-gradient(
-      180deg,
-      rgb(var(--hc-veil) / calc(0.06 * var(--hc-veil-k))) 0%,
-      rgb(var(--hc-veil) / calc(0.16 * var(--hc-veil-k))) 40%,
-      rgb(var(--hc-veil) / calc(0.3 * var(--hc-veil-k))) 75%,
-      rgb(var(--hc-veil) / calc(0.38 * var(--hc-veil-k))) 100%
-    );
-  }
   /* Small text keeps a soft halo in the veil colour: a local scrim that only shows over a bright patch. */
-  .island.is-card .hc-now,
-  .island.is-card .island-live-chip,
   .island.is-card .btn-ghost,
-  .island.is-card .hc-sub,
-  .island.is-card .hc-trust,
-  .island.is-card .hc-foot {
+.island.is-card .hc-sub,
+.island.is-card .hc-trust {
     text-shadow:
       0 0 1px rgb(var(--hc-veil) / 0.45),
       0 0 10px rgb(var(--hc-veil) / 0.7);
@@ -3814,90 +2610,10 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
     text-shadow: none;
   }
 
-  .hc-sheen {
-    position: absolute;
-    left: 10%;
-    top: -20%;
-    width: 80%;
-    height: 140%;
-    background: radial-gradient(closest-side, rgb(255 253 248 / 0.11), rgb(255 253 248 / 0.04) 55%, rgb(255 253 248 / 0) 100%);
-    opacity: 0;
-  }
-  .experience[data-ink="light"] .hc-sheen,
-  .desktop[data-wall-ink="light"] .hc-sheen {
-    background: radial-gradient(closest-side, rgb(255 253 248 / 0.07), rgb(255 253 248 / 0.025) 55%, rgb(255 253 248 / 0) 100%);
-  }
-
   /* The refraction edge: a 1.5px ring. Bright where the Scene's light hits,
      an accent fringe opposite (light split by the glass), and a glint that
      runs to the edge nearest the cursor. */
-  .hc-rim {
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    border-radius: inherit;
-    padding: 1.5px;
-    overflow: hidden;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.4s ease;
-    -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-  }
-  .island.is-card .hc-rim {
-    opacity: 1;
-  }
-  .hc-rim-light {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      var(--light-angle),
-      rgb(255 253 248 / 0.9) 0%,
-      rgb(255 253 248 / 0.34) 16%,
-      rgb(255 253 248 / 0) 40%,
-      rgb(255 253 248 / 0) 66%,
-      color-mix(in srgb, var(--accent) 55%, transparent) 92%,
-      rgb(255 253 248 / 0.3) 100%
-    );
-  }
-  .hc-rim-glint {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 280px;
-    height: 280px;
-    margin: -140px 0 0 -140px;
-    border-radius: 50%;
-    background: radial-gradient(closest-side, rgb(255 253 248 / 0.95), rgb(255 253 248 / 0.35) 45%, rgb(255 253 248 / 0) 100%);
-    opacity: 0;
-  }
-  .experience[data-style="prism"] .hc-rim-light {
-    background: linear-gradient(
-      var(--light-angle),
-      rgb(255 253 248 / 0.85) 0%,
-      color-mix(in srgb, var(--accent) 45%, transparent) 22%,
-      rgb(255 253 248 / 0) 44%,
-      rgb(255 253 248 / 0) 62%,
-      color-mix(in srgb, var(--accent) 75%, transparent) 90%,
-      rgb(255 253 248 / 0.35) 100%
-    );
-  }
-  .experience[data-style="frost"] .island.is-card .hc-rim {
-    opacity: 0.7;
-  }
-  .experience[data-style="frost"] .island.is-card .hc-body {
-    opacity: 0.6;
-  }
   /* Solid is a dark panel, not clear glass: just a hint of the edge. */
-  .experience[data-style="solid"] .island.is-card .hc-rim {
-    opacity: 0.4;
-  }
-  .experience[data-style="solid"] .island.is-card .hc-body {
-    opacity: 0.35;
-  }
 
   /* The headline rises into place once, line by line. Movement and opacity only.
      Round 11: it starts faint, not invisible (opacity 0.2), so the text counts as
@@ -3924,15 +2640,6 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
   }
 
   /* The Scene keys: one glass segmented control. */
-  .hc-seg {
-    background: rgb(var(--ink-rgb) / 0.07);
-    box-shadow:
-      inset 0 0 0 1px rgb(var(--ink-rgb) / 0.1),
-      inset 0 1px 0 rgb(255 253 248 / 0.1);
-  }
-  .hc-seg-rule {
-    background: var(--ink-4);
-  }
   .hc-seg-key {
     color: var(--ink);
     cursor: pointer;
@@ -3951,41 +2658,14 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
       inset 0 -1px 0 rgb(0 0 0 / 0.16),
       0 3px 10px -4px color-mix(in srgb, var(--accent) 75%, black);
   }
-  .hc-kbd {
-    display: inline-grid;
-    place-items: center;
-    height: 20px;
-    min-width: 20px;
-    padding: 0 5px;
-    border-radius: 6px;
-    font-size: 11px;
-    font-weight: 600;
-    line-height: 1;
-  }
 
   /* The control strip under the CTAs: a hairline that fades at both ends. */
-  .hc-foot {
-    position: relative;
-  }
-  .hc-foot::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgb(var(--ink-rgb) / 0.16) 12%, rgb(var(--ink-rgb) / 0.16) 88%, transparent);
-  }
 
   /* The trust row: quieter than the sub line, still AA on every Scene. */
   .hc-trust {
     color: rgb(var(--ink-rgb) / 0.78);
   }
-  .hc-trust-icon {
-    color: rgb(var(--ink-rgb) / 0.62);
-  }
-  .hc-seg-hint,
-  .hc-now {
+  .hc-seg-hint {
     color: rgb(var(--ink-rgb) / 0.8);
   }
 
@@ -3999,8 +2679,6 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
     .hc-line {
       animation: none !important;
     }
-    .hc-body,
-    .hc-rim,
     .hc-seg-key {
       transition: none;
     }
@@ -4009,25 +2687,6 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
 
 /* ---------- Round 9 (integration): the Scene card's check badge fades in while its check draws ---------- */
 @layer components {
-  .scene-cap-check {
-    opacity: 0;
-    transform: scale(0.85);
-    transition:
-      opacity 0.16s ease,
-      transform 0.26s var(--mo-spring, ease-out);
-  }
-  .scene-cap-check.is-on {
-    opacity: 1;
-    transform: none;
-  }
-  .experience[data-reduced] .scene-cap-check {
-    transition: none;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .scene-cap-check {
-      transition: none;
-    }
-  }
 }
 
 /* ==========================================================================
@@ -4155,9 +2814,6 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .kdock-glas
 }
 /* Round 9 (tone): most of the dock's text sits in its widget chips; they take a little
    more of the dock's tint (instead of a wash of ink), so the text has the most veil under it. */
-html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdock .widget-chip {
-  background: rgb(var(--wt-tint) / 0.24);
-}
 
 /* ---------- Round 9 fixes: the switch inside Control Center tiles and previews ---------- */
 @layer components {
@@ -4248,15 +2904,6 @@ html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdoc
 }
 
 /* Round 9 fixes: the live wallpaper row is a swipe row on phones; no scrollbar. */
-@layer components {
-  .wp-live-row {
-    scrollbar-width: none;
-    overscroll-behavior-x: contain;
-  }
-  .wp-live-row::-webkit-scrollbar {
-    display: none;
-  }
-}
 
 /* ---------- The site container (owner, round 9: one width for the whole site) ----------
    Side padding clamp(20px, 4.3vw, 96px), content at most 1600px. Mirrored in
@@ -4311,10 +2958,6 @@ html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdoc
     margin-inline: 0;
     padding-inline: max(var(--site-pad), calc((100% - var(--site-max)) / 2));
   }
-  #widgets .wwall {
-    --gutter: max(var(--site-pad), calc((100% - var(--site-max)) / 2));
-    margin-inline: 0;
-  }
 }
 
 /* ---------- Round 9 fixes (widgets page, scrollbars) ----------
@@ -4352,19 +2995,8 @@ html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdoc
   .experience {
     scrollbar-color: color-mix(in srgb, var(--page-ink) 32%, transparent) transparent;
   }
-  .kd-scroll,
-  .wdialog-box,
-  .edit-tray,
-  .wwall.is-still {
+  .edit-tray {
     scrollbar-color: transparent transparent;
-  }
-  .kd-scroll:hover,
-  .kd-scroll:has(:focus-visible),
-  .wdialog-box:hover,
-  .wdialog-box:has(:focus-visible),
-  .wwall.is-still:hover,
-  .wwall.is-still:has(:focus-visible) {
-    scrollbar-color: color-mix(in srgb, var(--page-ink) 32%, transparent) transparent;
   }
   /* The edit tray is glass: its ink, not the page's. */
   .edit-tray:hover,
@@ -4372,27 +3004,16 @@ html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdoc
     scrollbar-color: rgb(var(--ink-rgb) / 0.32) transparent;
   }
   /* Safari draws these (Chrome and Firefox use the two properties above). */
-  .kd-scroll::-webkit-scrollbar,
-  .wdialog-box::-webkit-scrollbar,
-  .edit-tray::-webkit-scrollbar,
-  .wwall.is-still::-webkit-scrollbar {
+  .edit-tray::-webkit-scrollbar {
     width: 10px;
     height: 10px;
     background: transparent;
   }
-  .kd-scroll::-webkit-scrollbar-thumb,
-  .wdialog-box::-webkit-scrollbar-thumb,
-  .edit-tray::-webkit-scrollbar-thumb,
-  .wwall.is-still::-webkit-scrollbar-thumb {
+  .edit-tray::-webkit-scrollbar-thumb {
     border: 3px solid transparent;
     border-radius: 5px;
     background-clip: padding-box;
     background-color: transparent;
-  }
-  .kd-scroll:hover::-webkit-scrollbar-thumb,
-  .wdialog-box:hover::-webkit-scrollbar-thumb,
-  .wwall.is-still:hover::-webkit-scrollbar-thumb {
-    background-color: color-mix(in srgb, var(--page-ink) 32%, transparent);
   }
   .edit-tray:hover::-webkit-scrollbar-thumb {
     background-color: rgb(var(--ink-rgb) / 0.32);
@@ -4401,12 +3022,6 @@ html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdoc
      one height for every size (the tallest, 368px plus padding), so picking
      a size never makes the drawer start or stop scrolling. The home panel's
      stage already has a fixed height. */
-  @media (min-width: 768px) {
-    .wdialog-drawer .wdetail.is-stacked .wstage {
-      height: 416px;
-      min-height: 0;
-    }
-  }
 
   /* The page's overlay thumb (OverlayScrollbar.tsx). The 12px strip at the
      right edge shows it on hover and takes drags and track presses; the
@@ -4460,109 +3075,31 @@ html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdoc
   }
 
   /* ---------- 2. Coming soon at full opacity ---------- */
-  .wcard.is-soon .wcard-body,
-  .wcard.is-soon .brand-logo {
-    opacity: 1;
-  }
-  .wcard.is-soon .wcard-icon {
-    color: var(--page-ink-2);
-  }
-  .wcard-soon {
-    color: var(--page-ink);
-    background: color-mix(in srgb, var(--page-ink) 8%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 16%, transparent);
-  }
   /* S: the 18px chip sits on the foot padding, 8px under the body. */
-  .wcard-s.is-soon .wcard-body {
-    padding-bottom: 26px;
-  }
 
   /* ---------- 3. Nothing clipped ---------- */
   /* /widgets: each category skips rendering off screen, which clips paint to
      its box. The box grows past the grid by the cards' shadow (24px below,
      10px at the sides), lift (3px) and focus ring, with no change to layout. */
-  .wcat-section {
-    padding: 8px 16px 28px;
-    margin: -8px -16px -28px;
-  }
   /* The rail: room for the buttons' focus rings inside the scroll area. */
-  .wcat-rail-scroll {
-    margin-inline: -6px;
-    padding: 4px 6px;
-    margin-top: -4px;
-    scrollbar-gutter: stable;
-  }
   /* Phones and tablets: the chip row runs edge to edge, chips start on the
      container's edge, and their focus rings have room above and below. */
-  .wcat-bar {
-    margin-inline: calc(50% - 50vw);
-  }
-  .wcat-bar .wcat-chips {
-    --wrap-pad: max(var(--site-pad), calc((100vw - var(--site-max)) / 2));
-    padding: 6px var(--wrap-pad);
-    scroll-padding-inline: var(--wrap-pad);
-  }
   /* Home wall: rows clip only sideways; the soft-edge mask's box takes in
      the shadows above and below the rows. */
-  .wwall-lane {
-    overflow-x: clip;
-    overflow-y: visible;
-  }
-  .wwall-rows {
-    padding-block: 8px 28px;
-    margin-block: -8px -28px;
-  }
-  .wwall {
-    padding-bottom: 28px;
-  }
-  .wwall.is-still {
-    overflow-y: hidden;
-  }
   /* The drawer: the widget on top, the facts fill the rest (no empty band
      under the widget). */
-  .wdetail.is-stacked {
-    grid-template-rows: auto 1fr;
-  }
 
   /* ---------- 4. Icons paired with their text ---------- */
   /* Card titles at 13px semibold beside the 16px Regular glyph. */
-  .wcard-name {
-    font-size: 13px;
-  }
   /* The few glyphs Fluent draws only at 20px, shown at 16px: their 1px
      strokes would be 0.8px, so they get a 0.2px outline to match the 16px set. */
-  .wcard-icon[viewBox="0 0 20 20"],
-  .fi-20at16 {
-    width: 16px;
-    height: 16px;
-    stroke: currentColor;
-    stroke-width: 0.25px;
-    stroke-linejoin: round;
-  }
   /* Service logos in a 16px icon box are drawn at 14px, the live area of a
      Fluent glyph, and one-colour logos take the icon's secondary ink. */
-  .wcard-icon.brand-logo,
-  .wd-logo.brand-logo {
-    padding: 1px;
-  }
-  .wcard-icon.brand-mono,
-  .wd-logo.brand-mono {
-    background-color: currentColor;
-    -webkit-mask-size: 14px 14px;
-    mask-size: 14px 14px;
-  }
-  .wd-head .wcard-icon {
-    color: var(--page-ink-2);
-  }
 
   /* ---------- 5. The site container ---------- */
   /* The home wall runs edge to edge whatever its section's padding, and its
      rows start (and end) on the container's content edge. Was: a bleed of
      max(24px, 4vw), the old section padding (.wwall --gutter). */
-  .wwall {
-    --gutter: max(var(--site-pad), calc((100vw - var(--site-max)) / 2));
-    margin-inline: calc(50% - 50vw);
-  }
 }
 
 /* ---------- Round 9 fixes (dock) ----------
@@ -4628,15 +3165,9 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .kdock .qs-
       width: clamp(560px, 44vw, 780px);
     }
   }
-  .hero-card-text {
-    padding: clamp(30px, 2.8vw, 52px);
-  }
   @media (max-width: 767px) {
     .hero-card {
       width: 100%;
-    }
-    .hero-card-text {
-      padding: 24px 22px 22px;
     }
   }
 
@@ -4653,32 +3184,6 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .kdock .qs-
   .experience:not([data-style="solid"]) .desktop[data-wall-ink="dark"] .hero-card {
     --hc-veil: 250 247 240;
     --hc-veil-k: 1;
-  }
-  .hero-card .hc-body {
-    opacity: 1;
-    /* A touch more veil than the old Island card: the slab now sits mid-wallpaper, over hills and light. */
-    background: linear-gradient(
-      180deg,
-      rgb(var(--hc-veil) / calc(0.1 * var(--hc-veil-k))) 0%,
-      rgb(var(--hc-veil) / calc(0.18 * var(--hc-veil-k))) 45%,
-      rgb(var(--hc-veil) / calc(0.38 * var(--hc-veil-k))) 75%,
-      rgb(var(--hc-veil) / calc(0.48 * var(--hc-veil-k))) 100%
-    );
-  }
-  .hero-card .hc-rim {
-    opacity: 1;
-  }
-  .experience[data-style="frost"] .hero-card .hc-rim {
-    opacity: 0.7;
-  }
-  .experience[data-style="frost"] .hero-card .hc-body {
-    opacity: 0.6;
-  }
-  .experience[data-style="solid"] .hero-card .hc-rim {
-    opacity: 0.4;
-  }
-  .experience[data-style="solid"] .hero-card .hc-body {
-    opacity: 0.35;
   }
 
   .hero-card .hc-sub {
@@ -4767,134 +3272,28 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
   .wpg {
     --ring: color-mix(in srgb, var(--target) 78%, var(--page-ink));
   }
-  .wpg-tile {
-    background: color-mix(in srgb, var(--page-ink) 8%, transparent);
-    box-shadow:
-      0 1px 2px rgb(0 0 0 / 0.08),
-      0 14px 28px -18px rgb(0 0 0 / 0.4);
-    transition: box-shadow 0.2s;
-  }
-  .wpg-tile[aria-pressed="true"] {
-    box-shadow:
-      0 0 0 2px var(--page),
-      0 0 0 4px var(--ring),
-      0 14px 28px -18px rgb(0 0 0 / 0.4);
-  }
-  .wpg-img,
-  .wpt-img {
-    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  .wpg-tile:hover .wpg-img,
-  .wp-tile:hover .wpt-img {
-    transform: scale(1.04);
-  }
 
   /* The large preview: the page's glass caption over the wallpaper. */
-  .wpg-preview {
-    background: color-mix(in srgb, var(--page-ink) 8%, transparent);
-    box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--page-ink) 8%, transparent),
-      0 24px 48px -28px rgb(0 0 0 / 0.5);
-  }
-  .wpg-full {
-    opacity: 0;
-    transition: opacity 0.3s ease-out;
-  }
-  .wpg-full.is-in {
-    opacity: 1;
-  }
-  .wpg-cap {
-    color: #1b1f1d;
-    background: rgb(250 247 240 / 0.72);
-    -webkit-backdrop-filter: blur(18px) saturate(1.5);
-    backdrop-filter: blur(18px) saturate(1.5);
-    box-shadow:
-      inset 0 1px 0 rgb(255 253 248 / 0.5),
-      inset 0 0 0 1px rgb(27 31 29 / 0.08),
-      0 8px 20px -10px rgb(0 0 0 / 0.35);
-  }
   /* Accent dots get a thin off-white ring, so lime and amber read on light. */
   .wpg-dot {
     box-shadow: 0 0 0 1.5px rgb(250 247 240 / 0.8);
   }
 
   /* "Apply to": rows with the Scene's accent; the chosen one is filled and ringed. */
-  .wpg-target {
-    color: var(--page-ink-2);
-    transition:
-      background-color 0.15s ease,
-      color 0.15s ease;
-  }
-  .wpg-target:hover {
-    color: var(--page-ink);
-    background: color-mix(in srgb, var(--page-ink) 6%, transparent);
-  }
-  .wpg-target[aria-checked="true"] {
-    color: var(--page-ink);
-    background: color-mix(in srgb, var(--row) 14%, var(--page));
-    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--row) 78%, var(--page-ink));
-  }
-  @media (max-width: 767px) {
-    .wpg-target:not([aria-checked="true"]) {
-      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 12%, transparent);
-    }
-  }
-  .wpg-rail-target,
-  .wpg-chip-target {
-    color: var(--page-ink);
-    background: color-mix(in srgb, var(--target) 12%, var(--page));
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--target) 45%, transparent);
-    transition: background-color 0.15s ease;
-  }
-  .wpg-rail-target:hover,
-  .wpg-chip-target:hover {
-    background: color-mix(in srgb, var(--target) 20%, var(--page));
-  }
 
   /* Jumps (a set picked from the rail or chips, the live row) stop clear of
      the nav (html's scroll-padding-top) and, below lg, of the sticky chip row. */
-  .wpg-results,
-  .wpg-live {
+  .wpg-results {
     scroll-margin-top: 56px;
   }
   @media (min-width: 1024px) {
-    .wpg-results,
-    .wpg-live {
+    .wpg-results {
       scroll-margin-top: 8px;
     }
   }
 
   /* The home teaser on phones: a swipe row with snap, no scrollbar. */
-  .wpt-row {
-    scrollbar-width: none;
-    overscroll-behavior-x: contain;
-  }
-  .wpt-row::-webkit-scrollbar {
-    display: none;
-  }
   /* Rings and shadows in the swipe row: room above and below inside the scroll box. */
-  @media (max-width: 767px) {
-    .wpt-row {
-      padding-block: 6px 24px;
-      margin-block: -6px -24px;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .wpg-tile,
-    .wpg-img,
-    .wpt-img,
-    .wpg-full,
-    .wpg-target,
-    .wpg-rail-target,
-    .wpg-chip-target {
-      transition: none;
-    }
-    .wpg-tile:hover .wpg-img,
-    .wp-tile:hover .wpt-img {
-      transform: none;
-    }
-  }
 }
 
 /* ---------- Round 9 fixes (edit mode) ----------
@@ -4983,14 +3382,6 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
    offsets what's left of the wallpaper darkening toward the bottom. A crisp
    rim stays. Overrides the "Round 9 fixes (hero)" .hero-card .hc-body veil. */
 @layer components {
-  .hero-card .hc-body {
-    background: linear-gradient(
-      180deg,
-      rgb(var(--hc-veil) / calc(0.16 * var(--hc-veil-k))) 0%,
-      rgb(var(--hc-veil) / calc(0.22 * var(--hc-veil-k))) 45%,
-      rgb(var(--hc-veil) / calc(0.34 * var(--hc-veil-k))) 100%
-    );
-  }
   /* CSS glass (no WebGL): the same even off-white body, a little deeper toward
      the bottom to offset a wallpaper that darkens downward. */
   html[data-glass="css"] .experience[data-ink="dark"] .desktop:not([data-wall-ink="light"]) .hero-card,
@@ -5032,57 +3423,11 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
 @layer components {
   /* The page's segmented control (round 10): the Try it chapter tabs, the Island
      moments and keep awake's durations share it, one active state for all. */
-  .page-seg {
-    background: color-mix(in srgb, var(--page-ink) 5%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 9%, transparent);
-    scrollbar-width: none;
-  }
-  .page-seg::-webkit-scrollbar {
-    display: none;
-  }
-  .page-seg-btn {
-    color: var(--page-ink-2);
-    transition:
-      background-color 0.2s ease,
-      color 0.2s ease,
-      box-shadow 0.2s ease;
-  }
-  .page-seg-btn:hover {
-    color: var(--page-ink);
-    background: color-mix(in srgb, var(--page-ink) 5%, transparent);
-  }
-  .page-seg-btn:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: -2px;
-  }
-  .page-seg-btn:disabled {
-    cursor: default;
-  }
-  .page-seg-btn.is-on svg {
-    color: var(--accent);
-  }
-  .page-seg-btn.is-on {
-    color: var(--page-ink);
-    background: color-mix(in srgb, var(--page-ink) 10%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 12%, transparent);
-  }
   /* Keep awake, off: the durations dim; picking one still works (it turns it on). */
   /* Dimmed by colour, not opacity (round 11): the durations stay clickable (a pick
      turns Keep awake on), so their text keeps 4.5:1 (tertiary ink, 70%) while
      reading quieter than the secondary ink they have when it is on. */
-  .page-seg.is-dim .page-seg-btn {
-    color: var(--page-ink-3);
-    font-weight: 500;
-  }
-  .page-seg.is-dim .page-seg-btn:hover,
-  .page-seg.is-dim .page-seg-btn:focus-visible {
-    color: var(--page-ink);
-  }
   /* Clipboard rows: a soft fill on hover, like the moment rows. */
-  .clip-row:hover,
-  .clip-row:focus-within {
-    background: color-mix(in srgb, var(--page-ink) 6%, transparent);
-  }
 }
 
 /* ---------- Round 10: Back to top ----------
@@ -5163,21 +3508,6 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
   .cc-tile[data-demo-hover]::after {
     opacity: 1;
   }
-  .cc-status[data-demo-hover] .cc-status-bg {
-    opacity: 1;
-  }
-  .dm-key[data-demo-hover]:not(.is-on) {
-    background: color-mix(in srgb, var(--page-ink) 11%, transparent);
-  }
-  button.dm-cap[data-demo-hover]:not(.is-on) {
-    background: rgb(var(--ink-rgb) / 0.16);
-  }
-  .dm-tile[data-demo-hover] {
-    background: rgb(var(--ink-rgb) / 0.13);
-  }
-  .dm-chip-btn[data-demo-hover] {
-    background: rgb(var(--ink-rgb) / 0.14);
-  }
   .hc-seg-key:not(.is-active)[data-demo-hover] {
     background: rgb(var(--ink-rgb) / 0.09);
   }
@@ -5186,10 +3516,6 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
   }
   .hk-keys .hc-seg-key:not(.is-active)[data-demo-hover] {
     background: rgb(var(--ink-rgb) / 0.1);
-  }
-  .dm-widget:is(:hover, [data-demo-hover]),
-  .dm-done:is(:hover, [data-demo-hover]) {
-    filter: brightness(1.07);
   }
 }
 
@@ -5249,71 +3575,18 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
 /* ---------- Round 10: Light on your PC and Set up in a minute ---------- */
 @layer components {
   /* The readout's "Illustration" label and Kaleo Dock's row. */
-  .light-chip {
-    color: var(--page-ink-2);
-    background: color-mix(in srgb, var(--page-ink) 8%, transparent);
-  }
-  .light-me {
-    background: color-mix(in srgb, var(--accent) 12%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
-  }
-  .light-promise-icon {
-    color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 13%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
-  }
 
   /* Setup: the mocks sit on a slightly deeper fill inside each step's tile. */
   /* One fixed height for all three previews (round 11), so the step titles and
      their lines share one baseline across the row. */
-  .setup-mock {
-    height: 172px;
-    background: color-mix(in srgb, var(--page-ink) 4%, transparent);
-    border-bottom: 1px solid color-mix(in srgb, var(--page-ink) 8%, transparent);
-  }
-  .setup-card {
-    background: color-mix(in srgb, var(--page) 82%, rgb(255 253 248) 18%);
-    box-shadow:
-      inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 10%, transparent),
-      0 10px 24px -16px rgb(0 0 0 / 0.35);
-  }
-  .setup-titlebar {
-    background: color-mix(in srgb, var(--page-ink) 5%, transparent);
-    border-bottom: 1px solid color-mix(in srgb, var(--page-ink) 8%, transparent);
-  }
-  .setup-file {
-    color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 13%, transparent);
-  }
   /* The download card's Open: a small button in the browser's style (part of the picture, not a control). */
-  .setup-open {
-    color: var(--accent-ink);
-    background: var(--accent);
-  }
-  .setup-bar {
-    background: color-mix(in srgb, var(--page-ink) 10%, transparent);
-  }
   /* The installer bar fills by transform, on a loop (about 3s, then "Ready"). */
-  .setup-fill {
-    transform-origin: left;
-    transform: scaleX(0);
-  }
-  .setup-fill.is-install {
-    animation: setup-fill 4.8s cubic-bezier(0.5, 0, 0.3, 1) 0.6s infinite;
-  }
   @keyframes setup-fill {
     0% { transform: scaleX(0); }
     62% { transform: scaleX(1); }
     100% { transform: scaleX(1); }
   }
   /* "Installing" gives way to "Ready" when the bar is full. */
-  .setup-install-label {
-    animation: setup-label 4.8s steps(1) 0.6s infinite;
-  }
-  .setup-done {
-    opacity: 0;
-    animation: setup-done 4.8s ease 0.6s infinite;
-  }
   @keyframes setup-label {
     0% { opacity: 1; }
     62% { opacity: 0; }
@@ -5326,74 +3599,12 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
   }
 
   /* The journey: one line through the three nodes, and a soft light running along it. */
-  .setup-line {
-    background: color-mix(in srgb, var(--page-ink) 14%, transparent);
-    border-radius: 2px;
-    overflow: hidden;
-  }
-  .setup-line-run {
-    background: linear-gradient(90deg, transparent, var(--accent), transparent);
-    transform: translateX(-100%);
-    animation: setup-run 3.2s ease-in-out infinite;
-  }
-  @media (max-width: 767px) {
-    .setup-line-run {
-      background: linear-gradient(180deg, transparent, var(--accent), transparent);
-      animation-name: setup-run-y;
-    }
-  }
   @keyframes setup-run {
     to { transform: translateX(100%); }
   }
   @keyframes setup-run-y {
     from { transform: translateY(-100%); }
     to { transform: translateY(100%); }
-  }
-  .setup-node {
-    color: var(--accent-ink);
-    background: var(--accent);
-    box-shadow:
-      0 0 0 5px var(--page),
-      0 6px 16px -6px color-mix(in srgb, var(--accent) 70%, black);
-  }
-
-  section[data-off] .setup-fill,
-  section[data-off] .setup-install-label,
-  section[data-off] .setup-done,
-  section[data-off] .setup-line-run {
-    animation-play-state: paused;
-  }
-  .experience[data-reduced] .setup-fill,
-  .experience[data-reduced] .setup-line-run,
-  .experience[data-reduced] .setup-install-label,
-  .experience[data-reduced] .setup-done {
-    animation: none;
-  }
-  .experience[data-reduced] .setup-fill {
-    transform: none;
-  }
-  .experience[data-reduced] .setup-install-label {
-    opacity: 0;
-  }
-  .experience[data-reduced] .setup-done {
-    opacity: 1;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .setup-fill,
-    .setup-line-run,
-    .setup-install-label,
-    .setup-done {
-      animation: none !important;
-    }
-    .setup-fill {
-      transform: none;
-    }
-    .setup-install-label {
-      opacity: 0;
-    }
-    .setup-done {
-      opacity: 1;
-    }
   }
 }
 
@@ -5500,15 +3711,6 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
 @layer components {
   /* Clear down to the buttons; only the bottom band, under the small trust line,
      takes a little more, where wallpapers darken toward the horizon. */
-  .hero-card .hc-body {
-    background: linear-gradient(
-      180deg,
-      rgb(var(--hc-veil) / calc(0.02 * var(--hc-veil-k))) 0%,
-      rgb(var(--hc-veil) / calc(0.05 * var(--hc-veil-k))) 55%,
-      rgb(var(--hc-veil) / calc(0.1 * var(--hc-veil-k))) 75%,
-      rgb(var(--hc-veil) / calc(0.18 * var(--hc-veil-k))) 100%
-    );
-  }
   /* A very soft halo, in the glass's own colour, so text holds over a busy patch. */
   .hero-card h1 {
     text-shadow: 0 0 18px rgb(var(--hc-veil) / 0.35);
@@ -5578,9 +3780,8 @@ html[data-glass="css"] .desktop[data-wall-ink="light"] .hero-card.glass {
    Solid keeps its solid panels; Frost is heavier. Unlayered, over the layered fills. */
 @supports (color: rgb(from red r g b)) {
   .experience:not([data-style="solid"]) :is(.desktop, .sec-desk, .sec-wall, #compare, .wwall) .kwidget,
-  .experience:not([data-style="solid"]) .dg-panel,
-  .experience:not([data-style="solid"]) .preview-glass,
-  .experience:not([data-style="solid"]) .dm-glass {
+.experience:not([data-style="solid"]) .dg-panel,
+.experience:not([data-style="solid"]) .dm-glass {
     --dg-a: 0.13;
     --dg-blur: 18px;
     /* Secondary text a little stronger than on the old opaque fill: the glass now shows the wallpaper. */
@@ -5653,13 +3854,6 @@ html[data-glass="css"] .desktop[data-wall-ink="light"] .hero-card.glass {
 /* Round 12: Try it's Scene keys sit on the desk's own wallpaper, not on the hero's
    dock strip: they keep the desk's ink (set by its Scene) instead of the hero's
    dock tone above, and their tint comes from their own GlassFill, like the desk's other glass. */
-html[data-wall-dock][data-wall-tone] .experience .sec-desk .hk-keys {
-  --ink: inherit;
-  --ink-rgb: inherit;
-  --ink-4: inherit;
-  --dg-bright: inherit;
-  background: transparent;
-}
 
 /* ---------- Round 13: the launch email signup (LaunchSignup.tsx) ----------
    A glass field and the accent button, on three surfaces: the hero's glass card
@@ -5840,10 +4034,7 @@ html[data-capture] body {
     .t-h2 { font-size: 56px; line-height: 58px; letter-spacing: -0.03em; }
   }
   .t-h3 { font-family: var(--font-display); font-weight: 500; font-size: 28px; line-height: 32px; letter-spacing: -0.015em; }
-  .t-price { font-family: var(--font-display); font-weight: 500; font-size: 96px; line-height: 92px; letter-spacing: -0.04em; }
-  .t-lead { font-size: 19px; line-height: 28px; letter-spacing: -0.005em; }
   .t-body { font-size: 16px; line-height: 24px; }
-  .t-body-long { font-size: 17px; line-height: 28px; }
   .t-small { font-size: 14px; line-height: 20px; }
   .t-nav { font-size: 14px; line-height: 20px; font-weight: 500; }
   .t-button { font-size: 15px; line-height: 20px; font-weight: 600; letter-spacing: -0.005em; }
@@ -5851,19 +4042,12 @@ html[data-capture] body {
   .t-text { font-size: 13px; line-height: 18px; }
   .t-label { font-size: 12px; line-height: 16px; font-weight: 500; }
   .t-caption { font-size: 11px; line-height: 14px; font-weight: 500; }
-  .t-d-hero, .t-d-xl, .t-d-l, .t-d-m, .t-d-s { font-family: var(--font-display); font-weight: 600; font-variant-numeric: tabular-nums; }
-  .t-d-hero { font-size: 64px; line-height: 60px; letter-spacing: -0.02em; }
+  .t-d-xl,
+.t-d-s { font-family: var(--font-display); font-weight: 600; font-variant-numeric: tabular-nums; }
   .t-d-xl { font-size: 48px; line-height: 48px; letter-spacing: -0.02em; }
-  .t-d-l { font-size: 36px; line-height: 38px; letter-spacing: -0.015em; }
-  .t-d-m { font-size: 26px; line-height: 30px; letter-spacing: -0.01em; }
   .t-d-s { font-size: 18px; line-height: 22px; }
   /* Widget numbers trim to the cap height (Figma: cap trim). The site's Display styles don't. */
   .t-trim { text-box: trim-both cap alphabetic; }
-  .t-code-xl, .t-code-l, .t-code-m, .t-code-s { font-family: var(--font-mono); }
-  .t-code-xl { font-size: 18px; line-height: 24px; }
-  .t-code-l { font-size: 13px; line-height: 20px; }
-  .t-code-m { font-size: 12px; line-height: 18px; }
-  .t-code-s { font-size: 11px; line-height: 16px; }
 }
 
 /* ---------- Round 14: the home hero (Figma 122:38 / 127:1080) ---------- */
@@ -6023,35 +4207,8 @@ html[data-capture] body {
     outline: 2px solid var(--accent);
     outline-offset: 1px;
   }
-  .kit-ink {
-    color: var(--ink);
-  }
-  .kit-ink-2 {
-    color: var(--ink-2);
-  }
-  .kit-accent {
-    color: color-mix(in srgb, var(--accent) 82%, #16181b);
-  }
-  .experience[data-ink="light"] .kit-accent {
-    color: color-mix(in srgb, var(--accent) 55%, #f4f1ea);
-  }
-  .kit-track,
-  .kit-dot {
-    background: rgb(var(--ink-rgb) / 0.12);
-  }
-  .kit-tick {
-    background: var(--ink);
-  }
-  .kit-ring-track {
-    stroke: rgb(var(--ink-rgb) / 0.12);
-  }
-  .kit-chip {
-    color: var(--ink);
-    background: rgb(251 250 247 / 0.72);
-  }
-  .experience[data-ink="light"] .kit-chip {
-    background: rgb(251 250 247 / 0.14);
-  }
+  /* Round 16: the desk widgets' ink, track, chip and type rules (.kit-ink, .kit-chip, ...)
+     went with the move onto the WidgetFrame (see "Round 16: hero desk cards" at the end). */
 }
 /* Round 14: the site nav (Figma 121:73): 32px in at 1440 (16 on phones), 60 tall, the Surface rim. */
 .topnav-wrap {
@@ -6120,9 +4277,6 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
   color: rgb(var(--ink-rgb) / 0.78);
 }
 /* Round 14: dock chips are pills (Figma dock: 40 tall, radius 20). */
-.widget-chip {
-  border-radius: 999px !important;
-}
 /* ---------- Round 14: section tones (Figma Marketing site) ----------
    Sections alternate a dark page and a light one, whatever the Scene; the Scene
    keeps the accent. Each tone re-declares the page inks it derives. */
@@ -8048,16 +6202,6 @@ section[data-off] .lw-bar-fill {
    deskLayout.ts as custom properties. */
 @layer components {
   /* Display styles for widget numbers (Figma Display/XL, L, M, S: Funnel Display Medium, cap trim). */
-  .fd-xl, .fd-l, .fd-m, .fd-s {
-    font-family: var(--font-display);
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-    text-box: trim-both cap alphabetic;
-  }
-  .fd-xl { font-size: 48px; line-height: 48px; letter-spacing: -0.03em; }
-  .fd-l { font-size: 36px; line-height: 38px; letter-spacing: -0.025em; }
-  .fd-m { font-size: 26px; line-height: 30px; letter-spacing: -0.015em; }
-  .fd-s { font-size: 18px; line-height: 22px; font-weight: 600; letter-spacing: -0.005em; }
 
   /* ---- Page ---- */
   .wpg {
@@ -8546,8 +6690,6 @@ section[data-off] .lw-bar-fill {
     transition: outline-color 0.15s ease;
   }
   .wpg-card[data-size="S"] { padding: 12px; border-radius: 24px; }
-  .wpg-card .wq-mini { --ink-2: #2a2e33; --ink-3: rgb(var(--ink-rgb) / 0.5); --ink-4: rgb(var(--ink-rgb) / 0.14); --chip: rgb(var(--ink-rgb) / 0.07); --wq-ok: #0f6340; --wq-warn: #6a4208; --wq-bad: #9a2b18; }
-  .wpg-card .wq-gh { --gh-0: rgb(var(--ink-rgb) / 0.09); --gh-1: #9be9a8; --gh-2: #40c463; --gh-3: #30a14e; --gh-4: #216e39; }
   .wpg-card.is-hero { --wq-ink: #f4f1ea; --wq-ink-rgb: 244 241 234; }
   .wpg-desk[data-tone="dark"] .wpg-card,
   .wpg-card.is-hero {
@@ -8558,10 +6700,6 @@ section[data-off] .lw-bar-fill {
     border-color: rgb(251 250 247 / 0.14);
     box-shadow: inset 0 1.5px 0.5px rgb(251 250 247 / 0.16), inset 0 -1.5px 2px rgb(0 0 0 / 0.12), 0 12px 28px rgb(0 0 0 / 0.16);
   }
-  .wpg-desk[data-tone="dark"] .wpg-card .wq-mini,
-  .wpg-card.is-hero .wq-mini { --ink-2: #e2ded6; --wq-ok: #45c489; --wq-warn: #e6aa45; --wq-bad: #f27560; }
-  .wpg-desk[data-tone="dark"] .wpg-card .wq-gh,
-  .wpg-card.is-hero .wq-gh { --gh-0: rgb(var(--ink-rgb) / 0.1); --gh-1: #0e4429; --gh-2: #006d32; --gh-3: #26a641; --gh-4: #39d353; }
   .wpg-card.is-hero {
     -webkit-backdrop-filter: blur(16px) saturate(1.3);
     backdrop-filter: blur(16px) saturate(1.3);
@@ -8572,13 +6710,8 @@ section[data-off] .lw-bar-fill {
   .wpg-card:hover,
   .wpg-card:focus-visible { outline-color: var(--accent); }
   .wpg-card.is-static:hover { outline-color: transparent; }
-  .wpg-head { display: flex; align-items: center; gap: 6px; height: 22px; min-width: 0; color: var(--ink-2); }
-  .wpg-card[data-size="S"] .wpg-head { height: 16px; }
-  .wpg-name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ink-2); }
-  .wpg-icon { color: var(--ink-2); }
   /* One-colour logos follow the card's ink (light on dark glass). */
   .wpg-card .brand-mono { background-color: var(--ink); }
-  .wpg-body { display: flex; flex: 1; min-height: 0; min-width: 0; margin-top: 8px; }
   .wpg-tools {
     position: absolute;
     top: -21px;
@@ -8598,133 +6731,8 @@ section[data-off] .lw-bar-fill {
     .wpg-card:hover .wpg-tools { opacity: 1; transform: none; }
   }
   .wpg-card:focus-visible .wpg-tools { opacity: 1; transform: none; }
-  .wpg-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 30px;
-    padding: 0 12px 0 10px;
-    border-radius: 999px;
-    border: 1px solid var(--kd-rim-edge);
-    background: rgb(251 250 247 / 0.26);
-    box-shadow: inset 0 1.5px 0.5px var(--kd-rim-highlight), inset 0 -1.5px 2px var(--kd-rim-shade), 0 2px 10px var(--kd-shadow-drop);
-    color: var(--kd-ink-primary);
-    white-space: nowrap;
-  }
-  .wpg-soon { position: absolute; left: 0; top: calc(100% + 10px); pointer-events: none; }
-  .wpg-desk[data-tone="dark"] .wpg-pill {
-    background: rgb(14 16 20 / 0.28);
-    border-color: rgb(251 250 247 / 0.14);
-    box-shadow: inset 0 1.5px 0.5px rgb(251 250 247 / 0.16), 0 2px 10px rgb(0 0 0 / 0.16);
-    color: #f4f1ea;
-  }
 
   /* ---- Widget face pieces (mini/fig.tsx) ---- */
-  .fg-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    align-self: flex-start;
-    width: fit-content;
-    height: 22px;
-    padding: 0 9px 0 7px;
-    border-radius: 999px;
-    border: 1px solid rgb(var(--ink-rgb) / 0.1);
-    background: rgb(251 250 247 / 0.72);
-    box-shadow: inset 0 1.5px 0.5px rgb(251 250 247 / 0.75), inset 0 -1.5px 2px rgb(22 24 27 / 0.08), 0 1px 6px rgb(22 24 27 / 0.1);
-    color: var(--ink-2);
-    white-space: nowrap;
-  }
-  .fg-chip[data-tone="up"] { color: var(--wq-ok); }
-  .fg-chip[data-tone="down"] { color: var(--wq-bad); }
-  .fg-chip[data-tone="warn"] { color: var(--wq-warn); }
-  .fg-chip[data-tone="accent"] { color: var(--accent); }
-  .fg-chip svg { width: 12px; height: 12px; flex-shrink: 0; }
-  .wpg-desk[data-tone="dark"] .fg-chip,
-  .wpg-card.is-hero .fg-chip { background: rgb(244 241 234 / 0.1); border-color: rgb(244 241 234 / 0.12); box-shadow: none; }
-  .fg-chip-dot { width: 6px; height: 6px; border-radius: 999px; flex-shrink: 0; }
-  .fg-m-split { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 16px; width: 100%; height: 100%; }
-  .fg-roundbtn {
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    border-radius: 999px;
-    background: rgb(var(--ink-rgb) / 0.07);
-    color: var(--ink-2);
-    flex-shrink: 0;
-  }
-  .fg-avatar {
-    display: grid;
-    place-items: center;
-    width: 24px;
-    height: 24px;
-    border-radius: 999px;
-    background: rgb(var(--ink-rgb) / 0.07);
-    box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.12);
-    font-weight: 600;
-  }
-  .fg-join {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 32px;
-    padding: 0 12px;
-    border-radius: 10px;
-    background: var(--accent);
-    color: var(--accent-ink, #f4f1ea);
-  }
-  .fg-spin {
-    width: 16px;
-    height: 16px;
-    border-radius: 999px;
-    border: 2.5px solid rgb(var(--ink-rgb) / 0.15);
-    border-top-color: var(--ink);
-    border-left-color: var(--ink);
-  }
-  .fg-live {
-    width: 14px;
-    height: 14px;
-    border-radius: 999px;
-    background: var(--wq-ok);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--wq-ok) 22%, transparent);
-  }
-  .fg-photo { background: linear-gradient(180deg, #d9c6a8 0 40%, #8fa79a 40% 58%, #6f8a7e 58% 72%, #c9b495 72%); box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.08); }
-  .fg-emoji {
-    display: grid;
-    place-items: center;
-    aspect-ratio: 1;
-    border-radius: 8px;
-    background: rgb(var(--ink-rgb) / 0.06);
-    font-size: 16px;
-    line-height: 1;
-  }
-  .fg-search {
-    display: flex;
-    align-items: center;
-    height: 30px;
-    padding: 0 10px;
-    border-radius: 10px;
-    background: rgb(var(--ink-rgb) / 0.06);
-  }
-  .fg-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: rgb(var(--ink-rgb) / 0.07); width: fit-content; }
-  .fg-seg > span { padding: 3px 8px; border-radius: 7px; color: var(--ink-2); white-space: nowrap; }
-  .fg-seg > span[data-on] { background: rgb(251 250 247 / 0.9); color: #16181b; box-shadow: 0 1px 2px rgb(22 24 27 / 0.12); }
-  .fg-qr { display: grid; place-items: center; border-radius: 12px; background: #f4f1ea; }
-  .fg-tile {
-    display: flex;
-    align-items: flex-end;
-    padding: 8px;
-    border-radius: 12px;
-    background: rgb(var(--ink-rgb) / 0.07);
-    color: var(--ink);
-  }
-  .fg-tile[data-on] { background: #8b7cf6; color: #f4f1ea; }
-  .fg-mic { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; background: #8b7cf6; color: #f4f1ea; }
-  .fg-layout { display: flex; flex-direction: column; gap: 3px; aspect-ratio: 16 / 10; padding: 3px; border-radius: 8px; background: rgb(var(--ink-rgb) / 0.08); }
-  .fg-layout-cell { display: block; border-radius: 3px; background: rgb(var(--ink-rgb) / 0.18); }
-  .fg-layout[data-on] { background: color-mix(in srgb, var(--accent) 25%, transparent); }
-  .fg-layout[data-on] .fg-layout-cell { background: var(--accent); }
 
   /* ---- Count line ---- */
   .wpg-foot {
@@ -8747,40 +6755,6 @@ section[data-off] .lw-bar-fill {
   }
 
   /* ---- Detail: side panel at 1440, bottom sheet at 390 ---- */
-  .wpg-scrim {
-    position: fixed;
-    inset: 0;
-    z-index: 90;
-    background: rgb(15 17 21 / 0.34);
-    animation: wpg-fade 0.2s ease both;
-  }
-  .wpg-sheet {
-    position: absolute;
-    inset: 93px 0 0 0;
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-    padding: 10px 16px 24px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    border-radius: 24px 24px 0 0;
-    background: var(--kd-page-raised);
-    border: 1px solid var(--kd-line-divider);
-    box-shadow: 0 -12px 48px rgb(22 24 27 / 0.24);
-    color: var(--kd-ink-primary);
-    outline: none;
-    animation: wpg-up 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  }
-  @media (min-width: 768px) {
-    .wpg-sheet {
-      inset: 12px 12px 12px auto;
-      width: min(520px, calc(100vw - 24px));
-      padding: 20px;
-      border-radius: 20px;
-      box-shadow: 0 24px 48px rgb(22 24 27 / 0.24);
-      animation-name: wpg-in;
-    }
-  }
   .wpg-grab { align-self: center; width: 40px; height: 5px; flex-shrink: 0; border-radius: 3px; background: rgb(22 24 27 / 0.12); }
   @media (min-width: 768px) {
     .wpg-grab { display: none; }
@@ -8788,50 +6762,6 @@ section[data-off] .lw-bar-fill {
   @keyframes wpg-fade { from { opacity: 0; } }
   @keyframes wpg-up { from { transform: translateY(40px); opacity: 0; } }
   @keyframes wpg-in { from { transform: translateX(32px); opacity: 0; } }
-  .wpg-stage {
-    position: relative;
-    display: flex;
-    justify-content: center;
-    flex-shrink: 0;
-    height: 252px;
-    padding: 60px 0 28px;
-    border-radius: 16px;
-    overflow: hidden;
-    background: #9fb0bd url(/painted/nature/01.webp) center / cover no-repeat;
-  }
-  @media (min-width: 768px) {
-    .wpg-stage { height: 360px; padding: 8px 0; align-items: center; }
-  }
-  .wpg-stage-item { flex-shrink: 0; transform: scale(var(--fit, 1)); transform-origin: top center; }
-  @media (min-width: 768px) {
-    .wpg-stage-item { transform-origin: center; }
-  }
-  .wpg-stage .wpg-card {
-    cursor: default;
-    background: rgb(251 250 247 / 0.26);
-    border-color: rgb(251 250 247 / 0.55);
-    -webkit-backdrop-filter: blur(16px) saturate(1.2);
-    backdrop-filter: blur(16px) saturate(1.2);
-  }
-  .wpg-x {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 999px;
-    border: 1px solid rgb(251 250 247 / 0.55);
-    background: rgb(251 250 247 / 0.38);
-    box-shadow: inset 0 1.5px 0.5px var(--kd-rim-highlight), inset 0 -1.5px 2px var(--kd-rim-shade), 0 12px 28px var(--kd-shadow-drop);
-    -webkit-backdrop-filter: blur(30px);
-    backdrop-filter: blur(30px);
-    color: var(--kd-ink-primary);
-    transition: background-color 0.15s ease;
-  }
-  .wpg-x:hover { background: rgb(251 250 247 / 0.6); }
-  .wpg-x:focus-visible { outline: 2px solid var(--kd-accent-mark); outline-offset: 2px; }
   .wpg-status {
     padding: 3px 8px;
     border-radius: 7px;
@@ -8867,31 +6797,15 @@ section[data-off] .lw-bar-fill {
   .wpg-more { display: inline-flex; align-items: center; gap: 6px; height: 40px; color: var(--kd-ink-primary); }
   .wpg-more svg { transition: transform 0.15s ease; }
   .wpg-more:hover svg { transform: translateX(3px); }
-  .wpg-esc { display: none; align-items: center; gap: 6px; color: var(--kd-ink-secondary); }
-  .wpg-esc kbd {
-    padding: 2px 6px;
-    border-radius: 5px;
-    background: rgb(22 24 27 / 0.06);
-    box-shadow: inset 0 0 0 1px var(--kd-line-divider);
-    font-family: inherit;
-    color: var(--kd-ink-primary);
-  }
-  @media (min-width: 768px) {
-    .wpg-esc { display: flex; }
-  }
 
   /* Reduced motion: nothing slides, fades or waves. */
   @media (prefers-reduced-motion: reduce) {
-    .wpg-scrim,
-    .wpg-sheet,
     .wpg-island-wave span { animation: none; }
     .wpg-tools,
     .wpg-card,
     .wpg-strip-btn,
     .wpg-more svg { transition: none; }
   }
-  .experience[data-reduced] .wpg-scrim,
-  .experience[data-reduced] .wpg-sheet,
   .experience[data-reduced] .wpg-island-wave span { animation: none; }
 }
 /* ---------- Round 14: seven moods and before/after ----------
@@ -9228,20 +7142,10 @@ button.kround.is-primary:hover { filter: brightness(1.06); background: var(--acc
 .kkey:active { transform: scale(0.95); }
 .kkey.is-op { color: var(--accent-text); }
 .kkey.is-eq { color: var(--accent-ink); background: var(--accent); }
-.ktodo {
-  margin-inline: -4px;
-  padding-inline: 4px;
-}
-.ktodo:hover { background: var(--kt-well); }
 .kt-logo-mono {
   background-color: var(--ink);
   -webkit-mask: var(--logo) center / contain no-repeat;
   mask: var(--logo) center / contain no-repeat;
-}
-.kt-wave { gap: 2px; }
-.kt-wave .wave-bar {
-  width: 2.5px;
-  border-radius: 1.25px;
 }
 .knote {
   font-family: var(--font-display);
@@ -9379,8 +7283,6 @@ button.tt-chip:hover { --kt-glass: var(--kt-well-strong); }
 .tt-done:hover { filter: brightness(1.06); }
 .tt-scene { box-shadow: 0 0 0 1px var(--kt-rim); }
 .tt-scene.is-on { box-shadow: 0 0 0 2px var(--accent); }
-.kt-btn { color: var(--ink); background: var(--kt-well-strong); }
-.kt-btn:hover { background: rgb(var(--ink-rgb) / 0.22); }
 @media (prefers-reduced-motion: reduce) {
   .wteaser-item, .kkey, .tt-app img, .tt-app > span, .ksite-btn .kd-arrow { transition: none; }
   .tt-app:hover img, .tt-app:hover > span, .ksite-btn:hover .kd-arrow { transform: none; }
@@ -9709,38 +7611,13 @@ html {
    inside); here the 1px rim is a border, so the padding is 15px. */
 .wpg-card,
 .wpg-card[data-size="S"] { padding: 15px; }
-.wpg-head,
-.wpg-card[data-size="S"] .wpg-head { height: 22px; }
-.wpg-card[data-size="S"] .wpg-head { gap: 5px; }
 
 /* Detail on phones (Figma Detail 390): the stage is 356 wide (17px in from
    the screen, the sheet's 1px rim plus its 16px padding) and the preview sits
    16px in from the stage's sides, 324 wide for an M. */
-.wpg-stage { --stage-inset: 16px; font-variant-numeric: tabular-nums; }
-@media (min-width: 768px) {
-  .wpg-stage { --stage-inset: 6px; }
-}
 
 /* Round 15 face pieces (mini/fig15.tsx): stat wells, the amount field, soft
    buttons and the photo thumbnails, on light and dark glass. */
-.fg15-well { padding: 10px 12px; border-radius: 12px; background: rgb(var(--ink-rgb) / 0.06); }
-.fg15-field { display: flex; align-items: center; justify-content: space-between; height: 34px; padding: 0 12px; border-radius: 10px; background: rgb(var(--ink-rgb) / 0.06); }
-.fg15-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  width: fit-content;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: 10px;
-  background: rgb(var(--ink-rgb) / 0.07);
-  color: var(--ink);
-  white-space: nowrap;
-}
-.fg15-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
-.fg15-btn.is-accent { background: var(--accent); color: var(--accent-ink, #f4f1ea); }
-.fg15-thumb { background: linear-gradient(180deg, #f2b45a 0 45%, #b8603f 45% 70%, #3a1e3f 70%); box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.08); }
-.fg15-btn.is-wide { width: 100%; justify-content: center; }
 /* ---------- Round 15: Island, hero widgets, motion ---------- */
 /* Figma 392:21586 (Island, six states), 392:21289 (motion spec), 122:38 (hero desk widgets).
    Only transform and opacity animate here. */
@@ -9870,30 +7747,8 @@ html[data-glass="css"] .isl-site {
 }
 
 /* ---------- Hero desk widgets (kit/HeroDesk, Figma 122:38) ---------- */
-.kit-d-hero {
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: 64px;
-  line-height: 60px;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-}
-.kit-d-timer {
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: 24px;
-  line-height: 38px;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-.kit-cap { letter-spacing: 0.01em; }
-/* Clock M's day: the night after sunset in ink/secondary at 28%, the sunset tick in ink/secondary. */
-.kit-night { background: color-mix(in srgb, var(--ink-2) 28%, transparent); }
-.kit-sunset { background: var(--ink-2); }
-.kit-chip {
-  border: 1px solid rgb(var(--ink-rgb) / 0.1);
-  box-shadow: inset 0 1.5px 0.5px var(--kd-rim-highlight), 0 1px 6px rgb(22 24 27 / 0.12);
-}
+/* Round 16: the cards' insides are drawn on the WidgetFrame; their own type, track and
+   chip rules are gone. The card's hover layers stay here. */
 
 /* Widget hover (motion spec 392:21289): 160ms cubic-bezier(0.2, 0.8, 0.2, 1), a 2px lift, a
    rim-highlight layer 0 to 1, the shadow layer 0.6 to 1. Layers fade; box-shadow never animates.
@@ -10002,12 +7857,6 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
   }
 }
 
-/* Round 15 review: the clock's "Alarm 07:00" chip takes the widget's own tone, so
-   its text keeps 4.5:1: a light chip under dark ink, a dark chip under light ink. */
-.kit-chip.kit-chip {
-  color: var(--ink);
-  background: rgb(from var(--ink) calc(251 - 237 * clamp(0, (r - 40) / 180, 1)) calc(250 - 234 * clamp(0, (r - 40) / 180, 1)) calc(247 - 227 * clamp(0, (r - 40) / 180, 1)) / calc(0.78 - 0.22 * clamp(0, (r - 40) / 180, 1)));
-}
 /* Dock Calendar tile: the weekday in ink/secondary (it was the accent, 3.6:1 on bright glass). */
 .kdock .dock-cal-day {
   color: var(--ink-2);
@@ -10099,4 +7948,1547 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
 /* The picker's names and captions in full secondary ink (64% of the ink fell to 3.7:1 on busy glass). */
 .experience :is(#leg-, .wpk-panel[data-leg-ink]) {
   --wpk-ink-2: var(--ink-2);
+}
+
+/* ---------- Round 16: More than a taskbar, footer ---------- */
+/* "More than a taskbar." (Figma 478:30104, sections/moreThanTaskbar). The frame's
+   lead runs 640 wide; its cards are page/raised with a page/line hairline,
+   radius 28, 20 in, a 200 tall picture (radius 16), 16 to the name. Four to a
+   row from 1360px (302 wide at 1440), two from 640px, one on phones (Home 390:
+   16 between cards). */
+.mtt .mtt-head > div > p { max-width: 640px; }
+.mtt-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+@media (min-width: 640px) {
+  .mtt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+}
+@media (min-width: 1360px) {
+  .mtt-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.mtt-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 28px;
+  background: var(--kd-page-raised);
+  border: 1px solid var(--kd-page-line);
+}
+.mtt-art {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #8fa6c2;
+  /* One layer per picture: the pieces inside never repaint the page around them. */
+  contain: layout paint style;
+  isolation: isolate;
+}
+.mtt-wall {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+/* The frame's 260 x 200 stage, centred: a wider well shows more wallpaper, a narrower one trims its edges. */
+.mtt-stage {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 260px;
+  height: 200px;
+  margin-left: -130px;
+  pointer-events: none;
+}
+.mtt-piece {
+  position: absolute;
+  transform-origin: 0 0;
+  color: var(--ink);
+}
+/* Dark glass (the Scene keys, the dock) wears the accent lifted toward off-white. */
+.mtt .kt-dark {
+  --accent: var(--mtt-dark-mark);
+  --accent-ink: #16181b;
+}
+.mtt-keys-on { background: var(--accent); color: var(--accent-ink); font-size: 14px; line-height: 18px; font-weight: 600; letter-spacing: -0.005em; }
+.mtt-keys-n { font-size: 14px; line-height: 18px; font-weight: 600; letter-spacing: -0.005em; }
+.mtt-keys-hint, .mtt-caption, .mtt-results-group { font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.01em; color: var(--ink-2); }
+.mtt-keys-hint { margin-left: 4px; }
+.mtt-title { font-size: 14px; line-height: 18px; font-weight: 600; letter-spacing: -0.005em; }
+.mtt-label { font-size: 12px; line-height: 16px; font-weight: 500; }
+.mtt-results { border-radius: 20px 20px 14px 14px; }
+.mtt-results-name { font-size: 14px; font-weight: 500; }
+.mtt-results-hint { font-size: 12px; color: var(--ink-2); }
+.mtt-field { font-size: 15px; font-weight: 500; }
+.mtt-kbd { font-size: 11px; font-weight: 500; color: var(--ink-2); background: var(--kt-well); }
+.mtt-num {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.mtt-slot { border: 1px dashed rgb(var(--ink-rgb) / 0.62); }
+.experience[data-style="solid"] .mtt .mtt-mono { filter: invert(0.92); }
+.mtt-toast-time { background: var(--ink-3); opacity: 0.8; }
+.mtt-thumb { background: var(--kd-page-raised); }
+/* Every screen: the spec sheet on paper, as in the Figma frame (no glass, fixed inks). */
+.mtt-sheet {
+  background: #f8f6f1;
+  color: #2a2e33;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+.mtt-sheet-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #16181b;
+}
+.mtt-screen { border: 3px solid #17171c; }
+.mtt-minidock { background: rgb(14 16 20 / 0.55); border: 1px solid rgb(248 246 241 / 0.6); }
+/* Solid glass is opaque dark: the light-tone pieces take the light ink with it. */
+.experience[data-style="solid"] .mtt .kt-light {
+  --ink: #f4f1ea;
+  --ink-rgb: 244 241 234;
+  --ink-2: #e2ded6;
+  --ink-3: rgb(244 241 234 / 0.7);
+  --ink-4: rgb(244 241 234 / 0.18);
+  --kt-well: rgb(244 241 234 / 0.08);
+  --kt-well-strong: rgb(244 241 234 / 0.14);
+  --kt-track: rgb(244 241 234 / 0.18);
+  --kt-line: rgb(244 241 234 / 0.12);
+  --kt-chip-base: rgb(14 16 20 / 0.45);
+}
+
+/* Footer, Social (Figma 433:25375 at 390, 125:1285 at 1440): "Social", the handle
+   once in Funnel Display Regular 20/24, then one row of 36px mono marks (20px
+   glyphs at 88%), 4 apart, pulled 8px left so the first glyph lines up with
+   the text. On phones the column takes its own row, as in Figma. */
+.kd-foot-social { grid-column: 1 / -1; }
+@media (min-width: 1024px) {
+  .kd-foot-social { grid-column: auto; }
+}
+.kd-foot-handle {
+  margin-top: 12px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: #f4f1ea;
+}
+.kd-foot-col ul.kd-foot-marks {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 4px;
+  margin: 12px 0 0 -8px;
+}
+.kd-foot-mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: rgb(244 241 234 / 0.88);
+  transition: background-color 0.15s, color 0.15s;
+}
+.kd-foot-mark:hover {
+  color: #f4f1ea;
+  background: rgb(244 241 234 / 0.08);
+}
+.kd-foot-mark:focus-visible {
+  outline: 2px solid #f4f1ea;
+  outline-offset: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kd-foot-mark { transition: none; }
+}
+/* The frame's rhythm from md up: 128 above and below, the lead 16 under the heading. */
+@media (min-width: 768px) {
+  .mtt.mtt { padding-block: 128px; }
+  .mtt .mtt-head > div > p { margin-top: 16px; }
+}
+/* The recipe draws the rim as an inset shadow (the kit's border is transparent):
+   no border box here, so each piece's inner width is the Figma frame's. */
+.mtt-piece .kg { border-width: 0; }
+/* ---------- Round 16: widget frame ----------
+   The shared WidgetFrame (src/components/widgets/frame/WidgetFrame.tsx), the spec in
+   docs/claude/widget-layout-rules.md and Figma Foundations "Widget spacing" (446:782).
+   Three slots in a column: header pinned top, body right under it (fills the height,
+   spare space at its bottom), footer pinned bottom; the same gap between them (S and M
+   12, L 16). Inset 16 from the tile's outer edge: the host card draws the 1 px rim and
+   the frame pads 16 inside it, so content starts at 17. surface="glass" draws the Glass
+   Clear recipe itself (.kwidget) and pads 17. Tone tokens follow the card's --ink with
+   the recipe's mix t = clamp(0, (r - 40) / 180, 1): Figma "Kaleo - Tone" Light at t = 0,
+   Dark at t = 1. Nothing here animates. */
+.wf {
+  --wf-ink: var(--ink);
+  --wf-ink-2: rgb(from var(--ink) calc(42 + 184 * clamp(0, (r - 40) / 180, 1)) calc(46 + 176 * clamp(0, (r - 40) / 180, 1)) calc(51 + 163 * clamp(0, (r - 40) / 180, 1)) / 1);
+  --wf-ink-3: rgb(from var(--ink) calc(74 + 107 * clamp(0, (r - 40) / 180, 1)) calc(79 + 98 * clamp(0, (r - 40) / 180, 1)) calc(86 + 83 * clamp(0, (r - 40) / 180, 1)) / 1);
+  --wf-well: rgb(from var(--ink) calc(251 + -7 * clamp(0, (r - 40) / 180, 1)) calc(250 + -9 * clamp(0, (r - 40) / 180, 1)) calc(247 + -13 * clamp(0, (r - 40) / 180, 1)) / calc(0.42 + -0.34 * clamp(0, (r - 40) / 180, 1)));
+  --wf-well-strong: rgb(from var(--ink) calc(22 + 222 * clamp(0, (r - 40) / 180, 1)) calc(24 + 217 * clamp(0, (r - 40) / 180, 1)) calc(27 + 207 * clamp(0, (r - 40) / 180, 1)) / calc(0.1 + 0.04 * clamp(0, (r - 40) / 180, 1)));
+  --wf-track: rgb(from var(--ink) calc(22 + 222 * clamp(0, (r - 40) / 180, 1)) calc(24 + 217 * clamp(0, (r - 40) / 180, 1)) calc(27 + 207 * clamp(0, (r - 40) / 180, 1)) / calc(0.12 + 0.06 * clamp(0, (r - 40) / 180, 1)));
+  --wf-line: rgb(from var(--ink) calc(22 + 222 * clamp(0, (r - 40) / 180, 1)) calc(24 + 217 * clamp(0, (r - 40) / 180, 1)) calc(27 + 207 * clamp(0, (r - 40) / 180, 1)) / calc(0.1 + 0.02 * clamp(0, (r - 40) / 180, 1)));
+  --wf-selected: rgb(from var(--ink) calc(251 + -7 * clamp(0, (r - 40) / 180, 1)) calc(250 + -9 * clamp(0, (r - 40) / 180, 1)) calc(247 + -13 * clamp(0, (r - 40) / 180, 1)) / calc(0.78 + -0.6 * clamp(0, (r - 40) / 180, 1)));
+  --wf-chip-base: rgb(from var(--ink) calc(251 + -237 * clamp(0, (r - 40) / 180, 1)) calc(250 + -234 * clamp(0, (r - 40) / 180, 1)) calc(247 + -227 * clamp(0, (r - 40) / 180, 1)) / calc(0.72 + -0.27 * clamp(0, (r - 40) / 180, 1)));
+  --wf-hi: rgb(from var(--ink) 251 250 247 / calc(0.75 + -0.45 * clamp(0, (r - 40) / 180, 1)));
+  --wf-shade: rgb(from var(--ink) calc(22 + -22 * clamp(0, (r - 40) / 180, 1)) calc(24 + -24 * clamp(0, (r - 40) / 180, 1)) calc(27 + -27 * clamp(0, (r - 40) / 180, 1)) / calc(0.08 + 0.2 * clamp(0, (r - 40) / 180, 1)));
+  --wf-drop: rgb(from var(--ink) calc(22 + -22 * clamp(0, (r - 40) / 180, 1)) calc(24 + -24 * clamp(0, (r - 40) / 180, 1)) calc(27 + -27 * clamp(0, (r - 40) / 180, 1)) / calc(0.12 + 0.16 * clamp(0, (r - 40) / 180, 1)));
+  --wf-up: rgb(from var(--ink) calc(15 + 124 * clamp(0, (r - 40) / 180, 1)) calc(99 + 133 * clamp(0, (r - 40) / 180, 1)) calc(64 + 120 * clamp(0, (r - 40) / 180, 1)) / 1);
+  --wf-down: rgb(from var(--ink) calc(154 + 101 * clamp(0, (r - 40) / 180, 1)) calc(43 + 130 * clamp(0, (r - 40) / 180, 1)) calc(24 + 134 * clamp(0, (r - 40) / 180, 1)) / 1);
+  --wf-warn: rgb(from var(--ink) calc(106 + 149 * clamp(0, (r - 40) / 180, 1)) calc(66 + 145 * clamp(0, (r - 40) / 180, 1)) calc(8 + 130 * clamp(0, (r - 40) / 180, 1)) / 1);
+  --wf-mark: var(--accent);
+  /* Ink on the accent: dark on a bright accent (Stream's lime), light on a deep one, by the accent's luma. */
+  --wf-on-mark: rgb(from var(--accent) calc(244 - 222 * clamp(0, (0.2126 * r + 0.7152 * g + 0.0722 * b - 150) * 1000, 1)) calc(241 - 217 * clamp(0, (0.2126 * r + 0.7152 * g + 0.0722 * b - 150) * 1000, 1)) calc(234 - 207 * clamp(0, (0.2126 * r + 0.7152 * g + 0.0722 * b - 150) * 1000, 1)));
+  --wf-soft: color-mix(in srgb, var(--accent) 20%, transparent);
+  --wf-accent-text: color-mix(in srgb, var(--accent) 68%, var(--ink));
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--wf-head-gap);
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 16px;
+  overflow: hidden;
+  border-radius: inherit;
+  color: var(--wf-ink);
+  font-family: var(--font-sans);
+  text-align: left;
+}
+.wf-glass { padding: 17px; border-radius: 28px; }
+.wf-glass[data-size="S"] { border-radius: 24px; }
+/* The /widgets card draws the glass and its 1 px rim; the frame owns the inset. */
+.wpg-card:has(> .wf) { padding: 0; }
+.wf *, .wf *::before, .wf *::after { box-sizing: border-box; }
+
+/* Slots */
+.wf-head { display: flex; flex-shrink: 0; align-items: center; gap: 4px; min-width: 0; min-height: 16px; }
+.wf-head-icon { display: grid; flex-shrink: 0; place-items: center; min-width: 16px; height: 16px; color: var(--wf-ink-2); }
+.wf-head-icon:has(> svg[width="20"]) { height: 20px; }
+.wf-head-icon > svg:not(.wf-logo) { width: 16px; height: 16px; }
+.wf-head-title { flex: 1 1 auto; min-width: 0; overflow: hidden; color: var(--wf-ink-2); white-space: nowrap; text-overflow: ellipsis; }
+.wf-head-chip { display: flex; flex-shrink: 0; align-items: center; margin-left: auto; padding-left: 4px; }
+.wf-body {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: var(--wf-gap);
+  min-width: 0;
+  min-height: 0;
+  overflow: clip;
+  overflow-clip-margin: 8px;
+}
+.wf-body[data-exception="chartRow"] { justify-content: flex-end; }
+.wf-foot { display: flex; flex-shrink: 0; align-items: center; gap: 8px; min-width: 0; min-height: 14px; }
+.wf-split { display: flex; flex: 1 1 0; gap: 16px; min-height: 0; }
+.wf-main { display: flex; flex: 1 1 0; flex-direction: column; gap: var(--wf-head-gap); min-width: 0; }
+.wf-aside { display: flex; flex: 0 0 auto; flex-direction: column; min-height: 0; }
+
+/* Layout */
+.wf-stack { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.wf-row { display: flex; flex-direction: row; min-width: 0; }
+.wf-box { display: flex; flex-direction: column; }
+.wf-grow { flex: 1 1 0; min-width: 0; min-height: 0; }
+
+/* Type ramp: Figma Text and Display styles. Display text is cap-trimmed as in Figma, so
+   a hero's box is its cap height and gaps measure from the glyphs. */
+.wf-text { display: block; min-width: 0; }
+.wf-nowrap { white-space: nowrap; }
+.wf-trunc { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.wf-wrap { white-space: normal; overflow-wrap: break-word; }
+.wf-d64, .wf-d48, .wf-d36, .wf-d26, .wf-d18 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-box: trim-both cap alphabetic;
+}
+.wf-d64 { font-size: 64px; line-height: 60px; letter-spacing: -0.03em; }
+.wf-d48 { font-size: 48px; line-height: 48px; letter-spacing: -0.03em; }
+.wf-d36 { font-size: 36px; line-height: 38px; letter-spacing: -0.02em; }
+.wf-d26 { font-size: 26px; line-height: 30px; letter-spacing: -0.015em; }
+.wf-d18 { font-size: 18px; line-height: 22px; font-weight: 600; letter-spacing: -0.01em; }
+.wf-title { font-size: 14px; line-height: 18px; font-weight: 600; letter-spacing: -0.005em; font-variant-numeric: tabular-nums; }
+.wf-body-text { font-size: 13px; line-height: 18px; font-weight: 400; }
+.wf-label { font-size: 12px; line-height: 16px; font-weight: 500; }
+.wf-caption { font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.01em; }
+.wf-code-xl, .wf-code-l, .wf-code-m, .wf-code-s { font-family: var(--font-mono); }
+.wf-code-xl { font-size: 18px; line-height: 24px; font-weight: 500; }
+.wf-code-l { font-size: 13px; line-height: 20px; font-weight: 500; }
+.wf-code-m { font-size: 12px; line-height: 18px; font-weight: 400; }
+.wf-code-s { font-size: 11px; line-height: 16px; font-weight: 400; }
+.wf-text[data-tone="primary"] { color: var(--wf-ink); }
+.wf-text[data-tone="secondary"] { color: var(--wf-ink-2); }
+.wf-text[data-tone="tertiary"] { color: var(--wf-ink-3); }
+.wf-text[data-tone="up"] { color: var(--wf-up); }
+.wf-text[data-tone="down"] { color: var(--wf-down); }
+.wf-text[data-tone="warn"] { color: var(--wf-warn); }
+.wf-text[data-tone="accent"] { color: var(--wf-accent-text); }
+.wf-logo { display: block; flex-shrink: 0; color: var(--wf-ink); }
+
+/* Chip (Figma Chip 59:118) */
+.wf-chip {
+  --wf-dot: var(--wf-ink-3);
+  display: inline-flex;
+  flex-shrink: 0;
+  align-self: flex-start;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  height: 22px;
+  padding: 0 9px 0 7px;
+  border: 1px solid var(--wf-line);
+  border-radius: 999px;
+  background: linear-gradient(var(--wf-well), var(--wf-well)), var(--wf-chip-base);
+  box-shadow: inset 0 -1.5px 2px var(--wf-shade), inset 0 1.5px 0.5px var(--wf-hi), 0 1px 6px var(--wf-drop);
+  color: var(--wf-ink-2);
+  white-space: nowrap;
+}
+.wf-chip[data-tone="accent"] { --wf-dot: var(--wf-mark); background: linear-gradient(var(--wf-soft), var(--wf-soft)), var(--wf-chip-base); color: var(--wf-accent-text); }
+.wf-chip[data-tone="up"], .wf-chip[data-tone="success"] { --wf-dot: var(--wf-up); color: var(--wf-up); }
+.wf-chip[data-tone="down"], .wf-chip[data-tone="error"] { --wf-dot: var(--wf-down); color: var(--wf-down); }
+.wf-chip[data-tone="warning"] { --wf-dot: var(--wf-warn); color: var(--wf-warn); }
+.wf-chip svg { width: 12px; height: 12px; flex-shrink: 0; }
+.wf-chip.is-icon { width: 22px; padding: 0; justify-content: center; }
+.wf-chip-lead { display: grid; place-items: center; }
+.wf-chip-dot { display: block; width: 6px; height: 6px; border-radius: 999px; background: var(--wf-dot); }
+
+/* Controls (drawn, never interactive in a card) */
+.wf-toggle { display: inline-flex; flex-shrink: 0; align-items: center; width: 36px; height: 22px; padding: 0 2px; border-radius: 999px; background: var(--wf-track); }
+.wf-toggle[data-on] { justify-content: flex-end; background: var(--wf-mark); }
+.wf-toggle-knob { display: block; width: 18px; height: 18px; border-radius: 999px; background: #fbfaf7; box-shadow: 0 1px 2px rgb(22 24 27 / 0.2); }
+.wf-seg { display: inline-flex; flex-shrink: 0; gap: 2px; height: 28px; padding: 2px; border-radius: 10px; background: var(--wf-well); }
+.wf-seg:not(.is-full), .wf-btn:not(.is-full), .wf-ibtn, .wf-toggle { align-self: flex-start; }
+.wf-row > :is(.wf-seg, .wf-btn, .wf-ibtn, .wf-toggle, .wf-chip) { align-self: auto; }
+.wf-seg.is-full { display: flex; width: 100%; }
+.wf-seg-item { display: flex; align-items: center; justify-content: center; height: 24px; padding: 0 12px; border-radius: 8px; color: var(--wf-ink-2); white-space: nowrap; }
+.wf-seg-item[data-on] { background: var(--wf-selected); color: var(--wf-ink); box-shadow: 0 1px 2px var(--wf-drop); }
+.wf-ibtn { display: grid; flex-shrink: 0; place-items: center; border-radius: 999px; background: var(--wf-well); color: var(--wf-ink); }
+.wf-ibtn[data-size="32"] { width: 32px; height: 32px; }
+.wf-ibtn[data-size="40"] { width: 40px; height: 40px; }
+.wf-ibtn > svg { width: 16px; height: 16px; }
+.wf-ibtn[data-size="40"] > svg { width: 20px; height: 20px; }
+.wf-ibtn[data-accent] { background: var(--wf-mark); color: var(--wf-on-mark); }
+.wf-btn { display: inline-flex; flex-shrink: 0; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 10px; background: var(--wf-well-strong); color: var(--wf-ink); white-space: nowrap; }
+.wf-btn.is-full { display: flex; width: 100%; }
+.wf-btn > svg { width: 16px; height: 16px; flex-shrink: 0; }
+.wf-key { display: inline-flex; flex-shrink: 0; align-items: center; height: 18px; padding: 2px 6px; border-radius: 8px; background: var(--wf-well-strong); color: var(--wf-ink-2); white-space: nowrap; }
+.wf-check { display: block; flex-shrink: 0; width: 16px; height: 16px; color: var(--wf-ink-2); }
+.wf-check.is-on { color: var(--wf-mark); }
+
+/* Surfaces and readings */
+.wf-well { display: flex; flex-direction: column; min-width: 0; background: var(--wf-well); }
+.wf-well.is-row { flex-direction: row; align-items: center; }
+.wf-well.is-strong { background: var(--wf-well-strong); }
+.wf-well.is-center { align-items: center; justify-content: center; }
+.wf-meter { position: relative; display: block; flex-shrink: 0; width: 100%; overflow: hidden; border-radius: 999px; background: var(--wf-track); }
+.wf-meter > span { position: absolute; inset-block: 0; left: 0; display: block; border-radius: 999px; }
+.wf-meter.is-split { display: flex; }
+.wf-meter.is-split > span { position: static; height: 100%; border-radius: 0; }
+.wf-dot { display: block; flex-shrink: 0; border-radius: 999px; }
+.wf-avatar { display: grid; flex-shrink: 0; place-items: center; border-radius: 999px; background: var(--wf-well-strong); box-shadow: inset 0 0 0 1.5px var(--wf-line); color: var(--wf-ink); }
+.wf-swatch { display: block; flex-shrink: 0; box-shadow: inset 0 0 0 1px var(--wf-line); }
+.wf-bars { display: flex; flex-shrink: 0; align-items: flex-end; width: 100%; }
+.wf-bars.wf-grow { flex: 1 1 0; }
+.wf-bars > span { display: block; flex: 1 1 0; min-width: 0; }
+.wf-chart { display: block; flex-shrink: 0; width: 100%; min-height: 0; }
+.wf-chart > svg { display: block; overflow: visible; }
+.wf-spark { display: block; flex-shrink: 0; overflow: visible; }
+.wf-ring { position: relative; display: grid; flex-shrink: 0; place-items: center; }
+.wf-ring > svg { position: absolute; inset: 0; }
+.wf-ring-in { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.wf-thumb { display: block; flex-shrink: 0; overflow: hidden; background: var(--wf-well-strong) center / cover no-repeat; box-shadow: inset 0 0 0 1px var(--wf-line); }
+.wf-qr { display: grid; flex-shrink: 0; place-items: center; border-radius: 8px; background: #fbfaf7; }
+.wf-tile { display: grid; flex-shrink: 0; place-items: center; min-width: 0; background: var(--wf-well); color: var(--wf-ink); }
+.wf-tile.is-strong { background: var(--wf-well-strong); }
+.wf-tile.is-accent { background: var(--wf-mark); color: var(--wf-on-mark); }
+.wf-tile > svg:not(.wf-emoji) { width: 20px; height: 20px; }
+.wf-text.wf-on-mark { color: var(--wf-on-mark); }
+.wf-roundcheck { display: grid; flex-shrink: 0; place-items: center; width: 18px; height: 18px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--wf-ink-3); }
+.wf-roundcheck.is-on { background: var(--wf-mark); box-shadow: none; color: var(--wf-on-mark); }
+.wf-roundcheck > svg { width: 12px; height: 12px; }
+
+/* ---------- Round 16: detail view ----------
+   The widget detail (WidgetSheet.tsx; Figma Widgets - Detail 1440 449:24557, 449:24826,
+   449:25083, 449:25380 and 390 449:66557, 449:66730) and the working parts it gives the
+   faces (src/components/widgets/detail, board 452:25591). A centred dialog from 768px
+   (1240 x 812 at most), a bottom sheet on phones. The widget sits at its true size on
+   the stage's wallpaper and is only ever scaled as a whole (transform: scale). Tone
+   (Light, Dark) and glass (Clear, Prism, Frost, Solid) are set on the card, so they
+   never follow the page's own style. Motion is transform and opacity only; with
+   reduced motion every change is instant. */
+.wdv-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgb(15 17 21 / 0.34);
+}
+.wdv {
+  position: absolute;
+  inset: 93px 0 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 10px 16px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--kd-line-divider);
+  border-bottom: 0;
+  border-radius: 24px 24px 0 0;
+  background: var(--kd-page-raised);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.22);
+  color: var(--kd-ink-primary);
+  font-family: var(--font-sans);
+  outline: none;
+}
+@media (min-width: 768px) {
+  .wdv-scrim { display: grid; place-items: center; padding: 24px; }
+  .wdv {
+    position: relative;
+    inset: auto;
+    flex-direction: row;
+    gap: 32px;
+    width: min(1240px, 100%);
+    height: min(812px, 100%);
+    padding: 20px 28px 20px 20px;
+    overflow: hidden;
+    border-bottom: 1px solid var(--kd-line-divider);
+    border-radius: 24px;
+  }
+}
+
+/* The stage: a wallpaper per tone, the widget centred above the bar. */
+.wdv-stage {
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #8ea7c6 var(--wall) center / cover no-repeat;
+  font-variant-numeric: tabular-nums;
+}
+.wdv-stage[data-tone="dark"] { background-color: #0b0f14; }
+@media (min-width: 768px) {
+  .wdv-stage { flex: 0 1 780px; width: auto; min-width: 0; height: 100%; }
+}
+.wdv-center { position: absolute; inset: 0; display: grid; place-items: center; }
+@media (min-width: 768px) {
+  .wdv-center { bottom: 66px; }
+}
+.wdv-item { position: relative; flex-shrink: 0; will-change: transform; }
+.wdv-item[data-drag] { cursor: grab; touch-action: none; }
+.wdv-item[data-drag] .wdv-card { cursor: inherit; }
+.wdv-item[data-held] { cursor: grabbing; }
+
+/* The card: tone and glass from Figma's Volume variants (192:1668), Clear the default. */
+.wdv-card {
+  --wq-ink: #16181b;
+  --wq-ink-rgb: 22 24 27;
+  --ink: #16181b;
+  --ink-rgb: 22 24 27;
+  --ink-2: #2a2e33;
+  --wdv-hi: rgb(251 250 247 / 0.75);
+  --wdv-shade: rgb(22 24 27 / 0.08);
+  --wdv-drop: rgb(22 24 27 / 0.12);
+  width: 100%;
+  height: 100%;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+  border-color: rgb(251 250 247 / 0.55);
+  background: rgb(251 250 247 / 0.1);
+  box-shadow: inset 0 1px 0.5px var(--wdv-hi), inset 0 -2px 8px var(--wdv-shade), 0 12px 32px var(--wdv-drop);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+  animation: wdv-pop 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.wdv-card[data-tone="dark"] {
+  --wq-ink: #f4f1ea;
+  --wq-ink-rgb: 244 241 234;
+  --ink: #f4f1ea;
+  --ink-rgb: 244 241 234;
+  --ink-2: #e2ded6;
+  --wdv-hi: rgb(251 250 247 / 0.3);
+  --wdv-shade: rgb(0 0 0 / 0.28);
+  --wdv-drop: rgb(0 0 0 / 0.28);
+  border-color: rgb(251 250 247 / 0.22);
+  background: rgb(14 16 20 / 0.2);
+}
+.wdv-card[data-glass="prism"] {
+  border-color: color-mix(in srgb, var(--accent) 45%, rgb(251 250 247 / 0.55));
+  background: rgb(251 250 247 / 0.26);
+  box-shadow: inset 0 1.5px 0.5px var(--wdv-hi), inset -6px -8px 14px color-mix(in srgb, var(--accent) 38%, transparent), inset 0 -1.5px 2px var(--wdv-shade), 0 12px 28px var(--wdv-drop);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+}
+.wdv-card[data-glass="prism"][data-tone="dark"] { background: rgb(14 16 20 / 0.3); }
+.wdv-card[data-glass="frost"] {
+  background: rgb(251 250 247 / 0.38);
+  box-shadow: inset 0 1.5px 0.5px var(--wdv-hi), inset 0 -1.5px 2px var(--wdv-shade), 0 12px 28px var(--wdv-drop);
+  -webkit-backdrop-filter: blur(30px) saturate(1.2);
+  backdrop-filter: blur(30px) saturate(1.2);
+}
+.wdv-card[data-glass="frost"][data-tone="dark"] { background: rgb(14 16 20 / 0.4); }
+.wdv-card[data-glass="solid"] {
+  border-color: rgb(22 24 27 / 0.1);
+  background: #f4f1ea;
+  box-shadow: inset 0 1px 0.5px var(--wdv-hi), inset 0 -1px 1px var(--wdv-shade), 0 10px 24px var(--wdv-drop);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.wdv-card[data-glass="solid"][data-tone="dark"] { border-color: rgb(251 250 247 / 0.22); background: #17191d; }
+@keyframes wdv-pop { from { opacity: 0; transform: scale(0.96); } }
+
+/* Stage chrome: frost glass in the stage's tone. */
+.wdv-stage .is-glass {
+  border: 1px solid rgb(251 250 247 / 0.55);
+  background: rgb(251 250 247 / 0.38);
+  box-shadow: inset 0 -1.5px 2px rgb(22 24 27 / 0.08), inset 0 1.5px 0.5px rgb(251 250 247 / 0.75), 0 12px 28px rgb(22 24 27 / 0.12);
+  -webkit-backdrop-filter: blur(30px);
+  backdrop-filter: blur(30px);
+  color: #16181b;
+}
+.wdv-stage[data-tone="dark"] .is-glass {
+  border-color: rgb(251 250 247 / 0.22);
+  background: rgb(14 16 20 / 0.4);
+  box-shadow: inset 0 -1.5px 2px rgb(0 0 0 / 0.28), inset 0 1.5px 0.5px rgb(251 250 247 / 0.3), 0 12px 28px rgb(0 0 0 / 0.28);
+  color: #f4f1ea;
+}
+.wdv-scale {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid rgb(251 250 247 / 0.55);
+  border-radius: 12px;
+  background: rgb(251 250 247 / 0.38);
+  box-shadow: inset 0 -1.5px 2px rgb(22 24 27 / 0.08), inset 0 1.5px 0.5px rgb(251 250 247 / 0.75), 0 12px 28px rgb(22 24 27 / 0.12);
+  -webkit-backdrop-filter: blur(30px);
+  backdrop-filter: blur(30px);
+  color: #16181b;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 500;
+  pointer-events: none;
+}
+.wdv-stage[data-tone="dark"] .wdv-scale {
+  border-color: rgb(251 250 247 / 0.22);
+  background: rgb(14 16 20 / 0.4);
+  box-shadow: inset 0 -1.5px 2px rgb(0 0 0 / 0.28), inset 0 1.5px 0.5px rgb(251 250 247 / 0.3), 0 12px 28px rgb(0 0 0 / 0.28);
+  color: #f4f1ea;
+}
+.wdv-scale-dot { width: 6px; height: 6px; border-radius: 999px; background: currentColor; }
+@media (min-width: 768px) {
+  .wdv-scale { top: 16px; left: 16px; bottom: auto; padding: 6px 12px; border-radius: 14px; font-size: 12px; line-height: 15px; }
+}
+
+/* Segmented switches: in the stage's bar (glass), and full width on the phone sheet. */
+.wdv-seg { display: flex; flex-shrink: 0; gap: 2px; padding: 3px; border-radius: 19px; background: rgb(251 250 247 / 0.42); }
+.wdv-seg button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  color: #2a2e33;
+  font-size: 12px;
+  line-height: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wdv-seg button svg { width: 16px; height: 16px; flex-shrink: 0; }
+.wdv-seg button[aria-checked="true"] { background: rgb(251 250 247 / 0.72); box-shadow: 0 1px 3px rgb(0 0 0 / 0.1); color: #16181b; }
+.wdv-seg button:focus-visible { outline: 2px solid var(--kd-accent-mark, var(--accent)); outline-offset: 1px; }
+.wdv-stage[data-tone="dark"] .wdv-seg { background: rgb(244 241 234 / 0.08); }
+.wdv-stage[data-tone="dark"] .wdv-seg button { color: #e2ded6; }
+.wdv-stage[data-tone="dark"] .wdv-seg button[aria-checked="true"] { background: rgb(14 16 20 / 0.45); color: #f4f1ea; }
+.wdv-bar {
+  position: absolute;
+  inset: auto 16px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: fit-content;
+  margin-inline: auto;
+  padding: 6px;
+  border-radius: 25px;
+}
+.wdv-seg.is-tone { position: absolute; top: 12px; left: 12px; }
+.wdv-seg.is-tone button { padding: 8px; }
+.wdv-seg.is-full { width: 100%; padding: 4px; border-radius: 12px; background: rgb(22 24 27 / 0.05); }
+.wdv-seg.is-full button { flex: 1 1 0; min-width: 0; padding: 8px 10px; border-radius: 9px; line-height: 16px; }
+.wdv-seg.is-full button[aria-checked="true"] { background: #fbfaf7; box-shadow: 0 1px 3px rgb(22 24 27 / 0.12); }
+
+/* Close: a well on the panel, glass in the phone's stage. */
+.wdv-x {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: rgb(22 24 27 / 0.08);
+  box-shadow: inset 0 -1.5px 2px rgb(22 24 27 / 0.08), inset 0 1.5px 0.5px rgb(251 250 247 / 0.75), 0 12px 28px rgb(22 24 27 / 0.12);
+  color: #16181b;
+}
+.wdv-x.is-glass { position: absolute; top: 12px; right: 12px; }
+.wdv-stage[data-tone="dark"] .wdv-x.is-glass { color: #f4f1ea; }
+.wdv-x:focus-visible { outline: 2px solid var(--kd-accent-mark, var(--accent)); outline-offset: 2px; }
+
+/* The panel beside the stage. */
+.wdv-info {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+  padding-top: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.wdv-h2 { font-family: var(--font-display); font-weight: 500; font-size: 28px; line-height: 32px; letter-spacing: -0.015em; color: #16181b; }
+.wdv-line { font-size: 16px; line-height: 24px; color: #2a2e33; }
+.wdv-try { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 14px; background: rgb(251 250 247 / 0.42); }
+.wdv-try-title { font-size: 14px; line-height: 18px; font-weight: 600; letter-spacing: -0.005em; color: #16181b; }
+.wdv-try ul { display: flex; flex-direction: column; gap: 8px; }
+.wdv-try li { position: relative; padding-left: 13px; font-size: 12px; line-height: 16px; font-weight: 500; color: #2a2e33; }
+.wdv-try li::before { content: ""; position: absolute; left: 0; top: 5.5px; width: 5px; height: 5px; border-radius: 999px; background: currentColor; }
+.wdv-facts > div:first-child { border-top: 0; }
+.wdv-more { display: flex; flex-direction: column; }
+.wdv-more button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--kd-line-divider);
+  color: #16181b;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  text-align: left;
+  cursor: pointer;
+}
+.wdv-more button > svg { transition: transform 0.15s ease; }
+.wdv-more button:hover > svg { transform: translateX(3px); }
+.wdv-more button:focus-visible { outline: 2px solid var(--kd-accent-mark, var(--accent)); outline-offset: 2px; border-radius: 4px; }
+.wdv-more .wpg-status { box-shadow: none; background: rgb(22 24 27 / 0.1); color: #2a2e33; }
+.wdv-more .wpg-status.is-launch { background: rgb(45 98 201 / 0.18); color: var(--kd-accent-text); }
+.wdv-note { display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 12px; background: rgb(22 24 27 / 0.05); color: #16181b; }
+.wdv-esc { display: flex; align-items: center; gap: 6px; color: #2a2e33; }
+.wdv-esc kbd { padding: 2px 6px; border-radius: 5px; background: rgb(22 24 27 / 0.1); font-family: inherit; font-weight: 500; color: #2a2e33; }
+
+/* ---- Working parts (detail/live.tsx). Same boxes as the drawn parts. ---- */
+.wf-slider { position: relative; display: block; flex-shrink: 0; width: 100%; height: 16px; }
+.wf-slider-track { position: absolute; inset: 6px 0; overflow: hidden; border-radius: 2px; background: var(--wf-track); }
+/* The knob's centre runs 8 in from each end, so the knob stays inside the bar; the fill reaches its centre.
+   Both follow the value as it is set (a drag or a key), they never animate. */
+.wf-slider-fill { position: absolute; top: 0; bottom: 0; left: 0; width: calc(8px + var(--pn, 0) * (100% - 16px)); border-radius: 2px; background: var(--wf-slider-fill, var(--wf-mark)); }
+.wf-slider-knob { position: absolute; top: 0; left: calc(var(--pn, 0) * (100% - 16px)); width: 16px; height: 16px; pointer-events: none; }
+.wf-slider-knob::before,
+.wf-slider-knob::after { content: ""; position: absolute; inset: 0; border-radius: 999px; }
+.wf-slider-knob::before { background: color-mix(in srgb, var(--wf-mark) 22%, transparent); opacity: 0; transform: scale(1.9); transition: opacity 0.15s ease; }
+.wf-slider-knob::after { background: #fbfaf7; box-shadow: 0 1px 3px rgb(0 0 0 / 0.22); transition: transform 0.15s ease; }
+.wf-slider.wdv-ctl { cursor: pointer; touch-action: none; }
+.wf-slider.wdv-ctl::before { content: ""; position: absolute; inset: -6px -8px; }
+.wf-slider.wdv-ctl:is(:hover, :focus-visible, [data-drag]) .wf-slider-knob::after { transform: scale(1.25); }
+.wf-slider.wdv-ctl:is(:hover, :focus-visible, [data-drag]) .wf-slider-knob::before { opacity: 1; }
+.wf-progress { position: relative; display: block; flex-shrink: 0; width: 100%; border-radius: 999px; background: var(--wf-track); }
+.wf-progress-fill { position: absolute; inset: 0; border-radius: 999px; background: var(--wf-mark); transform: scaleX(var(--pn, 0)); transform-origin: left center; }
+.wf-progress.wdv-ctl { cursor: pointer; touch-action: none; }
+.wf-progress.wdv-ctl::before { content: ""; position: absolute; inset: -8px 0; }
+.wdv-ctl { outline: none; }
+.wdv-ctl:focus-visible { outline: 2px solid var(--wf-mark); outline-offset: 2px; }
+.wf-toggle.wdv-ctl { justify-content: flex-start; cursor: pointer; }
+.wf-toggle.wdv-ctl .wf-toggle-knob { transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.wf-toggle.wdv-ctl[data-on] .wf-toggle-knob { transform: translateX(14px); }
+.wf-seg-item.wdv-ctl { cursor: pointer; }
+.wf-seg-item.wdv-ctl:not([data-on]):hover { color: var(--wf-ink); }
+/* A to-do: the whole row ticks; ticked, its text dims and strikes through. */
+.wdv-check { display: grid; flex-shrink: 0; place-items: center; width: 16px; height: 16px; border-radius: 4px; cursor: pointer; }
+.wdv-check::after { content: ""; position: absolute; inset: -2px -4px; border-radius: 6px; }
+.wf-row:has(> .wdv-check) { position: relative; border-radius: 4px; }
+.wf-row:has(> .wdv-check:hover) { background: var(--wf-well); box-shadow: 0 0 0 4px var(--wf-well); }
+.wf-row:has(> .wdv-check[data-on]) > .wf-text { color: var(--wf-ink-2); text-decoration: line-through; }
+.wf-row:has(> .wdv-check[data-was]:not([data-on])) > .wf-text { color: var(--wf-ink); text-decoration: none; }
+/* The countdown's ring: hover shows Pause in it; paused, it dims and the time holds. */
+.wdv-ring { border-radius: 999px; cursor: pointer; }
+.wdv-ring > svg { transition: opacity 0.2s ease; }
+.wdv-ring[data-paused] > svg { opacity: 0.45; }
+.wdv-ring-in { transition: opacity 0.15s ease; }
+.wdv-ring-pause {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--wf-chip-base);
+  box-shadow: inset 0 1.5px 0.5px var(--wf-hi), 0 1px 6px var(--wf-drop);
+  color: var(--wf-ink);
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.9);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  pointer-events: none;
+}
+.wdv-ring-pause > svg { width: 16px; height: 16px; }
+.wdv-ring:is(:hover, :focus-visible):not([data-paused]) .wdv-ring-in { opacity: 0; }
+.wdv-ring:is(:hover, :focus-visible):not([data-paused]) .wdv-ring-pause { opacity: 1; transform: translate(-50%, -50%); }
+/* The primary button and the rest: hover and pressed states. */
+.wdv-press { cursor: pointer; transition: transform 0.12s ease; }
+.wdv-card :is(.wf-ibtn, .wf-btn, .wf-tile) { transition: transform 0.12s ease; }
+.wdv-card :is(.wf-ibtn, .wf-btn, .wf-tile):hover { filter: brightness(1.05); }
+.wdv-card :is(.wf-ibtn, .wf-btn, .wf-tile):active { transform: scale(0.94); }
+/* The battery liquid: the accent at half strength under a light wave, in a well. */
+.wf-liquid { position: relative; display: block; flex-shrink: 0; overflow: hidden; isolation: isolate; background: var(--wf-well-strong); }
+.wf-liquid[data-low="amber"] { --wf-mark: var(--wf-warn); }
+.wf-liquid[data-low="red"] { --wf-mark: var(--wf-down); }
+.wf-liquid.is-fill { align-self: stretch; height: auto; }
+.wf-liquid-body { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; opacity: 0.5; transform-origin: 50% 0; will-change: transform; }
+.wf-liquid-wave { display: block; flex: none; margin-top: -2px; overflow: visible; }
+.wf-liquid-top { fill: var(--wf-mark); }
+.wf-liquid-rim { fill: none; stroke: rgb(251 250 247 / 0.85); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.wf-liquid-fill { flex: 1 1 auto; margin-top: -0.5px; background: linear-gradient(rgb(251 250 247 / 0.24), rgb(251 250 247 / 0) 60%), var(--wf-mark); box-shadow: inset 0 -10px 16px rgb(0 0 0 / 0.14); }
+
+/* Reduced motion: nothing fades, pops or slides; every state still changes. */
+@media (prefers-reduced-motion: reduce) {
+  .wdv-card,
+  .wdv-card :is(.wf-ibtn, .wf-btn, .wf-tile),
+  .wdv-press,
+  .wdv-ring > svg,
+  .wdv-ring-in,
+  .wdv-ring-pause,
+  .wdv-more button > svg,
+  .wf-toggle.wdv-ctl .wf-toggle-knob,
+  .wf-slider-knob::before,
+  .wf-slider-knob::after { animation: none; transition: none; }
+}
+.experience[data-reduced] :is(.wdv-card, .wdv-press, .wdv-ring > svg, .wdv-ring-in, .wdv-ring-pause, .wf-toggle-knob) { animation: none; transition: none; }
+
+
+/* ---------- Round 16: dock tiles and taskbar ----------
+   The dock's system tiles (Figma 423:59734), its taskbar parts (461:27193) and its
+   placement (475:28474): src/components/dock/ and playground/Dock.tsx. Glass Clear
+   (the gc recipe) everywhere; Light or Dark from the ink measured behind each part
+   (heroLegibility.ts). Motion rows from 392:21289: transform and opacity only, each
+   with its reduced-motion version; the loops carry data-loop (paused off screen). */
+
+/* Tokens. The accent, level colours and wells follow the tone: Light under dark ink,
+   Dark under light ink (and in Solid). */
+.kdock,
+.td-pop,
+.td-toast {
+  --td-accent: var(--accent);
+  --td-low: #e29624;
+  --td-crit: #ce412b;
+  --td-track: rgb(var(--ink-rgb) / 0.12);
+  --td-lens: rgb(251 250 247 / 0.76);
+  --td-lens-edge: rgb(251 250 247 / 0.55);
+}
+.td-pop,
+.td-toast,
+.kdock {
+  --gc-well: rgb(from var(--ink) calc(251 - 7 * clamp(0, (r - 40) / 180, 1)) calc(250 - 9 * clamp(0, (r - 40) / 180, 1)) calc(247 - 13 * clamp(0, (r - 40) / 180, 1)) / calc(0.42 + -0.34 * clamp(0, (r - 40) / 180, 1)));
+  --gc-well-strong: rgb(from var(--ink) calc(251 - 7 * clamp(0, (r - 40) / 180, 1)) calc(250 - 9 * clamp(0, (r - 40) / 180, 1)) calc(247 - 13 * clamp(0, (r - 40) / 180, 1)) / calc(0.62 + -0.48 * clamp(0, (r - 40) / 180, 1)));
+  --gc-line: rgb(from var(--ink) calc(22 - -222 * clamp(0, (r - 40) / 180, 1)) calc(24 - -217 * clamp(0, (r - 40) / 180, 1)) calc(27 - -207 * clamp(0, (r - 40) / 180, 1)) / calc(0.1 + 0.02 * clamp(0, (r - 40) / 180, 1)));
+}
+:is(#td-, .kdock, .td-pop, .td-toast)[data-leg-ink="light"],
+.experience[data-style="solid"] :is(#td-, .kdock, .td-pop, .td-toast) {
+  --td-accent: color-mix(in srgb, var(--accent) 52%, #f4f1ea);
+  --td-low: #f4b454;
+  --td-crit: #f46d58;
+  --td-track: rgb(244 241 234 / 0.18);
+  --td-lens: rgb(14 16 20 / 0.62);
+  --td-lens-edge: rgb(251 250 247 / 0.22);
+}
+
+/* ---------- Tiles: 40 tall, radius 20, Glass Clear ---------- */
+.td-tile {
+  position: relative;
+  isolation: isolate;
+  color: var(--ink);
+}
+/* Hover (Widget hover row): a well fades in, 160 ms; reduced: 120 ms. Opacity only. */
+.td-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--gc-well);
+  opacity: 0;
+  transition: opacity 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+.td-tile:hover::after,
+.td-tile.is-on::after,
+.td-tile[aria-expanded="true"]::after {
+  opacity: 1;
+}
+.td-tile:focus-visible,
+.td-glyph-btn:focus-visible,
+.td-slider:focus-visible,
+.td-showdesk:focus-visible {
+  outline: 2px solid var(--td-accent);
+  outline-offset: 2px;
+}
+.td-label {
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+/* Fixed widths (the Figma tiles), so a state change never resizes the dock. */
+[data-tile="wifi"]:not(.w-10) {
+  width: 134px;
+  justify-content: flex-start;
+}
+[data-tile="sound"]:not(.w-10) {
+  width: 140px;
+}
+[data-tile="clock"].h-10 {
+  width: 138px;
+}
+[data-tile="clock"].h-10.flex-col {
+  width: 82px;
+}
+.td-bat.is-ring:not(.w-10) {
+  width: 92px;
+}
+.td-bat.is-dots:not(.w-10) {
+  width: 108px;
+}
+
+/* Battery: liquid in Glass Clear; the number on a frosted lens. */
+.td-bat {
+  --bat: var(--td-accent);
+}
+.td-bat[data-tone="low"] {
+  --bat: var(--td-low);
+}
+.td-bat[data-tone="crit"] {
+  --bat: var(--td-crit);
+}
+.td-lift {
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.24);
+}
+.td-lens {
+  border-radius: 11px;
+  background: var(--td-lens);
+  box-shadow:
+    inset 0 0 0 1px var(--td-lens-edge),
+    0 1px 3px rgb(0 0 0 / 0.1);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  color: var(--ink);
+}
+.td-num {
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+/* A level change: the surface moves to the new height, 600 ms. */
+.td-liquid {
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* Charging: one wave, two tiles wide, moves -32px over 6 s, looped. */
+.td-wave.is-moving {
+  animation: td-wave 6s linear infinite;
+}
+@keyframes td-wave {
+  to {
+    transform: translateX(-32px);
+  }
+}
+
+/* Wi-Fi: connecting sweeps the arcs inner to outer (1.2 s loop, 150 ms apart). */
+.td-signal.is-sweep .td-arc {
+  opacity: 0.35;
+  animation: td-arc 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.td-signal.is-sweep .a1 {
+  animation-delay: 0.15s;
+}
+.td-signal.is-sweep .a2 {
+  animation-delay: 0.3s;
+}
+.td-signal.is-sweep .a3 {
+  animation-delay: 0.45s;
+}
+@keyframes td-arc {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+/* Sound: the output glyph, the slider (fill scaleX, knob translateX), the meter. */
+.td-glyph-btn {
+  color: var(--ink);
+  transition: background-color 0.12s ease;
+}
+.td-glyph-btn:hover {
+  background: var(--gc-well);
+}
+.td-swap {
+  display: grid;
+  animation: td-fade 0.15s ease both;
+}
+@keyframes td-fade {
+  from {
+    opacity: 0;
+  }
+}
+.td-slider-track {
+  background: var(--td-track);
+}
+.td-slider-fill {
+  background: var(--td-accent);
+}
+.td-slider.is-muted .td-slider-fill {
+  background: rgb(var(--ink-rgb) / 0.45);
+}
+.td-slider-knob {
+  left: 0;
+  background: #fbfaf7;
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 0.22),
+    inset 0 -1px 1px rgb(0 0 0 / 0.08);
+}
+/* Three bars from the bottom, 0.15 to 1, a step every 120 ms, only while audio plays. */
+.td-meter span {
+  position: absolute;
+  bottom: 1.5px;
+  width: 2px;
+  height: 13px;
+  border-radius: 1px;
+  background: var(--td-accent);
+  transform-origin: 50% 100%;
+  animation: td-meter 1.2s steps(1, end) infinite;
+}
+.td-meter .b1 {
+  left: 0;
+  transform: scaleY(0.54);
+}
+.td-meter .b2 {
+  left: 4px;
+  animation-delay: -0.36s;
+}
+.td-meter .b3 {
+  left: 8px;
+  transform: scaleY(0.77);
+  animation-delay: -0.72s;
+}
+@keyframes td-meter {
+  0% { transform: scaleY(0.54); }
+  10% { transform: scaleY(0.9); }
+  20% { transform: scaleY(0.38); }
+  30% { transform: scaleY(1); }
+  40% { transform: scaleY(0.62); }
+  50% { transform: scaleY(0.24); }
+  60% { transform: scaleY(0.8); }
+  70% { transform: scaleY(0.46); }
+  80% { transform: scaleY(0.95); }
+  90% { transform: scaleY(0.3); }
+  100% { transform: scaleY(0.54); }
+}
+.td-bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  z-index: 5;
+  padding: 4px 10px;
+  border-radius: 12px;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: td-bubble 0.15s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.td-bubble.is-top {
+  bottom: auto;
+  top: calc(100% + 8px);
+}
+@keyframes td-bubble {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 4px);
+  }
+}
+
+/* Clock: big time, small date, the day line; the minute digits come in from 4px below. */
+.td-time {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.td-time.is-small {
+  font-size: 13px;
+  line-height: 16px;
+}
+.td-mm {
+  display: inline-block;
+  animation: td-digit 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes td-digit {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.td-now,
+.td-night {
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.td-next {
+  box-shadow: inset 2px 0 0 var(--td-accent);
+}
+
+/* Hover cards: 8px off the tile, in the same glass; opacity and 6px, 180 ms, after 300 ms. */
+.td-card {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  white-space: nowrap;
+  color: var(--ink);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 6px);
+  transition:
+    opacity 0.12s ease,
+    transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s linear 0.18s;
+}
+.td-card.is-wide {
+  min-width: 220px;
+  padding: 12px 14px;
+}
+.td-card.is-top {
+  bottom: auto;
+  top: calc(100% + 8px);
+  transform: translate(-50%, -6px);
+}
+.td-card.is-left,
+.td-card.is-right {
+  left: auto;
+  bottom: auto;
+  top: 50%;
+  transform: translate(-6px, -50%);
+}
+.td-card.is-left {
+  left: calc(100% + 8px);
+}
+.td-card.is-right {
+  right: calc(100% + 8px);
+  transform: translate(6px, -50%);
+}
+.td-hov:hover:not([data-open]) > .td-card,
+.td-hov:not([data-open]):has(:focus-visible) > .td-card {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition-delay: 0.3s, 0.3s, 0s;
+}
+.td-hov:hover:not([data-open]) > .td-card:is(.is-left, .is-right),
+.td-hov:not([data-open]):has(:focus-visible) > .td-card:is(.is-left, .is-right) {
+  transform: translate(0, -50%);
+}
+.kdock[data-editing] .td-card {
+  display: none;
+}
+.td-card-title {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+}
+.td-card-sub {
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+/* ---------- Flyouts and the toast (Glass Clear, raised frost) ---------- */
+.td-pop,
+.td-toast {
+  color: var(--ink);
+}
+.td-pop :focus-visible,
+.td-toast :focus-visible {
+  outline: 2px solid var(--td-accent);
+  outline-offset: 1px;
+}
+.td-well {
+  background: var(--gc-well);
+}
+.td-btn:hover,
+.td-row:hover,
+.td-well.grid:hover {
+  background: var(--gc-well-strong);
+}
+.td-row.is-on {
+  background: var(--gc-well);
+}
+.td-line {
+  display: block;
+  height: 1px;
+  background: var(--gc-line);
+}
+.td-link {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--td-accent) 70%, var(--ink));
+  border-radius: 6px;
+}
+.td-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.td-x {
+  color: var(--ink);
+}
+.td-x:hover {
+  background: var(--gc-well);
+}
+.td-switch {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: var(--td-track);
+  box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.08);
+  transition: background-color 0.16s ease;
+}
+.td-switch.is-on {
+  background: var(--td-accent);
+}
+.td-switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: #fbfaf7;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.td-switch.is-on .td-switch-knob {
+  transform: translateX(16px);
+}
+.td-badge {
+  background: var(--td-accent);
+  color: #f8f6f1;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+[data-leg-ink="light"] .td-badge,
+.experience[data-style="solid"] .td-badge {
+  color: #181a1f;
+}
+.td-today {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.td-event {
+  box-shadow: inset 3px 0 0 var(--td-accent);
+  border-radius: 1px;
+}
+.td-event.is-ink {
+  box-shadow: inset 3px 0 0 var(--ink-3);
+}
+
+/* The toast: rises from the dock's right end. The thin bar counts 5 s down; hover holds it. */
+.td-toast-body {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.td-toast-x {
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+.td-toast[data-hover] .td-toast-x,
+.td-toast-x:focus-visible {
+  opacity: 1;
+}
+.td-count {
+  background: var(--td-track);
+}
+.td-count-bar {
+  background: var(--ink-3);
+  opacity: 0.8;
+  animation: td-count 5s linear forwards;
+}
+.td-toast[data-hover] .td-count-bar {
+  animation-play-state: paused;
+}
+@keyframes td-count {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* Window previews: one card per window; the hovered card shows its close button. */
+.td-wincard:hover,
+.td-wincard:focus-within {
+  background: var(--gc-well);
+}
+.td-wincard-x {
+  opacity: 0;
+}
+.td-wincard:hover .td-wincard-x,
+.td-wincard-x:focus-visible {
+  opacity: 1;
+}
+.td-thumb {
+  background: #f8f6f1;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+}
+.td-thumb-line,
+.td-thumb-box,
+.td-thumb-side {
+  background: rgb(22 24 27 / 0.06);
+}
+[data-leg-ink="light"] .td-thumb,
+.experience[data-style="solid"] .td-thumb {
+  background: #1c1e22;
+}
+[data-leg-ink="light"] :is(.td-thumb-line, .td-thumb-box, .td-thumb-side),
+.experience[data-style="solid"] :is(.td-thumb-line, .td-thumb-box, .td-thumb-side) {
+  background: rgb(244 241 234 / 0.08);
+}
+
+/* App states on the dock (464:27671): run dot, badge, progress, attention. */
+.td-run {
+  width: 3px;
+  height: 3px;
+  background: var(--ink);
+  opacity: 0.7;
+  transition: width 0.2s ease;
+}
+.td-run.is-wide {
+  width: 10px;
+  background: var(--td-accent);
+  opacity: 1;
+}
+.td-run.is-side.is-wide {
+  width: 3px;
+  height: 10px;
+}
+.td-progress {
+  background: var(--td-track);
+}
+.td-progress > span {
+  background: var(--td-accent);
+}
+/* Attention: the slot glows in the accent, one pulse every 2 s, three times, then it holds. */
+.td-attn {
+  z-index: -1;
+  background: color-mix(in srgb, var(--td-accent) 26%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--td-accent) 70%, transparent);
+  animation: td-attn 2s ease-in-out 3;
+}
+@keyframes td-attn {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* Show desktop: a thin strip at the far end; hover highlights, a click hides the desk. */
+.td-showdesk {
+  background: rgb(var(--ink-rgb) / 0.14);
+  opacity: 0.55;
+  transition: opacity 0.16s ease;
+}
+.td-showdesk:hover,
+.td-showdesk.is-on {
+  opacity: 1;
+}
+/* The peek (after 500 ms) and the hide act on the desk widgets (the hero has no windows). */
+.desktop :is(.kit-desk, [data-desk-w]) {
+  transition: opacity 0.2s ease;
+}
+.desktop[data-peek] :is(.kit-desk, [data-desk-w]) {
+  opacity: 0.25;
+}
+.desktop[data-desk-hidden] :is(.kit-desk, [data-desk-w]) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- Placement (475:28474) ---------- */
+/* Top: the search results open downward, the edit tray drops in from above. */
+.dock-search.is-down .dock-search-panel {
+  top: 0;
+  bottom: auto;
+  padding-top: 56px;
+  padding-bottom: 8px;
+  border-radius: 14px 14px 20px 20px;
+}
+.dock-search.is-down .dock-search-join {
+  top: 44px;
+  bottom: auto;
+}
+.dock-search.is-down .dock-search-field {
+  border-radius: 14px 14px 0 0;
+}
+.dock-layer .edit-tray.is-top {
+  max-height: calc(100% - var(--tray-bottom, 160px) - 24px);
+}
+.experience:not([data-reduced]) .edit-tray.is-top:not([data-open]) {
+  transform: translateY(-14px) scale(0.985);
+}
+/* The pill shrink-wraps its content; its glass ends stay round. */
+.kdock.is-pill {
+  width: auto;
+  padding-right: 11px;
+}
+/* The setup row (edit tray): labels under the mini screens. */
+.edge-pick[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+.edge-pick:focus-visible {
+  outline: none;
+}
+.edge-pick:focus-visible .edge-screen {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Reduced motion: no loops, no slides; opacity only ---------- */
+[data-reduced] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .td-mm, .td-swap, .td-bubble),
+[data-reduced] .td-liquid,
+[data-reduced] :is(.td-now, .td-night) {
+  animation: none !important;
+  transition: none !important;
+}
+[data-reduced] .td-signal.is-sweep .td-arc {
+  opacity: 0.6;
+}
+[data-reduced] .td-card {
+  transform: translate(-50%, 0);
+  transition: opacity 0.12s ease, visibility 0s linear 0.12s;
+}
+[data-reduced] .td-card:is(.is-left, .is-right) {
+  transform: translate(0, -50%);
+}
+[data-reduced] .td-bubble {
+  transform: translateX(-50%);
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .td-mm, .td-swap) {
+    animation: none !important;
+  }
+}
+/* Off screen: the loops wait (Experience marks the hero section). */
+section[data-off] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .td-count-bar) {
+  animation-play-state: paused !important;
+}
+/* The battery tile while it is dragged: no hover card. */
+.td-hov:has(> [data-drag]) > .td-card {
+  display: none;
+}
+/* The wide dock shows no scroll arrows, so its app strip keeps its whole width: no inset for
+   them (round 9's clip cut the last icon by 22px, the Discord badge on phones with it). */
+.kdock.is-wide .dock-scroller.is-scroll {
+  --dock-arrow-a: 0px;
+  --dock-arrow-b: 0px;
+  scroll-padding-inline: 8px;
+}
+.td-pop {
+  scrollbar-width: thin;
+}
+
+/* ---------- Round 16: hero desk cards ----------
+   The hero's desk widgets (src/components/kit/HeroDesk.tsx) on the shared WidgetFrame
+   (surface="host"): the .kit-w card is the host (tile, glass, hover layers, the
+   data-leg-ink that sets --ink), the frame draws the rest from its --wf-* tokens, which
+   are computed from that --ink. Colours only here; every space comes from the frame. */
+/* The "Alarm 07:00" chip keeps the round 15 review fix: primary ink on a chip in the
+   card's own tone (a light chip under dark ink, a dark one under light ink), so its
+   text holds 4.5:1 on any wallpaper, WebGL or CSS glass. */
+.kit-w .wf-chip[data-tone="neutral"] {
+  color: var(--wf-ink);
+  background: rgb(from var(--ink) calc(251 - 237 * clamp(0, (r - 40) / 180, 1)) calc(250 - 234 * clamp(0, (r - 40) / 180, 1)) calc(247 - 227 * clamp(0, (r - 40) / 180, 1)) / calc(0.78 - 0.22 * clamp(0, (r - 40) / 180, 1)));
+}
+/* Clock M's day (Figma 122:104): a 14 tall box (the now mark), the 6 px track centred in
+   it; daylight in the accent, the night so far in secondary ink at 28%, the sunset mark
+   (2 x 12) in secondary ink, the now mark (3 x 14) in primary ink. */
+.hd-day { position: relative; display: block; flex-shrink: 0; width: 100%; height: 14px; }
+.hd-day-track { position: absolute; inset-inline: 0; top: 4px; height: 6px; overflow: hidden; border-radius: 999px; background: var(--wf-track); }
+.hd-day-light, .hd-day-night { position: absolute; inset-block: 0; }
+.hd-day-light { left: 0; border-radius: 999px 0 0 999px; background: var(--wf-mark); }
+.hd-day-night { background: color-mix(in srgb, var(--wf-ink-2) 28%, transparent); }
+.hd-day-set { position: absolute; top: 1px; width: 2px; height: 12px; border-radius: 1px; background: var(--wf-ink-2); }
+.hd-day-now { position: absolute; top: 0; width: 3px; height: 14px; border-radius: 999px; background: var(--wf-ink); }
+
+/* ---------- Round 16: dock and keys legibility ----------
+   Owner review of PR #18: every part of the Scene keys and the dock takes its ink from
+   the wallpaper behind it (Figma 454:25591, heroLegibility.ts), text 4.5:1 and glyphs
+   3:1 on every wallpaper (docs/review/round-16/contrast.md). */
+
+/* The bell's count sits on the accent: its text is the Scene's own text-on-accent (a fixed
+   off-white fell to 3.2:1 on Create's pink and Chill's amber). Light tone keeps its dark text. */
+.td-badge {
+  color: var(--accent-ink);
+}
+
+/* Battery collapsed to icon-only (owner): the same neutral tile as Wi-Fi and Sound. The
+   glyph is the tile's ink; low and critical colour it, in shades that hold 3:1 on the glass. */
+.kdock,
+.td-pop,
+.td-toast {
+  --td-low-ink: #9a5a06;
+  --td-crit-ink: #b3321f;
+}
+:is(#td-, .kdock, .td-pop, .td-toast)[data-leg-ink="light"],
+.experience[data-style="solid"] :is(#td-, .kdock, .td-pop, .td-toast) {
+  --td-low-ink: #f4b454;
+  --td-crit-ink: #ff8a73;
+}
+.td-bat-glyph {
+  color: var(--ink);
+}
+.td-bat[data-tone="low"] .td-bat-glyph {
+  color: var(--td-low-ink);
+}
+.td-bat[data-tone="crit"] .td-bat-glyph {
+  color: var(--td-crit-ink);
+}
+
+/* A dock split by the wallpaper (heroLegibility.ts, splitDock): each part carries its own
+   ink, so the tokens the dock derives from its ink are derived again on each part (a custom
+   property is computed where it is declared, not where it is used). Solid keeps one dark
+   glass and one light ink. */
+.experience:not([data-style="solid"]) .kdock [data-leg-part] {
+  --td-accent: var(--accent);
+  --td-low: #e29624;
+  --td-crit: #ce412b;
+  --td-track: rgb(var(--ink-rgb) / 0.12);
+  --td-lens: rgb(251 250 247 / 0.76);
+  --td-lens-edge: rgb(251 250 247 / 0.55);
+  --td-low-ink: #9a5a06;
+  --td-crit-ink: #b3321f;
+  --gc-well: rgb(from var(--ink) calc(251 - 7 * clamp(0, (r - 40) / 180, 1)) calc(250 - 9 * clamp(0, (r - 40) / 180, 1)) calc(247 - 13 * clamp(0, (r - 40) / 180, 1)) / calc(0.42 + -0.34 * clamp(0, (r - 40) / 180, 1)));
+  --gc-well-strong: rgb(from var(--ink) calc(251 - 7 * clamp(0, (r - 40) / 180, 1)) calc(250 - 9 * clamp(0, (r - 40) / 180, 1)) calc(247 - 13 * clamp(0, (r - 40) / 180, 1)) / calc(0.62 + -0.48 * clamp(0, (r - 40) / 180, 1)));
+  --gc-line: rgb(from var(--ink) calc(22 - -222 * clamp(0, (r - 40) / 180, 1)) calc(24 - -217 * clamp(0, (r - 40) / 180, 1)) calc(27 - -207 * clamp(0, (r - 40) / 180, 1)) / calc(0.1 + 0.02 * clamp(0, (r - 40) / 180, 1)));
+  --chip-strong: var(--gc-well-strong);
+}
+.experience:not([data-style="solid"]) .kdock [data-leg-part][data-leg-ink="light"] {
+  --td-accent: color-mix(in srgb, var(--accent) 52%, #f4f1ea);
+  --td-low: #f4b454;
+  --td-crit: #f46d58;
+  --td-track: rgb(244 241 234 / 0.18);
+  --td-lens: rgb(14 16 20 / 0.62);
+  --td-lens-edge: rgb(251 250 247 / 0.22);
+  --td-low-ink: #f4b454;
+  --td-crit-ink: #ff8a73;
+}
+.experience:not([data-style="solid"]) .kdock [data-leg-part][data-leg-ink="dark"] .td-badge {
+  color: var(--accent-ink);
+}
+.experience:not([data-style="solid"]) .kdock [data-leg-part][data-leg-ink="light"] .td-badge {
+  color: #181a1f;
+}
+/* Each part's fill under it: Glass Clear's own (10% Light, 20% Dark; Frost raises both),
+   or the stronger fill over a mixed patch (66% Light, 64% Dark), as in round 15. */
+.kdock[data-leg-apps="dark"] { --lf-apps: rgb(251 250 247 / var(--gc-al)); }
+.kdock[data-leg-apps="light"] { --lf-apps: rgb(14 16 20 / var(--gc-ad)); }
+.kdock[data-leg-apps="dark-mix"] { --lf-apps: rgb(251 250 247 / 0.66); }
+.kdock[data-leg-apps="light-mix"] { --lf-apps: rgb(14 16 20 / 0.64); }
+.kdock[data-leg-widgets="dark"] { --lf-widgets: rgb(251 250 247 / var(--gc-al)); }
+.kdock[data-leg-widgets="light"] { --lf-widgets: rgb(14 16 20 / var(--gc-ad)); }
+.kdock[data-leg-widgets="dark-mix"] { --lf-widgets: rgb(251 250 247 / 0.66); }
+.kdock[data-leg-widgets="light-mix"] { --lf-widgets: rgb(14 16 20 / 0.64); }
+.kdock[data-leg-tray="dark"] { --lf-tray: rgb(251 250 247 / var(--gc-al)); }
+.kdock[data-leg-tray="light"] { --lf-tray: rgb(14 16 20 / var(--gc-ad)); }
+.kdock[data-leg-tray="dark-mix"] { --lf-tray: rgb(251 250 247 / 0.66); }
+.kdock[data-leg-tray="light-mix"] { --lf-tray: rgb(14 16 20 / 0.64); }
+/* One pane, three fills: each changes to the next over the separator between two parts. */
+.experience:not([data-style="solid"]) :is(#leg-, .kdock[data-leg-split]) .kdock-glass {
+  background: linear-gradient(
+    90deg,
+    var(--lf-apps) calc(var(--leg-x1) - 12px),
+    var(--lf-widgets) calc(var(--leg-x1) + 12px),
+    var(--lf-widgets) calc(var(--leg-x2) - 12px),
+    var(--lf-tray) calc(var(--leg-x2) + 12px)
+  );
+}
+
+/* Edit reads as a button, enabled, on any wallpaper (owner): its own frosted pill in the
+   tone base (Light 62%, Dark 42%), with the recipe's rim, over a second frost, so a busy
+   patch behind it (a city's lit windows) can't show through its label (it was a faint
+   8% well: 2.4:1 on Dusk skyline, and it looked disabled). */
+:is(#leg-, .kdock.is-wide) .dock-edit {
+  background: rgb(from var(--ink) calc(251 - 237 * clamp(0, (r - 40) / 180, 1)) calc(250 - 234 * clamp(0, (r - 40) / 180, 1)) calc(247 - 227 * clamp(0, (r - 40) / 180, 1)) / calc(0.62 - 0.2 * clamp(0, (r - 40) / 180, 1)));
+  box-shadow: inset 0 0 0 1px var(--gc-line), inset 0 1px 0.5px rgb(251 250 247 / 0.3);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--ink);
+}
+:is(#leg-, .kdock.is-wide) .dock-edit:hover {
+  background: rgb(from var(--ink) calc(251 - 237 * clamp(0, (r - 40) / 180, 1)) calc(250 - 234 * clamp(0, (r - 40) / 180, 1)) calc(247 - 227 * clamp(0, (r - 40) / 180, 1)) / calc(0.76 - 0.22 * clamp(0, (r - 40) / 180, 1)));
+}
+.experience[data-style="solid"] :is(#leg-, .kdock.is-wide) .dock-edit {
+  background: rgb(251 250 247 / 0.1);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* The Calendar tile's weekday in primary ink: 11px caps in secondary fell to 4.45:1 on Sage wave. */
+.kdock .dock-cal-day {
+  color: var(--ink);
 }

@@ -12,6 +12,7 @@
 - License: one license covers 3 PCs. Lifetime includes all future updates, major versions too.
 - 2026-12-05 (round 11, owner): support@kaleodock.com is the single contact address, everywhere (footer, FAQ, legal pages, /thanks, mailto links, metadata). It replaces hello@kaleodock.com.
 - 2026-12-05 (round 11, owner): socials, all @kaleodock: Instagram (https://instagram.com/kaleodock), Threads (https://threads.net/@kaleodock), X (https://x.com/kaleodock) and TikTok (https://tiktok.com/@kaleodock), in that order. The footer lists them from one list in the code (src/lib/socials.ts).
+- 2026-12-08 (round 16, owner): YouTube confirmed, https://www.youtube.com/@kaleodock. It joins the same list in src/lib/socials.ts (footer and structured data).
 - Seller: Zemichael Muluken Belay (individual, Addis Ababa, Ethiopia). Paddle is Merchant of Record. Governing law: Ethiopia.
 - 2026-12-01: on the site and in legal pages the seller is named "Kaleo Dock". No personal name or city anywhere public. Governing law stays Ethiopia.
 - Planned (not built yet): setup codes. The site's "Build your dock" playground makes a short code for a dock setup; the Windows app will import the same code. Until the app ships it, the site says "coming to the app".

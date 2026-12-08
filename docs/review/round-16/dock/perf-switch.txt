@@ -1,0 +1,4 @@
+round16-dock {"glass":"css","frames":24,"p50":567,"p95":1117,"max":1167,"over50":23,"longTasks":3,"maxLong":98}
+baseline-3202 {"glass":"css","frames":12,"p50":667,"p95":3283,"max":3283,"over50":12,"longTasks":10,"maxLong":199}
+round16-dock {"glass":"css","frames":19,"p50":750,"p95":2583,"max":2583,"over50":19,"longTasks":7,"maxLong":108}
+baseline-3202 {"glass":"css","frames":26,"p50":667,"p95":2017,"max":2100,"over50":26,"longTasks":21,"maxLong":1999}

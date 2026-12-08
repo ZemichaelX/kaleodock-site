@@ -1,0 +1,4 @@
+round16-dock  {"frames":934,"p50":17,"p95":267,"over50":373,"longTasks":5,"maxLong":783}
+round16-dock  {"frames":992,"p50":17,"p95":133,"over50":235,"longTasks":0,"maxLong":0}
+baseline-3202  {"frames":992,"p50":17,"p95":167,"over50":248,"longTasks":2,"maxLong":128}
+baseline-3202  {"frames":969,"p50":17,"p95":117,"over50":217,"longTasks":26,"maxLong":390}

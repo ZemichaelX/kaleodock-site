@@ -16,7 +16,7 @@ import { HeroCustomWall } from "@/components/sections/wallpapers/HeroCustomWall"
 import { Dock } from "@/components/playground/Dock";
 import { DesktopWidgets } from "@/components/playground/Layers";
 import { DOCK_SIZES, useSetup } from "@/lib/dockSetup";
-import { DOCK_BOTTOM } from "@/lib/trayHeight";
+import { DOCK_BOTTOM, DOCK_TOP } from "@/lib/trayHeight";
 import { zones, useEditingLate } from "@/lib/editMode";
 import { useCapture } from "@/lib/capture";
 import { scrollToY } from "@/lib/smoothScroll";
@@ -285,7 +285,9 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   const capture = useCapture();
   const stage = !reduced && !narrow && !capture;
   // A dock on the left or right edge pushes the desktop's contents aside.
-  const side = !narrow && setup.edge !== "bottom" ? setup.edge : null;
+  const side = !narrow && (setup.edge === "left" || setup.edge === "right") ? setup.edge : null;
+  // Round 16 (Figma 475:28950): a dock on the top edge, below the nav; the Island moves under it.
+  const topDock = !narrow && setup.edge === "top";
   const sideInset = side ? DOCK_SIZES[setup.size].bar + 24 : 0;
   const setWork = useCallback((el: HTMLDivElement | null) => {
     zones.desktop = el;
@@ -356,10 +358,10 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
      edge; the desk widgets on its right edge, level with the headline; the Scene
      keys just above the dock on the left; the dock. In work-area coordinates (a
      side dock moves the work area aside). Phones lay the column out in flow. */
-  const islandTop = narrow ? ISLAND_TOP_NARROW : ISLAND_TOP;
+  const islandTop = narrow ? ISLAND_TOP_NARROW : topDock ? DOCK_TOP + DOCK_SIZES[setup.size].bar + 12 : ISLAND_TOP;
   const islandBottom = islandTop + PILL_H;
-  const dockRoom = side ? 0 : DOCK_BOTTOM + DOCK_SIZES[setup.size].bar;
-  const keysBottom = side ? 24 : dockRoom + (narrow ? KEYS_GAP_NARROW : KEYS_GAP);
+  const dockRoom = side || topDock ? 0 : DOCK_BOTTOM + DOCK_SIZES[setup.size].bar;
+  const keysBottom = side || topDock ? 24 : dockRoom + (narrow ? KEYS_GAP_NARROW : KEYS_GAP);
   const keysLeft = narrow ? sitePad(vw) : Math.max(12, left - workLeft);
   const cardLeft = narrow ? sitePad(vw) : Math.max(12, left - workLeft);
   const h = deskH ?? vh;
@@ -476,7 +478,7 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
               ? null
               : narrow
                 ? { bottom: DOCK_BOTTOM + DOCK_SIZES[setup.size].bar + 16 }
-                : side
+                : side || topDock
                   ? { bottom: 24, right: deskRight }
                   : { bottom: keysBottom }
           }

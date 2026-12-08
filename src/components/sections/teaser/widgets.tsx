@@ -1,69 +1,96 @@
 "use client";
 
 import {
-  ArrowDown12Regular,
-  ArrowDownload16Regular,
-  ArrowTrending16Regular,
-  ArrowUp12Regular,
-  ArrowUpload16Regular,
-  Battery1016Regular,
   Calculator16Regular,
   CheckboxChecked16Regular,
-  CheckboxUnchecked16Regular,
   CheckmarkCircle16Regular,
+  Clock16Regular,
   ClockAlarm16Regular,
-  Desktop16Regular,
   Link16Regular,
   Next16Filled,
-  Pause20Filled,
-  Play20Filled,
+  Pause16Filled,
+  Play16Filled,
   Previous16Filled,
   Server16Regular,
   Trophy16Regular,
   WeatherPartlyCloudyNight20Regular,
 } from "@fluentui/react-icons";
-import { useState } from "react";
-import { TrayWifi } from "@/components/trayIcons";
-import { KBar, KCard, KChip, KHead, KLogo, KRound } from "./kit";
+import { useState, type ReactNode } from "react";
+import { FrameFace } from "@/components/widgets/frame/FrameFace";
+import { Bars, Check, Chip, Dot, IconButton, Meter, Thumb, Well } from "@/components/widgets/frame/parts";
+import { CalcResult, Code, Grow, Hero, HostProvider, Row, Small, Stack, Text, WidgetFrame, type WidgetSize } from "@/components/widgets/frame/WidgetFrame";
+import { KCard, KLogo, KRound } from "./kit";
 
 /**
- * Round 14: the widgets on the home teaser's desk (Figma 124:530), built to
- * the widget layout rules at their Figma sizes. Sample numbers throughout (the
- * section says so under the desk); Builder sample data is the made-up project
- * Fieldnote. Three of them work: the calculator, the player and the to-dos.
+ * The widgets on the home teaser's desk (Figma 124:530, round 14), on the shared
+ * WidgetFrame since round 16: the kit's card (KCard) draws the glass and its 1 px
+ * rim, the frame owns every gap. Where the catalogue has the same widget on the
+ * frame (Screen time, Battery health, Network speed, Crypto watchlist), the desk
+ * shows that face as it is. Sample numbers throughout (the section says so under
+ * the desk); Builder sample data is the made-up project Fieldnote. Three of them
+ * work: the calculator, the player and the to-dos.
  */
 
-const g16 = { width: 16, height: 16 };
-const g12 = { width: 12, height: 12 };
+/** A desk card: the kit's glass at its Figma size, the frame inside it. */
+function Card({ size, label, name, children }: { size: WidgetSize; label: string; name: string; children: ReactNode }) {
+  return (
+    <KCard size={size} label={label} style={{ padding: 0 }}>
+      <HostProvider value={{ name, soon: false, live: true }}>{children}</HostProvider>
+    </KCard>
+  );
+}
+
+/** A catalogue face on the desk. */
+function Catalogue({ size, name }: { size: WidgetSize; name: string }) {
+  return (
+    <KCard size={size} label={name} style={{ padding: 0 }}>
+      <FrameFace name={name} size={size} live />
+    </KCard>
+  );
+}
 
 /* ---------- Builders ---------- */
+
+/** A limit as a bar in the service's colour. */
+function Bar({ p, color }: { p: number; color: string }) {
+  return (
+    <span className="wf-meter" style={{ height: 6 }} aria-hidden>
+      <span style={{ width: `${Math.round(p * 1000) / 10}%`, background: color }} />
+    </span>
+  );
+}
 
 /** Claude Code usage, M: tokens today on the left, the two limits on the right. */
 export function ClaudeCodeWidget() {
   const limit = (name: string, p: number, reset: string) => (
-    <div className="flex w-full flex-col gap-1.5">
-      <div className="t-title flex items-center justify-between text-[var(--ink)]">
-        <span>{name}</span>
-        <span className="tabular-nums">{Math.round(p * 100)}%</span>
-      </div>
-      <KBar value={p} color="#d97757" />
-      <span className="t-caption tabular-nums text-[var(--ink-2)]">{reset}</span>
-    </div>
+    <Stack gap={4}>
+      <Row between>
+        <Text kind="title" tone="primary">
+          {name}
+        </Text>
+        <Text kind="title" tone="primary">
+          {Math.round(p * 100)}%
+        </Text>
+      </Row>
+      <Bar p={p} color="#d97757" />
+      <Text kind="caption">{reset}</Text>
+    </Stack>
   );
   return (
-    <KCard size="M" label="Claude Code usage" className="!flex-row gap-4">
-      <div className="flex h-full w-[112px] shrink-0 flex-col justify-between">
-        <KHead icon={<KLogo src="/logos/claude-code.svg" />} title="Claude Code" />
-        <div className="flex flex-col">
-          <span className="t-d-xl t-trim !font-medium text-[var(--ink)]">1.4M</span>
-          <span className="t-label mt-1 text-[var(--ink-2)]">tokens today</span>
-        </div>
-      </div>
-      <div className="flex h-full min-w-0 flex-1 flex-col justify-between">
-        {limit("5-hour block", 0.62, "Resets 23:19")}
-        {limit("This week", 0.38, "Resets Mon 09:00")}
-      </div>
-    </KCard>
+    <Card size="M" label="Claude Code usage" name="Claude Code usage">
+      <WidgetFrame size="M" icon={<KLogo src="/logos/claude-code.svg" />} title="Claude Code">
+        <Row gap={16} align="stretch" grow>
+          <Stack gap={4} justify="end" style={{ width: 112 }}>
+            <Hero>1.4M</Hero>
+            <Text>tokens today</Text>
+          </Stack>
+          <Stack gap={12} grow>
+            {limit("5-hour block", 0.62, "Resets 23:19")}
+            {limit("This week", 0.38, "Resets Mon 09:00")}
+          </Stack>
+        </Row>
+      </WidgetFrame>
+    </Card>
   );
 }
 
@@ -71,51 +98,55 @@ export function ClaudeCodeWidget() {
  * A year of contributions, the last five months: 16 weeks by 7 days, column
  * by column, the levels as Figma's streak M (65:2403) has them.
  */
-const GREENS = ["var(--kt-cell)", "#0e4429", "#006d32", "#26a641", "#39d353"];
+const GREENS = ["var(--wf-well-strong)", "#0e4429", "#006d32", "#26a641", "#39d353"];
 const CELLS = [
   1, 2, 3, 1, 4, 0, 0, 0, 3, 4, 0, 1, 0, 0, 0, 4, 1, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 2, 0, 2, 2, 3, 2, 1, 1, 0, 0, 0, 0, 2, 3, 3, 1, 3, 4, 2, 4, 2, 4, 3, 3, 2, 0, 3, 2, 4,
   2, 3, 0, 2, 3, 0, 1, 0, 2, 0, 3, 0, 1, 1, 2, 3, 4, 0, 2, 3, 0, 0, 2, 3, 1, 0, 2, 4, 0, 1, 1, 0, 0, 1, 3, 2, 2, 1, 3, 2, 1, 3, 4, 4, 2, 4, 4, 2, 1, 1, 1, 3, 3, 4, 2, 2,
 ];
 
-/**
- * GitHub streak, M (Figma 65:2403): the header, then one row. On the left the
- * streak with the best one right under it; on the right the contribution
- * grid, 186 wide (9.26px cells, 2.5px apart), centred on the row. That width
- * leaves the left column 110px, so the chip never meets the cells.
- */
-export function StreakWidget() {
+/** The contribution grid as a chart: 186 wide, 9.26 px cells 2.52 apart. */
+function Grid() {
+  const c = 9.26;
+  const g = 2.52;
   return (
-    <KCard size="M" label="GitHub streak" className="gap-2.5">
-      <KHead icon={<KLogo src="/logos/github.svg" mono />} title="Streak" />
-      <div className="flex min-h-0 w-full flex-1 items-center gap-4">
-        <div className="flex h-full min-w-0 flex-1 flex-col items-start justify-end">
-          <div className="flex flex-col gap-1.5">
-            <span className="t-d-xl t-trim !font-medium tracking-[-0.03em] text-[var(--ink)]">23</span>
-            <span className="t-label text-[var(--ink-2)]">day streak</span>
-          </div>
-          <KChip icon={<Trophy16Regular style={g12} />}>
-            Best <span className="tabular-nums">41</span> days
-          </KChip>
-        </div>
-        {/* Figma centres an 87.5 tall frame whose grid runs 9px past its bottom: the same here. */}
-        <div className="flex h-[87.5px] w-[186px] shrink-0 flex-col gap-[5px]" aria-hidden>
-          <div className="flex w-full justify-between text-[9.26px] font-medium leading-[11.8px] tracking-[0.01em] text-[var(--ink-2)]">
-            {["Aug", "Sep", "Oct", "Nov", "Dec"].map((m) => (
-              <span key={m}>{m}</span>
-            ))}
-          </div>
-          <div className="grid grid-flow-col grid-cols-[repeat(16,9.26px)] grid-rows-[repeat(7,9.26px)] gap-[2.52px]">
-            {CELLS.map((c, i) => (
-              <span key={i} className="block rounded-[2.5px]" style={{ background: GREENS[c] }} />
-            ))}
-          </div>
-        </div>
-      </div>
-    </KCard>
+    <svg width="186" height="80" viewBox="0 0 186 80" className="wf-spark" aria-hidden>
+      {CELLS.map((v, i) => (
+        <rect key={i} x={Math.floor(i / 7) * (c + g)} y={(i % 7) * (c + g)} width={c} height={c} rx="2.5" fill={GREENS[v]} />
+      ))}
+    </svg>
   );
 }
 
-/** Dev servers, M: three local servers with their ports (JetBrains Mono) and a link glyph. */
+/** GitHub streak, M (Figma 65:2403): the streak and the best one on the left, the grid on the right. */
+export function StreakWidget() {
+  return (
+    <Card size="M" label="GitHub streak" name="GitHub streak">
+      <WidgetFrame size="M" icon={<KLogo src="/logos/github.svg" mono />} title="Streak">
+        <Row gap={16} align="stretch" grow>
+          <Stack gap={8} justify="end" align="start" grow>
+            <Stack gap={4}>
+              <Hero>23</Hero>
+              <Text>day streak</Text>
+            </Stack>
+            <Chip icon={<Trophy16Regular />}>Best 41 days</Chip>
+          </Stack>
+          <Stack gap={4} justify="end">
+            <Row between>
+              {["Aug", "Sep", "Oct", "Nov", "Dec"].map((m) => (
+                <Text key={m} kind="caption">
+                  {m}
+                </Text>
+              ))}
+            </Row>
+            <Grid />
+          </Stack>
+        </Row>
+      </WidgetFrame>
+    </Card>
+  );
+}
+
+/** Dev servers, M: three local servers with their ports (code text) and a link. */
 export function DevServersWidget() {
   const rows = [
     { port: ":3000", what: "next dev" },
@@ -123,100 +154,120 @@ export function DevServersWidget() {
     { port: ":5432", what: "postgres" },
   ];
   return (
-    <KCard size="M" label="Dev servers" className="justify-between">
-      <KHead icon={<Server16Regular style={g16} />} title="Dev servers" chip={<KChip tone="up">3 running</KChip>} />
-      <ul className="flex w-full flex-col gap-1">
+    <Card size="M" label="Dev servers" name="Dev servers">
+      <WidgetFrame size="M" icon={<Server16Regular />} title="Dev servers" chip={<Chip tone="success">3 running</Chip>} code gap={4}>
         {rows.map((r) => (
-          <li key={r.port} className="flex min-h-8 items-center gap-3">
-            <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--kt-up)]" aria-hidden />
-            <span className="flex min-w-0 flex-1 items-center gap-1.5">
-              <span className="t-code-l font-medium text-[var(--ink)]">{r.port}</span>
-              <span className="t-label text-[var(--ink-2)]">{r.what}</span>
-            </span>
-            <span className="kround grid h-8 w-8 shrink-0 place-items-center rounded-full" aria-hidden>
-              <Link16Regular style={g16} />
-            </span>
-          </li>
+          <Row key={r.port} gap={12}>
+            <Dot tone="up" d={8} />
+            <Grow>
+              <Row gap={8} align="baseline">
+                <Code size="l">{r.port}</Code>
+                <Text>{r.what}</Text>
+              </Row>
+            </Grow>
+            <IconButton>
+              <Link16Regular />
+            </IconButton>
+          </Row>
         ))}
-      </ul>
-    </KCard>
+      </WidgetFrame>
+    </Card>
   );
 }
 
 /** GitHub CI, L: the last run on main, each step's time, the last 20 runs. */
 export function CiWidget() {
   const steps = [
-    { name: "Install", p: 0.13, t: "0 m 48 s" },
-    { name: "Build", p: 0.35, t: "2 m 10 s" },
-    { name: "Tests", p: 0.65, t: "4 m 02 s" },
-    { name: "Lint", p: 0.08, t: "0 m 31 s" },
+    { name: "Install", p: 0.13, t: "48s" },
+    { name: "Build", p: 0.35, t: "2m 10s" },
+    { name: "Tests", p: 0.65, t: "4m 02s" },
+    { name: "Lint", p: 0.08, t: "31s" },
   ];
   const runs = [14, 21, 19, 17, 15, 22, 20, 18, 16, 14, 21, 19, 10, 15, 22, 20, 18, 16, 14, 21];
   return (
-    <KCard size="L" label="GitHub CI, fieldnote-site" className="justify-between">
-      <KHead icon={<KLogo src="/logos/github.svg" mono />} title="fieldnote-site" chip={<KChip tone="up">Passing</KChip>} />
-      <div className="flex w-full flex-col gap-0.5 rounded-[12px] bg-[var(--kt-well)] p-3">
-        <span className="t-d-s t-trim text-[var(--ink)]">Run 418 on main</span>
-        <span className="t-label mt-1 truncate text-[var(--ink-2)]">Tighten result card gaps, 6 m 12 s, 3 min ago</span>
-      </div>
-      <ul className="flex w-full flex-col gap-2">
-        {steps.map((s) => (
-          <li key={s.name} className="flex items-center gap-2.5">
-            <CheckmarkCircle16Regular style={g16} className="shrink-0 text-[var(--ink)]" aria-hidden />
-            <span className="t-label w-[52px] shrink-0 text-[var(--ink)]">{s.name}</span>
-            <KBar value={s.p} color="var(--kt-up)" className="min-w-0 flex-1" />
-            <span className="t-caption w-14 shrink-0 text-right tabular-nums text-[var(--ink-2)]">{s.t}</span>
-          </li>
-        ))}
-      </ul>
-      <div className="flex w-full flex-col gap-1.5">
-        <div className="t-caption flex justify-between tabular-nums text-[var(--ink-2)]">
-          <span>Last 20 runs</span>
-          <span>19 passed</span>
-        </div>
-        <div className="flex h-6 items-end gap-[3px]" aria-hidden>
-          {runs.map((h, i) => (
-            <span key={i} className="block min-w-0 flex-1 rounded-full" style={{ height: h, background: i === 12 ? "var(--kt-down)" : "var(--kt-up)" }} />
+    <Card size="L" label="GitHub CI, fieldnote-site" name="GitHub CI">
+      <WidgetFrame
+        size="L"
+        icon={<KLogo src="/logos/github.svg" mono />}
+        title="fieldnote-site"
+        chip={<Chip tone="success">Passing</Chip>}
+        footer={
+          <Stack gap={4} grow>
+            <Row between>
+              <Text kind="caption">Last 20 runs</Text>
+              <Text kind="caption">19 passed</Text>
+            </Row>
+            <Bars v={runs.map((h) => h / 22)} h={24} hi={null} radius={999} tones={(i) => (i === 12 ? "var(--wf-down)" : "var(--wf-up)")} />
+          </Stack>
+        }
+      >
+        <Well pad={12} gap={4}>
+          <Small>Run 418 on main</Small>
+          <Text truncate>Tighten result card gaps, 6m 12s, 3 min ago</Text>
+        </Well>
+        <Stack gap={8}>
+          {steps.map((s) => (
+            <Row key={s.name} gap={8}>
+              <CheckmarkCircle16Regular className="wf-check" style={{ color: "var(--wf-ink)" }} />
+              <span style={{ width: 52 }}>
+                <Text tone="primary">{s.name}</Text>
+              </span>
+              <Grow>
+                <Meter p={s.p} tone="up" />
+              </Grow>
+              <span style={{ width: 52, textAlign: "right" }}>
+                <Text kind="caption">{s.t}</Text>
+              </span>
+            </Row>
           ))}
-        </div>
-      </div>
-    </KCard>
+        </Stack>
+      </WidgetFrame>
+    </Card>
   );
 }
 
 /* ---------- Everyday ---------- */
 
-/** Clock, S: the date in the accent, the time, the city and the next alarm. */
+/** Clock, S: the date, the time, the city and the next alarm. */
 export function ClockWidget() {
   return (
-    <KCard size="S" label="Clock" className="justify-between">
-      <span className="t-label text-[var(--accent-text)]">Sat 5 Dec</span>
-      <div className="flex flex-col">
-        <span className="t-d-xl t-trim !font-medium text-[var(--ink)]">21:27</span>
-        <span className="t-label mt-1 text-[var(--ink-2)]">New York</span>
-      </div>
-      <span className="flex items-center gap-1.5 text-[var(--ink-2)]">
-        <ClockAlarm16Regular style={g16} className="shrink-0 text-[var(--ink)]" aria-hidden />
-        <span className="t-caption truncate tabular-nums">Alarm 07:00 tomorrow</span>
-      </span>
-    </KCard>
+    <Card size="S" label="Clock" name="Clock">
+      <WidgetFrame
+        size="S"
+        icon={<Clock16Regular />}
+        title="Sat 5 Dec"
+        footer={
+          <Row gap={4}>
+            <ClockAlarm16Regular className="wf-check" />
+            <Text kind="caption" wrap>
+              Alarm 07:00 tomorrow
+            </Text>
+          </Row>
+        }
+      >
+        <Stack gap={4}>
+          <Hero>21:27</Hero>
+          <Text>New York</Text>
+        </Stack>
+      </WidgetFrame>
+    </Card>
   );
 }
 
-/** Weather, S: the city and the sky, the temperature (Display Hero), the conditions. */
+/** Weather, S: the city and the sky, the temperature, the conditions. */
 export function WeatherWidget() {
   return (
-    <KCard size="S" label="Weather in New York" className="justify-between">
-      <span className="flex w-full items-center justify-between">
-        <span className="t-label text-[var(--ink-2)]">New York</span>
-        <WeatherPartlyCloudyNight20Regular style={{ width: 20, height: 20 }} className="text-[var(--ink)]" aria-hidden />
-      </span>
-      <div className="flex flex-col">
-        <span className="t-d-hero t-trim !font-medium text-[var(--ink)]">64°</span>
-        <span className="t-label mt-1.5 text-[var(--ink)]">Partly cloudy</span>
-        <span className="t-label whitespace-pre tabular-nums text-[var(--ink-2)]">{"H 68°  L 55°"}</span>
-      </div>
-    </KCard>
+    <Card size="S" label="Weather in New York" name="Weather">
+      <WidgetFrame size="S" icon={<WeatherPartlyCloudyNight20Regular />} title="New York">
+        <Stack gap={4}>
+          <Hero>64°</Hero>
+          <Stack gap={0}>
+            <Text tone="primary">Partly cloudy</Text>
+            <Text>H 68° L 55°</Text>
+          </Stack>
+        </Stack>
+      </WidgetFrame>
+    </Card>
   );
 }
 
@@ -224,90 +275,57 @@ export function WeatherWidget() {
 export function NowPlayingWidget() {
   const [playing, setPlaying] = useState(true);
   return (
-    <KCard size="M" label="Now playing" className="!flex-row gap-4">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/painted/hero/low-tide-study.webp" alt="" width={132} height={132} className="h-[132px] w-[132px] shrink-0 rounded-[16px] object-cover" />
-      <div className="flex h-full min-w-0 flex-1 flex-col justify-between">
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex min-w-0 flex-col">
-            <span className="t-d-s t-trim whitespace-nowrap text-[var(--ink)]">Low Tide Study</span>
-            <span className="t-label mt-1.5 text-[var(--ink-2)]">Mara Ilse</span>
-          </div>
-          <KLogo src="/logos/spotify.svg" />
-        </div>
-        <div className="flex flex-col gap-1">
-          <KBar value={71 / 214} h={4} />
-          <div className="t-caption flex justify-between tabular-nums text-[var(--ink-2)]">
-            <span>1:11</span>
-            <span>3:34</span>
-          </div>
-        </div>
-        <div className="flex items-center justify-center gap-2">
-          <span className="kround grid h-8 w-8 place-items-center rounded-full" aria-hidden>
-            <Previous16Filled style={g16} />
-          </span>
-          <KRound size={40} primary label={playing ? "Pause Low Tide Study" : "Play Low Tide Study"} onClick={() => setPlaying((p) => !p)}>
-            {playing ? <Pause20Filled style={{ width: 20, height: 20 }} /> : <Play20Filled style={{ width: 20, height: 20 }} />}
-          </KRound>
-          <span className="kround grid h-8 w-8 place-items-center rounded-full" aria-hidden>
-            <Next16Filled style={g16} />
-          </span>
-        </div>
-      </div>
-    </KCard>
+    <Card size="M" label="Now playing" name="Now playing">
+      <WidgetFrame size="M" icon={<KLogo src="/logos/spotify.svg" />} title="Now playing">
+        <Row gap={16} align="stretch" grow>
+          <Thumb src="/painted/hero/low-tide-study.webp" square radius={12} />
+          <Stack gap={8} grow>
+            <Stack gap={0}>
+              <Text kind="title" tone="primary">
+                Low Tide Study
+              </Text>
+              <Text kind="caption">Mara Ilse</Text>
+            </Stack>
+            <Stack gap={4}>
+              <Meter p={71 / 214} h={4} />
+              <Row between>
+                <Text kind="caption">1:11</Text>
+                <Text kind="caption">3:34</Text>
+              </Row>
+            </Stack>
+            <Row gap={8} style={{ justifyContent: "center" }}>
+              <KRound label="Previous song">
+                <Previous16Filled />
+              </KRound>
+              <KRound primary label={playing ? "Pause Low Tide Study" : "Play Low Tide Study"} onClick={() => setPlaying((p) => !p)}>
+                {playing ? <Pause16Filled /> : <Play16Filled />}
+              </KRound>
+              <KRound label="Next song">
+                <Next16Filled />
+              </KRound>
+            </Row>
+          </Stack>
+        </Row>
+      </WidgetFrame>
+    </Card>
   );
 }
 
-/** A sparkline in 56 x 22. */
-function Spark({ pts, up }: { pts: number[]; up: boolean }) {
-  const max = Math.max(...pts);
-  const min = Math.min(...pts);
-  const d = pts.map((v, i) => `${i ? "L" : "M"}${((i / (pts.length - 1)) * 56).toFixed(1)} ${(20 - ((v - min) / (max - min || 1)) * 18).toFixed(1)}`).join(" ");
-  return (
-    <svg width="56" height="22" viewBox="0 0 56 22" className="shrink-0 overflow-visible" aria-hidden>
-      <path d={d} fill="none" stroke={up ? "var(--kt-up)" : "var(--kt-down)"} strokeWidth="1.4" strokeLinejoin="round" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-/**
- * Crypto watchlist, M (Figma 66:1396): the Watchlist header (a 16px glyph,
- * 6px to its title), then two coins, each with a sparkline, the price and
- * the day's move.
- */
+/** Crypto watchlist, M: the catalogue face (Figma 66:1396). */
 export function CryptoWidget() {
-  const coins = [
-    { name: "Bitcoin", sym: "BTC", logo: "/logos/bitcoin.svg", price: "$97,420", move: "2.4%", up: true, pts: [3, 4, 3.4, 5, 4.6, 6, 5.5, 7, 6.6, 8] },
-    { name: "Ethereum", sym: "ETH", logo: "/logos/ethereum.svg", price: "$3,612", move: "1.1%", up: true, pts: [3, 4.4, 3.2, 4.8, 4.1, 5.4, 4.6, 6.2, 5.6, 7] },
-  ];
-  return (
-    <KCard size="M" label="Crypto watchlist" className="justify-between">
-      <KHead icon={<ArrowTrending16Regular style={g16} />} title="Watchlist" />
-      {coins.map((c) => (
-        <div key={c.sym} className="flex w-full items-center gap-3">
-          <KLogo src={c.logo} size={28} />
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="t-title text-[var(--ink)]">{c.name}</span>
-            <span className="t-caption text-[var(--ink-2)]">{c.sym}</span>
-          </span>
-          <Spark pts={c.pts} up={c.up} />
-          <span className="flex w-[84px] shrink-0 flex-col items-end gap-0.5">
-            <span className="t-title tabular-nums text-[var(--ink)]">{c.price}</span>
-            <KChip tone={c.up ? "up" : "down"} icon={c.up ? <ArrowUp12Regular style={g12} /> : <ArrowDown12Regular style={g12} />}>
-              <span className="sr-only">{c.up ? "Up " : "Down "}</span>
-              <span className="tabular-nums">{c.move}</span>
-            </KChip>
-          </span>
-        </div>
-      ))}
-    </KCard>
-  );
+  return <Catalogue size="M" name="Crypto watchlist" />;
 }
 
 /* ---------- Utilities ---------- */
 
-const KEYS = ["7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "−", "0", ".", "%", "="];
+const KEYS = [
+  ["7", "8", "9", "÷"],
+  ["4", "5", "6", "×"],
+  ["1", "2", "3", "−"],
+  ["0", ".", "%", "="],
+];
 const OPS = new Set(["÷", "×", "−", "%"]);
+const SAY: Record<string, string> = { "−": "minus", "×": "times", "÷": "divided by", "%": "percent", "=": "equals" };
 
 function calc(a: number, op: string, b: number) {
   if (op === "÷") return b === 0 ? NaN : a / b;
@@ -323,12 +341,10 @@ const show = (n: number) => {
   return t.replace("-", "").length > 9 ? n.toPrecision(4).replace(/\.?0+e/, "e") : t;
 };
 
-/** The answer's size: Display XL (48) while it fits the 112px column, smaller as it grows. */
-const resultSize = (v: string) => Math.max(20, Math.min(48, Math.floor(112 / (v.length * 0.6))));
-
 /**
- * Calculator, M: the sum above the answer, a keypad on the right. It works:
- * digits, the four operations (× 15% takes the percent) and equals.
+ * Calculator, M: the sum above the answer, a keypad on the right (the catalogue
+ * face's layout, 103:2332). It works: digits, the four operations (× 15% takes
+ * the percent) and equals.
  */
 export function CalculatorWidget() {
   const [s, setS] = useState({ line: "1,240 × 15%", value: "186", acc: null as number | null, op: null as string | null, fresh: true });
@@ -350,101 +366,53 @@ export function CalculatorWidget() {
       const acc = p.acc !== null && p.op && !p.fresh ? calc(p.acc, p.op, cur) : cur;
       return { line: `${show(acc)} ${k}`, value: show(acc), acc, op: k, fresh: true };
     });
-  return (
-    <KCard size="M" label="Calculator" className="!flex-row gap-4">
-      <div className="flex h-full w-[112px] shrink-0 flex-col justify-between">
-        <KHead icon={<Calculator16Regular style={g16} />} title="Calculator" />
-        {/* Figma 103:1911: the sum, 2px, then the answer, cap-trimmed so its baseline sits on the padding. */}
-        <div className="flex min-w-0 flex-col gap-0.5" aria-live="polite">
-          <span className="t-label truncate tabular-nums text-[var(--ink-2)]">{s.line || " "}</span>
-          <span className="t-d-xl t-trim whitespace-nowrap !font-medium tracking-[-0.03em] text-[var(--ink)]" style={{ fontSize: resultSize(s.value) }}>
-            {s.value}
-          </span>
-        </div>
-      </div>
-      {/* Four rows of 27px keys, 4px apart, from the top (Figma 103:1914). */}
-      <div className="grid min-w-0 flex-1 auto-rows-[27px] grid-cols-4 content-start gap-1" role="group" aria-label="Keypad">
-        {KEYS.map((k) => (
-          <button
-            key={k}
-            type="button"
-            onClick={() => press(k)}
-            aria-label={k === "−" ? "minus" : k === "×" ? "times" : k === "÷" ? "divided by" : k === "%" ? "percent" : k === "=" ? "equals" : k}
-            className={`kkey t-title h-[27px] rounded-[8px] ${k === "=" ? "is-eq" : OPS.has(k) ? "is-op" : ""}`}
-          >
-            {k}
-          </button>
+  const keypad = (
+    <span style={{ width: 182 }} role="group" aria-label="Keypad">
+      <Stack gap={4}>
+        {KEYS.map((row) => (
+          <Row key={row[0]} gap={4}>
+            {row.map((k) => (
+              <button key={k} type="button" onClick={() => press(k)} aria-label={SAY[k] ?? k} className={`kkey wf-grow ${k === "=" ? "is-eq" : OPS.has(k) ? "is-op" : ""}`} style={{ height: 28, borderRadius: 8 }}>
+                <Text kind="title" tone={k === "=" ? undefined : OPS.has(k) ? "accent" : "primary"} className={k === "=" ? "wf-on-mark" : ""}>
+                  {k}
+                </Text>
+              </button>
+            ))}
+          </Row>
         ))}
-      </div>
-    </KCard>
+      </Stack>
+    </span>
+  );
+  return (
+    <Card size="M" label="Calculator" name="Calculator">
+      <WidgetFrame size="M" icon={<Calculator16Regular />} title="Calculator" exception="calculator" aside={keypad}>
+        <span aria-live="polite">
+          <Stack gap={4}>
+            <Text truncate>{s.line || " "}</Text>
+            <CalcResult fit={s.value}>{s.value}</CalcResult>
+          </Stack>
+        </span>
+      </WidgetFrame>
+    </Card>
   );
 }
 
-/** Network speed, M: download and upload on the left, the last minute as an area chart. */
+/** Network speed, M: the catalogue face (Studio 5G). */
 export function NetworkWidget() {
-  const pts = [30, 22, 48, 36, 70, 52, 88, 60, 96, 66, 78, 58, 84, 72, 90];
-  const w = 160;
-  const line = pts.map((v, i) => `${i ? "L" : "M"}${((i / (pts.length - 1)) * w).toFixed(1)} ${(96 - v).toFixed(1)}`).join(" ");
-  return (
-    <KCard size="M" label="Network speed" className="!flex-row gap-4">
-      <div className="flex h-full w-[112px] shrink-0 flex-col justify-between">
-        <KHead icon={<TrayWifi />} title="Studio 5G" />
-        <div className="flex flex-col gap-1">
-          <span className="flex items-center gap-1.5">
-            <ArrowDownload16Regular style={g16} className="shrink-0 text-[var(--ink)]" aria-hidden />
-            <span className="t-d-m t-trim !font-medium text-[var(--ink)]">84.2</span>
-            <span className="t-label text-[var(--ink-2)]">Mb/s</span>
-          </span>
-          <span className="flex items-center gap-1.5">
-            <ArrowUpload16Regular style={g16} className="shrink-0 text-[var(--ink)]" aria-hidden />
-            <span className="t-title tabular-nums text-[var(--ink)]">12.6</span>
-            <span className="t-label text-[var(--ink-2)]">Mb/s</span>
-          </span>
-        </div>
-      </div>
-      <div className="flex h-full min-w-0 flex-1 flex-col justify-end gap-1">
-        <svg viewBox={`0 0 ${w} 96`} preserveAspectRatio="none" className="h-24 w-full overflow-visible" aria-hidden>
-          <path d={`${line} L${w} 96 L0 96 Z`} fill="var(--accent)" fillOpacity="0.16" />
-          <path d={line} fill="none" stroke="var(--accent)" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-        </svg>
-        <div className="t-caption flex justify-between tabular-nums text-[var(--ink-2)]">
-          <span>1 min ago</span>
-          <span>Now</span>
-        </div>
-      </div>
-    </KCard>
-  );
+  return <Catalogue size="M" name="Network speed" />;
 }
 
-/** Battery health, S: the capacity left against the design capacity. */
+/** Battery health, S: the catalogue face. */
 export function BatteryHealthWidget() {
-  return (
-    <KCard size="S" label="Battery health" className="justify-between">
-      <KHead icon={<Battery1016Regular style={g16} />} title="Battery health" />
-      <div className="flex flex-col">
-        <span className="t-d-xl t-trim !font-medium text-[var(--ink)]">91%</span>
-        <span className="t-label mt-1 text-[var(--ink-2)]">of design capacity</span>
-      </div>
-      <KChip tone="up">Good</KChip>
-    </KCard>
-  );
+  return <Catalogue size="S" name="Battery health" />;
 }
 
-/** Screen time, S: today so far, against Friday. */
+/** Screen time, S: the catalogue face. */
 export function ScreenTimeWidget() {
-  return (
-    <KCard size="S" label="Screen time" className="justify-between">
-      <KHead icon={<Desktop16Regular style={g16} />} title="Screen time" />
-      <div className="flex flex-col">
-        <span className="t-d-l t-trim !font-medium whitespace-nowrap text-[var(--ink)]">5 h 12 m</span>
-        <span className="t-label mt-1 text-[var(--ink-2)]">today</span>
-      </div>
-      <KChip><span className="tabular-nums">38 m under Friday</span></KChip>
-    </KCard>
-  );
+  return <Catalogue size="S" name="Screen time" />;
 }
 
-/** To-dos, M: today's list; a click ticks one off. */
+/** To-dos, M: today's list (the catalogue face's layout); a click ticks one off. */
 export function TodosWidget() {
   const [items, setItems] = useState([
     { t: "Book the dentist for Thursday", done: false },
@@ -453,24 +421,27 @@ export function TodosWidget() {
   ]);
   const done = 2 + items.filter((i) => i.done).length;
   return (
-    <KCard size="M" label="To-dos" className="justify-between">
-      <KHead icon={<CheckboxChecked16Regular style={g16} />} title="Today" chip={<KChip><span className="tabular-nums">{`${done} of 6 done`}</span></KChip>} />
-      <ul className="flex w-full flex-col gap-1.5">
+    <Card size="M" label="To-dos" name="To-dos">
+      <WidgetFrame size="M" icon={<CheckboxChecked16Regular />} title="Today" chip={<Chip>{`${done} of 6 done`}</Chip>} gap={12}>
         {items.map((it, n) => (
-          <li key={it.t}>
-            <button
-              type="button"
-              role="checkbox"
-              aria-checked={it.done}
-              onClick={() => setItems((xs) => xs.map((x, i) => (i === n ? { ...x, done: !x.done } : x)))}
-              className="ktodo flex w-full items-center gap-2.5 rounded-[8px] py-1 text-left"
-            >
-              {it.done ? <CheckboxChecked16Regular style={g16} className="shrink-0 text-[var(--accent)]" aria-hidden /> : <CheckboxUnchecked16Regular style={g16} className="shrink-0 text-[var(--ink)]" aria-hidden />}
-              <span className={`min-w-0 flex-1 truncate text-[13px] leading-[18px] text-[var(--ink)] ${it.done ? "line-through opacity-60" : ""}`}>{it.t}</span>
-            </button>
-          </li>
+          <button
+            key={it.t}
+            type="button"
+            role="checkbox"
+            aria-checked={it.done}
+            onClick={() => setItems((xs) => xs.map((x, i) => (i === n ? { ...x, done: !x.done } : x)))}
+            className="w-full text-left"
+            style={{ borderRadius: 8 }}
+          >
+            <Row gap={8}>
+              <Check on={it.done} />
+              <Text kind="body" tone={it.done ? "secondary" : "primary"} strike={it.done} truncate>
+                {it.t}
+              </Text>
+            </Row>
+          </button>
         ))}
-      </ul>
-    </KCard>
+      </WidgetFrame>
+    </Card>
   );
 }

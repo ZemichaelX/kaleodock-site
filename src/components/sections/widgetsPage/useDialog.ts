@@ -1,0 +1,46 @@
+"use client";
+
+import { useEffect, useRef, type RefObject } from "react";
+import { lockScroll } from "@/lib/smoothScroll";
+
+/**
+ * A modal's plumbing: focus moves in and is trapped, Escape closes, page
+ * scrolling stops, and focus goes back to the widget that opened it.
+ */
+export function useDialog(open: boolean, onClose: () => void, panel: RefObject<HTMLElement | null>, returnTo: RefObject<HTMLElement | null>) {
+  const close = useRef(onClose);
+  useEffect(() => {
+    close.current = onClose;
+  }, [onClose]);
+  useEffect(() => {
+    if (!open) return;
+    const back = returnTo.current;
+    lockScroll(true);
+    const first = panel.current?.querySelector<HTMLElement>("[data-autofocus]") ?? panel.current;
+    first?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        close.current();
+        return;
+      }
+      if (e.key !== "Tab" || !panel.current) return;
+      const list = [...panel.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input, [tabindex]:not([tabindex="-1"])')].filter((el) => el.offsetParent !== null);
+      if (!list.length) return;
+      const i = list.indexOf(document.activeElement as HTMLElement);
+      if (e.shiftKey && (i <= 0 || i === -1)) {
+        e.preventDefault();
+        list[list.length - 1].focus();
+      } else if (!e.shiftKey && (i === list.length - 1 || i === -1)) {
+        e.preventDefault();
+        list[0].focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      lockScroll(false);
+      if (back?.isConnected) back.focus({ preventScroll: true });
+    };
+  }, [open, panel, returnTo]);
+}

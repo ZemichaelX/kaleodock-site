@@ -1,0 +1,6 @@
+while interacting (12 s): PASS not shown
+after a 3 s pause: PASS shown
+after 5 s: PASS gone bell badge 4
+never again: PASS
+off screen 20 s, back 1.5 s: PASS not yet
+reduced motion, toast transform on the way in: none PASS

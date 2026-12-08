@@ -1,0 +1,248 @@
+Glass petals light (Desktop) / Clear / picker open [dock dark, keys dark]: 94 texts (min 5.03), 26 icons (min 4.84), 0 below
+Silk (Desktop) / Clear / picker open [dock dark+mix, keys dark+mix]: 86 texts (min 5.03), 26 icons (min 4.84), 0 below
+Night ribbons (Desktop) / Clear / picker open [dock light, keys dark+mix]: 86 texts (min 5.03), 25 icons (min 4.84), 0 below
+Copper flow (Desktop) / Clear / picker open [dock light+mix, keys light]: 86 texts (min 5.03), 26 icons (min 4.84), 0 below
+Game ribbons (Desktop) / Clear / picker open [dock light, keys light]: 86 texts (min 5.03), 25 icons (min 4.84), 0 below
+Pebble (Desktop) / Clear / picker open [dock dark+mix, keys dark]: 86 texts (min 5.03), 26 icons (min 4.84), 0 below
+Blue window (Desktop) / Clear / picker open [dock light, keys light]: 94 texts (min 5.03), 26 icons (min 4.84), 0 below
+desktop / Clear [dock light, keys light]: 87 texts (min 5.03), 24 icons (min 4.84), 0 below
+focus / Clear [dock dark, keys dark]: 86 texts (min 4.59), 25 icons (min 4.59), 0 below
+game / Clear [dock light, keys light]: 88 texts (min 5.94), 23 icons (min 3.47), 0 below
+stream / Clear [dock light+mix, keys light]: 86 texts (min 5.05), 24 icons (min 4.84), 0 below
+chill / Clear [dock dark+mix, keys dark]: 86 texts (min 3.76), 24 icons (min 4.38), 1 below [{"kind":"text","zone":"dock","text":"3","where":"Notifications, 3 new","contrast":3.76,"rect":[952,832,6,14]}]
+night / Clear [dock light+mix, keys light]: 86 texts (min 7.09), 25 icons (min 4.84), 0 below
+code / Clear [dock light, keys light]: 86 texts (min 5.57), 26 icons (min 4.84), 0 below
+create / Clear [dock dark, keys dark]: 86 texts (min 3.22), 26 icons (min 3.52), 1 below [{"kind":"text","zone":"dock","text":"3","where":"Notifications, 3 new","contrast":3.22,"rect":[952,832,6,14]}]
+Glass petals light (Desktop) / Clear [dock dark, keys dark]: 87 texts (min 5.03), 24 icons (min 4.84), 0 below
+Silk (Desktop) / Clear [dock dark+mix, keys dark+mix]: 87 texts (min 5.03), 24 icons (min 4.84), 0 below
+Night ribbons (Desktop) / Clear [dock light, keys dark+mix]: 87 texts (min 5.03), 24 icons (min 4.84), 0 below
+Copper flow (Desktop) / Clear [dock light+mix, keys light]: 87 texts (min 5.03), 24 icons (min 4.84), 0 below
+Game ribbons (Desktop) / Clear [dock light, keys light]: 87 texts (min 5.03), 24 icons (min 4.84), 0 below
+Pebble (Desktop) / Clear [dock dark+mix, keys dark]: 87 texts (min 5.03), 24 icons (min 4.84), 0 below
+desktop / Prism [dock light, keys light]: 87 texts (min 5.03), 24 icons (min 4.84), 0 below
+focus / Prism [dock dark, keys dark]: 86 texts (min 4.59), 25 icons (min 4.59), 0 below
+game / Prism [dock light, keys light]: 88 texts (min 5.94), 23 icons (min 3.47), 0 below
+stream / Prism [dock light+mix, keys light]: 86 texts (min 5.05), 24 icons (min 4.84), 0 below
+chill / Prism [dock dark+mix, keys dark]: 86 texts (min 3.76), 24 icons (min 4.38), 1 below [{"kind":"text","zone":"dock","text":"3","where":"Notifications, 3 new","contrast":3.76,"rect":[952,832,6,14]}]
+night / Prism [dock light+mix, keys light]: 86 texts (min 7.09), 25 icons (min 4.84), 0 below
+code / Prism [dock light, keys light]: 86 texts (min 5.57), 26 icons (min 4.84), 0 below
+create / Prism [dock dark, keys dark]: 86 texts (min 3.22), 26 icons (min 3.52), 1 below [{"kind":"text","zone":"dock","text":"3","where":"Notifications, 3 new","contrast":3.22,"rect":[952,832,6,14]}]
+Glass petals light (Desktop) / Prism [dock dark, keys dark]: 87 texts (min 5.03), 24 icons (min 4.84), 0 below
+Silk (Desktop) / Prism [dock dark+mix, keys dark+mix]: 87 texts (min 5.03), 24 icons (min 4.84), 0 below
+Night ribbons (Desktop) / Prism [dock light, keys dark+mix]: 87 texts (min 5.03), 24 icons (min 4.84), 0 below
+Copper flow (Desktop) / Prism [dock light+mix, keys light]: 87 texts (min 5.03), 24 icons (min 4.84), 0 below
+Game ribbons (Desktop) / Prism [dock light, keys light]: 87 texts (min 5.03), 24 icons (min 4.84), 0 below
+Pebble (Desktop) / Prism [dock dark+mix, keys dark]: 87 texts (min 5.03), 24 icons (min 4.84), 0 below
+desktop / Frost [dock light, keys light]: 87 texts (min 5.03), 24 icons (min 4.84), 0 below
+focus / Frost [dock dark, keys dark]: 86 texts (min 4.59), 25 icons (min 4.59), 0 below
+game / Frost [dock light, keys light]: 88 texts (min 5.94), 23 icons (min 4.84), 0 below
+stream / Frost [dock light+mix, keys light]: 86 texts (min 5.05), 24 icons (min 4.84), 0 below
+chill / Frost [dock dark+mix, keys dark]: 86 texts (min 3.76), 24 icons (min 4.77), 1 below [{"kind":"text","zone":"dock","text":"3","where":"Notifications, 3 new","contrast":3.76,"rect":[952,832,6,14]}]
+night / Frost [dock light+mix, keys light]: 86 texts (min 8.3), 25 icons (min 4.84), 0 below
+code / Frost [dock light, keys light]: 86 texts (min 5.57), 26 icons (min 4.84), 0 below
+create / Frost [dock dark, keys dark]: 86 texts (min 3.22), 26 icons (min 3.52), 1 below [{"kind":"text","zone":"dock","text":"3","where":"Notifications, 3 new","contrast":3.22,"rect":[952,832,6,14]}]
+Glass petals light (Desktop) / Frost [dock dark, keys dark]: 87 texts (min 5.03), 24 icons (min 4.84), 0 below
+Silk (Desktop) / Frost [dock dark+mix, keys dark+mix]: 87 texts (min 5.03), 24 icons (min 4.84), 0 below
+Night ribbons (Desktop) / Frost [dock light, keys dark+mix]: 87 texts (min 5.03), 24 icons (min 4.84), 0 below
+Copper flow (Desktop) / Frost [dock light+mix, keys light]: 87 texts (min 5.03), 24 icons (min 4.84), 0 below
+Game ribbons (Desktop) / Frost [dock light, keys light]: 87 texts (min 5.03), 24 icons (min 4.84), 0 below
+Pebble (Desktop) / Frost [dock dark+mix, keys dark]: 87 texts (min 5.03), 24 icons (min 4.84), 0 below
+desktop / Solid [dock light, keys light]: 87 texts (min 5.03), 24 icons (min 4.84), 0 below
+focus / Solid [dock dark, keys dark]: 86 texts (min 4.59), 25 icons (min 4.59), 0 below
+game / Solid [dock light, keys light]: 88 texts (min 5.94), 23 icons (min 4.84), 0 below
+stream / Solid [dock light+mix, keys light]: 86 texts (min 5.05), 24 icons (min 4.84), 0 below
+chill / Solid [dock dark+mix, keys dark]: 86 texts (min 4.58), 24 icons (min 4.77), 0 below
+night / Solid [dock light+mix, keys light]: 86 texts (min 8.28), 25 icons (min 4.84), 0 below
+code / Solid [dock light, keys light]: 86 texts (min 5.57), 26 icons (min 4.84), 0 below
+create / Solid [dock dark, keys dark]: 86 texts (min 5.28), 26 icons (min 3.52), 0 below
+Glass petals light (Desktop) / Solid [dock dark, keys dark]: 87 texts (min 5.03), 24 icons (min 4.84), 0 below
+Silk (Desktop) / Solid [dock dark+mix, keys dark+mix]: 87 texts (min 5.03), 24 icons (min 4.84), 0 below
+Night ribbons (Desktop) / Solid [dock light, keys dark+mix]: 87 texts (min 5.03), 24 icons (min 4.84), 0 below
+Copper flow (Desktop) / Solid [dock light+mix, keys light]: 87 texts (min 5.03), 24 icons (min 4.84), 0 below
+Game ribbons (Desktop) / Solid [dock light, keys light]: 87 texts (min 5.03), 24 icons (min 4.84), 0 below
+Pebble (Desktop) / Solid [dock dark+mix, keys dark]: 87 texts (min 5.03), 24 icons (min 4.84), 0 below
+sweep: own Desktop own / Clear [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 8.98), 0 below
+sweep: abstract/01 Silk / Clear [dock dark+mix, keys dark+mix]: 28 texts (min 5.03), 11 icons (min 8.23), 0 below
+sweep: abstract/02 Terracotta flow / Clear [dock dark+mix, keys light+mix]: 28 texts (min 5.03), 11 icons (min 8.16), 0 below
+sweep: abstract/03 Paper suns / Clear [dock light+mix, keys dark]: 28 texts (min 5.03), 11 icons (min 5.92), 0 below
+sweep: abstract/04 Copper flow / Clear [dock light+mix, keys light]: 28 texts (min 6.83), 11 icons (min 10.06), 0 below
+sweep: abstract/05 Ember / Clear [dock dark+mix, keys dark+mix]: 28 texts (min 5.03), 11 icons (min 10.16), 0 below
+sweep: abstract/06 Contours / Clear [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 7.66), 0 below
+sweep: glass/01 Pebble / Clear [dock dark+mix, keys dark]: 28 texts (min 5.03), 11 icons (min 11.7), 0 below
+sweep: glass/02 Drops / Clear [dock light+mix, keys light]: 28 texts (min 6.83), 11 icons (min 8.8), 0 below
+sweep: glass/03 Lens / Clear [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 13.14), 0 below
+sweep: glass/04 Ring / Clear [dock light+mix, keys light]: 28 texts (min 6.83), 11 icons (min 10.04), 0 below
+sweep: glass/05 Fluted / Clear [dock light+mix, keys light]: 28 texts (min 6.23), 11 icons (min 9.51), 0 below
+sweep: glass/06 Window light / Clear [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 6.39), 0 below
+sweep: nature/01 Alpine dawn / Clear [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 10.4), 0 below
+sweep: nature/02 Dunes / Clear [dock light, keys light]: 28 texts (min 4.77), 11 icons (min 5.48), 0 below
+sweep: nature/03 Pine mist / Clear [dock dark+mix, keys light]: 28 texts (min 5.25), 11 icons (min 11.72), 0 below
+sweep: nature/04 Still lake / Clear [dock light, keys light+mix]: 28 texts (min 4.56), 11 icons (min 6.5), 0 below
+sweep: nature/05 Open sea / Clear [dock light+mix, keys light]: 28 texts (min 6.83), 11 icons (min 10.1), 0 below
+sweep: nature/06 Aurora / Clear [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 10.72), 0 below
+sweep: cities/01 Dusk skyline / Clear [dock light, keys light]: 28 texts (min 2.44), 11 icons (min 6.96), 1 below [{"kind":"text","zone":"dock","text":"Edit","where":"Edit the dock","contrast":2.44,"rect":[1346,840,25,18]}]
+sweep: cities/03 Fog towers / Clear [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 12), 0 below
+sweep: cities/04 Sunrise / Clear [dock light, keys light+mix]: 28 texts (min 6.8), 11 icons (min 7.47), 0 below
+sweep: cities/05 Bridge at dusk / Clear [dock light+mix, keys dark+mix]: 28 texts (min 6.83), 11 icons (min 9.75), 0 below
+sweep: space/01 Nebula / Clear [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 7.18), 0 below
+sweep: space/02 Planet rise / Clear [dock light+mix, keys light+mix]: 28 texts (min 6.83), 11 icons (min 7.25), 0 below
+sweep: space/03 Milky Way / Clear [dock light, keys light]: 28 texts (min 6.63), 11 icons (min 4.7), 0 below
+sweep: space/04 Eclipse / Clear [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 10.4), 0 below
+sweep: space/05 Ringed planet / Clear [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 10.73), 0 below
+sweep: space/06 Deep field / Clear [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 10.6), 0 below
+sweep: minimal/01 Horizon / Clear [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 9.82), 0 below
+sweep: minimal/02 Setting sun / Clear [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 10.29), 0 below
+sweep: minimal/03 Morning fog / Clear [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 11.87), 0 below
+sweep: minimal/04 Graphite / Clear [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 10.57), 0 below
+sweep: minimal/05 Arcs / Clear [dock dark+mix, keys dark+mix]: 28 texts (min 5.03), 11 icons (min 9.9), 0 below
+sweep: minimal/06 Sage wave / Clear [dock light, keys light+mix]: 28 texts (min 4.45), 11 icons (min 4.85), 1 below [{"kind":"text","zone":"dock","text":"Sat","where":"Dock","contrast":4.45,"rect":[549,834,19,14]}]
+sweep: classics/01 Glass petals / Clear [dock light+mix, keys dark+mix]: 28 texts (min 5.03), 11 icons (min 10.05), 0 below
+sweep: classics/02 Glass petals light / Clear [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 9.25), 0 below
+sweep: classics/03 Blue window / Clear [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 10.42), 0 below
+sweep: focus/01 Focus ribbons / Clear [dock dark, keys dark+mix]: 28 texts (min 5.03), 11 icons (min 10.41), 0 below
+sweep: focus/02 Focus glass / Clear [dock dark+mix, keys dark]: 28 texts (min 5.03), 11 icons (min 12.33), 0 below
+sweep: focus/03 Focus waves / Clear [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 8.85), 0 below
+sweep: game/01 Game ribbons / Clear [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 10.51), 0 below
+sweep: game/02 Game glass / Clear [dock light+mix, keys light]: 28 texts (min 6.83), 11 icons (min 10.19), 0 below
+sweep: game/03 Game waves / Clear [dock light+mix, keys light+mix]: 28 texts (min 6.83), 11 icons (min 10.51), 0 below
+sweep: stream/01 Stream ribbons / Clear [dock light+mix, keys light]: 28 texts (min 6.83), 11 icons (min 7.12), 0 below
+sweep: stream/02 Stream glass / Clear [dock light+mix, keys light+mix]: 28 texts (min 6.2), 11 icons (min 8.43), 0 below
+sweep: stream/03 Stream waves / Clear [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 12.01), 0 below
+sweep: chill/01 Chill ribbons / Clear [dock dark+mix, keys dark]: 28 texts (min 5.03), 11 icons (min 10.01), 0 below
+sweep: chill/02 Chill glass / Clear [dock dark+mix, keys dark]: 28 texts (min 5.03), 11 icons (min 10.22), 0 below
+sweep: chill/03 Chill waves / Clear [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 10.75), 0 below
+sweep: night/01 Night ribbons / Clear [dock light, keys dark+mix]: 28 texts (min 6.55), 11 icons (min 6.77), 0 below
+sweep: night/02 Night glass / Clear [dock light, keys light+mix]: 28 texts (min 6.83), 11 icons (min 6.38), 0 below
+sweep: night/03 Night waves / Clear [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 6.96), 0 below
+sweep: code/01 Code ribbons / Clear [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 10.56), 0 below
+sweep: code/02 Code glass / Clear [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 10.56), 0 below
+sweep: code/03 Code waves / Clear [dock light, keys light]: 28 texts (min 5.6), 11 icons (min 7.04), 0 below
+sweep: create/01 Create ribbons / Clear [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 8.16), 0 below
+sweep: create/02 Create glass / Clear [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 10.45), 0 below
+sweep: create/03 Create waves / Clear [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 8.29), 0 below
+sweep: own Desktop own / Prism [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 8.98), 0 below
+sweep: abstract/01 Silk / Prism [dock dark+mix, keys dark+mix]: 28 texts (min 5.03), 11 icons (min 8.23), 0 below
+sweep: abstract/02 Terracotta flow / Prism [dock dark+mix, keys light+mix]: 28 texts (min 5.03), 11 icons (min 8.16), 0 below
+sweep: abstract/03 Paper suns / Prism [dock light+mix, keys dark]: 28 texts (min 5.03), 11 icons (min 5.92), 0 below
+sweep: abstract/04 Copper flow / Prism [dock light+mix, keys light]: 28 texts (min 6.83), 11 icons (min 10.06), 0 below
+sweep: abstract/05 Ember / Prism [dock dark+mix, keys dark+mix]: 28 texts (min 5.03), 11 icons (min 10.16), 0 below
+sweep: glass/01 Pebble / Prism [dock dark+mix, keys dark]: 28 texts (min 5.03), 11 icons (min 11.7), 0 below
+sweep: glass/02 Drops / Prism [dock light+mix, keys light]: 28 texts (min 6.83), 11 icons (min 8.8), 0 below
+sweep: glass/03 Lens / Prism [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 13.14), 0 below
+sweep: glass/04 Ring / Prism [dock light+mix, keys light]: 28 texts (min 6.83), 11 icons (min 10.04), 0 below
+sweep: glass/05 Fluted / Prism [dock light+mix, keys light]: 28 texts (min 6.23), 11 icons (min 9.51), 0 below
+sweep: glass/06 Window light / Prism [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 6.39), 0 below
+sweep: nature/03 Pine mist / Prism [dock dark+mix, keys light]: 28 texts (min 5.25), 11 icons (min 11.72), 0 below
+sweep: nature/04 Still lake / Prism [dock light, keys light+mix]: 28 texts (min 4.57), 11 icons (min 6.5), 0 below
+sweep: nature/05 Open sea / Prism [dock light+mix, keys light]: 28 texts (min 6.83), 11 icons (min 10.1), 0 below
+sweep: cities/03 Fog towers / Prism [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 12), 0 below
+sweep: cities/04 Sunrise / Prism [dock light, keys light+mix]: 28 texts (min 6.8), 11 icons (min 7.47), 0 below
+sweep: cities/05 Bridge at dusk / Prism [dock light+mix, keys dark+mix]: 28 texts (min 6.83), 11 icons (min 9.75), 0 below
+sweep: space/02 Planet rise / Prism [dock light+mix, keys light+mix]: 28 texts (min 6.83), 11 icons (min 7.25), 0 below
+sweep: minimal/01 Horizon / Prism [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 9.82), 0 below
+sweep: minimal/03 Morning fog / Prism [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 11.87), 0 below
+sweep: minimal/05 Arcs / Prism [dock dark+mix, keys dark+mix]: 28 texts (min 5.03), 11 icons (min 9.9), 0 below
+sweep: minimal/06 Sage wave / Prism [dock light, keys light+mix]: 28 texts (min 4.45), 11 icons (min 4.85), 1 below [{"kind":"text","zone":"dock","text":"Sat","where":"Dock","contrast":4.45,"rect":[549,834,19,14]}]
+sweep: classics/01 Glass petals / Prism [dock light+mix, keys dark+mix]: 28 texts (min 5.03), 11 icons (min 10.02), 0 below
+sweep: classics/02 Glass petals light / Prism [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 9.25), 0 below
+sweep: focus/01 Focus ribbons / Prism [dock dark, keys dark+mix]: 28 texts (min 5.03), 11 icons (min 10.41), 0 below
+sweep: focus/02 Focus glass / Prism [dock dark+mix, keys dark]: 28 texts (min 5.03), 11 icons (min 12.33), 0 below
+sweep: focus/03 Focus waves / Prism [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 8.85), 0 below
+sweep: game/02 Game glass / Prism [dock light+mix, keys light]: 28 texts (min 6.83), 11 icons (min 10.19), 0 below
+sweep: game/03 Game waves / Prism [dock light+mix, keys light+mix]: 28 texts (min 6.83), 11 icons (min 10.51), 0 below
+sweep: stream/01 Stream ribbons / Prism [dock light+mix, keys light]: 28 texts (min 6.83), 11 icons (min 7.12), 0 below
+sweep: stream/02 Stream glass / Prism [dock light+mix, keys light+mix]: 28 texts (min 6.2), 11 icons (min 8.43), 0 below
+sweep: stream/03 Stream waves / Prism [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 12.01), 0 below
+sweep: chill/01 Chill ribbons / Prism [dock dark+mix, keys dark]: 28 texts (min 5.03), 11 icons (min 10.01), 0 below
+sweep: chill/02 Chill glass / Prism [dock dark+mix, keys dark]: 28 texts (min 5.03), 11 icons (min 10.22), 0 below
+sweep: chill/03 Chill waves / Prism [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 10.75), 0 below
+sweep: night/01 Night ribbons / Prism [dock light, keys dark+mix]: 28 texts (min 6.55), 11 icons (min 6.77), 0 below
+sweep: night/02 Night glass / Prism [dock light, keys light+mix]: 28 texts (min 6.83), 11 icons (min 6.38), 0 below
+sweep: night/03 Night waves / Prism [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 6.96), 0 below
+sweep: create/01 Create ribbons / Prism [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 8.16), 0 below
+sweep: create/02 Create glass / Prism [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 10.45), 0 below
+sweep: create/03 Create waves / Prism [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 8.29), 0 below
+sweep: own Desktop own / Frost [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 10.65), 0 below
+sweep: abstract/01 Silk / Frost [dock dark+mix, keys dark+mix]: 28 texts (min 5.03), 11 icons (min 8.25), 0 below
+sweep: abstract/02 Terracotta flow / Frost [dock dark+mix, keys light+mix]: 28 texts (min 5.03), 11 icons (min 8.18), 0 below
+sweep: abstract/03 Paper suns / Frost [dock light+mix, keys dark]: 28 texts (min 5.03), 11 icons (min 5.92), 0 below
+sweep: abstract/04 Copper flow / Frost [dock light+mix, keys light]: 28 texts (min 6.83), 11 icons (min 11.05), 0 below
+sweep: abstract/05 Ember / Frost [dock dark+mix, keys dark+mix]: 28 texts (min 5.03), 11 icons (min 10.18), 0 below
+sweep: glass/01 Pebble / Frost [dock dark+mix, keys dark]: 28 texts (min 5.03), 11 icons (min 12.45), 0 below
+sweep: glass/02 Drops / Frost [dock light+mix, keys light]: 28 texts (min 6.83), 11 icons (min 8.8), 0 below
+sweep: glass/03 Lens / Frost [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 14.33), 0 below
+sweep: glass/04 Ring / Frost [dock light+mix, keys light]: 28 texts (min 6.83), 11 icons (min 10.69), 0 below
+sweep: glass/05 Fluted / Frost [dock light+mix, keys light]: 28 texts (min 6.83), 11 icons (min 9.57), 0 below
+sweep: glass/06 Window light / Frost [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 10.86), 0 below
+sweep: nature/03 Pine mist / Frost [dock dark+mix, keys light]: 28 texts (min 5.25), 11 icons (min 11.78), 0 below
+sweep: nature/04 Still lake / Frost [dock light, keys light+mix]: 28 texts (min 6.83), 11 icons (min 8.72), 0 below
+sweep: nature/05 Open sea / Frost [dock light+mix, keys light]: 28 texts (min 6.83), 11 icons (min 10.95), 0 below
+sweep: cities/03 Fog towers / Frost [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 13.7), 0 below
+sweep: cities/04 Sunrise / Frost [dock light, keys light+mix]: 28 texts (min 6.83), 11 icons (min 10.31), 0 below
+sweep: cities/05 Bridge at dusk / Frost [dock light+mix, keys dark+mix]: 28 texts (min 6.83), 11 icons (min 9.75), 0 below
+sweep: space/02 Planet rise / Frost [dock light+mix, keys light+mix]: 28 texts (min 6.83), 11 icons (min 8.28), 0 below
+sweep: minimal/01 Horizon / Frost [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 12.19), 0 below
+sweep: minimal/03 Morning fog / Frost [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 14.31), 0 below
+sweep: minimal/05 Arcs / Frost [dock dark+mix, keys dark+mix]: 28 texts (min 5.03), 11 icons (min 12.68), 0 below
+sweep: minimal/06 Sage wave / Frost [dock light, keys light+mix]: 28 texts (min 6.83), 11 icons (min 7.15), 0 below
+sweep: classics/01 Glass petals / Frost [dock light+mix, keys dark+mix]: 28 texts (min 5.03), 11 icons (min 10.88), 0 below
+sweep: classics/02 Glass petals light / Frost [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 13.81), 0 below
+sweep: focus/01 Focus ribbons / Frost [dock dark, keys dark+mix]: 28 texts (min 5.03), 11 icons (min 12.85), 0 below
+sweep: focus/02 Focus glass / Frost [dock dark+mix, keys dark]: 28 texts (min 5.03), 11 icons (min 14), 0 below
+sweep: focus/03 Focus waves / Frost [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 11.37), 0 below
+sweep: game/02 Game glass / Frost [dock light+mix, keys light]: 28 texts (min 6.83), 11 icons (min 11.04), 0 below
+sweep: game/03 Game waves / Frost [dock light+mix, keys light+mix]: 28 texts (min 6.83), 11 icons (min 11.22), 0 below
+sweep: stream/01 Stream ribbons / Frost [dock light+mix, keys light]: 28 texts (min 6.83), 11 icons (min 7.14), 0 below
+sweep: stream/02 Stream glass / Frost [dock light+mix, keys light+mix]: 28 texts (min 6.83), 11 icons (min 11.25), 0 below
+sweep: stream/03 Stream waves / Frost [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 13.53), 0 below
+sweep: chill/01 Chill ribbons / Frost [dock dark+mix, keys dark]: 28 texts (min 5.03), 11 icons (min 11.24), 0 below
+sweep: chill/02 Chill glass / Frost [dock dark+mix, keys dark]: 28 texts (min 5.03), 11 icons (min 11.16), 0 below
+sweep: chill/03 Chill waves / Frost [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 12.82), 0 below
+sweep: night/01 Night ribbons / Frost [dock light, keys dark+mix]: 28 texts (min 6.83), 11 icons (min 9.94), 0 below
+sweep: night/02 Night glass / Frost [dock light, keys light+mix]: 28 texts (min 6.83), 11 icons (min 9.57), 0 below
+sweep: night/03 Night waves / Frost [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 9.8), 0 below
+sweep: create/01 Create ribbons / Frost [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 11.22), 0 below
+sweep: create/02 Create glass / Frost [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 12.54), 0 below
+sweep: create/03 Create waves / Frost [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 10.87), 0 below
+sweep: own Desktop own / Solid [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 12.73), 0 below
+sweep: abstract/01 Silk / Solid [dock dark+mix, keys dark+mix]: 28 texts (min 6.83), 11 icons (min 12.71), 0 below
+sweep: abstract/02 Terracotta flow / Solid [dock dark+mix, keys light+mix]: 28 texts (min 6.83), 11 icons (min 12.71), 0 below
+sweep: abstract/03 Paper suns / Solid [dock light+mix, keys dark]: 28 texts (min 6.83), 11 icons (min 12.71), 0 below
+sweep: abstract/04 Copper flow / Solid [dock light+mix, keys light]: 28 texts (min 6.83), 11 icons (min 12.71), 0 below
+sweep: abstract/05 Ember / Solid [dock dark+mix, keys dark+mix]: 28 texts (min 6.83), 11 icons (min 12.71), 0 below
+sweep: glass/01 Pebble / Solid [dock dark+mix, keys dark]: 28 texts (min 6.83), 11 icons (min 12.71), 0 below
+sweep: glass/02 Drops / Solid [dock light+mix, keys light]: 28 texts (min 6.83), 11 icons (min 12.71), 0 below
+sweep: glass/03 Lens / Solid [dock dark, keys dark]: 28 texts (min 6.83), 11 icons (min 11.67), 0 below
+sweep: glass/04 Ring / Solid [dock light+mix, keys light]: 28 texts (min 6.83), 11 icons (min 12.71), 0 below
+sweep: glass/05 Fluted / Solid [dock light+mix, keys light]: 28 texts (min 6.83), 11 icons (min 12.71), 0 below
+sweep: glass/06 Window light / Solid [dock dark, keys dark]: 28 texts (min 6.83), 11 icons (min 12.68), 0 below
+sweep: nature/03 Pine mist / Solid [dock dark+mix, keys light]: 28 texts (min 6.83), 11 icons (min 12.71), 0 below
+sweep: nature/04 Still lake / Solid [dock light, keys light+mix]: 28 texts (min 6.83), 11 icons (min 12.71), 0 below
+sweep: nature/05 Open sea / Solid [dock light+mix, keys light]: 28 texts (min 6.83), 11 icons (min 12.71), 0 below
+sweep: cities/03 Fog towers / Solid [dock dark, keys dark]: 28 texts (min 6.83), 11 icons (min 11.91), 0 below
+sweep: cities/04 Sunrise / Solid [dock light, keys light+mix]: 28 texts (min 6.83), 11 icons (min 12.71), 0 below
+sweep: cities/05 Bridge at dusk / Solid [dock light+mix, keys dark+mix]: 28 texts (min 6.83), 11 icons (min 12.71), 0 below
+sweep: space/02 Planet rise / Solid [dock light+mix, keys light+mix]: 28 texts (min 6.83), 11 icons (min 12.73), 0 below
+sweep: minimal/01 Horizon / Solid [dock dark, keys dark]: 28 texts (min 6.83), 11 icons (min 12.16), 0 below
+sweep: minimal/03 Morning fog / Solid [dock dark, keys dark]: 28 texts (min 6.83), 11 icons (min 11.88), 0 below
+sweep: minimal/05 Arcs / Solid [dock dark+mix, keys dark+mix]: 28 texts (min 6.83), 11 icons (min 11.69), 0 below
+sweep: minimal/06 Sage wave / Solid [dock light, keys light+mix]: 28 texts (min 6.83), 11 icons (min 12.71), 0 below
+sweep: classics/01 Glass petals / Solid [dock light+mix, keys dark+mix]: 28 texts (min 6.83), 11 icons (min 12.73), 0 below
+sweep: classics/02 Glass petals light / Solid [dock dark, keys dark]: 28 texts (min 6.83), 11 icons (min 11.72), 0 below
+sweep: focus/01 Focus ribbons / Solid [dock dark, keys dark+mix]: 28 texts (min 6.83), 11 icons (min 12.07), 0 below
+sweep: focus/02 Focus glass / Solid [dock dark+mix, keys dark]: 28 texts (min 6.83), 11 icons (min 12.08), 0 below
+sweep: focus/03 Focus waves / Solid [dock dark, keys dark]: 28 texts (min 6.83), 11 icons (min 12.31), 0 below
+sweep: game/02 Game glass / Solid [dock light+mix, keys light]: 28 texts (min 6.83), 11 icons (min 12.71), 0 below
+sweep: game/03 Game waves / Solid [dock light+mix, keys light+mix]: 28 texts (min 6.83), 11 icons (min 12.71), 0 below
+sweep: stream/01 Stream ribbons / Solid [dock light+mix, keys light]: 28 texts (min 6.83), 11 icons (min 12.73), 0 below
+sweep: stream/02 Stream glass / Solid [dock light+mix, keys light+mix]: 28 texts (min 6.83), 11 icons (min 12.73), 0 below
+sweep: stream/03 Stream waves / Solid [dock dark, keys dark]: 28 texts (min 6.83), 11 icons (min 11.93), 0 below
+sweep: chill/01 Chill ribbons / Solid [dock dark+mix, keys dark]: 28 texts (min 6.83), 11 icons (min 12.22), 0 below
+sweep: chill/02 Chill glass / Solid [dock dark+mix, keys dark]: 28 texts (min 6.83), 11 icons (min 12.05), 0 below
+sweep: chill/03 Chill waves / Solid [dock dark, keys dark]: 28 texts (min 6.83), 11 icons (min 12.13), 0 below
+sweep: night/01 Night ribbons / Solid [dock light, keys dark+mix]: 28 texts (min 6.83), 11 icons (min 12.73), 0 below
+sweep: night/02 Night glass / Solid [dock light, keys light+mix]: 28 texts (min 6.83), 11 icons (min 12.73), 0 below
+sweep: night/03 Night waves / Solid [dock dark, keys dark]: 28 texts (min 6.83), 11 icons (min 12.65), 0 below
+sweep: create/01 Create ribbons / Solid [dock dark, keys dark]: 28 texts (min 6.83), 11 icons (min 11.8), 0 below
+sweep: create/02 Create glass / Solid [dock dark, keys dark]: 28 texts (min 6.83), 11 icons (min 11.8), 0 below
+sweep: create/03 Create waves / Solid [dock dark, keys dark]: 28 texts (min 6.83), 11 icons (min 12.4), 0 below

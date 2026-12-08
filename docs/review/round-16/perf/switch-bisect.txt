@@ -1,0 +1,6 @@
+core+A  {"glass":"css","frames":34,"p50":583,"p95":700,"max":900,"over50":34,"longTasks":0,"maxLong":0}
+facesC  {"glass":"css","frames":43,"p50":500,"p95":683,"max":733,"over50":42,"longTasks":1,"maxLong":59}
+r15  {"glass":"css","frames":43,"p50":433,"p95":700,"max":717,"over50":43,"longTasks":0,"maxLong":0}
+core+A  {"glass":"css","frames":40,"p50":533,"p95":667,"max":700,"over50":40,"longTasks":2,"maxLong":60}
+facesC  {"glass":"css","frames":43,"p50":450,"p95":650,"max":700,"over50":43,"longTasks":0,"maxLong":0}
+r15  {"glass":"css","frames":39,"p50":550,"p95":683,"max":700,"over50":39,"longTasks":0,"maxLong":0}

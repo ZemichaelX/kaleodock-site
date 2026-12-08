@@ -1,0 +1,37 @@
+1440 parts privacy overflow language bell battery wifi sound clock show-desktop
+1440 hidden-icons open
+1440 privacy open
+1440 language open
+1440 notifications open
+1440 calendar open
+1440 wifi open
+1440 control-center open
+1440 toast true
+1440 previews 3
+1440 app menu pricing-page.tsx | widget-layout-rules.md | release-notes.md | New windowCtrl + N | Unpin from dock | Close windowAlt + F4
+1440 show desktop peek true hidden true
+1920 parts privacy overflow language bell battery wifi sound clock show-desktop
+1920 hidden-icons open
+1920 privacy open
+1920 language open
+1920 notifications open
+1920 calendar open
+1920 wifi open
+1920 control-center open
+1920 toast true
+1920 previews 3
+1920 app menu pricing-page.tsx | widget-layout-rules.md | release-notes.md | New windowCtrl + N | Unpin from dock | Close windowAlt + F4
+1920 show desktop peek true hidden true
+1366 parts overflow bell battery wifi sound clock show-desktop
+1366 hidden-icons open
+1366 privacy not in the dock at this width
+1366 language not in the dock at this width
+1366 notifications open
+1366 calendar open
+1366 wifi open
+1366 control-center open
+1366 toast true
+1366 previews 3
+1366 app menu pricing-page.tsx | widget-layout-rules.md | release-notes.md | New windowCtrl + N | Unpin from dock | Close windowAlt + F4
+1366 show desktop peek true hidden true
+390 toast [ 16, 374, 755, 903 ]

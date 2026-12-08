@@ -1,0 +1,21 @@
+3202 longTasks [59,51,65,59,50]
+  frame 673 blocking 1 style+layout 46 render 50 | 
+  frame 221 blocking 14 style+layout 24 render 32 | MessagePort.onmessage:5 z@1k6vud4yuzdun.js:225801 ; MessagePort.onmessage:5 z@1k6vud4yuzdun.js:225801 ; MessagePort.onmessage:32(forced 19) z@1k6vud4yuzdun.js:225801 ; MessagePort.onmessage:9(forced 2) z@1k6vud4yuzdun.js:225801
+  frame 641 blocking 15 style+layout 17 render 34 | MessagePort.onmessage:7(forced 1) z@1k6vud4yuzdun.js:225801 ; MessagePort.onmessage:6 z@1k6vud4yuzdun.js:225801 ; MessagePort.onmessage:31(forced 18) z@1k6vud4yuzdun.js:225801
+  frame 777 blocking 4 style+layout 33 render 47 | MessagePort.onmessage:7(forced 5) z@1k6vud4yuzdun.js:225801 ; FrameRequestCallback:7(forced 7) i@0w52ffs928p8l.js:54442
+  frame 742 blocking 41 style+layout 15 render 56 | MessagePort.onmessage:36(forced 19) z@1k6vud4yuzdun.js:225801
+  frame 315 blocking 24 style+layout 41 render 53 | MessagePort.onmessage:22(forced 3) z@1k6vud4yuzdun.js:225801 ; MessagePort.onmessage:11 z@1k6vud4yuzdun.js:225801 ; FrameRequestCallback:7(forced 6) i@0w52ffs928p8l.js:54442
+  frame 759 blocking 6 style+layout 8 render 34 | MessagePort.onmessage:7(forced 1) z@1k6vud4yuzdun.js:225801 ; MessagePort.onmessage:5(forced 2) z@1k6vud4yuzdun.js:225801 ; MessagePort.onmessage:5 z@1k6vud4yuzdun.js:225801 ; MessagePort.onmessage:5 z@1k6vud4yuzdun.js:225801 ; MessagePort.onmessage:7 z@1k6vud4yuzdun.js:225801 ; MessagePort.onmessage:22(forced 13) z@1k6vud4yuzdun.js:225801
+  frame 619 blocking 2 style+layout 30 render 41 | MessagePort.onmessage:10(forced 2) z@1k6vud4yuzdun.js:225801 ; MessagePort.onmessage:8(forced 2) z@1k6vud4yuzdun.js:225801 ; FrameRequestCallback:6 w@0w52ffs928p8l.js:881
+3204 longTasks [53,56,54]
+  frame 530 blocking 3 style+layout 4 render 41 | MessagePort.onmessage:11(forced 4) z@1k6vud4yuzdun.js:225801 ; MessagePort.onmessage:8(forced 3) z@1k6vud4yuzdun.js:225801
+  frame 652 blocking 2 style+layout 33 render 44 | MessagePort.onmessage:8(forced 1) z@1k6vud4yuzdun.js:225801
+  frame 487 blocking 18 style+layout 29 render 48 | MessagePort.onmessage:19(forced 9) z@1k6vud4yuzdun.js:225801
+  frame 622 blocking 3 style+layout 31 render 42 | MessagePort.onmessage:7 z@1k6vud4yuzdun.js:225801 ; MessagePort.onmessage:11(forced 3) z@1k6vud4yuzdun.js:225801
+  frame 536 blocking 13 style+layout 12 render 38 | MessagePort.onmessage:5 z@1k6vud4yuzdun.js:225801 ; MessagePort.onmessage:6 z@1k6vud4yuzdun.js:225801 ; MessagePort.onmessage:25(forced 11) z@1k6vud4yuzdun.js:225801
+  frame 646 blocking 9 style+layout 14 render 41 | MessagePort.onmessage:18(forced 7) z@1k6vud4yuzdun.js:225801 ; FrameRequestCallback:6 w@11beg4yy-aabs.js:881
+3202 longTasks [54,51]
+  frame 626 blocking 10 style+layout 23 render 39 | MessagePort.onmessage:5 z@1k6vud4yuzdun.js:225801 ; MessagePort.onmessage:21(forced 8) z@1k6vud4yuzdun.js:225801
+  frame 396 blocking 3 style+layout 9 render 19 | MessagePort.onmessage:6 z@1k6vud4yuzdun.js:225801 ; MessagePort.onmessage:34(forced 15) z@1k6vud4yuzdun.js:225801
+  frame 233 blocking 1 style+layout 34 render 40 | MessagePort.onmessage:5 z@1k6vud4yuzdun.js:225801 ; MessagePort.onmessage:5 z@1k6vud4yuzdun.js:225801 ; MessagePort.onmessage:10(forced 2) z@1k6vud4yuzdun.js:225801 ; MessagePort.onmessage:9 z@1k6vud4yuzdun.js:225801
+  frame 619 blocking 8 style+layout 22 render 43 | MessagePort.onmessage:11(forced 5) z@1k6vud4yuzdun.js:225801 ; MessagePort.onmessage:5 z@1k6vud4yuzdun.js:225801 ; MessagePort.onmessage:15(forced 6) z@1k6vud4yuzdun.js:225801

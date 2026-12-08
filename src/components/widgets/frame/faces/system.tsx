@@ -3,7 +3,7 @@
 /**
  * System on the WidgetFrame (round 16, faces B). Figma Widgets page, section
  * System (238:9346), "X - variants" frames, Size S, M, L in Clear Light and
- * Dark; CPU and Battery from the Hero set (64:1359, 64:1846). Where a Figma
+ * Dark. CPU and Battery (Hero set) are drawn by faces A in ./hero.tsx. Where a Figma
  * variant breaks the strict spec, the spec wins and the face keeps Figma's
  * content; each case is noted at the face.
  */
@@ -51,32 +51,15 @@ import {
   Wifi120Regular,
   XboxController16Regular,
 } from "@fluentui/react-icons";
-import { useId, type ComponentType, type CSSProperties, type ReactNode } from "react";
-import { Area, Bars, Button, Chip, Dot, IconButton, KeyCap, Meter, Ring, Segmented, Toggle, Well } from "../parts";
+import type { ComponentType, CSSProperties, ReactNode } from "react";
+import { Area, Bars, Button, Chip, Dot, IconButton, KeyCap,  Meter, Ring, Segmented, Slider, Toggle, Well } from "../parts";
 import { Grow, Hero, HeroPhrase, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type Tone, type WidgetSize } from "../WidgetFrame";
-import { AppIcon, Signal, Slider } from "./kit-b";
+import { AppIcon, Signal } from "./kit-b";
 
 type V = { size: WidgetSize };
 type Icon = ComponentType<{ className?: string; style?: CSSProperties }>;
 
 /* ---------- Shared pieces ---------- */
-
-const CPU_PTS = [0.2, 0.35, 0.3, 0.55, 0.4, 0.62, 0.45, 0.5, 0.3, 0.42, 0.36, 0.58, 0.4, 0.48, 0.33, 0.45];
-
-/** A label on the left, a reading on the right, a 4 px meter under them (CPU M, Memory). */
-function MeterStat({ k, v, p }: { k: string; v: string; p: number }) {
-  return (
-    <Stack gap={4}>
-      <Row between>
-        <Text>{k}</Text>
-        <Text kind="title" tone="primary">
-          {v}
-        </Text>
-      </Row>
-      <Meter p={p} h={4} />
-    </Stack>
-  );
-}
 
 /** A meter row: a label of fixed width, the meter, the reading right-aligned. */
 function MeterRow({ k, v, p, kw = 40, vw = 40, tone = "accent", vKind = "title" }: { k: ReactNode; v: string; p: number; kw?: number; vw?: number; tone?: Tone; vKind?: "title" | "label" }) {
@@ -162,176 +145,6 @@ function MemLegend() {
         </Row>
       ))}
     </Row>
-  );
-}
-
-/* ---------- CPU (Hero set, 64:1359) ---------- */
-
-/** One core's load: a 10 x 36 track filling from the bottom, its number under it. */
-function Core({ n, p, hi }: { n: number; p: number; hi?: boolean }) {
-  return (
-    <Stack gap={4} align="center">
-      <span style={{ position: "relative", display: "block", width: 10, height: 36, borderRadius: 999, background: "var(--wf-track)", overflow: "hidden" }} aria-hidden>
-        <span style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: `${p * 100}%`, borderRadius: 999, background: "var(--wf-mark)" }} />
-      </span>
-      <Text kind="caption" tone={hi ? "primary" : "secondary"}>
-        {n}
-      </Text>
-    </Stack>
-  );
-}
-
-function Cpu({ size }: V) {
-  const icon = <DeveloperBoard16Regular />;
-  if (size === "S")
-    return (
-      <WidgetFrame size="S" icon={icon} title="CPU" chip={<Text>3.6 GHz</Text>}>
-        <Hero>24%</Hero>
-        <Area pts={CPU_PTS} />
-      </WidgetFrame>
-    );
-  if (size === "M")
-    return (
-      <WidgetFrame size="M" icon={icon} title="CPU">
-        <Row gap={16} align="stretch" grow>
-          <Stack gap={8} style={{ width: 136 }}>
-            <Hero>24%</Hero>
-            <Area pts={CPU_PTS} />
-          </Stack>
-          <Stack gap={8} grow>
-            <MeterStat k="Memory" v="9.8 of 16 GB" p={0.61} />
-            <MeterStat k="GPU" v="33%" p={0.33} />
-            <MeterStat k="CPU temp" v="52°C" p={0.52} />
-          </Stack>
-        </Row>
-      </WidgetFrame>
-    );
-  return (
-    <WidgetFrame size="L" icon={icon} title="CPU" chip={<Text>8 cores, 3.6 GHz</Text>} footer={<Grow><MeterStat k="GPU" v="33%" p={0.33} /></Grow>}>
-      <Row between>
-        <Hero>24%</Hero>
-        <Chip>52°C</Chip>
-      </Row>
-      <Area pts={CPU_PTS} h={52} />
-      <Stack gap={4}>
-        <Row between>
-          <Text>Per core</Text>
-          <Text>Peak 66%, core 4</Text>
-        </Row>
-        <Row between>
-          {[0.42, 0.17, 0.3, 0.66, 0.22, 0.11, 0.28, 0.2].map((p, i) => (
-            <Core key={i} n={i + 1} p={p} hi={i === 3} />
-          ))}
-        </Row>
-      </Stack>
-      <MeterStat k="Memory" v="9.8 of 16 GB" p={0.61} />
-    </WidgetFrame>
-  );
-}
-
-/* ---------- Battery (Hero set, 64:1846) ---------- */
-// The liquid tank is the battery tile's Liquid style (round 17), drawn still: the
-// accent liquid at 50% under a glass wall, no slosh in a catalogue card.
-
-function Tank({ w, h, p }: { w: number; h: number; p: number }) {
-  const id = useId().replace(/:/g, "");
-  const top = h * (1 - p);
-  const wave = `M0 ${top + 3} C ${w * 0.25} ${top - 3}, ${w * 0.5} ${top + 6}, ${w * 0.75} ${top} S ${w} ${top + 2}, ${w} ${top + 2} V ${h} H 0 Z`;
-  const r = Math.min(12, w / 3);
-  return (
-    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{ display: "block", flexShrink: 0 }} aria-hidden>
-      <defs>
-        <clipPath id={`${id}c`}>
-          <rect width={w} height={h} rx={r} />
-        </clipPath>
-        <linearGradient id={`${id}g`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#fbfaf7" stopOpacity="0.28" />
-          <stop offset="0.35" stopColor="#fbfaf7" stopOpacity="0" />
-          <stop offset="1" stopColor="#fbfaf7" stopOpacity="0.16" />
-        </linearGradient>
-      </defs>
-      <g clipPath={`url(#${id}c)`}>
-        <rect width={w} height={h} fill="var(--wf-well-strong)" />
-        <path d={wave} fill="var(--wf-mark)" opacity="0.5" />
-        <rect width={w} height={h} fill={`url(#${id}g)`} />
-      </g>
-      <rect x="0.5" y="0.5" width={w - 1} height={h - 1} rx={r - 0.5} fill="none" stroke="var(--wf-line)" />
-    </svg>
-  );
-}
-
-const BATTERY_PTS = [0.55, 0.48, 0.42, 0.36, 0.3, 0.26, 0.24, 0.3, 0.55, 0.78, 0.86, 0.86, 0.84, 0.8, 0.76, 0.74, 0.72];
-
-function Battery({ size }: V) {
-  const icon = <Flash16Regular />;
-  const chip = (
-    <Chip dot={false} icon={<Battery1016Regular />}>
-      On battery
-    </Chip>
-  );
-  if (size === "S")
-    return (
-      <WidgetFrame size="S" icon={icon} title="Battery">
-        <Row gap={12}>
-          <Stack gap={4} grow>
-            <Hero>82%</Hero>
-            <Text tone="primary">5h 10m left</Text>
-          </Stack>
-          <Tank w={36} h={96} p={0.82} />
-        </Row>
-      </WidgetFrame>
-    );
-  if (size === "M")
-    return (
-      <WidgetFrame size="M" icon={icon} title="Battery" chip={chip}>
-        <Row between>
-          <Stack gap={8}>
-            <Hero>82%</Hero>
-            <Stack gap={4}>
-              <Text kind="title" tone="primary">
-                5h 10m left
-              </Text>
-              <Text>Balanced</Text>
-            </Stack>
-          </Stack>
-          <Tank w={112} h={96} p={0.82} />
-        </Row>
-      </WidgetFrame>
-    );
-  return (
-    <WidgetFrame size="L" icon={icon} title="Battery" chip={chip}>
-      <Row between>
-        <Hero>82%</Hero>
-        <Stack gap={0} align="end">
-          <Text kind="title" tone="primary">
-            4h 10m left
-          </Text>
-          <Text>Unplugged at 17:05</Text>
-        </Stack>
-      </Row>
-      <Stack gap={4}>
-        <Area pts={BATTERY_PTS} h={64} />
-        <Row between>
-          {["00:00", "06:00", "12:00", "18:00", "Now"].map((t) => (
-            <Text key={t} kind="caption">
-              {t}
-            </Text>
-          ))}
-        </Row>
-      </Stack>
-      <Well pad={12} gap={8}>
-        <Row between>
-          <Text kind="title" tone="primary">
-            Battery saver
-          </Text>
-          <Toggle on={false} />
-        </Row>
-        <Row between>
-          <Text>Health</Text>
-          <Text tone="primary">91%, 214 cycles</Text>
-        </Row>
-      </Well>
-    </WidgetFrame>
   );
 }
 
@@ -675,7 +488,7 @@ function Brightness({ size }: V) {
   const icon = <BrightnessHigh16Regular />;
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={icon} title="Brightness" footer={<Slider p={0.7} />}>
+      <WidgetFrame size="S" icon={icon} title="Brightness" footer={<Slider p={0.7} label="Brightness" />}>
         <Hero>70%</Hero>
       </WidgetFrame>
     );
@@ -689,7 +502,9 @@ function Brightness({ size }: V) {
         footer={
           <Row gap={12} grow>
             <WeatherSunnyLow20Regular className="wf-check" />
-            <Slider p={0.7} />
+            <Grow>
+              <Slider p={0.7} label="Brightness" />
+            </Grow>
             <BrightnessHigh16Regular className="wf-check" />
           </Row>
         }
@@ -731,7 +546,7 @@ function Brightness({ size }: V) {
               </Row>
               <Small>{Math.round(p * 100)}%</Small>
             </Row>
-            <Slider p={p} />
+            <Slider p={p} label={`${n} brightness`} />
           </Well>
         ))}
       </Stack>
@@ -1663,8 +1478,6 @@ function CameraAndMic({ size }: V) {
 /* ---------- The category ---------- */
 
 export const SYSTEM: Record<string, Face> = {
-  CPU: { icon: DeveloperBoard16Regular, View: Cpu },
-  Battery: { icon: Flash16Regular, View: Battery },
   GPU: { icon: DeveloperBoard16Regular, View: Gpu },
   Memory: { icon: Ram16Regular, View: Memory },
   Temperatures: { icon: Temperature16Regular, View: Temperatures },

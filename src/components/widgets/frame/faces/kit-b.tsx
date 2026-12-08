@@ -8,7 +8,7 @@
  * in the frame's Stack and Row. Everything is a <span> or SVG.
  */
 
-import { useId, type CSSProperties, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { BrandLogo } from "@/components/sections/catalog/BrandLogo";
 import { toneColor } from "../parts";
 import { Text, type Tone } from "../WidgetFrame";
@@ -57,23 +57,6 @@ export const ART = {
   weekend: ["#f7d9a8", "#5a2e2a", "#e0864e"],
 } as const satisfies Record<string, readonly [string, string, string]>;
 
-/**
- * A slider: a 4 px track, the accent fill and a 16 px off-white knob (Figma
- * Slider in Volume, Brightness, Mini player). 16 tall, fills its row.
- */
-export function Slider({ p, knob = true, tone = "accent" }: { p: number; knob?: boolean; tone?: Tone }) {
-  const at = `${Math.round(Math.max(0, Math.min(1, p)) * 1000) / 10}%`;
-  return (
-    <span style={{ position: "relative", display: "block", flex: "1 1 0", minWidth: 0, width: "100%", height: 16, minHeight: 16, maxHeight: 16 }} aria-hidden>
-      <span style={{ position: "absolute", left: 0, right: 0, top: 6, height: 4, borderRadius: 999, background: "var(--wf-track)" }} />
-      <span style={{ position: "absolute", left: 0, top: 6, height: 4, width: at, borderRadius: 999, background: toneColor(tone) }} />
-      {knob && <span style={{ ...KNOB, left: `clamp(0px, calc(${at} - 8px), calc(100% - 16px))` }} />}
-    </span>
-  );
-}
-
-const KNOB: CSSProperties = { position: "absolute", top: 0, width: 16, height: 16, borderRadius: 999, background: "#fbfaf7", boxShadow: "0 1px 3px rgb(22 24 27 / 0.25)" };
-
 /** A radio, 18 px: a ring, with the accent dot when on (Audio output). */
 export function Radio({ on }: { on?: boolean }) {
   return (
@@ -114,11 +97,6 @@ export function Initials({ i, d }: { i: string; d: 32 | 40 }) {
 /** An event's colour bar, 3 or 4 wide, as tall as the row it leads (Calendar). */
 export function EventBar({ w = 4, muted, h }: { w?: 3 | 4; muted?: boolean; h?: number }) {
   return <span style={{ display: "block", flexShrink: 0, alignSelf: h ? undefined : "stretch", width: w, height: h, borderRadius: 999, background: muted ? "var(--wf-track)" : "var(--wf-mark)" }} aria-hidden />;
-}
-
-/** A thin vertical rule between two columns (Calendar - Today M). */
-export function Rule() {
-  return <span style={{ display: "block", flexShrink: 0, alignSelf: "stretch", width: 1, background: "var(--wf-line)" }} aria-hidden />;
 }
 
 /** A tile-sized box that holds an icon centred (an app tile, a scene tile). */

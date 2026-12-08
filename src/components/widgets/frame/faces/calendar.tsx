@@ -3,7 +3,7 @@
 /**
  * Calendar on the WidgetFrame (round 16, faces B). Figma Widgets page, section
  * Calendar (238:9345), "X - variants" frames, Size S, M, L in Clear Light and
- * Dark; Calendar - Today from the Hero set (63:1593). Sample moment: Sat 5 Dec
+ * Dark. Calendar - Today (Hero set) is drawn by faces A in ./hero.tsx. Sample moment: Sat 5 Dec
  * 2026, 21:27, New York. Where a Figma variant breaks the strict spec, the spec
  * wins and the face keeps Figma's content; each case is noted at the face.
  */
@@ -12,7 +12,7 @@ import { CalendarClock16Regular, CalendarLtr12Regular, CalendarLtr16Regular, Glo
 import type { ReactNode } from "react";
 import { Avatar, Bars, Button, Chip, Dot, Meter, Ring, Toggle, Well } from "../parts";
 import { Grow, Hero, HeroPhrase, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
-import { EventBar, Initials, Rule } from "./kit-b";
+import { EventBar, Initials } from "./kit-b";
 
 type V = { size: WidgetSize };
 
@@ -29,114 +29,6 @@ function Event({ title, time, muted, w = 4, right, big = true }: { title: string
       </Stack>
       {right && <Row align="center">{right}</Row>}
     </Row>
-  );
-}
-
-/* ---------- Calendar - Today (Hero set, 63:1593) ---------- */
-// Figma's S and M have no header; on the frame a Calendar header leads (the weekday stays
-// in the body). M: the event times are captions (Figma: Label) so three events fit under
-// the 12 header gap. L: the day's timeline, 19:00 to 23:00, with the now line at 21:27.
-
-const TODAY: [string, string, boolean][] = [
-  ["Gym", "19:00 to 20:00", true],
-  ["Call with Alex Morgan", "21:00 to 22:00", false],
-  ["Write release notes", "22:15 to 23:00", false],
-];
-
-function Timeline() {
-  // The body is 274 tall on L under a chip header; one hour is 64, 19:00 sits 6 down.
-  const H = 64;
-  const y = (h: number) => 6 + (h - 19) * H;
-  const block = (from: number, to: number) => ({ position: "absolute" as const, left: 48, right: 0, top: y(from) + 1, height: (to - from) * H - 2 });
-  return (
-    <span className="wf-grow" style={{ position: "relative", display: "block" }} aria-hidden>
-      {[19, 20, 21, 22, 23].map((h) => (
-        <span key={h} style={{ position: "absolute", left: 0, right: 0, top: y(h) - 7, height: 14, display: "flex", alignItems: "center", gap: 8 }}>
-          <span style={{ width: 40 }}>
-            <Text kind="caption">{h}:00</Text>
-          </span>
-          <span style={{ flex: "1 1 0", height: 1, background: "var(--wf-line)" }} />
-        </span>
-      ))}
-      <span className="wf-well is-row" style={{ ...block(19, 20), padding: "8px 8px 8px 12px", gap: 8, borderRadius: 8, alignItems: "flex-start" }}>
-        <EventBar w={3} muted />
-        <Stack gap={0}>
-          <Text kind="title">Gym</Text>
-          <Text kind="caption">19:00 to 20:00</Text>
-        </Stack>
-      </span>
-      <span className="wf-well is-row" style={{ ...block(21, 22), padding: "8px 8px 8px 12px", gap: 8, borderRadius: 8, alignItems: "flex-start", background: "var(--wf-soft)" }}>
-        <EventBar w={3} />
-        <Stack gap={0} grow>
-          <Text kind="title" tone="primary" truncate>
-            Call with Alex Morgan
-          </Text>
-          <Text kind="caption">21:00 to 22:00</Text>
-        </Stack>
-        <Button accent icon={<Video16Regular />}>
-          Join
-        </Button>
-      </span>
-      <span className="wf-well is-row" style={{ ...block(22.25, 23), padding: "4px 8px 4px 12px", gap: 8, borderRadius: 8, alignItems: "flex-start" }}>
-        <EventBar w={3} />
-        <Stack gap={0}>
-          <Text kind="title" tone="primary">
-            Write release notes
-          </Text>
-          <Text kind="caption">22:15 to 23:00</Text>
-        </Stack>
-      </span>
-      <span style={{ position: "absolute", left: 0, right: 0, top: y(21 + 27 / 60) - 8, height: 16, display: "flex", alignItems: "center" }}>
-        <span style={{ display: "flex", alignItems: "center", height: 16, padding: "0 4px", borderRadius: 999, background: "var(--wf-mark)" }}>
-          <span className="wf-caption wf-text wf-nowrap wf-on-mark">21:27</span>
-        </span>
-        <span style={{ width: 8, height: 2, background: "var(--wf-mark)" }} />
-      </span>
-    </span>
-  );
-}
-
-function CalendarToday({ size }: V) {
-  const icon = <CalendarLtr16Regular />;
-  if (size === "S")
-    return (
-      <WidgetFrame size="S" icon={icon} title="Saturday">
-        <Hero>5</Hero>
-        <Row gap={8} align="stretch">
-          <EventBar w={3} />
-          <Stack gap={0} grow>
-            <Text kind="title" tone="primary" wrap>
-              Call with Alex Morgan
-            </Text>
-            <Text>Now, until 22:00</Text>
-          </Stack>
-        </Row>
-      </WidgetFrame>
-    );
-  if (size === "M")
-    return (
-      <WidgetFrame size="M" icon={icon} title="Today">
-        <Row gap={16} align="stretch" grow>
-          <Stack gap={8} style={{ width: 64 }}>
-            <Stack gap={4}>
-              <Text tone="accent">SAT</Text>
-              <Hero>5</Hero>
-            </Stack>
-            <Text>December</Text>
-          </Stack>
-          <Rule />
-          <Stack gap={4} grow>
-            {TODAY.map(([t, time, past], i) => (
-              <Event key={t} w={3} title={t} time={time} muted={past} big={false} right={i === 1 ? <Chip tone="accent">Now</Chip> : undefined} />
-            ))}
-          </Stack>
-        </Row>
-      </WidgetFrame>
-    );
-  return (
-    <WidgetFrame size="L" icon={icon} title="Saturday 5 December" chip={<Chip dot={false} icon={<CalendarLtr12Regular />}>3 events</Chip>}>
-      <Timeline />
-    </WidgetFrame>
   );
 }
 
@@ -825,7 +717,6 @@ function FocusBlocks({ size }: V) {
 /* ---------- The category ---------- */
 
 export const CALENDAR: Record<string, Face> = {
-  "Calendar - Today": { icon: CalendarLtr16Regular, View: CalendarToday },
   "Next event": { icon: CalendarClock16Regular, View: NextEvent },
   Month: { icon: CalendarLtr16Regular, View: Month },
   "Join meeting": { icon: Video16Regular, View: JoinMeeting },

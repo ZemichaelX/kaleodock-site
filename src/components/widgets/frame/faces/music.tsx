@@ -2,12 +2,12 @@
 
 /**
  * Music on the WidgetFrame (round 16, faces B). Figma Widgets page, section
- * Music (238:9344), "X - variants" frames, Size S, M, L in Clear Light and Dark;
- * Now playing from the Hero set (62:1545).
+ * Music (238:9344), "X - variants" frames, Size S, M, L in Clear Light and Dark.
+ * Now playing (Hero set) is drawn by faces A in ./hero.tsx.
  *
  * Where a Figma variant breaks the strict spec, the spec wins and the face keeps
- * Figma's content; each case is noted at the face. The usual ones: Figma's Now
- * playing and Mini player have no header (the frame always draws one, so the
+ * Figma's content; each case is noted at the face. The usual ones: Figma's Mini
+ * player has no header (the frame always draws one, so the
  * service mark moves up into it), and a body that only fits Figma's 8 px header
  * gap loses a line once the header gap is 12 (S, M) or 16 (L).
  */
@@ -29,9 +29,9 @@ import {
   Timer12Regular,
   WeatherMoon16Regular,
 } from "@fluentui/react-icons";
-import { Chip, IconButton, Meter, Ring, Toggle, Well } from "../parts";
+import { Chip, IconButton, Meter, Progress as Track, Ring, Slider, Toggle, useBound, Well } from "../parts";
 import { Grow, Hero, HeroPhrase, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
-import { ART, AppIcon, Art, Radio, Slider, SpotifyIcon } from "./kit-b";
+import { ART, AppIcon, Art, Radio, SpotifyIcon } from "./kit-b";
 
 type V = { size: WidgetSize };
 type Pal = readonly [string, string, string];
@@ -53,12 +53,17 @@ function Controls({ big = true }: { big?: boolean }) {
   );
 }
 
-/** Track progress with elapsed and total under it (Figma: 4 px bar, captions 4 under). */
-function Progress({ p = 0.33, times = true }: { p?: number; times?: boolean }) {
-  if (!times) return <Meter p={p} h={4} />;
+/**
+ * Track progress with elapsed and total under it (Figma: 4 px bar, captions 4 under).
+ * The frame's Progress: in the detail view it moves while the track plays and drags
+ * to scrub, and "1:11" follows it.
+ */
+function Progress({ p = 71 / 214, times = true }: { p?: number; times?: boolean }) {
+  const bar = <Track p={p} label="Low Tide Study, progress" />;
+  if (!times) return bar;
   return (
     <Stack gap={4}>
-      <Meter p={p} h={4} />
+      {bar}
       <Row between>
         <Text kind="caption">1:11</Text>
         <Text kind="caption">3:34</Text>
@@ -80,70 +85,6 @@ function TrackRow({ art, d = 28, title, artist, right, big }: { art: Pal; d?: 28
       </Stack>
       <Text tone="secondary">{right}</Text>
     </Row>
-  );
-}
-
-/* ---------- Now playing (Hero set, 62:1545) ---------- */
-// Figma has no header at any size; on the frame the Spotify mark leads a "Now playing"
-// header and the mark beside the title goes. M: with the 12 header gap the controls are
-// 32 (Figma's pause is 40), so art, title, progress and controls still fit.
-
-function NowPlaying({ size }: V) {
-  const icon = <SpotifyIcon />;
-  if (size === "S")
-    return (
-      <WidgetFrame size="S" icon={icon} title="Now playing">
-        <Row between align="start">
-          <Art d={48} pal={ART.lowTide} />
-          <IconButton accent>
-            <Pause16Filled />
-          </IconButton>
-        </Row>
-        <Stack gap={0}>
-          <Text kind="title" tone="primary">
-            Low Tide Study
-          </Text>
-          <Text>Mara Ilse</Text>
-        </Stack>
-        <Progress times={false} />
-      </WidgetFrame>
-    );
-  if (size === "M")
-    return (
-      <WidgetFrame size="M" icon={icon} title="Now playing">
-        <Row gap={16} align="start">
-          <Art d={102} pal={ART.lowTide} r={12} />
-          <Stack gap={8} grow>
-            <Stack gap={4}>
-              <Small>Low Tide Study</Small>
-              <Text>Mara Ilse</Text>
-            </Stack>
-            <Progress />
-            <Controls big={false} />
-          </Stack>
-        </Row>
-      </WidgetFrame>
-    );
-  return (
-    <WidgetFrame size="L" icon={icon} title="Now playing">
-      <Art d={120} pal={ART.lowTide} r={12} />
-      <Stack gap={4}>
-        <Small>Low Tide Study</Small>
-        <Text>Mara Ilse</Text>
-      </Stack>
-      <Progress />
-      <Row between>
-        <Speaker216Regular className="wf-check" />
-        <Controls />
-        <Well row pad={8} gap={8} radius={8}>
-          <Art d={28} pal={ART.overpass} />
-          <Stack gap={0}>
-            <Text kind="caption">Up next</Text>
-            <Text tone="primary">Overpass</Text>
-          </Stack>
-        </Well>
-      </Row>
-    </WidgetFrame>
   );
 }
 
@@ -222,8 +163,32 @@ const MIXER: [string, string | null, number][] = [
   ["Steam", "steam", 0.5],
 ];
 
+const pc = (v: number) => `${Math.round(v * 100)}%`;
+
+/** A mixer row: the app, its slider (bound by app), its level. */
+function MixerRow({ name, app, p }: { name: string; app: string | null; p: number }) {
+  const key = `app:${name}`;
+  const v = useBound(key, p);
+  return (
+    <Well row pad={12} padY={8} gap={8}>
+      <Row gap={8} style={{ width: 118, flexShrink: 0 }}>
+        {app ? <AppIcon app={app} /> : <Speaker216Regular className="wf-check" />}
+        <Text tone="primary">{name}</Text>
+      </Row>
+      <Grow>
+        <Slider p={p} bind={key} label={`${name} volume`} />
+      </Grow>
+      <span style={{ width: 32, flexShrink: 0, textAlign: "right" }}>
+        <Text>{pc(v)}</Text>
+      </span>
+    </Well>
+  );
+}
+
 function Volume({ size }: V) {
   const icon = <Speaker216Regular />;
+  const v = useBound("master", 0.64);
+  const slider = <Slider p={0.64} bind="master" label="Volume" />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -232,12 +197,12 @@ function Volume({ size }: V) {
         title="Volume"
         footer={
           <Stack gap={8} grow>
-            <Slider p={0.64} />
+            {slider}
             <Text>Aura Buds Pro</Text>
           </Stack>
         }
       >
-        <Hero>64%</Hero>
+        <Hero>{pc(v)}</Hero>
       </WidgetFrame>
     );
   if (size === "M")
@@ -252,31 +217,22 @@ function Volume({ size }: V) {
             <IconButton>
               <Speaker216Regular />
             </IconButton>
-            <Slider p={0.64} />
+            <Grow>{slider}</Grow>
           </Row>
         }
       >
-        <Hero>64%</Hero>
+        <Hero>{pc(v)}</Hero>
       </WidgetFrame>
     );
   return (
     <WidgetFrame size="L" icon={icon} title="Volume mixer" chip={<Chip icon={<Headphones12Regular />}>Aura Buds Pro</Chip>}>
       <Row gap={12}>
-        <Hero>64%</Hero>
-        <Slider p={0.64} />
+        <Hero>{pc(v)}</Hero>
+        <Grow>{slider}</Grow>
       </Row>
       <Stack gap={8}>
         {MIXER.map(([n, app, p]) => (
-          <Well key={n} row pad={12} padY={8} gap={8}>
-            <Row gap={8} style={{ width: 118 }}>
-              {app ? <AppIcon app={app} /> : <Speaker216Regular className="wf-check" />}
-              <Text tone="primary">{n}</Text>
-            </Row>
-            <Slider p={p} />
-            <span style={{ width: 28, textAlign: "right" }}>
-              <Text>{Math.round(p * 100)}%</Text>
-            </span>
-          </Well>
+          <MixerRow key={n} name={n} app={app} p={p} />
         ))}
       </Stack>
     </WidgetFrame>
@@ -334,7 +290,9 @@ function AudioOutput({ size }: V) {
       footer={
         <Row gap={12} grow>
           <Speaker216Regular className="wf-check" />
-          <Slider p={0.64} />
+          <Grow>
+            <Slider p={0.64} label="Volume" />
+          </Grow>
           <Text>64%</Text>
         </Row>
       }
@@ -617,7 +575,9 @@ function MiniPlayer({ size }: V) {
       footer={
         <Row gap={12} grow>
           <Speaker216Regular className="wf-check" />
-          <Slider p={0.64} />
+          <Grow>
+            <Slider p={0.64} label="Volume" />
+          </Grow>
           <Text>64%</Text>
         </Row>
       }
@@ -664,7 +624,7 @@ function Lyrics({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Lyrics" footer={<Meter p={0.33} h={4} />}>
+    <WidgetFrame size="L" icon={icon} title="Lyrics" footer={<Progress times={false} />}>
       <Row gap={8}>
         <Art d={36} pal={ART.lowTide2} />
         <Stack gap={4}>
@@ -792,7 +752,6 @@ function Equaliser({ size }: V) {
 /* ---------- The category ---------- */
 
 export const MUSIC: Record<string, Face> = {
-  "Now playing": { icon: SpotifyIcon, View: NowPlaying },
   "Up next": { icon: SpotifyIcon, View: UpNext },
   Volume: { icon: Speaker216Regular, View: Volume },
   "Audio output": { icon: Headphones16Regular, View: AudioOutput },

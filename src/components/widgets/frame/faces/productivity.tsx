@@ -3,8 +3,8 @@
 /**
  * Productivity on the WidgetFrame (round 16, faces B). Figma Widgets page,
  * section Productivity (238:9347), "X - variants" frames, Size S, M, L in Clear
- * Light and Dark; Focus timer from the Hero set (63:945). Gmail (round 18) is in
- * ./round18.tsx. Where a Figma variant breaks the strict spec, the spec wins and
+ * Light and Dark. Focus timer (Hero set) is drawn by faces A in ./hero.tsx, Gmail
+ * (round 18) in ./round18.tsx. Where a Figma variant breaks the strict spec, the spec wins and
  * the face keeps Figma's content; each case is noted at the face.
  */
 
@@ -28,13 +28,10 @@ import {
   History16Regular,
   Image16Regular,
   Mail16Regular,
-  Next16Filled,
   NotePin16Regular,
-  Pause16Filled,
   Pin16Regular,
   Search16Regular,
   Table16Regular,
-  TargetArrow16Regular,
   TextWordCount20Regular,
   Timer12Regular,
   Video16Regular,
@@ -71,96 +68,6 @@ function FileRow({ icon, name, sub, right }: { icon: Icon; name: string; sub: st
       </Stack>
       {right}
     </Row>
-  );
-}
-
-/* ---------- Focus timer (Hero set, 63:945) ---------- */
-// L: the Focus and Break tabs are the header's control (Figma: first body row), the round
-// dots sit beside "Round 2 of 4". The value in the ring takes the ring style (Figma 18).
-
-function RoundDots() {
-  return (
-    <Row gap={4}>
-      {[8, 20, 8, 8].map((w, i) => (
-        <span key={i} style={{ display: "block", width: w, height: 8, borderRadius: 999, background: i < 2 ? "var(--wf-mark)" : "var(--wf-track)" }} aria-hidden />
-      ))}
-    </Row>
-  );
-}
-
-function FocusTimer({ size }: V) {
-  const icon = <TargetArrow16Regular />;
-  if (size === "S")
-    return (
-      <WidgetFrame size="S" icon={icon} title="Focus">
-        <Stack align="center">
-          <Ring p={0.26} d={88} stroke={7}>
-            <RingValue>18:24</RingValue>
-            <Text kind="caption">of 25 min</Text>
-          </Ring>
-        </Stack>
-      </WidgetFrame>
-    );
-  if (size === "M")
-    return (
-      <WidgetFrame size="M" icon={icon} title="Focus">
-        <Row gap={16}>
-          <Ring p={0.26} d={88} stroke={7}>
-            <RingValue>18:24</RingValue>
-            <Text kind="caption">of 25 min</Text>
-          </Ring>
-          <Stack gap={8} grow>
-            <Stack gap={4}>
-              <Small>Round 2 of 4</Small>
-              <Text>Break at 21:45</Text>
-            </Stack>
-            <RoundDots />
-            <Row gap={8}>
-              <Button icon={<Pause16Filled />}>Pause</Button>
-              <IconButton>
-                <Next16Filled />
-              </IconButton>
-            </Row>
-          </Stack>
-        </Row>
-      </WidgetFrame>
-    );
-  return (
-    <WidgetFrame
-      size="L"
-      icon={icon}
-      title="Focus"
-      chip={<Segmented items={["Focus", "Break"]} />}
-      footer={
-        <Row between grow>
-          <Stack gap={0}>
-            <Text>Today</Text>
-            <Text kind="title" tone="primary">
-              1h 15m
-            </Text>
-          </Stack>
-          <Row gap={8}>
-            <IconButton>
-              <Next16Filled />
-            </IconButton>
-            <Button accent icon={<Pause16Filled />}>
-              Pause
-            </Button>
-          </Row>
-        </Row>
-      }
-    >
-      <Row between>
-        <Text>Round 2 of 4, break at 21:45</Text>
-        <RoundDots />
-      </Row>
-      <Stack align="center">
-        <Ring p={0.26} d={136} stroke={10}>
-          <RingValue>18:24</RingValue>
-          <Text kind="caption">of 25 min</Text>
-        </Ring>
-      </Stack>
-    </WidgetFrame>
   );
 }
 
@@ -993,7 +900,6 @@ function WindowLayouts({ size }: V) {
 /* ---------- The category ---------- */
 
 export const PRODUCTIVITY: Record<string, Face> = {
-  "Focus timer": { icon: TargetArrow16Regular, View: FocusTimer },
   "Sticky note": { icon: NotePin16Regular, View: StickyNote },
   "Pinned files": { icon: Pin16Regular, View: PinnedFiles },
   "Recent files": { icon: History16Regular, View: RecentFiles },

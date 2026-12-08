@@ -4207,34 +4207,8 @@ html[data-capture] body {
     outline: 2px solid var(--accent);
     outline-offset: 1px;
   }
-  .kit-ink {
-    color: var(--ink);
-  }
-  .kit-ink-2 {
-    color: var(--ink-2);
-  }
-  .kit-accent {
-    color: color-mix(in srgb, var(--accent) 82%, #16181b);
-  }
-  .experience[data-ink="light"] .kit-accent {
-    color: color-mix(in srgb, var(--accent) 55%, #f4f1ea);
-  }
-  .kit-track {
-    background: rgb(var(--ink-rgb) / 0.12);
-  }
-  .kit-tick {
-    background: var(--ink);
-  }
-  .kit-ring-track {
-    stroke: rgb(var(--ink-rgb) / 0.12);
-  }
-  .kit-chip {
-    color: var(--ink);
-    background: rgb(251 250 247 / 0.72);
-  }
-  .experience[data-ink="light"] .kit-chip {
-    background: rgb(251 250 247 / 0.14);
-  }
+  /* Round 16: the desk widgets' ink, track, chip and type rules (.kit-ink, .kit-chip, ...)
+     went with the move onto the WidgetFrame (see "Round 16: hero desk cards" at the end). */
 }
 /* Round 14: the site nav (Figma 121:73): 32px in at 1440 (16 on phones), 60 tall, the Surface rim. */
 .topnav-wrap {
@@ -7773,30 +7747,8 @@ html[data-glass="css"] .isl-site {
 }
 
 /* ---------- Hero desk widgets (kit/HeroDesk, Figma 122:38) ---------- */
-.kit-d-hero {
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: 64px;
-  line-height: 60px;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-}
-.kit-d-timer {
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: 24px;
-  line-height: 38px;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-.kit-cap { letter-spacing: 0.01em; }
-/* Clock M's day: the night after sunset in ink/secondary at 28%, the sunset tick in ink/secondary. */
-.kit-night { background: color-mix(in srgb, var(--ink-2) 28%, transparent); }
-.kit-sunset { background: var(--ink-2); }
-.kit-chip {
-  border: 1px solid rgb(var(--ink-rgb) / 0.1);
-  box-shadow: inset 0 1.5px 0.5px var(--kd-rim-highlight), 0 1px 6px rgb(22 24 27 / 0.12);
-}
+/* Round 16: the cards' insides are drawn on the WidgetFrame; their own type, track and
+   chip rules are gone. The card's hover layers stay here. */
 
 /* Widget hover (motion spec 392:21289): 160ms cubic-bezier(0.2, 0.8, 0.2, 1), a 2px lift, a
    rim-highlight layer 0 to 1, the shadow layer 0.6 to 1. Layers fade; box-shadow never animates.
@@ -7905,12 +7857,6 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
   }
 }
 
-/* Round 15 review: the clock's "Alarm 07:00" chip takes the widget's own tone, so
-   its text keeps 4.5:1: a light chip under dark ink, a dark chip under light ink. */
-.kit-chip.kit-chip {
-  color: var(--ink);
-  background: rgb(from var(--ink) calc(251 - 237 * clamp(0, (r - 40) / 180, 1)) calc(250 - 234 * clamp(0, (r - 40) / 180, 1)) calc(247 - 227 * clamp(0, (r - 40) / 180, 1)) / calc(0.78 - 0.22 * clamp(0, (r - 40) / 180, 1)));
-}
 /* Dock Calendar tile: the weekday in ink/secondary (it was the accent, 3.6:1 on bright glass). */
 .kdock .dock-cal-day {
   color: var(--ink-2);
@@ -9406,3 +9352,26 @@ section[data-off] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .t
 .td-pop {
   scrollbar-width: thin;
 }
+
+/* ---------- Round 16: hero desk cards ----------
+   The hero's desk widgets (src/components/kit/HeroDesk.tsx) on the shared WidgetFrame
+   (surface="host"): the .kit-w card is the host (tile, glass, hover layers, the
+   data-leg-ink that sets --ink), the frame draws the rest from its --wf-* tokens, which
+   are computed from that --ink. Colours only here; every space comes from the frame. */
+/* The "Alarm 07:00" chip keeps the round 15 review fix: primary ink on a chip in the
+   card's own tone (a light chip under dark ink, a dark one under light ink), so its
+   text holds 4.5:1 on any wallpaper, WebGL or CSS glass. */
+.kit-w .wf-chip[data-tone="neutral"] {
+  color: var(--wf-ink);
+  background: rgb(from var(--ink) calc(251 - 237 * clamp(0, (r - 40) / 180, 1)) calc(250 - 234 * clamp(0, (r - 40) / 180, 1)) calc(247 - 227 * clamp(0, (r - 40) / 180, 1)) / calc(0.78 - 0.22 * clamp(0, (r - 40) / 180, 1)));
+}
+/* Clock M's day (Figma 122:104): a 14 tall box (the now mark), the 6 px track centred in
+   it; daylight in the accent, the night so far in secondary ink at 28%, the sunset mark
+   (2 x 12) in secondary ink, the now mark (3 x 14) in primary ink. */
+.hd-day { position: relative; display: block; flex-shrink: 0; width: 100%; height: 14px; }
+.hd-day-track { position: absolute; inset-inline: 0; top: 4px; height: 6px; overflow: hidden; border-radius: 999px; background: var(--wf-track); }
+.hd-day-light, .hd-day-night { position: absolute; inset-block: 0; }
+.hd-day-light { left: 0; border-radius: 999px 0 0 999px; background: var(--wf-mark); }
+.hd-day-night { background: color-mix(in srgb, var(--wf-ink-2) 28%, transparent); }
+.hd-day-set { position: absolute; top: 1px; width: 2px; height: 12px; border-radius: 1px; background: var(--wf-ink-2); }
+.hd-day-now { position: absolute; top: 0; width: 3px; height: 14px; border-radius: 999px; background: var(--wf-ink); }

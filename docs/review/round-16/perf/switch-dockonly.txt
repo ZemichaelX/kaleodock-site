@@ -1,0 +1,6 @@
+dockonly {"glass":"css","frames":41,"p50":483,"p95":783,"max":983,"over50":40,"longTasks":2,"maxLong":58}
+round15  {"glass":"css","frames":42,"p50":483,"p95":667,"max":700,"over50":42,"longTasks":1,"maxLong":51}
+dockonly {"glass":"css","frames":44,"p50":450,"p95":667,"max":750,"over50":44,"longTasks":1,"maxLong":51}
+round15  {"glass":"css","frames":38,"p50":517,"p95":767,"max":783,"over50":38,"longTasks":3,"maxLong":67}
+dockonly {"glass":"css","frames":43,"p50":483,"p95":667,"max":717,"over50":43,"longTasks":2,"maxLong":59}
+round15  {"glass":"css","frames":39,"p50":517,"p95":667,"max":717,"over50":39,"longTasks":0,"maxLong":0}

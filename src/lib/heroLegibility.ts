@@ -137,7 +137,8 @@ function setNav(l: Leg | null) {
 /* ---------- Measuring ---------- */
 
 /** The hero's elements that pick their own ink (inside #top), and the panels that open over it. */
-const TARGETS = [".hi-text", ".hi-card", ".site-pill", ".tray", ".kit-w", ".isl", ".kdock", ".hk-keys", ".scene-hint", ".wpk-panel", ".qs-panel", ".edit-tray"];
+// Round 16: the dock's flyouts (.td-pop) and its toast (.td-toast) are measured too.
+const TARGETS = [".hi-text", ".hi-card", ".site-pill", ".tray", ".kit-w", ".isl", ".kdock", ".hk-keys", ".scene-hint", ".wpk-panel", ".qs-panel", ".edit-tray", ".td-pop", ".td-toast"];
 
 const PANELS = [".wpk-panel", ".qs-panel", ".edit-tray"];
 

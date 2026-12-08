@@ -1,0 +1,391 @@
+"use client";
+
+import { AlertOff16Regular, Alert16Regular, Calendar16Regular, Camera16Regular, Checkmark16Regular, ChevronLeft16Regular, ChevronRight16Regular, ChevronUp16Regular, Dismiss16Regular, Mic16Regular, ShieldCheckmark16Regular } from "@fluentui/react-icons";
+import { useRef, useState } from "react";
+import { AppIcon } from "@/components/icons";
+import { dispatchCC, useCCState } from "@/components/sections/control/store";
+import { clockParts, useMinuteLive } from "@/lib/state";
+import type { Edge } from "@/lib/dockSetup";
+import { Flyout, toggleFlyout } from "./Flyout";
+import { BUSY_DAYS, HIDDEN_ICONS, LANGUAGES, PRIVACY, TODAY } from "./sample";
+import { notes, notesStore, useFlyoutOpen, useStore } from "./store";
+
+/**
+ * Round 16: the taskbar parts that live in the dock's tray (Figma "Dock -
+ * taskbar parts", 461:27193), Light and Dark from the ink of the wallpaper
+ * behind them: the tray overflow and its hidden icons, the privacy dots and
+ * their flyout, the keyboard language and its flyout, the notification bell and
+ * its list, the calendar flyout (from the Clock tile) and Show desktop. Sample
+ * data only; nothing touches the visitor's PC.
+ */
+
+/** Widths along the dock (for the collapse rules in Dock.tsx). */
+export const PART_W = { overflow: 40, bell: 40, language: 48, privacy: 84, showDesktop: 8 } as const;
+
+/* ---------- Tray overflow: hidden icons (462:27203, 462:27334) ---------- */
+
+export function TrayOverflow({ edge, reduced }: { edge: Edge; reduced: boolean }) {
+  const btn = useRef<HTMLButtonElement>(null);
+  const open = useFlyoutOpen("hidden");
+  const up = edge === "top" ? !open : open;
+  return (
+    <span className="relative flex shrink-0">
+      <button
+        ref={btn}
+        type="button"
+        data-part="overflow"
+        aria-label={`Show hidden icons, ${HIDDEN_ICONS.length}`}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={(e) => toggleFlyout("hidden", e)}
+        className={`td-tile gc-surface grid h-10 w-10 shrink-0 place-items-center rounded-[20px] ${open ? "is-on" : ""}`}
+      >
+        <ChevronUp16Regular aria-hidden className="td-chev" style={{ width: 16, height: 16, transform: up ? "rotate(180deg)" : undefined }} />
+      </button>
+      <Flyout id="hidden" anchor={btn} edge={edge} align="center" label="Hidden icons" reduced={reduced} width={216} className="rounded-[20px] p-4">
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <span className="t-title text-[var(--ink)]">Hidden icons</span>
+            <span className="text-[12px] font-medium leading-4 text-[var(--ink-2)]">{HIDDEN_ICONS.length}</span>
+          </div>
+          <div className="td-grid grid grid-cols-4 gap-2" data-grid="4">
+            {HIDDEN_ICONS.map((h, i) => (
+              <button key={h.id} type="button" title={h.name} aria-label={h.name} data-fly-first={i === 0 ? "" : undefined} className="td-well grid h-10 w-10 place-items-center rounded-[8px]">
+                {h.app ? <AppIcon app={h.app} size={20} /> : <Logo src={h.logo!} mono={h.mono} />}
+              </button>
+            ))}
+          </div>
+          <p className="t-caption text-[var(--ink-2)]">Drag an icon onto the dock to pin it</p>
+        </div>
+      </Flyout>
+    </span>
+  );
+}
+
+function Logo({ src, mono, size = 20 }: { src: string; mono?: boolean; size?: number }) {
+  if (mono) return <span className="block bg-[var(--ink)]" style={{ width: size, height: size, mask: `url("${src}") center / contain no-repeat`, WebkitMask: `url("${src}") center / contain no-repeat` }} aria-hidden />;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={src} alt="" width={size} height={size} className="block" style={{ width: size, height: size }} aria-hidden />;
+}
+
+/* ---------- Privacy dots (462:27378) and their flyout (462:27415) ---------- */
+
+export function TrayPrivacy({ edge, reduced }: { edge: Edge; reduced: boolean }) {
+  const btn = useRef<HTMLButtonElement>(null);
+  const open = useFlyoutOpen("privacy");
+  return (
+    <span className="relative flex shrink-0">
+      <button
+        ref={btn}
+        type="button"
+        data-part="privacy"
+        aria-label="Camera and microphone in use by Google Meet, location by Weather"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={(e) => toggleFlyout("privacy", e)}
+        className={`td-tile gc-surface flex h-10 shrink-0 items-center gap-2 rounded-[20px] px-3 ${open ? "is-on" : ""}`}
+      >
+        <span className="flex h-4 w-[26px] items-center justify-between" aria-hidden>
+          <span className="h-1.5 w-1.5 rounded-full" style={{ background: PRIVACY[0].color }} />
+          <Camera16Regular style={{ width: 16, height: 16 }} />
+        </span>
+        <span className="flex h-4 w-[26px] items-center justify-between" aria-hidden>
+          <span className="h-1.5 w-1.5 rounded-full" style={{ background: PRIVACY[1].color }} />
+          <Mic16Regular style={{ width: 16, height: 16 }} />
+        </span>
+      </button>
+      <Flyout id="privacy" anchor={btn} edge={edge} align="center" label="In use now" reduced={reduced} width={256} className="rounded-[16px] p-4">
+        <div className="flex flex-col gap-2">
+          <span className="t-title text-[var(--ink)]">In use now</span>
+          {/* Each row opens privacy settings (a click anywhere in the flyout, Figma 467:30519). */}
+          {PRIVACY.map((p, i) => (
+            <button key={p.id} type="button" data-fly-first={i === 0 ? "" : undefined} className="td-row -mx-1.5 flex items-center gap-2 rounded-[8px] px-1.5 py-0.5 text-left text-[12px] font-medium leading-4">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: p.color }} aria-hidden />
+              <span className="text-[var(--ink)]">{p.label}</span>
+              <span className="flex-1" />
+              <span className="text-[var(--ink-2)]">{p.app}</span>
+            </button>
+          ))}
+          <span className="t-caption text-[var(--ink-2)]">Click to open privacy settings</span>
+        </div>
+      </Flyout>
+    </span>
+  );
+}
+
+/* ---------- Keyboard language (462:27428) and its flyout (462:27482) ---------- */
+
+export function TrayLanguage({ edge, reduced }: { edge: Edge; reduced: boolean }) {
+  const btn = useRef<HTMLButtonElement>(null);
+  const open = useFlyoutOpen("language");
+  const [lang, setLang] = useState<(typeof LANGUAGES)[number]["id"]>("en");
+  const cur = LANGUAGES.find((l) => l.id === lang)!;
+  return (
+    <span className="relative flex shrink-0">
+      <button
+        ref={btn}
+        type="button"
+        data-part="language"
+        aria-label={`Keyboard: ${cur.name}, ${cur.layout}`}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={(e) => toggleFlyout("language", e)}
+        className={`td-tile gc-surface flex h-10 w-12 shrink-0 flex-col items-center justify-center rounded-[20px] ${open ? "is-on" : ""}`}
+      >
+        <span className="text-[12px] font-semibold leading-4 text-[var(--ink)]">{cur.tile[0]}</span>
+        <span className="t-caption leading-[12px] text-[var(--ink-2)]">{cur.tile[1]}</span>
+      </button>
+      <Flyout id="language" anchor={btn} edge={edge} align="center" role="menu" label="Keyboard" reduced={reduced} width={296} className="rounded-[20px] p-4">
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center justify-between pb-1 pl-1">
+            <span className="t-title text-[var(--ink)]">Keyboard</span>
+            <span className="t-caption text-[var(--ink-2)]">Win + Space</span>
+          </div>
+          {LANGUAGES.map((l) => (
+            <button
+              key={l.id}
+              type="button"
+              role="menuitemradio"
+              aria-checked={l.id === lang}
+              data-fly-first={l.id === lang ? "" : undefined}
+              onClick={() => setLang(l.id)}
+              className={`td-row flex items-center gap-3 rounded-[8px] p-2 text-left ${l.id === lang ? "is-on" : ""}`}
+            >
+              <span className="td-well grid h-8 w-8 shrink-0 place-items-center rounded-[8px] text-[12px] font-semibold text-[var(--ink)]">{l.code}</span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="t-title text-[var(--ink)]">{l.name}</span>
+                <span className="t-caption text-[var(--ink-2)]">{l.layout}</span>
+              </span>
+              {l.id === lang && <Checkmark16Regular aria-hidden style={{ width: 16, height: 16 }} />}
+            </button>
+          ))}
+          <button type="button" role="menuitem" className="td-link self-start px-1 pt-2 text-left">
+            Language settings
+          </button>
+        </div>
+      </Flyout>
+    </span>
+  );
+}
+
+/* ---------- Notifications: the bell (463:27308) and its list (463:27651) ---------- */
+
+export function TrayBell({ edge, reduced }: { edge: Edge; reduced: boolean }) {
+  const btn = useRef<HTMLButtonElement>(null);
+  const open = useFlyoutOpen("notes");
+  const n = useStore(notesStore);
+  const cc = useCCState();
+  const dnd = cc.dnd;
+  return (
+    <span className="relative flex shrink-0">
+      <button
+        ref={btn}
+        type="button"
+        data-part="bell"
+        aria-label={`Notifications${n.unread ? `, ${n.unread} new` : ""}${dnd ? ", do not disturb is on" : ""}`}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={(e) => {
+          toggleFlyout("notes", e);
+          notes.seen();
+        }}
+        className={`td-tile td-bell gc-surface relative grid h-10 w-10 shrink-0 place-items-center rounded-[20px] ${open ? "is-on" : ""}`}
+      >
+        {dnd ? <AlertOff16Regular aria-hidden style={{ width: 16, height: 16 }} /> : <Alert16Regular aria-hidden style={{ width: 16, height: 16 }} />}
+        {n.unread > 0 && !dnd && (
+          <span className="td-badge absolute left-6 top-0.5 grid h-4 min-w-4 place-items-center rounded-[8px] px-1" aria-hidden key={n.unread}>
+            {n.unread > 99 ? "99+" : n.unread}
+          </span>
+        )}
+      </button>
+      <Flyout id="notes" anchor={btn} edge={edge} align="dock-end" label="Notifications" reduced={reduced} width={380} className="rounded-[24px] p-4">
+        <NotificationList />
+      </Flyout>
+    </span>
+  );
+}
+
+function NoteMark({ mark }: { mark: (typeof notesStore.initial)["groups"][number]["mark"] }) {
+  if ("logo" in mark) return <Logo src={mark.logo} mono={mark.mono} />;
+  return mark.glyph === "calendar" ? <Calendar16Regular aria-hidden style={{ width: 16, height: 16 }} /> : <ShieldCheckmark16Regular aria-hidden style={{ width: 16, height: 16 }} />;
+}
+
+function NotificationList() {
+  const n = useStore(notesStore);
+  const cc = useCCState();
+  return (
+    <div className="flex max-h-[min(560px,calc(100svh-200px))] flex-col gap-3 overflow-y-auto overscroll-contain">
+      <div className="flex items-center gap-2">
+        <span className="t-title text-[var(--ink)]">Notifications</span>
+        <span className="flex-1" />
+        <span id="td-dnd" className="text-[12px] font-medium leading-4 text-[var(--ink-2)]">
+          Do not disturb
+        </span>
+        <button type="button" role="switch" aria-checked={cc.dnd} aria-labelledby="td-dnd" data-fly-first onClick={() => dispatchCC({ type: "toggle", key: "dnd" })} className={`td-switch ${cc.dnd ? "is-on" : ""}`}>
+          <span className="td-switch-knob" aria-hidden />
+        </button>
+      </div>
+      {cc.dnd && (
+        <div className="td-well flex items-center gap-2 rounded-[12px] p-3 text-[12px] font-medium leading-4 text-[var(--ink-2)]">
+          <AlertOff16Regular aria-hidden style={{ width: 16, height: 16 }} className="shrink-0" />
+          Quiet until 08:00. New ones wait here without a toast.
+        </div>
+      )}
+      {n.groups.length === 0 ? (
+        <div className="flex flex-col items-center gap-2 px-4 py-8 text-center">
+          <Alert16Regular aria-hidden style={{ width: 16, height: 16 }} />
+          <span className="t-title text-[var(--ink)]">All caught up</span>
+          <span className="text-[12px] font-medium leading-4 text-[var(--ink-2)]">New notifications land here.</span>
+        </div>
+      ) : (
+        n.groups.map((g) => (
+          <section key={g.id} className="td-well flex flex-col rounded-[16px] py-1" aria-label={g.app}>
+            <div className="flex items-center gap-2 px-3 pb-1 pt-2">
+              <NoteMark mark={g.mark} />
+              <span className="text-[12px] font-semibold leading-4 text-[var(--ink)]">{g.app}</span>
+              {g.items.length > 1 && <span className="t-caption text-[var(--ink-2)]">{g.items.length}</span>}
+              <span className="flex-1" />
+              <button type="button" aria-label={`Clear ${g.app}`} onClick={() => notes.clearGroup(g.id)} className="td-x grid h-6 w-6 place-items-center rounded-full">
+                <Dismiss16Regular aria-hidden style={{ width: 16, height: 16 }} />
+              </button>
+            </div>
+            {g.items.map((it) => (
+              <div key={it.id} className="flex items-start gap-2 px-3 py-2">
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="t-title truncate text-[var(--ink)]">{it.title}</span>
+                  <span className="truncate text-[12px] font-medium leading-4 text-[var(--ink-2)]">{it.body}</span>
+                </span>
+                <span className="t-caption shrink-0 text-[var(--ink-2)]">{it.when}</span>
+              </div>
+            ))}
+          </section>
+        ))
+      )}
+      <div className="flex items-center gap-2">
+        <button type="button" className="td-link text-left">
+          Notification settings
+        </button>
+        <span className="flex-1" />
+        {n.groups.length > 0 && (
+          <button type="button" onClick={notes.clearAll} className="td-well td-btn rounded-[10px] px-3 py-2 text-[12px] font-medium leading-4 text-[var(--ink)]">
+            Clear all
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Calendar flyout (464:28077), from the Clock tile ---------- */
+
+const DOW = ["M", "T", "W", "T", "F", "S", "S"];
+
+/** Month on top, today below (the Clock tile opens it in its own flyout, SystemTiles.tsx). */
+export function CalendarBody() {
+  const now = useMinuteLive();
+  const p = clockParts(now);
+  const [month, setMonth] = useState(0);
+  // December 2026 starts on a Tuesday; the grid starts on Monday 30 November.
+  const base = new Date(2026, 11 + month, 1);
+  const lead = (base.getDay() + 6) % 7;
+  const start = new Date(base);
+  start.setDate(1 - lead);
+  const days = Array.from({ length: 35 }, (_, i) => {
+    const d = new Date(start);
+    d.setDate(start.getDate() + i);
+    return d;
+  });
+  const title = month === 0 ? p.date : base.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+  return (
+    <div className="flex flex-col">
+      <div className="flex items-start justify-between">
+        <div className="flex flex-col">
+          <span className="t-title text-[var(--ink)]">{title}</span>
+          <span className="t-caption text-[var(--ink-2)]">{month === 0 ? "Week 49" : " "}</span>
+        </div>
+        <div className="flex gap-2">
+          <button type="button" aria-label="Previous month" data-fly-first onClick={() => setMonth((m) => m - 1)} className="td-well grid h-7 w-7 place-items-center rounded-full">
+            <ChevronLeft16Regular aria-hidden style={{ width: 14, height: 14 }} />
+          </button>
+          <button type="button" aria-label="Next month" onClick={() => setMonth((m) => m + 1)} className="td-well grid h-7 w-7 place-items-center rounded-full">
+            <ChevronRight16Regular aria-hidden style={{ width: 14, height: 14 }} />
+          </button>
+        </div>
+      </div>
+      <div className="mt-3 grid grid-cols-7 text-center" role="grid" aria-label={title}>
+        {DOW.map((d, i) => (
+          <span key={i} className="t-caption pb-1 text-[var(--ink-2)]" aria-hidden>
+            {d}
+          </span>
+        ))}
+        {days.map((d) => {
+          const inMonth = d.getMonth() === base.getMonth();
+          const today = month === 0 && inMonth && d.getDate() === 5;
+          const busy = month === 0 && inMonth && BUSY_DAYS.includes(d.getDate());
+          return (
+            <span key={d.toISOString()} className="relative grid h-[38px] place-items-center" role="gridcell" aria-current={today ? "date" : undefined}>
+              <span className={`grid h-7 w-7 place-items-center rounded-full text-[12px] font-medium tabular-nums ${today ? "td-today" : inMonth ? "text-[var(--ink)]" : "text-[var(--ink-3)]"}`}>{d.getDate()}</span>
+              {busy && <span className="absolute bottom-0.5 h-1 w-1 rounded-full bg-[var(--ink)]" aria-hidden />}
+            </span>
+          );
+        })}
+      </div>
+      <div className="td-line my-3" aria-hidden />
+      <span className="t-caption pb-2 text-[var(--ink-2)]">Today</span>
+      <div className="flex flex-col gap-2">
+        {TODAY.map((e) => (
+          <div key={e.id} className={`td-event flex items-start gap-2 pl-3 ${e.color === "ink" ? "is-ink" : ""}`}>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="t-title truncate text-[var(--ink)]">{e.title}</span>
+              <span className="t-caption truncate text-[var(--ink-2)]">{e.where}</span>
+            </span>
+            <span className="t-caption shrink-0 tabular-nums text-[var(--ink-2)]">{e.when}</span>
+          </div>
+        ))}
+      </div>
+      <div className="mt-3 flex items-center justify-between">
+        <span className="t-caption text-[var(--ink-2)]">From your iCal link, read-only</span>
+        <button type="button" className="td-link">
+          Open calendar
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Show desktop (464:27682) ---------- */
+
+/**
+ * A thin strip at the far end of the dock, after Edit. Hover highlights it; after
+ * 500 ms the desk widgets fade to outlines (a peek). A click hides them; another
+ * brings them back. The hero has no app windows, so the desk widgets stand in.
+ */
+export function ShowDesktop({ vertical }: { vertical: boolean }) {
+  const [hidden, setHidden] = useState(false);
+  const peek = useRef(0);
+  const desk = () => document.querySelector<HTMLElement>("#top .desktop");
+  const setPeek = (on: boolean) => {
+    window.clearTimeout(peek.current);
+    if (!on) return desk()?.removeAttribute("data-peek");
+    peek.current = window.setTimeout(() => desk()?.setAttribute("data-peek", ""), 500);
+  };
+  return (
+    <button
+      type="button"
+      data-part="show-desktop"
+      aria-label={hidden ? "Bring the windows back" : "Show desktop"}
+      aria-pressed={hidden}
+      title="Show desktop"
+      onPointerEnter={() => setPeek(true)}
+      onPointerLeave={() => setPeek(false)}
+      onBlur={() => setPeek(false)}
+      onClick={() => {
+        setPeek(false);
+        const next = !hidden;
+        setHidden(next);
+        desk()?.toggleAttribute("data-desk-hidden", next);
+      }}
+      className={`td-showdesk shrink-0 rounded-full ${vertical ? "h-2 w-9 self-center" : "h-9 w-2 self-center"} ${hidden ? "is-on" : ""}`}
+    />
+  );
+}

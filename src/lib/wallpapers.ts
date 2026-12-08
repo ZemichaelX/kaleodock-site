@@ -1,15 +1,20 @@
 import manifest from "../../public/painted/manifest.json";
 import { SCENES, type SceneId, type WallVeil } from "./scenes";
 import tones from "./wallpaperTones.json";
+import { WALL_FILES, type WallId } from "./wallFiles";
+import { wallFile } from "./wallImages";
 
 /**
  * Every wallpaper the site shows, in one list. The Wallpapers section and the
  * dock's wallpaper picker both read it (through WallpaperProvider), so the two
  * always offer the same set, in the same order, with the same names.
  *
+ * - Round 17: the owner's pack (public/wallpapers/, scripts/wallpapers-build.mjs):
+ *   the Desktop set (Four petals, its dark pair Four petals at night, Glass
+ *   sunrise, and a slot for Mountains) and each Scene's own wallpaper (OWN_SETS).
  * - The painted set (public/painted/<category>/NN.webp, named and toned in
- *   public/painted/manifest.json, painted by scripts/paint-wallpapers.py) is
- *   the base.
+ *   public/painted/manifest.json, painted by scripts/paint-wallpapers.py) fills
+ *   the generic kinds.
  * - At build time wallpaperGallery.server.ts lists public/wallpapers/<category>/:
  *   when the owner puts images there, they replace that category's painted ones
  *   (mergeOwnerWallpapers).
@@ -40,8 +45,8 @@ export function toneOfFile(src: string): Pick<Wallpaper, "tone" | "veil" | "topT
 }
 
 export type GenericCategory = "abstract" | "glass" | "nature" | "cities" | "space" | "minimal" | "classics";
-/** A generic category, or a Scene's own set. */
-export type WallpaperCategory = GenericCategory | Exclude<SceneId, "desktop">;
+/** The Desktop set, a generic category, or a Scene's own set. */
+export type WallpaperCategory = "desktop" | GenericCategory | Exclude<SceneId, "desktop">;
 
 export type Wallpaper = {
   /** Unique across the list, e.g. "nature/03". Saved in localStorage, so keep ids stable. */
@@ -72,6 +77,18 @@ export type Wallpaper = {
   thumb: string;
   /** Full size (1920 x 1200 for the painted set), loaded only once the wallpaper is picked. */
   full: string;
+  /**
+   * Round 17: a wallpaper from the owner's pack (wallFiles.ts). Picked, the hero shows its
+   * crop for the screen (wallImages.ts), not `full`; `thumb` and `full` have AVIF twins.
+   */
+  wall?: WallId;
+  /** The AVIF twins of thumb and full, where there are any. */
+  thumbAvif?: string;
+  fullAvif?: string;
+  /** A tiny blurred copy, shown until the thumbnail has loaded. */
+  blur?: string;
+  /** One of a light and dark pair (Four petals): which of the two this is. */
+  pair?: WallTone;
   /** Kept out of the gallery and the picker until the owner replaces it. */
   hidden?: boolean;
   /** "owner": a file in public/wallpapers/<category>/. */
@@ -89,8 +106,9 @@ export const GENERIC_CATEGORIES: { id: GenericCategory; label: string }[] = [
   { id: "classics", label: "Windows classics" },
 ];
 
-/** Every category in order: the generic ones, then each Scene's set by Scene name. */
+/** Every category in order: the Desktop set, the generic ones, then each Scene's set by Scene name. */
 export const CATEGORIES: { id: WallpaperCategory; label: string; scene?: true }[] = [
+  { id: "desktop", label: "Desktop" },
   ...GENERIC_CATEGORIES,
   ...SCENES.map((s) => ({ id: s.id as WallpaperCategory, label: s.name, scene: true as const })),
 ];
@@ -128,6 +146,76 @@ export const PAINTED: Wallpaper[] = CATEGORIES.flatMap(({ id: category }) =>
   }),
 );
 
+/* ---------- Round 17: the owner's pack ---------- */
+
+type OwnEntry = {
+  slug: string;
+  name: string;
+  /** Its files (wallFiles.ts). A name with no files yet is a slot: it shows nothing. */
+  file: string;
+  /** The picture's overall tone, from the pack's README. */
+  look: WallTone;
+  pair?: WallTone;
+};
+
+/**
+ * The Desktop set, in order. Four petals (Light) is the default Desktop wallpaper
+ * (scenes.ts, DESKTOP.image) and Four petals at night its Dark pair, side by side.
+ *
+ * MOUNTAINS IS A SLOT: the owner's library has it, but no file exists yet (not in the
+ * pack, not in the repo). It renders nothing anywhere until its files do: add
+ * desktop/mountains/ to the pack (mountains-5120x2880.jpg and the hero crops) and run
+ * scripts/wallpapers-build.mjs, then wallpaper-tone.mjs. No stand-in image meanwhile.
+ */
+const DESKTOP_SET: OwnEntry[] = [
+  { slug: "four-petals", name: "Four petals", file: "four-petals-light", look: "light", pair: "light" },
+  { slug: "four-petals-night", name: "Four petals at night", file: "four-petals-dark", look: "dark", pair: "dark" },
+  { slug: "glass-sunrise", name: "Glass sunrise", file: "glass-sunrise", look: "light" },
+  { slug: "mountains", name: "Mountains", file: "mountains", look: "light" },
+];
+
+/** Each Scene's own wallpaper (the owner's pack, round 17). */
+const SCENE_SET: Record<Exclude<SceneId, "desktop">, OwnEntry> = {
+  focus: { slug: "sage-stones", name: "Sage stones", file: "focus", look: "light" },
+  game: { slug: "red-blades", name: "Red blades", file: "game", look: "dark" },
+  stream: { slug: "lime-discs", name: "Lime discs", file: "stream", look: "dark" },
+  chill: { slug: "apricot-glass", name: "Apricot glass", file: "chill", look: "light" },
+  night: { slug: "amber-crescent", name: "Amber crescent", file: "night", look: "dark" },
+  code: { slug: "glass-cubes", name: "Glass cubes", file: "code", look: "dark" },
+  create: { slug: "blush-loop", name: "Blush loop", file: "create", look: "light" },
+};
+
+const hasFiles = (file: string): file is WallId => file in WALL_FILES;
+
+function ownWallpaper(category: WallpaperCategory, e: OwnEntry & { file: WallId }): Wallpaper {
+  const dir = WALL_FILES[e.file].dir;
+  // Tones measured on the hero crop the site shows (scripts/wallpaper-tone.mjs).
+  const measured = toneOfFile(`${dir}/hero-1440-1440.webp`);
+  return {
+    id: `${category}/${e.slug}`,
+    name: e.name,
+    category,
+    ...measured,
+    tone: measured.tone ?? e.look,
+    topTone: measured.topTone ?? e.look,
+    look: e.look,
+    thumb: wallFile(e.file, "thumb", "webp"),
+    thumbAvif: wallFile(e.file, "thumb", "avif"),
+    full: wallFile(e.file, "wall-1920", "webp"),
+    fullAvif: wallFile(e.file, "wall-1920", "avif"),
+    blur: WALL_FILES[e.file].blur,
+    wall: e.file,
+    pair: e.pair,
+    source: "owner",
+  };
+}
+
+/** The owner's sets: the Desktop set and one wallpaper per Scene. Slots without files are left out. */
+export const OWN_SETS: Partial<Record<WallpaperCategory, Wallpaper[]>> = {
+  desktop: DESKTOP_SET.filter((e): e is OwnEntry & { file: WallId } => hasFiles(e.file)).map((e) => ownWallpaper("desktop", e)),
+  ...Object.fromEntries(Object.entries(SCENE_SET).map(([id, e]) => [id, hasFiles(e.file) ? [ownWallpaper(id as WallpaperCategory, e as OwnEntry & { file: WallId })] : []])),
+};
+
 /** The list grouped by category, hidden ones included (filter with `visible`). */
 export type Gallery = Partial<Record<WallpaperCategory, Wallpaper[]>>;
 
@@ -137,7 +225,7 @@ export function mergeOwnerWallpapers(owner: Gallery): Gallery {
   for (const { id } of CATEGORIES) {
     // The owner's files get the tones scripts/wallpaper-tone.mjs measured (run it after adding files).
     const own = owner[id]?.map((w) => (w.tone ? w : { ...w, ...toneOfFile(w.full) }));
-    const items = own?.length ? own : PAINTED.filter((w) => w.category === id);
+    const items = own?.length ? own : [...(OWN_SETS[id] ?? []), ...PAINTED.filter((w) => w.category === id)];
     if (items.length) out[id] = items;
   }
   return out;

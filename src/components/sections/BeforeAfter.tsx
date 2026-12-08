@@ -15,10 +15,11 @@ import { IslandBig } from "@/components/hero/Island";
 import { DesktopIcons } from "@/components/hero/desktopApps";
 import { AppIcon, StartGlyph } from "@/components/icons";
 import { CalendarM, CpuM, ClockS } from "@/components/sections/moods/widgets";
-import { moodTone, moodVars, moodWall } from "@/components/sections/moods/tone";
+import { moodTone, moodVars, moodWallId } from "@/components/sections/moods/tone";
+import { DeskWallImg } from "@/components/sections/wallpapers/DeskWallImg";
 import { BLUR } from "@/lib/paintedBlur";
 import { useMinuteLive, useSceneFlags } from "@/lib/state";
-import type { AppId } from "@/lib/scenes";
+import { SCENE_BY_ID, wallpaperCss, type AppId } from "@/lib/scenes";
 
 /**
  * Before and after (Figma 144:4551 at 1440, 146:5973 at 390). One desktop
@@ -373,8 +374,9 @@ export function BeforeAfter() {
 
         {/* After: the same desktop with Kaleo Dock, in the Chill Scene. */}
         <motion.div className="absolute inset-0" style={{ clipPath: clipAfter }} aria-hidden>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={moodWall(CHILL)} alt="" decoding="async" loading="lazy" draggable={false} className="absolute inset-0 h-full w-full object-cover" />
+          {/* Round 17: Chill's own wallpaper (Apricot glass), the desk crop, over its placeholder. */}
+          <span className="absolute inset-0" style={{ background: wallpaperCss(SCENE_BY_ID[CHILL], "blur") }} />
+          <DeskWallImg id={moodWallId(CHILL)} className="absolute inset-0 h-full w-full" />
           <div className="absolute left-0 top-0 origin-top-left" style={layer}>
             <KaleoDesk small={small} split={xv} deskW={deskW} />
           </div>

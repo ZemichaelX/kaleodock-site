@@ -461,7 +461,7 @@ const TrayPanel = memo(function TrayPanel({ open, side, sideInset, top, wide }: 
               title={s.name}
               onClick={() => setScene(s.id)}
               className={`scene-swatch aspect-square w-full max-w-9 rounded-[8px] ${scene.id === s.id ? "is-on" : ""}`}
-              style={{ background: wallpaperCss(s) }}
+              style={{ background: wallpaperCss(s, "swatch") }}
             />
           ))}
         </div>

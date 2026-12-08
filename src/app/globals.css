@@ -9492,3 +9492,20 @@ section[data-off] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .t
 .kdock .dock-cal-day {
   color: var(--ink);
 }
+
+/* ---------- Round 17: wallpapers ---------- */
+/* The picker's pair label on a thumbnail (Four petals and Four petals at night): a small
+   dark-glass tag, off-white text, legible on either picture. */
+.wpk-pair {
+  color: #f6f2ea;
+  background: rgb(20 22 26 / 0.62);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: inset 0 0 0 1px rgb(250 247 240 / 0.14);
+}
+/* /wallpapers: Scene sets of one wallpaper each show together; each tile names its Scene. */
+.wpx-scene-of {
+  margin-left: 6px;
+  font-weight: 500;
+  color: var(--kd-ink-secondary);
+}

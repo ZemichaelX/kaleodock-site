@@ -3,7 +3,8 @@
 import { useMemo, useSyncExternalStore } from "react";
 import { whenIdle } from "./idle";
 import { engine } from "./glass/engine";
-import type { SceneId } from "./scenes";
+import { SCENE_BY_ID, type SceneId } from "./scenes";
+import { clientHeroSrc } from "./wallImages";
 import type { Wallpaper } from "./wallpapers";
 
 /**
@@ -22,7 +23,7 @@ import type { Wallpaper } from "./wallpapers";
  *   in idle time, uploads it in its own idle slice and crossfades (engine.setPick).
  */
 
-export type PickedWallpaper = Pick<Wallpaper, "id" | "name" | "tone" | "veil" | "topTone" | "topVeil" | "thumb"> & { src: string };
+export type PickedWallpaper = Pick<Wallpaper, "id" | "name" | "tone" | "veil" | "topTone" | "topVeil" | "thumb" | "wall"> & { src: string };
 export type ScenePick = PickedWallpaper & { /** True once decoded: the hero shows it from then on. */ ready: boolean };
 
 type State = { picks: Partial<Record<SceneId, PickedWallpaper>>; decoded: ReadonlySet<string> };
@@ -86,6 +87,14 @@ export function warmWallpaper(src: string) {
   void fetch(src, { priority: "low" } as RequestInit).catch(() => warmed.delete(src));
 }
 
+/**
+ * The file the hero shows for a wallpaper: its full size, or (round 17, the owner's pack)
+ * its hero crop for this screen, the same file a Scene with it as its own would show.
+ */
+export function wallpaperSrc(w: Wallpaper): string {
+  return w.wall && typeof window !== "undefined" ? clientHeroSrc(w.wall) : w.full;
+}
+
 const toPick = (w: Wallpaper): PickedWallpaper => ({
   id: w.id,
   name: w.name,
@@ -94,11 +103,17 @@ const toPick = (w: Wallpaper): PickedWallpaper => ({
   topTone: w.topTone,
   topVeil: w.topVeil,
   thumb: w.thumb,
-  src: w.full,
+  wall: w.wall,
+  src: wallpaperSrc(w),
 });
+
+/** True when a wallpaper is the Scene's own (Four petals on your desktop, Sage stones on Focus). */
+export const isOwnWallpaper = (scene: SceneId, w: Pick<Wallpaper, "wall">) => !!w.wall && SCENE_BY_ID[scene].image === w.wall;
 
 /** Put a wallpaper on a Scene (the one on screen, from the section or the picker). */
 export function pickWallpaper(scene: SceneId, w: Wallpaper) {
+  // The Scene's own wallpaper is no pick: back to it.
+  if (isOwnWallpaper(scene, w)) return resetWallpaper(scene);
   if (state.picks[scene]?.id === w.id) return;
   const p = toPick(w);
   set({ picks: { ...state.picks, [scene]: p } });
@@ -197,7 +212,7 @@ export function hydratePicks(resolve: (id: string) => Wallpaper | undefined, { d
     const picks: Partial<Record<SceneId, PickedWallpaper>> = {};
     for (const [scene, id] of Object.entries(saved)) {
       const w = typeof id === "string" ? resolve(id) : undefined;
-      if (w) picks[scene as SceneId] = toPick(w);
+      if (w && !(scene in SCENE_BY_ID && isOwnWallpaper(scene as SceneId, w))) picks[scene as SceneId] = toPick(w);
     }
     if (Object.keys(picks).length) {
       set({ picks: { ...picks, ...state.picks } });

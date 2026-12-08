@@ -23,7 +23,8 @@ import { IslandShell } from "@/components/kit/IslandShell";
 import { AppIcon, StartGlyph } from "@/components/icons";
 import { preloadWalls } from "@/components/sections/showcase/deskKit";
 import { useMinuteLive } from "@/lib/state";
-import { MOOD_DOCK, MOOD_IDS, MOOD_PILL, MOOD_TONE, moodTone, moodVars, moodWall, type Chip, type MoodId } from "./tone";
+import { MOOD_DOCK, MOOD_IDS, MOOD_PILL, MOOD_TONE, moodTone, moodVars, moodWall, moodWallId, type Chip, type MoodId } from "./tone";
+import { DeskWallImg } from "@/components/sections/wallpapers/DeskWallImg";
 import * as W from "./widgets";
 
 /** Each Scene's four widgets: M, S, S (left column) and L (right). */
@@ -84,17 +85,15 @@ function Wall({ id, reduced }: { id: MoodId; reduced: boolean }) {
   return (
     <div className="absolute inset-0 isolate" aria-hidden>
       <AnimatePresence initial={false}>
-        <motion.img
+        <motion.div
           key={id}
-          src={moodWall(id)}
-          alt=""
-          decoding="async"
-          draggable={false}
-          className="absolute inset-0 h-full w-full select-none object-cover"
+          className="absolute inset-0"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1, transition: { duration: reduced ? 0 : 0.6, ease: EASE } }}
           exit={{ opacity: 0, transition: { duration: reduced ? 0 : 0.2, delay: reduced ? 0 : 0.6 } }}
-        />
+        >
+          <DeskWallImg id={moodWallId(id)} eager className="absolute inset-0 h-full w-full" />
+        </motion.div>
       </AnimatePresence>
     </div>
   );

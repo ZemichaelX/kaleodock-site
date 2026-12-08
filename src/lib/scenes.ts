@@ -1,4 +1,5 @@
-import { BLUR } from "./paintedBlur";
+import { WALL_FILES } from "./wallFiles";
+import { imageSet, wallBlur, wallColor, wallFile, type WallId } from "./wallImages";
 
 export type SceneId = "desktop" | "focus" | "game" | "stream" | "chill" | "night" | "code" | "create";
 export type AppId =
@@ -123,8 +124,12 @@ export type Scene = {
   pillWidth: number;
   /** "landscape" draws a scenic wallpaper instead of the abstract one; "image" paints `image`. */
   kind?: "abstract" | "landscape" | "image";
-  /** A painted wallpaper (round 14, Desktop's Glass sunrise): 2x, 1x and a phone crop. */
-  image?: { src: string; src1x: string; phone: string; /** A tiny blurred copy, painted until the image has loaded. */ blur: string };
+  /**
+   * Round 17: the Scene's own wallpaper, from the owner's pack (wallImages.ts, wallFiles.ts):
+   * the hero, the desks, thumbnails and swatches all show it. `wall` (the palette above) is
+   * only its colour stand-in where nothing has loaded yet.
+   */
+  image?: WallId;
 };
 
 export const SCENES: Scene[] = [
@@ -137,8 +142,8 @@ export const SCENES: Scene[] = [
     accentInk: "#F4F1EA",
     ink: "dark",
     wallTone: "light",
-    wallColor: "#BBC9C0",
-    wallVeil: "mid",
+    wallColor: "#D8D3C3",
+    wallVeil: "far",
     topVeil: "far",
     page: "#ECE8DE",
     pageInk: "#1B2220",
@@ -177,6 +182,8 @@ export const SCENES: Scene[] = [
       },
     ],
     pillWidth: 308,
+    kind: "image",
+    image: "focus",
   },
   {
     id: "game",
@@ -187,9 +194,9 @@ export const SCENES: Scene[] = [
     accentInk: "#1A0B08",
     ink: "light",
     wallTone: "dark",
-    wallColor: "#713325",
-    wallVeil: "near",
-    topVeil: "near",
+    wallColor: "#740B05",
+    wallVeil: "mid",
+    topVeil: "far",
     page: "#150E0D",
     pageInk: "#F4ECE6",
     light: [-1, 0.25],
@@ -237,6 +244,8 @@ export const SCENES: Scene[] = [
       },
     ],
     pillWidth: 330,
+    kind: "image",
+    image: "game",
   },
   {
     id: "stream",
@@ -247,9 +256,9 @@ export const SCENES: Scene[] = [
     accentInk: "#0F1A0B",
     ink: "light",
     wallTone: "dark",
-    wallColor: "#4F673A",
+    wallColor: "#175B37",
     wallVeil: "near",
-    topVeil: "near",
+    topVeil: "mid",
     page: "#0C1413",
     pageInk: "#EAF2EC",
     light: [0, 1],
@@ -297,6 +306,8 @@ export const SCENES: Scene[] = [
       },
     ],
     pillWidth: 312,
+    kind: "image",
+    image: "stream",
   },
   {
     id: "chill",
@@ -307,8 +318,8 @@ export const SCENES: Scene[] = [
     accentInk: "#1A0B08",
     ink: "dark",
     wallTone: "light",
-    wallColor: "#D39D88",
-    wallVeil: "near",
+    wallColor: "#F7C295",
+    wallVeil: "far",
     topVeil: "mid",
     page: "#F0DFD2",
     pageInk: "#2A1712",
@@ -347,6 +358,8 @@ export const SCENES: Scene[] = [
       },
     ],
     pillWidth: 300,
+    kind: "image",
+    image: "chill",
   },
   {
     id: "night",
@@ -357,9 +370,9 @@ export const SCENES: Scene[] = [
     accentInk: "#1A1206",
     ink: "light",
     wallTone: "dark",
-    wallColor: "#90654E",
-    wallVeil: "near",
-    topVeil: "mid",
+    wallColor: "#1D1C22",
+    wallVeil: "far",
+    topVeil: "far",
     page: "#0B0E16",
     pageInk: "#EDE7DA",
     light: [0.1, -1],
@@ -397,6 +410,8 @@ export const SCENES: Scene[] = [
       },
     ],
     pillWidth: 236,
+    kind: "image",
+    image: "night",
   },
   {
     id: "code",
@@ -407,8 +422,8 @@ export const SCENES: Scene[] = [
     accentInk: "#0E0B1F",
     ink: "light",
     wallTone: "dark",
-    wallColor: "#273755",
-    wallVeil: "mid",
+    wallColor: "#2C3488",
+    wallVeil: "near",
     topVeil: "far",
     page: "#0D0F17",
     pageInk: "#E7E6F2",
@@ -457,6 +472,8 @@ export const SCENES: Scene[] = [
       },
     ],
     pillWidth: 300,
+    kind: "image",
+    image: "code",
   },
   {
     id: "create",
@@ -467,9 +484,9 @@ export const SCENES: Scene[] = [
     accentInk: "#1F0A12",
     ink: "dark",
     wallTone: "light",
-    wallColor: "#EAD1D8",
+    wallColor: "#F0C2BE",
     wallVeil: "far",
-    topVeil: "far",
+    topVeil: "mid",
     page: "#F6EEE9",
     pageInk: "#241A1E",
     light: [0.3, 1],
@@ -517,6 +534,8 @@ export const SCENES: Scene[] = [
       },
     ],
     pillWidth: 290,
+    kind: "image",
+    image: "create",
   },
 ];
 
@@ -538,18 +557,18 @@ export const DESKTOP: Scene = {
   accent: "#2D62C9",
   accentInk: "#F4F1EA",
   ink: "dark",
-  wallTone: "dark",
-  wallColor: "#476176",
-  wallVeil: "near",
-  topVeil: "mid",
+  wallTone: "light",
+  wallColor: "#DCCEB1",
+  wallVeil: "far",
+  topVeil: "far",
   page: "#E9EBEC",
   pageInk: "#1A2026",
   light: [0.2, 1],
   lightAngle: "170deg",
   tint: "#F3F5F6",
-  // Round 14: the "Glass sunrise" painting (image below). These colours are its
-  // gradient stand-in (sky, horizon, sun, water) while the image loads.
-  wall: ["#B9C3D6", "#5E6F84", "#F6D2AE", "#EFC9A4", "#DCE3EE", "#F3DCC4", "#E9B98F", "#FFF1D6"],
+  // Round 17: Four petals (image below). These colours are its stand-in (the wall top and
+  // bottom, then the petals and their light) where the image hasn't loaded.
+  wall: ["#E4DCCF", "#CFC2AE", "#E9B85A", "#8FB8A4", "#B9C46A", "#E59A7A", "#F1E8D9", "#FFF6E6"],
   // misc: unused, unused, sun (x, y, size, _), (_, _, drift speed, vignette)
   layout: [
     [0, 0, 0, 0],
@@ -585,12 +604,9 @@ export const DESKTOP: Scene = {
   ],
   pillWidth: 280,
   kind: "image",
-  image: {
-    src: "/painted/hero/glass-sunrise.webp",
-    src1x: "/painted/hero/glass-sunrise-1440.webp",
-    phone: "/painted/hero/glass-sunrise-phone.webp",
-    blur: BLUR.hero,
-  },
+  // Round 17: Four petals (Light) is the default; Four petals at night is its Dark pair
+  // (the Desktop set, wallpapers.ts). Glass sunrise moved to the Desktop set.
+  image: "four-petals-light",
 };
 
 /** Every scene, the desktop first. SCENES are the product Scenes (SCENE_COUNT of them). */
@@ -669,17 +685,30 @@ function landscapeSvg(scene: Scene): string {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}") center / cover no-repeat, ${c[1]}`;
 }
 
-const cssCache = new Map<SceneId, string>();
+const cssCache = new Map<string, string>();
 const bitmapCss = new Map<SceneId, string>();
 
 /** Use a rendered bitmap for this Scene's wallpaper from now on (see wallpaperRaster.ts). */
 export function setWallpaperBitmap(id: SceneId, css: string) {
   bitmapCss.set(id, css);
-  cssCache.delete(id);
+  for (const k of [...cssCache.keys()]) if (k.startsWith(`${id}:`)) cssCache.delete(k);
 }
 
 /**
- * The wallpaper as a CSS background, built once per Scene.
+ * How big the wallpaper shows: a swatch (Edit tray, the dock's Wallpaper button), a card
+ * (Scene cards, section wells), a desk (the Scene desk mocks) or the hero; "blur" is the
+ * placeholder alone, under an <img> of the file.
+ */
+export type WallSize = "swatch" | "card" | "desk" | "hero" | "blur";
+
+/**
+ * The wallpaper as a CSS background, built once per Scene and size.
+ *
+ * Round 17: every Scene wallpaper is an image from the owner's pack, over its blurred
+ * placeholder and average colour, AVIF then WebP, one file per size (wallpapers-build.mjs):
+ * the 192 x 120 swatch, the 480 x 300 thumbnail for cards, the desk crop for desks (1280 at
+ * 1x, 2560 at 2x), the 1440 hero crop for anything hero sized (the hero itself paints a
+ * <picture>, HeroSceneWall.tsx).
  *
  * The landscape is an SVG at first; once the page is idle it is rendered to a
  * bitmap (see wallpaperRaster.ts): elements already on the page get it through
@@ -687,11 +716,12 @@ export function setWallpaperBitmap(id: SceneId, css: string) {
  * Chrome repaints an SVG background on the main thread for every element and
  * size it appears at, while a bitmap decodes off the main thread.
  */
-export function wallpaperCss(scene: Scene): string {
-  const hit = cssCache.get(scene.id);
+export function wallpaperCss(scene: Scene, size: WallSize = "card"): string {
+  const key = `${scene.id}:${size}`;
+  const hit = cssCache.get(key);
   if (hit) return hit;
-  const css = buildWallpaperCss(scene);
-  cssCache.set(scene.id, css);
+  const css = buildWallpaperCss(scene, size);
+  cssCache.set(key, css);
   return css;
 }
 
@@ -700,15 +730,16 @@ export function landscapeSvgUrl(scene: Scene): string {
   return landscapeSvg(scene).match(/url\("([^"]+)"\)/)![1];
 }
 
-function buildWallpaperCss(scene: Scene): string {
+function buildWallpaperCss(scene: Scene, size: WallSize): string {
   const bitmap = bitmapCss.get(scene.id);
   if (bitmap) return bitmap;
   if (scene.kind === "landscape") return `var(--wall-${scene.id}, ${landscapeSvg(scene)})`;
-  // A painted image: 1x or 2x by screen density, over its gradient stand-in. The hero's
-  // desktop swaps in the phone crop below 768px (globals.css, --wall-img-desktop).
   if (scene.image) {
-    const img = `image-set(url("${scene.image.src1x}") 1x, url("${scene.image.src}") 2x)`;
-    return `var(--wall-img-${scene.id}, ${img}) center / cover no-repeat, url("${scene.image.blur}") center / cover no-repeat`;
+    const id = scene.image;
+    // "blur": only the placeholder and colour, under an <img> that brings the file itself (DeskWallImg).
+    if (size === "blur") return `url("${wallBlur(id)}") center / cover no-repeat, ${wallColor(id)}`;
+    const img = size === "swatch" ? imageSet(id, "swatch") : size === "card" ? cardSet(id) : size === "desk" ? deskSet(id) : imageSet(id, "hero-1440-1440");
+    return `${img} center / cover no-repeat, url("${wallBlur(id)}") center / cover no-repeat, ${wallColor(id)}`;
   }
   const [top, bottom, b1, b2, b3, r1, r2] = scene.wall;
   const [, , bl] = scene.layout;
@@ -721,6 +752,20 @@ function buildWallpaperCss(scene: Scene): string {
     `linear-gradient(${scene.layout[0][0] * 57 + 100}deg, transparent 42%, ${r1}cc 55%, ${r2}99 62%, transparent 74%)`,
     `linear-gradient(180deg, ${top}, ${bottom})`,
   ].join(", ");
+}
+
+/** A card-sized background: the 480 x 300 thumbnail at 1x, the gallery's 1280 at 2x. */
+function cardSet(id: WallId): string {
+  const u = (name: string, f: "avif" | "webp", x: number) => `url("${wallFile(id, name, f)}") type("image/${f}") ${x}x`;
+  return `image-set(${u("thumb", "avif", 1)}, ${u("wall-1280", "avif", 2)}, ${u("thumb", "webp", 1)}, ${u("wall-1280", "webp", 2)})`;
+}
+
+/** A desk-sized background: the desk crop (1280 at 1x, 2560 at 2x), or the gallery size where a wallpaper has no desk crop. */
+function deskSet(id: WallId): string {
+  const desk = "desk" in WALL_FILES[id];
+  const name = desk ? "desk" : "wall";
+  const u = (w: number, f: "avif" | "webp") => `url("${wallFile(id, `${name}-${w}`, f)}") type("image/${f}") ${w === 1280 ? 1 : 2}x`;
+  return `image-set(${u(1280, "avif")}, ${u(2560, "avif")}, ${u(1280, "webp")}, ${u(2560, "webp")})`;
 }
 
 if (SCENES.length !== SCENE_COUNT) throw new Error("SCENE_COUNT is out of date");

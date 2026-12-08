@@ -16,6 +16,7 @@ import { AnimatePresence, motion, motionValue, useAnimationControls, useMotionVa
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { AppIcon, StartGlyph } from "@/components/icons";
 import { WidgetCard } from "@/components/widgets/Widgets";
+import { DeskWallImg } from "@/components/sections/wallpapers/DeskWallImg";
 import { whenIdle } from "@/lib/idle";
 import { ALL_SCENES, APP_LABELS, SCENE_BY_ID, wallpaperCss, type AppId, type SceneId, type WidgetId } from "@/lib/scenes";
 import type { Gallery } from "@/lib/wallpaperGallery";
@@ -145,17 +146,14 @@ export function Fade({ k, reduced, className, style, children, duration = 0.6 }:
 export type WallSources = Partial<Record<SceneId, string>>;
 
 /**
- * Each Scene's wallpaper: the owner's public/wallpapers/<scene>.* when there
- * is one, otherwise the first painted wallpaper of that Scene's gallery tab.
- * "Your desktop" keeps the hero's landscape.
+ * A file named after a Scene directly in public/wallpapers (page.tsx), where there is one.
+ * Round 17: otherwise each Scene shows its own wallpaper from the owner's pack, the desk
+ * crop (Wallpaper below, DeskWallImg).
  */
 export function wallSources(wallpapers: Partial<Record<SceneId, string>>, gallery: Gallery): WallSources {
+  void gallery;
   const out: WallSources = {};
-  for (const s of ALL_SCENES) {
-    const own = wallpapers[s.id];
-    const painted = s.id === "desktop" ? undefined : gallery[s.id]?.[0]?.full;
-    if (own ?? painted) out[s.id] = own ?? painted;
-  }
+  for (const s of ALL_SCENES) if (wallpapers[s.id]) out[s.id] = wallpapers[s.id];
   return out;
 }
 
@@ -192,10 +190,12 @@ export function Wallpaper({ scene, srcs, reduced }: { scene: SceneId; srcs: Wall
   // Its own stacking context, so the crossfading layers stay under everything on the desk.
   return (
     <div className="absolute inset-0 isolate">
-      <Fade k={scene} reduced={reduced} duration={0.7} className="absolute inset-0 block" style={{ background: wallpaperCss(SCENE_BY_ID[scene]) }}>
-        {src && (
+      <Fade k={scene} reduced={reduced} duration={0.7} className="absolute inset-0 block" style={{ background: wallpaperCss(SCENE_BY_ID[scene], "blur") }}>
+        {src ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={src} alt="" decoding="async" draggable={false} className="absolute inset-0 h-full w-full select-none object-cover" />
+        ) : (
+          SCENE_BY_ID[scene].image && <DeskWallImg id={SCENE_BY_ID[scene].image!} eager className="absolute inset-0 h-full w-full" />
         )}
       </Fade>
     </div>

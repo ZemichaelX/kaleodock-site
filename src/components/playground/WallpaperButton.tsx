@@ -118,7 +118,7 @@ export function WallpaperButton({ vertical, marginBottom }: { vertical: boolean;
         <span
           key={pick ? pick.thumb : scene.id}
           className={`wpk-btn-thumb block rounded-[6px] ${vertical ? "h-[18px] w-[24px]" : "h-[22px] w-8"}`}
-          style={pick ? { backgroundImage: `url("${pick.thumb}")` } : { background: wallpaperCss(scene) }}
+          style={pick ? { backgroundImage: `url("${pick.thumb}")` } : { background: wallpaperCss(scene, "swatch") }}
           aria-hidden
         />
       </button>

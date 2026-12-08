@@ -7,7 +7,6 @@ import { ArrowDownload16Regular, CheckmarkCircle16Regular, Mail16Regular, Timer1
 import { FanMark } from "@/components/brand/Fan";
 import { TrialButton } from "@/components/BuyButton";
 import { LaunchButton } from "@/components/LaunchSignup";
-import { useGallery } from "@/components/sections/wallpapers/WallpaperProvider";
 import { useLaunched, useSignupOpen } from "@/lib/useLaunched";
 import { DOWNLOAD_URL } from "@/lib/checkout";
 import { installerFileName } from "@/lib/site";
@@ -15,16 +14,10 @@ import { AppIcon, StartGlyph } from "@/components/icons";
 import { GLASS_STYLES, SCENES, wallpaperCss, type AppId, type GlassStyle, type Scene } from "@/lib/scenes";
 import { sectionAccentVars, sectionScene } from "@/lib/sectionWalls";
 import { useScene, useTick } from "@/lib/state";
-import { visible, type WallpaperCategory } from "@/lib/wallpapers";
 
-/**
- * A Scene's painted ribbons (its set's first wallpaper) as a CSS background,
- * over its drawn wallpaper while the image loads. Falls back to the drawn one.
- */
+/** Round 17: a Scene's own wallpaper (the owner's pack) as a card-sized CSS background. */
 function useRibbons(scene: Scene): string {
-  const gallery = useGallery();
-  const src = scene.id === "desktop" ? undefined : visible(gallery[scene.id as WallpaperCategory])[0]?.full;
-  return src ? `url("${src}") center / cover no-repeat, ${wallpaperCss(scene)}` : wallpaperCss(scene);
+  return wallpaperCss(scene, "card");
 }
 
 /** The dock's apps for a small demo dock: brand icons only (no drawn placeholders such as Pinwall). */

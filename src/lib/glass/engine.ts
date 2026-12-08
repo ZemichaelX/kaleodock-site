@@ -185,6 +185,8 @@ class Engine {
   private picks: Partial<Record<SceneId, string>> = {};
   private customLoading = new Set<string>();
   private texLoading: Partial<Record<SceneId, boolean>> = {};
+  /** The Scene on screen whose own image is still on its way to the canvas (see setScene). */
+  private ownWaiting: SceneId | null = null;
   private io: IntersectionObserver | null = null;
   private started = false;
   /** Why WebGL is off for this session (the safety net), or null. */
@@ -303,6 +305,13 @@ class Engine {
     const pick = this.picks[id];
     this.wallB = pick && this.uploaded(pick) ? pick : id;
     if (pick && this.wallB !== pick) this.loadCustom(pick, 1);
+    // Round 17: a Scene whose own image isn't on the canvas yet (a switch before the idle
+    // preload reached it) keeps the wallpaper on screen until it is, then crossfades
+    // (queueUpload), instead of drawing its colour stand-in.
+    if (this.wallB === id && SCENE_BY_ID[id].kind === "image" && !this.uploaded(id) && this.uploaded(this.wallA)) {
+      this.ownWaiting = id;
+      this.wallB = this.wallA;
+    } else this.ownWaiting = null;
     this.mix = instant || document.hidden ? 1 : 0;
     this.mixStart = performance.now();
     this.mixDur = this.reduced ? 200 : 520;
@@ -316,8 +325,15 @@ class Engine {
       this.texLoading[id] = true;
       // Fetch and decode in idle time, off the main thread where the browser can.
       whenIdle(() => {
+        // Round 17: WebGL turned off for this visit (the safety net): no canvas will draw it.
+        if (this.failed) return void (this.texLoading[id] = false);
         void this.decode(src).then((img) => {
           if (!img) return;
+          if (this.failed) {
+            this.texLoading[id] = false;
+            if ("close" in img) img.close();
+            return;
+          }
           this.textures[id] = img;
           this.texAspect[id] = img.width / img.height || 1.78;
           this.surfaces.forEach((s) => this.queueUpload(s, id));
@@ -427,8 +443,21 @@ class Engine {
   private async decode(src: string): Promise<ImageBitmap | HTMLImageElement | null> {
     try {
       if ("createImageBitmap" in window) {
-        const blob = await (await fetch(src)).blob();
-        return await createImageBitmap(blob);
+        // Round 17: the hero's own file, already loaded by its <picture> or decoded ahead
+        // (heroWalls.ts): read it from the HTTP cache as it is, never a second download.
+        const blob = await (await fetch(src, { cache: "force-cache" })).blob();
+        const full = await createImageBitmap(blob);
+        // Larger than the desktop canvas ever draws (a 2x screen: the canvas stops at 1.5x and
+        // about 2.4 megapixels): keep a copy at the canvas's size, so a texture holds no more
+        // than it can show. The resize runs at idle, never on a switch.
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const px = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(2.4e6 / (vw * vh)));
+        const k = Math.max((vw * px) / full.width, (vh * px) / full.height);
+        if (k > 0.75) return full;
+        const small = await createImageBitmap(full, { resizeWidth: Math.round(full.width * k), resizeHeight: Math.round(full.height * k), resizeQuality: "high" });
+        full.close();
+        return small;
       }
       const img = new Image();
       img.src = src;
@@ -462,6 +491,10 @@ class Engine {
       s.tex[id] = tex;
       if (id === this.wallA || id === this.wallB) this.kick(200);
       if (id === this.picks[this.sceneB]) this.showPick();
+      if (id === this.ownWaiting && id === this.sceneB && this.uploaded(id)) {
+        this.ownWaiting = null;
+        if (!this.picks[this.sceneB]) this.crossfadeTo(id);
+      }
     });
   }
 

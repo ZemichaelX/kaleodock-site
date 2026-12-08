@@ -15,6 +15,7 @@ import { TrayBattery, TrayVolume, TrayWifi } from "@/components/trayIcons";
 import { useReducedMotion } from "@/lib/state";
 import { ALL_SCENES, SCENE_BY_ID, type SceneId, type WallVeil } from "@/lib/scenes";
 import type { WallTone, Wallpaper } from "@/lib/wallpapers";
+import { ThumbImg } from "@/components/sections/wallpapers/ThumbImg";
 
 /**
  * The top of /wallpapers (Figma "Wallpapers" 234:143 / 235:360): the page is a
@@ -84,6 +85,7 @@ export function WallpaperHeader({
   shown,
   setLabel,
   inUse,
+  own = false,
   onUse,
   onSee,
   onReset,
@@ -95,8 +97,10 @@ export function WallpaperHeader({
   shown: Wallpaper | null;
   /** "Chill", "Windows classics": the set it comes from. */
   setLabel: string;
-  /** True when `shown` is the target's pick. */
+  /** True when `shown` is what the target wears (its pick, or its own wallpaper). */
   inUse: boolean;
+  /** True when that is the target's own wallpaper (no pick): nothing to reset. */
+  own?: boolean;
   onUse: () => void;
   onSee: () => void;
   onReset: () => void;
@@ -161,7 +165,7 @@ export function WallpaperHeader({
               <span className="t-label truncate text-[var(--kd-ink-secondary)]">{status}</span>
             </span>
             <span className="flex shrink-0 items-center gap-1.5">
-              {inUse && (
+              {inUse && !own && (
                 <button type="button" onClick={onReset} className="wph-btn is-ghost" title={target === "desktop" ? "Use the default wallpaper" : `Use ${scene.name}’s own wallpaper`}>
                   <ArrowCounterclockwise16Regular aria-hidden />
                   <span className="max-[420px]:sr-only">{target === "desktop" ? "Use the default" : "Use its own"}</span>
@@ -187,16 +191,15 @@ function HeaderWallpaper({ w, reduced }: { w: Wallpaper | null; reduced: boolean
   if (!w) return null;
   return (
     <div className="wph-wall" aria-hidden>
-      {/* eslint-disable-next-line @next/next/no-img-element -- the 480x300 thumbnail, usually cached by the grid, shown at once */}
-      <img key={w.thumb} src={w.thumb} alt="" className="wph-wall-img" draggable={false} />
-      {/* eslint-disable-next-line @next/next/no-img-element -- the full 1920x1200 painting; next/image would re-encode an already small WebP */}
-      <img
+      <ThumbImg key={w.thumb} src={w.thumb} avif={w.thumbAvif} alt="" className="wph-wall-img" />
+      {/* The full size: the painted set's 1920 x 1200 WebP, or (round 17) the owner's 1920 AVIF and WebP. */}
+      <ThumbImg
         key={w.full}
         src={w.full}
+        avif={w.fullAvif}
         alt=""
         decoding="async"
         fetchPriority="high"
-        draggable={false}
         ref={(el) => {
           if (el?.complete && el.naturalWidth && loaded !== w.full) setLoaded(w.full);
         }}

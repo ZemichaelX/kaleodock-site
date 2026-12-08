@@ -13,6 +13,8 @@ import { GLASS_STYLES, landscapeSvgUrl, wallpaperCss, type Scene } from "@/lib/s
 import { useScene, useSceneFlags } from "@/lib/state";
 import { useScenePick } from "@/lib/customWallpaper";
 import { HeroCustomWall } from "@/components/sections/wallpapers/HeroCustomWall";
+import { HeroSceneWall } from "@/components/sections/wallpapers/HeroSceneWall";
+import { thumbSrc, wallBlur } from "@/lib/wallImages";
 import { Dock } from "@/components/playground/Dock";
 import { DesktopWidgets } from "@/components/playground/Layers";
 import { DOCK_SIZES, useSetup } from "@/lib/dockSetup";
@@ -171,7 +173,8 @@ function glowSource(scene: Scene, pickThumb: string | null): { key: string; src:
   const [top, bottom] = scene.wall;
   const fallback = `linear-gradient(180deg, ${top}, ${bottom})`;
   if (pickThumb) return { key: pickThumb, src: pickThumb, fallback };
-  if (scene.image) return { key: scene.id, src: scene.image.src1x, fallback: `url("${scene.image.blur}") center / cover` };
+  // Round 17: the 480 x 300 thumbnail is plenty for a 64 x 40 glow.
+  if (scene.image) return { key: scene.id, src: thumbSrc(scene.image), fallback: `url("${wallBlur(scene.image)}") center / cover` };
   // Gradient wallpapers are soft already: the glow is the wallpaper itself.
   if (scene.kind !== "landscape") return { key: scene.id, src: null, fallback: wallpaperCss(scene) };
   return { key: scene.id, src: landscapeSvgUrl(scene), fallback };
@@ -232,13 +235,6 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   // only (no layout reads); the two names restart the animation on every switch.
   // Reduced motion: they switch at once.
   const sceneTurn = useRef<"a" | "b" | null>(null);
-  // The Scene before this one, for the CSS wallpaper's crossfade.
-  const [wallScene, setWallScene] = useState(scene);
-  const [prevScene, setPrevScene] = useState(scene);
-  if (wallScene !== scene) {
-    setPrevScene(wallScene);
-    setWallScene(scene);
-  }
   useEffect(() => {
     if (sceneTurn.current === null) {
       sceneTurn.current = "b";
@@ -386,8 +382,8 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
       style={{ ...(stage ? { scale, borderRadius: radius, transformOrigin: `50% ${Math.round(frame.originY)}px` } : { borderRadius: 0 }) }}
     >
       {/* The CSS wallpaper crossfades with the Scene (520ms; 200ms reduced): the last one stays under the new one as it fades in. */}
-      <div className="absolute inset-0" style={{ background: wallpaperCss(prevScene) }} aria-hidden />
-      <div key={scene.id} className="wall-in absolute inset-0" style={{ background: wallpaperCss(scene) }} aria-hidden />
+      {/* Round 17: an image (HeroSceneWall), the last Scene's under the new one as it fades in. */}
+      <HeroSceneWall />
       {/* The wallpaper picked for this Scene; subscribes on its own, so Hero never re-renders for a pick. */}
       <HeroCustomWall />
       <GlassCanvas layer="desktop" className="absolute inset-0 h-full w-full" />

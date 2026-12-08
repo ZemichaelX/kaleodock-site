@@ -4,8 +4,9 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 import { prepareWallpaper, useScenePick } from "@/lib/customWallpaper";
 import { engine } from "@/lib/glass/engine";
 import { useScene } from "@/lib/state";
-import { measureSoon, prepareLegibility, sceneFallbackGrid, sceneWallSrc, setLegibilityWall } from "@/lib/heroLegibility";
-import { ALL_SCENES } from "@/lib/scenes";
+import { measureSoon, prepareLegibility, sceneFallbackGrid, sceneWallSrc, setLegibilityWall, wallKey } from "@/lib/heroLegibility";
+import { ALL_SCENES, DESKTOP, SCENES } from "@/lib/scenes";
+import { heroCrop, subscribeViewport } from "@/lib/wallImages";
 
 type Layer = { src: string; out?: boolean; instant?: boolean };
 
@@ -101,15 +102,18 @@ export function HeroCustomWall() {
   // its own box (heroLegibility.ts). The pick's thumbnail, or the Scene's own file.
   // Round 16 (performance): a layout effect, so a switch writes the lookup's result in the
   // same frame as the Scene change; nothing is measured or sampled here.
+  // Round 17: a wallpaper from the owner's pack (a Scene's own, or one of them picked) is
+  // keyed by the hero crop this screen shows; its grid was worked out from that file at
+  // build time (wallLumaFine.ts). `crops` changes only when a resize changes the crop.
+  const crops = useSyncExternalStore(subscribeViewport, () => `${heroCrop(DESKTOP.image!)}|${heroCrop(SCENES[0].image!)}`, () => "");
   useLayoutEffect(() => {
-    const phone = window.matchMedia("(max-width: 767px)").matches;
-    setLegibilityWall(shownPick ? shownPick.thumb || shownPick.src : sceneWallSrc(scene, phone), shownPick ? null : sceneFallbackGrid(scene));
-  }, [shownPick, scene]);
+    if (!crops) return;
+    setLegibilityWall(shownPick ? (shownPick.wall ? wallKey(shownPick.wall) : shownPick.thumb || shownPick.src) : sceneWallSrc(scene), shownPick ? null : sceneFallbackGrid(scene));
+  }, [shownPick, scene, crops]);
   // Every Scene's wallpaper, worked out ahead at idle (grids loaded, results in the lookup).
   useEffect(() => {
-    const phone = window.matchMedia("(max-width: 767px)").matches;
-    prepareLegibility(ALL_SCENES.map((s) => ({ src: sceneWallSrc(s, phone), fallback: sceneFallbackGrid(s) })));
-  }, []);
+    if (crops) prepareLegibility(ALL_SCENES.map((s) => ({ src: sceneWallSrc(s), fallback: sceneFallbackGrid(s) })));
+  }, [crops]);
   // Measured again when the desktop or one of the measured elements changes size.
   useEffect(() => {
     const desk = ref.current?.parentElement;

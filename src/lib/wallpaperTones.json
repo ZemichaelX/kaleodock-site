@@ -175,54 +175,6 @@
    "color": "#7AAEEB"
   }
  },
- "/painted/chill/01.webp": {
-  "tone": "light",
-  "veil": "near",
-  "lum": 0.22,
-  "p10": 0.158,
-  "p90": 0.248,
-  "color": "#B76A62",
-  "top": {
-   "tone": "light",
-   "veil": "mid",
-   "lum": 0.501,
-   "p10": 0.286,
-   "p90": 0.758,
-   "color": "#DBAF8C"
-  }
- },
- "/painted/chill/02.webp": {
-  "tone": "light",
-  "veil": "near",
-  "lum": 0.22,
-  "p10": 0.157,
-  "p90": 0.251,
-  "color": "#B76A62",
-  "top": {
-   "tone": "light",
-   "veil": "mid",
-   "lum": 0.439,
-   "p10": 0.243,
-   "p90": 0.648,
-   "color": "#D7A17F"
-  }
- },
- "/painted/chill/03.webp": {
-  "tone": "light",
-  "veil": "far",
-  "lum": 0.611,
-  "p10": 0.562,
-  "p90": 0.654,
-  "color": "#EBC79C",
-  "top": {
-   "tone": "light",
-   "veil": "mid",
-   "lum": 0.568,
-   "p10": 0.444,
-   "p90": 0.697,
-   "color": "#EFBB9E"
-  }
- },
  "/painted/cities/01.webp": {
   "tone": "dark",
   "veil": "mid",
@@ -367,198 +319,6 @@
    "color": "#1D3869"
   }
  },
- "/painted/code/01.webp": {
-  "tone": "dark",
-  "veil": "far",
-  "lum": 0.031,
-  "p10": 0.006,
-  "p90": 0.066,
-  "color": "#222143",
-  "top": {
-   "tone": "dark",
-   "veil": "mid",
-   "lum": 0.041,
-   "p10": 0.004,
-   "p90": 0.113,
-   "color": "#242747"
-  }
- },
- "/painted/code/02.webp": {
-  "tone": "dark",
-  "veil": "far",
-  "lum": 0.007,
-  "p10": 0.007,
-  "p90": 0.007,
-  "color": "#101424",
-  "top": {
-   "tone": "dark",
-   "veil": "near",
-   "lum": 0.072,
-   "p10": 0.005,
-   "p90": 0.22,
-   "color": "#3A3969"
-  }
- },
- "/painted/code/03.webp": {
-  "tone": "dark",
-  "veil": "mid",
-  "lum": 0.069,
-  "p10": 0.034,
-  "p90": 0.097,
-  "color": "#324479",
-  "top": {
-   "tone": "dark",
-   "veil": "far",
-   "lum": 0.021,
-   "p10": 0.006,
-   "p90": 0.042,
-   "color": "#242436"
-  }
- },
- "/painted/create/01.webp": {
-  "tone": "light",
-  "veil": "far",
-  "lum": 0.691,
-  "p10": 0.621,
-  "p90": 0.729,
-  "color": "#ECD2D9",
-  "top": {
-   "tone": "light",
-   "veil": "mid",
-   "lum": 0.533,
-   "p10": 0.257,
-   "p90": 0.83,
-   "color": "#C3BB9D"
-  }
- },
- "/painted/create/02.webp": {
-  "tone": "light",
-  "veil": "far",
-  "lum": 0.669,
-  "p10": 0.539,
-  "p90": 0.737,
-  "color": "#E8CED5",
-  "top": {
-   "tone": "light",
-   "veil": "mid",
-   "lum": 0.646,
-   "p10": 0.349,
-   "p90": 0.851,
-   "color": "#E5C9B8"
-  }
- },
- "/painted/create/03.webp": {
-  "tone": "light",
-  "veil": "mid",
-  "lum": 0.465,
-  "p10": 0.43,
-  "p90": 0.509,
-  "color": "#B8B581",
-  "top": {
-   "tone": "light",
-   "veil": "far",
-   "lum": 0.899,
-   "p10": 0.836,
-   "p90": 0.958,
-   "color": "#F9F2EE"
-  }
- },
- "/painted/focus/01.webp": {
-  "tone": "light",
-  "veil": "mid",
-  "lum": 0.524,
-  "p10": 0.305,
-  "p90": 0.697,
-  "color": "#B2C0B5",
-  "top": {
-   "tone": "light",
-   "veil": "mid",
-   "lum": 0.553,
-   "p10": 0.264,
-   "p90": 0.786,
-   "color": "#CBBFA7"
-  }
- },
- "/painted/focus/02.webp": {
-  "tone": "light",
-  "veil": "mid",
-  "lum": 0.473,
-  "p10": 0.259,
-  "p90": 0.63,
-  "color": "#A8B8AC",
-  "top": {
-   "tone": "light",
-   "veil": "mid",
-   "lum": 0.595,
-   "p10": 0.338,
-   "p90": 0.786,
-   "color": "#D2C7B1"
-  }
- },
- "/painted/focus/03.webp": {
-  "tone": "light",
-  "veil": "mid",
-  "lum": 0.506,
-  "p10": 0.466,
-  "p90": 0.553,
-  "color": "#E2B38C",
-  "top": {
-   "tone": "light",
-   "veil": "far",
-   "lum": 0.845,
-   "p10": 0.761,
-   "p90": 0.928,
-   "color": "#EEEDE2"
-  }
- },
- "/painted/game/01.webp": {
-  "tone": "dark",
-  "veil": "far",
-  "lum": 0.015,
-  "p10": 0.005,
-  "p90": 0.008,
-  "color": "#2A110D",
-  "top": {
-   "tone": "dark",
-   "veil": "near",
-   "lum": 0.163,
-   "p10": 0.018,
-   "p90": 0.353,
-   "color": "#B03F2F"
-  }
- },
- "/painted/game/02.webp": {
-  "tone": "dark",
-  "veil": "near",
-  "lum": 0.133,
-  "p10": 0.005,
-  "p90": 0.25,
-  "color": "#90401D",
-  "top": {
-   "tone": "dark",
-   "veil": "near",
-   "lum": 0.145,
-   "p10": 0.017,
-   "p90": 0.346,
-   "color": "#9F3D2A"
-  }
- },
- "/painted/game/03.webp": {
-  "tone": "dark",
-  "veil": "near",
-  "lum": 0.129,
-  "p10": 0.025,
-  "p90": 0.228,
-  "color": "#A82D23",
-  "top": {
-   "tone": "dark",
-   "veil": "far",
-   "lum": 0.024,
-   "p10": 0.006,
-   "p90": 0.046,
-   "color": "#33241E"
-  }
- },
  "/painted/glass/01.webp": {
   "tone": "light",
   "veil": "mid",
@@ -701,6 +461,22 @@
    "p10": 0.372,
    "p90": 0.863,
    "color": "#DCD7D5"
+  }
+ },
+ "/painted/hero/low-tide-study.webp": {
+  "tone": "light",
+  "veil": "mid",
+  "lum": 0.509,
+  "p10": 0.475,
+  "p90": 0.55,
+  "color": "#E3B48D",
+  "top": {
+   "tone": "light",
+   "veil": "far",
+   "lum": 0.847,
+   "p10": 0.784,
+   "p90": 0.91,
+   "color": "#EEEEE1"
   }
  },
  "/painted/minimal/01.webp": {
@@ -895,54 +671,6 @@
    "color": "#184940"
   }
  },
- "/painted/night/01.webp": {
-  "tone": "dark",
-  "veil": "near",
-  "lum": 0.083,
-  "p10": 0.006,
-  "p90": 0.209,
-  "color": "#513F42",
-  "top": {
-   "tone": "dark",
-   "veil": "near",
-   "lum": 0.163,
-   "p10": 0.004,
-   "p90": 0.54,
-   "color": "#5D4C3A"
-  }
- },
- "/painted/night/02.webp": {
-  "tone": "dark",
-  "veil": "mid",
-  "lum": 0.028,
-  "p10": 0.006,
-  "p90": 0.091,
-  "color": "#21202A",
-  "top": {
-   "tone": "light",
-   "veil": "near",
-   "lum": 0.221,
-   "p10": 0.005,
-   "p90": 0.574,
-   "color": "#785B3D"
-  }
- },
- "/painted/night/03.webp": {
-  "tone": "light",
-  "veil": "mid",
-  "lum": 0.367,
-  "p10": 0.336,
-  "p90": 0.406,
-  "color": "#D89542",
-  "top": {
-   "tone": "dark",
-   "veil": "far",
-   "lum": 0.028,
-   "p10": 0.007,
-   "p90": 0.055,
-   "color": "#2E2A27"
-  }
- },
  "/painted/space/01.webp": {
   "tone": "dark",
   "veil": "far",
@@ -1039,52 +767,164 @@
    "color": "#152E32"
   }
  },
- "/painted/stream/01.webp": {
+ "/wallpapers/desktop/four-petals-dark/hero-1440-1440.webp": {
   "tone": "dark",
   "veil": "far",
-  "lum": 0.024,
-  "p10": 0.009,
-  "p90": 0.016,
-  "color": "#0E2621",
-  "top": {
-   "tone": "light",
-   "veil": "near",
-   "lum": 0.256,
-   "p10": 0.019,
-   "p90": 0.682,
-   "color": "#3D8159"
-  }
- },
- "/painted/stream/02.webp": {
-  "tone": "dark",
-  "veil": "near",
-  "lum": 0.153,
-  "p10": 0.01,
-  "p90": 0.459,
-  "color": "#255950",
-  "top": {
-   "tone": "light",
-   "veil": "near",
-   "lum": 0.26,
-   "p10": 0.019,
-   "p90": 0.617,
-   "color": "#3E8662"
-  }
- },
- "/painted/stream/03.webp": {
-  "tone": "light",
-  "veil": "mid",
-  "lum": 0.499,
-  "p10": 0.273,
-  "p90": 0.708,
-  "color": "#6EC86E",
+  "lum": 0.037,
+  "p10": 0.017,
+  "p90": 0.058,
+  "color": "#3B3132",
   "top": {
    "tone": "dark",
    "veil": "far",
-   "lum": 0.036,
-   "p10": 0.01,
-   "p90": 0.071,
-   "color": "#2B342B"
+   "lum": 0.013,
+   "p10": 0.012,
+   "p90": 0.015,
+   "color": "#1A1D2B"
+  }
+ },
+ "/wallpapers/desktop/four-petals-light/hero-1440-1440.webp": {
+  "tone": "light",
+  "veil": "far",
+  "lum": 0.634,
+  "p10": 0.586,
+  "p90": 0.701,
+  "color": "#DCCEB1",
+  "top": {
+   "tone": "light",
+   "veil": "far",
+   "lum": 0.652,
+   "p10": 0.635,
+   "p90": 0.664,
+   "color": "#D9D2C7"
+  }
+ },
+ "/wallpapers/desktop/glass-sunrise/hero-1440-1440.webp": {
+  "tone": "dark",
+  "veil": "mid",
+  "lum": 0.054,
+  "p10": 0.038,
+  "p90": 0.072,
+  "color": "#334351",
+  "top": {
+   "tone": "light",
+   "veil": "far",
+   "lum": 0.711,
+   "p10": 0.371,
+   "p90": 0.863,
+   "color": "#DCD7D4"
+  }
+ },
+ "/wallpapers/scenes/chill/hero-1440-1440.webp": {
+  "tone": "light",
+  "veil": "far",
+  "lum": 0.613,
+  "p10": 0.522,
+  "p90": 0.742,
+  "color": "#F7C295",
+  "top": {
+   "tone": "light",
+   "veil": "mid",
+   "lum": 0.528,
+   "p10": 0.401,
+   "p90": 0.651,
+   "color": "#F0B286"
+  }
+ },
+ "/wallpapers/scenes/code/hero-1440-1440.webp": {
+  "tone": "dark",
+  "veil": "near",
+  "lum": 0.071,
+  "p10": 0.013,
+  "p90": 0.15,
+  "color": "#2C3488",
+  "top": {
+   "tone": "dark",
+   "veil": "far",
+   "lum": 0.014,
+   "p10": 0.008,
+   "p90": 0.023,
+   "color": "#0D1854"
+  }
+ },
+ "/wallpapers/scenes/create/hero-1440-1440.webp": {
+  "tone": "light",
+  "veil": "far",
+  "lum": 0.619,
+  "p10": 0.496,
+  "p90": 0.802,
+  "color": "#F0C2BE",
+  "top": {
+   "tone": "light",
+   "veil": "mid",
+   "lum": 0.512,
+   "p10": 0.471,
+   "p90": 0.558,
+   "color": "#E9AFB0"
+  }
+ },
+ "/wallpapers/scenes/focus/hero-1440-1440.webp": {
+  "tone": "light",
+  "veil": "far",
+  "lum": 0.664,
+  "p10": 0.562,
+  "p90": 0.776,
+  "color": "#D8D3C3",
+  "top": {
+   "tone": "light",
+   "veil": "far",
+   "lum": 0.587,
+   "p10": 0.499,
+   "p90": 0.693,
+   "color": "#D3C8B8"
+  }
+ },
+ "/wallpapers/scenes/game/hero-1440-1440.webp": {
+  "tone": "dark",
+  "veil": "mid",
+  "lum": 0.05,
+  "p10": 0.01,
+  "p90": 0.118,
+  "color": "#740B05",
+  "top": {
+   "tone": "dark",
+   "veil": "far",
+   "lum": 0.019,
+   "p10": 0.002,
+   "p90": 0.026,
+   "color": "#430503"
+  }
+ },
+ "/wallpapers/scenes/night/hero-1440-1440.webp": {
+  "tone": "dark",
+  "veil": "far",
+  "lum": 0.017,
+  "p10": 0.006,
+  "p90": 0.023,
+  "color": "#1D1C22",
+  "top": {
+   "tone": "dark",
+   "veil": "far",
+   "lum": 0.012,
+   "p10": 0.004,
+   "p90": 0.01,
+   "color": "#0D1628"
+  }
+ },
+ "/wallpapers/scenes/stream/hero-1440-1440.webp": {
+  "tone": "dark",
+  "veil": "near",
+  "lum": 0.109,
+  "p10": 0.022,
+  "p90": 0.255,
+  "color": "#175B37",
+  "top": {
+   "tone": "dark",
+   "veil": "mid",
+   "lum": 0.071,
+   "p10": 0.049,
+   "p90": 0.094,
+   "color": "#0F5631"
   }
  }
 }

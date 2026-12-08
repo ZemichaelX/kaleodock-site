@@ -207,7 +207,7 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
           role="tabpanel"
           aria-label={`Kaleo Dock desk: ${ch.title}`}
           className={`relative aspect-[358/560] w-full select-none overflow-hidden rounded-[16px] sm:aspect-[16/9] md:rounded-[20px] ${DESK_FRAME}`}
-          style={{ background: wallpaperCss(lookScene) }}
+          style={{ background: wallpaperCss(lookScene, "blur") }}
         >
           <Activity mode={near ? "visible" : "hidden"}>
             <LiveContext.Provider value={seen}>{mounted && box && <TourStage box={box} s={s} dispatch={dispatch} reduced={reduced} walls={walls} wall={ch.wall} />}</LiveContext.Provider>

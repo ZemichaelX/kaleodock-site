@@ -2,14 +2,18 @@
 /**
  * Wallpaper tone: light or dark, measured where the dock sits.
  *
- *   node scripts/wallpaper-tone.mjs            write src/lib/wallpaperTones.json
+ *   node scripts/wallpaper-tone.mjs            write src/lib/wallpaperTones.json and update
+ *                                              each Scene's wallTone, wallColor, wallVeil and
+ *                                              topVeil in src/lib/scenes.ts
  *   node scripts/wallpaper-tone.mjs --print    print the table, write nothing
- *   node scripts/wallpaper-tone.mjs --scenes http://localhost:3313
- *        also measure each Scene's own (coded) wallpaper in a running build
- *        (Playwright, desktop canvas only) and update `wallTone`/`wallColor` in src/lib/scenes.ts
  *
- * For every image in public/painted/<category>/NN.webp and public/wallpapers/**
- * (the owner's files, when present) it reads the bottom centre strip, the area
+ * Round 17: every Scene wallpaper is a file (the owner's pack, public/wallpapers/, written
+ * by scripts/wallpapers-build.mjs), so the Scenes are measured from their files too: the
+ * hero's 1440 x 900 crop at 1440 (hero-1440-1440.webp), which is what the hero shows at
+ * 1440 x 900. No browser needed any more.
+ *
+ * For every image in public/painted/<category>/NN.webp, and each owner wallpaper's
+ * hero-1440-1440.webp in public/wallpapers/**, it reads the bottom centre strip, the area
  * behind the dock (x 18% to 82%, y 84% to 97% of the image, which covers the
  * dock's spot at 16:10, 16:9 and the phone crop), and the top centre area
  * behind the Island, pill and open card (x 30% to 70%, y 8% to 45%). From each it keeps the mean
@@ -22,7 +26,6 @@
  * Uses sharp (installed with Next.js). Never writes to public/.
  */
 import fs from "node:fs";
-import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
@@ -91,8 +94,6 @@ function veilOf(s, tone = toneOf(s.lum)) {
   const c = contrast(INK_L[tone], (s.lum + worst) / 2);
   return c >= 9 ? "far" : c >= 6 ? "mid" : "near";
 }
-const VEIL_ORDER = ["far", "mid", "near"];
-const worseVeil = (a, b) => (VEIL_ORDER.indexOf(a) > VEIL_ORDER.indexOf(b) ? a : b);
 
 function walk(dir, out = []) {
   let names = [];
@@ -104,7 +105,7 @@ function walk(dir, out = []) {
   for (const d of names) {
     const p = path.join(dir, d.name);
     if (d.isDirectory()) walk(p, out);
-    else if (IMAGE.test(d.name) && !/-thumb\.[a-z]+$/i.test(d.name)) out.push(p);
+    else if (IMAGE.test(d.name) && !/-thumb\.[a-z]+$/i.test(d.name) && (!p.includes(`${path.sep}wallpapers${path.sep}`) || d.name === "hero-1440-1440.webp")) out.push(p);
   }
   return out;
 }
@@ -121,60 +122,15 @@ async function measureFiles() {
   return out;
 }
 
-/** Each Scene's coded wallpaper, read off the desktop canvas of a running build (everything above it hidden). */
-async function measureScenes(base) {
-  // Playwright is not a project dependency: use whichever is installed (CommonJS resolution, so NODE_PATH counts).
-  const { chromium } = createRequire(import.meta.url)("playwright");
+/** Each Scene's own wallpaper, from its file: the hero's 1440 crop (scenes.ts `image`, wallFiles.ts `dir`). */
+function measureScenes(files) {
   const src = fs.readFileSync(SCENES_TS, "utf8");
-  // [id, Alt key] for each Scene and the desktop (Alt + 0).
-  const ids = [...src.matchAll(/id: "([a-z]+)",\s+name: "[^"]+",\s+key: (\d+),/g)].map((m) => [m[1], m[2]]);
-  const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+  const dirs = Object.fromEntries([...fs.readFileSync(path.join(ROOT, "src/lib/wallFiles.ts"), "utf8").matchAll(/^ {2}"([a-z0-9-]+)": \{"dir":"([^"]+)"/gm)].map((m) => [m[1], m[2]]));
   const out = {};
-  for (const gl of [true, false]) {
-    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto(`${base}/${gl ? "" : "?nogl=1"}`, { waitUntil: "networkidle" });
-    await page.waitForTimeout(1500);
-    for (const [id, key] of ids) {
-      await page.keyboard.down("Alt");
-      await page.keyboard.press(`Digit${key}`);
-      await page.keyboard.up("Alt");
-      await page.waitForTimeout(1200);
-      // Only the wallpaper: hide the dock, the nav and everything on the desktop above
-      // its first three layers (the Scene's wallpaper, a picked one, the WebGL canvas).
-      const box = await page.evaluate(() => {
-        const d = document.querySelector(".desktop");
-        const st = document.createElement("style");
-        st.id = "tone-probe";
-        st.textContent = `.kdock,.topnav,.desktop > :nth-child(n+4){visibility:hidden!important}`;
-        document.head.append(st);
-        const r = d.getBoundingClientRect();
-        return { x: r.left, y: r.top, w: r.width, h: r.height };
-      });
-      await page.waitForTimeout(300);
-      const read = async (s) => {
-        const shot = await page.screenshot({ clip: { x: box.x + box.w * s.x0, y: box.y + box.h * s.y0, width: box.w * (s.x1 - s.x0), height: box.h * (s.y1 - s.y0) } });
-        const { data, info } = await sharp(shot).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-        return stats(data, info.channels);
-      };
-      const dock = await read(DOCK_STRIP);
-      const top = await read(TOP_STRIP);
-      await page.evaluate(() => document.getElementById("tone-probe")?.remove());
-      const r = (out[id] ??= { reads: [] });
-      r.reads.push({ gl, dock, top });
-    }
-    await page.close();
-  }
-  await browser.close();
-  // WebGL and the CSS fallback draw the same wallpaper; keep their average (both are printed).
-  for (const r of Object.values(out)) {
-    const avg = (k) => r3(r.reads.reduce((a, x) => a + x[k].lum, 0) / r.reads.length);
-    const lum = avg("dock"),
-      top = avg("top");
-    // The tint level the worse of the two renders needs.
-    const veil = r.reads.map((x) => veilOf(x.dock, toneOf(lum))).reduce(worseVeil);
-    const topVeil = r.reads.map((x) => veilOf(x.top, toneOf(top))).reduce(worseVeil);
-    Object.assign(r, { lum, color: r.reads[0].dock.color, top, veil, topVeil });
+  for (const m of src.matchAll(/id: "([a-z]+)",[\s\S]*?image: "([a-z0-9-]+)"/g)) {
+    const f = files[`${dirs[m[2]]}/hero-1440-1440.webp`];
+    if (!f) continue;
+    out[m[1]] = { lum: f.lum, color: f.color, top: f.top.lum, veil: f.veil, topVeil: f.top.veil };
   }
   return out;
 }
@@ -201,12 +157,10 @@ if (!args.includes("--print")) {
   fs.writeFileSync(OUT, JSON.stringify(files, null, 1) + "\n");
   console.log(`wrote ${path.relative(ROOT, OUT)} (${Object.keys(files).length} wallpapers)`);
 }
-const si = args.indexOf("--scenes");
-if (si >= 0) {
-  const scenes = await measureScenes(args[si + 1] || "http://localhost:3313");
+{
+  const scenes = measureScenes(files);
   for (const [id, s] of Object.entries(scenes)) {
-    const by = s.reads.map((x) => `${x.gl ? "webgl" : "css"} ${x.dock.lum.toFixed(3)}`).join(", ");
-    console.log(`scene ${id.padEnd(8)} ${toneOf(s.lum).padEnd(5)} ${s.veil.padEnd(4)} lum ${s.lum.toFixed(3)} (${by}) ${s.color}  top ${toneOf(s.top)} ${s.topVeil} ${s.top.toFixed(3)}`);
+    console.log(`scene ${id.padEnd(8)} ${toneOf(s.lum).padEnd(5)} ${s.veil.padEnd(4)} lum ${s.lum.toFixed(3)} ${s.color}  top ${toneOf(s.top)} ${s.topVeil} ${s.top.toFixed(3)}`);
   }
   if (!args.includes("--print")) patchScenes(scenes);
 }

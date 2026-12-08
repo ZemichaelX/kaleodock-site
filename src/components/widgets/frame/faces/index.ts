@@ -12,6 +12,7 @@ import { GAMING } from "./gaming";
 import { MUSIC } from "./music";
 import { PRODUCTIVITY } from "./productivity";
 import { ROUND18 } from "./round18";
+import { STREAMING } from "./streaming";
 import { SYSTEM } from "./system";
 import { UTILITIES } from "./utilities";
 
@@ -24,6 +25,7 @@ export const FACES: Record<string, Face> = {
   ...SYSTEM,
   ...PRODUCTIVITY,
   ...GAMING,
+  ...STREAMING,
 };
 
 export const hasFace = (name: string) => name in FACES;

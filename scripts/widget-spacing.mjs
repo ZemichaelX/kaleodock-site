@@ -58,9 +58,23 @@ let base = (args.find((a) => !a.startsWith("--")) || process.env.WIDGET_AUDIT_UR
 if (flag("serve")) {
   const port = typeof flag("serve") === "string" ? flag("serve") : process.env.PORT || "3381";
   const { spawn } = await import("node:child_process");
-  server = spawn(process.platform === "win32" ? "npx.cmd" : "npx", ["next", "start", "-p", port], { env: { ...process.env, WIDGET_AUDIT: "1" }, stdio: ["ignore", "pipe", "inherit"] });
+  server = spawn(process.platform === "win32" ? "npx.cmd" : "npx", ["next", "start", "-p", port], {
+    env: { ...process.env, WIDGET_AUDIT: "1" },
+    stdio: ["ignore", "pipe", "pipe"],
+    // Its own process group, so stopping it also stops the next-server npx starts.
+    detached: process.platform !== "win32",
+  });
+  server.stderr.on("data", (d) => process.stderr.write(d));
   base = `http://localhost:${port}`;
-  const stop = () => server && !server.killed && server.kill("SIGTERM");
+  const stop = () => {
+    if (!server || server.exitCode !== null) return;
+    try {
+      if (process.platform === "win32") server.kill("SIGTERM");
+      else process.kill(-server.pid, "SIGTERM");
+    } catch {
+      /* already gone */
+    }
+  };
   process.on("exit", stop);
   process.on("SIGINT", () => (stop(), process.exit(130)));
   await new Promise((ok, no) => {

@@ -8,11 +8,13 @@
 
 import type { Face } from "../WidgetFrame";
 import { ROUND18 } from "./round18";
+import { SOCIAL } from "./social";
 import { UTILITIES } from "./utilities";
 
 export const FACES: Record<string, Face> = {
   ...UTILITIES,
   ...ROUND18,
+  ...SOCIAL,
 };
 
 export const hasFace = (name: string) => name in FACES;

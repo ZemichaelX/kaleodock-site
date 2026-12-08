@@ -27,6 +27,8 @@ import { SceneProvider, useMedia, useScene } from "@/lib/state";
 const BeforeAfter = deferred("compare", () => import("@/components/sections/BeforeAfter").then((m) => m.BeforeAfter), { id: "compare", height: [600, 1050] });
 const TourSection = deferred<{ wallpapers: Partial<Record<SceneId, string>>; gallery: Gallery }>("try", () => import("@/components/sections/Tour").then((m) => m.TourSection), { id: "try", height: [970, 1280] });
 const EverydaySection = deferred("everyday", () => import("@/components/sections/Everyday").then((m) => m.EverydaySection), { id: "everyday", height: [1280, 1315] });
+// Round 16: "More than a taskbar." (Figma 478:30104), after Useful every day.
+const MoreThanTaskbarSection = deferred("more", () => import("@/components/sections/moreThanTaskbar/MoreThanTaskbar").then((m) => m.MoreThanTaskbarSection), { id: "more", height: [3130, 1234] });
 const WidgetsSection = deferred("widgets", () => import("@/components/sections/WidgetsSection").then((m) => m.WidgetsSection), { id: "widgets", height: [1215, 1375] });
 const WallpapersSection = deferred("wallpapers", () => import("@/components/sections/Wallpapers").then((m) => m.WallpapersSection), { id: "wallpapers", height: [830, 990] });
 const StylesSection = deferred("styles", () => import("@/components/sections/MoreSections").then((m) => m.StylesSection), { id: "styles", height: [780, 730] });
@@ -131,6 +133,7 @@ const PageSections = memo(function PageSections({ wallpapers, gallery, narrow, r
             <LiveScope margin="15%"><BeforeAfter /></LiveScope>
             <LiveScope margin="15%"><TourSection wallpapers={wallpapers} gallery={gallery} /></LiveScope>
             <LiveScope margin="15%"><EverydaySection /></LiveScope>
+            <LiveScope margin="15%"><MoreThanTaskbarSection /></LiveScope>
             <LiveScope margin="15%"><WidgetsSection /></LiveScope>
             {/* Wallpapers: try one on the hero desktop (gallery read at build time in page.tsx). */}
             <LiveScope margin="15%"><WallpapersSection /></LiveScope>

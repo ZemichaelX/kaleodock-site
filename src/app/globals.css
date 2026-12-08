@@ -10100,3 +10100,177 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
 .experience :is(#leg-, .wpk-panel[data-leg-ink]) {
   --wpk-ink-2: var(--ink-2);
 }
+
+/* ---------- Round 16: More than a taskbar, footer ---------- */
+/* "More than a taskbar." (Figma 478:30104, sections/moreThanTaskbar). The frame's
+   lead runs 640 wide; its cards are page/raised with a page/line hairline,
+   radius 28, 20 in, a 200 tall picture (radius 16), 16 to the name. Four to a
+   row from 1360px (302 wide at 1440), two from 640px, one on phones (Home 390:
+   16 between cards). */
+.mtt .mtt-head > div > p { max-width: 640px; }
+.mtt-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+@media (min-width: 640px) {
+  .mtt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+}
+@media (min-width: 1360px) {
+  .mtt-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.mtt-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 28px;
+  background: var(--kd-page-raised);
+  border: 1px solid var(--kd-page-line);
+}
+.mtt-art {
+  position: relative;
+  height: 200px;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #8fa6c2;
+  /* One layer per picture: the pieces inside never repaint the page around them. */
+  contain: layout paint style;
+  isolation: isolate;
+}
+.mtt-wall {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+/* The frame's 260 x 200 stage, centred: a wider well shows more wallpaper, a narrower one trims its edges. */
+.mtt-stage {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 260px;
+  height: 200px;
+  margin-left: -130px;
+  pointer-events: none;
+}
+.mtt-piece {
+  position: absolute;
+  transform-origin: 0 0;
+  color: var(--ink);
+}
+/* Dark glass (the Scene keys, the dock) wears the accent lifted toward off-white. */
+.mtt .kt-dark {
+  --accent: var(--mtt-dark-mark);
+  --accent-ink: #16181b;
+}
+.mtt-keys-on { background: var(--accent); color: var(--accent-ink); font-size: 14px; line-height: 18px; font-weight: 600; letter-spacing: -0.005em; }
+.mtt-keys-n { font-size: 14px; line-height: 18px; font-weight: 600; letter-spacing: -0.005em; }
+.mtt-keys-hint, .mtt-caption, .mtt-results-group { font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.01em; color: var(--ink-2); }
+.mtt-keys-hint { margin-left: 4px; }
+.mtt-title { font-size: 14px; line-height: 18px; font-weight: 600; letter-spacing: -0.005em; }
+.mtt-label { font-size: 12px; line-height: 16px; font-weight: 500; }
+.mtt-results { border-radius: 20px 20px 14px 14px; }
+.mtt-results-name { font-size: 14px; font-weight: 500; }
+.mtt-results-hint { font-size: 12px; color: var(--ink-2); }
+.mtt-field { font-size: 15px; font-weight: 500; }
+.mtt-kbd { font-size: 11px; font-weight: 500; color: var(--ink-2); background: var(--kt-well); }
+.mtt-num {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.mtt-slot { border: 1px dashed rgb(var(--ink-rgb) / 0.62); }
+.experience[data-style="solid"] .mtt .mtt-mono { filter: invert(0.92); }
+.mtt-toast-time { background: var(--ink-3); opacity: 0.8; }
+.mtt-thumb { background: var(--kd-page-raised); }
+/* Every screen: the spec sheet on paper, as in the Figma frame (no glass, fixed inks). */
+.mtt-sheet {
+  background: #f8f6f1;
+  color: #2a2e33;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+.mtt-sheet-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #16181b;
+}
+.mtt-screen { border: 3px solid #17171c; }
+.mtt-minidock { background: rgb(14 16 20 / 0.55); border: 1px solid rgb(248 246 241 / 0.6); }
+/* Solid glass is opaque dark: the light-tone pieces take the light ink with it. */
+.experience[data-style="solid"] .mtt .kt-light {
+  --ink: #f4f1ea;
+  --ink-rgb: 244 241 234;
+  --ink-2: #e2ded6;
+  --ink-3: rgb(244 241 234 / 0.7);
+  --ink-4: rgb(244 241 234 / 0.18);
+  --kt-well: rgb(244 241 234 / 0.08);
+  --kt-well-strong: rgb(244 241 234 / 0.14);
+  --kt-track: rgb(244 241 234 / 0.18);
+  --kt-line: rgb(244 241 234 / 0.12);
+  --kt-chip-base: rgb(14 16 20 / 0.45);
+}
+
+/* Footer, Social (Figma 433:25375 at 390, 125:1285 at 1440): "Social", the handle
+   once in Funnel Display Regular 20/24, then one row of 36px mono marks (20px
+   glyphs at 88%), 4 apart, pulled 8px left so the first glyph lines up with
+   the text. On phones the column takes its own row, as in Figma. */
+.kd-foot-social { grid-column: 1 / -1; }
+@media (min-width: 1024px) {
+  .kd-foot-social { grid-column: auto; }
+}
+.kd-foot-handle {
+  margin-top: 12px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: #f4f1ea;
+}
+.kd-foot-col ul.kd-foot-marks {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 4px;
+  margin: 12px 0 0 -8px;
+}
+.kd-foot-mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: rgb(244 241 234 / 0.88);
+  transition: background-color 0.15s, color 0.15s;
+}
+.kd-foot-mark:hover {
+  color: #f4f1ea;
+  background: rgb(244 241 234 / 0.08);
+}
+.kd-foot-mark:focus-visible {
+  outline: 2px solid #f4f1ea;
+  outline-offset: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kd-foot-mark { transition: none; }
+}
+/* The frame's rhythm from md up: 128 above and below, the lead 16 under the heading. */
+@media (min-width: 768px) {
+  .mtt.mtt { padding-block: 128px; }
+  .mtt .mtt-head > div > p { margin-top: 16px; }
+}
+/* The recipe draws the rim as an inset shadow (the kit's border is transparent):
+   no border box here, so each piece's inner width is the Figma frame's. */
+.mtt-piece .kg { border-width: 0; }

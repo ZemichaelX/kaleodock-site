@@ -1,0 +1,9 @@
+1440-light parts privacy overflow language bell battery wifi sound clock show-desktop
+1440-light hidden-icons open
+1440-light privacy open
+1440-light language open
+1440-light notifications open
+1440-light calendar open
+1440-light wifi open
+1440-light control-center open
+390 toast [ 16, 374, 755, 903 ]

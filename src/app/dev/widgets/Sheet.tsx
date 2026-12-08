@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, type CSSProperties } from "react";
 import { Widget, WIDGET_WIDTH } from "@/components/hero/widgets";
-import { WallCard } from "@/components/sections/wall/WallCard";
+import { WidgetFace } from "@/components/sections/widgetsPage/WidgetFace";
 import { SIZE_PX, WIDGET_NAMES, WIDGET_ORDER, WidgetCard, type WSize } from "@/components/widgets/Widgets";
 import { SCENE_BY_ID, wallpaperCss, type SceneId } from "@/lib/scenes";
 import { SceneProvider, useScene } from "@/lib/state";
@@ -90,7 +90,7 @@ function Inner({ sceneId, part, cat, phone, unit }: { sceneId: SceneId; part: st
               <div key={w.name} className="flex items-start gap-3" data-shot={w.name}>
                 {(["S", "M", "L"] as CatalogSize[]).map((size) => (
                   <div key={size} style={{ width: TILE[size].w, height: TILE[size].h }}>
-                    <WallCard w={{ ...w, size }} />
+                    <WidgetFace w={w} size={size} />
                   </div>
                 ))}
               </div>

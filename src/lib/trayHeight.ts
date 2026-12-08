@@ -17,3 +17,9 @@ export const DOCK_BOTTOM = 20;
 
 /** The tray's short rise and fade, in and out. */
 export const TRAY_SPRING = { type: "spring" as const, stiffness: 520, damping: 38, mass: 0.8 };
+
+/**
+ * Round 16 (Figma 475:28950): a dock on the top edge sits below the site's top nav
+ * (16px from the top, 60px tall, md up), 12px clear of it; the Island moves under it.
+ */
+export const DOCK_TOP = 16 + 60 + 12;

@@ -29,7 +29,7 @@ import {
 } from "react";
 import { usePageStill, useRefraction } from "@/components/glass/refraction";
 import { engine } from "@/lib/glass/engine";
-import { DOCK_BOTTOM } from "@/lib/trayHeight";
+import { DOCK_BOTTOM, DOCK_TOP } from "@/lib/trayHeight";
 import { AppIcon, StartGlyph } from "@/components/icons";
 import { SCENE_TRACK, WIDGET_COMPACT, WIDGET_WIDTH, Widget } from "@/components/hero/widgets";
 import { WidgetTile } from "@/components/widgets/Widgets";
@@ -41,7 +41,12 @@ import { music } from "@/lib/widgetState";
 import type { SceneId, WidgetId } from "@/lib/scenes";
 import { applyDrop, itemName } from "./drop";
 import { EditTray } from "./EditTray";
-import { QS_CLOCK, QS_LEN, QuickSettings, QuickSettingsOverlay } from "./QuickSettings";
+import { QuickSettingsOverlay } from "./QuickSettings";
+import { AppFlyouts, AppMarks, appIconHandlers, appState, appStateLabel, useRunningApps } from "@/components/dock/AppExtras";
+import { PillTray, SIDE_TRAY_LEN, SideTray, SystemTray, trayLength, type TrayPlan } from "@/components/dock/SystemTray";
+import { ShowDesktop } from "@/components/dock/TrayParts";
+import { DockToast } from "@/components/dock/Toast";
+import { useTileFlags } from "@/components/dock/store";
 import { WallpaperButton } from "./WallpaperButton";
 import { DockSearch } from "./DockSearch";
 
@@ -379,9 +384,9 @@ function Magnify({ dm, app, vertical, m, children }: { dm: DockMotion; app: bool
 
 /** The label above (or beside) an icon, clear of the icon at its biggest. */
 function Tip({ label, edge, m }: { label: string; edge: Edge; m: Metrics }) {
-  const place = edge === "bottom" ? "left-1/2 -translate-x-1/2" : "top-1/2 -translate-y-1/2";
+  const place = !isSide(edge) ? "left-1/2 -translate-x-1/2" : "top-1/2 -translate-y-1/2";
   const at = m.max + 8;
-  const style = edge === "bottom" ? { bottom: at } : edge === "left" ? { left: at } : { right: at };
+  const style = edge === "bottom" ? { bottom: at } : edge === "top" ? { top: at } : edge === "left" ? { left: at } : { right: at };
   return (
     <span className={`dock-tip pointer-events-none absolute z-20 whitespace-nowrap rounded-[8px] px-2 py-1 text-[12px] font-medium ${place}`} style={style}>
       {label}
@@ -389,25 +394,40 @@ function Tip({ label, edge, m }: { label: string; edge: Edge; m: Metrics }) {
   );
 }
 
-function RunDot({ edge }: { edge: Edge }) {
+/** Round 16: a dock on the left or right edge (top and bottom docks run along the screen). */
+function isSide(edge: Edge) {
+  return edge === "left" || edge === "right";
+}
+
+/** The run dot (Figma 464:27671); with attention it widens. */
+function RunDot({ edge, wide }: { edge: Edge; wide?: boolean }) {
   const place =
-    edge === "bottom" ? "-bottom-[6px] left-1/2 -translate-x-1/2" : edge === "left" ? "-left-[6px] top-1/2 -translate-y-1/2" : "-right-[6px] top-1/2 -translate-y-1/2";
-  return <span className={`absolute h-[3px] w-[3px] rounded-full bg-[var(--ink)] opacity-70 ${place}`} aria-hidden />;
+    edge === "bottom"
+      ? "-bottom-[6px] left-1/2 -translate-x-1/2"
+      : edge === "top"
+        ? "-top-[6px] left-1/2 -translate-x-1/2"
+        : edge === "left"
+          ? "-left-[6px] top-1/2 -translate-y-1/2"
+          : "-right-[6px] top-1/2 -translate-y-1/2";
+  return <span className={`td-run absolute rounded-full ${wide ? "is-wide" : ""} ${place} ${isSide(edge) ? "is-side" : ""}`} aria-hidden />;
 }
 
 function anchorFor(edge: Edge) {
   return edge === "bottom"
     ? { left: "50%", bottom: 0, x: "-50%", originX: 0.5, originY: 1 }
-    : edge === "left"
-      ? { left: 0, top: "50%", y: "-50%", originX: 0, originY: 0.5 }
-      : { right: 0, top: "50%", y: "-50%", originX: 1, originY: 0.5 };
+    : edge === "top"
+      ? { left: "50%", top: 0, x: "-50%", originX: 0.5, originY: 0 }
+      : edge === "left"
+        ? { left: 0, top: "50%", y: "-50%", originX: 0, originY: 0.5 }
+        : { right: 0, top: "50%", y: "-50%", originX: 1, originY: 0.5 };
 }
 
-/** The glyph at its biggest size, scaled down; it takes clicks at the size it is drawn. */
-function AppGlyph({ item, box, scale, edge }: { item: Extract<DockItem, { k: "app" }>; box: number; scale: MotionValue<number>; edge: Edge }) {
+/** The glyph at its biggest size, scaled down; it takes clicks at the size it is drawn. Round 16: badges, progress and attention scale with it. */
+function AppGlyph({ item, box, scale, edge, marks }: { item: Extract<DockItem, { k: "app" }>; box: number; scale: MotionValue<number>; edge: Edge; marks?: ReactNode }) {
   return (
     <motion.span className="absolute grid place-items-center" style={{ width: box, height: box, scale, ...anchorFor(edge) }}>
       <AppIcon app={item.id} size={Math.round((box * 26) / 44)} />
+      {marks}
     </motion.span>
   );
 }
@@ -451,7 +471,7 @@ const DockEntry = memo(function DockEntry({
 }: EntryProps) {
   const ref = useRef<HTMLDivElement>(null);
   const controls = useAnimationControls();
-  const vertical = edge !== "bottom";
+  const vertical = isSide(edge);
   const name = itemName(item);
 
   useLayoutEffect(() => {
@@ -561,6 +581,7 @@ const DockEntry = memo(function DockEntry({
     );
   }
 
+  const icon = appIconHandlers(item.id, index, open);
   return (
     <motion.div
       ref={ref}
@@ -572,21 +593,30 @@ const DockEntry = memo(function DockEntry({
       animate={{ opacity: 1, scale: 1 }}
       exit={settled && editing ? { opacity: 0, scale: 0.6, transition: { duration: reduced ? 0 : 0.16 } } : undefined}
       transition={transition}
+      {...(editing ? {} : icon.slot)}
     >
       <Magnify dm={dm} app vertical={vertical} m={m}>
         {(scale) => (
           <>
             <motion.div className={`absolute inset-0 ${wiggles ? "wiggle" : ""} ${placeholder ? "opacity-0" : ""}`} style={wiggle} animate={controls}>
               {!editing ? (
-                <button type="button" aria-label={name} className="absolute inset-0" onClick={bounce} onFocus={(e) => dm.reveal(e.currentTarget)}>
-                  <AppGlyph item={item} box={m.max} scale={scale} edge={edge} />
+                <button
+                  type="button"
+                  aria-label={`${name}${appStateLabel(sceneId, item.id, open)}`}
+                  aria-haspopup="menu"
+                  className="absolute inset-0"
+                  onClick={bounce}
+                  onFocus={(e) => dm.reveal(e.currentTarget)}
+                  {...icon.button}
+                >
+                  <AppGlyph item={item} box={m.max} scale={scale} edge={edge} marks={<AppMarks scene={sceneId} app={item.id} box={m.max} running={open} />} />
                 </button>
               ) : (
                 <AppGlyph item={item} box={m.max} scale={scale} edge={edge} />
               )}
             </motion.div>
             {!editing && <Tip label={name} edge={edge} m={m} />}
-            {open && !editing && <RunDot edge={edge} />}
+            {open && !editing && <RunDot edge={edge} wide={!!appState(sceneId, item.id)?.attention} />}
             {slot}
             {handle}
             {badge}
@@ -673,7 +703,7 @@ type AreaProps = {
  * its ends.
  */
 function AppArea({ dm, bar, m, edge, scrolls, len, dragApp, ids, settled, reduced, layoutKey, children }: AreaProps) {
-  const vertical = edge !== "bottom";
+  const vertical = isSide(edge);
   const pitch = m.icon + GAP;
   const box = useRef<HTMLDivElement>(null);
   const sc = useRef<HTMLDivElement>(null);
@@ -949,7 +979,9 @@ function AppArea({ dm, bar, m, edge, scrolls, len, dragApp, ids, settled, reduce
         ...(scrolls ? { height: `calc(100% + ${2 * END_PAD}px)` } : {}),
         ...(edge === "left" ? { paddingLeft: 8, marginLeft: -8, paddingRight: 190, marginRight: -190 } : { paddingRight: 8, marginRight: -8, paddingLeft: 190, marginLeft: -190 }),
       }
-    : { paddingTop: across, marginTop: -across, paddingBottom: 8, marginBottom: -8, marginLeft: -END_PAD, marginRight: -END_PAD };
+    : edge === "top"
+      ? { paddingBottom: across, marginBottom: -across, paddingTop: 8, marginTop: -8, marginLeft: -END_PAD, marginRight: -END_PAD }
+      : { paddingTop: across, marginTop: -across, paddingBottom: 8, marginBottom: -8, marginLeft: -END_PAD, marginRight: -END_PAD };
   const row = vertical ? { paddingBlock: END_PAD, gap: GAP } : { paddingInline: END_PAD, gap: GAP };
 
   const by = (dir: -1 | 1) => {
@@ -1033,21 +1065,27 @@ export const Dock = memo(function Dock() {
   const vp = useViewport();
   const touch = vp.w < 768;
   const edge: Edge = touch ? "bottom" : setup.edge;
-  const vertical = edge !== "bottom";
+  const vertical = isSide(edge);
+  // Round 16 (Figma 475:28875): the pill, on the top or bottom edge (never on phones).
+  const pill = !touch && !vertical && setup.shape === "pill";
   const m = DOCK_SIZES[touch ? "M" : setup.size];
   const layer = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const glassRef = useRef<HTMLDivElement>(null);
   const trayRef = useRef<HTMLDivElement>(null);
-  // The tray group's width (bottom dock), for the collapse rules: it holds the clock, so it's measured.
-  const [trayBox, setTrayBox] = useState(0);
+  // Round 16: the running apps (the Desktop Scene's sample, less any closed from their menu).
+  const running = useRunningApps(scene.id);
+  // Review switches (?tiles=full|icon, store.ts), re-read on a "kd-tiles" event.
+  const tileFlagsNow = useTileFlags();
+  // The pill's own width, for its glass (3-slice while magnified). A ResizeObserver, never per frame.
+  const [pillW, setPillW] = useState(0);
   useEffect(() => {
-    const el = trayRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([e]) => setTrayBox(Math.round(e.borderBoxSize?.[0]?.inlineSize ?? e.contentRect.width)));
+    const el = bar.current;
+    if (!el || !pill) return;
+    const ro = new ResizeObserver(([e]) => setPillW(Math.round(e.borderBoxSize?.[0]?.inlineSize ?? e.contentRect.width)));
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [pill]);
   const [dm] = useState(() => new DockMotion());
   // Round 15: search opens inline in the dock (DockSearch.tsx).
   const searchBtn = useRef<HTMLButtonElement>(null);
@@ -1123,10 +1161,9 @@ export const Dock = memo(function Dock() {
   const pitch = m.icon + GAP;
   const pad = 16;
   const lead = vp.w >= 640 ? 2 * pitch + 13 : 0;
-  // Quick settings (from 640 up), Wallpaper and Edit, after a separator.
+  // The tray (from 640 up), Wallpaper and Edit, after a separator; Show desktop at the far end.
   const quick = vp.w >= 640;
-  const qsClock = !vertical && vp.w >= 1024;
-  const sys = 13 + (quick ? QS_LEN + (qsClock ? QS_CLOCK : 0) + GAP : 0) + 40 + GAP + (wide ? EDIT_WIDE : 40);
+  const sys = 13 + (quick ? SIDE_TRAY_LEN + GAP : 0) + 40 + GAP + (wide ? EDIT_WIDE : 40) + GAP + 8;
   // A side dock stays clear of the top nav's band, and centred.
   const space = vertical ? vp.h - 2 * SIDE_CLEAR : vp.w - 24;
   // The widgets in the dock, with the slot of one being dragged (its placeholder or a fresh gap).
@@ -1147,28 +1184,53 @@ export const Dock = memo(function Dock() {
     const areaLen = (appCount ? appCount * pitch - GAP : 0) + areaOrder.slice(0, inArea).reduce((a, i) => a + span(i, true), 0);
     const scrolls = areaLen > appRoom + 0.5;
     const len = Math.max(pitch - GAP, Math.floor((appRoom + GAP) / pitch) * pitch - GAP);
-    return { tiles: true, inArea, scrolls, len, shown: widgetsShown.length, slim: new Set<string>() };
+    return { tiles: true, inArea, scrolls, len, shown: widgetsShown.length, slim: new Set<string>(), plan: plan0 };
   };
 
   /*
-   * Round 15, the bottom dock (Figma 392:21241). As wide as the nav: 32px in from
-   * each screen edge (16px on phones). Three groups: apps on the left, widgets in
-   * the middle, the tray and buttons on the right; the free space goes between the
-   * groups. When it gets tight, in this order: 1. the 1920-only widgets (all but
-   * the first five) go, and apps after the fifth move to the overflow; 2. CPU (the
-   * fifth widget) goes; 3. the Calendar label hides; 4. the Now playing label
-   * hides; 5. apps after the fourth go to the overflow; then, on narrow tablets,
-   * widgets from the end. A label hides when a group gap would fall under 16px.
-   * Phones: Start and three apps, no widgets (they sit in the Control Center), no
-   * labels; Wallpaper and Edit stay. Widths come from the Figma chips (fixed), the
-   * tray group's from its own box.
+   * The bottom (and round 16: top) dock (Figma 392:21241). As wide as the nav: 32px
+   * in from each screen edge (16px on phones). Three groups: apps on the left,
+   * widgets in the middle, the tray and buttons on the right; the free space goes
+   * between the groups. A label hides when a group gap would fall under 16px.
+   *
+   * Round 16 (Figma 429:23293, 466:27477): the tray holds the system tiles
+   * (Battery, Wi-Fi, Sound, Clock) and the taskbar parts (privacy dots, the
+   * overflow chevron, the language, the bell). When it gets tight, in this order:
+   *   0. Battery, Wi-Fi and Sound go icon-only (first, before any widget);
+   *      the language tile and the privacy dots hide.
+   *   1. The 1920-only widgets go, one by one from the end (Network, To-dos,
+   *      GitHub streak); 2. apps after the fifth move to the overflow;
+   *   3. CPU (the fifth widget) goes; 4. the Calendar label hides; 5. the Now
+   *      playing label hides; 6. apps after the fourth go to the overflow; then,
+   *      on narrow tablets, widgets from the end, then apps.
+   * Then whatever room is left gives back, in turn: the language and privacy,
+   * then the full Battery, Wi-Fi and Sound tiles. The Clock never drops (full
+   * from 1280, Compact below). Phones (390): Start and three apps, no widgets and
+   * no tray (they sit in the Control Center), no labels; Wallpaper and Edit stay.
+   *
+   * Results, Desktop Scene, size M (measured in the browser: docs/review/round-16/dock/scripts/scenes.js).
+   * The tray part (overflow, bell, the three tiles as icons, Clock, Wallpaper, Edit,
+   * Show desktop) is 522px from 1280 up, where round 15's was 278px, so widgets give way:
+   *   width | apps                  | widgets                                                        | tray
+   *   1920  | Start, Search, 8 apps | Focus, Calendar, Now playing, Weather, CPU                     | tiles icon-only, overflow, bell, Clock full
+   *   1440  | Start, Search, 5 apps | Focus, Calendar (date tile), Now playing, Weather              | tiles icon-only, overflow, bell, Clock full
+   *   1366  | Start, Search, 5 apps | Focus, Calendar (date tile), Now playing (art + pause), Weather| tiles icon-only, overflow, bell, Clock full
+   *   1280  | Start, Search, 4 apps | Focus, Calendar (date tile), Now playing (art + pause), Weather| tiles icon-only, overflow, bell, Clock full
+   *   1024  | Start, Search, 4 apps | Focus, Calendar (date tile)                                    | tiles icon-only, overflow, bell, Clock compact
+   *    390  | Start, 3 apps         | none (in the Control Center)                                   | Wallpaper, Edit
+   * Scenes with fewer or narrower widgets get the full tiles and the language back (Focus at 1920).
    */
   const phone = vp.w < 640;
   const inset = vp.w >= 768 ? 32 : 16;
   const barW = vp.w - 2 * inset;
   // Padding: 10 + 1 (rim) on the left, 8 + 1 on the right.
   const inner = barW - 20;
-  const trayW = trayBox || (phone ? 48 + GAP + 40 : 278);
+  const forced = tileFlagsNow.tiles;
+  // Something uses the camera and mic: the call on the Desktop calendar chip, the stream, a design review in Create.
+  const privacyNow = scene.id === "desktop" || scene.id === "stream" || scene.id === "create";
+  const plan0: TrayPlan = { tiles: forced ?? "icon", extras: false, privacy: privacyNow, clock: vp.w >= 1280 ? "full" : "compact" };
+  // The tray group: the tray, a separator, Wallpaper (48), Edit, Show desktop (8), 6px apart.
+  const trayGroupW = (p: TrayPlan) => (phone ? 48 + GAP + 40 : trayLength(p, setup.battery) + GAP + 1 + GAP + 48 + GAP + (wide ? EDIT_WIDE : 40) + GAP + 8);
   const fitBottom = () => {
     const apps = rest.filter((i) => i.k === "app");
     const ws = phone ? [] : widgetsShown.slice(0, MAX_WIDGETS_IN_DOCK);
@@ -1178,31 +1240,46 @@ export const Dock = memo(function Dock() {
     const appsW = (k: number) => (phone ? 1 : 2) * m.icon + k * m.icon + (phone ? k : k + 1) * GAP;
     const rowW = (k: number) => (k ? ws.slice(0, k).reduce((t, w) => t + chipWidth(w.id as WidgetId, slim.has(w.id)) * m.zoom, 0) + 6 * (k - 1) : 0);
     // Separators sit in the middle of the group gaps; each gap needs 16px.
-    const need = () => appsW(a) + rowW(n) + trayW + (n ? 2 * 16 + 2 : 16 + 1);
-    const fits = () => need() <= inner;
+    const need = (p: TrayPlan) => appsW(a) + rowW(n) + trayGroupW(p) + (n ? 2 * 16 + 2 : 16 + 1);
+    const fits = (p: TrayPlan = plan0) => need(p) <= inner;
+    let plan = plan0;
     if (!phone) {
-      if (!fits()) {
-        a = Math.min(a, 5);
-        n = Math.min(n, 5);
-      }
+      while (!fits() && n > 5) n--;
+      if (!fits()) a = Math.min(a, 5);
       if (!fits() && n > 4) n = 4;
       for (const id of ["calendar", "nowplaying"]) if (!fits() && ws.slice(0, n).some((w) => w.id === id)) slim.add(id);
       if (!fits()) a = Math.min(a, 4);
       while (!fits() && n > 0) n--;
       while (!fits() && a > 1) a--;
+      // What room is left gives back: the language and privacy, then the full tiles.
+      const extras = { ...plan0, extras: true };
+      if (fits(extras)) plan = extras;
+      const full: TrayPlan = { ...plan, tiles: forced ?? "full" };
+      if (fits(full)) plan = full;
     }
     const len = Math.max(m.icon, a * pitch - GAP);
-    return { tiles: false, inArea: 0, scrolls: apps.length > a, len, shown: n, slim };
+    return { tiles: false, inArea: 0, scrolls: apps.length > a, len, shown: n, slim, plan };
+  };
+  /*
+   * Round 16, the pill (Figma 475:28875, 475:29772): Start and up to five apps, the
+   * Focus timer (or the dock's first widget), the Clock and the Battery; the rest
+   * waits in the tray menu. Shrink-wrapped and centred; no search, no labels.
+   */
+  const fitPill = () => {
+    const apps = rest.filter((i) => i.k === "app");
+    const a = Math.min(5, apps.length);
+    const len = Math.max(m.icon, a * pitch - GAP);
+    return { tiles: false, inArea: 0, scrolls: apps.length > a, len, shown: Math.min(1, widgetsShown.length), slim: new Set<string>(), plan: plan0 };
   };
 
   // While the apps scroll, only Start and Search grow the dock (the app area keeps
   // its size), so less room is kept free and the strip shows more of its icons.
-  let fitted = vertical ? fitSide(maxGrowth(m)) : fitBottom();
+  let fitted = vertical ? fitSide(maxGrowth(m)) : pill ? fitPill() : fitBottom();
   if (vertical && fitted.scrolls) {
     const tight = fitSide(lead ? Math.ceil(extraAt(m, 0) + extraAt(m, pitch)) : 0);
     if (tight.scrolls) fitted = tight;
   }
-  const { tiles, inArea, scrolls, len, shown, slim } = fitted;
+  const { tiles, inArea, scrolls, len, shown, slim, plan } = fitted;
   // The apps group's width (bottom dock): Start, Search and the app strip.
   const appsGroupW = 2 * m.icon + 2 * GAP + len;
 
@@ -1234,7 +1311,7 @@ export const Dock = memo(function Dock() {
   }, [glass.active]);
 
   // Every entry re-renders when this changes, so each one runs its own layout animation.
-  const flow = `${rest.map((x) => x.id).join(",")}|${insertAt}|${srcItem?.k ?? ""}|${edge}|${setup.size}|${vp.w}|${tiles}|${scrolls}|${inArea}|${shown}|${[...slim].join(",")}`;
+  const flow = `${rest.map((x) => x.id).join(",")}|${insertAt}|${srcItem?.k ?? ""}|${edge}|${setup.size}|${vp.w}|${tiles}|${scrolls}|${inArea}|${shown}|${[...slim].join(",")}|${pill}`;
   const entry = (item: DockItem, i: number, placeholder: boolean) => (
     <DockEntry
       key={`${item.k}:${item.id}`}
@@ -1248,7 +1325,7 @@ export const Dock = memo(function Dock() {
       touch={touch}
       compact={tiles}
       slim={slim.has(item.id)}
-      open={item.k === "app" && scene.open.includes(item.id)}
+      open={item.k === "app" && running.includes(item.id)}
       sceneId={scene.id}
       settled={settled}
       placeholder={placeholder}
@@ -1319,7 +1396,6 @@ export const Dock = memo(function Dock() {
     };
   }, [dm]);
 
-  const sepS = useSpring(dm.sep, MAG_SPRING);
   const midS = useSpring(dm.mid, MAG_SPRING);
   const trayS = useSpring(dm.tray, MAG_SPRING);
   const growS = useSpring(dm.grow, MAG_SPRING);
@@ -1394,34 +1470,55 @@ export const Dock = memo(function Dock() {
     </FixedIcon>
   );
 
+  // Round 16: the taskbar's flyouts that belong to the whole dock (app previews and menus, the toast).
+  const dockEdgeY = DOCK_BOTTOM + m.bar + 12;
+  const toastPlace: CSSProperties =
+    edge === "top"
+      ? { top: DOCK_TOP + m.bar + 12, right: inset }
+      : edge === "left"
+        ? { left: sideInset, bottom: 24 }
+        : edge === "right"
+          ? { right: sideInset, bottom: 24 }
+          : pill
+            ? { bottom: dockEdgeY, right: `max(${inset}px, calc(50% - var(--kdock-w, 640px) / 2))` }
+            : { bottom: dockEdgeY, right: inset };
+  const toastFrom = edge === "top" ? { y: -8 } : edge === "left" ? { x: -8 } : edge === "right" ? { x: 8 } : { y: 8 };
+  const extras = (
+    <>
+      <AppFlyouts edge={edge} reduced={reduced} scene={scene.id} />
+      <DockToast place={toastPlace} reduced={reduced} from={toastFrom} />
+    </>
+  );
+
   if (!vertical) {
     const sep = <span className="dock-sep block h-7 w-px shrink-0" aria-hidden />;
+    const top = edge === "top";
     return (
-      <div ref={layer} className="dock-layer pointer-events-none absolute inset-0 z-30">
+      <div ref={layer} className={`dock-layer pointer-events-none absolute inset-0 z-30 ${top ? "is-top" : ""}`}>
         {glass.filter}
-        {/* The dock never moves for edit mode: the tray is its own panel above it, as wide as the dock. */}
-        <EditTray side={null} sideInset={sideInset} />
-        <div className="absolute flex" style={{ bottom: DOCK_BOTTOM, left: inset, right: inset }}>
+        {/* The dock never moves for edit mode: the tray is its own panel above it (below a top dock), as wide as the dock. */}
+        <EditTray side={null} sideInset={sideInset} top={top} wide={pill} />
+        <div className={`absolute flex ${pill ? "justify-center" : ""}`} style={{ ...(top ? { top: DOCK_TOP } : { bottom: DOCK_BOTTOM }), left: inset, right: inset }}>
           {/* The frame: the dock's layout box, which never animates (drag hit-tests read it). */}
-          <div className="relative flex w-full">
+          <div className={`relative flex ${pill ? "max-w-full" : "w-full"}`}>
             <div
               ref={bar}
               onMouseMove={onMouseMove}
               onMouseLeave={onMouseLeave}
               onKeyDown={onKeyDown}
-              className="kdock is-wide pointer-events-auto relative flex w-full items-center justify-between"
+              className={`kdock is-wide pointer-events-auto relative flex items-center ${pill ? "is-pill gap-4" : "w-full justify-between"} ${top ? "is-top" : ""}`}
               style={{ height: m.bar, paddingBlock: m.pad, paddingLeft: 11, paddingRight: 9 }}
               data-editing={editing ? "" : undefined}
               aria-label="Dock"
               role="toolbar"
               aria-orientation="horizontal"
             >
-              <DockGlass glassRef={glassRef} active={glass.active} refraction={glass.style} grow={growS} width={barW} sliced={hover && !still} />
+              <DockGlass glassRef={glassRef} active={glass.active} refraction={glass.style} grow={growS} width={pill ? pillW || 600 : barW} sliced={hover && !still} />
               <div data-g="apps" className={`dock-apps-group relative flex shrink-0 items-center ${searching ? "is-searching" : ""}`} style={{ gap: GAP }}>
                 {startIcon}
-                {!phone && searchIcon}
+                {!phone && !pill && searchIcon}
                 {appArea}
-                {!phone && (
+                {!phone && !pill && (
                   <DockSearch
                     open={searching && !editing}
                     onClose={closeSearch}
@@ -1430,6 +1527,7 @@ export const Dock = memo(function Dock() {
                     width={Math.min(294, appsGroupW - m.icon - GAP)}
                     dockApps={rest.filter((i): i is Extract<DockItem, { k: "app" }> => i.k === "app").map((i) => i.id)}
                     reduced={reduced}
+                    down={top}
                   />
                 )}
               </div>
@@ -1443,9 +1541,11 @@ export const Dock = memo(function Dock() {
                   <AnimatePresence initial={false}>{widgetNodes}</AnimatePresence>
                 </motion.div>
               )}
-              <motion.span className="flex shrink-0" style={{ x: trayS }}>
-                {sep}
-              </motion.span>
+              {!pill && (
+                <motion.span className="flex shrink-0" style={{ x: trayS }}>
+                  {sep}
+                </motion.span>
+              )}
               {/* The tray and buttons don't magnify their neighbours: pointing at Edit never
                   changes the size of the dock, so clicking it can't either. */}
               <motion.div
@@ -1458,14 +1558,22 @@ export const Dock = memo(function Dock() {
                   dm.reset();
                 }}
               >
-                {quick && <QuickSettings vertical={false} edge="bottom" marginBottom={0} lift={(m.bar - 40) / 2} clock={qsClock} />}
-                {quick && sep}
-                <WallpaperButton vertical={false} marginBottom={0} />
-                <EditButton wide={!phone} vertical={false} m={m} />
+                {pill ? (
+                  <PillTray edge={edge} reduced={reduced} still={editing} battery={setup.battery} />
+                ) : (
+                  <>
+                    {quick && <SystemTray plan={plan} edge={edge} reduced={reduced} still={editing} battery={setup.battery} />}
+                    {quick && sep}
+                    <WallpaperButton vertical={false} marginBottom={0} />
+                    <EditButton wide={!phone} vertical={false} m={m} />
+                    {quick && <ShowDesktop vertical={false} />}
+                  </>
+                )}
               </motion.div>
             </div>
           </div>
         </div>
+        {extras}
         {/* Night light and brightness from quick settings act on the whole hero desktop. */}
         <QuickSettingsOverlay />
       </div>
@@ -1508,14 +1616,17 @@ export const Dock = memo(function Dock() {
               <motion.div layout={settled ? "position" : false} layoutDependency={layoutKey} className="flex shrink-0 flex-col items-center" style={{ gap: GAP }}>
                 {startIcon}
                 {searchIcon}
-                <Separator vertical offset={sepS} />
               </motion.div>
             )}
 
             {appArea}
 
+            {/* Round 16 (Figma 475:28721): one line after the apps, then the widget tiles, the
+                bell, Wi-Fi, Sound, Battery and the compact clock; Wallpaper, Edit and Show
+                desktop close the dock. */}
             <motion.div layout={settled ? "position" : false} layoutDependency={layoutKey} className="flex shrink-0 flex-col self-center">
               <motion.div className="flex flex-col items-center" style={{ gap: GAP, y: rightS }}>
+                <Separator vertical />
                 <AnimatePresence initial={false}>{widgetNodes}</AnimatePresence>
                 <div
                   className="contents"
@@ -1524,16 +1635,17 @@ export const Dock = memo(function Dock() {
                     dm.reset();
                   }}
                 >
-                  <Separator vertical />
-                  {quick && <QuickSettings vertical edge={edge} marginBottom={centerLift(m)} lift={(m.bar - 40) / 2} clock={false} />}
+                  {quick && <SideTray edge={edge} reduced={reduced} still={editing} battery={setup.battery} />}
                   <WallpaperButton vertical marginBottom={centerLift(m)} />
                   <EditButton wide={false} vertical m={m} />
+                  {quick && <ShowDesktop vertical />}
                 </div>
               </motion.div>
             </motion.div>
           </div>
         </div>
       </div>
+      {extras}
       {/* Night light and brightness from quick settings act on the whole hero desktop. */}
       <QuickSettingsOverlay />
     </div>
@@ -1629,7 +1741,7 @@ function FixedIcon({
   btnRef?: RefObject<HTMLButtonElement | null>;
   expanded?: boolean;
 }) {
-  const vertical = edge !== "bottom";
+  const vertical = isSide(edge);
   return (
     <div className="dock-item relative shrink-0">
       <Magnify dm={dm} app={false} vertical={vertical} m={m}>

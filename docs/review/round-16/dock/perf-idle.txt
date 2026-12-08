@@ -1,0 +1,13 @@
+3382 {
+ "rafPer3s": 3,
+ "running": {
+  "isl-wave@isl-wave-bar block h-4 w-[2.5px] rounded-[1.25px]": 7
+ }
+}
+3202 {
+ "rafPer3s": 3,
+ "running": {
+  "isl-wave@isl-wave-bar block h-4 w-[2.5px] rounded-[1.25px]": 7
+ }
+}
+3.43 4.73 5.78 6/239 14063

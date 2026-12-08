@@ -47,6 +47,7 @@
  *   <HeroPhrase>Light breeze</HeroPhrase>  3+ words or 2 lines  S/M 18, L 26
  *   <ClockHero>21:27</ClockHero>      exception="clock" only, Display/Hero 64
  *   <CalcResult>186</CalcResult>      exception="calculator" only, Display/XL 48 at every size
+ *                                     (fit={value}: a live calculator's longer result steps down)
  *   <Specimen>Sonder</Specimen>       exception="specimen" only (Word of the day)
  *
  * Text: <Text kind="title|body|label|caption" tone="primary|secondary|...">, the
@@ -444,12 +445,26 @@ export const ClockHero = ({ children }: { children?: ReactNode }) => (
     {children}
   </ExceptionHero>
 );
-/** The Calculator's result: Display/XL 48 at every size. */
-export const CalcResult = ({ children }: { children?: ReactNode }) => (
-  <ExceptionHero kind="calc" need="calculator">
-    {children}
-  </ExceptionHero>
-);
+/**
+ * The Calculator's result: Display/XL 48 at every size. `fit` (round 16, faces C,
+ * for a calculator people type into: the Home teaser's) steps a longer result down
+ * the ramp so it keeps one line in the M column: 48 up to 4 characters, 36 up to
+ * 6, 26 beyond. Catalogue faces never pass it.
+ */
+export const CalcResult = ({ children, fit }: { children?: ReactNode; fit?: string }) => {
+  const step = fit === undefined || fit.length <= 4 ? "" : fit.length <= 6 ? "wf-d36" : "wf-d26";
+  if (!step)
+    return (
+      <ExceptionHero kind="calc" need="calculator">
+        {children}
+      </ExceptionHero>
+    );
+  return (
+    <span className={`${step} wf-text wf-nowrap`} data-wf-hero="calc" data-tone="primary">
+      {children}
+    </span>
+  );
+};
 /** Word of the day, set as a type specimen. */
 export const Specimen = ({ children }: { children?: ReactNode }) => (
   <ExceptionHero kind="specimen" need="specimen">

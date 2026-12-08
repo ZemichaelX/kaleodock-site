@@ -20,3 +20,24 @@ export const SOCIALS: Social[] = [
   { name: "X", handle: "@kaleodock", url: "https://x.com/kaleodock", icon: "/social/x.svg", iconOnDark: "/social/x-on-dark.svg" },
   { name: "TikTok", handle: "@kaleodock", url: "https://tiktok.com/@kaleodock", icon: "/social/tiktok.svg", iconOnDark: "/social/tiktok-on-dark.svg" },
 ];
+
+/**
+ * The footer's row of marks (round 16, Figma 433:25354), in the Figma order:
+ * X, Instagram, Threads, TikTok, YouTube. The first four are the accounts
+ * above. YouTube is a placeholder that matches the handle until the owner
+ * confirms the channel exists, so it stays out of SOCIALS (and out of the
+ * structured data that reads it).
+ */
+export type FooterSocial = { name: "X" | "Instagram" | "Threads" | "TikTok" | "YouTube"; url: string };
+
+export const FOOTER_HANDLE = "@kaleodock";
+
+const urlOf = (name: FooterSocial["name"]) => SOCIALS.find((s) => s.name === name)?.url;
+
+export const FOOTER_SOCIALS: FooterSocial[] = [
+  ...(["X", "Instagram", "Threads", "TikTok"] as const).flatMap((name) => {
+    const url = urlOf(name);
+    return url ? [{ name, url }] : [];
+  }),
+  { name: "YouTube", url: "https://www.youtube.com/@kaleodock" },
+];

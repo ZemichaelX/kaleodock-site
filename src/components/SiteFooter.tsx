@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { FanLockup } from "@/components/brand/Fan";
-import { SOCIALS } from "@/lib/socials";
+import { FOOTER_HANDLE, FOOTER_SOCIALS } from "@/lib/socials";
+import { SocialMark } from "@/components/SocialMarks";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/site";
 
 /*
@@ -13,7 +14,7 @@ import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/site";
  * round 14 rules in globals.css set the padding over them.
  */
 
-type FooterLink = { href: string; label: string; external?: boolean; me?: boolean };
+type FooterLink = { href: string; label: string; external?: boolean };
 
 const COLUMNS: { title: string; links: FooterLink[] }[] = [
   {
@@ -43,8 +44,6 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
       { href: "/refund", label: "Refunds" },
     ],
   },
-  // Only accounts that exist, from the one list in lib/socials.ts.
-  ...(SOCIALS.length > 0 ? [{ title: "Social", links: SOCIALS.map((s) => ({ href: s.url, label: s.name, external: true, me: true })) }] : []),
 ];
 
 export function SiteFooter({ className = "" }: { className?: string }) {
@@ -66,7 +65,7 @@ export function SiteFooter({ className = "" }: { className?: string }) {
                 {c.links.map((l) => (
                   <li key={l.href}>
                     {l.external ? (
-                      <a href={l.href} className="kd-foot-link" {...(l.me ? { rel: "me noopener", target: "_blank" } : {})}>
+                      <a href={l.href} className="kd-foot-link">
                         {l.label}
                       </a>
                     ) : (
@@ -79,6 +78,20 @@ export function SiteFooter({ className = "" }: { className?: string }) {
               </ul>
             </nav>
           ))}
+          {/* Round 16 (Figma 433:25375 / 433:25354): the handle once, then one row of mono marks. */}
+          <nav aria-label="Social" className="kd-foot-col kd-foot-social">
+            <h2 className="kd-foot-head">Social</h2>
+            <p className="kd-foot-handle">{FOOTER_HANDLE}</p>
+            <ul className="kd-foot-marks">
+              {FOOTER_SOCIALS.map((s) => (
+                <li key={s.name}>
+                  <a href={s.url} rel="me noopener" target="_blank" className="kd-foot-mark" aria-label={`Kaleo Dock on ${s.name} (opens in a new tab)`} title={s.name}>
+                    <SocialMark name={s.name} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
 
         <div className="kd-foot-base">

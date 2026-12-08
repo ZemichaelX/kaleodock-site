@@ -58,8 +58,8 @@ async function dockClip(p, above = 0, below = 0) {
 
 /** Desktop dock setups for the review. */
 const DESKTOP_APPS = ['chrome', 'vscode', 'spotify', 'discord', 'figma'];
-function setupWith({ edge = 'bottom', shape = 'full', battery = 'liquid', widgets = null, size = 'M' } = {}) {
-  const layouts = widgets ? { desktop: { items: [...DESKTOP_APPS.map((id) => ({ k: 'app', id })), ...widgets.map((id) => ({ k: 'widget', id }))], overlays: [] } } : {};
+function setupWith({ edge = 'bottom', shape = 'full', battery = 'liquid', widgets = null, size = 'M', scene = 'desktop' } = {}) {
+  const layouts = widgets ? { [scene]: { items: [...DESKTOP_APPS.map((id) => ({ k: 'app', id })), ...widgets.map((id) => ({ k: 'widget', id }))], overlays: [] } } : {};
   return { layouts, edge, size, shape, battery };
 }
 

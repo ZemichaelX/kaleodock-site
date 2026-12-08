@@ -1226,7 +1226,8 @@ export const Dock = memo(function Dock() {
   // Padding: 10 + 1 (rim) on the left, 8 + 1 on the right.
   const inner = barW - 20;
   const forced = tileFlagsNow.tiles;
-  const privacyNow = scene.id === "desktop" || scene.id === "stream";
+  // Something uses the camera and mic: the call on the Desktop calendar chip, the stream, a design review in Create.
+  const privacyNow = scene.id === "desktop" || scene.id === "stream" || scene.id === "create";
   const plan0: TrayPlan = { tiles: forced ?? "icon", extras: false, privacy: privacyNow, clock: vp.w >= 1280 ? "full" : "compact" };
   // The tray group: the tray, a separator, Wallpaper (48), Edit, Show desktop (8), 6px apart.
   const trayGroupW = (p: TrayPlan) => (phone ? 48 + GAP + 40 : trayLength(p, setup.battery) + GAP + 1 + GAP + 48 + GAP + (wide ? EDIT_WIDE : 40) + GAP + 8);

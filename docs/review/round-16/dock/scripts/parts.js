@@ -4,7 +4,16 @@
 const { browser, open, shot, setupWith } = require('./lib');
 
 const SIZES = (process.env.SIZES || '1440x900,1920x1080,1366x768').split(',').map((s) => s.split('x').map(Number));
-const two = setupWith({ widgets: ['pomodoro', 'calendar'] });
+// SCENE=create KEY=Alt+7 TAGX=-light: the same in a Scene whose dock sits on a bright patch (the Light tone).
+const SCENE = process.env.SCENE || 'desktop';
+const KEY = process.env.KEY || '';
+const TAGX = process.env.TAGX || '';
+const two = setupWith({ widgets: ['pomodoro', 'calendar'], scene: SCENE });
+const toScene = async (p) => {
+  if (!KEY) return;
+  await p.keyboard.press(KEY);
+  await p.waitForTimeout(1800);
+};
 
 async function click(p, sel) {
   await p.locator(sel).first().click();
@@ -21,10 +30,11 @@ const esc = (p) => p.keyboard.press('Escape').then(() => p.waitForTimeout(250));
 (async () => {
   const b = await browser();
   for (const [w, h] of SIZES) {
-    const tag = `${w}`;
+    const tag = `${w}${TAGX}`;
     // The trimmed dock: all the tray parts.
     {
       const { c, p } = await open(b, { w, h, setup: two });
+      await toScene(p);
       await shot(p, `parts-${tag}-dock.jpg`);
       const parts = await p.evaluate(() => [...document.querySelectorAll('#top .kdock [data-part],#top .kdock [data-tile]')].map((e) => e.dataset.part || e.dataset.tile));
       console.log(tag, 'parts', parts.join(' '));
@@ -56,8 +66,18 @@ const esc = (p) => p.keyboard.press('Escape').then(() => p.waitForTimeout(250));
       await c.close();
     }
     // The default Desktop dock: the toast, the window previews, the app menu, badges and Show desktop.
+    // (A Scene run, KEY set, does the toast only: its apps differ.)
+    if (KEY) {
+      const { c, p } = await open(b, { w, h, q: "?toast=hold" });
+      await toScene(p);
+      await p.waitForTimeout(1500);
+      await shot(p, `parts-${tag}-toast.jpg`);
+      await c.close();
+      continue;
+    }
     {
       const { c, p } = await open(b, { w, h, q: '?toast=hold' });
+      await toScene(p);
       await p.waitForTimeout(1500);
       await shot(p, `parts-${tag}-toast.jpg`);
       console.log(tag, 'toast', await p.evaluate(() => !!document.querySelector('.td-toast')));

@@ -20,12 +20,10 @@ import {
   ArrowUp16Regular,
   CalendarLtr16Regular,
   Clock16Regular,
-  Copy16Regular,
   CurrencyDollarEuro16Regular,
   DataPie16Regular,
   Eye16Regular,
   Next16Regular,
-  Pause16Regular,
   Play16Regular,
   Receipt16Regular,
   Savings16Regular,
@@ -119,11 +117,6 @@ function Line({ t, note, r, rTone, logo }: { t: string; note?: string; r: ReactN
       </span>
     </span>
   );
-}
-
-/** Initials in a circle (people in sample data). */
-function Who({ i }: { i: string }) {
-  return <span className={`fg-avatar t-caption ${INK2} !h-8 !w-8 shrink-0`}>{i}</span>;
 }
 
 /** A soft button (Add a glass, Start, Copy). */
@@ -975,204 +968,6 @@ const R15: Record<string, Fig> = {
               <span className={`t-label ${INK2}`}>{k}</span>
             </span>
           ))}
-        </span>
-      );
-    },
-  },
-  Birthdays: {
-    body: (z) => {
-      const rows: [string, string, string, string][] = [
-        ["SC", "Sarah Chen", "Tuesday 8 Dec", "in 3 days"],
-        ["DP", "Daniel Park", "Saturday 19 Dec", "in 14 days"],
-        ["AM", "Alex Morgan", "Saturday 2 Jan", "in 28 days"],
-        ["LF", "Lena Fischer", "Thursday 14 Jan", "in 40 days"],
-      ];
-      if (z === "s")
-        return (
-          <Col
-            top={<Who i="SC" />}
-            foot={
-              <span className="flex flex-col">
-                <span className={`t-title ${INK}`}>Sarah Chen</span>
-                <Cap>Tuesday, in 3 days</Cap>
-              </span>
-            }
-          />
-        );
-      return (
-        <span className="flex h-full w-full flex-col justify-between">
-          {rows.slice(0, z === "m" ? 2 : 4).map(([i, n, d, when]) => (
-            <span key={n} className="flex items-center gap-2.5">
-              <Who i={i} />
-              <span className="flex min-w-0 flex-col">
-                <span className={`t-title ${INK} truncate`}>{n}</span>
-                <Cap>{d}</Cap>
-              </span>
-              <span className={`t-label ${INK2} ml-auto shrink-0`}>{when}</span>
-            </span>
-          ))}
-          <More>{z === "m" ? "Then Alex Morgan, Sat 2 Jan" : "Then Mateo Silva, Sun 31 Jan"}</More>
-        </span>
-      );
-    },
-  },
-  Snippets: {
-    body: (z) => {
-      const rows: [string, string][] = [
-        ["Out of office reply", ";ooo"],
-        ["Weekly update", ";wk"],
-        ["Code review checklist", ";cr"],
-        ["Invoice note", ";inv"],
-        ["My address", ";addr"],
-      ];
-      const copy = (
-        <span className="fg-roundbtn" aria-hidden>
-          <Copy16Regular />
-        </span>
-      );
-      if (z === "s")
-        return (
-          <Col
-            top={
-              <span className="flex flex-col gap-1 pt-1">
-                <span className={`t-title ${INK}`}>Out of office reply</span>
-                <Cap>Type ;ooo to paste</Cap>
-              </span>
-            }
-            foot={<Btn icon={<Copy16Regular aria-hidden />}>Copy</Btn>}
-          />
-        );
-      return (
-        <span className="flex h-full w-full flex-col justify-between">
-          {rows.slice(0, z === "m" ? 3 : 5).map(([t, k]) => (
-            <span key={t} className="flex items-center gap-2">
-              <span className={`t-label ${INK} font-semibold truncate`}>{t}</span>
-              {z === "l" && <span className={`t-caption ${INK2}`}>{k}</span>}
-              <span className="ml-auto">{copy}</span>
-            </span>
-          ))}
-        </span>
-      );
-    },
-  },
-  "Stream schedule": {
-    head: "Schedule",
-    chip: (z) => (z === "s" ? null : <span className={`t-label ${INK2}`}>Next 7 days</span>),
-    body: (z) => {
-      const rows: [string, string, string][] = [
-        ["Sun 6 Dec", "Sunday chill stream", "18:00"],
-        ["Tue 8 Dec", "Building a synth, live", "20:00"],
-        ["Thu 10 Dec", "Skyward Drift, part 2", "19:30"],
-        ["Sat 12 Dec", "Viewer games night", "20:00"],
-      ];
-      if (z === "s")
-        return (
-          <Col
-            top={
-              <span className="flex flex-col gap-1 pt-1">
-                <span className={`t-label ${INK2}`}>Sun 6 Dec, 18:00</span>
-                <span className={`t-title ${INK} line-clamp-2`}>Sunday chill stream</span>
-              </span>
-            }
-            foot={<More>3 more this week</More>}
-          />
-        );
-      return (
-        <span className="flex h-full w-full flex-col justify-between">
-          {rows.slice(0, z === "m" ? 2 : 4).map(([d, t, h]) => (
-            <span key={d} className="grid grid-cols-[84px_1fr] items-start">
-              <span className="t-label" style={{ color: UP }}>
-                {d}
-              </span>
-              <span className="flex min-w-0 flex-col">
-                <span className={`t-title ${INK} truncate`}>{t}</span>
-                <Cap>{h}</Cap>
-              </span>
-            </span>
-          ))}
-          <More>{z === "m" ? "Then Thu 10 Dec, Skyward Drift, part 2" : "Then Tue 15 Dec, Q and A"}</More>
-        </span>
-      );
-    },
-  },
-  "Download queue": {
-    head: "Downloads",
-    chip: (z) => (z === "s" ? null : <span className={`t-label ${INK2}`}>48 MB/s</span>),
-    body: (z) => {
-      const item = (
-        <span className="flex min-w-0 items-center gap-3">
-          <span className="fg15-thumb h-12 w-12 shrink-0 rounded-[10px]" aria-hidden />
-          <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-            <span className="flex items-baseline justify-between gap-2">
-              <span className={`t-title ${INK} truncate`}>Northbound, update 1.4</span>
-              <span className={`t-label ${INK2}`}>62%</span>
-            </span>
-            <Meter p={0.62} />
-            <Cap>2.1 of 3.4 GB, about 30s</Cap>
-          </span>
-        </span>
-      );
-      if (z === "s") return <Col top={<span className="pt-3"><Num v="62%" size="l" /></span>} foot={<span className="flex flex-col gap-2"><Meter p={0.62} /><Cap>Northbound, 30s left</Cap></span>} />;
-      return (
-        <span className="flex h-full w-full flex-col justify-between gap-3">
-          {item}
-          {z === "l" && (
-            <span className="flex flex-col gap-2">
-              <Line t="Hollow Tide" note="Queued" r="8.2 GB" />
-              <Line t="Ember Run" note="Queued" r="1.1 GB" />
-            </span>
-          )}
-          <More>{z === "m" ? "2 more in the queue" : "Then the queue is clear"}</More>
-        </span>
-      );
-    },
-  },
-  "Focus timer": {
-    only: ["m"],
-    head: "Focus",
-    body: () => (
-      <span className="flex h-full w-full items-center gap-5">
-        <Arc p={0.26} d={104} v="18:24" sub="of 25 min" w={8} />
-        <span className="flex min-w-0 flex-col gap-2">
-          <span className="flex flex-col">
-            <span className={`fd-s ${INK}`}>Round 2 of 4</span>
-            <span className={`t-label ${INK2}`}>Break at 21:45</span>
-          </span>
-          <span className="flex items-center gap-1" aria-hidden>
-            <span className="block h-1.5 w-1.5 rounded-full" style={{ background: ACCENT }} />
-            <span className="block h-1.5 w-4 rounded-full" style={{ background: ACCENT }} />
-            <span className="block h-1.5 w-1.5 rounded-full" style={{ background: TRACK }} />
-            <span className="block h-1.5 w-1.5 rounded-full" style={{ background: TRACK }} />
-          </span>
-          <span className="flex items-center gap-2">
-            <Btn icon={<Pause16Regular aria-hidden />}>Pause</Btn>
-            <span className="fg-roundbtn" aria-hidden>
-              <Next16Regular />
-            </span>
-          </span>
-        </span>
-      </span>
-    ),
-  },
-  "Time until": {
-    body: (z) => {
-      const top = <span className="pt-3"><Num v="5d 11h" size="l" /></span>;
-      const bar = <Meter p={0.72} />;
-      if (z === "s") return <Col top={top} foot={<span className="flex flex-col gap-2">{bar}<Cap>Release day, Fri 09:00</Cap></span>} />;
-      return (
-        <span className="flex h-full w-full flex-col justify-between">
-          <span className="flex items-end justify-between gap-3">
-            {top}
-            <span className={`t-label ${INK2} pb-1`}>Release day, Fri 09:00</span>
-          </span>
-          {bar}
-          {z === "l" && (
-            <span className="flex flex-col gap-2">
-              <Line t="Started" r="Mon 30 Nov" />
-              <Line t="Days left" r="5" />
-            </span>
-          )}
-          <More>Counting from Mon 30 Nov, 72% of the way</More>
         </span>
       );
     },

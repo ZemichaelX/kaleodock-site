@@ -6,7 +6,7 @@
  * separately; nothing here is a scaled copy of another size.
  */
 
-import { Next16Filled, Pause16Filled, Play16Filled, Previous16Filled, Search16Regular, Send16Filled } from "@fluentui/react-icons";
+import { Next16Filled, Pause16Filled, Play16Filled, Previous16Filled, Search16Regular } from "@fluentui/react-icons";
 import { T } from "@/components/widgets/ui";
 import { useMinuteLive } from "@/lib/state";
 import { Badge, Bar, Cap, Chip, OK, Stats, TRACK, Val, type Z } from "./parts";
@@ -342,73 +342,6 @@ export function Eq({ z }: { z: Z }) {
 
 /* ---------- Calendar ---------- */
 
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
-const AGENDA: Record<string, [string, number, number, string][]> = {
-  // title, start hour (from 8), length in hours, day
-  default: [
-    ["Standup", 1.5, 0.5, "Mon"],
-    ["Review", 3, 1, "Tue"],
-    ["Class", 7, 1.5, "Wed"],
-    ["1:1 with Jo", 2, 0.5, "Thu"],
-    ["Demo", 6, 1, "Fri"],
-    ["Gym", 9, 1, "Mon"],
-    ["Lunch", 5, 1, "Wed"],
-  ],
-  focus: [
-    ["Deep", 1, 2.5, "Mon"],
-    ["Deep", 1, 2, "Tue"],
-    ["Write", 6, 2, "Wed"],
-    ["Deep", 1, 3, "Thu"],
-    ["Review", 6, 1.5, "Fri"],
-  ],
-  stream: [
-    ["Ranked", 8, 2, "Mon"],
-    ["Chat", 7, 1.5, "Wed"],
-    ["Co-op", 8, 3, "Fri"],
-    ["Retro", 7, 2, "Thu"],
-  ],
-};
-
-export function Agenda({ z, focus, seed }: { z: Z; focus?: boolean; seed?: number }) {
-  const set = focus ? AGENDA.focus : seed ? AGENDA.stream : AGENDA.default;
-  const hours = 12;
-  // h 0 fills the column (L).
-  const col = (day: string, h: number, labels: boolean) => (
-    <span key={day} className={`wq-agenda-col flex min-w-0 flex-col gap-1 ${h ? "" : "h-full"}`}>
-      {labels && <span className={`${T.cap} ${T.ink2} text-center`}>{day}</span>}
-      <span className={`relative block overflow-hidden rounded-[6px] bg-[var(--chip)] ${h ? "" : "min-h-0 flex-1"}`} style={h ? { height: h } : undefined}>
-        {set
-          .filter((e) => e[3] === day)
-          .map(([t, start, len]) => (
-            <span
-              key={t + start}
-              className="absolute inset-x-[2px] overflow-hidden rounded-[4px] bg-[var(--accent)] px-1 text-[var(--accent-ink)]"
-              style={{ top: `${(start / hours) * 100}%`, height: `${(len / hours) * 100}%`, minHeight: 6 }}
-            >
-              {z === "l" && len >= 1 && <span className={`wq-agenda-label block whitespace-nowrap ${T.cap} font-semibold`}>{t}</span>}
-            </span>
-          ))}
-      </span>
-    </span>
-  );
-  if (z === "s") return <span className="grid w-full grid-cols-5 gap-1">{WEEKDAYS.map((d) => col(d, 64, false))}</span>;
-  if (z === "m")
-    return (
-      <MSplit
-        left={<Val v={`${set.length}`} s={`${focus ? "blocks" : seed ? "streams" : "events"} this week`} z="m" />}
-        right={<span className="grid w-full grid-cols-5 gap-1">{WEEKDAYS.map((d) => col(d, 56, true))}</span>}
-      />
-    );
-  return (
-    <span className="flex h-full w-full min-w-0 flex-col">
-      <span className="flex items-baseline justify-between gap-2">
-        <span className={`${T.title} ${T.ink}`}>This week</span>
-        <span className={`${T.label} ${T.ink2}`}>{focus ? "11 h planned" : seed ? "8.5 h live" : "7 events"}</span>
-      </span>
-      <span className="mt-3 grid min-h-0 flex-1 grid-cols-5 gap-1.5">{WEEKDAYS.map((d) => col(d, 0, true))}</span>
-    </span>
-  );
-}
 
 /* ---------- Desk ---------- */
 
@@ -675,56 +608,6 @@ export function Calc({ z }: { z: Z }) {
   );
 }
 
-export function SearchKind({ z }: { z: Z }) {
-  const field = (h: string, text: string, key?: boolean) => (
-    <span className={`flex w-full min-w-0 items-center gap-2 rounded-[8px] bg-[var(--chip)] px-3 ${h} ${T.row}`}>
-      <Search16Regular className={`h-4 w-4 shrink-0 ${T.ink2}`} aria-hidden />
-      <span className={`${T.ink2} truncate`}>{text}</span>
-      {key && <span className={`ml-auto shrink-0 rounded-[6px] px-1.5 ${T.cap} ${T.ink} shadow-[inset_0_0_0_1px_rgb(var(--ink-rgb)/0.2)]`}>Alt Space</span>}
-    </span>
-  );
-  if (z === "s")
-    return (
-      <span className="flex w-full flex-col gap-1.5">
-        {field("h-9", "Search")}
-        <span className={`${T.cap} ${T.ink2}`}>Apps, files, settings</span>
-      </span>
-    );
-  if (z === "m")
-    return (
-      <span className="flex w-full flex-col gap-2">
-        {field("h-10", "Apps, files and settings", true)}
-        <span className={`${T.label} ${T.ink2} truncate`}>Recent: Budget.xlsx, Display settings</span>
-      </span>
-    );
-  return (
-    <span className="flex h-full w-full flex-col gap-2">
-      <span className={`flex h-10 w-full items-center gap-2 rounded-[8px] bg-[var(--chip)] px-3 shadow-[inset_0_0_0_1.5px_var(--accent)] ${T.row}`}>
-        <Search16Regular className={`h-4 w-4 shrink-0 ${T.ink}`} aria-hidden />
-        <span className={T.ink}>bud</span>
-      </span>
-      <span className="flex flex-col">
-        {(
-          [
-            ["Budget.xlsx", "Documents", true],
-            ["Budget 2025.pdf", "Downloads", false],
-            ["Budget 2026.numbers", "OneDrive", false],
-            ["Bluetooth and devices", "Settings", false],
-          ] as const
-        ).map(([n, where, on]) => (
-          <span key={n} className={`flex h-9 min-w-0 items-center justify-between gap-3 rounded-[8px] px-2.5 ${on ? "bg-[rgb(var(--ink-rgb)/0.1)]" : ""}`}>
-            <span className={`${T.row} ${T.ink} truncate ${on ? "font-semibold" : ""}`}>{n}</span>
-            <span className={`${T.label} ${T.ink2} shrink-0`}>{where}</span>
-          </span>
-        ))}
-      </span>
-      <span className="mt-auto">
-        <Cap right="4 of 12">Enter to open, Tab for actions</Cap>
-      </span>
-    </span>
-  );
-}
-
 const FRIENDS: [string, string, string, boolean][] = [
   ["mika", "#E8558B", "Playing Ember Road", true],
   ["jo_r", "#4F8BE0", "In a party, 3 of 4", true],
@@ -771,65 +654,6 @@ export function Friends({ z }: { z: Z }) {
   return <LTop top={<Val v="4 online" s="of 23 friends" z="l" />} foot={rows(4, true)} />;
 }
 
-export function Shot({ z }: { z: Z }) {
-  const frame = (w: number, h: number) => (
-    <span className="relative block shrink-0 rounded-[6px] bg-[linear-gradient(135deg,color-mix(in_srgb,var(--accent)_40%,transparent),rgb(var(--ink-rgb)/0.08))]" style={{ width: w, height: h }}>
-      {["left-1 top-1 border-l-2 border-t-2", "right-1 top-1 border-r-2 border-t-2", "bottom-1 left-1 border-b-2 border-l-2", "bottom-1 right-1 border-b-2 border-r-2"].map((c) => (
-        <span key={c} className={`absolute h-2.5 w-2.5 border-[var(--ink)] ${c}`} />
-      ))}
-    </span>
-  );
-  const keys = (
-    <span className="flex items-center gap-1">
-      {["Win", "Shift", "S"].map((k) => (
-        <span key={k} className={`rounded-[6px] px-1.5 ${T.cap} ${T.ink} font-semibold shadow-[inset_0_0_0_1px_rgb(var(--ink-rgb)/0.25)]`}>
-          {k}
-        </span>
-      ))}
-    </span>
-  );
-  if (z === "s")
-    return (
-      <span className="flex min-w-0 flex-col gap-2">
-        {frame(72, 44)}
-        {keys}
-      </span>
-    );
-  if (z === "m")
-    return (
-      <span className="flex w-full items-center gap-4">
-        {frame(96, 64)}
-        <span className="flex min-w-0 flex-col gap-2">
-          <span className="flex gap-1.5">
-            <Chip v="Area" on />
-            <Chip v="Window" />
-            <Chip v="Full" />
-          </span>
-          {keys}
-        </span>
-      </span>
-    );
-  return (
-    <LTop
-      top={
-        <span className="flex gap-1.5">
-          <Chip v="Area" on />
-          <Chip v="Window" />
-          <Chip v="Full screen" />
-        </span>
-      }
-      mid={
-        <span className="grid grid-cols-2 gap-2">
-          {[0, 1, 2, 3].map((i) => (
-            <span key={i} className="block h-[80px] rounded-[6px]" style={{ background: `linear-gradient(135deg, color-mix(in srgb, var(--accent) ${50 - i * 10}%, transparent), rgb(var(--ink-rgb) / 0.08))` }} />
-          ))}
-        </span>
-      }
-      foot={<Cap right="Pictures, Screenshots">4 today</Cap>}
-    />
-  );
-}
-
 export function LiveTimer({ z }: { z: Z }) {
   const tag = <span className="inline-flex h-5 w-fit items-center rounded-[6px] bg-[#B83A26] px-1.5 text-[11px] font-bold tracking-[0.04em] text-[#FBEDEC]">LIVE</span>;
   if (z === "s")
@@ -867,75 +691,6 @@ export function LiveTimer({ z }: { z: Z }) {
         />
       }
     />
-  );
-}
-
-const MSGS: [string, string, string][] = [
-  ["mika", "#B06CF0", "that dock though"],
-  ["jo_r", "#2E9E6A", "gg"],
-  ["pix", "#E8558B", "which wallpaper is that"],
-  ["sol", "#C98A1E", "night scene is so calm"],
-  ["devon", "#3F7FD8", "how do you switch so fast"],
-  ["mika", "#B06CF0", "alt and a number"],
-];
-
-export function ChatKind({ z }: { z: Z }) {
-  const n = z === "l" ? 6 : z === "s" ? 2 : 3;
-  const msgs = (
-    <span className={`flex w-full min-w-0 flex-col ${z === "l" ? "min-h-0 flex-1 justify-end gap-2" : "gap-1"}`}>
-      {MSGS.slice(0, n).map(([who, c, t], i) => (
-        <span key={i} className={z === "s" ? T.label : T.row}>
-          <span className="mr-1.5 inline-block h-2 w-2 rounded-full align-middle" style={{ background: c }} />
-          <b className={`font-semibold ${T.ink}`}>{who}</b> <span className={T.ink2}>{t}</span>
-        </span>
-      ))}
-    </span>
-  );
-  if (z !== "l") return msgs;
-  return (
-    <span className="flex h-full w-full min-w-0 flex-col">
-      {msgs}
-      <span className={`mt-3 flex h-9 shrink-0 items-center justify-between rounded-[8px] bg-[var(--chip)] pl-3 pr-1 ${T.row} ${T.ink2}`}>
-        Send a message
-        <span className="grid h-7 w-7 place-items-center rounded-[6px] bg-[var(--accent)] text-[var(--accent-ink)]">
-          <Send16Filled className="h-4 w-4" aria-hidden />
-        </span>
-      </span>
-    </span>
-  );
-}
-
-const SCENES: [string, string][] = [
-  ["Starting", "linear-gradient(135deg,#F2B45A,#D8452F)"],
-  ["Game", "linear-gradient(135deg,#3A3F8F,#101217)"],
-  ["Just chatting", "linear-gradient(135deg,#2FD1A8,#1F7A6B)"],
-  ["Be right back", "linear-gradient(135deg,#8B7CF6,#3A1E3F)"],
-];
-
-export function SceneSwitch({ z }: { z: Z }) {
-  const on = 1;
-  if (z === "s")
-    return (
-      <span className="grid w-full grid-cols-2 gap-1.5">
-        {SCENES.map(([n], i) => (
-          <span key={n} className={`flex h-[30px] min-w-0 items-center justify-center rounded-[8px] px-1.5 ${T.cap} font-semibold ${i === on ? "bg-[var(--accent)] text-[var(--accent-ink)]" : `bg-[var(--chip)] ${T.ink}`}`}>
-            <span className="whitespace-nowrap">{n === "Be right back" ? "BRB" : n === "Just chatting" ? "Chat" : n}</span>
-          </span>
-        ))}
-      </span>
-    );
-  const big = z === "l";
-  return (
-    <span className={`grid w-full gap-2 ${big ? "h-full grid-cols-2" : "grid-cols-4"}`}>
-      {SCENES.map(([n, bg], i) => (
-        <span key={n} className="flex min-w-0 flex-col gap-1">
-          <span className={`relative block w-full flex-1 rounded-[8px] ${big ? "" : "h-12 flex-none"} ${i === on ? "shadow-[0_0_0_2px_var(--accent)]" : ""}`} style={{ background: bg }}>
-            {i === on && <span className="absolute left-1.5 top-1.5 rounded-[4px] bg-[#B83A26] px-1 text-[9px] font-bold leading-[14px] text-[#FBEDEC]">ON AIR</span>}
-          </span>
-          <span className={`${T.label} ${i === on ? `${T.ink} font-semibold` : T.ink2} whitespace-nowrap`}>{big ? n : n === "Be right back" ? "BRB" : n === "Just chatting" ? "Chat" : n}</span>
-        </span>
-      ))}
-    </span>
   );
 }
 

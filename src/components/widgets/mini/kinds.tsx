@@ -10,7 +10,7 @@
 import { ArrowDown16Regular, ArrowSwap16Regular, ArrowUp16Regular, Checkmark12Filled, Stop16Filled } from "@fluentui/react-icons";
 import type { ReactNode } from "react";
 import { T } from "@/components/widgets/ui";
-import { BAD, Badge, Bar, Bars, Cap, Dot, OK, Ring, Spark, Stats, TRACK, Toggle, Val, wave, type Z } from "./parts";
+import {  Badge, Bar, Bars, Cap, Dot, OK, Ring, Spark, Stats, TRACK, Toggle, Val, wave, type Z } from "./parts";
 
 /** Label and value pairs for the detail of a widget. */
 export type Detail = [string, string][];
@@ -379,73 +379,6 @@ function Wave({ seed, n, h }: { seed: number; n: number; h: number }) {
   );
 }
 
-export function WaveKind({ seed, v, s, d, z }: { seed: number; v: string; s?: string; d?: Detail; z: Z }) {
-  if (z === "s")
-    return (
-      <span className="flex w-full min-w-0 flex-col gap-1.5">
-        {/[a-z]{3}/i.test(v) ? <span className={`${T.title} ${T.ink}`}>{v}</span> : <Val v={v} z="s" />}
-        <Wave seed={seed} n={18} h={32} />
-      </span>
-    );
-  if (z === "m") return <MSplit left={<Val v={v} s={s} z="m" />} right={<Wave seed={seed} n={26} h={56} />} />;
-  return (
-    <span className="flex h-full w-full min-w-0 flex-col">
-      <Val v={v} s={s} z="l" />
-      <span className="mt-3 flex flex-1 items-center">
-        <Wave seed={seed} n={44} h={84} />
-      </span>
-      {d && (
-        <span className="mt-3">
-          <Stats items={d.slice(0, 3)} />
-        </span>
-      )}
-    </span>
-  );
-}
-
-function BatteryGlyph({ p, w, h }: { p: number; w: number; h: number }) {
-  const low = p < 0.2;
-  return (
-    // The nub sits outside the body, so a 4px right margin keeps it inside the card's padding line.
-    <span className="relative mr-1 block shrink-0 rounded-[5px] p-[2.5px] shadow-[inset_0_0_0_1.5px_rgb(var(--ink-rgb)/0.5)]" style={{ width: w, height: h }}>
-      <span className="block h-full rounded-[3px]" style={{ width: `${Math.round(p * 100)}%`, background: low ? BAD : "var(--accent)" }} />
-      <span className="absolute -right-[4px] top-1/2 block w-[3px] -translate-y-1/2 rounded-r-[2px] bg-[rgb(var(--ink-rgb)/0.5)]" style={{ height: h * 0.4 }} />
-    </span>
-  );
-}
-
-export function BatteryKind({ p, s, d, z }: { p: number; s?: string; d?: Detail; z: Z }) {
-  const pct = `${Math.round(p * 100)}%`;
-  if (z === "s")
-    return (
-      <span className="flex min-w-0 flex-col gap-2">
-        <BatteryGlyph p={p} w={44} h={20} />
-        <Val v={pct} s={s} z="s" />
-      </span>
-    );
-  if (z === "m")
-    return (
-      <span className="flex w-full min-w-0 items-center gap-5">
-        <BatteryGlyph p={p} w={76} h={34} />
-        <Val v={pct} s={s} z="m" />
-      </span>
-    );
-  return (
-    <LTop
-      top={
-        <span className="flex items-end justify-between gap-3">
-          <Val v={pct} s={s} z="l" />
-          <span className="pb-2">
-            <BatteryGlyph p={p} w={88} h={40} />
-          </span>
-        </span>
-      }
-      mid={<Bars seed={11} n={12} h={56} labels={["", "", "", "", "", "", "", "", "", "", "", "Now"]} />}
-      foot={d && <Stats items={d.slice(0, 3)} />}
-    />
-  );
-}
-
 export function UpDown({ v, s, z }: { v: string; s: string; z: Z }) {
   if (z === "s")
     return (
@@ -530,87 +463,12 @@ export function ConvKind({ v, s, a, b, d, z }: { v: string; s: string; a?: strin
 
 /* ---------- Events ---------- */
 
-export function EventKind({ v, s, when, d, z }: { v: string; s: string; when?: string; d?: Detail; z: Z }) {
-  const bar = <span className="w-[3px] shrink-0 self-stretch rounded-full bg-[var(--accent)]" />;
-  if (z === "s")
-    return (
-      <span className="flex min-w-0 gap-2.5">
-        {bar}
-        <Val v={v} s={s} z="s" />
-      </span>
-    );
-  const head = (
-    <span className="flex w-full min-w-0 gap-3">
-      {bar}
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className={`${T.d24} ${T.ink} truncate`}>{v}</span>
-        <span className={`${T.label} ${T.ink2} truncate`}>{when ? `${when}, ${s}` : s}</span>
-      </span>
-    </span>
-  );
-  if (z === "m") return head;
-  return (
-    <LTop
-      top={head}
-      foot={
-        d && (
-          <span className="flex flex-col gap-1.5">
-            <Cap>Later today</Cap>
-            <KV d={d} n={3} />
-          </span>
-        )
-      }
-    />
-  );
-}
-
 export function JoinButton({ v, big, children }: { v: string; big?: boolean; children?: ReactNode }) {
   return (
     <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-[8px] bg-[var(--accent)] font-semibold text-[var(--accent-ink)] ${big ? "h-8 px-3.5" : "h-7 px-3"} ${T.label}`}>
       {children}
       {v}
     </span>
-  );
-}
-
-export function ButtonKind({ v, s, when, d, z }: { v: string; s: string; when?: string; d?: Detail; z: Z }) {
-  if (z === "s")
-    return (
-      <span className="flex min-w-0 flex-col items-start gap-2">
-        <span className="flex min-w-0 max-w-full flex-col">
-          <span className={`${T.title} ${T.ink} truncate`}>{s}</span>
-          {when && <span className={`${T.label} ${T.ink2} truncate`}>{when}</span>}
-        </span>
-        <JoinButton v={v} />
-      </span>
-    );
-  const head = (
-    <span className="flex w-full min-w-0 items-center gap-3">
-      <span className="w-[3px] shrink-0 self-stretch rounded-full bg-[var(--accent)]" />
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className={`${T.d24} ${T.ink} truncate`}>{s}</span>
-        {when && <span className={`${T.label} ${T.ink2} truncate`}>{when}</span>}
-      </span>
-      <JoinButton v={v} big />
-    </span>
-  );
-  if (z === "m") return head;
-  const people = ["#E8558B", "#4F8BE0", "#F2B45A", "#4FBF8A"];
-  return (
-    <LTop
-      top={head}
-      mid={
-        <span className="flex items-center gap-3">
-          <span className="flex">
-            {people.map((c, i) => (
-              <span key={c} className={`block h-8 w-8 rounded-full shadow-[0_0_0_2px_var(--wq-ring,rgb(var(--ink-rgb)/0.08))] ${i ? "-ml-2" : ""}`} style={{ background: c }} />
-            ))}
-          </span>
-          <span className={`${T.label} ${T.ink2}`}>4 people, 2 in the call</span>
-        </span>
-      }
-      foot={d && <KV d={d} n={2} />}
-    />
   );
 }
 

@@ -7,21 +7,26 @@
  */
 
 import type { Face } from "../WidgetFrame";
+import { BUILDERS } from "./builders";
 import { CODE } from "./code";
 import { CREATIVE } from "./creative";
 import { HEALTH } from "./health";
+import { HERO_SET } from "./hero";
 import { HOME } from "./home";
 import { MONEY } from "./money";
 import { NEWS } from "./news";
 import { ROUND18 } from "./round18";
 import { SOCIAL } from "./social";
+import { TIME } from "./time";
 import { TRADING } from "./trading";
 import { TRAVEL } from "./travel";
 import { UTILITIES } from "./utilities";
+import { WEATHER } from "./weather";
 
 export const FACES: Record<string, Face> = {
   ...UTILITIES,
   ...ROUND18,
+  ...HERO_SET,
   ...SOCIAL,
   ...CREATIVE,
   ...CODE,
@@ -31,6 +36,9 @@ export const FACES: Record<string, Face> = {
   ...TRADING,
   ...TRAVEL,
   ...NEWS,
+  ...BUILDERS,
+  ...TIME,
+  ...WEATHER,
 };
 
 export const hasFace = (name: string) => name in FACES;

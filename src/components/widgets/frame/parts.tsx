@@ -89,8 +89,8 @@ export function IconButton({ size = 32, accent, children }: { size?: 32 | 40; ac
 
 /**
  * A secondary button, 32 tall: an optional 16 px glyph and a Text/Title label.
- * `accent` (round 16, faces C) fills it with the accent for the one primary
- * action (Screen recorder's Record), as IconButton's accent does.
+ * `accent` (round 16) fills it with the accent for the one primary action
+ * (Join, Pause, Record), as IconButton's accent does.
  */
 export function Button({ icon, full, accent, children }: { icon?: ReactNode; full?: boolean; accent?: boolean; children?: ReactNode }) {
   return (

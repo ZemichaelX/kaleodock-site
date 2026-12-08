@@ -14,8 +14,6 @@
 import {
   type FluentIcon,
   Copy16Regular,
-  Next16Regular,
-  Pause16Regular,
 } from "@fluentui/react-icons";
 import type { ReactNode } from "react";
 import { BrandLogo } from "@/components/sections/catalog/BrandLogo";
@@ -256,33 +254,6 @@ const R15: Record<string, Fig> = {
         </span>
       );
     },
-  },
-  "Focus timer": {
-    only: ["m"],
-    head: "Focus",
-    body: () => (
-      <span className="flex h-full w-full items-center gap-5">
-        <Arc p={0.26} d={104} v="18:24" sub="of 25 min" w={8} />
-        <span className="flex min-w-0 flex-col gap-2">
-          <span className="flex flex-col">
-            <span className={`fd-s ${INK}`}>Round 2 of 4</span>
-            <span className={`t-label ${INK2}`}>Break at 21:45</span>
-          </span>
-          <span className="flex items-center gap-1" aria-hidden>
-            <span className="block h-1.5 w-1.5 rounded-full" style={{ background: ACCENT }} />
-            <span className="block h-1.5 w-4 rounded-full" style={{ background: ACCENT }} />
-            <span className="block h-1.5 w-1.5 rounded-full" style={{ background: TRACK }} />
-            <span className="block h-1.5 w-1.5 rounded-full" style={{ background: TRACK }} />
-          </span>
-          <span className="flex items-center gap-2">
-            <Btn icon={<Pause16Regular aria-hidden />}>Pause</Btn>
-            <span className="fg-roundbtn" aria-hidden>
-              <Next16Regular />
-            </span>
-          </span>
-        </span>
-      </span>
-    ),
   },
   "Time until": {
     body: (z) => {

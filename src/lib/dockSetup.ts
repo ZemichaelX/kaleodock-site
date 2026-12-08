@@ -12,14 +12,20 @@ import { ALL_SCENES, GLASS_STYLES, SCENE_BY_ID, type AppId, type GlassStyle, typ
 export type DockItem = { k: "app"; id: AppId } | { k: "widget"; id: WidgetId };
 export type OverlaySize = "S" | "M" | "L";
 export type Overlay = { uid: string; id: WidgetId; x: number; y: number; size: OverlaySize };
-export type Edge = "bottom" | "left" | "right";
+export type Edge = "bottom" | "top" | "left" | "right";
 export type DockSize = "S" | "M" | "L";
+/** Round 16 (Figma 475:30120): the full-width dock, or the short pill (top and bottom edges only). */
+export type DockShape = "full" | "pill";
+/** Round 16: the battery tile's look (Figma Dock tile/Battery, Style). */
+export type BatteryStyle = "liquid" | "ring" | "dots";
 export type Layout = { items: DockItem[]; overlays: Overlay[] };
 
 type Setup = {
   layouts: Partial<Record<SceneId, Layout>>;
   edge: Edge;
   size: DockSize;
+  shape: DockShape;
+  battery: BatteryStyle;
 };
 
 /** Every app and widget the tray offers. Order matters: it's the code alphabet. */
@@ -103,7 +109,7 @@ export function defaultLayout(scene: SceneId): Layout {
   };
 }
 
-let setup: Setup = { layouts: {}, edge: "bottom", size: "M" };
+let setup: Setup = { layouts: {}, edge: "bottom", size: "M", shape: "full", battery: "liquid" };
 let loaded = false;
 const listeners = new Set<() => void>();
 
@@ -138,7 +144,14 @@ export function loadSetup() {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const s = JSON.parse(raw) as Setup;
-      if (s && typeof s === "object" && s.layouts) setup = { layouts: s.layouts, edge: s.edge ?? "bottom", size: s.size ?? "M" };
+      if (s && typeof s === "object" && s.layouts)
+        setup = {
+          layouts: s.layouts,
+          edge: EDGES.includes(s.edge) ? s.edge : "bottom",
+          size: s.size ?? "M",
+          shape: s.shape === "pill" ? "pill" : "full",
+          battery: s.battery === "ring" || s.battery === "dots" ? s.battery : "liquid",
+        };
       listeners.forEach((fn) => fn());
     }
   } catch {
@@ -146,7 +159,7 @@ export function loadSetup() {
   }
 }
 
-const SERVER: Setup = { layouts: {}, edge: "bottom", size: "M" };
+const SERVER: Setup = { layouts: {}, edge: "bottom", size: "M", shape: "full", battery: "liquid" };
 
 export function useSetup(): Setup {
   return useSyncExternalStore(
@@ -219,11 +232,17 @@ export const dock = {
   setSize(size: DockSize) {
     update((s) => ({ ...s, size }));
   },
+  setShape(shape: DockShape) {
+    update((s) => ({ ...s, shape }));
+  },
+  setBattery(battery: BatteryStyle) {
+    update((s) => ({ ...s, battery }));
+  },
   reset(scene: SceneId) {
     update((s) => {
       const layouts = { ...s.layouts };
       delete layouts[scene];
-      return { ...s, layouts, edge: "bottom", size: "M" };
+      return { ...s, layouts, edge: "bottom", size: "M", shape: "full" };
     });
   },
 };
@@ -240,7 +259,8 @@ export function snap(v: number) {
  */
 
 const ALPHA = "0123456789abcdefghijklmnopqrstuvwxyz";
-const EDGES: Edge[] = ["bottom", "left", "right"];
+// Round 16: "top" is appended and the pill adds 4 to the edge's digit, so older codes still decode.
+const EDGES: Edge[] = ["bottom", "left", "right", "top"];
 const SIZES: DockSize[] = ["S", "M", "L"];
 const OSIZES: OverlaySize[] = ["S", "M", "L"];
 const STYLES: GlassStyle[] = GLASS_STYLES.map((g) => g.id);
@@ -255,14 +275,14 @@ function two(n: number) {
 
 export function encodeSetup(scene: SceneId, style: GlassStyle, s: Setup): string {
   const l = layoutOf(s, scene);
-  const head =
-    ALPHA[ALL_SCENES.findIndex((x) => x.id === scene)] + ALPHA[STYLES.indexOf(style)] + ALPHA[EDGES.indexOf(s.edge)] + ALPHA[SIZES.indexOf(s.size)];
+  const edge = EDGES.indexOf(s.edge) + (s.shape === "pill" && (s.edge === "bottom" || s.edge === "top") ? 4 : 0);
+  const head = ALPHA[ALL_SCENES.findIndex((x) => x.id === scene)] + ALPHA[STYLES.indexOf(style)] + ALPHA[edge] + ALPHA[SIZES.indexOf(s.size)];
   const items = l.items.map(itemCode).join("");
   const overlays = l.overlays.map((o) => ALPHA[TRAY_WIDGETS.indexOf(o.id)] + two(o.x) + two(o.y) + ALPHA[OSIZES.indexOf(o.size)]).join("");
   return `KD1-${head}${items}${overlays ? "." + overlays : ""}`;
 }
 
-export type Decoded = { scene: SceneId; style: GlassStyle; edge: Edge; size: DockSize; layout: Layout };
+export type Decoded = { scene: SceneId; style: GlassStyle; edge: Edge; shape: DockShape; size: DockSize; layout: Layout };
 
 export function decodeSetup(code: string): Decoded | null {
   const m = /^KD1-([0-9a-z]{4})([0-9a-z]*)(?:\.([0-9a-z]*))?$/.exec(code.trim().toLowerCase().replace(/^kd1-/, "KD1-"));
@@ -271,9 +291,10 @@ export function decodeSetup(code: string): Decoded | null {
   const [sc, st, ed, sz] = m[1].split("").map(n);
   const scene = ALL_SCENES[sc]?.id;
   const style = STYLES[st];
-  const edge = EDGES[ed];
+  const edge = EDGES[ed % 4];
+  const shape: DockShape = ed >= 4 ? "pill" : "full";
   const size = SIZES[sz];
-  if (!scene || !style || !edge || !size) return null;
+  if (!scene || !style || !edge || !size || ed > 7) return null;
   const items: DockItem[] = [];
   for (const c of m[2]) {
     const v = n(c);
@@ -292,10 +313,10 @@ export function decodeSetup(code: string): Decoded | null {
     if (!id || !size) return null;
     overlays.push({ uid: Math.random().toString(36).slice(2, 8), id, x, y, size });
   }
-  return { scene, style, edge, size, layout: { items, overlays } };
+  return { scene, style, edge, shape, size, layout: { items, overlays } };
 }
 
 /** Applies a decoded code. The caller switches scene and style. */
 export function applyDecoded(d: Decoded) {
-  update((s) => ({ ...s, edge: d.edge, size: d.size, layouts: { ...s.layouts, [d.scene]: d.layout } }));
+  update((s) => ({ ...s, edge: d.edge, shape: d.shape, size: d.size, layouts: { ...s.layouts, [d.scene]: d.layout } }));
 }

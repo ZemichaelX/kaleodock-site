@@ -10100,3 +10100,650 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
 .experience :is(#leg-, .wpk-panel[data-leg-ink]) {
   --wpk-ink-2: var(--ink-2);
 }
+
+/* ---------- Round 16: dock tiles and taskbar ----------
+   The dock's system tiles (Figma 423:59734), its taskbar parts (461:27193) and its
+   placement (475:28474): src/components/dock/ and playground/Dock.tsx. Glass Clear
+   (the gc recipe) everywhere; Light or Dark from the ink measured behind each part
+   (heroLegibility.ts). Motion rows from 392:21289: transform and opacity only, each
+   with its reduced-motion version; the loops carry data-loop (paused off screen). */
+
+/* Tokens. The accent, level colours and wells follow the tone: Light under dark ink,
+   Dark under light ink (and in Solid). */
+.kdock,
+.td-pop,
+.td-toast {
+  --td-accent: var(--accent);
+  --td-low: #e29624;
+  --td-crit: #ce412b;
+  --td-track: rgb(var(--ink-rgb) / 0.12);
+  --td-lens: rgb(251 250 247 / 0.76);
+  --td-lens-edge: rgb(251 250 247 / 0.55);
+}
+.td-pop,
+.td-toast,
+.kdock {
+  --gc-well: rgb(from var(--ink) calc(251 - 7 * clamp(0, (r - 40) / 180, 1)) calc(250 - 9 * clamp(0, (r - 40) / 180, 1)) calc(247 - 13 * clamp(0, (r - 40) / 180, 1)) / calc(0.42 + -0.34 * clamp(0, (r - 40) / 180, 1)));
+  --gc-well-strong: rgb(from var(--ink) calc(251 - 7 * clamp(0, (r - 40) / 180, 1)) calc(250 - 9 * clamp(0, (r - 40) / 180, 1)) calc(247 - 13 * clamp(0, (r - 40) / 180, 1)) / calc(0.62 + -0.48 * clamp(0, (r - 40) / 180, 1)));
+  --gc-line: rgb(from var(--ink) calc(22 - -222 * clamp(0, (r - 40) / 180, 1)) calc(24 - -217 * clamp(0, (r - 40) / 180, 1)) calc(27 - -207 * clamp(0, (r - 40) / 180, 1)) / calc(0.1 + 0.02 * clamp(0, (r - 40) / 180, 1)));
+}
+:is(#td-, .kdock, .td-pop, .td-toast)[data-leg-ink="light"],
+.experience[data-style="solid"] :is(#td-, .kdock, .td-pop, .td-toast) {
+  --td-accent: color-mix(in srgb, var(--accent) 52%, #f4f1ea);
+  --td-low: #f4b454;
+  --td-crit: #f46d58;
+  --td-track: rgb(244 241 234 / 0.18);
+  --td-lens: rgb(14 16 20 / 0.62);
+  --td-lens-edge: rgb(251 250 247 / 0.22);
+}
+
+/* ---------- Tiles: 40 tall, radius 20, Glass Clear ---------- */
+.td-tile {
+  position: relative;
+  isolation: isolate;
+  color: var(--ink);
+}
+/* Hover (Widget hover row): a well fades in, 160 ms; reduced: 120 ms. Opacity only. */
+.td-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--gc-well);
+  opacity: 0;
+  transition: opacity 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+.td-tile:hover::after,
+.td-tile.is-on::after,
+.td-tile[aria-expanded="true"]::after {
+  opacity: 1;
+}
+.td-tile:focus-visible,
+.td-glyph-btn:focus-visible,
+.td-slider:focus-visible,
+.td-showdesk:focus-visible {
+  outline: 2px solid var(--td-accent);
+  outline-offset: 2px;
+}
+.td-label {
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+/* Fixed widths (the Figma tiles), so a state change never resizes the dock. */
+[data-tile="wifi"]:not(.w-10) {
+  width: 134px;
+  justify-content: flex-start;
+}
+[data-tile="sound"]:not(.w-10) {
+  width: 140px;
+}
+[data-tile="clock"].h-10 {
+  width: 138px;
+}
+[data-tile="clock"].h-10.flex-col {
+  width: 82px;
+}
+.td-bat.is-ring:not(.w-10) {
+  width: 92px;
+}
+.td-bat.is-dots:not(.w-10) {
+  width: 108px;
+}
+
+/* Battery: liquid in Glass Clear; the number on a frosted lens. */
+.td-bat {
+  --bat: var(--td-accent);
+}
+.td-bat[data-tone="low"] {
+  --bat: var(--td-low);
+}
+.td-bat[data-tone="crit"] {
+  --bat: var(--td-crit);
+}
+.td-lift {
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.24);
+}
+.td-lens {
+  border-radius: 11px;
+  background: var(--td-lens);
+  box-shadow:
+    inset 0 0 0 1px var(--td-lens-edge),
+    0 1px 3px rgb(0 0 0 / 0.1);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  color: var(--ink);
+}
+.td-num {
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+/* A level change: the surface moves to the new height, 600 ms. */
+.td-liquid {
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* Charging: one wave, two tiles wide, moves -32px over 6 s, looped. */
+.td-wave.is-moving {
+  animation: td-wave 6s linear infinite;
+}
+@keyframes td-wave {
+  to {
+    transform: translateX(-32px);
+  }
+}
+
+/* Wi-Fi: connecting sweeps the arcs inner to outer (1.2 s loop, 150 ms apart). */
+.td-signal.is-sweep .td-arc {
+  opacity: 0.35;
+  animation: td-arc 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.td-signal.is-sweep .a1 {
+  animation-delay: 0.15s;
+}
+.td-signal.is-sweep .a2 {
+  animation-delay: 0.3s;
+}
+.td-signal.is-sweep .a3 {
+  animation-delay: 0.45s;
+}
+@keyframes td-arc {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+/* Sound: the output glyph, the slider (fill scaleX, knob translateX), the meter. */
+.td-glyph-btn {
+  color: var(--ink);
+  transition: background-color 0.12s ease;
+}
+.td-glyph-btn:hover {
+  background: var(--gc-well);
+}
+.td-swap {
+  display: grid;
+  animation: td-fade 0.15s ease both;
+}
+@keyframes td-fade {
+  from {
+    opacity: 0;
+  }
+}
+.td-slider-track {
+  background: var(--td-track);
+}
+.td-slider-fill {
+  background: var(--td-accent);
+}
+.td-slider.is-muted .td-slider-fill {
+  background: rgb(var(--ink-rgb) / 0.45);
+}
+.td-slider-knob {
+  left: 0;
+  background: #fbfaf7;
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 0.22),
+    inset 0 -1px 1px rgb(0 0 0 / 0.08);
+}
+/* Three bars from the bottom, 0.15 to 1, a step every 120 ms, only while audio plays. */
+.td-meter span {
+  position: absolute;
+  bottom: 1.5px;
+  width: 2px;
+  height: 13px;
+  border-radius: 1px;
+  background: var(--td-accent);
+  transform-origin: 50% 100%;
+  animation: td-meter 1.2s steps(1, end) infinite;
+}
+.td-meter .b1 {
+  left: 0;
+  transform: scaleY(0.54);
+}
+.td-meter .b2 {
+  left: 4px;
+  animation-delay: -0.36s;
+}
+.td-meter .b3 {
+  left: 8px;
+  transform: scaleY(0.77);
+  animation-delay: -0.72s;
+}
+@keyframes td-meter {
+  0% { transform: scaleY(0.54); }
+  10% { transform: scaleY(0.9); }
+  20% { transform: scaleY(0.38); }
+  30% { transform: scaleY(1); }
+  40% { transform: scaleY(0.62); }
+  50% { transform: scaleY(0.24); }
+  60% { transform: scaleY(0.8); }
+  70% { transform: scaleY(0.46); }
+  80% { transform: scaleY(0.95); }
+  90% { transform: scaleY(0.3); }
+  100% { transform: scaleY(0.54); }
+}
+.td-bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  z-index: 5;
+  padding: 4px 10px;
+  border-radius: 12px;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: td-bubble 0.15s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.td-bubble.is-top {
+  bottom: auto;
+  top: calc(100% + 8px);
+}
+@keyframes td-bubble {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 4px);
+  }
+}
+
+/* Clock: big time, small date, the day line; the minute digits come in from 4px below. */
+.td-time {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.td-time.is-small {
+  font-size: 13px;
+  line-height: 16px;
+}
+.td-mm {
+  display: inline-block;
+  animation: td-digit 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes td-digit {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.td-now,
+.td-night {
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.td-next {
+  box-shadow: inset 2px 0 0 var(--td-accent);
+}
+
+/* Hover cards: 8px off the tile, in the same glass; opacity and 6px, 180 ms, after 300 ms. */
+.td-card {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  white-space: nowrap;
+  color: var(--ink);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 6px);
+  transition:
+    opacity 0.12s ease,
+    transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s linear 0.18s;
+}
+.td-card.is-wide {
+  min-width: 220px;
+  padding: 12px 14px;
+}
+.td-card.is-top {
+  bottom: auto;
+  top: calc(100% + 8px);
+  transform: translate(-50%, -6px);
+}
+.td-card.is-left,
+.td-card.is-right {
+  left: auto;
+  bottom: auto;
+  top: 50%;
+  transform: translate(-6px, -50%);
+}
+.td-card.is-left {
+  left: calc(100% + 8px);
+}
+.td-card.is-right {
+  right: calc(100% + 8px);
+  transform: translate(6px, -50%);
+}
+.td-hov:hover:not([data-open]) > .td-card,
+.td-hov:not([data-open]):has(:focus-visible) > .td-card {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+  transition-delay: 0.3s, 0.3s, 0s;
+}
+.td-hov:hover:not([data-open]) > .td-card:is(.is-left, .is-right),
+.td-hov:not([data-open]):has(:focus-visible) > .td-card:is(.is-left, .is-right) {
+  transform: translate(0, -50%);
+}
+.kdock[data-editing] .td-card {
+  display: none;
+}
+.td-card-title {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+}
+.td-card-sub {
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+/* ---------- Flyouts and the toast (Glass Clear, raised frost) ---------- */
+.td-pop,
+.td-toast {
+  color: var(--ink);
+}
+.td-pop :focus-visible,
+.td-toast :focus-visible {
+  outline: 2px solid var(--td-accent);
+  outline-offset: 1px;
+}
+.td-well {
+  background: var(--gc-well);
+}
+.td-btn:hover,
+.td-row:hover,
+.td-well.grid:hover {
+  background: var(--gc-well-strong);
+}
+.td-row.is-on {
+  background: var(--gc-well);
+}
+.td-line {
+  display: block;
+  height: 1px;
+  background: var(--gc-line);
+}
+.td-link {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--td-accent) 70%, var(--ink));
+  border-radius: 6px;
+}
+.td-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.td-x {
+  color: var(--ink);
+}
+.td-x:hover {
+  background: var(--gc-well);
+}
+.td-switch {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: var(--td-track);
+  box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.08);
+  transition: background-color 0.16s ease;
+}
+.td-switch.is-on {
+  background: var(--td-accent);
+}
+.td-switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  background: #fbfaf7;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.td-switch.is-on .td-switch-knob {
+  transform: translateX(16px);
+}
+.td-badge {
+  background: var(--td-accent);
+  color: #f8f6f1;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+[data-leg-ink="light"] .td-badge,
+.experience[data-style="solid"] .td-badge {
+  color: #181a1f;
+}
+.td-today {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.td-event {
+  box-shadow: inset 3px 0 0 var(--td-accent);
+  border-radius: 1px;
+}
+.td-event.is-ink {
+  box-shadow: inset 3px 0 0 var(--ink-3);
+}
+
+/* The toast: rises from the dock's right end. The thin bar counts 5 s down; hover holds it. */
+.td-toast-body {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.td-toast-x {
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+.td-toast[data-hover] .td-toast-x,
+.td-toast-x:focus-visible {
+  opacity: 1;
+}
+.td-count {
+  background: var(--td-track);
+}
+.td-count-bar {
+  background: var(--ink-3);
+  opacity: 0.8;
+  animation: td-count 5s linear forwards;
+}
+.td-toast[data-hover] .td-count-bar {
+  animation-play-state: paused;
+}
+@keyframes td-count {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* Window previews: one card per window; the hovered card shows its close button. */
+.td-wincard:hover,
+.td-wincard:focus-within {
+  background: var(--gc-well);
+}
+.td-wincard-x {
+  opacity: 0;
+}
+.td-wincard:hover .td-wincard-x,
+.td-wincard-x:focus-visible {
+  opacity: 1;
+}
+.td-thumb {
+  background: #f8f6f1;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+}
+.td-thumb-line,
+.td-thumb-box,
+.td-thumb-side {
+  background: rgb(22 24 27 / 0.06);
+}
+[data-leg-ink="light"] .td-thumb,
+.experience[data-style="solid"] .td-thumb {
+  background: #1c1e22;
+}
+[data-leg-ink="light"] :is(.td-thumb-line, .td-thumb-box, .td-thumb-side),
+.experience[data-style="solid"] :is(.td-thumb-line, .td-thumb-box, .td-thumb-side) {
+  background: rgb(244 241 234 / 0.08);
+}
+
+/* App states on the dock (464:27671): run dot, badge, progress, attention. */
+.td-run {
+  width: 3px;
+  height: 3px;
+  background: var(--ink);
+  opacity: 0.7;
+  transition: width 0.2s ease;
+}
+.td-run.is-wide {
+  width: 10px;
+  background: var(--td-accent);
+  opacity: 1;
+}
+.td-run.is-side.is-wide {
+  width: 3px;
+  height: 10px;
+}
+.td-progress {
+  background: var(--td-track);
+}
+.td-progress > span {
+  background: var(--td-accent);
+}
+/* Attention: the slot glows in the accent, one pulse every 2 s, three times, then it holds. */
+.td-attn {
+  z-index: -1;
+  background: color-mix(in srgb, var(--td-accent) 26%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--td-accent) 70%, transparent);
+  animation: td-attn 2s ease-in-out 3;
+}
+@keyframes td-attn {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* Show desktop: a thin strip at the far end; hover highlights, a click hides the desk. */
+.td-showdesk {
+  background: rgb(var(--ink-rgb) / 0.14);
+  opacity: 0.55;
+  transition: opacity 0.16s ease;
+}
+.td-showdesk:hover,
+.td-showdesk.is-on {
+  opacity: 1;
+}
+/* The peek (after 500 ms) and the hide act on the desk widgets (the hero has no windows). */
+.desktop :is(.kit-desk, [data-desk-w]) {
+  transition: opacity 0.2s ease;
+}
+.desktop[data-peek] :is(.kit-desk, [data-desk-w]) {
+  opacity: 0.25;
+}
+.desktop[data-desk-hidden] :is(.kit-desk, [data-desk-w]) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- Placement (475:28474) ---------- */
+/* Top: the search results open downward, the edit tray drops in from above. */
+.dock-search.is-down .dock-search-panel {
+  top: 0;
+  bottom: auto;
+  padding-top: 56px;
+  padding-bottom: 8px;
+  border-radius: 14px 14px 20px 20px;
+}
+.dock-search.is-down .dock-search-join {
+  top: 44px;
+  bottom: auto;
+}
+.dock-search.is-down .dock-search-field {
+  border-radius: 14px 14px 0 0;
+}
+.dock-layer .edit-tray.is-top {
+  max-height: calc(100% - var(--tray-bottom, 160px) - 24px);
+}
+.experience:not([data-reduced]) .edit-tray.is-top:not([data-open]) {
+  transform: translateY(-14px) scale(0.985);
+}
+/* The pill shrink-wraps its content; its glass ends stay round. */
+.kdock.is-pill {
+  width: auto;
+  padding-right: 11px;
+}
+/* The setup row (edit tray): labels under the mini screens. */
+.edge-pick[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+.edge-pick:focus-visible {
+  outline: none;
+}
+.edge-pick:focus-visible .edge-screen {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Reduced motion: no loops, no slides; opacity only ---------- */
+[data-reduced] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .td-mm, .td-swap, .td-bubble),
+[data-reduced] .td-liquid,
+[data-reduced] :is(.td-now, .td-night) {
+  animation: none !important;
+  transition: none !important;
+}
+[data-reduced] .td-signal.is-sweep .td-arc {
+  opacity: 0.6;
+}
+[data-reduced] .td-card {
+  transform: translate(-50%, 0);
+  transition: opacity 0.12s ease, visibility 0s linear 0.12s;
+}
+[data-reduced] .td-card:is(.is-left, .is-right) {
+  transform: translate(0, -50%);
+}
+[data-reduced] .td-bubble {
+  transform: translateX(-50%);
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .td-mm, .td-swap) {
+    animation: none !important;
+  }
+}
+/* Off screen: the loops wait (Experience marks the hero section). */
+section[data-off] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .td-count-bar) {
+  animation-play-state: paused !important;
+}

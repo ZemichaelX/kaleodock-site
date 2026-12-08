@@ -34,7 +34,7 @@ import { GENERIC_CATEGORIES, visible, type Wallpaper, type WallpaperCategory } f
 const PANEL_W = 472;
 const GAP = 10;
 
-export type PickerPos = { left?: number; right?: number; bottom: number; originX: string; lift: number; host: HTMLElement };
+export type PickerPos = { left?: number; right?: number; bottom?: number; /** Round 16: a dock on the top edge opens the picker below it. */ top?: number; originX: string; lift: number; host: HTMLElement };
 
 /** Where the panel goes, against the button (read on click and on resize, never while scrolling). */
 export function placePicker(anchor: HTMLElement, vertical: boolean): PickerPos {
@@ -54,6 +54,8 @@ export function placePicker(anchor: HTMLElement, vertical: boolean): PickerPos {
   }
   const cx = b.left + b.width / 2;
   const left = Math.min(Math.max(12, cx - w / 2), vw - 12 - w);
+  // Round 16: a dock on the top edge (its middle above the screen's middle) opens it below.
+  if (d.top + d.height / 2 < vh / 2) return { left, top: d.bottom + GAP, originX: `${((cx - left) / w) * 100}%`, lift, host };
   return { left, bottom: vh - d.top + GAP, originX: `${((cx - left) / w) * 100}%`, lift, host };
 }
 
@@ -256,7 +258,7 @@ export function WallpaperPicker({
       </motion.div>
     </div>
   ) : (
-    <motion.div className="pointer-events-none fixed z-[60]" style={{ left: pos.left, right: pos.right, bottom: pos.bottom, width: Math.min(PANEL_W, window.innerWidth - 24), y: followY }}>
+    <motion.div className="pointer-events-none fixed z-[60]" style={{ left: pos.left, right: pos.right, bottom: pos.bottom, top: pos.top, width: Math.min(PANEL_W, window.innerWidth - 24), y: followY }}>
       <motion.div
         ref={panel}
         id={id}
@@ -264,7 +266,7 @@ export function WallpaperPicker({
         aria-modal="false"
         aria-labelledby={`${id}-title`}
         className={`${panelCls} rounded-[16px] p-3`}
-        style={{ originX: pos.originX, originY: "100%" }}
+        style={{ originX: pos.originX, originY: pos.top !== undefined ? "0%" : "100%" }}
         initial={reduced ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.97 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={reduced ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.98, transition: { duration: 0.14 } }}

@@ -29,3 +29,14 @@ frames size M->L {"n":36,"avgMs":16.7,"maxMs":16.7,"over20ms":0}
 frames size L->S {"n":35,"avgMs":16.7,"maxMs":16.8,"over20ms":0}
 frames glass Frost {"n":40,"avgMs":17.1,"maxMs":33.3,"over20ms":1}
 frames close {"n":19,"avgMs":31.6,"maxMs":83.3,"over20ms":8}
+
+== Frame times interleaved with a round-16 build that still has the old sheet (port 3382), same load (load average 9 to 12), headless software rendering
+r16-detail {"open":{"runs":3,"avgMs":46.2,"p95Ms":183,"maxMs":367,"over20PerRun":8},"size L":{"runs":3,"avgMs":18.7,"p95Ms":33,"maxMs":50,"over20PerRun":2},"size S":{"runs":3,"avgMs":16.7,"p95Ms":17,"maxMs":17,"over20PerRun":0},"close":{"runs":3,"avgMs":26.6,"p95Ms":67,"maxMs":133,"over20PerRun":5}}
+old sheet (round-16 build) {"open":{"runs":3,"avgMs":39.5,"p95Ms":100,"maxMs":283,"over20PerRun":13.7},"size L":{"runs":3,"avgMs":18.3,"p95Ms":33,"maxMs":50,"over20PerRun":2.3},"size S":{"runs":3,"avgMs":16.7,"p95Ms":17,"maxMs":17,"over20PerRun":0},"close":{"runs":3,"avgMs":21.4,"p95Ms":50,"maxMs":150,"over20PerRun":2.3}}
+
+== S/M/L keys while typing in an input inside the dialog, and with Ctrl
+{"start":"M","afterTypingLSLInInput":"M","inputGot":"lsl","afterCtrlL":"M","afterL":"L"}
+
+== Second interleaved run (load average 11)
+r16-detail {"open":{"runs":3,"avgMs":29.8,"p95Ms":117,"maxMs":200,"over20PerRun":7.7},"size L":{"runs":3,"avgMs":17.8,"p95Ms":33,"maxMs":33,"over20PerRun":2},"size S":{"runs":3,"avgMs":16.7,"p95Ms":17,"maxMs":17,"over20PerRun":0},"close":{"runs":3,"avgMs":23.4,"p95Ms":67,"maxMs":117,"over20PerRun":3.7}}
+old sheet (round-16 build) {"open":{"runs":3,"avgMs":26.2,"p95Ms":67,"maxMs":117,"over20PerRun":9.7},"size L":{"runs":3,"avgMs":17.5,"p95Ms":17,"maxMs":33,"over20PerRun":1.3},"size S":{"runs":3,"avgMs":16.7,"p95Ms":17,"maxMs":17,"over20PerRun":0},"close":{"runs":3,"avgMs":18.5,"p95Ms":33,"maxMs":67,"over20PerRun":1.7}}

@@ -296,7 +296,10 @@ void main() {
 
     float strength = bevel * 1.15 * mix(1.0, 1.1, big);
     float chroma = 0.05 * mix(1.0, 1.6, big);
-    float tintAmt = P.z;
+    // Round 15 (hero legibility): the sign of the tint picks its tone per pane: a
+    // positive amount is the Light tone base (#fbfaf7), negative the Dark one (#0e1014).
+    float tintAmt = abs(P.z);
+    vec3 tintCol = uStyle > 2.5 ? uTint : (P.z < 0.0 ? vec3(0.0549, 0.0627, 0.0784) : vec3(0.9843, 0.9804, 0.9686));
     if (uStyle > 0.5 && uStyle < 1.5) { chroma = 0.12; }
     if (uStyle > 1.5 && uStyle < 2.5) { strength *= 0.4; chroma = 0.02; tintAmt = min(tintAmt + 0.3, 0.9); }
     if (uStyle > 2.5) { strength *= 0.25; chroma = 0.0; tintAmt = 0.86; }
@@ -343,7 +346,7 @@ void main() {
       refr = mix(refr, frosted, inner);
     }
 
-    vec3 col = mix(refr, uTint, tintAmt);
+    vec3 col = mix(refr, tintCol, tintAmt);
     if (uStyle > 1.5 && uStyle < 2.5) col = mix(col * 1.03 + 0.012, vec3(0.95, 0.94, 0.92), 0.1);
 
     float facing = dot(n, -uLight);

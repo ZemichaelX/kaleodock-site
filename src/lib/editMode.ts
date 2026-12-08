@@ -129,7 +129,7 @@ export const edit = {
 export const pointer = { x: motionValue(0), y: motionValue(0) };
 
 /** The dock's flex gap, in px. */
-export const DOCK_GAP = 4;
+export const DOCK_GAP = 6;
 
 /** Elements the drag code hit-tests against. Registered by the components. */
 export const zones: {

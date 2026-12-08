@@ -26,7 +26,6 @@ import { Island, ISLAND_H as PILL_H } from "./Island";
 import { HeroCard } from "./card/HeroCard";
 import { SceneKeys } from "./SceneKeys";
 import { HeroDeskWidgets, ClockWidget, KIT_M } from "@/components/kit/HeroDesk";
-import { wallLift } from "@/lib/wallLuma";
 
 /**
  * The scroll stage (from md up, without reduced motion): the desktop is pinned
@@ -74,7 +73,7 @@ function GlassTray({ className = "", vertical = false, place }: { className?: st
   const { style, setStyle } = useSceneFlags();
   const ref = useRef<HTMLDivElement>(null);
   const pillId = useId();
-  useGlass(ref, "desktop", { tint: 0.18, shadow: 0.18 });
+  useGlass(ref, "desktop", { shadow: 0 });
   return (
     <div
       ref={ref}
@@ -228,6 +227,30 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   // with a MutationObserver on the panel's data-open (no per-frame work); one
   // layout read per open or close.
   const [qsOver, setQsOver] = useState({ card: false, keys: false });
+  // Round 15 (Figma 392:21289, Scene switch): the desk widgets come in with the new
+  // Scene, opacity 0 to 1 and 8px up, 320ms, 30ms apart. Attribute and style writes
+  // only (no layout reads); the two names restart the animation on every switch.
+  // Reduced motion: they switch at once.
+  const sceneTurn = useRef<"a" | "b" | null>(null);
+  // The Scene before this one, for the CSS wallpaper's crossfade.
+  const [wallScene, setWallScene] = useState(scene);
+  const [prevScene, setPrevScene] = useState(scene);
+  if (wallScene !== scene) {
+    setPrevScene(wallScene);
+    setWallScene(scene);
+  }
+  useEffect(() => {
+    if (sceneTurn.current === null) {
+      sceneTurn.current = "b";
+      return;
+    }
+    if (reduced) return;
+    const el = document.querySelector<HTMLElement>("#top .desktop");
+    if (!el) return;
+    el.querySelectorAll<HTMLElement>(".kit-w, [data-desk-w]").forEach((w, i) => w.style.setProperty("--sd", `${i * 30}ms`));
+    sceneTurn.current = sceneTurn.current === "a" ? "b" : "a";
+    el.dataset.sceneIn = sceneTurn.current;
+  }, [scene.id, reduced]);
   const setDesk = useCallback((el: HTMLDivElement | null) => {
     deskOff.current?.();
     deskOff.current = null;
@@ -358,9 +381,11 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
     <motion.div
       ref={setDesk}
       className="desktop absolute inset-0 overflow-hidden max-md:relative max-md:inset-auto max-md:min-h-[100svh]"
-      style={{ ...(stage ? { scale, borderRadius: radius, transformOrigin: `50% ${Math.round(frame.originY)}px` } : { borderRadius: 0 }), ...wallLift(scene.id) }}
+      style={{ ...(stage ? { scale, borderRadius: radius, transformOrigin: `50% ${Math.round(frame.originY)}px` } : { borderRadius: 0 }) }}
     >
-      <div className="absolute inset-0 transition-opacity duration-500" style={{ background: wallpaperCss(scene) }} aria-hidden />
+      {/* The CSS wallpaper crossfades with the Scene (520ms; 200ms reduced): the last one stays under the new one as it fades in. */}
+      <div className="absolute inset-0" style={{ background: wallpaperCss(prevScene) }} aria-hidden />
+      <div key={scene.id} className="wall-in absolute inset-0" style={{ background: wallpaperCss(scene) }} aria-hidden />
       {/* The wallpaper picked for this Scene; subscribes on its own, so Hero never re-renders for a pick. */}
       <HeroCustomWall />
       <GlassCanvas layer="desktop" className="absolute inset-0 h-full w-full" />

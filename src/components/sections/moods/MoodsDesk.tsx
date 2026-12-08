@@ -14,10 +14,12 @@
  * WebGL panes belong to the hero.
  */
 
-import { Search16Regular, Speaker216Regular, Wifi120Regular, Battery1020Regular } from "@fluentui/react-icons";
+import { Search16Regular } from "@fluentui/react-icons";
+import { TrayBattery, TrayVolume, TrayWifi } from "@/components/trayIcons";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { IslandBig } from "@/components/hero/Island";
+import { IslandShell } from "@/components/kit/IslandShell";
 import { AppIcon, StartGlyph } from "@/components/icons";
 import { preloadWalls } from "@/components/sections/showcase/deskKit";
 import { useMinuteLive } from "@/lib/state";
@@ -99,54 +101,14 @@ function Wall({ id, reduced }: { id: MoodId; reduced: boolean }) {
 }
 
 /**
- * The Island: clear glass, 44 tall, hugging the Scene's moment. The width follows
- * the moment (measured once per change, never per frame); the moment crossfades.
+ * The Island: clear glass, 44 tall, hugging the Scene's moment (round 15: the
+ * shared 3-slice shell, kit/IslandShell, in the desk's md glass).
  */
 function DeskIsland({ id, reduced }: { id: MoodId; reduced: boolean }) {
-  const [widths, setWidths] = useState<Partial<Record<MoodId, number>>>({});
-  const w = widths[id];
   return (
-    <motion.div
-      className={`md-glass island-big md-island ${moodTone(id)} relative flex h-11 items-center justify-center overflow-hidden rounded-[22px] text-[13px]`}
-      style={moodVars(id)}
-      initial={false}
-      animate={w ? { width: w } : undefined}
-      transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 320, damping: 32, mass: 0.9 }}
-    >
-      <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span
-          key={id}
-          className="flex shrink-0"
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: reduced ? 0 : 0.3 }}
-        >
-          <Moment id={id} onWidth={(v) => setWidths((m) => (m[id] === v ? m : { ...m, [id]: v }))} />
-        </motion.span>
-      </AnimatePresence>
-    </motion.div>
-  );
-}
-
-/** One Island moment at its natural width (6px in on the left, 16 on the right), reported for the pill. */
-function Moment({ id, onWidth }: { id: MoodId; onWidth: (w: number) => void }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const report = useRef(onWidth);
-  useEffect(() => {
-    report.current = onWidth;
-  });
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => report.current(Math.ceil(el.offsetWidth)));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  return (
-    <span ref={ref} className="flex w-max shrink-0 pl-1.5 pr-4">
+    <IslandShell momentKey={id} reduced={reduced} skin="md" className={`island-big md-island ${moodTone(id)}`} style={moodVars(id)}>
       <IslandBig scene={id} />
-    </span>
+    </IslandShell>
   );
 }
 
@@ -194,9 +156,9 @@ function DeskDock({ id, phone }: { id: MoodId; phone: boolean }) {
         <>
           <span className="md-line-bg mx-0.5 h-7 w-px" />
           <span className="md-ink flex items-center gap-2.5 px-1.5">
-            <Wifi120Regular style={I16} />
-            <Speaker216Regular style={I16} />
-            <Battery1020Regular style={I16} />
+            <TrayWifi style={I16} />
+            <TrayVolume style={I16} />
+            <TrayBattery style={I16} />
             <StatusClock />
           </span>
         </>

@@ -21,7 +21,8 @@ export const CHAPTER_SCRIPTS: Record<ChapterId, Step[]> = {
     (api) => api.click("w-music", { beat: 2000, label: "play music" }),
     (api) => api.click("w-timer", { beat: 2000, label: "start focus timer" }),
     // Round 14: opening an app shows App launched for a moment (the caption's "the app you just opened").
-    (api) => api.click("app-discord", { beat: 2600, label: "open Discord" }),
+    // Phones keep two apps in the dock (round 15), so there it opens Spotify.
+    (api) => api.click(() => document.querySelector('#try [data-demo="app-discord"]') ?? document.querySelector('#try [data-demo="app-spotify"]'), { beat: 2600, label: "open an app" }),
     async (api, dispatch) => {
       api.act(() => dispatch({ type: "note" }), "timer done");
       await api.wait(1500);

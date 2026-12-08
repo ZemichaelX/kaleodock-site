@@ -12,7 +12,6 @@
  */
 
 import {
-  Alert16Regular,
   ArrowUpload16Regular,
   BranchRequest16Regular,
   CalendarLtr16Regular,
@@ -44,7 +43,6 @@ import {
   Previous20Filled,
   Search16Regular,
   Server16Regular,
-  Speaker216Regular,
   Temperature16Regular,
   Video16Regular,
   WeatherCloudy20Regular,
@@ -53,9 +51,9 @@ import {
   WeatherPartlyCloudyNight20Regular,
   WeatherRainShowersDay20Regular,
   WeatherSunny16Regular,
-  Wifi120Regular,
 } from "@fluentui/react-icons";
 import type { CSSProperties, ReactNode } from "react";
+import { TrayNotifications, TrayVolume, TrayWifi } from "@/components/trayIcons";
 import { AlbumArt, fmt, useMusic, usePomodoro } from "@/components/hero/widgets";
 import { clockParts, useMinuteLive } from "@/lib/state";
 
@@ -373,7 +371,7 @@ export function ScreenTimeS() {
 export function NetworkS() {
   return (
     <Card size="S" label="Network speed">
-      <Head icon={<Wifi120Regular style={I16} />} title="Network" />
+      <Head icon={<TrayWifi style={I16} />} title="Network" />
       <span className="flex flex-col gap-0.5">
         <span className="flex items-baseline gap-1.5">
           <span className="md-d-xl md-ink tabular-nums">84.2</span>
@@ -564,7 +562,7 @@ export function NowPlayingL() {
         </span>
       </span>
       <span className="flex w-full items-center justify-between">
-        <Speaker216Regular className="md-ink-2" style={I16} />
+        <TrayVolume className="md-ink-2" style={I16} />
         <span className="flex items-center gap-3">
           <IconButton>
             <Previous20Filled style={I16} />
@@ -963,7 +961,7 @@ export function DockCalendar() {
 export function AlertPill({ children, accent }: { children: ReactNode; accent: string }) {
   return (
     <span className="md-glass md-tone-dark flex items-center gap-2 rounded-[14px] py-2 pl-2.5 pr-3.5">
-      <Alert16Regular className="shrink-0" style={{ ...I16, color: accent }} />
+      <TrayNotifications className="shrink-0" style={{ ...I16, color: accent }} />
       <span className="md-title md-ink whitespace-nowrap">{children}</span>
     </span>
   );

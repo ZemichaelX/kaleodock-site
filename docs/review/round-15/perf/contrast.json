@@ -1,0 +1,632 @@
+[
+ {
+  "label": "Glass petals light (Desktop) / Clear / picker open",
+  "texts": 95,
+  "icons": 26,
+  "minText": 5.03,
+  "minTextAt": "Clear Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Silk (Desktop) / Clear / picker open",
+  "texts": 87,
+  "icons": 26,
+  "minText": 5.03,
+  "minTextAt": "Clear Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Night ribbons (Desktop) / Clear / picker open",
+  "texts": 87,
+  "icons": 25,
+  "minText": 5.03,
+  "minTextAt": "Notify me Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Copper flow (Desktop) / Clear / picker open",
+  "texts": 87,
+  "icons": 26,
+  "minText": 5.02,
+  "minTextAt": "Mara Ilse Kaleo Dock Island, back to top",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Game ribbons (Desktop) / Clear / picker open",
+  "texts": 87,
+  "icons": 25,
+  "minText": 5.01,
+  "minTextAt": "Saturday 5 December Clock",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Pebble (Desktop) / Clear / picker open",
+  "texts": 87,
+  "icons": 26,
+  "minText": 5.03,
+  "minTextAt": "Clear Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Blue window (Desktop) / Clear / picker open",
+  "texts": 95,
+  "icons": 26,
+  "minText": 5.03,
+  "minTextAt": "Notify me Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "desktop / Clear",
+  "texts": 88,
+  "icons": 24,
+  "minText": 5.03,
+  "minTextAt": "Clear Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "focus / Clear",
+  "texts": 85,
+  "icons": 23,
+  "minText": 4.59,
+  "minTextAt": "Clear Kaleo Dock desktop",
+  "minIcon": 4.59,
+  "minIconAt": "Site",
+  "fails": []
+ },
+ {
+  "label": "game / Clear",
+  "texts": 90,
+  "icons": 22,
+  "minText": 5.91,
+  "minTextAt": "Clear Kaleo Dock desktop",
+  "minIcon": 3.81,
+  "minIconAt": "Dock",
+  "fails": []
+ },
+ {
+  "label": "stream / Clear",
+  "texts": 88,
+  "icons": 23,
+  "minText": 5.05,
+  "minTextAt": "Windows finally Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "chill / Clear",
+  "texts": 85,
+  "icons": 22,
+  "minText": 4.64,
+  "minTextAt": "Scenes for Windows 10 and 11. Pick a moo Kaleo Dock desktop",
+  "minIcon": 4.43,
+  "minIconAt": "In short",
+  "fails": []
+ },
+ {
+  "label": "night / Clear",
+  "texts": 85,
+  "icons": 23,
+  "minText": 6.98,
+  "minTextAt": "FAQ Site",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "code / Clear",
+  "texts": 88,
+  "icons": 25,
+  "minText": 5.56,
+  "minTextAt": "Clear Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "create / Clear",
+  "texts": 85,
+  "icons": 24,
+  "minText": 5.4,
+  "minTextAt": "Clear Kaleo Dock desktop",
+  "minIcon": 3.52,
+  "minIconAt": "Pinwall",
+  "fails": []
+ },
+ {
+  "label": "Glass petals light (Desktop) / Clear",
+  "texts": 88,
+  "icons": 24,
+  "minText": 5.03,
+  "minTextAt": "Clear Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Silk (Desktop) / Clear",
+  "texts": 88,
+  "icons": 24,
+  "minText": 5.03,
+  "minTextAt": "Clear Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Night ribbons (Desktop) / Clear",
+  "texts": 88,
+  "icons": 24,
+  "minText": 5.03,
+  "minTextAt": "Notify me Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Copper flow (Desktop) / Clear",
+  "texts": 88,
+  "icons": 24,
+  "minText": 5.02,
+  "minTextAt": "Mara Ilse Kaleo Dock Island, back to top",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Game ribbons (Desktop) / Clear",
+  "texts": 88,
+  "icons": 24,
+  "minText": 5.01,
+  "minTextAt": "Saturday 5 December Clock",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Pebble (Desktop) / Clear",
+  "texts": 88,
+  "icons": 24,
+  "minText": 5.03,
+  "minTextAt": "Clear Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "desktop / Prism",
+  "texts": 88,
+  "icons": 24,
+  "minText": 5.03,
+  "minTextAt": "Prism Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "focus / Prism",
+  "texts": 85,
+  "icons": 23,
+  "minText": 4.59,
+  "minTextAt": "Prism Kaleo Dock desktop",
+  "minIcon": 4.59,
+  "minIconAt": "Site",
+  "fails": []
+ },
+ {
+  "label": "game / Prism",
+  "texts": 90,
+  "icons": 22,
+  "minText": 5.91,
+  "minTextAt": "Prism Kaleo Dock desktop",
+  "minIcon": 3.81,
+  "minIconAt": "Dock",
+  "fails": []
+ },
+ {
+  "label": "stream / Prism",
+  "texts": 88,
+  "icons": 23,
+  "minText": 5.05,
+  "minTextAt": "Windows finally Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "chill / Prism",
+  "texts": 85,
+  "icons": 22,
+  "minText": 4.64,
+  "minTextAt": "Scenes for Windows 10 and 11. Pick a moo Kaleo Dock desktop",
+  "minIcon": 4.43,
+  "minIconAt": "In short",
+  "fails": []
+ },
+ {
+  "label": "night / Prism",
+  "texts": 85,
+  "icons": 23,
+  "minText": 6.98,
+  "minTextAt": "FAQ Site",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "code / Prism",
+  "texts": 88,
+  "icons": 25,
+  "minText": 5.56,
+  "minTextAt": "Prism Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "create / Prism",
+  "texts": 85,
+  "icons": 24,
+  "minText": 5.4,
+  "minTextAt": "Prism Kaleo Dock desktop",
+  "minIcon": 3.52,
+  "minIconAt": "Pinwall",
+  "fails": []
+ },
+ {
+  "label": "Glass petals light (Desktop) / Prism",
+  "texts": 88,
+  "icons": 24,
+  "minText": 5.03,
+  "minTextAt": "Prism Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Silk (Desktop) / Prism",
+  "texts": 88,
+  "icons": 24,
+  "minText": 5.03,
+  "minTextAt": "Prism Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Night ribbons (Desktop) / Prism",
+  "texts": 88,
+  "icons": 24,
+  "minText": 5.03,
+  "minTextAt": "Notify me Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Copper flow (Desktop) / Prism",
+  "texts": 88,
+  "icons": 24,
+  "minText": 5.02,
+  "minTextAt": "Mara Ilse Kaleo Dock Island, back to top",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Game ribbons (Desktop) / Prism",
+  "texts": 88,
+  "icons": 24,
+  "minText": 5.01,
+  "minTextAt": "Saturday 5 December Clock",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Pebble (Desktop) / Prism",
+  "texts": 88,
+  "icons": 24,
+  "minText": 5.03,
+  "minTextAt": "Prism Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "desktop / Frost",
+  "texts": 88,
+  "icons": 24,
+  "minText": 5.03,
+  "minTextAt": "Frost Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "focus / Frost",
+  "texts": 85,
+  "icons": 23,
+  "minText": 4.59,
+  "minTextAt": "Frost Kaleo Dock desktop",
+  "minIcon": 4.59,
+  "minIconAt": "Site",
+  "fails": []
+ },
+ {
+  "label": "game / Frost",
+  "texts": 90,
+  "icons": 22,
+  "minText": 5.91,
+  "minTextAt": "Frost Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "stream / Frost",
+  "texts": 88,
+  "icons": 23,
+  "minText": 5.05,
+  "minTextAt": "Windows finally Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "chill / Frost",
+  "texts": 85,
+  "icons": 22,
+  "minText": 4.64,
+  "minTextAt": "Scenes for Windows 10 and 11. Pick a moo Kaleo Dock desktop",
+  "minIcon": 4.77,
+  "minIconAt": "Site",
+  "fails": []
+ },
+ {
+  "label": "night / Frost",
+  "texts": 85,
+  "icons": 23,
+  "minText": 7.92,
+  "minTextAt": "Sat Dock",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "code / Frost",
+  "texts": 88,
+  "icons": 25,
+  "minText": 5.56,
+  "minTextAt": "Frost Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "create / Frost",
+  "texts": 85,
+  "icons": 24,
+  "minText": 5.4,
+  "minTextAt": "Frost Kaleo Dock desktop",
+  "minIcon": 3.52,
+  "minIconAt": "Pinwall",
+  "fails": []
+ },
+ {
+  "label": "Glass petals light (Desktop) / Frost",
+  "texts": 88,
+  "icons": 24,
+  "minText": 5.03,
+  "minTextAt": "Frost Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Silk (Desktop) / Frost",
+  "texts": 88,
+  "icons": 24,
+  "minText": 5.03,
+  "minTextAt": "Frost Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Night ribbons (Desktop) / Frost",
+  "texts": 88,
+  "icons": 24,
+  "minText": 5.03,
+  "minTextAt": "Notify me Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Copper flow (Desktop) / Frost",
+  "texts": 88,
+  "icons": 24,
+  "minText": 5.02,
+  "minTextAt": "Mara Ilse Kaleo Dock Island, back to top",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Game ribbons (Desktop) / Frost",
+  "texts": 88,
+  "icons": 24,
+  "minText": 5.03,
+  "minTextAt": "Notify me Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Pebble (Desktop) / Frost",
+  "texts": 88,
+  "icons": 24,
+  "minText": 5.03,
+  "minTextAt": "Frost Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "desktop / Solid",
+  "texts": 88,
+  "icons": 24,
+  "minText": 5.03,
+  "minTextAt": "Notify me Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "focus / Solid",
+  "texts": 85,
+  "icons": 23,
+  "minText": 4.59,
+  "minTextAt": "Solid Kaleo Dock desktop",
+  "minIcon": 4.59,
+  "minIconAt": "Site",
+  "fails": []
+ },
+ {
+  "label": "game / Solid",
+  "texts": 90,
+  "icons": 22,
+  "minText": 5.91,
+  "minTextAt": "Solid Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "stream / Solid",
+  "texts": 88,
+  "icons": 23,
+  "minText": 5.05,
+  "minTextAt": "Windows finally Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "chill / Solid",
+  "texts": 85,
+  "icons": 22,
+  "minText": 4.58,
+  "minTextAt": "Solid Kaleo Dock desktop",
+  "minIcon": 4.77,
+  "minIconAt": "Site",
+  "fails": []
+ },
+ {
+  "label": "night / Solid",
+  "texts": 85,
+  "icons": 23,
+  "minText": 8.1,
+  "minTextAt": "Sat Dock",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "code / Solid",
+  "texts": 88,
+  "icons": 25,
+  "minText": 5.56,
+  "minTextAt": "Solid Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "create / Solid",
+  "texts": 85,
+  "icons": 24,
+  "minText": 5.28,
+  "minTextAt": "Solid Kaleo Dock desktop",
+  "minIcon": 3.52,
+  "minIconAt": "Pinwall",
+  "fails": []
+ },
+ {
+  "label": "Glass petals light (Desktop) / Solid",
+  "texts": 88,
+  "icons": 24,
+  "minText": 5.03,
+  "minTextAt": "Notify me Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Silk (Desktop) / Solid",
+  "texts": 88,
+  "icons": 24,
+  "minText": 5.03,
+  "minTextAt": "Notify me Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Night ribbons (Desktop) / Solid",
+  "texts": 88,
+  "icons": 24,
+  "minText": 5.03,
+  "minTextAt": "Notify me Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Copper flow (Desktop) / Solid",
+  "texts": 88,
+  "icons": 24,
+  "minText": 5.03,
+  "minTextAt": "Notify me Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Game ribbons (Desktop) / Solid",
+  "texts": 88,
+  "icons": 24,
+  "minText": 5.03,
+  "minTextAt": "Notify me Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Pebble (Desktop) / Solid",
+  "texts": 88,
+  "icons": 24,
+  "minText": 5.03,
+  "minTextAt": "Notify me Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ }
+]

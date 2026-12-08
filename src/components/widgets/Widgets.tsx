@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowClockwise16Regular, CalendarToday16Regular, Clock16Regular, DeveloperBoard16Regular, Eye16Regular, Fps12020Regular, Live16Regular, Next16Filled, Play16Filled, Previous16Filled, TargetArrow16Regular, TemperatureDegreeCelsius16Regular, WeatherPartlyCloudyDay16Regular } from "@fluentui/react-icons";
+import { ArrowClockwise16Regular, ArrowSortDownLines16Regular, TaskListSquareLtr16Regular, CalendarToday16Regular, Clock16Regular, DeveloperBoard16Regular, Eye16Regular, Fps12020Regular, Live16Regular, Next16Filled, Play16Filled, Previous16Filled, TargetArrow16Regular, TemperatureDegreeCelsius16Regular, WeatherPartlyCloudyDay16Regular } from "@fluentui/react-icons";
 import { PlayPause, RollingNumber } from "@/components/motion";
 import type { CSSProperties, ReactNode } from "react";
 import {
@@ -48,6 +48,9 @@ export const WIDGET_NAMES: Record<WidgetId, string> = {
   gputemp: "GPU temperature",
   livetimer: "Live timer",
   viewers: "Viewer count",
+  github: "GitHub streak",
+  todos: "To-dos",
+  network: "Network",
 };
 
 /**
@@ -67,6 +70,9 @@ const TITLE_ICON: Record<WidgetId, ReactNode> = {
   gputemp: <TemperatureDegreeCelsius16Regular aria-hidden />,
   livetimer: <Live16Regular aria-hidden />,
   viewers: <Eye16Regular aria-hidden />,
+  github: <BrandLogo brand="GitHub" />,
+  todos: <TaskListSquareLtr16Regular aria-hidden />,
+  network: <ArrowSortDownLines16Regular aria-hidden />,
 };
 
 export const WIDGET_ORDER: WidgetId[] = ["clock", "weather", "nowplaying", "calendar", "system", "pomodoro"];
@@ -906,7 +912,19 @@ export function WidgetCard({ id, size }: { id: WidgetId; size: WSize; scene?: Sc
       return <LiveTimerWidget size={size} />;
     case "viewers":
       return <ViewersWidget size={size} />;
+    case "github":
+      return <ReadingWidget id="github" size={size} value="14 days" trace={series(0, 0.6, 0.3, 5)} stats={[{ k: "This week", v: "23 commits" }, { k: "Longest", v: "31 days" }]} />;
+    case "todos":
+      return <ReadingWidget id="todos" size={size} value="3 left" trace={series(0, 0.4, 0.2, 7)} stats={[{ k: "Done today", v: "4" }, { k: "Next", v: "Send the draft" }]} />;
+    case "network":
+      return <NetworkWidget size={size} />;
   }
+}
+
+function NetworkWidget({ size }: { size: WSize }) {
+  const tick = useTick();
+  const s = series(tick, 0.42, 0.3, 17);
+  return <ReadingWidget id="network" size={size} value={`${(s[s.length - 1] * 10).toFixed(1)}`} unit="MB/s" trace={s} stats={[{ k: "Up", v: "0.8 MB/s" }, { k: "Today", v: "2.4 GB" }]} />;
 }
 
 /* ---------- Square tiles: the side dock and phones ---------- */
@@ -1014,6 +1032,17 @@ export function WidgetTile({ id, size = 40, still = false }: { id: WidgetId; siz
         <span className={`${base} content-center gap-0.5`} style={box}>
           <Eye16Regular style={{ width: Math.round(size * 0.34), height: Math.round(size * 0.34) }} aria-hidden />
           <span className={`${NUM} text-[11px] leading-none`}>{(stream(tick).viewers / 1000).toFixed(1)}k</span>
+        </span>
+      );
+    case "github":
+    case "todos":
+    case "network":
+      return (
+        <span className={`${base} content-center gap-0.5`} style={box}>
+          <span className="grid h-4 w-4 place-items-center" aria-hidden>
+            {TITLE_ICON[id]}
+          </span>
+          <span className={`${NUM} text-[11px] leading-none`}>{id === "github" ? "14d" : id === "todos" ? "3" : `${(series(tick, 0.42, 0.3, 17).at(-1)! * 10).toFixed(1)}`}</span>
         </span>
       );
   }

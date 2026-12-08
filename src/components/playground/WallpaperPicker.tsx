@@ -1,5 +1,6 @@
 "use client";
 
+import { measureSoon } from "@/lib/heroLegibility";
 import { ArrowCounterclockwise16Regular, ArrowRight16Regular, Checkmark12Filled } from "@fluentui/react-icons";
 import { motion, useIsPresent, useMotionValue } from "framer-motion";
 import Link from "next/link";
@@ -77,6 +78,8 @@ export function WallpaperPicker({
 }) {
   const { scene, reduced } = useScene();
   const sheet = useMedia("(max-width: 639px)");
+  // Round 15: the panel takes the ink of the wallpaper behind it (heroLegibility.ts).
+  useEffect(() => measureSoon(), []);
   const gallery = useGallery();
   const pick = useScenePick(scene.id);
   const panel = useRef<HTMLDivElement>(null);

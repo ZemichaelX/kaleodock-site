@@ -2,42 +2,75 @@
 
 import { Apps16Regular } from "@fluentui/react-icons";
 import { memo, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { categoryPill, CATEGORY_BLURB, type CatalogSize, type CatalogWidget, type WidgetCategory } from "@/lib/widgetCatalog";
-import { CELL, COLUMNS, deskBottom, gridArea, GUTTER, layoutDesk, ROW_GAP_PILL, type Columns, type DeskLayout } from "./deskLayout";
-import { DESK_WALL, wallThumb, wallUrl } from "./desks";
+import { categoryPill, CATALOG_CATEGORIES, CATEGORY_BLURB, WIDGET_CATALOG, type CatalogSize, type CatalogWidget, type WidgetCategory } from "@/lib/widgetCatalog";
+import { CELL, COLUMNS, GAP, gridArea, gridHeight, packClosed, packDense, type Columns, type DeskLayout } from "./deskLayout";
+import { DESK_PLAN, DESK_WALL, wallThumb, wallUrl, type DeskCard } from "./desks";
 import { WidgetTile } from "./WidgetFace";
 
 export const deskId = (c: WidgetCategory) => `desk-${c.toLowerCase()}`;
 
-/** Card height in a layout: S and M are one cell, L spans two cells and the gap between them. */
-const cardH = (l: DeskLayout, i: number) => {
-  const p = l.items[i];
-  return p.h === 1 ? CELL : CELL * 2 + l.gaps[p.row];
-};
+const BY_NAME = new Map(WIDGET_CATALOG.map((w) => [w.name, w]));
+
+/** Every desk plan names real widgets and keeps every widget of its category on the desk. */
+for (const c of CATALOG_CATEGORIES) {
+  const plan = DESK_PLAN[c];
+  if (!plan) continue;
+  for (const [k, list] of Object.entries(plan) as [string, DeskCard[]][]) {
+    for (const [n] of list) if (!BY_NAME.has(n)) throw new Error(`Desk plan ${c}.${k} names ${n}, which isn't in the catalogue`);
+    for (const w of WIDGET_CATALOG) if (w.category === c && !list.some(([n]) => n === w.name)) throw new Error(`Desk plan ${c}.${k} leaves out ${w.name}`);
+  }
+}
+
+/** A card on a desk: a widget at a size. */
+type Slot = { w: CatalogWidget; size: CatalogSize };
+const slotKey = (s: Slot) => `${s.w.name}|${s.size}`;
+
+/**
+ * Each column count's cards and their places. With a filter on (search,
+ * group, status or one size) a desk shows just its matching widgets in
+ * catalogue order; otherwise it shows Figma's desk (desks.ts), extra cards
+ * included.
+ */
+function planDesk(category: WidgetCategory, items: CatalogWidget[], size: CatalogSize | null, plain: boolean) {
+  const own: Slot[] = items.map((w) => ({ w, size: size ?? w.size }));
+  const plan = plain ? undefined : DESK_PLAN[category];
+  const resolve = (list: DeskCard[]) => list.map(([n, s]) => ({ w: BY_NAME.get(n)!, size: s }));
+  const six = plan?.six ? resolve(plan.six) : own;
+  const two = plan?.two ? resolve(plan.two) : six;
+  const out = {} as Record<Columns, { slots: Slot[]; layout: DeskLayout }>;
+  out[6] = { slots: six, layout: packDense(six, 6) };
+  out[2] = { slots: two, layout: packDense(two, 2) };
+  // The 4-column desk has no Figma frame: close it without holes where the cards allow.
+  const seen = new Set<string>();
+  const cards = six.map((s) => {
+    const repeat = seen.has(s.w.name);
+    seen.add(s.w.name);
+    // A second size: the one the phone desk uses, or else S for M and M for S (every widget comes in all three).
+    const alt = two.find((t) => t.w.name === s.w.name && t.size !== s.size)?.size ?? (s.size === "S" ? "M" : s.size === "M" ? "S" : undefined);
+    return { size: s.size, alt: repeat || size ? undefined : alt, optional: !plain && (repeat || s.w.category !== category) };
+  });
+  const four = packClosed(cards, 4);
+  out[4] = { slots: six.map((s, i) => ({ w: s.w, size: four.sizes[i] ?? s.size })), layout: four.layout };
+  return out;
+}
 
 /**
  * The frosted glass behind every card, in one static layer: the desk's
- * wallpaper (its small thumbnail, blurred) masked to the cards' and pills'
- * shapes. It reads like each card blurs what is behind it, at no cost per
- * frame while the page scrolls (no backdrop-filter on hundreds of cards).
+ * wallpaper (its small thumbnail, blurred) masked to the cards' shapes. It
+ * reads like each card blurs what is behind it, at no cost per frame while
+ * the page scrolls (no backdrop-filter on hundreds of cards).
  */
-function frostMask(l: DeskLayout, items: { soon: boolean; size: CatalogSize }[]) {
-  const tops: number[] = [];
-  let y = 0;
-  for (let r = 0; r < l.rows; r++) {
-    tops.push(y);
-    y += CELL + l.gaps[r];
-  }
-  const width = l.cols * CELL + (l.cols - 1) * GUTTER;
-  const height = l.height + ROW_GAP_PILL;
+function frostMask(slots: Slot[], l: DeskLayout) {
+  const width = l.cols * CELL + (l.cols - 1) * GAP;
+  const height = gridHeight(l);
   const rects = l.items
     .map((p, i) => {
-      const x = p.col * (CELL + GUTTER);
-      const w = p.w * CELL + (p.w - 1) * GUTTER;
-      const h = cardH(l, i);
-      const r = items[i].size === "S" ? 24 : 28;
-      const pill = items[i].soon ? `<rect x="${x}" y="${tops[p.row] + h + 10}" width="118" height="30" rx="15"/>` : "";
-      return `<rect x="${x}" y="${tops[p.row]}" width="${w}" height="${h}" rx="${r}"/>${pill}`;
+      if (!p) return "";
+      const x = p.col * (CELL + GAP);
+      const y = p.row * (CELL + GAP);
+      const w = p.w * CELL + (p.w - 1) * GAP;
+      const h = p.h * CELL + (p.h - 1) * GAP;
+      return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${slots[i].size === "S" ? 24 : 28}"/>`;
     })
     .join("");
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><g fill="#000">${rects}</g></svg>`;
@@ -49,7 +82,6 @@ function useColumns(): Columns | null {
   const [cols, setCols] = useState<Columns | null>(null);
   useEffect(() => {
     const qs = [
-      ["(min-width: 1760px)", 8],
       ["(min-width: 1260px)", 6],
       ["(min-width: 860px)", 4],
     ] as const;
@@ -88,8 +120,27 @@ export const Desk = memo(function Desk({
   const [near, setNear] = useState(eager);
   const cols = useColumns();
   const wall = DESK_WALL[category];
-  const shapes = useMemo(() => items.map((w) => ({ size: size ?? w.size, soon: !w.launch })), [items, size]);
-  const layouts = useMemo(() => Object.fromEntries(COLUMNS.map((c) => [c, layoutDesk(shapes, c)])) as Record<Columns, DeskLayout>, [shapes]);
+  const desks = useMemo(() => planDesk(category, items, size, filtered || size !== null), [category, items, size, filtered]);
+
+  // One element per widget and size; each column count places it or hides it.
+  const tiles = useMemo(() => {
+    const map = new Map<string, { slot: Slot; vars: Record<string, string> }>();
+    // Widest first, so the tab order follows the 1440 desk.
+    for (const c of [...COLUMNS].reverse()) {
+      const { slots, layout } = desks[c];
+      slots.forEach((s, i) => {
+        const p = layout.items[i];
+        if (!p) return;
+        const k = slotKey(s);
+        if (!map.has(k)) map.set(k, { slot: s, vars: {} });
+        map.get(k)!.vars[`--a${c}`] = gridArea(p);
+      });
+    }
+    return [...map.entries()].map(([k, t]) => {
+      for (const c of COLUMNS) if (!t.vars[`--a${c}`]) t.vars[`--d${c}`] = "none";
+      return { k, ...t };
+    });
+  }, [desks]);
 
   useEffect(() => {
     if (near) return;
@@ -103,17 +154,12 @@ export const Desk = memo(function Desk({
 
   const vars = useMemo(() => {
     const v: Record<string, string> = { "--wall": `url(${wallUrl(wall.src)})`, "--wall-thumb": `url(${wallThumb(wall.src)})` };
-    for (const c of COLUMNS) {
-      const l = layouts[c];
-      v[`--rows-${c}`] = l.template;
-      v[`--pb-${c}`] = `${deskBottom(l)}px`;
-    }
+    for (const c of COLUMNS) v[`--gh${c}`] = `${gridHeight(desks[c].layout)}px`;
     return v as CSSProperties;
-  }, [layouts, wall.src]);
+  }, [desks, wall.src]);
 
-  const frost = useMemo(() => (near && cols ? frostMask(layouts[cols], shapes) : null), [near, cols, layouts, shapes]);
+  const frost = useMemo(() => (near && cols ? frostMask(desks[cols].slots, desks[cols].layout) : null), [near, cols, desks]);
 
-  const shown = items.length;
   const launch = items.filter((w) => w.launch).length;
   return (
     <section ref={ref} id={deskId(category)} className="wpg-section" aria-labelledby={`${deskId(category)}-h`} data-category={category}>
@@ -124,7 +170,7 @@ export const Desk = memo(function Desk({
           </h2>
           <span className="wpg-soft t-label">
             <Apps16Regular aria-hidden />
-            {categoryPill({ total: shown, launch })}
+            {categoryPill({ total: items.length, launch })}
           </span>
         </div>
         {!filtered && <p className="wpg-blurb">{CATEGORY_BLURB[category]}</p>}
@@ -132,15 +178,9 @@ export const Desk = memo(function Desk({
       <div className="wpg-desk" data-tone={wall.dark ? "dark" : "light"} style={vars}>
         {frost && <div className="wpg-frost" style={{ maskImage: frost.url, WebkitMaskImage: frost.url, maskSize: frost.size, WebkitMaskSize: frost.size } as CSSProperties} aria-hidden />}
         <div className="wpg-grid">
-          {near &&
-            items.map((w, i) => {
-              const area: Record<string, string> = {};
-              for (const c of COLUMNS) area[`--a${c}`] = gridArea(layouts[c].items[i]);
-              return <WidgetTile key={w.name} w={w} size={size ?? w.size} area={area as CSSProperties} onOpen={onOpen} />;
-            })}
+          {near && tiles.map((t) => <WidgetTile key={t.k} w={t.slot.w} size={t.slot.size} area={t.vars as CSSProperties} onOpen={onOpen} />)}
         </div>
       </div>
     </section>
   );
 });
-

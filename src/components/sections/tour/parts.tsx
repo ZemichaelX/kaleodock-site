@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  Battery1016Regular,
   CalendarLtr16Regular,
   Checkmark16Regular,
   DeveloperBoard16Regular,
@@ -12,7 +11,6 @@ import {
   Search20Regular,
   Subtract12Filled,
   WeatherMoon16Filled,
-  Wifi120Regular,
   WifiOff20Regular,
   Airplane20Regular,
   BatterySaver20Regular,
@@ -22,7 +20,9 @@ import type { CSSProperties, Dispatch, ReactNode } from "react";
 import { Ring, fmt, usePomodoro } from "@/components/hero/widgets";
 import { AppIcon, StartGlyph } from "@/components/icons";
 import { volumeGlyph } from "@/components/sections/control/Panel";
-import { DndGlyph, MomentApp, MomentMusic, MomentValue, TimerGlyph } from "@/components/sections/teaser/island";
+import { TrayBattery, TrayWifi } from "@/components/trayIcons";
+import { IslandShell } from "@/components/kit/IslandShell";
+import { MomentApp, MomentDnd, MomentMusic, MomentTimer, MomentTimerDone } from "@/components/sections/teaser/island";
 import { APP_LABELS, SCENES, SCENE_BY_ID, type AppId, type SceneId } from "@/lib/scenes";
 import { useTick } from "@/lib/state";
 import type { TourAction, TourState } from "./model";
@@ -39,35 +39,25 @@ export const FOCUS_LEN = 25 * 60;
 export const SPRING = { type: "spring" as const, stiffness: 380, damping: 34, mass: 0.9 };
 export const SNAP = { duration: 0 };
 
+/** The tour's own focus timer: 25 min from the click, looping into a fresh block rather than ever showing 00:00. */
 export function useFocusLeft(from: number | null) {
   const tick = useTick();
   const elapsed = from === null ? 0 : Math.max(0, tick - from);
-  const left = Math.max(0, FOCUS_LEN - elapsed);
+  const left = FOCUS_LEN - (elapsed % FOCUS_LEN);
   return { left, progress: 1 - left / FOCUS_LEN };
 }
 
-/* ---------- The Island ---------- */
+/* ---------- The Island (round 15: the six states of Figma 392:21586, the 3-slice morph of 392:21289) ---------- */
 
 function LocalFocus({ from }: { from: number | null }) {
   const f = useFocusLeft(from);
-  return <MomentValue lead={<TimerGlyph />} value={fmt(f.left)} label="Focus" />;
+  return <MomentTimer value={fmt(f.left)} caption="of 25 min" />;
 }
 
 /** Focus and Create's own moment: the site's focus timer (the one the hero's dock runs). */
 function ScenePomodoro() {
   const p = usePomodoro();
-  return <MomentValue lead={<TimerGlyph />} value={p.label} label={p.running ? `Focus, round ${Math.min(4, Math.max(1, p.session))} of 4` : "Paused"} />;
-}
-
-function TimerDone({ onDismiss }: { onDismiss: () => void }) {
-  return (
-    <span className="flex items-center gap-2.5 whitespace-nowrap">
-      <MomentValue lead={<TimerGlyph />} value="Timer done" label="25 min" />
-      <button type="button" data-demo="dismiss" onClick={onDismiss} className="kt-btn t-label -mr-2 h-8 rounded-full px-3 font-semibold">
-        Dismiss
-      </button>
-    </span>
-  );
+  return <MomentTimer value={p.label} caption={p.running ? `of 25 min, round ${Math.min(4, Math.max(1, p.session))}` : "of 25 min, paused"} />;
 }
 
 /** The key that picks what the Island shows. */
@@ -81,44 +71,25 @@ export function islandKey(s: TourState) {
 export function IslandMoment({ k, s, dispatch }: { k: string; s: TourState; dispatch: Dispatch<TourAction> }) {
   if (k === "music") return <MomentMusic />;
   if (k === "timer") return <LocalFocus from={s.timerFrom} />;
-  if (k === "note") return <TimerDone onDismiss={() => dispatch({ type: "snooze" })} />;
+  if (k === "note") return <MomentTimerDone demo="dismiss" onDismiss={() => dispatch({ type: "snooze" })} />;
   if (k.startsWith("app:")) return <MomentApp app={k.slice(4) as AppId} />;
   const scene = k.split(":")[1] as SceneId;
   if (scene === "focus" || scene === "create") return <ScenePomodoro />;
-  if (scene === "stream") return <MomentValue lead={<DndGlyph />} value="Do Not Disturb" label="Alerts held" />;
-  if (scene === "night") return <MomentValue lead={<DndGlyph moon />} value="Do Not Disturb" label="Until 07:00" />;
+  if (scene === "stream") return <MomentDnd />;
+  if (scene === "night") return <MomentDnd caption="Until 07:00" />;
   // The desktop, Game, Chill and Code: the tour's song, paused until it's played.
   return <MomentMusic paused={!s.music} />;
 }
 
 /**
- * The Island: one glass pill whose width follows its moment (a layout
- * animation, transform only), the moment crossfading inside it.
+ * The Island: the kit's 3-slice glass (kit/IslandShell) hugging its moment,
+ * the moment crossfading inside it. Timer done sits 6px in all round.
  */
 export function TourIsland({ k, reduced, children }: { k: string; reduced: boolean; children: ReactNode }) {
   return (
-    <motion.div
-      layout
-      data-demo="island"
-      role="status"
-      aria-live="polite"
-      className="kg flex h-11 items-center overflow-hidden whitespace-nowrap"
-      style={{ borderRadius: 22 }}
-      transition={reduced ? SNAP : SPRING}
-    >
-      <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span
-          key={k}
-          layout="position"
-          className={`flex h-11 items-center pl-1.5 ${k.startsWith("app:") || k === "note" ? "pr-2" : "pr-4"}`}
-          initial={reduced ? false : { opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0, transition: { duration: reduced ? 0 : 0.26, delay: reduced ? 0 : 0.06 } }}
-          exit={{ opacity: 0, y: -6, transition: { duration: reduced ? 0 : 0.14 } }}
-        >
-          {children}
-        </motion.span>
-      </AnimatePresence>
-    </motion.div>
+    <IslandShell momentKey={k} reduced={reduced} skin="kit" tight={k === "note"} live demo="island">
+      {children}
+    </IslandShell>
   );
 }
 
@@ -380,9 +351,9 @@ export function StatusButton({ s, dispatch, phone }: { s: TourState; dispatch: D
       className={`tt-status flex h-11 shrink-0 items-center rounded-[12px] px-1.5 text-[var(--ink)] ${phone ? "gap-2" : "gap-2.5"}`}
       data-open={s.cc ? "" : undefined}
     >
-      {c.airplane ? <Airplane20Regular style={g} /> : c.wifi ? <Wifi120Regular style={g} /> : <WifiOff20Regular style={g} />}
+      {c.airplane ? <Airplane20Regular style={g} /> : c.wifi ? <TrayWifi style={g} /> : <WifiOff20Regular style={g} />}
       <vol.Icon style={g} />
-      {c.saver ? <BatterySaver20Regular style={g} /> : <Battery1016Regular style={g} />}
+      {c.saver ? <BatterySaver20Regular style={g} /> : <TrayBattery style={g} />}
       {c.dnd && <WeatherMoon16Filled style={g} />}
       {!phone && (
         <span className="ml-0.5 flex flex-col items-end">

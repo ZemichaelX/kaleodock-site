@@ -1,0 +1,2 @@
+main     {"frames":457,"p50":50,"p95":167,"over50":231,"longTasks":1,"maxLong":239}
+main     {"frames":384,"p50":50,"p95":117,"over50":191,"longTasks":0,"maxLong":0}

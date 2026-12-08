@@ -23,7 +23,8 @@ export type GlassMode = "webgl" | "css";
 type Pane = {
   el: HTMLElement;
   layer: GlassLayer;
-  tint: number;
+  /** A fixed tint amount, or null for the Glass Clear recipe's (by the ink). */
+  tint: number | null;
   shadow: number;
   /**
    * How much of the wallpaper veil (setDeskTint) this pane takes while the
@@ -119,7 +120,19 @@ const OFF_KEY = "kd-glass-off";
 const PARALLEL_COMPLETION = 0x91b1; // KHR_parallel_shader_compile COMPLETION_STATUS_KHR
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+/** cubic-bezier(0.2, 0.8, 0.2, 1): the Scene switch's curve (Figma 392:21289). */
+function sceneEase(t: number) {
+  // Solve x(u) = t for u (Newton), then return y(u).
+  const bx = (u: number) => 3 * (1 - u) * (1 - u) * u * 0.2 + 3 * (1 - u) * u * u * 0.2 + u * u * u;
+  const by = (u: number) => 3 * (1 - u) * (1 - u) * u * 0.8 + 3 * (1 - u) * u * u + u * u * u;
+  let u = t;
+  for (let i = 0; i < 6; i++) {
+    const d = (bx(u + 1e-4) - bx(u - 1e-4)) / 2e-4;
+    if (Math.abs(d) < 1e-6) break;
+    u = Math.min(1, Math.max(0, u - (bx(u) - t) / d));
+  }
+  return by(u);
+}
 
 /**
  * The renderer's name when it is a software one (SwiftShader, llvmpipe, Microsoft
@@ -264,11 +277,15 @@ class Engine {
     this.deskVeil = extra;
     this.kick(200);
   }
+  /**
+   * Round 15 (Glass Clear, Figma 389:20358): the fill is neutral, never the
+   * Scene's colour: #fbfaf7 for the Light tone (dark text), #0e1014 for the Dark
+   * tone (light text). Solid stays opaque dark.
+   */
   private tintOf(id: SceneId) {
     if (this.style === "solid") return "#0E1013";
-    const s = SCENE_BY_ID[id];
-    if (this.deskInk && this.deskInk !== s.ink) return this.deskInk === "light" ? "#14171C" : "#F6F2EA";
-    return s.tint;
+    const ink = this.deskInk ?? SCENE_BY_ID[id].ink;
+    return ink === "light" ? "#0E1014" : "#FBFAF7";
   }
 
   setScene(id: SceneId, instant = false) {
@@ -468,7 +485,7 @@ class Engine {
    * element is hidden (display, visibility, opacity 0) or has no size draws nothing.
    */
   register(el: HTMLElement, layer: GlassLayer, opts: { tint?: number; shadow?: number; lightVeil?: number; fade?: HTMLElement | null } = {}) {
-    const pane: Pane = { el, layer, tint: opts.tint ?? 0.12, shadow: opts.shadow ?? 0.22, lightVeil: opts.lightVeil ?? 1, fade: opts.fade ?? null };
+    const pane: Pane = { el, layer, tint: opts.tint ?? null, shadow: opts.shadow ?? 0.22, lightVeil: opts.lightVeil ?? 1, fade: opts.fade ?? null };
     this.panes.add(pane);
     if (!this.paneRO && typeof ResizeObserver !== "undefined") this.paneRO = new ResizeObserver(() => this.kick(200));
     this.paneRO?.observe(el);
@@ -1117,7 +1134,7 @@ class Engine {
     const deskScale = m.desk.scale;
     const deskRadius = m.desk.radius;
 
-    const mix = ease(this.mix);
+    const mix = sceneEase(this.mix);
     const a = SCENE_BY_ID[this.sceneA];
     const b = SCENE_BY_ID[this.sceneB];
     const ua = sceneUniforms(this.sceneA);
@@ -1230,7 +1247,19 @@ class Engine {
           if (r.bottom < cr.top - 40 || r.top > cr.bottom + 40) continue;
           rects.set([r.left + r.width / 2, r.top + r.height / 2, r.width / 2, r.height / 2], n * 4);
           const veil = darkInk ? this.deskVeil * p.lightVeil : this.deskVeil;
-          params.set([radius, visual, p.layer === "desktop" ? Math.min(0.9, p.tint + veil) : p.tint, p.shadow], n * 4);
+          // Glass Clear: 10% fill under dark text, 20% under light text, plus the veil a busy wallpaper needs.
+          // Round 15 (hero legibility, Figma 454:25591): each pane's ink comes from the
+          // wallpaper behind it (data-leg-ink, heroLegibility.ts). Clear glass is 10% of
+          // the Light tone base under dark ink, 20% of the Dark one under light ink; a
+          // pane over a mixed patch (data-leg-mix) gets one more fill (62% or 55%: 66% or 64%
+          // in all). The sign of the
+          // amount tells the shader which tone base to use.
+          const leg = p.el.closest<HTMLElement>("[data-leg-ink]");
+          const paneDark = leg ? leg.dataset.legInk === "dark" : darkInk;
+          const mixed = !!leg?.hasAttribute("data-leg-mix");
+          const base = p.tint ?? (mixed ? (paneDark ? 0.66 : 0.64) : paneDark ? 0.1 : 0.2);
+          const amount = p.layer === "desktop" && !mixed ? Math.min(0.9, base + veil) : base;
+          params.set([radius, visual, paneDark || p.tint !== null ? amount : -amount, p.shadow], n * 4);
           alphas[n] = alpha;
           n++;
         }

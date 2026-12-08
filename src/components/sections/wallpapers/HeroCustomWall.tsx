@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 import { prepareWallpaper, useScenePick } from "@/lib/customWallpaper";
 import { engine } from "@/lib/glass/engine";
 import { useScene } from "@/lib/state";
+import { measureSoon, sceneFallbackGrid, sceneWallSrc, setLegibilityWall } from "@/lib/heroLegibility";
 
 type Layer = { src: string; out?: boolean; instant?: boolean };
 
@@ -94,6 +95,22 @@ export function HeroCustomWall() {
     engine.setDeskTint(ink, topVeil);
   }, [ink, topVeil]);
   useEffect(() => () => engine.setDeskTint(null, null), []);
+
+  // Round 15 (hero legibility): every hero element reads the wallpaper on screen behind
+  // its own box (heroLegibility.ts). The pick's thumbnail, or the Scene's own file.
+  useEffect(() => {
+    const phone = window.matchMedia("(max-width: 767px)").matches;
+    setLegibilityWall(shownPick ? shownPick.thumb || shownPick.src : sceneWallSrc(scene, phone), shownPick ? null : sceneFallbackGrid(scene));
+  }, [shownPick, scene]);
+  // Measured again when the desktop or one of the measured elements changes size.
+  useEffect(() => {
+    const desk = ref.current?.parentElement;
+    if (!desk) return;
+    const ro = new ResizeObserver(() => measureSoon());
+    ro.observe(desk);
+    for (const sel of [".isl", ".kdock", ".hi-text", ".hi-card", ".tray", ".hk-keys", ".scene-hint"]) desk.querySelectorAll(sel).forEach((el) => ro.observe(el));
+    return () => ro.disconnect();
+  }, []);
 
   useLayoutEffect(() => {
     document.documentElement.toggleAttribute("data-wall-clash", clash);

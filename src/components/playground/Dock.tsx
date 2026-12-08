@@ -13,6 +13,7 @@ import {
 import { AnimatePresence, motion, motionValue, useAnimationControls, useMotionValue, useSpring, useTransform, type MotionValue } from "framer-motion";
 import {
   memo,
+  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -21,6 +22,8 @@ import {
   useSyncExternalStore,
   type KeyboardEvent,
   type PointerEvent as ReactPointerEvent,
+  type CSSProperties,
+  type MouseEvent as ReactMouseEvent,
   type ReactNode,
   type RefObject,
 } from "react";
@@ -28,19 +31,19 @@ import { usePageStill, useRefraction } from "@/components/glass/refraction";
 import { engine } from "@/lib/glass/engine";
 import { DOCK_BOTTOM } from "@/lib/trayHeight";
 import { AppIcon, StartGlyph } from "@/components/icons";
-import { SCENE_TRACK, WIDGET_WIDTH, Widget } from "@/components/hero/widgets";
+import { SCENE_TRACK, WIDGET_COMPACT, WIDGET_WIDTH, Widget } from "@/components/hero/widgets";
 import { WidgetTile } from "@/components/widgets/Widgets";
-import { DOCK_SIZES, dock, layoutOf, loadSetup, useSetup, type DockItem, type Edge } from "@/lib/dockSetup";
+import { DOCK_SIZES, MAX_WIDGETS_IN_DOCK, dock, layoutOf, loadSetup, useSetup, type DockItem, type Edge } from "@/lib/dockSetup";
 import { DOCK_GAP, beginDrag, edit, offsetIn, pointer, rehitDrag, touchGuard, zones, useEditingLate, useDrag, useEditing } from "@/lib/editMode";
-import { sitePad } from "@/lib/siteContainer";
 import { lockScroll } from "@/lib/smoothScroll";
-import { useScene } from "@/lib/state";
+import { useLaggedScene, useScene } from "@/lib/state";
 import { music } from "@/lib/widgetState";
-import type { SceneId } from "@/lib/scenes";
+import type { SceneId, WidgetId } from "@/lib/scenes";
 import { applyDrop, itemName } from "./drop";
 import { EditTray } from "./EditTray";
 import { QS_CLOCK, QS_LEN, QuickSettings, QuickSettingsOverlay } from "./QuickSettings";
 import { WallpaperButton } from "./WallpaperButton";
+import { DockSearch } from "./DockSearch";
 
 /**
  * The hero dock (round 9). It lives inside the hero desktop: it scales with
@@ -54,10 +57,13 @@ import { WallpaperButton } from "./WallpaperButton";
 type Metrics = (typeof DOCK_SIZES)["M"];
 
 const GAP = DOCK_GAP;
-const WIDGET_H = 44;
+/** Round 15: a widget chip in the bottom dock is 40px tall (Figma). */
+const CHIP_H = 40;
+const chipWidth = (id: WidgetId, slim: boolean) => (slim ? (WIDGET_COMPACT[id] ?? WIDGET_WIDTH[id]) : WIDGET_WIDTH[id]);
 /** How far (px) either side of the pointer magnification reaches. */
 const RANGE = 150;
-const MAG_SPRING = { mass: 0.1, stiffness: 190, damping: 15 };
+/** Round 15 (Figma 392:21289, Dock hover): spring, stiffness 380, damping 30. */
+const MAG_SPRING = { stiffness: 380, damping: 30 };
 /** Room inside the app area's ends for the edit badges. */
 const END_PAD = 8;
 /** The soft edge's length (globals.css, Round 9: --dock-fade-a/b). */
@@ -111,9 +117,16 @@ class DockMotion {
   sep = motionValue(0);
   /** The app area as a whole (only while it scrolls). */
   area = motionValue(0);
-  /** Widgets and the system group. */
+  /** Widgets and the system group (side docks). */
   right = motionValue(0);
   glass = motionValue(1);
+  /** Bottom dock (round 15): the widget group's and the tray group's shift, and how much the glass grows on the right. */
+  mid = motionValue(0);
+  tray = motionValue(0);
+  grow = motionValue(0);
+  /** Bottom dock: how far each group gap can shrink before it reaches 16px. */
+  private slack1 = 0;
+  private slack2 = 0;
   bar: HTMLElement | null = null;
   scroller: HTMLElement | null = null;
   m: Metrics = DOCK_SIZES.M;
@@ -122,6 +135,11 @@ class DockMotion {
   /** The app area's scroll offset, kept from its scroll events (no reads on pointer moves). */
   scroll = 0;
   scrollMax = 0;
+  /** The app area changed since its scroll values were read: read them at the next measure. */
+  private stale = true;
+  markStale() {
+    this.stale = true;
+  }
   /** Reveals an element inside the app area (set by the app area). */
   reveal: (el: HTMLElement | null) => void = () => {};
   private geo: { start: number; k: number; len: number; scroll: number; spots: { s: Slot; c: number }[] } | null = null;
@@ -161,6 +179,12 @@ class DockMotion {
   private measure() {
     const bar = this.bar;
     if (!bar) return null;
+    const sc = this.scroller;
+    if (this.stale && sc) {
+      this.stale = false;
+      this.scroll = this.vertical ? sc.scrollTop : sc.scrollLeft;
+      this.scrollMax = this.vertical ? sc.scrollHeight - sc.clientHeight : sc.scrollWidth - sc.clientWidth;
+    }
     const v = this.vertical;
     const r = bar.getBoundingClientRect();
     const len = (v ? bar.offsetHeight : bar.offsetWidth) || 1;
@@ -171,6 +195,22 @@ class DockMotion {
       spots.push({ s, c: offsetIn(s.el, bar, v) + (v ? s.el.offsetHeight : s.el.offsetWidth) / 2 - (s.app ? this.scroll : 0) });
     }
     spots.sort((a, b) => a.c - b.c);
+    if (!v) {
+      // The group gaps, in layout px: the free space between the apps, the widgets and the tray.
+      const g = (n: string) => bar.querySelector<HTMLElement>(`[data-g="${n}"]`)?.getBoundingClientRect() ?? null;
+      const apps = g("apps");
+      const wid = g("widgets");
+      const tray = g("tray");
+      if (apps && tray) {
+        if (wid) {
+          this.slack1 = Math.max(0, (wid.left - apps.right) / k - 16);
+          this.slack2 = Math.max(0, (tray.left - wid.right) / k - 16);
+        } else {
+          this.slack1 = Math.max(0, (tray.left - apps.right) / k - 16);
+          this.slack2 = -1;
+        }
+      }
+    }
     this.geo = { start: v ? r.top : r.left, k, len, scroll: this.scroll, spots };
     return this.geo;
   }
@@ -194,6 +234,25 @@ class DockMotion {
     const E = outer.reduce((a, x) => a + x.e, 0);
     let run = 0;
     let lead = 0;
+    if (!this.vertical) {
+      // Round 15, bottom dock: the apps grow to the right (Start keeps its place), into
+      // the free space before the widgets; the widgets move only once that gap is down
+      // to 16px, the tray only once the next one is too, and only then does the glass
+      // grow (3-slice: its right cap follows the tray).
+      for (const x of outer) {
+        x.s.off.set(run + x.e / 2);
+        run += x.e;
+        if (!x.s.app) lead += x.e;
+      }
+      this.area.set(this.scrolls ? lead : 0);
+      const mid = Math.max(0, E - this.slack1);
+      const tray = this.slack2 < 0 ? mid : Math.max(0, mid - this.slack2);
+      this.mid.set(mid);
+      this.tray.set(tray);
+      this.grow.set(tray);
+      this.innerMove(inner, p, pitch);
+      return;
+    }
     for (const x of outer) {
       x.s.off.set(run + x.e / 2 - E / 2);
       run += x.e;
@@ -203,6 +262,11 @@ class DockMotion {
     this.area.set(this.scrolls ? lead - E / 2 : 0);
     this.right.set(E / 2);
     this.glass.set((g.len + E) / g.len);
+    this.innerMove(inner, p, pitch);
+  }
+
+  private innerMove(inner: { s: Slot; c: number; e: number }[], p: number, pitch: number) {
+    let run = 0;
     if (inner.length) {
       // The point under the pointer holds still: each icon left of it gives way by its own growth.
       let anchor = 0;
@@ -231,6 +295,9 @@ class DockMotion {
     this.area.set(0);
     this.right.set(0);
     this.glass.set(1);
+    this.mid.set(0);
+    this.tray.set(0);
+    this.grow.set(0);
   }
 }
 
@@ -250,8 +317,10 @@ type EntryProps = {
   dm: DockMotion;
   editing: boolean;
   touch: boolean;
-  /** Widgets as square tiles (phones, side docks, or when full widgets would crowd out the apps). */
+  /** Widgets as square tiles (side docks). */
   compact: boolean;
+  /** Round 15: the chip's compact form (its label hidden), when the bottom dock is tight. */
+  slim: boolean;
   open: boolean;
   sceneId: SceneId;
   /** False for the first moments after load, while the saved setup and the real viewport settle: no layout or exit animations, so nothing slides over its neighbour. */
@@ -275,6 +344,7 @@ function sameEntry(a: EntryProps, b: EntryProps) {
     a.editing === b.editing &&
     a.touch === b.touch &&
     a.compact === b.compact &&
+    a.slim === b.slim &&
     a.open === b.open &&
     a.sceneId === b.sceneId &&
     a.settled === b.settled &&
@@ -337,7 +407,7 @@ function anchorFor(edge: Edge) {
 function AppGlyph({ item, box, scale, edge }: { item: Extract<DockItem, { k: "app" }>; box: number; scale: MotionValue<number>; edge: Edge }) {
   return (
     <motion.span className="absolute grid place-items-center" style={{ width: box, height: box, scale, ...anchorFor(edge) }}>
-      <AppIcon app={item.id} size={Math.round(box * 0.84)} />
+      <AppIcon app={item.id} size={Math.round((box * 26) / 44)} />
     </motion.span>
   );
 }
@@ -372,6 +442,7 @@ const DockEntry = memo(function DockEntry({
   editing,
   touch,
   compact,
+  slim,
   open,
   sceneId,
   settled,
@@ -457,30 +528,28 @@ const DockEntry = memo(function DockEntry({
       !isWidget ? null : vertical || compact ? (
         <WidgetTile id={item.id} size={m.icon + 4} />
       ) : (
-        <div style={{ zoom: m.zoom, width: WIDGET_WIDTH[item.id], height: WIDGET_H }}>
-          <Widget id={item.id} scene={sceneId} />
+        <div style={{ zoom: m.zoom, width: chipWidth(item.id, slim), height: CHIP_H }}>
+          <Widget id={item.id} scene={sceneId} compact={slim} />
         </div>
       ),
-    [isWidget, item.id, vertical, compact, m, sceneId],
+    [isWidget, item.id, vertical, compact, slim, m, sceneId],
   );
 
   if (item.k === "widget") {
-    const offset = vertical ? 0 : compact ? -(m.pad - (m.bar - m.icon - 4) / 2) : -(m.pad - (m.bar - WIDGET_H * m.zoom) / 2);
     return (
       <motion.div
         ref={ref}
         layout={settled ? "position" : false}
         data-dock-item={item.id}
         data-k="widget"
-        className={`relative shrink-0 ${vertical ? "self-center" : "self-end"}`}
-        style={{ marginBottom: offset }}
+        className="relative shrink-0 self-center"
         initial={settled ? { opacity: 0, scale: 0.7 } : false}
         animate={{ opacity: 1, scale: 1 }}
         exit={settled && editing ? { opacity: 0, scale: 0.6, transition: { duration: reduced ? 0 : 0.16 } } : undefined}
         transition={transition}
       >
         <div
-          className={`${wiggles ? "wiggle is-wide" : ""} ${vertical || compact ? "" : "widget-chip overflow-hidden rounded-[12px]"} ${placeholder ? "opacity-0" : ""}`}
+          className={`${wiggles ? "wiggle is-wide" : ""} ${vertical || compact ? "" : "dock-chip gc-surface overflow-hidden rounded-[20px]"} ${placeholder ? "opacity-0" : ""}`}
           style={wiggle}
         >
           {widgetBody}
@@ -545,9 +614,9 @@ function centerLift(m: Metrics, h = 40) {
 }
 
 /** Edit and Done share one fixed width, so switching never resizes or shifts the dock. */
-const EDIT_WIDE = 76;
+const EDIT_WIDE = 73;
 
-function EditButton({ wide, vertical, m }: { wide: boolean; vertical: boolean; m: Metrics }) {
+function EditButton({ wide, vertical }: { wide: boolean; vertical: boolean; m?: Metrics }) {
   // Reads edit mode itself, so it flips in the click's own frame.
   const editing = useEditing();
   return (
@@ -557,10 +626,10 @@ function EditButton({ wide, vertical, m }: { wide: boolean; vertical: boolean; m
       onClick={() => (editing ? edit.stop() : edit.start())}
       aria-pressed={editing}
       aria-label={editing ? "Done editing the dock" : "Edit the dock"}
-      className={`edit-btn flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-[12px] text-[13px] font-semibold leading-none ${
-        vertical ? "w-10 self-center" : `self-end ${wide ? "" : "w-10"}`
+      className={`edit-btn flex shrink-0 items-center justify-center gap-1.5 rounded-[12px] leading-none ${
+        vertical ? "h-10 w-10 self-center" : `dock-edit h-9 self-center ${wide ? "t-title pl-3 pr-3.5" : "w-10"}`
       } ${editing ? "is-on" : ""}`}
-      style={vertical ? undefined : { marginBottom: centerLift(m), width: wide ? EDIT_WIDE : undefined }}
+      style={vertical ? undefined : { width: wide ? EDIT_WIDE : undefined }}
     >
       {editing ? <Checkmark16Regular style={{ width: 16, height: 16 }} /> : <Edit16Regular style={{ width: 16, height: 16 }} />}
       {wide && !vertical && <span>{editing ? "Done" : "Edit"}</span>}
@@ -731,12 +800,13 @@ function AppArea({ dm, bar, m, edge, scrolls, len, dragApp, ids, settled, reduce
     const on = () => {
       dm.setScroll(vertical ? el.scrollTop : el.scrollLeft, vertical ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth);
     };
-    // The first read waits for the next frame: read right after a commit (a Scene
-    // switch changes the apps), it forced the page's restyle into its own long task.
-    const first = requestAnimationFrame(on);
+    // Round 15: no read here at all. Even a frame after a commit (a Scene switch
+    // changes the apps) it forced a restyle and layout into its own long task. The
+    // values are read where the dock measures anyway, on the pointer's first move
+    // (DockMotion.measure), and on every scroll.
+    dm.markStale();
     el.addEventListener("scroll", on, { passive: true });
     return () => {
-      cancelAnimationFrame(first);
       el.removeEventListener("scroll", on);
     };
   }, [dm, vertical, scrolls, len, ids]);
@@ -951,7 +1021,10 @@ function AppArea({ dm, bar, m, edge, scrolls, len, dragApp, ids, settled, reduce
 
 /** No props: it re-renders for its own state (setup, edit mode, Scene, viewport), never for the hero's. */
 export const Dock = memo(function Dock() {
-  const { scene, style, reduced } = useScene();
+  const { style, reduced } = useScene();
+  // Round 15 (the Scene switch's long task): the dock takes a new Scene in its own
+  // commit, a frame after the page's (useLaggedScene).
+  const scene = useLaggedScene(1);
   const setup = useSetup();
   // Edit mode reaches the dock in a transition (badges, wiggle), after the frame
   // that shows the Edit button and the tray; a drag re-renders it at once.
@@ -965,7 +1038,21 @@ export const Dock = memo(function Dock() {
   const layer = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const glassRef = useRef<HTMLDivElement>(null);
+  const trayRef = useRef<HTMLDivElement>(null);
+  // The tray group's width (bottom dock), for the collapse rules: it holds the clock, so it's measured.
+  const [trayBox, setTrayBox] = useState(0);
+  useEffect(() => {
+    const el = trayRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setTrayBox(Math.round(e.borderBoxSize?.[0]?.inlineSize ?? e.contentRect.width)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const [dm] = useState(() => new DockMotion());
+  // Round 15: search opens inline in the dock (DockSearch.tsx).
+  const searchBtn = useRef<HTMLButtonElement>(null);
+  const [searching, setSearching] = useState(false);
+  const closeSearch = useCallback(() => setSearching(false), []);
   const still = reduced || editing;
   // Hold layout animations until the saved setup and the real viewport are in.
   const [settled, setSettled] = useState(false);
@@ -1040,46 +1127,84 @@ export const Dock = memo(function Dock() {
   const quick = vp.w >= 640;
   const qsClock = !vertical && vp.w >= 1024;
   const sys = 13 + (quick ? QS_LEN + (qsClock ? QS_CLOCK : 0) + GAP : 0) + 40 + GAP + (wide ? EDIT_WIDE : 40);
-  // A side dock stays clear of the top nav's band, and centred. At the bottom it
-  // stays inside the site container (side padding clamp(20px, 4.3vw, 96px));
-  // on touch screens it keeps 12px a side, so the dock stays at least as wide
-  // as the edit tray's phone minimum and the tray matches it.
-  const space = vertical ? vp.h - 2 * SIDE_CLEAR : touch ? vp.w - 24 : vp.w - 2 * sitePad(vp.w);
+  // A side dock stays clear of the top nav's band, and centred.
+  const space = vertical ? vp.h - 2 * SIDE_CLEAR : vp.w - 24;
   // The widgets in the dock, with the slot of one being dragged (its placeholder or a fresh gap).
   const widgetsShown: DockItem[] = [...rest.filter((i) => i.k === "widget"), ...(srcItem?.k === "widget" && insertAt >= 0 ? [srcItem] : [])];
   const span = (i: DockItem, asTiles: boolean) => (i.k === "app" ? m.icon : asTiles ? m.icon + 4 : WIDGET_WIDTH[i.id] * m.zoom) + GAP;
   const appCount = rest.filter((i) => i.k === "app").length + (srcItem?.k === "app" && insertAt >= 0 ? 1 : 0);
   const minApps = Math.min(appCount, 3) * pitch - GAP;
   const realWidgets = rest.filter((i) => i.k === "widget");
-  // When widgets must join the app area (phones), the everyday ones go first, so the
-  // Scene's own (Game's FPS and GPU, Stream's live timer and viewers) stay in view (round 13).
+  // Side docks: widgets join the app area as tiles when they must (as in round 13).
   const own = (i: DockItem) => (scene.widgets as string[]).includes(i.id);
   const areaOrder = [...realWidgets.filter((i) => !own(i)), ...realWidgets.filter(own)];
-  /** How the dock fits when `grow` px are kept free for it to grow while magnified. */
-  const fit = (grow: number) => {
+  const fitSide = (grow: number) => {
     const room = space - grow;
-    const fixedRoom = (asTiles: boolean) => room - (pad + lead + GAP + widgetsShown.reduce((a, i) => a + span(i, asTiles), 0) + sys);
-    // Full widgets give way to tiles before the apps get squeezed under three icons.
-    const tiles = vertical || vp.w < 640 || fixedRoom(false) < minApps;
-    // On a phone with several widgets even tiles leave room for one app: then the first
-    // widgets join the end of the app area (still in order), so three apps show.
-    let appRoom = fixedRoom(tiles);
+    const fixedRoom = room - (pad + lead + GAP + widgetsShown.reduce((a, i) => a + span(i, true), 0) + sys);
+    let appRoom = fixedRoom;
     let inArea = 0;
-    while (appRoom < minApps && inArea < areaOrder.length) appRoom += span(areaOrder[inArea++], tiles);
-    const areaLen = (appCount ? appCount * pitch - GAP : 0) + areaOrder.slice(0, inArea).reduce((a, i) => a + span(i, tiles), 0);
+    while (appRoom < minApps && inArea < areaOrder.length) appRoom += span(areaOrder[inArea++], true);
+    const areaLen = (appCount ? appCount * pitch - GAP : 0) + areaOrder.slice(0, inArea).reduce((a, i) => a + span(i, true), 0);
     const scrolls = areaLen > appRoom + 0.5;
-    // Whole icons only: the area is a whole number of icons long.
     const len = Math.max(pitch - GAP, Math.floor((appRoom + GAP) / pitch) * pitch - GAP);
-    return { tiles, inArea, scrolls, len };
+    return { tiles: true, inArea, scrolls, len, shown: widgetsShown.length, slim: new Set<string>() };
   };
+
+  /*
+   * Round 15, the bottom dock (Figma 392:21241). As wide as the nav: 32px in from
+   * each screen edge (16px on phones). Three groups: apps on the left, widgets in
+   * the middle, the tray and buttons on the right; the free space goes between the
+   * groups. When it gets tight, in this order: 1. the 1920-only widgets (all but
+   * the first five) go, and apps after the fifth move to the overflow; 2. CPU (the
+   * fifth widget) goes; 3. the Calendar label hides; 4. the Now playing label
+   * hides; 5. apps after the fourth go to the overflow; then, on narrow tablets,
+   * widgets from the end. A label hides when a group gap would fall under 16px.
+   * Phones: Start and three apps, no widgets (they sit in the Control Center), no
+   * labels; Wallpaper and Edit stay. Widths come from the Figma chips (fixed), the
+   * tray group's from its own box.
+   */
+  const phone = vp.w < 640;
+  const inset = vp.w >= 768 ? 32 : 16;
+  const barW = vp.w - 2 * inset;
+  // Padding: 10 + 1 (rim) on the left, 8 + 1 on the right.
+  const inner = barW - 20;
+  const trayW = trayBox || (phone ? 48 + GAP + 40 : 278);
+  const fitBottom = () => {
+    const apps = rest.filter((i) => i.k === "app");
+    const ws = phone ? [] : widgetsShown.slice(0, MAX_WIDGETS_IN_DOCK);
+    let a = phone ? Math.min(3, apps.length) : Math.min(8, apps.length);
+    let n = ws.length;
+    const slim = new Set<string>();
+    const appsW = (k: number) => (phone ? 1 : 2) * m.icon + k * m.icon + (phone ? k : k + 1) * GAP;
+    const rowW = (k: number) => (k ? ws.slice(0, k).reduce((t, w) => t + chipWidth(w.id as WidgetId, slim.has(w.id)) * m.zoom, 0) + 6 * (k - 1) : 0);
+    // Separators sit in the middle of the group gaps; each gap needs 16px.
+    const need = () => appsW(a) + rowW(n) + trayW + (n ? 2 * 16 + 2 : 16 + 1);
+    const fits = () => need() <= inner;
+    if (!phone) {
+      if (!fits()) {
+        a = Math.min(a, 5);
+        n = Math.min(n, 5);
+      }
+      if (!fits() && n > 4) n = 4;
+      for (const id of ["calendar", "nowplaying"]) if (!fits() && ws.slice(0, n).some((w) => w.id === id)) slim.add(id);
+      if (!fits()) a = Math.min(a, 4);
+      while (!fits() && n > 0) n--;
+      while (!fits() && a > 1) a--;
+    }
+    const len = Math.max(m.icon, a * pitch - GAP);
+    return { tiles: false, inArea: 0, scrolls: apps.length > a, len, shown: n, slim };
+  };
+
   // While the apps scroll, only Start and Search grow the dock (the app area keeps
   // its size), so less room is kept free and the strip shows more of its icons.
-  let fitted = fit(touch ? 0 : maxGrowth(m));
-  if (fitted.scrolls && !touch) {
-    const tight = fit(lead ? Math.ceil(extraAt(m, 0) + extraAt(m, pitch)) : 0);
+  let fitted = vertical ? fitSide(maxGrowth(m)) : fitBottom();
+  if (vertical && fitted.scrolls) {
+    const tight = fitSide(lead ? Math.ceil(extraAt(m, 0) + extraAt(m, pitch)) : 0);
     if (tight.scrolls) fitted = tight;
   }
-  const { tiles, inArea, scrolls, len } = fitted;
+  const { tiles, inArea, scrolls, len, shown, slim } = fitted;
+  // The apps group's width (bottom dock): Start, Search and the app strip.
+  const appsGroupW = 2 * m.icon + 2 * GAP + len;
 
   const width = (i: DockItem) => span(i, tiles) - GAP;
 
@@ -1109,7 +1234,7 @@ export const Dock = memo(function Dock() {
   }, [glass.active]);
 
   // Every entry re-renders when this changes, so each one runs its own layout animation.
-  const flow = `${rest.map((x) => x.id).join(",")}|${insertAt}|${srcItem?.k ?? ""}|${edge}|${setup.size}|${vp.w}|${tiles}|${scrolls}|${inArea}`;
+  const flow = `${rest.map((x) => x.id).join(",")}|${insertAt}|${srcItem?.k ?? ""}|${edge}|${setup.size}|${vp.w}|${tiles}|${scrolls}|${inArea}|${shown}|${[...slim].join(",")}`;
   const entry = (item: DockItem, i: number, placeholder: boolean) => (
     <DockEntry
       key={`${item.k}:${item.id}`}
@@ -1122,6 +1247,7 @@ export const Dock = memo(function Dock() {
       editing={editing}
       touch={touch}
       compact={tiles}
+      slim={slim.has(item.id)}
       open={item.k === "app" && scene.open.includes(item.id)}
       sceneId={scene.id}
       settled={settled}
@@ -1138,7 +1264,10 @@ export const Dock = memo(function Dock() {
   const widgetNodes: ReactNode[] = [];
   let placed = !insertion;
   const inAreaIds = new Set(areaOrder.slice(0, inArea).map((i) => i.id));
+  let widgetSeen = 0;
   rest.forEach((item, j) => {
+    // Bottom dock: widgets past the ones that fit are left out (the collapse rules).
+    if (!vertical && item.k === "widget" && widgetSeen++ >= shown) return;
     const list = item.k === "app" ? appNodes : inAreaIds.has(item.id) ? areaWidgetNodes : widgetNodes;
     if (!placed && srcItem?.k === item.k && j >= insertAt) {
       list.push(insertion);
@@ -1147,6 +1276,17 @@ export const Dock = memo(function Dock() {
     list.push(entry(item, restIdx[j], false));
   });
   if (!placed && srcItem) (srcItem.k === "app" ? appNodes : inArea >= realWidgets.length && inArea > 0 ? areaWidgetNodes : widgetNodes).push(insertion);
+  // Phones (Figma 127:1080): the Desktop Scene's dock leads with Chrome, Spotify and Discord.
+  // Display order only, and never in Edit mode, where positions are the layout's.
+  if (phone && !editing && scene.id === "desktop") {
+    const first = ["app:chrome", "app:spotify", "app:discord"];
+    const rank = (n: ReactNode) => {
+      const k = (n as { key?: string } | null)?.key ?? "";
+      const i = first.indexOf(k);
+      return i < 0 ? first.length : i;
+    };
+    appNodes.sort((x, y) => rank(x) - rank(y));
+  }
   const appIds = rest
     .filter((i) => i.k === "app")
     .map((i) => i.id)
@@ -1180,6 +1320,9 @@ export const Dock = memo(function Dock() {
   }, [dm]);
 
   const sepS = useSpring(dm.sep, MAG_SPRING);
+  const midS = useSpring(dm.mid, MAG_SPRING);
+  const trayS = useSpring(dm.tray, MAG_SPRING);
+  const growS = useSpring(dm.grow, MAG_SPRING);
   const rightS = useSpring(dm.right, MAG_SPRING);
   const glassS = useSpring(dm.glass, MAG_SPRING);
 
@@ -1203,56 +1346,154 @@ export const Dock = memo(function Dock() {
     dm.reveal(list[to]);
   };
 
-  const place =
-    edge === "bottom"
-      ? "inset-x-0 justify-center px-3"
-      : edge === "left"
-        ? "inset-y-0 left-3 items-center"
-        : "inset-y-0 right-3 items-center";
+  const place = edge === "left" ? "inset-y-0 left-3 items-center" : "inset-y-0 right-3 items-center";
   const sideInset = DOCK_SIZES[setup.size].bar + 24;
+  const onMouseMove = (e: ReactMouseEvent) => {
+    // Only a pointer that really moves magnifies. The dock scrolls away with the
+    // hero, so it passes under a resting cursor; Chrome then sends synthetic moves
+    // (no movement) and enter/leave, which would magnify and re-render on every frame.
+    if (e.movementX === 0 && e.movementY === 0) return;
+    if (!hoverRef.current) {
+      hoverRef.current = true;
+      dm.invalidate();
+      setHover(true);
+    }
+    if (!still) dm.move(vertical ? e.clientY : e.clientX);
+  };
+  const onMouseLeave = () => {
+    if (!hoverRef.current) return;
+    hoverRef.current = false;
+    dm.reset();
+    setHover(false);
+  };
+  const appArea = (
+    <AppArea
+      dm={dm}
+      bar={bar}
+      m={m}
+      edge={edge}
+      scrolls={scrolls}
+      len={len}
+      dragApp={!!drag && srcItem?.k === "app"}
+      ids={appIds}
+      settled={settled}
+      reduced={reduced}
+      layoutKey={layoutKey}
+    >
+      <AnimatePresence initial={false}>{[...appNodes, ...areaWidgetNodes]}</AnimatePresence>
+    </AppArea>
+  );
+  const startIcon = (
+    <FixedIcon label="Start" m={m} dm={dm} edge={edge} still={still}>
+      <StartGlyph size={Math.round((m.max * 26) / 44)} />
+    </FixedIcon>
+  );
+  const searchIcon = (
+    <FixedIcon label="Search" m={m} dm={dm} edge={edge} still={still} btnRef={searchBtn} expanded={!vertical ? searching : undefined} onClick={vertical || editing ? undefined : () => setSearching((v) => !v)}>
+      <Search24Regular style={{ width: Math.round((m.max * 20) / 44), height: Math.round((m.max * 20) / 44), color: "var(--ink)" }} />
+    </FixedIcon>
+  );
+
+  if (!vertical) {
+    const sep = <span className="dock-sep block h-7 w-px shrink-0" aria-hidden />;
+    return (
+      <div ref={layer} className="dock-layer pointer-events-none absolute inset-0 z-30">
+        {glass.filter}
+        {/* The dock never moves for edit mode: the tray is its own panel above it, as wide as the dock. */}
+        <EditTray side={null} sideInset={sideInset} />
+        <div className="absolute flex" style={{ bottom: DOCK_BOTTOM, left: inset, right: inset }}>
+          {/* The frame: the dock's layout box, which never animates (drag hit-tests read it). */}
+          <div className="relative flex w-full">
+            <div
+              ref={bar}
+              onMouseMove={onMouseMove}
+              onMouseLeave={onMouseLeave}
+              onKeyDown={onKeyDown}
+              className="kdock is-wide pointer-events-auto relative flex w-full items-center justify-between"
+              style={{ height: m.bar, paddingBlock: m.pad, paddingLeft: 11, paddingRight: 9 }}
+              data-editing={editing ? "" : undefined}
+              aria-label="Dock"
+              role="toolbar"
+              aria-orientation="horizontal"
+            >
+              <DockGlass glassRef={glassRef} active={glass.active} refraction={glass.style} grow={growS} width={barW} sliced={hover && !still} />
+              <div data-g="apps" className={`dock-apps-group relative flex shrink-0 items-center ${searching ? "is-searching" : ""}`} style={{ gap: GAP }}>
+                {startIcon}
+                {!phone && searchIcon}
+                {appArea}
+                {!phone && (
+                  <DockSearch
+                    open={searching && !editing}
+                    onClose={closeSearch}
+                    returnTo={searchBtn}
+                    left={m.icon + GAP}
+                    width={Math.min(294, appsGroupW - m.icon - GAP)}
+                    dockApps={rest.filter((i): i is Extract<DockItem, { k: "app" }> => i.k === "app").map((i) => i.id)}
+                    reduced={reduced}
+                  />
+                )}
+              </div>
+              {widgetNodes.length > 0 && (
+                <motion.span className="flex shrink-0" style={{ x: midS }}>
+                  {sep}
+                </motion.span>
+              )}
+              {widgetNodes.length > 0 && (
+                <motion.div data-g="widgets" className="flex shrink-0 items-center" style={{ gap: 6, x: midS }}>
+                  <AnimatePresence initial={false}>{widgetNodes}</AnimatePresence>
+                </motion.div>
+              )}
+              <motion.span className="flex shrink-0" style={{ x: trayS }}>
+                {sep}
+              </motion.span>
+              {/* The tray and buttons don't magnify their neighbours: pointing at Edit never
+                  changes the size of the dock, so clicking it can't either. */}
+              <motion.div
+                ref={trayRef}
+                data-g="tray"
+                className="flex shrink-0 items-center"
+                style={{ gap: 6, x: trayS }}
+                onMouseMove={(e) => {
+                  e.stopPropagation();
+                  dm.reset();
+                }}
+              >
+                {quick && <QuickSettings vertical={false} edge="bottom" marginBottom={0} lift={(m.bar - 40) / 2} clock={qsClock} />}
+                {quick && sep}
+                <WallpaperButton vertical={false} marginBottom={0} />
+                <EditButton wide={!phone} vertical={false} m={m} />
+              </motion.div>
+            </div>
+          </div>
+        </div>
+        {/* Night light and brightness from quick settings act on the whole hero desktop. */}
+        <QuickSettingsOverlay />
+      </div>
+    );
+  }
 
   return (
     <div ref={layer} className="dock-layer pointer-events-none absolute inset-0 z-30">
       {glass.filter}
       {/* The dock never moves for edit mode: the tray is its own panel above it, as wide as the dock. */}
-      <EditTray side={vertical ? edge : null} sideInset={sideInset} />
-      <div className={`absolute flex ${place}`} style={edge === "bottom" ? { bottom: DOCK_BOTTOM } : undefined}>
+      <EditTray side={edge} sideInset={sideInset} />
+      <div className={`absolute flex ${place}`}>
         {/* The frame: hugs the dock's layout box and never animates (drag hit-tests read it). */}
         <div className="relative flex max-w-full">
           <div
             ref={bar}
-            // Only a pointer that really moves magnifies. The dock scrolls away with the
-            // hero, so it passes under a resting cursor; Chrome then sends synthetic moves
-            // (no movement) and enter/leave, which would magnify and re-render on every frame.
-            onMouseMove={(e) => {
-              if (e.movementX === 0 && e.movementY === 0) return;
-              if (!hoverRef.current) {
-                hoverRef.current = true;
-                dm.invalidate();
-                setHover(true);
-              }
-              if (!still) dm.move(vertical ? e.clientY : e.clientX);
-            }}
-            onMouseLeave={() => {
-              if (!hoverRef.current) return;
-              hoverRef.current = false;
-              dm.reset();
-              setHover(false);
-            }}
+            onMouseMove={onMouseMove}
+            onMouseLeave={onMouseLeave}
             onKeyDown={onKeyDown}
-            className={`kdock pointer-events-auto relative flex max-w-full ${vertical ? `flex-col py-2 ${edge === "left" ? "items-start" : "items-end"}` : "items-end px-2"}`}
-            style={{
-              borderRadius: 16,
-              gap: GAP,
-              ...(vertical ? { width: m.bar, paddingInline: (m.bar - m.icon) / 2 } : { height: m.bar, paddingBottom: m.pad }),
-            }}
+            className={`kdock pointer-events-auto relative flex max-w-full flex-col py-2 ${edge === "left" ? "items-start" : "items-end"}`}
+            style={{ borderRadius: 16, gap: GAP, width: m.bar, paddingInline: (m.bar - m.icon) / 2 }}
             data-editing={editing ? "" : undefined}
             aria-label="Dock"
             role="toolbar"
-            aria-orientation={vertical ? "vertical" : "horizontal"}
+            aria-orientation="vertical"
           >
             {/* The glass: its own layer, so it can grow with the magnified icons by transform. */}
-            <motion.div className="pointer-events-none absolute inset-0 -z-10" style={{ borderRadius: 16, ...(vertical ? { scaleY: glassS } : { scaleX: glassS }) }} aria-hidden>
+            <motion.div className="pointer-events-none absolute inset-0 -z-10" style={{ borderRadius: 16, scaleY: glassS }} aria-hidden>
               <motion.div
                 ref={glassRef}
                 layout={settled}
@@ -1264,40 +1505,17 @@ export const Dock = memo(function Dock() {
             </motion.div>
 
             {vp.w >= 640 && (
-              <motion.div layout={settled ? "position" : false} layoutDependency={layoutKey} className={`flex shrink-0 ${vertical ? "flex-col items-center" : "items-end self-end"}`} style={{ gap: GAP }}>
-                <FixedIcon label="Start" m={m} dm={dm} edge={edge} still={still}>
-                  <StartGlyph size={Math.round(m.max * 0.6)} />
-                </FixedIcon>
-                <FixedIcon label="Search" m={m} dm={dm} edge={edge} still={still}>
-                  <span className="grid place-items-center rounded-[12px] bg-[var(--chip)]" style={{ width: m.max * 0.84, height: m.max * 0.84 }}>
-                    <Search24Regular style={{ width: m.max * 0.48, height: m.max * 0.48, color: "var(--ink)" }} />
-                  </span>
-                </FixedIcon>
-                <Separator vertical={vertical} offset={sepS} />
+              <motion.div layout={settled ? "position" : false} layoutDependency={layoutKey} className="flex shrink-0 flex-col items-center" style={{ gap: GAP }}>
+                {startIcon}
+                {searchIcon}
+                <Separator vertical offset={sepS} />
               </motion.div>
             )}
 
-            <AppArea
-              dm={dm}
-              bar={bar}
-              m={m}
-              edge={edge}
-              scrolls={scrolls}
-              len={len}
-              dragApp={!!drag && srcItem?.k === "app"}
-              ids={appIds}
-              settled={settled}
-              reduced={reduced}
-              layoutKey={layoutKey}
-            >
-              <AnimatePresence initial={false}>{[...appNodes, ...areaWidgetNodes]}</AnimatePresence>
-            </AppArea>
+            {appArea}
 
-            {/* Widgets and the system group stay put. The system group does not
-                magnify its neighbours: pointing at Edit never changes the size
-                of the dock, so clicking it can't either. */}
-            <motion.div layout={settled ? "position" : false} layoutDependency={layoutKey} className={`flex shrink-0 ${vertical ? "flex-col self-center" : "self-end"}`}>
-              <motion.div className={`flex ${vertical ? "flex-col items-center" : "items-end"}`} style={{ gap: GAP, ...(vertical ? { y: rightS } : { x: rightS }) }}>
+            <motion.div layout={settled ? "position" : false} layoutDependency={layoutKey} className="flex shrink-0 flex-col self-center">
+              <motion.div className="flex flex-col items-center" style={{ gap: GAP, y: rightS }}>
                 <AnimatePresence initial={false}>{widgetNodes}</AnimatePresence>
                 <div
                   className="contents"
@@ -1306,10 +1524,10 @@ export const Dock = memo(function Dock() {
                     dm.reset();
                   }}
                 >
-                  <Separator vertical={vertical} />
-                  {quick && <QuickSettings vertical={vertical} edge={edge} marginBottom={centerLift(m)} lift={(m.bar - 40) / 2} clock={qsClock} />}
-                  <WallpaperButton vertical={vertical} marginBottom={centerLift(m)} />
-                  <EditButton wide={wide} vertical={vertical} m={m} />
+                  <Separator vertical />
+                  {quick && <QuickSettings vertical edge={edge} marginBottom={centerLift(m)} lift={(m.bar - 40) / 2} clock={false} />}
+                  <WallpaperButton vertical marginBottom={centerLift(m)} />
+                  <EditButton wide={false} vertical m={m} />
                 </div>
               </motion.div>
             </motion.div>
@@ -1321,6 +1539,47 @@ export const Dock = memo(function Dock() {
     </div>
   );
 });
+
+/**
+ * Round 15: the bottom dock's glass (Figma 392:21289, Dock hover). At rest it is
+ * one layer (refracting while the page is still). While the pointer is on the
+ * dock it is a 3-slice: two 24px end caps and the flat middle strip, each the
+ * whole glass clipped to its part. When the magnified icons need more room than
+ * the group gaps give, the right cap moves out by translateX and only the middle
+ * strip scales on X, so the rounded ends never stretch.
+ */
+function DockGlass({
+  glassRef,
+  active,
+  refraction,
+  grow,
+  width,
+  sliced,
+}: {
+  glassRef: RefObject<HTMLDivElement | null>;
+  active: boolean;
+  refraction: CSSProperties | undefined;
+  grow: MotionValue<number>;
+  width: number;
+  sliced: boolean;
+}) {
+  const CAP = 24;
+  const span = Math.max(1, width - 2 * CAP);
+  const midScale = useTransform(grow, (g) => (span + g) / span);
+  if (!sliced)
+    return (
+      <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden>
+        <div ref={glassRef} className={`kdock-glass absolute inset-0 rounded-[24px] ${active ? "is-refracting" : ""}`} style={refraction} />
+      </div>
+    );
+  return (
+    <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden>
+      <div className="kdock-glass absolute inset-0 rounded-[24px]" style={{ clipPath: `inset(-48px calc(100% - ${CAP}px) -48px -48px)` }} />
+      <motion.div className="kdock-glass absolute inset-0 rounded-[24px]" style={{ clipPath: `inset(-48px ${CAP}px -48px ${CAP}px)`, scaleX: midScale, originX: `${CAP}px` }} />
+      <motion.div className="kdock-glass absolute inset-0 rounded-[24px]" style={{ clipPath: `inset(-48px -48px -48px calc(100% - ${CAP}px))`, x: grow }} />
+    </div>
+  );
+}
 
 /**
  * The slot an item from the tray or the desktop will land in. It opens at its
@@ -1349,14 +1608,34 @@ function DropGap({ size, m, vertical }: { size: number; m: Metrics; vertical: bo
   );
 }
 
-function FixedIcon({ label, m, dm, edge, still, children }: { label: string; m: Metrics; dm: DockMotion; edge: Edge; still: boolean; children: ReactNode }) {
+function FixedIcon({
+  label,
+  m,
+  dm,
+  edge,
+  still,
+  children,
+  onClick,
+  btnRef,
+  expanded,
+}: {
+  label: string;
+  m: Metrics;
+  dm: DockMotion;
+  edge: Edge;
+  still: boolean;
+  children: ReactNode;
+  onClick?: () => void;
+  btnRef?: RefObject<HTMLButtonElement | null>;
+  expanded?: boolean;
+}) {
   const vertical = edge !== "bottom";
   return (
     <div className="dock-item relative shrink-0">
       <Magnify dm={dm} app={false} vertical={vertical} m={m}>
         {(scale) => (
           <>
-            <button type="button" aria-label={label} className="absolute inset-0">
+            <button ref={btnRef} type="button" aria-label={label} aria-expanded={expanded} className="absolute inset-0" onClick={onClick}>
               <motion.span className="absolute grid place-items-center" style={{ width: m.max, height: m.max, scale, ...anchorFor(edge) }}>
                 {children}
               </motion.span>

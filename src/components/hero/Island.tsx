@@ -1,300 +1,126 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
-import { AlertOff16Filled, AlertOff16Regular, Timer16Regular, WeatherMoon16Regular, WeatherMoon24Filled } from "@fluentui/react-icons";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { useGlass } from "@/components/glass";
+import { useCallback, useSyncExternalStore, type ReactNode } from "react";
+import { IslandShell, ISLAND_H as SHELL_H } from "@/components/kit/IslandShell";
+import { MomentApp, MomentCharging, MomentDnd, MomentMusic, MomentTimer, MomentTimerDone } from "@/components/sections/teaser/island";
 import { engine } from "@/lib/glass/engine";
 import { type SceneId } from "@/lib/scenes";
-import { useScene } from "@/lib/state";
-import { AlbumArt, Ring, Waveform, useMusic, usePomodoro } from "./widgets";
-
-const spring = { type: "spring" as const, stiffness: 320, damping: 32, mass: 0.9 };
-
-function Sep() {
-  return <span className="h-3.5 w-px shrink-0 bg-[var(--ink-4)]" aria-hidden />;
-}
-
-const STRONG = "shrink-0 font-semibold text-[var(--ink)] tabular-nums";
-/** Text that gives way first when the pill is short of room: an ellipsis, never a clip. */
-const FIT = "min-w-0 truncate";
-const SOFT_FIT = "min-w-0 truncate text-[var(--ink-2)] tabular-nums";
+import { useLaggedScene, useScene } from "@/lib/state";
+import { AlbumArt, useMusic, usePomodoro } from "./widgets";
 
 /**
- * Every Island moment is one row that may shrink to its container: icons and
- * art keep their own fixed slots, and names truncate with an ellipsis. The row
- * is never wider than the pill it sits in, so nothing slides under the edge.
+ * The hero's Island (round 15, Figma Island 392:21586 and the motion spec
+ * 392:21289): 44 tall, radius 22, one type scale for its six states. The
+ * glass and its 3-slice morph live in kit/IslandShell; the states in
+ * sections/teaser/island.
  */
-const ROW = "flex min-w-0 max-w-full items-center gap-2.5 whitespace-nowrap";
+export const ISLAND_H = SHELL_H;
 
-/**
- * The Island is 40px tall. Every moment leads with a 22px slot (album art, or a
- * glyph centred in it), so with PILL_PAD_L on the left the lead sits as far
- * from the left edge as from the top and bottom: 9px all round.
- */
-export const PILL_H = 40;
-/** Round 14 (Figma Island 121:124): the hero's Island is 44 tall, 6px in on the left, 16 on the right. */
-export const ISLAND_H = 44;
-const BIG_PAD_L = 6;
-const BIG_PAD_R = 16;
-export const LEAD = 22;
-export const PILL_PAD_L = (PILL_H - LEAD) / 2;
-/** The trailing side ends on text or a waveform, which reads balanced a little further in. */
-export const PILL_PAD_R = 14;
+export type IslandState = "music" | "timer" | "done" | "charging" | "app" | "dnd";
+const STATES: IslandState[] = ["music", "timer", "done", "charging", "app", "dnd"];
 
-/** The lead slot: a glyph centred in 22px. */
-export function Lead({ children }: { children: ReactNode }) {
-  return (
-    <span className="grid h-[22px] w-[22px] shrink-0 place-items-center" data-lead aria-hidden>
-      {children}
-    </span>
-  );
-}
-
-function IslandFocus({ compact, held = true }: { compact: boolean; held?: boolean }) {
-  const p = usePomodoro();
-  return (
-    <span className={ROW}>
-      <Lead>
-        <Ring progress={p.progress} size={20} stroke={2.6} />
-      </Lead>
-      <span className={STRONG}>
-        {p.running ? "Focus" : "Paused"} {p.label}
-      </span>
-      {held && !compact && (
-        <>
-          <Sep />
-          <span className={SOFT_FIT}>Notifications held</span>
-        </>
-      )}
-    </span>
-  );
-}
-
-/** The album art's own slot: the 22px lead slot, never shrinks, 8px from the title. */
-export function IslandArt({ track }: { track: number }) {
-  return (
-    <span className="mr-2 grid h-[22px] w-[22px] shrink-0 place-items-center" data-lead aria-hidden>
-      <AlbumArt track={track} size={22} radius={8} />
-    </span>
-  );
-}
-
-function IslandMusic({ compact }: { compact: boolean }) {
-  const m = useMusic();
-  return (
-    <span className="flex min-w-0 max-w-full items-center whitespace-nowrap">
-      <IslandArt track={m.index} />
-      <span className="flex min-w-0 items-center gap-2.5">
-        <span className={`font-semibold text-[var(--ink)] ${FIT}`}>{m.track.title}</span>
-        {!compact && <span className={`text-[var(--ink-2)] ${FIT} shrink-[3]`}>{m.track.artist}</span>}
-        <Waveform bars={9} height={14} playing={m.playing} className="shrink-0" />
-      </span>
-    </span>
-  );
-}
-
-/** The 32px lead of a big moment: a round, accent-tinted slot with a glyph. */
-function BigLead({ children }: { children: ReactNode }) {
-  return (
-    <span className="island-lead grid h-8 w-8 shrink-0 place-items-center rounded-full" data-lead aria-hidden>
-      {children}
-    </span>
-  );
-}
-
-/** The art for a track: the painted cover for the first song, the drawn one for the rest. */
-function BigArt({ track }: { track: number }) {
-  if (track === 0)
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src="/painted/hero/low-tide-study.webp" alt="" width={32} height={32} className="h-8 w-8 shrink-0 rounded-[10px] object-cover" data-lead />;
-  return (
-    <span className="shrink-0" data-lead aria-hidden>
-      <AlbumArt track={track} size={32} radius={10} />
-    </span>
-  );
-}
-
-/** Figma Island, State=Music: art, the title over the artist, a 7-bar waveform (or a pause glyph). */
-function BigMusic() {
-  const m = useMusic();
-  return (
-    <span className="flex min-w-0 max-w-full items-center gap-2.5 whitespace-nowrap">
-      <BigArt track={m.index} />
-      <span className="flex min-w-0 flex-col text-left">
-        <span className={`t-title text-[var(--ink)] ${FIT}`}>{m.track.title}</span>
-        <span className={`t-caption text-[var(--ink-2)] ${FIT}`}>{m.track.artist}</span>
-      </span>
-      <Waveform bars={7} height={18} playing={m.playing} className="island-wave ml-1.5 shrink-0" />
-    </span>
-  );
-}
-
-/** Figma Island, State=Timer: "18:24" and "Focus, round 2 of 4". */
-function BigTimer() {
-  const p = usePomodoro();
-  return (
-    <span className="flex min-w-0 max-w-full items-center gap-2.5 whitespace-nowrap">
-      <BigLead>
-        <Timer16Regular />
-      </BigLead>
-      <span className="t-d-s min-w-[3.1em] text-[var(--ink)] tabular-nums">{p.label}</span>
-      <span className={`t-label text-[var(--ink-2)] ${FIT}`}>{p.running ? `Focus, round ${Math.min(4, Math.max(1, p.session))} of 4` : "Paused"}</span>
-    </span>
-  );
-}
-
-/** Figma Island, State=Do Not Disturb. */
-function BigDnd({ note, moon = false }: { note: string; moon?: boolean }) {
-  return (
-    <span className="flex min-w-0 max-w-full items-center gap-2.5 whitespace-nowrap">
-      <BigLead>{moon ? <WeatherMoon16Regular /> : <AlertOff16Regular />}</BigLead>
-      <span className="t-d-s text-[var(--ink)]">Do Not Disturb</span>
-      <span className={`t-label text-[var(--ink-2)] ${FIT}`}>{note}</span>
-    </span>
-  );
-}
-
-/** The hero Island's moment per Scene (docs/claude/site-rebuild-handoff.md, section 3). */
-export function IslandBig({ scene }: { scene: SceneId }) {
+/** Each Scene's own moment (docs/claude/site-rebuild-handoff.md, section 3; v1 states only). */
+function sceneState(scene: SceneId): IslandState {
   switch (scene) {
     case "focus":
     case "create":
-      return <BigTimer />;
+      return "timer";
     case "stream":
-      return <BigDnd note="Alerts held" />;
     case "night":
-      return <BigDnd note="Until 07:00" moon />;
+      return "dnd";
     default:
-      return <BigMusic />;
-  }
-}
-
-/** The scene's live moment, as the Island shows it. */
-export function IslandLive({ scene, compact = false }: { scene: SceneId; compact?: boolean }) {
-  switch (scene) {
-    case "desktop":
-      // The default desk is alive: a song playing, with its waveform and progress.
-      return <IslandMusic compact={compact} />;
-    case "focus":
-      return <IslandFocus compact={compact} />;
-    case "chill":
-      return <IslandMusic compact={compact} />;
-    // Round 13 (v1 truth): the Island at launch shows now playing, the timer, charging,
-    // the "app launched" toast and Do Not Disturb. Game's FPS and GPU temperature, and Stream's live timer and
-    // viewers, are dock widgets (scenes.ts); here Game plays music and Stream holds alerts.
-    case "game":
-      return <IslandMusic compact={compact} />;
-    case "stream":
-      return (
-        <span className={ROW}>
-          <Lead>
-            <AlertOff16Filled style={{ width: 16, height: 16, color: "var(--accent)" }} />
-          </Lead>
-          <span className={STRONG}>Do Not Disturb on</span>
-          {!compact && (
-            <>
-              <Sep />
-              <span className={SOFT_FIT}>alerts held</span>
-            </>
-          )}
-        </span>
-      );
-    // v1: Code plays music, Create runs the focus timer (round 13, owner).
-    case "code":
-      return <IslandMusic compact={compact} />;
-    case "create":
-      return <IslandFocus compact={compact} held={false} />;
-    case "night":
-      return (
-        <span className={`${ROW} !gap-2`}>
-          <Lead>
-            <WeatherMoon24Filled className="shrink-0" primaryFill="var(--accent)" style={{ width: 18, height: 18 }} />
-          </Lead>
-          <span className={`font-semibold text-[var(--ink)] tabular-nums ${FIT}`}>Quiet until 07:00</span>
-        </span>
-      );
+      return "music";
   }
 }
 
 /**
- * The real Island at the top of the hero desktop: one 40px row that hugs its
- * moment. The moment's natural width is measured (a ResizeObserver, never per
- * frame) and the pill eases to it plus the side padding, so the lead sits 9px
- * in on every side whatever the Scene. Numbers keep fixed room (tabular, with
- * minimum widths), so a ticking value never resizes the pill.
+ * `?island=music|timer|done|charging|app|dnd` holds the hero's Island on one
+ * state (for review screenshots and the morph strips); harmless and client-only.
+ */
+/** Re-read on history moves, and on a "kd-island" event (a review script swaps the state with replaceState). */
+function subscribeForced(cb: () => void) {
+  window.addEventListener("popstate", cb);
+  window.addEventListener("kd-island", cb);
+  return () => {
+    window.removeEventListener("popstate", cb);
+    window.removeEventListener("kd-island", cb);
+  };
+}
+function readForced(): IslandState | null {
+  try {
+    const v = new URLSearchParams(window.location.search).get("island") as IslandState | null;
+    return v && STATES.includes(v) ? v : null;
+  } catch {
+    // no URL: the Scene decides
+    return null;
+  }
+}
+function useForcedState(): IslandState | null {
+  return useSyncExternalStore(subscribeForced, readForced, () => null);
+}
+
+type Moment = { key: string; node: ReactNode; tight?: boolean };
+
+/** The Island's moment for a Scene (or a held state). Reads the shared music and focus stores. */
+function useMoment(scene: SceneId, held: IslandState | null = null): Moment {
+  const m = useMusic();
+  const p = usePomodoro();
+  const state = held ?? sceneState(scene);
+  switch (state) {
+    case "timer": {
+      const round = Math.min(4, Math.max(1, p.session));
+      return { key: "timer", node: <MomentTimer value={p.label} caption={p.running ? `of 25 min, round ${round}` : "of 25 min, paused"} /> };
+    }
+    case "done":
+      return { key: "done", node: <MomentTimerDone />, tight: true };
+    case "charging":
+      return { key: "charging", node: <MomentCharging /> };
+    case "app":
+      return { key: "app", node: <MomentApp app="discord" /> };
+    case "dnd":
+      // Night holds alerts until the morning; Stream (and the Figma state) until 22:00.
+      return { key: `dnd:${scene === "night" ? "night" : "day"}`, node: <MomentDnd caption={scene === "night" ? "Until 07:00" : undefined} /> };
+    default:
+      return {
+        key: `music:${m.index}`,
+        node: <MomentMusic title={m.track.title} artist={m.track.artist} paused={!m.playing} art={m.index === 0 ? undefined : <AlbumArt track={m.index} size={32} radius={16} />} />,
+      };
+  }
+}
+
+/** The Island's moment for a Scene, without the glass (the Moods desk and Before/After put it on their own). */
+export function IslandBig({ scene }: { scene: SceneId }) {
+  return <>{useMoment(scene).node}</>;
+}
+
+/**
+ * The real Island at the top of the hero desktop. It hugs its moment: the
+ * moment's natural width is measured (a ResizeObserver, never per frame) and
+ * the 3-slice glass springs to it. Numbers keep fixed room (tabular), so a
+ * ticking value never resizes it. The WebGL engine refracts the wallpaper under
+ * an invisible pane that follows the glass.
  */
 export function Island({ deskWidth, onPillClick }: { deskWidth: number; onPillClick?: () => void }) {
-  const { scene, reduced } = useScene();
-  const ref = useRef<HTMLButtonElement>(null);
-  // Size corrections right after hydration snap instead of animating.
-  const [settled, setSettled] = useState(false);
-  useEffect(() => {
-    let id = requestAnimationFrame(() => {
-      id = requestAnimationFrame(() => setSettled(true));
-    });
-    return () => cancelAnimationFrame(id);
-  }, []);
-
-  const maxW = Math.max(160, deskWidth - 24);
-  const maxContent = maxW - BIG_PAD_L - BIG_PAD_R;
-  // Each moment's width, by Scene: the leaving moment may still report while it
-  // fades out, and must not resize the pill for the new one. Until a moment is
-  // measured, the Scene's own width stands in.
-  const [measured, setMeasured] = useState<Partial<Record<SceneId, number>>>({});
-  const onWidth = useCallback((id: SceneId, w: number) => {
-    setMeasured((m) => (m[id] !== undefined && Math.abs(m[id] - w) < 0.5 ? m : { ...m, [id]: w }));
-  }, []);
-  const contentW = measured[scene.id];
-  const pillW = Math.min(maxW, contentW === undefined ? scene.pillWidth - 40 : contentW + BIG_PAD_L + BIG_PAD_R);
-
-  // Enough tint that busy detail behind it (thin bright lines, stars) never runs through the text.
-  useGlass(ref, "desktop", { tint: 0.18, shadow: 0.18 });
-
+  const { reduced } = useScene();
+  // Round 15: its own commit, two frames after the page's (the Scene switch's long task).
+  const scene = useLaggedScene(2);
+  const held = useForcedState();
+  const moment = useMoment(scene.id, held);
+  const pane = useCallback((el: HTMLElement) => engine.register(el, "desktop", { shadow: 0 }), []);
+  const kick = useCallback(() => engine.kick(120), []);
   return (
-    <motion.button
-      ref={ref}
-      type="button"
-      onClick={onPillClick}
-      aria-label="Kaleo Dock Island, back to top"
-      className={`glass island island-big relative flex items-center overflow-hidden text-[13px] ${reduced ? "" : "island-intro"}`}
-      initial={false}
-      animate={{ width: pillW }}
-      style={{ height: ISLAND_H, borderRadius: ISLAND_H / 2, paddingLeft: BIG_PAD_L, paddingRight: BIG_PAD_R }}
-      transition={reduced || !settled ? { duration: 0 } : spring}
-      onUpdate={() => engine.kick(120)}
+    <IslandShell
+      momentKey={moment.key}
+      reduced={reduced}
+      tight={moment.tight}
+      maxWidth={Math.max(160, deskWidth - 24)}
+      className="island island-big"
+      onClick={moment.tight ? undefined : onPillClick}
+      ariaLabel={moment.tight ? undefined : "Kaleo Dock Island, back to top"}
+      pane={pane}
+      onMorph={kick}
     >
-      <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span
-          key={scene.id}
-          className="flex shrink-0"
-          initial={{ opacity: 0, y: 8, filter: "blur(3px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          exit={{ opacity: 0, y: -8, filter: "blur(3px)" }}
-          transition={{ duration: reduced ? 0 : 0.32 }}
-        >
-          <Fit id={scene.id} max={maxContent} onWidth={onWidth}>
-            <IslandBig scene={scene.id} />
-          </Fit>
-        </motion.span>
-      </AnimatePresence>
-    </motion.button>
-  );
-}
-
-/** The moment at its natural width (up to `max`, then it truncates), reported for the pill. */
-function Fit({ id, max, onWidth, children }: { id: SceneId; max: number; onWidth: (id: SceneId, w: number) => void; children: ReactNode }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([e]) => onWidth(id, e.borderBoxSize?.[0]?.inlineSize ?? e.contentRect.width));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [id, onWidth]);
-  return (
-    <span ref={ref} className="flex w-max shrink-0" style={{ maxWidth: max }}>
-      {children}
-    </span>
+      {moment.node}
+    </IslandShell>
   );
 }

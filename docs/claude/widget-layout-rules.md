@@ -1,78 +1,62 @@
 # Widget layout rules (Kaleo Dock)
 
-Written 2026-12-07, before the layout pass over all widgets. Sizes stay S, M and L (owner decision: "XL" means our L).
+Strict spec, tightened 2026-12-08 (round 19) for rings, visuals, text stacks and header chips. Sizes S, M and L. The same spec is drawn in Figma: Foundations page, section "Widget spacing" (blocks "Rules" and "Visuals and text stacks").
 
-## What the best systems do
+## Three slots
+- Header, pinned to the top: 16 to 20 px Fluent icon, Text/Label title, at most one chip on the right.
+- Body, right under the header, aligned to the top. It fills the height, so spare space collects at its bottom as one calm area.
+- Footer, pinned to the bottom: caption, chips or controls. Optional.
+- Rows are never spread with space-between.
 
-**Apple (Human Interface Guidelines, Widgets; WWDC20 "Design great widgets")**
-- Margins: 16 pt for most widgets. Use 11 pt where content sits in shapes (platters, circles, buttons). Mac desktop widgets use smaller margins.
-- Shapes near the edge use concentric corners (inner radius = outer radius minus margin).
-- Text 11 pt or larger.
-- Small: one piece of information, one tap target, at most four pieces of information. Larger sizes add layers of information and actions.
-- Don't expand a small widget's content to fill a larger size. Each size is designed for its own job.
-- Balance density. Sparse layouts make a widget feel unnecessary; dense ones aren't glanceable. Essential information at a glance, details on a longer look.
-- Show only what serves the widget's main purpose, even in large.
-- Layout patterns: a big-text layout for a number or one word, a three-line text layout, and a chart layout for data over time.
-- A logo only when the widget gathers from several sources, top right. No app icon.
-- Sizes in pt: Mac and iPad small about 158 to 170, medium about 338 to 378 by 158 to 170, large square, extra large about twice the large width.
+## Per size
+| Size | Tile | Inset | Header to body | Inside the body | Hero | Value in a ring | Phrase as hero | Ring, gauge, dial |
+|---|---|---|---|---|---|---|---|---|
+| S | 164 x 164 | 16 | 12 | 8 | Display/L 36 | Display/M 26 | Display/S 18 | 88 |
+| M | 344 x 164 | 16 | 12 | 8 | Display/L 36 | Display/M 26 | Display/S 18 | 88 |
+| L | 344 x 344 | 16 | 16 | 12 | Display/XL 48 | Display/L 36 | Display/M 26 | 120 |
 
-**Microsoft (Windows 11 widget design fundamentals)**
-- 16 px margin on every widget. The default header takes a 48 px band at the top.
-- 4 px gutter between elements in containers. All spacing and sizing in multiples of 4.
-- Small: one interaction or one key fact, 1 touch target. Medium: 2 to 3 targets. Large: no more than 3 to 4 targets, or one immersive image or topic.
-- Type ramp: Caption 12/16, Body 14/20, Body Large 18/24, Subtitle 20/28, Title 28/36.
-- Separate light and dark designs per size. Text AA: 4.5:1 normal, 3:1 large.
-- Avoid forcing a large widget's features into the small size.
+- Inset is measured from the outer edge. The 1 px rim sits inside the tile, so content starts at 17.
+- Nothing comes closer than 16 to the glass edge. Art that bleeds is clipped by a frame that keeps the inset.
+- Dock tiles follow the dock sheet, not this table.
 
-**Android (Material 3 canonical widget layouts, Jetpack Glance)**
-- Pick a canonical layout first (text, list, grid, toolbar, image). Decide what hides as the widget shrinks.
-- Use one type scale so type steps consistently between sizes.
-- Extra room is used for a real control (a 48 dp button) or another row or column, not for padding.
-- Text layouts for concise content; lists for headlines, to-dos, messages.
+## Gap scale: 0, 4, 8, 12, 16, 24, 32. Nothing else.
+- 0 only for a label stacked over a small value. A label over a hero value gets 4. A caption over a value with a tall glyph ($, #) gets 8.
+- The header-to-body gap is never smaller than any gap inside the body.
 
-**Widget apps**
-- Widgetsmith: every type comes in small, medium and large and can be clear or frosted. The sizes show different content, not scaled copies.
-- lumabar: each widget has a light and a dark design, and data widgets often have a chart variant next to a number variant (Stripe and Stripe Chart).
-- Raycast: no desktop widgets, but its lists set the bar for density: icon, title, one line of detail, a right-aligned value, nothing else.
+## Hero
+- One hero style per size.
+- Phrase as hero: three or more words, or a phrase that needs two lines, uses the phrase style.
 
-## Our rulebook
+## Visuals and text stacks
+- Rings, gauges and dials: 88 at S and M, 120 at L, in every widget.
+- A ring sits at least 12 below the header (16 at L) and 16 above the bottom edge.
+- Every visual (ring, art, map, chart) keeps the header gap, measured from its painted edge, strokes and shadows included.
+- The value in a ring uses the ring style. A time like 18:24 that doesn't fit drops to Display/S 18.
+- A text stack beside a ring or image: title to caption 4, caption to the next row 8 or more. The stack is centred on the visual's vertical centre. Repeated title and caption pairs are 4 inside each pair and 8 between pairs.
+- Chips under text get 8 above them, never 4.
+- At most one chip in the header. When the Coming soon pill shows, the data chip is hidden ("Header chip" off).
+- At S a ring stands alone: a caption under it moves inside the ring (Trip: "$1,240") or is left out (Countdown, Focus blocks, Word count goal, Sleep timer, Breathing).
+- Subscriptions: M footer "Total $81.47 a month, 5 active"; L hero line "$81.47 a month, 5 active". Linear L shows 3 tickets.
 
-**Sizes and padding**
-- S 164 x 164, padding 12 (our tight margin, close to Apple's 11). M 344 x 164 and L 344 x 344, padding 16.
-- Radii nest: S 24, M and L 28, wells 12, small wells 8.
-- Wells (inset boxes) pad 12 left and right, 10 top and bottom.
+## Spare space
+One more fact, a bigger hero, or one calm area at the bottom of the body. Never decoration, never repeated data.
 
-**Spacing scale**
-- 4: a value and its own unit or caption.
-- 8: items inside a group (rows of a list, label and control, chips).
-- 12: between groups in L.
-- 16 and 24: only as the flexible gap.
-- One flexible gap per layout, or equal flexible gaps around one centred block. Limits between sections: S 40, M 36, L 40 (plus or minus 2). These are the limits the library was checked against in the December pass.
+## Type ramp
+11, 12, 13, 14, 18, 26, 36, 48, 64. Funnel Display and Funnel Sans only, plus the code exception.
 
-**Three zones, always**
-- Header, pinned top: 16 px Fluent icon, Text/Label title, at most one chip on the right.
-- Footer, pinned bottom: caption, chips or controls.
-- Body, between them. One block: centred with equal optical gaps. Several sections: evenly spread, each gap 12 to the size limit above. A list: rows 8 to 22 apart. Never let three or more items float with leftover gaps above the limit.
+## Written exceptions
+- Clock, Date, Analog clock, World clock: Display/Hero 64 or a dial.
+- Calculator: the result keeps a larger size.
+- Word of the day: set as a type specimen.
+- Headphone battery, Device batteries: several small rings in one tile.
+- Chart row (Steps, Sleep, Water, Network speed, Stripe revenue, Sunrise and sunset, Week number): number and chart sit on the chart baseline; the calm area sits above them.
+- Code text: JetBrains Mono for ports, hashes, regex, JSON and terminal lines (approved by the owner).
 
-**Content per size**
-- S: one fact, up to four pieces of information, one target. Value plus caption, or one visual plus caption.
-- M: the fact plus context: up to 3 rows, 2 to 3 targets.
-- L: layers: up to 5 list rows or 3 sections, 3 to 4 targets.
-- Sizes relate: the same header in every size, S's fact is M's first fact, L adds layers. No scaled-up copies.
+## Sample data
+Ticket ids use Fieldnote's prefix FN- everywhere (Linear, Jira). GitHub uses #numbers. No KAL- or KD-.
 
-**Type per size**
-- Hero value: S Display/XL 48 (Display/L 36 if the value has 5 or more characters), M Display/L 36 (Display/XL 48 when it is the only value), L Display/L 36 or XL 48.
-- Section values: Display/S 18. Row titles: Text/Label or Text/Title. Labels Text/Label 12. Captions Text/Caption 11 (never smaller).
+## Detail view
+The widget shows at its true S, M or L size, scaled uniformly, never stretched.
 
-**Optical alignment**
-- Display styles use cap-height leading trim, so gaps are measured from the top of the numbers, not from empty line height.
-- Big numbers sit on the left padding edge; units ride the baseline 4 px after the number.
-- Icons are 16 px next to 12 px labels and are centred on the label's line.
-
-**Filling space with something useful**
-- If a gap passes its limit, add the most useful missing fact from the widget's own data, in this order: change or trend, the next item, time context (until or since), a small chart of today, one more list row.
-- Or step the hero up one type size when it is the only value.
-- Never stretch content, never add decoration, never repeat data shown elsewhere in the widget.
-
-**Chips**
-- Status chip top right in the header. Footer chips bottom left. S shows one chip at most.
+## Figma audits
+Round 18: 3,606 variants, 3,590 failed before, 0 after. Round 19: 3,846 variants, 766 + 384 failed before, 0 after.

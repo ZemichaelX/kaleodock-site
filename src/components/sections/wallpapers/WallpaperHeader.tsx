@@ -2,18 +2,16 @@
 
 import {
   ArrowCounterclockwise16Regular,
-  Battery1016Regular,
   Edit16Regular,
   Pause16Filled,
   Search20Regular,
-  Speaker216Regular,
   WeatherPartlyCloudyNight20Regular,
-  Wifi120Regular,
 } from "@fluentui/react-icons";
 import { useEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
 import { usePageStill, useRefraction } from "@/components/glass/refraction";
 import { AlbumArt, Waveform } from "@/components/hero/widgets";
 import { StartGlyph } from "@/components/icons";
+import { TrayBattery, TrayVolume, TrayWifi } from "@/components/trayIcons";
 import { useReducedMotion } from "@/lib/state";
 import { ALL_SCENES, SCENE_BY_ID, type SceneId, type WallVeil } from "@/lib/scenes";
 import type { WallTone, Wallpaper } from "@/lib/wallpapers";
@@ -128,7 +126,7 @@ export function WallpaperHeader({
   const status = inUse ? `In use ${onTargetLower(target)}` : `${setLabel} set, ${shown?.look ?? shown?.tone ?? "light"} tone`;
 
   return (
-    <header ref={box} className="wph" style={{ ...accent, background: shown?.strip ?? "#B76A62" }} aria-labelledby="wph-title">
+    <header ref={box} className="wph" data-nav-tone={top.tone} style={{ ...accent, background: shown?.strip ?? "#B76A62" }} aria-labelledby="wph-title">
       <HeaderWallpaper w={shown} reduced={reduced} />
 
       <Glass tone={top} radius={22} live={live} className="wph-island max-md:hidden" aria-hidden>
@@ -289,9 +287,9 @@ function HeaderDock({ tone, live, thumb }: { tone: GlassTone; live: boolean; thu
       </span>
       <span className="wph-sep max-lg:hidden" />
       <span className="wph-tray max-lg:hidden">
-        <Wifi120Regular />
-        <Speaker216Regular />
-        <Battery1016Regular />
+        <TrayWifi />
+        <TrayVolume />
+        <TrayBattery />
         <span className="flex flex-col items-end whitespace-nowrap">
           <span className="t-title tabular-nums text-[var(--kd-ink-primary)]">21:27</span>
           <span className="t-caption text-[var(--kd-ink-secondary)]">Sat 5 Dec</span>

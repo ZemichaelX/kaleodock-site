@@ -144,7 +144,7 @@ export function Radar({ z }: { z: Z }) {
       </span>
       <span className="mt-3 flex flex-col gap-1.5">
         <Bar p={0.4} />
-        <Cap right="+2 h">Now</Cap>
+        <Cap right="+2h">Now</Cap>
       </span>
     </span>
   );
@@ -549,9 +549,9 @@ export function Apps({ z }: { z: Z }) {
 }
 
 const COVERS: [string, string, string][] = [
-  ["Ember Road", "#D8452F", "12 h played"],
-  ["Tidewalk", "#2FD1A8", "4 h played"],
-  ["Night Shift", "#3A3F8F", "31 h played"],
+  ["Ember Road", "#D8452F", "12h played"],
+  ["Tidewalk", "#2FD1A8", "4h played"],
+  ["Night Shift", "#3A3F8F", "31h played"],
   ["Paper Kites", "#F29A7C", "New"],
 ];
 const HOME: [string, string][] = [

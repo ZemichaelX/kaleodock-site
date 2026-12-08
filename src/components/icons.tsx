@@ -80,7 +80,8 @@ const PLACEHOLDERS: Partial<Record<AppId, Placeholder>> = {
   notion: { glyph: Notebook24Filled, from: "#F7F4EE", to: "#D8D2C6", fg: "#24221F" },
   figma: { glyph: DesignIdeas24Filled, from: "#F47B57", to: "#D9452F", fg: "#FFF4EF" },
   terminal: { glyph: WindowConsole20Filled, from: "#3A3F4B", to: "#16181F", fg: "#E9EEF5" },
-  pinwall: { glyph: Board24Filled, from: "#FFD27A", to: "#F08A4B", fg: "#FFF8EE" },
+  // Round 15: a deeper orange, so the off-white glyph holds 3:1 on the tile.
+  pinwall: { glyph: Board24Filled, from: "#D9782B", to: "#B4501E", fg: "#FFF8EE" },
 };
 const GENERIC: Placeholder = { glyph: Grid24Filled, from: "#9AA3B2", to: "#5E6778", fg: "#F4F1EA" };
 

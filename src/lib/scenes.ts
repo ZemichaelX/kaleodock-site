@@ -32,7 +32,11 @@ export type WidgetId =
   | "fps"
   | "gputemp"
   | "livetimer"
-  | "viewers";
+  | "viewers"
+  // Round 15: the wide dock's last three (1920 only, Figma 392:21241).
+  | "github"
+  | "todos"
+  | "network";
 export type WindowId =
   | "notes"
   | "library"

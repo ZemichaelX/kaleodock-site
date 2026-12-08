@@ -14,21 +14,13 @@
  * No full pills. Dots and rings stay circular; bars 4px tall or less use 2px.
  */
 
-/* Registered so scene changes can animate them. */
-@property --accent {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #1f7a6b;
-}
-@property --page {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #ece8de;
-}
-@property --page-ink {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #1b2220;
+/* Scene token defaults. Not registered with @property (round 15): nothing animates
+   them, and registered colour tokens cost a typed computed value on every element
+   at each Scene switch. */
+:root {
+  --accent: #1f7a6b;
+  --page: #ece8de;
+  --page-ink: #1b2220;
 }
 
 html {
@@ -81,6 +73,9 @@ body {
 }
 /* The previous Scene's page colour, laid over the page's own background (under
    all content) and faded out: a compositor-only crossfade. */
+.is-parked {
+  content-visibility: hidden;
+}
 .page-fade {
   position: fixed;
   inset: 0;
@@ -9406,4 +9401,702 @@ button.tt-chip:hover { --kt-glass: var(--kt-well-strong); }
   background: rgb(248 246 241 / 0.9);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
+}
+
+/* ---------- Round 15: Glass Clear (Figma 389:20358) ----------
+   One recipe for every glass surface: the dock and its chips, the Island, the nav,
+   the tray, menus and every widget. Light tone under dark ink, Dark tone under
+   light ink, picked from the surface's own --ink (so a widget that sets its own
+   ink for its wallpaper patch gets the right tone with no extra rule):
+     fill        Light #fbfaf7 10%   Dark #0e1014 20%
+     rim/edge    #fbfaf7 55%         #fbfaf7 22%      1px, inside
+     highlight   #fbfaf7 75%         #fbfaf7 30%      inset 0 1px 0.5px
+     shade       #16181b 8%          #000 28%         inset 0 -2px 8px
+     drop        #16181b 12%         #000 28%         0 12px 32px
+     frost 10.
+   Prism, Frost and Solid change values on the same structure: Prism tints the rim
+   with the Scene's accent, Frost raises the frost and the fill, Solid is opaque.
+   Menus and trays (and the search results) use raised frost, so nothing behind
+   them stays readable. The selectors carry #gc- inside :is() for id specificity:
+   this recipe replaces the older per-surface fills (rounds 4 to 14) wherever they
+   still match, without !important, so inline styles (the dock's refraction) win.
+   The tone mix t = clamp(0, (r - 40) / 180, 1) on the ink's red channel: 0 for the
+   site's dark inks (#16181b, #1b1f1d), 1 for its light inks (#f4f1ea, #f6f2ea). */
+:root {
+  --gc-al: 0.1;
+  --gc-ad: 0.2;
+  --gc-frost: 10px;
+}
+.experience[data-style="frost"] {
+  --gc-al: 0.42;
+  --gc-ad: 0.48;
+  --gc-frost: 24px;
+}
+:is(#gc-, .topnav, .kdock-glass, .kg, .md-glass, .site-pill, .hk-keys, .edit-tray, .wpk-panel, .menu-sheet, .dock-tip, .back-to-top, .kwidget, .glass, .lw-glass, .hero-card, .gc-surface, .gc-raised) {
+  --gc-fill: rgb(from var(--ink) calc(251 - 237 * clamp(0, (r - 40) / 180, 1)) calc(250 - 234 * clamp(0, (r - 40) / 180, 1)) calc(247 - 227 * clamp(0, (r - 40) / 180, 1)) / calc(var(--gc-al) + (var(--gc-ad) - var(--gc-al)) * clamp(0, (r - 40) / 180, 1)));
+  --gc-edge: rgb(from var(--ink) 251 250 247 / calc(0.55 + -0.33 * clamp(0, (r - 40) / 180, 1)));
+  --gc-hi: rgb(from var(--ink) 251 250 247 / calc(0.75 + -0.45 * clamp(0, (r - 40) / 180, 1)));
+  --gc-shade: rgb(from var(--ink) calc(22 - 22 * clamp(0, (r - 40) / 180, 1)) calc(24 - 24 * clamp(0, (r - 40) / 180, 1)) calc(27 - 27 * clamp(0, (r - 40) / 180, 1)) / calc(0.08 + 0.2 * clamp(0, (r - 40) / 180, 1)));
+  --gc-drop: rgb(from var(--ink) calc(22 - 22 * clamp(0, (r - 40) / 180, 1)) calc(24 - 24 * clamp(0, (r - 40) / 180, 1)) calc(27 - 27 * clamp(0, (r - 40) / 180, 1)) / calc(0.12 + 0.16 * clamp(0, (r - 40) / 180, 1)));
+  --gc-rim:
+    inset 0 0 0 1px var(--gc-edge),
+    inset 0 1px 0.5px var(--gc-hi),
+    inset 0 -2px 8px var(--gc-shade);
+  background: var(--gc-fill);
+  box-shadow: var(--gc-rim), 0 12px 32px var(--gc-drop);
+  -webkit-backdrop-filter: blur(var(--gc-frost));
+  backdrop-filter: blur(var(--gc-frost));
+}
+/* Raised frost: menus, trays, the search results. */
+:is(#gc-, .edit-tray, .wpk-panel, .menu-sheet, .gc-raised) {
+  -webkit-backdrop-filter: blur(calc(var(--gc-frost) * 3)) saturate(1.2);
+  backdrop-filter: blur(calc(var(--gc-frost) * 3)) saturate(1.2);
+}
+/* The old hairline rims drawn with a masked ::before: the recipe's rim replaces them. */
+:is(#gc-, .glass, .kdock-glass, .kwidget, .edit-tray)::before {
+  content: none;
+}
+/* WebGL glass: the shader paints the refraction and the fill (engine.ts, same
+   recipe colours); the CSS adds only the rim and the drop. */
+html[data-glass="webgl"] :is(#gc-, .glass) {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* Prism: the rim catches the Scene's accent. */
+.experience[data-style="prism"] :is(#gc-, .topnav, .kdock-glass, .kg, .md-glass, .site-pill, .hk-keys, .edit-tray, .wpk-panel, .menu-sheet, .dock-tip, .back-to-top, .kwidget, .glass, .lw-glass, .hero-card, .gc-surface, .gc-raised),
+:is(#gc-, .lw-glass.is-prism) {
+  --gc-edge: color-mix(in srgb, var(--accent) 60%, rgb(251 250 247 / 0.4));
+}
+/* Frost on a preview card that shows it whatever the page's style. */
+:is(#gc-, .lw-glass.is-frost) {
+  --gc-al: 0.42;
+  --gc-ad: 0.48;
+  --gc-frost: 24px;
+}
+/* Solid: opaque dark, light ink, no see-through. */
+.experience[data-style="solid"] :is(#gc-, .topnav, .kdock-glass, .kg, .md-glass, .site-pill, .hk-keys, .edit-tray, .wpk-panel, .menu-sheet, .dock-tip, .back-to-top, .kwidget, .glass, .lw-glass, .hero-card, .gc-surface, .gc-raised),
+:is(#gc-, .lw-glass.is-solid) {
+  --gc-fill: rgb(14 16 20 / 0.92);
+  --gc-edge: rgb(251 250 247 / 0.14);
+  --gc-hi: rgb(251 250 247 / 0.22);
+  --gc-shade: rgb(0 0 0 / 0.32);
+  --gc-drop: rgb(0 0 0 / 0.3);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* The style previews set colour, not ink: give them their ink so the tone follows. */
+.lw-glass {
+  --ink: #16181b;
+}
+[data-wall-ink="light"] .lw-glass,
+.lw-glass.is-solid {
+  --ink: #f4f1ea;
+}
+/* The kit's glass keeps its 1px border box; the recipe's inset rim draws the edge. */
+:is(#gc-, .kg) {
+  border-color: transparent;
+}
+
+/* ---------- Round 15: the bottom dock (Figma 392:21335, 392:21241) ----------
+   Wells and lines in the recipe's tone tokens: fill/well (Light #fbfaf7 42%, Dark
+   #f4f1ea 8%), fill/well-strong (62%, 14%) and line/divider (#16181b 10%, #f4f1ea 12%). */
+.kdock.is-wide,
+.qs-panel,
+.wpk-panel {
+  --gc-well: rgb(from var(--ink) calc(251 - 7 * clamp(0, (r - 40) / 180, 1)) calc(250 - 9 * clamp(0, (r - 40) / 180, 1)) calc(247 - 13 * clamp(0, (r - 40) / 180, 1)) / calc(0.42 + -0.34 * clamp(0, (r - 40) / 180, 1)));
+  --gc-well-strong: rgb(from var(--ink) calc(251 - 7 * clamp(0, (r - 40) / 180, 1)) calc(250 - 9 * clamp(0, (r - 40) / 180, 1)) calc(247 - 13 * clamp(0, (r - 40) / 180, 1)) / calc(0.62 + -0.48 * clamp(0, (r - 40) / 180, 1)));
+  --gc-line: rgb(from var(--ink) calc(22 - -222 * clamp(0, (r - 40) / 180, 1)) calc(24 - -217 * clamp(0, (r - 40) / 180, 1)) calc(27 - -207 * clamp(0, (r - 40) / 180, 1)) / calc(0.1 + 0.02 * clamp(0, (r - 40) / 180, 1)));
+  --chip-strong: var(--gc-well-strong);
+}
+.kdock.is-wide .dock-sep {
+  background: var(--gc-line);
+}
+.kdock.is-wide .dock-edit {
+  background: var(--gc-well);
+  color: var(--ink);
+}
+.kdock.is-wide .dock-edit:hover {
+  background: var(--gc-well-strong);
+}
+.kdock.is-wide .wpk-btn-thumb {
+  box-shadow: inset 0 0 0 1px rgb(251 250 247 / 0.22);
+}
+.kdock.is-wide .dock-chip {
+  color: var(--ink);
+}
+/* The bottom dock shows whole icons only (Figma): the apps that don't fit go to the
+   overflow, which the strip still scrolls to (wheel, drag, arrow keys), with no
+   soft edge or chevron drawn over the last icon. */
+.kdock.is-wide .dock-chev {
+  display: none;
+}
+.kdock.is-wide .dock-scroller.is-scroll {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+/* The tray and the wallpaper button sit flat on the dock (Figma); a well shows on hover. */
+.kdock.is-wide .qs-btn,
+.kdock.is-wide .wpk-btn {
+  background: transparent;
+  box-shadow: none;
+}
+.kdock.is-wide .qs-btn:hover,
+.kdock.is-wide .wpk-btn:hover {
+  background: var(--gc-well);
+}
+.kdock.is-wide .dock-edit {
+  box-shadow: none;
+}
+/* Search (round 15): the app icons fade out under the field; the results are the
+   recipe in its Light tone with raised frost, attached to the field. */
+.dock-apps-group > :not(.dock-search):not(:first-child) {
+  transition: opacity 0.12s ease;
+}
+.dock-apps-group.is-searching > :not(.dock-search):not(:first-child) {
+  opacity: 0;
+  pointer-events: none;
+}
+.dock-search-panel {
+  --ink: #16181b;
+  --ink-rgb: 22 24 27;
+  --ink-2: #2a2e33;
+  border-radius: 20px 20px 14px 14px;
+}
+.dock-search-panel .dock-search-row.is-on {
+  background: rgb(251 250 247 / 0.42);
+}
+.dock-search-join {
+  background: rgb(22 24 27 / 0.1);
+}
+.dock-search-esc {
+  background: var(--gc-well);
+}
+.dock-search-input::placeholder {
+  color: var(--ink-2);
+}
+.dock-search-input {
+  caret-color: var(--accent);
+}
+.experience[data-style="solid"] .dock-search-panel {
+  --ink: #f4f1ea;
+  --ink-rgb: 244 241 234;
+  --ink-2: #e2ded6;
+}
+.experience[data-style="solid"] .dock-search-panel .dock-search-row.is-on {
+  background: rgb(244 241 234 / 0.1);
+}
+.dock-search-input:focus-visible {
+  outline: none;
+}
+/* Round 15 (Figma 392:21241): the nav and the dock line up, 32px in from each screen
+   edge at every desktop width (16px on phones). */
+@media (min-width: 768px) {
+  .topnav-wrap {
+    padding-inline: 32px;
+  }
+}
+/* ---------- Round 15: home fixes ---------- */
+/* Control Center's Wi-Fi tile wears the tray icon (sections/control/Panel.tsx) and keeps
+   WifiGlyph's fill from the dot out (.mo-wifi above). The tray icon draws its outer arc
+   first and the dot last, so the order (--i, 0 = the dot) runs the other way here. */
+.tray-wifi path:nth-child(1) { --i: 3; }
+.tray-wifi path:nth-child(2) { --i: 2; }
+.tray-wifi path:nth-child(3) { --i: 1; }
+.tray-wifi path:nth-child(4) { --i: 0; }
+/* The tray's volume icon at a low volume: the inner wave only (Panel.tsx TrayVolumeLow). */
+.tray-vol[data-waves="1"] path:nth-child(3) { display: none; }
+/* Round 15: tabular figures everywhere (owner: every clock, timer, countdown, price and
+   stat). Figma can't set it, so it is set once for the whole site: digits keep one
+   width, so a ticking value never shifts what is next to it. */
+html {
+  font-variant-numeric: tabular-nums;
+}
+/* Round 15, Scene switch (Figma 392:21289): 520ms on cubic-bezier(0.2, 0.8, 0.2, 1).
+   The page colour fades out over the new one; the desk widgets rise in, staggered. */
+.page-fade.is-fading {
+  transition: opacity 0.52s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes scene-in-a { from { opacity: 0; transform: translateY(8px); } }
+@keyframes scene-in-b { from { opacity: 0; transform: translateY(8px); } }
+.desktop[data-scene-in="a"] :is(.kit-w, [data-desk-w]) {
+  animation: scene-in-a 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) var(--sd, 0ms) both;
+}
+.desktop[data-scene-in="b"] :is(.kit-w, [data-desk-w]) {
+  animation: scene-in-b 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) var(--sd, 0ms) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .desktop[data-scene-in] :is(.kit-w, [data-desk-w]) {
+    animation: none;
+  }
+}
+@keyframes wall-in { from { opacity: 0; } }
+.wall-in {
+  animation: wall-in 0.52s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wall-in { animation-duration: 0.2s; }
+}
+.experience[data-reduced] .wall-in {
+  animation-duration: 0.2s;
+}
+/* Dock hover, reduced motion (Figma 392:21289): no magnify; a well fades in behind
+   the icon, opacity only, 120ms. */
+.kdock.is-wide .dock-item {
+  isolation: isolate;
+}
+.kdock.is-wide .dock-item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 12px;
+  background: var(--gc-well);
+  opacity: 0;
+  transition: opacity 0.12s linear;
+  pointer-events: none;
+}
+.experience[data-reduced] .kdock.is-wide .dock-item:hover::before,
+.experience[data-reduced] .kdock.is-wide .dock-item:focus-within::before {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kdock.is-wide .dock-item:hover::before,
+  .kdock.is-wide .dock-item:focus-within::before {
+    opacity: 1;
+  }
+}
+/* The checkout round's /thanks nav rule stays as it was (owner): the near-opaque
+   page glass over the light page, so nothing blooms behind the nav. */
+.experience[data-page="thanks"] :is(#gc-, .topnav.is-over-page) {
+  background: rgb(248 246 241 / 0.9);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+/* ---------- Round 15: widgets page ---------- */
+/* Desks (Figma round 15, Widgets 1440 and 390): one 16px gap between cards
+   both ways, no "Coming soon" pills under cards (the chip sits in the card's
+   header), 48px above and below the cards from 768px, 28px on phones. Six
+   columns from 1260px, also on wide screens, so every desk keeps the Figma
+   1440 composition without holes. Card places come from deskLayout.ts as
+   --a2, --a4, --a6 (and --dN: none where a card sits out at that width). */
+.wpg-desk { padding: 28px 0; }
+@media (min-width: 768px) {
+  .wpg-desk { padding: 48px 0; }
+}
+@media (min-width: 1760px) {
+  .wpg-desk { --cols: 6; }
+}
+.wpg-grid { grid-template-rows: none; grid-auto-rows: 164px; row-gap: 16px; height: var(--gh2); }
+.wpg-item { display: var(--d2, block); grid-area: var(--a2); }
+@media (min-width: 860px) {
+  .wpg-grid { height: var(--gh4); }
+  .wpg-item { display: var(--d4, block); grid-area: var(--a4); }
+}
+@media (min-width: 1260px) {
+  .wpg-grid { height: var(--gh6); }
+  .wpg-item { display: var(--d6, block); grid-area: var(--a6); }
+}
+.wpg-frost { mask-position: 50% 52px; -webkit-mask-position: 50% 52px; }
+@media (min-width: 768px) {
+  .wpg-frost { mask-position: 50% 72px; -webkit-mask-position: 50% 72px; }
+}
+
+/* One header style on every size: 16px inset, a 22px header row (icon,
+   title, at most one chip), the body 8px under it. Numbers line up. */
+.wpg-card { font-variant-numeric: tabular-nums; }
+/* Figma's 16px inset is measured from the card's edge (its rim is drawn
+   inside); here the 1px rim is a border, so the padding is 15px. */
+.wpg-card,
+.wpg-card[data-size="S"] { padding: 15px; }
+.wpg-head,
+.wpg-card[data-size="S"] .wpg-head { height: 22px; }
+.wpg-card[data-size="S"] .wpg-head { gap: 5px; }
+
+/* Detail on phones (Figma Detail 390): the stage is 356 wide (17px in from
+   the screen, the sheet's 1px rim plus its 16px padding) and the preview sits
+   16px in from the stage's sides, 324 wide for an M. */
+.wpg-stage { --stage-inset: 16px; font-variant-numeric: tabular-nums; }
+@media (min-width: 768px) {
+  .wpg-stage { --stage-inset: 6px; }
+}
+
+/* Round 15 face pieces (mini/fig15.tsx): stat wells, the amount field, soft
+   buttons and the photo thumbnails, on light and dark glass. */
+.fg15-well { padding: 10px 12px; border-radius: 12px; background: rgb(var(--ink-rgb) / 0.06); }
+.fg15-field { display: flex; align-items: center; justify-content: space-between; height: 34px; padding: 0 12px; border-radius: 10px; background: rgb(var(--ink-rgb) / 0.06); }
+.fg15-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: rgb(var(--ink-rgb) / 0.07);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.fg15-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+.fg15-btn.is-accent { background: var(--accent); color: var(--accent-ink, #f4f1ea); }
+.fg15-thumb { background: linear-gradient(180deg, #f2b45a 0 45%, #b8603f 45% 70%, #3a1e3f 70%); box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.08); }
+.fg15-btn.is-wide { width: 100%; justify-content: center; }
+/* ---------- Round 15: Island, hero widgets, motion ---------- */
+/* Figma 392:21586 (Island, six states), 392:21289 (motion spec), 122:38 (hero desk widgets).
+   Only transform and opacity animate here. */
+
+/* The Island's type scale: Text/Title 14/18 SemiBold -0.5%, Text/Caption 11/14 Medium +1%. */
+.isl-title { letter-spacing: -0.005em; font-variant-numeric: tabular-nums; }
+.isl-cap { letter-spacing: 0.01em; font-variant-numeric: tabular-nums; }
+
+/* The 32px leading circle: the accent's soft tint (18%) with an ink glyph; Timer done: the accent mark and its ink. */
+.isl-lead {
+  color: var(--ink);
+  background: var(--accent-soft, color-mix(in srgb, var(--accent) 18%, transparent));
+}
+.experience .isl-site .isl-lead {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.isl-lead.is-mark,
+.experience .isl-site .isl-lead.is-mark {
+  color: var(--accent-ink);
+  background: var(--accent);
+}
+/* Timer done's Dismiss: fill/well-strong (ink at 10%), no colour transition. */
+.isl-dismiss { background: rgb(var(--ink-rgb) / 0.1); }
+.isl-dismiss:hover { background: rgb(var(--ink-rgb) / 0.16); }
+.isl-dismiss:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* The waveform: Figma's seven bars at rest (--s is each bar's height of 16), breathing while it plays. */
+.isl-wave-bar {
+  background: var(--accent);
+  transform: scaleY(var(--s));
+  animation: isl-wave 900ms ease-in-out infinite alternate;
+}
+.isl-wave.is-paused .isl-wave-bar,
+.experience[data-reduced] .isl-wave-bar { animation: none; }
+@keyframes isl-wave {
+  from { transform: scaleY(calc(var(--s) * 0.45)); }
+  to { transform: scaleY(var(--s)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .isl-wave-bar { animation: none; }
+}
+
+/* The Island's glass (kit/IslandShell). The skin sets six values; every layer reads them, so a
+   recipe can be pointed at these classes (or these variables) in one place.
+     .isl-pill            the whole pill, still: at rest, before the first measure, per moment when reduced
+     .isl-slice           the 3-slice layers, only while it morphs: .isl-cap-l, .isl-mid, .isl-cap-r
+     .isl-shadow          the drop shadow under the 3-slice while it morphs
+   The lit top and shaded foot are vertical gradients, not inset shadows: an inset shadow would also
+   shade the slices' open sides and show the seams. */
+.isl-site {
+  --isl-fill: transparent; /* WebGL draws the refraction and fill under .isl-pane */
+  --isl-blur: none;
+  --isl-rim: var(--kd-rim-edge);
+  --isl-hi: var(--kd-rim-highlight);
+  --isl-shade: var(--kd-rim-shade);
+  --isl-drop: var(--kd-shadow-drop);
+}
+html[data-glass="css"] .isl-site {
+  --isl-fill: var(--glass-fb);
+  --isl-blur: blur(18px) saturate(1.5);
+}
+.isl-kit {
+  --isl-fill: var(--kt-glass);
+  --isl-blur: blur(16px) saturate(1.5);
+  --isl-rim: var(--kt-rim);
+  --isl-hi: var(--kt-hi);
+  --isl-shade: var(--kt-shade);
+  --isl-drop: var(--kt-drop);
+}
+[data-glass="frost"] .isl-kit { --isl-blur: blur(30px) saturate(1.3); }
+[data-glass="solid"] .isl-kit { --isl-blur: none; }
+.isl-md {
+  --isl-fill: var(--md-glass);
+  --isl-blur: var(--md-blur);
+  --isl-rim: var(--md-rim);
+  --isl-hi: var(--md-hi);
+  --isl-shade: var(--md-shade);
+  --isl-drop: var(--md-drop);
+}
+.experience[data-style="frost"] .isl-md {
+  --isl-fill: color-mix(in srgb, var(--md-glass), var(--md-solid) 30%);
+  --isl-blur: blur(28px) saturate(1.2);
+}
+.experience[data-style="solid"] .isl-md {
+  --isl-fill: var(--md-solid);
+  --isl-blur: none;
+}
+.isl-pill,
+.isl-slice {
+  box-sizing: border-box;
+  border: 1px solid var(--isl-rim);
+  background:
+    linear-gradient(to bottom, var(--isl-hi), transparent 1.5px),
+    linear-gradient(to top, var(--isl-shade), transparent 10px),
+    var(--isl-fill);
+  -webkit-backdrop-filter: var(--isl-blur);
+  backdrop-filter: var(--isl-blur);
+}
+.isl-pill {
+  border-radius: 22px;
+  box-shadow: 0 12px 32px var(--isl-drop);
+}
+.isl-cap-l {
+  border-right-width: 0;
+  border-radius: 22px 0 0 22px;
+}
+.isl-mid {
+  border-left-width: 0;
+  border-right-width: 0;
+  transform-origin: 50% 50%;
+}
+.isl-cap-r {
+  border-left-width: 0;
+  border-radius: 0 22px 22px 0;
+}
+.isl-shadow {
+  border-radius: 22px;
+  box-shadow: 0 12px 32px var(--isl-drop);
+}
+.isl-pane {
+  border-radius: 22px;
+}
+.isl .truncate {
+  overflow: clip;
+  overflow-clip-margin: 4px;
+}
+
+/* ---------- Hero desk widgets (kit/HeroDesk, Figma 122:38) ---------- */
+.kit-d-hero {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 64px;
+  line-height: 60px;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.kit-d-timer {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 38px;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.kit-cap { letter-spacing: 0.01em; }
+/* Clock M's day: the night after sunset in ink/secondary at 28%, the sunset tick in ink/secondary. */
+.kit-night { background: color-mix(in srgb, var(--ink-2) 28%, transparent); }
+.kit-sunset { background: var(--ink-2); }
+.kit-chip {
+  border: 1px solid rgb(var(--ink-rgb) / 0.1);
+  box-shadow: inset 0 1.5px 0.5px var(--kd-rim-highlight), 0 1px 6px rgb(22 24 27 / 0.12);
+}
+
+/* Widget hover (motion spec 392:21289): 160ms cubic-bezier(0.2, 0.8, 0.2, 1), a 2px lift, a
+   rim-highlight layer 0 to 1, the shadow layer 0.6 to 1. Layers fade; box-shadow never animates.
+   Reduced motion: the rim highlight only, 120ms, no lift. */
+.kit-hover {
+  transition:
+    transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.3s ease;
+}
+.kit-shadow,
+.kit-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  transition: opacity 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.kit-shadow {
+  z-index: -1;
+  box-shadow: 0 12px 32px var(--kd-shadow-drop);
+  opacity: 0.6;
+}
+.kit-rim {
+  z-index: 2;
+  box-shadow:
+    inset 0 1px 0.5px var(--kd-rim-highlight),
+    inset 0 0 0 1px var(--kd-rim-edge);
+  opacity: 0;
+}
+@media (hover: hover) {
+  .kit-hover:hover { transform: translateY(-2px); }
+  .kit-hover:hover .kit-shadow,
+  .kit-hover:hover .kit-rim { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kit-hover { transition: background-color 0.3s ease; }
+  .kit-hover:hover { transform: none; }
+  .kit-hover:hover .kit-shadow { opacity: 0.6; }
+  .kit-rim { transition-duration: 120ms; transition-timing-function: linear; }
+}
+.experience[data-reduced] .kit-hover { transition: background-color 0.3s ease; }
+.experience[data-reduced] .kit-hover:hover { transform: none; }
+.experience[data-reduced] .kit-hover:hover .kit-shadow { opacity: 0.6; }
+.experience[data-reduced] .kit-rim { transition-duration: 120ms; transition-timing-function: linear; }
+/* Round 15: the Island in the Glass Clear recipe, in every skin (hero, Try it, Moods).
+   The tokens come from the Island's own ink, like every other surface; the shell's
+   layers (pill, slices, shadow) read them through its six variables. */
+.isl {
+  --gc-fill: rgb(from var(--ink) calc(251 - 237 * clamp(0, (r - 40) / 180, 1)) calc(250 - 234 * clamp(0, (r - 40) / 180, 1)) calc(247 - 227 * clamp(0, (r - 40) / 180, 1)) / calc(var(--gc-al) + (var(--gc-ad) - var(--gc-al)) * clamp(0, (r - 40) / 180, 1)));
+  --gc-edge: rgb(from var(--ink) 251 250 247 / calc(0.55 + -0.33 * clamp(0, (r - 40) / 180, 1)));
+  --gc-hi: rgb(from var(--ink) 251 250 247 / calc(0.75 + -0.45 * clamp(0, (r - 40) / 180, 1)));
+  --gc-shade: rgb(from var(--ink) calc(22 - 22 * clamp(0, (r - 40) / 180, 1)) calc(24 - 24 * clamp(0, (r - 40) / 180, 1)) calc(27 - 27 * clamp(0, (r - 40) / 180, 1)) / calc(0.08 + 0.2 * clamp(0, (r - 40) / 180, 1)));
+  --gc-drop: rgb(from var(--ink) calc(22 - 22 * clamp(0, (r - 40) / 180, 1)) calc(24 - 24 * clamp(0, (r - 40) / 180, 1)) calc(27 - 27 * clamp(0, (r - 40) / 180, 1)) / calc(0.12 + 0.16 * clamp(0, (r - 40) / 180, 1)));
+}
+.isl.isl-site,
+.isl.isl-kit,
+.isl.isl-md {
+  --isl-fill: var(--gc-fill);
+  --isl-blur: blur(var(--gc-frost));
+  --isl-rim: var(--gc-edge);
+  --isl-hi: var(--gc-hi);
+  --isl-shade: var(--gc-shade);
+  --isl-drop: var(--gc-drop);
+}
+/* WebGL: the shader paints the fill under .isl-pane (same recipe colours). */
+html[data-glass="webgl"] .isl.isl-site {
+  --isl-fill: transparent;
+  --isl-blur: none;
+}
+.experience[data-style="prism"] .isl {
+  --gc-edge: color-mix(in srgb, var(--accent) 60%, rgb(251 250 247 / 0.4));
+}
+.experience[data-style="solid"] .isl.isl-site,
+.experience[data-style="solid"] .isl.isl-kit,
+.experience[data-style="solid"] .isl.isl-md,
+[data-glass="solid"] .isl.isl-kit {
+  --isl-fill: rgb(14 16 20 / 0.92);
+  --isl-blur: none;
+  --isl-rim: rgb(251 250 247 / 0.14);
+  --isl-hi: rgb(251 250 247 / 0.22);
+  --isl-shade: rgb(0 0 0 / 0.32);
+}
+/* Dock chips sit on the dock's own frosted glass: a second backdrop blur under each
+   chip costs a full filter pass per chip and changes nothing you can see. */
+.kdock .dock-chip.gc-surface {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* The Scenes hint sits on the dock's strip of wallpaper, like the Scene keys: it takes
+   that strip's tone (data-wall-tone), so its text reads on the clear glass. */
+html[data-wall-dock][data-wall-tone="dark"] .experience:not([data-style="solid"]) .scene-hint {
+  --ink: #f4f1ea;
+  --ink-rgb: 244 241 234;
+  --ink-2: rgb(244 241 234 / 0.8);
+}
+html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"]) .scene-hint {
+  --ink: #16181b;
+  --ink-rgb: 22 24 27;
+  --ink-2: rgb(22 24 27 / 0.78);
+}
+/* Phones: the hero has no Scene keys to point at (Figma 127:1080) and the hint would sit
+   on the clock widget, so it isn't shown there. */
+@media (max-width: 767px) {
+  .scene-hint {
+    display: none;
+  }
+}
+
+/* Round 15 review: the clock's "Alarm 07:00" chip takes the widget's own tone, so
+   its text keeps 4.5:1: a light chip under dark ink, a dark chip under light ink. */
+.kit-chip.kit-chip {
+  color: var(--ink);
+  background: rgb(from var(--ink) calc(251 - 237 * clamp(0, (r - 40) / 180, 1)) calc(250 - 234 * clamp(0, (r - 40) / 180, 1)) calc(247 - 227 * clamp(0, (r - 40) / 180, 1)) / calc(0.78 - 0.22 * clamp(0, (r - 40) / 180, 1)));
+}
+/* Dock Calendar tile: the weekday in ink/secondary (it was the accent, 3.6:1 on bright glass). */
+.kdock .dock-cal-day {
+  color: var(--ink-2);
+}
+/* Widgets page intro: no word alone on the last line. */
+.wpg-lead {
+  text-wrap: balance;
+}
+/* ---------- Round 15: hero legibility (Figma 454:25591) ----------
+   Each hero element carries the ink the wallpaper behind its own box calls for
+   (data-leg-ink, measured by heroLegibility.ts) and, over a part light, part dark
+   patch, data-leg-mix. Ids inside :is() keep these above the older tone rules
+   (Scene ink, data-wall-ink, data-wall-tone). Solid keeps its own light ink. */
+.experience:not([data-style="solid"]) :is(#leg-, [data-leg-ink="light"]) {
+  --ink: #f4f1ea;
+  --ink-rgb: 244 241 234;
+  --ink-2: #e2ded6;
+  --ink-3: rgb(244 241 234 / 0.7);
+  --ink-4: rgb(244 241 234 / 0.18);
+  --chip: rgb(244 241 234 / 0.08);
+  --chip-solid: rgb(28 30 34);
+  --dg-bright: 0.8;
+  --glass-fb: rgb(16 18 22 / 0.4);
+  color: var(--ink);
+}
+.experience:not([data-style="solid"]) :is(#leg-, [data-leg-ink="dark"]) {
+  --ink: #16181b;
+  --ink-rgb: 22 24 27;
+  --ink-2: #2a2e33;
+  --ink-3: rgb(22 24 27 / 0.72);
+  --ink-4: rgb(22 24 27 / 0.14);
+  --chip: rgb(22 24 27 / 0.08);
+  --chip-solid: rgb(250 247 240);
+  --dg-bright: 1.35;
+  --glass-fb: rgb(250 247 240 / 0.46);
+  color: var(--ink);
+}
+/* Mixed patch: one more fill on the glass, Light 62% or Dark 55% of the tone base. */
+.experience:not([data-style="solid"]) :is(#leg-, [data-leg-mix])[data-leg-ink="dark"],
+.experience:not([data-style="solid"]) :is(#leg-, [data-leg-mix])[data-leg-ink="dark"] .kdock-glass {
+  /* The glass's own 10% plus one more fill of 62%: 66% in all. */
+  --gc-fill: rgb(251 250 247 / 0.66);
+}
+.experience:not([data-style="solid"]) :is(#leg-, [data-leg-mix])[data-leg-ink="light"],
+.experience:not([data-style="solid"]) :is(#leg-, [data-leg-mix])[data-leg-ink="light"] .kdock-glass {
+  /* The glass's own 20% plus one more fill of 55%: 64% in all. */
+  --gc-fill: rgb(14 16 20 / 0.64);
+}
+/* A mixed headline: one soft ellipse behind the text block only, 860 by 400, in the
+   tone base at 62%, fading out (the blur, drawn as a gradient: nothing to filter). */
+.hi-text {
+  position: relative;
+  isolation: isolate;
+}
+.hi-text[data-leg-mix]::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  /* 860 by 400 around the 1440 text block; it follows the block at other widths. */
+  width: calc(100% + 270px);
+  height: calc(100% + 170px);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background: radial-gradient(closest-side, var(--leg-base) 0%, var(--leg-base) 74%, transparent 100%);
+}
+.hi-text[data-leg-ink="light"] { --leg-base: rgb(14 16 20 / 0.62); }
+.hi-text[data-leg-ink="dark"] { --leg-base: rgb(251 250 247 / 0.62); }
+/* Solid makes the glass opaque, but the headline sits on the wallpaper: it keeps
+   following the wallpaper (ink and scrim) in every glass option. */
+.experience[data-style="solid"] :is(#leg-, .hi-text[data-leg-ink="light"]) {
+  --ink: #f4f1ea;
+  --ink-rgb: 244 241 234;
+  --ink-2: #e2ded6;
+  color: var(--ink);
+}
+.experience[data-style="solid"] :is(#leg-, .hi-text[data-leg-ink="dark"]) {
+  --ink: #16181b;
+  --ink-rgb: 22 24 27;
+  --ink-2: #2a2e33;
+  color: var(--ink);
+}
+/* The Island's leading glyph and the Scene keys' quiet hint follow the measured ink
+   too (inner rules set their own colour from the Scene's ink). */
+.experience:not([data-style="solid"]) :is(#leg-, [data-leg-ink="dark"]) .isl-lead:not(.is-mark) { color: #16181b; }
+.experience:not([data-style="solid"]) :is(#leg-, [data-leg-ink="light"]) .isl-lead:not(.is-mark) { color: #f4f1ea; }
+.experience:not([data-style="solid"]) :is(#leg-, [data-leg-ink]) .hc-seg-hint { color: var(--ink); }
+/* The picker's names and captions in full secondary ink (64% of the ink fell to 3.7:1 on busy glass). */
+.experience :is(#leg-, .wpk-panel[data-leg-ink]) {
+  --wpk-ink-2: var(--ink-2);
 }

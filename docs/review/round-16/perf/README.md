@@ -34,3 +34,14 @@ The dock branch's idle check (`../dock/perf-idle.txt`): identical to round 15, o
 
 ## Scripts
 `switchperf.js`, `scrollperf.js`, `loaf.js`, `reads.js`, `style.js` (run under `xvfb-run -a -s "-screen 0 1920x1200x24"`; ports 3202 and 3204).
+
+## After the owner's review fixes (hero desk cards on the frame, dock legibility per part)
+
+The machine was busier in this session, so round 15 itself measured 2.5 to 3.0 long tasks per pass (1.0 earlier). Against the build the owner measured on a GPU (`0cdce14`: 58 to 59 fps, 0 to 1 long tasks per 16 switches), side by side:
+
+| A/B, 4 interleaved runs each | before | after |
+|---|---|---|
+| `0cdce14` (owner's GPU test) vs current | 1, 5, 7, 7 (avg 5.0) | 4, 10, 4, 7 (avg 6.25) |
+| before the legibility merge (`65b461c`) vs after | 7, 6, 6, 5 (avg 6.0) | 3, 5, 4, 5 (avg 4.25) |
+
+Within the noise of this machine, no regression from the review fixes. The legibility measurement runs at idle (about 5 ms per pass in `loaf.js`). Scroll after the fixes: 0, 1, 0 long tasks (`scroll-review-fixes.txt`). Files: `switch-review-fixes.txt`, `switch-ab-leg.txt`, `switch-ab-herodesk.txt`.

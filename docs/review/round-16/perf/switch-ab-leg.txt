@@ -1,0 +1,8 @@
+pre-leg  {"glass":"css","frames":32,"p50":633,"p95":883,"max":950,"over50":32,"longTasks":7,"maxLong":81}
+post-leg {"glass":"css","frames":36,"p50":550,"p95":733,"max":850,"over50":36,"longTasks":3,"maxLong":60}
+pre-leg  {"glass":"css","frames":34,"p50":600,"p95":750,"max":767,"over50":34,"longTasks":6,"maxLong":64}
+post-leg {"glass":"css","frames":36,"p50":583,"p95":817,"max":850,"over50":36,"longTasks":5,"maxLong":68}
+pre-leg  {"glass":"css","frames":35,"p50":617,"p95":800,"max":817,"over50":34,"longTasks":6,"maxLong":63}
+post-leg {"glass":"css","frames":38,"p50":550,"p95":767,"max":817,"over50":38,"longTasks":4,"maxLong":54}
+pre-leg  {"glass":"css","frames":38,"p50":483,"p95":767,"max":817,"over50":38,"longTasks":5,"maxLong":55}
+post-leg {"glass":"css","frames":37,"p50":567,"p95":783,"max":783,"over50":37,"longTasks":5,"maxLong":106}

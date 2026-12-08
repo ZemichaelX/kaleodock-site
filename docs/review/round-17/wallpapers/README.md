@@ -85,6 +85,10 @@ Found and fixed on the way (`loaf2b-ab.txt` against `loaf2b-ab2.txt`): the hero'
 
 Every Scene wallpaper is now a file, so its luminance grid comes from the file at build time (`scripts/wallpaper-luma-fine.mjs` writes `src/lib/wallLumaFine.ts`: one grid per wallpaper and hero crop, cells about 32 px of the viewport the crop was made for, 24 px on the phone crop). `heroLegibility.ts` loads them once at idle (a separate chunk) and keys each wallpaper by the crop the screen shows (`wall:focus:1440`). A switch still only reads the lookup. `wallLumaData.ts` (desktop widgets' ink) and `wallpaperTones.json` plus each Scene's `wallTone`/`wallColor`/`wallVeil`/`topVeil` are regenerated from the files too (`wallpaper-tone.mjs` no longer needs a browser). Measured tones match the pack's README: Focus, Chill, Create and Four petals light; Game, Stream, Night, Code and Four petals at night dark.
 
+## Contrast at 1280 x 720 and 1366 x 768 (after merging round-17's short screens)
+
+The short-screens checker (`../scripts/contrast.js`) as `perf/contrast-walls.js`, with the Desktop set's other two (Four petals at night, Glass sunrise) as the picks on Desktop in place of the old painted hard cases, Clear glass, CSS glass (WebGL off), on the merged build: every Scene, the two picks, and the picker open over them and over Blue window. 13 runs per viewport, 0 texts or icons below 4.5:1 / 3:1 in all 26 (`perf/contrast-1280x720.txt`, `perf/contrast-1366x768.txt`). Lowest: Focus text 4.59:1, Chill 4.69:1, Create icon 3.52:1. Prism, Frost and Solid were not run (about a minute per run on this machine).
+
 ## Screenshots
 
 `before-*` (f814fc3) and `after-*` (r17-walls), JPEG:

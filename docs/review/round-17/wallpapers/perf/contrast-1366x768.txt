@@ -1,0 +1,13 @@
+Four petals at night (Desktop) / Clear / picker open [dock light, keys light]: 86 texts (min 5.03), 27 icons (min 4.84), 0 below, 11 partly covered
+Glass sunrise (Desktop) / Clear / picker open [dock light, keys light]: 86 texts (min 5.03), 27 icons (min 4.84), 0 below, 11 partly covered
+Blue window (Desktop) / Clear / picker open [dock light, keys light+mix]: 84 texts (min 5.03), 27 icons (min 4.84), 0 below, 11 partly covered
+desktop / Clear [dock dark, keys dark]: 80 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+focus / Clear [dock dark, keys dark]: 81 texts (min 4.59), 26 icons (min 4.59), 0 below, 12 partly covered
+game / Clear [dock light, keys light]: 81 texts (min 5.94), 24 icons (min 4.84), 0 below, 11 partly covered
+stream / Clear [dock light+mix, keys light, apps:light widgets:light+mix tray:light+mix]: 79 texts (min 6.01), 25 icons (min 4.84), 0 below, 12 partly covered
+chill / Clear [dock dark, keys dark]: 81 texts (min 4.69), 25 icons (min 4.77), 0 below, 12 partly covered
+night / Clear [dock light, keys light]: 81 texts (min 7.41), 26 icons (min 4.84), 0 below, 12 partly covered
+code / Clear [dock light+mix, keys light, apps:light widgets:light+mix tray:light]: 79 texts (min 5.57), 27 icons (min 4.84), 0 below, 12 partly covered
+create / Clear [dock dark, keys dark]: 79 texts (min 5.4), 27 icons (min 3.52), 0 below, 12 partly covered
+Four petals at night (Desktop) / Clear [dock light, keys light]: 80 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Glass sunrise (Desktop) / Clear [dock light, keys light]: 80 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered

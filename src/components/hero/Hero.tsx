@@ -14,7 +14,7 @@ import { useScene, useSceneFlags } from "@/lib/state";
 import { useScenePick } from "@/lib/customWallpaper";
 import { HeroCustomWall } from "@/components/sections/wallpapers/HeroCustomWall";
 import { HeroSceneWall } from "@/components/sections/wallpapers/HeroSceneWall";
-import { thumbSrc, wallBlur } from "@/lib/wallImages";
+import { wallBlur } from "@/lib/wallImages";
 import { Dock } from "@/components/playground/Dock";
 import { DesktopWidgets } from "@/components/playground/Layers";
 import { DOCK_SIZES, useSetup } from "@/lib/dockSetup";
@@ -173,8 +173,10 @@ function glowSource(scene: Scene, pickThumb: string | null): { key: string; src:
   const [top, bottom] = scene.wall;
   const fallback = `linear-gradient(180deg, ${top}, ${bottom})`;
   if (pickThumb) return { key: pickThumb, src: pickThumb, fallback };
-  // Round 17: the 480 x 300 thumbnail is plenty for a 64 x 40 glow.
-  if (scene.image) return { key: scene.id, src: thumbSrc(scene.image), fallback: `url("${wallBlur(scene.image)}") center / cover` };
+  // Round 17: a Scene's own wallpaper has its glow made at build time: the tiny blurred copy
+  // (wallpapers-build.mjs). Nothing is drawn or read back on the page (a canvas readback
+  // stalls behind the WebGL frames, and a Scene switch would wait on it).
+  if (scene.image) return { key: scene.id, src: null, fallback: `url("${wallBlur(scene.image)}") center / cover no-repeat` };
   // Gradient wallpapers are soft already: the glow is the wallpaper itself.
   if (scene.kind !== "landscape") return { key: scene.id, src: null, fallback: wallpaperCss(scene) };
   return { key: scene.id, src: landscapeSvgUrl(scene), fallback };

@@ -368,7 +368,7 @@ const Tile = memo(function Tile({ w, on, target, onPick, sceneOf }: { w: Wallpap
           {sceneOf && <span className="wpx-scene-of">{sceneOf}</span>}
         </p>
         {look && (
-          <span className="wpx-pill t-label max-md:hidden">
+          <span className={`wpx-pill t-label ${w.pair ? "" : "max-md:hidden"}`}>
             {look === "dark" ? <WeatherMoon16Regular aria-hidden /> : <WeatherSunny16Regular aria-hidden />}
             {toneLabel}
           </span>

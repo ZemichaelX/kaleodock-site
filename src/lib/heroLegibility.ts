@@ -2,6 +2,7 @@
 
 import type { Scene } from "./scenes";
 import { WALL_LUMA_FINE, WALL_LUMA_FINE_SIZE } from "./wallLumaFine";
+import { engine } from "./glass/engine";
 
 /**
  * Hero legibility (Figma "Hero legibility", 454:25591). The tone follows the
@@ -186,13 +187,111 @@ async function measure() {
   const rects = els.map((el) => el.getBoundingClientRect());
   const nav = document.querySelector<HTMLElement>(".topnav");
   const navRect = nav?.getBoundingClientRect();
+  // Round 16: a wide dock's three parts (the apps, the widgets, the tray) are read on their own.
+  const docks = [...document.querySelectorAll<HTMLElement>("#top .kdock.is-wide")].map((el) => {
+    const parts = PARTS.map((name) => el.querySelector<HTMLElement>(`:scope > [data-g="${name}"]`)).filter((p): p is HTMLElement => !!p);
+    return { el, r: rects[els.indexOf(el)] ?? el.getBoundingClientRect(), parts: parts.map((p) => ({ el: p, name: p.dataset.g as string, r: p.getBoundingClientRect() })) };
+  });
+  let changed = false;
+  const write = (el: HTMLElement, l: Leg | null) => {
+    if (!l) {
+      if (el.dataset.legInk === undefined && !el.hasAttribute("data-leg-mix")) return;
+      delete el.dataset.legInk;
+      el.removeAttribute("data-leg-mix");
+      changed = true;
+      return;
+    }
+    if (el.dataset.legInk !== l.ink) {
+      el.dataset.legInk = l.ink;
+      changed = true;
+    }
+    if (el.hasAttribute("data-leg-mix") !== l.mixed) {
+      el.toggleAttribute("data-leg-mix", l.mixed);
+      changed = true;
+    }
+  };
   els.forEach((el, i) => {
     const r = rects[i];
     if (r.width < 2 || r.height < 2) return;
-    const l = box(r);
-    if (el.dataset.legInk !== l.ink) el.dataset.legInk = l.ink;
-    el.toggleAttribute("data-leg-mix", l.mixed);
+    write(el, box(r));
   });
+  for (const k of docks) splitDock(k.el, k.r, k.parts, box, write);
   // The nav only reads the hero while it is over it (the page sets its ink below that).
   setNav(navRect && navRect.bottom > d.top && navRect.top < d.bottom ? box(navRect) : null);
+  // The WebGL panes take their tint from these attributes in their next frame: draw one
+  // now (the engine sleeps with reduced motion, or while the dock holds the drift).
+  if (changed) engine.kick(200);
+}
+
+/* ---------- The dock, part by part (round 16) ---------- */
+
+/** The wide dock's groups, left to right (Dock.tsx, data-g). */
+const PARTS = ["apps", "widgets", "tray"];
+/** Part elements already watched for size changes (edit mode, the tray's collapse). */
+const watched = new WeakSet<Element>();
+let partRO: ResizeObserver | null = null;
+
+/**
+ * Owner, round 16: the dock's tiles, its tray and Edit take their ink from the wallpaper
+ * behind them, not from the dock as a whole. One wide dock can span a light and a dark
+ * zone (a bright corner on the left, a dark one on the right): each part (the apps, the
+ * widgets, the tray with Wallpaper and Edit) is read over its own stretch of the dock, the
+ * whole dock height, from the middle of the gap before it to the middle of the gap after.
+ * When the parts agree, nothing changes: the dock's own ink and glass hold. When they
+ * don't, each part gets its own ink (data-leg-ink, data-leg-mix on the part, so every
+ * tile, glyph and label in it follows), and the dock's one glass pane takes each part's
+ * fill under it: a left-to-right gradient that changes over the separator between two
+ * parts (data-leg-split, --leg-x1 and --leg-x2 on the dock; globals.css, "Round 16: dock
+ * and keys legibility"). A mixed part still gets the stronger fill.
+ */
+function splitDock(dock: HTMLElement, r: DOMRect, parts: { el: HTMLElement; name: string; r: DOMRect }[], box: (r: DOMRect) => Leg, write: (el: HTMLElement, l: Leg | null) => void) {
+  if (typeof ResizeObserver !== "undefined") {
+    partRO ??= new ResizeObserver(() => measureSoon());
+    for (const p of parts)
+      if (!watched.has(p.el)) {
+        watched.add(p.el);
+        partRO.observe(p.el);
+      }
+  }
+  const shown = parts.filter((p) => p.r.width >= 2);
+  // The stretch of the dock each part owns: from the middle of the gap before it to the middle of the one after.
+  const cuts = shown.slice(1).map((p, i) => (shown[i].r.right + p.r.left) / 2);
+  const legs = shown.map((p, i) => box(new DOMRect(i ? cuts[i - 1] : r.left, r.top, (i < cuts.length ? cuts[i] : r.right) - (i ? cuts[i - 1] : r.left), r.height)));
+  const agree = legs.every((l) => l.ink === legs[0].ink && l.mixed === legs[0].mixed);
+  if (r.width < 2 || shown.length < 2 || agree) {
+    if (dock.hasAttribute("data-leg-split")) {
+      dock.removeAttribute("data-leg-split");
+      for (const name of PARTS) dock.removeAttribute(`data-leg-${name}`);
+    }
+    for (const p of parts) {
+      p.el.removeAttribute("data-leg-part");
+      write(p.el, null);
+    }
+    return;
+  }
+  // Two parts (no widgets): both cuts at the one gap.
+  const x1 = cuts[0] - r.left;
+  const x2 = (cuts[1] ?? cuts[0]) - r.left;
+  const fill = (l: Leg) => `${l.ink}${l.mixed ? "-mix" : ""}`;
+  // The glass's three stops: apps, middle, tray. With two parts the middle is the tray's.
+  const stops = shown.length === 2 ? [legs[0], legs[1], legs[1]] : legs;
+  const set = (k: string, v: string) => {
+    if (dock.getAttribute(k) !== v) dock.setAttribute(k, v);
+  };
+  set("data-leg-split", "");
+  set("data-leg-apps", fill(stops[0]));
+  set("data-leg-widgets", fill(stops[1]));
+  set("data-leg-tray", fill(stops[2]));
+  const px = (v: number) => `${Math.round(v)}px`;
+  if (dock.style.getPropertyValue("--leg-x1") !== px(x1)) dock.style.setProperty("--leg-x1", px(x1));
+  if (dock.style.getPropertyValue("--leg-x2") !== px(x2)) dock.style.setProperty("--leg-x2", px(x2));
+  shown.forEach((p, i) => {
+    if (p.el.dataset.legPart !== p.name) p.el.dataset.legPart = p.name;
+    write(p.el, legs[i]);
+  });
+  for (const p of parts)
+    if (!shown.includes(p)) {
+      p.el.removeAttribute("data-leg-part");
+      write(p.el, null);
+    }
 }

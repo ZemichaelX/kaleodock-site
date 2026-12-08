@@ -2,6 +2,30 @@
 
 import { motion, useMotionValue, useSpring, useTransform, animate } from "framer-motion";
 import { forwardRef, useEffect, useId, useRef, type PointerEvent as ReactPointerEvent } from "react";
+import {
+  Battery020Regular,
+  Battery1020Regular,
+  Battery120Regular,
+  Battery220Regular,
+  Battery320Regular,
+  Battery420Regular,
+  Battery520Regular,
+  Battery620Regular,
+  Battery720Regular,
+  Battery820Regular,
+  Battery920Regular,
+  BatteryCharge020Regular,
+  BatteryCharge1020Regular,
+  BatteryCharge120Regular,
+  BatteryCharge220Regular,
+  BatteryCharge320Regular,
+  BatteryCharge420Regular,
+  BatteryCharge520Regular,
+  BatteryCharge620Regular,
+  BatteryCharge720Regular,
+  BatteryCharge820Regular,
+  BatteryCharge920Regular,
+} from "@fluentui/react-icons";
 import type { BatteryStyle } from "@/lib/dockSetup";
 
 /**
@@ -24,6 +48,12 @@ import type { BatteryStyle } from "@/lib/dockSetup";
  *   the tile goes home. Reduced motion: no slosh, no wave. No trail: the drag
  *   frames' ghost trail is an illustration only.
  * - Ring and Dots: the same colours, never slosh.
+ * - Round 16 review (owner): collapsed to icon-only, the Liquid battery is the same
+ *   neutral icon tile as Wi-Fi and Sound: the Windows battery glyph (Fluent, one
+ *   step per 10%) in the tile's ink, no liquid and no accent, so it never reads as
+ *   "selected". Low and critical colour the glyph (amber, red); charging shows the
+ *   charging glyph. The liquid, its lens, the charging wave and the slosh belong to
+ *   the full tile (Figma Dock tile/Battery, Style=Liquid, Layout=Full).
  * Only transform and opacity move.
  */
 
@@ -61,15 +91,14 @@ function wave(w: number, amp: number, h: number) {
   return { fill: `${d} V${h} H0 Z`, top: d };
 }
 
-/** The battery glyph inside the icon tile's lens (Figma Tray icon/Battery/16 at 14). */
-function BatteryGlyph() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden>
-      <path d="M3.25 4.5H10.75C11.85 4.5 12.75 5.4 12.75 6.5V9.5C12.75 10.6 11.85 11.5 10.75 11.5H3.25C2.15 11.5 1.25 10.6 1.25 9.5V6.5C1.25 5.4 2.15 4.5 3.25 4.5Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-      <path d="M14.5 6.75V9.25" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      <path d="M8.25 6.25H3.75C3.34 6.25 3 6.59 3 7V9C3 9.41 3.34 9.75 3.75 9.75H8.25C8.66 9.75 9 9.41 9 9V7C9 6.59 8.66 6.25 8.25 6.25Z" fill="currentColor" />
-    </svg>
-  );
+const LEVEL_GLYPHS = [Battery020Regular, Battery120Regular, Battery220Regular, Battery320Regular, Battery420Regular, Battery520Regular, Battery620Regular, Battery720Regular, Battery820Regular, Battery920Regular, Battery1020Regular];
+const CHARGE_GLYPHS = [BatteryCharge020Regular, BatteryCharge120Regular, BatteryCharge220Regular, BatteryCharge320Regular, BatteryCharge420Regular, BatteryCharge520Regular, BatteryCharge620Regular, BatteryCharge720Regular, BatteryCharge820Regular, BatteryCharge920Regular, BatteryCharge1020Regular];
+
+/** The icon tile's glyph: the Windows battery at the nearest 10%, 20px like Wi-Fi and Sound. */
+function LevelGlyph({ level, charging }: { level: number; charging: boolean }) {
+  const step = Math.max(0, Math.min(10, Math.round(level / 10)));
+  const Glyph = (charging ? CHARGE_GLYPHS : LEVEL_GLYPHS)[step];
+  return <Glyph className="td-bat-glyph" style={{ width: 20, height: 20 }} aria-hidden />;
 }
 
 /** Figma Tray icon/Charging/16 (the bolt), at 12. */
@@ -141,25 +170,18 @@ export function BatteryFace({ look, angle, slide }: { look: BatteryLook; angle?:
   const { level, charging, style, layout, reduced } = look;
   const zero = useMotionValue(0);
   const still = useSpring(zero);
-  const width = layout === "full" ? 100 : 40;
   const num = `${level}%`;
+  // Collapsed: the neutral icon tile (no liquid, no lens).
+  if (style === "liquid" && layout === "icon") return <LevelGlyph level={level} charging={charging} />;
   if (style === "liquid")
     return (
       <>
         <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-[20px]" aria-hidden>
-          <Liquid level={level} charging={charging} width={width} angle={angle ?? still} slide={slide ?? still} reduced={reduced} />
+          <Liquid level={level} charging={charging} width={100} angle={angle ?? still} slide={slide ?? still} reduced={reduced} />
         </span>
-        <span className={`td-lens relative flex items-center justify-center gap-0.5 ${layout === "full" ? "h-[22px] w-14" : "h-[22px] w-[22px]"}`}>
-          {layout === "full" ? (
-            <>
-              {charging && <Bolt />}
-              <span className="td-num">{num}</span>
-            </>
-          ) : charging ? (
-            <Bolt />
-          ) : (
-            <BatteryGlyph />
-          )}
+        <span className="td-lens relative flex h-[22px] w-14 items-center justify-center gap-0.5">
+          {charging && <Bolt />}
+          <span className="td-num">{num}</span>
         </span>
       </>
     );
@@ -213,7 +235,8 @@ export const BatteryTile = forwardRef<HTMLButtonElement, TileProps>(function Bat
   const z = useTransform(lift, (v) => (v > 1.001 ? 60 : 0));
   const drag = useRef<{ id: number; x0: number; y0: number; on: boolean; lx: number; lt: number; idle: number; el?: HTMLElement } | null>(null);
   const moved = useRef(false);
-  const slosh = style === "liquid" && !reduced;
+  // Only the full Liquid tile has liquid to slosh (the icon tile is a glyph).
+  const slosh = style === "liquid" && layout === "full" && !reduced;
 
   useEffect(() => () => window.clearTimeout(drag.current?.idle ?? 0), []);
 

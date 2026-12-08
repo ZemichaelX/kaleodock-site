@@ -9406,3 +9406,96 @@ section[data-off] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .t
 .td-pop {
   scrollbar-width: thin;
 }
+
+/* ---------- Round 16: dock and keys legibility ----------
+   Owner review of PR #18: every part of the Scene keys and the dock takes its ink from
+   the wallpaper behind it (Figma 454:25591, heroLegibility.ts), text 4.5:1 and glyphs
+   3:1 on every wallpaper (docs/review/round-16/contrast.md). */
+
+/* The bell's count sits on the accent: its text is the Scene's own text-on-accent (a fixed
+   off-white fell to 3.2:1 on Create's pink and Chill's amber). Light tone keeps its dark text. */
+.td-badge {
+  color: var(--accent-ink);
+}
+
+/* Battery collapsed to icon-only (owner): the same neutral tile as Wi-Fi and Sound. The
+   glyph is the tile's ink; low and critical colour it, in shades that hold 3:1 on the glass. */
+.kdock,
+.td-pop,
+.td-toast {
+  --td-low-ink: #9a5a06;
+  --td-crit-ink: #b3321f;
+}
+:is(#td-, .kdock, .td-pop, .td-toast)[data-leg-ink="light"],
+.experience[data-style="solid"] :is(#td-, .kdock, .td-pop, .td-toast) {
+  --td-low-ink: #f4b454;
+  --td-crit-ink: #ff8a73;
+}
+.td-bat-glyph {
+  color: var(--ink);
+}
+.td-bat[data-tone="low"] .td-bat-glyph {
+  color: var(--td-low-ink);
+}
+.td-bat[data-tone="crit"] .td-bat-glyph {
+  color: var(--td-crit-ink);
+}
+
+/* A dock split by the wallpaper (heroLegibility.ts, splitDock): each part carries its own
+   ink, so the tokens the dock derives from its ink are derived again on each part (a custom
+   property is computed where it is declared, not where it is used). Solid keeps one dark
+   glass and one light ink. */
+.experience:not([data-style="solid"]) .kdock [data-leg-part] {
+  --td-accent: var(--accent);
+  --td-low: #e29624;
+  --td-crit: #ce412b;
+  --td-track: rgb(var(--ink-rgb) / 0.12);
+  --td-lens: rgb(251 250 247 / 0.76);
+  --td-lens-edge: rgb(251 250 247 / 0.55);
+  --td-low-ink: #9a5a06;
+  --td-crit-ink: #b3321f;
+  --gc-well: rgb(from var(--ink) calc(251 - 7 * clamp(0, (r - 40) / 180, 1)) calc(250 - 9 * clamp(0, (r - 40) / 180, 1)) calc(247 - 13 * clamp(0, (r - 40) / 180, 1)) / calc(0.42 + -0.34 * clamp(0, (r - 40) / 180, 1)));
+  --gc-well-strong: rgb(from var(--ink) calc(251 - 7 * clamp(0, (r - 40) / 180, 1)) calc(250 - 9 * clamp(0, (r - 40) / 180, 1)) calc(247 - 13 * clamp(0, (r - 40) / 180, 1)) / calc(0.62 + -0.48 * clamp(0, (r - 40) / 180, 1)));
+  --gc-line: rgb(from var(--ink) calc(22 - -222 * clamp(0, (r - 40) / 180, 1)) calc(24 - -217 * clamp(0, (r - 40) / 180, 1)) calc(27 - -207 * clamp(0, (r - 40) / 180, 1)) / calc(0.1 + 0.02 * clamp(0, (r - 40) / 180, 1)));
+  --chip-strong: var(--gc-well-strong);
+}
+.experience:not([data-style="solid"]) .kdock [data-leg-part][data-leg-ink="light"] {
+  --td-accent: color-mix(in srgb, var(--accent) 52%, #f4f1ea);
+  --td-low: #f4b454;
+  --td-crit: #f46d58;
+  --td-track: rgb(244 241 234 / 0.18);
+  --td-lens: rgb(14 16 20 / 0.62);
+  --td-lens-edge: rgb(251 250 247 / 0.22);
+  --td-low-ink: #f4b454;
+  --td-crit-ink: #ff8a73;
+}
+.experience:not([data-style="solid"]) .kdock [data-leg-part][data-leg-ink="dark"] .td-badge {
+  color: var(--accent-ink);
+}
+.experience:not([data-style="solid"]) .kdock [data-leg-part][data-leg-ink="light"] .td-badge {
+  color: #181a1f;
+}
+/* Each part's fill under it: Glass Clear's own (10% Light, 20% Dark; Frost raises both),
+   or the stronger fill over a mixed patch (66% Light, 64% Dark), as in round 15. */
+.kdock[data-leg-apps="dark"] { --lf-apps: rgb(251 250 247 / var(--gc-al)); }
+.kdock[data-leg-apps="light"] { --lf-apps: rgb(14 16 20 / var(--gc-ad)); }
+.kdock[data-leg-apps="dark-mix"] { --lf-apps: rgb(251 250 247 / 0.66); }
+.kdock[data-leg-apps="light-mix"] { --lf-apps: rgb(14 16 20 / 0.64); }
+.kdock[data-leg-widgets="dark"] { --lf-widgets: rgb(251 250 247 / var(--gc-al)); }
+.kdock[data-leg-widgets="light"] { --lf-widgets: rgb(14 16 20 / var(--gc-ad)); }
+.kdock[data-leg-widgets="dark-mix"] { --lf-widgets: rgb(251 250 247 / 0.66); }
+.kdock[data-leg-widgets="light-mix"] { --lf-widgets: rgb(14 16 20 / 0.64); }
+.kdock[data-leg-tray="dark"] { --lf-tray: rgb(251 250 247 / var(--gc-al)); }
+.kdock[data-leg-tray="light"] { --lf-tray: rgb(14 16 20 / var(--gc-ad)); }
+.kdock[data-leg-tray="dark-mix"] { --lf-tray: rgb(251 250 247 / 0.66); }
+.kdock[data-leg-tray="light-mix"] { --lf-tray: rgb(14 16 20 / 0.64); }
+/* One pane, three fills: each changes to the next over the separator between two parts. */
+.experience:not([data-style="solid"]) :is(#leg-, .kdock[data-leg-split]) .kdock-glass {
+  background: linear-gradient(
+    90deg,
+    var(--lf-apps) calc(var(--leg-x1) - 12px),
+    var(--lf-widgets) calc(var(--leg-x1) + 12px),
+    var(--lf-widgets) calc(var(--leg-x2) - 12px),
+    var(--lf-tray) calc(var(--leg-x2) + 12px)
+  );
+}

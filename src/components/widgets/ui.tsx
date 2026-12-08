@@ -1,17 +1,13 @@
 "use client";
 
 /**
- * Widget primitives: one spacing system, one type scale, one set of controls,
- * shared by the six live widgets, the dock widgets, Control Center and every
- * catalogue preview.
+ * Widget controls and the older type scale: the AA accent, the interactive
+ * icon button and segmented control the live widgets use, and T (the type
+ * classes the older catalogue previews in ./mini and Control Center read).
+ * Round 16: the live widgets moved to the shared WidgetFrame (./frame), which
+ * owns every widget's layout and spacing; the old frame, Tag, LiveTag, Meter
+ * and StatCell that lived here are gone.
  *
- * Spacing: 12px inner padding on S, 16px on M and L, 8px gaps.
- * Radii: the frame is 16. A shape that sits concentric to it (album art, a
- * full-width panel) is inset 8 with radius 8 (16 minus 8). Small parts inside
- * (buttons, chips, bars) use 8 or less, and pills inside a track take the
- * track's radius minus its inset.
- * Type: big values in Funnel Display at 48, 32, 24 or 18px; text in Funnel
- * Sans at 14, 13, 12 or 11px; every number in tabular figures.
  * Controls: icon buttons on a 32px hit area with 16px Fluent glyphs, and a
  * segmented control with equal segments and a sliding pill, 28 or 32px tall.
  */
@@ -63,13 +59,6 @@ export function useAAAccent(): CSSProperties | undefined {
   }, [accent, ink]);
 }
 
-export type WidgetSize = "S" | "M" | "L";
-
-/** Inner padding per size. */
-export const PAD: Record<WidgetSize, number> = { S: 12, M: 16, L: 16 };
-/** The frame radius, and the radius of a shape inset 8 inside it. */
-export const RADIUS = { frame: 16, inset: 8, part: 8 } as const;
-
 /* ---------- Type scale ---------- */
 
 const DISPLAY = "font-display font-medium tabular-nums";
@@ -99,81 +88,6 @@ export const T = {
   ink: "text-[var(--ink)]",
   ink2: "text-[var(--ink-2)]",
 } as const;
-
-/* ---------- Frame ---------- */
-
-/**
- * The widget's card: 16px radius, 12px padding on S and 16px on M and L, an
- * optional header row (16px icon, 8px, the label on the left; a tag or control
- * on the right; 20px tall), and an 8px gap before the body. S never has a
- * header: it shows one thing.
- */
-export function WidgetFrame({
-  size,
-  icon,
-  label,
-  meta,
-  children,
-  className = "",
-  bodyClassName = "",
-  flush = false,
-}: {
-  size: WidgetSize;
-  /** The header icon: a 16px Fluent Regular glyph or the service's logo, left of the label (as on every catalogue card). */
-  icon?: ReactNode;
-  label?: ReactNode;
-  meta?: ReactNode;
-  children: ReactNode;
-  className?: string;
-  bodyClassName?: string;
-  /** No padding: the body places its own (for full-bleed art). */
-  flush?: boolean;
-}) {
-  const pad = flush ? "" : size === "S" ? "p-3" : "p-4";
-  const head = size !== "S" && (label || meta);
-  const accent = useAAAccent();
-  return (
-    <div className={`kwidget flex h-full w-full min-w-0 flex-col overflow-hidden rounded-[16px] ${pad} ${className}`} style={accent}>
-      {head && (
-        <div className="flex h-5 shrink-0 items-center justify-between gap-2">
-          <span className="flex min-w-0 items-center gap-2">
-            {icon && (
-              <span className={`grid h-4 w-4 shrink-0 place-items-center ${T.ink2} [&>*]:h-4 [&>*]:w-4`} aria-hidden>
-                {icon}
-              </span>
-            )}
-            <span className={`${T.label} whitespace-nowrap font-semibold ${T.ink2}`}>{label}</span>
-          </span>
-          {meta && <span className="flex shrink-0 items-center gap-2">{meta}</span>}
-        </div>
-      )}
-      <div className={`flex min-h-0 min-w-0 flex-1 flex-col ${head ? "mt-2" : ""} ${bodyClassName}`}>{children}</div>
-    </div>
-  );
-}
-
-/** A quiet tag for the header: "Sample", "Paused". */
-export function Tag({ children, tone = "soft" }: { children: ReactNode; tone?: "soft" | "accent" }) {
-  return (
-    <span
-      className={`inline-flex h-5 items-center rounded-[6px] px-1.5 ${T.cap} font-semibold ${
-        tone === "accent" ? "bg-[var(--accent)] text-[var(--accent-ink)]" : `bg-[var(--chip)] ${T.ink2}`
-      }`}
-    >
-      {children}
-    </span>
-  );
-}
-
-/** "Live", with a pulsing dot (the pulse stops under reduced motion). */
-export function LiveTag({ children = "Live" }: { children?: ReactNode }) {
-  return (
-    <span className={`flex items-center gap-1.5 ${T.cap} font-semibold ${T.ink2}`}>
-      <span className="live-dot h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden />
-      {children}
-    </span>
-  );
-}
 
 /* ---------- Controls ---------- */
 
@@ -292,26 +206,5 @@ export function SegmentedControl<V extends string>({
         );
       })}
     </div>
-  );
-}
-
-/* ---------- Small readings ---------- */
-
-/** A thin bar for a share: 4px by default, accent on a soft track. */
-export function Meter({ p, h = 4, tone = "var(--accent)", className = "" }: { p: number; h?: number; tone?: string; className?: string }) {
-  return (
-    <span className={`relative block w-full overflow-hidden rounded-full bg-[rgb(var(--ink-rgb)/0.14)] ${className}`} style={{ height: h }} aria-hidden>
-      <span className="absolute inset-y-0 left-0 block w-full origin-left rounded-full" style={{ background: tone, transform: `scaleX(${Math.max(0, Math.min(1, p))})` }} />
-    </span>
-  );
-}
-
-/** A label above a number, for stat rows. */
-export function StatCell({ k, v, className = "" }: { k: ReactNode; v: ReactNode; className?: string }) {
-  return (
-    <span className={`flex min-w-0 flex-col ${className}`}>
-      <span className={`${T.label} ${T.ink2} truncate`}>{k}</span>
-      <span className={`${T.d18} ${T.ink} truncate`}>{v}</span>
-    </span>
   );
 }

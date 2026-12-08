@@ -10,6 +10,7 @@ import type { Face } from "../WidgetFrame";
 import { CODE } from "./code";
 import { CREATIVE } from "./creative";
 import { HEALTH } from "./health";
+import { HOME } from "./home";
 import { ROUND18 } from "./round18";
 import { SOCIAL } from "./social";
 import { UTILITIES } from "./utilities";
@@ -21,6 +22,7 @@ export const FACES: Record<string, Face> = {
   ...CREATIVE,
   ...CODE,
   ...HEALTH,
+  ...HOME,
 };
 
 export const hasFace = (name: string) => name in FACES;

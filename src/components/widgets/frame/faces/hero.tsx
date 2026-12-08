@@ -10,8 +10,8 @@
  * watchlist is drawn in ./trading.tsx.
  *
  * Also the small pieces of art the A faces share (./builders, ./time, ./weather):
- * brand marks as header icons, the clock dial, the contribution grid, a liquid
- * battery, a two-tone trend line, tracks with marks, segment rows and event bars.
+ * brand marks as header icons, the clock dial, the contribution grid, a
+ * two-tone trend line, tracks with marks, segment rows and event bars.
  * Art sizes itself; spacing comes from the frame only.
  *
  * Where a Figma variant breaks the strict spec, the spec wins and the face keeps
@@ -52,7 +52,7 @@ import {
 import type { ComponentType, CSSProperties, ReactNode } from "react";
 import { BrandLogo } from "@/components/sections/catalog/BrandLogo";
 import type { Brand } from "@/lib/widgetCatalog";
-import { Area, Bars, Button, Chip, IconButton, Meter, Ring, Segmented, Tile, Toggle, Well, toneColor } from "../parts";
+import { Area, Bars, Button, Chip, IconButton, Liquid, Meter, Progress, Ring, Segmented, Tile, Toggle, Well, toneColor } from "../parts";
 import { ClockHero, Grow, Hero, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type Gap, type Tone, type WidgetSize } from "../WidgetFrame";
 
 type V = { size: WidgetSize };
@@ -208,18 +208,6 @@ export function Contrib({ cols, rows = 7, cell, gap, palette, seed = 3 }: { cols
 
 /** GitHub's contribution greens (a brand tint the owner asked for, round 8). */
 export const GITHUB_GREENS = ["var(--wf-well-strong)", "#9be9a8", "#40c463", "#30a14e", "#216e39"];
-
-/** A battery as liquid: the accent fills `p` of a rounded tank, with a soft wave on top. */
-export function Liquid({ p, w }: { p: number; w: number }) {
-  const y = 100 - p * 100;
-  return (
-    <span style={{ position: "relative", width: w, alignSelf: "stretch", flexShrink: 0, borderRadius: 12, overflow: "hidden", background: "var(--wf-well-strong)" }} aria-hidden>
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%" style={{ position: "absolute", inset: 0 }}>
-        <path d={`M0 ${y + 2} Q 25 ${y - 3} 50 ${y + 2} T 100 ${y + 2} V100 H0 Z`} fill="var(--wf-mark)" opacity="0.55" />
-      </svg>
-    </span>
-  );
-}
 
 /** A vertical meter (CPU per core): the accent rises from the bottom of a w x h track. */
 export function VMeter({ p, w = 10, h = 36 }: { p: number; w?: number; h?: number }) {
@@ -539,7 +527,7 @@ function Controls({ big }: { big?: boolean }) {
 function NowPlaying({ size }: V) {
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={<Spotify />} title="Spotify" footer={<Meter p={0.33} h={4} />}>
+      <WidgetFrame size="S" icon={<Spotify />} title="Spotify" footer={<Progress p={71 / 214} label="Low Tide Study, progress" />}>
         <Row between>
           <AlbumArt d={32} />
           <IconButton accent>
@@ -567,7 +555,7 @@ function NowPlaying({ size }: V) {
             <Row gap={8}>
               <Text kind="caption">1:11</Text>
               <Grow>
-                <Meter p={0.33} h={4} />
+                <Progress p={71 / 214} label="Low Tide Study, progress" />
               </Grow>
               <Text kind="caption">3:34</Text>
             </Row>
@@ -584,7 +572,7 @@ function NowPlaying({ size }: V) {
         <Text>Mara Ilse</Text>
       </Stack>
       <Stack gap={4}>
-        <Meter p={0.33} h={4} />
+        <Progress p={71 / 214} label="Low Tide Study, progress" />
         <Axis items={["1:11", "3:34"]} />
       </Stack>
       <Row between>
@@ -855,6 +843,8 @@ function Cpu({ size }: V) {
 
 const CHARGE = [0.62, 0.52, 0.42, 0.33, 0.25, 0.2, 0.18, 0.4, 0.72, 0.86, 0.88, 0.86, 0.84, 0.83, 0.82];
 
+// The liquid is the frame's Liquid (parts.tsx): still in a card, it sloshes when the
+// widget is dragged in the detail view. Now playing's bar is the frame's Progress.
 function Battery({ size }: V) {
   const icon = <Flash16Regular />;
   const chip = <Chip icon={<Battery1016Regular />}>On battery</Chip>;
@@ -866,7 +856,7 @@ function Battery({ size }: V) {
             <Hero>82%</Hero>
             <Text>5h 10m left</Text>
           </Stack>
-          <Liquid p={0.82} w={36} />
+          <Liquid level={0.82} w={36} />
         </Row>
       </WidgetFrame>
     );
@@ -883,7 +873,7 @@ function Battery({ size }: V) {
               <Text>Balanced</Text>
             </Stack>
           </Stack>
-          <Liquid p={0.82} w={112} />
+          <Liquid level={0.82} w={112} />
         </Row>
       </WidgetFrame>
     );

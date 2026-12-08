@@ -1,0 +1,61 @@
+1440x900 desktop normal Clock M (ink dark): ok
+1440x900 desktop normal Weather S (ink dark): ok
+1440x900 desktop normal Focus timer S (ink dark): ok
+1440x900 desktop slack 0.02em Clock M (ink dark): ok
+1440x900 desktop slack 0.02em Weather S (ink dark): ok
+1440x900 desktop slack 0.02em Focus timer S (ink dark): ok
+1440x900 game normal Clock M (ink light): ok
+1440x900 game normal Weather S (ink light): ok
+1440x900 game normal Focus timer S (ink light): ok
+1440x900 game slack 0.02em Clock M (ink light): ok
+1440x900 game slack 0.02em Weather S (ink light): ok
+1440x900 game slack 0.02em Focus timer S (ink light): ok
+1440x900 create normal Clock M (ink dark): ok
+1440x900 create normal Weather S (ink dark): ok
+1440x900 create normal Focus timer S (ink dark): ok
+1440x900 create slack 0.02em Clock M (ink dark): ok
+1440x900 create slack 0.02em Weather S (ink dark): ok
+1440x900 create slack 0.02em Focus timer S (ink dark): ok
+1920x1080 desktop normal Clock M (ink dark): ok
+1920x1080 desktop normal Weather S (ink dark): ok
+1920x1080 desktop normal Focus timer S (ink dark): ok
+1920x1080 desktop slack 0.02em Clock M (ink dark): ok
+1920x1080 desktop slack 0.02em Weather S (ink dark): ok
+1920x1080 desktop slack 0.02em Focus timer S (ink dark): ok
+1920x1080 game normal Clock M (ink light): ok
+1920x1080 game normal Weather S (ink light): ok
+1920x1080 game normal Focus timer S (ink light): ok
+1920x1080 game slack 0.02em Clock M (ink light): ok
+1920x1080 game slack 0.02em Weather S (ink light): ok
+1920x1080 game slack 0.02em Focus timer S (ink light): ok
+1920x1080 create normal Clock M (ink dark): ok
+1920x1080 create normal Weather S (ink dark): ok
+1920x1080 create normal Focus timer S (ink dark): ok
+1920x1080 create slack 0.02em Clock M (ink dark): ok
+1920x1080 create slack 0.02em Weather S (ink dark): ok
+1920x1080 create slack 0.02em Focus timer S (ink dark): ok
+1366x768 desktop normal Clock M (ink dark): ok
+1366x768 desktop normal Weather S (ink dark): ok
+1366x768 desktop normal Focus timer S (ink dark): ok
+1366x768 desktop slack 0.02em Clock M (ink dark): ok
+1366x768 desktop slack 0.02em Weather S (ink dark): ok
+1366x768 desktop slack 0.02em Focus timer S (ink dark): ok
+1366x768 game normal Clock M (ink light): ok
+1366x768 game normal Weather S (ink light): ok
+1366x768 game normal Focus timer S (ink light): ok
+1366x768 game slack 0.02em Clock M (ink light): ok
+1366x768 game slack 0.02em Weather S (ink light): ok
+1366x768 game slack 0.02em Focus timer S (ink light): ok
+1366x768 create normal Clock M (ink dark): ok
+1366x768 create normal Weather S (ink dark): ok
+1366x768 create normal Focus timer S (ink dark): ok
+1366x768 create slack 0.02em Clock M (ink dark): ok
+1366x768 create slack 0.02em Weather S (ink dark): ok
+1366x768 create slack 0.02em Focus timer S (ink dark): ok
+390x844 desktop normal Clock S (ink dark): ok
+390x844 desktop slack 0.02em Clock S (ink dark): ok
+390x844 game normal Clock S (ink light): ok
+390x844 game slack 0.02em Clock S (ink light): ok
+390x844 create normal Clock S (ink dark): ok
+390x844 create slack 0.02em Clock S (ink dark): ok
+Hero desk cards in place: 60 checked, 0 failed.

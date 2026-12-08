@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Widget spacing test (round 16). Loads /dev/widget-audit from a running server
- * and measures every catalogue widget at S, M and L in Light and Dark against
+ * and measures every catalogue widget at S, M and L in Light and Dark (and the
+ * hero's desk cards, ?hero=1, as "Hero desk") against
  * docs/claude/widget-layout-rules.md (Figma Foundations "Widget spacing"):
  *
  *   frame      the face is drawn on the shared WidgetFrame
@@ -37,7 +38,7 @@
  *
  * Usage: node scripts/widget-spacing.mjs <base-url> | --serve[=port]
  *        [--cat=Utilities,Builders] [--names=Paddle,GLM] [--migrated]
- *        [--slack=0.02em | --slack=0,0.02em] [--json=path] [--inject-css="..."]
+ *        [--slack=0.02em | --slack=0,0.02em] [--json=path] [--inject-css="..."] [--hero | --hero=only | --hero=0]
  * Prints counts (checked, failed) per pass and every failure, writes a JSON report
  * (default .next/widget-spacing-report.json) and exits 1 on any miss.
  * Playwright: `playwright` from node_modules or the global install (NODE_PATH).
@@ -352,8 +353,21 @@ const cats = [...new Set(index.widgets.map((w) => w.category))];
 
 const all = Object.fromEntries(passes.map((p) => [p, []]));
 let fontsOk = true;
-for (const c of cats) {
-  await page.goto(`${base}/dev/widget-audit?${qs({ cat: c, names: flag("names"), migrated: flag("migrated") })}`, { waitUntil: "load" });
+/*
+ * Round 16: the hero's desk cards (src/components/kit/HeroDesk.tsx, on the frame since
+ * round 16) on /dev/widget-audit?hero=1, measured with the same rules as a category
+ * named "Hero desk". They run with a whole-catalogue run (no --cat or --names);
+ * --hero adds them to a narrowed run, --hero=only runs them alone, --hero=0 skips them.
+ */
+const heroFlag = flag("hero");
+const heroOnly = heroFlag === "only";
+const runHero = heroFlag === "0" ? false : heroFlag ? true : !flag("cat") && !flag("names");
+const pages = [
+  ...(heroOnly ? [] : cats.map((c) => ({ category: c, url: `${base}/dev/widget-audit?${qs({ cat: c, names: flag("names"), migrated: flag("migrated") })}` }))),
+  ...(runHero ? [{ category: "Hero desk", url: `${base}/dev/widget-audit?hero=1` }] : []),
+];
+for (const { category: c, url } of pages) {
+  await page.goto(url, { waitUntil: "load" });
   await page.waitForSelector("[data-audit-ready]");
   await page.evaluate(() => document.fonts.ready);
   // --inject-css="...": a self-test hook; break a rule on purpose and the run must fail.

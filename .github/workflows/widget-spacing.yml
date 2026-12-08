@@ -1,0 +1,44 @@
+# Widget spacing (round 16): builds the site, starts it with the audit route on and
+# measures every catalogue widget at S, M and L in Light and Dark against
+# docs/claude/widget-layout-rules.md (scripts/widget-spacing.mjs). Any miss fails
+# the check; the JSON report is attached to the run.
+name: Widget spacing
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: widget-spacing-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  spacing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # The waitlist form URL the build expects; a placeholder is enough to render.
+      NEXT_PUBLIC_LOOPS_FORM_URL: https://app.loops.so/api/newsletter-form/ci-placeholder
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Playwright and Chromium
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - name: Build, start and measure
+        run: npm run check
+      - name: Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: widget-spacing-report
+          path: .next/widget-spacing-report.json
+          if-no-files-found: ignore

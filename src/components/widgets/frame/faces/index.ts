@@ -12,6 +12,7 @@ import { CREATIVE } from "./creative";
 import { HEALTH } from "./health";
 import { HOME } from "./home";
 import { MONEY } from "./money";
+import { NEWS } from "./news";
 import { ROUND18 } from "./round18";
 import { SOCIAL } from "./social";
 import { TRADING } from "./trading";
@@ -29,6 +30,7 @@ export const FACES: Record<string, Face> = {
   ...MONEY,
   ...TRADING,
   ...TRAVEL,
+  ...NEWS,
 };
 
 export const hasFace = (name: string) => name in FACES;

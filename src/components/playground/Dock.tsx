@@ -46,7 +46,7 @@ import { AppFlyouts, AppMarks, appIconHandlers, appState, appStateLabel, useRunn
 import { PillTray, SIDE_TRAY_LEN, SideTray, SystemTray, trayLength, type TrayPlan } from "@/components/dock/SystemTray";
 import { ShowDesktop } from "@/components/dock/TrayParts";
 import { DockToast } from "@/components/dock/Toast";
-import { tileFlags } from "@/components/dock/store";
+import { useTileFlags } from "@/components/dock/store";
 import { WallpaperButton } from "./WallpaperButton";
 import { DockSearch } from "./DockSearch";
 
@@ -1073,6 +1073,8 @@ export const Dock = memo(function Dock() {
   const trayRef = useRef<HTMLDivElement>(null);
   // Round 16: the running apps (the Desktop Scene's sample, less any closed from their menu).
   const running = useRunningApps(scene.id);
+  // Review switches (?tiles=full|icon, store.ts), re-read on a "kd-tiles" event.
+  const tileFlagsNow = useTileFlags();
   // The pill's own width, for its glass (3-slice while magnified). A ResizeObserver, never per frame.
   const [pillW, setPillW] = useState(0);
   useEffect(() => {
@@ -1200,27 +1202,30 @@ export const Dock = memo(function Dock() {
    *      playing label hides; 6. apps after the fourth go to the overflow; then,
    *      on narrow tablets, widgets from the end, then apps.
    * Then whatever room is left gives back, in turn: the language and privacy,
-   * then the full Battery, Wi-Fi and Sound tiles. The Clock never drops (Compact
-   * below 1024). Phones (390): Start and three apps, no widgets and no tray (they
-   * sit in the Control Center), no labels; Wallpaper and Edit stay.
+   * then the full Battery, Wi-Fi and Sound tiles. The Clock never drops (full
+   * from 1280, Compact below). Phones (390): Start and three apps, no widgets and
+   * no tray (they sit in the Control Center), no labels; Wallpaper and Edit stay.
    *
-   * Results (Desktop Scene, size M; measured in the browser, docs/review/round-16/dock/):
-   *   1920 | Start, Search, 8 apps | Focus, Calendar, Now playing, Weather, CPU     | tiles icon-only, bell, overflow, clock
-   *   1440 | Start, Search, 5 apps | Focus, Calendar (date tile), Now playing, Weather | tiles icon-only, bell, overflow, clock
-   *   1366 | Start, Search, 5 apps | Focus, Calendar (date tile), Now playing (art + pause), Weather | icons, bell, overflow, clock
-   *   1280 | Start, Search, 4 apps | Focus, Calendar (date tile), Now playing (art + pause), Weather | icons, bell, overflow, clock
-   *   1024 | Start, Search, 4 apps | Focus, Calendar (date tile), Now playing (art + pause)  | icons, bell, overflow, clock
-   *    390 | Start, 3 apps          | none                                            | Wallpaper and Edit only
-   * (The comment is checked against the screenshots; see the round 16 report for the measured table.)
+   * Results, Desktop Scene, size M (measured in the browser: docs/review/round-16/dock/scripts/scenes.js).
+   * The tray part (overflow, bell, the three tiles as icons, Clock, Wallpaper, Edit,
+   * Show desktop) is 522px from 1280 up, where round 15's was 278px, so widgets give way:
+   *   width | apps                  | widgets                                                        | tray
+   *   1920  | Start, Search, 8 apps | Focus, Calendar, Now playing, Weather, CPU                     | tiles icon-only, overflow, bell, Clock full
+   *   1440  | Start, Search, 5 apps | Focus, Calendar (date tile), Now playing, Weather              | tiles icon-only, overflow, bell, Clock full
+   *   1366  | Start, Search, 5 apps | Focus, Calendar (date tile), Now playing (art + pause), Weather| tiles icon-only, overflow, bell, Clock full
+   *   1280  | Start, Search, 4 apps | Focus, Calendar (date tile), Now playing (art + pause), Weather| tiles icon-only, overflow, bell, Clock full
+   *   1024  | Start, Search, 4 apps | Focus, Calendar (date tile)                                    | tiles icon-only, overflow, bell, Clock compact
+   *    390  | Start, 3 apps         | none (in the Control Center)                                   | Wallpaper, Edit
+   * Scenes with fewer or narrower widgets get the full tiles and the language back (Focus at 1920).
    */
   const phone = vp.w < 640;
   const inset = vp.w >= 768 ? 32 : 16;
   const barW = vp.w - 2 * inset;
   // Padding: 10 + 1 (rim) on the left, 8 + 1 on the right.
   const inner = barW - 20;
-  const forced = tileFlags().tiles;
+  const forced = tileFlagsNow.tiles;
   const privacyNow = scene.id === "desktop" || scene.id === "stream";
-  const plan0: TrayPlan = { tiles: forced ?? "icon", extras: false, privacy: privacyNow, clock: vp.w >= 1024 ? "full" : "compact" };
+  const plan0: TrayPlan = { tiles: forced ?? "icon", extras: false, privacy: privacyNow, clock: vp.w >= 1280 ? "full" : "compact" };
   // The tray group: the tray, a separator, Wallpaper (48), Edit, Show desktop (8), 6px apart.
   const trayGroupW = (p: TrayPlan) => (phone ? 48 + GAP + 40 : trayLength(p, setup.battery) + GAP + 1 + GAP + 48 + GAP + (wide ? EDIT_WIDE : 40) + GAP + 8);
   const fitBottom = () => {

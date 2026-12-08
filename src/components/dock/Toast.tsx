@@ -73,7 +73,9 @@ export function DockToast({ place, reduced, from }: { place: CSSProperties; redu
         // fine
       }
       cleanup();
-      toastStore.set({ phase: "shown", hover: false, ink: document.querySelector<HTMLElement>("#top .kdock")?.dataset.legInk });
+      // The Scenes hint sits just above the dock's right end: the toast stacks above it, 8px apart.
+      const hint = document.querySelector<HTMLElement>("#top .scene-hint");
+      toastStore.set({ phase: "shown", hover: false, ink: document.querySelector<HTMLElement>("#top .kdock")?.dataset.legInk, lift: hint ? hint.offsetHeight + 16 : 0 });
     };
     const poke = () => {
       last = performance.now();
@@ -135,7 +137,7 @@ export function DockToast({ place, reduced, from }: { place: CSSProperties; redu
           aria-live="polite"
           data-leg-ink={t.ink}
           className="td-toast gc-surface gc-raised pointer-events-auto absolute z-40 flex w-[360px] max-w-[calc(100%-32px)] flex-col gap-3 rounded-[20px] p-4"
-          style={place}
+          style={{ ...place, marginBottom: t.lift || undefined }}
           data-hover={t.hover || hold ? "" : undefined}
           onPointerEnter={() => toastStore.set((s) => (s.hover ? s : { ...s, hover: true }))}
           onPointerLeave={() => toastStore.set((s) => (s.hover ? { ...s, hover: false } : s))}

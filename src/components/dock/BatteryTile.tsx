@@ -211,7 +211,7 @@ export const BatteryTile = forwardRef<HTMLButtonElement, TileProps>(function Bat
   const slide = useSpring(back, { stiffness: 260, damping: 14 });
   const shadow = useTransform(lift, [1, 1.06], [0, 1]);
   const z = useTransform(lift, (v) => (v > 1.001 ? 60 : 0));
-  const drag = useRef<{ id: number; x0: number; y0: number; on: boolean; lx: number; lt: number; idle: number } | null>(null);
+  const drag = useRef<{ id: number; x0: number; y0: number; on: boolean; lx: number; lt: number; idle: number; el?: HTMLElement } | null>(null);
   const moved = useRef(false);
   const slosh = style === "liquid" && !reduced;
 
@@ -221,6 +221,11 @@ export const BatteryTile = forwardRef<HTMLButtonElement, TileProps>(function Bat
     if (still || e.button !== 0) return;
     moved.current = false;
     drag.current = { id: e.pointerId, x0: e.clientX, y0: e.clientY, on: false, lx: e.clientX, lt: e.timeStamp, idle: 0 };
+    // A switch away from the window ends the drag (the tile goes home).
+    window.addEventListener("blur", end, { once: true });
+    // A release anywhere ends it too (in case the pointer capture was dropped).
+    window.addEventListener("pointerup", end, { once: true });
+    window.addEventListener("pointercancel", end, { once: true });
   };
   const onPointerMove = (e: ReactPointerEvent<HTMLButtonElement>) => {
     const d = drag.current;
@@ -232,9 +237,14 @@ export const BatteryTile = forwardRef<HTMLButtonElement, TileProps>(function Bat
       d.on = true;
       moved.current = true;
       e.currentTarget.setPointerCapture(e.pointerId);
+      // The hover card stays out of the way while the tile moves (CSS).
+      d.el = e.currentTarget;
+      d.el.setAttribute("data-drag", "");
       animate(lift, 1.06, { duration: 0.18, ease: [0.2, 0.8, 0.2, 1] });
       if (slosh) tilt.set(dx > 0 ? 4 : -4);
     }
+    // The tile follows the pointer, so the pointer stays on it; capture is taken again if something dropped it.
+    if (!e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.setPointerCapture(e.pointerId);
     x.set(dx);
     y.set(dy);
     if (!slosh) return;
@@ -249,13 +259,14 @@ export const BatteryTile = forwardRef<HTMLButtonElement, TileProps>(function Bat
     d.idle = window.setTimeout(() => {
       tilt.set(0);
       back.set(0);
-    }, 80);
+    }, 150);
   };
   const end = () => {
     const d = drag.current;
     drag.current = null;
     if (!d?.on) return;
     window.clearTimeout(d.idle);
+    d.el?.removeAttribute("data-drag");
     tilt.set(0);
     back.set(0);
     animate(lift, 1, { duration: 0.2, ease: [0.2, 0.8, 0.2, 1] });
@@ -280,7 +291,6 @@ export const BatteryTile = forwardRef<HTMLButtonElement, TileProps>(function Bat
       onPointerMove={onPointerMove}
       onPointerUp={end}
       onPointerCancel={end}
-      onLostPointerCapture={end}
       onClick={(e) => {
         if (moved.current) {
           moved.current = false;

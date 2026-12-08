@@ -12,7 +12,7 @@ import { BatteryTile, levelTone } from "./BatteryTile";
 import { Flyout, openFlyout, toggleFlyout } from "./Flyout";
 import { NEXT_EVENT, WIFI_NETWORKS, WORLD_CLOCKS } from "./sample";
 import { CalendarBody } from "./TrayParts";
-import { flyouts, tileFlags, useBatteryFlags, useFlyoutOpen } from "./store";
+import { flyouts, useBatteryFlags, useFlyoutOpen, useTileFlags } from "./store";
 
 /**
  * Round 16: the dock's system tiles (Figma "Dock - system tiles", 423:59734):
@@ -55,7 +55,9 @@ export function BatteryTileGroup({ layout, edge, style, reduced, still, onMenu }
   const level = f.charging || f.battery !== 82 ? f.battery : BATTERY;
   const charging = f.charging;
   const btn = useRef<HTMLButtonElement>(null);
-  const open = useFlyoutOpen("cc");
+  const ccOpen = useFlyoutOpen("cc");
+  const menuOpen = useFlyoutOpen("tray-menu");
+  const open = onMenu ? menuOpen : ccOpen;
   const tone = levelTone(level);
   const left = charging ? (level >= 100 ? "Fully charged" : "Full at 23:10") : batteryLeft(cc);
   const mode = cc.saver ? "Battery saver" : "Balanced";
@@ -78,7 +80,7 @@ export function BatteryTileGroup({ layout, edge, style, reduced, still, onMenu }
         </span>
       </Card>
       {!onMenu && (
-        <Flyout id="cc" anchor={btn} edge={edge} label="Control Center" reduced={reduced} width={344} className="rounded-[16px]">
+        <Flyout id="cc" anchor={btn} edge={edge} align="dock-end" label="Control Center" reduced={reduced} width={344} className="rounded-[16px]">
           <Panel s={cc} dispatch={dispatchCC} firstRef={null} />
         </Flyout>
       )}
@@ -116,7 +118,7 @@ function Throughput() {
 
 export function useWifiState(): WifiState {
   const s = useCCState();
-  const f = tileFlags();
+  const f = useTileFlags();
   if (f.wifi) return f.wifi;
   return s.airplane || !s.wifi ? "off" : "strong";
 }
@@ -209,7 +211,7 @@ function OutputGlyph({ muted, phones }: { muted: boolean; phones: boolean }) {
 function useSound() {
   const s = useCCState();
   const m = useMusic();
-  const f = tileFlags();
+  const f = useTileFlags();
   const muted = f.sound === "muted" || s.muted || s.volume === 0;
   const playing = f.sound ? f.sound === "playing" : !muted && m.playing;
   const phones = (f.output ?? s.output) === "headphones";

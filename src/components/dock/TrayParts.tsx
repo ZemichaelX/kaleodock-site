@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertOff16Regular, Alert16Regular, Calendar16Regular, Camera16Regular, Checkmark16Regular, ChevronLeft16Regular, ChevronRight16Regular, ChevronUp16Regular, Dismiss16Regular, Location16Regular, Mic16Regular, ShieldCheckmark16Regular } from "@fluentui/react-icons";
+import { AlertOff16Regular, Alert16Regular, Calendar16Regular, Camera16Regular, Checkmark16Regular, ChevronLeft16Regular, ChevronRight16Regular, ChevronUp16Regular, Dismiss16Regular, Mic16Regular, ShieldCheckmark16Regular } from "@fluentui/react-icons";
 import { useRef, useState } from "react";
 import { AppIcon } from "@/components/icons";
 import { dispatchCC, useCCState } from "@/components/sections/control/store";
@@ -97,20 +97,16 @@ export function TrayPrivacy({ edge, reduced }: { edge: Edge; reduced: boolean })
       <Flyout id="privacy" anchor={btn} edge={edge} align="center" label="In use now" reduced={reduced} width={256} className="rounded-[16px] p-4">
         <div className="flex flex-col gap-2">
           <span className="t-title text-[var(--ink)]">In use now</span>
-          {PRIVACY.map((p) => (
-            <span key={p.id} className="flex items-center gap-2 text-[12px] font-medium leading-4">
+          {/* Each row opens privacy settings (a click anywhere in the flyout, Figma 467:30519). */}
+          {PRIVACY.map((p, i) => (
+            <button key={p.id} type="button" data-fly-first={i === 0 ? "" : undefined} className="td-row -mx-1.5 flex items-center gap-2 rounded-[8px] px-1.5 py-0.5 text-left text-[12px] font-medium leading-4">
               <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: p.color }} aria-hidden />
-              <span className="flex items-center gap-1 text-[var(--ink)]">
-                {p.id === "location" && <Location16Regular aria-hidden style={{ width: 14, height: 14 }} className="sr-only" />}
-                {p.label}
-              </span>
+              <span className="text-[var(--ink)]">{p.label}</span>
               <span className="flex-1" />
               <span className="text-[var(--ink-2)]">{p.app}</span>
-            </span>
+            </button>
           ))}
-          <button type="button" data-fly-first className="td-link self-start text-left">
-            Open privacy settings
-          </button>
+          <span className="t-caption text-[var(--ink-2)]">Click to open privacy settings</span>
         </div>
       </Flyout>
     </span>
@@ -202,7 +198,7 @@ export function TrayBell({ edge, reduced }: { edge: Edge; reduced: boolean }) {
           </span>
         )}
       </button>
-      <Flyout id="notes" anchor={btn} edge={edge} label="Notifications" reduced={reduced} width={380} className="rounded-[24px] p-4">
+      <Flyout id="notes" anchor={btn} edge={edge} align="dock-end" label="Notifications" reduced={reduced} width={380} className="rounded-[24px] p-4">
         <NotificationList />
       </Flyout>
     </span>

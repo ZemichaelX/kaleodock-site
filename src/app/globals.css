@@ -10747,3 +10747,7 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
 section[data-off] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .td-count-bar) {
   animation-play-state: paused !important;
 }
+/* The battery tile while it is dragged: no hover card. */
+.td-hov:has(> [data-drag]) > .td-card {
+  display: none;
+}

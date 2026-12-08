@@ -78,7 +78,7 @@ export const notes = {
 
 /* ---------- The toast ---------- */
 
-export type ToastState = { phase: "idle" | "shown" | "gone"; hover: boolean; ink?: string };
+export type ToastState = { phase: "idle" | "shown" | "gone"; hover: boolean; ink?: string; lift?: number };
 export const toastStore = createStore<ToastState>({ phase: "idle", hover: false });
 
 /* ---------- Review switches (like ?island=): hold a tile on one state ---------- */
@@ -128,11 +128,17 @@ export function tileFlags(): TileFlags {
   return flags;
 }
 
-/** The battery level and charge (one value for the hero desk: 82%, about 5h 10m left, as the Control Center). */
-export function useBatteryFlags() {
-  return useSyncExternalStore(
-    () => () => {},
-    () => tileFlags(),
-    () => DEFAULT_FLAGS,
-  );
+/** Re-read on a "kd-tiles" event (a review script swaps the state with replaceState), like the Island's "kd-island". */
+function subscribeFlags(cb: () => void) {
+  const on = () => {
+    flags = null;
+    cb();
+  };
+  window.addEventListener("kd-tiles", on);
+  return () => window.removeEventListener("kd-tiles", on);
 }
+/** The tiles' held states (the battery: one value for the hero desk, 82%, about 5h 10m left, as the Control Center). */
+export function useTileFlags() {
+  return useSyncExternalStore(subscribeFlags, tileFlags, () => DEFAULT_FLAGS);
+}
+export const useBatteryFlags = useTileFlags;

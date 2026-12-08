@@ -89,7 +89,7 @@ export function PillTray({ edge, reduced, still, battery }: { edge: Edge; reduce
       <span ref={anchor} className="flex shrink-0">
         <BatteryTileGroup layout="icon" edge={edge} style={battery} reduced={reduced} still={still} onMenu={() => openFlyout("tray-menu", false)} />
       </span>
-      <Flyout id="tray-menu" anchor={anchor} edge={edge} label="Tray" reduced={reduced} width={300} className="rounded-[20px] p-4">
+      <Flyout id="tray-menu" anchor={anchor} edge={edge} align="dock-end" label="Tray" reduced={reduced} width={300} className="rounded-[20px] p-4">
         <TrayMenu />
       </Flyout>
     </>

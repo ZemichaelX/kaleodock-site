@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { measureSoon } from "@/lib/heroLegibility";
 import { useEditingLate } from "@/lib/editMode";
 import type { Edge } from "@/lib/dockSetup";
+import { DOCK_TOP } from "@/lib/trayHeight";
 import { flyouts, onBeforeOpen, useFlyoutOpen } from "./store";
 
 /**
@@ -35,12 +36,13 @@ export function openFlyout(id: string, byKey = false) {
   flyouts.open(id);
 }
 
-type Place = { style: CSSProperties; from: { x?: number; y?: number }; ink?: string };
+type Place = { style: CSSProperties; from: { x?: number; y?: number }; ink?: string; maxH: number };
 
 const GAP = 12;
 
 /** Each flyout's button and side (registered by the flyout), and where it was placed when it last opened. */
-type Config = { anchor: RefObject<HTMLElement | null>; edge: Edge; align: "start" | "center" | "end"; gap: number };
+type Align = "start" | "center" | "end" | "dock-end";
+type Config = { anchor: RefObject<HTMLElement | null>; edge: Edge; align: Align; gap: number };
 const configs = new Map<string, Config>();
 const placements = new Map<string, { at: Place | null; host: HTMLElement | null; byKey: boolean }>();
 /** Opened from the keyboard: focus moves in (once). */
@@ -63,7 +65,7 @@ onBeforeOpen((id) => {
 });
 
 /** Where the panel goes, read once when it opens (layout px of the dock's layer). */
-function place(anchor: HTMLElement, edge: Edge, align: "start" | "center" | "end", gap: number): Place | null {
+function place(anchor: HTMLElement, edge: Edge, align: Align, gap: number): Place | null {
   const layer = anchor.closest<HTMLElement>(".dock-layer");
   const bar = anchor.closest<HTMLElement>(".kdock");
   if (!layer || !bar) return null;
@@ -78,17 +80,27 @@ function place(anchor: HTMLElement, edge: Edge, align: "start" | "center" | "end
   const ink = bar.dataset.legInk;
   if (edge === "bottom" || edge === "top") {
     const style: CSSProperties = { maxWidth: W - 24 };
-    if (edge === "bottom") style.bottom = H - y(B.top) + gap;
-    else style.top = y(B.bottom) + gap;
-    if (align === "end") style.right = Math.max(12, W - x(A.right));
+    let maxH: number;
+    // Clear of the site's top nav (DOCK_TOP), and of the desktop's bottom edge.
+    if (edge === "bottom") {
+      style.bottom = H - y(B.top) + gap;
+      maxH = y(B.top) - gap - DOCK_TOP;
+    } else {
+      style.top = y(B.bottom) + gap;
+      maxH = H - (y(B.bottom) + gap) - 12;
+    }
+    // dock-end: right edges lined up with the dock's own end (the bell's list, the Control Center).
+    if (align === "dock-end") style.right = Math.max(12, W - x(B.right));
+    else if (align === "end") style.right = Math.max(12, W - x(A.right));
     else if (align === "start") style.left = Math.max(12, x(A.left));
     else style.left = x(A.left + A.width / 2);
-    return { style: { ...style, ["--fly-center" as string]: align === "center" ? "1" : "0" }, from: { y: edge === "bottom" ? 8 : -8 }, ink };
+    return { style: { ...style, ["--fly-center" as string]: align === "center" ? "1" : "0" }, from: { y: edge === "bottom" ? 8 : -8 }, ink, maxH };
   }
-  const style: CSSProperties = { maxHeight: H - 24, bottom: Math.max(12, H - y(A.bottom) - 8) };
+  const bottom = Math.max(12, H - y(A.bottom) - 8);
+  const style: CSSProperties = { bottom };
   if (edge === "left") style.left = x(B.right) + gap;
   else style.right = W - x(B.left) + gap;
-  return { style, from: { x: edge === "left" ? -8 : 8 }, ink };
+  return { style, from: { x: edge === "left" ? -8 : 8 }, ink, maxH: H - bottom - DOCK_TOP };
 }
 
 export function Flyout({
@@ -107,7 +119,7 @@ export function Flyout({
   id: string;
   anchor: RefObject<HTMLElement | null>;
   edge: Edge;
-  align?: "start" | "center" | "end";
+  align?: Align;
   gap?: number;
   label: string;
   role?: "dialog" | "menu";
@@ -140,13 +152,16 @@ export function Flyout({
   useLayoutEffect(() => {
     const p = panel.current;
     if (!open || !at || !p || !host) return;
-    const L = host.getBoundingClientRect();
-    const k = L.width / (host.offsetWidth || 1) || 1;
-    const r = p.getBoundingClientRect();
-    let dx = 0;
-    if (r.left < L.left + 12 * k) dx = (L.left + 12 * k - r.left) / k;
-    else if (r.right > L.right - 12 * k) dx = (L.right - 12 * k - r.right) / k;
-    if (dx) p.parentElement!.style.marginLeft = `${dx}px`;
+    // Layout sizes only (the panel is still scaling in): where its left edge lands, in the layer.
+    const W = host.offsetWidth;
+    const w = p.offsetWidth;
+    const st = at.style as Record<string, number | string | undefined>;
+    const center = st["--fly-center"] === "1";
+    const left = typeof st.left === "number" ? st.left - (center ? w / 2 : 0) : typeof st.right === "number" ? W - st.right - w : null;
+    if (left !== null) {
+      const dx = left < 12 ? 12 - left : left + w > W - 12 ? W - 12 - (left + w) : 0;
+      if (dx) p.parentElement!.style.marginLeft = `${dx}px`;
+    }
     measureSoon();
     if (takeByKey(id)) {
       const first = p.querySelector<HTMLElement>("[data-fly-first]") ?? items(p)[0];
@@ -154,7 +169,7 @@ export function Flyout({
     }
   }, [open, at, host, id]);
 
-  // A press anywhere else closes it. Listened for only while open.
+  // A press anywhere else closes it; so does Esc with focus still on its button. Listened for only while open.
   useEffect(() => {
     if (!open) return;
     const onDown = (e: PointerEvent) => {
@@ -162,8 +177,17 @@ export function Flyout({
       if (panel.current?.contains(t) || anchor.current?.contains(t)) return;
       flyouts.close(id);
     };
+    const onEsc = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented || panel.current?.contains(e.target as Node)) return;
+      e.preventDefault();
+      flyouts.close(id);
+    };
     document.addEventListener("pointerdown", onDown, true);
-    return () => document.removeEventListener("pointerdown", onDown, true);
+    document.addEventListener("keydown", onEsc);
+    return () => {
+      document.removeEventListener("pointerdown", onDown, true);
+      document.removeEventListener("keydown", onEsc);
+    };
   }, [open, id, anchor]);
 
   const onKey = (e: KeyboardEvent) => {
@@ -179,7 +203,8 @@ export function Flyout({
     if (!p) return;
     const list = items(p);
     const i = list.indexOf(document.activeElement as HTMLElement);
-    const grid = p.dataset.grid ? Number(p.dataset.grid) : 1;
+    const gridEl = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>("[data-grid]");
+    const grid = gridEl ? Number(gridEl.dataset.grid) : 1;
     let to = -1;
     if (e.key === "ArrowDown") to = i < 0 ? 0 : Math.min(list.length - 1, i + grid);
     else if (e.key === "ArrowUp") to = i < 0 ? list.length - 1 : Math.max(0, i - grid);
@@ -201,7 +226,7 @@ export function Flyout({
   const node = (
     <AnimatePresence>
       {open && at && !editing && (
-        <div className="td-fly-pos pointer-events-none absolute z-40" style={{ ...at.style, width }}>
+        <div key={id} className="td-fly-pos pointer-events-none absolute z-40" style={{ ...at.style, width }}>
           <motion.div
             ref={panel}
             key={id}
@@ -212,7 +237,7 @@ export function Flyout({
             onKeyDown={onKey}
             data-lenis-prevent
             className={`td-pop gc-surface gc-raised pointer-events-auto relative ${className}`}
-            style={{ x: center ? "-50%" : 0, width }}
+            style={{ x: center ? "-50%" : 0, width, maxHeight: at.maxH, overflowY: "auto" }}
             initial={reduced ? { opacity: 0 } : { opacity: 0, ...at.from, scale: 0.98 }}
             animate={{ opacity: 1, x: center ? "-50%" : 0, y: 0, scale: 1 }}
             exit={reduced ? { opacity: 0, transition: { duration: 0.12 } } : { opacity: 0, ...at.from, transition: { duration: 0.14, ease: [0.4, 0, 1, 1] } }}

@@ -66,6 +66,8 @@
 
 import { Hourglass16Regular } from "@fluentui/react-icons";
 import { createContext, useContext, type ComponentType, type CSSProperties, type ReactNode } from "react";
+// Round 16, detail view: a sample string the widget's behaviour names shows its live value there (the timer's "12:30").
+import { useLiveText } from "../detail/context";
 
 export type WidgetSize = "S" | "M" | "L";
 
@@ -347,18 +349,20 @@ export function Text({
   className?: string;
   children?: ReactNode;
 }) {
+  const text = useLiveText(children);
   return (
     <span className={`${kind === "body" ? "wf-body-text" : `wf-${kind}`} wf-text ${truncate ? "wf-trunc" : wrap ? "wf-wrap" : "wf-nowrap"} ${strike ? "line-through" : ""} ${className}`} data-tone={tone}>
-      {children}
+      {text}
     </span>
   );
 }
 
 /** A Display/S 18 figure that is not the hero: a stat in a well, a name over a list. */
 export function Small({ children, tone = "primary" }: { children?: ReactNode; tone?: Tone }) {
+  const text = useLiveText(children);
   return (
     <span className="wf-d18 wf-text wf-nowrap" data-tone={tone}>
-      {children}
+      {text}
     </span>
   );
 }
@@ -385,9 +389,10 @@ function heroClass(kind: HeroKind, size: WidgetSize) {
 /** The value at the size's hero style: S and M Display/L 36, L Display/XL 48. `unit` rides its baseline 4 after it. */
 export function Hero({ children, unit, unitKind = "title", tone = "primary" }: { children?: ReactNode; unit?: ReactNode; unitKind?: "title" | "label"; tone?: Tone }) {
   const { size } = useFrame();
+  const text = useLiveText(children);
   const v = (
     <span className={`${heroClass("value", size)} wf-text wf-nowrap`} data-wf-hero="value" data-tone={tone}>
-      {children}
+      {text}
     </span>
   );
   if (!unit) return v;
@@ -404,9 +409,10 @@ export function Hero({ children, unit, unitKind = "title", tone = "primary" }: {
 /** A value inside a ring: S and M 26, L 36 (a 36 value breaks the ring at S and M). */
 export function RingValue({ children }: { children?: ReactNode }) {
   const { size } = useFrame();
+  const text = useLiveText(children);
   return (
     <span className={`${heroClass("ring", size)} wf-text wf-nowrap`} data-wf-hero="ring" data-tone="primary">
-      {children}
+      {text}
     </span>
   );
 }

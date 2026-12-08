@@ -4,7 +4,9 @@ import { Hourglass16Regular } from "@fluentui/react-icons";
 import { memo, type CSSProperties } from "react";
 import { MiniBody, MiniIcon } from "@/components/sections/CatalogMini";
 import { tintStyle } from "@/components/sections/wall/WallCard";
+import { STAND_INS } from "@/components/widgets/detail/standIns";
 import { FrameFace, hasFace } from "@/components/widgets/frame/FrameFace";
+import { HostProvider } from "@/components/widgets/frame/WidgetFrame";
 import { figFor } from "@/components/widgets/mini/fig15";
 import { PreviewLive, type Z } from "@/components/widgets/mini/parts";
 import type { CatalogSize, CatalogWidget } from "@/lib/widgetCatalog";
@@ -35,6 +37,14 @@ export function SoonChip({ size }: { size: CatalogSize }) {
 export function WidgetFace({ w, size, live = false }: { w: CatalogWidget; size: CatalogSize; live?: boolean }) {
   // Round 16: a widget migrated to the shared WidgetFrame draws its own header, body and footer.
   if (hasFace(w.name)) return <FrameFace name={w.name} size={size} soon={!w.launch} live={live} />;
+  // Round 16, detail view: a stand-in on the frame for a board widget not migrated yet (Volume, Now playing, Battery).
+  const stand = STAND_INS[w.name];
+  if (stand)
+    return (
+      <HostProvider value={{ name: w.name, soon: !w.launch, live }}>
+        <stand.View size={size} />
+      </HostProvider>
+    );
   return <LegacyFace w={w} size={size} live={live} />;
 }
 

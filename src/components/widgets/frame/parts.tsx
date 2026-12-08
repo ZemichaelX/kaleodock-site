@@ -11,7 +11,19 @@
 
 import { ArrowDown12Regular, ArrowUp12Regular, CheckboxChecked16Regular, CheckboxUnchecked16Regular } from "@fluentui/react-icons";
 import type { CSSProperties, ReactNode } from "react";
+import { useDetail, useLiveText } from "../detail/context";
+import { bar, LiveCheck, LivePrimary, LiveProgress, LiveRing, LiveSegmented, LiveSlider, LiveToggle } from "../detail/live";
 import { useFrame, type Gap, type Tone } from "./WidgetFrame";
+
+/*
+ * Round 16, detail view: inside <DetailProvider> (../detail/context.tsx) Toggle,
+ * Check, Segmented, Slider, Progress, the accent IconButton, a countdown's Ring and
+ * Liquid work (sample data, local state). Everywhere else they draw exactly as
+ * before. The additions are backwards-compatible: new optional props only, and
+ * three new parts (Slider, Progress, Liquid). The context file lists them all.
+ */
+export { useBound, useDetail } from "../detail/context";
+export { Liquid } from "../detail/live";
 
 /* ---------- Chips and controls ---------- */
 
@@ -23,6 +35,7 @@ export type ChipTone = "neutral" | "accent" | "up" | "down" | "success" | "warni
  * unless `icon` is given. `dot={false}` drops the dot (a count, a shortcut).
  */
 export function Chip({ tone = "neutral", icon, dot = true, children }: { tone?: ChipTone; icon?: ReactNode; dot?: boolean; children?: ReactNode }) {
+  const text = useLiveText(children);
   const lead = icon ?? (tone === "up" ? <ArrowUp12Regular /> : tone === "down" ? <ArrowDown12Regular /> : dot ? <span className="wf-chip-dot" /> : null);
   return (
     <span className="wf-chip wf-label" data-tone={tone}>
@@ -31,13 +44,14 @@ export function Chip({ tone = "neutral", icon, dot = true, children }: { tone?: 
           {lead}
         </span>
       )}
-      {children}
+      {text}
     </span>
   );
 }
 
-/** A switch, 36 x 22 (Figma Toggle). On: the accent; off: the track. */
-export function Toggle({ on = true }: { on?: boolean }) {
+/** A switch, 36 x 22 (Figma Toggle). On: the accent; off: the track. `label` names it in the detail view, where it flips. */
+export function Toggle({ on = true, label }: { on?: boolean; label?: string }) {
+  if (useDetail().on) return <LiveToggle on={on} label={label} />;
   return (
     <span className="wf-toggle" data-on={on ? "" : undefined} aria-hidden>
       <span className="wf-toggle-knob" />
@@ -47,6 +61,7 @@ export function Toggle({ on = true }: { on?: boolean }) {
 
 /** Segmented tabs, 28 tall (Figma Segmented tabs). `full` stretches it to the row's width. */
 export function Segmented({ items, on = 0, full }: { items: string[]; on?: number; full?: boolean }) {
+  if (useDetail().on) return <LiveSegmented items={items} on={on} full={full} />;
   return (
     <span className={`wf-seg ${full ? "is-full" : ""}`} aria-hidden>
       {items.map((t, i) => (
@@ -58,8 +73,13 @@ export function Segmented({ items, on = 0, full }: { items: string[]; on?: numbe
   );
 }
 
-/** A round icon button, 32 or 40 (Figma Icon button). Accent is the one primary action. */
+/**
+ * A round icon button, 32 or 40 (Figma Icon button). Accent is the one primary action:
+ * in the detail view it plays and pauses the widget's run (its glyph follows).
+ */
 export function IconButton({ size = 32, accent, children }: { size?: 32 | 40; accent?: boolean; children?: ReactNode }) {
+  const d = useDetail();
+  if (d.on && accent) return <LivePrimary size={size}>{children}</LivePrimary>;
   return (
     <span className="wf-ibtn" data-size={size} data-accent={accent ? "" : undefined} aria-hidden>
       {children}
@@ -86,9 +106,11 @@ export function KeyCap({ children }: { children?: ReactNode }) {
   return <span className="wf-key wf-caption">{children}</span>;
 }
 
-/** A checkbox glyph, 16 px: checked in the accent, unchecked in secondary ink. */
+/** A checkbox glyph, 16 px: checked in the accent, unchecked in secondary ink. In the detail view it ticks. */
 export function Check({ on }: { on?: boolean }) {
-  return on ? <CheckboxChecked16Regular className="wf-check is-on" aria-hidden /> : <CheckboxUnchecked16Regular className="wf-check" aria-hidden />;
+  const glyph = (v?: boolean) => (v ? <CheckboxChecked16Regular className="wf-check is-on" aria-hidden /> : <CheckboxUnchecked16Regular className="wf-check" aria-hidden />);
+  if (useDetail().on) return <LiveCheck on={!!on} glyph={glyph} />;
+  return glyph(on);
 }
 
 /* ---------- Surfaces ---------- */
@@ -153,6 +175,38 @@ export function Meter({ p, h = 6, tone = "accent" }: { p: number; h?: 4 | 5 | 6 
   return (
     <span className="wf-meter" style={{ height: h }} aria-hidden>
       <span style={{ width: `${Math.round(Math.max(0, Math.min(1, p)) * 1000) / 10}%`, background: TONE[tone] }} />
+    </span>
+  );
+}
+
+/**
+ * A slider (Figma Volume): a 4 px track, the share in the tone, a 16 px off-white
+ * knob. In the detail view it drags (pointer, arrows 2%, Page keys 10%). `bind`
+ * shares its value with the face: read it with useBound(bind, p) for the number.
+ */
+export function Slider({ p, bind, label = "Level", tone = "accent" }: { p: number; bind?: string; label?: string; tone?: Tone }) {
+  const d = useDetail();
+  if (d.on) return <LiveSlider p={p} bind={bind} label={label} tone={TONE[tone]} />;
+  return (
+    <span className="wf-slider" style={bar(p, { "--wf-slider-fill": TONE[tone] })} aria-hidden>
+      <span className="wf-slider-track">
+        <span className="wf-slider-fill" />
+      </span>
+      <span className="wf-slider-knob" />
+    </span>
+  );
+}
+
+/**
+ * A track's progress, 4 tall by default, the accent on the track. In the detail view
+ * it follows the widget's run (a playing track moves it) and drags to scrub.
+ */
+export function Progress({ p, h = 4, label = "Progress" }: { p: number; h?: 4 | 6; label?: string }) {
+  const d = useDetail();
+  if (d.on && d.run?.kind === "track") return <LiveProgress p={p} h={h} label={label} />;
+  return (
+    <span className="wf-progress" style={bar(p, { height: h })} aria-hidden>
+      <span className="wf-progress-fill" />
     </span>
   );
 }
@@ -275,14 +329,25 @@ export function Spark({ pts, w = 40, h = 16 }: { pts: number[]; w?: number; h?: 
  * centred in it (a RingValue or a small label).
  */
 export function Ring({ p, d, stroke, tone = "accent", children }: { p: number; d: number; stroke: number; tone?: Tone; children?: ReactNode }) {
+  const live = useDetail();
   const r = (d - stroke) / 2;
   const c = 2 * Math.PI * r;
+  const ring = (q: number) => (
+    <svg width={d} height={d} aria-hidden>
+      <circle cx={d / 2} cy={d / 2} r={r} fill="none" stroke="var(--wf-track)" strokeWidth={stroke} />
+      <circle cx={d / 2} cy={d / 2} r={r} fill="none" stroke={TONE[tone]} strokeWidth={stroke} strokeLinecap="round" strokeDasharray={`${(c * q).toFixed(2)} ${c.toFixed(2)}`} transform={`rotate(-90 ${d / 2} ${d / 2})`} />
+    </svg>
+  );
+  // A countdown's ring is its pause button in the detail view, and shows the time left.
+  if (live.on && live.run?.kind === "down")
+    return (
+      <LiveRing d={d} ring={ring}>
+        {children}
+      </LiveRing>
+    );
   return (
     <span className="wf-ring" style={{ width: d, height: d }}>
-      <svg width={d} height={d} aria-hidden>
-        <circle cx={d / 2} cy={d / 2} r={r} fill="none" stroke="var(--wf-track)" strokeWidth={stroke} />
-        <circle cx={d / 2} cy={d / 2} r={r} fill="none" stroke={TONE[tone]} strokeWidth={stroke} strokeLinecap="round" strokeDasharray={`${(c * p).toFixed(2)} ${c.toFixed(2)}`} transform={`rotate(-90 ${d / 2} ${d / 2})`} />
-      </svg>
+      {ring(p)}
       {children && <span className="wf-ring-in">{children}</span>}
     </span>
   );

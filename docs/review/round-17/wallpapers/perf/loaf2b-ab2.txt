@@ -1,0 +1,41 @@
+   textures per canvas before measuring: 1 (waited 62 s)
+== 3410 glass=webgl loafFrames=14 loafTotal=9667ms
+  1980ms n=23 max=1538 forced=167  event-listener|MessagePort.onmessage|1k6vud4yuzdun.js:225801|z
+    46ms n=6 max=10 forced=0  user-callback|TimerHandler:setTimeout|44mbzb6shukeb.js:18952|a
+    33ms n=4 max=13 forced=21  user-callback|FrameRequestCallback|44mbzb6shukeb.js:881|w
+    23ms n=2 max=12 forced=3  user-callback|FrameRequestCallback|44mbzb6shukeb.js:54448|i
+    20ms n=1 max=20 forced=20  user-callback|TimerHandler:setTimeout|2nczo9g1gjdxs.js:26590|o
+    18ms n=2 max=11 forced=1  event-listener|DOMWindow.onkeydown|44mbzb6shukeb.js:76194|e
+    12ms n=1 max=12 forced=0  event-listener|Animation.onfinish|0ii7m09w2m3r6.js:27046|
+     6ms n=1 max=6 forced=0  user-callback|TimerHandler:setInterval|44mbzb6shukeb.js:74010|
+   textures per canvas before measuring: 8 (waited 14 s)
+== 3411 glass=webgl loafFrames=17 loafTotal=14112ms
+  2323ms n=31 max=1434 forced=100  event-listener|MessagePort.onmessage|2olo2e9e-_esu.js:225801|z
+    69ms n=4 max=30 forced=18  event-listener|DOMWindow.onkeydown|244mph39end92.js:85735|e
+    40ms n=7 max=7 forced=0  user-callback|TimerHandler:setTimeout|244mph39end92.js:19666|s
+    34ms n=1 max=34 forced=31  user-callback|TimerHandler:setTimeout|2nczo9g1gjdxs.js:26590|o
+    33ms n=3 max=18 forced=7  user-callback|FrameRequestCallback|244mph39end92.js:881|w
+    24ms n=3 max=10 forced=0  user-callback|TimerHandler:setInterval|244mph39end92.js:87185|
+    17ms n=2 max=10 forced=0  user-callback|IdleRequestCallback|244mph39end92.js:50370|r
+    14ms n=2 max=8 forced=0  user-callback|ResizeObserverCallback|383rem4jyxpwl.js:21983|t
+     7ms n=1 max=7 forced=6  user-callback|FrameRequestCallback|244mph39end92.js:55355|i
+   textures per canvas before measuring: 1 (waited 61 s)
+== 3410 glass=webgl loafFrames=23 loafTotal=13020ms
+  2641ms n=40 max=817 forced=182  event-listener|MessagePort.onmessage|1k6vud4yuzdun.js:225801|z
+    72ms n=10 max=12 forced=0  user-callback|TimerHandler:setInterval|44mbzb6shukeb.js:74010|
+    31ms n=5 max=9 forced=0  user-callback|TimerHandler:setTimeout|44mbzb6shukeb.js:18952|a
+    13ms n=1 max=13 forced=13  user-callback|TimerHandler:setTimeout|2nczo9g1gjdxs.js:26590|o
+    11ms n=1 max=11 forced=10  user-callback|FrameRequestCallback|44mbzb6shukeb.js:54448|i
+     7ms n=1 max=7 forced=1  event-listener|DOMWindow.onkeydown|44mbzb6shukeb.js:76194|e
+     6ms n=1 max=6 forced=5  user-callback|FrameRequestCallback|44mbzb6shukeb.js:881|w
+     5ms n=1 max=5 forced=0  user-callback|IntersectionObserverCallback|1dti2j8yc6kw6.js:122965|
+   textures per canvas before measuring: 8 (waited 10 s)
+== 3411 glass=webgl loafFrames=23 loafTotal=14941ms
+  6589ms n=38 max=1138 forced=1336  event-listener|MessagePort.onmessage|2olo2e9e-_esu.js:225801|z
+   855ms n=1 max=855 forced=1  user-callback|TimerHandler:setTimeout|1e_6he39oto9a.js:124960|
+   131ms n=4 max=92 forced=0  user-callback|IdleRequestCallback|244mph39end92.js:50370|r
+    41ms n=2 max=34 forced=8  event-listener|DOMWindow.onkeydown|244mph39end92.js:85735|e
+    34ms n=6 max=6 forced=0  user-callback|TimerHandler:setTimeout|244mph39end92.js:19666|s
+    19ms n=3 max=8 forced=0  user-callback|TimerHandler:setInterval|244mph39end92.js:87185|
+    10ms n=1 max=10 forced=9  user-callback|TimerHandler:setTimeout|2nczo9g1gjdxs.js:26590|o
+     6ms n=1 max=6 forced=1  user-callback|FrameRequestCallback|244mph39end92.js:881|w

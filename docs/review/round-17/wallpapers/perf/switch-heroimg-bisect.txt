@@ -1,0 +1,6 @@
+with-img    r17-walls      {"glass":"css","frames":24,"p50":850,"p95":1100,"max":1133,"over50":24,"longTasks":11,"maxLong":68}
+no-hero-img r17-walls      {"glass":"css","frames":31,"p50":500,"p95":1033,"max":1100,"over50":31,"longTasks":12,"maxLong":85}
+with-img    r17-walls      {"glass":"css","frames":26,"p50":783,"p95":1100,"max":1383,"over50":26,"longTasks":13,"maxLong":88}
+no-hero-img r17-walls      {"glass":"css","frames":24,"p50":783,"p95":1117,"max":1283,"over50":24,"longTasks":10,"maxLong":123}
+with-img    r17-walls      {"glass":"css","frames":26,"p50":800,"p95":1117,"max":1617,"over50":26,"longTasks":7,"maxLong":118}
+no-hero-img r17-walls      {"glass":"css","frames":26,"p50":600,"p95":1033,"max":1033,"over50":26,"longTasks":14,"maxLong":140}

@@ -1,0 +1,8 @@
+base(f814fc3)  {"glass":"css","frames":24,"p50":767,"p95":1300,"max":1367,"over50":24,"longTasks":4,"maxLong":69}
+r17-walls      {"glass":"css","frames":26,"p50":683,"p95":1083,"max":1233,"over50":26,"longTasks":18,"maxLong":139}
+base(f814fc3)  {"glass":"css","frames":24,"p50":550,"p95":1233,"max":1250,"over50":24,"longTasks":6,"maxLong":129}
+r17-walls      {"glass":"css","frames":32,"p50":517,"p95":983,"max":1133,"over50":32,"longTasks":8,"maxLong":85}
+base(f814fc3)  {"glass":"css","frames":18,"p50":983,"p95":1817,"max":1817,"over50":18,"longTasks":7,"maxLong":122}
+r17-walls      {"glass":"css","frames":28,"p50":733,"p95":1050,"max":1050,"over50":28,"longTasks":14,"maxLong":129}
+base(f814fc3)  {"glass":"css","frames":20,"p50":1067,"p95":1850,"max":1850,"over50":20,"longTasks":10,"maxLong":103}
+r17-walls      {"glass":"css","frames":27,"p50":650,"p95":1067,"max":1117,"over50":27,"longTasks":12,"maxLong":113}

@@ -472,7 +472,7 @@ function Sleep({ size }: V) {
           </Text>
         }
       >
-        <Hero>7h 12m</Hero>
+        <Hero proportional>7h 12m</Hero>
       </WidgetFrame>
     );
   if (size === "M")
@@ -480,7 +480,7 @@ function Sleep({ size }: V) {
       <WidgetFrame size="M" icon={icon} title="Sleep" chip={bed} exception="chartRow" footer={<Text tone="primary">Bedtime in 2h 03m</Text>}>
         <Row gap={16} align="end">
           <Stack gap={4} grow>
-            <Hero>7h 12m</Hero>
+            <Hero proportional>7h 12m</Hero>
             <Text tone="primary">Last night, 23:48 to 07:00</Text>
           </Stack>
           <span style={{ width: 120 }}>
@@ -510,7 +510,7 @@ function Sleep({ size }: V) {
       }
     >
       <Stack gap={4}>
-        <Hero>7h 12m</Hero>
+        <Hero proportional>7h 12m</Hero>
         <Text tone="primary">Last night, 23:48 to 07:00</Text>
       </Stack>
       <Bars v={NIGHTS} labels={DAYS} h={84} radius={4} />

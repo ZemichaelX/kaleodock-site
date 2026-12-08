@@ -96,7 +96,7 @@ function FpsCounter({ size }: V) {
     return (
       <WidgetFrame size="M" icon={icon} title="FPS">
         <Row gap={16} align="start">
-          <Stack gap={4} style={{ width: 85, flexShrink: 0 }}>
+          <Stack gap={4} style={{ width: 96, flexShrink: 0 }}>
             <Hero unit="fps">142</Hero>
             <Text>Skyward Drift</Text>
           </Stack>

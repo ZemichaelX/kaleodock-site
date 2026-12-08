@@ -43,6 +43,8 @@
  *
  * Heroes: one style per size, chosen by the frame, so a face can't pick a size.
  *   <Hero unit="Mb/s">84.2</Hero>     a value       S/M Display/L 36, L Display/XL 48
+ *                                     (proportional: proportional figures for a reading that never
+ *                                     ticks, a duration such as 5h 12m; round 16, text slack)
  *   <RingValue>12:30</RingValue>      value in a ring  S/M 26, L 36
  *   <HeroPhrase>Light breeze</HeroPhrase>  3+ words or 2 lines  S/M 18, L 26
  *   <ClockHero>21:27</ClockHero>      exception="clock" only, Display/Hero 64
@@ -387,12 +389,29 @@ function heroClass(kind: HeroKind, size: WidgetSize) {
   return px === 64 ? "wf-d64" : px === 48 ? "wf-d48" : px === 36 ? "wf-d36" : px === 26 ? "wf-d26" : "wf-d18";
 }
 
-/** The value at the size's hero style: S and M Display/L 36, L Display/XL 48. `unit` rides its baseline 4 after it. */
-export function Hero({ children, unit, unitKind = "title", tone = "primary" }: { children?: ReactNode; unit?: ReactNode; unitKind?: "title" | "label"; tone?: Tone }) {
+/**
+ * The value at the size's hero style: S and M Display/L 36, L Display/XL 48. `unit` rides its baseline 4 after it.
+ * `proportional` (round 16, text slack): proportional figures instead of the default tabular ones, for a
+ * reading that never ticks (a duration such as "5h 12m"), so it keeps room in the S column on machines
+ * that render text wider. Never for a value that counts live (a timer): its digits would jump.
+ */
+export function Hero({
+  children,
+  unit,
+  unitKind = "title",
+  tone = "primary",
+  proportional,
+}: {
+  children?: ReactNode;
+  unit?: ReactNode;
+  unitKind?: "title" | "label";
+  tone?: Tone;
+  proportional?: boolean;
+}) {
   const { size } = useFrame();
   const text = useLiveText(children);
   const v = (
-    <span className={`${heroClass("value", size)} wf-text wf-nowrap`} data-wf-hero="value" data-tone={tone}>
+    <span className={`${heroClass("value", size)} wf-text wf-nowrap`} data-wf-hero="value" data-tone={tone} style={proportional ? { fontVariantNumeric: "proportional-nums" } : undefined}>
       {text}
     </span>
   );

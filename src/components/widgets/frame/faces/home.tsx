@@ -305,7 +305,7 @@ function RoomTemperature({ size }: V) {
             ["Living room", "68°", "44% humidity"],
             ["Bedroom", "66°", "47% humidity"],
           ].map(([k, v, h]) => (
-            <Well key={k} pad={12} gap={4} grow strong>
+            <Well key={k} pad={8} padY={12} gap={4} grow strong>
               <Text tone="primary">{k}</Text>
               <Hero>{v}</Hero>
               <Text kind="caption" tone="primary">
@@ -454,7 +454,7 @@ function ScenesAtHome({ size }: V) {
       >
         <Row gap={8} align="stretch">
           {SCENES.slice(0, 3).map(([n], i) => (
-            <Well key={n} pad={12} gap={8} grow strong style={i === 0 ? ON : undefined}>
+            <Well key={n} pad={8} padY={12} gap={8} grow strong style={i === 0 ? ON : undefined}>
               {i === 0 ? accentIcon(CheckmarkCircle16Regular) : <Play16Regular className="wf-check" />}
               <Text kind="title" tone="primary">
                 {n}

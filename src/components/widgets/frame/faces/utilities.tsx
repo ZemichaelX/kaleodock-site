@@ -85,7 +85,7 @@ function AppRows() {
           <Grow>
             <Meter p={p} />
           </Grow>
-          <span style={{ width: 62, textAlign: "right" }}>
+          <span style={{ width: 56, textAlign: "right" }}>
             <Text kind="title" tone="primary">
               {v}
             </Text>
@@ -100,9 +100,9 @@ function ScreenTime({ size }: V) {
   const icon = <Desktop16Regular />;
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={icon} title="Screen time" footer={<Chip>38 m under Friday</Chip>}>
+      <WidgetFrame size="S" icon={icon} title="Screen time" footer={<Chip>38 m under Fri</Chip>}>
         <Stack gap={4}>
-          <Hero>5h 12m</Hero>
+          <Hero proportional>5h 12m</Hero>
           <Text>today</Text>
         </Stack>
       </WidgetFrame>
@@ -111,9 +111,9 @@ function ScreenTime({ size }: V) {
     return (
       <WidgetFrame size="M" icon={icon} title="Today">
         <Row gap={16} align="stretch" grow>
-          <Stack gap={8} justify="end" style={{ width: 124 }}>
+          <Stack gap={8} justify="end" style={{ width: 132 }}>
             <Stack gap={4}>
-              <Hero>5h 12m</Hero>
+              <Hero proportional>5h 12m</Hero>
               <Text>on this PC</Text>
             </Stack>
             <Chip>38 m under Fri</Chip>
@@ -127,8 +127,8 @@ function ScreenTime({ size }: V) {
   return (
     <WidgetFrame size="L" icon={icon} title="Screen time" chip={<Segmented items={["Today", "Week"]} />}>
       <Row between>
-        <Hero>5h 12m</Hero>
-        <Chip>38 m under Friday</Chip>
+        <Hero proportional>5h 12m</Hero>
+        <Chip>38 m under Fri</Chip>
       </Row>
       <Stack gap={4}>
         <Bars v={[12, 35, 52, 40, 46, 23, 17, 46, 52, 35, 29, 40, 23, 12].map((x) => x / 52)} h={52} radius={4} />
@@ -674,7 +674,7 @@ function Picker({ size }: V) {
   const copy = <Copy16Regular className="wf-check" />;
   const line = (k: string, v: string, code?: boolean) => (
     <Row key={k} gap={8}>
-      <span style={{ width: 40 }}>
+      <span style={{ width: 48 }}>
         <Text tone="primary">{k}</Text>
       </span>
       <Grow>

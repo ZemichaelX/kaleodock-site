@@ -205,7 +205,7 @@ function FiveDay({ size }: V) {
               </Text>
             </span>
             <Wx icon={I} />
-            <Row gap={4} style={{ width: 42 }}>
+            <Row gap={4} style={{ width: 48 }}>
               {rain && (
                 <>
                   <Glyph icon={Drop16Regular} />
@@ -349,7 +349,7 @@ function UvIndex({ size }: V) {
         footer={
           <Stack gap={4} grow>
             <Scale at={0.02} bands={UV_BANDS} />
-            <Text>Peaks at 2 around 12:00</Text>
+            <Text>Peak 2 around 12:00</Text>
           </Stack>
         }
       >
@@ -534,7 +534,7 @@ function RainRadar({ size }: V) {
     return (
       <WidgetFrame size="M" icon={icon} title="Rain radar">
         <Row gap={16} align="stretch" grow>
-          <RadarMap w={120} />
+          <RadarMap w={112} />
           <Stack gap={8}>
             <Stack gap={4}>
               <Hero>Light rain</Hero>

@@ -66,7 +66,7 @@ function Headlines({ size }: V) {
   const icon = <News16Regular />;
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={icon} title="Top story" footer={<Text kind="caption" tone="primary">Harbor Post, 12 min ago</Text>}>
+      <WidgetFrame size="S" icon={icon} title="Top story" footer={<Text kind="caption" tone="primary">Harbor Post, 12 min</Text>}>
         <Text kind="title" tone="primary" wrap>
           {STORIES[0][0]}
         </Text>
@@ -108,7 +108,7 @@ function RssFeed({ size }: V) {
   );
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={icon} title="Feeds" footer={<Text tone="primary">From 9 feeds you follow</Text>}>
+      <WidgetFrame size="S" icon={icon} title="Feeds" footer={<Text tone="primary">From 9 feeds</Text>}>
         <Hero unit="new">14</Hero>
       </WidgetFrame>
     );
@@ -156,7 +156,7 @@ function ReadLater({ size }: V) {
   const saved = <Chip dot={false}>6 saved</Chip>;
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={icon} title="Read later" footer={<Text tone="primary">About 48 min of reading</Text>}>
+      <WidgetFrame size="S" icon={icon} title="Read later" footer={<Text tone="primary">About 48 min in all</Text>}>
         <Hero unit="saved">6</Hero>
       </WidgetFrame>
     );
@@ -271,7 +271,7 @@ function WordOfTheDay({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={icon} title="Word of the day" chip={noun} exception="specimen" footer={<Text kind="body" tone="primary">The scent that stays in the air after someone passes.</Text>}>
+      <WidgetFrame size="M" icon={icon} title="Word of the day" chip={noun} exception="specimen" footer={<Text kind="body" tone="primary">The scent left in the air after someone passes.</Text>}>
         <Row gap={12} align="baseline">
           <Specimen>sillage</Specimen>
           <Text kind="caption" tone="primary">
@@ -303,7 +303,7 @@ function WordOfTheDay({ size }: V) {
         </Text>
       </Stack>
       <Text kind="body" tone="primary">
-        The scent that stays in the air after someone passes.
+        The scent left in the air after someone passes.
       </Text>
       <Well pad={12} gap={4}>
         <Text kind="caption" tone="primary">
@@ -497,7 +497,7 @@ function SportsScores({ size }: V) {
   ];
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={icon} title="Live, 67'" footer={<Text kind="caption" tone="primary">Harbor City vs Northgate</Text>}>
+      <WidgetFrame size="S" icon={icon} title="Live, 67'" footer={<Text kind="caption" tone="primary">City League</Text>}>
         {teams.map(([i, code, , score, home]) => (
           <Row key={code} gap={8}>
             <Badge i={i} home={home} d={24} />

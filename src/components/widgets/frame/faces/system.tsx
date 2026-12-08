@@ -1414,7 +1414,7 @@ function CameraAndMic({ size }: V) {
   const chip = <Chip tone="warning">Mic open</Chip>;
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={icon} title="Camera" footer={<Text kind="caption">Used by Discord and OBS</Text>}>
+      <WidgetFrame size="S" icon={icon} title="Camera" footer={<Text kind="caption">Used by Discord, OBS</Text>}>
         <Stack gap={4}>
           <Row gap={8}>
             <CameraOff16Regular className="wf-check" />

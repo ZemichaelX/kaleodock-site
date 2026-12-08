@@ -88,7 +88,11 @@ function Palette({ size }: V) {
       icon={icon}
       title="Fieldnote brand"
       chip={<Button icon={<Copy16Regular />}>Copy all</Button>}
-      footer={<Text kind="caption">Ink on Paper 10.0:1 AAA. Rust on Paper 3.9:1, large text only</Text>}
+      footer={
+        <Text kind="caption" wrap>
+          Ink on Paper 10.0:1 AAA. Rust on Paper 3.9:1, large text only
+        </Text>
+      }
       gap={8}
     >
       {BRAND.map(([n, c]) => (

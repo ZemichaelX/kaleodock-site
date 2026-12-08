@@ -820,7 +820,7 @@ function Layout({ kind, h, on }: { kind: LayoutKind; h: number; on?: boolean }) 
 
 const LAYOUTS: [LayoutKind, string][] = [
   ["halves", "Halves"],
-  ["main", "Main and side"],
+  ["main", "Main + side"],
   ["thirds", "Thirds"],
   ["corners", "Four corners"],
 ];
@@ -850,7 +850,7 @@ function WindowLayouts({ size }: V) {
         footer={
           <Row gap={4}>
             <History16Regular className="wf-check" />
-            <Text kind="caption">Last used: Main and side, Notion and Chrome</Text>
+            <Text kind="caption">Last used: Main + side, Notion and Chrome</Text>
           </Row>
         }
       >

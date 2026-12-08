@@ -75,7 +75,7 @@ function CryptoPrice({ size }: V) {
           </Row>
         }
       >
-        <Hero>$97,420</Hero>
+        <Hero>$97.4k</Hero>
       </WidgetFrame>
     );
   if (size === "M")
@@ -236,8 +236,8 @@ function CoinRow({ c }: { c: Coin }) {
 function CryptoWatchlist({ size }: V) {
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={<BtcIcon className="h-4 w-4" />} title="Bitcoin" chip={<Chip tone="up">2.4%</Chip>} footer={<Area pts={COINS[0][6]} h={28} tone="up" />}>
-        <Hero>$97,420</Hero>
+      <WidgetFrame size="S" icon={<BtcIcon className="h-4 w-4" />} title="BTC" chip={<Chip tone="up">2.4%</Chip>} footer={<Area pts={COINS[0][6]} h={28} tone="up" />}>
+        <Hero>$97.4k</Hero>
       </WidgetFrame>
     );
   if (size === "M")
@@ -252,7 +252,7 @@ function CryptoWatchlist({ size }: V) {
       <Row gap={8}>
         {logo("Bitcoin", 28)}
         <Hero>$97,420</Hero>
-        <Chip tone="up">2.4% today</Chip>
+        <Chip tone="up">2.4%</Chip>
       </Row>
       <Area pts={BTC} h={72} tone="up" />
       <Stack gap={12}>
@@ -517,7 +517,7 @@ function Mt5Positions({ size }: V) {
         </Well>
       }
     >
-      <Hero unit="floating, 3 open" tone="up">
+      <Hero unit="floating" tone="up">
         +$210.00
       </Hero>
       <Stack gap={12}>

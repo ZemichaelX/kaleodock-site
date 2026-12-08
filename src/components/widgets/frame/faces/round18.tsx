@@ -164,7 +164,7 @@ const GUMROAD = payment({
   mark: GumroadMark,
   name: "Gumroad",
   revenue: "$214",
-  line: "11 sales from 340 views",
+  line: "11 sales, 340 views",
   stats: [
     ["Sales", "11"],
     ["Views", "340"],
@@ -194,7 +194,7 @@ const DODO = payment({
   mark: DodoMark,
   name: "Dodo Payments",
   revenue: "$264",
-  line: "5 payments, 3 countries",
+  line: "5 sales, 3 countries",
   stats: [
     ["Payments", "5"],
     ["Countries", "3"],
@@ -273,7 +273,7 @@ function MailRow({ m }: { m: (typeof MAILS)[number] }) {
         <Text kind="caption">{m[1]}</Text>
       </Stack>
       <Spark pts={m[3]} />
-      <span style={{ width: 24, textAlign: "right" }}>
+      <span style={{ width: 32, textAlign: "right" }}>
         <Text kind="title" tone="primary">
           {m[2]}
         </Text>
@@ -305,7 +305,7 @@ function Resend({ size }: V) {
         <Hero unit="sent" unitKind="label">
           1,204
         </Hero>
-        <Chip tone="success">4% more than yesterday</Chip>
+        <Chip tone="up">4% vs yesterday</Chip>
       </Row>
       <Stack gap={4}>
         <Bars v={SENDS} h={40} radius={2} tones={(i) => (SENDS[i] > 0.3 ? "var(--wf-mark)" : "var(--wf-well-strong)")} />

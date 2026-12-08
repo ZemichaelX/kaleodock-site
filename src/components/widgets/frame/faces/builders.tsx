@@ -187,7 +187,7 @@ function VercelDeploys({ size }: V) {
     return (
       <WidgetFrame size="S" icon={icon} title="fieldnote-site" footer={<Chip icon={<Rocket16Regular />}>Production</Chip>}>
         <Stack gap={4}>
-          <Row gap={8}>
+          <Row gap={4}>
             <Dot d={8} tone={S_UP} />
             <Hero>Ready</Hero>
           </Row>
@@ -764,7 +764,7 @@ function ApiSpend({ size }: V) {
     return (
       <WidgetFrame size="M" icon={icon} title="API spend">
         <Row gap={16} align="start">
-          <Stack gap={8} style={{ width: 120 }}>
+          <Stack gap={8} style={{ width: 128 }}>
             <Hero>$84.20</Hero>
             <Text>56% of $150</Text>
             <Meter p={0.56} />
@@ -912,7 +912,7 @@ function LinearIssues({ size }: V) {
           <RingValue>64%</RingValue>
         </Ring>
         <Stack gap={4}>
-          <Small>14 of 22 issues done</Small>
+          <Small>14 of 22 done</Small>
           <Text>4 days left, 3 in progress</Text>
         </Stack>
       </Row>
@@ -1124,7 +1124,7 @@ function StripeRevenue({ size }: V) {
     return (
       <WidgetFrame size="M" icon={icon} title="Stripe" exception="chartRow">
         <Row gap={16} align="end" grow>
-          <Stack gap={8} style={{ width: 120 }}>
+          <Stack gap={8} style={{ width: 128 }}>
             <Text kind="caption">Revenue today</Text>
             <Hero>$1,248</Hero>
             <Chip tone="up">18%</Chip>

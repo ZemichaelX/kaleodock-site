@@ -43,11 +43,16 @@ const BITRATE = [0.62, 0.55, 0.86, 0.4, 0.46, 0.66, 0.2, 0.5, 0.44, 0.7, 0.58, 0
  * side padding). Side padding 8 here, so "5.8 Mbps" and "1080p 60" fit a third of
  * the 312 px body without being cut.
  */
+/**
+ * Three stats in wells, equal shares. A well never gets narrower than its text
+ * (min-width: max-content), so a longer value ("5.8 Mbps") takes a little share from
+ * its neighbours where text renders wider instead of being cut (round 16, text slack).
+ */
 function Stats({ items, grow }: { items: [string, string][]; grow?: boolean }) {
   return (
     <Row gap={8} align={grow ? "stretch" : "center"} grow={grow}>
       {items.map(([k, v]) => (
-        <Well key={k} pad={8} padY={12} gap={4} grow>
+        <Well key={k} pad={8} padY={12} gap={4} grow style={{ minWidth: "max-content" }}>
           <Text>{k}</Text>
           <Small>{v}</Small>
         </Well>

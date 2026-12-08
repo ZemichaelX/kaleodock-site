@@ -255,7 +255,7 @@ function AudioOutput({ size }: V) {
       <WidgetFrame size="S" icon={<Headphones16Regular />} title="Output" footer={<Chip>4 outputs</Chip>}>
         <Stack gap={4}>
           <HeroPhrase>Aura Buds Pro</HeroPhrase>
-          <Text wrap>Bluetooth, 66% battery</Text>
+          <Text wrap>Bluetooth, 66%</Text>
         </Stack>
       </WidgetFrame>
     );
@@ -335,7 +335,7 @@ function RecentlyPlayed({ size }: V) {
           <Text kind="title" tone="primary">
             Glasshouse
           </Text>
-          <Text>Noor Atlas, 20 min ago</Text>
+          <Text kind="caption">Noor Atlas, 20 min ago</Text>
         </Stack>
       </WidgetFrame>
     );
@@ -506,7 +506,7 @@ function SleepTimer({ size }: V) {
           30 min
         </Chip>
         <Chip icon={<Timer12Regular />}>1 h</Chip>
-        <Chip icon={<Timer12Regular />}>End of track</Chip>
+        <Chip icon={<Timer12Regular />}>Track end</Chip>
       </Row>
       <Well row pad={12} gap={8}>
         <Grow>

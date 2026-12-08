@@ -236,7 +236,7 @@ function DockCalendar({ compact }: { compact: boolean }) {
   const e = now ? nextEvent(now) : null;
   const tile = (
     <span className="flex h-8 w-[30px] shrink-0 flex-col items-center justify-center rounded-[8px] bg-[var(--chip-strong,rgb(var(--ink-rgb)/0.14))] leading-none">
-      <span className="text-[11px] font-medium uppercase leading-[14px] tracking-[0.01em] text-[var(--accent-text,var(--accent))]">{now ? DAYS[now.getDay()] : "\u00a0"}</span>
+      <span className="dock-cal-day text-[11px] font-medium uppercase leading-[14px] tracking-[0.01em] text-[var(--ink-2)]">{now ? DAYS[now.getDay()] : "\u00a0"}</span>
       <span className="-mt-0.5 text-[14px] font-semibold leading-[18px] tabular-nums text-[var(--ink)]">{now ? now.getDate() : "\u00a0"}</span>
     </span>
   );

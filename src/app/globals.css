@@ -10001,3 +10001,102 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
     display: none;
   }
 }
+
+/* Round 15 review: the clock's "Alarm 07:00" chip takes the widget's own tone, so
+   its text keeps 4.5:1: a light chip under dark ink, a dark chip under light ink. */
+.kit-chip.kit-chip {
+  color: var(--ink);
+  background: rgb(from var(--ink) calc(251 - 237 * clamp(0, (r - 40) / 180, 1)) calc(250 - 234 * clamp(0, (r - 40) / 180, 1)) calc(247 - 227 * clamp(0, (r - 40) / 180, 1)) / calc(0.78 - 0.22 * clamp(0, (r - 40) / 180, 1)));
+}
+/* Dock Calendar tile: the weekday in ink/secondary (it was the accent, 3.6:1 on bright glass). */
+.kdock .dock-cal-day {
+  color: var(--ink-2);
+}
+/* Widgets page intro: no word alone on the last line. */
+.wpg-lead {
+  text-wrap: balance;
+}
+/* ---------- Round 15: hero legibility (Figma 454:25591) ----------
+   Each hero element carries the ink the wallpaper behind its own box calls for
+   (data-leg-ink, measured by heroLegibility.ts) and, over a part light, part dark
+   patch, data-leg-mix. Ids inside :is() keep these above the older tone rules
+   (Scene ink, data-wall-ink, data-wall-tone). Solid keeps its own light ink. */
+.experience:not([data-style="solid"]) :is(#leg-, [data-leg-ink="light"]) {
+  --ink: #f4f1ea;
+  --ink-rgb: 244 241 234;
+  --ink-2: #e2ded6;
+  --ink-3: rgb(244 241 234 / 0.7);
+  --ink-4: rgb(244 241 234 / 0.18);
+  --chip: rgb(244 241 234 / 0.08);
+  --chip-solid: rgb(28 30 34);
+  --dg-bright: 0.8;
+  --glass-fb: rgb(16 18 22 / 0.4);
+  color: var(--ink);
+}
+.experience:not([data-style="solid"]) :is(#leg-, [data-leg-ink="dark"]) {
+  --ink: #16181b;
+  --ink-rgb: 22 24 27;
+  --ink-2: #2a2e33;
+  --ink-3: rgb(22 24 27 / 0.72);
+  --ink-4: rgb(22 24 27 / 0.14);
+  --chip: rgb(22 24 27 / 0.08);
+  --chip-solid: rgb(250 247 240);
+  --dg-bright: 1.35;
+  --glass-fb: rgb(250 247 240 / 0.46);
+  color: var(--ink);
+}
+/* Mixed patch: one more fill on the glass, Light 62% or Dark 55% of the tone base. */
+.experience:not([data-style="solid"]) :is(#leg-, [data-leg-mix])[data-leg-ink="dark"],
+.experience:not([data-style="solid"]) :is(#leg-, [data-leg-mix])[data-leg-ink="dark"] .kdock-glass {
+  /* The glass's own 10% plus one more fill of 62%: 66% in all. */
+  --gc-fill: rgb(251 250 247 / 0.66);
+}
+.experience:not([data-style="solid"]) :is(#leg-, [data-leg-mix])[data-leg-ink="light"],
+.experience:not([data-style="solid"]) :is(#leg-, [data-leg-mix])[data-leg-ink="light"] .kdock-glass {
+  /* The glass's own 20% plus one more fill of 55%: 64% in all. */
+  --gc-fill: rgb(14 16 20 / 0.64);
+}
+/* A mixed headline: one soft ellipse behind the text block only, 860 by 400, in the
+   tone base at 62%, fading out (the blur, drawn as a gradient: nothing to filter). */
+.hi-text {
+  position: relative;
+  isolation: isolate;
+}
+.hi-text[data-leg-mix]::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  /* 860 by 400 around the 1440 text block; it follows the block at other widths. */
+  width: calc(100% + 270px);
+  height: calc(100% + 170px);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background: radial-gradient(closest-side, var(--leg-base) 0%, var(--leg-base) 74%, transparent 100%);
+}
+.hi-text[data-leg-ink="light"] { --leg-base: rgb(14 16 20 / 0.62); }
+.hi-text[data-leg-ink="dark"] { --leg-base: rgb(251 250 247 / 0.62); }
+/* Solid makes the glass opaque, but the headline sits on the wallpaper: it keeps
+   following the wallpaper (ink and scrim) in every glass option. */
+.experience[data-style="solid"] :is(#leg-, .hi-text[data-leg-ink="light"]) {
+  --ink: #f4f1ea;
+  --ink-rgb: 244 241 234;
+  --ink-2: #e2ded6;
+  color: var(--ink);
+}
+.experience[data-style="solid"] :is(#leg-, .hi-text[data-leg-ink="dark"]) {
+  --ink: #16181b;
+  --ink-rgb: 22 24 27;
+  --ink-2: #2a2e33;
+  color: var(--ink);
+}
+/* The Island's leading glyph and the Scene keys' quiet hint follow the measured ink
+   too (inner rules set their own colour from the Scene's ink). */
+.experience:not([data-style="solid"]) :is(#leg-, [data-leg-ink="dark"]) .isl-lead:not(.is-mark) { color: #16181b; }
+.experience:not([data-style="solid"]) :is(#leg-, [data-leg-ink="light"]) .isl-lead:not(.is-mark) { color: #f4f1ea; }
+.experience:not([data-style="solid"]) :is(#leg-, [data-leg-ink]) .hc-seg-hint { color: var(--ink); }
+/* The picker's names and captions in full secondary ink (64% of the ink fell to 3.7:1 on busy glass). */
+.experience :is(#leg-, .wpk-panel[data-leg-ink]) {
+  --wpk-ink-2: var(--ink-2);
+}

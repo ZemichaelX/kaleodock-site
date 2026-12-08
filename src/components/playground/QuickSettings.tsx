@@ -1,5 +1,6 @@
 "use client";
 
+import { measureSoon } from "@/lib/heroLegibility";
 import { useMinuteLive } from "@/lib/state";
 
 import { Airplane20Regular, WeatherMoon16Filled, WifiOff20Regular } from "@fluentui/react-icons";
@@ -86,6 +87,11 @@ export function QuickSettings({ vertical, edge, marginBottom, lift, clock = fals
     setOpen(false);
     if (refocus) btn.current?.focus();
   };
+
+  // Round 15: the panel takes the ink of the wallpaper behind it once it is open.
+  useEffect(() => {
+    if (open) measureSoon();
+  }, [open]);
 
   // Opened from the keyboard: focus moves to the first tile.
   useEffect(() => {

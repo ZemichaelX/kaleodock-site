@@ -4,7 +4,7 @@ import { ArrowDownload16Regular, Dismiss20Regular, Mail16Regular, Navigation20Re
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { BuyButton, TrialButton } from "@/components/BuyButton";
 import { PriceChip } from "@/components/PriceChip";
 import { LaunchButton } from "@/components/LaunchSignup";
@@ -14,6 +14,7 @@ import { FanLockup } from "@/components/brand/Fan";
 import { useScrolled } from "@/lib/scrolled";
 import { useMedia, useSceneOptional } from "@/lib/state";
 import { asStyle, inkTokens } from "@/lib/sceneVars";
+import { navLegStore } from "@/lib/heroLegibility";
 
 /**
  * The site's own navigation, in a glass bar across the top, so nobody mistakes
@@ -34,7 +35,11 @@ export function TopNav({ home = false }: { home?: boolean }) {
   // Over the page (scrolled, or any page but home), the nav reads in the page's own ink.
   const overPage = scrolled || !home;
   const pageInk = sc?.scene ? (lum(sc.scene.pageInk) > 0.5 ? "light" : "dark") : "dark";
-  const ink = sc?.style === "solid" ? "light" : under ? (under === "dark" ? "light" : "dark") : overPage ? pageInk : (sc?.ink ?? "dark");
+  // Round 15 (hero legibility, Figma 454:25591): over the hero, the ink comes from
+  // the wallpaper behind the nav's own box (heroLegibility.ts), not from the Scene.
+  const heroLeg = useSyncExternalStore(navLegStore.subscribe, navLegStore.get, navLegStore.server);
+  const ink = sc?.style === "solid" ? "light" : under ? (under === "dark" ? "light" : "dark") : overPage ? pageInk : (heroLeg?.ink ?? sc?.ink ?? "dark");
+  const navMixed = !overPage && !under && !!heroLeg?.mixed && sc?.style !== "solid";
   const reduced = sc?.reduced ?? false;
   const [open, setOpen] = useState(false);
   const LAUNCHED = useLaunched();
@@ -75,7 +80,7 @@ export function TopNav({ home = false }: { home?: boolean }) {
       transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 36 }}
       inert={hidden || undefined}
     >
-      <nav aria-label="Site" style={asStyle(inkTokens(ink))} className={`topnav pointer-events-auto mx-auto flex h-[52px] items-center gap-1 rounded-[18px] pl-1 pr-1.5 md:grid md:h-[60px] md:grid-cols-[1fr_auto_1fr] md:rounded-[20px] md:pl-3 md:pr-2 ${scrolled || !home ? "is-over-page" : ""}`}>
+      <nav aria-label="Site" style={asStyle(inkTokens(ink))} data-leg-ink={ink} data-leg-mix={navMixed ? "" : undefined} className={`topnav pointer-events-auto mx-auto flex h-[52px] items-center gap-1 rounded-[18px] pl-1 pr-1.5 md:grid md:h-[60px] md:grid-cols-[1fr_auto_1fr] md:rounded-[20px] md:pl-3 md:pr-2 ${scrolled || !home ? "is-over-page" : ""}`}>
         <Link href={home ? "#top" : "/"} aria-label="Kaleo Dock home" className="flex h-10 items-center justify-self-start rounded-[12px] px-1.5 hover:bg-[var(--chip)]">
           <FanLockup fontSize={18} markSize={24} gap={8} plain tone={ink === "dark" ? "light" : "dark"} intro />
         </Link>

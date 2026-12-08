@@ -60,7 +60,7 @@ function Card({ size, className = "", label, children }: { size: "S" | "M"; clas
 /** A chip inside a widget (Figma Chip 59:118): 22 tall, a 12px icon and a Text/Label. */
 function Chip({ icon, children }: { icon?: ReactNode; children: ReactNode }) {
   return (
-    <span className="kit-chip t-label kit-ink-2 relative inline-flex h-[22px] shrink-0 items-center gap-[5px] rounded-full pl-[7px] pr-[9px] tabular-nums">
+    <span className="kit-chip t-label relative inline-flex h-[22px] shrink-0 items-center gap-[5px] rounded-full pl-[7px] pr-[9px] tabular-nums">
       {icon}
       {children}
     </span>

@@ -1,5 +1,6 @@
 "use client";
 
+import { measureSoon } from "@/lib/heroLegibility";
 import { Dismiss12Regular } from "@fluentui/react-icons";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -117,6 +118,10 @@ export function SceneHint({ place, narrow }: { place: { bottom: number; right?: 
   }, [step]);
 
   const visible = !capture && !closed && step > 0 && place !== null;
+  // Round 15 (hero legibility): the hint takes the ink of the wallpaper behind it once it shows.
+  useEffect(() => {
+    if (visible) measureSoon();
+  }, [visible, step]);
 
   // Line its right edge up with the dock's right end (desktop), and stay away
   // from the launch card and the Scene keys. Read once when it shows and on resize.

@@ -1,5 +1,6 @@
 "use client";
 
+import { measureSoon } from "@/lib/heroLegibility";
 import { Add12Regular, ArrowCounterclockwise16Regular, Checkmark16Regular, Copy16Regular } from "@fluentui/react-icons";
 import { motion } from "framer-motion";
 import { memo, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
@@ -293,6 +294,10 @@ export const EditTray = memo(function EditTray({ side, sideInset }: { side: Edge
   const editing = useEditing();
   const [ready, setReady] = useState(false);
   useEffect(() => whenIdle(() => setReady(true), -1), []);
+  // Round 15: the tray takes the ink of the wallpaper behind it while it is up.
+  useEffect(() => {
+    if (editing) measureSoon();
+  }, [editing]);
   if (!ready && !editing) return null;
   return <TrayPanel open={editing} side={side} sideInset={sideInset} />;
 });

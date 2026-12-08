@@ -9492,3 +9492,100 @@ section[data-off] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .t
 .kdock .dock-cal-day {
   color: var(--ink);
 }
+
+/* ---------- Round 17: short screens ----------
+   Owner: "at 1366x768 the hero column runs into the Scene keys". Nothing may overlap from
+   1280x720 up. Hero.tsx centres the column (headline, lead, launch card, pills) between
+   the Island and the Scene keys with 16px clear of each; the Round 14 block above tightens
+   it under 860 and 780px tall, which still left the pills 16px into the keys at 1280x720.
+   - Under 760px tall it tightens again, by the height: a smaller headline (8.2vh, 59px
+     at 720), the lead at 17/24, snugger gaps and a snugger card.
+   - Under 720px (a maximised browser on a 1366x768 laptop screen leaves about 640 to
+     660), from 1280 wide, the pills also move beside the launch card, where the desk
+     widgets leave the room; under 680px it all tightens once more.
+   900px tall and up (the Figma frames, 1440x900 and 1920x1080) is untouched, and so are
+   phones. Unlayered, like Round 14's block, so it wins over the md: utilities. */
+/* Under 860px tall the card sits lower on the wallpaper, over the Desktop painting's bright
+   horizon at 1366x768: the price line in secondary ink fell to 4.32:1 there (contrast.js,
+   Clear and Prism). It takes the primary ink on short screens. */
+@media (min-width: 768px) and (max-height: 860px) {
+  .hero-col .hi-signup .ls-price {
+    color: var(--ink);
+  }
+}
+@media (min-width: 768px) and (max-height: 760px) {
+  .hero-col .hero-card-wrap {
+    gap: 14px;
+  }
+  .hero-col .hi-text {
+    gap: 10px;
+  }
+  .hero-col .t-hero {
+    font-size: min(clamp(56px, 5.84vw, 96px), 8.2vh);
+  }
+  .hero-col .hc-sub {
+    font-size: 17px;
+    line-height: 24px;
+  }
+  .hero-col .hi-card {
+    padding: 14px 16px;
+  }
+  .hero-col .hi-signup .mt-3 {
+    margin-top: 12px;
+  }
+  .hero-col .hi-signup .ls-price {
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+}
+@media (min-width: 1280px) and (max-height: 719px) {
+  .hero-col .hero-card-wrap:has(> .hi-card) {
+    display: grid;
+    grid-template-columns: 480px auto;
+    column-gap: 16px;
+    align-items: end;
+  }
+  .hero-col .hero-card-wrap:has(> .hi-card) > .hi-text {
+    grid-column: 1 / -1;
+  }
+  .hero-col .hero-card-wrap:has(> .hi-card) > ul {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+  .hero-col .t-hero {
+    font-size: min(clamp(56px, 5.84vw, 96px), 7.8vh);
+  }
+}
+@media (min-width: 1280px) and (max-height: 679px) {
+  .hero-col .hero-card-wrap {
+    gap: 12px;
+  }
+  .hero-col .t-hero {
+    font-size: min(clamp(56px, 5.84vw, 96px), 7.2vh);
+  }
+  .hero-col .hc-sub {
+    font-size: 16px;
+    line-height: 22px;
+  }
+  .hero-col .hi-card {
+    padding: 12px 16px;
+  }
+  .hero-col .hi-signup .mt-3 {
+    margin-top: 10px;
+  }
+  .hero-col .hi-signup .ls-price {
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+}
+
+/* Before hydration the dock is laid out for the server's 1440 guess. Below that, its apps
+   would push Wallpaper and Edit out of its right end until the script lays it out for
+   the screen (55px at 1280): the app group gives way and clips instead, so the tray and
+   the buttons sit where they will stay. */
+html:not([data-hydrated]) .kdock.is-wide:not(.is-pill) > [data-g="apps"] {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow-x: clip;
+}

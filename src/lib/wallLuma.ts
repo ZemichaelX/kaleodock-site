@@ -4,7 +4,7 @@
  * (wallToneAt), and every painted wallpaper sets how much its glass lifts or
  * deepens what is behind it (liftFor). Desktop's and Chill's wallpapers are light
  * above and dark below, so one ink per Scene can't serve a widget anywhere on them.
- * The data: wallLumaData.ts (scripts/wallpaper-luma.mjs).
+ * The data: wallLumaData.ts (scripts/wallpaper-luma-fine.mjs, from the wallpaper files).
  */
 import type { SceneId } from "./scenes";
 import { WALL_LUMA } from "./wallLumaData";

@@ -1,0 +1,12 @@
+round15  {"glass":"css","frames":31,"p50":617,"p95":900,"max":933,"over50":31,"longTasks":5,"maxLong":77}
+0cdce14  {"glass":"css","frames":35,"p50":617,"p95":800,"max":883,"over50":35,"longTasks":5,"maxLong":84}
+current  {"glass":"css","frames":33,"p50":633,"p95":783,"max":867,"over50":33,"longTasks":1,"maxLong":55}
+round15  {"glass":"css","frames":38,"p50":517,"p95":917,"max":933,"over50":38,"longTasks":5,"maxLong":60}
+0cdce14  {"glass":"css","frames":32,"p50":650,"p95":817,"max":1267,"over50":32,"longTasks":11,"maxLong":65}
+current  {"glass":"css","frames":37,"p50":550,"p95":917,"max":933,"over50":37,"longTasks":3,"maxLong":54}
+round15  {"glass":"css","frames":30,"p50":667,"p95":867,"max":900,"over50":30,"longTasks":5,"maxLong":59}
+0cdce14  {"glass":"css","frames":33,"p50":633,"p95":983,"max":1000,"over50":33,"longTasks":9,"maxLong":95}
+current  {"glass":"css","frames":34,"p50":633,"p95":967,"max":983,"over50":34,"longTasks":4,"maxLong":61}
+round15  {"glass":"css","frames":37,"p50":533,"p95":833,"max":917,"over50":37,"longTasks":2,"maxLong":73}
+0cdce14  {"glass":"css","frames":33,"p50":667,"p95":833,"max":883,"over50":33,"longTasks":6,"maxLong":85}
+current  {"glass":"css","frames":35,"p50":583,"p95":800,"max":817,"over50":35,"longTasks":2,"maxLong":75}

@@ -27,7 +27,7 @@ const GLASSES: [Glass, string][] = [
   ["solid", "Solid"],
 ];
 /** The stage's wallpaper per tone (Figma Detail 1440: the dawn lake on Light, the galaxy on Dark Frost). */
-const WALL: Record<Tone, string> = { light: "/wallpapers/detail-light.webp", dark: "/painted/space/06.webp" };
+const WALL: Record<Tone, string> = { light: "/sections/widget-detail/light.webp", dark: "/painted/space/06.webp" };
 /** Phone stage heights (Figma Detail 390: 264 for M, 424 for L; S keeps its true size). */
 const PHONE_STAGE: Record<CatalogSize, number> = { S: 272, M: 264, L: 424 };
 

@@ -351,7 +351,7 @@ function Grid({ id, items, cols, scene, current }: { id: string; items: Wallpape
                 </span>
               )}
             </button>
-            <p className="mt-1 truncate px-0.5 text-[11.5px] font-medium leading-[15px] text-[var(--wpk-ink-2)]">{w.name}</p>
+            <p className="mt-1.5 truncate px-0.5 text-[11.5px] font-medium leading-[15px] text-[var(--wpk-ink-2)]">{w.name}</p>
           </li>
         );
       })}

@@ -4051,11 +4051,7 @@ html[data-capture] body {
 }
 
 /* ---------- Round 14: the home hero (Figma 122:38 / 127:1080) ---------- */
-/* The phone crop of a painted Scene wallpaper (scenes.ts, wallpaperCss). */
 @media (max-width: 767px) {
-  .desktop {
-    --wall-img-desktop: url("/painted/hero/glass-sunrise-phone.webp");
-  }
   /* Before hydration the server renders the framed stage; phones lay the hero out in flow. */
   .hero-stage .hero-track {
     height: auto !important;

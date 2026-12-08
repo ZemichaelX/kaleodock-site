@@ -1,5 +1,6 @@
 // Round 17: round 16's checker (docs/review/round-16/scripts/contrast.js) with the viewport
-// as a setting: VIEWPORT=1280x720 node contrast.js 3412. Otherwise unchanged.
+// as a setting: VIEWPORT=1280x720 node contrast.js 3412, and the owner's round 17 wallpapers
+// in the matrix and the sweep (see WALLS below).
 //
 // Round 16: automated contrast check of the hero's first screen at 1440x900, extended from
 // round 15 (docs/review/round-15/scripts/contrast.js) to the dock and the Scene keys over
@@ -36,7 +37,7 @@ const GL = !!process.env.GL;
 const [VW, VH] = (process.env.VIEWPORT || '1440x900').split('x').map(Number);
 const IDS = ['desktop', 'focus', 'game', 'stream', 'chill', 'night', 'code', 'create'];
 const STYLES = ['Clear', 'Prism', 'Frost', 'Solid'];
-const HARD = [['classics/02', 'Glass petals light'], ['abstract/01', 'Silk'], ['night/01', 'Night ribbons'], ['abstract/04', 'Copper flow'], ['game/01', 'Game ribbons'], ['glass/01', 'Pebble']];
+const HARD = [['classics/02', 'Glass petals light'], ['abstract/01', 'Silk'], ['desktop/four-petals-night', 'Four petals at night'], ['abstract/04', 'Copper flow'], ['game/red-blades', 'Red blades'], ['glass/01', 'Pebble']];
 const HIDDEN = new Set(['cities/02', 'cities/06']);
 const root = path.resolve(__dirname, '../../../..');
 const manifest = require(path.join(root, 'public/painted/manifest.json'));
@@ -46,6 +47,12 @@ for (const [cat, arr] of Object.entries(manifest)) arr.forEach((w, i) => {
   const id = `${cat}/${String(i + 1).padStart(2, '0')}`;
   if (!HIDDEN.has(id)) WALLS.push([id, w.name, tones[`/painted/${id}.webp`]?.tone]);
 });
+
+// Round 17: the owner's wallpapers (src/lib/wallpapers.ts, OWN_SETS) in the sweep too: the
+// Desktop set and each Scene's own one, picked on Desktop. Two of round 16's hard wallpapers
+// were in the painted Scene sets this round removed (night/01, game/01); the matrix uses
+// Four petals at night and Red blades in their place.
+for (const [id, name, tone] of [['desktop/four-petals-night', 'Four petals at night', 'dark'], ['desktop/glass-sunrise', 'Glass sunrise', 'light'], ['focus/sage-stones', 'Sage stones', 'light'], ['game/red-blades', 'Red blades', 'dark'], ['stream/lime-discs', 'Lime discs', 'dark'], ['chill/apricot-glass', 'Apricot glass', 'light'], ['night/amber-crescent', 'Amber crescent', 'dark'], ['code/glass-cubes', 'Glass cubes', 'dark'], ['create/blush-loop', 'Blush loop', 'light']]) WALLS.push([id, name, tone]);
 
 const matrix = [];
 for (const [pick, name] of [...HARD, ['classics/03', 'Blue window']]) matrix.push({ scene: 'desktop', key: 0, style: 'Clear', pick, picker: true, label: `${name} (Desktop) / Clear / picker open` });

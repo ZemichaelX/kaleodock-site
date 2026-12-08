@@ -12,6 +12,7 @@ import { HERO_SET } from "./hero";
 import { ROUND18 } from "./round18";
 import { TIME } from "./time";
 import { UTILITIES } from "./utilities";
+import { WEATHER } from "./weather";
 
 export const FACES: Record<string, Face> = {
   ...UTILITIES,
@@ -19,6 +20,7 @@ export const FACES: Record<string, Face> = {
   ...HERO_SET,
   ...BUILDERS,
   ...TIME,
+  ...WEATHER,
 };
 
 export const hasFace = (name: string) => name in FACES;

@@ -284,10 +284,10 @@ export function MeterRow({ k, p, v, lead, kw = 108, vw, tone = "accent", h = 6 }
   );
 }
 
-/** Captions spread under a chart (Row between). */
-export function Axis({ items }: { items: string[] }) {
+/** Captions spread under a chart (Row between). `grow` when it sits alone in a footer. */
+export function Axis({ items, grow }: { items: string[]; grow?: boolean }) {
   return (
-    <Row between>
+    <Row between grow={grow}>
       {items.map((t, i) => (
         <Text key={i} kind="caption">
           {t}

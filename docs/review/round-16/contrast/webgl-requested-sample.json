@@ -1,0 +1,338 @@
+[
+ {
+  "label": "sweep: own Desktop own / Clear",
+  "set": "sweep",
+  "style": "Clear",
+  "pick": null,
+  "tone": "light",
+  "gl": true,
+  "state": {
+   "dock": "light",
+   "keys": "light",
+   "parts": ""
+  },
+  "texts": 28,
+  "icons": 11,
+  "dockKeysTexts": 28,
+  "dockKeysIcons": 11,
+  "minText": 6.86,
+  "minTextAt": "3 Notifications, 3 new",
+  "minIcon": 11.15,
+  "minIconAt": "Start",
+  "minDockKeysText": 6.86,
+  "minDockKeysTextAt": "3 Notifications, 3 new",
+  "minDockKeysIcon": 11.15,
+  "minDockKeysIconAt": "Start",
+  "partial": [
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "1",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 12.09,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "8",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 12.09,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": ":",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 12.09,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "1",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 12.1,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "Sat",
+    "where": "Dock",
+    "contrast": 7.92,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "6",
+    "where": "Dock",
+    "contrast": 13.72,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "4",
+    "where": "Dock",
+    "contrast": 13.72,
+    "visible": 0.92
+   }
+  ],
+  "fails": []
+ },
+ {
+  "label": "sweep: abstract/01 Silk / Clear",
+  "set": "sweep",
+  "style": "Clear",
+  "pick": "abstract/01",
+  "tone": "light",
+  "gl": true,
+  "state": {
+   "dock": "dark+mix",
+   "keys": "dark+mix",
+   "parts": "apps:light+mix widgets:dark+mix tray:dark+mix"
+  },
+  "texts": 28,
+  "icons": 11,
+  "dockKeysTexts": 28,
+  "dockKeysIcons": 11,
+  "minText": 5.03,
+  "minTextAt": "Desktop Your desktop, Alt + 0",
+  "minIcon": 11.97,
+  "minIconAt": "Pause focus timer, 18:19 left",
+  "minDockKeysText": 5.03,
+  "minDockKeysTextAt": "Desktop Your desktop, Alt + 0",
+  "minDockKeysIcon": 11.97,
+  "minDockKeysIconAt": "Pause focus timer, 18:19 left",
+  "partial": [
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "1",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 12.35,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "8",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 12.47,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": ":",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 12.47,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "1",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 12.5,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "Sat",
+    "where": "Dock",
+    "contrast": 15.31,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "6",
+    "where": "Dock",
+    "contrast": 12.33,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "4",
+    "where": "Dock",
+    "contrast": 12.33,
+    "visible": 0.92
+   }
+  ],
+  "fails": []
+ },
+ {
+  "label": "sweep: abstract/03 Paper suns / Clear",
+  "set": "sweep",
+  "style": "Clear",
+  "pick": "abstract/03",
+  "tone": "light",
+  "gl": true,
+  "state": {
+   "dock": "light+mix",
+   "keys": "dark",
+   "parts": "apps:dark widgets:dark+mix tray:light"
+  },
+  "texts": 28,
+  "icons": 11,
+  "dockKeysTexts": 28,
+  "dockKeysIcons": 11,
+  "minText": 5.03,
+  "minTextAt": "Desktop Your desktop, Alt + 0",
+  "minIcon": 8.85,
+  "minIconAt": "Show hidden icons, 8",
+  "minDockKeysText": 5.03,
+  "minDockKeysTextAt": "Desktop Your desktop, Alt + 0",
+  "minDockKeysIcon": 8.85,
+  "minDockKeysIconAt": "Show hidden icons, 8",
+  "partial": [
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "1",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 14.64,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "8",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 14.41,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": ":",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 14.18,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "1",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 13.98,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "Sat",
+    "where": "Dock",
+    "contrast": 15.61,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "6",
+    "where": "Dock",
+    "contrast": 10.76,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "4",
+    "where": "Dock",
+    "contrast": 10.76,
+    "visible": 0.92
+   }
+  ],
+  "fails": []
+ },
+ {
+  "label": "sweep: cities/01 Dusk skyline / Clear",
+  "set": "sweep",
+  "style": "Clear",
+  "pick": "cities/01",
+  "tone": "dark",
+  "gl": true,
+  "state": {
+   "dock": "light",
+   "keys": "light",
+   "parts": ""
+  },
+  "texts": 28,
+  "icons": 11,
+  "dockKeysTexts": 28,
+  "dockKeysIcons": 11,
+  "minText": 6.86,
+  "minTextAt": "3 Notifications, 3 new",
+  "minIcon": 8.08,
+  "minIconAt": "Start",
+  "minDockKeysText": 6.86,
+  "minDockKeysTextAt": "3 Notifications, 3 new",
+  "minDockKeysIcon": 8.08,
+  "minDockKeysIconAt": "Start",
+  "partial": [
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "1",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 10.16,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "8",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 9.97,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": ":",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 9.83,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "1",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 9.79,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "Sat",
+    "where": "Dock",
+    "contrast": 6.95,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "6",
+    "where": "Dock",
+    "contrast": 9.83,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "4",
+    "where": "Dock",
+    "contrast": 10.16,
+    "visible": 0.92
+   }
+  ],
+  "fails": []
+ }
+]

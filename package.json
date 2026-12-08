@@ -9,7 +9,7 @@
     "lint": "eslint",
     "db:migrate": "node scripts/db-migrate.mjs",
     "test:spacing": "node scripts/widget-spacing.mjs",
-    "check": "next build && node scripts/widget-spacing.mjs --serve"
+    "check": "next build && node scripts/widget-spacing.mjs --serve --slack=0,0.02em"
   },
   "dependencies": {
     "@fluentui/react-icons": "^2.0.347",

@@ -1,7 +1,9 @@
 # Widget spacing (round 16): builds the site, starts it with the audit route on and
 # measures every catalogue widget at S, M and L in Light and Dark against
-# docs/claude/widget-layout-rules.md (scripts/widget-spacing.mjs). Any miss fails
-# the check; the JSON report is attached to the run.
+# docs/claude/widget-layout-rules.md (scripts/widget-spacing.mjs). Two passes: the
+# normal one, then a slack pass with the text 0.02em wider (fonts render wider here
+# and on some user machines than on a dev box). A miss in either fails the check;
+# both JSON reports are attached to the run.
 name: Widget spacing
 
 on:
@@ -33,12 +35,12 @@ jobs:
         run: |
           npm install --no-save playwright@1
           npx playwright install --with-deps chromium
-      - name: Build, start and measure
+      - name: Build, start and measure (normal and slack 0.02em)
         run: npm run check
       - name: Report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: widget-spacing-report
-          path: .next/widget-spacing-report.json
+          path: .next/widget-spacing-report*.json
           if-no-files-found: ignore

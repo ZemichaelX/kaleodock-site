@@ -22,9 +22,23 @@
  *              code widgets
  *   white      no pure #FFFFFF text or fill
  *
- * Usage: node scripts/widget-spacing.mjs <base-url> [--cat=Utilities,Builders]
- *        [--names=Paddle,GLM] [--migrated] [--json=path]
- * Prints counts (checked, failed) and every failure, writes a JSON report
+ * Slack pass: text does not render the same width everywhere. On the GitHub
+ * Actions runner (ubuntu, Playwright Chromium) the faces measured about 4% wider
+ * than on a dev machine, and Windows and Mac differ again, so a face with 0 to 2 px
+ * to spare passes here and clips there. `--slack=<em>` injects
+ * `letter-spacing: <em> !important` on every .wf text (.wf-text), header title and
+ * chip before measuring, which makes the text roughly 2 to 4% wider, and every
+ * rule above must still pass. It is not a loosening: the rules and tolerances are
+ * the same, only the text is wider. `--slack=0,0.02em` runs one pass per value
+ * (0 is the normal pass) on the same page loads and server, prints each pass's
+ * counts and fails if any pass misses. `npm run check` (what CI runs) does exactly
+ * that, so a face needs real room for its text, not 0 px of it. A slack pass
+ * writes its own report next to the main one (...report.slack-0.02em.json).
+ *
+ * Usage: node scripts/widget-spacing.mjs <base-url> | --serve[=port]
+ *        [--cat=Utilities,Builders] [--names=Paddle,GLM] [--migrated]
+ *        [--slack=0.02em | --slack=0,0.02em] [--json=path] [--inject-css="..."]
+ * Prints counts (checked, failed) per pass and every failure, writes a JSON report
  * (default .next/widget-spacing-report.json) and exits 1 on any miss.
  * Playwright: `playwright` from node_modules or the global install (NODE_PATH).
  */
@@ -93,7 +107,7 @@ if (flag("serve")) {
   });
 }
 if (!base) {
-  console.error("Usage: node scripts/widget-spacing.mjs <base-url> | --serve[=port]  [--cat=A,B] [--names=A,B] [--migrated] [--json=path]");
+  console.error("Usage: node scripts/widget-spacing.mjs <base-url> | --serve[=port]  [--cat=A,B] [--names=A,B] [--migrated] [--slack=0,0.02em] [--json=path]");
   process.exit(2);
 }
 const jsonPath = resolve(typeof flag("json") === "string" ? flag("json") : ".next/widget-spacing-report.json");
@@ -301,6 +315,22 @@ function measure() {
 
 /* ---------- Run ---------- */
 
+/*
+ * Passes: "0" is the normal pass, any other value a slack pass at that
+ * letter-spacing (see the top of the file). Without --slack: one normal pass.
+ */
+const slackArg = flag("slack");
+const passes = typeof slackArg === "string" ? [...new Set(slackArg.split(",").map((x) => x.trim()).filter(Boolean))] : ["0"];
+for (const p of passes) {
+  if (p !== "0" && !/^\d*\.?\d+(em|px)$/.test(p)) {
+    console.error(`widget-spacing: --slack takes letter-spacing values such as 0.02em, comma separated, 0 for the normal pass (got "${p}").`);
+    process.exit(2);
+  }
+}
+const slackCss = (ls) => `.wf .wf-text, .wf .wf-head-title, .wf .wf-chip { letter-spacing: ${ls} !important; }`;
+const passName = (p) => `${p === "0" ? "normal" : `slack ${p}`}${typeof flag("inject-css") === "string" ? ", with --inject-css" : ""}`;
+const passJson = (p) => (p === "0" ? jsonPath : `${jsonPath.replace(/\.json$/, "")}.slack-${p}.json`);
+
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 2000, height: 1200 }, deviceScaleFactor: 1 });
 page.setDefaultTimeout(120_000);
@@ -320,7 +350,7 @@ if (!resp || !resp.ok()) {
 const index = JSON.parse(await page.textContent("#audit-index"));
 const cats = [...new Set(index.widgets.map((w) => w.category))];
 
-const all = [];
+const all = Object.fromEntries(passes.map((p) => [p, []]));
 let fontsOk = true;
 for (const c of cats) {
   await page.goto(`${base}/dev/widget-audit?${qs({ cat: c, names: flag("names"), migrated: flag("migrated") })}`, { waitUntil: "load" });
@@ -328,42 +358,60 @@ for (const c of cats) {
   await page.evaluate(() => document.fonts.ready);
   // --inject-css="...": a self-test hook; break a rule on purpose and the run must fail.
   if (typeof flag("inject-css") === "string") await page.addStyleTag({ content: flag("inject-css") });
-  await page.waitForTimeout(150);
-  const { results, fonts } = await page.evaluate(measure);
-  fontsOk &&= fonts.display && fonts.sans;
-  for (const r of results) all.push({ category: c, ...r });
+  for (const p of passes) {
+    // A slack pass adds its style tag and removes it afterwards, so each pass measures the same page.
+    const tag = p === "0" ? null : await page.addStyleTag({ content: slackCss(p) });
+    await page.waitForTimeout(150);
+    const { results, fonts } = await page.evaluate(measure);
+    fontsOk &&= fonts.display && fonts.sans;
+    for (const r of results) all[p].push({ category: c, ...r });
+    if (tag) await tag.evaluate((el) => el.remove());
+  }
 }
 await browser.close();
 
-const failed = all.filter((r) => r.fails.length);
-const byCheck = {};
-for (const r of failed) for (const f of r.fails) byCheck[f.check] = (byCheck[f.check] || 0) + 1;
-const widgets = new Set(all.map((r) => r.widget));
-const report = {
-  url: base,
-  when: new Date().toISOString(),
-  scope: { cat: flag("cat") ?? "all", names: flag("names") ?? null, migrated: !!flag("migrated") },
-  catalogue: { total: index.total, launch: index.launch, soon: index.soon, groups: index.groups },
-  widgets: widgets.size,
-  checked: all.length,
-  failed: failed.length,
-  failuresByCheck: byCheck,
-  fontsLoaded: fontsOk,
-  results: all,
-};
-mkdirSync(dirname(jsonPath), { recursive: true });
-writeFileSync(jsonPath, JSON.stringify(report, null, 2));
-
-console.log(`Widget spacing: ${widgets.size} widgets, ${all.length} variants checked, ${failed.length} failed.`);
-if (!fontsOk) console.log("Note: Funnel fonts were not all loaded when measured.");
-if (Object.keys(byCheck).length) console.log(`Failures by check: ${Object.entries(byCheck).map(([k, v]) => `${k} ${v}`).join(", ")}`);
 const MAX = Number(process.env.WIDGET_SPACING_MAX_LINES || 400);
-let lines = 0;
-for (const r of failed) {
-  for (const f of r.fails) {
-    if (lines++ < MAX) console.log(`  ${r.widget} ${r.size} ${r.tone}: [${f.check}] ${f.msg}`);
+const summary = [];
+let anyFailed = false;
+for (const p of passes) {
+  const rows = all[p];
+  const failed = rows.filter((r) => r.fails.length);
+  if (failed.length) anyFailed = true;
+  const byCheck = {};
+  for (const r of failed) for (const f of r.fails) byCheck[f.check] = (byCheck[f.check] || 0) + 1;
+  const widgets = new Set(rows.map((r) => r.widget));
+  const out = passJson(p);
+  const report = {
+    url: base,
+    when: new Date().toISOString(),
+    pass: passName(p),
+    slack: p === "0" ? null : p,
+    scope: { cat: flag("cat") ?? "all", names: flag("names") ?? null, migrated: !!flag("migrated"), injectCss: typeof flag("inject-css") === "string" ? flag("inject-css") : null },
+    catalogue: { total: index.total, launch: index.launch, soon: index.soon, groups: index.groups },
+    widgets: widgets.size,
+    checked: rows.length,
+    failed: failed.length,
+    failuresByCheck: byCheck,
+    fontsLoaded: fontsOk,
+    results: rows,
+  };
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, JSON.stringify(report, null, 2));
+
+  const line = `Widget spacing (${passName(p)}): ${widgets.size} widgets, ${rows.length} variants checked, ${failed.length} failed.`;
+  summary.push(line);
+  console.log(line);
+  if (Object.keys(byCheck).length) console.log(`Failures by check: ${Object.entries(byCheck).map(([k, v]) => `${k} ${v}`).join(", ")}`);
+  let lines = 0;
+  for (const r of failed) {
+    for (const f of r.fails) {
+      if (lines++ < MAX) console.log(`  ${r.widget} ${r.size} ${r.tone}: [${f.check}] ${f.msg}`);
+    }
   }
+  if (lines > MAX) console.log(`  ... ${lines - MAX} more in ${out}`);
+  console.log(`Report: ${out}`);
 }
-if (lines > MAX) console.log(`  ... ${lines - MAX} more in ${jsonPath}`);
-console.log(`Report: ${jsonPath}`);
-process.exit(failed.length ? 1 : 0);
+if (!fontsOk) console.log("Note: Funnel fonts were not all loaded when measured.");
+// Every pass's counts once more at the end, so the last lines of a CI log show them all.
+if (passes.length > 1) for (const l of summary) console.log(l);
+process.exit(anyFailed ? 1 : 0);

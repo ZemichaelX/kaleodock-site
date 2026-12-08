@@ -10274,3 +10274,201 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
 /* The recipe draws the rim as an inset shadow (the kit's border is transparent):
    no border box here, so each piece's inner width is the Figma frame's. */
 .mtt-piece .kg { border-width: 0; }
+/* ---------- Round 16: widget frame ----------
+   The shared WidgetFrame (src/components/widgets/frame/WidgetFrame.tsx), the spec in
+   docs/claude/widget-layout-rules.md and Figma Foundations "Widget spacing" (446:782).
+   Three slots in a column: header pinned top, body right under it (fills the height,
+   spare space at its bottom), footer pinned bottom; the same gap between them (S and M
+   12, L 16). Inset 16 from the tile's outer edge: the host card draws the 1 px rim and
+   the frame pads 16 inside it, so content starts at 17. surface="glass" draws the Glass
+   Clear recipe itself (.kwidget) and pads 17. Tone tokens follow the card's --ink with
+   the recipe's mix t = clamp(0, (r - 40) / 180, 1): Figma "Kaleo - Tone" Light at t = 0,
+   Dark at t = 1. Nothing here animates. */
+.wf {
+  --wf-ink: var(--ink);
+  --wf-ink-2: rgb(from var(--ink) calc(42 + 184 * clamp(0, (r - 40) / 180, 1)) calc(46 + 176 * clamp(0, (r - 40) / 180, 1)) calc(51 + 163 * clamp(0, (r - 40) / 180, 1)) / 1);
+  --wf-ink-3: rgb(from var(--ink) calc(74 + 107 * clamp(0, (r - 40) / 180, 1)) calc(79 + 98 * clamp(0, (r - 40) / 180, 1)) calc(86 + 83 * clamp(0, (r - 40) / 180, 1)) / 1);
+  --wf-well: rgb(from var(--ink) calc(251 + -7 * clamp(0, (r - 40) / 180, 1)) calc(250 + -9 * clamp(0, (r - 40) / 180, 1)) calc(247 + -13 * clamp(0, (r - 40) / 180, 1)) / calc(0.42 + -0.34 * clamp(0, (r - 40) / 180, 1)));
+  --wf-well-strong: rgb(from var(--ink) calc(22 + 222 * clamp(0, (r - 40) / 180, 1)) calc(24 + 217 * clamp(0, (r - 40) / 180, 1)) calc(27 + 207 * clamp(0, (r - 40) / 180, 1)) / calc(0.1 + 0.04 * clamp(0, (r - 40) / 180, 1)));
+  --wf-track: rgb(from var(--ink) calc(22 + 222 * clamp(0, (r - 40) / 180, 1)) calc(24 + 217 * clamp(0, (r - 40) / 180, 1)) calc(27 + 207 * clamp(0, (r - 40) / 180, 1)) / calc(0.12 + 0.06 * clamp(0, (r - 40) / 180, 1)));
+  --wf-line: rgb(from var(--ink) calc(22 + 222 * clamp(0, (r - 40) / 180, 1)) calc(24 + 217 * clamp(0, (r - 40) / 180, 1)) calc(27 + 207 * clamp(0, (r - 40) / 180, 1)) / calc(0.1 + 0.02 * clamp(0, (r - 40) / 180, 1)));
+  --wf-selected: rgb(from var(--ink) calc(251 + -7 * clamp(0, (r - 40) / 180, 1)) calc(250 + -9 * clamp(0, (r - 40) / 180, 1)) calc(247 + -13 * clamp(0, (r - 40) / 180, 1)) / calc(0.78 + -0.6 * clamp(0, (r - 40) / 180, 1)));
+  --wf-chip-base: rgb(from var(--ink) calc(251 + -237 * clamp(0, (r - 40) / 180, 1)) calc(250 + -234 * clamp(0, (r - 40) / 180, 1)) calc(247 + -227 * clamp(0, (r - 40) / 180, 1)) / calc(0.72 + -0.27 * clamp(0, (r - 40) / 180, 1)));
+  --wf-hi: rgb(from var(--ink) 251 250 247 / calc(0.75 + -0.45 * clamp(0, (r - 40) / 180, 1)));
+  --wf-shade: rgb(from var(--ink) calc(22 + -22 * clamp(0, (r - 40) / 180, 1)) calc(24 + -24 * clamp(0, (r - 40) / 180, 1)) calc(27 + -27 * clamp(0, (r - 40) / 180, 1)) / calc(0.08 + 0.2 * clamp(0, (r - 40) / 180, 1)));
+  --wf-drop: rgb(from var(--ink) calc(22 + -22 * clamp(0, (r - 40) / 180, 1)) calc(24 + -24 * clamp(0, (r - 40) / 180, 1)) calc(27 + -27 * clamp(0, (r - 40) / 180, 1)) / calc(0.12 + 0.16 * clamp(0, (r - 40) / 180, 1)));
+  --wf-up: rgb(from var(--ink) calc(15 + 124 * clamp(0, (r - 40) / 180, 1)) calc(99 + 133 * clamp(0, (r - 40) / 180, 1)) calc(64 + 120 * clamp(0, (r - 40) / 180, 1)) / 1);
+  --wf-down: rgb(from var(--ink) calc(154 + 101 * clamp(0, (r - 40) / 180, 1)) calc(43 + 130 * clamp(0, (r - 40) / 180, 1)) calc(24 + 134 * clamp(0, (r - 40) / 180, 1)) / 1);
+  --wf-warn: rgb(from var(--ink) calc(106 + 149 * clamp(0, (r - 40) / 180, 1)) calc(66 + 145 * clamp(0, (r - 40) / 180, 1)) calc(8 + 130 * clamp(0, (r - 40) / 180, 1)) / 1);
+  --wf-mark: var(--accent);
+  /* Ink on the accent: dark on a bright accent (Stream's lime), light on a deep one, by the accent's luma. */
+  --wf-on-mark: rgb(from var(--accent) calc(244 - 222 * clamp(0, (0.2126 * r + 0.7152 * g + 0.0722 * b - 150) * 1000, 1)) calc(241 - 217 * clamp(0, (0.2126 * r + 0.7152 * g + 0.0722 * b - 150) * 1000, 1)) calc(234 - 207 * clamp(0, (0.2126 * r + 0.7152 * g + 0.0722 * b - 150) * 1000, 1)));
+  --wf-soft: color-mix(in srgb, var(--accent) 20%, transparent);
+  --wf-accent-text: color-mix(in srgb, var(--accent) 68%, var(--ink));
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--wf-head-gap);
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 16px;
+  overflow: hidden;
+  border-radius: inherit;
+  color: var(--wf-ink);
+  font-family: var(--font-sans);
+  text-align: left;
+}
+.wf-glass { padding: 17px; border-radius: 28px; }
+.wf-glass[data-size="S"] { border-radius: 24px; }
+/* The /widgets card draws the glass and its 1 px rim; the frame owns the inset. */
+.wpg-card:has(> .wf) { padding: 0; }
+.wf *, .wf *::before, .wf *::after { box-sizing: border-box; }
+
+/* Slots */
+.wf-head { display: flex; flex-shrink: 0; align-items: center; gap: 4px; min-width: 0; min-height: 16px; }
+.wf-head-icon { display: grid; flex-shrink: 0; place-items: center; min-width: 16px; height: 16px; color: var(--wf-ink-2); }
+.wf-head-icon:has(> svg[width="20"]) { height: 20px; }
+.wf-head-icon > svg:not(.wf-logo) { width: 16px; height: 16px; }
+.wf-head-title { flex: 1 1 auto; min-width: 0; overflow: hidden; color: var(--wf-ink-2); white-space: nowrap; text-overflow: ellipsis; }
+.wf-head-chip { display: flex; flex-shrink: 0; align-items: center; margin-left: auto; padding-left: 4px; }
+.wf-body {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: var(--wf-gap);
+  min-width: 0;
+  min-height: 0;
+  overflow: clip;
+  overflow-clip-margin: 8px;
+}
+.wf-body[data-exception="chartRow"] { justify-content: flex-end; }
+.wf-foot { display: flex; flex-shrink: 0; align-items: center; gap: 8px; min-width: 0; min-height: 14px; }
+.wf-split { display: flex; flex: 1 1 0; gap: 16px; min-height: 0; }
+.wf-main { display: flex; flex: 1 1 0; flex-direction: column; gap: var(--wf-head-gap); min-width: 0; }
+.wf-aside { display: flex; flex: 0 0 auto; flex-direction: column; min-height: 0; }
+
+/* Layout */
+.wf-stack { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.wf-row { display: flex; flex-direction: row; min-width: 0; }
+.wf-box { display: flex; flex-direction: column; }
+.wf-grow { flex: 1 1 0; min-width: 0; min-height: 0; }
+
+/* Type ramp: Figma Text and Display styles. Display text is cap-trimmed as in Figma, so
+   a hero's box is its cap height and gaps measure from the glyphs. */
+.wf-text { display: block; min-width: 0; }
+.wf-nowrap { white-space: nowrap; }
+.wf-trunc { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.wf-wrap { white-space: normal; overflow-wrap: break-word; }
+.wf-d64, .wf-d48, .wf-d36, .wf-d26, .wf-d18 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-box: trim-both cap alphabetic;
+}
+.wf-d64 { font-size: 64px; line-height: 60px; letter-spacing: -0.03em; }
+.wf-d48 { font-size: 48px; line-height: 48px; letter-spacing: -0.03em; }
+.wf-d36 { font-size: 36px; line-height: 38px; letter-spacing: -0.02em; }
+.wf-d26 { font-size: 26px; line-height: 30px; letter-spacing: -0.015em; }
+.wf-d18 { font-size: 18px; line-height: 22px; font-weight: 600; letter-spacing: -0.01em; }
+.wf-title { font-size: 14px; line-height: 18px; font-weight: 600; letter-spacing: -0.005em; font-variant-numeric: tabular-nums; }
+.wf-body-text { font-size: 13px; line-height: 18px; font-weight: 400; }
+.wf-label { font-size: 12px; line-height: 16px; font-weight: 500; }
+.wf-caption { font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.01em; }
+.wf-code-xl, .wf-code-l, .wf-code-m, .wf-code-s { font-family: var(--font-mono); }
+.wf-code-xl { font-size: 18px; line-height: 24px; font-weight: 500; }
+.wf-code-l { font-size: 13px; line-height: 20px; font-weight: 500; }
+.wf-code-m { font-size: 12px; line-height: 18px; font-weight: 400; }
+.wf-code-s { font-size: 11px; line-height: 16px; font-weight: 400; }
+.wf-text[data-tone="primary"] { color: var(--wf-ink); }
+.wf-text[data-tone="secondary"] { color: var(--wf-ink-2); }
+.wf-text[data-tone="tertiary"] { color: var(--wf-ink-3); }
+.wf-text[data-tone="up"] { color: var(--wf-up); }
+.wf-text[data-tone="down"] { color: var(--wf-down); }
+.wf-text[data-tone="warn"] { color: var(--wf-warn); }
+.wf-text[data-tone="accent"] { color: var(--wf-accent-text); }
+.wf-logo { display: block; flex-shrink: 0; color: var(--wf-ink); }
+
+/* Chip (Figma Chip 59:118) */
+.wf-chip {
+  --wf-dot: var(--wf-ink-3);
+  display: inline-flex;
+  flex-shrink: 0;
+  align-self: flex-start;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  height: 22px;
+  padding: 0 9px 0 7px;
+  border: 1px solid var(--wf-line);
+  border-radius: 999px;
+  background: linear-gradient(var(--wf-well), var(--wf-well)), var(--wf-chip-base);
+  box-shadow: inset 0 -1.5px 2px var(--wf-shade), inset 0 1.5px 0.5px var(--wf-hi), 0 1px 6px var(--wf-drop);
+  color: var(--wf-ink-2);
+  white-space: nowrap;
+}
+.wf-chip[data-tone="accent"] { --wf-dot: var(--wf-mark); background: linear-gradient(var(--wf-soft), var(--wf-soft)), var(--wf-chip-base); color: var(--wf-accent-text); }
+.wf-chip[data-tone="up"], .wf-chip[data-tone="success"] { --wf-dot: var(--wf-up); color: var(--wf-up); }
+.wf-chip[data-tone="down"], .wf-chip[data-tone="error"] { --wf-dot: var(--wf-down); color: var(--wf-down); }
+.wf-chip[data-tone="warning"] { --wf-dot: var(--wf-warn); color: var(--wf-warn); }
+.wf-chip svg { width: 12px; height: 12px; flex-shrink: 0; }
+.wf-chip.is-icon { width: 22px; padding: 0; justify-content: center; }
+.wf-chip-lead { display: grid; place-items: center; }
+.wf-chip-dot { display: block; width: 6px; height: 6px; border-radius: 999px; background: var(--wf-dot); }
+
+/* Controls (drawn, never interactive in a card) */
+.wf-toggle { display: inline-flex; flex-shrink: 0; align-items: center; width: 36px; height: 22px; padding: 0 2px; border-radius: 999px; background: var(--wf-track); }
+.wf-toggle[data-on] { justify-content: flex-end; background: var(--wf-mark); }
+.wf-toggle-knob { display: block; width: 18px; height: 18px; border-radius: 999px; background: #fbfaf7; box-shadow: 0 1px 2px rgb(22 24 27 / 0.2); }
+.wf-seg { display: inline-flex; flex-shrink: 0; gap: 2px; height: 28px; padding: 2px; border-radius: 10px; background: var(--wf-well); }
+.wf-seg:not(.is-full), .wf-btn:not(.is-full), .wf-ibtn, .wf-toggle { align-self: flex-start; }
+.wf-row > :is(.wf-seg, .wf-btn, .wf-ibtn, .wf-toggle, .wf-chip) { align-self: auto; }
+.wf-seg.is-full { display: flex; width: 100%; }
+.wf-seg-item { display: flex; align-items: center; justify-content: center; height: 24px; padding: 0 12px; border-radius: 8px; color: var(--wf-ink-2); white-space: nowrap; }
+.wf-seg-item[data-on] { background: var(--wf-selected); color: var(--wf-ink); box-shadow: 0 1px 2px var(--wf-drop); }
+.wf-ibtn { display: grid; flex-shrink: 0; place-items: center; border-radius: 999px; background: var(--wf-well); color: var(--wf-ink); }
+.wf-ibtn[data-size="32"] { width: 32px; height: 32px; }
+.wf-ibtn[data-size="40"] { width: 40px; height: 40px; }
+.wf-ibtn > svg { width: 16px; height: 16px; }
+.wf-ibtn[data-size="40"] > svg { width: 20px; height: 20px; }
+.wf-ibtn[data-accent] { background: var(--wf-mark); color: var(--wf-on-mark); }
+.wf-btn { display: inline-flex; flex-shrink: 0; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 10px; background: var(--wf-well-strong); color: var(--wf-ink); white-space: nowrap; }
+.wf-btn.is-full { display: flex; width: 100%; }
+.wf-btn > svg { width: 16px; height: 16px; flex-shrink: 0; }
+.wf-key { display: inline-flex; flex-shrink: 0; align-items: center; height: 18px; padding: 2px 6px; border-radius: 8px; background: var(--wf-well-strong); color: var(--wf-ink-2); white-space: nowrap; }
+.wf-check { display: block; flex-shrink: 0; width: 16px; height: 16px; color: var(--wf-ink-2); }
+.wf-check.is-on { color: var(--wf-mark); }
+
+/* Surfaces and readings */
+.wf-well { display: flex; flex-direction: column; min-width: 0; background: var(--wf-well); }
+.wf-well.is-row { flex-direction: row; align-items: center; }
+.wf-well.is-strong { background: var(--wf-well-strong); }
+.wf-well.is-center { align-items: center; justify-content: center; }
+.wf-meter { position: relative; display: block; flex-shrink: 0; width: 100%; overflow: hidden; border-radius: 999px; background: var(--wf-track); }
+.wf-meter > span { position: absolute; inset-block: 0; left: 0; display: block; border-radius: 999px; }
+.wf-meter.is-split { display: flex; }
+.wf-meter.is-split > span { position: static; height: 100%; border-radius: 0; }
+.wf-dot { display: block; flex-shrink: 0; border-radius: 999px; }
+.wf-avatar { display: grid; flex-shrink: 0; place-items: center; border-radius: 999px; background: var(--wf-well-strong); box-shadow: inset 0 0 0 1.5px var(--wf-line); color: var(--wf-ink); }
+.wf-swatch { display: block; flex-shrink: 0; box-shadow: inset 0 0 0 1px var(--wf-line); }
+.wf-bars { display: flex; flex-shrink: 0; align-items: flex-end; width: 100%; }
+.wf-bars.wf-grow { flex: 1 1 0; }
+.wf-bars > span { display: block; flex: 1 1 0; min-width: 0; }
+.wf-chart { display: block; flex-shrink: 0; width: 100%; min-height: 0; }
+.wf-chart > svg { display: block; overflow: visible; }
+.wf-spark { display: block; flex-shrink: 0; overflow: visible; }
+.wf-ring { position: relative; display: grid; flex-shrink: 0; place-items: center; }
+.wf-ring > svg { position: absolute; inset: 0; }
+.wf-ring-in { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.wf-thumb { display: block; flex-shrink: 0; overflow: hidden; background: var(--wf-well-strong) center / cover no-repeat; box-shadow: inset 0 0 0 1px var(--wf-line); }
+.wf-qr { display: grid; flex-shrink: 0; place-items: center; border-radius: 8px; background: #fbfaf7; }
+.wf-tile { display: grid; flex-shrink: 0; place-items: center; min-width: 0; background: var(--wf-well); color: var(--wf-ink); }
+.wf-tile.is-strong { background: var(--wf-well-strong); }
+.wf-tile.is-accent { background: var(--wf-mark); color: var(--wf-on-mark); }
+.wf-tile > svg:not(.wf-emoji) { width: 20px; height: 20px; }
+.wf-text.wf-on-mark { color: var(--wf-on-mark); }
+.wf-roundcheck { display: grid; flex-shrink: 0; place-items: center; width: 18px; height: 18px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--wf-ink-3); }
+.wf-roundcheck.is-on { background: var(--wf-mark); box-shadow: none; color: var(--wf-on-mark); }
+.wf-roundcheck > svg { width: 12px; height: 12px; }

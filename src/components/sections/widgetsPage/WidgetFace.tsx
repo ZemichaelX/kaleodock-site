@@ -4,6 +4,7 @@ import { Hourglass16Regular } from "@fluentui/react-icons";
 import { memo, type CSSProperties } from "react";
 import { MiniBody, MiniIcon } from "@/components/sections/CatalogMini";
 import { tintStyle } from "@/components/sections/wall/WallCard";
+import { FrameFace, hasFace } from "@/components/widgets/frame/FrameFace";
 import { figFor } from "@/components/widgets/mini/fig15";
 import { PreviewLive, type Z } from "@/components/widgets/mini/parts";
 import type { CatalogSize, CatalogWidget } from "@/lib/widgetCatalog";
@@ -32,6 +33,13 @@ export function SoonChip({ size }: { size: CatalogSize }) {
  * right. On a coming-soon widget that chip is the Soon chip. Then the body.
  */
 export function WidgetFace({ w, size, live = false }: { w: CatalogWidget; size: CatalogSize; live?: boolean }) {
+  // Round 16: a widget migrated to the shared WidgetFrame draws its own header, body and footer.
+  if (hasFace(w.name)) return <FrameFace name={w.name} size={size} soon={!w.launch} live={live} />;
+  return <LegacyFace w={w} size={size} live={live} />;
+}
+
+/** The older face (mini/*): the header here, the body from the catalogue preview. */
+function LegacyFace({ w, size, live }: { w: CatalogWidget; size: CatalogSize; live: boolean }) {
   const z = Z_OF[size];
   const fig = figFor(w.name, z);
   const figHead = fig?.head === undefined ? undefined : typeof fig.head === "function" ? fig.head(z) : fig.head;

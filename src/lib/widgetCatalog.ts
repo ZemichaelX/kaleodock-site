@@ -1,7 +1,9 @@
 /**
- * The widget catalogue shown on the site: the Figma Widgets library (2026-12-07),
- * 211 widgets in 19 categories, 118 at launch and 93 coming soon. Counts in
- * copy are always derived from this list.
+ * The widget catalogue shown on the site: the Figma Widgets library (2026-12-07,
+ * plus the 13 added in round 18 on 2026-12-08), 19 categories. Every count in
+ * copy is derived from this list (CATALOG_TOTAL, CATALOG_LAUNCH, CATALOG_SOON,
+ * GROUP_COUNT, CATEGORY_COUNT), never typed by hand. On 2026-12-08 that is 224
+ * widgets, 121 at launch, 103 coming soon (docs/claude/round18-notes.md).
  *
  * NEEDS THE OWNER'S SIGN-OFF BEFORE LAUNCH: every entry with launch: true is
  * a promise that the widget ships at launch. Names are generic on purpose,
@@ -155,7 +157,18 @@ export type Brand =
   | "X"
   | "Instagram"
   | "TikTok"
-  | "Spotify";
+  | "Spotify"
+  | "Paddle"
+  | "Polar"
+  | "Gumroad"
+  | "Lemon Squeezy"
+  | "Dodo Payments"
+  | "Dub"
+  | "Resend"
+  | "Gmail"
+  | "WhatsApp"
+  | "OpenCode"
+  | "GLM";
 
 /** The small print wherever brand names and logos appear. */
 export const NOT_AFFILIATED = "Not affiliated with these companies.";
@@ -208,6 +221,18 @@ const BRANDS: Record<string, Brand[]> = {
   "X followers": ["X"],
   "Instagram followers": ["Instagram"],
   "TikTok followers": ["TikTok"],
+  // Round 18 (2026-12-08). Polar, Dub and GLM show monogram stand-ins until the owner supplies marks.
+  Paddle: ["Paddle"],
+  Polar: ["Polar"],
+  Gumroad: ["Gumroad"],
+  "Lemon Squeezy": ["Lemon Squeezy"],
+  "Dodo Payments": ["Dodo Payments"],
+  "Dub links": ["Dub"],
+  Resend: ["Resend"],
+  Gmail: ["Gmail"],
+  WhatsApp: ["WhatsApp"],
+  OpenCode: ["OpenCode"],
+  GLM: ["GLM"],
 };
 
 /**
@@ -238,6 +263,19 @@ const CATEGORY_TAGS: Record<WidgetCategory, string> = {
 };
 
 const TAGS: Record<string, string> = {
+  Paddle: "payments, revenue, sales, checkout",
+  Polar: "payments, revenue, orders, subscribers",
+  Gumroad: "payments, revenue, sales, creator",
+  "Lemon Squeezy": "payments, revenue, orders",
+  "Dodo Payments": "payments, revenue",
+  "Dub links": "links, clicks, short links, analytics",
+  Resend: "email, delivery, opens",
+  Gmail: "email, inbox, mail, unread",
+  WhatsApp: "chat, messages, unread",
+  OpenCode: "ai, agent, spend, sessions",
+  GLM: "ai, z.ai, balance, spend",
+  Screenshots: "screenshot, capture, images, files",
+  Commands: "actions, shortcuts, launcher, scripts",
   "Claude Code usage": "ai, tokens, limits, usage",
   "Codex usage": "ai, limits, usage",
   "Grok Build": "ai, cursor, agent, usage",
@@ -424,6 +462,19 @@ const TAGS: Record<string, string> = {
 
 /** One line for every widget without a featured note (those use the note). */
 const LINES: Record<string, string> = {
+  Paddle: "Today's revenue, sales and the latest payments.",
+  Polar: "Today's revenue, orders and new subscribers.",
+  Gumroad: "Today's sales, views and the latest orders.",
+  "Lemon Squeezy": "Today's revenue, orders and refunds.",
+  "Dodo Payments": "Today's revenue, payments and where they came from.",
+  "Dub links": "Clicks on your short links today and the top links.",
+  Resend: "Emails sent in the last day, delivered and opened.",
+  Gmail: "Unread count and the newest mail.",
+  WhatsApp: "Unread chats and the newest messages.",
+  OpenCode: "Spend and sessions from your local OpenCode logs.",
+  GLM: "API balance, spend today and your plan.",
+  Screenshots: "Your latest captures, one click to copy or open.",
+  Commands: "One-click local actions you save, like Empty bin.",
   "Vercel deploys": "Your latest deploys and whether they went through.",
   "Docker containers": "Running containers, their ports and how hard they work.",
   "GitHub PRs": "Pull requests waiting on you, and yours waiting on others.",
@@ -593,6 +644,17 @@ const LINES: Record<string, string> = {
 
 /** What a widget needs before it shows your own numbers. Widgets not listed need neither a sign-in nor a running app. */
 const NEEDS: Record<string, string> = {
+  Paddle: "A Paddle API key, read only",
+  Polar: "A Polar access token, read only",
+  Gumroad: "A Gumroad sign-in",
+  "Lemon Squeezy": "A Lemon Squeezy API key, read only",
+  "Dodo Payments": "A Dodo Payments API key, read only",
+  "Dub links": "A Dub API key",
+  Resend: "A Resend API key",
+  Gmail: "A Gmail sign-in, read only",
+  WhatsApp: "WhatsApp for Windows on this PC",
+  OpenCode: "OpenCode on this PC",
+  GLM: "A Z.ai API key",
   "Claude Code usage": "Claude Code on this PC",
   "Codex usage": "A Codex sign-in",
   "Grok Build": "A Grok Build sign-in",
@@ -835,6 +897,16 @@ const RAW: [WidgetCategory, Row[]][] = [
       ["Antigravity", S, "M"],
       ["Devin Desktop", S, "M"],
       ["Mistral Vibe", S, "M"],
+      // Round 18 (2026-12-08): payments, links, email and two more AI tools, all coming soon.
+      ["Paddle", S, "M"],
+      ["Polar", S, "S"],
+      ["Gumroad", S, "S"],
+      ["Lemon Squeezy", S, "M"],
+      ["Dodo Payments", S, "S"],
+      ["Dub links", S, "M"],
+      ["Resend", S, "M"],
+      ["OpenCode", S, "S"],
+      ["GLM", S, "S"],
     ],
   ],
   [
@@ -854,8 +926,11 @@ const RAW: [WidgetCategory, Row[]][] = [
       ["Battery health", L, "S"],
       ["Network speed", L, "M"],
       ["Headphone battery", L, "M"],
+      // Round 18: Downloads, Screenshots and Commands at launch, all local.
+      ["Downloads", L, "M"],
+      ["Screenshots", L, "M"],
+      ["Commands", L, "M"],
       ["Photo frame", S, "M"],
-      ["Downloads", S, "M"],
       ["Emoji", S, "M"],
       ["QR code", S, "M"],
     ],
@@ -960,6 +1035,7 @@ const RAW: [WidgetCategory, Row[]][] = [
       ["Word count goal", S, "S"],
       ["Snippets", S, "M"],
       ["Unread mail", S, "M"],
+      ["Gmail", S, "M"],
       ["Window layouts", S, "M"],
     ],
   ],
@@ -1003,6 +1079,7 @@ const RAW: [WidgetCategory, Row[]][] = [
       ["Instagram followers", S, "M", "Followers and the week's change, at a glance."],
       ["X followers", S, "S"],
       ["TikTok followers", S, "M"],
+      ["WhatsApp", S, "M"],
     ],
   ],
   [
@@ -1212,8 +1289,11 @@ export const CATALOG_SOON = CATALOG_TOTAL - CATALOG_LAUNCH;
 
 /** A count rounded down to the hundred, as "100+": the home teaser's headline. */
 const hundreds = (n: number) => `${Math.floor(n / 100) * 100}+`;
-/** "100+ widgets at launch, 200+ on the way" (118 at launch, 211 in all). */
-export const WIDGET_COUNT_LINE = `${hundreds(CATALOG_LAUNCH)} widgets at launch, ${hundreds(CATALOG_TOTAL)} on the way`;
+/** The home teaser's headline parts: "100+" at launch and "200+" in all, from the counts above. */
+export const LAUNCH_HUNDREDS = hundreds(CATALOG_LAUNCH);
+export const TOTAL_HUNDREDS = hundreds(CATALOG_TOTAL);
+/** "100+ widgets at launch, 200+ on the way", from the counts above. */
+export const WIDGET_COUNT_LINE = `${LAUNCH_HUNDREDS} widgets at launch, ${TOTAL_HUNDREDS} on the way`;
 
 /** One line per category, under its name on /widgets (Figma, Widgets page). */
 export const CATEGORY_BLURB: Record<WidgetCategory, string> = {

@@ -181,6 +181,7 @@ import type { ReactNode } from "react";
 import { BrandLogo } from "@/components/sections/catalog/BrandLogo";
 import { useAAAccent } from "@/components/widgets/ui";
 import type { Brand } from "@/lib/widgetCatalog";
+import { FrameIcon, hasFace } from "@/components/widgets/frame/FrameFace";
 import { figFor, figIcon } from "./fig15";
 import {
   BatteryKind,
@@ -639,6 +640,7 @@ function Body({ m, z }: { m: Mini; z: Z }): ReactNode {
 
 /** The widget's own icon, for the preview's title row (the Figma face's icon where it sets one). */
 export function MiniIcon({ name, className, z }: { name: string; className?: string; z?: Z }) {
+  if (hasFace(name)) return <FrameIcon name={name} className={className} />;
   const own = figIcon(name, z);
   if (typeof own === "string") return <BrandLogo brand={own} className={className} />;
   const Icon = own ?? SPEC[name]?.[0];
@@ -673,5 +675,5 @@ export function MiniBody({ name, z }: { name: string; z: MiniSize }) {
 
 /** Every catalogue name must have a preview. */
 export function hasMini(name: string) {
-  return name in SPEC;
+  return name in SPEC || hasFace(name);
 }

@@ -9505,6 +9505,14 @@ section[data-off] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .t
      widgets leave the room; under 680px it all tightens once more.
    900px tall and up (the Figma frames, 1440x900 and 1920x1080) is untouched, and so are
    phones. Unlayered, like Round 14's block, so it wins over the md: utilities. */
+/* Under 860px tall the card sits lower on the wallpaper, over the Desktop painting's bright
+   horizon at 1366x768: the price line in secondary ink fell to 4.32:1 there (contrast.js,
+   Clear and Prism). It takes the primary ink on short screens. */
+@media (min-width: 768px) and (max-height: 860px) {
+  .hero-col .hi-signup .ls-price {
+    color: var(--ink);
+  }
+}
 @media (min-width: 768px) and (max-height: 760px) {
   .hero-col .hero-card-wrap {
     gap: 14px;

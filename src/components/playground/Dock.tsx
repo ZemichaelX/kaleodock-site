@@ -87,17 +87,39 @@ function maxGrowth(m: Metrics) {
   return Math.ceil(e);
 }
 
+/*
+ * The viewport: `w` and `h` (window.innerWidth and innerHeight) pick the layout, as the
+ * CSS media queries do; `room` is the layout viewport's width (the root's clientWidth),
+ * what the dock is actually laid out in. They differ by a classic page scrollbar: the
+ * site hides it on mouse and trackpad screens only, so a touch-screen laptop has one
+ * (17px on Windows) and a dock budgeted on innerWidth ran Edit past its right end
+ * (round 17). Read on resize and on subscribing, never in render: a read of
+ * clientWidth while the layout is dirty (a Scene switch's render) would force one.
+ */
+const SERVER_VP = "1440x900x1440";
+let vpNow = SERVER_VP;
+function readViewport() {
+  vpNow = `${window.innerWidth}x${window.innerHeight}x${document.documentElement.clientWidth}`;
+}
+if (typeof window !== "undefined") readViewport();
+
 function useViewport() {
   const s = useSyncExternalStore(
     (cb) => {
-      window.addEventListener("resize", cb);
-      return () => window.removeEventListener("resize", cb);
+      const on = () => {
+        const was = vpNow;
+        readViewport();
+        if (vpNow !== was) cb();
+      };
+      on();
+      window.addEventListener("resize", on);
+      return () => window.removeEventListener("resize", on);
     },
-    () => `${window.innerWidth}x${window.innerHeight}`,
-    () => "1440x900",
+    () => vpNow,
+    () => SERVER_VP,
   );
-  const [w, h] = s.split("x").map(Number);
-  return { w, h };
+  const [w, h, room] = s.split("x").map(Number);
+  return { w, h, room };
 }
 
 /* ---------- Magnification, by transform only ----------
@@ -1222,7 +1244,8 @@ export const Dock = memo(function Dock() {
    */
   const phone = vp.w < 640;
   const inset = vp.w >= 768 ? 32 : 16;
-  const barW = vp.w - 2 * inset;
+  // Laid out in the layout viewport (without a classic scrollbar), so the budget is too.
+  const barW = vp.room - 2 * inset;
   // Padding: 10 + 1 (rim) on the left, 8 + 1 on the right.
   const inner = barW - 20;
   const forced = tileFlagsNow.tiles;

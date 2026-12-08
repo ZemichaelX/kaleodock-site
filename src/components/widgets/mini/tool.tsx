@@ -19,7 +19,6 @@ export type ToolId =
   | "stopwatch"
   | "health"
   | "buds"
-  | "watchlist"
   | "alert"
   | "crypto"
   | "forex"
@@ -73,29 +72,6 @@ const POSITIONS: [string, string, string, string][] = [
 ];
 
 const down = (v: string) => v.startsWith("−");
-
-/** A price line, green when up and red when down. */
-function PriceRow({ logo, sym, name, price, ch, seed, z }: { logo?: Brand; sym: string; name?: string; price: string; ch: string; seed: number; z: Z }) {
-  const big = z === "l";
-  return (
-    <span className={`flex min-w-0 items-center gap-2 ${big ? "h-11" : ""} ${z === "s" ? T.label : T.row}`}>
-      {logo && <BrandLogo brand={logo} className={big ? "h-6 w-6" : z === "s" ? "h-4 w-4" : "h-5 w-5"} />}
-      <span className={`flex shrink-0 flex-col ${big ? "" : "flex-1"}`}>
-        <span className={`${T.ink} whitespace-nowrap font-semibold`}>{sym}</span>
-        {big && name && <span className={`${T.cap} ${T.ink2} whitespace-nowrap`}>{name}</span>}
-      </span>
-      {big && (
-        <span className="flex min-w-0 flex-1 justify-center px-1">
-          <Spark seed={seed} tone={down(ch) ? BAD : OK} h={24} n={14} fill={false} className="max-w-16" />
-        </span>
-      )}
-      {z !== "s" && <span className={`${T.ink} ${T.num} shrink-0 text-right`}>{price}</span>}
-      <span className={`flex shrink-0 justify-end ${z === "s" ? "" : "w-[52px]"}`}>
-        <Change v={ch} />
-      </span>
-    </span>
-  );
-}
 
 /** A follower count: the number, the week's change, and a line for the month. */
 function Followers({ v, d, seed, label = "followers", z, foot }: { v: string; d: string; seed: number; label?: string; z: Z; foot?: ReactNode }) {
@@ -397,35 +373,6 @@ export function Tool({ id, z }: { id: ToolId; z: Z }): ReactNode {
         />
       );
     }
-    case "watchlist":
-      if (s)
-        return (
-          <span className="flex w-full flex-col gap-1.5">
-            {COINS.map((c) => (
-              <PriceRow key={c.sym} logo={c.b} sym={c.sym} price={c.price} ch={c.ch} seed={c.seed} z="s" />
-            ))}
-          </span>
-        );
-      if (z === "m")
-        return (
-          <span className="flex w-full flex-col gap-1.5">
-            {COINS.map((c) => (
-              <PriceRow key={c.sym} logo={c.b} sym={c.sym} price={c.price} ch={c.ch} seed={c.seed} z="m" />
-            ))}
-          </span>
-        );
-      return (
-        <LTop
-          top={<Val v="+1.9%" s="the watchlist today, on average" z="l" />}
-          foot={
-            <span className="flex w-full flex-col divide-y divide-[var(--ink-4)]">
-              {COINS.map((c) => (
-                <PriceRow key={c.sym} logo={c.b} sym={c.sym} price={c.price} ch={c.ch} seed={c.seed} z="l" />
-              ))}
-            </span>
-          }
-        />
-      );
     case "alert": {
       const track = (
         <span className="flex w-full flex-col gap-1.5">

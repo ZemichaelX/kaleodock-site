@@ -4,7 +4,8 @@
  * The catalogue preview table: every catalogue name, its title-row icon (a
  * Fluent glyph, or the service's logo), and what its preview draws. Sample
  * numbers are made up and look it; live ones read the visitor's clock and
- * the New York weather.
+ * the New York weather. Round 16: widgets drawn on the WidgetFrame
+ * (frame/faces) leave this table once migrated; hasMini counts them too.
  */
 
 import {
@@ -21,8 +22,6 @@ import {
   Mail16Regular,
   PhoneLaptop20Regular,
   QrCode20Regular,
-  Sparkle16Regular,
-  Water16Regular,
   AirplaneTakeOff16Regular,
   AlertBadge16Regular,
   AlertOff16Regular,
@@ -32,7 +31,6 @@ import {
   ArrowSwap16Regular,
   ArrowSync16Regular,
   ArrowTrending16Regular,
-  Battery720Regular,
   BatteryCheckmark20Regular,
   Bed16Regular,
   Bluetooth16Regular,
@@ -46,28 +44,20 @@ import {
   BuildingBank16Regular,
   BuildingMultiple16Regular,
   Calculator16Regular,
-  Calendar3Day16Regular,
   CalendarAgenda16Regular,
   CalendarArrowRight16Regular,
   CalendarClock16Regular,
-  CalendarDate20Regular,
   CalendarEmpty16Regular,
   CalendarMonth16Regular,
   CalendarRtl16Regular,
   CalendarSparkle16Regular,
   CalendarStar16Regular,
-  CalendarToday16Regular,
-  CalendarWeekNumbers20Regular,
   ChartMultiple16Regular,
   CheckmarkCircle16Regular,
   Circle16Regular,
   ClipboardClock20Regular,
-  Clock16Regular,
-  ClockAlarm16Regular,
   CloudSync16Regular,
-  Clover16Regular,
   Code16Regular,
-  CoinMultiple16Regular,
   Color16Regular,
   CurrencyDollarEuro16Regular,
   DarkTheme20Regular,
@@ -75,7 +65,6 @@ import {
   DataLine16Regular,
   Delete16Regular,
   DesktopPulse16Regular,
-  DeveloperBoard16Regular,
   DeviceEq16Regular,
   DocumentMultiple16Regular,
   DocumentText16Regular,
@@ -93,17 +82,14 @@ import {
   Gift16Regular,
   Glasses16Regular,
   Globe16Regular,
-  GlobeClock16Regular,
   Headphones16Regular,
   HeadphonesSoundWave16Regular,
-  HeartPulse20Regular,
   History16Regular,
   Home16Regular,
   HomeHeart16Regular,
   Hourglass16Regular,
   Image16Regular,
   Layer20Regular,
-  LeafTwo16Regular,
   Library16Regular,
   Lightbulb16Regular,
   LightbulbFilament16Regular,
@@ -144,7 +130,6 @@ import {
   Speaker216Regular,
   SportSoccer16Regular,
   Storage16Regular,
-  TargetArrow16Regular,
   TaskListSquareLtr16Regular,
   Temperature16Regular,
   TemperatureDegreeCelsius16Regular,
@@ -153,8 +138,6 @@ import {
   TextFont16Regular,
   TextQuote16Regular,
   TextWordCount20Regular,
-  TicketDiagonal16Regular,
-  TimePicker20Regular,
   Timer16Regular,
   Timer220Regular,
   Trophy16Regular,
@@ -162,18 +145,9 @@ import {
   VehicleSubway16Regular,
   VideoPersonCall16Regular,
   Wallet16Regular,
-  Warning16Regular,
-  WeatherCloudy20Regular,
-  WeatherMoon16Regular,
-  WeatherPartlyCloudyDay16Regular,
-  WeatherRain20Regular,
-  WeatherSqualls20Regular,
-  WeatherSunny16Regular,
-  WeatherSunnyLow20Regular,
   Wifi120Regular,
   WifiWarning20Regular,
   WindowConsole20Regular,
-  WindowDevTools16Regular,
   Wrench16Regular,
   XboxController16Regular,
 } from "@fluentui/react-icons";
@@ -199,7 +173,6 @@ import {
   Reading,
   RecKind,
   RingKind,
-  ScaleKind,
   SparkKind,
   StatusKind,
   StoriesKind,
@@ -209,7 +182,7 @@ import {
   type Detail,
   type Story,
 } from "./kinds";
-import { LiveClock, LiveDate, LiveFace, Month, Sun, Today, WeatherDays, WeatherHours, WeatherNow, WeekNo, Wind, Zones } from "./live";
+import { Month, Zones } from "./live";
 import { zOf, type MiniSize, type Z } from "./parts";
 import {
   Agenda,
@@ -227,10 +200,7 @@ import {
   LiveTimer,
   Lyrics,
   MiniPlayer,
-  Moon,
-  NowPlaying,
   Picker,
-  Radar,
   Ruler,
   SceneSwitch,
   SearchKind,
@@ -242,10 +212,10 @@ import {
 import { Tool, type ToolId } from "./tool";
 
 type Mini =
-  | { k: "clock" | "face" | "date" | "week" | "moon" | "sun" | "wnow" | "whours" | "wdays" | "radar" | "wind" | "np" | "lyrics" | "eq" | "player" | "month" | "sticky" | "habit" | "apps" | "calc" | "search" | "avatars" | "shot" | "live" | "chat" | "scenes" | "picker" | "swatch" | "font" | "img" | "ruler" | "contrast" | "breath" | "flight" | "quote" | "tiles" | "agenda" | "today"; seed?: number; focus?: boolean; home?: boolean }
+  | { k: "lyrics" | "eq" | "player" | "month" | "sticky" | "habit" | "apps" | "calc" | "search" | "avatars" | "shot" | "live" | "chat" | "scenes" | "picker" | "swatch" | "font" | "img" | "ruler" | "contrast" | "breath" | "flight" | "quote" | "tiles" | "agenda"; seed?: number; focus?: boolean; home?: boolean }
   | { k: "t"; v: string; s?: string; mono?: boolean; d?: Detail }
   | { k: "ring"; p: number; v: string; s?: string; d?: Detail }
-  | { k: "meter" | "scale"; p: number; v: string; s?: string; d?: Detail }
+  | { k: "meter"; p: number; v: string; s?: string; d?: Detail }
   | { k: "toggle"; v: string; on: boolean; s?: string; opts?: [string, boolean | string][] }
   | { k: "list"; items: string[]; check?: boolean; r?: string[]; v?: string; s?: string }
   | { k: "files"; items: [string, string][] }
@@ -291,50 +261,12 @@ const FEED: Story[] = [
 
 export const SPEC: Record<string, [TitleIcon, Mini]> = {
   // Builders: sample numbers, real service logos.
-  "Claude Code usage": [logo("Claude Code"), { k: "fig" }],
-  "GitHub streak": [logo("GitHub"), { k: "fig" }],
-  "Dev servers": [WindowDevTools16Regular, { k: "fig" }],
-  "Vercel deploys": [logo("Vercel"), { k: "fig" }],
-  "Docker containers": [logo("Docker"), { k: "fig" }],
-  "GitHub PRs": [logo("GitHub"), { k: "fig" }],
-  "GitHub CI": [logo("GitHub"), { k: "fig" }],
-  "GitHub stars": [logo("GitHub"), { k: "fig" }],
-  "Netlify deploys": [logo("Netlify"), { k: "fig" }],
-  "Codex usage": [logo("Codex"), { k: "fig" }],
-  Grok: [logo("Grok"), { k: "fig" }],
   // Grok Build was Cursor (renamed 30 Nov 2026) and keeps the Cursor logo.
-  "Grok Build": [logo("Cursor"), { k: "fig" }],
-  "API spend": [logo("Anthropic"), { k: "fig" }],
-  "Jira tickets": [TicketDiagonal16Regular, { k: "fig" }],
-  "Linear issues": [logo("Linear"), { k: "fig" }],
-  "Slack unread": [logo("Slack"), { k: "fig" }],
-  "Next meeting": [logo("Google Meet"), { k: "fig" }],
-  "Stripe revenue": [logo("Stripe"), { k: "fig" }],
-  "Live users": [logo("PostHog"), { k: "fig" }],
-  "Product Hunt rank": [logo("Product Hunt"), { k: "fig" }],
-  "Sentry errors": [logo("Sentry"), { k: "fig" }],
-  "Uptime status": [HeartPulse20Regular, { k: "fig" }],
-  "Shopify orders": [logo("Shopify"), { k: "fig" }],
-  "Site visitors": [logo("Plausible"), { k: "fig" }],
-  "AI limits": [Sparkle16Regular, { k: "fig" }],
-  "Total revenue": [Money16Regular, { k: "fig" }],
-  "Search Console": [logo("Search Console"), { k: "fig" }],
-  "Supabase usage": [logo("Supabase"), { k: "fig" }],
-  "LeetCode streak": [logo("LeetCode"), { k: "fig" }],
-  DeepSeek: [logo("DeepSeek"), { k: "fig" }],
-  ChatGPT: [logo("OpenAI"), { k: "fig" }],
-  Gemini: [logo("Gemini"), { k: "fig" }],
-  "GitHub Copilot": [logo("GitHub Copilot"), { k: "fig" }],
-  Antigravity: [logo("Antigravity"), { k: "fig" }],
-  "Devin Desktop": [logo("Devin"), { k: "fig" }],
-  "Mistral Vibe": [logo("Mistral"), { k: "fig" }],
   // Added 7 Dec outside Builders, all coming soon.
   "Photo frame": [ImageMultiple16Regular, { k: "fig" }],
   Downloads: [ArrowDownload16Regular, { k: "fig" }],
   Emoji: [Emoji16Regular, { k: "fig" }],
   "QR code": [QrCode20Regular, { k: "fig" }],
-  "Day progress": [Hourglass16Regular, { k: "fig" }],
-  Tides: [Water16Regular, { k: "fig" }],
   "Top apps": [DataBarVertical16Regular, { k: "fig" }],
   "Quick settings": [Wifi120Regular, { k: "fig" }],
   Microphone: [Mic16Regular, { k: "fig" }],
@@ -361,7 +293,6 @@ export const SPEC: Record<string, [TitleIcon, Mini]> = {
   "Battery health": [BatteryCheckmark20Regular, { k: "tool", id: "health" }],
   "Headphone battery": [Headphones16Regular, { k: "tool", id: "buds" }],
   // Trading: sample prices, real coin logos.
-  "Crypto watchlist": [CoinMultiple16Regular, { k: "tool", id: "watchlist" }],
   "Price alert": [AlertOn16Regular, { k: "tool", id: "alert" }],
   "Crypto price": [logo("Bitcoin"), { k: "tool", id: "crypto" }],
   "Forex pairs": [Money16Regular, { k: "tool", id: "forex" }],
@@ -373,24 +304,6 @@ export const SPEC: Record<string, [TitleIcon, Mini]> = {
   "Instagram followers": [logo("Instagram"), { k: "tool", id: "instagram" }],
   "X followers": [logo("X"), { k: "tool", id: "x" }],
   "TikTok followers": [logo("TikTok"), { k: "tool", id: "tiktok" }],
-  "Clock": [Clock16Regular, { k: "clock" }],
-  "Analog clock": [TimePicker20Regular, { k: "face" }],
-  "World clock": [GlobeClock16Regular, { k: "zones", rows: [["London", "Europe/London"], ["Tokyo", "Asia/Tokyo"], ["Los Angeles", "America/Los_Angeles"], ["Sydney", "Australia/Sydney"]] }],
-  "Date": [CalendarDate20Regular, { k: "date" }],
-  "Alarm": [ClockAlarm16Regular, { k: "toggle", v: "07:00", on: true, s: "Weekdays", opts: [["08:30 Saturday", true], ["06:45 Gym days", false], ["Snooze", "9 min"]] }],
-  "Sunrise and sunset": [WeatherSunnyLow20Regular, { k: "sun" }],
-  "Week number": [CalendarWeekNumbers20Regular, { k: "week" }],
-  "Moon phase": [WeatherMoon16Regular, { k: "moon" }],
-  "Weather": [WeatherPartlyCloudyDay16Regular, { k: "wnow" }],
-  "Hourly forecast": [WeatherCloudy20Regular, { k: "whours" }],
-  "5-day forecast": [Calendar3Day16Regular, { k: "wdays" }],
-  "Rain radar": [WeatherRain20Regular, { k: "radar" }],
-  "Air quality": [LeafTwo16Regular, { k: "scale", p: 0.1, v: "AQI 32", s: "Good", d: [["PM2.5", "8 µg/m³"], ["Ozone", "41 ppb"], ["Best hour", "07:00"]] }],
-  "UV index": [WeatherSunny16Regular, { k: "scale", p: 0.12, v: "UV 1", s: "Low, no cover needed", d: [["Peak", "UV 3"], ["Sunset", "16:29"], ["Tomorrow", "UV 2"]] }],
-  "Wind": [WeatherSqualls20Regular, { k: "wind" }],
-  "Pollen": [Clover16Regular, { k: "scale", p: 0.08, v: "Low", s: "Tree pollen", d: [["Grass", "None"], ["Weeds", "Low"], ["Tomorrow", "Low"]] }],
-  "Weather alerts": [Warning16Regular, { k: "t", v: "All clear", s: "No alerts for New York", d: [["Checked", "10:05"], ["Area", "New York"], ["Last alert", "Wind, Monday"]] }],
-  "Now playing": [logo("Spotify"), { k: "np" }],
   "Up next": [TextBulletListSquare16Regular, { k: "list", items: ["Overpass", "Rain on Tin", "Afterburn", "Glass Harbour", "Slow Signal", "Night Bus"], r: ["3:41", "2:58", "4:12", "3:20", "5:02", "3:33"] }],
   "Lyrics": [SlideMicrophone20Regular, { k: "lyrics" }],
   "Volume": [Speaker216Regular, { k: "meter", p: 0.6, v: "60", s: "Speakers", d: [["Browser", "80"], ["Music", "60"], ["Calls", "100"]] }],
@@ -400,7 +313,6 @@ export const SPEC: Record<string, [TitleIcon, Mini]> = {
   "Waveform": [Pulse20Regular, { k: "bars", seed: 2, v: "Overpass", s: "Night Bus Club", d: [["Peak", "−3 dB"], ["Loudness", "−14 LUFS"], ["Length", "3:41"]] }],
   "Sleep timer": [Sleep20Regular, { k: "ring", p: 0.4, v: "20m", s: "then pause", d: [["Set", "30 min"], ["Ends", "23:40"], ["Fade", "On"]] }],
   "Mini player": [Play16Regular, { k: "player" }],
-  "Calendar - Today": [CalendarToday16Regular, { k: "today" }],
   "Next event": [CalendarArrowRight16Regular, { k: "event", v: "Standup", s: "Video call", when: "09:30, in 20 min", d: [["Design review", "11:00"], ["Lunch with Sami", "13:00"], ["Seminar", "15:00"]] }],
   "Month": [CalendarMonth16Regular, { k: "month" }],
   "Week agenda": [CalendarAgenda16Regular, { k: "agenda" }],
@@ -410,10 +322,8 @@ export const SPEC: Record<string, [TitleIcon, Mini]> = {
   "Time until": [CalendarClock16Regular, { k: "t", v: "3h 12m", s: "until 18:00", d: [["Target", "18:00, end of work"], ["Since 09:00", "5h 48m"]] }],
   "Countdown to event": [CalendarSparkle16Regular, { k: "tool", id: "event" }],
   "Focus blocks": [CalendarStar16Regular, { k: "agenda", focus: true }],
-  "CPU": [DeveloperBoard16Regular, { k: "spark", v: "24%", seed: 1, s: "8 cores, 3.6 GHz", cores: true }],
   "GPU": [Gauge16Regular, { k: "spark", v: "33%", seed: 4, s: "Load", d: [["VRAM", "3.1 GB"], ["Temp", "54°C"], ["Clock", "1.8 GHz"]] }],
   "Memory": [Ram16Regular, { k: "meter", p: 0.52, v: "8.3 GB", s: "of 16 GB in use", d: [["Browser", "3.2 GB"], ["Editor", "1.4 GB"], ["System", "2.1 GB"]] }],
-  "Battery": [Battery720Regular, { k: "battery", p: 0.82, s: "4h 10m left", d: [["Mode", "Balanced"], ["Health", "92%"], ["Plugged in", "No"]] }],
   "Temperatures": [Temperature16Regular, { k: "t", v: "52°C", s: "CPU", d: [["GPU", "48°C"], ["SSD", "41°C"], ["Board", "38°C"]] }],
   "Fan speed": [ArrowSync16Regular, { k: "t", v: "1,240", s: "rpm, CPU fan", d: [["Case fan", "880 rpm"], ["GPU fan", "Idle"], ["Mode", "Quiet"]] }],
   "Wi-Fi": [Wifi120Regular, { k: "toggle", v: "Home", on: true, s: "Connected", opts: [["Home 5G", "Connected"], ["Office", "Saved"], ["Cafe Lumen", "Open"]] }],
@@ -423,7 +333,6 @@ export const SPEC: Record<string, [TitleIcon, Mini]> = {
   "Recycle Bin": [Delete16Regular, { k: "t", v: "14", s: "items, 2.3 GB", d: [["Oldest", "12 days"], ["Largest", "trip.mov, 1.8 GB"], ["Empties", "After 30 days"]] }],
   "Uptime": [Server16Regular, { k: "t", v: "3d 4h", s: "since restart", d: [["Last restart", "Sun 06:12"], ["Sleeps", "5"], ["Updates waiting", "None"]] }],
   "Windows updates": [CloudSync16Regular, { k: "t", v: "None", s: "updates waiting", d: [["Last update", "26 Nov"], ["Restart needed", "No"], ["Next check", "Tomorrow"]] }],
-  "Focus timer": [TargetArrow16Regular, { k: "ring", p: 0.72, v: "18", s: "Round 2 of 4", d: [["Focus", "25 min"], ["Break", "5 min"], ["Today", "1h 15m"]] }],
   "Sticky note": [NoteEdit20Regular, { k: "sticky" }],
   "Pinned files": [Pin16Regular, { k: "files", items: [["Thesis.docx", "Edited today"], ["Budget.xlsx", "Edited Mon"], ["Slides.pptx", "Edited 2 Dec"], ["Contract.pdf", "Opened Sun"]] }],
   "Recent files": [DocumentMultiple16Regular, { k: "files", items: [["Notes.txt", "10 min ago"], ["Trip.zip", "1h ago"], ["Invoice.pdf", "Yesterday"], ["Draft.docx", "Mon"]] }],
@@ -511,42 +420,16 @@ export const SPEC: Record<string, [TitleIcon, Mini]> = {
 
 function Body({ m, z }: { m: Mini; z: Z }): ReactNode {
   switch (m.k) {
-    case "clock":
-      return <LiveClock z={z} />;
-    case "face":
-      return <LiveFace z={z} />;
-    case "date":
-      return <LiveDate z={z} />;
-    case "week":
-      return <WeekNo z={z} />;
     case "month":
       return <Month z={z} />;
-    case "today":
-      return <Today z={z} />;
-    case "wnow":
-      return <WeatherNow z={z} />;
-    case "whours":
-      return <WeatherHours z={z} />;
-    case "wdays":
-      return <WeatherDays z={z} />;
-    case "wind":
-      return <Wind z={z} />;
-    case "sun":
-      return <Sun z={z} />;
     case "zones":
       return <Zones rows={m.rows} z={z} />;
-    case "moon":
-      return <Moon z={z} />;
-    case "radar":
-      return <Radar z={z} />;
     case "t":
       return <Reading v={m.v} s={m.s} mono={m.mono} d={m.d} z={z} />;
     case "ring":
       return <RingKind p={m.p} v={m.v} s={m.s} d={m.d} z={z} />;
     case "meter":
       return <MeterKind p={m.p} v={m.v} s={m.s} d={m.d} z={z} />;
-    case "scale":
-      return <ScaleKind p={m.p} v={m.v} s={m.s} d={m.d} z={z} />;
     case "toggle":
       return <ToggleKind v={m.v} on={m.on} s={m.s} opts={m.opts} z={z} />;
     case "list":
@@ -583,8 +466,6 @@ function Body({ m, z }: { m: Mini; z: Z }): ReactNode {
       return <StoriesKind items={m.items} z={z} />;
     case "quote":
       return <QuoteKind z={z} />;
-    case "np":
-      return <NowPlaying z={z} />;
     case "player":
       return <MiniPlayer z={z} />;
     case "lyrics":

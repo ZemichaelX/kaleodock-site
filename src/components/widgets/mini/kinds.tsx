@@ -141,55 +141,6 @@ export function MeterKind({ p, v, s, d, z }: { p: number; v: string; s?: string;
   );
 }
 
-const SCALE = "bg-[linear-gradient(90deg,#4FBF8A,#E8C547,#E8833A,#D8452F,#8E4FD0)]";
-
-function ScaleBar({ p, h }: { p: number; h: number }) {
-  return (
-    <span className={`relative block w-full rounded-full ${SCALE}`} style={{ height: h }}>
-      <span
-        className="absolute top-1/2 block -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#F6F3EC] shadow-[0_0_0_1.5px_var(--ink),0_1px_3px_rgb(0_0_0/0.3)]"
-        style={{ left: `${Math.min(97, Math.max(3, p * 100))}%`, width: h + 6, height: h + 6 }}
-      />
-    </span>
-  );
-}
-
-export function ScaleKind({ p, v, s, d, z }: { p: number; v: string; s?: string; d?: Detail; z: Z }) {
-  if (z === "s")
-    return (
-      <span className="flex w-full min-w-0 flex-col gap-2.5">
-        <Val v={v} s={s} z="s" />
-        <ScaleBar p={p} h={4} />
-      </span>
-    );
-  const words = (
-    <span className={`${T.cap} ${T.ink2} flex w-full justify-between`}>
-      <span>Low</span>
-      <span>High</span>
-      <span>Extreme</span>
-    </span>
-  );
-  if (z === "m")
-    return (
-      <span className="flex w-full min-w-0 flex-col gap-2">
-        <Val v={v} s={s} z="m" />
-        <ScaleBar p={p} h={6} />
-      </span>
-    );
-  return (
-    <LTop
-      top={<Val v={v} s={s} z="l" />}
-      mid={
-        <span className="flex flex-col gap-1.5">
-          <ScaleBar p={p} h={8} />
-          {words}
-        </span>
-      }
-      foot={d && <Stats items={d.slice(0, 3)} />}
-    />
-  );
-}
-
 export function ToggleKind({ v, on, s, opts, z }: { v: string; on: boolean; s?: string; opts?: [string, boolean | string][]; z: Z }) {
   const state = s ?? (on ? "On" : "Off");
   if (z === "s")

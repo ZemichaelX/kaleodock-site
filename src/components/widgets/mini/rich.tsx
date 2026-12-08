@@ -8,152 +8,13 @@
 
 import { Next16Filled, Pause16Filled, Play16Filled, Previous16Filled, Search16Regular, Send16Filled } from "@fluentui/react-icons";
 import { T } from "@/components/widgets/ui";
-import { useMinuteLive } from "@/lib/state";
 import { Badge, Bar, Cap, Chip, OK, Stats, TRACK, Val, type Z } from "./parts";
-import { FALLBACK_DAY } from "./live";
 import { JoinButton, KV, LTop, MSplit } from "./kinds";
 
 /* ---------- Sky ---------- */
 
-/** The moon's age as a share of the synodic month (0 new, 0.5 full), from a known new moon. */
-function moonPhase(d: Date) {
-  const known = Date.UTC(2000, 0, 6, 18, 14);
-  const days = (d.getTime() - known) / 86400000;
-  const p = (days / 29.530588853) % 1;
-  return p < 0 ? p + 1 : p;
-}
-function moonName(p: number) {
-  if (p < 0.03 || p > 0.97) return "New moon";
-  if (p < 0.22) return "Waxing crescent";
-  if (p < 0.28) return "First quarter";
-  if (p < 0.47) return "Waxing gibbous";
-  if (p < 0.53) return "Full moon";
-  if (p < 0.72) return "Waning gibbous";
-  if (p < 0.78) return "Last quarter";
-  return "Waning crescent";
-}
-
-/** The lit part of the moon, drawn as two arcs. */
-function MoonDisc({ p, d }: { p: number; d: number }) {
-  const r = 20;
-  const k = Math.cos(2 * Math.PI * p); // 1 new, -1 full
-  const waxing = p < 0.5;
-  const rx = Math.abs(k) * r;
-  // The terminator bulges toward the dark side before the half, toward the lit side after.
-  const sweepOuter = waxing ? 1 : 0;
-  const sweepInner = k > 0 ? (waxing ? 0 : 1) : waxing ? 1 : 0;
-  const path = `M20 0 A${r} ${r} 0 0 ${sweepOuter} 20 40 A${rx} ${r} 0 0 ${sweepInner} 20 0 Z`;
-  return (
-    <svg width={d} height={d} viewBox="-2 -2 44 44" className="shrink-0" aria-hidden>
-      <circle cx="20" cy="20" r="20" fill="#2B3038" />
-      <path d={path} fill="#EFE8D2" />
-      <circle cx="20" cy="20" r="20" fill="none" stroke="rgb(var(--ink-rgb) / 0.25)" strokeWidth="0.6" />
-    </svg>
-  );
-}
-
-export function Moon({ z }: { z: Z }) {
-  const now = useMinuteLive() ?? FALLBACK_DAY;
-  const p = moonPhase(now);
-  const lit = `${Math.round(((1 - Math.cos(2 * Math.PI * p)) / 2) * 100)}% lit`;
-  const toFull = Math.round(((0.5 - p + 1) % 1) * 29.53);
-  const toNew = Math.round(((1 - p) % 1) * 29.53);
-  if (z === "s")
-    return (
-      <span className="flex min-w-0 flex-col gap-2">
-        <span className="flex items-center gap-2">
-          <MoonDisc p={p} d={32} />
-          <Val v={lit.replace(" lit", "")} z="s" />
-        </span>
-        <span className={`${T.label} ${T.ink2}`}>{moonName(p)}</span>
-      </span>
-    );
-  if (z === "m")
-    return (
-      <span className="flex w-full min-w-0 items-center gap-4">
-        <MoonDisc p={p} d={72} />
-        <span className="flex min-w-0 flex-col">
-          <Val v={lit.replace(" lit", "")} s={moonName(p)} z="m" />
-          <span className={`${T.cap} ${T.ink2} mt-1`}>Full moon in {toFull} days</span>
-        </span>
-      </span>
-    );
-  return (
-    <LTop
-      top={
-        <span className="flex items-center gap-5">
-          <MoonDisc p={p} d={112} />
-          <Val v={lit.replace(" lit", "")} s={moonName(p)} z="l" />
-        </span>
-      }
-      foot={
-        <Stats
-          items={[
-            ["Full moon", toFull === 0 ? "Tonight" : `${toFull} days`],
-            ["New moon", toNew === 0 ? "Tonight" : `${toNew} days`],
-            ["Age", `${Math.round(p * 29.53)} days`],
-          ]}
-        />
-      }
-    />
-  );
-}
-
-function RadarDisc({ d }: { d: number }) {
-  return (
-    <span className="relative block shrink-0 overflow-hidden rounded-full bg-[rgb(var(--ink-rgb)/0.06)] shadow-[inset_0_0_0_1px_rgb(var(--ink-rgb)/0.18)]" style={{ width: d, height: d }}>
-      <span className="absolute inset-[22%] rounded-full shadow-[inset_0_0_0_1px_rgb(var(--ink-rgb)/0.16)]" />
-      <span className="absolute left-1/2 top-0 h-full w-px bg-[rgb(var(--ink-rgb)/0.12)]" />
-      <span className="absolute left-0 top-1/2 h-px w-full bg-[rgb(var(--ink-rgb)/0.12)]" />
-      <span className="absolute left-[8%] top-[10%] h-[34%] w-[44%] rounded-full bg-[#5E97E0] opacity-50 blur-[3px]" />
-      <span className="absolute left-[16%] top-[16%] h-[18%] w-[24%] rounded-full bg-[#3F6FD0] opacity-70 blur-[2px]" />
-      <span className="absolute bottom-[14%] right-[10%] h-[20%] w-[26%] rounded-full bg-[#4FBF8A] opacity-60 blur-[3px]" />
-      <span className="absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--accent)] shadow-[0_0_0_2px_rgb(246_243_236/0.8)]" />
-    </span>
-  );
-}
-
-export function Radar({ z }: { z: Z }) {
-  if (z === "s")
-    return (
-      <span className="flex min-w-0 items-center gap-3">
-        <RadarDisc d={56} />
-        <Val v="Dry" s="for now" z="s" />
-      </span>
-    );
-  if (z === "m")
-    return (
-      <span className="flex w-full min-w-0 items-center gap-4">
-        <RadarDisc d={76} />
-        <Val v="Dry for now" s="Light rain 30 km north-west" z="m" />
-      </span>
-    );
-  return (
-    <span className="flex h-full w-full min-w-0 flex-col">
-      <span className="relative block min-h-0 flex-1 overflow-hidden rounded-[8px] bg-[rgb(var(--ink-rgb)/0.06)]">
-        {[25, 50, 75].map((x) => (
-          <span key={x} className="absolute top-0 h-full w-px bg-[rgb(var(--ink-rgb)/0.08)]" style={{ left: `${x}%` }} />
-        ))}
-        {[33, 66].map((y) => (
-          <span key={y} className="absolute left-0 h-px w-full bg-[rgb(var(--ink-rgb)/0.08)]" style={{ top: `${y}%` }} />
-        ))}
-        <span className="absolute left-[4%] top-[6%] h-[46%] w-[40%] rounded-full bg-[#5E97E0] opacity-45 blur-[6px]" />
-        <span className="absolute left-[12%] top-[14%] h-[22%] w-[20%] rounded-full bg-[#3F6FD0] opacity-70 blur-[4px]" />
-        <span className="absolute bottom-[10%] right-[8%] h-[26%] w-[30%] rounded-full bg-[#4FBF8A] opacity-55 blur-[6px]" />
-        <span className="absolute left-1/2 top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--accent)] shadow-[0_0_0_3px_rgb(246_243_236/0.8)]" />
-      </span>
-      <span className="mt-3 flex flex-col gap-1.5">
-        <Bar p={0.4} />
-        <Cap right="+2h">Now</Cap>
-      </span>
-    </span>
-  );
-}
-
 /* ---------- Music ---------- */
 
-/** Spotify's brand green, kept for the now-playing preview; its logo (Simple Icons, CC0) sits in the title row. */
-const SPOTIFY = "#1DB954";
 const ART = "bg-[linear-gradient(135deg,#C6F24E,#2FD1A8_55%,#0E3B33)]";
 
 function Art({ d, r = 8 }: { d: number; r?: number }) {
@@ -195,43 +56,6 @@ function Transport({ tone = "var(--accent)", ink = "var(--accent-ink)", big, pla
       </span>
       <span className="grid h-8 w-8 place-items-center">
         <Next16Filled className={`h-4 w-4 ${big ? T.ink : T.ink2}`} aria-hidden />
-      </span>
-    </span>
-  );
-}
-
-export function NowPlaying({ z }: { z: Z }) {
-  if (z === "s")
-    return (
-      <span className="flex min-w-0 items-center gap-3">
-        <Art d={56} />
-        <Track />
-      </span>
-    );
-  if (z === "m")
-    return (
-      <span className="flex w-full min-w-0 items-center gap-4">
-        <Art d={76} />
-        <span className="flex min-w-0 flex-1 flex-col gap-2">
-          <Track big />
-          <Progress tone={SPOTIFY} />
-        </span>
-      </span>
-    );
-  return (
-    <span className="flex h-full w-full min-w-0 flex-col">
-      <span className="flex min-w-0 items-end gap-4">
-        <Art d={104} r={12} />
-        <span className="flex min-w-0 flex-col gap-1 pb-1">
-          <span className={`${T.cap} ${T.ink2}`}>Playing on Spotify</span>
-          <Track big />
-        </span>
-      </span>
-      <span className="mt-auto flex flex-col gap-2">
-        <Progress tone={SPOTIFY} />
-        <span className="flex justify-center">
-          <Transport tone={SPOTIFY} ink="#0B1F12" big />
-        </span>
       </span>
     </span>
   );

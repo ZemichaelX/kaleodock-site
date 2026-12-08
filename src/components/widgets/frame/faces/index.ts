@@ -7,12 +7,15 @@
  */
 
 import type { Face } from "../WidgetFrame";
+import { MUSIC } from "./music";
 import { ROUND18 } from "./round18";
 import { UTILITIES } from "./utilities";
 
 export const FACES: Record<string, Face> = {
   ...UTILITIES,
   ...ROUND18,
+  // Round 16, faces B
+  ...MUSIC,
 };
 
 export const hasFace = (name: string) => name in FACES;

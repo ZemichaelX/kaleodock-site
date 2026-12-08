@@ -35,3 +35,16 @@ Every Scene (Desktop, then Alt+1..7) at 1440x900, 1366x768, 1920x1080 (1x) and 3
 Worth knowing: the Stream Scene's Slack toast (a Windows-style notification that times out)
 covers the bottom of the Focus card at 1366x768 while it shows. It sits over the desk like a
 real toast; it is the same toast as in round 16.
+
+## Contrast on the final build (contrast/)
+`docs/review/round-17/scripts/contrast.js` (round 16's checker with the viewport as a setting
+and the owner's wallpapers in the matrix and the sweep), CSS glass, signup card on.
+
+| Size | Set | Runs | Below | Lowest text | Lowest icon |
+|---|---|---|---|---|---|
+| 1440x900 | matrix + sweep | 197 | 0 | 4.58 | 3.52 |
+| 1366x768 | matrix | 63 | 0 | 4.58 | 3.52 |
+| 1280x720 | matrix | 63 | 0 | 4.58 | 3.52 |
+
+1440 has fewer runs than round 16's 251: the sweep covers the wallpapers that exist now (the
+painted Scene sets are gone; the Desktop set and the seven Scene wallpapers are added).

@@ -48,8 +48,8 @@ export function MoreThanTaskbarSection() {
   } as CSSProperties;
 
   const cards: Card[] = [
-    { title: "Scenes", line: "Seven moods. One key changes the wallpaper, widgets, glass and sound.", art: <ScenesArt current={current} /> },
-    { title: "Island", line: "Music, timers, calls and calendar in one live shape at the top.", art: <IslandArt /> },
+    { title: "Scenes", line: "Seven moods. One key changes the wallpaper, the dock, the widgets and the accent.", art: <ScenesArt current={current} /> },
+    { title: "Island", line: "Music, timers, charging and apps in one live shape at the top.", art: <IslandArt /> },
     { title: "Search in the dock", line: "Type to open apps, files and commands without leaving what you do.", art: <SearchArt /> },
     { title: "Control Center", line: "Wi-Fi, Bluetooth, sound, brightness and battery in one panel.", art: <ControlArt /> },
     { title: "Tray", line: "Hidden icons in a grid. Drag one out to pin it.", art: <TrayArt /> },

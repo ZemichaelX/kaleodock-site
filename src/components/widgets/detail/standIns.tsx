@@ -246,7 +246,7 @@ function Battery({ size }: V) {
               5h 10m left
             </Text>
           </Stack>
-          <Liquid level={0.82} w={36} h={104} />
+          <Liquid level={0.82} w={36} />
         </Row>
       </WidgetFrame>
     );
@@ -263,7 +263,7 @@ function Battery({ size }: V) {
               <Text>Balanced</Text>
             </Stack>
           </Stack>
-          <Liquid level={0.82} w={112} h={104} />
+          <Liquid level={0.82} w={112} />
         </Row>
       </WidgetFrame>
     );

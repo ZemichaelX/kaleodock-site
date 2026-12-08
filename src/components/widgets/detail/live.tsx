@@ -73,16 +73,16 @@ export function LiveSegmented({ items, on, full }: { items: string[]; on: number
  * and keys (arrows 2%, Page keys 10%, Home, End). `scale` is the bar's on-screen
  * scale (the detail view may draw the widget smaller), read from its box.
  */
-function useBarDrag(value: number, onChange: (p: number) => void) {
+function useBarDrag(value: number, onChange: (p: number) => void, inset = 0) {
   const track = useRef<HTMLSpanElement>(null);
   const [drag, setDrag] = useState(false);
   const at = useCallback(
     (x: number) => {
       const r = track.current?.getBoundingClientRect();
       if (!r || !r.width) return;
-      onChange(clamp((x - r.left) / r.width));
+      onChange(clamp((x - r.left - inset) / (r.width - inset * 2)));
     },
-    [onChange],
+    [onChange, inset],
   );
   const handlers = {
     onPointerDown: (e: PointerEvent<HTMLSpanElement>) => {
@@ -90,7 +90,8 @@ function useBarDrag(value: number, onChange: (p: number) => void) {
       e.preventDefault();
       e.stopPropagation();
       e.currentTarget.setPointerCapture(e.pointerId);
-      (e.currentTarget as HTMLElement).focus({ preventScroll: true });
+      // Focus for the keys that follow, without the keyboard ring.
+      (e.currentTarget as HTMLElement).focus({ preventScroll: true, focusVisible: false } as FocusOptions);
       setDrag(true);
       at(e.clientX);
     },
@@ -123,7 +124,8 @@ export function LiveSlider({ p, bind, label, tone }: { p: number; bind?: string;
     },
     [bind, d],
   );
-  const { track, drag, handlers } = useBarDrag(value, set);
+  // The knob's centre runs from 8 in to 8 from the end, so it never leaves the bar.
+  const { track, drag, handlers } = useBarDrag(value, set, 8);
   return (
     <span
       ref={track}
@@ -247,21 +249,23 @@ function wave(w: number) {
  * fill in the accent at half strength under a light wave, in a well. In the detail
  * view, when the widget is dragged, the surface tilts with the drag on the slosh
  * spring and settles when it is dropped. Outside it, and with reduced motion, it
- * stays level. Transform only.
+ * stays level. Transform only. Without `h` it fills the height of the row it sits in.
  */
-export function Liquid({ level, w, h, radius = 12 }: { level: number; w: number; h: number; radius?: 8 | 12 }) {
+export function Liquid({ level, w, h, radius = 12 }: { level: number; w: number; h?: number; radius?: 8 | 12 }) {
   const d = useDetail();
   const zero = useMotionValue(0);
   const tilt = d.tilt ?? zero;
-  // The surface is twice as wide as the well so a tilt never shows its ends.
   const rotate = useTransform(tilt, (t) => Math.max(-SLOSH.max, Math.min(SLOSH.max, t)));
-  const top = Math.round((1 - clamp(level)) * h);
+  // At rest the liquid is exactly the well below its level. Tilted, it grows about the
+  // middle of its surface so the well's corners stay covered (the well clips it).
+  const scale = useTransform(tilt, (t) => 1 + (Math.min(SLOSH.max, Math.abs(t)) / SLOSH.max) * 0.9);
+  const top = `${Math.round((1 - clamp(level)) * 1000) / 10}%`;
   return (
-    <span className="wf-liquid" style={{ width: w, height: h, borderRadius: radius }} data-low={level < 0.15 ? "red" : level < 0.3 ? "amber" : undefined} aria-hidden>
-      <motion.span className="wf-liquid-body" style={{ top, rotate, left: -w / 2, width: w * 2, height: h * 2 }}>
-        <svg className="wf-liquid-wave" width={w * 2} height={4} viewBox={`0 0 ${w * 2} 4`} preserveAspectRatio="none">
-          <path d={`${wave(w * 2)} V4 H0 Z`} className="wf-liquid-top" />
-          <path d={wave(w * 2)} className="wf-liquid-rim" />
+    <span className={`wf-liquid ${h ? "" : "is-fill"}`} style={{ width: w, height: h, borderRadius: radius }} data-low={level < 0.15 ? "red" : level < 0.3 ? "amber" : undefined} aria-hidden>
+      <motion.span className="wf-liquid-body" style={{ top, rotate, scale }}>
+        <svg className="wf-liquid-wave" width="100%" height={4} viewBox={`0 0 ${w} 4`} preserveAspectRatio="none">
+          <path d={`${wave(w)} V4 H0 Z`} className="wf-liquid-top" />
+          <path d={wave(w)} className="wf-liquid-rim" />
         </svg>
         <span className="wf-liquid-fill" />
       </motion.span>

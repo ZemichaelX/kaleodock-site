@@ -75,13 +75,13 @@ const TONE_OPTS = (labels: boolean): [Tone, ReactNode, string?][] => [
   ],
 ];
 
-/** The widgets most like this one in its category: shared tags and services first, then catalogue order. */
+/** The widgets most like this one in its category: the most shared tags first, then catalogue order. */
 function related(w: CatalogWidget): CatalogWidget[] {
   const mine = new Set(w.tags);
   const peers = WIDGET_CATALOG.filter((x) => x.category === w.category && x.name !== w.name);
   // Tags every widget in the category carries say nothing about likeness.
   const common = new Set(w.tags.filter((t) => peers.every((x) => x.tags.includes(t))));
-  const score = (x: CatalogWidget) => x.tags.filter((t) => mine.has(t) && !common.has(t)).length + (x.brands ?? []).filter((b) => (w.brands ?? []).includes(b)).length;
+  const score = (x: CatalogWidget) => x.tags.filter((t) => mine.has(t) && !common.has(t)).length;
   return peers
     .map((x, i) => ({ x, i, s: score(x) }))
     .sort((a, b) => b.s - a.s || a.i - b.i)
@@ -269,11 +269,13 @@ export function WidgetSheet({
     [onClose],
   );
   if (!host) return null;
+  // In over 220 ms, out quicker (160 ms); with reduced motion, at once.
   const t = reduced ? { duration: 0 } : { duration: 0.22, ease: [0.2, 0.8, 0.2, 1] as const };
+  const out = reduced ? { duration: 0 } : { duration: 0.16, ease: [0.4, 0, 1, 1] as const };
   return createPortal(
     <AnimatePresence>
       {w && (
-        <motion.div key="scrim" className="wdv-scrim" onPointerDown={onDown} onClick={onScrim} data-lenis-prevent initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={t}>
+        <motion.div key="scrim" className="wdv-scrim" onPointerDown={onDown} onClick={onScrim} data-lenis-prevent initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: out }} transition={t}>
           <motion.div
             ref={panel}
             role="dialog"
@@ -284,7 +286,7 @@ export function WidgetSheet({
             data-lenis-prevent
             initial={wide ? { opacity: 0, scale: 0.98, y: 8 } : { opacity: 0, y: 48 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={wide ? { opacity: 0, scale: 0.98, y: 8 } : { opacity: 0, y: 48 }}
+            exit={wide ? { opacity: 0, scale: 0.98, y: 8, transition: out } : { opacity: 0, y: 48, transition: out }}
             transition={t}
           >
             <SheetBody key={w.name} w={w} start={size ?? w.size} wide={wide} reduced={reduced} onClose={onClose} onMore={onMore} onSwitch={onSwitch} />

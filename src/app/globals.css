@@ -10547,6 +10547,8 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
 
 /* The card: tone and glass from Figma's Volume variants (192:1668), Clear the default. */
 .wdv-card {
+  --wq-ink: #16181b;
+  --wq-ink-rgb: 22 24 27;
   --ink: #16181b;
   --ink-rgb: 22 24 27;
   --ink-2: #2a2e33;
@@ -10566,6 +10568,8 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
   animation: wdv-pop 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 .wdv-card[data-tone="dark"] {
+  --wq-ink: #f4f1ea;
+  --wq-ink-rgb: 244 241 234;
   --ink: #f4f1ea;
   --ink-rgb: 244 241 234;
   --ink-2: #e2ded6;
@@ -10672,16 +10676,15 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
 .wdv-stage[data-tone="dark"] .wdv-seg button[aria-checked="true"] { background: rgb(14 16 20 / 0.45); color: #f4f1ea; }
 .wdv-bar {
   position: absolute;
-  left: 50%;
-  bottom: 16px;
+  inset: auto 16px 16px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
-  max-width: calc(100% - 32px);
+  width: fit-content;
+  margin-inline: auto;
   padding: 6px;
   border-radius: 25px;
-  transform: translateX(-50%);
 }
 .wdv-seg.is-tone { position: absolute; top: 12px; left: 12px; }
 .wdv-seg.is-tone button { padding: 8px; }
@@ -10719,7 +10722,7 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
 }
 .wdv-h2 { font-family: var(--font-display); font-weight: 500; font-size: 28px; line-height: 32px; letter-spacing: -0.015em; color: #16181b; }
 .wdv-line { font-size: 16px; line-height: 24px; color: #2a2e33; }
-.wdv-try { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 14px; background: rgb(251 250 247 / 0.42); box-shadow: inset 0 0 0 1px rgb(22 24 27 / 0.04); }
+.wdv-try { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 14px; background: rgb(251 250 247 / 0.42); }
 .wdv-try-title { font-size: 14px; line-height: 18px; font-weight: 600; letter-spacing: -0.005em; color: #16181b; }
 .wdv-try ul { display: flex; flex-direction: column; gap: 8px; }
 .wdv-try li { position: relative; padding-left: 13px; font-size: 12px; line-height: 16px; font-weight: 500; color: #2a2e33; }
@@ -10753,10 +10756,12 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
 /* ---- Working parts (detail/live.tsx). Same boxes as the drawn parts. ---- */
 .wf-slider { position: relative; display: block; flex-shrink: 0; width: 100%; height: 16px; }
 .wf-slider-track { position: absolute; inset: 6px 0; overflow: hidden; border-radius: 2px; background: var(--wf-track); }
-.wf-slider-fill { position: absolute; inset: 0; border-radius: 2px; background: var(--wf-slider-fill, var(--wf-mark)); transform: scaleX(var(--pn, 0)); transform-origin: left center; }
-.wf-slider-knob { position: absolute; inset: 0; transform: translateX(var(--p, 0%)); pointer-events: none; }
+/* The knob's centre runs 8 in from each end, so the knob stays inside the bar; the fill reaches its centre.
+   Both follow the value as it is set (a drag or a key), they never animate. */
+.wf-slider-fill { position: absolute; top: 0; bottom: 0; left: 0; width: calc(8px + var(--pn, 0) * (100% - 16px)); border-radius: 2px; background: var(--wf-slider-fill, var(--wf-mark)); }
+.wf-slider-knob { position: absolute; top: 0; left: calc(var(--pn, 0) * (100% - 16px)); width: 16px; height: 16px; pointer-events: none; }
 .wf-slider-knob::before,
-.wf-slider-knob::after { content: ""; position: absolute; top: 0; left: -8px; width: 16px; height: 16px; border-radius: 999px; }
+.wf-slider-knob::after { content: ""; position: absolute; inset: 0; border-radius: 999px; }
 .wf-slider-knob::before { background: color-mix(in srgb, var(--wf-mark) 22%, transparent); opacity: 0; transform: scale(1.9); transition: opacity 0.15s ease; }
 .wf-slider-knob::after { background: #fbfaf7; box-shadow: 0 1px 3px rgb(0 0 0 / 0.22); transition: transform 0.15s ease; }
 .wf-slider.wdv-ctl { cursor: pointer; touch-action: none; }
@@ -10817,7 +10822,8 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
 .wf-liquid { position: relative; display: block; flex-shrink: 0; overflow: hidden; isolation: isolate; background: var(--wf-well-strong); }
 .wf-liquid[data-low="amber"] { --wf-mark: var(--wf-warn); }
 .wf-liquid[data-low="red"] { --wf-mark: var(--wf-down); }
-.wf-liquid-body { position: absolute; display: flex; flex-direction: column; opacity: 0.5; transform-origin: 50% 2px; will-change: transform; }
+.wf-liquid.is-fill { align-self: stretch; height: auto; }
+.wf-liquid-body { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; opacity: 0.5; transform-origin: 50% 0; will-change: transform; }
 .wf-liquid-wave { display: block; flex: none; margin-top: -2px; overflow: visible; }
 .wf-liquid-top { fill: var(--wf-mark); }
 .wf-liquid-rim { fill: none; stroke: rgb(251 250 247 / 0.85); stroke-width: 1.5; vector-effect: non-scaling-stroke; }

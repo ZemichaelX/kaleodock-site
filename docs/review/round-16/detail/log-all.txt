@@ -1,0 +1,31 @@
+1440 M geometry {"card":[339,335,344,164],"stage":[121,65,780,770],"transform":"none","label":"Actual size at 100% scaling"}
+1440 S geometry {"card":[429,335,164,164],"stage":[121,65,780,770],"transform":"none","label":"Actual size at 100% scaling"}
+1440 L geometry {"card":[339,245,344,344],"stage":[121,65,780,770],"transform":"none","label":"Actual size at 100% scaling"}
+1920x1080 L {"dlg":[340,134,1240,812,134,1580,946,340],"label":"Actual size at 100% scaling","infoScroll":0}
+1280x720 L {"dlg":[24,24,1232,672,24,1256,696,24],"label":"Actual size at 100% scaling","infoScroll":133}
+390 M {"card":[40,185.1,310,147.8],"stage":[17,127,356,264],"label":"90% of actual size","overflowX":false}
+390 L {"card":[40,184,310,310],"stage":[17,127,356,424],"label":"90% of actual size","overflowX":false}
+390 S {"card":[113,181,164,164],"stage":[17,127,356,272],"label":"Actual size","overflowX":false}
+Timer {"start":"12:30","after2s":"12:27","paused":"12:27","pausedSub":"Paused","pausedAfter1500ms":"12:27","spaceResumedAfter1300ms":"12:26"}
+Timer M after size switch keeps counting {"value":"12:25","pauseButtonPressed":"true"}
+Timer after close and reopen {"value":"12:30"}
+To-dos {"before":"false","afterRowClick":"true","textDecoration":"line-through","secondAfterSpace":"true"}
+To-dos after reopen {"first":"false"}
+Volume {"start":["64","64%"],"afterDragTo82":["82","82%"],"afterArrowRightThenPageDown":["74","74%"],"LslidersKeepMaster":["74","80","45","70","30","50"]}
+Volume after reopen {"value":["64","64%"]}
+Now playing {"start":"72","after2s":"74","buttonNow":"Play the sample track","paused":"74","pausedLater":"74","afterScrubToHalf":["107","1:47 3:34"]}
+Now playing after reopen {"value":"72","button":"Pause the sample track"}
+Battery slosh {"duringDragDeg":[0.8,3.9,6.5,9.3,11.7,13.3,13.7,12.3,2.6,1.9,4.8,6.5],"maxAbs":13.7,"atDrop":-4.1,"after1600ms":0,"itemTransformAfter":"none"}
+Reduced motion battery {"maxTiltDeg":0,"tileWhileHeld":"matrix(1, 0, 0, 1, 200, 0)","tileAfterDrop":"none","cardAnimation":"none"}
+Reduced motion timer {"pressed":"true"}
+Keys and focus {"sizesAfterLSM":["L","S","M"],"tabsOutside":0,"moreLikeThis":["Clipboard historyAt launch","Screen timeAt launch","Keep awakeAt launch"],"afterSwitch":{"title":"Clipboard history","focus":"Close","primary":null},"focusAfterEsc":"Timer"}
+frames open {"n":30,"avgMs":30.6,"maxMs":133.4,"over20ms":9}
+frames size M->L {"n":34,"avgMs":17.6,"maxMs":49.9,"over20ms":1}
+frames size L->S {"n":37,"avgMs":16.7,"maxMs":16.8,"over20ms":0}
+frames glass Frost {"n":37,"avgMs":17.1,"maxMs":33.3,"over20ms":1}
+frames close {"n":14,"avgMs":42.9,"maxMs":100,"over20ms":10}
+frames open {"n":14,"avgMs":51.2,"maxMs":133.3,"over20ms":7}
+frames size M->L {"n":36,"avgMs":16.7,"maxMs":16.7,"over20ms":0}
+frames size L->S {"n":35,"avgMs":16.7,"maxMs":16.8,"over20ms":0}
+frames glass Frost {"n":40,"avgMs":17.1,"maxMs":33.3,"over20ms":1}
+frames close {"n":19,"avgMs":31.6,"maxMs":83.3,"over20ms":8}

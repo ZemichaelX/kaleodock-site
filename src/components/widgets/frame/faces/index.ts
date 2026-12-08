@@ -15,6 +15,7 @@ import { MONEY } from "./money";
 import { ROUND18 } from "./round18";
 import { SOCIAL } from "./social";
 import { TRADING } from "./trading";
+import { TRAVEL } from "./travel";
 import { UTILITIES } from "./utilities";
 
 export const FACES: Record<string, Face> = {
@@ -27,6 +28,7 @@ export const FACES: Record<string, Face> = {
   ...HOME,
   ...MONEY,
   ...TRADING,
+  ...TRAVEL,
 };
 
 export const hasFace = (name: string) => name in FACES;

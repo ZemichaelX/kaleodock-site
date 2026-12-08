@@ -1,0 +1,2485 @@
+[
+ {
+  "label": "Glass petals light (Desktop) / Clear / picker open",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 12.11,
+    "minTextAt": "m since sunset",
+    "minIcon": 12.65,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 11.99,
+    "minTextAt": "New York",
+    "minIcon": 12.13,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 11.6,
+    "minTextAt": "Focus",
+    "minIcon": 11.69,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 89,
+  "icons": 27,
+  "minText": 5.03,
+  "minTextAt": "Clear Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Silk (Desktop) / Clear / picker open",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 5.34,
+    "minTextAt": "m since sunset",
+    "minIcon": 10.16,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 9.01,
+    "minTextAt": "New York",
+    "minIcon": 8,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 1,
+    "icons": 1,
+    "minText": 6.44,
+    "minTextAt": "Focus",
+    "minIcon": 6.13,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 88,
+  "icons": 27,
+  "minText": 5.03,
+  "minTextAt": "Clear Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Night ribbons (Desktop) / Clear / picker open",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 6.96,
+    "minTextAt": "Saturday 5 December",
+    "minIcon": 6.15,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 2.25,
+    "minTextAt": "64",
+    "minIcon": 9.97,
+    "fails": [
+     {
+      "kind": "text",
+      "text": "64",
+      "contrast": 2.25
+     },
+     {
+      "kind": "text",
+      "text": "°",
+      "contrast": 2.35
+     }
+    ]
+   },
+   "Focus timer": {
+    "texts": 1,
+    "icons": 1,
+    "minText": 7.88,
+    "minTextAt": "Focus",
+    "minIcon": 7.73,
+    "fails": []
+   }
+  },
+  "heroFails": 2,
+  "texts": 88,
+  "icons": 26,
+  "minText": 2.25,
+  "minTextAt": "64 Weather",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": [
+   {
+    "kind": "text",
+    "text": "64",
+    "where": "Weather",
+    "contrast": 2.25,
+    "rect": [
+     1032,
+     400,
+     40,
+     45
+    ]
+   },
+   {
+    "kind": "text",
+    "text": "°",
+    "where": "Weather",
+    "contrast": 2.35,
+    "rect": [
+     1072,
+     400,
+     14,
+     45
+    ]
+   }
+  ]
+ },
+ {
+  "label": "Copper flow (Desktop) / Clear / picker open",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 6.5,
+    "minTextAt": ", sunset",
+    "minIcon": 13.17,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 6.92,
+    "minTextAt": "New York",
+    "minIcon": 9.75,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 1,
+    "icons": 1,
+    "minText": 11.99,
+    "minTextAt": "Focus",
+    "minIcon": 12.23,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 88,
+  "icons": 27,
+  "minText": 5.02,
+  "minTextAt": "Mara Ilse Kaleo Dock Island, back to top",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Game ribbons (Desktop) / Clear / picker open",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 5.32,
+    "minTextAt": "Saturday 5 December",
+    "minIcon": 4.73,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 11.68,
+    "minTextAt": "New York",
+    "minIcon": 12.06,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 1,
+    "icons": 1,
+    "minText": 11.68,
+    "minTextAt": "Focus",
+    "minIcon": 11.67,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 88,
+  "icons": 26,
+  "minText": 5.03,
+  "minTextAt": "Notify me Kaleo Dock desktop",
+  "minIcon": 4.73,
+  "minIconAt": "Clock",
+  "fails": []
+ },
+ {
+  "label": "Pebble (Desktop) / Clear / picker open",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 8.62,
+    "minTextAt": "Saturday 5 December",
+    "minIcon": 8.32,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 11.19,
+    "minTextAt": "New York",
+    "minIcon": 11.22,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 1,
+    "icons": 1,
+    "minText": 10.36,
+    "minTextAt": "Focus",
+    "minIcon": 10.72,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 88,
+  "icons": 27,
+  "minText": 5.03,
+  "minTextAt": "Clear Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Blue window (Desktop) / Clear / picker open",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 12.7,
+    "minTextAt": "Sunrise",
+    "minIcon": 12.88,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 12.42,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 12.57,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 13.07,
+    "minTextAt": "of 25 min",
+    "minIcon": 12.98,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 89,
+  "icons": 27,
+  "minText": 5.03,
+  "minTextAt": "Notify me Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "desktop / Clear",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 10.91,
+    "minTextAt": "Saturday 5 December",
+    "minIcon": 11.04,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 11.18,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 11.63,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 10.8,
+    "minTextAt": "of 25 min",
+    "minIcon": 11.18,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 82,
+  "icons": 25,
+  "minText": 5.03,
+  "minTextAt": "Clear Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "focus / Clear",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 9.73,
+    "minTextAt": "Sunrise",
+    "minIcon": 9.62,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 9.58,
+    "minTextAt": "New York",
+    "minIcon": 9.52,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 9.7,
+    "minTextAt": "Focus",
+    "minIcon": 9.7,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 81,
+  "icons": 26,
+  "minText": 4.59,
+  "minTextAt": "Clear Kaleo Dock desktop",
+  "minIcon": 1.18,
+  "minIconAt": "Close the Scenes hint",
+  "fails": [
+   {
+    "kind": "icon",
+    "text": "(icon)",
+    "where": "Close the Scenes hint",
+    "contrast": 1.18,
+    "rect": [
+     1382,
+     770,
+     12,
+     12
+    ]
+   }
+  ]
+ },
+ {
+  "label": "game / Clear",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 6.66,
+    "minTextAt": "Saturday 5 December",
+    "minIcon": 5.86,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 9.28,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 9.85,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 6.67,
+    "minTextAt": "of 25 min",
+    "minIcon": 8.21,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 83,
+  "icons": 24,
+  "minText": 5.91,
+  "minTextAt": "Clear Kaleo Dock desktop",
+  "minIcon": 3.6,
+  "minIconAt": "Dock",
+  "fails": []
+ },
+ {
+  "label": "stream / Clear",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 8.91,
+    "minTextAt": "Sunrise",
+    "minIcon": 7.29,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 10.24,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 9.73,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 13.6,
+    "minTextAt": "of 25 min",
+    "minIcon": 13.6,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 81,
+  "icons": 25,
+  "minText": 5.05,
+  "minTextAt": "Windows finally Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "chill / Clear",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 8.17,
+    "minTextAt": "16:29",
+    "minIcon": 8.77,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 6.81,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 7.82,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 6.77,
+    "minTextAt": "of 25 min",
+    "minIcon": 7.26,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 81,
+  "icons": 25,
+  "minText": 3.74,
+  "minTextAt": "3 Notifications, 3 new",
+  "minIcon": 4.43,
+  "minIconAt": "In short",
+  "fails": [
+   {
+    "kind": "text",
+    "text": "3",
+    "where": "Notifications, 3 new",
+    "contrast": 3.74,
+    "rect": [
+     952,
+     832,
+     6,
+     14
+    ]
+   }
+  ]
+ },
+ {
+  "label": "night / Clear",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 12.84,
+    "minTextAt": "Sunrise",
+    "minIcon": 12.99,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 12.52,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 12.5,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 14.04,
+    "minTextAt": "of 25 min",
+    "minIcon": 14.16,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 81,
+  "icons": 26,
+  "minText": 6.98,
+  "minTextAt": "FAQ Site",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "code / Clear",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 12.21,
+    "minTextAt": "Sunrise",
+    "minIcon": 12.76,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 11.51,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 11.91,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 12.73,
+    "minTextAt": "of 25 min",
+    "minIcon": 12.99,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 81,
+  "icons": 27,
+  "minText": 5.56,
+  "minTextAt": "Clear Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "create / Clear",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 9.58,
+    "minTextAt": "Saturday 5 December",
+    "minIcon": 9.51,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 9.81,
+    "minTextAt": "New York",
+    "minIcon": 9.64,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 10.04,
+    "minTextAt": "Focus",
+    "minIcon": 10.03,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 81,
+  "icons": 27,
+  "minText": 3.21,
+  "minTextAt": "3 Notifications, 3 new",
+  "minIcon": 3.52,
+  "minIconAt": "Pinwall, running",
+  "fails": [
+   {
+    "kind": "text",
+    "text": "3",
+    "where": "Notifications, 3 new",
+    "contrast": 3.21,
+    "rect": [
+     952,
+     832,
+     6,
+     14
+    ]
+   }
+  ]
+ },
+ {
+  "label": "Glass petals light (Desktop) / Clear",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 12.11,
+    "minTextAt": "m since sunset",
+    "minIcon": 12.65,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 11.99,
+    "minTextAt": "New York",
+    "minIcon": 12.13,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 11.6,
+    "minTextAt": "Focus",
+    "minIcon": 11.69,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 82,
+  "icons": 25,
+  "minText": 5.03,
+  "minTextAt": "Clear Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Silk (Desktop) / Clear",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 5.34,
+    "minTextAt": "m since sunset",
+    "minIcon": 10.16,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 8.01,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 8,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 6.44,
+    "minTextAt": "Focus",
+    "minIcon": 6.13,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 82,
+  "icons": 25,
+  "minText": 5.03,
+  "minTextAt": "Clear Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Night ribbons (Desktop) / Clear",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 6.96,
+    "minTextAt": "Saturday 5 December",
+    "minIcon": 6.15,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 8.62,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 9.97,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 7.88,
+    "minTextAt": "Focus",
+    "minIcon": 7.73,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 82,
+  "icons": 25,
+  "minText": 5.03,
+  "minTextAt": "Notify me Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Copper flow (Desktop) / Clear",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 6.5,
+    "minTextAt": ", sunset",
+    "minIcon": 13.17,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 6.92,
+    "minTextAt": "New York",
+    "minIcon": 9.75,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 11.7,
+    "minTextAt": "of 25 min",
+    "minIcon": 12.23,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 82,
+  "icons": 25,
+  "minText": 5.02,
+  "minTextAt": "Mara Ilse Kaleo Dock Island, back to top",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Game ribbons (Desktop) / Clear",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 5.32,
+    "minTextAt": "Saturday 5 December",
+    "minIcon": 4.73,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 11.67,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 12.06,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 11.68,
+    "minTextAt": "Focus",
+    "minIcon": 11.67,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 82,
+  "icons": 25,
+  "minText": 4.14,
+  "minTextAt": "+ Kaleo Dock desktop",
+  "minIcon": 4.3,
+  "minIconAt": "Close the Scenes hint",
+  "fails": [
+   {
+    "kind": "text",
+    "text": "Alt",
+    "where": "Kaleo Dock desktop",
+    "contrast": 4.17,
+    "rect": [
+     1192,
+     768,
+     15,
+     15
+    ]
+   },
+   {
+    "kind": "text",
+    "text": "+",
+    "where": "Kaleo Dock desktop",
+    "contrast": 4.14,
+    "rect": [
+     1219,
+     768,
+     7,
+     16
+    ]
+   }
+  ]
+ },
+ {
+  "label": "Pebble (Desktop) / Clear",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 8.62,
+    "minTextAt": "Saturday 5 December",
+    "minIcon": 8.32,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 10.84,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 11.22,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 9.92,
+    "minTextAt": "of 25 min",
+    "minIcon": 10.72,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 82,
+  "icons": 25,
+  "minText": 5.03,
+  "minTextAt": "Clear Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "desktop / Prism",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 10.91,
+    "minTextAt": "Saturday 5 December",
+    "minIcon": 11.04,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 11.18,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 11.63,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 10.8,
+    "minTextAt": "of 25 min",
+    "minIcon": 11.18,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 82,
+  "icons": 25,
+  "minText": 5.03,
+  "minTextAt": "Prism Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "focus / Prism",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 9.73,
+    "minTextAt": "Sunrise",
+    "minIcon": 9.62,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 9.58,
+    "minTextAt": "New York",
+    "minIcon": 9.52,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 9.7,
+    "minTextAt": "Focus",
+    "minIcon": 9.7,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 81,
+  "icons": 26,
+  "minText": 4.59,
+  "minTextAt": "Prism Kaleo Dock desktop",
+  "minIcon": 4.59,
+  "minIconAt": "Site",
+  "fails": []
+ },
+ {
+  "label": "game / Prism",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 6.66,
+    "minTextAt": "Saturday 5 December",
+    "minIcon": 5.86,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 9.28,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 9.85,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 6.67,
+    "minTextAt": "of 25 min",
+    "minIcon": 8.21,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 83,
+  "icons": 24,
+  "minText": 5.91,
+  "minTextAt": "Prism Kaleo Dock desktop",
+  "minIcon": 3.6,
+  "minIconAt": "Dock",
+  "fails": []
+ },
+ {
+  "label": "stream / Prism",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 8.91,
+    "minTextAt": "Sunrise",
+    "minIcon": 7.29,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 10.24,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 9.73,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 13.6,
+    "minTextAt": "of 25 min",
+    "minIcon": 13.6,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 81,
+  "icons": 25,
+  "minText": 5.05,
+  "minTextAt": "Windows finally Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "chill / Prism",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 8.17,
+    "minTextAt": "16:29",
+    "minIcon": 8.77,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 6.81,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 7.82,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 6.77,
+    "minTextAt": "of 25 min",
+    "minIcon": 7.26,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 81,
+  "icons": 25,
+  "minText": 3.74,
+  "minTextAt": "3 Notifications, 3 new",
+  "minIcon": 4.43,
+  "minIconAt": "In short",
+  "fails": [
+   {
+    "kind": "text",
+    "text": "3",
+    "where": "Notifications, 3 new",
+    "contrast": 3.74,
+    "rect": [
+     952,
+     832,
+     6,
+     14
+    ]
+   }
+  ]
+ },
+ {
+  "label": "night / Prism",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 12.84,
+    "minTextAt": "Sunrise",
+    "minIcon": 12.99,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 12.52,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 12.5,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 14.04,
+    "minTextAt": "of 25 min",
+    "minIcon": 14.16,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 81,
+  "icons": 26,
+  "minText": 6.98,
+  "minTextAt": "FAQ Site",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "code / Prism",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 12.21,
+    "minTextAt": "Sunrise",
+    "minIcon": 12.76,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 11.51,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 11.91,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 12.73,
+    "minTextAt": "of 25 min",
+    "minIcon": 12.99,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 81,
+  "icons": 27,
+  "minText": 5.56,
+  "minTextAt": "Prism Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "create / Prism",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 9.58,
+    "minTextAt": "Saturday 5 December",
+    "minIcon": 9.51,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 9.81,
+    "minTextAt": "New York",
+    "minIcon": 9.64,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 10.04,
+    "minTextAt": "Focus",
+    "minIcon": 10.03,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 81,
+  "icons": 27,
+  "minText": 3.21,
+  "minTextAt": "3 Notifications, 3 new",
+  "minIcon": 3.52,
+  "minIconAt": "Pinwall, running",
+  "fails": [
+   {
+    "kind": "text",
+    "text": "3",
+    "where": "Notifications, 3 new",
+    "contrast": 3.21,
+    "rect": [
+     952,
+     832,
+     6,
+     14
+    ]
+   }
+  ]
+ },
+ {
+  "label": "Glass petals light (Desktop) / Prism",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 12.11,
+    "minTextAt": "m since sunset",
+    "minIcon": 12.65,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 11.99,
+    "minTextAt": "New York",
+    "minIcon": 12.13,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 11.6,
+    "minTextAt": "Focus",
+    "minIcon": 11.69,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 82,
+  "icons": 25,
+  "minText": 5.03,
+  "minTextAt": "Prism Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Silk (Desktop) / Prism",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 5.34,
+    "minTextAt": "m since sunset",
+    "minIcon": 10.16,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 8.01,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 8,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 6.44,
+    "minTextAt": "Focus",
+    "minIcon": 6.13,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 82,
+  "icons": 25,
+  "minText": 5.03,
+  "minTextAt": "Prism Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Night ribbons (Desktop) / Prism",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 6.96,
+    "minTextAt": "Saturday 5 December",
+    "minIcon": 6.15,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 8.62,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 9.97,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 7.88,
+    "minTextAt": "Focus",
+    "minIcon": 7.73,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 82,
+  "icons": 25,
+  "minText": 5.03,
+  "minTextAt": "Notify me Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Copper flow (Desktop) / Prism",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 6.5,
+    "minTextAt": ", sunset",
+    "minIcon": 13.17,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 6.92,
+    "minTextAt": "New York",
+    "minIcon": 9.75,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 11.7,
+    "minTextAt": "of 25 min",
+    "minIcon": 12.23,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 82,
+  "icons": 25,
+  "minText": 5.02,
+  "minTextAt": "Mara Ilse Kaleo Dock Island, back to top",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Game ribbons (Desktop) / Prism",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 5.32,
+    "minTextAt": "Saturday 5 December",
+    "minIcon": 4.73,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 11.67,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 12.06,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 11.68,
+    "minTextAt": "Focus",
+    "minIcon": 11.67,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 82,
+  "icons": 25,
+  "minText": 5.03,
+  "minTextAt": "Notify me Kaleo Dock desktop",
+  "minIcon": 4.73,
+  "minIconAt": "Clock",
+  "fails": []
+ },
+ {
+  "label": "Pebble (Desktop) / Prism",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 8.62,
+    "minTextAt": "Saturday 5 December",
+    "minIcon": 8.32,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 10.84,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 11.22,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 9.92,
+    "minTextAt": "of 25 min",
+    "minIcon": 10.72,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 82,
+  "icons": 25,
+  "minText": 5.03,
+  "minTextAt": "Prism Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "desktop / Frost",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 11.76,
+    "minTextAt": "Saturday 5 December",
+    "minIcon": 11.79,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 11.84,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 12.14,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 11.56,
+    "minTextAt": "of 25 min",
+    "minIcon": 11.86,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 82,
+  "icons": 25,
+  "minText": 5.03,
+  "minTextAt": "Frost Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "focus / Frost",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 10.88,
+    "minTextAt": "Saturday 5 December",
+    "minIcon": 10.8,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 10.81,
+    "minTextAt": "New York",
+    "minIcon": 10.75,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 10.93,
+    "minTextAt": "Focus",
+    "minIcon": 10.93,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 81,
+  "icons": 26,
+  "minText": 4.59,
+  "minTextAt": "Frost Kaleo Dock desktop",
+  "minIcon": 4.59,
+  "minIconAt": "Site",
+  "fails": []
+ },
+ {
+  "label": "game / Frost",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 9.32,
+    "minTextAt": "Saturday 5 December",
+    "minIcon": 8.81,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 11.25,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 11.56,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 9.27,
+    "minTextAt": "of 25 min",
+    "minIcon": 10.46,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 83,
+  "icons": 24,
+  "minText": 5.91,
+  "minTextAt": "Frost Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "stream / Frost",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 10.79,
+    "minTextAt": "Saturday 5 December",
+    "minIcon": 9.89,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 11.78,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 11.63,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 13.78,
+    "minTextAt": "of 25 min",
+    "minIcon": 13.78,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 81,
+  "icons": 25,
+  "minText": 5.05,
+  "minTextAt": "Windows finally Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "chill / Frost",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 9.8,
+    "minTextAt": "16:29",
+    "minIcon": 10.25,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 8.76,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 9.43,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 8.71,
+    "minTextAt": "of 25 min",
+    "minIcon": 9.03,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 81,
+  "icons": 25,
+  "minText": 3.74,
+  "minTextAt": "3 Notifications, 3 new",
+  "minIcon": 4.77,
+  "minIconAt": "Site",
+  "fails": [
+   {
+    "kind": "text",
+    "text": "3",
+    "where": "Notifications, 3 new",
+    "contrast": 3.74,
+    "rect": [
+     952,
+     832,
+     6,
+     14
+    ]
+   }
+  ]
+ },
+ {
+  "label": "night / Frost",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 13.44,
+    "minTextAt": "Sunrise",
+    "minIcon": 13.46,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 13.18,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 13.32,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 14.07,
+    "minTextAt": "of 25 min",
+    "minIcon": 14.09,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 81,
+  "icons": 26,
+  "minText": 8.2,
+  "minTextAt": "Sat Dock",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "code / Frost",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 13.01,
+    "minTextAt": "Sunrise",
+    "minIcon": 13.28,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 12.5,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 12.79,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 13.25,
+    "minTextAt": "of 25 min",
+    "minIcon": 13.39,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 89,
+  "icons": 27,
+  "minText": 5.56,
+  "minTextAt": "Frost Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "create / Frost",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 10.71,
+    "minTextAt": "Saturday 5 December",
+    "minIcon": 10.75,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 10.92,
+    "minTextAt": "New York",
+    "minIcon": 10.82,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 11.18,
+    "minTextAt": "Focus",
+    "minIcon": 11.17,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 81,
+  "icons": 27,
+  "minText": 3.21,
+  "minTextAt": "3 Notifications, 3 new",
+  "minIcon": 3.52,
+  "minIconAt": "Pinwall, running",
+  "fails": [
+   {
+    "kind": "text",
+    "text": "3",
+    "where": "Notifications, 3 new",
+    "contrast": 3.21,
+    "rect": [
+     952,
+     832,
+     6,
+     14
+    ]
+   }
+  ]
+ },
+ {
+  "label": "Glass petals light (Desktop) / Frost",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 12.47,
+    "minTextAt": "m since sunset",
+    "minIcon": 12.81,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 12.37,
+    "minTextAt": "New York",
+    "minIcon": 12.48,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 12.22,
+    "minTextAt": "Focus",
+    "minIcon": 12.22,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 82,
+  "icons": 25,
+  "minText": 5.03,
+  "minTextAt": "Frost Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Silk (Desktop) / Frost",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 5.9,
+    "minTextAt": "m since sunset",
+    "minIcon": 10.6,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 8.3,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 8.83,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 7.21,
+    "minTextAt": "Focus",
+    "minIcon": 6.72,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 82,
+  "icons": 25,
+  "minText": 5.03,
+  "minTextAt": "Frost Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Night ribbons (Desktop) / Frost",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 6.95,
+    "minTextAt": "Saturday 5 December",
+    "minIcon": 6.53,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 8.33,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 9.88,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 7.85,
+    "minTextAt": "Focus",
+    "minIcon": 7.84,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 82,
+  "icons": 25,
+  "minText": 5.03,
+  "minTextAt": "Notify me Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Copper flow (Desktop) / Frost",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 7.56,
+    "minTextAt": ", sunset",
+    "minIcon": 13.04,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 8.32,
+    "minTextAt": "New York",
+    "minIcon": 9.72,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 11.41,
+    "minTextAt": "of 25 min",
+    "minIcon": 12.19,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 82,
+  "icons": 25,
+  "minText": 5.02,
+  "minTextAt": "Mara Ilse Kaleo Dock Island, back to top",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Game ribbons (Desktop) / Frost",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 8.66,
+    "minTextAt": "Saturday 5 December",
+    "minIcon": 8.05,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 12.72,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 13.02,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 12.57,
+    "minTextAt": "of 25 min",
+    "minIcon": 12.8,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 82,
+  "icons": 25,
+  "minText": 5.03,
+  "minTextAt": "Notify me Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Pebble (Desktop) / Frost",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 10.19,
+    "minTextAt": "Saturday 5 December",
+    "minIcon": 9.99,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 11.67,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 11.91,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 11.13,
+    "minTextAt": "of 25 min",
+    "minIcon": 11.43,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 82,
+  "icons": 25,
+  "minText": 5.03,
+  "minTextAt": "Frost Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "desktop / Solid",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 11.88,
+    "minTextAt": "Sunrise",
+    "minIcon": 12,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 11.88,
+    "minTextAt": "New York",
+    "minIcon": 11.88,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 11.88,
+    "minTextAt": "Focus",
+    "minIcon": 11.88,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 82,
+  "icons": 25,
+  "minText": 5.03,
+  "minTextAt": "Notify me Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "focus / Solid",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 12.14,
+    "minTextAt": "Saturday 5 December",
+    "minIcon": 12.25,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 12.15,
+    "minTextAt": "New York",
+    "minIcon": 12.16,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 12.07,
+    "minTextAt": "of 25 min",
+    "minIcon": 12.15,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 81,
+  "icons": 26,
+  "minText": 4.59,
+  "minTextAt": "Solid Kaleo Dock desktop",
+  "minIcon": 4.59,
+  "minIconAt": "Site",
+  "fails": []
+ },
+ {
+  "label": "game / Solid",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 13.64,
+    "minTextAt": "Saturday 5 December",
+    "minIcon": 13.57,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 13.84,
+    "minTextAt": "New York",
+    "minIcon": 13.92,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 13.65,
+    "minTextAt": "of 25 min",
+    "minIcon": 13.79,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 83,
+  "icons": 24,
+  "minText": 5.91,
+  "minTextAt": "Solid Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "stream / Solid",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 13.74,
+    "minTextAt": "Saturday 5 December",
+    "minIcon": 13.62,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 13.84,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 13.83,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 14.12,
+    "minTextAt": "Focus",
+    "minIcon": 14.12,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 81,
+  "icons": 25,
+  "minText": 5.05,
+  "minTextAt": "Windows finally Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "chill / Solid",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 12.27,
+    "minTextAt": "Saturday 5 December",
+    "minIcon": 12.37,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 12.5,
+    "minTextAt": "New York",
+    "minIcon": 12.5,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 12.51,
+    "minTextAt": "Focus",
+    "minIcon": 12.51,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 81,
+  "icons": 25,
+  "minText": 4.58,
+  "minTextAt": "Solid Kaleo Dock desktop",
+  "minIcon": 4.77,
+  "minIconAt": "Site",
+  "fails": []
+ },
+ {
+  "label": "night / Solid",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 14.06,
+    "minTextAt": "Sunrise",
+    "minIcon": 14.07,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 14.06,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 13.98,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 14.19,
+    "minTextAt": "Focus",
+    "minIcon": 14.19,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 81,
+  "icons": 26,
+  "minText": 8.1,
+  "minTextAt": "Sat Dock",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "code / Solid",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 14,
+    "minTextAt": "Sunrise",
+    "minIcon": 14.1,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 13.99,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 13.99,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 14.08,
+    "minTextAt": "of 25 min",
+    "minIcon": 14.1,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 81,
+  "icons": 27,
+  "minText": 5.56,
+  "minTextAt": "Solid Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "create / Solid",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 12.1,
+    "minTextAt": "58",
+    "minIcon": 12.23,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 12.1,
+    "minTextAt": "New York",
+    "minIcon": 12.13,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 11.98,
+    "minTextAt": "of 25 min",
+    "minIcon": 12.1,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 81,
+  "icons": 27,
+  "minText": 5.28,
+  "minTextAt": "Solid Kaleo Dock desktop",
+  "minIcon": 3.52,
+  "minIconAt": "Pinwall, running",
+  "fails": []
+ },
+ {
+  "label": "Glass petals light (Desktop) / Solid",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 11.87,
+    "minTextAt": "Saturday 5 December",
+    "minIcon": 11.87,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 11.87,
+    "minTextAt": "New York",
+    "minIcon": 11.87,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 11.9,
+    "minTextAt": "Focus",
+    "minIcon": 11.9,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 82,
+  "icons": 25,
+  "minText": 5.03,
+  "minTextAt": "Notify me Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Silk (Desktop) / Solid",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 11.89,
+    "minTextAt": "m since sunset",
+    "minIcon": 13.41,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 11.99,
+    "minTextAt": "New York",
+    "minIcon": 12.54,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 12.54,
+    "minTextAt": "Focus",
+    "minIcon": 12.4,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 82,
+  "icons": 25,
+  "minText": 5.03,
+  "minTextAt": "Notify me Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Night ribbons (Desktop) / Solid",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 12.24,
+    "minTextAt": "07:05",
+    "minIcon": 13.83,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 12.58,
+    "minTextAt": "H 68°  L 55°",
+    "minIcon": 12.78,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 12.94,
+    "minTextAt": "Focus",
+    "minIcon": 12.91,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 82,
+  "icons": 25,
+  "minText": 5.03,
+  "minTextAt": "Notify me Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Copper flow (Desktop) / Solid",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 12.26,
+    "minTextAt": ", sunset",
+    "minIcon": 13.92,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 12.4,
+    "minTextAt": "New York",
+    "minIcon": 13.34,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 13.71,
+    "minTextAt": "Focus",
+    "minIcon": 13.79,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 82,
+  "icons": 25,
+  "minText": 5.03,
+  "minTextAt": "Notify me Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Game ribbons (Desktop) / Solid",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 13.54,
+    "minTextAt": "Saturday 5 December",
+    "minIcon": 13.42,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 14.01,
+    "minTextAt": "New York",
+    "minIcon": 14.01,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 14.01,
+    "minTextAt": "Focus",
+    "minIcon": 14.01,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 82,
+  "icons": 25,
+  "minText": 5.03,
+  "minTextAt": "Notify me Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ },
+ {
+  "label": "Pebble (Desktop) / Solid",
+  "heroCards": {
+   "Clock": {
+    "texts": 12,
+    "icons": 2,
+    "minText": 12.01,
+    "minTextAt": "07:05",
+    "minIcon": 12.41,
+    "fails": []
+   },
+   "Weather": {
+    "texts": 5,
+    "icons": 1,
+    "minText": 12.01,
+    "minTextAt": "New York",
+    "minIcon": 12.01,
+    "fails": []
+   },
+   "Focus timer": {
+    "texts": 3,
+    "icons": 1,
+    "minText": 12.12,
+    "minTextAt": "Focus",
+    "minIcon": 12.02,
+    "fails": []
+   }
+  },
+  "heroFails": 0,
+  "texts": 82,
+  "icons": 25,
+  "minText": 5.03,
+  "minTextAt": "Notify me Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "fails": []
+ }
+]

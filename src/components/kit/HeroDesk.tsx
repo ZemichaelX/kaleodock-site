@@ -1,32 +1,55 @@
 "use client";
 
-import { ClockAlarm16Regular, TargetArrow16Regular, WeatherPartlyCloudyNight20Regular } from "@fluentui/react-icons";
+import { Clock16Regular, ClockAlarm16Regular, TargetArrow16Regular, WeatherPartlyCloudyNight20Regular } from "@fluentui/react-icons";
 import { useRef, type ReactNode } from "react";
 import { useGlass } from "@/components/glass";
 import { usePomodoro, useWeatherReading } from "@/components/hero/widgets";
+import { Chip, Ring } from "@/components/widgets/frame/parts";
+import { ClockHero, Hero, HostProvider, RingValue, Row, Stack, TILE, Text, WidgetFrame } from "@/components/widgets/frame/WidgetFrame";
 import { engine } from "@/lib/glass/engine";
 import { clockParts, useMinuteLive } from "@/lib/state";
 import { temp, useTempUnit } from "@/lib/weather";
 
 /**
- * The hero's desk widgets (round 15, Figma Home 1440 122:38): Clock M over
- * Weather S and Focus timer S on the right at 1440, Clock S on phones. S is
- * 164 x 164 (padding 16, radius 24), M 344 x 164 (padding 16, radius 28).
- * Each one is clear glass on the desktop layer (the WebGL engine refracts the
- * wallpaper under it; CSS glass otherwise).
+ * The hero's desk widgets (Figma Home 1440 122:38): Clock M over Weather S and
+ * Focus timer S on the right of the desktop, Clock S on phones (Home 390 127:1080).
+ *
+ * Round 16 (owner: "Hero desk cards: yes, move them onto the shared WidgetFrame"):
+ * each card is drawn on the WidgetFrame (src/components/widgets/frame) with
+ * surface="host". The card (this file) is the host: the 164 x 164 or 344 x 164
+ * tile, its clear glass (the WebGL engine refracts the wallpaper under it; CSS
+ * glass otherwise), the hover layers and the hero legibility hook (.kit-w gets
+ * data-leg-ink / data-leg-mix from heroLegibility.ts, which sets --ink on it; the
+ * frame's --wf-* ink tokens are computed from that --ink, so they follow it). The
+ * frame owns everything inside: the 16 inset, the header, the body and the
+ * footer, the gaps (0, 4, 8, 12, 16, 24, 32 only) and the type. Nothing in here
+ * sets a spacing of its own.
+ *
+ * Where the hero frames in Figma and the widget spec (docs/claude/widget-layout-rules.md)
+ * disagree, the spec wins, as in the catalogue faces (faces/hero.tsx):
+ * - Every card has the frame's header, a 16 px icon and a Text/Label title. Clock M
+ *   gets a clock glyph before its date (Figma: the date alone); Weather's glyph is
+ *   drawn at 16 (Figma 20); Clock S's date is the header title in secondary ink
+ *   (Figma: the date in the accent, no icon).
+ * - Header to body is 12 (Figma 8 on Clock M).
+ * - Clock M: "New York" sits on the time's foot (Row align end), not raised 10.
+ * - Clock S: the time is the S value hero, Display/L 36 (Figma 48, off the scale;
+ *   64 would not fit the 132 px column).
+ * - Focus timer: the ring value is the spec's ring style, 26 (Figma Display/S 18),
+ *   so the ring is 96 with a 6 stroke (Figma 88, 8) to keep room around it.
+ * - The content inset is 16 from the card's edge (Figma: a 1 px rim plus 16).
  *
  * Hover (motion spec 392:21289, Widget hover): 160ms cubic-bezier(0.2, 0.8,
  * 0.2, 1), a 2px lift, a rim-highlight layer fading in and the shadow layer
  * going from 0.6 to 1. Reduced motion: the rim highlight only, 120ms, no lift.
- * Layers, not box-shadow transitions (globals.css, Round 15 block: .kit-hover,
- * .kit-rim, .kit-shadow).
+ * Layers, not box-shadow transitions (globals.css: .kit-hover, .kit-rim, .kit-shadow).
  *
  * Every reading is the site's sample moment in New York (Sat 5 Dec, 21:27, the
  * Figma frames), from the shared sample clock in state.tsx, ticking from load.
  */
 
-export const KIT_S = 164;
-export const KIT_M = 344;
+export const KIT_S = TILE.S.w;
+export const KIT_M = TILE.M.w;
 export const KIT_GAP = 16;
 
 /** Sunrise and sunset in New York on the sample day (the Figma frames). */
@@ -35,165 +58,166 @@ const SUN = { rise: "07:05", set: "16:29" };
 const toMins = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
 const DAY = 24 * 60;
 
-function Card({ size, className = "", label, children }: { size: "S" | "M"; className?: string; label: string; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
+/** Data attributes for a host page (the audit sheet's data-audit-tile and friends, a fixed data-leg-ink). */
+export type TileAttrs = Record<`data-${string}`, string | undefined>;
+
+/**
+ * The card: the glass tile the frame sits in. `name` is the widget's name (the
+ * frame's data-widget and the section's label).
+ */
+function Card({ size, name, tile, children }: { size: "S" | "M"; name: string; tile?: TileAttrs; children: ReactNode }) {
+  const ref = useRef<HTMLElement>(null);
   useGlass(ref, "desktop", { shadow: 0 });
-  const s = size === "S";
   // The lift moves the card 2px: keep the WebGL glass drawing while it eases.
   const kick = () => engine.kick(260);
   return (
     <section
       ref={ref}
-      aria-label={label}
+      aria-label={name}
       onPointerEnter={kick}
       onPointerLeave={kick}
-      className={`glass kit-w kit-hover flex flex-col p-4 ${className}`}
-      style={{ width: s ? KIT_S : KIT_M, height: KIT_S, borderRadius: s ? 24 : 28 }}
+      className="glass kit-w kit-hover block"
+      style={{ width: TILE[size].w, height: TILE[size].h, borderRadius: size === "S" ? 24 : 28 }}
+      {...tile}
     >
       <span className="kit-shadow" aria-hidden />
       <span className="kit-rim" aria-hidden />
-      {children}
+      <HostProvider value={{ name, soon: false, live: true }}>{children}</HostProvider>
     </section>
   );
 }
 
-/** A chip inside a widget (Figma Chip 59:118): 22 tall, a 12px icon and a Text/Label. */
-function Chip({ icon, children }: { icon?: ReactNode; children: ReactNode }) {
-  return (
-    <span className="kit-chip t-label relative inline-flex h-[22px] shrink-0 items-center gap-[5px] rounded-full pl-[7px] pr-[9px] tabular-nums">
-      {icon}
-      {children}
-    </span>
-  );
-}
-
 /**
- * The day's light on Clock M: a bar from sunrise to midnight. Daylight fills it
- * in the accent up to the sunset tick, a muted night segment runs on to the
- * "now" marker. From the shared sample clock.
+ * The day's light on Clock M (Figma 122:104, the bar): a 6 px track from sunrise to
+ * midnight, daylight in the accent up to the sunset mark, the night so far in
+ * secondary ink at 28% up to the "now" mark. The box is the now mark's 14, the
+ * track centred in it, so every mark stays inside the footer and the caption sits
+ * 4 under the track, as in Figma. From the shared sample clock.
  */
-function DaylightBar({ mins }: { mins: number }) {
+function Daylight({ mins }: { mins: number }) {
   const rise = toMins(SUN.rise);
   const set = toMins(SUN.set);
   const span = DAY - rise;
   // After midnight the sample day is over: hold "now" at the bar's end.
   const now = mins < rise ? DAY : mins;
-  const pos = (m: number) => Math.min(1, Math.max(0, (m - rise) / span)) * 100;
+  const pos = (m: number) => Math.min(1, Math.max(0, (m - rise) / span));
   const setAt = pos(set);
   const nowAt = pos(now);
   const since = (mins < rise ? mins + DAY : mins) - set;
   const h = Math.floor(Math.max(0, since) / 60);
   const m = Math.max(0, since) % 60;
   return (
-    <span className="flex w-full flex-col gap-1.5">
-      <span
-        className="kit-track relative block h-1.5 w-full rounded-full"
-        role="img"
-        aria-label={`Daylight from ${SUN.rise} to ${SUN.set}, ${h} hours ${m} minutes since sunset`}
-      >
-        <span className="absolute inset-y-0 left-0 rounded-l-full bg-[var(--accent)]" style={{ width: `${setAt}%` }} />
-        {since > 0 && <span className="kit-night absolute inset-y-0" style={{ left: `${setAt}%`, width: `${Math.max(0, nowAt - setAt)}%` }} />}
-        <span className="kit-sunset absolute -top-[3px] h-3 w-[2px] -translate-x-1/2 rounded-[1px]" style={{ left: `${setAt}%` }} />
-        <span className="kit-tick absolute top-1/2 h-3.5 w-[3px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ left: `${nowAt}%` }} />
+    <Stack gap={0} grow>
+      <span className="hd-day" role="img" aria-label={`Daylight from ${SUN.rise} to ${SUN.set}, ${h} hours ${m} minutes since sunset`}>
+        <span className="hd-day-track">
+          <span className="hd-day-light" style={{ width: `${setAt * 100}%` }} />
+          {since > 0 && <span className="hd-day-night" style={{ left: `${setAt * 100}%`, width: `${Math.max(0, nowAt - setAt) * 100}%` }} />}
+        </span>
+        <span className="hd-day-set" style={{ left: `calc((100% - 2px) * ${setAt})` }} />
+        <span className="hd-day-now" style={{ left: `calc((100% - 3px) * ${nowAt})` }} />
       </span>
-      <span className="t-caption kit-cap kit-ink-2 flex justify-between whitespace-nowrap tabular-nums" aria-hidden>
-        <span>
+      <Row between>
+        <Text kind="caption">
           Sunrise {SUN.rise}, sunset {SUN.set}
-        </span>
-        <span>
+        </Text>
+        <Text kind="caption">
           {h}h {m}m since sunset
-        </span>
-      </span>
-    </span>
+        </Text>
+      </Row>
+    </Stack>
   );
 }
 
-/** Clock: S (date, time, city, alarm) or M (date and alarm, time and city, the day's light). */
-export function ClockWidget({ size }: { size: "S" | "M" }) {
+/**
+ * Clock. M (the desk, Figma 122:104): the date and the next alarm in the header, the
+ * time (the clock exception, Display/Hero 64) and the city, the day's light in the
+ * footer. S (phones): the short date in the header, the time and the city, the
+ * alarm in the footer.
+ */
+export function ClockWidget({ size, tile }: { size: "S" | "M"; tile?: TileAttrs }) {
   const now = useMinuteLive();
   const t = clockParts(now);
   if (size === "S")
     return (
-      <Card size="S" label="Clock" className="justify-between">
-        <span className="t-label kit-accent">{t.short}</span>
-        <span className="flex flex-col gap-1.5">
-          <span className="t-d-xl t-trim kit-ink tabular-nums">{t.time}</span>
-          <span className="t-label kit-ink-2">New York</span>
-        </span>
-        <span className="t-caption kit-ink-2 flex items-center gap-1.5 tabular-nums">
-          <ClockAlarm16Regular style={{ width: 14, height: 14 }} aria-hidden />
-          Alarm 07:00 tomorrow
-        </span>
+      <Card size="S" name="Clock" tile={tile}>
+        <WidgetFrame
+          size="S"
+          icon={<Clock16Regular />}
+          title={t.short}
+          footer={
+            <Row gap={4} align="start">
+              <ClockAlarm16Regular className="wf-check" aria-hidden />
+              <Text kind="caption" wrap>
+                Alarm 07:00 tomorrow
+              </Text>
+            </Row>
+          }
+        >
+          <Stack gap={4}>
+            <Hero>{t.time}</Hero>
+            <Text>New York</Text>
+          </Stack>
+        </WidgetFrame>
       </Card>
     );
   return (
-    <Card size="M" label="Clock" className="justify-between">
-      <span className="flex items-center justify-between gap-2">
-        <span className="t-label kit-ink-2">{t.date}</span>
-        <Chip icon={<ClockAlarm16Regular style={{ width: 12, height: 12 }} aria-hidden />}>Alarm 07:00</Chip>
-      </span>
-      <span className="flex items-end gap-2">
-        <span className="kit-d-hero t-trim kit-ink tabular-nums">{t.time}</span>
-        <span className="t-label kit-ink-2 pb-2.5">New York</span>
-      </span>
-      <DaylightBar mins={t.mins} />
+    <Card size="M" name="Clock" tile={tile}>
+      <WidgetFrame
+        size="M"
+        icon={<Clock16Regular />}
+        title={t.date}
+        chip={<Chip icon={<ClockAlarm16Regular />}>Alarm 07:00</Chip>}
+        exception="clock"
+        footer={<Daylight mins={t.mins} />}
+      >
+        <Row gap={8} align="end">
+          <ClockHero>{t.time}</ClockHero>
+          <Text>New York</Text>
+        </Row>
+      </WidgetFrame>
     </Card>
   );
 }
 
-/** Weather S: the sky glyph and the city, the temperature, the sky, today's high and low. */
-export function WeatherWidget() {
+/** Weather S (Figma 62:66): the city in the header; the temperature, the sky, today's high and low. Follows the site's °F/°C. */
+export function WeatherWidget({ tile }: { tile?: TileAttrs }) {
   const w = useWeatherReading();
   const u = useTempUnit();
-  const sample = !w;
   return (
-    <Card size="S" label="Weather" className="justify-between">
-      <span className="kit-ink-2 flex min-w-0 items-center gap-1.5">
-        <WeatherPartlyCloudyNight20Regular style={{ width: 20, height: 20 }} className="shrink-0" aria-hidden />
-        <span className="t-label truncate">New York</span>
-      </span>
-      <span className="flex flex-col gap-1.5">
-        <span className="kit-d-hero t-trim kit-ink tabular-nums">{sample ? "64" : temp(w.temp, u)}°</span>
-        <span className="t-label kit-ink">{sample ? "Partly cloudy" : w.label}</span>
-        <span className="t-label kit-ink-2 whitespace-pre tabular-nums">
-          H {sample ? 68 : temp(w.data.high, u)}°{"  "}L {sample ? 55 : temp(w.data.low, u)}°
-        </span>
-      </span>
+    <Card size="S" name="Weather" tile={tile}>
+      <WidgetFrame size="S" icon={<WeatherPartlyCloudyNight20Regular />} title="New York">
+        <Stack gap={4}>
+          <Hero>{w ? temp(w.temp, u) : "64"}°</Hero>
+          <Text tone="primary">{w ? w.label : "Partly cloudy"}</Text>
+          {/* Two spaces between high and low, as in Figma (a no-break space keeps them in a nowrap line). */}
+          <Text>{`H ${w ? temp(w.data.high, u) : 68}°  L ${w ? temp(w.data.low, u) : 55}°`}</Text>
+        </Stack>
+      </WidgetFrame>
     </Card>
   );
 }
 
-/** Focus timer S: a target and "Focus", a ring for the block so far, the time left over "of 25 min". Shares the dock's pomodoro. */
-export function FocusWidget() {
+/** Focus timer S (Figma 122:133): "Focus" in the header, a ring for the block so far, the time left over "of 25 min". Shares the dock's pomodoro. */
+export function FocusWidget({ tile }: { tile?: TileAttrs }) {
   const p = usePomodoro();
-  const d = 100;
-  const stroke = 8;
-  const r = (d - stroke) / 2;
-  const c = 2 * Math.PI * r;
   const done = Math.min(1, Math.max(0, p.progress));
   return (
-    <Card size="S" label="Focus timer" className="gap-2.5">
-      <span className="kit-ink-2 flex min-w-0 items-center gap-1.5">
-        <TargetArrow16Regular style={{ width: 16, height: 16 }} className="shrink-0" aria-hidden />
-        <span className="t-label truncate">Focus</span>
-      </span>
-      <span className="flex min-h-0 flex-1 items-center justify-center">
-        <span className="relative grid place-items-center" style={{ width: d, height: d }} role="img" aria-label={`Focus timer, ${p.label} left of 25 minutes`}>
-          <svg width={d} height={d} viewBox={`0 0 ${d} ${d}`} className="absolute inset-0 -rotate-90" aria-hidden>
-            <circle cx={d / 2} cy={d / 2} r={r} fill="none" className="kit-ring-track" strokeWidth={stroke} />
-            <circle cx={d / 2} cy={d / 2} r={r} fill="none" stroke="var(--accent)" strokeWidth={stroke} strokeLinecap="butt" strokeDasharray={`${c * done} ${c}`} />
-          </svg>
-          <span className="relative flex flex-col items-center gap-1.5" aria-hidden>
-            <span className="kit-d-timer t-trim kit-ink tabular-nums">{p.label}</span>
-            <span className="t-caption kit-cap kit-ink-2">of 25 min</span>
+    <Card size="S" name="Focus timer" tile={tile}>
+      <WidgetFrame size="S" icon={<TargetArrow16Regular />} title="Focus">
+        <Stack align="center">
+          <span role="img" aria-label={`Focus timer, ${p.label} left of 25 minutes`}>
+            <Ring p={done} d={96} stroke={6}>
+              <RingValue>{p.label}</RingValue>
+              <Text kind="caption">of 25 min</Text>
+            </Ring>
           </span>
-        </span>
-      </span>
+        </Stack>
+      </WidgetFrame>
     </Card>
   );
 }
 
-/** The desk at 1440: Clock M over Weather S and Focus S, right-aligned. */
+/** The desk at 1440: Clock M over Weather S and Focus S, right-aligned, 16 apart. */
 export function HeroDeskWidgets() {
   return (
     <div className="grid gap-4" style={{ gridTemplateColumns: `${KIT_S}px ${KIT_S}px` }}>

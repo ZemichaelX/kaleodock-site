@@ -10472,3 +10472,368 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
 .wf-roundcheck { display: grid; flex-shrink: 0; place-items: center; width: 18px; height: 18px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--wf-ink-3); }
 .wf-roundcheck.is-on { background: var(--wf-mark); box-shadow: none; color: var(--wf-on-mark); }
 .wf-roundcheck > svg { width: 12px; height: 12px; }
+
+/* ---------- Round 16: detail view ----------
+   The widget detail (WidgetSheet.tsx; Figma Widgets - Detail 1440 449:24557, 449:24826,
+   449:25083, 449:25380 and 390 449:66557, 449:66730) and the working parts it gives the
+   faces (src/components/widgets/detail, board 452:25591). A centred dialog from 768px
+   (1240 x 812 at most), a bottom sheet on phones. The widget sits at its true size on
+   the stage's wallpaper and is only ever scaled as a whole (transform: scale). Tone
+   (Light, Dark) and glass (Clear, Prism, Frost, Solid) are set on the card, so they
+   never follow the page's own style. Motion is transform and opacity only; with
+   reduced motion every change is instant. */
+.wdv-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgb(15 17 21 / 0.34);
+}
+.wdv {
+  position: absolute;
+  inset: 93px 0 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 10px 16px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--kd-line-divider);
+  border-bottom: 0;
+  border-radius: 24px 24px 0 0;
+  background: var(--kd-page-raised);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.22);
+  color: var(--kd-ink-primary);
+  font-family: var(--font-sans);
+  outline: none;
+}
+@media (min-width: 768px) {
+  .wdv-scrim { display: grid; place-items: center; padding: 24px; }
+  .wdv {
+    position: relative;
+    inset: auto;
+    flex-direction: row;
+    gap: 32px;
+    width: min(1240px, 100%);
+    height: min(812px, 100%);
+    padding: 20px 28px 20px 20px;
+    overflow: hidden;
+    border-bottom: 1px solid var(--kd-line-divider);
+    border-radius: 24px;
+  }
+}
+
+/* The stage: a wallpaper per tone, the widget centred above the bar. */
+.wdv-stage {
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #8ea7c6 var(--wall) center / cover no-repeat;
+  font-variant-numeric: tabular-nums;
+}
+.wdv-stage[data-tone="dark"] { background-color: #0b0f14; }
+@media (min-width: 768px) {
+  .wdv-stage { flex: 0 1 780px; width: auto; min-width: 0; height: 100%; }
+}
+.wdv-center { position: absolute; inset: 0; display: grid; place-items: center; }
+@media (min-width: 768px) {
+  .wdv-center { bottom: 66px; }
+}
+.wdv-item { position: relative; flex-shrink: 0; will-change: transform; }
+.wdv-item[data-drag] { cursor: grab; touch-action: none; }
+.wdv-item[data-drag] .wdv-card { cursor: inherit; }
+.wdv-item[data-held] { cursor: grabbing; }
+
+/* The card: tone and glass from Figma's Volume variants (192:1668), Clear the default. */
+.wdv-card {
+  --ink: #16181b;
+  --ink-rgb: 22 24 27;
+  --ink-2: #2a2e33;
+  --wdv-hi: rgb(251 250 247 / 0.75);
+  --wdv-shade: rgb(22 24 27 / 0.08);
+  --wdv-drop: rgb(22 24 27 / 0.12);
+  width: 100%;
+  height: 100%;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+  border-color: rgb(251 250 247 / 0.55);
+  background: rgb(251 250 247 / 0.1);
+  box-shadow: inset 0 1px 0.5px var(--wdv-hi), inset 0 -2px 8px var(--wdv-shade), 0 12px 32px var(--wdv-drop);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+  animation: wdv-pop 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.wdv-card[data-tone="dark"] {
+  --ink: #f4f1ea;
+  --ink-rgb: 244 241 234;
+  --ink-2: #e2ded6;
+  --wdv-hi: rgb(251 250 247 / 0.3);
+  --wdv-shade: rgb(0 0 0 / 0.28);
+  --wdv-drop: rgb(0 0 0 / 0.28);
+  border-color: rgb(251 250 247 / 0.22);
+  background: rgb(14 16 20 / 0.2);
+}
+.wdv-card[data-tone="dark"] .wq-mini { --ink-2: #e2ded6; --wq-ok: #45c489; --wq-warn: #e6aa45; --wq-bad: #f27560; }
+.wdv-card[data-tone="dark"] .wq-gh { --gh-0: rgb(var(--ink-rgb) / 0.1); --gh-1: #0e4429; --gh-2: #006d32; --gh-3: #26a641; --gh-4: #39d353; }
+.wdv-card[data-glass="prism"] {
+  border-color: color-mix(in srgb, var(--accent) 45%, rgb(251 250 247 / 0.55));
+  background: rgb(251 250 247 / 0.26);
+  box-shadow: inset 0 1.5px 0.5px var(--wdv-hi), inset -6px -8px 14px color-mix(in srgb, var(--accent) 38%, transparent), inset 0 -1.5px 2px var(--wdv-shade), 0 12px 28px var(--wdv-drop);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+}
+.wdv-card[data-glass="prism"][data-tone="dark"] { background: rgb(14 16 20 / 0.3); }
+.wdv-card[data-glass="frost"] {
+  background: rgb(251 250 247 / 0.38);
+  box-shadow: inset 0 1.5px 0.5px var(--wdv-hi), inset 0 -1.5px 2px var(--wdv-shade), 0 12px 28px var(--wdv-drop);
+  -webkit-backdrop-filter: blur(30px) saturate(1.2);
+  backdrop-filter: blur(30px) saturate(1.2);
+}
+.wdv-card[data-glass="frost"][data-tone="dark"] { background: rgb(14 16 20 / 0.4); }
+.wdv-card[data-glass="solid"] {
+  border-color: rgb(22 24 27 / 0.1);
+  background: #f4f1ea;
+  box-shadow: inset 0 1px 0.5px var(--wdv-hi), inset 0 -1px 1px var(--wdv-shade), 0 10px 24px var(--wdv-drop);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.wdv-card[data-glass="solid"][data-tone="dark"] { border-color: rgb(251 250 247 / 0.22); background: #17191d; }
+@keyframes wdv-pop { from { opacity: 0; transform: scale(0.96); } }
+
+/* Stage chrome: frost glass in the stage's tone. */
+.wdv-stage .is-glass {
+  border: 1px solid rgb(251 250 247 / 0.55);
+  background: rgb(251 250 247 / 0.38);
+  box-shadow: inset 0 -1.5px 2px rgb(22 24 27 / 0.08), inset 0 1.5px 0.5px rgb(251 250 247 / 0.75), 0 12px 28px rgb(22 24 27 / 0.12);
+  -webkit-backdrop-filter: blur(30px);
+  backdrop-filter: blur(30px);
+  color: #16181b;
+}
+.wdv-stage[data-tone="dark"] .is-glass {
+  border-color: rgb(251 250 247 / 0.22);
+  background: rgb(14 16 20 / 0.4);
+  box-shadow: inset 0 -1.5px 2px rgb(0 0 0 / 0.28), inset 0 1.5px 0.5px rgb(251 250 247 / 0.3), 0 12px 28px rgb(0 0 0 / 0.28);
+  color: #f4f1ea;
+}
+.wdv-scale {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid rgb(251 250 247 / 0.55);
+  border-radius: 12px;
+  background: rgb(251 250 247 / 0.38);
+  box-shadow: inset 0 -1.5px 2px rgb(22 24 27 / 0.08), inset 0 1.5px 0.5px rgb(251 250 247 / 0.75), 0 12px 28px rgb(22 24 27 / 0.12);
+  -webkit-backdrop-filter: blur(30px);
+  backdrop-filter: blur(30px);
+  color: #16181b;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 500;
+  pointer-events: none;
+}
+.wdv-stage[data-tone="dark"] .wdv-scale {
+  border-color: rgb(251 250 247 / 0.22);
+  background: rgb(14 16 20 / 0.4);
+  box-shadow: inset 0 -1.5px 2px rgb(0 0 0 / 0.28), inset 0 1.5px 0.5px rgb(251 250 247 / 0.3), 0 12px 28px rgb(0 0 0 / 0.28);
+  color: #f4f1ea;
+}
+.wdv-scale-dot { width: 6px; height: 6px; border-radius: 999px; background: currentColor; }
+@media (min-width: 768px) {
+  .wdv-scale { top: 16px; left: 16px; bottom: auto; padding: 6px 12px; border-radius: 14px; font-size: 12px; line-height: 15px; }
+}
+
+/* Segmented switches: in the stage's bar (glass), and full width on the phone sheet. */
+.wdv-seg { display: flex; flex-shrink: 0; gap: 2px; padding: 3px; border-radius: 19px; background: rgb(251 250 247 / 0.42); }
+.wdv-seg button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  color: #2a2e33;
+  font-size: 12px;
+  line-height: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wdv-seg button svg { width: 16px; height: 16px; flex-shrink: 0; }
+.wdv-seg button[aria-checked="true"] { background: rgb(251 250 247 / 0.72); box-shadow: 0 1px 3px rgb(0 0 0 / 0.1); color: #16181b; }
+.wdv-seg button:focus-visible { outline: 2px solid var(--kd-accent-mark, var(--accent)); outline-offset: 1px; }
+.wdv-stage[data-tone="dark"] .wdv-seg { background: rgb(244 241 234 / 0.08); }
+.wdv-stage[data-tone="dark"] .wdv-seg button { color: #e2ded6; }
+.wdv-stage[data-tone="dark"] .wdv-seg button[aria-checked="true"] { background: rgb(14 16 20 / 0.45); color: #f4f1ea; }
+.wdv-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: calc(100% - 32px);
+  padding: 6px;
+  border-radius: 25px;
+  transform: translateX(-50%);
+}
+.wdv-seg.is-tone { position: absolute; top: 12px; left: 12px; }
+.wdv-seg.is-tone button { padding: 8px; }
+.wdv-seg.is-full { width: 100%; padding: 4px; border-radius: 12px; background: rgb(22 24 27 / 0.05); }
+.wdv-seg.is-full button { flex: 1 1 0; min-width: 0; padding: 8px 10px; border-radius: 9px; line-height: 16px; }
+.wdv-seg.is-full button[aria-checked="true"] { background: #fbfaf7; box-shadow: 0 1px 3px rgb(22 24 27 / 0.12); }
+
+/* Close: a well on the panel, glass in the phone's stage. */
+.wdv-x {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: rgb(22 24 27 / 0.08);
+  box-shadow: inset 0 -1.5px 2px rgb(22 24 27 / 0.08), inset 0 1.5px 0.5px rgb(251 250 247 / 0.75), 0 12px 28px rgb(22 24 27 / 0.12);
+  color: #16181b;
+}
+.wdv-x.is-glass { position: absolute; top: 12px; right: 12px; }
+.wdv-stage[data-tone="dark"] .wdv-x.is-glass { color: #f4f1ea; }
+.wdv-x:focus-visible { outline: 2px solid var(--kd-accent-mark, var(--accent)); outline-offset: 2px; }
+
+/* The panel beside the stage. */
+.wdv-info {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+  padding-top: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.wdv-h2 { font-family: var(--font-display); font-weight: 500; font-size: 28px; line-height: 32px; letter-spacing: -0.015em; color: #16181b; }
+.wdv-line { font-size: 16px; line-height: 24px; color: #2a2e33; }
+.wdv-try { display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 14px; background: rgb(251 250 247 / 0.42); box-shadow: inset 0 0 0 1px rgb(22 24 27 / 0.04); }
+.wdv-try-title { font-size: 14px; line-height: 18px; font-weight: 600; letter-spacing: -0.005em; color: #16181b; }
+.wdv-try ul { display: flex; flex-direction: column; gap: 8px; }
+.wdv-try li { position: relative; padding-left: 13px; font-size: 12px; line-height: 16px; font-weight: 500; color: #2a2e33; }
+.wdv-try li::before { content: ""; position: absolute; left: 0; top: 5.5px; width: 5px; height: 5px; border-radius: 999px; background: currentColor; }
+.wdv-facts > div:first-child { border-top: 0; }
+.wdv-more { display: flex; flex-direction: column; }
+.wdv-more button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--kd-line-divider);
+  color: #16181b;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  text-align: left;
+  cursor: pointer;
+}
+.wdv-more button > svg { transition: transform 0.15s ease; }
+.wdv-more button:hover > svg { transform: translateX(3px); }
+.wdv-more button:focus-visible { outline: 2px solid var(--kd-accent-mark, var(--accent)); outline-offset: 2px; border-radius: 4px; }
+.wdv-more .wpg-status { box-shadow: none; background: rgb(22 24 27 / 0.1); color: #2a2e33; }
+.wdv-more .wpg-status.is-launch { background: rgb(45 98 201 / 0.18); color: var(--kd-accent-text); }
+.wdv-note { display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 12px; background: rgb(22 24 27 / 0.05); color: #16181b; }
+.wdv-esc { display: flex; align-items: center; gap: 6px; color: #2a2e33; }
+.wdv-esc kbd { padding: 2px 6px; border-radius: 5px; background: rgb(22 24 27 / 0.1); font-family: inherit; font-weight: 500; color: #2a2e33; }
+
+/* ---- Working parts (detail/live.tsx). Same boxes as the drawn parts. ---- */
+.wf-slider { position: relative; display: block; flex-shrink: 0; width: 100%; height: 16px; }
+.wf-slider-track { position: absolute; inset: 6px 0; overflow: hidden; border-radius: 2px; background: var(--wf-track); }
+.wf-slider-fill { position: absolute; inset: 0; border-radius: 2px; background: var(--wf-slider-fill, var(--wf-mark)); transform: scaleX(var(--pn, 0)); transform-origin: left center; }
+.wf-slider-knob { position: absolute; inset: 0; transform: translateX(var(--p, 0%)); pointer-events: none; }
+.wf-slider-knob::before,
+.wf-slider-knob::after { content: ""; position: absolute; top: 0; left: -8px; width: 16px; height: 16px; border-radius: 999px; }
+.wf-slider-knob::before { background: color-mix(in srgb, var(--wf-mark) 22%, transparent); opacity: 0; transform: scale(1.9); transition: opacity 0.15s ease; }
+.wf-slider-knob::after { background: #fbfaf7; box-shadow: 0 1px 3px rgb(0 0 0 / 0.22); transition: transform 0.15s ease; }
+.wf-slider.wdv-ctl { cursor: pointer; touch-action: none; }
+.wf-slider.wdv-ctl::before { content: ""; position: absolute; inset: -6px -8px; }
+.wf-slider.wdv-ctl:is(:hover, :focus-visible, [data-drag]) .wf-slider-knob::after { transform: scale(1.25); }
+.wf-slider.wdv-ctl:is(:hover, :focus-visible, [data-drag]) .wf-slider-knob::before { opacity: 1; }
+.wf-progress { position: relative; display: block; flex-shrink: 0; width: 100%; border-radius: 999px; background: var(--wf-track); }
+.wf-progress-fill { position: absolute; inset: 0; border-radius: 999px; background: var(--wf-mark); transform: scaleX(var(--pn, 0)); transform-origin: left center; }
+.wf-progress.wdv-ctl { cursor: pointer; touch-action: none; }
+.wf-progress.wdv-ctl::before { content: ""; position: absolute; inset: -8px 0; }
+.wdv-ctl { outline: none; }
+.wdv-ctl:focus-visible { outline: 2px solid var(--wf-mark); outline-offset: 2px; }
+.wf-toggle.wdv-ctl { justify-content: flex-start; cursor: pointer; }
+.wf-toggle.wdv-ctl .wf-toggle-knob { transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.wf-toggle.wdv-ctl[data-on] .wf-toggle-knob { transform: translateX(14px); }
+.wf-seg-item.wdv-ctl { cursor: pointer; }
+.wf-seg-item.wdv-ctl:not([data-on]):hover { color: var(--wf-ink); }
+/* A to-do: the whole row ticks; ticked, its text dims and strikes through. */
+.wdv-check { display: grid; flex-shrink: 0; place-items: center; width: 16px; height: 16px; border-radius: 4px; cursor: pointer; }
+.wdv-check::after { content: ""; position: absolute; inset: -2px -4px; border-radius: 6px; }
+.wf-row:has(> .wdv-check) { position: relative; border-radius: 4px; }
+.wf-row:has(> .wdv-check:hover) { background: var(--wf-well); box-shadow: 0 0 0 4px var(--wf-well); }
+.wf-row:has(> .wdv-check[data-on]) > .wf-text { color: var(--wf-ink-2); text-decoration: line-through; }
+.wf-row:has(> .wdv-check[data-was]:not([data-on])) > .wf-text { color: var(--wf-ink); text-decoration: none; }
+/* The countdown's ring: hover shows Pause in it; paused, it dims and the time holds. */
+.wdv-ring { border-radius: 999px; cursor: pointer; }
+.wdv-ring > svg { transition: opacity 0.2s ease; }
+.wdv-ring[data-paused] > svg { opacity: 0.45; }
+.wdv-ring-in { transition: opacity 0.15s ease; }
+.wdv-ring-pause {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--wf-chip-base);
+  box-shadow: inset 0 1.5px 0.5px var(--wf-hi), 0 1px 6px var(--wf-drop);
+  color: var(--wf-ink);
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.9);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  pointer-events: none;
+}
+.wdv-ring-pause > svg { width: 16px; height: 16px; }
+.wdv-ring:is(:hover, :focus-visible):not([data-paused]) .wdv-ring-in { opacity: 0; }
+.wdv-ring:is(:hover, :focus-visible):not([data-paused]) .wdv-ring-pause { opacity: 1; transform: translate(-50%, -50%); }
+/* The primary button and the rest: hover and pressed states. */
+.wdv-press { cursor: pointer; transition: transform 0.12s ease; }
+.wdv-card :is(.wf-ibtn, .wf-btn, .wf-tile) { transition: transform 0.12s ease; }
+.wdv-card :is(.wf-ibtn, .wf-btn, .wf-tile):hover { filter: brightness(1.05); }
+.wdv-card :is(.wf-ibtn, .wf-btn, .wf-tile):active { transform: scale(0.94); }
+/* The battery liquid: the accent at half strength under a light wave, in a well. */
+.wf-liquid { position: relative; display: block; flex-shrink: 0; overflow: hidden; isolation: isolate; background: var(--wf-well-strong); }
+.wf-liquid[data-low="amber"] { --wf-mark: var(--wf-warn); }
+.wf-liquid[data-low="red"] { --wf-mark: var(--wf-down); }
+.wf-liquid-body { position: absolute; display: flex; flex-direction: column; opacity: 0.5; transform-origin: 50% 2px; will-change: transform; }
+.wf-liquid-wave { display: block; flex: none; margin-top: -2px; overflow: visible; }
+.wf-liquid-top { fill: var(--wf-mark); }
+.wf-liquid-rim { fill: none; stroke: rgb(251 250 247 / 0.85); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.wf-liquid-fill { flex: 1 1 auto; margin-top: -0.5px; background: linear-gradient(rgb(251 250 247 / 0.24), rgb(251 250 247 / 0) 60%), var(--wf-mark); box-shadow: inset 0 -10px 16px rgb(0 0 0 / 0.14); }
+
+/* Reduced motion: nothing fades, pops or slides; every state still changes. */
+@media (prefers-reduced-motion: reduce) {
+  .wdv-card,
+  .wdv-card :is(.wf-ibtn, .wf-btn, .wf-tile),
+  .wdv-press,
+  .wdv-ring > svg,
+  .wdv-ring-in,
+  .wdv-ring-pause,
+  .wdv-more button > svg,
+  .wf-toggle.wdv-ctl .wf-toggle-knob,
+  .wf-slider-knob::before,
+  .wf-slider-knob::after { animation: none; transition: none; }
+}
+.experience[data-reduced] :is(.wdv-card, .wdv-press, .wdv-ring > svg, .wdv-ring-in, .wdv-ring-pause, .wf-toggle-knob) { animation: none; transition: none; }

@@ -226,6 +226,8 @@ export function WidgetsPage() {
     setOpen({ w, size: (el.dataset.size as CatalogSize | undefined) ?? w.size });
   }, []);
   const onClose = useCallback(() => setOpen(null), []);
+  // More like this: another widget's detail in place, at its catalogue size (focus still returns to the first card).
+  const onSwitch = useCallback((w: CatalogWidget) => setOpen({ w, size: w.size }), []);
   const onMore = useCallback(
     (w: CatalogWidget) => {
       if (!byCat.has(w.category)) {
@@ -383,7 +385,7 @@ export function WidgetsPage() {
           <span>{countLine}</span>
         </div>
       </div>
-      <WidgetSheet w={open?.w ?? null} size={open?.size} onClose={onClose} returnTo={returnTo} onMore={onMore} />
+      <WidgetSheet w={open?.w ?? null} size={open?.size} onClose={onClose} returnTo={returnTo} onMore={onMore} onSwitch={onSwitch} />
     </div>
   );
 }

@@ -1,0 +1,12 @@
+base       1440x900 {"glass":"css","frames":21,"p50":767,"p95":1450,"max":1600,"over50":21,"longTasks":5,"maxLong":79}
+r17-short  1440x900 {"glass":"css","frames":18,"p50":1050,"p95":1900,"max":1900,"over50":18,"longTasks":4,"maxLong":92}
+base       1440x900 {"glass":"css","frames":22,"p50":900,"p95":1333,"max":1350,"over50":22,"longTasks":8,"maxLong":91}
+r17-short  1440x900 {"glass":"css","frames":22,"p50":633,"p95":1833,"max":1917,"over50":22,"longTasks":6,"maxLong":205}
+base       1440x900 {"glass":"css","frames":21,"p50":950,"p95":1567,"max":1583,"over50":21,"longTasks":5,"maxLong":74}
+r17-short  1440x900 {"glass":"css","frames":17,"p50":1117,"p95":1717,"max":1717,"over50":17,"longTasks":7,"maxLong":82}
+base       1440x900 {"glass":"css","frames":23,"p50":717,"p95":1383,"max":1683,"over50":23,"longTasks":5,"maxLong":70}
+r17-short  1440x900 {"glass":"css","frames":26,"p50":783,"p95":1133,"max":1183,"over50":26,"longTasks":6,"maxLong":97}
+base       1440x900 {"glass":"css","frames":24,"p50":600,"p95":1200,"max":1200,"over50":24,"longTasks":7,"maxLong":122}
+r17-short  1440x900 {"glass":"css","frames":23,"p50":750,"p95":1417,"max":1450,"over50":23,"longTasks":6,"maxLong":83}
+base       1440x900 {"glass":"css","frames":25,"p50":767,"p95":1383,"max":1800,"over50":25,"longTasks":4,"maxLong":57}
+r17-short  1440x900 {"glass":"css","frames":26,"p50":717,"p95":1183,"max":1333,"over50":26,"longTasks":6,"maxLong":74}

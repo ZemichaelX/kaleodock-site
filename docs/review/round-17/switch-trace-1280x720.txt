@@ -1,0 +1,4 @@
+base       1280x720 {"layouts":722,"layoutMs":445,"forcedLayouts":334,"forcedLayoutMs":235,"styles":941,"styleMs":2890,"forcedStyles":474}
+r17-short  1280x720 {"layouts":718,"layoutMs":382,"forcedLayouts":336,"forcedLayoutMs":179,"styles":944,"styleMs":2768,"forcedStyles":472}
+base       1280x720 {"layouts":718,"layoutMs":486,"forcedLayouts":333,"forcedLayoutMs":283,"styles":975,"styleMs":2542,"forcedStyles":484}
+r17-short  1280x720 {"layouts":719,"layoutMs":423,"forcedLayouts":330,"forcedLayoutMs":238,"styles":992,"styleMs":2582,"forcedStyles":490}

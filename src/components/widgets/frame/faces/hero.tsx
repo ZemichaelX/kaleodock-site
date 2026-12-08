@@ -365,10 +365,10 @@ function Clock({ size }: V) {
           <Text>9h 24m</Text>
         </Row>
         <Daylight box={18} />
-        <Row between>
+        <Stack gap={4}>
           <Text>Sunrise 07:05, sunset 16:29</Text>
           <Text>4h 58m since sunset</Text>
-        </Row>
+        </Stack>
       </Well>
       <StatWells
         items={[

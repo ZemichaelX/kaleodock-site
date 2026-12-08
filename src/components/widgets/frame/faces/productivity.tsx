@@ -592,7 +592,7 @@ function HabitTracker({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Habits" chip={<Chip dot={false} icon={<CalendarLtr12Regular />}>This week</Chip>} footer={<Text kind="caption">Sun to Sat, today ringed. Tick today from the dock tile.</Text>}>
+    <WidgetFrame size="L" icon={icon} title="Habits" chip={<Chip dot={false} icon={<CalendarLtr12Regular />}>This week</Chip>} footer={<Text kind="caption">Today is ringed. Tick it from the dock tile.</Text>}>
       <Stack gap={8}>
         {HABITS.map(([n, w, k]) => (
           <Well key={n} row pad={12} padY={8} gap={8}>

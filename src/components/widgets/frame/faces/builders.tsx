@@ -1021,7 +1021,7 @@ function NextMeeting({ size }: V) {
   const icon = <Meet />;
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={icon} title="Next meeting" footer={<Text>21:45 to 22:15</Text>}>
+      <WidgetFrame size="S" icon={icon} title="Meeting" footer={<Text>21:45 to 22:15</Text>}>
         <Stack gap={4}>
           <HeroPhrase>in 18 min</HeroPhrase>
           <Text kind="title" tone="primary">
@@ -1113,7 +1113,7 @@ function StripeRevenue({ size }: V) {
   const icon = <Stripe />;
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={icon} title="Revenue" footer={<Text>23 payments, 1 refund</Text>}>
+      <WidgetFrame size="S" icon={icon} title="Revenue" footer={<Text>23 sales, 1 refund</Text>}>
         <Stack gap={4}>
           <Hero>$1,248</Hero>
           <Chip tone="up">18% vs Friday</Chip>

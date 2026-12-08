@@ -671,7 +671,7 @@ function WeatherAlerts({ size }: V) {
       <WidgetFrame size="S" icon={icon} title="Alert" footer={<Chip icon={<Warning16Regular />}>Advisory</Chip>}>
         <Stack gap={4}>
           <Hero>Fog</Hero>
-          <Text>Dense, until 10:00 Sun</Text>
+          <Text>Dense until 10:00</Text>
         </Stack>
       </WidgetFrame>
     );

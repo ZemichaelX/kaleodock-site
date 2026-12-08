@@ -131,7 +131,7 @@ function PriceAlert({ size }: V) {
           <Stack gap={8} grow>
             <Meter p={0.974} tone="warn" />
             <Text kind="caption" tone="primary">
-              $97,420 now, 2.6% away
+              $97.4k now, 2.6% away
             </Text>
           </Stack>
         }

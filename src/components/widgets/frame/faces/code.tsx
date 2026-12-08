@@ -90,7 +90,7 @@ function GitBranch({ size }: V) {
           {[
             ["Ahead", "2"],
             ["Behind", "0"],
-            ["Last commit", "21:15"],
+            ["Commit", "21:15"],
           ].map(([k, v]) => (
             <Well key={k} pad={12} padY={8} gap={4} grow>
               <Text>{k}</Text>

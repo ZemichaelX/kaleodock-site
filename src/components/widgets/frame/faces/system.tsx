@@ -434,7 +434,7 @@ function BluetoothFace({ size }: V) {
         footer={
           <Row gap={4}>
             <Battery1016Regular className="wf-check" />
-            <Text kind="caption">Buds 66%, keys 80%</Text>
+            <Text kind="caption">Buds at 66%</Text>
           </Row>
         }
       >
@@ -792,7 +792,7 @@ function FanSpeed({ size }: V) {
         footer={
           <Row gap={4}>
             <Temperature16Regular className="wf-check" />
-            <Text kind="caption">CPU 52°C, GPU 61°C</Text>
+            <Text kind="caption">CPU 52°, GPU 61°</Text>
           </Row>
         }
       >
@@ -1283,7 +1283,7 @@ function PowerMode({ size }: V) {
   const tabs = <Segmented items={["Efficiency", "Balanced", "Performance"]} on={1} full />;
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={icon} title="Power" footer={<Text kind="caption">On battery, 4h 10m left</Text>}>
+      <WidgetFrame size="S" icon={icon} title="Power" footer={<Text kind="caption">About 4h 10m left</Text>}>
         <Small>Balanced</Small>
         <Meter p={0.82} />
       </WidgetFrame>

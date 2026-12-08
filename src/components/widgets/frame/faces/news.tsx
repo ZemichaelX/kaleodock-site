@@ -210,7 +210,8 @@ function QuoteOfTheDay({ size }: V) {
   const date = <Chip dot={false}>Sat 5 Dec</Chip>;
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={icon} title="Quote of the day" footer={<Text tone="primary">Seneca</Text>}>
+      // S: the author goes in the header, so the quote keeps the body and footer room (spacing test, wider text).
+      <WidgetFrame size="S" icon={icon} title="Seneca">
         <HeroPhrase>{QUOTE}</HeroPhrase>
       </WidgetFrame>
     );

@@ -20,9 +20,16 @@ import { engine } from "./glass/engine";
  * Measured again whenever the wallpaper, the layout or an open panel changes.
  *
  * The wallpaper on screen (the Scene's own, or the picked one) is drawn once
- * into a 96 x 60 grid of relative luminance, cached per file. Element boxes are
- * read in one pass, when the page is idle. Results are data attributes
- * (data-leg-ink, data-leg-mix) read by CSS, and a small store for the nav.
+ * into a 96 x 60 grid of relative luminance, cached per file. Results are data
+ * attributes (data-leg-ink, data-leg-mix) read by CSS, and a small store for the nav.
+ *
+ * Owner, round 16 (performance): nothing is measured or sampled during a Scene
+ * switch. When the page is settled (the first idle moment after load, a resize, a
+ * panel opening, or a quiet second after a switch) one read pass takes a snapshot
+ * of where each section sits (the elements below, and each wide dock's three
+ * parts), and every known wallpaper's result is worked out for that snapshot into
+ * a lookup by wallpaper and section. A switch only reads the lookup and writes
+ * the attributes, in the same frame as the Scene change.
  */
 
 export type Ink = "dark" | "light";
@@ -135,7 +142,7 @@ function setNav(l: Leg | null) {
   navListeners.forEach((fn) => fn());
 }
 
-/* ---------- Measuring ---------- */
+/* ---------- Sections, snapshot and lookup ---------- */
 
 /** The hero's elements that pick their own ink (inside #top), and the panels that open over it. */
 // Round 16: the dock's flyouts (.td-pop) and its toast (.td-toast) are measured too.
@@ -143,57 +150,163 @@ const TARGETS = [".hi-text", ".hi-card", ".site-pill", ".tray", ".kit-w", ".isl"
 
 const PANELS = [".wpk-panel", ".qs-panel", ".edit-tray"];
 
-let current: { src: string; fallback: Grid | null } | null = null;
-let queued = 0;
+/** The wide dock's groups, left to right (Dock.tsx, data-g). */
+const PARTS = ["apps", "widgets", "tray"];
 
-/** The wallpaper the hero shows now. Measures again once it is set. */
+/** A box in the desktop's own 0..1 coordinates. */
+type Box = [number, number, number, number];
+type Part = { el: HTMLElement; name: string; b: Box };
+type Dock = { el: HTMLElement; b: Box; parts: Part[] };
+/** Where each section sat when the page was last settled. */
+type Snap = { id: number; aspect: number; deskW: number; items: { el: HTMLElement; b: Box }[]; docks: Dock[]; nav: Box | null };
+/** One wallpaper's answer for a snapshot: what to write. */
+type Result = { snap: number; items: (Leg | null)[]; docks: DockResult[]; nav: Leg | null };
+type DockResult = { split: null | { fills: [string, string, string]; x1: number; x2: number; legs: (Leg | null)[] } };
+
+let current: { src: string; fallback: Grid | null } | null = null;
+let snap: Snap | null = null;
+let snapId = 0;
+/** Results by wallpaper, for the snapshot they were worked out for. */
+const table = new Map<string, Result>();
+/** The wallpapers the hero can show (each Scene's), registered once; worked out ahead at idle. */
+const known = new Map<string, Grid | null>();
+/** A wide dock's part boxes as last seen under each wallpaper (a Scene's dock holds its own apps and widgets). */
+const partsSeen = new Map<string, Box[][]>();
+/** Loaded grids, synchronously (the promise map above is for loading). */
+const ready = new Map<string, Grid>();
+
+/** The wallpaper the hero shows now: its result comes from the lookup, written at once. */
 export function setLegibilityWall(src: string, fallback: Grid | null) {
   if (current?.src === src) return;
+  const switching = current !== null;
   current = { src, fallback };
+  if (switching) lastSwitch = now();
+  apply();
+  // Settle (snapshot again, check the dock's parts for this Scene) once the switch is over.
   measureSoon();
 }
 export function sceneFallbackGrid(scene: Scene) {
   return sceneGrid(scene);
 }
 
-/** Measures again on the next idle moment (after a wallpaper, layout or panel change). */
-export function measureSoon() {
-  if (typeof window === "undefined" || queued) return;
-  queued = window.setTimeout(() => {
-    const run = () => {
-      queued = 0;
-      void measure();
-    };
-    if ("requestIdleCallback" in window) window.requestIdleCallback(run, { timeout: 300 });
-    else run();
-  }, 30);
+/**
+ * The wallpapers the hero can switch to (every Scene's, for this screen size). Their
+ * grids load and their results are worked out at idle, so a switch never samples.
+ */
+export function prepareLegibility(walls: { src: string; fallback: Grid | null }[]) {
+  for (const w of walls) if (!known.has(w.src)) known.set(w.src, w.fallback);
+  idle(precompute);
 }
 
-async function measure() {
-  const want = current;
-  if (!want) return;
-  const g = want.src.startsWith("scene:") ? want.fallback : ((await loadGrid(want.src)) ?? want.fallback);
-  if (!g || current !== want) return;
+/** Measures again once the page is settled (after a wallpaper, layout or panel change; never during a switch). */
+export function measureSoon() {
+  if (typeof window === "undefined") return;
+  if (queued) window.clearTimeout(queued);
+  const wait = Math.max(30, lastSwitch + QUIET - now());
+  queued = window.setTimeout(() => {
+    queued = 0;
+    if (now() - lastSwitch < QUIET) return measureSoon();
+    // Soon after a switch, only in real idle time; otherwise (a panel, a resize) within 300 ms.
+    idle(() => void settle(), now() - lastSwitch < 5000 ? undefined : 300);
+  }, wait);
+}
+
+/** A switch's quiet time: no reads until the Scene change has played out. */
+const QUIET = 1000;
+let lastSwitch = -Infinity;
+let queued = 0;
+const now = () => performance.now();
+function idle(fn: () => void, timeout?: number) {
+  if (typeof window === "undefined") return;
+  const w = window as Window;
+  if (typeof w.requestIdleCallback === "function") w.requestIdleCallback(fn, timeout ? { timeout } : undefined);
+  else w.setTimeout(fn, 1);
+}
+
+/** The grid for a wallpaper if it's ready, else its fallback (never waits, never samples). */
+function gridNow(src: string, fallback: Grid | null): Grid | null {
+  if (src.startsWith("scene:")) return fallback;
+  return ready.get(src) ?? fallback;
+}
+async function gridLoaded(src: string, fallback: Grid | null): Promise<Grid | null> {
+  if (src.startsWith("scene:")) return fallback;
+  const g = await loadGrid(src);
+  if (g) ready.set(src, g);
+  return g ?? fallback;
+}
+
+/** One read pass: where every section sits now. Only called when the page is settled. */
+function snapshot(): Snap | null {
   const desk = document.querySelector<HTMLElement>("#top .desktop");
-  if (!desk) return;
+  if (!desk) return null;
   const d = desk.getBoundingClientRect();
-  if (d.width < 10 || d.height < 10) return;
-  const aspect = d.width / d.height;
-  const box = (r: DOMRect) => classify(g, aspect, (r.left - d.left) / d.width, (r.top - d.top) / d.height, (r.right - d.left) / d.width, (r.bottom - d.top) / d.height);
-  // One read pass, then one write pass.
+  if (d.width < 10 || d.height < 10) return null;
+  const rel = (r: DOMRect): Box => [(r.left - d.left) / d.width, (r.top - d.top) / d.height, (r.right - d.left) / d.width, (r.bottom - d.top) / d.height];
   const els: HTMLElement[] = [];
   // Panels can render outside the hero (the picker is portalled to the page root).
   for (const sel of TARGETS) document.querySelectorAll<HTMLElement>(PANELS.includes(sel) ? sel : `#top ${sel}`).forEach((el) => els.push(el));
-  const rects = els.map((el) => el.getBoundingClientRect());
-  const nav = document.querySelector<HTMLElement>(".topnav");
-  const navRect = nav?.getBoundingClientRect();
+  const items = els.map((el) => ({ el, r: el.getBoundingClientRect() })).filter((x) => x.r.width >= 2 && x.r.height >= 2).map((x) => ({ el: x.el, b: rel(x.r) }));
+  const nav = document.querySelector<HTMLElement>(".topnav")?.getBoundingClientRect();
   // Round 16: a wide dock's three parts (the apps, the widgets, the tray) are read on their own.
   const docks = [...document.querySelectorAll<HTMLElement>("#top .kdock.is-wide")].map((el) => {
+    watchParts(el);
     const parts = PARTS.map((name) => el.querySelector<HTMLElement>(`:scope > [data-g="${name}"]`)).filter((p): p is HTMLElement => !!p);
-    return { el, r: rects[els.indexOf(el)] ?? el.getBoundingClientRect(), parts: parts.map((p) => ({ el: p, name: p.dataset.g as string, r: p.getBoundingClientRect() })) };
+    return { el, b: rel(el.getBoundingClientRect()), parts: parts.map((p) => ({ el: p, name: p.dataset.g as string, b: rel(p.getBoundingClientRect()) })) };
   });
+  return { id: ++snapId, aspect: d.width / d.height, deskW: d.width, items, docks, nav: nav && nav.bottom > d.top && nav.top < d.bottom ? rel(nav) : null };
+}
+
+/** Pure arithmetic: a wallpaper's result for a snapshot (no DOM reads). */
+function resultFor(g: Grid, s: Snap, src: string): Result {
+  const box = (b: Box) => classify(g, s.aspect, b[0], b[1], b[2], b[3]);
+  const seen = partsSeen.get(src);
+  return {
+    snap: s.id,
+    items: s.items.map((x) => box(x.b)),
+    docks: s.docks.map((k, i) => splitFor(k, seen?.[i], box, s.deskW)),
+    nav: s.nav ? box(s.nav) : null,
+  };
+}
+
+/**
+ * Owner, round 16: the dock's tiles, its tray and Edit take their ink from the wallpaper
+ * behind them, not from the dock as a whole. One wide dock can span a light and a dark
+ * zone: each part (the apps, the widgets, the tray with Wallpaper and Edit) is read over
+ * its own stretch of the dock, the whole dock height, from the middle of the gap before it
+ * to the middle of the gap after. When the parts agree, nothing changes: the dock's own
+ * ink and glass hold. When they don't, each part gets its own ink (data-leg-ink,
+ * data-leg-mix on the part), and the dock's glass takes each part's fill under it: a
+ * left-to-right gradient that changes over the separators (data-leg-split, --leg-x1 and
+ * --leg-x2; globals.css, "Round 16: dock and keys legibility"). A mixed part keeps the
+ * stronger fill. The part boxes are the ones last seen under this wallpaper (each Scene's
+ * dock holds its own apps and widgets), else the snapshot's.
+ */
+function splitFor(k: Dock, seen: Box[] | undefined, box: (b: Box) => Leg, deskW: number): DockResult {
+  const boxes = seen && seen.length === k.parts.length ? seen : k.parts.map((p) => p.b);
+  const shown = boxes.map((b, i) => ({ b, i })).filter((x) => (x.b[2] - x.b[0]) * deskW >= 2);
+  if ((k.b[2] - k.b[0]) * deskW < 2 || shown.length < 2) return { split: null };
+  const cuts = shown.slice(1).map((p, j) => (shown[j].b[2] + p.b[0]) / 2);
+  const legs = shown.map((_, j) => box([j ? cuts[j - 1] : k.b[0], k.b[1], j < cuts.length ? cuts[j] : k.b[2], k.b[3]]));
+  if (legs.every((l) => l.ink === legs[0].ink && l.mixed === legs[0].mixed)) return { split: null };
+  const fill = (l: Leg) => `${l.ink}${l.mixed ? "-mix" : ""}`;
+  // The glass's three stops: apps, middle, tray. With two parts the middle is the tray's.
+  const stops = shown.length === 2 ? [legs[0], legs[1], legs[1]] : legs;
+  const perPart: (Leg | null)[] = k.parts.map(() => null);
+  shown.forEach((x, j) => (perPart[x.i] = legs[j]));
+  return {
+    split: {
+      fills: [fill(stops[0]), fill(stops[1]), fill(stops[2])],
+      x1: (cuts[0] - k.b[0]) * deskW,
+      x2: ((cuts[1] ?? cuts[0]) - k.b[0]) * deskW,
+      legs: perPart,
+    },
+  };
+}
+
+/** Writes a result: attributes only, and only where they change. Returns whether anything did. */
+function write(s: Snap, r: Result): boolean {
   let changed = false;
-  const write = (el: HTMLElement, l: Leg | null) => {
+  const put = (el: HTMLElement, l: Leg | null) => {
     if (!l) {
       if (el.dataset.legInk === undefined && !el.hasAttribute("data-leg-mix")) return;
       delete el.dataset.legInk;
@@ -210,88 +323,116 @@ async function measure() {
       changed = true;
     }
   };
-  els.forEach((el, i) => {
-    const r = rects[i];
-    if (r.width < 2 || r.height < 2) return;
-    write(el, box(r));
+  s.items.forEach((x, i) => {
+    if (x.el.isConnected) put(x.el, r.items[i]);
   });
-  for (const k of docks) splitDock(k.el, k.r, k.parts, box, write);
+  s.docks.forEach((k, i) => {
+    if (!k.el.isConnected) return;
+    const d = r.docks[i]?.split;
+    if (!d) {
+      if (k.el.hasAttribute("data-leg-split")) {
+        k.el.removeAttribute("data-leg-split");
+        for (const name of PARTS) k.el.removeAttribute(`data-leg-${name}`);
+        changed = true;
+      }
+      for (const p of k.parts) {
+        if (p.el.hasAttribute("data-leg-part")) p.el.removeAttribute("data-leg-part");
+        put(p.el, null);
+      }
+      return;
+    }
+    const set = (a: string, v: string) => {
+      if (k.el.getAttribute(a) !== v) {
+        k.el.setAttribute(a, v);
+        changed = true;
+      }
+    };
+    set("data-leg-split", "");
+    set("data-leg-apps", d.fills[0]);
+    set("data-leg-widgets", d.fills[1]);
+    set("data-leg-tray", d.fills[2]);
+    const px = (v: number) => `${Math.round(v)}px`;
+    if (k.el.style.getPropertyValue("--leg-x1") !== px(d.x1)) k.el.style.setProperty("--leg-x1", px(d.x1));
+    if (k.el.style.getPropertyValue("--leg-x2") !== px(d.x2)) k.el.style.setProperty("--leg-x2", px(d.x2));
+    k.parts.forEach((p, j) => {
+      const l = d.legs[j];
+      if (l) {
+        if (p.el.dataset.legPart !== p.name) p.el.dataset.legPart = p.name;
+      } else if (p.el.hasAttribute("data-leg-part")) p.el.removeAttribute("data-leg-part");
+      put(p.el, l);
+    });
+  });
   // The nav only reads the hero while it is over it (the page sets its ink below that).
-  setNav(navRect && navRect.bottom > d.top && navRect.top < d.bottom ? box(navRect) : null);
-  // The WebGL panes take their tint from these attributes in their next frame: draw one
-  // now (the engine sleeps with reduced motion, or while the dock holds the drift).
-  if (changed) engine.kick(200);
+  setNav(r.nav);
+  return changed;
 }
 
-/* ---------- The dock, part by part (round 16) ---------- */
+/** A switch: the lookup's result for the wallpaper now shown, written at once. No reads. */
+function apply() {
+  const want = current;
+  if (!want || !snap) return;
+  let r = table.get(want.src);
+  if (!r || r.snap !== snap.id) {
+    // Not worked out ahead (a pick, or the layout changed since): arithmetic on the grid we
+    // already hold, still no reads. The settle pass refines it.
+    const g = gridNow(want.src, want.fallback);
+    if (!g) return;
+    r = resultFor(g, snap, want.src);
+    table.set(want.src, r);
+  }
+  // The WebGL panes read these attributes in the frame the switch already draws.
+  write(snap, r);
+}
 
-/** The wide dock's groups, left to right (Dock.tsx, data-g). */
-const PARTS = ["apps", "widgets", "tray"];
+/** The settled pass: one snapshot, this wallpaper's result written, the rest worked out at idle. */
+async function settle() {
+  const want = current;
+  if (!want) return;
+  const g = await gridLoaded(want.src, want.fallback);
+  if (!g || current !== want) return;
+  if (now() - lastSwitch < QUIET) return measureSoon();
+  const s = snapshot();
+  if (!s) return;
+  snap = s;
+  // This wallpaper's dock parts as they sit now (its Scene's own apps and widgets).
+  partsSeen.set(
+    want.src,
+    s.docks.map((k) => k.parts.map((p) => p.b)),
+  );
+  const r = resultFor(g, s, want.src);
+  table.set(want.src, r);
+  // Draw one WebGL frame for a change made while the engine sleeps (reduced motion, a held dock).
+  if (write(s, r)) engine.kick(200);
+  idle(precompute);
+}
+
+/** At idle: every known wallpaper's grid loaded and its result worked out for the snapshot. */
+function precompute() {
+  const s = snap;
+  if (!s) return;
+  for (const [src, fallback] of known) {
+    if (table.get(src)?.snap === s.id) continue;
+    if (!src.startsWith("scene:") && !ready.has(src)) {
+      // Load (decode and sample) at idle, then try again.
+      void gridLoaded(src, fallback).then(() => idle(precompute));
+      continue;
+    }
+    const g = gridNow(src, fallback);
+    if (g) table.set(src, resultFor(g, s, src));
+  }
+}
+
 /** Part elements already watched for size changes (edit mode, the tray's collapse). */
 const watched = new WeakSet<Element>();
 let partRO: ResizeObserver | null = null;
-
-/**
- * Owner, round 16: the dock's tiles, its tray and Edit take their ink from the wallpaper
- * behind them, not from the dock as a whole. One wide dock can span a light and a dark
- * zone (a bright corner on the left, a dark one on the right): each part (the apps, the
- * widgets, the tray with Wallpaper and Edit) is read over its own stretch of the dock, the
- * whole dock height, from the middle of the gap before it to the middle of the gap after.
- * When the parts agree, nothing changes: the dock's own ink and glass hold. When they
- * don't, each part gets its own ink (data-leg-ink, data-leg-mix on the part, so every
- * tile, glyph and label in it follows), and the dock's one glass pane takes each part's
- * fill under it: a left-to-right gradient that changes over the separator between two
- * parts (data-leg-split, --leg-x1 and --leg-x2 on the dock; globals.css, "Round 16: dock
- * and keys legibility"). A mixed part still gets the stronger fill.
- */
-function splitDock(dock: HTMLElement, r: DOMRect, parts: { el: HTMLElement; name: string; r: DOMRect }[], box: (r: DOMRect) => Leg, write: (el: HTMLElement, l: Leg | null) => void) {
-  if (typeof ResizeObserver !== "undefined") {
-    partRO ??= new ResizeObserver(() => measureSoon());
-    for (const p of parts)
-      if (!watched.has(p.el)) {
-        watched.add(p.el);
-        partRO.observe(p.el);
-      }
+function watchParts(dock: HTMLElement) {
+  if (typeof ResizeObserver === "undefined") return;
+  partRO ??= new ResizeObserver(() => measureSoon());
+  for (const name of PARTS) {
+    const p = dock.querySelector(`:scope > [data-g="${name}"]`);
+    if (p && !watched.has(p)) {
+      watched.add(p);
+      partRO.observe(p);
+    }
   }
-  const shown = parts.filter((p) => p.r.width >= 2);
-  // The stretch of the dock each part owns: from the middle of the gap before it to the middle of the one after.
-  const cuts = shown.slice(1).map((p, i) => (shown[i].r.right + p.r.left) / 2);
-  const legs = shown.map((p, i) => box(new DOMRect(i ? cuts[i - 1] : r.left, r.top, (i < cuts.length ? cuts[i] : r.right) - (i ? cuts[i - 1] : r.left), r.height)));
-  const agree = legs.every((l) => l.ink === legs[0].ink && l.mixed === legs[0].mixed);
-  if (r.width < 2 || shown.length < 2 || agree) {
-    if (dock.hasAttribute("data-leg-split")) {
-      dock.removeAttribute("data-leg-split");
-      for (const name of PARTS) dock.removeAttribute(`data-leg-${name}`);
-    }
-    for (const p of parts) {
-      p.el.removeAttribute("data-leg-part");
-      write(p.el, null);
-    }
-    return;
-  }
-  // Two parts (no widgets): both cuts at the one gap.
-  const x1 = cuts[0] - r.left;
-  const x2 = (cuts[1] ?? cuts[0]) - r.left;
-  const fill = (l: Leg) => `${l.ink}${l.mixed ? "-mix" : ""}`;
-  // The glass's three stops: apps, middle, tray. With two parts the middle is the tray's.
-  const stops = shown.length === 2 ? [legs[0], legs[1], legs[1]] : legs;
-  const set = (k: string, v: string) => {
-    if (dock.getAttribute(k) !== v) dock.setAttribute(k, v);
-  };
-  set("data-leg-split", "");
-  set("data-leg-apps", fill(stops[0]));
-  set("data-leg-widgets", fill(stops[1]));
-  set("data-leg-tray", fill(stops[2]));
-  const px = (v: number) => `${Math.round(v)}px`;
-  if (dock.style.getPropertyValue("--leg-x1") !== px(x1)) dock.style.setProperty("--leg-x1", px(x1));
-  if (dock.style.getPropertyValue("--leg-x2") !== px(x2)) dock.style.setProperty("--leg-x2", px(x2));
-  shown.forEach((p, i) => {
-    if (p.el.dataset.legPart !== p.name) p.el.dataset.legPart = p.name;
-    write(p.el, legs[i]);
-  });
-  for (const p of parts)
-    if (!shown.includes(p)) {
-      p.el.removeAttribute("data-leg-part");
-      write(p.el, null);
-    }
 }

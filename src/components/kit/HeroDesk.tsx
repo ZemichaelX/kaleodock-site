@@ -1,7 +1,7 @@
 "use client";
 
 import { Clock16Regular, ClockAlarm16Regular, TargetArrow16Regular, WeatherPartlyCloudyNight20Regular } from "@fluentui/react-icons";
-import { useRef, type ReactNode } from "react";
+import { memo, useRef, type ReactNode } from "react";
 import { useGlass } from "@/components/glass";
 import { usePomodoro, useWeatherReading } from "@/components/hero/widgets";
 import { Chip, Ring } from "@/components/widgets/frame/parts";
@@ -134,7 +134,7 @@ function Daylight({ mins }: { mins: number }) {
  * footer. S (phones): the short date in the header, the time and the city, the
  * alarm in the footer.
  */
-export function ClockWidget({ size, tile }: { size: "S" | "M"; tile?: TileAttrs }) {
+function ClockCard({ size, tile }: { size: "S" | "M"; tile?: TileAttrs }) {
   const now = useMinuteLive();
   const t = clockParts(now);
   if (size === "S")
@@ -180,7 +180,7 @@ export function ClockWidget({ size, tile }: { size: "S" | "M"; tile?: TileAttrs 
 }
 
 /** Weather S (Figma 62:66): the city in the header; the temperature, the sky, today's high and low. Follows the site's °F/°C. */
-export function WeatherWidget({ tile }: { tile?: TileAttrs }) {
+function WeatherCard({ tile }: { tile?: TileAttrs }) {
   const w = useWeatherReading();
   const u = useTempUnit();
   return (
@@ -198,7 +198,7 @@ export function WeatherWidget({ tile }: { tile?: TileAttrs }) {
 }
 
 /** Focus timer S (Figma 122:133): "Focus" in the header, a ring for the block so far, the time left over "of 25 min". Shares the dock's pomodoro. */
-export function FocusWidget({ tile }: { tile?: TileAttrs }) {
+function FocusCard({ tile }: { tile?: TileAttrs }) {
   const p = usePomodoro();
   const done = Math.min(1, Math.max(0, p.progress));
   return (
@@ -217,8 +217,17 @@ export function FocusWidget({ tile }: { tile?: TileAttrs }) {
   );
 }
 
+/*
+ * Owner, round 16 (performance): the cards take nothing from the Scene but CSS tokens
+ * (accent, ink, glass), so they are memoised and a Scene switch never re-renders them;
+ * only their own clocks (useMinuteLive, usePomodoro) and the °F/°C unit do.
+ */
+export const ClockWidget = memo(ClockCard);
+export const WeatherWidget = memo(WeatherCard);
+export const FocusWidget = memo(FocusCard);
+
 /** The desk at 1440: Clock M over Weather S and Focus S, right-aligned, 16 apart. */
-export function HeroDeskWidgets() {
+export const HeroDeskWidgets = memo(function HeroDeskWidgets() {
   return (
     <div className="grid gap-4" style={{ gridTemplateColumns: `${KIT_S}px ${KIT_S}px` }}>
       <div className="col-span-2">
@@ -228,4 +237,4 @@ export function HeroDeskWidgets() {
       <FocusWidget />
     </div>
   );
-}
+});

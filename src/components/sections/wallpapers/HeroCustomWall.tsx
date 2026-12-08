@@ -4,7 +4,8 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 import { prepareWallpaper, useScenePick } from "@/lib/customWallpaper";
 import { engine } from "@/lib/glass/engine";
 import { useScene } from "@/lib/state";
-import { measureSoon, sceneFallbackGrid, sceneWallSrc, setLegibilityWall } from "@/lib/heroLegibility";
+import { measureSoon, prepareLegibility, sceneFallbackGrid, sceneWallSrc, setLegibilityWall } from "@/lib/heroLegibility";
+import { ALL_SCENES } from "@/lib/scenes";
 
 type Layer = { src: string; out?: boolean; instant?: boolean };
 
@@ -98,10 +99,17 @@ export function HeroCustomWall() {
 
   // Round 15 (hero legibility): every hero element reads the wallpaper on screen behind
   // its own box (heroLegibility.ts). The pick's thumbnail, or the Scene's own file.
-  useEffect(() => {
+  // Round 16 (performance): a layout effect, so a switch writes the lookup's result in the
+  // same frame as the Scene change; nothing is measured or sampled here.
+  useLayoutEffect(() => {
     const phone = window.matchMedia("(max-width: 767px)").matches;
     setLegibilityWall(shownPick ? shownPick.thumb || shownPick.src : sceneWallSrc(scene, phone), shownPick ? null : sceneFallbackGrid(scene));
   }, [shownPick, scene]);
+  // Every Scene's wallpaper, worked out ahead at idle (grids loaded, results in the lookup).
+  useEffect(() => {
+    const phone = window.matchMedia("(max-width: 767px)").matches;
+    prepareLegibility(ALL_SCENES.map((s) => ({ src: sceneWallSrc(s, phone), fallback: sceneFallbackGrid(s) })));
+  }, []);
   // Measured again when the desktop or one of the measured elements changes size.
   useEffect(() => {
     const desk = ref.current?.parentElement;

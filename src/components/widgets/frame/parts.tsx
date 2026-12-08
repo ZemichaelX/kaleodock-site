@@ -87,10 +87,14 @@ export function IconButton({ size = 32, accent, children }: { size?: 32 | 40; ac
   );
 }
 
-/** A secondary button, 32 tall: an optional 16 px glyph and a Text/Title label. */
-export function Button({ icon, full, children }: { icon?: ReactNode; full?: boolean; children?: ReactNode }) {
+/**
+ * A secondary button, 32 tall: an optional 16 px glyph and a Text/Title label.
+ * `accent` (round 16, faces C) fills it with the accent for the one primary
+ * action (Screen recorder's Record), as IconButton's accent does.
+ */
+export function Button({ icon, full, accent, children }: { icon?: ReactNode; full?: boolean; accent?: boolean; children?: ReactNode }) {
   return (
-    <span className={`wf-btn wf-title ${full ? "is-full" : ""}`} aria-hidden>
+    <span className={`wf-btn wf-title ${full ? "is-full" : ""}`} style={accent ? { background: "var(--wf-mark)", color: "var(--wf-on-mark)" } : undefined} aria-hidden>
       {icon}
       {children}
     </span>
@@ -296,26 +300,28 @@ function path(pts: number[]) {
 /**
  * An area chart: an accent line over a soft fill. `h` fixes its height; without
  * it the chart grows to fill its stack. `second` draws a thinner line in ink
- * (Network speed's upload).
+ * (Network speed's upload). `tone` (round 16, faces C) draws a price in its
+ * move, "up" or "down", instead of the accent; default "accent".
  */
-export function Area({ pts, h, second, fill = true }: { pts: number[]; h?: number; second?: number[]; fill?: boolean }) {
+export function Area({ pts, h, second, fill = true, tone = "accent" }: { pts: number[]; h?: number; second?: number[]; fill?: boolean; tone?: "accent" | "up" | "down" }) {
   const d = path(pts);
+  const line = TONE[tone];
   return (
     <span className={`wf-chart ${h ? "" : "wf-grow"}`} style={h ? { height: h } : undefined} aria-hidden>
       <svg viewBox="0 0 100 30" preserveAspectRatio="none" width="100%" height="100%">
-        {fill && <path d={`${d} L100,30 L0,30 Z`} fill="var(--wf-soft)" />}
-        <path d={d} fill="none" stroke="var(--wf-mark)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        {fill && <path d={`${d} L100,30 L0,30 Z`} fill={tone === "accent" ? "var(--wf-soft)" : `color-mix(in srgb, ${line} 16%, transparent)`} />}
+        <path d={d} fill="none" stroke={line} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         {second && <path d={path(second)} fill="none" stroke="var(--wf-ink-2)" strokeWidth="1.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />}
       </svg>
     </span>
   );
 }
 
-/** A small trend line (Resend's rows): 40 x 16, ink secondary. */
-export function Spark({ pts, w = 40, h = 16 }: { pts: number[]; w?: number; h?: number }) {
+/** A small trend line (Resend's rows): 40 x 16, the accent, or a price's move with `tone` (round 16). */
+export function Spark({ pts, w = 40, h = 16, tone = "accent" }: { pts: number[]; w?: number; h?: number; tone?: "accent" | "up" | "down" }) {
   return (
     <svg width={w} height={h} viewBox="0 0 100 30" preserveAspectRatio="none" className="wf-spark" aria-hidden>
-      <path d={path(pts)} fill="none" stroke="var(--wf-mark)" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      <path d={path(pts)} fill="none" stroke={TONE[tone]} strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }

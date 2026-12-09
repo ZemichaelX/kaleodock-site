@@ -1,8 +1,8 @@
 "use client";
 
-import { ArrowDownload16Regular } from "@fluentui/react-icons";
 import type { CSSProperties } from "react";
-import { BuyButton, TrialButton } from "@/components/BuyButton";
+import { BuyButton } from "@/components/BuyButton";
+import { RefundNote } from "@/components/RefundNote";
 import { LaunchSignup } from "@/components/LaunchSignup";
 import { PriceChip } from "@/components/PriceChip";
 import { useLaunched, useSignupOpen } from "@/lib/useLaunched";
@@ -14,11 +14,11 @@ import { BLUR } from "@/lib/paintedBlur";
  * last call to action on every page, on the Night glass painting, at the top of
  * the dark footer base.
  *
- * Pre-launch: "Be there on launch day." with the launch email form (the same
- * LaunchSignup as the hero and Pricing, source "footer", so the nav's "Get the
- * launch email" button finds it off the home page). Without a Loops URL the
- * form can't show, so the band stays out and only the footer remains.
- * After launch: "Try it free for 7 days." with Download free trial and Buy.
+ * Round 24 (owner): "Make Windows yours." Pre-launch with the launch email form (the
+ * same LaunchSignup as the hero and Pricing, source "footer", so the nav's "Get the
+ * launch email" button finds it off the home page). Without a Loops URL the form
+ * can't show, so the band stays out and only the footer remains. After launch (Figma
+ * 283:47123): the Refund note beside Get the app.
  *
  * Phones get the tall crop of the painting with 150 px of sky on top, so the
  * glass ball shows above the words.
@@ -45,24 +45,16 @@ export function ClosingBand({ className = "" }: { className?: string }) {
 
         <div className="cband-copy">
           <h2 id="closing-band-title" className="cband-title">
-            {LAUNCHED ? (
-              "Try it free for 7 days."
-            ) : (
-              <>
-                Be there <br className="cband-br" />
-                on launch day.
-              </>
-            )}
+            Make Windows <br className="cband-br" />
+            yours.
           </h2>
           <p className="cband-sub">
             {LAUNCHED ? (
               <>
-                Every feature, no account.
-                <br />
-                {PRICE_LINE}.
+                Every feature, no account. {PRICE_LINE}
               </>
             ) : (
-              `${PRICE_LINE}.`
+              PRICE_LINE
             )}
             {!LAUNCHED && <span className="cband-sub-phone"> One email, no spam.</span>}
           </p>
@@ -70,12 +62,9 @@ export function ClosingBand({ className = "" }: { className?: string }) {
 
         {LAUNCHED ? (
           <div className="cband-actions">
-            <TrialButton className="cband-btn cband-btn-ghost t-button">
-              <ArrowDownload16Regular aria-hidden />
-              Download free trial
-            </TrialButton>
+            <RefundNote className="cband-refund" />
             <BuyButton theme="dark" className="cband-btn cband-btn-buy t-button">
-              Buy Kaleo Dock <PriceChip className="cband-chip" />
+              Get the app <PriceChip className="cband-chip" />
             </BuyButton>
           </div>
         ) : (

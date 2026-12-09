@@ -118,7 +118,7 @@ function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, st
       </p>
       <PageSections wallpapers={wallpapers} gallery={gallery} narrow={narrow} reduced={reduced} />
       {/* The dock and its edit tray live in the hero desktop (Hero.tsx), so nothing fixed sits over the page. */}
-      {/* Round 14: "Be there on launch day." (after launch "Try it free for 7 days."), as on every page. */}
+      {/* Round 24: "Make Windows yours.", as on every page. */}
       <ClosingBand />
       <SiteFooter />
       <TopNav home />

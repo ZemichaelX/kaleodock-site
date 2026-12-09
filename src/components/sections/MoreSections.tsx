@@ -3,9 +3,11 @@
 import { SCENE_COUNT } from "@/lib/scenes";
 import { SECTION_DARK, SECTION_LIGHT, SectionHeader } from "@/components/sections/SectionHeader";
 import { useMemo, type CSSProperties, type ReactNode } from "react";
-import { ArrowDownload16Regular, CheckmarkCircle16Regular, Mail16Regular, Timer16Regular } from "@fluentui/react-icons";
+import { CheckmarkCircle16Regular, Mail16Regular, Timer16Regular } from "@fluentui/react-icons";
 import { FanMark } from "@/components/brand/Fan";
-import { TrialButton } from "@/components/BuyButton";
+import { BuyButton } from "@/components/BuyButton";
+import { PriceChip } from "@/components/PriceChip";
+import { RefundNote } from "@/components/RefundNote";
 import { LaunchButton } from "@/components/LaunchSignup";
 import { useLaunched, useSignupOpen } from "@/lib/useLaunched";
 import { DOWNLOAD_URL } from "@/lib/checkout";
@@ -309,7 +311,7 @@ export function SetupSection() {
   const cta = launched || signupOpen;
   return (
     <section id="setup" className={`${SECTION_DARK} lw`} style={vars as CSSProperties}>
-      <SectionHeader className="!mb-8 md:!mb-14" title="Set up in a minute." sub="Download, install, pick a Scene: one short journey from the trial to your first Scene." />
+      <SectionHeader className="!mb-8 md:!mb-14" title="Set up in a minute." sub="Download, install, pick a Scene: one short journey from checkout to your first Scene." />
       <div className="relative">
         {/* The nodes' row from lg up, with the line from the first node to the last. */}
         <div className="relative mb-4 grid grid-cols-3 gap-5 max-lg:hidden" aria-hidden>
@@ -350,14 +352,17 @@ export function SetupSection() {
           ))}
         </ol>
       </div>
-      {/* One action for the whole journey: the launch email until launch, then the trial. */}
+      {/* One action for the whole journey: the launch email until launch, then Get the app with the Refund note (round 24). */}
       {cta && (
-        <div className="mt-8 flex justify-center md:mt-10">
+        <div className="mt-8 flex flex-col items-center justify-center gap-3 md:mt-10 md:flex-row md:gap-4">
           {launched ? (
-            <TrialButton className="lw-mark lw-cta t-button inline-flex h-[52px] items-center justify-center gap-2 rounded-[14px] px-[22px] max-md:w-full">
-              <ArrowDownload16Regular aria-hidden />
-              Download free trial
-            </TrialButton>
+            <>
+              <BuyButton theme="dark" className="lw-mark lw-cta t-button inline-flex h-[52px] items-center justify-between gap-3.5 rounded-[14px] pl-5 pr-[6px] max-md:w-full">
+                Get the app
+                <PriceChip className="lw-price-chip h-10 items-center justify-center rounded-[10px] px-2.5" />
+              </BuyButton>
+              <RefundNote className="lw-refund" />
+            </>
           ) : (
             <LaunchButton target="hero" className="lw-mark lw-cta t-button inline-flex h-[52px] items-center justify-center gap-2 rounded-[14px] px-[22px] max-md:w-full" icon={<Mail16Regular aria-hidden />} />
           )}

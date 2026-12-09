@@ -24,8 +24,11 @@ import { CATEGORIES, findWallpaper, visible, type Gallery, type WallTone, type W
  * - The target is in the address (?for=chill), so the home page's links open
  *   the page on the Scene that was on screen. The set is in the hash (#nature,
  *   #scenes; a single Scene's set, #focus, opens Scene sets at that set).
- * - Counts ("58 wallpapers in 14 sets") come from the gallery: visible
- *   wallpapers only, hidden ones never count.
+ * - Counts ("72 wallpapers in 14 sets") come from the gallery: visible
+ *   wallpapers only, hidden ones never count, and each wallpaper once (round 23:
+ *   Studio glass lists each Scene's 01 again). Round 23 (Figma "Wallpapers"): the page
+ *   shows the seven kinds and the seven Scene sets; the Desktop set (Four petals) stays
+ *   the desktop's own and in the home page's picker, not a set here.
  * - Thumbnails (480x300) load lazily at a fixed 16:10 over their average
  *   colour; the full image is fetched ahead on hover or focus.
  */
@@ -36,7 +39,7 @@ type ToneFilter = "any" | WallTone;
 const SET_NOTE: Partial<Record<WallpaperCategory, string>> = {
   desktop: "Four petals is the default. Four petals at night is its dark pair.",
   abstract: "Flowing shapes and soft colour.",
-  glass: "Light through glass, close up.",
+  glass: "Glass sculptures in a studio, one for each Scene, plus a few more.",
   nature: "Mountains, dunes, lakes and sea.",
   cities: "Skylines from dawn to dusk.",
   space: "Nebulae, planets and deep sky.",
@@ -69,12 +72,12 @@ const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matc
 
 export function WallpaperBrowser() {
   const gallery = useGallery();
-  const sets = useMemo(() => CATEGORIES.filter((c) => visible(gallery[c.id]).length), [gallery]);
+  const sets = useMemo(() => CATEGORIES.filter((c) => c.id !== "desktop" && visible(gallery[c.id]).length), [gallery]);
   const kinds = useMemo(() => sets.filter((s) => !s.scene), [sets]);
   const sceneSets = useMemo(() => sets.filter((s) => s.scene), [sets]);
   const counts: HeaderCounts = useMemo(
     () => ({
-      total: sets.reduce((n, s) => n + visible(gallery[s.id]).length, 0),
+      total: new Set(sets.flatMap((s) => visible(gallery[s.id]).map((w) => w.id))).size,
       sets: sets.length,
       kinds: kinds.length,
       sceneSets: sceneSets.length,
@@ -353,7 +356,7 @@ const Tile = memo(function Tile({ w, on, target, onPick, sceneOf }: { w: Wallpap
         className={`wpx-tile ${on ? "is-on" : ""}`}
         style={{ background: `${blur ? `url(${blur}) center / cover no-repeat, ` : ""}${w.strip ?? "var(--kd-fill-track)"}` }}
       >
-        <ThumbImg src={w.thumb} avif={w.thumbAvif} alt="" width={480} height={300} loading="lazy" decoding="async" className="wpx-img" />
+        <ThumbImg src={w.thumb} avif={w.thumbAvif} alt={w.alt ?? ""} width={480} height={300} loading="lazy" decoding="async" className="wpx-img" />
         {on && (
           <span className="wpx-badge t-label">
             <Checkmark12Filled aria-hidden />

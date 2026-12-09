@@ -22,7 +22,7 @@ import {
   TodosWidget,
   WeatherWidget,
 } from "@/components/sections/teaser/widgets";
-import { SCENE_BY_ID, wallpaperCss } from "@/lib/scenes";
+import { wallBlur, wallColor } from "@/lib/wallImages";
 import { DeskWallImg } from "@/components/sections/wallpapers/DeskWallImg";
 import { LAUNCH_HUNDREDS, TOTAL_HUNDREDS } from "@/lib/widgetCatalog";
 
@@ -45,7 +45,7 @@ function W({ kind, filter, className = "", children }: { kind: Exclude<Filter, "
 
 /**
  * Widgets teaser (round 14, Figma 124:515 / 127:1384): the count line, one
- * sentence, then a desk on Code glass (code/02) with thirteen widgets at their
+ * sentence, then a desk on Violet nebula (Code 04, round 23) with thirteen widgets at their
  * Figma sizes, and the way to /widgets. The tabs light up the Builders or the
  * Utilities on the desk and dim the rest. Phones show four of them.
  *
@@ -74,7 +74,8 @@ export function WidgetsSection() {
     </div>
   );
 
-  const code = SCENE_BY_ID.code;
+  // Round 23 (owner): the desk is Violet nebula (Code 04), also in the Code set on /wallpapers.
+  const desk = "code-violet-nebula" as const;
 
   return (
     <section id="widgets" className={SECTION_DARK}>
@@ -95,14 +96,14 @@ export function WidgetsSection() {
         aside={<div className="max-md:hidden">{tabs}</div>}
       />
 
-      {/* The desk: Code's wallpaper, the widgets centred on it. */}
+      {/* The desk: Violet nebula (a Code wallpaper), the widgets centred on it. */}
       <div
         ref={fitRef}
         className={`wteaser-desk ${toneClass("dark")} relative overflow-hidden rounded-[20px] md:rounded-[28px]`}
-        style={{ background: wallpaperCss(code, "blur"), ...toneVars("code", "dark") } as CSSProperties}
+        style={{ background: `url("${wallBlur(desk)}") center / cover no-repeat, ${wallColor(desk)}`, ...toneVars("code", "dark") } as CSSProperties}
       >
-        {/* Round 17: Code's own wallpaper (Glass cubes), the desk crop. */}
-        <DeskWallImg id={code.image!} className="absolute inset-0 h-full w-full" />
+        {/* Round 23: Violet nebula, the desk crop (from its hero 1920, scripts/wallpapers-r23.mjs). */}
+        <DeskWallImg id={desk} className="absolute inset-0 h-full w-full" />
         <div className="wteaser-grid relative mx-auto" style={{ zoom: fit < 1 ? fit : undefined } as CSSProperties}>
           <W filter={filter} kind="builders" className="[grid-area:claude]">
             <ClaudeCodeWidget />

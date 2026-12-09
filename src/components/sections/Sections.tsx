@@ -3,11 +3,12 @@
 import { LaunchSignup } from "@/components/LaunchSignup";
 import { useLaunched } from "@/lib/useLaunched";
 import { usePrice } from "@/components/PriceProvider";
-import { Add20Regular, ArrowDownload16Regular, Checkmark12Filled, Flash16Regular, QuestionCircle16Regular, Subtract20Regular } from "@fluentui/react-icons";
+import { Add20Regular, Checkmark12Filled, Flash16Regular, QuestionCircle16Regular, Subtract20Regular } from "@fluentui/react-icons";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useId, useMemo, useState } from "react";
-import { BuyButton, CheckoutNote, TrialButton } from "@/components/BuyButton";
+import { BuyButton, CheckoutNote } from "@/components/BuyButton";
+import { RefundNote } from "@/components/RefundNote";
 import { PriceChip } from "@/components/PriceChip";
 import { SECTION_LIGHT, SectionHeader } from "@/components/sections/SectionHeader";
 import { BLUR } from "@/lib/paintedBlur";
@@ -20,7 +21,7 @@ import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/site";
 
 /** What a license includes (Figma); `phone` marks the five the phone card lists. */
 const INCLUDED: { text: string; phone?: true }[] = [
-  { text: "7-day free trial with every feature", phone: true },
+  { text: "One payment, no subscription", phone: true },
   { text: "Lifetime license for up to 3\u00a0PCs" },
   { text: "All future updates, major versions too", phone: true },
   { text: "Windows 10 and 11", phone: true },
@@ -57,8 +58,8 @@ export function PricingSection() {
         title="Pay once. Keep it."
         sub={
           <>
-            <span className="md:hidden">Try every feature free for 7 days. Ask for a refund within 14 days if it is not for you.</span>
-            <span className="max-md:hidden">Try every feature free for 7 days. If you buy and it is not for you, ask for a refund within 14 days.</span>
+            <span className="md:hidden">Every feature in one payment. Ask for a refund within 14 days if it is not for you.</span>
+            <span className="max-md:hidden">Every feature, all future updates, up to 3&nbsp;PCs. If it is not for you, ask for a refund within 14 days.</span>
           </>
         }
       />
@@ -76,21 +77,19 @@ export function PricingSection() {
             <span className="text-[14px] leading-5 text-[var(--page-ink-2)] md:text-[19px] md:leading-7 md:tracking-[-0.005em]">once, tax included</span>
           </p>
           {/* The regular price, never struck through (it has not been charged), and no countdown. */}
-          <p className="t-body text-pretty tabular-nums text-[var(--page-ink-2)]">{price.line}. One license covers up to 3&nbsp;PCs.</p>
+          <p className="t-body text-pretty tabular-nums text-[var(--page-ink-2)]">{price.line} One license covers up to 3&nbsp;PCs.</p>
           <Included items={INCLUDED.filter((x) => x.phone)} className="md:hidden" />
           {launched ? (
+            // Round 24 (Figma 283:47085): Get the app with the Refund note beside it (under it on phones).
             <div className="flex w-full flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
               <BuyButton
                 theme={scene.ink === "dark" ? "light" : "dark"}
                 className="btn-primary lw-buy t-button inline-flex h-[52px] items-center justify-between gap-3.5 rounded-[14px] pl-5 pr-[6px] max-md:w-full"
               >
-                Buy Kaleo Dock
+                Get the app
                 <PriceChip className="lw-price-chip h-10 items-center justify-center rounded-[10px] px-2.5" />
               </BuyButton>
-              <TrialButton className="lw-site-btn t-button inline-flex h-[52px] items-center justify-center gap-2 rounded-[14px] px-5 max-md:w-full">
-                <ArrowDownload16Regular aria-hidden />
-                Download free trial
-              </TrialButton>
+              <RefundNote className="lw-refund" />
               <CheckoutNote className="t-small w-full font-medium text-[var(--page-ink)]" />
             </div>
           ) : (
@@ -119,13 +118,12 @@ function questions(priceLine: string): QA[] {
   return [
 
   { q: "Does Kaleo Dock change Windows?", a: "No. It runs on top of Windows and never modifies it. Close Kaleo Dock and your normal taskbar is back." },
-  { q: "What does it cost?", a: `${priceLine}. You pay once, tax included. No subscription and no renewals.` },
+  { q: "What does it cost?", a: `${priceLine} You pay once, tax included. No subscription and no renewals.` },
   { q: "How many PCs can I use it on?", a: "One license works on up to 3\u00a0PCs." },
   { q: "Do I get updates?", a: "Yes. A license includes all future updates, major versions too." },
   { q: "Will it slow down my games?", a: "It uses under 1% CPU when idle and steps aside when a game goes fullscreen." },
-  { q: "Is there a free trial?", a: "Yes. Every feature is free for 7 days from the day you install. When the trial ends, buy a license or activate one you already have." },
-  { q: "Do I need an account?", a: "No. There's no account to create." },
   { q: "Can I get a refund?", a: "Yes. Ask within 14 days of buying and you get a full refund, no reason needed. After that, requests are looked at case by case." },
+  { q: "Do I need an account?", a: "No. There's no account to create." },
   {
     q: "What is a Scene?",
     a: `A saved setup for one kind of work or play. Switching Scenes changes the wallpaper, dock layout, widgets, accent colour and Do Not Disturb at once. Use Alt + 1 to ${SCENE_COUNT}, or let it switch by app or time of day.`,

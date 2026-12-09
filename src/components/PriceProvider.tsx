@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { PRICE_LINE, LAUNCH_PRICE_TEXT, type PriceState } from "@/lib/pricing";
+import { LAUNCH_STATE, type PriceState } from "@/lib/pricing";
 
 /**
  * The current price, as the server computed it (src/lib/server/price.ts), for
@@ -9,10 +9,9 @@ import { PRICE_LINE, LAUNCH_PRICE_TEXT, type PriceState } from "@/lib/pricing";
  * the click (/api/checkout/price) and updates this, so the price on screen is
  * always the one Paddle charges.
  */
-const PRELAUNCH: PriceState = { phase: "prelaunch", kind: "launch", amountText: LAUNCH_PRICE_TEXT, chipLabel: "Launch price", line: PRICE_LINE, launchUntil: null };
 
 type Ctx = { price: PriceState; setPrice: (p: PriceState) => void };
-const PriceContext = createContext<Ctx>({ price: PRELAUNCH, setPrice: () => {} });
+const PriceContext = createContext<Ctx>({ price: LAUNCH_STATE, setPrice: () => {} });
 
 export function PriceProvider({ initial, children }: { initial: PriceState; children: ReactNode }) {
   const [price, setPrice] = useState(initial);

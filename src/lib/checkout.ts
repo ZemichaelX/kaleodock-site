@@ -16,13 +16,13 @@ import type { PriceState } from "./pricing";
  * src/lib/paddle.ts.
  */
 
-/** Where the free-trial installer lives. Empty until the download is published. */
+/** Where the installer lives (NEXT_PUBLIC_DOWNLOAD_URL). Empty until the download is published. */
 export const DOWNLOAD_URL = process.env.NEXT_PUBLIC_DOWNLOAD_URL ?? "";
 
 /** Saved by the checkout so /thanks can say where the key was sent. */
 export const CHECKOUT_STORAGE_KEY = "kaleo-dock-checkout";
 
-type Status = "idle" | "loading" | "open" | "error" | "unavailable" | "nodownload";
+type Status = "idle" | "loading" | "open" | "error" | "unavailable";
 let status: Status = "idle";
 const listeners = new Set<() => void>();
 function setStatus(s: Status) {
@@ -51,11 +51,6 @@ function onEvent(event: PaddleEventData) {
     }
   }
   if (event.name === "checkout.closed" && status === "open") setStatus("idle");
-}
-
-/** Report that the trial download isn't published yet, so the note can say so. */
-export function noteMissingDownload() {
-  setStatus("nodownload");
 }
 
 let loading: Promise<Paddle | undefined> | null = null;

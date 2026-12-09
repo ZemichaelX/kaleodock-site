@@ -3,6 +3,7 @@ import { SCENES, type SceneId, type WallVeil } from "./scenes";
 import tones from "./wallpaperTones.json";
 import { WALL_FILES, type WallId } from "./wallFiles";
 import { wallFile } from "./wallImages";
+import { R23_PIECES, SCENE_FIRST_ALT } from "./wallpapersR23";
 
 /**
  * Every wallpaper the site shows, in one list. The Wallpapers section and the
@@ -12,6 +13,11 @@ import { wallFile } from "./wallImages";
  * - Round 17: the owner's pack (public/wallpapers/, scripts/wallpapers-build.mjs):
  *   the Desktop set (Four petals, its dark pair Four petals at night, Glass
  *   sunrise) and each Scene's own wallpaper (OWN_SETS).
+ * - Round 23 (owner, Figma "Site wallpapers"): each Scene set is five, 01 its studio glass
+ *   piece (its own wallpaper), 02 to 04 the round 23 pack (scripts/wallpapers-r23.mjs,
+ *   wallpapersR23.ts), 05 its waves painting (round 16's, public/painted/<scene>/waves.webp).
+ *   Studio glass (the Glass kind, renamed) is the seven Scene 01 pieces, then the six older
+ *   glass paintings: the same wallpapers as in their Scene sets (same ids), counted once.
  * - The painted set (public/painted/<category>/NN.webp, named and toned in
  *   public/painted/manifest.json, painted by scripts/paint-wallpapers.py) fills
  *   the generic kinds.
@@ -87,6 +93,8 @@ export type Wallpaper = {
   fullAvif?: string;
   /** A tiny blurred copy, shown until the thumbnail has loaded. */
   blur?: string;
+  /** Round 23: alt text from the pack's README (the gallery's thumbnails). */
+  alt?: string;
   /** One of a light and dark pair (Four petals): which of the two this is. */
   pair?: WallTone;
   /** Kept out of the gallery and the picker until the owner replaces it. */
@@ -97,7 +105,7 @@ export type Wallpaper = {
 
 export const GENERIC_CATEGORIES: { id: GenericCategory; label: string }[] = [
   { id: "abstract", label: "Abstract" },
-  { id: "glass", label: "Glass" },
+  { id: "glass", label: "Studio glass" },
   { id: "nature", label: "Nature" },
   { id: "cities", label: "Cities" },
   { id: "space", label: "Space" },
@@ -156,6 +164,7 @@ type OwnEntry = {
   /** The picture's overall tone, from the pack's README. */
   look: WallTone;
   pair?: WallTone;
+  alt?: string;
 };
 
 /**
@@ -185,8 +194,9 @@ const hasFiles = (file: string): file is WallId => file in WALL_FILES;
 
 function ownWallpaper(category: WallpaperCategory, e: OwnEntry & { file: WallId }): Wallpaper {
   const dir = WALL_FILES[e.file].dir;
-  // Tones measured on the hero crop the site shows (scripts/wallpaper-tone.mjs).
-  const measured = toneOfFile(`${dir}/hero-1440-1440.jpg`);
+  // Tones measured on the hero crop the site shows (scripts/wallpaper-tone.mjs): round 17's
+  // ladder has it at 1440, round 23's single file is the same crop at 2880.
+  const measured = { ...toneOfFile(`${dir}/hero-1440-2880.jpg`), ...toneOfFile(`${dir}/hero-1440-1440.jpg`) };
   return {
     id: `${category}/${e.slug}`,
     name: e.name,
@@ -202,14 +212,40 @@ function ownWallpaper(category: WallpaperCategory, e: OwnEntry & { file: WallId 
     blur: WALL_FILES[e.file].blur,
     wall: e.file,
     pair: e.pair,
+    alt: e.alt,
     source: "owner",
   };
 }
 
-/** The owner's sets: the Desktop set and one wallpaper per Scene. Slots without files are left out. */
+/** Round 23: a Scene's waves painting (round 16's, its set's 05), from public/painted/<scene>/. */
+function wavesOf(scene: Exclude<SceneId, "desktop">, look: WallTone): Wallpaper {
+  const full = `/painted/${scene}/waves.webp`;
+  const measured = toneOfFile(full);
+  const name = `${scene[0].toUpperCase()}${scene.slice(1)} waves`;
+  return { id: `${scene}/waves`, name, category: scene, ...measured, tone: measured.tone ?? look, topTone: measured.topTone ?? look, look, thumb: `/painted/${scene}/waves-thumb.webp`, full, source: "painted" };
+}
+
+/** The waves' overall tone (round 16's manifest): the Scene's own. */
+const WAVES_LOOK: Record<Exclude<SceneId, "desktop">, WallTone> = { focus: "light", game: "dark", stream: "dark", chill: "light", night: "dark", code: "dark", create: "light" };
+
+/** Each Scene's set, in order: 01 its own (studio glass), 02 to 04 round 23, 05 its waves. */
+function sceneSet(scene: Exclude<SceneId, "desktop">): Wallpaper[] {
+  const own = SCENE_SET[scene];
+  const first = hasFiles(own.file) ? [ownWallpaper(scene, { ...own, file: own.file, alt: SCENE_FIRST_ALT[scene] })] : [];
+  const r23 = R23_PIECES.filter((p) => p.scene === scene && hasFiles(p.id)).map((p) => ownWallpaper(scene, { slug: p.slug, name: p.name, file: p.id, look: p.look, alt: p.alt }));
+  return [...first, ...r23, wavesOf(scene, WAVES_LOOK[scene])];
+}
+const SCENE_SETS = Object.fromEntries((Object.keys(SCENE_SET) as Exclude<SceneId, "desktop">[]).map((id) => [id, sceneSet(id)])) as Record<Exclude<SceneId, "desktop">, Wallpaper[]>;
+
+/**
+ * The owner's sets: the Desktop set, each Scene's five, and Studio glass's first seven (each
+ * Scene's 01, the same entries, so a pick and a count are the same wallpaper wherever it is
+ * listed). Slots without files are left out.
+ */
 export const OWN_SETS: Partial<Record<WallpaperCategory, Wallpaper[]>> = {
   desktop: DESKTOP_SET.filter((e): e is OwnEntry & { file: WallId } => hasFiles(e.file)).map((e) => ownWallpaper("desktop", e)),
-  ...Object.fromEntries(Object.entries(SCENE_SET).map(([id, e]) => [id, hasFiles(e.file) ? [ownWallpaper(id as WallpaperCategory, e as OwnEntry & { file: WallId })] : []])),
+  ...SCENE_SETS,
+  glass: Object.values(SCENE_SETS).map((set) => set[0]).filter((w) => w && w.wall),
 };
 
 /** The list grouped by category, hidden ones included (filter with `visible`). */

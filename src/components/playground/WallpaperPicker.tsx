@@ -339,7 +339,7 @@ function Grid({ id, items, cols, scene, current }: { id: string; items: Wallpape
               className="wpk-thumb group relative block w-full rounded-[8px]"
             >
               <span className="block aspect-[16/10] overflow-hidden rounded-[8px]">
-                <ThumbImg src={w.thumb} avif={w.thumbAvif} alt="" width={480} height={300} loading="lazy" decoding="async" className="block h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.05]" />
+                <ThumbImg src={w.thumb} avif={w.thumbAvif} alt={w.alt ?? ""} width={480} height={300} loading="lazy" decoding="async" className="block h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.05]" />
               </span>
               {/* Round 17: one of a light and dark pair (Four petals), labelled as the pair. */}
               {w.pair && (

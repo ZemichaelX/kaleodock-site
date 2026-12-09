@@ -196,6 +196,8 @@ export type WallFiles = {
   v: string;
   /** Hero crops by viewport ("1440", "390", "1366", "1920", "2560", "4k"): widths. */
   hero: Partial<Record<"1440" | "390" | "1366" | "1920" | "2560" | "4k", number[]>>;
+  /** Round 23: the JPEG fallback's widths where they differ from the AVIF's (scripts/wallpapers-r23.mjs). */
+  heroJpg?: Partial<Record<"1440" | "390" | "1920", number[]>>;
   desk?: number[];
   deskPhone?: number[];
   /** The gallery's full size, from the 16:9 master. */

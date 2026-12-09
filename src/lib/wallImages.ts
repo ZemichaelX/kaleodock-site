@@ -18,9 +18,13 @@ export type { WallId };
  *   1366  16:9 below that
  *   1440  everything else (16:10 and taller): the default, 1440 x 900
  *
- * A wallpaper without a crop skips its band (the Scenes have 1440 and 390 only). Within a
- * crop the width follows the screen (sizes, 100vw; 160vh where a 16:10 crop is cropped at
- * its sides), AVIF first, WebP where AVIF doesn't decode.
+ * A wallpaper without a crop skips its band. Within a crop the width follows the screen
+ * (sizes, 100vw; 160vh where a 16:10 crop is cropped at its sides), AVIF first, JPEG where
+ * AVIF doesn't decode.
+ *
+ * Round 23 (owner): a wallpaper with the round 23 pack's three crops (390, 1440 and 1920, the
+ * Scenes and the new pieces) takes them by width alone, as the pack's README says: 390 below
+ * 768 wide, 1440 from 768 to 1599, 1920 from 1600. Four petals keeps the bands above.
  */
 
 export type HeroCrop = "1440" | "390" | "1366" | "1920" | "2560" | "4k";
@@ -65,12 +69,23 @@ const files = (id: WallId): WallFiles => WALL_FILES[id];
 export const wallFile = (id: WallId, name: string, fmt: WallFormat | "jpg") => `${files(id).dir}/${name}.${fmt}?v=${files(id).v}`;
 const url = wallFile;
 const srcset = (id: WallId, use: string, widths: readonly number[], fmt: WallFormat | "jpg") => widths.map((w) => `${url(id, `${use}-${w}`, fmt)} ${w}w`).join(", ");
+/** A crop's widths in a format: round 23's JPEG fallbacks have their own (wallFiles.ts heroJpg). */
+const heroWidths = (id: WallId, crop: HeroCrop, fmt: WallFormat | "jpg"): number[] => ((fmt === "jpg" || fmt === "webp") && files(id).heroJpg?.[crop as "1440" | "390" | "1920"]) || files(id).hero[crop]!;
 /** Round 17: the hero's files fall back to JPEG, not WebP (wallpapers-build.mjs: WebP banded). */
 const heroExt = (fmt: WallFormat) => (fmt === "avif" ? "avif" : "jpg");
+
+/** Round 23's three crops by width (wallpapersR23 README). */
+const BANDS_R23: Band[] = [
+  { crop: "390", media: "(max-width: 767px)", only: "(max-width: 767px)", sizes: "100vw" },
+  { crop: "1920", media: "(min-width: 1600px)", only: "(min-width: 1600px)", sizes: "(max-aspect-ratio: 16/9) 178vh, 100vw" },
+  { crop: "1440", only: "(min-width: 768px) and (max-width: 1599px)", sizes: "(max-aspect-ratio: 8/5) 160vh, 100vw" },
+];
 
 /** The bands a wallpaper has crops for, in order. The last one is the default (no media). */
 function bandsOf(id: WallId): Band[] {
   const hero = files(id).hero;
+  const crops = Object.keys(hero).sort().join(",");
+  if (crops === "1440,1920,390") return BANDS_R23;
   const own = BANDS.filter((b) => hero[b.crop]);
   // Its own exclusive media: only the 1440 + 390 pair needs a simpler split than the full list.
   if (own.length === 2 && own[0].crop === "390") return [own[0], { ...own[1], media: undefined, only: "(min-width: 768px)" }];
@@ -82,13 +97,13 @@ export type HeroSource = { media?: string; type: string; srcSet: string; sizes: 
 /** The <source>s for a wallpaper's hero <picture>, AVIF then JPEG per band, first match wins. */
 export function heroSources(id: WallId): HeroSource[] {
   return bandsOf(id).flatMap((b) =>
-    (["avif", "jpg"] as const).map((fmt) => ({ media: b.media, type: fmt === "jpg" ? "image/jpeg" : "image/avif", srcSet: srcset(id, `hero-${b.crop}`, files(id).hero[b.crop]!, fmt), sizes: b.sizes })),
+    (["avif", "jpg"] as const).map((fmt) => ({ media: b.media, type: fmt === "jpg" ? "image/jpeg" : "image/avif", srcSet: srcset(id, `hero-${b.crop}`, heroWidths(id, b.crop, fmt), fmt), sizes: b.sizes })),
   );
 }
 
 /** The <img> fallback inside the <picture>: the default crop's JPEG at 1440. */
 export function heroFallback(id: WallId): string {
-  const widths = files(id).hero["1440"]!;
+  const widths = heroWidths(id, "1440", "jpg");
   return url(id, `hero-1440-${widths.includes(1440) ? 1440 : widths[widths.length - 1]}`, "jpg");
 }
 
@@ -195,8 +210,18 @@ export function wallFormat(): WallFormat {
 
 /** Whether a file URL is the AVIF one (URLs carry ?v=). */
 export const isAvif = (src: string) => /\.avif(\?|$)/.test(src);
-/** The fallback twin of an AVIF file URL: JPEG for a hero file (round 17), WebP otherwise. */
-export const toFallback = (src: string) => src.replace(/\.avif(\?|$)/, `${/\/hero-[^/]+$/.test(src.split("?")[0]) ? ".jpg" : ".webp"}$1`);
+/**
+ * The fallback twin of an AVIF file URL: JPEG for a hero file (round 17), WebP otherwise. Round 23's
+ * hero JPEGs have their own width (wallFiles.ts heroJpg): the twin is that file.
+ */
+export function toFallback(src: string): string {
+  const path = src.split("?")[0];
+  const m = path.match(/^(.*)\/hero-(\d+)-(\d+)\.avif$/);
+  if (!m) return src.replace(/\.avif(\?|$)/, ".webp$1");
+  const own = Object.values(WALL_FILES).find((f) => f.dir === m[1]) as WallFiles | undefined;
+  const jpg = own?.heroJpg?.[m[2] as "1440" | "390" | "1920"];
+  return src.replace(/\/hero-(\d+)-(\d+)\.avif/, `/hero-$1-${jpg ? jpg[jpg.length - 1] : "$2"}.jpg`);
+}
 
 /** An AVIF file failed to decode: WebP from now on. */
 export function avifFailed() {
@@ -218,7 +243,7 @@ export function heroSrc(id: WallId, fmt: WallFormat = wallFormat()): string {
   const w = window.innerWidth;
   const h = window.innerHeight;
   const need = Math.max(w, h * CROP_ASPECT[crop]) * (window.devicePixelRatio || 1);
-  return url(id, `hero-${crop}-${widthFor(files(id).hero[crop]!, need)}`, heroExt(fmt));
+  return url(id, `hero-${crop}-${widthFor(heroWidths(id, crop, heroExt(fmt)), need)}`, heroExt(fmt));
 }
 
 /* ---------- Other uses ---------- */

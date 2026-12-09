@@ -215,7 +215,7 @@ export function NotificationArt() {
               <span>now</span>
             </div>
             <p className="mtt-title">Maya in #launch</p>
-            <p className="mtt-label text-[var(--ink-2)]">Pricing page copy is in. Can you check the trial line before 18:00 so we can ship it with the build?</p>
+            <p className="mtt-label text-[var(--ink-2)]">Pricing page copy is in. Can you check the refund line before 18:00 so we can ship it with the build?</p>
           </div>
         </div>
         <div className="flex gap-2">

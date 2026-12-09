@@ -17,7 +17,7 @@ export default function RefundPage() {
     <LegalPage
       page="refund"
       title="Refund policy"
-      updated={SHOW_CHECKOUT_FLOW ? "7 December 2026" : "30 November 2026"}
+      updated="9 December 2026"
       summary={
         <ul>
           <li>Full refund within 14 days of buying. No reason needed.</li>
@@ -29,8 +29,7 @@ export default function RefundPage() {
       }
       intro={
         <p>
-          You can try every feature of Kaleo Dock free for 7 days before you buy, so you know what you&rsquo;re getting. If you buy and it isn&rsquo;t right for you, you can
-          get a full refund within 14 days of buying. You don&rsquo;t need to give a reason.
+          If you buy and it isn&rsquo;t right for you, you can get a full refund within 14 days of buying. You don&rsquo;t need to give a reason.
         </p>
       }
     >

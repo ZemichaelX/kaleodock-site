@@ -11,8 +11,9 @@ const TITLE = "Wallpapers | Kaleo Dock";
 /** The description, counted from the gallery like the page itself (visible wallpapers only). */
 function description() {
   const gallery = readGallery();
-  const sets = CATEGORIES.filter((c) => visible(gallery[c.id]).length);
-  const total = sets.reduce((n, c) => n + visible(gallery[c.id]).length, 0);
+  // As the page counts (WallpaperBrowser): the kinds and the Scene sets, each wallpaper once.
+  const sets = CATEGORIES.filter((c) => c.id !== "desktop" && visible(gallery[c.id]).length);
+  const total = new Set(sets.flatMap((c) => visible(gallery[c.id]).map((w) => w.id))).size;
   const kinds = sets.filter((c) => !c.scene).map((c) => c.label);
   const list = kinds.length > 1 ? `${kinds.slice(0, -1).join(", ")} and ${kinds[kinds.length - 1]}` : kinds.join("");
   return `${total} Kaleo Dock wallpapers in ${sets.length} sets: ${list}, plus a set for each Scene. Pick one for your desktop or any Scene. Live wallpapers are coming later.`;

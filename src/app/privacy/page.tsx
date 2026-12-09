@@ -17,7 +17,7 @@ export default function PrivacyPage() {
     <LegalPage
       page="privacy"
       title="Privacy"
-      updated="7 December 2026"
+      updated="9 December 2026"
       intro={
         <>
           <p>The short version:</p>
@@ -37,8 +37,8 @@ export default function PrivacyPage() {
 
       <h2>The app</h2>
       <p>
-        Kaleo Dock doesn&rsquo;t need an account, and it has no telemetry, analytics or ads. Your settings, Scenes and layouts are stored on your PC. The 7-day free trial is
-        handled inside the app and doesn&rsquo;t need an account either.
+        Kaleo Dock doesn&rsquo;t need an account, and it has no telemetry, analytics or ads. Your settings, Scenes and layouts are stored on your PC. Your license key is checked
+        with only the key and an anonymous device ID.
       </p>
       <p>The app connects to the internet in two cases only:</p>
       <ul className="is-compact">
@@ -96,7 +96,7 @@ export default function PrivacyPage() {
           The site is hosted by Vercel. Like most hosts, Vercel processes technical request data, such as your IP address and browser, to deliver pages and keep the site secure.
         </li>
         <li>
-          When you point at or click a Buy button, the site loads Paddle&rsquo;s checkout from Paddle. The checkout runs on Paddle&rsquo;s systems and may use cookies that Paddle
+          When you point at or click a Get the app button, the site loads Paddle&rsquo;s checkout from Paddle. The checkout runs on Paddle&rsquo;s systems and may use cookies that Paddle
           needs for payment and fraud prevention.
         </li>
       </ul>

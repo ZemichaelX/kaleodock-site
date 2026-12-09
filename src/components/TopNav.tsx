@@ -5,7 +5,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { BuyButton, TrialButton } from "@/components/BuyButton";
+import { BuyButton } from "@/components/BuyButton";
+import { RefundNote } from "@/components/RefundNote";
 import { PriceChip } from "@/components/PriceChip";
 import { LaunchButton } from "@/components/LaunchSignup";
 import { INSTALLER_URL } from "@/lib/launch";
@@ -118,14 +119,19 @@ export function TopNav({ home = false }: { home?: boolean }) {
             Download
           </a>
         ) : LAUNCHED ? (
-        <BuyButton
-          theme={ink === "dark" ? "light" : "dark"}
-          className="btn-primary t-button ml-auto inline-flex h-11 shrink-0 items-center gap-2 justify-self-end rounded-[12px] pl-3.5 pr-1.5 md:ml-0"
-        >
-          Buy
-          {/* As in the hero card: the chip deepens the accent under light text and lifts it under dark text, so the small price holds AA. */}
-          <PriceChip className={`[&>span:first-child]:opacity-100 ${ink === "dark" ? "bg-[rgb(0_0_0/0.22)]" : "bg-[rgb(255_253_248/0.3)]"}`} />
-        </BuyButton>
+        // Round 24 (Figma 283:46999, 283:47165): the Refund note (S) beside Get the app; the
+        // price chip from md up (phones keep the button short).
+        <span className="ml-auto flex shrink-0 items-center gap-3 justify-self-end md:ml-0">
+          <RefundNote size="S" className="nav-refund max-[359px]:hidden" />
+          <BuyButton
+            theme={ink === "dark" ? "light" : "dark"}
+            className="btn-primary t-button inline-flex h-10 shrink-0 items-center gap-2 rounded-[12px] px-3 md:h-11 md:pl-3.5 md:pr-1.5"
+          >
+            Get the app
+            {/* As in the hero card: the chip deepens the accent under light text and lifts it under dark text, so the small price holds AA. */}
+            <PriceChip className={`[&>span:first-child]:opacity-100 max-md:hidden ${ink === "dark" ? "bg-[rgb(0_0_0/0.22)]" : "bg-[rgb(255_253_248/0.3)]"}`} />
+          </BuyButton>
+        </span>
         ) : (
           <LaunchButton
             icon={<span className="max-md:hidden" aria-hidden><Mail16Regular className="block" /></span>}
@@ -159,11 +165,7 @@ export function TopNav({ home = false }: { home?: boolean }) {
                 {l.label}
               </Link>
             ))}
-            {LAUNCHED ? (
-              <TrialButton onClick={() => setOpen(false)} className="mt-1 block rounded-[12px] px-3 py-3 text-[15px] font-semibold text-[var(--menu-ink)] hover:bg-[var(--menu-chip)]">
-                Download free trial
-              </TrialButton>
-            ) : (
+            {!LAUNCHED && (
               <LaunchButton onClick={() => setOpen(false)} className="mt-1 block w-full rounded-[12px] px-3 py-3 text-left text-[15px] font-semibold text-[var(--menu-ink)] hover:bg-[var(--menu-chip)]" />
             )}
           </motion.div>

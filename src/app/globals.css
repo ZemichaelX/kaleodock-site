@@ -1525,6 +1525,20 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
   }
 }
 
+/* ---------- Round 24: the Refund note (Figma 637:46766) ----------
+   Next to every Get the app button: Site/Small in the context's secondary ink. On the hero
+   wallpaper and in the nav that is the glass ink (--ink-2, which follows the wallpaper's
+   legibility); in page sections the page's; on the closing band's night painting its sub ink. */
+.refund-note {
+  color: var(--refund-ink, var(--ink-2, #2a2e33));
+}
+.lw-refund {
+  --refund-ink: var(--page-ink-2);
+}
+.cband-refund {
+  --refund-ink: #e2ded6;
+}
+
 /* ---------- Round 18b: the nav paints whole ----------
    The parser can yield, and the browser paint, part way through the nav (seen once in 12
    loads at CPU 4x: the mark's first bar and no wordmark). Its contents show once its last
@@ -4199,12 +4213,6 @@ html[data-capture] body {
     background: var(--kd-page-raised);
     color: var(--kd-accent-text);
   }
-  .hi-trial {
-    background: rgb(251 250 247 / 0.34);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
-  }
-
   /* The desk widgets (src/components/kit): clear glass, a lit rim, Figma ink. */
   .kit-w {
     box-shadow: inset 0 1.5px 0.5px var(--kd-rim-highlight), inset 0 -1.5px 2px var(--kd-rim-shade);
@@ -5565,7 +5573,7 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
     background-position: 14px 50%;
   }
 }
-/* After launch: Download free trial (Site button) and Buy (Buy button, Size L). */
+/* After launch: Get the app (Buy button, Size L) with the Refund note beside it. */
 .cband-actions {
   display: flex;
   flex-wrap: wrap;
@@ -5581,16 +5589,6 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
   transition:
     background-color 0.15s,
     filter 0.15s;
-}
-.cband-btn-ghost {
-  gap: 8px;
-  padding: 0 20px;
-  color: #f4f1ea;
-  background: rgb(244 241 234 / 0.14);
-  box-shadow: inset 0 0 0 1px rgb(244 241 234 / 0.12);
-}
-.cband-btn-ghost:hover {
-  background: rgb(244 241 234 / 0.2);
 }
 .cband-btn-buy {
   gap: 14px;

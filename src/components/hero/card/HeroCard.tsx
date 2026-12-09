@@ -1,15 +1,10 @@
 "use client";
 
-import {
-  ArrowCounterclockwise16Regular,
-  ArrowDownload16Regular,
-  CalendarLtr16Regular,
-  Desktop16Regular,
-  Money16Regular,
-} from "@fluentui/react-icons";
+import { ArrowCounterclockwise16Regular, Desktop16Regular, Money16Regular } from "@fluentui/react-icons";
 import { motion } from "framer-motion";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { BuyButton, TrialButton } from "@/components/BuyButton";
+import { BuyButton } from "@/components/BuyButton";
+import { RefundNote } from "@/components/RefundNote";
 import { PriceChip } from "@/components/PriceChip";
 import { LaunchSignup } from "@/components/LaunchSignup";
 import { engine } from "@/lib/glass/engine";
@@ -22,18 +17,21 @@ import { Headline } from "./Headline";
 const AWAY = { opacity: 0, scale: 0.4 };
 const EASE = [0.2, 0.8, 0.2, 1] as const;
 
-/** The plain facts (docs/claude/decisions.md), as Site pills (Figma 239:14975, Style Glass). */
+/**
+ * The plain facts (docs/decisions.md), as Site pills (Figma 239:14975, Style Glass). Round 24: the
+ * payment, the refund and Windows. After launch the refund sits beside Get the app (the Refund
+ * note), so its pill goes.
+ */
 const PILLS = [
-  { Icon: CalendarLtr16Regular, text: "7-day free trial" },
   { Icon: Money16Regular, text: "One payment, lifetime", short: "One payment" },
-  { Icon: ArrowCounterclockwise16Regular, text: "14-day refund" },
+  { Icon: ArrowCounterclockwise16Regular, text: "14-day refund", prelaunch: true },
   { Icon: Desktop16Regular, text: "Windows 10 and 11" },
 ];
 
 /**
  * The hero's left column (round 14, Figma 122:38 / 127:1080): the headline and
  * lead straight on the wallpaper, the launch email in a clear glass card (or,
- * after launch, Buy and Download free trial), and the plain facts as pills.
+ * after launch, Get the app with the Refund note, Figma 283:46999), and the plain facts as pills.
  * While the hero frames itself on scroll, or in edit mode, it shrinks away
  * toward the Island (`origin`, in px from its own top left) and its card leaves
  * the glass engine once it is gone.
@@ -98,18 +96,15 @@ export function HeroCard({
       </div>
 
       {LAUNCHED ? (
-        <div className="flex w-full flex-wrap items-center gap-3">
+        <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-2.5">
           <BuyButton
             theme={scene.ink === "dark" ? "light" : "dark"}
             className="btn-primary t-button inline-flex h-[52px] items-center justify-between gap-4 rounded-[14px] pl-5 pr-[5px] max-md:w-full"
           >
-            Buy Kaleo Dock
+            Get the app
             <PriceChip className="hi-price-chip h-[42px] justify-center rounded-[10px] px-2.5" />
           </BuyButton>
-          <TrialButton className="btn-ghost hi-trial t-button inline-flex h-[52px] items-center justify-center gap-2 rounded-[14px] px-5 max-md:w-full">
-            <ArrowDownload16Regular aria-hidden />
-            Download free trial
-          </TrialButton>
+          <RefundNote className="hi-refund" />
         </div>
       ) : (
         signupOpen && (
@@ -121,7 +116,7 @@ export function HeroCard({
       )}
 
       <ul className="flex flex-wrap gap-2" aria-label="In short">
-        {PILLS.map(({ Icon, text, short }) => (
+        {PILLS.filter((p) => !(LAUNCHED && p.prelaunch)).map(({ Icon, text, short }) => (
           <li key={text} className="site-pill t-label inline-flex h-7 items-center gap-1.5 rounded-full pl-2.5 pr-3">
             <Icon className="shrink-0" aria-hidden />
             {short ? (

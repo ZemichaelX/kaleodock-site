@@ -1,10 +1,9 @@
 /**
  * Launch switch, in one place (round 13).
  *
- * Until the app is out, every Buy and Download trial button reads "Get the
- * launch email" and leads to the signup form; the hero, pricing and footer show
- * the form itself. Set LAUNCHED to true at launch and every button, chip and
- * line goes back to buying and downloading.
+ * Until the app is out, every Get the app button reads "Get the launch email"
+ * and leads to the signup form; the hero, pricing and footer show the form
+ * itself. Set LAUNCHED to true at launch and every button opens the checkout.
  */
 export const LAUNCHED = false;
 
@@ -17,13 +16,6 @@ export const LOOPS_FORM_URL = process.env.NEXT_PUBLIC_LOOPS_FORM_URL ?? "";
 
 /** True when the launch email signup can show. */
 export const signupOpen = !LAUNCHED && Boolean(LOOPS_FORM_URL);
-
-/**
- * Launch day (checkout round), as "YYYY-MM-DD" in UTC, or null until the owner
- * fixes it. The launch price applies from this day for LAUNCH_WINDOW_DAYS days
- * (src/lib/pricing.ts), then the regular price. Never shown as a countdown.
- */
-export const LAUNCH_DATE: string | null = null;
 
 /**
  * Previews only: ?checkout=1 turns the checkout on before launch, so the sandbox

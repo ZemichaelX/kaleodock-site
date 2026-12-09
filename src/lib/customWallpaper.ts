@@ -6,6 +6,7 @@ import { engine } from "./glass/engine";
 import { SCENE_BY_ID, type SceneId } from "./scenes";
 import { clientHeroSrc, onHeroShown, type WallId } from "./wallImages";
 import type { Wallpaper } from "./wallpapers";
+import { DARK_QUERY, NIGHT_DESKTOP_ID, NIGHT_DESKTOP_WALL } from "./nightPair";
 
 /**
  * The wallpaper picked for each Scene: one shared store for the Wallpapers
@@ -31,10 +32,11 @@ export type ScenePick = PickedWallpaper & {
   system?: boolean;
 };
 
-type State = { picks: Partial<Record<SceneId, PickedWallpaper>>; decoded: ReadonlySet<string>; dark: boolean; night: PickedWallpaper | null };
+/** `known` (round 18): the saved picks and the system's scheme have been read (hydratePicks). */
+type State = { picks: Partial<Record<SceneId, PickedWallpaper>>; decoded: ReadonlySet<string>; dark: boolean; night: PickedWallpaper | null; known: boolean };
 
 const STORAGE_KEY = "kaleo:wallpaper-picks:v1";
-const EMPTY: State = { picks: {}, decoded: new Set(), dark: false, night: null };
+const EMPTY: State = { picks: {}, decoded: new Set(), dark: false, night: null, known: false };
 let state: State = EMPTY;
 const listeners = new Set<() => void>();
 
@@ -121,9 +123,7 @@ const toPick = (w: Wallpaper): PickedWallpaper => ({
  * The first paint shows it already: the hero's <picture> has a dark-scheme source.
  * A visitor's own pick still wins; picking Four petals in dark mode is a pick like any.
  */
-export const NIGHT_DESKTOP_WALL = "four-petals-dark" as const;
-export const NIGHT_DESKTOP_ID = "desktop/four-petals-night";
-const DARK_QUERY = "(prefers-color-scheme: dark)";
+export { NIGHT_DESKTOP_WALL, NIGHT_DESKTOP_ID };
 
 /** The wallpaper a Scene wears with no pick: the Desktop's follows the system's dark mode. */
 export function ownWall(scene: SceneId, dark = state.dark): WallId | undefined {
@@ -291,6 +291,7 @@ export function hydratePicks(resolve: (id: string) => Wallpaper | undefined, { d
       set({ picks: { ...picks, ...state.picks } });
       for (const [scene, p] of Object.entries(state.picks) as [SceneId, PickedWallpaper][]) engine.setPick(scene, p.src);
     }
+    set({ known: true });
   }
   if (!decode || decodedAll) return;
   decodedAll = true;
@@ -340,6 +341,28 @@ export function useHeroPick(scene: SceneId): ScenePick | null {
     () => false,
   );
   return useMemo(() => user ?? (sys ? { ...sys, ready, system: true } : null), [user, sys, ready]);
+}
+
+/**
+ * Round 18: the Desktop's night pair on a dark system, on its own (null otherwise). The hero's
+ * <picture> shows it from the first paint, so the hero takes its ink from the start, even
+ * while a visitor's pick is still decoding over it.
+ */
+export function useNightPair(scene: SceneId): PickedWallpaper | null {
+  return useSyncExternalStore(
+    subscribe,
+    () => systemPick(scene),
+    () => null,
+  );
+}
+
+/** Round 18: false until the saved picks and the system's scheme are read (always false on the server). */
+export function useHeroKnown(): boolean {
+  return useSyncExternalStore(
+    subscribe,
+    () => state.known,
+    () => false,
+  );
 }
 
 /** The system's dark mode as the pickers see it (false on the server and before hydration). */

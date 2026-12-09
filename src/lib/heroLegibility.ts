@@ -83,7 +83,9 @@ function loadGrid(src: string): Promise<Grid | null> {
  * wallpaper is drawn or sampled in the page, on a switch or otherwise.
  */
 let lumaModule: Promise<Record<string, LumaGrid>> | null = null;
-const lumaGrids = () => (lumaModule ??= import("./wallLumaFine").then((m) => m.WALL_LUMA_FINE));
+/** Round 18: the grids once loaded, for a synchronous decode (gridNow). */
+let lumaLoaded: Record<string, LumaGrid> | null = null;
+const lumaGrids = () => (lumaModule ??= import("./wallLumaFine").then((m) => (lumaLoaded = m.WALL_LUMA_FINE)));
 
 function decodeGrid(g: LumaGrid): Grid {
   const bin = atob(g.d);
@@ -240,7 +242,15 @@ function idle(fn: () => void, timeout?: number) {
 /** The grid for a wallpaper if it's ready, else its fallback (never waits, never samples). */
 function gridNow(src: string, fallback: Grid | null): Grid | null {
   if (src.startsWith("scene:")) return fallback;
-  return ready.get(src) ?? fallback;
+  const hit = ready.get(src);
+  if (hit) return hit;
+  // Round 18: a wallpaper not worked out yet (a pick restored at load) whose grid is already in
+  // the loaded module: decoded now (a few thousand bytes, no DOM reads), not a second later.
+  const g = src.startsWith("wall:") ? lumaLoaded?.[src.slice(5)] : undefined;
+  if (!g) return fallback;
+  const grid = decodeGrid(g);
+  ready.set(src, grid);
+  return grid;
 }
 async function gridLoaded(src: string, fallback: Grid | null): Promise<Grid | null> {
   if (src.startsWith("scene:")) return fallback;
@@ -399,7 +409,13 @@ function apply() {
     // Not worked out ahead (a pick, or the layout changed since): arithmetic on the grid we
     // already hold, still no reads. The settle pass refines it.
     const g = gridNow(want.src, want.fallback);
-    if (!g) return;
+    if (!g) {
+      // Round 18: nothing to go on yet. The last wallpaper's ink would be wrong on this one, so it
+      // goes: the desktop's own ink for this wallpaper (data-wall-ink, HeroCustomWall) holds
+      // until the settle pass writes this one's.
+      write(snap, { snap: snap.id, items: snap.items.map(() => null), docks: snap.docks.map(() => ({ split: null })), nav: null });
+      return;
+    }
     r = resultFor(g, snap, want.src);
     table.set(want.src, r);
   }

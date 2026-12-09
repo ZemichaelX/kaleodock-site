@@ -1,4 +1,5 @@
 import { CAPTURE_SCRIPT } from "@/lib/captureScript";
+import { HERO_BOOT_SCRIPT } from "@/lib/heroBoot";
 import type { Metadata, Viewport } from "next";
 import { Funnel_Display, Funnel_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
@@ -67,8 +68,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    // data-capture (and data-glass) are set on <html> by script: React leaves them be.
+    // data-capture, data-glass and the hero's wall tone (data-wall-*) are set on <html> by script: React leaves them be.
     <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable} antialiased`} data-glass="css" suppressHydrationWarning>
+      <head>
+        {/* Round 18: the hero's wallpaper tone and ink before the first paint (heroBoot.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: HERO_BOOT_SCRIPT }} />
+      </head>
       <body>
         {/* Capture mode (?capture=1): set before anything paints, so the nav and card never flash. */}
         <script dangerouslySetInnerHTML={{ __html: CAPTURE_SCRIPT }} />

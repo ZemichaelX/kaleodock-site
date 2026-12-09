@@ -65,3 +65,57 @@ pre-blurred layer was the alternative; it changes how glass over other glass loo
 
 WebGL under SwiftShader at 4x is bound by software raster (3 fps), so it doesn't show
 these changes; the owner's GPU decides. The removal of --light-angle came after these runs.
+
+## 4. First paint: the headline was dark on the dark wallpaper (first-paint/)
+
+**Where it came from: round 17b (the night pair), so it was already on #19, not from #20.**
+A dark system gets Four petals at night, and the hero's `<picture>` picks it by media query,
+so the wallpaper was right from the first frame. Its ink was not: the server HTML had no
+tone attributes, and HeroCustomWall only marked the desktop light (`data-wall-ink`) once the
+night pair's file had decoded after hydration. Until then the headline used the Scene's
+dark ink. Measured on #19's head (2a03a5f), cache disabled, CPU 4x: the headline is visible
+and dark on the dark wall from about 150 to 600 ms until 2.0 to 2.9 s at 1440 and 1920
+(matrix-before.txt). There was also a cream frame (the page colour) before the hero painted.
+
+**Fix**
+- `heroBoot.ts`: a small script in `<head>` (root layout), home page only, before first
+  paint. From `prefers-color-scheme` it sets on `<html>` the wall tone, veil, dock flag, the
+  nav's clash glass and the wallpaper's own colour as the background (no cream frame), and,
+  as soon as the parser reaches `.desktop` (a MutationObserver callback, which runs before
+  the browser can paint it), `data-wall-ink` and `data-wall-top-veil`. Its values are built
+  on the server from the same data HeroCustomWall uses (the Desktop Scene and the night
+  wallpaper's measured tones).
+- Server HTML: `.desktop` carries the light Desktop's `data-wall-top-veil`.
+- HeroCustomWall leaves those attributes alone until the wallpaper store has read the saved
+  picks and the scheme (`known`), and counts the night pair as on screen from the start (the
+  `<picture>` shows it), not once decoded. Nothing changes at hydration.
+- There is no saved Scene (the site always opens on Desktop), so the "saved" case is a
+  saved wallpaper pick. It is not on screen at first paint: it fades in (400 ms) once
+  decoded. Its ink used to change at the start of that fade, and the headline's own ink
+  (data-leg-ink) only about a second later, when the legibility lookup settled: old ink on
+  the new wallpaper meanwhile. Now the ink changes in the first frame past the fade's
+  middle (its real progress, read per frame: the compositor runs the fade even while the
+  page is busy), and the lookup decodes the picked wallpaper's grid on the spot, or clears
+  the last wallpaper's ink until it can.
+
+**Test** (firstframes.js, first-paint/matrix.sh): reload with the cache disabled and CPU 4x,
+Chrome's trace screenshots (the Performance panel filmstrip), plus a probe injected before any
+page script that logs every frame's headline colour, opacity and the wallpaper on top (the
+screenshots are about 500 px wide: too small to tell dark text from a dark wall reliably).
+FLASH = a visible headline with the wall's own tone.
+
+| case (1440, 1920, 390) | #19 head, flash frames | after |
+|---|---|---|
+| light system, default Scene | 0, 0, 0 | 0, 0, 0 |
+| dark system, default Scene | 12, 14, 46 | **0, 0, 0** |
+| light system, saved dark pick | 3, 3, 2 | **0, 0, 0** |
+| dark system, saved light pick | 21, 20, 42 | **0, 0, 0** |
+
+Counts are frames before 6.4 s. At 390 they leave out the phones' Scene loop, which switches Desktop to Focus at
+about 7 s in both builds: on a Scene switch the ink changes in the switch frame (round 16)
+while the wallpapers crossfade for 300 ms, so the new Scene's ink shows over the old
+wallpaper for part of the fade (8 to 11 probe frames at 4x, the same on #19). Not changed here.
+
+Filmstrips: `first-paint/before-*.jpg` and `after-*.jpg` (11 frames from 0 to 4.5 s each).
+Scene switches are unchanged (switch4x-before-after.txt, CPU 4x, 16 switches: #20 head
+20.8 to 23.5 fps, with this fix 19.9 to 24.7 fps, forced layout 0 in both).

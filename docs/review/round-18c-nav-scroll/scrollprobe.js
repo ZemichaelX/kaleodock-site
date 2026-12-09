@@ -4,7 +4,7 @@
 // the links' (or, on phones, the menu button's) computed colour against the median of the actual
 // pixels in thin strips just above and below each text box, inside the nav (its glass with
 // whatever is behind it). Output: frames/, log.json, meta.json; analyze.py does the contrast.
-// Usage: PORT=3411 SCHEME=dark SIZE=1440x900 [CPU=4] OUT=dir node scrollprobe.js
+// Usage: PORT=3411 SCHEME=dark SIZE=1440x900 [CPU=4] [PATH_Q=/thanks] OUT=dir node scrollprobe.js
 const { chromium, devices } = require('playwright');
 const fs = require('fs');
 (async () => {
@@ -39,12 +39,13 @@ const fs = require('fs');
     requestAnimationFrame(step);
   });
   const p = await c.newPage();
-  await p.goto(`http://localhost:${process.env.PORT || 3411}/?nogl=1`, { waitUntil: 'load' });
+  await p.goto(`http://localhost:${process.env.PORT || 3411}${process.env.PATH_Q || '/?nogl=1'}`, { waitUntil: 'load' });
   await p.waitForTimeout(4000);
   const cdp = await c.newCDPSession(p);
   const cpu = +(process.env.CPU || 1);
   if (cpu > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpu });
-  const end = await p.evaluate(() => { const s = document.querySelector('#scenes'); return Math.round(s.getBoundingClientRect().bottom + scrollY); });
+  // Round 24: pages without a Scenes section (PATH_Q=/thanks) scroll to the bottom.
+  const end = await p.evaluate(() => { const s = document.querySelector('#scenes'); return s ? Math.round(s.getBoundingClientRect().bottom + scrollY) : document.documentElement.scrollHeight - innerHeight + 50; });
   const frames = [];
   let n = 0;
   cdp.on('Page.screencastFrame', async (f) => {

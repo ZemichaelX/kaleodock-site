@@ -1,0 +1,252 @@
+"use client";
+
+import { ArrowDownload16Regular, CheckmarkCircle16Regular, Copy16Regular, Key16Regular, Mail16Regular } from "@fluentui/react-icons";
+import { useEffect, useRef, useState } from "react";
+import { HeroPicture } from "@/components/sections/wallpapers/HeroSceneWall";
+import { DOWNLOAD_URL } from "@/lib/checkout";
+import { INSTALLER_URL } from "@/lib/launch";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO, installerFileName } from "@/lib/site";
+import { wallBlur, wallColor } from "@/lib/wallImages";
+import { ThanksDock } from "./ThanksDock";
+
+/**
+ * /thanks after the Paddle checkout (round 24, Figma "Purchase - Thank you" 641:46780: 1440
+ * 641:46781, 390 641:47006). The Desktop Scene on Four petals, no buy button in the nav.
+ *
+ * - The download starts on its own once (NEXT_PUBLIC_DOWNLOAD_URL), with Download again
+ *   as the fallback.
+ * - The license key: /api/license/key checks the transaction with Paddle and reads its
+ *   license (the webhook creates it). Asked every 2 seconds for about 30 seconds; after
+ *   that, or for a transaction it doesn't know, "Your key is on its way by email."
+ * - While the installer is unsigned, the SmartScreen card shows the two clicks.
+ */
+
+const WALL = "four-petals-light" as const;
+const POLL_MS = 2000;
+const POLL_FOR_MS = 30_000;
+
+type Key = { state: "waiting" } | { state: "ready"; key: string } | { state: "email" } | { state: "refunded" };
+
+/** `txn`: undefined until the URL is read, "" when it has none. */
+function useLicenseKey(txn: string | undefined): Key {
+  const [key, setKey] = useState<Key>({ state: "waiting" });
+  useEffect(() => {
+    if (txn === undefined) return;
+    if (!txn) {
+      // Without a transaction there is nothing to look up: the email has the key.
+      const t = window.setTimeout(() => setKey({ state: "email" }), 0);
+      return () => window.clearTimeout(t);
+    }
+    let stop = false;
+    let timer = 0;
+    const until = Date.now() + POLL_FOR_MS;
+    const ask = async () => {
+      try {
+        const res = await fetch(`/api/license/key?txn=${encodeURIComponent(txn)}`, { cache: "no-store" });
+        const body = (await res.json().catch(() => ({}))) as { status?: string; key?: string };
+        if (stop) return;
+        if (res.status === 200 && body.key) return setKey({ state: "ready", key: body.key });
+        if (body.status === "revoked") return setKey({ state: "refunded" });
+        if (body.status === "unknown") return setKey({ state: "email" });
+      } catch {
+        // A dropped request is asked again, like a pending one.
+      }
+      if (stop) return;
+      if (Date.now() >= until) return setKey({ state: "email" });
+      timer = window.setTimeout(ask, POLL_MS);
+    };
+    void ask();
+    return () => {
+      stop = true;
+      window.clearTimeout(timer);
+    };
+  }, [txn]);
+  return key;
+}
+
+/** The download, started once per purchase (a reload doesn't start it again). */
+function useAutoDownload(txn: string | undefined) {
+  useEffect(() => {
+    if (!txn || !DOWNLOAD_URL) return;
+    const flag = `kd-download-${txn}`;
+    try {
+      if (sessionStorage.getItem(flag)) return;
+      sessionStorage.setItem(flag, "1");
+    } catch {
+      // No storage: start it anyway.
+    }
+    // In a hidden frame: the installer downloads, and if the link ever fails, the error
+    // stays in the frame instead of replacing this page (and the key).
+    const t = window.setTimeout(() => {
+      const f = document.createElement("iframe");
+      f.hidden = true;
+      f.src = DOWNLOAD_URL;
+      document.body.appendChild(f);
+    }, 400);
+    return () => window.clearTimeout(t);
+  }, [txn]);
+}
+
+function useTxn(): string | undefined {
+  const [txn, setTxn] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    const v = new URLSearchParams(window.location.search).get("txn");
+    const t = window.setTimeout(() => setTxn(v && /^txn_[a-z0-9]{26}$/.test(v) ? v : ""), 0);
+    return () => window.clearTimeout(t);
+  }, []);
+  return txn;
+}
+
+export function Thanks() {
+  const txn = useTxn();
+  const key = useLicenseKey(txn);
+  useAutoDownload(txn);
+  return (
+    <section className="thx" aria-labelledby="thx-title" style={{ background: `url("${wallBlur(WALL)}") center / cover no-repeat, ${wallColor(WALL)}` }}>
+      <div className="thx-wall" aria-hidden>
+        <HeroPicture id={WALL} className="h-full w-full object-cover" />
+      </div>
+
+      <div className="thx-in site-wrap is-bleed">
+        <div className="thx-main">
+          <p className="site-pill thx-pill t-label">
+            <CheckmarkCircle16Regular aria-hidden />
+            Payment received
+          </p>
+          <div className="thx-head">
+            <h1 id="thx-title" className="thx-title">
+              Thanks. Kaleo Dock <br className="thx-wide" />
+              is downloading.
+            </h1>
+            <p className="thx-lead">The installer is on its way to your Downloads folder. Open it when it finishes, then enter your key.</p>
+          </div>
+          <div className="thx-again">
+            <a href={INSTALLER_URL} download={installerFileName(INSTALLER_URL)} className="lw-site-btn thx-btn t-button">
+              <ArrowDownload16Regular aria-hidden />
+              Download again
+            </a>
+            <p className="t-small thx-ink-2 thx-wide">Didn&rsquo;t start? This gets it again.</p>
+          </div>
+          <KeyCard k={key} />
+        </div>
+        <SmartScreen />
+      </div>
+
+      <ThanksDock />
+    </section>
+  );
+}
+
+function KeyCard({ k }: { k: Key }) {
+  const [copied, setCopied] = useState(false);
+  const reset = useRef(0);
+  useEffect(() => () => window.clearTimeout(reset.current), []);
+  const copy = async () => {
+    if (k.state !== "ready") return;
+    try {
+      await navigator.clipboard.writeText(k.key);
+      setCopied(true);
+      window.clearTimeout(reset.current);
+      reset.current = window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // The key stays selectable to copy by hand.
+    }
+  };
+  return (
+    <div className="gc-surface thx-card thx-key">
+      <div className="thx-key-head">
+        <Key16Regular aria-hidden />
+        <p className="thx-key-title">Your license key</p>
+        <p className="t-small thx-ink-2">
+          <span className="thx-phone">Up to 3 PCs</span>
+          <span className="thx-wide">Works on up to 3 PCs</span>
+        </p>
+      </div>
+      {k.state === "ready" || k.state === "waiting" ? (
+        <>
+          <div className="thx-key-row">
+            <output className={`thx-key-box ${k.state === "waiting" ? "is-waiting" : ""}`} aria-live="polite" aria-busy={k.state === "waiting"}>
+              {k.state === "ready" ? k.key : <span className="thx-ink-2">Getting your key&hellip;</span>}
+            </output>
+            <button type="button" className="lw-site-btn thx-btn t-button" onClick={copy} disabled={k.state !== "ready"}>
+              <Copy16Regular aria-hidden />
+              {copied ? (
+                "Copied"
+              ) : (
+                <span>
+                  Copy<span className="thx-phone"> key</span>
+                </span>
+              )}
+            </button>
+          </div>
+          <p className="thx-note t-small thx-ink-2">
+            <Mail16Regular aria-hidden />
+            We&rsquo;ve also emailed you your key and the download link.
+          </p>
+        </>
+      ) : (
+        <p className="thx-note t-small thx-ink-2" role="status">
+          <Mail16Regular aria-hidden />
+          {k.state === "refunded" ? "This purchase was refunded, so its key no longer works." : "Your key is on its way by email."}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** While the installer is unsigned: the two clicks through Windows SmartScreen, drawn as the dialog looks. */
+function SmartScreen() {
+  return (
+    <aside className="gc-surface thx-card thx-smart" aria-labelledby="thx-smart-title">
+      <h2 id="thx-smart-title" className="thx-smart-title">
+        If Windows shows a blue box
+      </h2>
+      <p className="t-small thx-ink-2">Windows SmartScreen pauses new apps it hasn&rsquo;t seen much yet. Two clicks and you&rsquo;re through.</p>
+      <ol className="thx-steps">
+        <li>
+          <p className="thx-step">
+            <span className="thx-n" aria-hidden>
+              1
+            </span>
+            Click More info.
+          </p>
+          <div className="thx-ss" aria-hidden>
+            <p className="thx-ss-title">Windows protected your PC</p>
+            <span className="thx-ss-line" style={{ width: 220 }} />
+            <span className="thx-ss-line" style={{ width: 170 }} />
+            <span className="thx-ss-link">More info</span>
+            <span className="thx-ss-btns">
+              <span className="thx-ss-btn">Don&rsquo;t run</span>
+            </span>
+          </div>
+        </li>
+        <li>
+          <p className="thx-step">
+            <span className="thx-n" aria-hidden>
+              2
+            </span>
+            Click Run anyway. The installer opens.
+          </p>
+          <div className="thx-ss" aria-hidden>
+            <p className="thx-ss-title">Windows protected your PC</p>
+            <p className="thx-ss-meta">
+              App: {installerFileName(INSTALLER_URL)}
+              <br />
+              Publisher: Unknown publisher
+            </p>
+            <span className="thx-ss-btns">
+              <span className="thx-ss-btn is-on">Run anyway</span>
+              <span className="thx-ss-btn">Don&rsquo;t run</span>
+            </span>
+          </div>
+        </li>
+      </ol>
+      <p className="t-small thx-ink-2">
+        Still stuck? Email{" "}
+        <a href={SUPPORT_MAILTO} className="thx-mail">
+          {SUPPORT_EMAIL}
+        </a>
+      </p>
+    </aside>
+  );
+}

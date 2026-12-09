@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownload16Regular, Dismiss20Regular, Mail16Regular, Navigation20Regular } from "@fluentui/react-icons";
+import { Dismiss20Regular, Mail16Regular, Navigation20Regular } from "@fluentui/react-icons";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -9,7 +9,6 @@ import { BuyButton } from "@/components/BuyButton";
 import { RefundNote } from "@/components/RefundNote";
 import { PriceChip } from "@/components/PriceChip";
 import { LaunchButton } from "@/components/LaunchSignup";
-import { INSTALLER_URL } from "@/lib/launch";
 import { useLaunched } from "@/lib/useLaunched";
 import { FanLockup } from "@/components/brand/Fan";
 import { useScrolled } from "@/lib/scrolled";
@@ -112,12 +111,9 @@ export function TopNav({ home = false }: { home?: boolean }) {
             </Link>
           ))}
         </div>
-        {LAUNCHED && path === "/thanks" ? (
-          // Just bought: the download, not another Buy.
-          <a href={INSTALLER_URL} className="btn-primary t-button ml-auto inline-flex h-11 shrink-0 items-center gap-2 justify-self-end rounded-[12px] px-3.5 md:ml-0">
-            <ArrowDownload16Regular aria-hidden />
-            Download
-          </a>
+        {path === "/thanks" ? (
+          // Round 24 (Figma 641:46781): just bought, so no button here; the page has the download.
+          <span className="ml-auto justify-self-end md:ml-0" />
         ) : LAUNCHED ? (
         // Round 24 (Figma 283:46999, 283:47165): the Refund note (S) beside Get the app; the
         // price chip from md up (phones keep the button short).

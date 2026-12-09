@@ -27,7 +27,7 @@ import { ClockHero, Grow, Hero, HostProvider, Row, RingValue, Small, Stack, Text
 import { GLYPH, IconButton, SegmentedControl } from "@/components/widgets/ui";
 import { fmtHms, fps, series, sparkPath, stream } from "@/lib/live";
 import type { SceneId, WidgetId } from "@/lib/scenes";
-import { sampleInstant, useMinuteLive, useNow, useTick } from "@/lib/state";
+import { SAMPLE_START, sampleInstant, useMinuteLive, useNow, useTick } from "@/lib/state";
 import { CITY, describe, temp, toggleTempUnit, useTempUnit, useWeather, type TempUnit } from "@/lib/weather";
 import { QUEUE, music, pomodoro } from "@/lib/widgetState";
 
@@ -599,7 +599,8 @@ function MusicWidget({ size }: { size: WSize }) {
 /* ---------- Today ---------- */
 
 function TodayWidget({ size }: { size: WSize }) {
-  const now = useMinuteLive();
+  // Round 24: the sample moment until the clock runs, so the widget paints whole from the first frame.
+  const now = useMinuteLive() ?? SAMPLE_START;
   const mins = now ? now.getHours() * 60 + now.getMinutes() : 9 * 60;
   if (size === "S") {
     const e = now ? nextEvent(now) : null;

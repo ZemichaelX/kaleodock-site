@@ -2,6 +2,8 @@ import type { CSSProperties } from "react";
 import type { Scene } from "./scenes";
 import { wallLift } from "./wallLuma";
 import { whenIdle } from "./idle";
+import { sceneWallSrc, setLegibilityWall } from "./heroLegibility";
+import { hasHeroPick } from "./customWallpaper";
 
 const INK = {
   dark: { ink: "#1B1F1D", rgb: "27 31 29" },
@@ -50,7 +52,6 @@ export function sceneVars(scene: Scene, ink: "dark" | "light"): Record<string, s
     "--ink-rgb": i.rgb,
     // Round 12: desk glass lifts what is behind it under dark text, deepens it under light text.
     "--dg-bright": ink === "light" ? 0.8 : 1.35,
-    "--light-angle": scene.lightAngle,
     "--lx": scene.light[0],
     "--ly": scene.light[1],
     "--hlx": `${Math.round(50 - scene.light[0] * 50)}%`,
@@ -101,6 +102,17 @@ export function applySceneToRoot(scene: Scene, ink: "dark" | "light") {
       fade.style.background = from;
       fade.className = "page-fade is-on";
       requestAnimationFrame(() => (fade.className = "page-fade is-fading"));
+    }
+    // Round 18: the hero's Scene-dependent attributes land in this frame too, with the
+    // tokens: one style recalc per switch instead of a second one when React's Scene update
+    // commits (the legibility inks on the hero's text and glass, the dock's tone on <html>).
+    // Only for the Scene's own wallpaper (from the precomputed lookup, no reads); a pick
+    // keeps its path through HeroCustomWall. React's later writes find the same values.
+    if (html.hasAttribute("data-wall-dock") && !hasHeroPick(scene.id)) {
+      setLegibilityWall(sceneWallSrc(scene), null);
+      if (html.dataset.wallTone !== scene.wallTone) html.dataset.wallTone = scene.wallTone;
+      const veil = scene.wallVeil ?? "near";
+      if (html.dataset.wallVeil !== veil) html.dataset.wallVeil = veil;
     }
     const v = sceneVars(scene, ink);
     for (const k in v) root.style.setProperty(k, String(v[k]));

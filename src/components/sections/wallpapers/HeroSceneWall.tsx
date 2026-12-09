@@ -18,7 +18,7 @@ import { NIGHT_DESKTOP_WALL, ownWall, useSystemDark } from "@/lib/customWallpape
  *   fetched), shown at once (no fade), over its blurred placeholder and average colour.
  *   Its currentSrc is the file the engine and every later render use: one download.
  * - A Scene switch: the new Scene's file (decoded ahead at idle, heroWalls.ts) fades in
- *   over the last one (520ms, 200ms reduced; .wall-in), as the CSS wallpaper did.
+ *   over the last one (300ms, 200ms reduced; .wall-in), as the CSS wallpaper did.
  */
 export function HeroSceneWall() {
   const { scene } = useScene();

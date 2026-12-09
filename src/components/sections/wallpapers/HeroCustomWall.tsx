@@ -93,7 +93,7 @@ export function HeroCustomWall() {
     if (!desk) return;
     if (ink) desk.dataset.wallInk = ink;
     else delete desk.dataset.wallInk;
-    desk.dataset.wallTopVeil = topVeil;
+    if (desk.dataset.wallTopVeil !== topVeil) desk.dataset.wallTopVeil = topVeil;
     // The WebGL glass on the desktop (the Island) takes a tint for that ink and level too.
     engine.setDeskTint(ink, topVeil);
   }, [ink, topVeil]);
@@ -141,13 +141,19 @@ export function HeroCustomWall() {
 
   useLayoutEffect(() => {
     const html = document.documentElement;
-    html.dataset.wallTone = wallTone;
-    html.dataset.wallVeil = veil;
-    return () => {
-      delete html.dataset.wallTone;
-      delete html.dataset.wallVeil;
-    };
+    // Round 18: usually already set in the switch frame (sceneVars.ts): writing the same value
+    // again would invalidate style a second time.
+    if (html.dataset.wallTone !== wallTone) html.dataset.wallTone = wallTone;
+    if (html.dataset.wallVeil !== veil) html.dataset.wallVeil = veil;
   }, [wallTone, veil]);
+  // Removed when the hero goes, not between two values (a remove and re-add invalidated style twice).
+  useEffect(
+    () => () => {
+      delete document.documentElement.dataset.wallTone;
+      delete document.documentElement.dataset.wallVeil;
+    },
+    [],
+  );
 
   return (
     <div ref={ref} className="pointer-events-none absolute inset-0" aria-hidden>

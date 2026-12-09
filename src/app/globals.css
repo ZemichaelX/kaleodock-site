@@ -7534,8 +7534,11 @@ html {
   }
 }
 @keyframes wall-in { from { opacity: 0; } }
+/* Round 18: 300 ms (was 520). Every backdrop-filter over the wallpaper re-blurs on each
+   frame of the fade; the ease-out curve does most of its change early, so it reads the same
+   in about half the frames. */
 .wall-in {
-  animation: wall-in 0.52s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: wall-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 @media (prefers-reduced-motion: reduce) {
   .wall-in { animation-duration: 0.2s; }
@@ -9642,4 +9645,31 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill) > [data-g="apps"] {
   .wall-pair {
     background: var(--pair-bg) !important;
   }
+}
+
+/* ---------- Round 18: blur only where it shows ----------
+   Every backdrop-filter re-blurs whatever moves behind it, and the wallpaper crossfade on a
+   Scene switch moves behind all of them (about 3 fps on the owner's GPU). So:
+   - the dock's tiles, widget chips and Edit sit on the dock's own blurred glass: they keep
+     their tinted fill and don't blur it a second time;
+   - the dock's tooltips blur only while shown (they sat at opacity 0, still blurring);
+   - glass in a section more than half a screen from the viewport (data-far, Experience.tsx)
+     drops its blur until it is near.
+   Specificity: :is(#gc-, ...) like the Glass Clear recipe, so these win over it. */
+:is(#gc-, .kdock) :is(.td-tile, .dock-chip, .dock-edit, .edit-btn) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:is(#gc-, .dock-tip) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:is(#gc-, .dock-item:hover, .dock-item:focus-within) .dock-tip {
+  -webkit-backdrop-filter: blur(var(--gc-frost));
+  backdrop-filter: blur(var(--gc-frost));
+}
+:is(#gc-, section[data-far]),
+:is(#gc-, section[data-far]) * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }

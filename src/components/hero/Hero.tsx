@@ -383,7 +383,7 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
       className="desktop absolute inset-0 overflow-hidden max-md:relative max-md:inset-auto max-md:min-h-[100svh]"
       style={{ ...(stage ? { scale, borderRadius: radius, transformOrigin: `50% ${Math.round(frame.originY)}px` } : { borderRadius: 0 }) }}
     >
-      {/* The CSS wallpaper crossfades with the Scene (520ms; 200ms reduced): the last one stays under the new one as it fades in. */}
+      {/* The CSS wallpaper crossfades with the Scene (300ms; 200ms reduced): the last one stays under the new one as it fades in. */}
       {/* Round 17: an image (HeroSceneWall), the last Scene's under the new one as it fades in. */}
       <HeroSceneWall />
       {/* The wallpaper picked for this Scene; subscribes on its own, so Hero never re-renders for a pick. */}

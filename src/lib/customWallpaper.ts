@@ -136,6 +136,9 @@ export const isOwnWallpaper = (scene: SceneId, w: Pick<Wallpaper, "wall">) => !!
 /** The system's own Desktop pick in dark mode (none in light mode, or before hydration). */
 const systemPick = (scene: SceneId): PickedWallpaper | null => (scene === "desktop" && state.dark ? state.night : null);
 
+/** Round 18: whether the hero wears anything but the Scene's own wallpaper (a pick, or the night pair). No React. */
+export const hasHeroPick = (scene: SceneId) => !!(state.picks[scene] ?? systemPick(scene));
+
 /** The engine draws the visitor's pick, else the system's night pair, else the Scene's own. */
 const engineSync = (scene: SceneId) => engine.setPick(scene, (state.picks[scene] ?? systemPick(scene))?.src ?? null);
 

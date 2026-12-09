@@ -50,12 +50,21 @@ function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, st
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) e.target.toggleAttribute("data-off", !e.isIntersecting);
     });
+    // Round 18: sections more than half a screen away drop their glass blur (globals.css,
+    // "Round 18: blur only where it shows"); it is back before they can be seen.
+    const far = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) e.target.toggleAttribute("data-far", !e.isIntersecting);
+      },
+      { rootMargin: "50% 0px 50% 0px" },
+    );
     const seen = new WeakSet<Element>();
     const watch = () =>
       document.querySelectorAll("section[id]").forEach((el) => {
         if (seen.has(el)) return;
         seen.add(el);
         io.observe(el);
+        far.observe(el);
       });
     watch();
     // Sections that load later (DeferredSection.tsx) are watched as they mount.
@@ -64,6 +73,7 @@ function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, st
     if (main) mo.observe(main, { childList: true, subtree: true });
     return () => {
       io.disconnect();
+      far.disconnect();
       mo.disconnect();
     };
   }, []);

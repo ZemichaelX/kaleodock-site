@@ -1,0 +1,21 @@
+{
+ "--zz-unused": 6.6,
+ "--accent": 8.9,
+ "--accent-ink": 5.5,
+ "--kd-accent-chip": 6.5,
+ "--ink": 7.4,
+ "--ink-rgb": 7,
+ "--lx": 5.6,
+ "--light-angle": 6.8,
+ "--page": 6.2,
+ "--dg-bright": 1.7,
+ "attr html data-scene": 0,
+ "attr html data-wall-tone": 2.8,
+ "attr html data-wall-veil": 2.4,
+ "attr .experience data-ink": 6.7,
+ "attr .experience data-page-tone": 0,
+ "attr #top .desktop data-scene-in": 1.4,
+ "attr #top .desktop data-wall-ink": 2.7,
+ "attr html data-wall-clash": 0,
+ "elements": 1608
+}

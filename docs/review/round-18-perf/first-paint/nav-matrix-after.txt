@@ -1,0 +1,13 @@
+case                                   headline   nav  logo  nav min contrast  min fan
+1440x900 light system, default Scene          0     0     0             10.17       63
+1440x900 dark system, default Scene           0     0     0             13.88       63
+1440x900 light system, saved pick             0     0     0             10.17       63
+1440x900 dark system, saved pick              0     0     0             10.17       63
+1920x1080 light system, default Scene         0     0     0             10.17       63
+1920x1080 dark system, default Scene          0     0     0             13.88       63
+1920x1080 light system, saved pick            0     0     0             10.17       63
+1920x1080 dark system, saved pick             0     0     0             10.17       63
+390x844 light system, default Scene           0     0     0             10.17       63
+390x844 dark system, default Scene            0     0     0             13.88       63
+390x844 light system, saved pick              0     0     0             10.17       63
+390x844 dark system, saved pick               0     0     0             10.17       63

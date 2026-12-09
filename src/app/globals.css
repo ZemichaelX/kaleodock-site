@@ -1049,17 +1049,20 @@ html.lenis {
   /* Legal pages: numbered sections, a summary box, a table of contents. */
 }
 
-/* Fan intro: from flat to open, only started once the mark is visible. The
+/* Fan intro: the last part of opening, only started once the mark is visible. The
    open angles live in the transform attribute, so the end state never
-   depends on the animation running. */
+   depends on the animation running.
+   Round 18 (owner): it starts at 70% open, not flat. It starts at hydration, the
+   page's busiest moment, and from flat the mark read as one small bar until the
+   main thread got to the animation. Now the mark is whole in every frame. */
 .fan-intro [data-scene] {
-  animation: fan-open 0.72s cubic-bezier(0.34, 1.45, 0.64, 1) backwards;
+  animation: fan-open 0.6s cubic-bezier(0.34, 1.45, 0.64, 1) backwards;
   animation-delay: calc(0.15s + var(--o) * 40ms);
 }
 /* The pivot lives inside the keyframes (SVG's default origin is 0 0), so no
    transform-origin is left behind to shift the transform attribute. */
 @keyframes fan-open {
-  from { transform: translate(22.5px, 77.5px) rotate(0deg) translate(-22.5px, -77.5px); }
+  from { transform: translate(22.5px, 77.5px) rotate(calc(var(--a) * 0.7)) translate(-22.5px, -77.5px); }
   to { transform: translate(22.5px, 77.5px) rotate(var(--a)) translate(-22.5px, -77.5px); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1520,6 +1523,55 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
       animation: none;
     }
   }
+}
+
+/* ---------- Round 18b: the nav paints whole ----------
+   The parser can yield, and the browser paint, part way through the nav (seen once in 12
+   loads at CPU 4x: the mark's first bar and no wordmark). Its contents show once its last
+   child (.nav-end, TopNav.tsx) is parsed; the glass shows from the start. */
+.topnav:not(:has(> .nav-end)) > * {
+  visibility: hidden;
+}
+
+/* ---------- Round 18b: the picked wallpaper's fade on the main thread ----------
+   An opacity animation runs on the compositor, so while the page is busy loading the
+   wallpaper kept fading in frames where the text (painted on the main thread) could not
+   change its ink yet. Driven by a registered number, the fade moves in the same frames as
+   the text, and HeroCustomWall changes the ink in the frame the layer passes 50%.
+   Unlayered, over the layered shorthands below (which keep the duration, easing and fill). */
+@property --wp-o {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+.hero-custom-wall {
+  opacity: var(--wp-o);
+  animation-name: wp-o-in;
+}
+.hero-custom-wall.is-out {
+  animation-name: wp-o-out;
+}
+@keyframes wp-o-in {
+  from {
+    --wp-o: 0;
+  }
+  to {
+    --wp-o: 1;
+  }
+}
+@keyframes wp-o-out {
+  from {
+    --wp-o: 1;
+  }
+  to {
+    --wp-o: 0;
+  }
+}
+.experience[data-reduced] .hero-custom-wall {
+  animation: none;
+}
+.experience[data-reduced] .hero-custom-wall.is-out {
+  --wp-o: 0;
 }
 
 /* ---------- Round 8 (wall): per-Scene picks, the dock's wallpaper picker, the framed hero

@@ -5,7 +5,7 @@ import { flushSync } from "react-dom";
 import { NIGHT_DESKTOP_WALL, prepareWallpaper, useHeroKnown, useHeroPick, useNightPair } from "@/lib/customWallpaper";
 import { engine } from "@/lib/glass/engine";
 import { useScene } from "@/lib/state";
-import { measureSoon, prepareLegibility, sceneFallbackGrid, sceneWallSrc, setLegibilityWall, wallKey } from "@/lib/heroLegibility";
+import { measureSoon, prepareLegibility, sceneFallbackGrid, sceneWallSrc, setDeskInk, setLegibilityWall, wallKey } from "@/lib/heroLegibility";
 import { ALL_SCENES, DESKTOP, SCENES } from "@/lib/scenes";
 import { heroCrop, subscribeViewport } from "@/lib/wallImages";
 
@@ -81,12 +81,12 @@ export function HeroCustomWall() {
   );
   const shownUser = pick && !pick.system && (glWall === null ? pick.ready : glWall === `custom:${pick.src}`) ? pick : null;
   // Round 18: a pick (or going back to the Scene's own) crossfades over 400ms. The ink follows
-  // the wallpaper that is more than half on screen: it changes in the first frame past the
-  // fade's middle, not at its start, so new ink never sits on the old wallpaper. The fade is an
-  // opacity animation (the compositor runs it even while the page is busy loading), so its own
-  // progress is read each frame, not a timer from when it was asked for. With WebGL the canvas
-  // crossfades instead: halfway by the clock. On a Scene switch the ink still changes in the
-  // switch frame (round 16), and at once with reduced motion.
+  // the wallpaper that is more than half on screen: it changes in the frame the layer passes
+  // 50% opacity, not at the fade's start, so new ink never sits on the old wallpaper. Round
+  // 18b: that fade runs on the main thread (globals.css, --wp-o), in the same frames as the
+  // text, so a busy main thread holds both. With WebGL the canvas crossfades instead: halfway
+  // by the clock. On a Scene switch the ink still changes in the switch frame (round 16), and
+  // at once with reduced motion.
   const [late, setLate] = useState({ scene: scene.id as string, pick: shownUser });
   if (late.scene !== scene.id || (reduced && late.pick?.src !== shownUser?.src)) setLate({ scene: scene.id, pick: shownUser });
   const inkUser = late.scene === scene.id ? late.pick : shownUser;
@@ -106,10 +106,11 @@ export function HeroCustomWall() {
     let raf = 0;
     const tick = () => {
       const el = layerEls.current.get(key);
-      const a = el?.getAnimations()[0];
-      const p = a?.effect?.getComputedTiming().progress;
-      // Past the middle, finished (no animation left), or a fade that never started (a hidden tab).
-      if ((el && (!a || p == null || p >= 0.5)) || performance.now() - t0 > FADE_MS * 3) go();
+      // The opacity this frame paints (the fade is a main-thread animation): past half, the
+      // fade over (no animation left), or a fade that never started (a hidden tab).
+      const o = el ? +getComputedStyle(el).opacity : NaN;
+      const past = shownUser ? o >= 0.5 : o <= 0.5;
+      if ((el && (past || !el.getAnimations().length)) || performance.now() - t0 > FADE_MS * 3) go();
       else raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -139,8 +140,16 @@ export function HeroCustomWall() {
     if (desk.dataset.wallTopVeil !== topVeil) desk.dataset.wallTopVeil = topVeil;
     // The WebGL glass on the desktop (the Island) takes a tint for that ink and level too.
     engine.setDeskTint(ink, topVeil);
+    // Round 18: the nav's fallback ink until its own reading is in.
+    setDeskInk(ink);
   }, [ink, topVeil, known]);
-  useEffect(() => () => engine.setDeskTint(null, null), []);
+  useEffect(
+    () => () => {
+      engine.setDeskTint(null, null);
+      setDeskInk(undefined);
+    },
+    [],
+  );
 
   // Round 15 (hero legibility): every hero element reads the wallpaper on screen behind
   // its own box (heroLegibility.ts). The pick's thumbnail, or the Scene's own file.

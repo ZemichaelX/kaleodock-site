@@ -138,6 +138,30 @@ function classify(g: Grid, deskAspect: number, x0: number, y0: number, x1: numbe
   return { ink: onLight >= onDark ? "dark" : "light", mixed: true };
 }
 
+/* ---------- Round 18: the desktop's own ink, the nav's fallback ---------- */
+
+/**
+ * The ink HeroCustomWall gives the desktop for the wallpaper on screen (null: the Scene's
+ * own ink), published once the wallpaper store knows the picks and the scheme; undefined
+ * before that. The nav takes it until its own reading (below) is in, and drops the
+ * first-paint ink (heroBoot.ts) once it has it.
+ */
+let deskInk: Ink | null | undefined;
+const deskListeners = new Set<() => void>();
+export const deskInkStore = {
+  subscribe(fn: () => void) {
+    deskListeners.add(fn);
+    return () => deskListeners.delete(fn);
+  },
+  get: () => deskInk,
+  server: () => undefined as Ink | null | undefined,
+};
+export function setDeskInk(ink: Ink | null | undefined) {
+  if (deskInk === ink) return;
+  deskInk = ink;
+  deskListeners.forEach((fn) => fn());
+}
+
 /* ---------- The nav's result (it lives outside the hero) ---------- */
 
 let navLeg: Leg | null = null;

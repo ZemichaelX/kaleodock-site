@@ -2,6 +2,7 @@
 
 import { animate } from "framer-motion";
 import { useId, useLayoutEffect, useRef, type CSSProperties } from "react";
+import { FAN_INK, FAN_PAPER } from "./fanColors";
 
 /**
  * The Fan: five glass bars fanned from one pin, one bar per Scene.
@@ -24,8 +25,8 @@ const BARS = [
   { scene: "game", angle: -90, c: "#FF5A36", hi: "#FF9B82" },
 ] as const;
 
-const PAPER = "#F3F1EC";
-const INK = "#101217";
+const PAPER = FAN_PAPER;
+const INK = FAN_INK;
 
 /** Colour on its own background; one colour (ink or paper) below 24px. */
 export function fanVariant(tone: FanTone, size: number): FanVariant {
@@ -180,7 +181,7 @@ export function FanMark({
         <defs>
           {BARS.map((b) => (
             <linearGradient key={b.scene} id={`${id}-${b.scene}`} x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stopColor={b.c} stopOpacity={v === "dark" ? 0.55 : 0.8} />
+              <stop className="fan-stop0" offset="0" stopColor={b.c} stopOpacity={v === "dark" ? 0.55 : 0.8} />
               <stop offset=".55" stopColor={b.c} />
               <stop offset="1" stopColor={b.hi} />
             </linearGradient>
@@ -207,6 +208,7 @@ export function FanMark({
             ) : (
               <>
                 <rect
+                  className="fan-body"
                   x="15"
                   y="70"
                   width="70"
@@ -218,6 +220,7 @@ export function FanMark({
                 />
                 <rect x="15" y="70" width="70" height="15" rx="7.5" fill={`url(#${id}-hl)`} />
                 <rect
+                  className="fan-edge"
                   x="15"
                   y="70"
                   width="70"
@@ -233,7 +236,7 @@ export function FanMark({
           </g>
         ))}
       </g>
-      <circle cx={PIN.x} cy={PIN.y} r="3.4" fill={pinFill} />
+      <circle className="fan-pin" cx={PIN.x} cy={PIN.y} r="3.4" fill={pinFill} />
     </svg>
   );
 }
@@ -267,11 +270,11 @@ export function FanLockup({
     <span className={`inline-flex items-center whitespace-nowrap font-display leading-none ${className}`} style={{ fontSize, gap: gap ?? Math.round(mark * 0.3) }}>
       <FanMark size={mark} tone={tone} intro={intro} />
       {plain ? (
-        <span className="font-semibold tracking-[-0.01em]" style={{ color: tone === "light" ? INK : PAPER }}>
+        <span className="fan-word font-semibold tracking-[-0.01em]" style={{ color: tone === "light" ? INK : PAPER }}>
           Kaleo Dock
         </span>
       ) : (
-        <span className="tracking-[-0.03em]" style={{ color: tone === "light" ? INK : PAPER }}>
+        <span className="fan-word tracking-[-0.03em]" style={{ color: tone === "light" ? INK : PAPER }}>
           <span className="font-semibold">Kaleo</span> <span className="font-normal opacity-[0.62]">Dock</span>
         </span>
       )}

@@ -4,7 +4,7 @@ import { ArrowDownload16Regular, Dismiss20Regular, Mail16Regular, Navigation20Re
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { BuyButton, TrialButton } from "@/components/BuyButton";
 import { PriceChip } from "@/components/PriceChip";
 import { LaunchButton } from "@/components/LaunchSignup";
@@ -14,7 +14,7 @@ import { FanLockup } from "@/components/brand/Fan";
 import { useScrolled } from "@/lib/scrolled";
 import { useMedia, useSceneOptional } from "@/lib/state";
 import { asStyle, inkTokens } from "@/lib/sceneVars";
-import { navLegStore } from "@/lib/heroLegibility";
+import { deskInkStore, navLegStore } from "@/lib/heroLegibility";
 
 /**
  * The site's own navigation, in a glass bar across the top, so nobody mistakes
@@ -38,7 +38,16 @@ export function TopNav({ home = false }: { home?: boolean }) {
   // Round 15 (hero legibility, Figma 454:25591): over the hero, the ink comes from
   // the wallpaper behind the nav's own box (heroLegibility.ts), not from the Scene.
   const heroLeg = useSyncExternalStore(navLegStore.subscribe, navLegStore.get, navLegStore.server);
-  const ink = sc?.style === "solid" ? "light" : under ? (under === "dark" ? "light" : "dark") : overPage ? pageInk : (heroLeg?.ink ?? sc?.ink ?? "dark");
+  // Round 18: until that reading is in, the desktop's own ink for the wallpaper on screen (the
+  // night pair's on a dark system), not the Scene's.
+  const deskInk = useSyncExternalStore(deskInkStore.subscribe, deskInkStore.get, deskInkStore.server);
+  const ink = sc?.style === "solid" ? "light" : under ? (under === "dark" ? "light" : "dark") : overPage ? pageInk : (heroLeg?.ink ?? deskInk ?? sc?.ink ?? "dark");
+  // The first-paint ink (heroBoot.ts, html[data-boot-nav]) goes once this render's own is right:
+  // off the hero, over the page, or once the desktop's ink is known.
+  const ownInk = !home || overPage || !!under || sc?.style === "solid" || heroLeg != null || deskInk !== undefined;
+  useLayoutEffect(() => {
+    if (ownInk) delete document.documentElement.dataset.bootNav;
+  }, [ownInk]);
   const navMixed = !overPage && !under && !!heroLeg?.mixed && sc?.style !== "solid";
   const reduced = sc?.reduced ?? false;
   const [open, setOpen] = useState(false);
@@ -121,6 +130,9 @@ export function TopNav({ home = false }: { home?: boolean }) {
         >
           {open ? <Dismiss20Regular /> : <Navigation20Regular />}
         </button>
+        {/* Round 18b: the parser's end of the nav. Until it is parsed the nav's contents stay
+            hidden (globals.css), so a frame painted mid-parse never shows half a logo. */}
+        <span className="nav-end" hidden />
       </nav>
       <AnimatePresence>
         {open && (

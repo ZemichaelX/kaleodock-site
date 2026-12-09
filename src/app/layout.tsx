@@ -1,5 +1,5 @@
 import { CAPTURE_SCRIPT } from "@/lib/captureScript";
-import { HERO_BOOT_SCRIPT } from "@/lib/heroBoot";
+import { HERO_BOOT_CSS, HERO_BOOT_SCRIPT } from "@/lib/heroBoot";
 import type { Metadata, Viewport } from "next";
 import { Funnel_Display, Funnel_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
@@ -73,6 +73,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* Round 18: the hero's wallpaper tone and ink before the first paint (heroBoot.ts). */}
         <script dangerouslySetInnerHTML={{ __html: HERO_BOOT_SCRIPT }} />
+        {/* Round 18b: the nav's light ink and logo over a dark wallpaper until TopNav's own render has them. */}
+        <style dangerouslySetInnerHTML={{ __html: HERO_BOOT_CSS }} />
       </head>
       <body>
         {/* Capture mode (?capture=1): set before anything paints, so the nav and card never flash. */}

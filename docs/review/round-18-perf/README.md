@@ -119,3 +119,54 @@ wallpaper for part of the fade (8 to 11 probe frames at 4x, the same on #19). No
 Filmstrips: `first-paint/before-*.jpg` and `after-*.jpg` (11 frames from 0 to 4.5 s each).
 Scene switches are unchanged (switch4x-before-after.txt, CPU 4x, 16 switches: #20 head
 20.8 to 23.5 fps, with this fix 19.9 to 24.7 fps, forced layout 0 in both).
+
+## 5. First paint: the nav and the logo (round 18b, owner's report)
+
+**What it was.** On a dark system the nav's wordmark and links painted dark grey on dark glass
+until hydration. The nav's ink is React's own (inline ink tokens, `data-leg-ink`, the logo's
+colours), rendered on the server with the Scene's dark ink; its light ink came only from the
+legibility reading after hydration. The boot's opaque "clash" glass never showed: the Glass
+Clear rule outranks it. The logo was whole in the server HTML (an inline SVG, size reserved);
+the "small orange bar" was its intro: started at hydration, it folded the fan flat (the last,
+orange bar on top) and opened it over 0.72 s, on a main thread busy with hydration.
+
+**Fix**
+- `heroBoot.ts` sets `html[data-boot-nav="light"]` with the desktop's ink, and a `<style>` in
+  `<head>` (HERO_BOOT_CSS) gives the nav, until then, exactly what TopNav renders over a dark
+  wallpaper: `inkTokens("light")` (its glass is worked out from `--ink`), the paper wordmark and
+  the Fan's dark variant. Built from the same tokens and colours (`inkTokens.ts`, `fanColors.ts`).
+  Nothing React owns is written, so React never keeps a stale value.
+- TopNav falls back to the desktop's ink (HeroCustomWall publishes it) until its own legibility
+  reading is in, and drops `data-boot-nav` in the same commit its own ink is right (or at once off
+  the hero or over the page). Before and after hydration the nav is the same picture (86 of
+  82,560 pixels differ by more than 8/255 at 1440, none at 390).
+- The intro starts at 70% open, not flat: the mark is whole in every frame.
+- The parser can yield, and the browser paint, part way through the nav (seen once in 12 loads:
+  the mark's first bar, no wordmark). Its contents show once its last child (`.nav-end`) is
+  parsed; the glass shows from the start.
+- A picked wallpaper's fade now runs on the main thread (`--wp-o`, a registered number):
+  as a compositor animation it kept fading in frames where the text could not change ink yet
+  (old ink on the new wallpaper for 100 to 300 ms at 4x). The ink changes in the frame the layer
+  passes 50% opacity.
+
+**Test** (firstframes.js, first-paint/matrix.sh, first-paint/summarize.py): cache disabled, CPU
+4x, a probe read just before paint each frame (after the page's own rAF work). Nav flash = the
+wordmark or a link under 3:1 against the nav glass composited over the wall; logo collapsed =
+fewer than its five bars, or folded under 60 degrees. Frames before 6.4 s (the phones' Scene loop
+starts at about 7 s). `nav-matrix-before.txt` (#19 head) and `nav-matrix-after.txt`:
+
+| case (1440, 1920, 390) | headline | nav | logo |
+|---|---|---|---|
+| light system, default Scene, #19 | 0, 0, 0 | 0, 0, 0 | 4, 4, 5 |
+| light system, default Scene, now | 0, 0, 0 | 0, 0, 0 | 0, 0, 0 |
+| dark system, default Scene, #19 | 15, 21, 35 | 31, 28, 71 | 3, 2, 6 |
+| dark system, default Scene, now | 0, 0, 0 | 0, 0, 0 | 0, 0, 0 |
+| light system, saved dark pick, #19 | 3, 3, 3 | 59, 39, 32 | 4, 3, 5 |
+| light system, saved dark pick, now | 0, 0, 0 | 0, 0, 0 | 0, 0, 0 |
+| dark system, saved light pick, #19 | 24, 18, 37 | 22, 17, 37 | 4, 3, 7 |
+| dark system, saved light pick, now | 0, 0, 0 | 0, 0, 0 | 0, 0, 0 |
+
+Lowest nav contrast now 10.17:1 (#19: 2.6:1); the fan never under 63 degrees (#19: 0).
+Full-size nav at first paint and hydrated: `nav-dark-1440.png`, `nav-dark-1920.png`,
+`nav-dark-390.png`. Scene switches on a dark system (CPU 4x, 16 switches,
+switch4x-dark-system.txt): #19 head 14.4 to 17.6 fps, now 24.4 to 25.1, forced layout 0.

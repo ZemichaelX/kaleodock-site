@@ -1,3 +1,5 @@
+import { FAN_PAPER } from "@/components/brand/fanColors";
+import { inkTokens } from "./inkTokens";
 import { DARK_QUERY, NIGHT_DESKTOP_ID, NIGHT_DESKTOP_WALL } from "./nightPair";
 import { DESKTOP } from "./scenes";
 import { wallColor, type WallId } from "./wallImages";
@@ -20,6 +22,12 @@ import { OWN_SETS } from "./wallpapers";
  * - .desktop, once the parser reaches it: data-wall-ink (the headline, the email card, the
  *   Island and the widgets) and data-wall-top-veil. A MutationObserver callback runs at the
  *   microtask checkpoint, before the browser can paint the element it reports.
+ * - the nav (round 18b, owner): html[data-boot-nav] with the desktop's ink. The nav's ink is
+ *   React's own (inline ink tokens, data-leg-ink, the logo's colours), rendered with the
+ *   Scene's dark ink on the server; HERO_BOOT_CSS gives it the light ink's tokens (and so
+ *   its glass, which is worked out from --ink) and the light logo over those until the nav's
+ *   own render has the right ink (TopNav drops the attribute then). Nothing React owns is
+ *   written here, so React never keeps a stale value.
  * HeroCustomWall writes the same values from hydration on (it leaves these alone until the
  * wallpaper store knows the scheme), so nothing changes at hydration.
  *
@@ -60,4 +68,22 @@ function profile(): { day: Boot; night: Boot | null } {
 
 const { day, night } = profile();
 
-export const HERO_BOOT_SCRIPT = `(function(){try{if(location.pathname!=="/")return;var w=${JSON.stringify(day)},n=${JSON.stringify(night)};if(n&&matchMedia(${JSON.stringify(DARK_QUERY)}).matches)w=n;var h=document.documentElement,s=h.dataset;s.wallDock="";s.wallTone=w.tone;s.wallVeil=w.veil;if(w.clash)s.wallClash="";h.style.background=w.page;var m=new MutationObserver(function(){var d=document.querySelector(".desktop");if(!d)return;m.disconnect();if(w.ink)d.dataset.wallInk=w.ink;d.dataset.wallTopVeil=w.topVeil});m.observe(h,{childList:true,subtree:true});document.addEventListener("DOMContentLoaded",function(){m.disconnect()})}catch(e){}})()`;
+export const HERO_BOOT_SCRIPT = `(function(){try{if(location.pathname!=="/")return;var w=${JSON.stringify(day)},n=${JSON.stringify(night)};if(n&&matchMedia(${JSON.stringify(DARK_QUERY)}).matches)w=n;var h=document.documentElement,s=h.dataset;s.wallDock="";s.wallTone=w.tone;s.wallVeil=w.veil;if(w.clash)s.wallClash="";if(w.ink)s.bootNav=w.ink;h.style.background=w.page;var m=new MutationObserver(function(){var d=document.querySelector(".desktop");if(!d)return;m.disconnect();if(w.ink)d.dataset.wallInk=w.ink;d.dataset.wallTopVeil=w.topVeil});m.observe(h,{childList:true,subtree:true});document.addEventListener("DOMContentLoaded",function(){m.disconnect()})}catch(e){}})()`;
+
+/**
+ * The nav with the light ink, as TopNav renders it over a dark wallpaper (inkTokens("light"),
+ * the Fan's "dark" variant and the paper wordmark), while html[data-boot-nav="light"] is set.
+ * !important: these override the nav's inline tokens and its legibility rule until then.
+ */
+const NAV = 'html[data-boot-nav="light"] .topnav:not(.is-over-page)';
+const tokens = Object.entries(inkTokens("light"))
+  .map(([k, v]) => `${k}:${v}!important`)
+  .join(";");
+export const HERO_BOOT_CSS = [
+  `${NAV}{${tokens}}`,
+  `${NAV} .fan-word{color:${FAN_PAPER}!important}`,
+  `${NAV} .fan-pin{fill:${FAN_PAPER}!important}`,
+  `${NAV} .fan-edge{stroke:${FAN_PAPER}!important;stroke-opacity:.3!important}`,
+  `${NAV} .fan-body{mix-blend-mode:screen!important;fill-opacity:.92!important}`,
+  `${NAV} .fan-stop0{stop-opacity:.55!important}`,
+].join("");

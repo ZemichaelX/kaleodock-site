@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { Scene } from "./scenes";
 import { wallLift } from "./wallLuma";
+import { whenIdle } from "./idle";
 
 const INK = {
   dark: { ink: "#1B1F1D", rgb: "27 31 29" },
@@ -189,11 +190,11 @@ export function watchSections() {
 }
 
 let parked: HTMLElement[] = [];
-let unparkRaf = 0;
 
 function park() {
-  cancelAnimationFrame(unparkRaf);
-  window.clearTimeout(commitTimer);
+  window.clearTimeout(unparkTimer);
+  cancelIdle?.();
+  cancelIdle = null;
   const focus = document.activeElement;
   // The nearest section on screen, by order: parked ones come back nearest first.
   let anchor = -1;
@@ -213,35 +214,61 @@ function park() {
   parked = found.sort((a, b) => a.d - b.d).map((f) => f.el);
 }
 
-let waitCommit = 0;
-let commitTimer = 0;
-
-/**
- * The page-wide React update for the Scene (state.tsx) has committed: the parked
- * sections can come back now. Before it, they stay parked, so the layout reads in
- * that commit (Framer Motion's) restyle only what is on screen.
+/*
+ * Round 17d: when parked sections come back. Each one restyles its whole subtree in the
+ * frame it is released (700 to 1,000 elements), and releasing them one per frame right
+ * after every switch made a dozen heavy frames per switch. Now:
+ *  - one comes back as soon as it is within a quarter screen of the viewport (its own observer),
+ *    so a section is never blank as it scrolls in;
+ *  - the rest come back at idle, one per idle slot and 120 ms apart, once no Scene has
+ *    been switched for 1.5 s. Switching on and on, they stay parked.
  */
-export function sceneCommitted() {
-  if (!waitCommit) return;
-  waitCommit = 0;
-  window.clearTimeout(commitTimer);
-  unparkRaf = requestAnimationFrame(unparkStep);
+const QUIET_MS = 1500;
+let lastPark = 0;
+let unparkTimer = 0;
+let cancelIdle: (() => void) | null = null;
+let approach: IntersectionObserver | null = null;
+
+function release(el: HTMLElement) {
+  el.classList.remove("is-parked");
+  el.style.containIntrinsicBlockSize = "";
+  const i = parked.indexOf(el);
+  if (i >= 0) parked.splice(i, 1);
+  approach?.unobserve(el);
+}
+
+function watchApproach(els: HTMLElement[]) {
+  if (typeof IntersectionObserver === "undefined") return;
+  approach ??= new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) if (e.isIntersecting && e.target.classList.contains("is-parked")) release(e.target as HTMLElement);
+    },
+    // A quarter screen ahead: enough to restyle a section before it scrolls in, and the one
+    // under the pinned hero (450 px below the fold at 1440x900) stays parked while switching.
+    { rootMargin: "25% 0px 25% 0px" },
+  );
+  for (const el of els) approach.observe(el);
 }
 
 function unparkLater() {
-  cancelAnimationFrame(unparkRaf);
-  window.clearTimeout(commitTimer);
+  window.clearTimeout(unparkTimer);
+  cancelIdle?.();
+  cancelIdle = null;
+  lastPark = performance.now();
   if (!parked.length) return;
-  // Wait for the React commit (or 1.5s at most), then one section per frame.
-  waitCommit = 1;
-  commitTimer = window.setTimeout(sceneCommitted, 1500);
+  watchApproach(parked);
+  unparkTimer = window.setTimeout(unparkStep, QUIET_MS);
 }
 
 function unparkStep() {
-  const el = parked.shift();
-  if (el) {
-    el.classList.remove("is-parked");
-    el.style.containIntrinsicBlockSize = "";
+  if (performance.now() - lastPark < QUIET_MS) {
+    unparkTimer = window.setTimeout(unparkStep, QUIET_MS - (performance.now() - lastPark));
+    return;
   }
-  if (parked.length) unparkRaf = requestAnimationFrame(unparkStep);
+  cancelIdle = whenIdle(() => {
+    cancelIdle = null;
+    const el = parked[0];
+    if (el) release(el);
+    if (parked.length) unparkTimer = window.setTimeout(unparkStep, 120);
+  });
 }

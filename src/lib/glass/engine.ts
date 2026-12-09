@@ -918,7 +918,9 @@ class Engine {
     if (typeof gl.fenceSync !== "function") return;
     const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
     if (!fence) return;
-    gl.flush();
+    // Round 17d: no gl.flush() here. The browser submits the frame's commands (and the fence
+    // with them) when it composites; an explicit flush submitted them synchronously inside
+    // our frame and could block it on a busy GPU (65 ms once on the owner's PC).
     s.fence = fence;
     s.fenceAt = this.visibleNow();
     const epoch = this.hideEpoch;

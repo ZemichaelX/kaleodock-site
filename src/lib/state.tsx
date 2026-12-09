@@ -13,7 +13,7 @@ import {
   type ReactNode,
 } from "react";
 import { IDLE_MS } from "./autoTour";
-import { applySceneToRoot, sceneCommitted, watchSections } from "./sceneVars";
+import { applySceneToRoot, watchSections } from "./sceneVars";
 import { whenIdle } from "./idle";
 import { edit } from "./editMode";
 import { isWallpaperPickerOpen } from "./customWallpaper";
@@ -313,8 +313,6 @@ export function SceneProvider({
   }, [demo, reduced, setScene]);
 
   const scene = SCENE_BY_ID[sceneId];
-  // The Scene's page-wide update has committed: sections parked for the recolour come back (sceneVars.ts).
-  useEffect(() => sceneCommitted(), [sceneId]);
   // Round 17c: the sections' "near" flags and heights, kept by observers from idle time
   // on, so a Scene switch parks from them with no layout read.
   useEffect(() => whenIdle(watchSections, -1), []);

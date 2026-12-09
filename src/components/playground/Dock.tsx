@@ -353,8 +353,8 @@ type EntryProps = {
   placeholder: boolean;
   /** Changes whenever a neighbour moves, so this item re-renders and its layout animation runs. */
   flow: string;
-  /** Round 17c: changes when the dock is rearranged within a Scene, not on a Scene switch: the layout animations' dependency (undefined in edit mode: measured every render). */
-  layoutEpoch: number | undefined;
+  /** Round 17d: Framer layout animations on (edit mode only; see Dock). */
+  layouts: boolean;
   reduced: boolean;
 };
 
@@ -376,7 +376,7 @@ function sameEntry(a: EntryProps, b: EntryProps) {
     a.settled === b.settled &&
     a.placeholder === b.placeholder &&
     a.flow === b.flow &&
-    a.layoutEpoch === b.layoutEpoch &&
+    a.layouts === b.layouts &&
     a.reduced === b.reduced
   );
 }
@@ -489,7 +489,7 @@ const DockEntry = memo(function DockEntry({
   sceneId,
   settled,
   placeholder,
-  layoutEpoch,
+  layouts,
   reduced,
 }: EntryProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -582,8 +582,7 @@ const DockEntry = memo(function DockEntry({
     return (
       <motion.div
         ref={ref}
-        layout={settled ? "position" : false}
-        layoutDependency={layoutEpoch}
+        layout={layouts ? "position" : false}
         data-dock-item={item.id}
         data-k="widget"
         className="relative shrink-0 self-center"
@@ -609,8 +608,7 @@ const DockEntry = memo(function DockEntry({
   return (
     <motion.div
       ref={ref}
-      layout={settled ? "position" : false}
-      layoutDependency={layoutEpoch}
+      layout={layouts ? "position" : false}
       data-dock-item={item.id}
       data-k="app"
       className="dock-item relative shrink-0"
@@ -715,8 +713,8 @@ type AreaProps = {
   ids: string;
   settled: boolean;
   reduced: boolean;
-  /** Round 17c: the layout animation's dependency (see Dock: no measuring on a Scene switch). */
-  layoutEpoch: number | undefined;
+  /** Round 17d: Framer layout animations on (edit mode only; see Dock). */
+  layouts: boolean;
   children: ReactNode;
 };
 
@@ -728,7 +726,7 @@ type AreaProps = {
  * is more. While dragging an app in Edit mode, the area scrolls by itself near
  * its ends.
  */
-function AppArea({ dm, bar, m, edge, scrolls, len, dragApp, ids, settled, reduced, layoutEpoch, children }: AreaProps) {
+function AppArea({ dm, bar, m, edge, scrolls, len, dragApp, ids, settled, reduced, layouts, children }: AreaProps) {
   const vertical = isSide(edge);
   const pitch = m.icon + GAP;
   const box = useRef<HTMLDivElement>(null);
@@ -1030,8 +1028,7 @@ function AppArea({ dm, bar, m, edge, scrolls, len, dragApp, ids, settled, reduce
   return (
     <motion.div
       ref={box}
-      layout={settled ? "position" : false}
-      layoutDependency={layoutEpoch}
+      layout={layouts ? "position" : false}
       className={`dock-apps relative shrink-0 ${vertical ? "is-vertical" : "self-end"} ${scrolls ? "is-scroll" : ""} ${more.before ? "more-before" : ""} ${more.after ? "more-after" : ""}`}
       style={scrolls ? (vertical ? { height: len, width: m.icon } : { width: len, height: m.icon }) : vertical ? { width: m.icon } : { height: m.icon }}
       onPointerDown={onPointerDown}
@@ -1085,23 +1082,6 @@ function AppArea({ dm, bar, m, edge, scrolls, len, dragApp, ids, settled, reduce
 /* ---------- The dock ---------- */
 
 /** No props: it re-renders for its own state (setup, edit mode, Scene, viewport), never for the hero's. */
-/**
- * Round 17c: the dock's layout animation dependency. It changes when the dock is rearranged
- * within a Scene (an edit, a drag, a resize) and stays the same across a Scene switch, so
- * Framer never measures the dock in a switch's commit. A ref, not state: state set during
- * render would render the whole dock twice per switch. Only an animation dependency comes
- * from it, so a render React discards does no harm.
- */
-function useLayoutEpoch(sceneId: SceneId, sig: string): number {
-  const ref = useRef({ scene: sceneId, sig, n: 0 });
-  /* eslint-disable react-hooks/refs -- derived during render on purpose, see above */
-  const ep = ref.current;
-  if (ep.scene !== sceneId) ref.current = { scene: sceneId, sig, n: ep.n };
-  else if (ep.sig !== sig) ref.current = { scene: sceneId, sig, n: ep.n + 1 };
-  return ref.current.n;
-  /* eslint-enable react-hooks/refs */
-}
-
 export const Dock = memo(function Dock() {
   const { style, reduced } = useScene();
   // Round 15 (the Scene switch's long task): the dock takes a new Scene in its own
@@ -1364,15 +1344,11 @@ export const Dock = memo(function Dock() {
 
   // Every entry re-renders when this changes, so each one runs its own layout animation.
   const flow = `${rest.map((x) => x.id).join(",")}|${insertAt}|${srcItem?.k ?? ""}|${edge}|${setup.size}|${vp.w}|${tiles}|${scrolls}|${inArea}|${shown}|${[...slim].join(",")}|${pill}`;
-  // Round 17c: the layout animations (Framer's layout="position") run when the dock is
-  // rearranged within a Scene (an edit, a drag, a resize), never on a Scene switch. Framer
-  // measures every layout item in the commit whose dependency changed, and a measure after
-  // the Scene commit's DOM writes forced a full-page layout (23 to 34 ms) on every switch.
-  // On a switch the new Scene's dock simply shows; its new icons still fade and scale in.
-  // In edit mode the items measure on every render as before (undefined: Framer's default),
-  // so the neighbours of a removed item slide into its gap when its exit animation ends.
-  const epoch = useLayoutEpoch(scene.id, `${flow}|${editing}`);
-  const layoutEpoch = editing ? undefined : epoch;
+  // Round 17d: the dock's Framer layout animations (items sliding to their new places) run in
+  // edit mode only, where the visitor rearranges it. Outside it the items aren't layout nodes:
+  // a Scene switch swaps the dock's apps, and every item mounting or leaving made Framer
+  // re-measure the page in the switch's frames (the owner's GPU: 10 to 30 ms, once 143 ms).
+  const layouts = settled && editing;
   const entry = (item: DockItem, i: number, placeholder: boolean) => (
     <DockEntry
       key={`${item.k}:${item.id}`}
@@ -1391,7 +1367,7 @@ export const Dock = memo(function Dock() {
       settled={settled}
       placeholder={placeholder}
       flow={flow}
-      layoutEpoch={layoutEpoch}
+      layouts={layouts}
       reduced={reduced}
     />
   );
@@ -1516,7 +1492,7 @@ export const Dock = memo(function Dock() {
       ids={appIds}
       settled={settled}
       reduced={reduced}
-      layoutEpoch={layoutEpoch}
+      layouts={layouts}
     >
       <AnimatePresence initial={false}>{[...appNodes, ...areaWidgetNodes]}</AnimatePresence>
     </AppArea>
@@ -1669,8 +1645,7 @@ export const Dock = memo(function Dock() {
             <motion.div className="pointer-events-none absolute inset-0 -z-10" style={{ borderRadius: 16, scaleY: glassS }} aria-hidden>
               <motion.div
                 ref={glassRef}
-                layout={settled}
-                layoutDependency={layoutEpoch}
+                layout={layouts}
                 transition={{ layout: reduced ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 32 } }}
                 className={`kdock-glass absolute inset-0 ${glass.active ? "is-refracting" : ""}`}
                 style={{ borderRadius: 16, ...glass.style }}
@@ -1678,7 +1653,7 @@ export const Dock = memo(function Dock() {
             </motion.div>
 
             {vp.w >= 640 && (
-              <motion.div layout={settled ? "position" : false} layoutDependency={layoutEpoch} className="flex shrink-0 flex-col items-center" style={{ gap: GAP }}>
+              <motion.div layout={layouts ? "position" : false} className="flex shrink-0 flex-col items-center" style={{ gap: GAP }}>
                 {startIcon}
                 {searchIcon}
               </motion.div>
@@ -1689,7 +1664,7 @@ export const Dock = memo(function Dock() {
             {/* Round 16 (Figma 475:28721): one line after the apps, then the widget tiles, the
                 bell, Wi-Fi, Sound, Battery and the compact clock; Wallpaper, Edit and Show
                 desktop close the dock. */}
-            <motion.div layout={settled ? "position" : false} layoutDependency={layoutEpoch} className="flex shrink-0 flex-col self-center">
+            <motion.div layout={layouts ? "position" : false} className="flex shrink-0 flex-col self-center">
               <motion.div className="flex flex-col items-center" style={{ gap: GAP, y: rightS }}>
                 <Separator vertical />
                 <AnimatePresence initial={false}>{widgetNodes}</AnimatePresence>

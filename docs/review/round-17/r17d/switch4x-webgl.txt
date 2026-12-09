@@ -1,0 +1,8 @@
+3410 run1: fps 2.5, frames>33ms 65, long tasks 62 (max 1025), forced>5ms 18 (worst 20, total 214), frame style+layout worst 162 total 2515
+      130ms event-listener|MessagePort.onmessage|2olo2e9e-_esu.js:225801
+      55ms event-listener|DOMWindow.onkeydown|35guo8h7ehhpj.js:88646
+3411 run1: fps 2.6, frames>33ms 61, long tasks 55 (max 660), forced>5ms 0 (worst 0, total 0), frame style+layout worst 204 total 1916
+3410 run2: fps 2.9, frames>33ms 70, long tasks 70 (max 663), forced>5ms 18 (worst 49, total 258), frame style+layout worst 185 total 2881
+      182ms event-listener|MessagePort.onmessage|2olo2e9e-_esu.js:225801
+      43ms event-listener|DOMWindow.onkeydown|35guo8h7ehhpj.js:88646
+3411 run2: fps 2.4, frames>33ms 49, long tasks 46 (max 655), forced>5ms 0 (worst 0, total 0), frame style+layout worst 152 total 1569

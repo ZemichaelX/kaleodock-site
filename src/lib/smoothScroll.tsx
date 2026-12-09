@@ -4,7 +4,8 @@ import { cancelFrame, frame, type FrameData } from "framer-motion";
 import Lenis from "lenis";
 import { useEffect } from "react";
 import { debugFlag } from "./debugFlags";
-import { useReducedMotion } from "./state";
+import { onSceneSwitch, useReducedMotion } from "./state";
+import { whenIdle } from "./idle";
 import { mountAllSections } from "@/components/DeferredSection";
 
 /**
@@ -35,6 +36,11 @@ export function SmoothScroll() {
       },
       lerp: 0.12,
       wheelMultiplier: 1,
+      // Round 17c: Lenis's own ResizeObserver read scrollHeight the moment the page changed
+      // size, and after a Scene switch the parked sections coming back change it: a forced
+      // layout in the switch's frames (24 ms on the owner's GPU). We resize it ourselves
+      // below, at idle and not while a switch settles.
+      autoResize: false,
       // Anchor links stop 24px above their target, clear of the dock.
       anchors: { offset: -84 },
       // Scrollable insides (the edit tray, menus) keep their own scrolling.
@@ -81,8 +87,37 @@ export function SmoothScroll() {
       scrollTo(...args);
       if (l.isScrolling) kick();
     };
+    // Its size: after the page's size changes, at idle, at least a second after the last
+    // Scene switch (the sections coming back one per frame change the height meanwhile);
+    // at once on a window resize, which is the visitor's own.
+    let lastSwitch = 0;
+    let queued = false;
+    let timer = 0;
+    const resizeSoon = () => {
+      if (queued) return;
+      queued = true;
+      const wait = Math.max(0, lastSwitch + 1000 - performance.now());
+      timer = window.setTimeout(() =>
+        whenIdle(() => {
+          queued = false;
+          if (performance.now() - lastSwitch < 1000) return resizeSoon();
+          l.resize();
+        }), wait);
+    };
+    const offSwitch = onSceneSwitch(() => {
+      lastSwitch = performance.now();
+    });
+    const ro = new ResizeObserver(resizeSoon);
+    ro.observe(document.documentElement);
+    ro.observe(document.body);
+    const onWindow = () => l.resize();
+    window.addEventListener("resize", onWindow);
     return () => {
       cancelFrame(update);
+      ro.disconnect();
+      offSwitch();
+      window.clearTimeout(timer);
+      window.removeEventListener("resize", onWindow);
       l.destroy();
       lenis = null;
     };

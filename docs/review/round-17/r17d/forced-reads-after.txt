@@ -1,0 +1,13 @@
+total read time 7 ms over 373 reads
+     3ms n=  16 max=2  getBoundingClientRect DIV.desktop absolute inset-0 overflow-hidden | 26r8tedky8xr7.js:1:24403 < V 26r8tedky8xr7.js:1:25405
+     1ms n=  16 max=1  getBoundingClientRect DIV.hi-text flex flex-col gap-4 md:gap-7 | 26r8tedky8xr7.js:1:24698 < Array.map <anonymous> < 26r8tedky8xr7.js:1:24680 < V 26r8tedky8xr7.js:1:25405
+     1ms n=  64 max=1  getBoundingClientRect LI.site-pill t-label inline-flex h-7 items- | 26r8tedky8xr7.js:1:24698 < Array.map <anonymous> < 26r8tedky8xr7.js:1:24680 < V 26r8tedky8xr7.js:1:25405
+     0ms n=  48 max=0  getBoundingClientRect DIV.glass tray intro-rise items-center gap-0 | 26r8tedky8xr7.js:1:24698 < Array.map <anonymous> < 26r8tedky8xr7.js:1:24680 < V 26r8tedky8xr7.js:1:25405
+     0ms n=  32 max=0  getBoundingClientRect DIV.flex shrink-0 items-center | 26r8tedky8xr7.js:1:25257 < Array.map <anonymous> < 26r8tedky8xr7.js:1:25220 < Array.map <anonymous> < 26r8tedky8xr7.js:1:24910 < V 26r8tedky8xr7.js:1:25405
+     0ms n=  16 max=0  getBoundingClientRect BUTTON.isl isl-site relative inline-grid h-11 i | 26r8tedky8xr7.js:1:24698 < Array.map <anonymous> < 26r8tedky8xr7.js:1:24680 < V 26r8tedky8xr7.js:1:25405
+     0ms n=   1 max=0  scrollHeight HTML.VSLX8G_variable _99m95W_variable jNp6Hq_ | ResizeObserver.p 3jnrlbjtxv7j4.js:1:964
+     0ms n=  16 max=0  getBoundingClientRect DIV.edit-tray @container absolute mx-auto ov | 26r8tedky8xr7.js:1:24698 < Array.map <anonymous> < 26r8tedky8xr7.js:1:24680 < V 26r8tedky8xr7.js:1:25405
+     0ms n=  16 max=0  getBoundingClientRect DIV.dock-apps-group relative flex shrink-0 i | 26r8tedky8xr7.js:1:25257 < Array.map <anonymous> < 26r8tedky8xr7.js:1:25220 < Array.map <anonymous> < 26r8tedky8xr7.js:1:24910 < V 26r8tedky8xr7.js:1:25405
+     0ms n=  16 max=0  getBoundingClientRect DIV.glass hi-card w-full max-w-[480px] islan | 26r8tedky8xr7.js:1:24698 < Array.map <anonymous> < 26r8tedky8xr7.js:1:24680 < V 26r8tedky8xr7.js:1:25405
+     0ms n=   1 max=0  scrollHeight HTML.VSLX8G_variable _99m95W_variable jNp6Hq_ | n.onContentResize 25mt9pwtk386_.js:1:2649 < n.resize 25mt9pwtk386_.js:1:2355 < t.resize 25mt9pwtk386_.js:1:13109 < Object.run 25mt9pwtk386_.js:1:26616 < r 0up18p6zan464.js:357:420
+     0ms n=   1 max=0  scrollWidth HTML.VSLX8G_variable _99m95W_variable jNp6Hq_ | n.onContentResize 25mt9pwtk386_.js:1:2692 < n.resize 25mt9pwtk386_.js:1:2355 < t.resize 25mt9pwtk386_.js:1:13109 < Object.run 25mt9pwtk386_.js:1:26616 < r 0up18p6zan464.js:357:420

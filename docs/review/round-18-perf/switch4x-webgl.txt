@@ -1,0 +1,5 @@
+3410 run1: fps 2.6, frames>33ms 61, long tasks 51 (max 837), forced>5ms 1 (worst 22, total 22), frame style+layout worst 150 total 1514
+      22ms user-callback|TimerHandler:setTimeout|2z_va052j_5ll.js:125275
+3411 run1: fps 3, frames>33ms 62, long tasks 50 (max 642), forced>5ms 0 (worst 0, total 0), frame style+layout worst 157 total 1780
+3410 run2: fps 2.4, frames>33ms 51, long tasks 47 (max 690), forced>5ms 0 (worst 4, total 14), frame style+layout worst 234 total 1914
+3411 run2: fps 3.1, frames>33ms 66, long tasks 48 (max 633), forced>5ms 0 (worst 0, total 0), frame style+layout worst 181 total 1912

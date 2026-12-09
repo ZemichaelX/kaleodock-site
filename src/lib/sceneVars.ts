@@ -2,34 +2,12 @@ import type { CSSProperties } from "react";
 import type { Scene } from "./scenes";
 import { wallLift } from "./wallLuma";
 import { whenIdle } from "./idle";
+import { sceneWallSrc, setLegibilityWall } from "./heroLegibility";
+import { hasHeroPick } from "./customWallpaper";
 
-const INK = {
-  dark: { ink: "#1B1F1D", rgb: "27 31 29" },
-  light: { ink: "#F6F2EA", rgb: "246 242 234" },
-};
-
-/**
- * The ink tokens for one text colour on desk glass (round 12): dark text on light
- * glass, or light text on dark glass. Set on a widget whose own wallpaper patch
- * calls for it (Layers.tsx, wallLuma.ts), over the Scene's ink.
- */
-export function inkTokens(ink: "dark" | "light"): Record<string, string | number> {
-  const { ink: c, rgb } = INK[ink];
-  return {
-    "--ink": c,
-    "--ink-rgb": rgb,
-    "--ink-2": `rgb(${rgb} / 0.8)`,
-    "--ink-3": `rgb(${rgb} / 0.58)`,
-    "--ink-4": `rgb(${rgb} / 0.18)`,
-    "--chip": `rgb(${rgb} / 0.08)`,
-    // The selected segment's solid fill: the opposite of the text, as the page sets it per ink.
-    "--chip-solid": ink === "light" ? "rgb(28 30 34)" : "rgb(250 247 240)",
-    "--wq-pill": ink === "light" ? "rgb(255 253 248 / 0.2)" : "rgb(253 251 246)",
-    "--wq-pill-edge": ink === "light" ? "rgb(255 253 248 / 0.1)" : "rgb(0 0 0 / 0.06)",
-    "--glass-fb": ink === "light" ? "rgb(16 18 22 / 0.56)" : "rgb(250 247 240 / 0.66)",
-    "--dg-bright": ink === "light" ? 0.8 : 1.35,
-  };
-}
+// Round 18: in their own module, so the root layout's first-paint script (heroBoot.ts) uses the same values.
+export { inkTokens } from "./inkTokens";
+import { INK } from "./inkTokens";
 
 /**
  * The page-wide Scene tokens: accent, inks, light direction and page colour, as
@@ -50,7 +28,6 @@ export function sceneVars(scene: Scene, ink: "dark" | "light"): Record<string, s
     "--ink-rgb": i.rgb,
     // Round 12: desk glass lifts what is behind it under dark text, deepens it under light text.
     "--dg-bright": ink === "light" ? 0.8 : 1.35,
-    "--light-angle": scene.lightAngle,
     "--lx": scene.light[0],
     "--ly": scene.light[1],
     "--hlx": `${Math.round(50 - scene.light[0] * 50)}%`,
@@ -101,6 +78,17 @@ export function applySceneToRoot(scene: Scene, ink: "dark" | "light") {
       fade.style.background = from;
       fade.className = "page-fade is-on";
       requestAnimationFrame(() => (fade.className = "page-fade is-fading"));
+    }
+    // Round 18: the hero's Scene-dependent attributes land in this frame too, with the
+    // tokens: one style recalc per switch instead of a second one when React's Scene update
+    // commits (the legibility inks on the hero's text and glass, the dock's tone on <html>).
+    // Only for the Scene's own wallpaper (from the precomputed lookup, no reads); a pick
+    // keeps its path through HeroCustomWall. React's later writes find the same values.
+    if (html.hasAttribute("data-wall-dock") && !hasHeroPick(scene.id)) {
+      setLegibilityWall(sceneWallSrc(scene), null);
+      if (html.dataset.wallTone !== scene.wallTone) html.dataset.wallTone = scene.wallTone;
+      const veil = scene.wallVeil ?? "near";
+      if (html.dataset.wallVeil !== veil) html.dataset.wallVeil = veil;
     }
     const v = sceneVars(scene, ink);
     for (const k in v) root.style.setProperty(k, String(v[k]));

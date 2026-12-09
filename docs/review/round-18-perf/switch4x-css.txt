@@ -1,0 +1,6 @@
+3410 run1: fps 17.3, frames>33ms 277, long tasks 44 (max 247), forced>5ms 0 (worst 0, total 0), frame style+layout worst 214 total 4093
+3411 run1: fps 24.4, frames>33ms 341, long tasks 21 (max 203), forced>5ms 0 (worst 0, total 0), frame style+layout worst 162 total 3036
+3410 run2: fps 16.7, frames>33ms 282, long tasks 50 (max 282), forced>5ms 0 (worst 0, total 0), frame style+layout worst 240 total 4252
+3411 run2: fps 27.3, frames>33ms 332, long tasks 21 (max 181), forced>5ms 0 (worst 0, total 0), frame style+layout worst 150 total 2711
+3410 run3: fps 19.3, frames>33ms 307, long tasks 32 (max 204), forced>5ms 0 (worst 0, total 0), frame style+layout worst 174 total 3889
+3411 run3: fps 28.3, frames>33ms 302, long tasks 26 (max 202), forced>5ms 0 (worst 0, total 0), frame style+layout worst 173 total 2670

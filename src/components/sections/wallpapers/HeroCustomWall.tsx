@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { NIGHT_DESKTOP_WALL, prepareWallpaper, useHeroPick } from "@/lib/customWallpaper";
+import { flushSync } from "react-dom";
+import { NIGHT_DESKTOP_WALL, prepareWallpaper, useHeroKnown, useHeroPick, useNightPair } from "@/lib/customWallpaper";
 import { engine } from "@/lib/glass/engine";
 import { useScene } from "@/lib/state";
-import { measureSoon, prepareLegibility, sceneFallbackGrid, sceneWallSrc, setLegibilityWall, wallKey } from "@/lib/heroLegibility";
+import { measureSoon, prepareLegibility, sceneFallbackGrid, sceneWallSrc, setDeskInk, setLegibilityWall, wallKey } from "@/lib/heroLegibility";
 import { ALL_SCENES, DESKTOP, SCENES } from "@/lib/scenes";
 import { heroCrop, subscribeViewport } from "@/lib/wallImages";
 
@@ -31,6 +32,11 @@ export function HeroCustomWall() {
   const { scene, ink: sceneInk, reduced } = useScene();
   // The visitor's pick, else (round 17) the Desktop's night pair on a dark system.
   const pick = useHeroPick(scene.id);
+  // Round 18: the night pair is on screen from the first paint (the hero's <picture> picks it by
+  // media query), decoded here or not; and until the store has read the saved picks and the
+  // scheme, the first-paint values (heroBoot.ts) stand: nothing below writes them over.
+  const night = useNightPair(scene.id);
+  const known = useHeroKnown();
   const ref = useRef<HTMLDivElement>(null);
   // Layers: the one showing, plus any still fading out under or over it.
   const [shown, setShown] = useState<string | null>(null);
@@ -73,7 +79,45 @@ export function HeroCustomWall() {
     () => (engine.effective === "webgl" ? engine.shownWall : null),
     () => null,
   );
-  const shownPick = pick && (glWall === null ? pick.ready : glWall === `custom:${pick.src}`) ? pick : null;
+  const shownUser = pick && !pick.system && (glWall === null ? pick.ready : glWall === `custom:${pick.src}`) ? pick : null;
+  // Round 18: a pick (or going back to the Scene's own) crossfades over 400ms. The ink follows
+  // the wallpaper that is more than half on screen: it changes in the frame the layer passes
+  // 50% opacity, not at the fade's start, so new ink never sits on the old wallpaper. Round
+  // 18b: that fade runs on the main thread (globals.css, --wp-o), in the same frames as the
+  // text, so a busy main thread holds both. With WebGL the canvas crossfades instead: halfway
+  // by the clock. On a Scene switch the ink still changes in the switch frame (round 16), and
+  // at once with reduced motion.
+  const [late, setLate] = useState({ scene: scene.id as string, pick: shownUser });
+  if (late.scene !== scene.id || (reduced && late.pick?.src !== shownUser?.src)) setLate({ scene: scene.id, pick: shownUser });
+  const inkUser = late.scene === scene.id ? late.pick : shownUser;
+  const layerEls = useRef(new Map<string, HTMLDivElement>());
+  // A layout effect: watching from the commit that mounts the layer, before its fade can run.
+  useLayoutEffect(() => {
+    if (late.pick?.src === shownUser?.src) return;
+    // In the frame it happens: the attributes below are written in this same commit.
+    const go = () => flushSync(() => setLate({ scene: scene.id, pick: shownUser }));
+    if (glWall !== null) {
+      const t = window.setTimeout(go, FADE_MS / 2);
+      return () => window.clearTimeout(t);
+    }
+    // The layer whose fade decides: the pick fading in, or the last pick fading out.
+    const key = shownUser ? shownUser.src : (late.pick?.src ?? "");
+    const t0 = performance.now();
+    let raf = 0;
+    const tick = () => {
+      const el = layerEls.current.get(key);
+      // The opacity this frame paints (the fade is a main-thread animation): past half, the
+      // fade over (no animation left), or a fade that never started (a hidden tab).
+      const o = el ? +getComputedStyle(el).opacity : NaN;
+      const past = shownUser ? o >= 0.5 : o <= 0.5;
+      if ((el && (past || !el.getAnimations().length)) || performance.now() - t0 > FADE_MS * 3) go();
+      else raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [scene.id, shownUser, late, glWall]);
+  // A visitor's pick still decoding sits over the Scene's own: on a dark system, the night pair.
+  const shownPick = inkUser ?? night;
   // The desktop (Island, widgets) follows the picked wallpaper's tone behind the Island.
   const topTone = shownPick?.topTone ?? shownPick?.tone;
   const ink = topTone ? (topTone === "dark" ? "light" : "dark") : null;
@@ -90,14 +134,22 @@ export function HeroCustomWall() {
 
   useLayoutEffect(() => {
     const desk = ref.current?.parentElement;
-    if (!desk) return;
+    if (!desk || !known) return;
     if (ink) desk.dataset.wallInk = ink;
     else delete desk.dataset.wallInk;
-    desk.dataset.wallTopVeil = topVeil;
+    if (desk.dataset.wallTopVeil !== topVeil) desk.dataset.wallTopVeil = topVeil;
     // The WebGL glass on the desktop (the Island) takes a tint for that ink and level too.
     engine.setDeskTint(ink, topVeil);
-  }, [ink, topVeil]);
-  useEffect(() => () => engine.setDeskTint(null, null), []);
+    // Round 18: the nav's fallback ink until its own reading is in.
+    setDeskInk(ink);
+  }, [ink, topVeil, known]);
+  useEffect(
+    () => () => {
+      engine.setDeskTint(null, null);
+      setDeskInk(undefined);
+    },
+    [],
+  );
 
   // Round 15 (hero legibility): every hero element reads the wallpaper on screen behind
   // its own box (heroLegibility.ts). The pick's thumbnail, or the Scene's own file.
@@ -108,9 +160,9 @@ export function HeroCustomWall() {
   // build time (wallLumaFine.ts). `crops` changes only when a resize changes the crop.
   const crops = useSyncExternalStore(subscribeViewport, () => `${heroCrop(DESKTOP.image!)}|${heroCrop(SCENES[0].image!)}`, () => "");
   useLayoutEffect(() => {
-    if (!crops) return;
+    if (!crops || !known) return;
     setLegibilityWall(shownPick ? (shownPick.wall ? wallKey(shownPick.wall) : shownPick.thumb || shownPick.src) : sceneWallSrc(scene), shownPick ? null : sceneFallbackGrid(scene));
-  }, [shownPick, scene, crops]);
+  }, [shownPick, scene, crops, known]);
   // Every Scene's wallpaper, worked out ahead at idle (grids loaded, results in the lookup).
   useEffect(() => {
     // The Desktop's night pair too: a dark system's Desktop reads the lookup like any Scene.
@@ -127,9 +179,10 @@ export function HeroCustomWall() {
   }, []);
 
   useLayoutEffect(() => {
+    if (!known) return;
     document.documentElement.toggleAttribute("data-wall-clash", clash);
-    return () => document.documentElement.removeAttribute("data-wall-clash");
-  }, [clash]);
+  }, [clash, known]);
+  useEffect(() => () => document.documentElement.removeAttribute("data-wall-clash"), []);
 
   // The dock lives on the hero desktop (it scrolls away with it), so it is always
   // over this wallpaper: its ink and tint follow the wallpaper's tone while the hero is mounted.
@@ -140,19 +193,26 @@ export function HeroCustomWall() {
   }, []);
 
   useLayoutEffect(() => {
+    if (!known) return;
     const html = document.documentElement;
-    html.dataset.wallTone = wallTone;
-    html.dataset.wallVeil = veil;
-    return () => {
-      delete html.dataset.wallTone;
-      delete html.dataset.wallVeil;
-    };
-  }, [wallTone, veil]);
+    // Round 18: usually already set in the switch frame (sceneVars.ts): writing the same value
+    // again would invalidate style a second time.
+    if (html.dataset.wallTone !== wallTone) html.dataset.wallTone = wallTone;
+    if (html.dataset.wallVeil !== veil) html.dataset.wallVeil = veil;
+  }, [wallTone, veil, known]);
+  // Removed when the hero goes, not between two values (a remove and re-add invalidated style twice).
+  useEffect(
+    () => () => {
+      delete document.documentElement.dataset.wallTone;
+      delete document.documentElement.dataset.wallVeil;
+    },
+    [],
+  );
 
   return (
     <div ref={ref} className="pointer-events-none absolute inset-0" aria-hidden>
       {layers.map((l) => (
-        <div key={l.src} className={`hero-custom-wall absolute inset-0 ${l.out ? "is-out" : ""} ${l.instant ? "is-instant" : ""}`} style={{ backgroundImage: `url("${l.src}")` }} />
+        <div key={l.src} className={`hero-custom-wall absolute inset-0 ${l.out ? "is-out" : ""} ${l.instant ? "is-instant" : ""}`} style={{ backgroundImage: `url("${l.src}")` }} ref={(el) => void (el ? layerEls.current.set(l.src, el) : layerEls.current.delete(l.src))} />
       ))}
     </div>
   );

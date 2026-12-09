@@ -157,7 +157,7 @@ class Engine {
   sceneA: SceneId = "desktop";
   sceneB: SceneId = "desktop";
   mixStart = 0;
-  mixDur = 520;
+  mixDur = 300;
   mix = 1;
 
   private panes = new Set<Pane>();
@@ -314,7 +314,8 @@ class Engine {
     } else this.ownWaiting = null;
     this.mix = instant || document.hidden ? 1 : 0;
     this.mixStart = performance.now();
-    this.mixDur = this.reduced ? 200 : 520;
+    // Round 18: 300 ms (was 520), with the CSS fade (.wall-in): fewer frames re-blur the glass.
+    this.mixDur = this.reduced ? 200 : 300;
     this.kick(this.mixDur + 200);
   }
 

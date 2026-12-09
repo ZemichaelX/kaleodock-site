@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useId, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { SECTION_LIGHT, SectionHeader } from "@/components/sections/SectionHeader";
 import { useGallery } from "@/components/sections/wallpapers/WallpaperProvider";
-import { pickWallpaper, requestPickerOpen, resetWallpaper, useScenePick, wallpaperSrc, warmWallpaper } from "@/lib/customWallpaper";
+import { ownWall, pickWallpaper, requestPickerOpen, resetWallpaper, useScenePick, useSystemDark, wallpaperSrc, warmWallpaper } from "@/lib/customWallpaper";
+import { thumbSrc, type WallId } from "@/lib/wallImages";
 import { ThumbImg } from "@/components/sections/wallpapers/ThumbImg";
 import { SCENE_BY_ID, wallpaperCss, type Scene, type SceneId } from "@/lib/scenes";
 import { sectionAccentVars } from "@/lib/sectionWalls";
@@ -128,16 +129,18 @@ function Tile({
 }
 
 /** The Scene's own wallpaper's name (round 17: Four petals on the desktop, Sage stones on Focus). */
-function ownName(gallery: Gallery, scene: Scene) {
+function ownName(gallery: Gallery, scene: Scene, wall = scene.image) {
   for (const c of CATEGORIES) {
-    const w = visible(gallery[c.id]).find((x) => x.wall && x.wall === scene.image);
+    const w = visible(gallery[c.id]).find((x) => x.wall && x.wall === wall);
     if (w) return w.name;
   }
   return "Scene default";
 }
 
 /** The Scene's own wallpaper as a tile: its thumbnail (Four petals on the desktop). */
-function OwnThumb({ scene }: { scene: Scene }) {
+function OwnThumb({ scene, wall }: { scene: Scene; wall?: WallId }) {
+  // Round 17: the Desktop's night pair on a dark system shows as its thumbnail.
+  if (wall && wall !== scene.image) return <span aria-hidden className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url("${thumbSrc(wall)}")` }} />;
   return <span aria-hidden className="absolute inset-0" style={{ background: wallpaperCss(scene) }} />;
 }
 
@@ -149,6 +152,8 @@ export function WallpapersSection() {
   const { scene } = useScene();
   const { setScene } = useSceneFlags();
   const pick = useScenePick(scene.id);
+  // The Scene's own: on a dark system the Desktop's is Four petals at night (round 17).
+  const own = ownWall(scene.id, useSystemDark());
   // A pick from outside the row (the dock's picker, /wallpapers) joins it for this Scene.
   const [extra, setExtra] = useState<{ scene: SceneId; id: string } | null>(null);
   const plain = useMemo(() => teaserItems(gallery, scene.id, null), [gallery, scene.id]);
@@ -184,7 +189,7 @@ export function WallpapersSection() {
 
       <ul aria-label={`Wallpapers for ${where}`} className="grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-4 md:gap-y-7">
         <Tile
-          label={ownName(gallery, scene)}
+          label={ownName(gallery, scene, own)}
           tag={scene.id === "desktop" ? "Desktop" : scene.name}
           on={!pick}
           where={where}
@@ -193,7 +198,7 @@ export function WallpapersSection() {
             go("");
           }}
         >
-          <OwnThumb scene={scene} />
+          <OwnThumb scene={scene} wall={own} />
         </Tile>
         {items.map((w) => (
           <Tile

@@ -384,11 +384,11 @@ function PackingList({ size }: V) {
 
 /* ---------- Transit (303:34905) ---------- */
 
-/** A line's badge: its number on the accent. */
+/** A line's badge: its number on accent/chip (round 22). */
 function LineBadge({ n }: { n: string }) {
   return (
-    <span className="wf-tile is-accent" style={{ width: n.length > 1 ? 28 : 20, height: 20, borderRadius: 999 }} aria-hidden>
-      <span className="wf-caption wf-text wf-nowrap wf-on-mark">{n}</span>
+    <span className="wf-tile is-chip" style={{ width: n.length > 1 ? 28 : 20, height: 20, borderRadius: 999 }} aria-hidden>
+      <span className="wf-caption wf-text wf-nowrap wf-on-chip">{n}</span>
     </span>
   );
 }

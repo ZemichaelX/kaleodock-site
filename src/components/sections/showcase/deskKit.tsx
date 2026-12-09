@@ -53,6 +53,8 @@ export function deskVars(id: SceneId): CSSProperties {
     "--wq-pill-edge": light ? "rgb(255 253 248 / 0.1)" : "rgb(0 0 0 / 0.06)",
     "--accent": s.accent,
     "--accent-ink": s.accentInk,
+    "--kd-accent-chip": s.accentChip,
+    "--kd-accent-on": s.accentInk,
     "--glass-fb": light ? "rgb(16 18 22 / 0.56)" : "rgb(250 247 240 / 0.66)",
   } as CSSProperties;
 }

@@ -35,7 +35,7 @@ import type { BatteryStyle } from "@/lib/dockSetup";
  * - Liquid (default): the charge as liquid in Glass Clear, its surface a gentle
  *   wave; the number sits on a frosted lens (56 x 22 in the full tile, 22 x 22
  *   with the battery glyph in the icon tile), the liquid showing on both sides.
- *   Colour: the Scene's accent above 30%, amber from 30% to 15%, red under 15%.
+ *   Colour: the Scene's accent above 22%, amber at 22% and below, red at 8% and below (round 22).
  *   The liquid layer is more see-through the fuller it is (100% 0.34, 82% 0.42,
  *   64% 0.52, 22% 0.82, 8% 0.85, in between interpolated).
  * - Charging: a bolt and a slow wave (the surface moves -32px over 6 s, looped,
@@ -77,7 +77,8 @@ export function liquidOpacity(level: number) {
   return STOPS[STOPS.length - 1][1];
 }
 export function levelTone(level: number): "ok" | "low" | "crit" {
-  return level < 15 ? "crit" : level <= 30 ? "low" : "ok";
+  // Round 22 (design rules): amber (level/low) at 22% and below, red (level/critical) at 8% and below.
+  return level <= 8 ? "crit" : level <= 22 ? "low" : "ok";
 }
 
 const H = 40;

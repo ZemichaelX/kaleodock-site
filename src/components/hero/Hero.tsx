@@ -11,7 +11,7 @@ import { frameFor, heroDockLift } from "@/lib/heroFrame";
 import { whenIdle } from "@/lib/idle";
 import { GLASS_STYLES, landscapeSvgUrl, wallpaperCss, type Scene } from "@/lib/scenes";
 import { useScene, useSceneFlags } from "@/lib/state";
-import { useScenePick } from "@/lib/customWallpaper";
+import { useHeroPick } from "@/lib/customWallpaper";
 import { HeroCustomWall } from "@/components/sections/wallpapers/HeroCustomWall";
 import { HeroSceneWall } from "@/components/sections/wallpapers/HeroSceneWall";
 import { wallBlur } from "@/lib/wallImages";
@@ -105,9 +105,9 @@ function GlassTray({ className = "", vertical = false, place }: { className?: st
           aria-checked={style === g.id}
           title={g.label}
           onClick={() => setStyle(g.id)}
-          className={`t-title relative h-8 rounded-[10px] px-3 transition-colors max-md:flex-1 ${style === g.id ? "text-[var(--accent-ink)]" : "text-[var(--ink)] hover:bg-[var(--chip)]"}`}
+          className={`t-title relative h-8 rounded-[10px] px-3 transition-colors max-md:flex-1 ${style === g.id ? "text-[var(--kd-accent-on)]" : "text-[var(--ink)] hover:bg-[var(--chip)]"}`}
         >
-          {style === g.id && <motion.span layoutId={`tray-pill-${pillId}`} className="absolute inset-0 rounded-[10px] bg-[var(--accent)]" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+          {style === g.id && <motion.span layoutId={`tray-pill-${pillId}`} className="absolute inset-0 rounded-[10px] bg-[var(--kd-accent-chip)]" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
           <span className="relative">{g.id === "solid" ? "Solid" : g.label}</span>
         </button>
       ))}
@@ -184,7 +184,7 @@ function glowSource(scene: Scene, pickThumb: string | null): { key: string; src:
 
 function HeroGlow() {
   const { scene, reduced } = useScene();
-  const pick = useScenePick(scene.id);
+  const pick = useHeroPick(scene.id);
   const { key, src, fallback } = glowSource(scene, pick?.ready ? pick.thumb : null);
   const img = useGlowImage(src);
   const bg = img ? `url("${img}") center / cover no-repeat` : fallback;

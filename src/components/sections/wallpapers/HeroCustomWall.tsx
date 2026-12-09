@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { prepareWallpaper, useScenePick } from "@/lib/customWallpaper";
+import { NIGHT_DESKTOP_WALL, prepareWallpaper, useHeroPick } from "@/lib/customWallpaper";
 import { engine } from "@/lib/glass/engine";
 import { useScene } from "@/lib/state";
 import { measureSoon, prepareLegibility, sceneFallbackGrid, sceneWallSrc, setLegibilityWall, wallKey } from "@/lib/heroLegibility";
@@ -29,7 +29,8 @@ const FADE_MS = 400;
  */
 export function HeroCustomWall() {
   const { scene, ink: sceneInk, reduced } = useScene();
-  const pick = useScenePick(scene.id);
+  // The visitor's pick, else (round 17) the Desktop's night pair on a dark system.
+  const pick = useHeroPick(scene.id);
   const ref = useRef<HTMLDivElement>(null);
   // Layers: the one showing, plus any still fading out under or over it.
   const [shown, setShown] = useState<string | null>(null);
@@ -112,7 +113,8 @@ export function HeroCustomWall() {
   }, [shownPick, scene, crops]);
   // Every Scene's wallpaper, worked out ahead at idle (grids loaded, results in the lookup).
   useEffect(() => {
-    if (crops) prepareLegibility(ALL_SCENES.map((s) => ({ src: sceneWallSrc(s), fallback: sceneFallbackGrid(s) })));
+    // The Desktop's night pair too: a dark system's Desktop reads the lookup like any Scene.
+    if (crops) prepareLegibility([...ALL_SCENES.map((s) => ({ src: sceneWallSrc(s), fallback: sceneFallbackGrid(s) })), { src: wallKey(NIGHT_DESKTOP_WALL), fallback: null }]);
   }, [crops]);
   // Measured again when the desktop or one of the measured elements changes size.
   useEffect(() => {

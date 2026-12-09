@@ -117,8 +117,8 @@ function Grid({ size }: V) {
             return (
               <span key={i} style={{ flex: "1 1 0", minWidth: 0, height: cell, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2 }}>
                 {isToday ? (
-                  <span style={{ width: today, height: today, borderRadius: 999, background: "var(--wf-mark)", display: "grid", placeItems: "center" }}>
-                    <span className={`${size === "L" ? "wf-body-text" : "wf-caption"} wf-text wf-nowrap wf-on-mark`}>{d}</span>
+                  <span style={{ width: today, height: today, borderRadius: 999, background: "var(--wf-chip)", display: "grid", placeItems: "center" }}>
+                    <span className={`${size === "L" ? "wf-body-text" : "wf-caption"} wf-text wf-nowrap wf-on-chip`}>{d}</span>
                   </span>
                 ) : (
                   <Text kind={size === "L" ? "body" : "caption"} tone={out ? "tertiary" : "primary"}>
@@ -334,11 +334,11 @@ function WeekAgenda({ size }: V) {
       <WidgetFrame size="M" icon={icon} title="Week agenda, 8 events">
         <Row gap={4}>
           {WEEK.map(([d], i) => (
-            <Well key={d} pad={4} gap={0} radius={8} center grow style={i === 0 ? { background: "var(--wf-mark)" } : undefined}>
-              {i === 0 ? <span className="wf-caption wf-text wf-nowrap wf-on-mark">{d}</span> : <Text kind="caption" tone="primary">{d}</Text>}
+            <Well key={d} pad={4} gap={0} radius={8} center grow style={i === 0 ? { background: "var(--wf-chip)" } : undefined}>
+              {i === 0 ? <span className="wf-caption wf-text wf-nowrap wf-on-chip">{d}</span> : <Text kind="caption" tone="primary">{d}</Text>}
               <Row gap={4}>
                 {Array.from({ length: i === 2 ? 2 : 1 }, (_, k) => (
-                  <Dot key={k} d={6} color={i === 0 ? "var(--wf-on-mark)" : undefined} />
+                  <Dot key={k} d={6} color={i === 0 ? "var(--wf-on-chip)" : undefined} />
                 ))}
               </Row>
             </Well>

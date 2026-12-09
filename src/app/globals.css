@@ -19,6 +19,9 @@
    at each Scene switch. */
 :root {
   --accent: #1f7a6b;
+  /* Round 22 accent/chip (Focus until the Scene's tokens are written; sceneVars.ts). */
+  --kd-accent-chip: #1b6a5d;
+  --kd-accent-on: #f4f1ea;
   --page: #ece8de;
   --page-ink: #1b2220;
 }
@@ -174,8 +177,8 @@ html[data-glass="css"] .glass {
   font-family: var(--font-sans);
 }
 .keycap.is-active {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--kd-accent-chip);
+  color: var(--kd-accent-on);
   box-shadow:
     inset 0 -1.5px 0 rgb(0 0 0 / 0.22),
     0 2px 10px -2px color-mix(in srgb, var(--accent) 60%, transparent);
@@ -969,8 +972,8 @@ section[data-off] .skeleton::after {
     border-bottom-right-radius: 4px;
   }
   .size-tag {
-    color: var(--accent-ink);
-    background: var(--accent);
+    color: var(--kd-accent-on);
+    background: var(--kd-accent-chip);
   }
   .snap-grid {
     background-image: radial-gradient(circle at 1px 1px, rgb(255 253 248 / 0.28) 1px, transparent 1.2px);
@@ -1605,8 +1608,8 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
     background: rgb(var(--ink-rgb) / 0.13);
   }
   .wpk-chip.is-on {
-    color: var(--accent-ink);
-    background: var(--accent);
+    color: var(--kd-accent-on);
+    background: var(--kd-accent-chip);
   }
   .wpk-chip.is-on .wpk-dot {
     box-shadow: 0 0 0 1.5px rgb(250 247 240 / 0.8);
@@ -2649,10 +2652,10 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
     background: rgb(var(--ink-rgb) / 0.09);
   }
   .hc-seg-key.is-active {
-    color: var(--accent-ink);
+    color: var(--kd-accent-on);
   }
   .hc-seg-pill {
-    background: var(--accent);
+    background: var(--kd-accent-chip);
     box-shadow:
       inset 0 1px 0 rgb(255 253 248 / 0.3),
       inset 0 -1px 0 rgb(0 0 0 / 0.16),
@@ -5044,8 +5047,8 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
   background: rgb(22 24 27 / 0.06);
 }
 .lgl-tab.is-on {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--kd-accent-chip);
+  color: var(--kd-accent-on);
 }
 .lgl-title {
   margin: 0;
@@ -5399,6 +5402,8 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
 .cband {
   --accent: #ffd99a;
   --accent-ink: #16181b;
+  --kd-accent-chip: #ffd99a;
+  --kd-accent-on: #16181b;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -7258,7 +7263,7 @@ button.tt-chip:hover { --kt-glass: var(--kt-well-strong); }
 .tt-key:not(.is-on):hover { background: var(--kt-well); }
 .tt-key.is-cur { background: var(--kt-well-strong); }
 .tt-key.is-on { color: var(--accent-ink); }
-.tt-key-pill { color: var(--accent-ink); background: var(--accent); }
+.tt-key-pill { color: var(--kd-accent-on); background: var(--kd-accent-chip); }
 .tt-thumb { box-shadow: 0 0 0 1px var(--kt-rim); }
 .tt-tile {
   background: var(--kt-well);
@@ -7271,7 +7276,7 @@ button.tt-chip:hover { --kt-glass: var(--kt-well-strong); }
 }
 .tt-seg { color: var(--ink); transition: background 0.15s, color 0.15s; }
 .tt-seg:not(.is-on):not(:disabled):hover { background: var(--kt-well); }
-.tt-seg.is-on { color: var(--accent-ink); background: var(--accent); }
+.tt-seg.is-on { color: var(--kd-accent-on); background: var(--kd-accent-chip); }
 .tt-seg:disabled { opacity: 0.45; cursor: not-allowed; }
 .tt-reset { color: var(--ink); background: var(--kt-well); transition: background 0.15s; }
 .tt-reset:hover { background: var(--kt-well-strong); }
@@ -8011,8 +8016,10 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
 .mtt .kt-dark {
   --accent: var(--mtt-dark-mark);
   --accent-ink: #16181b;
+  --kd-accent-chip: var(--mtt-dark-mark);
+  --kd-accent-on: #16181b;
 }
-.mtt-keys-on { background: var(--accent); color: var(--accent-ink); font-size: 14px; line-height: 18px; font-weight: 600; letter-spacing: -0.005em; }
+.mtt-keys-on { background: var(--kd-accent-chip); color: var(--kd-accent-on); font-size: 14px; line-height: 18px; font-weight: 600; letter-spacing: -0.005em; }
 .mtt-keys-n { font-size: 14px; line-height: 18px; font-weight: 600; letter-spacing: -0.005em; }
 .mtt-keys-hint, .mtt-caption, .mtt-results-group { font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.01em; color: var(--ink-2); }
 .mtt-keys-hint { margin-left: 4px; }
@@ -8148,6 +8155,9 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
   --wf-mark: var(--accent);
   /* Ink on the accent: dark on a bright accent (Stream's lime), light on a deep one, by the accent's luma. */
   --wf-on-mark: rgb(from var(--accent) calc(244 - 222 * clamp(0, (0.2126 * r + 0.7152 * g + 0.0722 * b - 150) * 1000, 1)) calc(241 - 217 * clamp(0, (0.2126 * r + 0.7152 * g + 0.0722 * b - 150) * 1000, 1)) calc(234 - 207 * clamp(0, (0.2126 * r + 0.7152 * g + 0.0722 * b - 150) * 1000, 1)));
+  /* Round 22 accent/chip: small chips that carry accent/on text (today, Now, badges, the selected chip). */
+  --wf-chip: var(--kd-accent-chip, var(--accent));
+  --wf-on-chip: var(--kd-accent-on, var(--wf-on-mark));
   --wf-soft: color-mix(in srgb, var(--accent) 20%, transparent);
   --wf-accent-text: color-mix(in srgb, var(--accent) 68%, var(--ink));
   position: relative;
@@ -8314,6 +8324,8 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
 .wf-tile.is-accent { background: var(--wf-mark); color: var(--wf-on-mark); }
 .wf-tile > svg:not(.wf-emoji) { width: 20px; height: 20px; }
 .wf-text.wf-on-mark { color: var(--wf-on-mark); }
+.wf-text.wf-on-chip { color: var(--wf-on-chip); }
+.wf-tile.is-chip { background: var(--wf-chip); color: var(--wf-on-chip); }
 .wf-roundcheck { display: grid; flex-shrink: 0; place-items: center; width: 18px; height: 18px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--wf-ink-3); }
 .wf-roundcheck.is-on { background: var(--wf-mark); box-shadow: none; color: var(--wf-on-mark); }
 .wf-roundcheck > svg { width: 12px; height: 12px; }
@@ -9134,8 +9146,8 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
   color: #181a1f;
 }
 .td-today {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--kd-accent-chip);
+  color: var(--kd-accent-on);
   font-weight: 600;
 }
 .td-event {
@@ -9601,4 +9613,13 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill) > [data-g="apps"] {
   margin-left: 6px;
   font-weight: 500;
   color: var(--kd-ink-secondary);
+}
+
+/* ---------- Round 17: the Desktop's night pair (owner) ---------- */
+/* A dark system gets Four petals at night on the hero (HeroSceneWall's <picture> has the
+   dark sources); its placeholder before the file paints follows it. */
+@media (prefers-color-scheme: dark) {
+  .wall-pair {
+    background: var(--pair-bg) !important;
+  }
 }

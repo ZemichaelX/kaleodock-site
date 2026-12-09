@@ -4,6 +4,7 @@ import { engine } from "./glass/engine";
 import { whenIdle } from "./idle";
 import { DESKTOP, SCENES, type SceneId } from "./scenes";
 import { onSceneSwitch } from "./state";
+import { NIGHT_DESKTOP_WALL } from "./customWallpaper";
 import { avifReady, clientHeroSrc, onHeroShown, predecode, type WallId } from "./wallImages";
 
 /**
@@ -39,14 +40,17 @@ export function prepareHeroWalls() {
   if (started || typeof window === "undefined") return;
   started = true;
   for (const s of SCENES) if (s.image) queue.push({ id: s.id, wall: s.image });
-  const desk = DESKTOP.image!;
-  const off = onHeroShown(desk, (src) => {
-    queueMicrotask(() => off());
+  // Round 17: the Desktop's <picture> shows Four petals, or on a dark system its night pair
+  // (customWallpaper.ts): whichever it loads is the engine's Desktop file and starts the queue.
+  const offs: (() => void)[] = [];
+  const shown = (src: string) => {
+    queueMicrotask(() => offs.forEach((off) => off()));
     if (done.has("desktop")) return;
     done.add("desktop");
     engine.setWallpapers({ desktop: src });
     void avifReady().then(() => whenIdle(next, -1));
-  });
+  };
+  for (const id of [DESKTOP.image!, NIGHT_DESKTOP_WALL] as WallId[]) offs.push(onHeroShown(id, shown));
   onSceneSwitch((id) => {
     const i = queue.findIndex((q) => q.id === id);
     if (i < 0) return;

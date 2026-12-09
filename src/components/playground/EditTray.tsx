@@ -44,10 +44,10 @@ function Segmented<T extends string>({
             aria-label={o.title}
             onClick={() => onChange(o.id)}
             className={`relative flex h-7 min-w-[34px] items-center justify-center rounded-[8px] px-2 text-[12px] font-semibold transition-colors ${
-              value === o.id ? "text-[var(--accent-ink)]" : "text-[var(--tray-ink)] hover:bg-[var(--tray-chip)]"
+              value === o.id ? "text-[var(--kd-accent-on)]" : "text-[var(--tray-ink)] hover:bg-[var(--tray-chip)]"
             }`}
           >
-            {value === o.id && <motion.span layoutId={`${id}-on`} className="absolute inset-0 rounded-[8px] bg-[var(--accent)]" transition={{ type: "spring", stiffness: 480, damping: 36 }} />}
+            {value === o.id && <motion.span layoutId={`${id}-on`} className="absolute inset-0 rounded-[8px] bg-[var(--kd-accent-chip)]" transition={{ type: "spring", stiffness: 480, damping: 36 }} />}
             <span className="relative flex items-center">{o.label}</span>
           </button>
         ))}

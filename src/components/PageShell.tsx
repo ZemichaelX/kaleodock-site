@@ -14,6 +14,8 @@ const focus = SCENE_BY_ID.focus;
 const vars = {
   "--accent": focus.accent,
   "--accent-ink": focus.accentInk,
+  "--kd-accent-chip": focus.accentChip,
+  "--kd-accent-on": focus.accentInk,
   "--ink": focus.pageInk,
   "--ink-rgb": "27 34 32",
   "--dg-bright": 1.35,

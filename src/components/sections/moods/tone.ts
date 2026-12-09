@@ -43,6 +43,9 @@ export function moodVars(id: MoodId): CSSProperties {
     "--md-on-base": t.onBase,
     // The shared pieces (the Island's waveform and lead) read --accent.
     "--accent": t.mark,
+    // Round 22 accent/chip: the Scene's chip on a light desk; on a dark desk chips wear the mark.
+    "--kd-accent-chip": t.tone === "dark" ? t.mark : SCENE_BY_ID[id].accentChip,
+    "--kd-accent-on": t.tone === "dark" ? "#16181B" : SCENE_BY_ID[id].accentInk,
   } as CSSProperties;
 }
 

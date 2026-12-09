@@ -5,7 +5,7 @@ import { Checkmark12Filled, Image16Regular, WeatherMoon16Regular, WeatherSunny16
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { WallpaperHeader, onTargetLower, type HeaderCounts } from "@/components/sections/wallpapers/WallpaperHeader";
 import { useGallery } from "@/components/sections/wallpapers/WallpaperProvider";
-import { isOwnWallpaper, pickWallpaper, requestPickerOpen, resetWallpaper, useScenePick, wallpaperSrc, warmWallpaper } from "@/lib/customWallpaper";
+import { isOwnWallpaper, useSystemDark, pickWallpaper, requestPickerOpen, resetWallpaper, useScenePick, wallpaperSrc, warmWallpaper } from "@/lib/customWallpaper";
 import { ThumbImg } from "@/components/sections/wallpapers/ThumbImg";
 import { BLUR } from "@/lib/paintedBlur";
 import { SCENES, SCENE_BY_ID, type SceneId } from "@/lib/scenes";
@@ -87,6 +87,8 @@ export function WallpaperBrowser() {
   const [set, setSet] = useState<SetId>("all");
   const [tone, setTone] = useState<ToneFilter>("any");
   const pick = useScenePick(target);
+  // Re-renders when the system's dark mode changes the Desktop's own (round 17).
+  useSystemDark();
   const results = useRef<HTMLDivElement>(null);
   /** True while the results' top edge is above the screen (an IntersectionObserver keeps it). */
   const resultsAbove = useRef(false);

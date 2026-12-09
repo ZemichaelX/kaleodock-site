@@ -11,7 +11,7 @@ import { wallFile } from "./wallImages";
  *
  * - Round 17: the owner's pack (public/wallpapers/, scripts/wallpapers-build.mjs):
  *   the Desktop set (Four petals, its dark pair Four petals at night, Glass
- *   sunrise, and a slot for Mountains) and each Scene's own wallpaper (OWN_SETS).
+ *   sunrise) and each Scene's own wallpaper (OWN_SETS).
  * - The painted set (public/painted/<category>/NN.webp, named and toned in
  *   public/painted/manifest.json, painted by scripts/paint-wallpapers.py) fills
  *   the generic kinds.
@@ -162,16 +162,12 @@ type OwnEntry = {
  * The Desktop set, in order. Four petals (Light) is the default Desktop wallpaper
  * (scenes.ts, DESKTOP.image) and Four petals at night its Dark pair, side by side.
  *
- * MOUNTAINS IS A SLOT: the owner's library has it, but no file exists yet (not in the
- * pack, not in the repo). It renders nothing anywhere until its files do: add
- * desktop/mountains/ to the pack (mountains-5120x2880.jpg and the hero crops) and run
- * scripts/wallpapers-build.mjs, then wallpaper-tone.mjs. No stand-in image meanwhile.
+ * Mountains is in the app's library only, not on the site (design rules, round 22).
  */
 const DESKTOP_SET: OwnEntry[] = [
   { slug: "four-petals", name: "Four petals", file: "four-petals-light", look: "light", pair: "light" },
   { slug: "four-petals-night", name: "Four petals at night", file: "four-petals-dark", look: "dark", pair: "dark" },
   { slug: "glass-sunrise", name: "Glass sunrise", file: "glass-sunrise", look: "light" },
-  { slug: "mountains", name: "Mountains", file: "mountains", look: "light" },
 ];
 
 /** Each Scene's own wallpaper (the owner's pack, round 17). */

@@ -4,7 +4,8 @@ import { useState, useSyncExternalStore, type CSSProperties } from "react";
 import { preload } from "react-dom";
 import type { Scene } from "@/lib/scenes";
 import { useScene } from "@/lib/state";
-import { avifFailed, clientHeroSrc, isAvif, toWebp, heroFallback, heroPreloads, heroSources, noteHeroShown, subscribeViewport, wallBlur, wallColor, type WallId } from "@/lib/wallImages";
+import { avifFailed, clientHeroSrc, isAvif, toWebp, heroFallback, heroPreloads, heroPreloadsPaired, heroSources, heroSourcesPaired, noteHeroShown, pairOf, subscribeViewport, wallBlur, wallColor, type WallId } from "@/lib/wallImages";
+import { NIGHT_DESKTOP_WALL, ownWall, useSystemDark } from "@/lib/customWallpaper";
 
 /**
  * Round 17: the Scene's own wallpaper on the hero desktop, as an image (the owner's pack,
@@ -45,11 +46,13 @@ const IMG = "pointer-events-none absolute inset-0 h-full w-full select-none obje
  * matches the screen is fetched: the preloads' media never overlap), fetchpriority high,
  * AVIF then WebP per band. Notes the file it chose (noteHeroShown) for everything after.
  */
-export function HeroPicture({ id, className }: { id: WallId; className?: string }) {
-  for (const p of heroPreloads(id)) preload(p.href, { as: "image", type: "image/avif", fetchPriority: "high", imageSrcSet: p.imageSrcSet, imageSizes: p.imageSizes, media: p.media });
+export function HeroPicture({ id, dark, className }: { id: WallId; dark?: WallId; className?: string }) {
+  // Round 17: with a dark pair (the Desktop's night pair), a dark system gets it on first paint.
+  for (const p of dark ? heroPreloadsPaired(id, dark) : heroPreloads(id)) preload(p.href, { as: "image", type: "image/avif", fetchPriority: "high", imageSrcSet: p.imageSrcSet, imageSizes: p.imageSizes, media: p.media });
+  const note = (src: string) => noteHeroShown(dark ? pairOf(src, id, dark) : id, src);
   return (
     <picture>
-      {heroSources(id).map((s) => (
+      {(dark ? heroSourcesPaired(id, dark) : heroSources(id)).map((s) => (
         <source key={`${s.media}|${s.type}`} media={s.media} type={s.type} srcSet={s.srcSet} sizes={s.sizes} />
       ))}
       <img
@@ -60,22 +63,28 @@ export function HeroPicture({ id, className }: { id: WallId; className?: string 
         draggable={false}
         className={className}
         ref={(el) => {
-          if (el?.complete && el.naturalWidth) noteHeroShown(id, el.currentSrc);
+          if (el?.complete && el.naturalWidth) note(el.currentSrc);
         }}
-        onLoad={(e) => noteHeroShown(id, e.currentTarget.currentSrc)}
+        onLoad={(e) => note(e.currentTarget.currentSrc)}
       />
     </picture>
   );
 }
 
 function Layer({ scene, className = "", first = false }: { scene: Scene; className?: string; first?: boolean }) {
-  const id = scene.image as WallId;
+  // The Desktop's own follows the system's dark mode (Four petals at night); the first
+  // paint's <picture> carries both, so it needs no script for that.
+  const dark = useSystemDark();
+  const id = (first ? scene.image : ownWall(scene.id, dark)) as WallId;
+  const pair = scene.id === "desktop" ? NIGHT_DESKTOP_WALL : undefined;
   const src = useSyncExternalStore(subscribeViewport, () => clientHeroSrc(id), () => null);
   const bg: CSSProperties = { background: `url("${wallBlur(id)}") center / cover no-repeat, ${wallColor(id)}` };
   if (first) {
+    // The placeholder under the first paint follows the pair too (globals.css, .wall-pair).
+    const style = pair ? ({ ...bg, "--pair-bg": `url("${wallBlur(pair)}") center / cover no-repeat, ${wallColor(pair)}` } as CSSProperties) : bg;
     return (
-      <div className={`absolute inset-0 ${className}`} style={bg} aria-hidden>
-        <HeroPicture id={id} className={IMG} />
+      <div className={`absolute inset-0 ${pair ? "wall-pair" : ""} ${className}`} style={style} aria-hidden>
+        <HeroPicture id={id} dark={pair} className={IMG} />
       </div>
     );
   }

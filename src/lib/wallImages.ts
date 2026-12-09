@@ -95,6 +95,28 @@ export function heroPreloads(id: WallId) {
   return bandsOf(id).map((b) => ({ href: url(id, `hero-${b.crop}-${files(id).hero[b.crop]![0]}`, "avif"), imageSrcSet: srcset(id, `hero-${b.crop}`, files(id).hero[b.crop]!, "avif"), imageSizes: b.sizes, media: b.only }));
 }
 
+/*
+ * Round 17 (owner): a wallpaper with a dark pair (the Desktop's Four petals and Four
+ * petals at night). The dark pair's sources come first, each band's media prefixed with
+ * (prefers-color-scheme: dark), so the <picture> shows the right one on first paint with
+ * no script. Preloads split the same way: only one file is fetched.
+ */
+const DARK = "(prefers-color-scheme: dark)";
+const LIGHT = "(prefers-color-scheme: light)";
+/** "a, b" with "scheme and a, scheme and b" (a media list is OR'd: each part takes it). */
+const withScheme = (scheme: string, media?: string) => (media ? media.split(/,\s*/).map((m) => `${scheme} and ${m}`).join(", ") : scheme);
+
+export function heroSourcesPaired(id: WallId, dark: WallId): HeroSource[] {
+  return [...heroSources(dark).map((s) => ({ ...s, media: withScheme(DARK, s.media) })), ...heroSources(id)];
+}
+
+export function heroPreloadsPaired(id: WallId, dark: WallId) {
+  return [...heroPreloads(dark).map((p) => ({ ...p, media: withScheme(DARK, p.media) })), ...heroPreloads(id).map((p) => ({ ...p, media: withScheme(LIGHT, p.media) }))];
+}
+
+/** Which of a pair a loaded file belongs to (by its folder). */
+export const pairOf = (src: string, id: WallId, dark: WallId): WallId => (src.includes(`${files(dark).dir}/`) ? dark : id);
+
 /* ---------- Picking a file in script (a Scene switch, the engine, legibility) ---------- */
 
 /** The crop the hero shows for this wallpaper on this screen (the <picture>'s own choice). */

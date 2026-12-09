@@ -23,6 +23,9 @@ export function toneVars(id: SceneId, tone: Tone = toneOf(id)): CSSProperties {
   return {
     "--accent": mark,
     "--accent-ink": tone === "dark" ? "#16181b" : s.accentInk,
+    // Round 22 accent/chip: the Scene's chip on the Light tone; on the Dark tone chips wear the mark.
+    "--kd-accent-chip": tone === "dark" ? mark : s.accentChip,
+    "--kd-accent-on": tone === "dark" ? "#16181b" : s.accentInk,
     "--accent-text": tone === "dark" ? mark : `color-mix(in oklch, ${s.accent} 62%, #16181b)`,
     "--accent-soft": `color-mix(in srgb, ${s.accent} ${tone === "dark" ? 22 : 18}%, transparent)`,
   } as CSSProperties;

@@ -1,5 +1,6 @@
 // Round 17: round 16's checker (docs/review/round-16/scripts/contrast.js) with the viewport
-// as a setting: VIEWPORT=1280x720 node contrast.js 3412, and the owner's round 17 wallpapers
+// as a setting: VIEWPORT=1280x720 node contrast.js 3412, SCHEME=dark for a dark system, and the
+// owner's round 17 wallpapers
 // in the matrix and the sweep (see WALLS below).
 //
 // Round 16: automated contrast check of the hero's first screen at 1440x900, extended from
@@ -35,6 +36,8 @@ const PORT = process.argv[2] || process.env.PORT || 3397;
 const GL = !!process.env.GL;
 // Round 17: the viewport, VIEWPORT=1280x720 (1440x900 by default).
 const [VW, VH] = (process.env.VIEWPORT || '1440x900').split('x').map(Number);
+// Round 17: SCHEME=dark runs with the system in dark mode (the Desktop's night pair).
+const SCHEME = process.env.SCHEME === 'dark' ? 'dark' : 'light';
 const IDS = ['desktop', 'focus', 'game', 'stream', 'chill', 'night', 'code', 'create'];
 const STYLES = ['Clear', 'Prism', 'Frost', 'Solid'];
 const HARD = [['classics/02', 'Glass petals light'], ['abstract/01', 'Silk'], ['desktop/four-petals-night', 'Four petals at night'], ['abstract/04', 'Copper flow'], ['game/red-blades', 'Red blades'], ['glass/01', 'Pebble']];
@@ -65,7 +68,7 @@ const sweepOf = (style) => [[null, 'Desktop own', 'light'], ...WALLS].map(([pick
 const SCOPE = ['#top .kdock', '#top .hk-keys'];
 
 async function run(b, cfg) {
-  const c = await b.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
+  const c = await b.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: 1, reducedMotion: 'reduce', colorScheme: SCHEME });
   if (cfg.pick) await c.addInitScript(([s, p]) => localStorage.setItem('kaleo:wallpaper-picks:v1', JSON.stringify({ [s]: p })), [cfg.scene, cfg.pick]);
   const p = await c.newPage();
   await p.route('**/api.open-meteo.com/**', (r) => r.abort());

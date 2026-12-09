@@ -561,8 +561,8 @@ function SceneSwitcher({ size }: V) {
             {SCENES.slice(r, r + 2).map((s) => {
               const on = s === "Gameplay";
               return (
-                <Well key={s} pad={12} padY={8} center grow radius={8} style={on ? { background: "var(--wf-mark)" } : undefined}>
-                  {on ? <span className="wf-label wf-text wf-nowrap wf-on-mark">{s}</span> : <Text tone="primary">{s}</Text>}
+                <Well key={s} pad={12} padY={8} center grow radius={8} style={on ? { background: "var(--wf-chip)" } : undefined}>
+                  {on ? <span className="wf-label wf-text wf-nowrap wf-on-chip">{s}</span> : <Text tone="primary">{s}</Text>}
                 </Well>
               );
             })}

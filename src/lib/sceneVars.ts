@@ -42,6 +42,9 @@ export function sceneVars(scene: Scene, ink: "dark" | "light"): Record<string, s
   return {
     "--accent": scene.accent,
     "--accent-ink": scene.accentInk,
+    // Round 22: accent/chip, the fill for small chips that carry accent/on text.
+    "--kd-accent-chip": scene.accentChip,
+    "--kd-accent-on": scene.accentInk,
     "--ink": i.ink,
     "--ink-rgb": i.rgb,
     // Round 12: desk glass lifts what is behind it under dark text, deepens it under light text.

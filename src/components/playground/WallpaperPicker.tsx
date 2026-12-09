@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { useGallery } from "@/components/sections/wallpapers/WallpaperProvider";
-import { isOwnWallpaper, pickWallpaper, resetWallpaper, useScenePick, wallpaperSrc, warmWallpaper } from "@/lib/customWallpaper";
+import { isOwnWallpaper, useSystemDark, pickWallpaper, resetWallpaper, useScenePick, wallpaperSrc, warmWallpaper } from "@/lib/customWallpaper";
 import { ThumbImg } from "@/components/sections/wallpapers/ThumbImg";
 import { heroDockLift } from "@/lib/heroFrame";
 import { SCENE_BY_ID, type SceneId } from "@/lib/scenes";
@@ -85,6 +85,8 @@ export function WallpaperPicker({
   useEffect(() => measureSoon(), []);
   const gallery = useGallery();
   const pick = useScenePick(scene.id);
+  // Re-renders when the system's dark mode changes the Desktop's own (round 17).
+  useSystemDark();
   const panel = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState(at);
   const host = pos.host;

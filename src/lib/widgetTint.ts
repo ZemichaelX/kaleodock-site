@@ -14,5 +14,5 @@ export function inkOn(hex: string) {
 
 /** The brand colour a widget keeps (GitHub greens, Claude terracotta...), as accent overrides. */
 export function tintStyle(w: CatalogWidget): CSSProperties | undefined {
-  return w.tint ? ({ "--accent": w.tint, "--accent-ink": inkOn(w.tint) } as CSSProperties) : undefined;
+  return w.tint ? ({ "--accent": w.tint, "--accent-ink": inkOn(w.tint), "--kd-accent-chip": w.tint, "--kd-accent-on": inkOn(w.tint) } as CSSProperties) : undefined;
 }

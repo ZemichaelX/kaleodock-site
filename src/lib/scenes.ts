@@ -78,8 +78,14 @@ export type Scene = {
   /** One line for the scene cards. */
   line: string;
   accent: string;
-  /** Text colour on top of the accent. */
+  /** Text colour on top of the accent (accent/on). */
   accentInk: string;
+  /**
+   * Round 22 accent/chip: the fill for small chips and badges that carry accent/on text
+   * (the calendar's today and Now markers, counters, the selected chip). The Scene's
+   * accent shifted so accentInk clears 5.6:1 on it. CSS: var(--kd-accent-chip).
+   */
+  accentChip: string;
   /** Text colour on clear glass over this wallpaper. */
   ink: "dark" | "light";
   /**
@@ -140,6 +146,7 @@ export const SCENES: Scene[] = [
     line: "Pomodoro in the Island, notifications held until your break.",
     accent: "#1F7A6B",
     accentInk: "#F4F1EA",
+    accentChip: "#1B6A5D",
     ink: "dark",
     wallTone: "light",
     wallColor: "#D8D3C3",
@@ -192,6 +199,7 @@ export const SCENES: Scene[] = [
     line: "FPS and GPU temp in the dock. It steps aside in fullscreen.",
     accent: "#FF5A36",
     accentInk: "#1A0B08",
+    accentChip: "#FF5A36",
     ink: "light",
     wallTone: "dark",
     wallColor: "#740B05",
@@ -254,6 +262,7 @@ export const SCENES: Scene[] = [
     line: "Live timer and viewers in the dock. Alerts stay off your screen.",
     accent: "#C6F24E",
     accentInk: "#0F1A0B",
+    accentChip: "#9CC72F",
     ink: "light",
     wallTone: "dark",
     wallColor: "#175B37",
@@ -316,6 +325,7 @@ export const SCENES: Scene[] = [
     line: "Now playing in the Island, weather and music on the dock.",
     accent: "#D8542F",
     accentInk: "#1A0B08",
+    accentChip: "#DE6E4F",
     ink: "dark",
     wallTone: "light",
     wallColor: "#F7C295",
@@ -368,6 +378,7 @@ export const SCENES: Scene[] = [
     line: "A warm, dim desk and a quiet Island until 07:00.",
     accent: "#F2B45A",
     accentInk: "#1A1206",
+    accentChip: "#F2B45A",
     ink: "light",
     wallTone: "dark",
     wallColor: "#1D1C22",
@@ -420,6 +431,7 @@ export const SCENES: Scene[] = [
     line: "Editor and terminal side by side, your music in the Island.",
     accent: "#8B7CF6",
     accentInk: "#0E0B1F",
+    accentChip: "#8D7EF6",
     ink: "light",
     wallTone: "dark",
     wallColor: "#2C3488",
@@ -482,6 +494,7 @@ export const SCENES: Scene[] = [
     line: "Figma, a colour picker and your reference board, in good light.",
     accent: "#E8558B",
     accentInk: "#1F0A12",
+    accentChip: "#EA6093",
     ink: "dark",
     wallTone: "light",
     wallColor: "#F0C2BE",
@@ -556,6 +569,7 @@ export const DESKTOP: Scene = {
   line: "Still Windows, just better.",
   accent: "#2D62C9",
   accentInk: "#F4F1EA",
+  accentChip: "#2A5BBA",
   ink: "dark",
   wallTone: "light",
   wallColor: "#DCCEB1",

@@ -1,0 +1,436 @@
+{
+ "scheme": "light",
+ "tokens": [
+  {
+   "chip": "#2A5BBA",
+   "on": "#F4F1EA",
+   "scene": "desktop",
+   "expected": "#2A5BBA",
+   "match": true
+  },
+  {
+   "chip": "#1B6A5D",
+   "on": "#F4F1EA",
+   "scene": "focus",
+   "expected": "#1B6A5D",
+   "match": true
+  },
+  {
+   "chip": "#FF5A36",
+   "on": "#1A0B08",
+   "scene": "game",
+   "expected": "#FF5A36",
+   "match": true
+  },
+  {
+   "chip": "#9CC72F",
+   "on": "#0F1A0B",
+   "scene": "stream",
+   "expected": "#9CC72F",
+   "match": true
+  },
+  {
+   "chip": "#DE6E4F",
+   "on": "#1A0B08",
+   "scene": "chill",
+   "expected": "#DE6E4F",
+   "match": true
+  },
+  {
+   "chip": "#F2B45A",
+   "on": "#1A1206",
+   "scene": "night",
+   "expected": "#F2B45A",
+   "match": true
+  },
+  {
+   "chip": "#8D7EF6",
+   "on": "#0E0B1F",
+   "scene": "code",
+   "expected": "#8D7EF6",
+   "match": true
+  },
+  {
+   "chip": "#EA6093",
+   "on": "#1F0A12",
+   "scene": "create",
+   "expected": "#EA6093",
+   "match": true
+  }
+ ],
+ "pages": [
+  {
+   "page": "/ desktop",
+   "items": [
+    {
+     "text": "Clear",
+     "cls": "absolute inset-0 rounded-[10px] bg-[var(--kd-acc",
+     "bg": "rgb(42, 91, 186)",
+     "color": "rgb(244, 241, 234)",
+     "ratio": 5.63
+    },
+    {
+     "text": "Desktop",
+     "cls": "hc-seg-pill absolute inset-0 rounded-[10px]",
+     "bg": "rgb(42, 91, 186)",
+     "color": "rgb(244, 241, 234)",
+     "ratio": 5.63
+    },
+    {
+     "text": "Notify me",
+     "cls": "footer-btn-primary ls-btn inline-flex h-12 shrin",
+     "bg": "rgb(255, 217, 154)",
+     "color": "rgb(22, 24, 27)",
+     "ratio": 13.25
+    },
+    {
+     "text": "Desktop",
+     "cls": "wpk-chip flex h-7 shrink-0 items-center gap-1.5 ",
+     "bg": "rgb(42, 91, 186)",
+     "color": "rgb(244, 241, 234)",
+     "ratio": 5.63
+    }
+   ]
+  },
+  {
+   "page": "/ focus",
+   "items": [
+    {
+     "text": "Clear",
+     "cls": "absolute inset-0 rounded-[10px] bg-[var(--kd-acc",
+     "bg": "rgb(27, 106, 93)",
+     "color": "rgb(244, 241, 234)",
+     "ratio": 5.7
+    },
+    {
+     "text": "1",
+     "cls": "hc-seg-pill absolute inset-0 rounded-[10px]",
+     "bg": "rgb(27, 106, 93)",
+     "color": "rgb(244, 241, 234)",
+     "ratio": 5.7
+    },
+    {
+     "text": "Notify me",
+     "cls": "footer-btn-primary ls-btn inline-flex h-12 shrin",
+     "bg": "rgb(255, 217, 154)",
+     "color": "rgb(22, 24, 27)",
+     "ratio": 13.25
+    },
+    {
+     "text": "Focus",
+     "cls": "wpk-chip flex h-7 shrink-0 items-center gap-1.5 ",
+     "bg": "rgb(27, 106, 93)",
+     "color": "rgb(244, 241, 234)",
+     "ratio": 5.7
+    }
+   ]
+  },
+  {
+   "page": "/ game",
+   "items": [
+    {
+     "text": "Clear",
+     "cls": "absolute inset-0 rounded-[10px] bg-[var(--kd-acc",
+     "bg": "rgb(255, 90, 54)",
+     "color": "rgb(26, 11, 8)",
+     "ratio": 6.18
+    },
+    {
+     "text": "Notify me",
+     "cls": "btn-primary ls-btn inline-flex h-12 shrink-0 ite",
+     "bg": "rgb(255, 90, 54)",
+     "color": "rgb(26, 11, 8)",
+     "ratio": 6.18
+    },
+    {
+     "text": "Notify me",
+     "cls": "footer-btn-primary ls-btn inline-flex h-12 shrin",
+     "bg": "rgb(255, 217, 154)",
+     "color": "rgb(22, 24, 27)",
+     "ratio": 13.25
+    },
+    {
+     "text": "Get the launch email",
+     "cls": "btn-primary t-button ml-auto inline-flex h-10 sh",
+     "bg": "rgb(255, 90, 54)",
+     "color": "rgb(26, 11, 8)",
+     "ratio": 6.18
+    },
+    {
+     "text": "Game",
+     "cls": "wpk-chip flex h-7 shrink-0 items-center gap-1.5 ",
+     "bg": "rgb(255, 90, 54)",
+     "color": "rgb(26, 11, 8)",
+     "ratio": 6.18
+    }
+   ]
+  },
+  {
+   "page": "/ stream",
+   "items": [
+    {
+     "text": "Clear",
+     "cls": "absolute inset-0 rounded-[10px] bg-[var(--kd-acc",
+     "bg": "rgb(156, 199, 47)",
+     "color": "rgb(15, 26, 11)",
+     "ratio": 9.06
+    },
+    {
+     "text": "Notify me",
+     "cls": "footer-btn-primary ls-btn inline-flex h-12 shrin",
+     "bg": "rgb(255, 217, 154)",
+     "color": "rgb(22, 24, 27)",
+     "ratio": 13.25
+    },
+    {
+     "text": "Stream",
+     "cls": "wpk-chip flex h-7 shrink-0 items-center gap-1.5 ",
+     "bg": "rgb(156, 199, 47)",
+     "color": "rgb(15, 26, 11)",
+     "ratio": 9.06
+    }
+   ]
+  },
+  {
+   "page": "/ chill",
+   "items": [
+    {
+     "text": "Clear",
+     "cls": "absolute inset-0 rounded-[10px] bg-[var(--kd-acc",
+     "bg": "rgb(222, 110, 79)",
+     "color": "rgb(26, 11, 8)",
+     "ratio": 5.89
+    },
+    {
+     "text": "4",
+     "cls": "hc-seg-pill absolute inset-0 rounded-[10px]",
+     "bg": "rgb(222, 110, 79)",
+     "color": "rgb(26, 11, 8)",
+     "ratio": 5.89
+    },
+    {
+     "text": "Notify me",
+     "cls": "footer-btn-primary ls-btn inline-flex h-12 shrin",
+     "bg": "rgb(255, 217, 154)",
+     "color": "rgb(22, 24, 27)",
+     "ratio": 13.25
+    },
+    {
+     "text": "Chill",
+     "cls": "wpk-chip flex h-7 shrink-0 items-center gap-1.5 ",
+     "bg": "rgb(222, 110, 79)",
+     "color": "rgb(26, 11, 8)",
+     "ratio": 5.89
+    }
+   ]
+  },
+  {
+   "page": "/ night",
+   "items": [
+    {
+     "text": "Clear",
+     "cls": "absolute inset-0 rounded-[10px] bg-[var(--kd-acc",
+     "bg": "rgb(242, 180, 90)",
+     "color": "rgb(26, 18, 6)",
+     "ratio": 10.11
+    },
+    {
+     "text": "Notify me",
+     "cls": "btn-primary ls-btn inline-flex h-12 shrink-0 ite",
+     "bg": "rgb(242, 180, 90)",
+     "color": "rgb(26, 18, 6)",
+     "ratio": 10.11
+    },
+    {
+     "text": "Notify me",
+     "cls": "footer-btn-primary ls-btn inline-flex h-12 shrin",
+     "bg": "rgb(255, 217, 154)",
+     "color": "rgb(22, 24, 27)",
+     "ratio": 13.25
+    },
+    {
+     "text": "Get the launch email",
+     "cls": "btn-primary t-button ml-auto inline-flex h-10 sh",
+     "bg": "rgb(242, 180, 90)",
+     "color": "rgb(26, 18, 6)",
+     "ratio": 10.11
+    },
+    {
+     "text": "Night",
+     "cls": "wpk-chip flex h-7 shrink-0 items-center gap-1.5 ",
+     "bg": "rgb(242, 180, 90)",
+     "color": "rgb(26, 18, 6)",
+     "ratio": 10.11
+    }
+   ]
+  },
+  {
+   "page": "/ code",
+   "items": [
+    {
+     "text": "Clear",
+     "cls": "absolute inset-0 rounded-[10px] bg-[var(--kd-acc",
+     "bg": "rgb(141, 126, 246)",
+     "color": "rgb(14, 11, 31)",
+     "ratio": 5.94
+    },
+    {
+     "text": "Notify me",
+     "cls": "footer-btn-primary ls-btn inline-flex h-12 shrin",
+     "bg": "rgb(255, 217, 154)",
+     "color": "rgb(22, 24, 27)",
+     "ratio": 13.25
+    },
+    {
+     "text": "Code",
+     "cls": "wpk-chip flex h-7 shrink-0 items-center gap-1.5 ",
+     "bg": "rgb(141, 126, 246)",
+     "color": "rgb(14, 11, 31)",
+     "ratio": 5.94
+    }
+   ]
+  },
+  {
+   "page": "/ create",
+   "items": [
+    {
+     "text": "Clear",
+     "cls": "absolute inset-0 rounded-[10px] bg-[var(--kd-acc",
+     "bg": "rgb(234, 96, 147)",
+     "color": "rgb(31, 10, 18)",
+     "ratio": 5.94
+    },
+    {
+     "text": "7",
+     "cls": "hc-seg-pill absolute inset-0 rounded-[10px]",
+     "bg": "rgb(234, 96, 147)",
+     "color": "rgb(31, 10, 18)",
+     "ratio": 5.94
+    },
+    {
+     "text": "Notify me",
+     "cls": "footer-btn-primary ls-btn inline-flex h-12 shrin",
+     "bg": "rgb(255, 217, 154)",
+     "color": "rgb(22, 24, 27)",
+     "ratio": 13.25
+    },
+    {
+     "text": "Create",
+     "cls": "wpk-chip flex h-7 shrink-0 items-center gap-1.5 ",
+     "bg": "rgb(234, 96, 147)",
+     "color": "rgb(31, 10, 18)",
+     "ratio": 5.94
+    }
+   ]
+  },
+  {
+   "page": "/widgets",
+   "items": [
+    {
+     "text": "5",
+     "cls": "SPAN",
+     "bg": "rgb(27, 106, 93)",
+     "color": "rgb(244, 241, 234)",
+     "ratio": 5.7
+    },
+    {
+     "text": "Sat 5",
+     "cls": "wf-well   is-center wf-grow ",
+     "bg": "rgb(27, 106, 93)",
+     "color": "rgb(244, 241, 234)",
+     "ratio": 5.7
+    },
+    {
+     "text": "Notify me",
+     "cls": "footer-btn-primary ls-btn inline-flex h-12 shrin",
+     "bg": "rgb(255, 217, 154)",
+     "color": "rgb(22, 24, 27)",
+     "ratio": 13.25
+    }
+   ]
+  },
+  {
+   "page": "/wallpapers",
+   "items": [
+    {
+     "text": "Notify me",
+     "cls": "footer-btn-primary ls-btn inline-flex h-12 shrin",
+     "bg": "rgb(255, 217, 154)",
+     "color": "rgb(22, 24, 27)",
+     "ratio": 13.25
+    }
+   ]
+  },
+  {
+   "page": "/terms",
+   "items": [
+    {
+     "text": "Terms",
+     "cls": "lgl-tab is-on",
+     "bg": "rgb(27, 106, 93)",
+     "color": "rgb(244, 241, 234)",
+     "ratio": 5.7
+    },
+    {
+     "text": "Notify me",
+     "cls": "footer-btn-primary ls-btn inline-flex h-12 shrin",
+     "bg": "rgb(255, 217, 154)",
+     "color": "rgb(22, 24, 27)",
+     "ratio": 13.25
+    }
+   ]
+  },
+  {
+   "page": "/thanks",
+   "items": []
+  }
+ ],
+ "summary": {
+  "chips": 38,
+  "below45": 0,
+  "below56": 0,
+  "lowest": [
+   {
+    "text": "Clear",
+    "cls": "absolute inset-0 rounded-[10px] bg-[var(--kd-acc",
+    "bg": "rgb(42, 91, 186)",
+    "color": "rgb(244, 241, 234)",
+    "ratio": 5.63,
+    "page": "/ desktop"
+   },
+   {
+    "text": "Desktop",
+    "cls": "hc-seg-pill absolute inset-0 rounded-[10px]",
+    "bg": "rgb(42, 91, 186)",
+    "color": "rgb(244, 241, 234)",
+    "ratio": 5.63,
+    "page": "/ desktop"
+   },
+   {
+    "text": "Desktop",
+    "cls": "wpk-chip flex h-7 shrink-0 items-center gap-1.5 ",
+    "bg": "rgb(42, 91, 186)",
+    "color": "rgb(244, 241, 234)",
+    "ratio": 5.63,
+    "page": "/ desktop"
+   },
+   {
+    "text": "Clear",
+    "cls": "absolute inset-0 rounded-[10px] bg-[var(--kd-acc",
+    "bg": "rgb(27, 106, 93)",
+    "color": "rgb(244, 241, 234)",
+    "ratio": 5.7,
+    "page": "/ focus"
+   },
+   {
+    "text": "1",
+    "cls": "hc-seg-pill absolute inset-0 rounded-[10px]",
+    "bg": "rgb(27, 106, 93)",
+    "color": "rgb(244, 241, 234)",
+    "ratio": 5.7,
+    "page": "/ focus"
+   }
+  ],
+  "tokensMatch": true
+ }
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { avifFailed, deskSrc, isAvif, subscribeViewport, toWebp, type WallId } from "@/lib/wallImages";
+import { avifFailed, deskSrc, isAvif, subscribeViewport, toFallback, type WallId } from "@/lib/wallImages";
 
 /**
  * Round 17: a Scene wallpaper on a desk mock (the moods desk, the Try it desk, section
@@ -26,7 +26,7 @@ export function DeskWallImg({ id, frame, className = "", eager = false }: { id: 
         const el = e.currentTarget;
         if (!isAvif(el.src)) return;
         avifFailed();
-        el.src = toWebp(el.src);
+        el.src = toFallback(el.src);
       }}
     />
   );

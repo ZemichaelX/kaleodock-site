@@ -33,15 +33,23 @@ function collect() {
     // The text it carries: its own, or a child's laid over it (the pill behind a label).
     let host = el;
     let text = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join('');
+    const r = el.getBoundingClientRect();
+    // Dots, bars and switches share the fill but carry no text: a chip is at least 12 x 12.
+    if (r.width < 12 || r.height < 12) continue;
     if (!text) {
-      // A fill drawn as a sibling under the label (motion pill): the label is the parent's text.
-      const t = el.parentElement && [...el.parentElement.querySelectorAll('span,div,p')].find((x) => x !== el && x.textContent.trim() && !el.contains(x));
-      if (t) { host = t; text = t.textContent.trim(); }
-      else { const d = [...el.querySelectorAll('*')].find((x) => [...x.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())); if (d) { host = d; text = d.textContent.trim(); } }
+      // Text inside the chip (a label span in it).
+      const d = [...el.querySelectorAll('*')].find((x) => [...x.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()));
+      if (d) { host = d; text = d.textContent.trim(); }
+    }
+    if (!text && cs.position === 'absolute' && el.parentElement) {
+      // A fill laid under its label (the Scene keys' and glass styles' moving pill): the
+      // parent's own label, when the fill covers the parent.
+      const pr = el.parentElement.getBoundingClientRect();
+      const label = [...el.parentElement.children].find((x) => x !== el && x.textContent.trim());
+      if (label && r.width >= pr.width * 0.8 && r.height >= pr.height * 0.8) { host = label; text = label.textContent.trim(); }
+      else if (!label && el.parentElement.textContent.trim() && r.width >= pr.width * 0.8) { host = el.parentElement; text = el.parentElement.textContent.trim(); }
     }
     if (!text) continue;
-    const r = el.getBoundingClientRect();
-    if (r.width < 4 || r.height < 4) continue;
     const fg = parse(getComputedStyle(host).color);
     const b = parse(bg);
     // Text colour with alpha over the opaque fill.

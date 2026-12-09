@@ -4,7 +4,7 @@ import { useState, useSyncExternalStore, type CSSProperties } from "react";
 import { preload } from "react-dom";
 import type { Scene } from "@/lib/scenes";
 import { useScene } from "@/lib/state";
-import { avifFailed, clientHeroSrc, isAvif, toWebp, heroFallback, heroPreloads, heroPreloadsPaired, heroSources, heroSourcesPaired, noteHeroShown, pairOf, subscribeViewport, wallBlur, wallColor, type WallId } from "@/lib/wallImages";
+import { avifFailed, clientHeroSrc, isAvif, toFallback, heroFallback, heroPreloads, heroPreloadsPaired, heroSources, heroSourcesPaired, noteHeroShown, pairOf, subscribeViewport, wallBlur, wallColor, type WallId } from "@/lib/wallImages";
 import { NIGHT_DESKTOP_WALL, ownWall, useSystemDark } from "@/lib/customWallpaper";
 
 /**
@@ -102,7 +102,7 @@ function Layer({ scene, className = "", first = false }: { scene: Scene; classNa
             const el = e.currentTarget;
             if (!isAvif(el.src)) return;
             avifFailed();
-            el.src = toWebp(el.src);
+            el.src = toFallback(el.src);
           }}
         />
       )}

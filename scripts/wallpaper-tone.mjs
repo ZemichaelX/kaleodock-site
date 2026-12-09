@@ -9,11 +9,11 @@
  *
  * Round 17: every Scene wallpaper is a file (the owner's pack, public/wallpapers/, written
  * by scripts/wallpapers-build.mjs), so the Scenes are measured from their files too: the
- * hero's 1440 x 900 crop at 1440 (hero-1440-1440.webp), which is what the hero shows at
+ * hero's 1440 x 900 crop at 1440 (hero-1440-1440.jpg), which is what the hero shows at
  * 1440 x 900. No browser needed any more.
  *
  * For every image in public/painted/<category>/NN.webp, and each owner wallpaper's
- * hero-1440-1440.webp in public/wallpapers/**, it reads the bottom centre strip, the area
+ * hero-1440-1440.jpg in public/wallpapers/**, it reads the bottom centre strip, the area
  * behind the dock (x 18% to 82%, y 84% to 97% of the image, which covers the
  * dock's spot at 16:10, 16:9 and the phone crop), and the top centre area
  * behind the Island, pill and open card (x 30% to 70%, y 8% to 45%). From each it keeps the mean
@@ -105,7 +105,7 @@ function walk(dir, out = []) {
   for (const d of names) {
     const p = path.join(dir, d.name);
     if (d.isDirectory()) walk(p, out);
-    else if (IMAGE.test(d.name) && !/-thumb\.[a-z]+$/i.test(d.name) && (!p.includes(`${path.sep}wallpapers${path.sep}`) || d.name === "hero-1440-1440.webp")) out.push(p);
+    else if (IMAGE.test(d.name) && !/-thumb\.[a-z]+$/i.test(d.name) && (!p.includes(`${path.sep}wallpapers${path.sep}`) || d.name === "hero-1440-1440.jpg")) out.push(p);
   }
   return out;
 }
@@ -128,7 +128,7 @@ function measureScenes(files) {
   const dirs = Object.fromEntries([...fs.readFileSync(path.join(ROOT, "src/lib/wallFiles.ts"), "utf8").matchAll(/^ {2}"([a-z0-9-]+)": \{"dir":"([^"]+)"/gm)].map((m) => [m[1], m[2]]));
   const out = {};
   for (const m of src.matchAll(/id: "([a-z]+)",[\s\S]*?image: "([a-z0-9-]+)"/g)) {
-    const f = files[`${dirs[m[2]]}/hero-1440-1440.webp`];
+    const f = files[`${dirs[m[2]]}/hero-1440-1440.jpg`];
     if (!f) continue;
     out[m[1]] = { lum: f.lum, color: f.color, top: f.top.lum, veil: f.veil, topVeil: f.top.veil };
   }

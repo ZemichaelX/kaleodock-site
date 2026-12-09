@@ -59,7 +59,7 @@ async function grid(file, gw, gh, fit) {
 const fine = [];
 for (const [id, w] of Object.entries(WALLS)) {
   for (const [crop, widths] of Object.entries(w.hero)) {
-    const file = path.join(ROOT, "public", w.dir, `hero-${crop}-${widths[widths.length - 1]}.webp`);
+    const file = path.join(ROOT, "public", w.dir, `hero-${crop}-${widths[widths.length - 1]}.jpg`);
     const [gw, gh] = gridOf(crop);
     const g = await grid(file, gw, gh);
     const bytes = Buffer.from(Array.from(g, (L) => Math.max(0, Math.min(255, Math.round(Math.sqrt(L) * 255)))));
@@ -91,7 +91,7 @@ for (const [scene, wall] of Object.entries(SCENE_WALL)) {
   const w = WALLS[wall];
   const crop = w.hero["1366"] ? "1366" : "1440";
   const widths = w.hero[crop];
-  const g = await grid(path.join(ROOT, "public", w.dir, `hero-${crop}-${widths[widths.length - 1]}.webp`), 16, 9, 16 / 9);
+  const g = await grid(path.join(ROOT, "public", w.dir, `hero-${crop}-${widths[widths.length - 1]}.jpg`), 16, 9, 16 / 9);
   coarse.push(`  ${scene}: [${Array.from(g, (L) => Math.round(L * 100)).join(", ")}],`);
 }
 fs.writeFileSync(

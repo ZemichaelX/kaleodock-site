@@ -186,7 +186,7 @@ const hasFiles = (file: string): file is WallId => file in WALL_FILES;
 function ownWallpaper(category: WallpaperCategory, e: OwnEntry & { file: WallId }): Wallpaper {
   const dir = WALL_FILES[e.file].dir;
   // Tones measured on the hero crop the site shows (scripts/wallpaper-tone.mjs).
-  const measured = toneOfFile(`${dir}/hero-1440-1440.webp`);
+  const measured = toneOfFile(`${dir}/hero-1440-1440.jpg`);
   return {
     id: `${category}/${e.slug}`,
     name: e.name,

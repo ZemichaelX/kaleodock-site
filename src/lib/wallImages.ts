@@ -62,9 +62,11 @@ const CROP_ASPECT: Record<HeroCrop, number> = { "1440": 1.6, "390": 0.39, "1366"
 
 const files = (id: WallId): WallFiles => WALL_FILES[id];
 /** One of a wallpaper's files: "<dir>/<name>.<fmt>?v=<version>" (cached for a year, next.config.ts). */
-export const wallFile = (id: WallId, name: string, fmt: WallFormat) => `${files(id).dir}/${name}.${fmt}?v=${files(id).v}`;
+export const wallFile = (id: WallId, name: string, fmt: WallFormat | "jpg") => `${files(id).dir}/${name}.${fmt}?v=${files(id).v}`;
 const url = wallFile;
-const srcset = (id: WallId, use: string, widths: readonly number[], fmt: WallFormat) => widths.map((w) => `${url(id, `${use}-${w}`, fmt)} ${w}w`).join(", ");
+const srcset = (id: WallId, use: string, widths: readonly number[], fmt: WallFormat | "jpg") => widths.map((w) => `${url(id, `${use}-${w}`, fmt)} ${w}w`).join(", ");
+/** Round 17: the hero's files fall back to JPEG, not WebP (wallpapers-build.mjs: WebP banded). */
+const heroExt = (fmt: WallFormat) => (fmt === "avif" ? "avif" : "jpg");
 
 /** The bands a wallpaper has crops for, in order. The last one is the default (no media). */
 function bandsOf(id: WallId): Band[] {
@@ -77,17 +79,17 @@ function bandsOf(id: WallId): Band[] {
 
 export type HeroSource = { media?: string; type: string; srcSet: string; sizes: string };
 
-/** The <source>s for a wallpaper's hero <picture>, AVIF then WebP per band, first match wins. */
+/** The <source>s for a wallpaper's hero <picture>, AVIF then JPEG per band, first match wins. */
 export function heroSources(id: WallId): HeroSource[] {
   return bandsOf(id).flatMap((b) =>
-    (["avif", "webp"] as const).map((fmt) => ({ media: b.media, type: `image/${fmt}`, srcSet: srcset(id, `hero-${b.crop}`, files(id).hero[b.crop]!, fmt), sizes: b.sizes })),
+    (["avif", "jpg"] as const).map((fmt) => ({ media: b.media, type: fmt === "jpg" ? "image/jpeg" : "image/avif", srcSet: srcset(id, `hero-${b.crop}`, files(id).hero[b.crop]!, fmt), sizes: b.sizes })),
   );
 }
 
-/** The <img> fallback inside the <picture>: the default crop's WebP at 1440. */
+/** The <img> fallback inside the <picture>: the default crop's JPEG at 1440. */
 export function heroFallback(id: WallId): string {
   const widths = files(id).hero["1440"]!;
-  return url(id, `hero-1440-${widths.includes(1440) ? 1440 : widths[widths.length - 1]}`, "webp");
+  return url(id, `hero-1440-${widths.includes(1440) ? 1440 : widths[widths.length - 1]}`, "jpg");
 }
 
 /** Preloads for a wallpaper's hero: one per band, AVIF, with media that never overlap (only one is fetched). */
@@ -193,8 +195,8 @@ export function wallFormat(): WallFormat {
 
 /** Whether a file URL is the AVIF one (URLs carry ?v=). */
 export const isAvif = (src: string) => /\.avif(\?|$)/.test(src);
-/** The WebP twin of an AVIF file URL. */
-export const toWebp = (src: string) => src.replace(/\.avif(\?|$)/, ".webp$1");
+/** The fallback twin of an AVIF file URL: JPEG for a hero file (round 17), WebP otherwise. */
+export const toFallback = (src: string) => src.replace(/\.avif(\?|$)/, `${/\/hero-[^/]+$/.test(src.split("?")[0]) ? ".jpg" : ".webp"}$1`);
 
 /** An AVIF file failed to decode: WebP from now on. */
 export function avifFailed() {
@@ -216,7 +218,7 @@ export function heroSrc(id: WallId, fmt: WallFormat = wallFormat()): string {
   const w = window.innerWidth;
   const h = window.innerHeight;
   const need = Math.max(w, h * CROP_ASPECT[crop]) * (window.devicePixelRatio || 1);
-  return url(id, `hero-${crop}-${widthFor(files(id).hero[crop]!, need)}`, fmt);
+  return url(id, `hero-${crop}-${widthFor(files(id).hero[crop]!, need)}`, heroExt(fmt));
 }
 
 /* ---------- Other uses ---------- */

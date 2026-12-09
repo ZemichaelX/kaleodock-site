@@ -1,0 +1,7 @@
+3411 run1: LoAF frames 127, scripts forcing >5ms: 15, worst forced 34ms, total forced 259ms
+   forced   234ms max  34 over5 12 n 32  event-listener|MessagePort.onmessage|2n0kscj94-50y.js:478946|performWorkUntilDeadline
+   forced    19ms max   8 over5 2 n 3  user-callback|TimerHandler:setTimeout|0ryw872_g1dx8.js:32467|measure
+   forced     6ms max   6 over5 1 n 1  user-callback|FrameRequestCallback|0c4nmuwxxvx9o.js:68905|apply
+3411 run2: LoAF frames 112, scripts forcing >5ms: 12, worst forced 33ms, total forced 273ms
+   forced   269ms max  33 over5 12 n 29  event-listener|MessagePort.onmessage|2n0kscj94-50y.js:478946|performWorkUntilDeadline
+   forced     4ms max   4 over5 0 n 1  user-callback|TimerHandler:setTimeout|0ryw872_g1dx8.js:32467|measure

@@ -79,14 +79,19 @@ let raf = 0;
 export function applySceneToRoot(scene: Scene, ink: "dark" | "light") {
   if (typeof document === "undefined") return;
   cancelAnimationFrame(raf);
+  watchSections();
   // Two frames: the first paints only the controls that show the pick (card,
   // Kai, keys), so the click's frame stays small; the page-wide restyle of the
   // new tokens lands in the frame after it.
   raf = requestAnimationFrame(() => (raf = requestAnimationFrame(apply)));
   function apply() {
+    // Round 17c: writes only. Which sections to park comes from the observers'
+    // flags (watchSections), never from a layout read here: a read after these
+    // writes forced a full-page style and layout in the switch frame.
     const html = document.documentElement;
     const root = document.querySelector<HTMLElement>(".experience");
     const from = html.style.background;
+    if (root) park();
     html.style.background = scene.page;
     html.dataset.scene = scene.id;
     if (!root) return;
@@ -96,9 +101,6 @@ export function applySceneToRoot(scene: Scene, ink: "dark" | "light") {
       fade.className = "page-fade is-on";
       requestAnimationFrame(() => (fade.className = "page-fade is-fading"));
     }
-    // Round 15: sections off screen sit out the restyle (parked), then
-    // come back one per frame, so no single frame restyles the whole page.
-    park(root);
     const v = sceneVars(scene, ink);
     for (const k in v) root.style.setProperty(k, String(v[k]));
     root.dataset.ink = ink;
@@ -116,26 +118,96 @@ export function applySceneToRoot(scene: Scene, ink: "dark" | "light") {
  * up in a frame of its own, nearest first, once React's Scene update has
  * committed. Its height is fixed while parked, so nothing moves. A section
  * holding focus is never parked.
+ *
+ * Round 17c: no layout reads in the switch. An IntersectionObserver keeps an "in view"
+ * flag per section and a ResizeObserver keeps its
+ * height, both updated by the browser after layout, off the switch path. park()
+ * only reads those flags.
  */
+type Watched = { near: boolean; h: number; i: number };
+const watched = new Map<HTMLElement, Watched>();
+let watchRoot: HTMLElement | null = null;
+let io: IntersectionObserver | null = null;
+let ro: ResizeObserver | null = null;
+let mo: MutationObserver | null = null;
+const SECTIONS = ":scope > main > *, :scope > footer";
+
+function rewatch() {
+  if (!watchRoot || !io || !ro) return;
+  const list = [...watchRoot.querySelectorAll<HTMLElement>(SECTIONS)];
+  for (const el of [...watched.keys()]) if (!list.includes(el)) {
+    io.unobserve(el);
+    ro.unobserve(el);
+    watched.delete(el);
+  }
+  list.forEach((el, i) => {
+    const w = watched.get(el);
+    if (w) w.i = i;
+    else {
+      // Until the observers report, a section counts as near (never parked blind).
+      watched.set(el, { near: true, h: 0, i });
+      io!.observe(el);
+      ro!.observe(el);
+    }
+  });
+}
+
+/** Starts the observers once (the first switch, or at idle after load from state.tsx). */
+export function watchSections() {
+  if (typeof window === "undefined" || typeof IntersectionObserver === "undefined") return;
+  const root = document.querySelector<HTMLElement>(".experience");
+  if (!root || root === watchRoot) return;
+  io?.disconnect();
+  ro?.disconnect();
+  mo?.disconnect();
+  watched.clear();
+  watchRoot = root;
+  io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        const w = watched.get(e.target as HTMLElement);
+        if (w) w.near = e.isIntersecting;
+      }
+    },
+    // In view only (as round 15 parked): a section half a screen away restyles later, in a
+    // frame of its own, not in the switch frame.
+    { rootMargin: "0px" },
+  );
+  ro = new ResizeObserver((entries) => {
+    for (const e of entries) {
+      const w = watched.get(e.target as HTMLElement);
+      // A parked section reports its intrinsic size (the height it had): keep it.
+      if (w && !(e.target as HTMLElement).classList.contains("is-parked")) w.h = e.borderBoxSize?.[0]?.blockSize ?? e.contentRect.height;
+    }
+  });
+  // Sections come and go (lazy ones mount late): keep the list current.
+  const main = root.querySelector(":scope > main");
+  mo = new MutationObserver(rewatch);
+  mo.observe(root, { childList: true });
+  if (main) mo.observe(main, { childList: true });
+  rewatch();
+}
+
 let parked: HTMLElement[] = [];
 let unparkRaf = 0;
 
-function park(root: HTMLElement) {
+function park() {
   cancelAnimationFrame(unparkRaf);
   window.clearTimeout(commitTimer);
-  const vh = window.innerHeight;
   const focus = document.activeElement;
+  // The nearest section on screen, by order: parked ones come back nearest first.
+  let anchor = -1;
+  for (const w of watched.values()) if (w.near && (anchor < 0 || w.i < anchor)) anchor = w.i;
   const found: { el: HTMLElement; d: number }[] = [];
-  for (const el of root.querySelectorAll<HTMLElement>(":scope > main > *, :scope > footer")) {
+  for (const [el, w] of watched) {
     if (el.classList.contains("is-parked")) {
-      found.push({ el, d: Math.abs(el.getBoundingClientRect().top) });
+      found.push({ el, d: Math.abs(w.i - anchor) });
       continue;
     }
-    const r = el.getBoundingClientRect();
-    if (r.height === 0 || (r.bottom > 0 && r.top < vh)) continue;
+    if (w.near || w.h === 0) continue;
     if (focus && el.contains(focus)) continue;
-    el.style.containIntrinsicBlockSize = `${r.height}px`;
-    found.push({ el, d: r.top < 0 ? -r.bottom : r.top });
+    el.style.containIntrinsicBlockSize = `${w.h}px`;
+    found.push({ el, d: Math.abs(w.i - anchor) });
   }
   for (const { el } of found) el.classList.add("is-parked");
   parked = found.sort((a, b) => a.d - b.d).map((f) => f.el);

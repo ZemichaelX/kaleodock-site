@@ -97,28 +97,33 @@ export function SmoothScroll() {
     if (!("scrollRestoration" in history)) return;
     history.scrollRestoration = "manual";
 
-    // Section offsets, measured only when the page's size changes (never on scroll or wheel).
+    // Section offsets, measured lazily when a position is saved after the page changed size.
     let marks: { id: string; top: number }[] = [];
-    let measureT: number | undefined;
     const measure = () => {
       marks = [...document.querySelectorAll<HTMLElement>("main section[id]")]
         .map((sec) => ({ id: sec.id, top: sec.getBoundingClientRect().top + window.scrollY }))
         .sort((x, y) => x.top - y.top);
     };
-    const remeasure = () => {
-      window.clearTimeout(measureT);
-      measureT = window.setTimeout(measure, 250);
-    };
-    const ro = new ResizeObserver(remeasure);
+    // Round 17c: measured only when a position is saved (scrolling has stopped, or the page
+    // is left), and only if the page's size changed since. A timer after every resize could
+    // land in a Scene switch, after its writes, and force a full-page layout there.
+    let stale = true;
+    const ro = new ResizeObserver(() => {
+      stale = true;
+    });
     ro.observe(document.body);
 
     // Saved once scrolling has stopped for 200ms, and only when the position changed.
-    // No layout reads here: scrollY plus the cached offsets.
+    // Section offsets are read here only after the page changed size (once, while still).
     let lastSaved = -1;
     const save = () => {
       const y = Math.round(window.scrollY);
       if (y === lastSaved) return;
       lastSaved = y;
+      if (stale) {
+        stale = false;
+        measure();
+      }
       let at: { id: string; off: number } | null = null;
       for (const m of marks) {
         if (m.top <= y + 1) at = { id: m.id, off: y - m.top };
@@ -175,7 +180,6 @@ export function SmoothScroll() {
       window.removeEventListener("pagehide", save);
       window.removeEventListener("scroll", onScroll);
       window.clearTimeout(saveT);
-      window.clearTimeout(measureT);
       ro.disconnect();
       timers.forEach(clearTimeout);
       stop();

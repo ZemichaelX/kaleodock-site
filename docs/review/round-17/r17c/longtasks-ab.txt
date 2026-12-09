@@ -1,0 +1,12 @@
+pr-head     {"glass":"css","frames":56,"p50":283,"p95":550,"max":583,"over50":56,"longTasks":1,"maxLong":62}
+this build  {"glass":"css","frames":69,"p50":250,"p95":517,"max":583,"over50":67,"longTasks":2,"maxLong":57}
+pr-head     {"glass":"css","frames":82,"p50":200,"p95":433,"max":550,"over50":80,"longTasks":0,"maxLong":0}
+this build  {"glass":"css","frames":86,"p50":200,"p95":433,"max":517,"over50":80,"longTasks":1,"maxLong":63}
+pr-head     {"glass":"css","frames":86,"p50":200,"p95":433,"max":500,"over50":83,"longTasks":0,"maxLong":0}
+this build  {"glass":"css","frames":77,"p50":217,"p95":500,"max":567,"over50":72,"longTasks":1,"maxLong":59}
+pr-head     {"glass":"css","frames":68,"p50":250,"p95":500,"max":583,"over50":67,"longTasks":1,"maxLong":57}
+this build  {"glass":"css","frames":66,"p50":250,"p95":500,"max":567,"over50":63,"longTasks":2,"maxLong":54}
+pr-head     {"glass":"css","frames":63,"p50":250,"p95":500,"max":533,"over50":63,"longTasks":1,"maxLong":52}
+this build  {"glass":"css","frames":67,"p50":250,"p95":533,"max":567,"over50":62,"longTasks":0,"maxLong":0}
+pr-head     {"glass":"css","frames":63,"p50":250,"p95":550,"max":600,"over50":61,"longTasks":2,"maxLong":65}
+this build  {"glass":"css","frames":80,"p50":217,"p95":450,"max":517,"over50":73,"longTasks":0,"maxLong":0}

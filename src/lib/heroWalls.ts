@@ -36,9 +36,35 @@ function next() {
   void hand(s.id, s.wall).then(() => whenIdle(next, -1));
 }
 
+/*
+ * Round 17c (owner): the idle prefetch of every Scene's file runs only on a fast connection:
+ * not with Save-Data on, and only where the browser reports a 4g effective type (where it
+ * reports nothing, as Safari and Firefox don't, the connection is taken as fast). Otherwise a
+ * Scene's file is fetched the first time its key is pointed at or focused (warmSceneWall),
+ * or when it is switched to.
+ */
+type Connection = { saveData?: boolean; effectiveType?: string };
+function fastConnection(): boolean {
+  const c = (navigator as Navigator & { connection?: Connection }).connection;
+  if (!c) return true;
+  if (c.saveData) return false;
+  return !c.effectiveType || c.effectiveType === "4g";
+}
+let eager = true;
+
+/** A Scene key was pointed at or focused: fetch and decode that Scene's file now (once). */
+export function warmSceneWall(id: SceneId) {
+  if (!started) return;
+  const i = queue.findIndex((q) => q.id === id);
+  if (i < 0) return;
+  const [s] = queue.splice(i, 1);
+  void hand(s.id, s.wall);
+}
+
 export function prepareHeroWalls() {
   if (started || typeof window === "undefined") return;
   started = true;
+  eager = fastConnection();
   for (const s of SCENES) if (s.image) queue.push({ id: s.id, wall: s.image });
   // Round 17: the Desktop's <picture> shows Four petals, or on a dark system its night pair
   // (customWallpaper.ts): whichever it loads is the engine's Desktop file and starts the queue.
@@ -48,7 +74,7 @@ export function prepareHeroWalls() {
     if (done.has("desktop")) return;
     done.add("desktop");
     engine.setWallpapers({ desktop: src });
-    void avifReady().then(() => whenIdle(next, -1));
+    if (eager) void avifReady().then(() => whenIdle(next, -1));
   };
   for (const id of [DESKTOP.image!, NIGHT_DESKTOP_WALL] as WallId[]) offs.push(onHeroShown(id, shown));
   onSceneSwitch((id) => {

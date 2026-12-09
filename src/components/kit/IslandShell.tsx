@@ -212,11 +212,14 @@ function Cell({
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const send = () => {
-      if (presentRef.current) report.current(Math.ceil(el.offsetWidth));
-    };
-    send();
-    const ro = new ResizeObserver(send);
+    // Round 17c: the width comes from the ResizeObserver's own first report (it runs
+    // after layout, before paint), not from offsetWidth in this layout effect: a cell
+    // mounting in the Scene switch's commit forced a full-page layout there.
+    const ro = new ResizeObserver(([e]) => {
+      if (!presentRef.current) return;
+      const w = e.borderBoxSize?.[0]?.inlineSize ?? e.target.getBoundingClientRect().width;
+      report.current(Math.ceil(w));
+    });
     ro.observe(el);
     return () => ro.disconnect();
   }, []);

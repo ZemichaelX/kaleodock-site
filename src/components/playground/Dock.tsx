@@ -160,7 +160,7 @@ class DockMotion {
   m: Metrics = DOCK_SIZES.M;
   vertical = false;
   scrolls = false;
-  /** The app area's scroll offset, kept from its scroll events (no reads on pointer moves). */
+  /** The app area's scroll offset, read at a measure after it scrolled or changed (never in the scroll event). */
   scroll = 0;
   scrollMax = 0;
   /** The app area changed since its scroll values were read: read them at the next measure. */
@@ -187,10 +187,6 @@ class DockMotion {
   }
   detach(scroller: HTMLElement | null) {
     if (this.scroller === scroller) this.scroller = null;
-  }
-  setScroll(v: number, max: number) {
-    this.scroll = v;
-    this.scrollMax = max;
   }
   add(s: Slot) {
     this.slots.add(s);
@@ -357,6 +353,8 @@ type EntryProps = {
   placeholder: boolean;
   /** Changes whenever a neighbour moves, so this item re-renders and its layout animation runs. */
   flow: string;
+  /** Round 17c: changes when the dock is rearranged within a Scene, not on a Scene switch: the layout animations' dependency (undefined in edit mode: measured every render). */
+  layoutEpoch: number | undefined;
   reduced: boolean;
 };
 
@@ -378,6 +376,7 @@ function sameEntry(a: EntryProps, b: EntryProps) {
     a.settled === b.settled &&
     a.placeholder === b.placeholder &&
     a.flow === b.flow &&
+    a.layoutEpoch === b.layoutEpoch &&
     a.reduced === b.reduced
   );
 }
@@ -490,6 +489,7 @@ const DockEntry = memo(function DockEntry({
   sceneId,
   settled,
   placeholder,
+  layoutEpoch,
   reduced,
 }: EntryProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -583,6 +583,7 @@ const DockEntry = memo(function DockEntry({
       <motion.div
         ref={ref}
         layout={settled ? "position" : false}
+        layoutDependency={layoutEpoch}
         data-dock-item={item.id}
         data-k="widget"
         className="relative shrink-0 self-center"
@@ -609,6 +610,7 @@ const DockEntry = memo(function DockEntry({
     <motion.div
       ref={ref}
       layout={settled ? "position" : false}
+      layoutDependency={layoutEpoch}
       data-dock-item={item.id}
       data-k="app"
       className="dock-item relative shrink-0"
@@ -713,7 +715,8 @@ type AreaProps = {
   ids: string;
   settled: boolean;
   reduced: boolean;
-  layoutKey: string;
+  /** Round 17c: the layout animation's dependency (see Dock: no measuring on a Scene switch). */
+  layoutEpoch: number | undefined;
   children: ReactNode;
 };
 
@@ -725,7 +728,7 @@ type AreaProps = {
  * is more. While dragging an app in Edit mode, the area scrolls by itself near
  * its ends.
  */
-function AppArea({ dm, bar, m, edge, scrolls, len, dragApp, ids, settled, reduced, layoutKey, children }: AreaProps) {
+function AppArea({ dm, bar, m, edge, scrolls, len, dragApp, ids, settled, reduced, layoutEpoch, children }: AreaProps) {
   const vertical = isSide(edge);
   const pitch = m.icon + GAP;
   const box = useRef<HTMLDivElement>(null);
@@ -850,8 +853,12 @@ function AppArea({ dm, bar, m, edge, scrolls, len, dragApp, ids, settled, reduce
   useEffect(() => {
     const el = sc.current;
     if (!el) return;
+    // Round 17c: no read in the scroll event either. A Scene switch changes the apps, the
+    // row clamps its scroll, and the event came after the commit's writes and forced a
+    // layout of the page. The offsets are read at the magnifier's next measure instead.
     const on = () => {
-      dm.setScroll(vertical ? el.scrollTop : el.scrollLeft, vertical ? el.scrollHeight - el.clientHeight : el.scrollWidth - el.clientWidth);
+      dm.markStale();
+      dm.invalidate();
     };
     // Round 15: no read here at all. Even a frame after a commit (a Scene switch
     // changes the apps) it forced a restyle and layout into its own long task. The
@@ -986,8 +993,11 @@ function AppArea({ dm, bar, m, edge, scrolls, len, dragApp, ids, settled, reduce
     const before = new Set(prevIds.current.split(","));
     prevIds.current = ids;
     if (!settled || !scrolls) return;
-    const added = ids.split(",").find((id) => id && !before.has(id));
-    if (!added) return;
+    // Round 17c: one app added is an add; a Scene switch changes the whole row (no reveal,
+    // no layout read in the switch).
+    const fresh = ids.split(",").filter((id) => id && !before.has(id));
+    if (fresh.length !== 1) return;
+    const added = fresh[0];
     const t = window.setTimeout(() => api.reveal(sc.current?.querySelector<HTMLElement>(`[data-dock-item="${added}"]`) ?? null), 60);
     return () => window.clearTimeout(t);
   }, [ids, settled, scrolls, api]);
@@ -1021,7 +1031,7 @@ function AppArea({ dm, bar, m, edge, scrolls, len, dragApp, ids, settled, reduce
     <motion.div
       ref={box}
       layout={settled ? "position" : false}
-      layoutDependency={layoutKey}
+      layoutDependency={layoutEpoch}
       className={`dock-apps relative shrink-0 ${vertical ? "is-vertical" : "self-end"} ${scrolls ? "is-scroll" : ""} ${more.before ? "more-before" : ""} ${more.after ? "more-after" : ""}`}
       style={scrolls ? (vertical ? { height: len, width: m.icon } : { width: len, height: m.icon }) : vertical ? { width: m.icon } : { height: m.icon }}
       onPointerDown={onPointerDown}
@@ -1075,6 +1085,23 @@ function AppArea({ dm, bar, m, edge, scrolls, len, dragApp, ids, settled, reduce
 /* ---------- The dock ---------- */
 
 /** No props: it re-renders for its own state (setup, edit mode, Scene, viewport), never for the hero's. */
+/**
+ * Round 17c: the dock's layout animation dependency. It changes when the dock is rearranged
+ * within a Scene (an edit, a drag, a resize) and stays the same across a Scene switch, so
+ * Framer never measures the dock in a switch's commit. A ref, not state: state set during
+ * render would render the whole dock twice per switch. Only an animation dependency comes
+ * from it, so a render React discards does no harm.
+ */
+function useLayoutEpoch(sceneId: SceneId, sig: string): number {
+  const ref = useRef({ scene: sceneId, sig, n: 0 });
+  /* eslint-disable react-hooks/refs -- derived during render on purpose, see above */
+  const ep = ref.current;
+  if (ep.scene !== sceneId) ref.current = { scene: sceneId, sig, n: ep.n };
+  else if (ep.sig !== sig) ref.current = { scene: sceneId, sig, n: ep.n + 1 };
+  return ref.current.n;
+  /* eslint-enable react-hooks/refs */
+}
+
 export const Dock = memo(function Dock() {
   const { style, reduced } = useScene();
   // Round 15 (the Scene switch's long task): the dock takes a new Scene in its own
@@ -1186,7 +1213,7 @@ export const Dock = memo(function Dock() {
   const lead = vp.w >= 640 ? 2 * pitch + 13 : 0;
   // The tray (from 640 up), Wallpaper and Edit, after a separator; Show desktop at the far end.
   const quick = vp.w >= 640;
-  const sys = 13 + (quick ? SIDE_TRAY_LEN + GAP : 0) + 40 + GAP + (wide ? EDIT_WIDE : 40) + GAP + 8;
+  const sys = 13 + ((quick ? SIDE_TRAY_LEN + GAP : 0) + 40 + GAP + (wide ? EDIT_WIDE : 40) + GAP + 8) * m.zoom;
   // A side dock stays clear of the top nav's band, and centred.
   const space = vertical ? vp.h - 2 * SIDE_CLEAR : vp.w - 24;
   // The widgets in the dock, with the slot of one being dragged (its placeholder or a fresh gap).
@@ -1254,7 +1281,8 @@ export const Dock = memo(function Dock() {
   const privacyNow = scene.id === "desktop" || scene.id === "stream" || scene.id === "create";
   const plan0: TrayPlan = { tiles: forced ?? "icon", extras: false, privacy: privacyNow, clock: vp.w >= 1280 ? "full" : "compact" };
   // The tray group: the tray, a separator, Wallpaper (48), Edit, Show desktop (8), 6px apart.
-  const trayGroupW = (p: TrayPlan) => (phone ? 48 + GAP + 40 : trayLength(p, setup.battery) + GAP + 1 + GAP + 48 + GAP + (wide ? EDIT_WIDE : 40) + GAP + 8);
+  // Round 17c: the group is zoomed with the dock size (m.zoom), like the widget chips.
+  const trayGroupW = (p: TrayPlan) => (phone ? 48 + GAP + 40 : trayLength(p, setup.battery) + GAP + 1 + GAP + 48 + GAP + (wide ? EDIT_WIDE : 40) + GAP + 8) * m.zoom;
   const fitBottom = () => {
     const apps = rest.filter((i) => i.k === "app");
     const ws = phone ? [] : widgetsShown.slice(0, MAX_WIDGETS_IN_DOCK);
@@ -1336,6 +1364,15 @@ export const Dock = memo(function Dock() {
 
   // Every entry re-renders when this changes, so each one runs its own layout animation.
   const flow = `${rest.map((x) => x.id).join(",")}|${insertAt}|${srcItem?.k ?? ""}|${edge}|${setup.size}|${vp.w}|${tiles}|${scrolls}|${inArea}|${shown}|${[...slim].join(",")}|${pill}`;
+  // Round 17c: the layout animations (Framer's layout="position") run when the dock is
+  // rearranged within a Scene (an edit, a drag, a resize), never on a Scene switch. Framer
+  // measures every layout item in the commit whose dependency changed, and a measure after
+  // the Scene commit's DOM writes forced a full-page layout (23 to 34 ms) on every switch.
+  // On a switch the new Scene's dock simply shows; its new icons still fade and scale in.
+  // In edit mode the items measure on every render as before (undefined: Framer's default),
+  // so the neighbours of a removed item slide into its gap when its exit animation ends.
+  const epoch = useLayoutEpoch(scene.id, `${flow}|${editing}`);
+  const layoutEpoch = editing ? undefined : epoch;
   const entry = (item: DockItem, i: number, placeholder: boolean) => (
     <DockEntry
       key={`${item.k}:${item.id}`}
@@ -1354,6 +1391,7 @@ export const Dock = memo(function Dock() {
       settled={settled}
       placeholder={placeholder}
       flow={flow}
+      layoutEpoch={layoutEpoch}
       reduced={reduced}
     />
   );
@@ -1478,7 +1516,7 @@ export const Dock = memo(function Dock() {
       ids={appIds}
       settled={settled}
       reduced={reduced}
-      layoutKey={layoutKey}
+      layoutEpoch={layoutEpoch}
     >
       <AnimatePresence initial={false}>{[...appNodes, ...areaWidgetNodes]}</AnimatePresence>
     </AppArea>
@@ -1576,23 +1614,26 @@ export const Dock = memo(function Dock() {
                 ref={trayRef}
                 data-g="tray"
                 className="flex shrink-0 items-center"
-                style={{ gap: 6, x: trayS }}
+                style={{ x: trayS }}
                 onMouseMove={(e) => {
                   e.stopPropagation();
                   dm.reset();
                 }}
               >
-                {pill ? (
-                  <PillTray edge={edge} reduced={reduced} still={editing} battery={setup.battery} />
-                ) : (
-                  <>
-                    {quick && <SystemTray plan={plan} edge={edge} reduced={reduced} still={editing} battery={setup.battery} />}
-                    {quick && sep}
-                    <WallpaperButton vertical={false} marginBottom={0} />
-                    <EditButton wide={!phone} vertical={false} m={m} />
-                    {quick && <ShowDesktop vertical={false} />}
-                  </>
-                )}
+                {/* Round 17c: scaled with the dock size (zoom), inside the magnifier's transform. */}
+                <div className="flex items-center" style={{ gap: 6, zoom: m.zoom }}>
+                  {pill ? (
+                    <PillTray edge={edge} reduced={reduced} still={editing} battery={setup.battery} />
+                  ) : (
+                    <>
+                      {quick && <SystemTray plan={plan} edge={edge} reduced={reduced} still={editing} battery={setup.battery} />}
+                      {quick && sep}
+                      <WallpaperButton vertical={false} marginBottom={0} />
+                      <EditButton wide={!phone} vertical={false} m={m} />
+                      {quick && <ShowDesktop vertical={false} />}
+                    </>
+                  )}
+                </div>
               </motion.div>
             </div>
           </div>
@@ -1629,7 +1670,7 @@ export const Dock = memo(function Dock() {
               <motion.div
                 ref={glassRef}
                 layout={settled}
-                layoutDependency={layoutKey}
+                layoutDependency={layoutEpoch}
                 transition={{ layout: reduced ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 32 } }}
                 className={`kdock-glass absolute inset-0 ${glass.active ? "is-refracting" : ""}`}
                 style={{ borderRadius: 16, ...glass.style }}
@@ -1637,7 +1678,7 @@ export const Dock = memo(function Dock() {
             </motion.div>
 
             {vp.w >= 640 && (
-              <motion.div layout={settled ? "position" : false} layoutDependency={layoutKey} className="flex shrink-0 flex-col items-center" style={{ gap: GAP }}>
+              <motion.div layout={settled ? "position" : false} layoutDependency={layoutEpoch} className="flex shrink-0 flex-col items-center" style={{ gap: GAP }}>
                 {startIcon}
                 {searchIcon}
               </motion.div>
@@ -1648,12 +1689,13 @@ export const Dock = memo(function Dock() {
             {/* Round 16 (Figma 475:28721): one line after the apps, then the widget tiles, the
                 bell, Wi-Fi, Sound, Battery and the compact clock; Wallpaper, Edit and Show
                 desktop close the dock. */}
-            <motion.div layout={settled ? "position" : false} layoutDependency={layoutKey} className="flex shrink-0 flex-col self-center">
+            <motion.div layout={settled ? "position" : false} layoutDependency={layoutEpoch} className="flex shrink-0 flex-col self-center">
               <motion.div className="flex flex-col items-center" style={{ gap: GAP, y: rightS }}>
                 <Separator vertical />
                 <AnimatePresence initial={false}>{widgetNodes}</AnimatePresence>
                 <div
-                  className="contents"
+                  className="flex flex-col items-center"
+                  style={{ gap: GAP, zoom: m.zoom }}
                   onMouseMove={(e) => {
                     e.stopPropagation();
                     dm.reset();

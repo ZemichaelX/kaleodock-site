@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { SCENES, type SceneId } from "@/lib/scenes";
 import { useSceneFlags, useActiveSceneId } from "@/lib/state";
+import { warmSceneWall } from "@/lib/heroWalls";
 
 type Item = { id: SceneId; label: string; key: number; name: string };
 
@@ -66,8 +67,14 @@ export function SceneKeys({ className = "", style }: { className?: string; style
               aria-label={demo ? it.name : `${it.name}, Alt + ${it.key}`}
               title={it.name}
               onClick={() => setScene(it.id)}
-              onPointerEnter={() => setPeek(it.id)}
-              onFocus={() => setPeek(it.id)}
+              onPointerEnter={() => {
+                setPeek(it.id);
+                warmSceneWall(it.id);
+              }}
+              onFocus={() => {
+                setPeek(it.id);
+                warmSceneWall(it.id);
+              }}
               onBlur={() => setPeek(null)}
               className={`hc-seg-key t-title relative grid h-8 place-items-center rounded-[10px] tabular-nums ${
                 i === 0 ? "px-3" : "w-[30px] max-md:w-auto max-md:min-w-[26px] max-md:flex-1"
@@ -76,6 +83,7 @@ export function SceneKeys({ className = "", style }: { className?: string; style
               {active && (
                 <motion.span
                   layoutId={`hk-pill-${pillId}`}
+                  layoutDependency={sceneId}
                   className="hc-seg-pill absolute inset-0 rounded-[10px]"
                   transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 38 }}
                 />

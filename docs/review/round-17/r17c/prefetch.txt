@@ -1,0 +1,3 @@
+fast (connection 4g/false): Scene files fetched while idle: [focus, game, stream, chill, night, code, create]; after hovering key 3: []
+slow (connection 3g/false): Scene files fetched while idle: []; after hovering key 3: [stream]
+savedata (connection 4g/true): Scene files fetched while idle: []; after hovering key 3: [stream]

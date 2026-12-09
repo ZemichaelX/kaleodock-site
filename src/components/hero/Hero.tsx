@@ -107,7 +107,7 @@ function GlassTray({ className = "", vertical = false, place }: { className?: st
           onClick={() => setStyle(g.id)}
           className={`t-title relative h-8 rounded-[10px] px-3 transition-colors max-md:flex-1 ${style === g.id ? "text-[var(--kd-accent-on)]" : "text-[var(--ink)] hover:bg-[var(--chip)]"}`}
         >
-          {style === g.id && <motion.span layoutId={`tray-pill-${pillId}`} className="absolute inset-0 rounded-[10px] bg-[var(--kd-accent-chip)]" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+          {style === g.id && <motion.span layoutId={`tray-pill-${pillId}`} layoutDependency={style} className="absolute inset-0 rounded-[10px] bg-[var(--kd-accent-chip)]" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
           <span className="relative">{g.id === "solid" ? "Solid" : g.label}</span>
         </button>
       ))}
@@ -437,7 +437,8 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
           <HeroCard shown={shown} narrow={narrow} origin={cardOrigin} onSize={onCardSize} />
         </div>
         {/* Phones (Figma 127:1080): the glass switcher, then a clock, above the dock. */}
-        <div className="relative z-[11] flex flex-col gap-4 px-4 pt-4 md:hidden" style={{ paddingBottom: DOCK_BOTTOM + DOCK_SIZES[setup.size].bar + 16 }}>
+        {/* Round 17c: phones show the M dock whatever size is saved (Dock.tsx: touch). */}
+        <div className="relative z-[11] flex flex-col gap-4 px-4 pt-4 md:hidden" style={{ paddingBottom: DOCK_BOTTOM + DOCK_SIZES.M.bar + 16 }}>
           {!editing && <GlassTray className="flex w-full" />}
           <ClockWidget size="S" />
         </div>
@@ -495,7 +496,7 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   // that stays (LCP), with no second paint after the scripts.
   return (
     <>
-      <section id="top" className={stage ? "hero-stage relative" : "relative h-[100svh] min-h-[640px] overflow-hidden max-md:h-auto max-md:min-h-[100svh]"} aria-label="Kaleo Dock desktop">
+      <section id="top" data-dock={setup.size} className={stage ? "hero-stage relative" : "relative h-[100svh] min-h-[640px] overflow-hidden max-md:h-auto max-md:min-h-[100svh]"} aria-label="Kaleo Dock desktop">
         <div ref={topMark} className="pointer-events-none absolute left-0 top-0 h-[9px] w-px" aria-hidden />
         <div ref={track} className="hero-track relative" style={{ height: stage ? `${100 + PIN}svh` : narrow ? "auto" : "100%" }}>
           <div className={stage ? "hero-sticky sticky top-0 h-[100svh]" : "relative h-full max-md:h-auto"}>

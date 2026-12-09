@@ -1,0 +1,5 @@
+glass pill x: 1119 -> 1255,1282,1299,1302,1302,1301 -> end 1300
+scene pill x: 86 -> 142,265,291,295,295,294 -> end 293
+parking right after switch: {"parked":12,"total":14,"nearParked":0} | parked 2.5 s later: 0
+dock apps before chrome,vscode,spotify,discord,figma,notion,obsidian,steam 
+  neighbour transform during remove: matrix(0.728838, 0, 0, 0.728838, 0, 0) none none | matrix(0.623503, 0, 0, 0.623503, 0, 0) none none | tx(50, 0) tx(50, 0) tx(50, 0) | tx(38.7004, 0) tx(38.7004, 0) tx(38.7004, 0) | tx(24.4559, 0) tx(24.4559, 0) tx(24.4559, 0) | tx(8.47131, 0) tx(8.47131, 0) tx(8.47131, 0) | tx(1.16721, 0) tx(1.16721, 0) tx(1.16721, 0) | tx(-0.561929, 0) tx(-0.561929, 0) tx(-0.561929, 0) | tx(-0.957939, 0) tx(-0.957939, 0) tx(-0.957939, 0) | tx(-0.57688, 0) tx(-0.57688, 0) tx(-0.57688, 0) | tx(-0.316777, 0) tx(-0.316777, 0) tx(-0.316777, 0) | tx(-0.0868181, 0) tx(-0.0868181, 0) tx(-0.0868181, 0) | tx(-0.0160658, 0) tx(-0.0160658, 0) tx(-0.0160658, 0) | tx(0.0181353, 0) tx(0.0181353, 0) tx(0.0181353, 0)

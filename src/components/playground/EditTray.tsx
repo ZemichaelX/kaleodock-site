@@ -47,7 +47,7 @@ function Segmented<T extends string>({
               value === o.id ? "text-[var(--kd-accent-on)]" : "text-[var(--tray-ink)] hover:bg-[var(--tray-chip)]"
             }`}
           >
-            {value === o.id && <motion.span layoutId={`${id}-on`} className="absolute inset-0 rounded-[8px] bg-[var(--kd-accent-chip)]" transition={{ type: "spring", stiffness: 480, damping: 36 }} />}
+            {value === o.id && <motion.span layoutId={`${id}-on`} layoutDependency={value} className="absolute inset-0 rounded-[8px] bg-[var(--kd-accent-chip)]" transition={{ type: "spring", stiffness: 480, damping: 36 }} />}
             <span className="relative flex items-center">{o.label}</span>
           </button>
         ))}

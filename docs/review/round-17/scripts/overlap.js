@@ -12,6 +12,7 @@
 //   SIZES=1366x768,1280x720   the viewports (default: the round 17 list)
 //   SHOTS=<dir>               a screenshot per size and Scene, <dir>/<w>x<h>-<scene>.png
 //   GL=1                      WebGL glass (no ?nogl=1); run under xvfb-run, headful
+//   DOCK=S|M|L                the dock size (round 17c)
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -91,6 +92,8 @@ async function measure(p) {
   const out = [];
   for (const [w, h] of SIZES) {
     const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+    // Round 17c: DOCK=S|M|L runs with that dock size saved (the Edit tray's choice).
+    if (process.env.DOCK) await c.addInitScript((size) => localStorage.setItem('kaleo-dock-setup-v1', JSON.stringify({ layouts: {}, edge: 'bottom', size, shape: 'full', battery: 'liquid' })), process.env.DOCK);
     const p = await c.newPage();
     await p.route('**/api.open-meteo.com/**', (r) => r.abort());
     await p.goto(`http://localhost:${PORT}/${GL ? '' : '?nogl=1'}`, { waitUntil: 'load' });

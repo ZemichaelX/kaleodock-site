@@ -33,6 +33,8 @@ function Inner({ sceneId, part, cat, phone, unit }: { sceneId: SceneId; part: st
     return {
       "--accent": scene.accent,
       "--accent-ink": scene.accentInk,
+      "--kd-accent-chip": scene.accentChip,
+      "--kd-accent-on": scene.accentInk,
       "--ink": i.ink,
       "--ink-rgb": i.rgb,
       "--light-angle": scene.lightAngle,

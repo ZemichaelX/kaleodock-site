@@ -23,6 +23,7 @@ import {
   WeatherWidget,
 } from "@/components/sections/teaser/widgets";
 import { SCENE_BY_ID, wallpaperCss } from "@/lib/scenes";
+import { DeskWallImg } from "@/components/sections/wallpapers/DeskWallImg";
 import { LAUNCH_HUNDREDS, TOTAL_HUNDREDS } from "@/lib/widgetCatalog";
 
 type Filter = "all" | "builders" | "utilities";
@@ -94,14 +95,14 @@ export function WidgetsSection() {
         aside={<div className="max-md:hidden">{tabs}</div>}
       />
 
-      {/* The desk: Code glass, the widgets centred on it. */}
+      {/* The desk: Code's wallpaper, the widgets centred on it. */}
       <div
         ref={fitRef}
         className={`wteaser-desk ${toneClass("dark")} relative overflow-hidden rounded-[20px] md:rounded-[28px]`}
-        style={{ background: wallpaperCss(code), ...toneVars("code", "dark") } as CSSProperties}
+        style={{ background: wallpaperCss(code, "blur"), ...toneVars("code", "dark") } as CSSProperties}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element -- a painted wallpaper, already sized */}
-        <img src="/painted/code/02.webp" alt="" decoding="async" loading="lazy" className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover" draggable={false} />
+        {/* Round 17: Code's own wallpaper (Glass cubes), the desk crop. */}
+        <DeskWallImg id={code.image!} className="absolute inset-0 h-full w-full" />
         <div className="wteaser-grid relative mx-auto" style={{ zoom: fit < 1 ? fit : undefined } as CSSProperties}>
           <W filter={filter} kind="builders" className="[grid-area:claude]">
             <ClaudeCodeWidget />

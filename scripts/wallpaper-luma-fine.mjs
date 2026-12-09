@@ -1,61 +1,112 @@
-// Round 15 (hero legibility): a 32 x 18 luminance map of each Scene's own wallpaper as
-// the hero draws it, for heroLegibility.ts. Seven Scenes are CSS gradients the page
-// can't read back as pixels, so they are measured here, from the real page.
-// Renders the hero at 1440x900 (WebGL off) with only the wallpaper layer showing,
-// averages it into 32 x 18 cells of relative luminance (per mille), prints TypeScript.
-// Usage: start the site (npm run build && npm start), then
-//   node scripts/wallpaper-luma-fine.mjs http://localhost:3000 > src/lib/wallLumaFine.ts
-import { createRequire } from "node:module";
-const require = createRequire(import.meta.url);
-const { chromium } = require("playwright");
-const BASE = process.argv[2] ?? "http://localhost:3000";
-const SCENES = [["desktop", 0], ["focus", 1], ["game", 2], ["stream", 3], ["chill", 4], ["night", 5], ["code", 6], ["create", 7]];
-const W = 32;
-const H = 18;
-const b = await chromium.launch();
-const maps = {};
-for (const [id, key] of SCENES) {
-  const p = await (await b.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" })).newPage();
-  await p.goto(`${BASE}/?nogl=1`, { waitUntil: "load" });
-  await p.waitForTimeout(1500);
-  if (key) await p.keyboard.press(`Alt+${key}`);
-  await p.waitForTimeout(2000);
-  // Only the wallpaper: the Scene's own layer, nothing over it, nothing else on the page.
-  await p.addStyleTag({ content: "#top .desktop > *:not(.wall-in) { visibility: hidden !important; } header, nav, .topnav-wrap { visibility: hidden !important; } .wall-in { animation: none !important; opacity: 1 !important; }" });
-  await p.waitForTimeout(400);
-  const box = await p.evaluate(() => { const r = document.querySelector("#top .desktop").getBoundingClientRect(); return { x: r.left, y: r.top, width: r.width, height: r.height }; });
-  const shot = await p.screenshot({ clip: box });
-  maps[id] = await p.evaluate(async ({ b64, W, H }) => {
-    const img = new Image();
-    img.src = "data:image/png;base64," + b64;
-    await img.decode();
-    const cv = document.createElement("canvas");
-    cv.width = W;
-    cv.height = H;
-    const x = cv.getContext("2d");
-    x.imageSmoothingQuality = "high";
-    x.drawImage(img, 0, 0, W, H);
-    const d = x.getImageData(0, 0, W, H).data;
-    const lin = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-    const out = [];
-    for (let i = 0; i < d.length; i += 4) out.push(Math.round((0.2126 * lin(d[i]) + 0.7152 * lin(d[i + 1]) + 0.0722 * lin(d[i + 2])) * 1000));
-    return out;
-  }, { b64: shot.toString("base64"), W, H });
-  await p.context().close();
+#!/usr/bin/env node
+// Round 17: luminance maps of the wallpapers the hero can show, from the files themselves
+// (public/wallpapers, written by scripts/wallpapers-build.mjs). Nothing is sampled in the
+// browser any more: every Scene wallpaper is an image, so its map comes from the file.
+//
+//   node scripts/wallpaper-luma-fine.mjs
+//
+// Writes
+// - src/lib/wallLumaFine.ts: for hero legibility (heroLegibility.ts), one grid per wallpaper
+//   and hero crop (the file the hero shows at that viewport), cells about 32 px of the
+//   viewport the crop was made for (24 px on the phone crop). Each cell is the mean relative
+//   luminance of its pixels (linear light), stored as one byte, round(sqrt(L) * 255), and
+//   the grid as base64, so a Scene switch only reads numbers already in memory.
+// - src/lib/wallLumaData.ts: the 16 x 9 percent grid per Scene over the hero at 1536 x 864
+//   (wallLuma.ts, desktop widgets' ink and lift), from the crop the hero shows there.
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import sharp from "sharp";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const filesTs = fs.readFileSync(path.join(ROOT, "src/lib/wallFiles.ts"), "utf8");
+const WALLS = Object.fromEntries([...filesTs.matchAll(/^ {2}"([a-z0-9-]+)": (\{.*\}),$/gm)].map((m) => [m[1], JSON.parse(m[2])]));
+const scenesTs = fs.readFileSync(path.join(ROOT, "src/lib/scenes.ts"), "utf8");
+// Scene id -> its wallpaper (scenes.ts `image`).
+const SCENE_WALL = Object.fromEntries([...scenesTs.matchAll(/id: "([a-z]+)",[\s\S]*?image: "([a-z0-9-]+)"/g)].map((m) => [m[1], m[2]]));
+
+/** Viewport each crop was made for (CSS px), and the grid it gets. */
+const CROP = { "1440": [1440, 900], "1366": [1366, 768], "1920": [1920, 1080], "2560": [2560, 1080], "4k": [1920, 1080], "390": [390, 1000] };
+const gridOf = (crop) => {
+  const [w, h] = CROP[crop];
+  const cell = crop === "390" ? 24 : crop === "4k" ? 32 : 32;
+  return [Math.round(w / cell), Math.round(h / cell)];
+};
+
+const lin = (c) => ((c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+
+/** Mean linear luminance per cell of a gw x gh grid over the image, as drawn with "cover" into aspect `fit` (or the whole image). */
+async function grid(file, gw, gh, fit) {
+  let img = sharp(file).removeAlpha();
+  const meta = await sharp(file).metadata();
+  if (fit) {
+    const a = meta.width / meta.height;
+    const w = a > fit ? Math.round(meta.height * fit) : meta.width;
+    const h = a > fit ? meta.height : Math.round(meta.width / fit);
+    img = img.extract({ left: Math.round((meta.width - w) / 2), top: Math.round((meta.height - h) / 2), width: w, height: h });
+  }
+  const S = 4;
+  const { data, info } = await img.resize(gw * S, gh * S, { fit: "fill", kernel: "cubic" }).raw().toBuffer({ resolveWithObject: true });
+  const out = new Float64Array(gw * gh);
+  for (let y = 0; y < gh * S; y++)
+    for (let x = 0; x < gw * S; x++) {
+      const i = (y * gw * S + x) * info.channels;
+      out[Math.floor(y / S) * gw + Math.floor(x / S)] += (0.2126 * lin(data[i]) + 0.7152 * lin(data[i + 1]) + 0.0722 * lin(data[i + 2])) / (S * S);
+    }
+  return out;
 }
-await b.close();
-const rows = Object.entries(maps).map(([id, m]) => `  ${id}: [${m.join(", ")}],`).join("\n");
-console.log(`/**
- * The Scene wallpapers' luminance as the hero draws them: ${W} x ${H} cells of relative
- * luminance, per mille, over the hero desktop at 1440x900, row by row from the top.
- * For hero legibility (heroLegibility.ts): most Scenes are CSS gradients the page
- * can't read back as pixels. Generated by scripts/wallpaper-luma-fine.mjs; run it
- * again when a Scene's wallpaper changes.
+
+const fine = [];
+for (const [id, w] of Object.entries(WALLS)) {
+  for (const [crop, widths] of Object.entries(w.hero)) {
+    const file = path.join(ROOT, "public", w.dir, `hero-${crop}-${widths[widths.length - 1]}.jpg`);
+    const [gw, gh] = gridOf(crop);
+    const g = await grid(file, gw, gh);
+    const bytes = Buffer.from(Array.from(g, (L) => Math.max(0, Math.min(255, Math.round(Math.sqrt(L) * 255)))));
+    const meta = await sharp(file).metadata();
+    fine.push(`  ${JSON.stringify(`${id}:${crop}`)}: { w: ${gw}, h: ${gh}, aspect: ${(meta.width / meta.height).toFixed(4)}, d: "${bytes.toString("base64")}" },`);
+  }
+}
+fs.writeFileSync(
+  path.join(ROOT, "src/lib/wallLumaFine.ts"),
+  `/**
+ * Luminance maps of the hero's wallpapers, one per wallpaper and hero crop ("focus:1440"),
+ * from the files the hero shows (public/wallpapers). Each cell is the mean relative
+ * luminance of its pixels, one byte per cell, round(sqrt(L) * 255), row by row from the
+ * top, base64. \`aspect\` is the file's width / height (the hero draws it "cover").
+ * For hero legibility (heroLegibility.ts), loaded at idle, never on a Scene switch.
+ * Generated by scripts/wallpaper-luma-fine.mjs; run it again after scripts/wallpapers-build.mjs.
+ */
+export type LumaGrid = { w: number; h: number; aspect: number; d: string };
+
+export const WALL_LUMA_FINE: Record<string, LumaGrid> = {
+${fine.join("\n")}
+};
+`,
+);
+
+// The 16 x 9 map per Scene at 1536 x 864 (16:9): the Desktop's 1366 crop, the Scenes' 1440 crop cut to 16:9.
+const coarse = [];
+for (const [scene, wall] of Object.entries(SCENE_WALL)) {
+  const w = WALLS[wall];
+  const crop = w.hero["1366"] ? "1366" : "1440";
+  const widths = w.hero[crop];
+  const g = await grid(path.join(ROOT, "public", w.dir, `hero-${crop}-${widths[widths.length - 1]}.jpg`), 16, 9, 16 / 9);
+  coarse.push(`  ${scene}: [${Array.from(g, (L) => Math.round(L * 100)).join(", ")}],`);
+}
+fs.writeFileSync(
+  path.join(ROOT, "src/lib/wallLumaData.ts"),
+  `/**
+ * The Scene wallpapers' luminance: a 16x9 grid of relative luminance,
+ * in percent, over the hero desktop at 1536x864, row by row from the top.
+ * Generated by scripts/wallpaper-luma-fine.mjs from the files the hero shows there;
+ * run it again when a Scene's wallpaper changes. Read through wallLuma.ts.
  */
 import type { SceneId } from "./scenes";
 
-export const WALL_LUMA_FINE_SIZE = [${W}, ${H}] as const;
-
-export const WALL_LUMA_FINE: Record<SceneId, number[]> = {
-${rows}
-};`);
+export const WALL_LUMA: Record<SceneId, number[]> = {
+${coarse.join("\n")}
+};
+`,
+);
+console.log(`wrote src/lib/wallLumaFine.ts (${fine.length} grids) and src/lib/wallLumaData.ts (${coarse.length} Scenes)`);

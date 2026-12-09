@@ -81,6 +81,8 @@ export function sectionAccentVars(active: Scene, key: SectionAccentKey | null, t
   return {
     "--accent": s.accent,
     "--accent-ink": s.accentInk,
+    "--kd-accent-chip": s.accentChip,
+    "--kd-accent-on": s.accentInk,
     "--mark": mark,
     "--on-mark": onMark,
     "--mark-text": text,

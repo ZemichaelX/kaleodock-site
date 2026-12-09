@@ -1,7 +1,7 @@
 "use client";
 
 import { Apps16Regular, CheckmarkCircle16Regular, ChevronLeft16Regular, ChevronRight16Regular, Hourglass16Regular, Search16Regular, Table16Regular } from "@fluentui/react-icons";
-import Image from "next/image";
+import { HeroPicture } from "@/components/sections/wallpapers/HeroSceneWall";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { scrollToY } from "@/lib/smoothScroll";
 import {
@@ -248,7 +248,8 @@ export function WidgetsPage() {
   return (
     <div className="wpg">
       <header className="wpg-hero" data-nav-tone="dark">
-        <Image src="/painted/code/02.webp" alt="" fill priority sizes="100vw" className="wpg-hero-img" />
+        {/* Round 17: Code's own wallpaper (Glass cubes), its hero crops, preloaded. */}
+        <HeroPicture id="code" className="wpg-hero-img absolute inset-0 h-full w-full" />
         <span className="wpg-hero-shade" aria-hidden />
         <Island />
         <div className="wpg-hero-inner">

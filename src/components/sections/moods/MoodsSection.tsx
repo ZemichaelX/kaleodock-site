@@ -9,7 +9,10 @@ import { SCENES } from "@/lib/scenes";
 import { sectionScene } from "@/lib/sectionWalls";
 import { useIsActiveScene, useMedia, useScene, useSceneFlags } from "@/lib/state";
 import { MoodKeys } from "./MoodKeys";
-import { MOOD_ON_DARK, moodName, moodThumb, moodWall, type MoodId } from "./tone";
+import { MOOD_ON_DARK, moodName, moodThumb, moodThumbAvif, moodWallId, type MoodId } from "./tone";
+import { DeskWallImg } from "@/components/sections/wallpapers/DeskWallImg";
+import { ThumbImg } from "@/components/sections/wallpapers/ThumbImg";
+import { wallpaperCss, SCENE_BY_ID } from "@/lib/scenes";
 
 /** The section's copy (Figma 123:185 / 127:1188). The lead is shorter on phones. */
 export const moodsCopy = {
@@ -52,8 +55,7 @@ function SceneCard({ s, i, shown, progress }: { s: (typeof SCENES)[number]; i: n
         style={{ ["--card-accent" as string]: MOOD_ON_DARK[id] }}
       >
         <span className="md-card-img relative block w-full overflow-hidden rounded-[14px]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={moodThumb(id)} alt="" loading="lazy" decoding="async" draggable={false} className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]" />
+          <ThumbImg src={moodThumb(id)} avif={moodThumbAvif(id)} alt="" width={480} height={300} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]" />
           <span className="md-card-kbd absolute flex items-center gap-1 rounded-[8px] px-2 py-1" aria-hidden>
             <span className="t-caption text-[#E2DED6]">Alt</span>
             <span className="t-title text-[#F4F1EA]">{s.key}</span>
@@ -92,6 +94,7 @@ function DeskFrame({ id, phone, reduced }: DeskProps) {
     <div
       ref={box}
       className="md-frame relative aspect-[358/520] w-full overflow-hidden rounded-[20px] sm:aspect-[16/9] sm:rounded-[28px] sm:max-h-[max(420px,calc(100svh-170px))]"
+      style={{ background: wallpaperCss(SCENE_BY_ID[id], "blur") }}
       role="img"
       aria-label={`The ${moodName(id)} Scene's desk: its wallpaper, the Island, widgets and dock`}
     >
@@ -101,8 +104,7 @@ function DeskFrame({ id, phone, reduced }: DeskProps) {
         </LiveScope>
       ) : (
         // Until the desk's code is in: the Scene's wallpaper, so the frame never shows empty.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={moodWall(id)} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+        <DeskWallImg id={moodWallId(id)} className="absolute inset-0 h-full w-full" />
       )}
     </div>
   );

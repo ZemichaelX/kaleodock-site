@@ -7,7 +7,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { useGallery } from "@/components/sections/wallpapers/WallpaperProvider";
-import { pickWallpaper, resetWallpaper, useScenePick, warmWallpaper } from "@/lib/customWallpaper";
+import { isOwnWallpaper, useSystemDark, pickWallpaper, resetWallpaper, useScenePick, wallpaperSrc, warmWallpaper } from "@/lib/customWallpaper";
+import { ThumbImg } from "@/components/sections/wallpapers/ThumbImg";
 import { heroDockLift } from "@/lib/heroFrame";
 import { SCENE_BY_ID, type SceneId } from "@/lib/scenes";
 import { useMedia, useScene, useSceneFlags } from "@/lib/state";
@@ -84,6 +85,8 @@ export function WallpaperPicker({
   useEffect(() => measureSoon(), []);
   const gallery = useGallery();
   const pick = useScenePick(scene.id);
+  // Re-renders when the system's dark mode changes the Desktop's own (round 17).
+  useSystemDark();
   const panel = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState(at);
   const host = pos.host;
@@ -92,13 +95,19 @@ export function WallpaperPicker({
   const followY = useMotionValue(0);
   const present = useIsPresent();
 
-  // Chips: this Scene's own set (when it has one), then the kinds.
+  // Chips: this Scene's own set (when it has one), then the Desktop set (round 17: Four
+  // petals and its dark pair, first on your desktop), then the kinds.
   const sceneSet = scene.id !== "desktop" && visible(gallery[scene.id as WallpaperCategory]).length ? (scene.id as WallpaperCategory) : null;
+  const desktopSet = visible(gallery.desktop).length ? [{ id: "desktop" as WallpaperCategory, label: "Desktop" }] : [];
   const chips: { id: WallpaperCategory; label: string; dot?: string }[] = [
     ...(sceneSet ? [{ id: sceneSet, label: scene.name, dot: scene.accent }] : []),
+    ...desktopSet,
     ...GENERIC_CATEGORIES.filter((c) => visible(gallery[c.id]).length),
   ];
-  const pickCat = arrive ? (arrive.split("/")[0] as WallpaperCategory) : pick ? (pick.id.split("/")[0] as WallpaperCategory) : null;
+  // What the Scene wears: its pick, else its own wallpaper (marked in its set).
+  const own = (gallery[sceneSet ?? "desktop"] ?? []).find((w) => isOwnWallpaper(scene.id, w)) ?? null;
+  const wearing = pick?.id ?? own?.id ?? null;
+  const pickCat = arrive ? (arrive.split("/")[0] as WallpaperCategory) : wearing ? (wearing.split("/")[0] as WallpaperCategory) : null;
   const [chosen, setCat] = useState<WallpaperCategory>(() => (pickCat && chips.some((c) => c.id === pickCat) ? pickCat : (chips[0]?.id ?? "abstract")));
   // A Scene switch while open can take away the Scene chip that was open.
   const cat = chips.some((c) => c.id === chosen) ? chosen : (chips[0]?.id ?? "abstract");
@@ -213,7 +222,7 @@ export function WallpaperPicker({
         })}
       </div>
 
-      <Grid key={cat} id={`${id}-grid`} items={items} cols={cols} scene={scene.id} current={pick?.id ?? null} />
+      <Grid key={cat} id={`${id}-grid`} items={items} cols={cols} scene={scene.id} current={wearing} />
 
       {/* The full gallery, opened on the Scene on screen. Quiet: a small text link under the grid. */}
       <div className="mt-2 flex justify-end">
@@ -315,12 +324,12 @@ function Grid({ id, items, cols, scene, current }: { id: string; items: Wallpape
               data-id={w.id}
               tabIndex={i === focus ? 0 : -1}
               aria-pressed={on}
-              aria-label={`${w.name}: use on ${sceneName}`}
+              aria-label={`${w.name}${w.pair ? `, the ${w.pair} one of a pair` : ""}: use on ${sceneName}`}
               onFocus={() => {
                 setFocus(i);
-                warmWallpaper(w.full);
+                warmWallpaper(wallpaperSrc(w));
               }}
-              onPointerEnter={() => warmWallpaper(w.full)}
+              onPointerEnter={() => warmWallpaper(wallpaperSrc(w))}
               onKeyDown={(e) => onKey(e, i)}
               onClick={() => {
                 pickWallpaper(scene, w);
@@ -330,16 +339,21 @@ function Grid({ id, items, cols, scene, current }: { id: string; items: Wallpape
               className="wpk-thumb group relative block w-full rounded-[8px]"
             >
               <span className="block aspect-[16/10] overflow-hidden rounded-[8px]">
-                {/* eslint-disable-next-line @next/next/no-img-element -- static 480x300 thumbnails, lazy and async */}
-                <img src={w.thumb} alt="" width={480} height={300} loading="lazy" decoding="async" draggable={false} className="block h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.05]" />
+                <ThumbImg src={w.thumb} avif={w.thumbAvif} alt="" width={480} height={300} loading="lazy" decoding="async" className="block h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.05]" />
               </span>
+              {/* Round 17: one of a light and dark pair (Four petals), labelled as the pair. */}
+              {w.pair && (
+                <span className="wpk-pair absolute bottom-1.5 left-1.5 rounded-[6px] px-1.5 py-0.5 text-[10.5px] font-semibold leading-[13px]" aria-hidden>
+                  {w.pair === "dark" ? "Dark pair" : "Light pair"}
+                </span>
+              )}
               {on && (
                 <span className="wpk-check absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full" aria-hidden>
                   <Checkmark12Filled style={{ width: 11, height: 11 }} />
                 </span>
               )}
             </button>
-            <p className="mt-1 truncate px-0.5 text-[11.5px] font-medium leading-[15px] text-[var(--wpk-ink-2)]">{w.name}</p>
+            <p className="mt-1.5 truncate px-0.5 text-[11.5px] font-medium leading-[15px] text-[var(--wpk-ink-2)]">{w.name}</p>
           </li>
         );
       })}

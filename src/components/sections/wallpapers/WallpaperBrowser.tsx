@@ -5,7 +5,8 @@ import { Checkmark12Filled, Image16Regular, WeatherMoon16Regular, WeatherSunny16
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { WallpaperHeader, onTargetLower, type HeaderCounts } from "@/components/sections/wallpapers/WallpaperHeader";
 import { useGallery } from "@/components/sections/wallpapers/WallpaperProvider";
-import { pickWallpaper, requestPickerOpen, resetWallpaper, useScenePick, warmWallpaper } from "@/lib/customWallpaper";
+import { isOwnWallpaper, useSystemDark, pickWallpaper, requestPickerOpen, resetWallpaper, useScenePick, wallpaperSrc, warmWallpaper } from "@/lib/customWallpaper";
+import { ThumbImg } from "@/components/sections/wallpapers/ThumbImg";
 import { BLUR } from "@/lib/paintedBlur";
 import { SCENES, SCENE_BY_ID, type SceneId } from "@/lib/scenes";
 import { CATEGORIES, findWallpaper, visible, type Gallery, type WallTone, type Wallpaper, type WallpaperCategory } from "@/lib/wallpapers";
@@ -33,6 +34,7 @@ type SetId = "all" | "scenes" | WallpaperCategory;
 type ToneFilter = "any" | WallTone;
 
 const SET_NOTE: Partial<Record<WallpaperCategory, string>> = {
+  desktop: "Four petals is the default. Four petals at night is its dark pair.",
   abstract: "Flowing shapes and soft colour.",
   glass: "Light through glass, close up.",
   nature: "Mountains, dunes, lakes and sea.",
@@ -49,8 +51,17 @@ const TILE_BLUR: Record<string, string> = {
   "classics/03": BLUR.classics03,
 };
 
-/** The suggestion on the header desktop while the target has no pick: Chill glass on your desktop (Figma), a Scene's own glass painting on a Scene. */
-const SUGGEST: Record<SceneId, string> = { desktop: "chill/02", ...Object.fromEntries(SCENES.map((s) => [s.id, `${s.id}/02`])) } as Record<SceneId, string>;
+/**
+ * The wallpaper on the header desktop while the target has no pick. Round 17: the target's
+ * own (Four petals on your desktop, each Scene's from the owner's pack).
+ */
+function ownOf(gallery: Gallery, target: SceneId): Wallpaper | null {
+  for (const c of CATEGORIES) {
+    const w = visible(gallery[c.id]).find((x) => isOwnWallpaper(target, x));
+    if (w) return w;
+  }
+  return null;
+}
 
 const isTarget = (v: string | null): v is SceneId => !!v && v in SCENE_BY_ID;
 const lookOf = (w: Wallpaper) => w.look ?? w.tone;
@@ -76,6 +87,8 @@ export function WallpaperBrowser() {
   const [set, setSet] = useState<SetId>("all");
   const [tone, setTone] = useState<ToneFilter>("any");
   const pick = useScenePick(target);
+  // Re-renders when the system's dark mode changes the Desktop's own (round 17).
+  useSystemDark();
   const results = useRef<HTMLDivElement>(null);
   /** True while the results' top edge is above the screen (an IntersectionObserver keeps it). */
   const resultsAbove = useRef(false);
@@ -146,13 +159,26 @@ export function WallpaperBrowser() {
 
   // The header desktop: the target's pick, or a suggestion.
   const picked = pick ? (findWallpaper(gallery, pick.id) ?? null) : null;
-  const shown = picked ?? findWallpaper(gallery, SUGGEST[target]) ?? visible(gallery[(sceneSets[0] ?? kinds[0])?.id])[0] ?? null;
+  const own = ownOf(gallery, target);
+  const shown = picked ?? own ?? visible(gallery[(sceneSets[0] ?? kinds[0])?.id])[0] ?? null;
+  // What the target wears now: its pick, else its own wallpaper.
+  const wearing = pick?.id ?? own?.id ?? null;
   const shownSet = shown ? (CATEGORIES.find((c) => c.id === shown.category)?.label ?? "") : "";
 
   const shownSets = set === "all" ? sets : set === "scenes" ? sceneSets : sets.filter((s) => s.id === set);
-  const sections = shownSets
+  const perSet = shownSets
     .map((s) => ({ ...s, all: visible(gallery[s.id]), items: visible(gallery[s.id]).filter((w) => tone === "any" || lookOf(w) === tone) }))
     .filter((s) => s.items.length);
+  // Round 17: each Scene's set is its one wallpaper from the owner's pack. Seven one-tile
+  // sections read as gaps, so Scene sets of one show together, each tile naming its Scene.
+  const single = perSet.filter((s) => s.scene && s.all.length === 1);
+  const sections: (Omit<(typeof perSet)[number], "id"> & { id: WallpaperCategory | "scenes"; merged?: true })[] =
+    single.length > 1
+      ? [
+          ...perSet.filter((s) => !single.includes(s)),
+          { id: "scenes", label: "Scene sets", all: single.flatMap((s) => s.all), items: single.flatMap((s) => s.items), merged: true },
+        ]
+      : perSet;
   const scene = SCENE_BY_ID[target];
 
   return (
@@ -163,7 +189,8 @@ export function WallpaperBrowser() {
         onTarget={chooseTarget}
         shown={shown}
         setLabel={shownSet}
-        inUse={!!picked && picked.id === shown?.id}
+        inUse={!!shown && shown.id === wearing}
+        own={!picked}
         onUse={() => shown && onPick(shown)}
         onSee={() => {
           if (!shown) return;
@@ -178,7 +205,7 @@ export function WallpaperBrowser() {
 
         <div ref={results} className="wpx-results">
           {sections.map((s) => (
-            <SetSection key={s.id} id={s.id} label={s.label} count={s.all.length} items={s.items} current={pick?.id ?? null} target={target} onPick={onPick} />
+            <SetSection key={s.id} id={s.id} label={s.label} count={s.all.length} items={s.items} current={wearing} target={target} onPick={onPick} merged={s.merged} />
           ))}
           {!sections.length && (
             <p className="t-body text-[var(--kd-ink-secondary)]">
@@ -269,18 +296,22 @@ function SetSection({
   current,
   target,
   onPick,
+  merged = false,
 }: {
-  id: WallpaperCategory;
+  id: WallpaperCategory | "scenes";
   label: string;
   count: number;
   items: Wallpaper[];
   current: string | null;
   target: SceneId;
   onPick: (w: Wallpaper) => void;
+  /** Every Scene's set at once (one wallpaper each): each tile names its Scene, and carries its set's anchor. */
+  merged?: boolean;
 }) {
-  const scene = id in SCENE_BY_ID ? SCENE_BY_ID[id as SceneId] : null;
-  const note = scene ? `Made for the ${scene.name} Scene, in its colours.` : SET_NOTE[id];
-  const shown = items.length === count ? `${count} wallpapers` : `${items.length} of ${count} wallpapers`;
+  const scene = id !== "desktop" && id !== "scenes" && id in SCENE_BY_ID ? SCENE_BY_ID[id as SceneId] : null;
+  const note = merged ? "Each Scene's own wallpaper, made in its colours." : scene ? `Made for the ${scene.name} Scene, in its colours.` : SET_NOTE[id as WallpaperCategory];
+  const plural = (n: number) => `${n} wallpaper${n === 1 ? "" : "s"}`;
+  const shown = items.length === count ? plural(count) : `${items.length} of ${plural(count)}`;
   return (
     <section id={`set-${id}`} className="wpx-set-section" aria-labelledby={`set-${id}-h`}>
       <header className="wpx-set-head">
@@ -297,31 +328,32 @@ function SetSection({
       </header>
       <ul className="wpx-grid">
         {items.map((w) => (
-          <Tile key={w.id} w={w} on={w.id === current} target={target} onPick={onPick} />
+          <Tile key={w.id} w={w} on={w.id === current} target={target} onPick={onPick} sceneOf={merged ? SCENE_BY_ID[w.category as SceneId]?.name : undefined} />
         ))}
       </ul>
     </section>
   );
 }
 
-const Tile = memo(function Tile({ w, on, target, onPick }: { w: Wallpaper; on: boolean; target: SceneId; onPick: (w: Wallpaper) => void }) {
+const Tile = memo(function Tile({ w, on, target, onPick, sceneOf }: { w: Wallpaper; on: boolean; target: SceneId; onPick: (w: Wallpaper) => void; sceneOf?: string }) {
   const look = lookOf(w);
-  const blur = TILE_BLUR[w.id];
+  const blur = w.blur ?? TILE_BLUR[w.id];
+  // One of a light and dark pair (Four petals): labelled as the pair.
+  const toneLabel = `${look === "dark" ? "Dark" : "Light"}${w.pair ? " pair" : ""}`;
   const where = onTargetLower(target);
   const cta = target === "desktop" ? "Use on my desktop" : `Use on ${SCENE_BY_ID[target].name}`;
   return (
-    <li className="min-w-0">
+    <li className="min-w-0" id={sceneOf ? `set-${w.category}` : undefined}>
       <button
         type="button"
-        aria-label={`${w.name}, ${look ?? ""} tone${on ? `, in use ${where}` : ""}. Use ${where}`}
+        aria-label={`${w.name}, ${w.pair ? `the ${w.pair} one of a pair` : `${look ?? ""} tone`}${on ? `, in use ${where}` : ""}. Use ${where}`}
         onClick={() => onPick(w)}
-        onPointerEnter={() => warmWallpaper(w.full)}
-        onFocus={() => warmWallpaper(w.full)}
+        onPointerEnter={() => warmWallpaper(wallpaperSrc(w))}
+        onFocus={() => warmWallpaper(wallpaperSrc(w))}
         className={`wpx-tile ${on ? "is-on" : ""}`}
         style={{ background: `${blur ? `url(${blur}) center / cover no-repeat, ` : ""}${w.strip ?? "var(--kd-fill-track)"}` }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element -- static 480x300 thumbnails, lazy and async; the image optimiser adds nothing here */}
-        <img src={w.thumb} alt="" width={480} height={300} loading="lazy" decoding="async" draggable={false} className="wpx-img" />
+        <ThumbImg src={w.thumb} avif={w.thumbAvif} alt="" width={480} height={300} loading="lazy" decoding="async" className="wpx-img" />
         {on && (
           <span className="wpx-badge t-label">
             <Checkmark12Filled aria-hidden />
@@ -333,11 +365,14 @@ const Tile = memo(function Tile({ w, on, target, onPick }: { w: Wallpaper; on: b
         </span>
       </button>
       <div className="wpx-meta">
-        <p className="wpx-name">{w.name}</p>
+        <p className="wpx-name">
+          {w.name}
+          {sceneOf && <span className="wpx-scene-of">{sceneOf}</span>}
+        </p>
         {look && (
-          <span className="wpx-pill t-label max-md:hidden">
+          <span className={`wpx-pill t-label ${w.pair ? "" : "max-md:hidden"}`}>
             {look === "dark" ? <WeatherMoon16Regular aria-hidden /> : <WeatherSunny16Regular aria-hidden />}
-            {look === "dark" ? "Dark" : "Light"}
+            {toneLabel}
           </span>
         )}
       </div>

@@ -13,10 +13,12 @@ import {
   type ReactNode,
 } from "react";
 import { IDLE_MS } from "./autoTour";
-import { applySceneToRoot, sceneCommitted } from "./sceneVars";
+import { applySceneToRoot, watchSections } from "./sceneVars";
+import { whenIdle } from "./idle";
 import { edit } from "./editMode";
 import { isWallpaperPickerOpen } from "./customWallpaper";
 import { engine, type GlassMode } from "./glass/engine";
+import { prepareHeroWalls } from "./heroWalls";
 import { ALL_SCENES, SCENES, SCENE_BY_ID, inkFor, type GlassStyle, type Scene, type SceneId } from "./scenes";
 
 type Ctx = {
@@ -184,17 +186,12 @@ export function SceneProvider({
 
   useEffect(() => {
     engine.start();
-    // Round 14: a Scene with a painted wallpaper (Desktop's Glass sunrise) uses it
-    // unless the owner put a file in public/wallpapers: the phone crop on phones,
-    // the 1x file on small 1x screens, the 2x file otherwise.
-    const files = { ...wallpapers };
-    for (const s of ALL_SCENES) {
-      if (!s.image || files[s.id]) continue;
-      const phone = window.matchMedia("(max-width: 767px)").matches;
-      const big = window.innerWidth * (window.devicePixelRatio || 1) > 1600;
-      files[s.id] = phone ? s.image.phone : big ? s.image.src : s.image.src1x;
-    }
-    engine.setWallpapers(files);
+    // Round 17: every Scene's wallpaper is the owner's (public/wallpapers, wallImages.ts):
+    // the engine draws the same file the hero shows, the Desktop's once its <picture> has
+    // loaded, the Scenes' at idle (heroWalls.ts). A file named after a Scene directly in
+    // public/wallpapers (page.tsx) still replaces that Scene's.
+    if (Object.keys(wallpapers).length) engine.setWallpapers(wallpapers);
+    prepareHeroWalls();
   }, [wallpapers]);
 
   useEffect(() => {
@@ -316,8 +313,9 @@ export function SceneProvider({
   }, [demo, reduced, setScene]);
 
   const scene = SCENE_BY_ID[sceneId];
-  // The Scene's page-wide update has committed: sections parked for the recolour come back (sceneVars.ts).
-  useEffect(() => sceneCommitted(), [sceneId]);
+  // Round 17c: the sections' "near" flags and heights, kept by observers from idle time
+  // on, so a Scene switch parks from them with no layout read.
+  useEffect(() => whenIdle(watchSections, -1), []);
   const value = useMemo<Ctx>(
     () => ({
       scene,

@@ -8,20 +8,20 @@ import { KeepAwake, PastaTimer, QuickNote } from "@/components/sections/everyday
 import { SECTION_LIGHT, SectionHeader } from "@/components/sections/SectionHeader";
 import { toneClass, toneVars } from "@/components/sections/teaser/tone";
 import { SCENE_BY_ID, wallpaperCss } from "@/lib/scenes";
+import { DeskWallImg } from "@/components/sections/wallpapers/DeskWallImg";
 import { SECTION_WALL } from "@/lib/sectionWalls";
 
 /**
  * "Useful every day" (round 14, Figma 124:398 / 127:1307), on the light page:
  * two cards side by side, the Island (a stack of its moments) and Control
  * Center (the real panel, shared with the hero dock's quick settings), each on
- * Focus glass (focus/02), then "Tools in the dock" with three small widgets
+ * Focus's wallpaper (Sage stones, round 17), then "Tools in the dock" with three small widgets
  * that work. On phones the Island stack leads, then two of the tools, then
  * Control Center under its own heading.
  */
 
-/** Focus glass, the section's wallpaper (lib/sectionWalls.ts: control). */
+/** Focus, the section's wallpaper (lib/sectionWalls.ts: control). */
 const WALL = SECTION_WALL.control;
-const WALL_SRC = `/painted/${WALL}/02.webp`;
 
 function Well({ className = "", children, label }: { className?: string; children: ReactNode; label?: string }) {
   return (
@@ -29,10 +29,10 @@ function Well({ className = "", children, label }: { className?: string; childre
       role={label ? "group" : undefined}
       aria-label={label}
       className={`${toneClass("light")} relative flex items-center justify-center overflow-hidden ${className}`}
-      style={{ background: wallpaperCss(SCENE_BY_ID[WALL]), ...toneVars(WALL, "light") } as CSSProperties}
+      style={{ background: wallpaperCss(SCENE_BY_ID[WALL], "blur"), ...toneVars(WALL, "light") } as CSSProperties}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element -- a painted wallpaper, already sized */}
-      <img src={WALL_SRC} alt="" decoding="async" loading="lazy" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover" />
+      {/* Round 17: Focus's own wallpaper (Sage stones), the desk crop. */}
+      <DeskWallImg id={SCENE_BY_ID[WALL].image!} frame={0.5} className="absolute inset-0 h-full w-full" />
       <div className="relative max-w-full">{children}</div>
     </div>
   );

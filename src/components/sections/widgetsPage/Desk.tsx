@@ -4,7 +4,7 @@ import { Apps16Regular } from "@fluentui/react-icons";
 import { memo, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { categoryPill, CATALOG_CATEGORIES, CATEGORY_BLURB, WIDGET_CATALOG, type CatalogSize, type CatalogWidget, type WidgetCategory } from "@/lib/widgetCatalog";
 import { CELL, COLUMNS, GAP, gridArea, gridHeight, packClosed, packDense, type Columns, type DeskLayout } from "./deskLayout";
-import { DESK_PLAN, DESK_WALL, wallThumb, wallUrl, type DeskCard } from "./desks";
+import { DESK_PLAN, DESK_WALL, wallImage, wallThumbImage, type DeskCard } from "./desks";
 import { WidgetTile } from "./WidgetFace";
 
 export const deskId = (c: WidgetCategory) => `desk-${c.toLowerCase()}`;
@@ -153,7 +153,7 @@ export const Desk = memo(function Desk({
   }, [near]);
 
   const vars = useMemo(() => {
-    const v: Record<string, string> = { "--wall": `url(${wallUrl(wall.src)})`, "--wall-thumb": `url(${wallThumb(wall.src)})` };
+    const v: Record<string, string> = { "--wall": wallImage(wall.src), "--wall-thumb": wallThumbImage(wall.src) };
     for (const c of COLUMNS) v[`--gh${c}`] = `${gridHeight(desks[c].layout)}px`;
     return v as CSSProperties;
   }, [desks, wall.src]);

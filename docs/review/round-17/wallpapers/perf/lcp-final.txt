@@ -1,0 +1,36 @@
+3410 1440 run1: LCP 660ms SPAN.hc-line  size=62265
+   images by then: /painted/hero/low-tide-study.webp 1KB 200, /painted/hero/glass-sunrise-1440.webp 24KB 200, /painted/game/01-thumb.webp 8KB 200, /painted/stream/01-thumb.webp 8KB 200, /painted/focus/01-thumb.webp 8KB 200, /painted/chill/01-thumb.webp 7KB 200, /painted/night/01-thumb.webp 7KB 200, /painted/code/01-thumb.webp 5KB 200, /painted/create/01-thumb.webp 7KB 200, /painted/game/02.webp 106KB 200, /painted/focus/02.webp 84KB 200
+3411 1440 run1: LCP 440ms SPAN.hc-line  size=62265
+   images by then: /wallpapers/desktop/four-petals-light/hero-1440-1440.avif?v=89789efd 11KB 200, /painted/hero/low-tide-study.webp 1KB 200, /wallpapers/desktop/four-petals-light/swatch.avif?v=89789efd 1KB 200, /wallpapers/scenes/focus/thumb.avif?v=55aaa03d 3KB 200, /wallpapers/scenes/game/thumb.avif?v=5027b609 5KB 200, /wallpapers/scenes/stream/thumb.avif?v=b32466ea 9KB 200, /wallpapers/scenes/night/thumb.avif?v=c8a9b237 5KB 200, /wallpapers/scenes/chill/thumb.avif?v=ce12199f 4KB 200, /wallpapers/scenes/code/thumb.avif?v=3b8382aa 6KB 200, /wallpapers/scenes/create/thumb.avif?v=bfa4de1f 6KB 200, /wallpapers/scenes/game/desk-1920.avif?v=5027b609 30KB 200, /wallpapers/scenes/focus/desk-1920.avif?v=55aaa03d 13KB 200, /wallpapers/scenes/focus/hero-1440-1440.avif?v=55aaa03d 8KB 200, /wallpapers/scenes/stream/desk-1920.avif?v=b32466ea 19KB 200, /wallpapers/scenes/game/hero-1440-1440.avif?v=5027b609 14KB 200, /wallpapers/scenes/chill/desk-1920.avif?v=ce12199f 18KB 200, /wallpapers/scenes/stream/hero-1440-1440.avif?v=b32466ea 15KB 200
+3410 1440 run2: LCP 716ms SPAN.hc-line  size=62265
+3411 1440 run2: LCP 736ms SPAN.hc-line  size=62265
+3410 1440 run3: LCP 664ms SPAN.hc-line  size=62265
+3411 1440 run3: LCP 452ms SPAN.hc-line  size=62265
+3410 1440 run4: LCP 628ms SPAN.hc-line  size=62265
+3411 1440 run4: LCP 740ms SPAN.hc-line  size=62265
+3410 1440 run5: LCP 564ms SPAN.hc-line  size=62265
+3411 1440 run5: LCP 620ms SPAN.hc-line  size=62265
+3410 1440 run6: LCP 632ms SPAN.hc-line  size=62265
+3411 1440 run6: LCP 700ms SPAN.hc-line  size=62265
+3410 1440 run7: LCP 528ms SPAN.hc-line  size=62265
+3411 1440 run7: LCP 524ms SPAN.hc-line  size=62265
+3410 390 run1: LCP 536ms P.hc-sub t-body max-w-[520px] md:text-[19p  size=23120
+   images by then: /painted/hero/low-tide-study.webp 1KB 200, /painted/hero/glass-sunrise-phone.webp 34KB 200, /painted/focus/01-thumb.webp 8KB 200, /painted/game/01-thumb.webp 8KB 200, /painted/stream/01-thumb.webp 8KB 200, /painted/chill/01-thumb.webp 7KB 200, /painted/night/01-thumb.webp 7KB 200, /painted/code/01-thumb.webp 5KB 200, /painted/create/01-thumb.webp 7KB 200, /painted/game/02.webp 106KB 200, /painted/hero/glass-sunrise-1440.webp 24KB 200, /painted/focus/02.webp 84KB 200, /painted/hero/glass-sunrise-phone.webp 34KB 200, /painted/stream/02.webp 99KB 200, /painted/chill/02.webp 119KB 200, /painted/night/02.webp 91KB 200, /painted/code/02.webp 76KB 200, /painted/create/02.webp 74KB 200
+3411 390 run1: LCP 584ms P.hc-sub t-body max-w-[520px] md:text-[19p  size=23120
+   images by then: /wallpapers/desktop/four-petals-light/hero-390-780.avif?v=89789efd 15KB 200, /painted/hero/low-tide-study.webp 1KB 200, /wallpapers/desktop/four-petals-light/swatch.avif?v=89789efd 1KB 200, /wallpapers/scenes/focus/thumb.avif?v=55aaa03d 3KB 200, /wallpapers/scenes/game/thumb.avif?v=5027b609 5KB 200, /wallpapers/scenes/stream/thumb.avif?v=b32466ea 9KB 200, /wallpapers/scenes/chill/thumb.avif?v=ce12199f 4KB 200, /wallpapers/scenes/night/thumb.avif?v=c8a9b237 5KB 200, /wallpapers/scenes/code/thumb.avif?v=3b8382aa 6KB 200, /wallpapers/scenes/create/thumb.avif?v=bfa4de1f 6KB 200, /wallpapers/scenes/game/deskphone-716.avif?v=5027b609 2KB 200, /wallpapers/scenes/focus/deskphone-716.avif?v=55aaa03d 2KB 200, /wallpapers/scenes/focus/hero-390-780.avif?v=55aaa03d 8KB 200, /wallpapers/scenes/game/hero-390-780.avif?v=5027b609 3KB 200, /wallpapers/scenes/stream/deskphone-716.avif?v=b32466ea 7KB 200, /wallpapers/scenes/stream/hero-390-780.avif?v=b32466ea 12KB 200, /wallpapers/scenes/chill/deskphone-716.avif?v=ce12199f 4KB 200, /wallpapers/scenes/night/deskphone-716.avif?v=c8a9b237 5KB 200, /wallpapers/scenes/chill/hero-390-780.avif?v=ce12199f 8KB 200, /wallpapers/scenes/code/deskphone-716.avif?v=3b8382aa 2KB 200, /wallpapers/scenes/night/hero-390-780.avif?v=c8a9b237 9KB 200, /wallpapers/scenes/create/deskphone-716.avif?v=bfa4de1f 2KB 200, /wallpapers/scenes/code/hero-390-780.avif?v=3b8382aa 19KB 200, /wallpapers/scenes/create/hero-390-780.avif?v=bfa4de1f 17KB 200
+3410 390 run2: LCP 544ms P.hc-sub t-body max-w-[520px] md:text-[19p  size=23120
+3411 390 run2: LCP 464ms P.hc-sub t-body max-w-[520px] md:text-[19p  size=23120
+3410 390 run3: LCP 444ms P.hc-sub t-body max-w-[520px] md:text-[19p  size=23120
+3411 390 run3: LCP 536ms P.hc-sub t-body max-w-[520px] md:text-[19p  size=23120
+3410 390 run4: LCP 416ms P.hc-sub t-body max-w-[520px] md:text-[19p  size=23120
+3411 390 run4: LCP 568ms P.hc-sub t-body max-w-[520px] md:text-[19p  size=23120
+3410 390 run5: LCP 488ms P.hc-sub t-body max-w-[520px] md:text-[19p  size=23120
+3411 390 run5: LCP 320ms P.hc-sub t-body max-w-[520px] md:text-[19p  size=23120
+3410 390 run6: LCP 528ms P.hc-sub t-body max-w-[520px] md:text-[19p  size=23120
+3411 390 run6: LCP 480ms P.hc-sub t-body max-w-[520px] md:text-[19p  size=23120
+3410 390 run7: LCP 416ms P.hc-sub t-body max-w-[520px] md:text-[19p  size=23120
+3411 390 run7: LCP 600ms P.hc-sub t-body max-w-[520px] md:text-[19p  size=23120
+3410 1440: runs 660, 716, 664, 628, 564, 632, 528 median 632ms
+3411 1440: runs 440, 736, 452, 740, 620, 700, 524 median 620ms
+3410 390: runs 536, 544, 444, 416, 488, 528, 416 median 488ms
+3411 390: runs 584, 464, 536, 568, 320, 480, 600 median 536ms

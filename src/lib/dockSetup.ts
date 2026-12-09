@@ -59,9 +59,12 @@ export const TRAY_WIDGETS: WidgetId[] = ["clock", "weather", "nowplaying", "cale
  * cursor grows 1.35 times (max). S and L keep the same proportions.
  */
 export const DOCK_SIZES: Record<DockSize, { icon: number; max: number; bar: number; pad: number; zoom: number }> = {
-  S: { icon: 38, max: 51, bar: 56, pad: 9, zoom: 0.92 },
+  // Round 17c (owner): the app's final bar heights, S 48, M 62, L 76. The icon, its
+  // magnified size, the padding and the zoom of the chips and the tray scale with the bar
+  // from M (44 / 59 / 9 / 1 at 62): x 48/62 for S, x 76/62 for L.
+  S: { icon: 34, max: 46, bar: 48, pad: 7, zoom: 0.77 },
   M: { icon: 44, max: 59, bar: 62, pad: 9, zoom: 1 },
-  L: { icon: 52, max: 70, bar: 70, pad: 9, zoom: 1.1 },
+  L: { icon: 54, max: 72, bar: 76, pad: 11, zoom: 1.23 },
 };
 
 const KEY = "kaleo-dock-setup-v1";

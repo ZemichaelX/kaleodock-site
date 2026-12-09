@@ -4,7 +4,8 @@ import { cancelFrame, frame, type FrameData } from "framer-motion";
 import Lenis from "lenis";
 import { useEffect } from "react";
 import { debugFlag } from "./debugFlags";
-import { useReducedMotion } from "./state";
+import { onSceneSwitch, useReducedMotion } from "./state";
+import { whenIdle } from "./idle";
 import { mountAllSections } from "@/components/DeferredSection";
 
 /**
@@ -35,6 +36,11 @@ export function SmoothScroll() {
       },
       lerp: 0.12,
       wheelMultiplier: 1,
+      // Round 17c: Lenis's own ResizeObserver read scrollHeight the moment the page changed
+      // size, and after a Scene switch the parked sections coming back change it: a forced
+      // layout in the switch's frames (24 ms on the owner's GPU). We resize it ourselves
+      // below, at idle and not while a switch settles.
+      autoResize: false,
       // Anchor links stop 24px above their target, clear of the dock.
       anchors: { offset: -84 },
       // Scrollable insides (the edit tray, menus) keep their own scrolling.
@@ -81,8 +87,37 @@ export function SmoothScroll() {
       scrollTo(...args);
       if (l.isScrolling) kick();
     };
+    // Its size: after the page's size changes, at idle, at least a second after the last
+    // Scene switch (the sections coming back one per frame change the height meanwhile);
+    // at once on a window resize, which is the visitor's own.
+    let lastSwitch = 0;
+    let queued = false;
+    let timer = 0;
+    const resizeSoon = () => {
+      if (queued) return;
+      queued = true;
+      const wait = Math.max(0, lastSwitch + 1000 - performance.now());
+      timer = window.setTimeout(() =>
+        whenIdle(() => {
+          queued = false;
+          if (performance.now() - lastSwitch < 1000) return resizeSoon();
+          l.resize();
+        }), wait);
+    };
+    const offSwitch = onSceneSwitch(() => {
+      lastSwitch = performance.now();
+    });
+    const ro = new ResizeObserver(resizeSoon);
+    ro.observe(document.documentElement);
+    ro.observe(document.body);
+    const onWindow = () => l.resize();
+    window.addEventListener("resize", onWindow);
     return () => {
       cancelFrame(update);
+      ro.disconnect();
+      offSwitch();
+      window.clearTimeout(timer);
+      window.removeEventListener("resize", onWindow);
       l.destroy();
       lenis = null;
     };
@@ -97,28 +132,33 @@ export function SmoothScroll() {
     if (!("scrollRestoration" in history)) return;
     history.scrollRestoration = "manual";
 
-    // Section offsets, measured only when the page's size changes (never on scroll or wheel).
+    // Section offsets, measured lazily when a position is saved after the page changed size.
     let marks: { id: string; top: number }[] = [];
-    let measureT: number | undefined;
     const measure = () => {
       marks = [...document.querySelectorAll<HTMLElement>("main section[id]")]
         .map((sec) => ({ id: sec.id, top: sec.getBoundingClientRect().top + window.scrollY }))
         .sort((x, y) => x.top - y.top);
     };
-    const remeasure = () => {
-      window.clearTimeout(measureT);
-      measureT = window.setTimeout(measure, 250);
-    };
-    const ro = new ResizeObserver(remeasure);
+    // Round 17c: measured only when a position is saved (scrolling has stopped, or the page
+    // is left), and only if the page's size changed since. A timer after every resize could
+    // land in a Scene switch, after its writes, and force a full-page layout there.
+    let stale = true;
+    const ro = new ResizeObserver(() => {
+      stale = true;
+    });
     ro.observe(document.body);
 
     // Saved once scrolling has stopped for 200ms, and only when the position changed.
-    // No layout reads here: scrollY plus the cached offsets.
+    // Section offsets are read here only after the page changed size (once, while still).
     let lastSaved = -1;
     const save = () => {
       const y = Math.round(window.scrollY);
       if (y === lastSaved) return;
       lastSaved = y;
+      if (stale) {
+        stale = false;
+        measure();
+      }
       let at: { id: string; off: number } | null = null;
       for (const m of marks) {
         if (m.top <= y + 1) at = { id: m.id, off: y - m.top };
@@ -175,7 +215,6 @@ export function SmoothScroll() {
       window.removeEventListener("pagehide", save);
       window.removeEventListener("scroll", onScroll);
       window.clearTimeout(saveT);
-      window.clearTimeout(measureT);
       ro.disconnect();
       timers.forEach(clearTimeout);
       stop();

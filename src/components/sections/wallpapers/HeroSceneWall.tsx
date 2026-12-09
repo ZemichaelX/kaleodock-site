@@ -1,0 +1,111 @@
+"use client";
+
+import { useState, useSyncExternalStore, type CSSProperties } from "react";
+import { preload } from "react-dom";
+import type { Scene } from "@/lib/scenes";
+import { useScene } from "@/lib/state";
+import { avifFailed, clientHeroSrc, isAvif, toFallback, heroFallback, heroPreloads, heroPreloadsPaired, heroSources, heroSourcesPaired, noteHeroShown, pairOf, subscribeViewport, wallBlur, wallColor, type WallId } from "@/lib/wallImages";
+import { NIGHT_DESKTOP_WALL, ownWall, useSystemDark } from "@/lib/customWallpaper";
+
+/**
+ * Round 17: the Scene's own wallpaper on the hero desktop, as an image (the owner's pack,
+ * public/wallpapers, lib/wallImages.ts). With WebGL the canvas above draws the same file
+ * (engine.setWallpapers, lib/heroWalls.ts) and refracts it; this is what shows before the
+ * canvas, under CSS glass and with ?nogl=1.
+ *
+ * - First paint: a <picture> with the viewport's crop (AVIF, then WebP; srcset 390 to
+ *   3840 by crop), preloaded with fetchpriority high (only the band that matches is
+ *   fetched), shown at once (no fade), over its blurred placeholder and average colour.
+ *   Its currentSrc is the file the engine and every later render use: one download.
+ * - A Scene switch: the new Scene's file (decoded ahead at idle, heroWalls.ts) fades in
+ *   over the last one (520ms, 200ms reduced; .wall-in), as the CSS wallpaper did.
+ */
+export function HeroSceneWall() {
+  const { scene } = useScene();
+  // Two layers at most, keyed by Scene: the last one under, the new one fading in over it.
+  // A layer that stays (the last Scene) keeps its element and its decoded image: nothing
+  // remounts under the fade. The first paint's <picture> stays while its layer does.
+  const [s, setS] = useState({ cur: scene, layers: [{ scene, anim: false }], first: scene.id as string | null });
+  if (s.cur !== scene) {
+    const layers = [{ scene: s.cur, anim: false }, { scene, anim: true }];
+    setS({ cur: scene, layers, first: s.first && layers.some((l) => l.scene.id === s.first) ? s.first : null });
+  }
+  return (
+    <>
+      {s.layers.map((l) => (
+        <Layer key={l.scene.id} scene={l.scene} className={l.anim ? "wall-in" : ""} first={l.scene.id === s.first} />
+      ))}
+    </>
+  );
+}
+
+const IMG = "pointer-events-none absolute inset-0 h-full w-full select-none object-cover";
+
+/**
+ * A wallpaper's hero crops as a <picture> for first paint: preloaded (only the band that
+ * matches the screen is fetched: the preloads' media never overlap), fetchpriority high,
+ * AVIF then WebP per band. Notes the file it chose (noteHeroShown) for everything after.
+ */
+export function HeroPicture({ id, dark, className }: { id: WallId; dark?: WallId; className?: string }) {
+  // Round 17: with a dark pair (the Desktop's night pair), a dark system gets it on first paint.
+  for (const p of dark ? heroPreloadsPaired(id, dark) : heroPreloads(id)) preload(p.href, { as: "image", type: "image/avif", fetchPriority: "high", imageSrcSet: p.imageSrcSet, imageSizes: p.imageSizes, media: p.media });
+  const note = (src: string) => noteHeroShown(dark ? pairOf(src, id, dark) : id, src);
+  return (
+    <picture>
+      {(dark ? heroSourcesPaired(id, dark) : heroSources(id)).map((s) => (
+        <source key={`${s.media}|${s.type}`} media={s.media} type={s.type} srcSet={s.srcSet} sizes={s.sizes} />
+      ))}
+      <img
+        src={heroFallback(id)}
+        alt=""
+        fetchPriority="high"
+        decoding="async"
+        draggable={false}
+        className={className}
+        ref={(el) => {
+          if (el?.complete && el.naturalWidth) note(el.currentSrc);
+        }}
+        onLoad={(e) => note(e.currentTarget.currentSrc)}
+      />
+    </picture>
+  );
+}
+
+function Layer({ scene, className = "", first = false }: { scene: Scene; className?: string; first?: boolean }) {
+  // The Desktop's own follows the system's dark mode (Four petals at night); the first
+  // paint's <picture> carries both, so it needs no script for that.
+  const dark = useSystemDark();
+  const id = (first ? scene.image : ownWall(scene.id, dark)) as WallId;
+  const pair = scene.id === "desktop" ? NIGHT_DESKTOP_WALL : undefined;
+  const src = useSyncExternalStore(subscribeViewport, () => clientHeroSrc(id), () => null);
+  const bg: CSSProperties = { background: `url("${wallBlur(id)}") center / cover no-repeat, ${wallColor(id)}` };
+  if (first) {
+    // The placeholder under the first paint follows the pair too (globals.css, .wall-pair).
+    const style = pair ? ({ ...bg, "--pair-bg": `url("${wallBlur(pair)}") center / cover no-repeat, ${wallColor(pair)}` } as CSSProperties) : bg;
+    return (
+      <div className={`absolute inset-0 ${pair ? "wall-pair" : ""} ${className}`} style={style} aria-hidden>
+        <HeroPicture id={id} dark={pair} className={IMG} />
+      </div>
+    );
+  }
+  return (
+    <div className={`absolute inset-0 ${className}`} style={bg} aria-hidden>
+      {src && (
+        // eslint-disable-next-line @next/next/no-img-element -- decoded ahead at idle (heroWalls.ts); the same file the engine draws
+        <img
+          src={src}
+          alt=""
+          decoding="async"
+          draggable={false}
+          className={IMG}
+          onError={(e) => {
+            const el = e.currentTarget;
+            if (!isAvif(el.src)) return;
+            avifFailed();
+            el.src = toFallback(el.src);
+          }}
+        />
+      )}
+    </div>
+  );
+}

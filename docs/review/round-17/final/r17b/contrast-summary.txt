@@ -1,0 +1,6 @@
+d-1440x900 runs 8 zero 8 texts (min 5.03) icons (min 4.84)
+d-1366x768 runs 8 zero 8 texts (min 5.03) icons (min 4.84)
+d-1280x720 runs 8 zero 8 texts (min 5.03) icons (min 4.84)
+l-1440x900 runs 197 zero 197 texts (min 4.59) icons (min 3.52)
+l-1366x768 runs 63 zero 63 texts (min 4.59) icons (min 3.52)
+l-1280x720 runs 63 zero 63 texts (min 4.59) icons (min 3.52)

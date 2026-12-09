@@ -58,6 +58,7 @@ import {
   Wifi120Regular,
 } from "@fluentui/react-icons";
 import type { ReactNode } from "react";
+import { thumbSrc } from "@/lib/wallImages";
 import { Emoji, EMOJI_ORDER } from "../emoji";
 import { Area, Bars, Button, Check, Chip, Dot, IconButton, Meter, Qr, Ring, Segmented, SplitMeter, Swatch, Thumb, Tile, Toggle, Well } from "../parts";
 import { CalcResult, Code, Grow, Hero, HeroPhrase, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
@@ -1119,7 +1120,7 @@ function Photo({ size }: V) {
               <Text kind="caption">12 of 48, next in 10 min</Text>
             </Stack>
             <Row gap={4}>
-              {["/painted/chill/01-thumb.webp", "/painted/abstract/02-thumb.webp", "/painted/glass/01-thumb.webp"].map((s) => (
+              {[thumbSrc("chill"), "/painted/abstract/02-thumb.webp", "/painted/glass/01-thumb.webp"].map((s) => (
                 <Thumb key={s} src={s} w={48} h={48} />
               ))}
             </Row>

@@ -36,7 +36,7 @@ function Piece({ x, y, s, w, tone, className = "", style, children }: { x: numbe
 
 export function ScenesArt({ current }: { current: string }) {
   return (
-    <Piece x={17} y={86} s={16 / 27} tone="dark" style={{ "--accent": "var(--mtt-scene-mark)" } as CSSProperties}>
+    <Piece x={17} y={86} s={16 / 27} tone="dark" style={{ "--accent": "var(--mtt-scene-mark)", "--kd-accent-chip": "var(--mtt-scene-mark)", "--kd-accent-on": "#16181b" } as CSSProperties}>
       <div className="kg mtt-keys flex items-center gap-1 rounded-2xl py-1.5 pl-1.5 pr-3">
         <span className="mtt-keys-on rounded-[11px] px-3 py-1.5">{current}</span>
         {SCENES.map((s) => (

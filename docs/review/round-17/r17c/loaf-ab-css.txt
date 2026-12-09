@@ -1,0 +1,15 @@
+3410 run1: LoAF frames 113, scripts forcing >5ms: 9, worst forced 34ms, total forced 208ms | script time 436ms, longest script 58ms, scripts over 50ms 1
+   forced   197ms max  34 over5 8 n 25  event-listener|MessagePort.onmessage|2olo2e9e-_esu.js:225801|z
+   forced    12ms max   7 over5 1 n 2  user-callback|TimerHandler:setTimeout|2nczo9g1gjdxs.js:26590|o
+3411 run1: LoAF frames 97, scripts forcing >5ms: 0, worst forced 2ms, total forced 3ms | script time 207ms, longest script 13ms, scripts over 50ms 0
+   forced     3ms max   2 over5 0 n 30  event-listener|MessagePort.onmessage|2olo2e9e-_esu.js:225801|z
+3410 run2: LoAF frames 87, scripts forcing >5ms: 11, worst forced 31ms, total forced 153ms | script time 339ms, longest script 46ms, scripts over 50ms 0
+   forced   147ms max  31 over5 10 n 24  event-listener|MessagePort.onmessage|2olo2e9e-_esu.js:225801|z
+   forced     7ms max   7 over5 1 n 1  user-callback|TimerHandler:setTimeout|2nczo9g1gjdxs.js:26590|o
+3411 run2: LoAF frames 104, scripts forcing >5ms: 0, worst forced 2ms, total forced 2ms | script time 286ms, longest script 23ms, scripts over 50ms 0
+   forced     2ms max   2 over5 0 n 31  event-listener|MessagePort.onmessage|2olo2e9e-_esu.js:225801|z
+3410 run3: LoAF frames 116, scripts forcing >5ms: 13, worst forced 48ms, total forced 241ms | script time 584ms, longest script 63ms, scripts over 50ms 2
+   forced   232ms max  48 over5 13 n 37  event-listener|MessagePort.onmessage|2olo2e9e-_esu.js:225801|z
+   forced     9ms max   5 over5 0 n 2  user-callback|TimerHandler:setTimeout|2nczo9g1gjdxs.js:26590|o
+3411 run3: LoAF frames 117, scripts forcing >5ms: 0, worst forced 3ms, total forced 3ms | script time 217ms, longest script 40ms, scripts over 50ms 0
+   forced     3ms max   3 over5 0 n 23  event-listener|MessagePort.onmessage|2olo2e9e-_esu.js:225801|z

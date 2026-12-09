@@ -1,0 +1,1521 @@
+[
+ {
+  "label": "Four petals at night (Desktop) / Clear / picker open",
+  "set": "matrix",
+  "style": "Clear",
+  "pick": "desktop/four-petals-night",
+  "gl": false,
+  "state": {
+   "dock": "light",
+   "keys": "light",
+   "parts": ""
+  },
+  "texts": 84,
+  "icons": 27,
+  "dockKeysTexts": 26,
+  "dockKeysIcons": 11,
+  "minText": 5.03,
+  "minTextAt": "Clear Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "minDockKeysText": 6.67,
+  "minDockKeysTextAt": "3 Notifications, 3 new",
+  "minDockKeysIcon": 13.61,
+  "minDockKeysIconAt": "Notifications, 3 new",
+  "partial": [
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "21:27",
+    "where": "Clock",
+    "contrast": 15.23,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "Windows finally",
+    "where": "Kaleo Dock desktop",
+    "contrast": 15.09,
+    "visible": 0.69
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "1",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 15.45,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "8",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 15.33,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": ":",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 15.33,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "1",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 15.31,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "Sat",
+    "where": "Dock",
+    "contrast": 10.25,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "6",
+    "where": "Dock",
+    "contrast": 14.01,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "4",
+    "where": "Dock",
+    "contrast": 13.97,
+    "visible": 0.92
+   }
+  ],
+  "fails": []
+ },
+ {
+  "label": "Glass sunrise (Desktop) / Clear / picker open",
+  "set": "matrix",
+  "style": "Clear",
+  "pick": "desktop/glass-sunrise",
+  "gl": false,
+  "state": {
+   "dock": "light",
+   "keys": "light",
+   "parts": ""
+  },
+  "texts": 84,
+  "icons": 27,
+  "dockKeysTexts": 26,
+  "dockKeysIcons": 11,
+  "minText": 5.03,
+  "minTextAt": "Clear Kaleo Dock desktop",
+  "minIcon": 3.99,
+  "minIconAt": "In short",
+  "minDockKeysText": 6.51,
+  "minDockKeysTextAt": "7 Create, Alt + 7",
+  "minDockKeysIcon": 9.84,
+  "minDockKeysIconAt": "Start",
+  "partial": [
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "21:27",
+    "where": "Clock",
+    "contrast": 14.96,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "Windows finally",
+    "where": "Kaleo Dock desktop",
+    "contrast": 13.47,
+    "visible": 0.69
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "1",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 11.19,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "8",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 11.19,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": ":",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 11.16,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "1",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 11.16,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "Sat",
+    "where": "Dock",
+    "contrast": 7.5,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "6",
+    "where": "Dock",
+    "contrast": 12.42,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "4",
+    "where": "Dock",
+    "contrast": 12.44,
+    "visible": 0.92
+   }
+  ],
+  "fails": []
+ },
+ {
+  "label": "Blue window (Desktop) / Clear / picker open",
+  "set": "matrix",
+  "style": "Clear",
+  "pick": "classics/03",
+  "gl": false,
+  "state": {
+   "dock": "light",
+   "keys": "light+mix",
+   "parts": ""
+  },
+  "texts": 82,
+  "icons": 27,
+  "dockKeysTexts": 26,
+  "dockKeysIcons": 11,
+  "minText": 5.03,
+  "minTextAt": "Clear Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "minDockKeysText": 6.67,
+  "minDockKeysTextAt": "3 Notifications, 3 new",
+  "minDockKeysIcon": 8.63,
+  "minDockKeysIconAt": "Battery 82%, about 5 h 10 min ",
+  "partial": [
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "21:27",
+    "where": "Clock",
+    "contrast": 14.95,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "Windows finally",
+    "where": "Kaleo Dock desktop",
+    "contrast": 9.75,
+    "visible": 0.69
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "1",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 14.04,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "8",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 13.87,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": ":",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 13.85,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "1",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 13.71,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "Sat",
+    "where": "Dock",
+    "contrast": 8.94,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "6",
+    "where": "Dock",
+    "contrast": 7.64,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "4",
+    "where": "Dock",
+    "contrast": 7.52,
+    "visible": 0.92
+   }
+  ],
+  "fails": []
+ },
+ {
+  "label": "desktop / Clear",
+  "set": "matrix",
+  "style": "Clear",
+  "pick": null,
+  "gl": false,
+  "state": {
+   "dock": "dark",
+   "keys": "dark",
+   "parts": ""
+  },
+  "texts": 80,
+  "icons": 25,
+  "dockKeysTexts": 26,
+  "dockKeysIcons": 11,
+  "minText": 5.03,
+  "minTextAt": "Clear Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "minDockKeysText": 5.03,
+  "minDockKeysTextAt": "Desktop Your desktop, Alt + 0",
+  "minDockKeysIcon": 11.59,
+  "minDockKeysIconAt": "Speakers, volume 64%",
+  "partial": [
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "21:27",
+    "where": "Clock",
+    "contrast": 11.77,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "64",
+    "where": "Weather",
+    "contrast": 11.83,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "°",
+    "where": "Weather",
+    "contrast": 11.81,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "18:21",
+    "where": "Focus timer, 18:21 left of 25 ",
+    "contrast": 11.11,
+    "visible": 0.88
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "Windows finally",
+    "where": "Kaleo Dock desktop",
+    "contrast": 12,
+    "visible": 0.69
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "1",
+    "where": "Pause focus timer, 18:21 left",
+    "contrast": 12.16,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "8",
+    "where": "Pause focus timer, 18:21 left",
+    "contrast": 12.18,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": ":",
+    "where": "Pause focus timer, 18:21 left",
+    "contrast": 12.18,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "2",
+    "where": "Pause focus timer, 18:21 left",
+    "contrast": 12.18,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "Sat",
+    "where": "Dock",
+    "contrast": 15.15,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "6",
+    "where": "Dock",
+    "contrast": 12.62,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "4",
+    "where": "Dock",
+    "contrast": 12.67,
+    "visible": 0.92
+   }
+  ],
+  "fails": []
+ },
+ {
+  "label": "focus / Clear",
+  "set": "matrix",
+  "style": "Clear",
+  "pick": null,
+  "gl": false,
+  "state": {
+   "dock": "dark",
+   "keys": "dark",
+   "parts": ""
+  },
+  "texts": 79,
+  "icons": 26,
+  "dockKeysTexts": 25,
+  "dockKeysIcons": 11,
+  "minText": 4.59,
+  "minTextAt": "Clear Kaleo Dock desktop",
+  "minIcon": 4.59,
+  "minIconAt": "Site",
+  "minDockKeysText": 4.59,
+  "minDockKeysTextAt": "1 Focus, Alt + 1",
+  "minDockKeysIcon": 7.97,
+  "minDockKeysIconAt": "Speakers, volume 64%",
+  "partial": [
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "21:27",
+    "where": "Clock",
+    "contrast": 8.74,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "64",
+    "where": "Weather",
+    "contrast": 10.25,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "°",
+    "where": "Weather",
+    "contrast": 10.16,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "18:19",
+    "where": "Focus timer, 18:19 left of 25 ",
+    "contrast": 9.7,
+    "visible": 0.88
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "Windows finally",
+    "where": "Kaleo Dock desktop",
+    "contrast": 11.87,
+    "visible": 0.69
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "1",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 13.27,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "8",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 13.27,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": ":",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 13.27,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "1",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 13.27,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "Sat",
+    "where": "Dock",
+    "contrast": 15.52,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "6",
+    "where": "Dock",
+    "contrast": 12.52,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "4",
+    "where": "Dock",
+    "contrast": 12.61,
+    "visible": 0.92
+   }
+  ],
+  "fails": []
+ },
+ {
+  "label": "game / Clear",
+  "set": "matrix",
+  "style": "Clear",
+  "pick": null,
+  "gl": false,
+  "state": {
+   "dock": "light",
+   "keys": "light",
+   "parts": ""
+  },
+  "texts": 83,
+  "icons": 23,
+  "dockKeysTexts": 29,
+  "dockKeysIcons": 9,
+  "minText": 5.57,
+  "minTextAt": "US Keyboard: English (United Stat",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "minDockKeysText": 5.57,
+  "minDockKeysTextAt": "US Keyboard: English (United Stat",
+  "minDockKeysIcon": 4.87,
+  "minDockKeysIconAt": "Dock",
+  "partial": [
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "21:27",
+    "where": "Clock",
+    "contrast": 17.4,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "64",
+    "where": "Weather",
+    "contrast": 17.58,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "°",
+    "where": "Weather",
+    "contrast": 17.54,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "18:19",
+    "where": "Focus timer, 18:19 left of 25 ",
+    "contrast": 12.2,
+    "visible": 0.88
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "Windows finally",
+    "where": "Kaleo Dock desktop",
+    "contrast": 16.01,
+    "visible": 0.69
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "1",
+    "where": "Dock",
+    "contrast": 12.69,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "4",
+    "where": "Dock",
+    "contrast": 13.88,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "6",
+    "where": "Dock",
+    "contrast": 13.01,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "4",
+    "where": "Dock",
+    "contrast": 13.01,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "GPU temp",
+    "where": "Dock",
+    "contrast": 11.67,
+    "visible": 0.75
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "Sat",
+    "where": "Dock",
+    "contrast": 9.2,
+    "visible": 0.92
+   }
+  ],
+  "fails": []
+ },
+ {
+  "label": "stream / Clear",
+  "set": "matrix",
+  "style": "Clear",
+  "pick": null,
+  "gl": false,
+  "state": {
+   "dock": "light+mix",
+   "keys": "light",
+   "parts": "apps:light widgets:light+mix tray:light+mix"
+  },
+  "texts": 79,
+  "icons": 24,
+  "dockKeysTexts": 25,
+  "dockKeysIcons": 9,
+  "minText": 5.6,
+  "minTextAt": "Scenes for Windows 10 and 11. Pick a moo Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "minDockKeysText": 8.58,
+  "minDockKeysTextAt": "Sat Dock",
+  "minDockKeysIcon": 8.82,
+  "minDockKeysIconAt": "Show hidden icons, 8",
+  "partial": [
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "21:27",
+    "where": "Clock",
+    "contrast": 8.04,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "64",
+    "where": "Weather",
+    "contrast": 16.36,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "°",
+    "where": "Weather",
+    "contrast": 16.48,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "18:19",
+    "where": "Focus timer, 18:19 left of 25 ",
+    "contrast": 14.18,
+    "visible": 0.88
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "Windows finally",
+    "where": "Kaleo Dock desktop",
+    "contrast": 7.98,
+    "visible": 0.69
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "1:12:30",
+    "where": "Dock",
+    "contrast": 14.51,
+    "visible": 0.88
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "1",
+    "where": "Dock",
+    "contrast": 13.9,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": ",",
+    "where": "Dock",
+    "contrast": 13.76,
+    "visible": 0.75
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "2",
+    "where": "Dock",
+    "contrast": 13.76,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "9",
+    "where": "Dock",
+    "contrast": 13.63,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "Viewers",
+    "where": "Dock",
+    "contrast": 11.83,
+    "visible": 0.67
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "Sat",
+    "where": "Dock",
+    "contrast": 8.58,
+    "visible": 0.92
+   }
+  ],
+  "fails": []
+ },
+ {
+  "label": "chill / Clear",
+  "set": "matrix",
+  "style": "Clear",
+  "pick": null,
+  "gl": false,
+  "state": {
+   "dock": "dark",
+   "keys": "dark",
+   "parts": ""
+  },
+  "texts": 79,
+  "icons": 25,
+  "dockKeysTexts": 25,
+  "dockKeysIcons": 11,
+  "minText": 4.69,
+  "minTextAt": "Clear Kaleo Dock desktop",
+  "minIcon": 4.77,
+  "minIconAt": "Site",
+  "minDockKeysText": 4.69,
+  "minDockKeysTextAt": "3 Notifications, 3 new",
+  "minDockKeysIcon": 8.99,
+  "minDockKeysIconAt": "Speakers, volume 64%",
+  "partial": [
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "21:27",
+    "where": "Clock",
+    "contrast": 13.6,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "64",
+    "where": "Weather",
+    "contrast": 14.69,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "°",
+    "where": "Weather",
+    "contrast": 15.2,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "18:19",
+    "where": "Focus timer, 18:19 left of 25 ",
+    "contrast": 15.39,
+    "visible": 0.88
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "Windows finally",
+    "where": "Kaleo Dock desktop",
+    "contrast": 6.99,
+    "visible": 0.69
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "1",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 11.9,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "8",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 11.9,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": ":",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 11.9,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "1",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 11.9,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "Sat",
+    "where": "Dock",
+    "contrast": 14.96,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "6",
+    "where": "Dock",
+    "contrast": 11.61,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "4",
+    "where": "Dock",
+    "contrast": 11.61,
+    "visible": 0.92
+   }
+  ],
+  "fails": []
+ },
+ {
+  "label": "night / Clear",
+  "set": "matrix",
+  "style": "Clear",
+  "pick": null,
+  "gl": false,
+  "state": {
+   "dock": "light",
+   "keys": "light",
+   "parts": ""
+  },
+  "texts": 79,
+  "icons": 26,
+  "dockKeysTexts": 25,
+  "dockKeysIcons": 11,
+  "minText": 6.99,
+  "minTextAt": "14-day refund In short",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "minDockKeysText": 11.19,
+  "minDockKeysTextAt": "Sat Dock",
+  "minDockKeysIcon": 8.26,
+  "minDockKeysIconAt": "Battery 82%, about 5 h 10 min ",
+  "partial": [
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "21:27",
+    "where": "Clock",
+    "contrast": 16.85,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "64",
+    "where": "Weather",
+    "contrast": 11.58,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "°",
+    "where": "Weather",
+    "contrast": 16.44,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "18:19",
+    "where": "Focus timer, 18:19 left of 25 ",
+    "contrast": 15.36,
+    "visible": 0.88
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "Windows finally",
+    "where": "Kaleo Dock desktop",
+    "contrast": 15.37,
+    "visible": 0.69
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "1",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 16.15,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "8",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 16.04,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": ":",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 16.15,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "1",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 16.15,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "Sat",
+    "where": "Dock",
+    "contrast": 11.19,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "6",
+    "where": "Dock",
+    "contrast": 15.96,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "4",
+    "where": "Dock",
+    "contrast": 16.14,
+    "visible": 0.92
+   }
+  ],
+  "fails": []
+ },
+ {
+  "label": "code / Clear",
+  "set": "matrix",
+  "style": "Clear",
+  "pick": null,
+  "gl": false,
+  "state": {
+   "dock": "light+mix",
+   "keys": "light",
+   "parts": "apps:light widgets:light+mix tray:light+mix"
+  },
+  "texts": 81,
+  "icons": 26,
+  "dockKeysTexts": 27,
+  "dockKeysIcons": 12,
+  "minText": 5.57,
+  "minTextAt": "Clear Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "minDockKeysText": 8.59,
+  "minDockKeysTextAt": "3 Notifications, 3 new",
+  "minDockKeysIcon": 11,
+  "minDockKeysIconAt": "Terminal, running",
+  "partial": [
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "21:27",
+    "where": "Clock",
+    "contrast": 14.71,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "64",
+    "where": "Weather",
+    "contrast": 15.4,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "°",
+    "where": "Weather",
+    "contrast": 15.71,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "18:19",
+    "where": "Focus timer, 18:19 left of 25 ",
+    "contrast": 14.46,
+    "visible": 0.88
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "Windows finally",
+    "where": "Kaleo Dock desktop",
+    "contrast": 15.98,
+    "visible": 0.69
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "1",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 16.17,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "8",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 16.15,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": ":",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 16.12,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "1",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 16.12,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "1",
+    "where": "CPU 17%",
+    "contrast": 15.9,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "7",
+    "where": "CPU 17%",
+    "contrast": 15.85,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "Sat",
+    "where": "Dock",
+    "contrast": 9.66,
+    "visible": 0.93
+   }
+  ],
+  "fails": []
+ },
+ {
+  "label": "create / Clear",
+  "set": "matrix",
+  "style": "Clear",
+  "pick": null,
+  "gl": false,
+  "state": {
+   "dock": "dark",
+   "keys": "dark",
+   "parts": ""
+  },
+  "texts": 79,
+  "icons": 27,
+  "dockKeysTexts": 25,
+  "dockKeysIcons": 12,
+  "minText": 5.4,
+  "minTextAt": "Clear Kaleo Dock desktop",
+  "minIcon": 3.52,
+  "minIconAt": "Pinwall, running",
+  "minDockKeysText": 5.4,
+  "minDockKeysTextAt": "3 Notifications, 3 new",
+  "minDockKeysIcon": 3.52,
+  "minDockKeysIconAt": "Pinwall, running",
+  "partial": [
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "21:27",
+    "where": "Clock",
+    "contrast": 9.23,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "64",
+    "where": "Weather",
+    "contrast": 10.46,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "°",
+    "where": "Weather",
+    "contrast": 10.23,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "18:19",
+    "where": "Focus timer, 18:19 left of 25 ",
+    "contrast": 10.35,
+    "visible": 0.88
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "Windows finally",
+    "where": "Kaleo Dock desktop",
+    "contrast": 10.16,
+    "visible": 0.69
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "1",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 13.07,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "8",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 13.2,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": ":",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 13.43,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "1",
+    "where": "Pause focus timer, 18:19 left",
+    "contrast": 13.61,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "Sat",
+    "where": "Dock",
+    "contrast": 15.97,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "6",
+    "where": "Dock",
+    "contrast": 13.77,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "4",
+    "where": "Dock",
+    "contrast": 12.96,
+    "visible": 0.92
+   }
+  ],
+  "fails": []
+ },
+ {
+  "label": "Four petals at night (Desktop) / Clear",
+  "set": "matrix",
+  "style": "Clear",
+  "pick": "desktop/four-petals-night",
+  "gl": false,
+  "state": {
+   "dock": "light",
+   "keys": "light",
+   "parts": ""
+  },
+  "texts": 80,
+  "icons": 25,
+  "dockKeysTexts": 26,
+  "dockKeysIcons": 11,
+  "minText": 5.03,
+  "minTextAt": "Clear Kaleo Dock desktop",
+  "minIcon": 4.84,
+  "minIconAt": "Kaleo Dock desktop",
+  "minDockKeysText": 6.83,
+  "minDockKeysTextAt": "3 Notifications, 3 new",
+  "minDockKeysIcon": 13.61,
+  "minDockKeysIconAt": "Notifications, 3 new",
+  "partial": [
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "21:27",
+    "where": "Clock",
+    "contrast": 15.23,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "64",
+    "where": "Weather",
+    "contrast": 14.47,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "°",
+    "where": "Weather",
+    "contrast": 14.47,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "18:21",
+    "where": "Focus timer, 18:21 left of 25 ",
+    "contrast": 14.69,
+    "visible": 0.88
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "Windows finally",
+    "where": "Kaleo Dock desktop",
+    "contrast": 15.09,
+    "visible": 0.69
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "1",
+    "where": "Pause focus timer, 18:21 left",
+    "contrast": 15.45,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "8",
+    "where": "Pause focus timer, 18:21 left",
+    "contrast": 15.33,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": ":",
+    "where": "Pause focus timer, 18:21 left",
+    "contrast": 15.33,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "2",
+    "where": "Pause focus timer, 18:21 left",
+    "contrast": 15.31,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "Sat",
+    "where": "Dock",
+    "contrast": 10.25,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "6",
+    "where": "Dock",
+    "contrast": 14.01,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "4",
+    "where": "Dock",
+    "contrast": 13.97,
+    "visible": 0.92
+   }
+  ],
+  "fails": []
+ },
+ {
+  "label": "Glass sunrise (Desktop) / Clear",
+  "set": "matrix",
+  "style": "Clear",
+  "pick": "desktop/glass-sunrise",
+  "gl": false,
+  "state": {
+   "dock": "light",
+   "keys": "light",
+   "parts": ""
+  },
+  "texts": 80,
+  "icons": 25,
+  "dockKeysTexts": 26,
+  "dockKeysIcons": 11,
+  "minText": 5.03,
+  "minTextAt": "Clear Kaleo Dock desktop",
+  "minIcon": 3.99,
+  "minIconAt": "In short",
+  "minDockKeysText": 6.51,
+  "minDockKeysTextAt": "7 Create, Alt + 7",
+  "minDockKeysIcon": 9.84,
+  "minDockKeysIconAt": "Start",
+  "partial": [
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "21:27",
+    "where": "Clock",
+    "contrast": 14.96,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "64",
+    "where": "Weather",
+    "contrast": 14.18,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "°",
+    "where": "Weather",
+    "contrast": 13.97,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "18:21",
+    "where": "Focus timer, 18:21 left of 25 ",
+    "contrast": 12.59,
+    "visible": 0.88
+   },
+   {
+    "kind": "text",
+    "zone": "page",
+    "text": "Windows finally",
+    "where": "Kaleo Dock desktop",
+    "contrast": 13.47,
+    "visible": 0.69
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "1",
+    "where": "Pause focus timer, 18:21 left",
+    "contrast": 11.19,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "8",
+    "where": "Pause focus timer, 18:21 left",
+    "contrast": 11.19,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": ":",
+    "where": "Pause focus timer, 18:21 left",
+    "contrast": 11.16,
+    "visible": 0.83
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "2",
+    "where": "Pause focus timer, 18:21 left",
+    "contrast": 11.16,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "Sat",
+    "where": "Dock",
+    "contrast": 7.5,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "6",
+    "where": "Dock",
+    "contrast": 12.42,
+    "visible": 0.92
+   },
+   {
+    "kind": "text",
+    "zone": "dock",
+    "text": "4",
+    "where": "Dock",
+    "contrast": 12.44,
+    "visible": 0.92
+   }
+  ],
+  "fails": []
+ }
+]

@@ -1,0 +1,8 @@
+before 17b  {"glass":"css","frames":85,"p50":200,"p95":417,"max":433,"over50":82,"longTasks":0,"maxLong":0}
+after 17b   {"glass":"css","frames":88,"p50":167,"p95":433,"max":467,"over50":86,"longTasks":0,"maxLong":0}
+before 17b  {"glass":"css","frames":99,"p50":167,"p95":383,"max":433,"over50":95,"longTasks":0,"maxLong":0}
+after 17b   {"glass":"css","frames":91,"p50":167,"p95":433,"max":483,"over50":89,"longTasks":0,"maxLong":0}
+before 17b  {"glass":"css","frames":93,"p50":183,"p95":400,"max":433,"over50":90,"longTasks":0,"maxLong":0}
+after 17b   {"glass":"css","frames":91,"p50":167,"p95":417,"max":483,"over50":88,"longTasks":0,"maxLong":0}
+before 17b  {"glass":"css","frames":105,"p50":150,"p95":367,"max":383,"over50":101,"longTasks":0,"maxLong":0}
+after 17b   {"glass":"css","frames":87,"p50":183,"p95":433,"max":467,"over50":83,"longTasks":1,"maxLong":54}

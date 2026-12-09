@@ -1,0 +1,14 @@
+3410 run1: fps 14.4, frames>33ms 258, long tasks 82 (max 365), forced>5ms 19 (worst 21, total 227), frame style+layout worst 308 total 5748
+      162ms event-listener|MessagePort.onmessage|2olo2e9e-_esu.js:225801
+      45ms event-listener|DOMWindow.onkeydown|35guo8h7ehhpj.js:88646
+      6ms user-callback|TimerHandler:setTimeout|3-18umr5dqxd6.js:1747
+3411 run1: fps 20.1, frames>33ms 301, long tasks 35 (max 213), forced>5ms 0 (worst 0, total 0), frame style+layout worst 181 total 3547
+3410 run2: fps 13.7, frames>33ms 251, long tasks 78 (max 287), forced>5ms 17 (worst 16, total 147), frame style+layout worst 233 total 6025
+      91ms event-listener|MessagePort.onmessage|2olo2e9e-_esu.js:225801
+      35ms event-listener|DOMWindow.onkeydown|35guo8h7ehhpj.js:88646
+      12ms user-callback|TimerHandler:setTimeout|3-18umr5dqxd6.js:1747
+3411 run2: fps 19.4, frames>33ms 303, long tasks 37 (max 317), forced>5ms 0 (worst 0, total 0), frame style+layout worst 289 total 3702
+3410 run3: fps 13.2, frames>33ms 256, long tasks 96 (max 377), forced>5ms 18 (worst 17, total 182), frame style+layout worst 309 total 5985
+      115ms event-listener|MessagePort.onmessage|2olo2e9e-_esu.js:225801
+      52ms event-listener|DOMWindow.onkeydown|35guo8h7ehhpj.js:88646
+3411 run3: fps 17.9, frames>33ms 289, long tasks 49 (max 297), forced>5ms 0 (worst 0, total 0), frame style+layout worst 238 total 3805

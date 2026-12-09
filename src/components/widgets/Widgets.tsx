@@ -619,9 +619,9 @@ function TodayWidget({ size }: { size: WSize }) {
       <Live id="calendar" size="M" title={`Today, ${date}`} chip={<Chip>Sample events</Chip>} gap={4}>
         {list.map((e) => {
           const current = minutesOf(e.time) <= mins && mins < minutesOf(e.end);
-          const on = current ? "wf-on-mark" : "";
+          const on = current ? "wf-on-chip" : "";
           return (
-            <Row key={e.time} gap={8} padX={8} padY={4} style={current ? { background: "var(--wf-mark)", borderRadius: 8 } : undefined}>
+            <Row key={e.time} gap={8} padX={8} padY={4} style={current ? { background: "var(--wf-chip)", borderRadius: 8 } : undefined}>
               <span style={{ width: 40 }}>
                 <Text className={on}>{e.time}</Text>
               </span>
@@ -680,7 +680,7 @@ function Timeline({ now }: { now: Date | null }) {
           const past = now && b <= mins;
           const current = now && a <= mins && mins < b;
           const two = b - a > 45;
-          const on = current ? "wf-on-mark" : "";
+          const on = current ? "wf-on-chip" : "";
           return (
             <span
               key={e.time}
@@ -689,7 +689,7 @@ function Timeline({ now }: { now: Date | null }) {
                 top: `calc(${y(a)}% + 1px)`,
                 height: `calc(${y(b) - y(a)}% - 2px)`,
                 borderRadius: 8,
-                background: current ? "var(--wf-mark)" : "var(--wf-well-strong)",
+                background: current ? "var(--wf-chip)" : "var(--wf-well-strong)",
                 opacity: past ? 0.6 : 1,
               }}
             >
@@ -1123,7 +1123,7 @@ export function WidgetTile({ id, size = 40, still = false }: { id: WidgetId; siz
     case "calendar":
       return (
         <span className={`${base} grid-rows-[12px_1fr] place-items-stretch text-center`} style={box}>
-          <span className="bg-[var(--accent)] text-[8px] font-bold uppercase leading-[12px] tracking-[0.04em] text-[var(--accent-ink)]">{now ? DAYS[now.getDay()] : ""}</span>
+          <span className="bg-[var(--kd-accent-chip)] text-[8px] font-bold uppercase leading-[12px] tracking-[0.04em] text-[var(--kd-accent-on)]">{now ? DAYS[now.getDay()] : ""}</span>
           <span className={`${NUM} grid place-items-center text-[16px]`}>{now ? now.getDate() : ""}</span>
         </span>
       );

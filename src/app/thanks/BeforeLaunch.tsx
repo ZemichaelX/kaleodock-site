@@ -41,7 +41,7 @@ export function ThanksBeforeLaunch() {
             {STEPS.map((s, i) => (
               <li key={s.title} className="grid grid-cols-[44px_1fr] gap-4">
                 <span
-                  className="grid h-11 w-11 place-items-center rounded-[12px] bg-[var(--accent)] font-display text-[18px] font-medium text-[var(--accent-ink)]"
+                  className="grid h-11 w-11 place-items-center rounded-[12px] bg-[var(--kd-accent-chip)] font-display text-[18px] font-medium text-[var(--kd-accent-on)]"
                   aria-hidden
                 >
                   {i + 1}

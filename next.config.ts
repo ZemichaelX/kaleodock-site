@@ -8,6 +8,12 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_KD_DEPLOY_ENV: process.env.VERCEL_ENV || "development",
   },
+  // Round 17: the wallpapers' files carry a version from their bytes in every URL (?v=,
+  // src/lib/wallFiles.ts), so they can be kept for a year: a Scene switch shows its wallpaper
+  // from memory, never asking the server again.
+  async headers() {
+    return [{ source: "/wallpapers/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }];
+  },
   turbopack: {
     rules: {
       "*.css": {

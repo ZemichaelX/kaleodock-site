@@ -19,6 +19,9 @@
    at each Scene switch. */
 :root {
   --accent: #1f7a6b;
+  /* Round 22 accent/chip (Focus until the Scene's tokens are written; sceneVars.ts). */
+  --kd-accent-chip: #1b6a5d;
+  --kd-accent-on: #f4f1ea;
   --page: #ece8de;
   --page-ink: #1b2220;
 }
@@ -174,8 +177,8 @@ html[data-glass="css"] .glass {
   font-family: var(--font-sans);
 }
 .keycap.is-active {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--kd-accent-chip);
+  color: var(--kd-accent-on);
   box-shadow:
     inset 0 -1.5px 0 rgb(0 0 0 / 0.22),
     0 2px 10px -2px color-mix(in srgb, var(--accent) 60%, transparent);
@@ -969,8 +972,8 @@ section[data-off] .skeleton::after {
     border-bottom-right-radius: 4px;
   }
   .size-tag {
-    color: var(--accent-ink);
-    background: var(--accent);
+    color: var(--kd-accent-on);
+    background: var(--kd-accent-chip);
   }
   .snap-grid {
     background-image: radial-gradient(circle at 1px 1px, rgb(255 253 248 / 0.28) 1px, transparent 1.2px);
@@ -1605,8 +1608,8 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
     background: rgb(var(--ink-rgb) / 0.13);
   }
   .wpk-chip.is-on {
-    color: var(--accent-ink);
-    background: var(--accent);
+    color: var(--kd-accent-on);
+    background: var(--kd-accent-chip);
   }
   .wpk-chip.is-on .wpk-dot {
     box-shadow: 0 0 0 1.5px rgb(250 247 240 / 0.8);
@@ -2649,10 +2652,10 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
     background: rgb(var(--ink-rgb) / 0.09);
   }
   .hc-seg-key.is-active {
-    color: var(--accent-ink);
+    color: var(--kd-accent-on);
   }
   .hc-seg-pill {
-    background: var(--accent);
+    background: var(--kd-accent-chip);
     box-shadow:
       inset 0 1px 0 rgb(255 253 248 / 0.3),
       inset 0 -1px 0 rgb(0 0 0 / 0.16),
@@ -4051,11 +4054,7 @@ html[data-capture] body {
 }
 
 /* ---------- Round 14: the home hero (Figma 122:38 / 127:1080) ---------- */
-/* The phone crop of a painted Scene wallpaper (scenes.ts, wallpaperCss). */
 @media (max-width: 767px) {
-  .desktop {
-    --wall-img-desktop: url("/painted/hero/glass-sunrise-phone.webp");
-  }
   /* Before hydration the server renders the framed stage; phones lay the hero out in flow. */
   .hero-stage .hero-track {
     height: auto !important;
@@ -5048,8 +5047,8 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
   background: rgb(22 24 27 / 0.06);
 }
 .lgl-tab.is-on {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--kd-accent-chip);
+  color: var(--kd-accent-on);
 }
 .lgl-title {
   margin: 0;
@@ -5403,6 +5402,8 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
 .cband {
   --accent: #ffd99a;
   --accent-ink: #16181b;
+  --kd-accent-chip: #ffd99a;
+  --kd-accent-on: #16181b;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -7262,7 +7263,7 @@ button.tt-chip:hover { --kt-glass: var(--kt-well-strong); }
 .tt-key:not(.is-on):hover { background: var(--kt-well); }
 .tt-key.is-cur { background: var(--kt-well-strong); }
 .tt-key.is-on { color: var(--accent-ink); }
-.tt-key-pill { color: var(--accent-ink); background: var(--accent); }
+.tt-key-pill { color: var(--kd-accent-on); background: var(--kd-accent-chip); }
 .tt-thumb { box-shadow: 0 0 0 1px var(--kt-rim); }
 .tt-tile {
   background: var(--kt-well);
@@ -7275,7 +7276,7 @@ button.tt-chip:hover { --kt-glass: var(--kt-well-strong); }
 }
 .tt-seg { color: var(--ink); transition: background 0.15s, color 0.15s; }
 .tt-seg:not(.is-on):not(:disabled):hover { background: var(--kt-well); }
-.tt-seg.is-on { color: var(--accent-ink); background: var(--accent); }
+.tt-seg.is-on { color: var(--kd-accent-on); background: var(--kd-accent-chip); }
 .tt-seg:disabled { opacity: 0.45; cursor: not-allowed; }
 .tt-reset { color: var(--ink); background: var(--kt-well); transition: background 0.15s; }
 .tt-reset:hover { background: var(--kt-well-strong); }
@@ -8015,8 +8016,10 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
 .mtt .kt-dark {
   --accent: var(--mtt-dark-mark);
   --accent-ink: #16181b;
+  --kd-accent-chip: var(--mtt-dark-mark);
+  --kd-accent-on: #16181b;
 }
-.mtt-keys-on { background: var(--accent); color: var(--accent-ink); font-size: 14px; line-height: 18px; font-weight: 600; letter-spacing: -0.005em; }
+.mtt-keys-on { background: var(--kd-accent-chip); color: var(--kd-accent-on); font-size: 14px; line-height: 18px; font-weight: 600; letter-spacing: -0.005em; }
 .mtt-keys-n { font-size: 14px; line-height: 18px; font-weight: 600; letter-spacing: -0.005em; }
 .mtt-keys-hint, .mtt-caption, .mtt-results-group { font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.01em; color: var(--ink-2); }
 .mtt-keys-hint { margin-left: 4px; }
@@ -8152,6 +8155,9 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
   --wf-mark: var(--accent);
   /* Ink on the accent: dark on a bright accent (Stream's lime), light on a deep one, by the accent's luma. */
   --wf-on-mark: rgb(from var(--accent) calc(244 - 222 * clamp(0, (0.2126 * r + 0.7152 * g + 0.0722 * b - 150) * 1000, 1)) calc(241 - 217 * clamp(0, (0.2126 * r + 0.7152 * g + 0.0722 * b - 150) * 1000, 1)) calc(234 - 207 * clamp(0, (0.2126 * r + 0.7152 * g + 0.0722 * b - 150) * 1000, 1)));
+  /* Round 22 accent/chip: small chips that carry accent/on text (today, Now, badges, the selected chip). */
+  --wf-chip: var(--kd-accent-chip, var(--accent));
+  --wf-on-chip: var(--kd-accent-on, var(--wf-on-mark));
   --wf-soft: color-mix(in srgb, var(--accent) 20%, transparent);
   --wf-accent-text: color-mix(in srgb, var(--accent) 68%, var(--ink));
   position: relative;
@@ -8318,6 +8324,8 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
 .wf-tile.is-accent { background: var(--wf-mark); color: var(--wf-on-mark); }
 .wf-tile > svg:not(.wf-emoji) { width: 20px; height: 20px; }
 .wf-text.wf-on-mark { color: var(--wf-on-mark); }
+.wf-text.wf-on-chip { color: var(--wf-on-chip); }
+.wf-tile.is-chip { background: var(--wf-chip); color: var(--wf-on-chip); }
 .wf-roundcheck { display: grid; flex-shrink: 0; place-items: center; width: 18px; height: 18px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--wf-ink-3); }
 .wf-roundcheck.is-on { background: var(--wf-mark); box-shadow: none; color: var(--wf-on-mark); }
 .wf-roundcheck > svg { width: 12px; height: 12px; }
@@ -9138,8 +9146,8 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
   color: #181a1f;
 }
 .td-today {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--kd-accent-chip);
+  color: var(--kd-accent-on);
   font-weight: 600;
 }
 .td-event {
@@ -9491,4 +9499,147 @@ section[data-off] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .t
 /* The Calendar tile's weekday in primary ink: 11px caps in secondary fell to 4.45:1 on Sage wave. */
 .kdock .dock-cal-day {
   color: var(--ink);
+}
+
+/* ---------- Round 17: short screens ----------
+   Owner: "at 1366x768 the hero column runs into the Scene keys". Nothing may overlap from
+   1280x720 up. Hero.tsx centres the column (headline, lead, launch card, pills) between
+   the Island and the Scene keys with 16px clear of each; the Round 14 block above tightens
+   it under 860 and 780px tall, which still left the pills 16px into the keys at 1280x720.
+   - Under 760px tall it tightens again, by the height: a smaller headline (8.2vh, 59px
+     at 720), the lead at 17/24, snugger gaps and a snugger card.
+   - Under 720px (a maximised browser on a 1366x768 laptop screen leaves about 640 to
+     660), from 1280 wide, the pills also move beside the launch card, where the desk
+     widgets leave the room; under 680px it all tightens once more.
+   900px tall and up (the Figma frames, 1440x900 and 1920x1080) is untouched, and so are
+   phones. Unlayered, like Round 14's block, so it wins over the md: utilities. */
+/* Under 860px tall the card sits lower on the wallpaper, over the Desktop painting's bright
+   horizon at 1366x768: the price line in secondary ink fell to 4.32:1 there (contrast.js,
+   Clear and Prism). It takes the primary ink on short screens. */
+@media (min-width: 768px) and (max-height: 860px) {
+  .hero-col .hi-signup .ls-price {
+    color: var(--ink);
+  }
+}
+@media (min-width: 768px) and (max-height: 760px) {
+  .hero-col .hero-card-wrap {
+    gap: 14px;
+  }
+  .hero-col .hi-text {
+    gap: 10px;
+  }
+  .hero-col .t-hero {
+    font-size: min(clamp(56px, 5.84vw, 96px), 8.2vh);
+  }
+  .hero-col .hc-sub {
+    font-size: 17px;
+    line-height: 24px;
+  }
+  .hero-col .hi-card {
+    padding: 14px 16px;
+  }
+  .hero-col .hi-signup .mt-3 {
+    margin-top: 12px;
+  }
+  .hero-col .hi-signup .ls-price {
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+}
+@media (min-width: 1280px) and (max-height: 719px) {
+  .hero-col .hero-card-wrap:has(> .hi-card) {
+    display: grid;
+    grid-template-columns: 480px auto;
+    column-gap: 16px;
+    align-items: end;
+  }
+  .hero-col .hero-card-wrap:has(> .hi-card) > .hi-text {
+    grid-column: 1 / -1;
+  }
+  .hero-col .hero-card-wrap:has(> .hi-card) > ul {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+  .hero-col .t-hero {
+    font-size: min(clamp(56px, 5.84vw, 96px), 7.8vh);
+  }
+}
+@media (min-width: 1280px) and (max-height: 679px) {
+  .hero-col .hero-card-wrap {
+    gap: 12px;
+  }
+  .hero-col .t-hero {
+    font-size: min(clamp(56px, 5.84vw, 96px), 7.2vh);
+  }
+  .hero-col .hc-sub {
+    font-size: 16px;
+    line-height: 22px;
+  }
+  .hero-col .hi-card {
+    padding: 12px 16px;
+  }
+  .hero-col .hi-signup .mt-3 {
+    margin-top: 10px;
+  }
+  .hero-col .hi-signup .ls-price {
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+}
+
+/* Round 17c: the L dock is 76px tall (14 more than M), so on screens up to 800px tall
+   the column takes the next tier's layout (the pills beside the card), as under 720px with
+   M: the pills sat 4.6px over the Scene keys at 1280x720 otherwise, 9.4px at 1366x768. */
+@media (min-width: 1280px) and (min-height: 720px) and (max-height: 800px) {
+  #top[data-dock="L"] .hero-col .hero-card-wrap:has(> .hi-card) {
+    display: grid;
+    grid-template-columns: 480px auto;
+    column-gap: 16px;
+    align-items: end;
+  }
+  #top[data-dock="L"] .hero-col .hero-card-wrap:has(> .hi-card) > .hi-text {
+    grid-column: 1 / -1;
+  }
+  #top[data-dock="L"] .hero-col .hero-card-wrap:has(> .hi-card) > ul {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+}
+
+/* Before hydration the dock is laid out for the server's 1440 guess. Below that, its apps
+   would push Wallpaper and Edit out of its right end until the script lays it out for
+   the screen (55px at 1280): the app group gives way and clips instead, so the tray and
+   the buttons sit where they will stay. */
+html:not([data-hydrated]) .kdock.is-wide:not(.is-pill) > [data-g="apps"] {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow-x: clip;
+}
+
+/* ---------- Round 17: wallpapers ---------- */
+/* The picker's pair label on a thumbnail (Four petals and Four petals at night): a small
+   dark-glass tag, off-white text, legible on either picture. */
+.wpk-pair {
+  color: #f6f2ea;
+  background: rgb(20 22 26 / 0.62);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: inset 0 0 0 1px rgb(250 247 240 / 0.14);
+}
+/* /wallpapers: Scene sets of one wallpaper each show together; each tile names its Scene. */
+.wpx-scene-of {
+  margin-left: 6px;
+  font-weight: 500;
+  color: var(--kd-ink-secondary);
+}
+
+/* ---------- Round 17: the Desktop's night pair (owner) ---------- */
+/* A dark system gets Four petals at night on the hero (HeroSceneWall's <picture> has the
+   dark sources); its placeholder before the file paints follows it. */
+@media (prefers-color-scheme: dark) {
+  .wall-pair {
+    background: var(--pair-bg) !important;
+  }
 }

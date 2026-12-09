@@ -1,3 +1,4 @@
+import { deskSrc, thumbSrc } from "@/lib/wallImages";
 import type { CSSProperties } from "react";
 import { SCENE_BY_ID, type AppId, type SceneId } from "@/lib/scenes";
 
@@ -42,6 +43,9 @@ export function moodVars(id: MoodId): CSSProperties {
     "--md-on-base": t.onBase,
     // The shared pieces (the Island's waveform and lead) read --accent.
     "--accent": t.mark,
+    // Round 22 accent/chip: the Scene's chip on a light desk; on a dark desk chips wear the mark.
+    "--kd-accent-chip": t.tone === "dark" ? t.mark : SCENE_BY_ID[id].accentChip,
+    "--kd-accent-on": t.tone === "dark" ? "#16181B" : SCENE_BY_ID[id].accentInk,
   } as CSSProperties;
 }
 
@@ -71,6 +75,10 @@ export const MOOD_IDS: MoodId[] = ["focus", "game", "stream", "chill", "night", 
 
 export const moodName = (id: MoodId) => SCENE_BY_ID[id].name;
 
-/** Each Scene's glass wallpaper (the desk) and ribbons thumbnail (the Scene cards). */
-export const moodWall = (id: MoodId) => `/painted/${id}/02.webp`;
-export const moodThumb = (id: MoodId) => `/painted/${id}/01-thumb.webp`;
+/** Round 17: each Scene's own wallpaper (the owner's pack, lib/wallImages.ts). */
+export const moodWallId = (id: MoodId) => SCENE_BY_ID[id].image!;
+/** Its desk file for this screen (client only: picked in script, like the desk shows it). */
+export const moodWall = (id: MoodId) => deskSrc(moodWallId(id));
+/** Its 480 x 300 thumbnail (the Scene cards), WebP; the AVIF twin is moodThumbAvif. */
+export const moodThumb = (id: MoodId) => thumbSrc(moodWallId(id));
+export const moodThumbAvif = (id: MoodId) => thumbSrc(moodWallId(id), "avif");

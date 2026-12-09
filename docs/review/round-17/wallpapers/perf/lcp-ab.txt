@@ -1,0 +1,24 @@
+3410 1440 run1: LCP 560ms SPAN.hc-line  size=62265
+3411 1440 run1: LCP 496ms SPAN.hc-line  size=62265
+3410 1440 run2: LCP 936ms SPAN.hc-line  size=62265
+3411 1440 run2: LCP 620ms SPAN.hc-line  size=62265
+3410 1440 run3: LCP 596ms SPAN.hc-line  size=62265
+3411 1440 run3: LCP 584ms SPAN.hc-line  size=62265
+3410 1440 run4: LCP 680ms SPAN.hc-line  size=62265
+3411 1440 run4: LCP 704ms SPAN.hc-line  size=62265
+3410 1440 run5: LCP 636ms SPAN.hc-line  size=62265
+3411 1440 run5: LCP 620ms SPAN.hc-line  size=62265
+3410 390 run1: LCP 452ms P.hc-sub t-body max-w-[520px] md:text-[19p  size=23120
+3411 390 run1: LCP 684ms P.hc-sub t-body max-w-[520px] md:text-[19p  size=23120
+3410 390 run2: LCP 580ms P.hc-sub t-body max-w-[520px] md:text-[19p  size=23120
+3411 390 run2: LCP 708ms P.hc-sub t-body max-w-[520px] md:text-[19p  size=23120
+3410 390 run3: LCP 684ms P.hc-sub t-body max-w-[520px] md:text-[19p  size=23120
+3411 390 run3: LCP 696ms P.hc-sub t-body max-w-[520px] md:text-[19p  size=23120
+3410 390 run4: LCP 520ms P.hc-sub t-body max-w-[520px] md:text-[19p  size=23120
+3411 390 run4: LCP 608ms P.hc-sub t-body max-w-[520px] md:text-[19p  size=23120
+3410 390 run5: LCP 896ms P.hc-sub t-body max-w-[520px] md:text-[19p  size=23120
+3411 390 run5: LCP 696ms P.hc-sub t-body max-w-[520px] md:text-[19p  size=23120
+3410 1440: runs 560, 936, 596, 680, 636 median 636ms
+3411 1440: runs 496, 620, 584, 704, 620 median 620ms
+3410 390: runs 452, 580, 684, 520, 896 median 580ms
+3411 390: runs 684, 708, 696, 608, 696 median 696ms

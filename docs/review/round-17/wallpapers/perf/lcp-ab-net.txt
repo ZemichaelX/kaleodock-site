@@ -1,0 +1,16 @@
+3410 1440 run1: LCP 968ms SPAN.hc-line  size=62265
+3411 1440 run1: LCP 836ms SPAN.hc-line  size=62265
+3410 1440 run2: LCP 840ms SPAN.hc-line  size=62265
+3411 1440 run2: LCP 772ms SPAN.hc-line  size=62265
+3410 1440 run3: LCP 672ms SPAN.hc-line  size=62265
+3411 1440 run3: LCP 636ms SPAN.hc-line  size=62265
+3410 390 run1: LCP 804ms P.hc-sub t-body max-w-[520px] md:text-[19p  size=23120
+3411 390 run1: LCP 588ms P.hc-sub t-body max-w-[520px] md:text-[19p  size=23120
+3410 390 run2: LCP 640ms P.hc-sub t-body max-w-[520px] md:text-[19p  size=23120
+3411 390 run2: LCP 744ms P.hc-sub t-body max-w-[520px] md:text-[19p  size=23120
+3410 390 run3: LCP 676ms P.hc-sub t-body max-w-[520px] md:text-[19p  size=23120
+3411 390 run3: LCP 676ms P.hc-sub t-body max-w-[520px] md:text-[19p  size=23120
+3410 1440: runs 968, 840, 672 median 840ms
+3411 1440: runs 836, 772, 636 median 772ms
+3410 390: runs 804, 640, 676 median 676ms
+3411 390: runs 588, 744, 676 median 676ms

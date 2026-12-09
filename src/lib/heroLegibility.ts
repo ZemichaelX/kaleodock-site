@@ -1,7 +1,8 @@
 "use client";
 
 import type { Scene } from "./scenes";
-import { WALL_LUMA_FINE, WALL_LUMA_FINE_SIZE } from "./wallLumaFine";
+import { heroCrop, type WallId } from "./wallImages";
+import type { LumaGrid } from "./wallLumaFine";
 import { engine } from "./glass/engine";
 
 /**
@@ -76,18 +77,29 @@ function loadGrid(src: string): Promise<Grid | null> {
 }
 
 /**
- * A Scene's own wallpaper as the hero draws it (scripts/wallpaper-luma-fine.mjs):
- * most Scenes are CSS gradients the page can't read back as pixels.
+ * Round 17: every hero wallpaper is a file from the owner's pack, and its luminance grid for
+ * each hero crop is worked out at build time from that file (wallLumaFine.ts,
+ * scripts/wallpaper-luma-fine.mjs). The grids load once at idle (a separate chunk); no
+ * wallpaper is drawn or sampled in the page, on a switch or otherwise.
  */
-function sceneGrid(scene: Scene): Grid {
-  const [w, h] = WALL_LUMA_FINE_SIZE;
-  return { lum: Float32Array.from(WALL_LUMA_FINE[scene.id], (v) => v / 1000), w, h, aspect: 0 };
+let lumaModule: Promise<Record<string, LumaGrid>> | null = null;
+const lumaGrids = () => (lumaModule ??= import("./wallLumaFine").then((m) => m.WALL_LUMA_FINE));
+
+function decodeGrid(g: LumaGrid): Grid {
+  const bin = atob(g.d);
+  const lum = new Float32Array(bin.length);
+  for (let i = 0; i < bin.length; i++) lum[i] = (bin.charCodeAt(i) / 255) ** 2;
+  return { lum, w: g.w, h: g.h, aspect: g.aspect };
 }
 
-/** The file the hero shows for a Scene with no pick, or a key for its measured map. */
-export function sceneWallSrc(scene: Scene, phone: boolean): string {
-  if (scene.image) return phone ? scene.image.phone : scene.image.src1x;
-  return `scene:${scene.id}`;
+/** The key for a wallpaper's grid at the crop the hero shows on this screen ("wall:focus:1440"). */
+export function wallKey(id: WallId): string {
+  return `wall:${id}:${heroCrop(id)}`;
+}
+
+/** The key for a Scene's own wallpaper as the hero shows it here. */
+export function sceneWallSrc(scene: Scene): string {
+  return scene.image ? wallKey(scene.image) : `scene:${scene.id}`;
 }
 
 /**
@@ -185,8 +197,10 @@ export function setLegibilityWall(src: string, fallback: Grid | null) {
   // Settle (snapshot again, check the dock's parts for this Scene) once the switch is over.
   measureSoon();
 }
-export function sceneFallbackGrid(scene: Scene) {
-  return sceneGrid(scene);
+/** Round 17: Scene wallpapers have their own grids (wallLumaFine.ts); nothing to fall back on. */
+export function sceneFallbackGrid(scene: Scene): Grid | null {
+  void scene;
+  return null;
 }
 
 /**
@@ -230,6 +244,15 @@ function gridNow(src: string, fallback: Grid | null): Grid | null {
 }
 async function gridLoaded(src: string, fallback: Grid | null): Promise<Grid | null> {
   if (src.startsWith("scene:")) return fallback;
+  if (src.startsWith("wall:")) {
+    const hit = ready.get(src);
+    if (hit) return hit;
+    const g = (await lumaGrids())[src.slice(5)];
+    if (!g) return fallback;
+    const grid = decodeGrid(g);
+    ready.set(src, grid);
+    return grid;
+  }
   const g = await loadGrid(src);
   if (g) ready.set(src, g);
   return g ?? fallback;

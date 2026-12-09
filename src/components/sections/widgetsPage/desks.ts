@@ -1,20 +1,24 @@
 import type { CatalogSize, WidgetCategory } from "@/lib/widgetCatalog";
+import { WALL_FILES, type WallId } from "@/lib/wallFiles";
+import { wallFile } from "@/lib/wallImages";
 
 /**
  * Each category's desk wears one of the site's own wallpapers (Figma, Widgets
- * page, matched by image): the Scene sets and the gallery categories in
- * public/painted. `dark` desks carry dark glass and light ink.
+ * page, matched by image): the gallery categories in public/painted, and (round 17)
+ * the owner's pack where a desk wore a Scene's painting before ("wall:<id>", the
+ * Scene's own wallpaper or one of the Desktop set). `dark` desks carry dark glass and
+ * light ink.
  */
 export const DESK_WALL: Record<WidgetCategory, { src: string; dark?: boolean }> = {
-  Builders: { src: "focus/02" },
-  Utilities: { src: "chill/02" },
-  Time: { src: "create/02" },
-  Weather: { src: "focus/01" },
+  Builders: { src: "wall:focus" },
+  Utilities: { src: "wall:chill" },
+  Time: { src: "wall:create" },
+  Weather: { src: "wall:four-petals-light" },
   // Calendar's Figma desk is a soft beige wash that isn't in the site set; Morning fog is the closest.
   Calendar: { src: "minimal/03" },
-  Music: { src: "chill/01" },
+  Music: { src: "wall:chill" },
   System: { src: "cities/03" },
-  Productivity: { src: "create/01" },
+  Productivity: { src: "wall:create" },
   Gaming: { src: "nature/02" },
   Streaming: { src: "nature/05" },
   Social: { src: "cities/04" },
@@ -24,12 +28,22 @@ export const DESK_WALL: Record<WidgetCategory, { src: string; dark?: boolean }> 
   Home: { src: "glass/06" },
   Money: { src: "space/06", dark: true },
   Trading: { src: "abstract/06", dark: true },
-  Travel: { src: "focus/03" },
+  Travel: { src: "wall:glass-sunrise" },
   News: { src: "space/05", dark: true },
 };
 
-export const wallUrl = (src: string) => `/painted/${src}.webp`;
-export const wallThumb = (src: string) => `/painted/${src}-thumb.webp`;
+/** The owner's files for a "wall:<id>" desk: the desk crop where there is one, else the gallery size. */
+function ownFile(src: string, width: number, fmt: "avif" | "webp") {
+  const id = src.slice(5) as WallId;
+  return wallFile(id, `${"desk" in WALL_FILES[id] ? "desk" : "wall"}-${width}`, fmt);
+}
+export const wallUrl = (src: string) => (src.startsWith("wall:") ? ownFile(src, 1920, "webp") : `/painted/${src}.webp`);
+export const wallThumb = (src: string, fmt: "avif" | "webp" = "webp") => (src.startsWith("wall:") ? wallFile(src.slice(5) as WallId, "thumb", fmt) : `/painted/${src}-thumb.webp`);
+/** The desk's background image as CSS: AVIF then WebP for the owner's files. */
+export const wallImage = (src: string) =>
+  src.startsWith("wall:") ? `image-set(url("${ownFile(src, 1920, "avif")}") type("image/avif"), url("${ownFile(src, 1920, "webp")}") type("image/webp"))` : `url(${wallUrl(src)})`;
+export const wallThumbImage = (src: string) =>
+  src.startsWith("wall:") ? `image-set(url("${wallThumb(src, "avif")}") type("image/avif"), url("${wallThumb(src)}") type("image/webp"))` : `url(${wallThumb(src)})`;
 
 /**
  * A card on a desk: a catalogue widget at a size. A desk can show a widget

@@ -120,7 +120,7 @@ export function SceneKeys({ s, dispatch, phone, reduced }: { s: TourState; dispa
               onClick={() => dispatch({ type: "scene", id: on ? "desktop" : k.id })}
               className={`tt-key t-label relative grid h-7 place-items-center rounded-[9px] px-[7px] ${on ? "is-on" : ""}`}
             >
-              {on && <motion.span layoutId="tt-key-pill-phone" className="tt-key-pill absolute inset-0 rounded-[9px]" transition={reduced ? SNAP : SPRING} />}
+              {on && <motion.span layoutId="tt-key-pill-phone" layoutDependency={k.id} className="tt-key-pill absolute inset-0 rounded-[9px]" transition={reduced ? SNAP : SPRING} />}
               <span className="relative whitespace-nowrap">{on ? `${k.key} ${k.name}` : k.key}</span>
             </button>
           );

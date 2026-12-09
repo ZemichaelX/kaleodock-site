@@ -261,7 +261,7 @@ export function Liquid({ level, w, h, radius = 12 }: { level: number; w: number;
   const scale = useTransform(tilt, (t) => 1 + (Math.min(SLOSH.max, Math.abs(t)) / SLOSH.max) * 0.9);
   const top = `${Math.round((1 - clamp(level)) * 1000) / 10}%`;
   return (
-    <span className={`wf-liquid ${h ? "" : "is-fill"}`} style={{ width: w, height: h, borderRadius: radius }} data-low={level < 0.15 ? "red" : level < 0.3 ? "amber" : undefined} aria-hidden>
+    <span className={`wf-liquid ${h ? "" : "is-fill"}`} style={{ width: w, height: h, borderRadius: radius }} data-low={level <= 0.08 ? "red" : level <= 0.22 ? "amber" : undefined} aria-hidden>
       <motion.span className="wf-liquid-body" style={{ top, rotate, scale }}>
         <svg className="wf-liquid-wave" width="100%" height={4} viewBox={`0 0 ${w} 4`} preserveAspectRatio="none">
           <path d={`${wave(w)} V4 H0 Z`} className="wf-liquid-top" />

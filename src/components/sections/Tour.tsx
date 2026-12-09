@@ -176,7 +176,7 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
                 onClick={() => pick(i)}
                 className={`tt-tab relative h-7 shrink-0 overflow-hidden rounded-[9px] px-[9px] text-[12px] font-semibold leading-4 md:h-[34px] md:px-4 md:text-[14px] md:leading-[18px] md:tracking-[-0.005em] ${on ? "is-on" : ""}`}
               >
-                {on && <motion.span layoutId="tt-tab-pill" className="tt-tab-pill absolute inset-0 rounded-[9px]" transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 480, damping: 38 }} />}
+                {on && <motion.span layoutId="tt-tab-pill" layoutDependency={c.id} className="tt-tab-pill absolute inset-0 rounded-[9px]" transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 480, damping: 38 }} />}
                 <span className="relative">{c.short}</span>
                 {/* The playing chapter's progress, a hairline along the bottom of its tab. */}
                 {on && !reduced && (
@@ -207,7 +207,7 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
           role="tabpanel"
           aria-label={`Kaleo Dock desk: ${ch.title}`}
           className={`relative aspect-[358/560] w-full select-none overflow-hidden rounded-[16px] sm:aspect-[16/9] md:rounded-[20px] ${DESK_FRAME}`}
-          style={{ background: wallpaperCss(lookScene) }}
+          style={{ background: wallpaperCss(lookScene, "blur") }}
         >
           <Activity mode={near ? "visible" : "hidden"}>
             <LiveContext.Provider value={seen}>{mounted && box && <TourStage box={box} s={s} dispatch={dispatch} reduced={reduced} walls={walls} wall={ch.wall} />}</LiveContext.Provider>

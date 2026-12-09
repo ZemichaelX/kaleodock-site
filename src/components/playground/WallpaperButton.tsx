@@ -2,7 +2,7 @@
 
 import { AnimatePresence } from "framer-motion";
 import { useEffect, useId, useRef, useState } from "react";
-import { onPickerRequest, setWallpaperPickerOpen, takePickerRequest, useScenePick } from "@/lib/customWallpaper";
+import { onPickerRequest, setWallpaperPickerOpen, takePickerRequest, useHeroPick } from "@/lib/customWallpaper";
 import { scrollToY } from "@/lib/smoothScroll";
 import { getActiveSceneId } from "@/lib/state";
 import { useEditingLate } from "@/lib/editMode";
@@ -32,7 +32,8 @@ export function WallpaperButton({ vertical, marginBottom }: { vertical: boolean;
   const editing = useEditingLate();
   const { scene, setScene } = useScene();
   // The button shows the wallpaper on screen: the Scene's pick, or its own.
-  const pick = useScenePick(scene.id);
+  // The visitor's pick, else the Desktop's night pair on a dark system (round 17).
+  const pick = useHeroPick(scene.id);
   const current = pick ? pick.name : scene.id === "desktop" ? "the default" : `the ${scene.name} Scene’s own`;
 
   // Edit mode takes the dock over: the picker closes when it opens.
@@ -118,7 +119,7 @@ export function WallpaperButton({ vertical, marginBottom }: { vertical: boolean;
         <span
           key={pick ? pick.thumb : scene.id}
           className={`wpk-btn-thumb block rounded-[6px] ${vertical ? "h-[18px] w-[24px]" : "h-[22px] w-8"}`}
-          style={pick ? { backgroundImage: `url("${pick.thumb}")` } : { background: wallpaperCss(scene) }}
+          style={pick ? { backgroundImage: `url("${pick.thumb}")` } : { background: wallpaperCss(scene, "swatch") }}
           aria-hidden
         />
       </button>

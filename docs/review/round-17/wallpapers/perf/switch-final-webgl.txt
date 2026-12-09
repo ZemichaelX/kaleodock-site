@@ -1,0 +1,4 @@
+base(f814fc3)  {"glass":"webgl","frames":40,"p50":1050,"p95":1900,"max":1983,"over50":40,"longTasks":41,"maxLong":1996}
+r17-walls      {"glass":"webgl","frames":53,"p50":833,"p95":1817,"max":1917,"over50":53,"longTasks":53,"maxLong":1940}
+base(f814fc3)  {"glass":"webgl","frames":48,"p50":933,"p95":1800,"max":1967,"over50":48,"longTasks":49,"maxLong":1967}
+r17-walls      {"glass":"webgl","frames":53,"p50":833,"p95":1483,"max":1883,"over50":53,"longTasks":58,"maxLong":1695}

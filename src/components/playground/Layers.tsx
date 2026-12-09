@@ -9,7 +9,7 @@ import { dock, layoutOf, snap, useSetup, type Overlay, type OverlaySize } from "
 import { beginDrag, edit, pointer, useEdit, zones, type DragState, useEditingLate, useDrag } from "@/lib/editMode";
 import type { SceneId } from "@/lib/scenes";
 import { useScene, useSceneFlags } from "@/lib/state";
-import { useScenePick } from "@/lib/customWallpaper";
+import { useHeroPick } from "@/lib/customWallpaper";
 import { inkTokens } from "@/lib/sceneVars";
 import { liftFor, wallLumaAt } from "@/lib/wallLuma";
 import { applyDrop, NEW_GRAB } from "./drop";
@@ -38,7 +38,7 @@ const viewportKey = () => `${window.innerWidth}x${window.innerHeight}`;
  */
 function useWidgetInk(sceneId: SceneId, x: number, y: number, w: number, h: number): { ink: "dark" | "light"; lift: CSSProperties } {
   const vp = useSyncExternalStore(subscribeResize, viewportKey, () => "1440x900");
-  const pick = useScenePick(sceneId);
+  const pick = useHeroPick(sceneId);
   const [vw, vh] = vp.split("x").map(Number);
   if (pick) {
     const top = y + h / 2 < vh / 2;

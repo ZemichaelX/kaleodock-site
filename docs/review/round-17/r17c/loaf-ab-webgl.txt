@@ -1,0 +1,15 @@
+3410 run1: LoAF frames 53, scripts forcing >5ms: 15, worst forced 26ms, total forced 293ms | script time 958ms, longest script 40ms, scripts over 50ms 0
+   forced   271ms max  26 over5 14 n 78  event-listener|MessagePort.onmessage|2olo2e9e-_esu.js:225801|z
+   forced    16ms max   3 over5 0 n 9  event-listener|DOMWindow.onkeydown|0v3kxohlokhz_.js:87553|e
+   forced     6ms max   6 over5 1 n 1  user-callback|FrameRequestCallback|0v3kxohlokhz_.js:56486|i
+3411 run1: LoAF frames 62, scripts forcing >5ms: 0, worst forced 2ms, total forced 25ms | script time 533ms, longest script 19ms, scripts over 50ms 0
+   forced    22ms max   2 over5 0 n 66  event-listener|MessagePort.onmessage|2olo2e9e-_esu.js:225801|z
+   forced     3ms max   1 over5 0 n 3  event-listener|DOMWindow.onkeydown|3dag3fqz8vpq_.js:88658|e
+3410 run2: LoAF frames 73, scripts forcing >5ms: 19, worst forced 25ms, total forced 290ms | script time 756ms, longest script 34ms, scripts over 50ms 0
+   forced   276ms max  25 over5 17 n 65  event-listener|MessagePort.onmessage|2olo2e9e-_esu.js:225801|z
+   forced     7ms max   7 over5 1 n 1  event-listener|DIV.onscroll|0caa_nzm_4mw5.js:123453|n
+   forced     6ms max   6 over5 1 n 1  user-callback|TimerHandler:setTimeout|2nczo9g1gjdxs.js:26590|o
+   forced     1ms max   1 over5 0 n 1  event-listener|DOMWindow.onkeydown|0v3kxohlokhz_.js:87553|e
+3411 run2: LoAF frames 57, scripts forcing >5ms: 0, worst forced 3ms, total forced 25ms | script time 579ms, longest script 21ms, scripts over 50ms 0
+   forced    24ms max   3 over5 0 n 69  event-listener|MessagePort.onmessage|2olo2e9e-_esu.js:225801|z
+   forced     1ms max   1 over5 0 n 1  event-listener|DOMWindow.onkeydown|3dag3fqz8vpq_.js:88658|e

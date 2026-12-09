@@ -5,8 +5,10 @@ import Link from "next/link";
 import { useId, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { SECTION_LIGHT, SectionHeader } from "@/components/sections/SectionHeader";
 import { useGallery } from "@/components/sections/wallpapers/WallpaperProvider";
-import { pickWallpaper, requestPickerOpen, resetWallpaper, useScenePick, warmWallpaper } from "@/lib/customWallpaper";
-import { wallpaperCss, type Scene, type SceneId } from "@/lib/scenes";
+import { ownWall, pickWallpaper, requestPickerOpen, resetWallpaper, useScenePick, useSystemDark, wallpaperSrc, warmWallpaper } from "@/lib/customWallpaper";
+import { thumbSrc, type WallId } from "@/lib/wallImages";
+import { ThumbImg } from "@/components/sections/wallpapers/ThumbImg";
+import { SCENE_BY_ID, wallpaperCss, type Scene, type SceneId } from "@/lib/scenes";
 import { sectionAccentVars } from "@/lib/sectionWalls";
 import { useScene, useSceneFlags } from "@/lib/state";
 import { CATEGORIES, GENERIC_CATEGORIES, findWallpaper, visible, type Gallery, type Wallpaper, type WallpaperCategory } from "@/lib/wallpapers";
@@ -18,7 +20,7 @@ import { CATEGORIES, GENERIC_CATEGORIES, findWallpaper, visible, type Gallery, t
  * with the dock's picker and /wallpapers through lib/customWallpaper.ts).
  *
  * Eight tiles, four to a row (six on phones, two to a row):
- * - first, the Scene's own wallpaper (Glass sunrise on the desktop); picking
+ * - first, the Scene's own wallpaper (Four petals on the desktop); picking
  *   it takes the Scene back to its own;
  * - then one from each kind (Nature, Abstract, Glass, Cities, Space, Minimal,
  *   and any set added after them, such as the Windows classics);
@@ -47,9 +49,12 @@ function teaserItems(gallery: Gallery, scene: SceneId, extraId: string | null): 
   const mix = kinds.map((c) => featured(gallery, c)).filter((w): w is Wallpaper => !!w);
   // Then the Scene's own set (or, on the desktop, the Scene sets), so the row is always full.
   const scenes = scene === "desktop" ? CATEGORIES.filter((c) => c.scene).map((c) => visible(gallery[c.id])[1] ?? visible(gallery[c.id])[0]) : visible(gallery[scene as WallpaperCategory]);
+  // Round 17: a Scene's set is its own wallpaper (the first tile already); the Desktop set fills the row.
+  const own = SCENE_BY_ID[scene].image;
   const out: Wallpaper[] = [];
-  for (const w of [...mix, ...scenes]) {
-    if (!w || out.length >= COUNT - 1) break;
+  for (const w of [...mix, ...scenes, ...visible(gallery.desktop)]) {
+    if (out.length >= COUNT - 1) break;
+    if (!w || (w.wall && w.wall === own)) continue;
     if (!out.some((x) => x.id === w.id)) out.push(w);
   }
   if (extraId && !out.some((w) => w.id === extraId)) {
@@ -123,8 +128,19 @@ function Tile({
   );
 }
 
-/** The Scene's own wallpaper as a tile: its painted image (Glass sunrise on the desktop) or its drawn one. */
-function OwnThumb({ scene }: { scene: Scene }) {
+/** The Scene's own wallpaper's name (round 17: Four petals on the desktop, Sage stones on Focus). */
+function ownName(gallery: Gallery, scene: Scene, wall = scene.image) {
+  for (const c of CATEGORIES) {
+    const w = visible(gallery[c.id]).find((x) => x.wall && x.wall === wall);
+    if (w) return w.name;
+  }
+  return "Scene default";
+}
+
+/** The Scene's own wallpaper as a tile: its thumbnail (Four petals on the desktop). */
+function OwnThumb({ scene, wall }: { scene: Scene; wall?: WallId }) {
+  // Round 17: the Desktop's night pair on a dark system shows as its thumbnail.
+  if (wall && wall !== scene.image) return <span aria-hidden className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url("${thumbSrc(wall)}")` }} />;
   return <span aria-hidden className="absolute inset-0" style={{ background: wallpaperCss(scene) }} />;
 }
 
@@ -136,6 +152,8 @@ export function WallpapersSection() {
   const { scene } = useScene();
   const { setScene } = useSceneFlags();
   const pick = useScenePick(scene.id);
+  // The Scene's own: on a dark system the Desktop's is Four petals at night (round 17).
+  const own = ownWall(scene.id, useSystemDark());
   // A pick from outside the row (the dock's picker, /wallpapers) joins it for this Scene.
   const [extra, setExtra] = useState<{ scene: SceneId; id: string } | null>(null);
   const plain = useMemo(() => teaserItems(gallery, scene.id, null), [gallery, scene.id]);
@@ -171,7 +189,7 @@ export function WallpapersSection() {
 
       <ul aria-label={`Wallpapers for ${where}`} className="grid grid-cols-2 gap-x-4 gap-y-5 md:grid-cols-4 md:gap-y-7">
         <Tile
-          label={scene.id === "desktop" ? "Glass sunrise" : "Scene default"}
+          label={ownName(gallery, scene, own)}
           tag={scene.id === "desktop" ? "Desktop" : scene.name}
           on={!pick}
           where={where}
@@ -180,7 +198,7 @@ export function WallpapersSection() {
             go("");
           }}
         >
-          <OwnThumb scene={scene} />
+          <OwnThumb scene={scene} wall={own} />
         </Tile>
         {items.map((w) => (
           <Tile
@@ -190,14 +208,13 @@ export function WallpapersSection() {
             on={pick?.id === w.id}
             where={where}
             phoneHide={hidden.has(w.id)}
-            onWarm={() => warmWallpaper(w.full)}
+            onWarm={() => warmWallpaper(wallpaperSrc(w))}
             onPick={() => {
               pickWallpaper(scene.id, w);
               go(w.id);
             }}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element -- static 480x300 thumbnails, lazy and async; the image optimiser adds nothing here */}
-            <img src={w.thumb} alt="" width={480} height={300} loading="lazy" decoding="async" draggable={false} className="absolute inset-0 h-full w-full object-cover" />
+            <ThumbImg src={w.thumb} avif={w.thumbAvif} alt="" width={480} height={300} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
           </Tile>
         ))}
       </ul>

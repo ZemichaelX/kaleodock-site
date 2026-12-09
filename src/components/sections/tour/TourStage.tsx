@@ -8,6 +8,7 @@ import { DeskLayer, SCENE_APPS, Wallpaper, type Box, type WallSources } from "@/
 import { toneClass, toneOf, toneVars } from "@/components/sections/teaser/tone";
 import { ClockWidget, WeatherWidget } from "@/components/sections/teaser/widgets";
 import { APP_LABELS, SCENE_BY_ID, wallpaperCss, type AppId, type SceneId } from "@/lib/scenes";
+import { swatchSrc, wallFormat } from "@/lib/wallImages";
 import { useTick } from "@/lib/state";
 import { TourDeskWidget } from "./deskWidgets";
 import { PHONE_APPS, TOUR_APPS, dockApps, type TourAction, type TourState, type TourWidget } from "./model";
@@ -75,7 +76,8 @@ function useNaturalWidth(ref: RefObject<HTMLElement | null>) {
 /** Chips that open a widget above them; the rest are just shown. */
 const POPS: Partial<Record<TourWidget, () => React.ReactNode>> = { weather: () => <WeatherWidget />, clock: () => <ClockWidget /> };
 
-const thumbOf = (id: Exclude<SceneId, "desktop">) => `/painted/${id}/01-thumb.webp`;
+/** Round 17: the Scene's own wallpaper, its 192 x 120 swatch (the dock's Wallpaper button). */
+const thumbOf = (id: Exclude<SceneId, "desktop">) => swatchSrc(SCENE_BY_ID[id].image!, wallFormat());
 
 function DockWidget({ w, s, dispatch, tile, reduced, index }: { w: TourWidget; s: TourState; dispatch: Dispatch<TourAction>; tile: boolean; reduced: boolean; index: number }) {
   const tick = useTick();
@@ -252,7 +254,7 @@ export function TourStage({ box, s, dispatch, reduced, walls, wall }: { box: Box
                 <DockSep />
                 <StatusButton s={s} dispatch={dispatch} phone={phone} />
                 <DockSep />
-                <WallThumb src={thumbOf(look)} bg={wallpaperCss(SCENE_BY_ID[look])} />
+                <WallThumb src={thumbOf(look)} bg={wallpaperCss(SCENE_BY_ID[look], "blur")} />
                 <EditButton on={s.editing} onClick={() => dispatch({ type: "edit" })} phone={phone} />
               </motion.div>
 

@@ -31,9 +31,15 @@ export function TopNav({ home = false }: { home?: boolean }) {
   // Pages without a Scene (legal pages) are light with dark ink.
   // Round 15: over a page header with its own tone (the Widgets and Wallpapers
   // headers, data-nav-tone), the nav takes that tone's ink, so the clear glass reads.
-  const under = useNavTone();
-  // Over the page (scrolled, or any page but home), the nav reads in the page's own ink.
-  const overPage = scrolled || !home;
+  const band = useNavTone();
+  // Round 18c (owner): on home the hero (the desktop, then the framed card shrinking with the
+  // wallpaper's glow in the gutters around it) stays under the nav for its whole exit. While it
+  // does, the nav keeps the hero's ink and glass, read from the wallpaper; "over the page" starts
+  // only once something else is under it (a toned section, or the page itself).
+  const overHero = home && band === "hero";
+  const under = band === "hero" ? null : band;
+  // Over the page (past the hero, or any page but home), the nav reads in the page's own ink.
+  const overPage = !home || (scrolled && !overHero);
   const pageInk = sc?.scene ? (lum(sc.scene.pageInk) > 0.5 ? "light" : "dark") : "dark";
   // Round 15 (hero legibility, Figma 454:25591): over the hero, the ink comes from
   // the wallpaper behind the nav's own box (heroLegibility.ts), not from the Scene.
@@ -48,7 +54,12 @@ export function TopNav({ home = false }: { home?: boolean }) {
   useLayoutEffect(() => {
     if (ownInk) delete document.documentElement.dataset.bootNav;
   }, [ownInk]);
-  const navMixed = !overPage && !under && !!heroLeg?.mixed && sc?.style !== "solid";
+  // Round 18c (owner: 4.5:1 at every scroll position): at rest at the top the nav is clear glass
+  // with the ink measured for its patch of wallpaper. Once the home page moves, everything
+  // passes behind it (the card and its glowing gutter, the Scene tiles, a section's edge), so it
+  // takes the design's protection for a patch that is part light, part dark: the mixed fill
+  // (Light 62%, Dark 55% over the glass; globals.css, "Round 15: hero legibility").
+  const navMixed = sc?.style !== "solid" && ((home && scrolled) || (!overPage && !under && !!heroLeg?.mixed));
   const reduced = sc?.reduced ?? false;
   const [open, setOpen] = useState(false);
   const LAUNCHED = useLaunched();
@@ -165,19 +176,22 @@ export function TopNav({ home = false }: { home?: boolean }) {
 /**
  * The tone of what is under the nav: a page header with its own tone
  * (data-nav-tone, the Widgets and Wallpapers headers) or one of the home page's
- * dark and light sections (.sec-dark, .sec-light); null over anything else (the
- * hero). An observer on a thin band at the nav's middle line across the screen (where the nav is), a watch on
+ * dark and light sections (.sec-dark, .sec-light); "hero" over the home page's hero
+ * (round 18c: its whole exit, card and gutter); null over anything else. An observer on a thin band at the nav's middle line across the screen (where the nav is), a watch on
  * the attribute (the Wallpapers header changes it with the wallpaper), and a watch
  * on main's direct children so sections that mount later are seen. No layout reads.
  */
-const TONED = "[data-nav-tone], .sec-dark, .sec-light";
-function toneOf(el: HTMLElement): "dark" | "light" | null {
+const TONED = "[data-nav-tone], .sec-dark, .sec-light, section#top";
+type BandTone = "dark" | "light" | "hero" | null;
+function toneOf(el: HTMLElement): BandTone {
+  // Round 18c: the home page's hero (its wallpaper decides the ink, TopNav reads it).
+  if (el.id === "top" && el.tagName === "SECTION") return "hero";
   const t = el.dataset.navTone;
   if (t === "dark" || t === "light") return t;
   return el.classList.contains("sec-dark") ? "dark" : el.classList.contains("sec-light") ? "light" : null;
 }
-function useNavTone(): "dark" | "light" | null {
-  const [tone, setTone] = useState<"dark" | "light" | null>(null);
+function useNavTone(): BandTone {
+  const [tone, setTone] = useState<BandTone>(null);
   const path = usePathname();
   useEffect(() => {
     const inBand = new Map<HTMLElement, number>();

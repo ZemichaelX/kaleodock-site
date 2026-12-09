@@ -1,0 +1,63 @@
+Glass petals light (Desktop) / Clear / picker open [dock dark, keys dark]: 82 texts (min 5.03), 27 icons (min 4.84), 0 below, 10 partly covered
+Silk (Desktop) / Clear / picker open [dock dark+mix, keys dark+mix, apps:dark+mix widgets:dark tray:dark]: 75 texts (min 5.03), 25 icons (min 4.84), 0 below, 9 partly covered
+Four petals at night (Desktop) / Clear / picker open [dock light, keys light]: 84 texts (min 5.03), 27 icons (min 4.84), 0 below, 10 partly covered
+Copper flow (Desktop) / Clear / picker open [dock light+mix, keys light, apps:light widgets:light tray:light+mix]: 75 texts (min 5.03), 25 icons (min 4.84), 0 below, 9 partly covered
+Red blades (Desktop) / Clear / picker open [dock light, keys light]: 84 texts (min 5.03), 26 icons (min 4.84), 0 below, 10 partly covered
+Pebble (Desktop) / Clear / picker open [dock dark, keys dark, apps:dark widgets:dark tray:dark+mix]: 75 texts (min 4.87), 25 icons (min 4.71), 0 below, 9 partly covered
+Blue window (Desktop) / Clear / picker open [dock light, keys light+mix]: 82 texts (min 5.03), 27 icons (min 4.84), 0 below, 10 partly covered
+desktop / Clear [dock dark, keys dark]: 80 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+focus / Clear [dock dark, keys dark]: 79 texts (min 4.59), 26 icons (min 4.59), 0 below, 12 partly covered
+game / Clear [dock light, keys light]: 83 texts (min 5.59), 23 icons (min 4.84), 0 below, 11 partly covered
+stream / Clear [dock light+mix, keys light, apps:light widgets:light+mix tray:light+mix]: 79 texts (min 5.55), 24 icons (min 4.84), 0 below, 12 partly covered
+chill / Clear [dock dark, keys dark]: 79 texts (min 4.69), 25 icons (min 4.77), 0 below, 12 partly covered
+night / Clear [dock light, keys light]: 79 texts (min 7), 26 icons (min 4.84), 0 below, 12 partly covered
+code / Clear [dock light+mix, keys light, apps:light widgets:light+mix tray:light+mix]: 81 texts (min 5.69), 26 icons (min 4.84), 0 below, 12 partly covered
+create / Clear [dock dark, keys dark]: 79 texts (min 5.4), 27 icons (min 3.52), 0 below, 12 partly covered
+Glass petals light (Desktop) / Clear [dock dark, keys dark]: 80 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Silk (Desktop) / Clear [dock dark+mix, keys dark+mix, apps:dark+mix widgets:dark tray:dark]: 80 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Four petals at night (Desktop) / Clear [dock light, keys light]: 80 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Copper flow (Desktop) / Clear [dock light+mix, keys light, apps:light widgets:light tray:light+mix]: 80 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Red blades (Desktop) / Clear [dock light, keys light]: 80 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Pebble (Desktop) / Clear [dock dark, keys dark, apps:dark widgets:dark tray:dark+mix]: 80 texts (min 5.03), 25 icons (min 4.32), 0 below, 12 partly covered
+desktop / Prism [dock dark, keys dark]: 80 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+focus / Prism [dock dark, keys dark]: 79 texts (min 4.59), 26 icons (min 4.59), 0 below, 12 partly covered
+game / Prism [dock light, keys light]: 83 texts (min 5.59), 23 icons (min 4.84), 0 below, 11 partly covered
+stream / Prism [dock light+mix, keys light, apps:light widgets:light+mix tray:light+mix]: 79 texts (min 5.55), 24 icons (min 4.84), 0 below, 12 partly covered
+chill / Prism [dock dark, keys dark]: 79 texts (min 4.69), 25 icons (min 4.77), 0 below, 12 partly covered
+night / Prism [dock light, keys light]: 79 texts (min 7), 26 icons (min 4.84), 0 below, 12 partly covered
+code / Prism [dock light+mix, keys light, apps:light widgets:light+mix tray:light+mix]: 81 texts (min 5.69), 26 icons (min 4.84), 0 below, 12 partly covered
+create / Prism [dock dark, keys dark]: 79 texts (min 5.4), 27 icons (min 3.52), 0 below, 12 partly covered
+Glass petals light (Desktop) / Prism [dock dark, keys dark]: 80 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Silk (Desktop) / Prism [dock dark+mix, keys dark+mix, apps:dark+mix widgets:dark tray:dark]: 80 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Four petals at night (Desktop) / Prism [dock light, keys light]: 80 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Copper flow (Desktop) / Prism [dock light+mix, keys light, apps:light widgets:light tray:light+mix]: 80 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Red blades (Desktop) / Prism [dock light, keys light]: 80 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Pebble (Desktop) / Prism [dock dark, keys dark, apps:dark widgets:dark tray:dark+mix]: 80 texts (min 5.03), 25 icons (min 4.32), 0 below, 12 partly covered
+desktop / Frost [dock dark, keys dark]: 80 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+focus / Frost [dock dark, keys dark]: 79 texts (min 4.59), 26 icons (min 4.59), 0 below, 12 partly covered
+game / Frost [dock light, keys light]: 83 texts (min 5.94), 23 icons (min 4.84), 0 below, 11 partly covered
+stream / Frost [dock light+mix, keys light, apps:light widgets:light+mix tray:light+mix]: 79 texts (min 5.55), 24 icons (min 4.84), 0 below, 12 partly covered
+chill / Frost [dock dark, keys dark]: 79 texts (min 4.69), 25 icons (min 4.77), 0 below, 12 partly covered
+night / Frost [dock light, keys light]: 79 texts (min 9.67), 26 icons (min 4.84), 0 below, 12 partly covered
+code / Frost [dock light+mix, keys light, apps:light widgets:light+mix tray:light+mix]: 81 texts (min 5.69), 26 icons (min 4.84), 0 below, 12 partly covered
+create / Frost [dock dark, keys dark]: 79 texts (min 5.4), 27 icons (min 3.52), 0 below, 12 partly covered
+Glass petals light (Desktop) / Frost [dock dark, keys dark]: 80 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Silk (Desktop) / Frost [dock dark+mix, keys dark+mix, apps:dark+mix widgets:dark tray:dark]: 80 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Four petals at night (Desktop) / Frost [dock light, keys light]: 80 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Copper flow (Desktop) / Frost [dock light+mix, keys light, apps:light widgets:light tray:light+mix]: 80 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Red blades (Desktop) / Frost [dock light, keys light]: 80 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Pebble (Desktop) / Frost [dock dark, keys dark, apps:dark widgets:dark tray:dark+mix]: 80 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+desktop / Solid [dock dark, keys dark]: 80 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+focus / Solid [dock dark, keys dark]: 79 texts (min 4.59), 26 icons (min 4.59), 0 below, 12 partly covered
+game / Solid [dock light, keys light]: 83 texts (min 5.94), 23 icons (min 4.84), 0 below, 11 partly covered
+stream / Solid [dock light+mix, keys light, apps:light widgets:light+mix tray:light+mix]: 79 texts (min 5.55), 24 icons (min 4.84), 0 below, 12 partly covered
+chill / Solid [dock dark, keys dark]: 79 texts (min 4.77), 25 icons (min 4.77), 0 below, 12 partly covered
+night / Solid [dock light, keys light]: 79 texts (min 9.67), 26 icons (min 4.84), 0 below, 12 partly covered
+code / Solid [dock light+mix, keys light, apps:light widgets:light+mix tray:light+mix]: 81 texts (min 5.69), 26 icons (min 4.84), 0 below, 12 partly covered
+create / Solid [dock dark, keys dark]: 79 texts (min 5.5), 27 icons (min 3.52), 0 below, 12 partly covered
+Glass petals light (Desktop) / Solid [dock dark, keys dark]: 80 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Silk (Desktop) / Solid [dock dark+mix, keys dark+mix, apps:dark+mix widgets:dark tray:dark]: 80 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Four petals at night (Desktop) / Solid [dock light, keys light]: 80 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Copper flow (Desktop) / Solid [dock light+mix, keys light, apps:light widgets:light tray:light+mix]: 80 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Red blades (Desktop) / Solid [dock light, keys light]: 80 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Pebble (Desktop) / Solid [dock dark, keys dark, apps:dark widgets:dark tray:dark+mix]: 80 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered

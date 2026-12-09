@@ -1,0 +1,197 @@
+Glass petals light (Desktop) / Clear / picker open [dock dark, keys dark]: 90 texts (min 5.03), 27 icons (min 4.84), 0 below, 12 partly covered
+Silk (Desktop) / Clear / picker open [dock dark+mix, keys dark+mix, apps:light+mix widgets:dark+mix tray:dark+mix]: 89 texts (min 5.03), 27 icons (min 4.84), 0 below, 11 partly covered
+Four petals at night (Desktop) / Clear / picker open [dock light, keys light]: 92 texts (min 5.03), 27 icons (min 4.84), 0 below, 12 partly covered
+Copper flow (Desktop) / Clear / picker open [dock light+mix, keys light, apps:light widgets:light+mix tray:light+mix]: 89 texts (min 5.03), 27 icons (min 4.84), 0 below, 11 partly covered
+Red blades (Desktop) / Clear / picker open [dock light, keys light]: 92 texts (min 5.03), 26 icons (min 4.84), 0 below, 12 partly covered
+Pebble (Desktop) / Clear / picker open [dock dark+mix, keys dark, apps:dark widgets:dark tray:dark+mix]: 89 texts (min 5.03), 27 icons (min 4.84), 0 below, 11 partly covered
+Blue window (Desktop) / Clear / picker open [dock light, keys light]: 90 texts (min 5.03), 27 icons (min 4.84), 0 below, 12 partly covered
+desktop / Clear [dock dark, keys dark]: 82 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+focus / Clear [dock dark, keys dark]: 81 texts (min 4.59), 26 icons (min 4.59), 0 below, 12 partly covered
+game / Clear [dock light, keys light]: 83 texts (min 5.94), 24 icons (min 4.84), 0 below, 11 partly covered
+stream / Clear [dock light, keys light]: 81 texts (min 6.27), 25 icons (min 4.84), 0 below, 12 partly covered
+chill / Clear [dock dark, keys dark]: 81 texts (min 4.69), 25 icons (min 4.77), 0 below, 12 partly covered
+night / Clear [dock light, keys light]: 81 texts (min 8.8), 26 icons (min 4.84), 0 below, 12 partly covered
+code / Clear [dock light, keys light]: 81 texts (min 5.69), 27 icons (min 4.84), 0 below, 12 partly covered
+create / Clear [dock dark, keys dark]: 81 texts (min 5.4), 27 icons (min 3.52), 0 below, 12 partly covered
+Glass petals light (Desktop) / Clear [dock dark, keys dark]: 82 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Silk (Desktop) / Clear [dock dark+mix, keys dark+mix, apps:light+mix widgets:dark+mix tray:dark+mix]: 82 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Four petals at night (Desktop) / Clear [dock light, keys light]: 82 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Copper flow (Desktop) / Clear [dock light+mix, keys light, apps:light widgets:light+mix tray:light+mix]: 82 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Red blades (Desktop) / Clear [dock light, keys light]: 82 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Pebble (Desktop) / Clear [dock dark+mix, keys dark, apps:dark widgets:dark tray:dark+mix]: 82 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+desktop / Prism [dock dark, keys dark]: 82 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+focus / Prism [dock dark, keys dark]: 81 texts (min 4.59), 26 icons (min 4.59), 0 below, 12 partly covered
+game / Prism [dock light, keys light]: 83 texts (min 5.94), 24 icons (min 4.84), 0 below, 11 partly covered
+stream / Prism [dock light, keys light]: 81 texts (min 6.27), 25 icons (min 4.84), 0 below, 12 partly covered
+chill / Prism [dock dark, keys dark]: 81 texts (min 4.69), 25 icons (min 4.77), 0 below, 12 partly covered
+night / Prism [dock light, keys light]: 81 texts (min 8.8), 26 icons (min 4.84), 0 below, 12 partly covered
+code / Prism [dock light, keys light]: 81 texts (min 5.69), 27 icons (min 4.84), 0 below, 12 partly covered
+create / Prism [dock dark, keys dark]: 81 texts (min 5.4), 27 icons (min 3.52), 0 below, 12 partly covered
+Glass petals light (Desktop) / Prism [dock dark, keys dark]: 82 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Silk (Desktop) / Prism [dock dark+mix, keys dark+mix, apps:light+mix widgets:dark+mix tray:dark+mix]: 82 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Four petals at night (Desktop) / Prism [dock light, keys light]: 82 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Copper flow (Desktop) / Prism [dock light+mix, keys light, apps:light widgets:light+mix tray:light+mix]: 82 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Red blades (Desktop) / Prism [dock light, keys light]: 82 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Pebble (Desktop) / Prism [dock dark+mix, keys dark, apps:dark widgets:dark tray:dark+mix]: 82 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+desktop / Frost [dock dark, keys dark]: 82 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+focus / Frost [dock dark, keys dark]: 81 texts (min 4.59), 26 icons (min 4.59), 0 below, 12 partly covered
+game / Frost [dock light, keys light]: 83 texts (min 5.94), 24 icons (min 4.84), 0 below, 11 partly covered
+stream / Frost [dock light, keys light]: 81 texts (min 6.27), 25 icons (min 4.84), 0 below, 12 partly covered
+chill / Frost [dock dark, keys dark]: 81 texts (min 4.69), 25 icons (min 4.77), 0 below, 12 partly covered
+night / Frost [dock light, keys light]: 81 texts (min 9.67), 26 icons (min 4.84), 0 below, 12 partly covered
+code / Frost [dock light, keys light]: 81 texts (min 5.69), 27 icons (min 4.84), 0 below, 12 partly covered
+create / Frost [dock dark, keys dark]: 81 texts (min 5.4), 27 icons (min 3.52), 0 below, 12 partly covered
+Glass petals light (Desktop) / Frost [dock dark, keys dark]: 82 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Silk (Desktop) / Frost [dock dark+mix, keys dark+mix, apps:light+mix widgets:dark+mix tray:dark+mix]: 82 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Four petals at night (Desktop) / Frost [dock light, keys light]: 82 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Copper flow (Desktop) / Frost [dock light+mix, keys light, apps:light widgets:light+mix tray:light+mix]: 82 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Red blades (Desktop) / Frost [dock light, keys light]: 82 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Pebble (Desktop) / Frost [dock dark+mix, keys dark, apps:dark widgets:dark tray:dark+mix]: 82 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+desktop / Solid [dock dark, keys dark]: 82 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+focus / Solid [dock dark, keys dark]: 81 texts (min 4.59), 26 icons (min 4.59), 0 below, 12 partly covered
+game / Solid [dock light, keys light]: 83 texts (min 5.94), 24 icons (min 4.84), 0 below, 11 partly covered
+stream / Solid [dock light, keys light]: 81 texts (min 6.27), 25 icons (min 4.84), 0 below, 12 partly covered
+chill / Solid [dock dark, keys dark]: 81 texts (min 4.77), 25 icons (min 4.77), 0 below, 12 partly covered
+night / Solid [dock light, keys light]: 81 texts (min 9.67), 26 icons (min 4.84), 0 below, 12 partly covered
+code / Solid [dock light, keys light]: 81 texts (min 5.69), 27 icons (min 4.84), 0 below, 12 partly covered
+create / Solid [dock dark, keys dark]: 81 texts (min 5.5), 27 icons (min 3.52), 0 below, 12 partly covered
+Glass petals light (Desktop) / Solid [dock dark, keys dark]: 82 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Silk (Desktop) / Solid [dock dark+mix, keys dark+mix, apps:light+mix widgets:dark+mix tray:dark+mix]: 82 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Four petals at night (Desktop) / Solid [dock light, keys light]: 82 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Copper flow (Desktop) / Solid [dock light+mix, keys light, apps:light widgets:light+mix tray:light+mix]: 82 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Red blades (Desktop) / Solid [dock light, keys light]: 82 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+Pebble (Desktop) / Solid [dock dark+mix, keys dark, apps:dark widgets:dark tray:dark+mix]: 82 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+sweep: own Desktop own / Clear [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 11.61), 0 below, 7 partly covered
+sweep: abstract/01 Silk / Clear [dock dark+mix, keys dark+mix, apps:light+mix widgets:dark+mix tray:dark+mix]: 28 texts (min 5.1), 11 icons (min 11.79), 0 below, 7 partly covered
+sweep: abstract/02 Terracotta flow / Clear [dock dark+mix, keys light+mix, apps:light+mix widgets:dark tray:dark+mix]: 28 texts (min 5.1), 11 icons (min 8.46), 0 below, 7 partly covered
+sweep: abstract/03 Paper suns / Clear [dock light+mix, keys dark, apps:dark widgets:dark+mix tray:light]: 28 texts (min 5.03), 11 icons (min 8.79), 0 below, 7 partly covered
+sweep: abstract/04 Copper flow / Clear [dock light+mix, keys light, apps:light widgets:light+mix tray:light+mix]: 28 texts (min 6.83), 11 icons (min 11.2), 0 below, 7 partly covered
+sweep: abstract/05 Ember / Clear [dock dark+mix, keys dark+mix, apps:dark+mix widgets:dark tray:light+mix]: 28 texts (min 4.97), 11 icons (min 6.42), 0 below, 7 partly covered
+sweep: abstract/06 Contours / Clear [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 10.36), 0 below, 7 partly covered
+sweep: glass/01 Pebble / Clear [dock dark+mix, keys dark, apps:dark widgets:dark tray:dark+mix]: 28 texts (min 5.03), 11 icons (min 9.38), 0 below, 7 partly covered
+sweep: glass/02 Drops / Clear [dock light+mix, keys light, apps:light widgets:light tray:dark+mix]: 28 texts (min 5.1), 11 icons (min 7.91), 0 below, 7 partly covered
+sweep: glass/03 Lens / Clear [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 13.18), 0 below, 7 partly covered
+sweep: glass/04 Ring / Clear [dock light+mix, keys light, apps:light widgets:light+mix tray:light+mix]: 28 texts (min 6.83), 11 icons (min 11.73), 0 below, 7 partly covered
+sweep: glass/05 Fluted / Clear [dock light+mix, keys light, apps:light widgets:light+mix tray:light+mix]: 28 texts (min 6.23), 11 icons (min 10.38), 0 below, 7 partly covered
+sweep: glass/06 Window light / Clear [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 6.39), 0 below, 7 partly covered
+sweep: nature/01 Alpine dawn / Clear [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 12.04), 0 below, 7 partly covered
+sweep: nature/02 Dunes / Clear [dock light, keys light]: 28 texts (min 5.64), 11 icons (min 7.25), 0 below, 7 partly covered
+sweep: nature/03 Pine mist / Clear [dock dark+mix, keys light]: 28 texts (min 5.03), 11 icons (min 11.69), 0 below, 7 partly covered
+sweep: nature/04 Still lake / Clear [dock light, keys light+mix]: 28 texts (min 5.42), 11 icons (min 7.49), 0 below, 7 partly covered
+sweep: nature/05 Open sea / Clear [dock light+mix, keys light, apps:light widgets:light+mix tray:light+mix]: 28 texts (min 6.83), 11 icons (min 10.3), 0 below, 7 partly covered
+sweep: nature/06 Aurora / Clear [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 17.42), 0 below, 7 partly covered
+sweep: cities/01 Dusk skyline / Clear [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 8.68), 0 below, 7 partly covered
+sweep: cities/03 Fog towers / Clear [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 12), 0 below, 7 partly covered
+sweep: cities/04 Sunrise / Clear [dock light, keys light+mix]: 28 texts (min 6.83), 11 icons (min 7.47), 0 below, 7 partly covered
+sweep: cities/05 Bridge at dusk / Clear [dock light+mix, keys dark+mix, apps:dark+mix widgets:light+mix tray:light]: 28 texts (min 5.03), 11 icons (min 8.61), 0 below, 7 partly covered
+sweep: space/01 Nebula / Clear [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 10.23), 0 below, 7 partly covered
+sweep: space/02 Planet rise / Clear [dock light+mix, keys light+mix, apps:light+mix widgets:light tray:light+mix]: 28 texts (min 6.83), 11 icons (min 7.23), 0 below, 7 partly covered
+sweep: space/03 Milky Way / Clear [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 9.66), 0 below, 7 partly covered
+sweep: space/04 Eclipse / Clear [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 12.23), 0 below, 7 partly covered
+sweep: space/05 Ringed planet / Clear [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 17.47), 0 below, 7 partly covered
+sweep: space/06 Deep field / Clear [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 15.34), 0 below, 7 partly covered
+sweep: minimal/01 Horizon / Clear [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 9.82), 0 below, 7 partly covered
+sweep: minimal/02 Setting sun / Clear [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 13.21), 0 below, 7 partly covered
+sweep: minimal/03 Morning fog / Clear [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 11.87), 0 below, 7 partly covered
+sweep: minimal/04 Graphite / Clear [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 16.02), 0 below, 7 partly covered
+sweep: minimal/05 Arcs / Clear [dock dark+mix, keys dark+mix]: 28 texts (min 5.03), 11 icons (min 9.9), 0 below, 7 partly covered
+sweep: minimal/06 Sage wave / Clear [dock light, keys light+mix]: 28 texts (min 5.29), 11 icons (min 5.72), 0 below, 7 partly covered
+sweep: classics/01 Glass petals / Clear [dock light+mix, keys dark+mix, apps:light+mix widgets:dark+mix tray:light+mix]: 28 texts (min 5.63), 11 icons (min 10.84), 0 below, 7 partly covered
+sweep: classics/02 Glass petals light / Clear [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 9.25), 0 below, 7 partly covered
+sweep: classics/03 Blue window / Clear [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 10.74), 0 below, 7 partly covered
+sweep: desktop/four-petals-night Four petals at night / Clear [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 13.45), 0 below, 7 partly covered
+sweep: desktop/glass-sunrise Glass sunrise / Clear [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 11.16), 0 below, 7 partly covered
+sweep: focus/sage-stones Sage stones / Clear [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 11.05), 0 below, 7 partly covered
+sweep: game/red-blades Red blades / Clear [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 7.77), 0 below, 7 partly covered
+sweep: stream/lime-discs Lime discs / Clear [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 11.63), 0 below, 7 partly covered
+sweep: chill/apricot-glass Apricot glass / Clear [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 10.95), 0 below, 7 partly covered
+sweep: night/amber-crescent Amber crescent / Clear [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 14), 0 below, 7 partly covered
+sweep: code/glass-cubes Glass cubes / Clear [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 7.1), 0 below, 7 partly covered
+sweep: create/blush-loop Blush loop / Clear [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 10.28), 0 below, 7 partly covered
+sweep: own Desktop own / Prism [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 11.61), 0 below, 7 partly covered
+sweep: abstract/01 Silk / Prism [dock dark+mix, keys dark+mix, apps:light+mix widgets:dark+mix tray:dark+mix]: 28 texts (min 5.1), 11 icons (min 12), 0 below, 7 partly covered
+sweep: abstract/02 Terracotta flow / Prism [dock dark+mix, keys light+mix, apps:light+mix widgets:dark tray:dark+mix]: 28 texts (min 5.1), 11 icons (min 8.46), 0 below, 7 partly covered
+sweep: abstract/03 Paper suns / Prism [dock light+mix, keys dark, apps:dark widgets:dark+mix tray:light]: 28 texts (min 5.03), 11 icons (min 8.79), 0 below, 7 partly covered
+sweep: abstract/04 Copper flow / Prism [dock light+mix, keys light, apps:light widgets:light+mix tray:light+mix]: 28 texts (min 6.83), 11 icons (min 11.2), 0 below, 7 partly covered
+sweep: abstract/05 Ember / Prism [dock dark+mix, keys dark+mix, apps:dark+mix widgets:dark tray:light+mix]: 28 texts (min 4.97), 11 icons (min 6.42), 0 below, 7 partly covered
+sweep: glass/01 Pebble / Prism [dock dark+mix, keys dark, apps:dark widgets:dark tray:dark+mix]: 28 texts (min 5.03), 11 icons (min 9.38), 0 below, 7 partly covered
+sweep: glass/02 Drops / Prism [dock light+mix, keys light, apps:light widgets:light tray:dark+mix]: 28 texts (min 5.1), 11 icons (min 7.91), 0 below, 7 partly covered
+sweep: glass/03 Lens / Prism [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 13.18), 0 below, 7 partly covered
+sweep: glass/04 Ring / Prism [dock light+mix, keys light, apps:light widgets:light+mix tray:light+mix]: 28 texts (min 6.83), 11 icons (min 11.73), 0 below, 7 partly covered
+sweep: glass/05 Fluted / Prism [dock light+mix, keys light, apps:light widgets:light+mix tray:light+mix]: 28 texts (min 6.23), 11 icons (min 10.38), 0 below, 7 partly covered
+sweep: glass/06 Window light / Prism [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 6.39), 0 below, 7 partly covered
+sweep: nature/03 Pine mist / Prism [dock dark+mix, keys light]: 28 texts (min 5.03), 11 icons (min 11.69), 0 below, 7 partly covered
+sweep: nature/04 Still lake / Prism [dock light, keys light+mix]: 28 texts (min 5.42), 11 icons (min 7.49), 0 below, 7 partly covered
+sweep: nature/05 Open sea / Prism [dock light+mix, keys light, apps:light widgets:light+mix tray:light+mix]: 28 texts (min 6.83), 11 icons (min 10.3), 0 below, 7 partly covered
+sweep: cities/03 Fog towers / Prism [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 12), 0 below, 7 partly covered
+sweep: cities/04 Sunrise / Prism [dock light, keys light+mix]: 28 texts (min 6.83), 11 icons (min 7.47), 0 below, 7 partly covered
+sweep: cities/05 Bridge at dusk / Prism [dock light+mix, keys dark+mix, apps:dark+mix widgets:light+mix tray:light]: 28 texts (min 5.03), 11 icons (min 8.61), 0 below, 7 partly covered
+sweep: space/02 Planet rise / Prism [dock light+mix, keys light+mix, apps:light+mix widgets:light tray:light+mix]: 28 texts (min 6.83), 11 icons (min 7.23), 0 below, 7 partly covered
+sweep: minimal/01 Horizon / Prism [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 9.82), 0 below, 7 partly covered
+sweep: minimal/03 Morning fog / Prism [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 11.87), 0 below, 7 partly covered
+sweep: minimal/05 Arcs / Prism [dock dark+mix, keys dark+mix]: 28 texts (min 5.03), 11 icons (min 9.9), 0 below, 7 partly covered
+sweep: minimal/06 Sage wave / Prism [dock light, keys light+mix]: 28 texts (min 5.29), 11 icons (min 5.72), 0 below, 7 partly covered
+sweep: classics/01 Glass petals / Prism [dock light+mix, keys dark+mix, apps:light+mix widgets:dark+mix tray:light+mix]: 28 texts (min 5.63), 11 icons (min 10.84), 0 below, 7 partly covered
+sweep: classics/02 Glass petals light / Prism [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 9.25), 0 below, 7 partly covered
+sweep: desktop/glass-sunrise Glass sunrise / Prism [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 11.16), 0 below, 7 partly covered
+sweep: focus/sage-stones Sage stones / Prism [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 11.05), 0 below, 7 partly covered
+sweep: chill/apricot-glass Apricot glass / Prism [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 10.95), 0 below, 7 partly covered
+sweep: create/blush-loop Blush loop / Prism [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 10.28), 0 below, 7 partly covered
+sweep: own Desktop own / Frost [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 13.56), 0 below, 7 partly covered
+sweep: abstract/01 Silk / Frost [dock dark+mix, keys dark+mix, apps:light+mix widgets:dark+mix tray:dark+mix]: 28 texts (min 5.1), 11 icons (min 13.69), 0 below, 7 partly covered
+sweep: abstract/02 Terracotta flow / Frost [dock dark+mix, keys light+mix, apps:light+mix widgets:dark tray:dark+mix]: 28 texts (min 5.1), 11 icons (min 13.01), 0 below, 7 partly covered
+sweep: abstract/03 Paper suns / Frost [dock light+mix, keys dark, apps:dark widgets:dark+mix tray:light]: 28 texts (min 5.03), 11 icons (min 12.7), 0 below, 7 partly covered
+sweep: abstract/04 Copper flow / Frost [dock light+mix, keys light, apps:light widgets:light+mix tray:light+mix]: 28 texts (min 6.83), 11 icons (min 13.87), 0 below, 7 partly covered
+sweep: abstract/05 Ember / Frost [dock dark+mix, keys dark+mix, apps:dark+mix widgets:dark tray:light+mix]: 28 texts (min 5.03), 11 icons (min 10.11), 0 below, 7 partly covered
+sweep: glass/01 Pebble / Frost [dock dark+mix, keys dark, apps:dark widgets:dark tray:dark+mix]: 28 texts (min 5.03), 11 icons (min 13.41), 0 below, 7 partly covered
+sweep: glass/02 Drops / Frost [dock light+mix, keys light, apps:light widgets:light tray:dark+mix]: 28 texts (min 5.1), 11 icons (min 13.13), 0 below, 7 partly covered
+sweep: glass/03 Lens / Frost [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 14.97), 0 below, 7 partly covered
+sweep: glass/04 Ring / Frost [dock light+mix, keys light, apps:light widgets:light+mix tray:light+mix]: 28 texts (min 6.83), 11 icons (min 13.73), 0 below, 7 partly covered
+sweep: glass/05 Fluted / Frost [dock light+mix, keys light, apps:light widgets:light+mix tray:light+mix]: 28 texts (min 6.83), 11 icons (min 12.83), 0 below, 7 partly covered
+sweep: glass/06 Window light / Frost [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 10.86), 0 below, 7 partly covered
+sweep: nature/03 Pine mist / Frost [dock dark+mix, keys light]: 28 texts (min 5.03), 11 icons (min 11.78), 0 below, 7 partly covered
+sweep: nature/04 Still lake / Frost [dock light, keys light+mix]: 28 texts (min 6.83), 11 icons (min 10.54), 0 below, 7 partly covered
+sweep: nature/05 Open sea / Frost [dock light+mix, keys light, apps:light widgets:light+mix tray:light+mix]: 28 texts (min 6.83), 11 icons (min 12.65), 0 below, 7 partly covered
+sweep: cities/03 Fog towers / Frost [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 13.7), 0 below, 7 partly covered
+sweep: cities/04 Sunrise / Frost [dock light, keys light+mix]: 28 texts (min 6.83), 11 icons (min 10.44), 0 below, 7 partly covered
+sweep: cities/05 Bridge at dusk / Frost [dock light+mix, keys dark+mix, apps:dark+mix widgets:light+mix tray:light]: 28 texts (min 5.03), 11 icons (min 11.26), 0 below, 7 partly covered
+sweep: space/02 Planet rise / Frost [dock light+mix, keys light+mix, apps:light+mix widgets:light tray:light+mix]: 28 texts (min 6.83), 11 icons (min 8.27), 0 below, 7 partly covered
+sweep: minimal/01 Horizon / Frost [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 12.19), 0 below, 7 partly covered
+sweep: minimal/03 Morning fog / Frost [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 14.69), 0 below, 7 partly covered
+sweep: minimal/05 Arcs / Frost [dock dark+mix, keys dark+mix]: 28 texts (min 5.03), 11 icons (min 12.68), 0 below, 7 partly covered
+sweep: minimal/06 Sage wave / Frost [dock light, keys light+mix]: 28 texts (min 6.83), 11 icons (min 8.79), 0 below, 7 partly covered
+sweep: classics/01 Glass petals / Frost [dock light+mix, keys dark+mix, apps:light+mix widgets:dark+mix tray:light+mix]: 28 texts (min 5.63), 11 icons (min 12.97), 0 below, 7 partly covered
+sweep: classics/02 Glass petals light / Frost [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 13.81), 0 below, 7 partly covered
+sweep: desktop/glass-sunrise Glass sunrise / Frost [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 13.18), 0 below, 7 partly covered
+sweep: focus/sage-stones Sage stones / Frost [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 14.27), 0 below, 7 partly covered
+sweep: chill/apricot-glass Apricot glass / Frost [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 12.84), 0 below, 7 partly covered
+sweep: create/blush-loop Blush loop / Frost [dock dark, keys dark]: 28 texts (min 5.03), 11 icons (min 13.31), 0 below, 7 partly covered
+sweep: own Desktop own / Solid [dock dark, keys dark]: 28 texts (min 6.83), 11 icons (min 11.13), 0 below, 7 partly covered
+sweep: abstract/01 Silk / Solid [dock dark+mix, keys dark+mix, apps:light+mix widgets:dark+mix tray:dark+mix]: 28 texts (min 6.83), 11 icons (min 11.72), 0 below, 7 partly covered
+sweep: abstract/02 Terracotta flow / Solid [dock dark+mix, keys light+mix, apps:light+mix widgets:dark tray:dark+mix]: 28 texts (min 6.83), 11 icons (min 11.84), 0 below, 7 partly covered
+sweep: abstract/03 Paper suns / Solid [dock light+mix, keys dark, apps:dark widgets:dark+mix tray:light]: 28 texts (min 6.83), 11 icons (min 13.03), 0 below, 7 partly covered
+sweep: abstract/04 Copper flow / Solid [dock light+mix, keys light, apps:light widgets:light+mix tray:light+mix]: 28 texts (min 6.83), 11 icons (min 13.24), 0 below, 7 partly covered
+sweep: abstract/05 Ember / Solid [dock dark+mix, keys dark+mix, apps:dark+mix widgets:dark tray:light+mix]: 28 texts (min 6.83), 11 icons (min 13.2), 0 below, 7 partly covered
+sweep: glass/01 Pebble / Solid [dock dark+mix, keys dark, apps:dark widgets:dark tray:dark+mix]: 28 texts (min 6.83), 11 icons (min 12.54), 0 below, 7 partly covered
+sweep: glass/02 Drops / Solid [dock light+mix, keys light, apps:light widgets:light tray:dark+mix]: 28 texts (min 6.83), 11 icons (min 12.15), 0 below, 7 partly covered
+sweep: glass/03 Lens / Solid [dock dark, keys dark]: 28 texts (min 6.83), 11 icons (min 10.67), 0 below, 7 partly covered
+sweep: glass/04 Ring / Solid [dock light+mix, keys light, apps:light widgets:light+mix tray:light+mix]: 28 texts (min 6.83), 11 icons (min 12.55), 0 below, 7 partly covered
+sweep: glass/05 Fluted / Solid [dock light+mix, keys light, apps:light widgets:light+mix tray:light+mix]: 28 texts (min 6.83), 11 icons (min 12.4), 0 below, 7 partly covered
+sweep: glass/06 Window light / Solid [dock dark, keys dark]: 28 texts (min 6.83), 11 icons (min 11.6), 0 below, 7 partly covered
+sweep: nature/03 Pine mist / Solid [dock dark+mix, keys light]: 28 texts (min 6.83), 11 icons (min 11.87), 0 below, 7 partly covered
+sweep: nature/04 Still lake / Solid [dock light, keys light+mix]: 28 texts (min 6.83), 11 icons (min 12.55), 0 below, 7 partly covered
+sweep: nature/05 Open sea / Solid [dock light+mix, keys light, apps:light widgets:light+mix tray:light+mix]: 28 texts (min 6.83), 11 icons (min 12.9), 0 below, 7 partly covered
+sweep: cities/03 Fog towers / Solid [dock dark, keys dark]: 28 texts (min 6.83), 11 icons (min 10.98), 0 below, 7 partly covered
+sweep: cities/04 Sunrise / Solid [dock light, keys light+mix]: 28 texts (min 6.83), 11 icons (min 12.79), 0 below, 7 partly covered
+sweep: cities/05 Bridge at dusk / Solid [dock light+mix, keys dark+mix, apps:dark+mix widgets:light+mix tray:light]: 28 texts (min 6.83), 11 icons (min 12.43), 0 below, 7 partly covered
+sweep: space/02 Planet rise / Solid [dock light+mix, keys light+mix, apps:light+mix widgets:light tray:light+mix]: 28 texts (min 6.83), 11 icons (min 12.56), 0 below, 7 partly covered
+sweep: minimal/01 Horizon / Solid [dock dark, keys dark]: 28 texts (min 6.83), 11 icons (min 11.27), 0 below, 7 partly covered
+sweep: minimal/03 Morning fog / Solid [dock dark, keys dark]: 28 texts (min 6.83), 11 icons (min 11), 0 below, 7 partly covered
+sweep: minimal/05 Arcs / Solid [dock dark+mix, keys dark+mix]: 28 texts (min 6.83), 11 icons (min 10.8), 0 below, 7 partly covered
+sweep: minimal/06 Sage wave / Solid [dock light, keys light+mix]: 28 texts (min 6.83), 11 icons (min 12.21), 0 below, 7 partly covered
+sweep: classics/01 Glass petals / Solid [dock light+mix, keys dark+mix, apps:light+mix widgets:dark+mix tray:light+mix]: 28 texts (min 6.83), 11 icons (min 12.7), 0 below, 7 partly covered
+sweep: classics/02 Glass petals light / Solid [dock dark, keys dark]: 28 texts (min 6.83), 11 icons (min 10.83), 0 below, 7 partly covered
+sweep: desktop/glass-sunrise Glass sunrise / Solid [dock light, keys light]: 28 texts (min 6.83), 11 icons (min 12.87), 0 below, 7 partly covered
+sweep: focus/sage-stones Sage stones / Solid [dock dark, keys dark]: 28 texts (min 6.83), 11 icons (min 11.13), 0 below, 7 partly covered
+sweep: chill/apricot-glass Apricot glass / Solid [dock dark, keys dark]: 28 texts (min 6.83), 11 icons (min 11.03), 0 below, 7 partly covered
+sweep: create/blush-loop Blush loop / Solid [dock dark, keys dark]: 28 texts (min 6.83), 11 icons (min 11.13), 0 below, 7 partly covered

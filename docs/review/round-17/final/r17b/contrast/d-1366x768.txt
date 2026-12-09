@@ -1,0 +1,8 @@
+desktop / Clear [dock light, keys light]: 80 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+desktop / Prism [dock light, keys light]: 80 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+desktop / Frost [dock light, keys light]: 80 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+desktop / Solid [dock light, keys light]: 80 texts (min 5.03), 25 icons (min 4.84), 0 below, 12 partly covered
+sweep: own Desktop own / Clear [dock light, keys light]: 26 texts (min 6.83), 11 icons (min 13.82), 0 below, 7 partly covered
+sweep: own Desktop own / Prism [dock light, keys light]: 26 texts (min 6.83), 11 icons (min 13.82), 0 below, 7 partly covered
+sweep: own Desktop own / Frost [dock light, keys light]: 26 texts (min 6.83), 11 icons (min 15.69), 0 below, 7 partly covered
+sweep: own Desktop own / Solid [dock light, keys light]: 26 texts (min 6.83), 11 icons (min 13.19), 0 below, 7 partly covered

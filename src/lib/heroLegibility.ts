@@ -253,23 +253,53 @@ async function gridLoaded(src: string, fallback: Grid | null): Promise<Grid | nu
 }
 
 /** One read pass: where every section sits now. Only called when the page is settled. */
-function snapshot(): Snap | null {
+/**
+ * Round 25: the boxes come from a one-shot IntersectionObserver, which reports them from the
+ * browser's own rendering step: no script reads layout, so a snapshot never forces a restyle
+ * (a getBoundingClientRect pass at idle forced a whole section's restyle after it was released).
+ */
+function boxesOf(els: Element[]): Promise<Map<Element, DOMRectReadOnly>> {
+  return new Promise((resolve) => {
+    const out = new Map<Element, DOMRectReadOnly>();
+    if (!els.length || typeof IntersectionObserver === "undefined") return resolve(out);
+    const done = () => {
+      window.clearTimeout(late);
+      io.disconnect();
+      resolve(out);
+    };
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) out.set(e.target, e.boundingClientRect);
+      if (out.size >= els.length) done();
+    });
+    // An element removed before the observer reports never does: go with what came in.
+    const late = window.setTimeout(done, 1000);
+    for (const el of els) io.observe(el);
+  });
+}
+
+async function snapshot(): Promise<Snap | null> {
   const desk = document.querySelector<HTMLElement>("#top .desktop");
   if (!desk) return null;
-  const d = desk.getBoundingClientRect();
-  if (d.width < 10 || d.height < 10) return null;
-  const rel = (r: DOMRect): Box => [(r.left - d.left) / d.width, (r.top - d.top) / d.height, (r.right - d.left) / d.width, (r.bottom - d.top) / d.height];
   const els: HTMLElement[] = [];
   // Panels can render outside the hero (the picker is portalled to the page root).
   for (const sel of TARGETS) document.querySelectorAll<HTMLElement>(PANELS.includes(sel) ? sel : `#top ${sel}`).forEach((el) => els.push(el));
-  const items = els.map((el) => ({ el, r: el.getBoundingClientRect() })).filter((x) => x.r.width >= 2 && x.r.height >= 2).map((x) => ({ el: x.el, b: rel(x.r) }));
-  const nav = document.querySelector<HTMLElement>(".topnav")?.getBoundingClientRect();
+  const navEl = document.querySelector<HTMLElement>(".topnav");
   // Round 16: a wide dock's three parts (the apps, the widgets, the tray) are read on their own.
-  const docks = [...document.querySelectorAll<HTMLElement>("#top .kdock.is-wide")].map((el) => {
+  const dockEls = [...document.querySelectorAll<HTMLElement>("#top .kdock.is-wide")].map((el) => {
     watchParts(el);
     const parts = PARTS.map((name) => el.querySelector<HTMLElement>(`:scope > [data-g="${name}"]`)).filter((p): p is HTMLElement => !!p);
-    return { el, b: rel(el.getBoundingClientRect()), parts: parts.map((p) => ({ el: p, name: p.dataset.g as string, b: rel(p.getBoundingClientRect()) })) };
+    return { el, parts };
   });
+  const all = new Set<Element>([desk, ...els, ...dockEls.flatMap((k) => [k.el, ...k.parts])]);
+  if (navEl) all.add(navEl);
+  const box = await boxesOf([...all]);
+  const at = (el: Element) => box.get(el) ?? new DOMRectReadOnly();
+  const d = at(desk);
+  if (d.width < 10 || d.height < 10 || !desk.isConnected) return null;
+  const rel = (r: DOMRectReadOnly): Box => [(r.left - d.left) / d.width, (r.top - d.top) / d.height, (r.right - d.left) / d.width, (r.bottom - d.top) / d.height];
+  const items = els.map((el) => ({ el, r: at(el) })).filter((x) => x.r.width >= 2 && x.r.height >= 2).map((x) => ({ el: x.el, b: rel(x.r) }));
+  const nav = navEl ? at(navEl) : null;
+  const docks = dockEls.map((k) => ({ el: k.el, b: rel(at(k.el)), parts: k.parts.map((p) => ({ el: p, name: p.dataset.g as string, b: rel(at(p)) })) }));
   return { id: ++snapId, aspect: d.width / d.height, deskW: d.width, items, docks, nav: nav && nav.bottom > d.top && nav.top < d.bottom ? rel(nav) : null };
 }
 
@@ -407,8 +437,10 @@ async function settle() {
   const g = await gridLoaded(want.src, want.fallback);
   if (!g || current !== want) return;
   if (now() - lastSwitch < QUIET) return measureSoon();
-  const s = snapshot();
+  const s = await snapshot();
   if (!s) return;
+  // A switch while the boxes were on their way: this snapshot is for the old wallpaper's moment.
+  if (current !== want || now() - lastSwitch < QUIET) return measureSoon();
   snap = s;
   // This wallpaper's dock parts as they sit now (its Scene's own apps and widgets).
   partsSeen.set(

@@ -7775,10 +7775,10 @@ html[data-glass="webgl"] .isl.isl-site {
    Each hero element carries the tone of the wallpaper behind its own box (round 25:
    data-tone, measured by heroLegibility.ts and written by lib/tone.ts; its ink comes from
    src/app/tone.css) and, over a part light, part dark patch, data-tone-mix. */
-/* Mixed patch: one more fill on the glass, Light 62% or Dark 55% of the tone base (tone.css, --protect). */
+/* Mixed patch: one more fill on the glass, Light 62% or Dark 55% of the tone base (tone.css, --mix-fill). */
 .experience:not([data-style="solid"]) :is(#leg-, [data-tone-mix])[data-tone],
 .experience:not([data-style="solid"]) :is(#leg-, [data-tone-mix])[data-tone] .kdock-glass {
-  --gc-fill: var(--protect);
+  --gc-fill: var(--mix-fill);
 }
 /* A mixed headline: one soft ellipse behind the text block only, 860 by 400, in the
    tone base at 62%, fading out (the blur, drawn as a gradient: nothing to filter). */

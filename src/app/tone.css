@@ -42,6 +42,8 @@
   /* Floating surfaces (the nav, its menu, back to top): the Figma protection fill, Light 62%
      over the glass's own 10% (66% in all), so the ink holds 4.5:1 over anything, black included. */
   --protect: rgb(251 250 247 / 0.66);
+  /* A hero pane over a part light, part dark patch (heroLegibility): the Figma fill, as the WebGL glass draws it. */
+  --mix-fill: rgb(251 250 247 / 0.66);
   /* The nav's active link (Figma nav/active 713:71626, nav/active-rim 713:71627). */
   --nav-active: rgb(248 246 241 / 0.6);
   --nav-active-rim: rgb(var(--ink-rgb) / 0.66);
@@ -80,8 +82,10 @@
   --dg-bright: 0.8;
   --wq-pill: rgb(255 253 248 / 0.2);
   --wq-pill-edge: rgb(255 253 248 / 0.1);
-  /* Dark 55% over the glass's own 20% (64% in all): 4.5:1 for the light ink over white. */
-  --protect: rgb(14 16 20 / 0.64);
+  /* Dark: stronger than the Figma 55% over the glass's own 20% (64% in all), which measured 4.3:1
+     for the active link over the brightest desks on /widgets: 72% holds 5:1 there, pill included. */
+  --protect: rgb(14 16 20 / 0.72);
+  --mix-fill: rgb(14 16 20 / 0.64);
   --nav-active: rgb(251 250 247 / 0.12);
   --nav-active-rim: rgb(var(--ink-rgb) / 0.4);
   --fan-word: #f3f1ec;
@@ -140,7 +144,7 @@
   --menu-ink-2: rgb(var(--ink-rgb) / 0.82);
   --menu-chip: rgb(var(--ink-rgb) / 0.07);
   --dg-bright: 0.8;
-  --protect: rgb(14 16 20 / 0.64);
+  --protect: rgb(14 16 20 / 0.72);
   --nav-active: rgb(251 250 247 / 0.12);
   --nav-active-rim: rgb(var(--ink-rgb) / 0.4);
   --fan-word: #f3f1ec;

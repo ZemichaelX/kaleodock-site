@@ -120,8 +120,10 @@ How the background is read (round 25b corrections):
   runs partly under it (`masks` in probe.js, applied in analyze.js). A line half under the
   nav was judged against the nav's protection fill and the blurred copy of itself the
   nav's backdrop filter shows; the footer's small print beside back to top against the
-  button. Text inside the surface is never masked by it, and a surface counts only where
-  hit testing puts it above the text. Text wholly under one is `occluded` as before.
+  button. The surface's own drop shadow is part of it (a line just below the nav sat in its
+  shadow). Text inside the surface is never masked by it, and a surface counts only where
+  hit testing puts it above the text (a fixed one also over its shadow band). Text wholly
+  under one is `occluded` as before.
 - Any CSS colour is read: `oklch()`, `lab()`, a `color-mix()` kept in its own space are
   drawn into a canvas pixel for their sRGB value (they were dropped, so a progress ring was
   judged by its 20% track alone), and a gradient paint (`url(#...)`) makes an svg icon

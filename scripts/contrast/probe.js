@@ -141,7 +141,18 @@
     K.frozenAt = realNow();
     K.frozen = true;
     K.paused = document.getAnimations().filter((a) => a.playState === "running");
-    for (const a of K.paused) a.pause();
+    // Held where the last rendered frame drew them: the timeline's time is the frame's, and
+    // on a busy, throttled page the freeze task can come long after it (an animation went on
+    // by 200 ms there, past the moment the page's own frame callback had seen).
+    const tl = document.timeline ? document.timeline.currentTime : null;
+    for (const a of K.paused) {
+      const st0 = a.startTime;
+      a.pause();
+      if (tl != null && st0 != null)
+        try {
+          a.currentTime = Math.max(0, (tl - st0) * (a.playbackRate || 1));
+        } catch {}
+    }
     K.videos = [...document.querySelectorAll("video")].filter((v) => !v.paused);
     for (const v of K.videos) v.pause();
     return K.mut;
@@ -477,19 +488,39 @@
       if (floaters.some((x) => x.el.contains(f))) continue;
       if (!visible(f) || chain(f).o < 0.1) continue;
       const rects = [];
+      // The surface's own drop shadow is part of it: it is painted by the surface, over the page.
+      const shadowOut = (e) => {
+        const o = { l: 0, t: 0, r: 0, b: 0 };
+        const re = /(rgba?\([^)]*\)|color\([^)]*\))?\s*(-?[\d.]+)px\s+(-?[\d.]+)px\s+([\d.]+)px\s+(-?[\d.]+)px(\s+inset)?/g;
+        for (const m of String(cs(e).boxShadow || "").matchAll(re)) {
+          if (m[6]) continue;
+          const c = m[1] ? parseColor(m[1]) : null;
+          if (c && c[3] < 0.05) continue;
+          const [x, y, blur, spread] = [+m[2], +m[3], +m[4], +m[5]];
+          o.l = Math.max(o.l, blur + spread - x);
+          o.r = Math.max(o.r, blur + spread + x);
+          o.t = Math.max(o.t, blur + spread - y);
+          o.b = Math.max(o.b, blur + spread + y);
+        }
+        return o;
+      };
       const add = (e) => {
         const q = e.getBoundingClientRect();
-        if (q.width * q.height >= 64 && q.right > 0 && q.bottom > 0 && q.left < vw && q.top < vh) rects.push({ l: q.left, t: q.top, r: q.right, b: q.bottom, el: e });
+        const sh = shadowOut(e);
+        if (q.width * q.height >= 64 && q.right > 0 && q.bottom > 0 && q.left < vw && q.top < vh)
+          rects.push({ l: q.left, t: q.top, r: q.right, b: q.bottom, sl: q.left - sh.l, st: q.top - sh.t, sr: q.right + sh.r, sb: q.bottom + sh.b, el: e });
       };
       if (surfaceOf(f)) add(f);
       else for (const d of f.querySelectorAll("*")) if (rects.length < 24 && visible(d) && surfaceOf(d) && !rects.some((x) => x.el.contains(d))) add(d);
-      if (rects.length) floaters.push({ el: f, rects });
+      if (rects.length) floaters.push({ el: f, rects, fixed: cs(f).position === "fixed" });
     }
     const masksFor = (el, boxes) => {
       const out = [];
       for (const f of floaters) {
         if (f.el.contains(el)) continue;
+        const mask = (q) => out.push({ x: Math.floor(q.sl), y: Math.floor(q.st), w: Math.ceil(q.sr) - Math.floor(q.sl), h: Math.ceil(q.sb) - Math.floor(q.st) });
         for (const q of f.rects) {
+          let done = false;
           for (const b of boxes) {
             const l = Math.max(b.x, q.l);
             const t = Math.max(b.y, q.t);
@@ -497,17 +528,18 @@
             const bt = Math.min(b.y + b.h, q.b);
             if (r - l < 1 || bt - t < 1) continue;
             // Above the text here? The surface (or something in it) comes before the text in paint order.
-            let above = false;
             for (const hit of document.elementsFromPoint((l + r) / 2, (t + bt) / 2)) {
               if (q.el === hit || q.el.contains(hit)) {
-                above = true;
+                mask(q);
                 break;
               }
               if (related(el, hit)) break;
             }
-            if (above) out.push({ x: Math.floor(q.l), y: Math.floor(q.t), w: Math.ceil(q.r) - Math.floor(q.l), h: Math.ceil(q.b) - Math.floor(q.t) });
+            done = true;
             break;
           }
+          // Only under its drop shadow: a fixed surface (the nav, back to top) is above the page.
+          if (!done && f.fixed && boxes.some((b) => Math.min(b.x + b.w, q.sr) - Math.max(b.x, q.sl) >= 1 && Math.min(b.y + b.h, q.sb) - Math.max(b.y, q.st) >= 1)) mask(q);
         }
       }
       return out;

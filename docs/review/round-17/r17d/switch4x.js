@@ -7,7 +7,7 @@
 const { chromium } = require('playwright');
 (async () => {
   const gl = !!process.env.GL;
-  const b = await chromium.launch(gl ? { headless: false, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } : {});
+  const b = await chromium.launch(gl ? { headless: !process.env.HEADFUL, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } : {});
   const ports = (process.env.PORTS || '3410,3411').split(',');
   const rate = +(process.env.RATE || 4);
   for (let r = 0; r < +(process.env.RUNS || 3); r++) for (const port of ports) {
@@ -20,7 +20,7 @@ const { chromium } = require('playwright');
       new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__loaf.push({ end: e.startTime + e.duration, sl: e.styleAndLayoutStart ? e.startTime + e.duration - e.styleAndLayoutStart : 0, scripts: e.scripts.map((s) => ({ f: s.forcedStyleAndLayoutDuration, k: `${s.invokerType}|${s.invoker}|${(s.sourceURL || '').split('/').pop()}:${s.sourceCharPosition}` })) }))).observe({ type: 'long-animation-frame', buffered: true });
     });
     await p.route('**/api.open-meteo.com/**', (x) => x.abort());
-    await p.goto(`http://localhost:${port}/${gl ? '?glassguard=off' : '?nogl=1'}`, { waitUntil: 'load' });
+    await p.goto(`http://localhost:${port}/${gl ? '?glassdebug&glassguard=off' : '?nogl=1'}${process.env.Q || ''}`, { waitUntil: 'load' });
     await p.waitForTimeout(3000);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate });
     for (const k of [1, 2, 3, 4, 5, 6, 7, 0]) { await p.keyboard.press(`Alt+${k}`); await p.waitForTimeout(1500); }

@@ -10,8 +10,7 @@ import { PriceChip } from "@/components/PriceChip";
 import { RefundNote } from "@/components/RefundNote";
 import { LaunchButton } from "@/components/LaunchSignup";
 import { useLaunched, useSignupOpen } from "@/lib/useLaunched";
-import { DOWNLOAD_URL } from "@/lib/checkout";
-import { installerFileName } from "@/lib/site";
+import { INSTALLER_FILE } from "@/lib/site";
 import { AppIcon } from "@/components/icons";
 import { DockMini, type MiniTrayPart } from "@/components/dock/DockFace";
 import { usePomodoro } from "@/components/hero/widgets";
@@ -225,7 +224,7 @@ function DownloadMock() {
           <FanMark size={24} variant="dark" />
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="truncate text-[13px] font-semibold leading-4 tracking-[-0.005em] text-[var(--page-ink)] md:text-[14px] md:leading-[18px]">{installerFileName(DOWNLOAD_URL)}</span>
+          <span className="truncate text-[13px] font-semibold leading-4 tracking-[-0.005em] text-[var(--page-ink)] md:text-[14px] md:leading-[18px]">{INSTALLER_FILE}</span>
           <span className="lw-caption flex items-center gap-1">
             <CheckmarkCircle16Regular className="h-3.5 w-3.5" />
             Done

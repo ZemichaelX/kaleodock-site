@@ -102,7 +102,7 @@ vercel.com > kaleodock-site > **Settings > Environment Variables**. Add each as 
 | `LICENSE_KEY_SECRET` | The secret license keys are derived from. Never change Production's after launch | Your computer (step 2), 32 random bytes | its own value | its own value |
 | `LICENSE_SIGNING_KEY` | Signs activation tokens | Your computer (step 2), the PRIVATE line | Production pair | Preview pair |
 | `DATABASE_URL` | The database | Added by the Neon integration (step 1) | main branch, automatic | each preview's own branch, automatic |
-| `NEXT_PUBLIC_DOWNLOAD_URL` (optional) | The installer link in the email, /thanks and the trial buttons | Where you host `KaleoDockSetup.exe` | when published | optional |
+| `NEXT_PUBLIC_DOWNLOAD_URL` (optional) | The installer link in the email, /thanks and the trial buttons | Where you host `KaleoDock-Setup.exe` | when published | optional |
 
 Development: only if you run the site locally with real services; otherwise leave it out.
 

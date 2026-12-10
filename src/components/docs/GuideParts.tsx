@@ -2,9 +2,8 @@ import Link from "next/link";
 import { isValidElement, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import type { MDXComponents } from "mdx/types";
 import { slugify } from "@/lib/docs";
-import { INSTALLER_URL } from "@/lib/launch";
 import { SCENES, SCENE_COUNT } from "@/lib/scenes";
-import { SUPPORT_EMAIL, SUPPORT_MAILTO, installerFileName } from "@/lib/site";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO, INSTALLER_FILE } from "@/lib/site";
 
 /**
  * Round 25: what a guide's MDX renders with (Figma "Docs guide - 1440", 661:56300). The
@@ -56,7 +55,7 @@ function Plain({ children }: { children?: ReactNode }) {
 }
 
 function InstallerName() {
-  return <>{installerFileName(INSTALLER_URL)}</>;
+  return <>{INSTALLER_FILE}</>;
 }
 
 function SupportEmail() {
@@ -103,7 +102,7 @@ function SmartScreen() {
       <div className="thx-ss">
         <p className="thx-ss-title">Windows protected your PC</p>
         <p className="thx-ss-meta">
-          App: {installerFileName(INSTALLER_URL)}
+          App: {INSTALLER_FILE}
           <br />
           Publisher: Unknown publisher
         </p>

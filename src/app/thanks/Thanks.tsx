@@ -7,7 +7,7 @@ import { RefundNote } from "@/components/RefundNote";
 import { HeroPicture } from "@/components/sections/wallpapers/HeroSceneWall";
 import { DOWNLOAD_URL } from "@/lib/checkout";
 import { INSTALLER_URL } from "@/lib/launch";
-import { SUPPORT_EMAIL, SUPPORT_MAILTO, installerFileName } from "@/lib/site";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO, INSTALLER_FILE } from "@/lib/site";
 import { wallBlur, wallColor } from "@/lib/wallImages";
 import { ThanksDock } from "./ThanksDock";
 
@@ -110,7 +110,7 @@ export function Thanks({ txn }: { txn: string }) {
                 <p className="thx-lead">The installer is on its way to your Downloads folder. Open it when it finishes, then enter your key.</p>
               </div>
               <div className="thx-again">
-                <a href={INSTALLER_URL} download={installerFileName(INSTALLER_URL)} className="lw-site-btn thx-btn t-button">
+                <a href={INSTALLER_URL} download={INSTALLER_FILE} className="lw-site-btn thx-btn t-button">
                   <ArrowDownload16Regular aria-hidden />
                   Download again
                 </a>
@@ -246,7 +246,7 @@ function SmartScreen() {
           <div className="thx-ss" aria-hidden>
             <p className="thx-ss-title">Windows protected your PC</p>
             <p className="thx-ss-meta">
-              App: {installerFileName(INSTALLER_URL)}
+              App: {INSTALLER_FILE}
               <br />
               Publisher: Unknown publisher
             </p>

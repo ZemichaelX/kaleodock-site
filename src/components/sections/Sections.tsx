@@ -114,11 +114,13 @@ export function PricingSection() {
 type QA = { q: string; a: string };
 
 /** Figma's seven first, in its order; then the rest of the answers the site already gave. */
-function questions(priceLine: string): QA[] {
+function questions(priceLine: string, amount: string): QA[] {
   return [
 
   { q: "Does Kaleo Dock change Windows?", a: "No. It runs on top of Windows and never modifies it. Close Kaleo Dock and your normal taskbar is back." },
   { q: "What does it cost?", a: `${priceLine} You pay once, tax included. No subscription and no renewals.` },
+  // Round 25 (owner): the 7-day trial is back.
+  { q: "Is there a free trial?", a: `Yes, 7 days with every feature, no card needed. After that, buy once for ${amount}.` },
   { q: "How many PCs can I use it on?", a: "One license works on up to 3\u00a0PCs." },
   { q: "Do I get updates?", a: "Yes. A license includes all future updates, major versions too." },
   { q: "Will it slow down my games?", a: "It uses under 1% CPU when idle and steps aside when a game goes fullscreen." },
@@ -195,8 +197,8 @@ function Stuck({ className = "" }: { className?: string }) {
 export function FaqSection() {
   const { scene } = useScene();
   const vars = useMemo(() => sectionAccentVars(scene, null, "light"), [scene]);
-  const priceLine = usePrice().line;
-  const QUESTIONS = useMemo(() => questions(priceLine), [priceLine]);
+  const { line: priceLine, amountText } = usePrice();
+  const QUESTIONS = useMemo(() => questions(priceLine, amountText), [priceLine, amountText]);
   const [open, setOpen] = useState<string | null>(QUESTIONS[0].q);
   return (
     <section id="faq" className={`${SECTION_LIGHT} lw`} style={vars}>

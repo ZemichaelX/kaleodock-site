@@ -3,9 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { GUIDES, guideHref } from "@/content/docs";
 import { slugify, type DocHeading, type GuideSummary, type SearchDoc, type SearchSection } from "@/lib/docs";
-import { INSTALLER_URL } from "@/lib/launch";
 import { SCENES, SCENE_COUNT } from "@/lib/scenes";
-import { SUPPORT_EMAIL, installerFileName } from "@/lib/site";
+import { SUPPORT_EMAIL, INSTALLER_FILE } from "@/lib/site";
 
 /**
  * Round 25: the guides read as text, on the server at build time. The headings give the docs
@@ -18,7 +17,7 @@ const DIR = path.join(process.cwd(), "src", "content", "docs");
 
 /** What the guides' own components (GuideParts.tsx) say, for the index. */
 const COMPONENT_TEXT: Record<string, string> = {
-  InstallerName: installerFileName(INSTALLER_URL),
+  InstallerName: INSTALLER_FILE,
   SupportEmail: SUPPORT_EMAIL,
   SceneRange: `Alt+1 to Alt+${SCENE_COUNT}`,
   SceneKeys: SCENES.map((s) => `Alt+${s.key} ${s.name}. ${s.line}`).join(" "),

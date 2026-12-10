@@ -4,6 +4,7 @@ import { Experience } from "@/components/Experience";
 import { WallpaperProvider } from "@/components/sections/wallpapers/WallpaperProvider";
 import { ALL_SCENES, type SceneId } from "@/lib/scenes";
 import { readGallery } from "@/lib/wallpaperGallery.server";
+import { appIconMap } from "@/lib/appIcons.server";
 
 /**
  * Real assets are picked up at build time:
@@ -30,15 +31,7 @@ function pick(files: string[], name: string, exts: string[]) {
 }
 
 export default function Page() {
-  const iconFiles = listDir("icons");
-  const icons: Record<string, string> = {};
-  for (const app of ["chrome", "vscode", "spotify", "discord", "steam", "obs", "notion", "figma", "obsidian", "epic", "xbox", "twitch", "youtube", "netflix", "ytmusic", "firefox"]) {
-    const f = pick(iconFiles, app, ["svg", "png", "webp"]);
-    if (f) icons[app] = f;
-    // A light-coloured version for dark scenes, when the logo is a single dark colour.
-    const d = pick(iconFiles, `${app}-on-dark`, ["svg", "png", "webp"]);
-    if (d) icons[`${app}-on-dark`] = d;
-  }
+  const icons = appIconMap();
   const wallFiles = listDir("wallpapers");
   const wallpapers: Partial<Record<SceneId, string>> = {};
   for (const s of ALL_SCENES) {

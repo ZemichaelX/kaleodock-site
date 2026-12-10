@@ -3721,7 +3721,9 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
     transition: opacity 0.25s ease;
   }
   @media (max-width: 767px) {
-    html:not([data-hydrated]) .kdock {
+    /* Round 25: not the dock pictures (DockFace, .kd-face): they are laid out per band
+       on the server (DockFaceFluid), and pages without the hero never set data-hydrated. */
+    html:not([data-hydrated]) .kdock:not(.kd-face) {
       visibility: hidden;
       opacity: 0;
     }
@@ -9625,7 +9627,7 @@ section[data-off] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .t
    would push Wallpaper and Edit out of its right end until the script lays it out for
    the screen (55px at 1280): the app group gives way and clips instead, so the tray and
    the buttons sit where they will stay. */
-html:not([data-hydrated]) .kdock.is-wide:not(.is-pill) > [data-g="apps"] {
+html:not([data-hydrated]) .kdock.is-wide:not(.is-pill):not(.kd-face) > [data-g="apps"] {
   flex-shrink: 1;
   min-width: 0;
   overflow-x: clip;

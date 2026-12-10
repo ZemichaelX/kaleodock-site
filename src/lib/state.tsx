@@ -66,6 +66,22 @@ export function SceneHold({ live, children }: { live: boolean; children: ReactNo
 }
 
 /** Everything but the Scene: stable across Scene switches. */
+/**
+ * Round 25: the icon set alone, for dock pictures on pages without a SceneProvider
+ * (/wallpapers, /thanks). The page reads the map on the server (appIcons.server.ts).
+ */
+const IconSetCtx = createContext<Record<string, string> | null>(null);
+export function IconSetProvider({ icons, children }: { icons: Record<string, string>; children: ReactNode }) {
+  return <IconSetCtx.Provider value={icons}>{children}</IconSetCtx.Provider>;
+}
+const NO_ICONS: Record<string, string> = {};
+/** The icon set: the page's SceneProvider's, else an IconSetProvider's, else none (neutral tiles). */
+export function useIconSet(): Record<string, string> {
+  const flags = useContext(FlagsCtx);
+  const own = useContext(IconSetCtx);
+  return flags?.icons ?? own ?? NO_ICONS;
+}
+
 export function useSceneFlags() {
   const c = useContext(FlagsCtx);
   if (!c) throw new Error("useSceneFlags outside provider");

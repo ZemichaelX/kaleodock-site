@@ -56,6 +56,11 @@ const SIZES = [
       const tile = p.locator("#top .wpk-btn").first();
       await tile.screenshot({ path: `${OUT}/hero-wallpaper-tile.png` });
       await p.goto(BASE + "/widgets", { waitUntil: "networkidle" });
+      // The catalogue mounts its cards as they near the viewport: scroll until one with tabs is in.
+      for (let i = 0; i < 40 && !(await p.locator(".wf-seg").count()); i++) {
+        await p.mouse.wheel(0, 1200);
+        await p.waitForTimeout(150);
+      }
       const seg = p.locator(".wf-seg").first();
       await seg.scrollIntoViewIfNeeded();
       await p.waitForTimeout(400);

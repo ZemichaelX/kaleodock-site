@@ -1,0 +1,215 @@
+/*
+ * Round 25 (owner): text tone, done once for the whole site. The contract is docs/tone.md.
+ *
+ * This is the site's one token file for text colour. Every surface text sits on declares
+ * data-tone="light" (a light surface: dark ink) or data-tone="dark" (a dark surface: light
+ * ink) in the server HTML; the rules below give that surface, and everything inside it, its
+ * ink as custom properties. Text reads var(--ink) (glass) or var(--page-ink) (page) and their
+ * steps; nothing else in the site writes a text colour, and nothing picks ink in JS.
+ *
+ * Every derived token is declared again on each surface: a custom property built from another
+ * (--ink-2 from --ink-rgb) is resolved where it is declared and inherited as a colour, so a
+ * nested surface that redeclared only --ink would inherit its parent's --ink-2.
+ *
+ * Unlayered, after globals.css (layout.tsx), so it outranks the layered component rules.
+ *
+ * The Scene's page ink is a tint of these two (sceneVars.ts writes --tint-light-rgb or
+ * --tint-dark-rgb on the home page's root, the colour the Scene's page text has always had).
+ * Sections with a fixed tone, whatever the Scene (.sec-dark, .sec-light), drop the tint.
+ */
+
+[data-tone="light"] {
+  --ink-rgb: var(--tint-light-rgb, 22 24 27);
+  --ink: rgb(var(--ink-rgb));
+  /* Secondary text is a solid colour, never ink at part opacity over an image. */
+  --ink-2: #2a2e33;
+  --ink-3: rgb(var(--ink-rgb) / 0.72);
+  --ink-4: rgb(var(--ink-rgb) / 0.16);
+  --chip: rgb(var(--ink-rgb) / 0.08);
+  --chip-solid: rgb(250 247 240);
+  --page-ink-rgb: var(--ink-rgb);
+  --page-ink: var(--ink);
+  --page-ink-2: rgb(var(--ink-rgb) / 0.8);
+  --page-ink-3: rgb(var(--ink-rgb) / 0.7);
+  --page-line: rgb(var(--ink-rgb) / 0.12);
+  --menu-ink: var(--ink);
+  --menu-ink-2: rgb(var(--ink-rgb) / 0.82);
+  --menu-chip: rgb(var(--ink-rgb) / 0.07);
+  --glass-fb: rgb(250 247 240 / 0.46);
+  --dg-bright: 1.35;
+  --wq-pill: rgb(253 251 246);
+  --wq-pill-edge: rgb(0 0 0 / 0.06);
+  /* Floating surfaces (the nav, its menu, back to top): the Figma protection fill, Light 62%
+     over the glass's own 10% (66% in all), so the ink holds 4.5:1 over anything, black included. */
+  --protect: rgb(251 250 247 / 0.66);
+  /* The nav's active link (Figma nav/active 713:71626, nav/active-rim 713:71627). */
+  --nav-active: rgb(248 246 241 / 0.6);
+  --nav-active-rim: rgb(var(--ink-rgb) / 0.66);
+  /* The Fan lockup on this surface (Fan.tsx, toned): ink word and pin, the colour bars as drawn. */
+  --fan-word: #101217;
+  --fan-pin: #101217;
+  --fan-edge: #101217;
+  --fan-edge-o: 0.12;
+  --fan-blend: normal;
+  --fan-body-o: 1;
+  --fan-stop0: 0.8;
+  /* The nav's price chip on the accent button: it lifts the accent under dark text. */
+  --price-chip: rgb(0 0 0 / 0.22);
+  /* The Island's big moment's lead: the accent mixed into the ink. */
+  --lead-mix: 86%;
+  color: var(--ink);
+}
+
+[data-tone="dark"] {
+  --ink-rgb: var(--tint-dark-rgb, 244 241 234);
+  --ink: rgb(var(--ink-rgb));
+  --ink-2: #e2ded6;
+  --ink-3: rgb(var(--ink-rgb) / 0.72);
+  --ink-4: rgb(var(--ink-rgb) / 0.18);
+  --chip: rgb(var(--ink-rgb) / 0.08);
+  --chip-solid: rgb(28 30 34);
+  --page-ink-rgb: var(--ink-rgb);
+  --page-ink: var(--ink);
+  --page-ink-2: rgb(var(--ink-rgb) / 0.78);
+  --page-ink-3: rgb(var(--ink-rgb) / 0.68);
+  --page-line: rgb(var(--ink-rgb) / 0.12);
+  --menu-ink: var(--ink);
+  --menu-ink-2: rgb(var(--ink-rgb) / 0.82);
+  --menu-chip: rgb(var(--ink-rgb) / 0.07);
+  --glass-fb: rgb(16 18 22 / 0.4);
+  --dg-bright: 0.8;
+  --wq-pill: rgb(255 253 248 / 0.2);
+  --wq-pill-edge: rgb(255 253 248 / 0.1);
+  /* Dark 55% over the glass's own 20% (64% in all): 4.5:1 for the light ink over white. */
+  --protect: rgb(14 16 20 / 0.64);
+  --nav-active: rgb(251 250 247 / 0.12);
+  --nav-active-rim: rgb(var(--ink-rgb) / 0.4);
+  --fan-word: #f3f1ec;
+  --fan-pin: #f3f1ec;
+  --fan-edge: #f3f1ec;
+  --fan-edge-o: 0.3;
+  --fan-blend: screen;
+  --fan-body-o: 0.92;
+  --fan-stop0: 0.55;
+  --price-chip: rgb(255 253 248 / 0.3);
+  --lead-mix: 55%;
+  color: var(--ink);
+}
+
+/* The CSS glass's fallback fill per glass style (Frost is more frosted; Solid is opaque). */
+.experience[data-style="frost"][data-tone="light"],
+.experience[data-style="frost"] [data-tone="light"] {
+  --glass-fb: rgb(250 247 240 / 0.66);
+}
+.experience[data-style="frost"][data-tone="dark"],
+.experience[data-style="frost"] [data-tone="dark"] {
+  --glass-fb: rgb(46 50 56 / 0.55);
+}
+.experience[data-style="solid"][data-tone],
+.experience[data-style="solid"] [data-tone] {
+  --glass-fb: rgb(14 16 19 / 0.86);
+}
+
+/* Sections whose tone is fixed whatever the Scene keep the neutral inks (no Scene tint). */
+:is(.sec-dark, .sec-light)[data-tone] {
+  --tint-light-rgb: initial;
+  --tint-dark-rgb: initial;
+}
+
+/*
+ * The Solid glass style makes every glass surface opaque dark: their tone is dark, whatever
+ * the wallpaper or the page, and so is anything measured inside them. The headline is not on
+ * glass (it sits on the wallpaper), so it keeps its own.
+ */
+.experience[data-style="solid"] :is(.topnav, .menu-sheet, .back-to-top, .kdock:not(.kd-face[data-glass]:not([data-glass="solid"])), .isl, .hi-card, .site-pill, .tray, .kit-w, .hk-keys, .scene-hint, .wpk-panel, .qs-panel, .edit-tray, .td-pop, .td-toast, .dock-search-panel),
+.experience[data-style="solid"] :is(.topnav, .kdock:not(.kd-face[data-glass]:not([data-glass="solid"])), .isl, .hi-card, .tray, .kit-w, .hk-keys, .wpk-panel, .qs-panel, .edit-tray, .td-pop, .td-toast) [data-tone="light"]:not(.hi-text) {
+  --tint-light-rgb: initial;
+  --tint-dark-rgb: initial;
+  --ink-rgb: 244 241 234;
+  --ink: rgb(var(--ink-rgb));
+  --ink-2: #e2ded6;
+  --ink-3: rgb(var(--ink-rgb) / 0.72);
+  --ink-4: rgb(var(--ink-rgb) / 0.18);
+  --chip: rgb(var(--ink-rgb) / 0.08);
+  --chip-solid: rgb(28 30 34);
+  --page-ink-rgb: var(--ink-rgb);
+  --page-ink: var(--ink);
+  --page-ink-2: rgb(var(--ink-rgb) / 0.78);
+  --page-ink-3: rgb(var(--ink-rgb) / 0.68);
+  --menu-ink: var(--ink);
+  --menu-ink-2: rgb(var(--ink-rgb) / 0.82);
+  --menu-chip: rgb(var(--ink-rgb) / 0.07);
+  --dg-bright: 0.8;
+  --protect: rgb(14 16 20 / 0.64);
+  --nav-active: rgb(251 250 247 / 0.12);
+  --nav-active-rim: rgb(var(--ink-rgb) / 0.4);
+  --fan-word: #f3f1ec;
+  --fan-pin: #f3f1ec;
+  --fan-edge: #f3f1ec;
+  --fan-edge-o: 0.3;
+  --fan-blend: screen;
+  --fan-body-o: 0.92;
+  --fan-stop0: 0.55;
+  --price-chip: rgb(255 253 248 / 0.3);
+  --lead-mix: 55%;
+  color: var(--ink);
+}
+
+/*
+ * Floating surfaces: the nav, the phone menu and back to top never rely on what is under
+ * them. Each is its own glass with the protection fill of its own tone. The one exception is
+ * the home page's nav at rest at the top, over the hero's wallpaper: clear glass while the
+ * band behind it is one tone (the wallpaper's measured band; data-tone-mix when it is not), and
+ * the protection from the first pixel of scroll (a scroll-driven animation: no script, so it
+ * holds in the first frames and on a reload part way down too).
+ */
+:is(#tone-, .menu-sheet, .back-to-top),
+:is(#tone-, .topnav):not([data-clear]),
+:is(#tone-, .topnav)[data-tone-mix] {
+  --gc-fill: var(--protect);
+}
+@keyframes tone-protect {
+  to {
+    background: var(--protect);
+  }
+}
+.experience:not([data-style="solid"]) .topnav[data-clear]:not([data-tone-mix]) {
+  animation: tone-protect linear both;
+  animation-timeline: scroll(root block);
+  animation-range: 0px 2px;
+}
+@supports not (animation-timeline: scroll()) {
+  /* Without scroll timelines the home nav takes the protection after its first scroll (TopNav). */
+  .experience:not([data-style="solid"]) .topnav[data-clear].is-over-page {
+    --gc-fill: var(--protect);
+  }
+}
+
+/* The Fan lockup takes its colours from the surface it sits on (FanLockup toned). */
+.fan-toned .fan-word {
+  color: var(--fan-word);
+}
+.fan-toned .fan-pin {
+  fill: var(--fan-pin);
+}
+.fan-toned .fan-edge {
+  stroke: var(--fan-edge);
+  stroke-opacity: var(--fan-edge-o);
+}
+.fan-toned .fan-body {
+  mix-blend-mode: var(--fan-blend);
+  fill-opacity: var(--fan-body-o);
+}
+.fan-toned .fan-stop0 {
+  stop-opacity: var(--fan-stop0);
+}
+
+/* The nav's price chip (TopNav) and its active link pill, in their surface's tone. */
+.nav-price-chip {
+  background: var(--price-chip);
+}
+.nav-pill,
+.menu-sheet .menu-link[aria-current] {
+  background: var(--nav-active);
+  box-shadow: inset 0 0 0 1px var(--nav-active-rim);
+}

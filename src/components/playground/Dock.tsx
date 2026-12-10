@@ -458,7 +458,13 @@ const ITEM_SPRING = { type: "spring" as const, stiffness: 420, damping: 32 };
 const INSTANT = { duration: 0 };
 
 /** Edit mode, on an item: tap or click the minus to remove it. */
-function RemoveBadge({ onRemove, touch }: { onRemove: () => void; touch: boolean }) {
+/**
+ * Round 24b (owner): the minus sits in the item's top-left corner, outside what it shows: for an
+ * app, the corner of its slot (the icon is inset in it); for a widget chip, just above the
+ * chip's rounded corner. Either way inside the dock's own padding, covering no text or icon.
+ */
+function RemoveBadge({ onRemove, touch, chip }: { onRemove: () => void; touch: boolean; chip: boolean }) {
+  const at = chip ? (touch ? -12 : -10) : touch ? -8 : -6;
   return (
     <button
       type="button"
@@ -467,7 +473,8 @@ function RemoveBadge({ onRemove, touch }: { onRemove: () => void; touch: boolean
       // Never the start of a drag.
       onPointerDown={(e) => e.stopPropagation()}
       onClick={onRemove}
-      className={`remove-badge absolute left-0.5 top-0.5 z-20 grid place-items-center rounded-full ${touch ? "is-touch" : ""}`}
+      className={`remove-badge absolute z-20 grid place-items-center rounded-full ${touch ? "is-touch" : ""}`}
+      style={{ top: at, left: chip ? at + 2 : at }}
     >
       <Subtract12Filled style={{ width: 9, height: 9 }} />
     </button>
@@ -551,7 +558,7 @@ const DockEntry = memo(function DockEntry({
     />
   );
   const live = editing && !placeholder;
-  const badge = live && <RemoveBadge onRemove={removeHere} touch={touch} />;
+  const badge = live && <RemoveBadge onRemove={removeHere} touch={touch} chip={item.k === "widget" && !vertical && !compact} />;
   // While dragged, the item keeps its size but shows as an empty slot.
   const slot = placeholder && <span className="drop-gap absolute inset-0 rounded-[12px]" aria-hidden />;
 
@@ -684,7 +691,9 @@ function EditButton({ wide, vertical }: { wide: boolean; vertical: boolean; m?: 
       } ${editing ? "is-on" : ""}`}
       style={vertical ? undefined : { width: wide ? EDIT_WIDE : undefined }}
     >
-      {editing ? <Checkmark16Regular style={{ width: 16, height: 16 }} /> : <Edit16Regular style={{ width: 16, height: 16 }} />}
+      {/* Round 24b (owner): Done is the word alone (its checkmark was cut off at this width); the
+          narrow and side docks keep the checkmark, whole. */}
+      {editing ? (!wide || vertical) && <Checkmark16Regular style={{ width: 16, height: 16 }} /> : <Edit16Regular style={{ width: 16, height: 16 }} />}
       {wide && !vertical && <span>{editing ? "Done" : "Edit"}</span>}
     </button>
   );
@@ -1161,9 +1170,12 @@ export const Dock = memo(function Dock() {
     const el = bar.current;
     const host = layer.current;
     if (!el || !host) return;
-    const ro = new ResizeObserver(([e]) => {
-      const w = e.borderBoxSize?.[0]?.inlineSize ?? e.contentRect.width;
-      const h = e.borderBoxSize?.[0]?.blockSize ?? e.contentRect.height;
+    const ro = new ResizeObserver(() => {
+      // Round 24b: the box as drawn (a dock zoomed to fit while editing reports its unzoomed
+      // size to the observer). Read in the observer's callback, after layout: free.
+      const r = el.getBoundingClientRect();
+      const w = r.width;
+      const h = r.height;
       host.style.setProperty("--kdock-w", `${Math.round(w)}px`);
       host.style.setProperty("--kdock-h", `${Math.ceil(h)}px`);
     });
@@ -1214,7 +1226,7 @@ export const Dock = memo(function Dock() {
     const areaLen = (appCount ? appCount * pitch - GAP : 0) + areaOrder.slice(0, inArea).reduce((a, i) => a + span(i, true), 0);
     const scrolls = areaLen > appRoom + 0.5;
     const len = Math.max(pitch - GAP, Math.floor((appRoom + GAP) / pitch) * pitch - GAP);
-    return { tiles: true, inArea, scrolls, len, shown: widgetsShown.length, slim: new Set<string>(), plan: plan0 };
+    return { tiles: true, inArea, scrolls, len, shown: widgetsShown.length, slim: new Set<string>(), plan: plan0, fit: 1 };
   };
 
   /*
@@ -1275,6 +1287,17 @@ export const Dock = memo(function Dock() {
     const need = (p: TrayPlan) => appsW(a) + rowW(n) + trayGroupW(p) + (n ? 2 * 16 + 2 : 16 + 1);
     const fits = (p: TrayPlan = plan0) => need(p) <= inner;
     let plan = plan0;
+    // Round 24b (owner): while editing, every item in the dock is on screen: all its apps and
+    // widgets, no hidden scroll. The tray goes to its smallest; if that still doesn't fit, the
+    // dock is drawn smaller (fit, below) rather than hiding anything.
+    if (editing && !phone) {
+      a = apps.length;
+      slim.add("calendar");
+      slim.add("nowplaying");
+      plan = { ...plan0, tiles: "icon", extras: false, privacy: false, clock: "compact" };
+      const len = Math.max(m.icon, a * pitch - GAP);
+      return { tiles: false, inArea: 0, scrolls: false, len, shown: n, slim, plan, fit: Math.min(1, inner / need(plan)) };
+    }
     if (!phone) {
       while (!fits() && n > 5) n--;
       if (!fits()) a = Math.min(a, 5);
@@ -1290,7 +1313,7 @@ export const Dock = memo(function Dock() {
       if (fits(full)) plan = full;
     }
     const len = Math.max(m.icon, a * pitch - GAP);
-    return { tiles: false, inArea: 0, scrolls: apps.length > a, len, shown: n, slim, plan };
+    return { tiles: false, inArea: 0, scrolls: apps.length > a, len, shown: n, slim, plan, fit: 1 };
   };
   /*
    * Round 16, the pill (Figma 475:28875, 475:29772): Start and up to five apps, the
@@ -1301,7 +1324,7 @@ export const Dock = memo(function Dock() {
     const apps = rest.filter((i) => i.k === "app");
     const a = Math.min(5, apps.length);
     const len = Math.max(m.icon, a * pitch - GAP);
-    return { tiles: false, inArea: 0, scrolls: apps.length > a, len, shown: Math.min(1, widgetsShown.length), slim: new Set<string>(), plan: plan0 };
+    return { tiles: false, inArea: 0, scrolls: apps.length > a, len, shown: Math.min(1, widgetsShown.length), slim: new Set<string>(), plan: plan0, fit: 1 };
   };
 
   // While the apps scroll, only Start and Search grow the dock (the app area keeps
@@ -1311,7 +1334,7 @@ export const Dock = memo(function Dock() {
     const tight = fitSide(lead ? Math.ceil(extraAt(m, 0) + extraAt(m, pitch)) : 0);
     if (tight.scrolls) fitted = tight;
   }
-  const { tiles, inArea, scrolls, len, shown, slim, plan } = fitted;
+  const { tiles, inArea, scrolls, len, shown, slim, plan, fit } = fitted;
   // The apps group's width (bottom dock): Start, Search and the app strip.
   const appsGroupW = 2 * m.icon + 2 * GAP + len;
 
@@ -1545,7 +1568,8 @@ export const Dock = memo(function Dock() {
               onMouseLeave={onMouseLeave}
               onKeyDown={onKeyDown}
               className={`kdock is-wide pointer-events-auto relative flex items-center ${pill ? "is-pill gap-4" : "w-full justify-between"} ${top ? "is-top" : ""}`}
-              style={{ height: m.bar, paddingBlock: m.pad, paddingLeft: 11, paddingRight: 9 }}
+              // Round 24b: while editing, a dock too full for the width is drawn smaller, never cut.
+              style={{ height: m.bar, paddingBlock: m.pad, paddingLeft: 11, paddingRight: 9, zoom: fit < 1 ? fit : undefined }}
               data-editing={editing ? "" : undefined}
               aria-label="Dock"
               role="toolbar"
@@ -1606,7 +1630,8 @@ export const Dock = memo(function Dock() {
                       {quick && sep}
                       <WallpaperButton vertical={false} marginBottom={0} />
                       <EditButton wide={!phone} vertical={false} m={m} />
-                      {quick && <ShowDesktop vertical={false} />}
+                      {/* Round 24b (owner): no Show desktop sliver while editing (it read as a scrollbar). */}
+                      {quick && !editing && <ShowDesktop vertical={false} />}
                     </>
                   )}
                 </div>

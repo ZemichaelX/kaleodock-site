@@ -2110,9 +2110,10 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
   .dock-layer .edit-tray {
     max-height: calc(100% - var(--tray-bottom, 80px) - 64px);
   }
+  /* Round 24b (owner): at least 16px below the Island (its bottom is 140px down the desktop). */
   @media (min-width: 768px) {
     .dock-layer .edit-tray {
-      max-height: calc(100% - var(--tray-bottom, 80px) - 132px);
+      max-height: calc(100% - var(--tray-bottom, 80px) - 156px);
     }
   }
 
@@ -10106,4 +10107,30 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill) > [data-g="apps"] {
 .wpk-chips-arrow svg {
   width: 16px;
   height: 16px;
+}
+
+/* Round 24b (owner): the Edit panel's content scrolls inside it when the room is short, with
+   a fade at the edge that has more; the panel's own glass and rim stay whole. */
+.tray-scroll {
+  scrollbar-width: thin;
+}
+.tray-scroll[data-more-down] {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+}
+.tray-scroll[data-more-up] {
+  -webkit-mask-image: linear-gradient(to top, #000 calc(100% - 32px), transparent);
+  mask-image: linear-gradient(to top, #000 calc(100% - 32px), transparent);
+}
+.tray-scroll[data-more-up][data-more-down] {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 32px, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 32px, #000 calc(100% - 40px), transparent);
+}
+
+/* Round 24b: nothing in the dock or the Edit panel starts the browser's own image drag
+   (it would cancel the dock's drag on the first move). */
+.dock-layer img,
+.edit-tray img {
+  -webkit-user-drag: none;
+  user-select: none;
 }

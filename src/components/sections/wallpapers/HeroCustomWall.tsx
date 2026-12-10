@@ -105,6 +105,20 @@ export function HeroCustomWall() {
     const go = (late = false) => {
       // A slow frame already paints the new wallpaper past half: the ink changes at once.
       if (late) snapInk();
+      // The ink's attributes are written here, in the frame that paints the wallpaper past
+      // half (the engine's or the fade's own frame), not when React's commit gets to them;
+      // the commit below writes the same values.
+      const target = shownUser ?? night;
+      setLegibilityWall(target ? (target.wall ? wallKey(target.wall) : target.thumb || target.src) : sceneWallSrc(scene), target ? null : sceneFallbackGrid(scene));
+      const desk = document.querySelector<HTMLElement>("#top .desktop");
+      const tone = target?.topTone ?? target?.tone;
+      if (desk) {
+        if (tone) desk.dataset.wallInk = tone === "dark" ? "light" : "dark";
+        else delete desk.dataset.wallInk;
+      }
+      const html = document.documentElement;
+      const wallTone = target?.tone ?? scene.wallTone;
+      if (html.dataset.wallTone !== wallTone) html.dataset.wallTone = wallTone;
       flushSync(() => setLate({ scene: scene.id, pick: shownUser }));
     };
     // Round 24b (owner): with WebGL, from the frame the canvas paints the new wallpaper past its
@@ -136,7 +150,7 @@ export function HeroCustomWall() {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [scene.id, shownUser, late, glWall]);
+  }, [scene.id, shownUser, late, glWall, night, scene]);
   // A visitor's pick still decoding sits over the Scene's own: on a dark system, the night pair.
   const livePick = inkUser ?? night;
   // Round 24b (owner): during a Scene switch the ink outputs below (legibility, the desktop's

@@ -304,7 +304,7 @@ function swallowNextClick() {
  * item up; moving sooner leaves the gesture to the page, so it scrolls.
  */
 export function beginDrag(
-  e: { clientX: number; clientY: number; button: number; pointerType?: string; preventDefault?: () => void },
+  e: { clientX: number; clientY: number; button: number; pointerType?: string; pointerId?: number; target?: EventTarget | null; preventDefault?: () => void },
   source: DragSource,
   { onDrop, onTap }: { onDrop: (t: DropTarget, x: number, y: number) => void; onTap?: () => void },
 ) {
@@ -312,6 +312,19 @@ export function beginDrag(
   const touch = e.pointerType === "touch";
   // Mouse and pen: no text selection starts from the press.
   if (!touch) e.preventDefault?.();
+  // Round 24b (owner: no drag in real Chrome). Two things a synthetic test never meets:
+  // - the browser's own drag and drop (an image, a link, a selection under the press) starts on
+  //   the first move and cancels our pointer stream; it is refused for as long as this press lasts;
+  // - the pointer leaving the element or the window mid-drag: the press captures the pointer, so
+  //   moves and the release keep coming wherever it goes.
+  const noNative = (ev: Event) => ev.preventDefault();
+  window.addEventListener("dragstart", noNative, true);
+  const cap = e.target instanceof Element && e.pointerId !== undefined ? e.target : null;
+  try {
+    if (cap && e.pointerId !== undefined) cap.setPointerCapture(e.pointerId);
+  } catch {
+    // An element that can't capture (already released): window listeners still see the moves.
+  }
   // The grabbing cursor is flagged on the dock and the tray only, never on
   // <html>: a root attribute restyles the whole page as a drag starts and ends.
   let flagged: HTMLElement[] = [];
@@ -368,6 +381,12 @@ export function beginDrag(
 
   const cleanup = () => {
     window.clearTimeout(timer);
+    window.removeEventListener("dragstart", noNative, true);
+    try {
+      if (cap && e.pointerId !== undefined && cap.hasPointerCapture(e.pointerId)) cap.releasePointerCapture(e.pointerId);
+    } catch {
+      // Already released.
+    }
     window.removeEventListener("pointermove", move);
     window.removeEventListener("pointerup", up);
     window.removeEventListener("pointercancel", cancel);

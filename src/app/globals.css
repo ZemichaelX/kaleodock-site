@@ -10042,17 +10042,21 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill) > [data-g="apps"] {
 }
 
 /* ---------- Round 24b: the ink's crossfade ----------
-   When the wallpaper behind the hero changes tone, the text, icons and glyphs on it change
-   ink over 120 ms (not a hard pop), starting a little before the wallpaper is half on screen
-   (lib/wallInk.ts). In the base layer with no specificity, so an element's own transition
-   (a button's hover, a widget's) keeps its own. Reduced motion: at once. */
+   When the wallpaper behind the hero changes tone, the large text changes ink over 120 ms
+   (not a hard pop), starting a little before the wallpaper is half on screen (lib/wallInk.ts).
+   In the base layer with no specificity, so an element's own transition keeps its own.
+   Reduced motion and slow frames: at once. */
 @layer base {
-  :where(#top, .topnav-wrap) :where(*) {
-    transition-property: color, fill, stroke;
+  /* Only the large text, where a hard pop shows: the headline and its line, the trust pills,
+     the nav's wordmark and links. Every element with a colour transition restyles each frame
+     it runs, and all of the hero's took the switch from 25 long tasks to 54 (CPU 4x, 16
+     switches); this set costs a handful of elements. Icons and small labels change at once. */
+  :where(#top .hi-title, #top .hc-sub, #top .hi-text, #top .site-pill, .topnav .fan-word, .topnav .t-nav) {
+    transition-property: color;
     transition-duration: 0.12s;
     transition-timing-function: linear;
   }
-  :where(.experience[data-reduced], .experience.ink-snap) :where(#top, .topnav-wrap) :where(*) {
+  :where(.experience[data-reduced], .experience.ink-snap) :where(#top .hi-title, #top .hc-sub, #top .hi-text, #top .site-pill, .topnav .fan-word, .topnav .t-nav) {
     transition: none;
   }
 }

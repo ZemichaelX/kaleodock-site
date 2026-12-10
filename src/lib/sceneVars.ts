@@ -55,17 +55,18 @@ let raf = 0;
  * colour crossfades through .page-fade (opacity only). React writes the same
  * values when its own, deferred render lands.
  */
-/** The tokens that carry the text's tone: written when the wallpaper is half painted (wallInk.ts). */
-const INK_KEYS = new Set(["--ink", "--ink-rgb", "--dg-bright"]);
-
 export function applySceneToRoot(scene: Scene, ink: "dark" | "light", { wall = false }: { wall?: boolean } = {}) {
   if (typeof document === "undefined") return;
   cancelAnimationFrame(raf);
   watchSections();
   // Two frames: the first paints only the controls that show the pick (card,
   // Kai, keys), so the click's frame stays small; the page-wide restyle of the
-  // new tokens lands in the frame after it.
-  raf = requestAnimationFrame(() => (raf = requestAnimationFrame(apply)));
+  // new tokens lands after it.
+  // Round 24b (owner): with a new wallpaper, the tokens (the ink and the colours with it) are
+  // written once that wallpaper is painted more than half (wallInk.ts), in one restyle: the
+  // text's tone follows the wallpaper on screen, never the switch frame. A change of glass
+  // style (no new wallpaper) writes them in the second frame, as before.
+  raf = requestAnimationFrame(() => (raf = requestAnimationFrame(() => (wall ? whenWallHalf(scene.id, apply) : apply()))));
   function apply() {
     // Round 17c: writes only. Which sections to park comes from the observers'
     // flags (watchSections), never from a layout read here: a read after these
@@ -83,29 +84,20 @@ export function applySceneToRoot(scene: Scene, ink: "dark" | "light", { wall = f
       fade.className = "page-fade is-on";
       requestAnimationFrame(() => (fade.className = "page-fade is-fading"));
     }
+    // Round 18: the hero's Scene-dependent attributes land with the tokens (one style recalc),
+    // from the precomputed lookup (no reads). Only for the Scene's own wallpaper; a pick keeps
+    // its path through HeroCustomWall.
+    if (html.hasAttribute("data-wall-dock") && !hasHeroPick(scene.id)) {
+      setLegibilityWall(sceneWallSrc(scene), null);
+      if (html.dataset.wallTone !== scene.wallTone) html.dataset.wallTone = scene.wallTone;
+      const veil = scene.wallVeil ?? "near";
+      if (html.dataset.wallVeil !== veil) html.dataset.wallVeil = veil;
+    }
     const v = sceneVars(scene, ink);
-    for (const k in v) if (!INK_KEYS.has(k)) root.style.setProperty(k, String(v[k]));
+    for (const k in v) root.style.setProperty(k, String(v[k]));
+    root.dataset.ink = ink;
     root.dataset.pageTone = scene.ink === "dark" ? "light" : "dark";
     unparkLater();
-    // Round 24b (owner): the text's tone follows the wallpaper painted more than half, not the
-    // switch frame: the ink tokens, the hero's legibility inks and the dock's tone wait for it
-    // (wallInk.ts). A change of glass style (no new wallpaper) writes them now.
-    const writeInk = () => {
-      const r = document.querySelector<HTMLElement>(".experience");
-      if (!r) return;
-      // Round 18: the hero's Scene-dependent attributes, from the precomputed lookup (no reads).
-      // Only for the Scene's own wallpaper; a pick keeps its path through HeroCustomWall.
-      if (html.hasAttribute("data-wall-dock") && !hasHeroPick(scene.id)) {
-        setLegibilityWall(sceneWallSrc(scene), null);
-        if (html.dataset.wallTone !== scene.wallTone) html.dataset.wallTone = scene.wallTone;
-        const veil = scene.wallVeil ?? "near";
-        if (html.dataset.wallVeil !== veil) html.dataset.wallVeil = veil;
-      }
-      for (const k of INK_KEYS) r.style.setProperty(k, String(v[k]));
-      r.dataset.ink = ink;
-    };
-    if (wall) whenWallHalf(scene.id, writeInk);
-    else writeInk();
   }
 }
 

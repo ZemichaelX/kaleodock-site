@@ -21,6 +21,8 @@ const { chromium } = require('playwright');
     });
     await p.route('**/api.open-meteo.com/**', (x) => x.abort());
     await p.goto(`http://localhost:${port}/${gl ? '?glassdebug&glassguard=off' : '?nogl=1'}${process.env.Q || ''}`, { waitUntil: 'load' });
+    // Round 24b: CSSX adds a stylesheet (e.g. the ink crossfade turned off, to measure its cost).
+    if (process.env.CSSX) await p.addStyleTag({ content: process.env.CSSX });
     await p.waitForTimeout(3000);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate });
     for (const k of [1, 2, 3, 4, 5, 6, 7, 0]) { await p.keyboard.press(`Alt+${k}`); await p.waitForTimeout(1500); }

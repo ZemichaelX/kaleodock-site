@@ -15,6 +15,12 @@ import { FAN_INK, FAN_PAPER } from "./fanColors";
 export type FanVariant = "dark" | "light" | "ink" | "paper";
 /** The background the mark sits on. Picks the variant for you. */
 export type FanTone = "light" | "dark";
+/**
+ * Round 25 (tone contract, docs/tone.md): "surface" takes the colours from the tone of the
+ * surface the lockup sits on (src/app/tone.css, .fan-toned), so it changes with that surface
+ * and never needs its tone in JS.
+ */
+export type FanToneOrSurface = FanTone | "surface";
 
 const PIN = { x: 22.5, y: 77.5 };
 const BARS = [
@@ -256,7 +262,7 @@ export function FanLockup({
   plain = false,
 }: {
   fontSize?: number;
-  tone?: FanTone;
+  tone?: FanToneOrSurface;
   intro?: boolean;
   className?: string;
   /** Round 14 (Figma site nav): a 24px colour mark beside Display S text. */
@@ -266,15 +272,18 @@ export function FanLockup({
   plain?: boolean;
 }) {
   const mark = markSize ?? Math.round(fontSize * 0.7 * 1.5);
+  const surface = tone === "surface";
+  // On its surface's tone the mark is drawn as the light variant; tone.css restyles it on a dark one.
+  const word = surface ? undefined : { color: tone === "light" ? INK : PAPER };
   return (
-    <span className={`inline-flex items-center whitespace-nowrap font-display leading-none ${className}`} style={{ fontSize, gap: gap ?? Math.round(mark * 0.3) }}>
-      <FanMark size={mark} tone={tone} intro={intro} />
+    <span className={`inline-flex items-center whitespace-nowrap font-display leading-none ${surface ? "fan-toned" : ""} ${className}`} style={{ fontSize, gap: gap ?? Math.round(mark * 0.3) }}>
+      <FanMark size={mark} tone={surface ? "light" : tone} intro={intro} />
       {plain ? (
-        <span className="fan-word font-semibold tracking-[-0.01em]" style={{ color: tone === "light" ? INK : PAPER }}>
+        <span className="fan-word font-semibold tracking-[-0.01em]" style={word}>
           Kaleo Dock
         </span>
       ) : (
-        <span className="fan-word tracking-[-0.03em]" style={{ color: tone === "light" ? INK : PAPER }}>
+        <span className="fan-word tracking-[-0.03em]" style={word}>
           <span className="font-semibold">Kaleo</span> <span className="font-normal opacity-[0.62]">Dock</span>
         </span>
       )}

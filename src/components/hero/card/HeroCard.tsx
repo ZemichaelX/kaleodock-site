@@ -46,7 +46,7 @@ export function HeroCard({
   origin: { x: number; y: number };
   onSize?: (w: number, h: number) => void;
 }) {
-  const { scene, reduced } = useScene();
+  const { reduced } = useScene();
   const LAUNCHED = useLaunched();
   const signupOpen = useSignupOpen();
   const card = useRef<HTMLDivElement>(null);
@@ -98,7 +98,7 @@ export function HeroCard({
       {LAUNCHED ? (
         <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-2.5">
           <BuyButton
-            theme={scene.ink === "dark" ? "light" : "dark"}
+            theme="surface"
             className="btn-primary t-button inline-flex h-[52px] items-center justify-between gap-4 rounded-[14px] pl-5 pr-[5px] max-md:w-full"
           >
             Get the app

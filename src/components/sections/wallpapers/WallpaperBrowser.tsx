@@ -268,7 +268,7 @@ function FilterBar({
     { t: "dark", label: "Dark" },
   ];
   return (
-    <div className="wpx-bar">
+    <div className="wpx-bar" data-tone="light">
       <nav aria-label="Wallpaper sets" className="min-w-0 flex-1">
         <div ref={strip} className="wpx-sets">
           {items.map(({ s, label, count }) => (

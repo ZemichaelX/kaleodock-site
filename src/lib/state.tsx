@@ -248,7 +248,7 @@ export function SceneProvider({
     setActiveId(id);
     switchListeners.forEach((fn) => fn(id, autoSwitching));
     const next = SCENE_BY_ID[id];
-    applySceneToRoot(next, inkFor(next, styleRef.current), { wall: true });
+    applySceneToRoot(next, { wall: true });
     // The glass crossfade starts with the page's tokens, in the frame after the
     // one that shows the click.
     requestAnimationFrame(() => requestAnimationFrame(() => activeId === id && engine.setScene(id)));
@@ -273,7 +273,7 @@ export function SceneProvider({
     engine.setStyle(s);
     // The glass style can change the ink: the root's tokens follow (React only writes them once, at mount).
     const sc = SCENE_BY_ID[activeId];
-    applySceneToRoot(sc, inkFor(sc, s));
+    applySceneToRoot(sc);
   }, []);
 
   // Alt + 1 to SCENE_COUNT. e.code keeps it working with Option on a Mac keyboard.

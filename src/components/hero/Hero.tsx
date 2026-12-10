@@ -28,6 +28,7 @@ import { Island, ISLAND_H as PILL_H } from "./Island";
 import { HeroCard } from "./card/HeroCard";
 import { SceneKeys } from "./SceneKeys";
 import { HeroDeskWidgets, ClockWidget, KIT_M } from "@/components/kit/HeroDesk";
+import { toneForInk } from "@/lib/tone";
 
 /**
  * The scroll stage (from md up, without reduced motion): the desktop is pinned
@@ -382,8 +383,12 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
       ref={setDesk}
       className="desktop absolute inset-0 overflow-hidden max-md:relative max-md:inset-auto max-md:min-h-[100svh]"
       // Round 18: the light Desktop's top veil is in the server HTML; heroBoot.ts sets the night
-      // pair's (and its data-wall-ink) before first paint, so React leaves those attributes be.
+      // pair's before first paint, so React leaves those attributes be.
+      // Round 25 (docs/tone.md): the tone behind the Island, the "desk" group (the Island, the
+      // hero card and the widgets inherit it; lib/tone.ts writes it, heroBoot.ts at first paint).
       data-wall-top-veil={DESKTOP.topVeil ?? "near"}
+      data-tone={toneForInk(DESKTOP.ink)}
+      data-tone-group="desk"
       suppressHydrationWarning
       style={{ ...(stage ? { scale, borderRadius: radius, transformOrigin: `50% ${Math.round(frame.originY)}px` } : { borderRadius: 0 }) }}
     >
@@ -453,6 +458,9 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
         {/* The Scene keys: part of the desktop, just above the dock on the left, on the
             container's edge. Out of the way while the edit tray is open above the dock,
             or while the Control Center panel would cover them. */}
+        {/* Round 25: the dock zone's tone (the wallpaper's bottom strip): the Scene keys, the
+            hint and the dock sit in it (display: contents, so nothing moves). */}
+        <div className="contents" data-tone={DESKTOP.wallTone} data-tone-group="dock" suppressHydrationWarning>
         <AnimatePresence initial={false}>
           {!editing && !qsOver.keys && (
             <motion.div
@@ -489,10 +497,13 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
                   : { bottom: keysBottom }
           }
         />
+        </div>
       </div>
 
       {/* The dock and its edit tray: part of the desktop, so they stay in the frame and scroll away with it. */}
-      <Dock />
+      <div className="contents" data-tone={DESKTOP.wallTone} data-tone-group="dock" suppressHydrationWarning>
+        <Dock />
+      </div>
     </motion.div>
   );
 

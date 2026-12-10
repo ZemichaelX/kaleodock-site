@@ -59,7 +59,7 @@ function ControlCenterPanel() {
 
 export function EverydaySection() {
   return (
-    <section id="everyday" className={SECTION_LIGHT}>
+    <section id="everyday" className={SECTION_LIGHT} data-tone="light">
       <SectionHeader
         className="r14-head"
         title="Useful every day."

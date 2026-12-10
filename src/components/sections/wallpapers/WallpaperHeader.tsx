@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowCounterclockwise16Regular } from "@fluentui/react-icons";
-import { useEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
 import { usePageStill, useRefraction } from "@/components/glass/refraction";
 import { AlbumArt, Waveform } from "@/components/hero/widgets";
 import { DockFaceFluid } from "@/components/dock/DockFaceFluid";
@@ -9,6 +9,7 @@ import { useReducedMotion } from "@/lib/state";
 import { ALL_SCENES, SCENE_BY_ID, type SceneId, type WallVeil } from "@/lib/scenes";
 import type { WallTone, Wallpaper } from "@/lib/wallpapers";
 import { ThumbImg } from "@/components/sections/wallpapers/ThumbImg";
+import { writeTones } from "@/lib/tone";
 
 /**
  * The top of /wallpapers (Figma "Wallpapers" 234:143 / 235:360): the page is a
@@ -122,10 +123,13 @@ export function WallpaperHeader({
   const accent = { "--wph-accent": target === "desktop" ? "var(--kd-accent-mark)" : scene.accent, "--wph-on-accent": target === "desktop" ? "var(--kd-accent-on-mark)" : scene.accentInk } as CSSProperties;
 
   const kindsLine = `${counts.total} wallpapers in ${counts.sets} sets: ${word(counts.kinds)} kinds, and ${counts.sceneSets === counts.scenes ? "one set for each Scene" : `${word(counts.sceneSets)} sets made for Scenes`}.`;
+  // Round 25 (docs/tone.md): the nav takes the tone of the wallpaper at the top of the page, as one
+  // piece, in the commit that paints it (its protection fill holds it over the tiles below).
+  useLayoutEffect(() => writeTones({ navTone: top.tone }), [top.tone]);
   const status = inUse ? `In use ${onTargetLower(target)}` : `${setLabel} set, ${shown?.look ?? shown?.tone ?? "light"} tone`;
 
   return (
-    <header ref={box} className="wph" data-nav-tone={top.tone} style={{ ...accent, background: shown?.strip ?? "#B76A62" }} aria-labelledby="wph-title">
+    <header ref={box} className="wph" style={{ ...accent, background: shown?.strip ?? "#B76A62" }} aria-labelledby="wph-title">
       <HeaderWallpaper w={shown} reduced={reduced} />
 
       <Glass tone={top} radius={22} live={live} className="wph-island max-md:hidden" aria-hidden>

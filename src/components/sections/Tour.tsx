@@ -159,7 +159,7 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
   const mark = { "--tt-mark": darkMark(lookScene.accent) } as CSSProperties;
 
   return (
-    <section id="try" className={SECTION_DARK} style={mark}>
+    <section id="try" className={SECTION_DARK} data-tone="dark" style={mark}>
       <SectionHeader className="r14-head" title="Try it." sub={<><span className="max-md:hidden">One desk, four things to try. Pick a chapter and watch, or click anything on the desk yourself.</span><span className="md:hidden">Scenes, the Island, Control Center and Edit mode, on a real desk.</span></>} />
 
       {/* The chapters, above the desk. data-dock-clear: never under a dock on phones. */}
@@ -250,7 +250,7 @@ function VideoTour({ src }: { src: string }) {
     return () => io.disconnect();
   }, [reduced]);
   return (
-    <section id="try" className={SECTION_DARK}>
+    <section id="try" className={SECTION_DARK} data-tone="dark">
       <SectionHeader className="r14-head" title="Try it." sub="Scenes, the Island, Control Center and Edit mode, on a real desk." />
       {/* Capped to the screen like the simulated desk; the recording is letterboxed, never cropped. */}
       <div className={`relative aspect-[16/9] w-full overflow-hidden rounded-[20px] bg-[#101214] ${DESK_FRAME}`}>

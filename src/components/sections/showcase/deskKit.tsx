@@ -18,6 +18,7 @@ import { AppIcon, StartGlyph } from "@/components/icons";
 import { WidgetCard } from "@/components/widgets/Widgets";
 import { DeskWallImg } from "@/components/sections/wallpapers/DeskWallImg";
 import { whenIdle } from "@/lib/idle";
+import { toneForInk } from "@/lib/tone";
 import { ALL_SCENES, APP_LABELS, SCENE_BY_ID, wallpaperCss, type AppId, type SceneId, type WidgetId } from "@/lib/scenes";
 import type { Gallery } from "@/lib/wallpaperGallery";
 
@@ -33,24 +34,16 @@ export const SNAP = { duration: 0 };
 
 /* ---------- Scene colours ---------- */
 
-/** Ink, accent and glass colours for a Scene, as local CSS variables. */
+/**
+ * Accent and glass colours for a Scene, as local CSS variables. Round 25 (docs/tone.md): the
+ * ink is the desk's tone (deskTone, data-tone on the same element; src/app/tone.css), so the
+ * selected segment and solid chips follow the desk, not the page's Scene.
+ */
+export const deskTone = (id: SceneId) => toneForInk(SCENE_BY_ID[id].ink);
 export function deskVars(id: SceneId): CSSProperties {
   const s = SCENE_BY_ID[id];
   const light = s.ink === "light";
-  const rgb = light ? "246 242 234" : "27 31 29";
   return {
-    "--ink": light ? "#F6F2EA" : "#1B1F1D",
-    "--ink-rgb": rgb,
-    "--dg-bright": light ? 0.8 : 1.35,
-    "--ink-2": `rgb(${rgb} / 0.72)`,
-    "--ink-3": `rgb(${rgb} / 0.5)`,
-    "--ink-4": `rgb(${rgb} / 0.18)`,
-    "--chip": `rgb(${rgb} / 0.08)`,
-    // The selected segment and solid chips follow the desk's ink, not the page's Scene
-    // (a light desk ink on the page's off-white pill made "Speakers" unreadable).
-    "--chip-solid": light ? "rgb(28 30 34)" : "rgb(250 247 240)",
-    "--wq-pill": light ? "rgb(255 253 248 / 0.2)" : "rgb(253 251 246)",
-    "--wq-pill-edge": light ? "rgb(255 253 248 / 0.1)" : "rgb(0 0 0 / 0.06)",
     "--accent": s.accent,
     "--accent-ink": s.accentInk,
     "--kd-accent-chip": s.accentChip,
@@ -350,6 +343,7 @@ export function StageDock({
           ...deskVars(scene),
           ...style,
         }}
+        data-tone={deskTone(scene)}
         onPointerMove={(e) => {
           if (off || e.pointerType === "touch") return;
           if (inside.get() === 0) measure();
@@ -548,7 +542,7 @@ export function IslandMorph({
   }, [cur, reduced]);
 
   return (
-    <div ref={box} data-demo={demo} className={`dg-host relative inline-flex h-10 items-center justify-center text-[13px] ${className}`} style={deskVars(scene)}>
+    <div ref={box} data-demo={demo} className={`dg-host relative inline-flex h-10 items-center justify-center text-[13px] ${className}`} style={deskVars(scene)} data-tone={deskTone(scene)}>
       <span ref={glass} className="dm-glass absolute inset-0 block rounded-[16px]" aria-hidden>
         <GlassFill scene={scene} reduced={reduced} />
       </span>
@@ -647,6 +641,7 @@ export function DeskWidgets({
           key={scene}
           className={`absolute inset-0 flex flex-col gap-4 ${side === "right" ? "items-end" : "items-start"}`}
           style={deskVars(scene)}
+          data-tone={deskTone(scene)}
           initial={{ opacity: 0, y: 10, scale: 0.98 }}
           animate={{
             opacity: 1,

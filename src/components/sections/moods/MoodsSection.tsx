@@ -123,7 +123,7 @@ export function MoodsSection({ progress, sectionRef }: { progress?: MotionValue<
   const wide = useMedia("(min-width: 1024px)");
   const phone = !useMedia("(min-width: 640px)", true);
   return (
-    <section id="scenes" ref={sectionRef} className={`relative ${SECTION_DARK}`} aria-labelledby="scenes-title">
+    <section id="scenes" ref={sectionRef} className={`relative ${SECTION_DARK}`} data-tone="dark" aria-labelledby="scenes-title">
       <SectionHeader
         id="scenes-title"
         className="md-head"

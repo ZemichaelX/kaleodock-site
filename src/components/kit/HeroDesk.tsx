@@ -19,7 +19,7 @@ import { temp, useTempUnit } from "@/lib/weather";
  * surface="host". The card (this file) is the host: the 164 x 164 or 344 x 164
  * tile, its clear glass (the WebGL engine refracts the wallpaper under it; CSS
  * glass otherwise), the hover layers and the hero legibility hook (.kit-w gets
- * data-leg-ink / data-leg-mix from heroLegibility.ts, which sets --ink on it; the
+ * its tone, data-tone / data-tone-mix, from heroLegibility.ts through lib/tone.ts; tone.css sets --ink; the
  * frame's --wf-* ink tokens are computed from that --ink, so they follow it). The
  * frame owns everything inside: the 16 inset, the header, the body and the
  * footer, the gaps (0, 4, 8, 12, 16, 24, 32 only) and the type. Nothing in here
@@ -58,7 +58,7 @@ const SUN = { rise: "07:05", set: "16:29" };
 const toMins = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
 const DAY = 24 * 60;
 
-/** Data attributes for a host page (the audit sheet's data-audit-tile and friends, a fixed data-leg-ink). */
+/** Data attributes for a host page (the audit sheet's data-audit-tile and friends, a fixed data-tone). */
 export type TileAttrs = Record<`data-${string}`, string | undefined>;
 
 /**

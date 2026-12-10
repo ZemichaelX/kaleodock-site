@@ -52,8 +52,7 @@ function Inner({ sceneId, part, cat, phone, unit }: { sceneId: SceneId; part: st
     <div
       className="experience min-h-screen bg-[var(--page)] p-6 text-[var(--page-ink)]"
       style={vars}
-      data-ink={ink}
-      data-page-tone={scene.ink === "dark" ? "light" : "dark"}
+      data-tone={scene.ink === "dark" ? "light" : "dark"}
       data-style={style}
       data-reduced={reduced ? "" : undefined}
       data-sheet-ready={scene.id === sceneId ? "" : undefined}

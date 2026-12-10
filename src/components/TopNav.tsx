@@ -4,7 +4,7 @@ import { Dismiss20Regular, Mail16Regular, Navigation20Regular } from "@fluentui/
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { BuyButton } from "@/components/BuyButton";
 import { RefundNote } from "@/components/RefundNote";
 import { PriceChip } from "@/components/PriceChip";
@@ -12,9 +12,8 @@ import { LaunchButton } from "@/components/LaunchSignup";
 import { useLaunched } from "@/lib/useLaunched";
 import { FanLockup } from "@/components/brand/Fan";
 import { useScrolled } from "@/lib/scrolled";
-import { useMedia, useSceneOptional } from "@/lib/state";
-import { asStyle, inkTokens } from "@/lib/sceneVars";
-import { deskInkStore, navLegStore } from "@/lib/heroLegibility";
+import { useSceneOptional } from "@/lib/state";
+import { adoptTones, toneOf, type Tone } from "@/lib/tone";
 
 /**
  * The site's own navigation, in a glass bar across the top, so nobody mistakes
@@ -24,42 +23,20 @@ import { deskInkStore, navLegStore } from "@/lib/heroLegibility";
  * On the home page the hero's Island sits clearly below this bar, on phones too
  * (round 14, Figma 121:73: the bar is there from the first frame).
  */
-export function TopNav({ home = false }: { home?: boolean }) {
+export function TopNav({ home = false, tone = "light" }: { home?: boolean; /** The nav's tone in the server HTML: its page's (on home, the Desktop's wallpaper behind it). */ tone?: Tone }) {
   const scrolled = useScrolled();
-  const narrow = useMedia("(max-width: 767px)", false);
   const sc = useSceneOptional();
-  // Pages without a Scene (legal pages) are light with dark ink.
-  // Round 15: over a page header with its own tone (the Widgets and Wallpapers
-  // headers, data-nav-tone), the nav takes that tone's ink, so the clear glass reads.
-  const band = useNavTone();
-  // Round 18c (owner): on home the hero (the desktop, then the framed card shrinking with the
-  // wallpaper's glow in the gutters around it) stays under the nav for its whole exit. While it
-  // does, the nav keeps the hero's ink and glass, read from the wallpaper; "over the page" starts
-  // only once something else is under it (a toned section, or the page itself).
-  const overHero = home && band === "hero";
-  const under = band === "hero" ? null : band;
-  // Over the page (past the hero, or any page but home), the nav reads in the page's own ink.
-  const overPage = !home || (scrolled && !overHero);
-  const pageInk = sc?.scene ? (lum(sc.scene.pageInk) > 0.5 ? "light" : "dark") : "dark";
-  // Round 15 (hero legibility, Figma 454:25591): over the hero, the ink comes from
-  // the wallpaper behind the nav's own box (heroLegibility.ts), not from the Scene.
-  const heroLeg = useSyncExternalStore(navLegStore.subscribe, navLegStore.get, navLegStore.server);
-  // Round 18: until that reading is in, the desktop's own ink for the wallpaper on screen (the
-  // night pair's on a dark system), not the Scene's.
-  const deskInk = useSyncExternalStore(deskInkStore.subscribe, deskInkStore.get, deskInkStore.server);
-  const ink = sc?.style === "solid" ? "light" : under ? (under === "dark" ? "light" : "dark") : overPage ? pageInk : (heroLeg?.ink ?? deskInk ?? sc?.ink ?? "dark");
-  // The first-paint ink (heroBoot.ts, html[data-boot-nav]) goes once this render's own is right:
-  // off the hero, over the page, or once the desktop's ink is known.
-  const ownInk = !home || overPage || !!under || sc?.style === "solid" || heroLeg != null || deskInk !== undefined;
-  useLayoutEffect(() => {
-    if (ownInk) delete document.documentElement.dataset.bootNav;
-  }, [ownInk]);
-  // Round 18c (owner: 4.5:1 at every scroll position): at rest at the top the nav is clear glass
-  // with the ink measured for its patch of wallpaper. Once the home page moves, everything
-  // passes behind it (the card and its glowing gutter, the Scene tiles, a section's edge), so it
-  // takes the design's protection for a patch that is part light, part dark: the mixed fill
-  // (Light 62%, Dark 55% over the glass; globals.css, "Round 15: hero legibility").
-  const navMixed = sc?.style !== "solid" && ((home && scrolled) || (!overPage && !under && !!heroLeg?.mixed));
+  /*
+   * Round 25 (owner): text tone, done once (docs/tone.md). The nav is a floating surface: it
+   * never relies on what is under it. It declares its tone (data-tone, in the server HTML;
+   * the boot script sets a visitor's own before the first paint) and only lib/tone.ts changes it,
+   * as one piece, when a wallpaper or a Scene is more than half painted. Its glass carries the
+   * protection fill of that tone (Light 62%, Dark 55%; src/app/tone.css), so its ink reads over
+   * the hero's card and gutters, the dark and light tiles and every section. The one clear
+   * moment: on home at rest at the top (data-clear), over the wallpaper's measured band, unless
+   * that band is part light, part dark (data-tone-mix). Nothing here picks an ink.
+   */
+  useLayoutEffect(() => adoptTones(), []);
   // Pages without a Scene (legal pages, docs) read the system setting themselves.
   const systemReduced = useReducedMotion();
   const reduced = (sc?.reduced ?? false) || !!systemReduced;
@@ -68,7 +45,6 @@ export function TopNav({ home = false }: { home?: boolean }) {
   const path = usePathname();
   const box = useRef<HTMLDivElement>(null);
   const hidden = false;
-  void narrow;
   const at = (hash: string) => (home ? hash : `/${hash}`);
   const links = [
     { label: "Scenes", href: at("#scenes") },
@@ -119,9 +95,19 @@ export function TopNav({ home = false }: { home?: boolean }) {
     >
       {/* Round 25: with Docs the six links need 1024 px; below that they fold into the menu, as
           on phones. From 1024 to 1279 the launched nav drops its refund note so the button fits. */}
-      <nav aria-label="Site" style={asStyle(inkTokens(ink))} data-leg-ink={ink} data-leg-mix={navMixed ? "" : undefined} data-launched={LAUNCHED && path !== "/thanks" ? "" : undefined} className={`topnav pointer-events-auto mx-auto flex h-[52px] items-center gap-1 rounded-[18px] pl-1 pr-1.5 md:h-[60px] lg:grid lg:grid-cols-[1fr_auto_1fr] md:rounded-[20px] md:pl-3 md:pr-2 ${scrolled || !home ? "is-over-page" : ""}`}>
+      {/* data-tone is the server's (constant, so React never writes it again): the boot script and
+          lib/tone.ts own it from there. */}
+      <nav
+        aria-label="Site"
+        data-tone={tone}
+        data-tone-group="nav"
+        suppressHydrationWarning
+        data-clear={home ? "" : undefined}
+        data-launched={LAUNCHED && path !== "/thanks" ? "" : undefined}
+        className={`topnav pointer-events-auto mx-auto flex h-[52px] items-center gap-1 rounded-[18px] pl-1 pr-1.5 md:h-[60px] lg:grid lg:grid-cols-[1fr_auto_1fr] md:rounded-[20px] md:pl-3 md:pr-2 ${scrolled || !home ? "is-over-page" : ""}`}
+      >
         <Link href={home ? "#top" : "/"} aria-label="Kaleo Dock home" className="flex h-10 items-center justify-self-start rounded-[12px] px-1.5 hover:bg-[var(--chip)]">
-          <FanLockup fontSize={18} markSize={24} gap={8} plain tone={ink === "dark" ? "light" : "dark"} intro />
+          <FanLockup fontSize={18} markSize={24} gap={8} plain tone="surface" intro />
         </Link>
         <NavLinks links={links} active={activeHref} ariaCurrent={ariaCurrent} reduced={reduced} />
         {path === "/thanks" ? (
@@ -133,12 +119,12 @@ export function TopNav({ home = false }: { home?: boolean }) {
         <span className="ml-auto flex shrink-0 items-center gap-3 justify-self-end lg:ml-0">
           <RefundNote size="S" className="nav-refund max-[359px]:hidden lg:max-xl:hidden" />
           <BuyButton
-            theme={ink === "dark" ? "light" : "dark"}
+            theme="surface"
             className="btn-primary t-button inline-flex h-10 shrink-0 items-center gap-2 rounded-[12px] px-3 md:h-11 md:pl-3.5 md:pr-1.5"
           >
             Get the app
-            {/* As in the hero card: the chip deepens the accent under light text and lifts it under dark text, so the small price holds AA. */}
-            <PriceChip className={`[&>span:first-child]:opacity-100 max-md:hidden ${ink === "dark" ? "bg-[rgb(0_0_0/0.22)]" : "bg-[rgb(255_253_248/0.3)]"}`} />
+            {/* As in the hero card: the chip deepens the accent under light text and lifts it under dark text, so the small price holds AA (tone.css, --price-chip). */}
+            <PriceChip className="nav-price-chip [&>span:first-child]:opacity-100 max-md:hidden" />
           </BuyButton>
         </span>
         ) : (
@@ -162,7 +148,11 @@ export function TopNav({ home = false }: { home?: boolean }) {
       </nav>
       <AnimatePresence>
         {open && (
+          // Round 25: the phone menu is its own floating surface, in the nav's tone (lib/tone.ts
+          // writes both as one group), with its own protection fill (tone.css).
           <motion.div
+            data-tone={toneOf("nav") ?? tone}
+            data-tone-group="nav"
             className="menu-sheet pointer-events-auto mx-auto mt-2 max-w-[calc(var(--site-max)+24px)] rounded-[22px] px-2 py-2.5 lg:hidden"
             initial={{ opacity: 0, y: reduced ? 0 : -6 }}
             animate={{ opacity: 1, y: 0 }}
@@ -191,14 +181,6 @@ export function TopNav({ home = false }: { home?: boolean }) {
   );
 }
 
-/**
- * The tone of what is under the nav: a page header with its own tone
- * (data-nav-tone, the Widgets and Wallpapers headers) or one of the home page's
- * dark and light sections (.sec-dark, .sec-light); "hero" over the home page's hero
- * (round 18c: its whole exit, card and gutter); null over anything else. An observer on a thin band at the nav's middle line across the screen (where the nav is), a watch on
- * the attribute (the Wallpapers header changes it with the wallpaper), and a watch
- * on main's direct children so sections that mount later are seen. No layout reads.
- */
 /**
  * Round 25 (owner): the nav's links with the active one marked by a soft pill behind it, the
  * nav pills' radius and height. One pill slides between links (transform and width, 200 ms)
@@ -305,70 +287,3 @@ function useSectionSpy(on: boolean): (typeof SPY)[number] | null {
   return on ? hit : null;
 }
 
-const TONED = "[data-nav-tone], .sec-dark, .sec-light, section#top";
-type BandTone = "dark" | "light" | "hero" | null;
-function toneOf(el: HTMLElement): BandTone {
-  // Round 18c: the home page's hero (its wallpaper decides the ink, TopNav reads it).
-  if (el.id === "top" && el.tagName === "SECTION") return "hero";
-  const t = el.dataset.navTone;
-  if (t === "dark" || t === "light") return t;
-  return el.classList.contains("sec-dark") ? "dark" : el.classList.contains("sec-light") ? "light" : null;
-}
-function useNavTone(): BandTone {
-  const [tone, setTone] = useState<BandTone>(null);
-  const path = usePathname();
-  useEffect(() => {
-    const inBand = new Map<HTMLElement, number>();
-    const read = () => {
-      // The one whose top is lowest is the innermost or the one scrolling in.
-      let best: HTMLElement | null = null;
-      let top = -Infinity;
-      for (const [el, t] of inBand) if (t > top) [best, top] = [el, t];
-      setTone(best ? toneOf(best) : null);
-    };
-    const io = new IntersectionObserver(
-      (es) => {
-        for (const e of es) {
-          if (e.isIntersecting) inBand.set(e.target as HTMLElement, e.boundingClientRect.top);
-          else inBand.delete(e.target as HTMLElement);
-        }
-        read();
-      },
-      // A thin band at the height of the nav's middle line.
-      { rootMargin: "-5% 0px -94% 0px" },
-    );
-    const attrs = new MutationObserver(read);
-    const seen = new Set<Element>();
-    const scan = () => {
-      for (const el of document.querySelectorAll<HTMLElement>(TONED)) {
-        if (seen.has(el)) continue;
-        seen.add(el);
-        io.observe(el);
-        if (el.hasAttribute("data-nav-tone")) attrs.observe(el, { attributes: true, attributeFilter: ["data-nav-tone"] });
-      }
-    };
-    const main = document.querySelector("main");
-    const kids = new MutationObserver(scan);
-    if (main) {
-      kids.observe(main, { childList: true });
-      for (const c of main.children) kids.observe(c, { childList: true });
-    }
-    const id = requestAnimationFrame(() => {
-      scan();
-      read();
-    });
-    return () => {
-      cancelAnimationFrame(id);
-      io.disconnect();
-      attrs.disconnect();
-      kids.disconnect();
-    };
-  }, [path]);
-  return tone;
-}
-
-/** Relative brightness of a #rrggbb colour, 0 to 1. */
-function lum(hex: string) {
-  const n = parseInt(hex.slice(1, 7), 16);
-  return (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255;
-}

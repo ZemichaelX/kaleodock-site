@@ -271,7 +271,7 @@ export function WidgetsPage() {
 
   return (
     <div className="wpg">
-      <header className="wpg-hero" data-nav-tone="dark">
+      <header className="wpg-hero" data-tone="dark">
         {/* Round 17: Code's own wallpaper (Glass cubes), its hero crops, preloaded. */}
         <HeroPicture id="code" className="wpg-hero-img absolute inset-0 h-full w-full" />
         <span className="wpg-hero-shade" aria-hidden />
@@ -347,7 +347,7 @@ export function WidgetsPage() {
         </div>
       </header>
 
-      <div ref={bar} className="wpg-bar">
+      <div ref={bar} className="wpg-bar" data-tone="light">
         <ScrollStrip active={active} label="Jump to a category" className="wpg-cats">
           {cats.map((c) => (
             <button key={c} type="button" role="listitem" data-key={c} aria-current={active === c ? "true" : undefined} onClick={() => jumpCat(c)} className="t-small font-medium">

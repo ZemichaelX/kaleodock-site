@@ -54,19 +54,9 @@ body {
 }
 
 @layer components {
-/* Ink tokens. Glass text uses --ink, page text uses --page-ink. */
+/* Ink tokens. Glass text uses --ink, page text uses --page-ink. Round 25: every ink token comes
+   from the surface's tone (data-tone) in src/app/tone.css, the one token file (docs/tone.md). */
 .experience {
-  --ink-2: rgb(var(--ink-rgb) / 0.72);
-  --ink-3: rgb(var(--ink-rgb) / 0.5);
-  --ink-4: rgb(var(--ink-rgb) / 0.18);
-  --chip: rgb(var(--ink-rgb) / 0.08);
-}
-.experience {
-  /* Round 11: secondary and tertiary text hold 4.5:1 on every page surface (axe, all pages):
-     tertiary at 70% clears the darkest tinted chips and rails, secondary steps up to 80%. */
-  --page-ink-2: color-mix(in srgb, var(--page-ink) 80%, transparent);
-  --page-ink-3: color-mix(in srgb, var(--page-ink) 70%, transparent);
-  --page-line: color-mix(in srgb, var(--page-ink) 14%, transparent);
   --rim-cool: 186 214 236;
   /* No transition on the Scene tokens: animating inherited custom properties
      restyled the whole page on every frame of a switch. The page colour fades
@@ -98,22 +88,7 @@ body {
   }
 }
 
-/* Fallback glass tint, used by CSS glass and the scrolled dock. */
-.experience[data-ink="dark"] {
-  --glass-fb: rgb(250 247 240 / 0.46);
-}
-.experience[data-ink="light"] {
-  --glass-fb: rgb(16 18 22 / 0.4);
-}
-.experience[data-style="frost"][data-ink="dark"] {
-  --glass-fb: rgb(250 247 240 / 0.66);
-}
-.experience[data-style="frost"][data-ink="light"] {
-  --glass-fb: rgb(46 50 56 / 0.55);
-}
-.experience[data-style="solid"] {
-  --glass-fb: rgb(14 16 19 / 0.86);
-}
+/* Fallback glass tint, used by CSS glass and the scrolled dock: per tone and glass style, in tone.css (round 25). */
 
 /* ---------- Glass ---------- */
 
@@ -233,8 +208,6 @@ button.keycap:hover:not(.is-active) {
   transform: translateY(0);
 }
 .menu-sheet {
-  --menu-ink: #f4f1ea;
-  --menu-chip: rgb(244 241 234 / 0.08);
   background: rgb(20 22 26 / 0.94);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
@@ -242,12 +215,8 @@ button.keycap:hover:not(.is-active) {
 }
 /* Round 25 (Figma "Site menu - phone" 662:56684): the menu wears the Clear glass recipe below
    (its fill follows --ink), so its words take the same ink: the main pages in Display S,
-   Changelog and Roadmap smaller, under a line. */
-.menu-sheet {
-  --menu-ink: var(--ink);
-  --menu-ink-2: rgb(var(--ink-rgb) / 0.82);
-  --menu-chip: rgb(var(--ink-rgb) / 0.07);
-}
+   Changelog and Roadmap smaller, under a line. Round 25: its own surface in the nav's tone,
+   with the protection fill; --menu-ink and friends come from that tone (tone.css). */
 .menu-link {
   font-family: var(--font-display);
   font-size: 18px;
@@ -355,7 +324,7 @@ button.keycap:hover:not(.is-active) {
     inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 8%, transparent),
     0 30px 60px -40px color-mix(in srgb, var(--accent) 45%, transparent);
 }
-[data-page-tone="dark"] .pricing-panel {
+.experience[data-tone="dark"] .pricing-panel {
   box-shadow:
     inset 0 1px 0 rgb(255 253 248 / 0.1),
     inset 0 0 0 1px rgb(255 253 248 / 0.06),
@@ -661,8 +630,8 @@ section[data-off] .skeleton::after {
 
   /* Social logos: dark marks on light pages, light marks on dark pages. */
   /* Kai's shadow: near-black on light pages, the accent glow on dark ones. */
-  [data-page-tone="light"] .kai-shadow-dark,
-  [data-page-tone="dark"] .kai-shadow-light {
+  .experience[data-tone="light"] .kai-shadow-dark,
+  .experience[data-tone="dark"] .kai-shadow-light {
     display: none;
   }
   /* !important: these sit on elements that also carry a display utility. */
@@ -675,12 +644,6 @@ section[data-off] .skeleton::after {
 @layer components {
   /* Widgets: the same glass family as the dock, without a backdrop filter so
      they stay cheap while the page scrolls. Depth from a layered shadow. */
-  .experience[data-ink="dark"] {
-    --chip-solid: rgb(250 247 240);
-  }
-  .experience[data-ink="light"] {
-    --chip-solid: rgb(28 30 34);
-  }
   .kwidget {
     --event: color-mix(in srgb, var(--accent) 16%, rgb(var(--ink-rgb) / 0.05));
     position: relative;
@@ -1163,12 +1126,7 @@ html.lenis {
   background: color-mix(in srgb, var(--glass-fb, rgb(250 247 240 / 0.5)) 86%, transparent);
 }
 .experience[data-style="solid"] .topnav {
-  --ink: #f4f1ea;
-  --ink-rgb: 244 241 234;
-  --dg-bright: 0.8;
-  --chip: rgb(244 241 234 / 0.08);
   background: rgb(16 18 22 / 0.9);
-  color: var(--ink);
 }
 
 /* ==========================================================================
@@ -1393,39 +1351,7 @@ html.lenis {
     animation: none;
   }
 
-  /* Text on the hero's glass follows a picked wallpaper's tone (HeroCustomWall sets data-wall-ink). */
-  .desktop[data-wall-ink="dark"] {
-    --ink: #1b1f1d;
-    --ink-rgb: 27 31 29;
-    --dg-bright: 1.35;
-    --glass-fb: rgb(250 247 240 / 0.46);
-    --chip-solid: rgb(250 247 240);
-  }
-  .desktop[data-wall-ink="light"] {
-    --ink: #f6f2ea;
-    --ink-rgb: 246 242 234;
-    --dg-bright: 0.8;
-    --glass-fb: rgb(16 18 22 / 0.4);
-    --chip-solid: rgb(28 30 34);
-  }
-  .desktop[data-wall-ink] {
-    --ink-2: rgb(var(--ink-rgb) / 0.72);
-    --ink-3: rgb(var(--ink-rgb) / 0.5);
-    --ink-4: rgb(var(--ink-rgb) / 0.18);
-    --chip: rgb(var(--ink-rgb) / 0.08);
-  }
-  .experience[data-style="frost"] .desktop[data-wall-ink="dark"] {
-    --glass-fb: rgb(250 247 240 / 0.66);
-  }
-  .experience[data-style="frost"] .desktop[data-wall-ink="light"] {
-    --glass-fb: rgb(46 50 56 / 0.55);
-  }
-  .experience[data-style="solid"] .desktop[data-wall-ink] {
-    --ink: #f6f2ea;
-    --ink-rgb: 246 242 234;
-    --dg-bright: 0.8;
-    --glass-fb: rgb(14 16 19 / 0.86);
-  }
+  /* Text on the hero's glass follows the desktop's tone (round 25: .desktop[data-tone], tone.css). */
 
   /* Live wallpapers: painted layers moved by transform and opacity only.
      Paused unless the row is on screen (data-run); still with reduced motion (data-still). */
@@ -1471,14 +1397,6 @@ html.lenis {
       transform: rotate(360deg);
     }
   }
-}
-/* The top nav keeps the Scene's ink. Over a picked wallpaper of the opposite tone (data-wall-clash on <html>)
-   its glass gets more opaque so the links stay readable. Unlayered, like .topnav itself. */
-html[data-wall-clash] .experience[data-ink="dark"]:not([data-style="solid"]) .topnav:not(.is-over-page) {
-  background: rgb(246 243 236 / 0.84);
-}
-html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .topnav:not(.is-over-page) {
-  background: rgb(20 22 26 / 0.78);
 }
 
 /* ---------- Round 8, sections: Scene cards, Island moments, Before and after, bento ----------
@@ -1657,7 +1575,7 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
   .hero-glow {
     opacity: 0.88;
   }
-  .experience[data-page-tone="dark"] .hero-glow {
+  .experience[data-tone="dark"] .hero-glow {
     opacity: 0.72;
   }
   .hero-glow-tail {
@@ -1681,7 +1599,8 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
       0 24px 48px -20px rgb(0 0 0 / 0.45),
       0 2px 6px rgb(0 0 0 / 0.08);
   }
-  .experience[data-ink="light"] .wpk-panel {
+  .experience[data-tone="dark"] .wpk-panel,
+  .experience[data-style="solid"] .wpk-panel {
     background:
       radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%),
       rgb(20 22 26 / 0.72);
@@ -1915,16 +1834,8 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
    Hover and state changes move opacity and transform only.
    ========================================================================== */
 @layer components {
-  /* The segmented control's pill, per ink: near-white on light glass, a lifted grey on dark glass. */
-  .experience[data-ink="dark"],
-.desktop[data-wall-ink="dark"] {
-    --wq-pill: rgb(253 251 246);
-    --wq-pill-edge: rgb(0 0 0 / 0.06);
-  }
-  .experience[data-ink="light"],
-.desktop[data-wall-ink="light"],
-.experience[data-style="solid"] .desktop[data-wall-ink],
-.cc-panel.is-solid {
+  /* The segmented control's pill, per tone (round 25: tone.css); a solid panel takes the dark one. */
+  .cc-panel.is-solid {
     --wq-pill: rgb(255 253 248 / 0.2);
     --wq-pill-edge: rgb(255 253 248 / 0.1);
   }
@@ -2037,13 +1948,13 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
   .kwidget {
     --ink-2: rgb(var(--ink-rgb) / 0.8);
   }
-  .experience[data-ink="light"]:not([data-style="solid"]) .kwidget,
-  .experience:not([data-style="solid"]) .desktop[data-wall-ink="light"] .kwidget {
+  .experience[data-tone="dark"]:not([data-style="solid"]) .kwidget,
+  .experience:not([data-style="solid"]) .desktop[data-tone="dark"] .kwidget {
     --event: color-mix(in srgb, var(--accent) 12%, rgb(0 0 0 / 0.14));
     background: rgb(14 16 20 / 0.5);
   }
-  .experience[data-ink="dark"]:not([data-style="solid"]) .kwidget,
-  .experience:not([data-style="solid"]) .desktop[data-wall-ink="dark"] .kwidget {
+  .experience[data-tone="light"]:not([data-style="solid"]) .kwidget,
+  .experience:not([data-style="solid"]) .desktop[data-tone="light"] .kwidget {
     background: rgb(250 247 240 / 0.5);
   }
 
@@ -2699,17 +2610,17 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
     --hc-veil-k: 1;
   }
   /* Light text needs a little more: the bright wallpapers (Stream's wave, Game's band) sit behind it. */
-  .experience[data-ink="light"] .island,
-  .desktop[data-wall-ink="light"] .island,
+  .experience[data-tone="dark"] .island,
+  .desktop[data-tone="dark"] .island,
   .experience[data-style="solid"] .island {
     --hc-veil: 10 12 16;
     --hc-veil-k: 1.3;
   }
   /* Prism splits the Scene's accent into the glass, so it lifts bright patches further. */
-  .experience[data-style="prism"][data-ink="light"] .island {
+  .experience[data-style="prism"][data-tone="dark"] .island {
     --hc-veil-k: 1.75;
   }
-  .experience:not([data-style="solid"]) .desktop[data-wall-ink="dark"] .island {
+  .experience:not([data-style="solid"]) .desktop[data-tone="light"] .island {
     --hc-veil: 250 247 240;
     --hc-veil-k: 1;
   }
@@ -2818,9 +2729,7 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
    Unlayered on purpose: it overrides the layered .kdock and .kdock-glass rules.
    ========================================================================== */
 html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"]) .kdock {
-  --ink: #1b1f1d;
-  --ink-rgb: 27 31 29;
-  --dg-bright: 1.35;
+  /* Round 25: the dock's ink is its tone's (the dock zone's data-tone, or its own measured one). */
   --wt-tint: 250 247 240;
   --glass-fb: rgb(250 247 240 / 0.46);
   --chip-solid: rgb(250 247 240);
@@ -2828,9 +2737,6 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
   --wq-pill-edge: rgb(0 0 0 / 0.06);
 }
 html[data-wall-dock][data-wall-tone="dark"] .experience:not([data-style="solid"]) .kdock {
-  --ink: #f6f2ea;
-  --ink-rgb: 246 242 234;
-  --dg-bright: 0.8;
   --wt-tint: 18 20 24;
   --glass-fb: rgb(16 18 22 / 0.4);
   --chip-solid: rgb(28 30 34);
@@ -2899,34 +2805,28 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .kdock-glas
    the Island. HeroCustomWall sets .desktop[data-wall-top-veil] (mid | near) from
    scripts/wallpaper-tone.mjs; the WebGL glass gets the same through engine.setDeskTint.
    Light glass under dark ink, dark glass under light ink; Solid is already opaque. */
-.experience[data-ink="dark"]:not([data-style="solid"]) .desktop:not([data-wall-ink])[data-wall-top-veil="mid"],
-.experience:not([data-style="solid"]) .desktop[data-wall-ink="dark"][data-wall-top-veil="mid"] {
+.experience:not([data-style="solid"]) .desktop[data-tone="light"][data-wall-top-veil="mid"] {
   --glass-fb: rgb(250 247 240 / 0.58);
 }
-.experience[data-ink="dark"]:not([data-style="solid"]) .desktop:not([data-wall-ink])[data-wall-top-veil="near"],
-.experience:not([data-style="solid"]) .desktop[data-wall-ink="dark"][data-wall-top-veil="near"] {
+.experience:not([data-style="solid"]) .desktop[data-tone="light"][data-wall-top-veil="near"] {
   --glass-fb: rgb(250 247 240 / 0.7);
 }
-.experience[data-ink="light"]:not([data-style="solid"]) .desktop:not([data-wall-ink])[data-wall-top-veil="mid"],
-.experience:not([data-style="solid"]) .desktop[data-wall-ink="light"][data-wall-top-veil="mid"] {
+.experience:not([data-style="solid"]) .desktop[data-tone="dark"][data-wall-top-veil="mid"] {
   --glass-fb: rgb(16 18 22 / 0.52);
 }
-.experience[data-ink="light"]:not([data-style="solid"]) .desktop:not([data-wall-ink])[data-wall-top-veil="near"],
-.experience:not([data-style="solid"]) .desktop[data-wall-ink="light"][data-wall-top-veil="near"] {
+.experience:not([data-style="solid"]) .desktop[data-tone="dark"][data-wall-top-veil="near"] {
   --glass-fb: rgb(16 18 22 / 0.64);
 }
-.experience[data-style="frost"][data-ink="dark"] .desktop:not([data-wall-ink]):is([data-wall-top-veil="mid"], [data-wall-top-veil="near"]),
-.experience[data-style="frost"] .desktop[data-wall-ink="dark"]:is([data-wall-top-veil="mid"], [data-wall-top-veil="near"]) {
+.experience[data-style="frost"] .desktop[data-tone="light"]:is([data-wall-top-veil="mid"], [data-wall-top-veil="near"]) {
   --glass-fb: rgb(250 247 240 / 0.74);
 }
-.experience[data-style="frost"][data-ink="light"] .desktop:not([data-wall-ink]):is([data-wall-top-veil="mid"], [data-wall-top-veil="near"]),
-.experience[data-style="frost"] .desktop[data-wall-ink="light"]:is([data-wall-top-veil="mid"], [data-wall-top-veil="near"]) {
+.experience[data-style="frost"] .desktop[data-tone="dark"]:is([data-wall-top-veil="mid"], [data-wall-top-veil="near"]) {
   --glass-fb: rgb(46 50 56 / 0.66);
 }
 /* Secondary and tertiary text on the hero desktop's glass (the Island's artist, its "now")
    hold AA on every wallpaper: 80% and 78% ink instead of 72% and 50%.
-   Overrides .experience and .desktop[data-wall-ink]. */
-.experience .desktop {
+   Overrides tone.css's steps for the desktop (derived from its tone's --ink-rgb). */
+.experience .desktop[data-tone] {
   --ink-2: rgb(var(--ink-rgb) / 0.8);
   --ink-3: rgb(var(--ink-rgb) / 0.78);
 }
@@ -3290,16 +3190,16 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .kdock .qs-
   }
 
   /* The veil: the opposite of the text colour, so the text always has something to stand on. */
-  .experience[data-ink="light"] .hero-card,
-  .desktop[data-wall-ink="light"] .hero-card,
+  .experience[data-tone="dark"] .hero-card,
+  .desktop[data-tone="dark"] .hero-card,
   .experience[data-style="solid"] .hero-card {
     --hc-veil: 10 12 16;
     --hc-veil-k: 1.3;
   }
-  .experience[data-style="prism"][data-ink="light"] .hero-card {
+  .experience[data-style="prism"][data-tone="dark"] .hero-card {
     --hc-veil-k: 1.75;
   }
-  .experience:not([data-style="solid"]) .desktop[data-wall-ink="dark"] .hero-card {
+  .experience:not([data-style="solid"]) .desktop[data-tone="light"] .hero-card {
     --hc-veil: 250 247 240;
     --hc-veil-k: 1;
   }
@@ -3315,8 +3215,8 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .kdock .qs-
       0 0 1px rgb(var(--hc-veil) / 0.45),
       0 0 10px rgb(var(--hc-veil) / 0.7);
   }
-  .experience[data-ink="light"] .hero-card h1,
-  .desktop[data-wall-ink="light"] .hero-card h1 {
+  .experience[data-tone="dark"] .hero-card h1,
+  .desktop[data-tone="dark"] .hero-card h1 {
     text-shadow: 0 1px 14px rgb(0 0 0 / 0.22);
   }
   .hc-trust-dot {
@@ -3347,17 +3247,11 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .kdock .qs-
 }
 /* They sit over the same strip of wallpaper as the dock: the dock's ink and tint. */
 html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"]) .hk-keys {
-  --ink: #1b1f1d;
-  --ink-rgb: 27 31 29;
-  --dg-bright: 1.35;
-  --ink-4: rgb(27 31 29 / 0.2);
+  --ink-4: rgb(var(--ink-rgb) / 0.2);
   --wt-tint: 250 247 240;
 }
 html[data-wall-dock][data-wall-tone="dark"] .experience:not([data-style="solid"]) .hk-keys {
-  --ink: #f6f2ea;
-  --ink-rgb: 246 242 234;
-  --dg-bright: 0.8;
-  --ink-4: rgb(246 242 234 / 0.2);
+  --ink-4: rgb(var(--ink-rgb) / 0.2);
   --wt-tint: 18 20 24;
 }
 html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .hk-keys {
@@ -3502,8 +3396,7 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
 @layer components {
   /* CSS glass (no WebGL): the same even off-white body, a little deeper toward
      the bottom to offset a wallpaper that darkens downward. */
-  html[data-glass="css"] .experience[data-ink="dark"] .desktop:not([data-wall-ink="light"]) .hero-card,
-  html[data-glass="css"] .desktop[data-wall-ink="dark"] .hero-card {
+  html[data-glass="css"] .desktop[data-tone="light"] .hero-card {
     background-image: linear-gradient(180deg, rgb(250 247 240 / 0.18), rgb(250 247 240 / 0.34));
   }
 }
@@ -3675,8 +3568,8 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
       0 22px 44px -26px rgb(0 0 0 / 0.3),
       0 2px 6px rgb(0 0 0 / 0.08);
   }
-  .experience[data-ink="light"] .hero-card,
-  .desktop[data-wall-ink="light"] .hero-card {
+  .experience[data-tone="dark"] .hero-card,
+  .desktop[data-tone="dark"] .hero-card {
     box-shadow:
       inset 0 1.5px 0 rgb(255 253 248 / 0.34),
       inset 1.5px 0 0 rgb(255 253 248 / 0.2),
@@ -3874,8 +3767,7 @@ html[data-glass="css"] .hero-card.glass {
   -webkit-backdrop-filter: blur(28px) saturate(1.6);
   backdrop-filter: blur(28px) saturate(1.6);
 }
-html[data-glass="css"] .experience[data-ink="light"] .desktop:not([data-wall-ink="dark"]) .hero-card.glass,
-html[data-glass="css"] .desktop[data-wall-ink="light"] .hero-card.glass {
+html[data-glass="css"] .desktop[data-tone="dark"] .hero-card.glass {
   background: rgb(14 16 20 / 0.2);
 }
 /* The hero card's ghost button: a frosted backing in the glass's own colour (light
@@ -4202,7 +4094,8 @@ html[data-capture] body {
     -webkit-backdrop-filter: blur(16px) saturate(1.3);
     backdrop-filter: blur(16px) saturate(1.3);
   }
-  html[data-glass="css"] .experience[data-ink="light"] .hi-card {
+  html[data-glass="css"] .experience[data-tone="dark"] .hi-card,
+  html[data-glass="css"] .experience[data-style="solid"] .hi-card {
     background: rgb(23 25 29 / 0.42);
   }
   .hi-signup .ls-label {
@@ -4250,7 +4143,8 @@ html[data-capture] body {
     backdrop-filter: blur(16px) saturate(1.3);
     box-shadow: inset 0 1px 0.5px var(--kd-rim-highlight), inset 0 -1px 1.5px var(--kd-rim-shade), 0 0 0 1px rgb(251 250 247 / 0.22);
   }
-  .experience[data-ink="light"] .site-pill {
+  .experience[data-tone="dark"] .site-pill,
+  .experience[data-style="solid"] .site-pill {
     background: rgb(23 25 29 / 0.34);
     box-shadow: inset 0 1px 0.5px rgb(251 250 247 / 0.24), 0 0 0 1px rgb(251 250 247 / 0.12);
   }
@@ -4271,7 +4165,8 @@ html[data-capture] body {
   html[data-glass="css"] .kit-w {
     background: rgb(251 250 247 / 0.4);
   }
-  html[data-glass="css"] .experience[data-ink="light"] .kit-w {
+  html[data-glass="css"] .experience[data-tone="dark"] .kit-w,
+  html[data-glass="css"] .experience[data-style="solid"] .kit-w {
     background: rgb(23 25 29 / 0.4);
   }
   /* The Scenes hint (SceneHint.tsx): the widgets' clear glass, a dot and the named key in that Scene's accent. */
@@ -4283,7 +4178,8 @@ html[data-capture] body {
     -webkit-backdrop-filter: blur(16px) saturate(1.3);
     backdrop-filter: blur(16px) saturate(1.3);
   }
-  html[data-glass="css"] .experience[data-ink="light"] .scene-hint {
+  html[data-glass="css"] .experience[data-tone="dark"] .scene-hint,
+  html[data-glass="css"] .experience[data-style="solid"] .scene-hint {
     background: rgb(23 25 29 / 0.6);
   }
   .scene-hint .sh-ink {
@@ -4345,11 +4241,9 @@ html[data-capture] body {
 }
 /* Round 14: the hero Island's big moments (Figma 121:124). */
 .island-big .island-lead {
-  color: color-mix(in srgb, var(--accent) 86%, #16181b);
+  /* Round 25: the accent mixed into its surface's ink (tone.css, --lead-mix), so it follows the Island's own tone. */
+  color: color-mix(in srgb, var(--accent) var(--lead-mix, 86%), var(--ink));
   background: color-mix(in srgb, var(--accent) 16%, transparent);
-}
-.experience[data-ink="light"] .island-big .island-lead {
-  color: color-mix(in srgb, var(--accent) 55%, #f4f1ea);
 }
 .island-big .island-wave .wave-bar {
   width: 2.5px;
@@ -4390,23 +4284,15 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
 /* ---------- Round 14: section tones (Figma Marketing site) ----------
    Sections alternate a dark page and a light one, whatever the Scene; the Scene
    keeps the accent. Each tone re-declares the page inks it derives. */
+/* Round 25: each section also declares data-tone (SectionHeader's SECTION_DARK and SECTION_LIGHT
+   go with data-tone="dark" and "light"); its inks come from that tone (tone.css). */
 .sec-dark {
   --page: #101114;
-  --page-ink: #f4f1ea;
-  --page-ink-rgb: 244 241 234;
-  --page-ink-2: rgb(244 241 234 / 0.78);
-  --page-ink-3: rgb(244 241 234 / 0.66);
-  --page-line: rgb(244 241 234 / 0.12);
   background: var(--page);
   color: var(--page-ink);
 }
 .sec-light {
   --page: #f2f0eb;
-  --page-ink: #16181b;
-  --page-ink-rgb: 22 24 27;
-  --page-ink-2: rgb(22 24 27 / 0.8);
-  --page-ink-3: rgb(22 24 27 / 0.7);
-  --page-line: rgb(22 24 27 / 0.1);
   background: var(--page);
   color: var(--page-ink);
 }
@@ -5924,9 +5810,8 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
 .lw-glass.is-solid .lw-glass-icon {
   color: #f4a08c;
 }
-/* On a dark Scene's ribbons (a Scene is on): dark-tinted glass and off-white ink. */
-[data-wall-ink="light"] .lw-glass:not(.is-solid) {
-  color: #f4f1ea;
+/* On a dark Scene's ribbons (a Scene is on): dark-tinted glass; its ink from the card's tone (round 25). */
+.lw-glass-card[data-tone="dark"] .lw-glass:not(.is-solid) {
   background: rgb(23 25 29 / 0.3);
   box-shadow:
     inset 0 0 0 1px rgb(251 250 247 / 0.22),
@@ -5934,17 +5819,17 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
     inset 0 -1px 2px rgb(0 0 0 / 0.2),
     0 12px 28px rgb(0 0 0 / 0.28);
 }
-[data-wall-ink="light"] .lw-glass.is-frost {
+.lw-glass-card[data-tone="dark"] .lw-glass.is-frost {
   background: rgb(23 25 29 / 0.46);
 }
-[data-wall-ink="light"] .lw-glass.is-prism {
+.lw-glass-card[data-tone="dark"] .lw-glass.is-prism {
   box-shadow:
     inset 0 0 0 1.5px var(--mark-glow),
     inset -6px -8px 14px var(--mark-glow),
     inset 0 1px 0.5px rgb(251 250 247 / 0.3),
     0 12px 28px rgb(0 0 0 / 0.28);
 }
-[data-wall-ink="light"] .lw-glass .lw-glass-icon {
+.lw-glass-card[data-tone="dark"] .lw-glass .lw-glass-icon {
   color: #f4a08c;
 }
 .lw-card-title {
@@ -7417,14 +7302,7 @@ html[data-glass="webgl"] :is(#gc-, .glass) {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-/* The style previews set colour, not ink: give them their ink so the tone follows. */
-.lw-glass {
-  --ink: #16181b;
-}
-[data-wall-ink="light"] .lw-glass,
-.lw-glass.is-solid {
-  --ink: #f4f1ea;
-}
+/* The style previews take their ink from their card's tone (round 25: data-tone on .lw-glass-card, and on the Solid preview). */
 /* The kit's glass keeps its 1px border box; the recipe's inset rim draws the edge. */
 :is(#gc-, .kg) {
   border-color: transparent;
@@ -7490,9 +7368,7 @@ html[data-glass="webgl"] :is(#gc-, .glass) {
   pointer-events: none;
 }
 .dock-search-panel {
-  --ink: #16181b;
-  --ink-rgb: 22 24 27;
-  --ink-2: #2a2e33;
+  /* Round 25: a light surface (data-tone in DockSearch.tsx); Solid makes it dark (tone.css). */
   border-radius: 20px 20px 14px 14px;
 }
 .dock-search-panel .dock-search-row.is-on {
@@ -7509,11 +7385,6 @@ html[data-glass="webgl"] :is(#gc-, .glass) {
 }
 .dock-search-input {
   caret-color: var(--accent);
-}
-.experience[data-style="solid"] .dock-search-panel {
-  --ink: #f4f1ea;
-  --ink-rgb: 244 241 234;
-  --ink-2: #e2ded6;
 }
 .experience[data-style="solid"] .dock-search-panel .dock-search-row.is-on {
   background: rgb(244 241 234 / 0.1);
@@ -7882,18 +7753,8 @@ html[data-glass="webgl"] .isl.isl-site {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-/* The Scenes hint sits on the dock's strip of wallpaper, like the Scene keys: it takes
-   that strip's tone (data-wall-tone), so its text reads on the clear glass. */
-html[data-wall-dock][data-wall-tone="dark"] .experience:not([data-style="solid"]) .scene-hint {
-  --ink: #f4f1ea;
-  --ink-rgb: 244 241 234;
-  --ink-2: rgb(244 241 234 / 0.8);
-}
-html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"]) .scene-hint {
-  --ink: #16181b;
-  --ink-rgb: 22 24 27;
-  --ink-2: rgb(22 24 27 / 0.78);
-}
+/* The Scenes hint sits on the dock's strip of wallpaper, like the Scene keys: it is in the
+   dock zone, so it takes that strip's tone (round 25: data-tone-group="dock", tone.css). */
 /* Phones: the hero has no Scene keys to point at (Figma 127:1080) and the hint would sit
    on the clock widget, so it isn't shown there. */
 @media (max-width: 767px) {
@@ -7911,44 +7772,13 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
   text-wrap: balance;
 }
 /* ---------- Round 15: hero legibility (Figma 454:25591) ----------
-   Each hero element carries the ink the wallpaper behind its own box calls for
-   (data-leg-ink, measured by heroLegibility.ts) and, over a part light, part dark
-   patch, data-leg-mix. Ids inside :is() keep these above the older tone rules
-   (Scene ink, data-wall-ink, data-wall-tone). Solid keeps its own light ink. */
-.experience:not([data-style="solid"]) :is(#leg-, [data-leg-ink="light"]) {
-  --ink: #f4f1ea;
-  --ink-rgb: 244 241 234;
-  --ink-2: #e2ded6;
-  --ink-3: rgb(244 241 234 / 0.7);
-  --ink-4: rgb(244 241 234 / 0.18);
-  --chip: rgb(244 241 234 / 0.08);
-  --chip-solid: rgb(28 30 34);
-  --dg-bright: 0.8;
-  --glass-fb: rgb(16 18 22 / 0.4);
-  color: var(--ink);
-}
-.experience:not([data-style="solid"]) :is(#leg-, [data-leg-ink="dark"]) {
-  --ink: #16181b;
-  --ink-rgb: 22 24 27;
-  --ink-2: #2a2e33;
-  --ink-3: rgb(22 24 27 / 0.72);
-  --ink-4: rgb(22 24 27 / 0.14);
-  --chip: rgb(22 24 27 / 0.08);
-  --chip-solid: rgb(250 247 240);
-  --dg-bright: 1.35;
-  --glass-fb: rgb(250 247 240 / 0.46);
-  color: var(--ink);
-}
-/* Mixed patch: one more fill on the glass, Light 62% or Dark 55% of the tone base. */
-.experience:not([data-style="solid"]) :is(#leg-, [data-leg-mix])[data-leg-ink="dark"],
-.experience:not([data-style="solid"]) :is(#leg-, [data-leg-mix])[data-leg-ink="dark"] .kdock-glass {
-  /* The glass's own 10% plus one more fill of 62%: 66% in all. */
-  --gc-fill: rgb(251 250 247 / 0.66);
-}
-.experience:not([data-style="solid"]) :is(#leg-, [data-leg-mix])[data-leg-ink="light"],
-.experience:not([data-style="solid"]) :is(#leg-, [data-leg-mix])[data-leg-ink="light"] .kdock-glass {
-  /* The glass's own 20% plus one more fill of 55%: 64% in all. */
-  --gc-fill: rgb(14 16 20 / 0.64);
+   Each hero element carries the tone of the wallpaper behind its own box (round 25:
+   data-tone, measured by heroLegibility.ts and written by lib/tone.ts; its ink comes from
+   src/app/tone.css) and, over a part light, part dark patch, data-tone-mix. */
+/* Mixed patch: one more fill on the glass, Light 62% or Dark 55% of the tone base (tone.css, --protect). */
+.experience:not([data-style="solid"]) :is(#leg-, [data-tone-mix])[data-tone],
+.experience:not([data-style="solid"]) :is(#leg-, [data-tone-mix])[data-tone] .kdock-glass {
+  --gc-fill: var(--protect);
 }
 /* A mixed headline: one soft ellipse behind the text block only, 860 by 400, in the
    tone base at 62%, fading out (the blur, drawn as a gradient: nothing to filter). */
@@ -7956,7 +7786,7 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
   position: relative;
   isolation: isolate;
 }
-.hi-text[data-leg-mix]::before {
+.hi-text[data-tone-mix]::before {
   content: "";
   position: absolute;
   left: 50%;
@@ -7969,29 +7799,10 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
   pointer-events: none;
   background: radial-gradient(closest-side, var(--leg-base) 0%, var(--leg-base) 74%, transparent 100%);
 }
-.hi-text[data-leg-ink="light"] { --leg-base: rgb(14 16 20 / 0.62); }
-.hi-text[data-leg-ink="dark"] { --leg-base: rgb(251 250 247 / 0.62); }
-/* Solid makes the glass opaque, but the headline sits on the wallpaper: it keeps
-   following the wallpaper (ink and scrim) in every glass option. */
-.experience[data-style="solid"] :is(#leg-, .hi-text[data-leg-ink="light"]) {
-  --ink: #f4f1ea;
-  --ink-rgb: 244 241 234;
-  --ink-2: #e2ded6;
-  color: var(--ink);
-}
-.experience[data-style="solid"] :is(#leg-, .hi-text[data-leg-ink="dark"]) {
-  --ink: #16181b;
-  --ink-rgb: 22 24 27;
-  --ink-2: #2a2e33;
-  color: var(--ink);
-}
-/* The Island's leading glyph and the Scene keys' quiet hint follow the measured ink
-   too (inner rules set their own colour from the Scene's ink). */
-.experience:not([data-style="solid"]) :is(#leg-, [data-leg-ink="dark"]) .isl-lead:not(.is-mark) { color: #16181b; }
-.experience:not([data-style="solid"]) :is(#leg-, [data-leg-ink="light"]) .isl-lead:not(.is-mark) { color: #f4f1ea; }
-.experience:not([data-style="solid"]) :is(#leg-, [data-leg-ink]) .hc-seg-hint { color: var(--ink); }
+.hi-text[data-tone="dark"] { --leg-base: rgb(14 16 20 / 0.62); }
+.hi-text[data-tone="light"] { --leg-base: rgb(251 250 247 / 0.62); }
 /* The picker's names and captions in full secondary ink (64% of the ink fell to 3.7:1 on busy glass). */
-.experience :is(#leg-, .wpk-panel[data-leg-ink]) {
+.experience :is(#leg-, .wpk-panel[data-tone]) {
   --wpk-ink-2: var(--ink-2);
 }
 
@@ -8796,7 +8607,7 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
   --gc-well-strong: rgb(from var(--ink) calc(251 - 7 * clamp(0, (r - 40) / 180, 1)) calc(250 - 9 * clamp(0, (r - 40) / 180, 1)) calc(247 - 13 * clamp(0, (r - 40) / 180, 1)) / calc(0.62 + -0.48 * clamp(0, (r - 40) / 180, 1)));
   --gc-line: rgb(from var(--ink) calc(22 - -222 * clamp(0, (r - 40) / 180, 1)) calc(24 - -217 * clamp(0, (r - 40) / 180, 1)) calc(27 - -207 * clamp(0, (r - 40) / 180, 1)) / calc(0.1 + 0.02 * clamp(0, (r - 40) / 180, 1)));
 }
-:is(#td-, .kdock, .td-pop, .td-toast)[data-leg-ink="light"],
+:is(#td-, .kdock, .td-pop, .td-toast)[data-tone="dark"],
 .experience[data-style="solid"] :is(#td-, .kdock, .td-pop, .td-toast) {
   --td-accent: color-mix(in srgb, var(--accent) 52%, #f4f1ea);
   --td-low: #f4b454;
@@ -9211,7 +9022,7 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-[data-leg-ink="light"] .td-badge,
+:is(.kdock, .td-pop, .td-toast)[data-tone="dark"] .td-badge,
 .experience[data-style="solid"] .td-badge {
   color: #181a1f;
 }
@@ -9281,11 +9092,11 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
 .td-thumb-side {
   background: rgb(22 24 27 / 0.06);
 }
-[data-leg-ink="light"] .td-thumb,
+:is(.kdock, .td-pop, .td-toast)[data-tone="dark"] .td-thumb,
 .experience[data-style="solid"] .td-thumb {
   background: #1c1e22;
 }
-[data-leg-ink="light"] :is(.td-thumb-line, .td-thumb-box, .td-thumb-side),
+:is(.kdock, .td-pop, .td-toast)[data-tone="dark"] :is(.td-thumb-line, .td-thumb-box, .td-thumb-side),
 .experience[data-style="solid"] :is(.td-thumb-line, .td-thumb-box, .td-thumb-side) {
   background: rgb(244 241 234 / 0.08);
 }
@@ -9473,7 +9284,7 @@ section[data-off] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .t
   --td-low-ink: #9a5a06;
   --td-crit-ink: #b3321f;
 }
-:is(#td-, .kdock, .td-pop, .td-toast)[data-leg-ink="light"],
+:is(#td-, .kdock, .td-pop, .td-toast)[data-tone="dark"],
 .experience[data-style="solid"] :is(#td-, .kdock, .td-pop, .td-toast) {
   --td-low-ink: #f4b454;
   --td-crit-ink: #ff8a73;
@@ -9506,7 +9317,7 @@ section[data-off] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .t
   --gc-line: rgb(from var(--ink) calc(22 - -222 * clamp(0, (r - 40) / 180, 1)) calc(24 - -217 * clamp(0, (r - 40) / 180, 1)) calc(27 - -207 * clamp(0, (r - 40) / 180, 1)) / calc(0.1 + 0.02 * clamp(0, (r - 40) / 180, 1)));
   --chip-strong: var(--gc-well-strong);
 }
-.experience:not([data-style="solid"]) .kdock [data-leg-part][data-leg-ink="light"] {
+.experience:not([data-style="solid"]) .kdock [data-leg-part][data-tone="dark"] {
   --td-accent: color-mix(in srgb, var(--accent) 52%, #f4f1ea);
   --td-low: #f4b454;
   --td-crit: #f46d58;
@@ -9516,10 +9327,10 @@ section[data-off] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .t
   --td-low-ink: #f4b454;
   --td-crit-ink: #ff8a73;
 }
-.experience:not([data-style="solid"]) .kdock [data-leg-part][data-leg-ink="dark"] .td-badge {
+.experience:not([data-style="solid"]) .kdock [data-leg-part][data-tone="light"] .td-badge {
   color: var(--accent-ink);
 }
-.experience:not([data-style="solid"]) .kdock [data-leg-part][data-leg-ink="light"] .td-badge {
+.experience:not([data-style="solid"]) .kdock [data-leg-part][data-tone="dark"] .td-badge {
   color: #181a1f;
 }
 /* Each part's fill under it: Glass Clear's own (10% Light, 20% Dark; Frost raises both),
@@ -10099,25 +9910,7 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill):not(.kd-face) > [data-g="
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-/* Its own ink on a Solid page too (the hero's ink rules stand down there). */
-.experience[data-style="solid"] .kd-face[data-glass]:not([data-glass="solid"])[data-leg-ink="dark"] {
-  --ink: #16181b;
-  --ink-rgb: 22 24 27;
-  --ink-2: #2a2e33;
-  --ink-3: rgb(22 24 27 / 0.72);
-  --ink-4: rgb(22 24 27 / 0.14);
-  --chip: rgb(22 24 27 / 0.08);
-  color: var(--ink);
-}
-.experience[data-style="solid"] .kd-face[data-glass][data-leg-ink="light"] {
-  --ink: #f4f1ea;
-  --ink-rgb: 244 241 234;
-  --ink-2: #e2ded6;
-  --ink-3: rgb(244 241 234 / 0.7);
-  --ink-4: rgb(244 241 234 / 0.18);
-  --chip: rgb(244 241 234 / 0.08);
-  color: var(--ink);
-}
+/* Its own ink on a Solid page too: a drawn dock with its own glass keeps its own tone (tone.css leaves it out of Solid). */
 /* The tour's cover over the tray (its quick settings): a soft well on hover and while open. */
 .tt-cover {
   transition: background 0.15s;
@@ -10145,12 +9938,8 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill):not(.kd-face) > [data-g="
    the ink holds the pill at 3:1 against the glass around it (measured: nav-active.js), so
    light glass takes more of the ink (66%) than dark glass (40%). The nav and the phone menu
    each use their own ink, so each pill matches its own surface. */
-.nav-pill,
-.menu-sheet .menu-link[aria-current] {
-  --np-k: clamp(0, (r - 40) / 180, 1);
-  background: rgb(from var(--ink) calc(248 + 3 * var(--np-k)) calc(246 + 4 * var(--np-k)) calc(241 + 6 * var(--np-k)) / calc(0.6 - 0.48 * var(--np-k)));
-  box-shadow: inset 0 0 0 1px rgb(from var(--ink) r g b / calc(0.66 - 0.26 * clamp(0, (r - 40) / 180, 1)));
-}
+/* Round 25 (tone contract): its fill and rim are its surface's tone tokens, --nav-active and
+   --nav-active-rim (tone.css). */
 .nav-pill {
   opacity: 0;
   transition: opacity 0.2s ease;

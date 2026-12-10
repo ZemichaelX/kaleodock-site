@@ -1413,14 +1413,13 @@ class Engine {
           const veil = darkInk ? this.deskVeil * p.lightVeil : this.deskVeil;
           // Glass Clear: 10% fill under dark text, 20% under light text, plus the veil a busy wallpaper needs.
           // Round 15 (hero legibility, Figma 454:25591): each pane's ink comes from the
-          // wallpaper behind it (data-leg-ink, heroLegibility.ts). Clear glass is 10% of
-          // the Light tone base under dark ink, 20% of the Dark one under light ink; a
-          // pane over a mixed patch (data-leg-mix) gets one more fill (62% or 55%: 66% or 64%
-          // in all). The sign of the
-          // amount tells the shader which tone base to use.
-          const leg = p.el.closest<HTMLElement>("[data-leg-ink]");
-          const paneDark = leg ? leg.dataset.legInk === "dark" : darkInk;
-          const mixed = !!leg?.hasAttribute("data-leg-mix");
+          // wallpaper behind it. Round 25: its nearest tone (data-tone and data-tone-mix, lib/tone.ts;
+          // docs/tone.md). Clear glass is 10% of the Light tone base under dark ink (a light tone),
+          // 20% of the Dark one under light ink; a pane over a mixed patch gets one more fill
+          // (62% or 55%: 66% or 64% in all). The sign of the amount tells the shader which tone base to use.
+          const leg = p.el.closest<HTMLElement>("[data-tone]");
+          const paneDark = leg ? leg.dataset.tone === "light" : darkInk;
+          const mixed = !!leg?.hasAttribute("data-tone-mix");
           const base = p.tint ?? (mixed ? (paneDark ? 0.66 : 0.64) : paneDark ? 0.1 : 0.2);
           const amount = p.layer === "desktop" && !mixed ? Math.min(0.9, base + veil) : base;
           params.set([radius, visual, paneDark || p.tint !== null ? amount : -amount, p.shadow], n * 4);

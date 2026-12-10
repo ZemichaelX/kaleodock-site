@@ -7,6 +7,8 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { TopNav } from "@/components/TopNav";
 import { BLUR } from "@/lib/paintedBlur";
 import { SCENE_BY_ID } from "@/lib/scenes";
+import { tintVars } from "@/lib/tint";
+import type { Tone } from "@/lib/tone";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/site";
 
 /** Pages outside the desktop (legal, thanks) use the Focus scene's palette. */
@@ -16,12 +18,9 @@ const vars = {
   "--accent-ink": focus.accentInk,
   "--kd-accent-chip": focus.accentChip,
   "--kd-accent-on": focus.accentInk,
-  "--ink": focus.pageInk,
-  "--ink-rgb": "27 34 32",
-  "--dg-bright": 1.35,
+  // Round 25: the ink comes from the page's tone (data-tone, src/app/tone.css), tinted as the Focus page.
+  ...tintVars(focus),
   "--page": focus.page,
-  "--page-ink": focus.pageInk,
-  "--page-ink-rgb": "27 34 32",
   "--lx": 0,
   "--ly": 1,
   "--hlx": "50%",
@@ -52,16 +51,18 @@ export function PageShell({
   band = true,
   page,
   palette = "focus",
+  navTone = "light",
 }: {
   children: ReactNode;
   flush?: boolean;
   /** The closing band above the footer (not on /thanks). */ band?: boolean;
   /** Marks the page for page-only styles (data-page). */ page?: string;
   /** The accent: Focus (legal pages, thanks) or the Desktop Scene's (docs). */ palette?: "focus" | "desktop";
+  /** The nav's tone: the tone of the page's top at rest (a dark header: dark). */ navTone?: Tone;
 }) {
   return (
-    <div className="experience flex min-h-screen flex-col bg-[var(--page)] text-[var(--page-ink)]" data-ink="dark" data-page-tone="light" data-page={page} style={palette === "desktop" ? deskVars : vars}>
-      <TopNav />
+    <div className="experience flex min-h-screen flex-col bg-[var(--page)] text-[var(--page-ink)]" data-tone="light" data-page={page} style={palette === "desktop" ? deskVars : vars}>
+      <TopNav tone={navTone} />
       <main className={flush ? "flex-1" : "site-wrap is-bleed flex-1 pb-20 pt-[104px] md:pt-[120px]"}>{children}</main>
       {band && <ClosingBand />}
       <SiteFooter />

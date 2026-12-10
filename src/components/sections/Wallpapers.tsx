@@ -175,7 +175,7 @@ export function WallpapersSection() {
   };
 
   return (
-    <section id="wallpapers" aria-labelledby={`${base}-title`} className={`${SECTION_LIGHT} lw`} style={vars as CSSProperties}>
+    <section id="wallpapers" aria-labelledby={`${base}-title`} className={`${SECTION_LIGHT} lw`} data-tone="light" style={vars as CSSProperties}>
       <SectionHeader
         id={`${base}-title`}
         className="!mb-8 md:!mb-12"

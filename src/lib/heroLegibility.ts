@@ -4,6 +4,7 @@ import type { Scene } from "./scenes";
 import { heroCrop, type WallId } from "./wallImages";
 import type { LumaGrid } from "./wallLumaFine";
 import { engine } from "./glass/engine";
+import { toneForInk, writeTones, type ToneLeg } from "./tone";
 
 /**
  * Hero legibility (Figma "Hero legibility", 454:25591). The tone follows the
@@ -21,8 +22,9 @@ import { engine } from "./glass/engine";
  * Measured again whenever the wallpaper, the layout or an open panel changes.
  *
  * The wallpaper on screen (the Scene's own, or the picked one) is drawn once
- * into a 96 x 60 grid of relative luminance, cached per file. Results are data
- * attributes (data-leg-ink, data-leg-mix) read by CSS, and a small store for the nav.
+ * into a 96 x 60 grid of relative luminance, cached per file. Results are each element's
+ * tone (round 25: data-tone and data-tone-mix, written by lib/tone.ts, the one writer; CSS
+ * gives the ink, src/app/tone.css), the nav's included.
  *
  * Owner, round 16 (performance): nothing is measured or sampled during a Scene
  * switch. When the page is settled (the first idle moment after load, a resize, a
@@ -136,48 +138,6 @@ function classify(g: Grid, deskAspect: number, x0: number, y0: number, x1: numbe
   const onDark = (0.88 + 0.05) / (mid + 0.05);
   const onLight = (mid + 0.05) / (0.0095 + 0.05);
   return { ink: onLight >= onDark ? "dark" : "light", mixed: true };
-}
-
-/* ---------- Round 18: the desktop's own ink, the nav's fallback ---------- */
-
-/**
- * The ink HeroCustomWall gives the desktop for the wallpaper on screen (null: the Scene's
- * own ink), published once the wallpaper store knows the picks and the scheme; undefined
- * before that. The nav takes it until its own reading (below) is in, and drops the
- * first-paint ink (heroBoot.ts) once it has it.
- */
-let deskInk: Ink | null | undefined;
-const deskListeners = new Set<() => void>();
-export const deskInkStore = {
-  subscribe(fn: () => void) {
-    deskListeners.add(fn);
-    return () => deskListeners.delete(fn);
-  },
-  get: () => deskInk,
-  server: () => undefined as Ink | null | undefined,
-};
-export function setDeskInk(ink: Ink | null | undefined) {
-  if (deskInk === ink) return;
-  deskInk = ink;
-  deskListeners.forEach((fn) => fn());
-}
-
-/* ---------- The nav's result (it lives outside the hero) ---------- */
-
-let navLeg: Leg | null = null;
-const navListeners = new Set<() => void>();
-export const navLegStore = {
-  subscribe(fn: () => void) {
-    navListeners.add(fn);
-    return () => navListeners.delete(fn);
-  },
-  get: () => navLeg,
-  server: () => null as Leg | null,
-};
-function setNav(l: Leg | null) {
-  if (navLeg?.ink === l?.ink && navLeg?.mixed === l?.mixed) return;
-  navLeg = l;
-  navListeners.forEach((fn) => fn());
 }
 
 /* ---------- Sections, snapshot and lookup ---------- */
@@ -331,8 +291,8 @@ function resultFor(g: Grid, s: Snap, src: string): Result {
  * zone: each part (the apps, the widgets, the tray with Wallpaper and Edit) is read over
  * its own stretch of the dock, the whole dock height, from the middle of the gap before it
  * to the middle of the gap after. When the parts agree, nothing changes: the dock's own
- * ink and glass hold. When they don't, each part gets its own ink (data-leg-ink,
- * data-leg-mix on the part), and the dock's glass takes each part's fill under it: a
+ * ink and glass hold. When they don't, each part gets its own tone (data-tone,
+ * data-tone-mix on the part), and the dock's glass takes each part's fill under it: a
  * left-to-right gradient that changes over the separators (data-leg-split, --leg-x1 and
  * --leg-x2; globals.css, "Round 16: dock and keys legibility"). A mixed part keeps the
  * stronger fill. The part boxes are the ones last seen under this wallpaper (each Scene's
@@ -360,25 +320,18 @@ function splitFor(k: Dock, seen: Box[] | undefined, box: (b: Box) => Leg, deskW:
   };
 }
 
-/** Writes a result: attributes only, and only where they change. Returns whether anything did. */
+const legTone = (l: Leg | null): ToneLeg | null => (l ? { tone: toneForInk(l.ink), mixed: l.mixed } : null);
+
+/** Writes a result through the one writer (lib/tone.ts), only where it changes. Returns whether anything did. */
 function write(s: Snap, r: Result): boolean {
   let changed = false;
+  const items: [Element, ToneLeg | null][] = [];
   const put = (el: HTMLElement, l: Leg | null) => {
-    if (!l) {
-      if (el.dataset.legInk === undefined && !el.hasAttribute("data-leg-mix")) return;
-      delete el.dataset.legInk;
-      el.removeAttribute("data-leg-mix");
-      changed = true;
-      return;
-    }
-    if (el.dataset.legInk !== l.ink) {
-      el.dataset.legInk = l.ink;
-      changed = true;
-    }
-    if (el.hasAttribute("data-leg-mix") !== l.mixed) {
-      el.toggleAttribute("data-leg-mix", l.mixed);
-      changed = true;
-    }
+    const want = legTone(l);
+    const mix = el.hasAttribute("data-tone-mix");
+    if (want ? el.dataset.tone === want.tone && mix === want.mixed : el.dataset.tone === undefined && !mix) return;
+    items.push([el, want]);
+    changed = true;
   };
   s.items.forEach((x, i) => {
     if (x.el.isConnected) put(x.el, r.items[i]);
@@ -419,8 +372,8 @@ function write(s: Snap, r: Result): boolean {
       put(p.el, l);
     });
   });
-  // The nav only reads the hero while it is over it (the page sets its ink below that).
-  setNav(r.nav);
+  // The nav's own patch while it is over the hero (else it follows the desktop's tone).
+  writeTones({ items, nav: legTone(r.nav) });
   return changed;
 }
 
@@ -435,7 +388,7 @@ function apply() {
     const g = gridNow(want.src, want.fallback);
     if (!g) {
       // Round 18: nothing to go on yet. The last wallpaper's ink would be wrong on this one, so it
-      // goes: the desktop's own ink for this wallpaper (data-wall-ink, HeroCustomWall) holds
+      // goes: the desktop's own tone for this wallpaper (.desktop[data-tone], HeroCustomWall) holds
       // until the settle pass writes this one's.
       write(snap, { snap: snap.id, items: snap.items.map(() => null), docks: snap.docks.map(() => ({ split: null })), nav: null });
       return;

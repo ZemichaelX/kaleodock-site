@@ -10128,6 +10128,7 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill) > [data-g="apps"] {
 .edit-tray img {
   -webkit-user-drag: none;
   user-select: none;
+}
 
 /* ---------- Round 24b (C): the hero's dock drawn in the sections (dock/DockFace) ----------
    A face with a finish of its own (Four kinds of glass, the tour's Style) wears it

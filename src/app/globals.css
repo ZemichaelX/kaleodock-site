@@ -4215,7 +4215,8 @@ html[data-capture] body {
   }
   .scene-hint .sh-close {
     color: var(--ink-2);
-    transition: background-color 0.15s ease, color 0.15s ease;
+    /* Round 25: no colour transition: its ink changes in the frame its tone does. */
+    transition: background-color 0.15s ease;
   }
   .scene-hint .sh-close:hover {
     background: rgb(var(--ink-rgb) / 0.1);
@@ -5606,10 +5607,12 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
 
 /* Footer: the dark base under the band (Figma 235:701 / 235:731). Padding here
    wins over container classes a caller may still pass. */
+/* Round 25: the footer is a dark tone surface (data-tone="dark", SiteFooter.tsx): its ink is the
+   tone's (src/app/tone.css). */
 .kd-foot {
   background: var(--kd-page-base);
   border-top: 0;
-  color: #f4f1ea;
+  color: var(--ink);
   padding: 40px 16px 32px;
 }
 .kd-foot-in {
@@ -5627,13 +5630,13 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
 .kd-foot-blurb {
   margin-top: 14px;
   max-width: 320px;
-  color: #e2ded6;
+  color: var(--ink-2);
 }
 .kd-foot-head {
   font-size: 12px;
   line-height: 16px;
   font-weight: 500;
-  color: #e2ded6;
+  color: var(--ink-2);
 }
 .kd-foot-col ul {
   font-size: 14px;
@@ -5647,7 +5650,7 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
   font-size: 14px;
   line-height: 20px;
   font-weight: 500;
-  color: #f4f1ea;
+  color: var(--ink);
   overflow-wrap: anywhere;
   text-underline-offset: 3px;
 }
@@ -5671,7 +5674,7 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
   line-height: 14px;
   font-weight: 500;
   letter-spacing: 0.01em;
-  color: #e2ded6;
+  color: var(--ink-2);
 }
 @media (min-width: 768px) {
   .kd-foot {
@@ -7957,7 +7960,8 @@ html[data-glass="webgl"] .isl.isl-site {
 .mtt-results-name { font-size: 14px; font-weight: 500; }
 .mtt-results-hint { font-size: 12px; color: var(--ink-2); }
 .mtt-field { font-size: 15px; font-weight: 500; }
-.mtt-kbd { font-size: 11px; font-weight: 500; color: var(--ink-2); background: var(--kt-well); }
+/* Round 25: the key in its primary ink (secondary held 4.2:1 on the small dock over the sky). */
+.mtt-kbd { font-size: 11px; font-weight: 500; color: var(--ink); background: var(--kt-well); }
 .mtt-num {
   font-family: var(--font-display);
   font-size: 18px;
@@ -8040,7 +8044,7 @@ html[data-glass="webgl"] .isl.isl-site {
   line-height: 24px;
   font-weight: 400;
   letter-spacing: -0.01em;
-  color: #f4f1ea;
+  color: var(--ink);
 }
 .kd-foot-col ul.kd-foot-marks {
   display: flex;
@@ -8055,11 +8059,11 @@ html[data-glass="webgl"] .isl.isl-site {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  color: rgb(244 241 234 / 0.88);
+  color: var(--ink-2);
   transition: background-color 0.15s, color 0.15s;
 }
 .kd-foot-mark:hover {
-  color: #f4f1ea;
+  color: var(--ink);
   background: rgb(244 241 234 / 0.08);
 }
 .kd-foot-mark:focus-visible {
@@ -9399,7 +9403,7 @@ section[data-off] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .t
   color: #181a1f;
 }
 .experience:not([data-style="solid"]) .kdock [data-leg-part][data-tone="light"] .td-badge {
-  background: var(--accent);
+  background: var(--badge-bg);
   color: var(--on-accent);
 }
 /* Each part's fill under it: Glass Clear's own (10% Light, 20% Dark; Frost raises both),

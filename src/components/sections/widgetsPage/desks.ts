@@ -19,9 +19,9 @@ export const DESK_WALL: Record<WidgetCategory, { src: string; dark?: boolean; ve
   // Calendar's Figma desk is a soft beige wash that isn't in the site set; Morning fog is the closest.
   Calendar: { src: "minimal/03" },
   Music: { src: "wall:chill" },
-  System: { src: "cities/03", veil: 0.55 },
+  System: { src: "cities/03", veil: 0.6 },
   Productivity: { src: "wall:create" },
-  Gaming: { src: "nature/02", veil: 0.48 },
+  Gaming: { src: "nature/02", veil: 0.56 },
   Streaming: { src: "nature/05", veil: 0.56 },
   Social: { src: "cities/04", veil: 0.56 },
   Creative: { src: "abstract/02", veil: 0.62 },

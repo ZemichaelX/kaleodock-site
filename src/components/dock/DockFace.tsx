@@ -195,7 +195,7 @@ const MiniTray = memo(function MiniTray({ parts, reduced }: { parts: string; red
         .filter(Boolean)
         .map((p) =>
           p === "bell" ? (
-            <TrayBell key={p} edge="bottom" reduced={reduced} />
+            <TrayBell key={p} edge="bottom" reduced={reduced} count={false} />
           ) : p === "wifi" ? (
             <WifiTile key={p} layout="icon" edge="bottom" reduced={reduced} />
           ) : (

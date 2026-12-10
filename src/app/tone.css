@@ -113,8 +113,8 @@
   --glass-fb: rgb(14 16 19 / 0.86);
 }
 
-/* Sections whose tone is fixed whatever the Scene keep the neutral inks (no Scene tint). */
-:is(.sec-dark, .sec-light)[data-tone] {
+/* Sections whose tone is fixed whatever the Scene keep the neutral inks (no Scene tint), the footer too. */
+:is(.sec-dark, .sec-light, .kd-foot)[data-tone] {
   --tint-light-rgb: initial;
   --tint-dark-rgb: initial;
 }
@@ -198,6 +198,13 @@
 .wph-dockrow :is(#tone-, .gc-surface, .kdock-glass) {
   --gc-fill: var(--mix-fill);
 }
+/* The Scene desks' widgets on a light wallpaper (Before and after's Chill desk, the Scenes
+   section's Focus, Chill and Create desks): the glass's 10% over the apricot and the bright
+   ribbons held the secondary text at 3.1:1. A 42% fill holds it over the whole desk. */
+.md-tone-light :is(#tone-, .md-w),
+:is(#tone-, .md-w).md-tone-light {
+  --gc-fill: rgb(251 250 247 / 0.42);
+}
 @keyframes tone-protect {
   to {
     background: var(--protect);
@@ -221,6 +228,10 @@
    count on light glass sits on the accent. */
 .td-badge {
   --on-accent: rgb(from var(--accent) calc(248 - 224 * clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1)) calc(246 - 220 * clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1)) calc(241 - 210 * clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1)));
+  /* The count is 11 px text: the accent moved 30% away from its ink (toward white under dark
+     ink, toward black under light), so Chill's amber or Create's pink hold 4.5:1 either way. */
+  --badge-bg: rgb(from var(--accent) calc(r + ((255 - r) * clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1) - r * (1 - clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1))) * 0.3) calc(g + ((255 - g) * clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1) - g * (1 - clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1))) * 0.3) calc(b + ((255 - b) * clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1) - b * (1 - clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1))) * 0.3));
+  background: var(--badge-bg);
   color: var(--on-accent);
 }
 

@@ -103,11 +103,19 @@ export function whenWallHalf(id: SceneId, run: () => void, since = performance.n
   else cancels.push(watchLayer(id, since, fire));
   // A safety net: a canvas that stops drawing, a layer that never mounts. Not while the
   // canvas is still drawing the last wallpaper because this Scene's texture is on its way:
-  // the ink waits for the wallpaper, however long that takes.
+  // the ink waits for the wallpaper, however long that takes. Round 25b: nor while the canvas
+  // has not started this Scene's crossfade yet, or is still in it, nor while the CSS layer has
+  // not mounted (a slow machine's first switch took over 2 s to start: the net changed the
+  // ink on the old wallpaper, dark text on the night pair for half a second).
   let t = 0;
+  const busy = () => {
+    if (engine.effective === "webgl") return engine.deskOnScreen && (engine.waitingFor === id || engine.sceneB !== id || engine.mix < 1);
+    const f = fadingLayers.get(id);
+    return !(f && f.at >= since);
+  };
   const net = (left: number) => {
     t = window.setTimeout(() => {
-      if (left > 0 && engine.effective === "webgl" && engine.deskOnScreen && engine.waitingFor === id) net(left - 1);
+      if (left > 0 && busy()) net(left - 1);
       else fire();
     }, 2000);
   };

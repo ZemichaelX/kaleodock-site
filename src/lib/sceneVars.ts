@@ -2,8 +2,8 @@ import type { CSSProperties } from "react";
 import type { Scene } from "./scenes";
 import { wallLift } from "./wallLuma";
 import { whenIdle } from "./idle";
-import { sceneWallSrc, setLegibilityWall } from "./heroLegibility";
-import { hasHeroPick } from "./customWallpaper";
+import { sceneWallSrc, setLegibilityWall, wallKey } from "./heroLegibility";
+import { heroPickFor } from "./customWallpaper";
 import { whenWallHalf } from "./wallInk";
 
 import { tintVars } from "./tint";
@@ -88,13 +88,22 @@ export function applySceneToRoot(scene: Scene, { wall = false }: { wall?: boolea
     // painted: the page's tone, and for the Scene's own wallpaper the hero's (behind the Island,
     // behind the dock), then each measured element's (setLegibilityWall). A pick's go through
     // HeroCustomWall at its own half-painted moment.
-    const own = html.hasAttribute("data-wall-dock") && !hasHeroPick(scene.id);
-    writeTones(own ? { page: toneForInk(scene.ink), desk: toneForInk(scene.ink), dock: scene.wallTone } : { page: toneForInk(scene.ink) });
-    if (own) {
+    // Round 25b: a Scene that lands on a pick (the Desktop's night pair on a dark system, a
+    // decoded visitor's pick) writes the pick's tones here too, in this frame: left to
+    // HeroCustomWall's commit, they came two frames after the wallpaper, light ink on the night.
+    const hero = html.hasAttribute("data-wall-dock");
+    const pick = hero ? heroPickFor(scene.id) : null;
+    if (hero && pick) {
+      writeTones({ page: toneForInk(scene.ink), desk: pick.topTone ?? pick.tone ?? toneForInk(scene.ink), dock: pick.tone ?? scene.wallTone });
+      setLegibilityWall(pick.wall ? wallKey(pick.wall) : pick.thumb || pick.src, null);
+      const veil = pick.veil ?? "near";
+      if (html.dataset.wallVeil !== veil) html.dataset.wallVeil = veil;
+    } else if (hero) {
+      writeTones({ page: toneForInk(scene.ink), desk: toneForInk(scene.ink), dock: scene.wallTone });
       setLegibilityWall(sceneWallSrc(scene), null);
       const veil = scene.wallVeil ?? "near";
       if (html.dataset.wallVeil !== veil) html.dataset.wallVeil = veil;
-    }
+    } else writeTones({ page: toneForInk(scene.ink) });
     const v = sceneVars(scene);
     for (const k in v) root.style.setProperty(k, String(v[k]));
     unparkLater();

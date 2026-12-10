@@ -77,7 +77,7 @@ function Col({ c, phone }: { c: Column; phone?: boolean }) {
 
 export function SiteFooter({ className = "" }: { className?: string }) {
   return (
-    <footer className={`site-footer kd-foot ${className}`}>
+    <footer className={`site-footer kd-foot ${className}`} data-tone="dark">
       <div className="kd-foot-in">
         <div className="kd-foot-grid">
           <div className="kd-foot-brand">

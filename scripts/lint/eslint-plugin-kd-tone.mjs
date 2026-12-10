@@ -24,7 +24,7 @@
 
 // ---- config (edit here) -----------------------------------------------------------------
 /** The token files: the only places that may define or choose ink. */
-export const TOKEN_FILES = ["src/styles/tone.css", "src/lib/tone.ts"];
+export const TOKEN_FILES = ["src/app/tone.css", "src/lib/tone.ts"];
 /**
  * Files the tone rules skip entirely. Globs, from the repo root. Dev-only pages, and
  * pictures whose colours are artwork, not ink: the brand marks (logos are exempt from

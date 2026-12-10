@@ -170,7 +170,8 @@ export function TrayLanguage({ edge, reduced }: { edge: Edge; reduced: boolean }
 
 /* ---------- Notifications: the bell (463:27308) and its list (463:27651) ---------- */
 
-export function TrayBell({ edge, reduced }: { edge: Edge; reduced: boolean }) {
+/** `count`: the unread number in its badge; off in the small docks drawn in the sections (a dot: their badge is 8 px, its digit too small to read). */
+export function TrayBell({ edge, reduced, count = true }: { edge: Edge; reduced: boolean; count?: boolean }) {
   const btn = useRef<HTMLButtonElement>(null);
   const open = useFlyoutOpen("notes");
   const n = useStore(notesStore);
@@ -192,11 +193,12 @@ export function TrayBell({ edge, reduced }: { edge: Edge; reduced: boolean }) {
         className={`td-tile td-bell gc-surface relative grid h-10 w-10 shrink-0 place-items-center rounded-[20px] ${open ? "is-on" : ""}`}
       >
         {dnd ? <AlertOff16Regular aria-hidden style={{ width: 16, height: 16 }} /> : <Alert16Regular aria-hidden style={{ width: 16, height: 16 }} />}
-        {n.unread > 0 && !dnd && (
+        {n.unread > 0 && !dnd && count && (
           <span className="td-badge absolute left-6 top-0.5 grid h-4 min-w-4 place-items-center rounded-[8px] px-1" aria-hidden key={n.unread}>
             {n.unread > 99 ? "99+" : n.unread}
           </span>
         )}
+        {n.unread > 0 && !dnd && !count && <span className="td-badge absolute left-7 top-1.5 h-2 w-2 rounded-full" aria-hidden />}
       </button>
       <Flyout id="notes" anchor={btn} edge={edge} align="dock-end" label="Notifications" reduced={reduced} width={380} className="rounded-[24px] p-4">
         <NotificationList />

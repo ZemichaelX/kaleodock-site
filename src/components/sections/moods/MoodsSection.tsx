@@ -58,9 +58,9 @@ function SceneCard({ s, i, shown, progress }: { s: (typeof SCENES)[number]; i: n
       >
         <span className="md-card-img relative block w-full overflow-hidden rounded-[14px]">
           <ThumbImg src={moodThumb(id)} avif={moodThumbAvif(id)} alt="" width={480} height={300} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]" />
-          <span className="md-card-kbd absolute flex items-center gap-1 rounded-[8px] px-2 py-1" aria-hidden>
-            <span className="t-caption text-[#E2DED6]">Alt</span>
-            <span className="t-title text-[#F4F1EA]">{s.key}</span>
+          <span className="md-card-kbd absolute flex items-center gap-1 rounded-[8px] px-2 py-1" data-tone="dark" aria-hidden>
+            <span className="t-caption text-[var(--ink-2)]">Alt</span>
+            <span className="t-title text-[var(--ink)]">{s.key}</span>
           </span>
         </span>
         <span className="md-card-name font-display text-[18px] font-semibold leading-[22px] tracking-[-0.01em]">{s.name}</span>

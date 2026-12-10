@@ -1,0 +1,963 @@
+/* ---------- Round 25: Docs, Changelog and Roadmap (Figma 660:55931) ----------
+   Built on the legal pages: the header, tabs, chips, contents card, "In plain words", the
+   numbered headings and the "Write to us" card are the .lgl-* rules in globals.css. The root
+   here is .doc instead of .lgl, with the same colours, so the legal pages' blanket link rule
+   (.lgl a) stays off these pages' cards and buttons; the few .lgl-scoped rules they need are
+   repeated below. Light tone only, like the legal pages. No pure white. */
+
+.doc {
+  --lgl-page: #f2f0eb;
+  --lgl-raised: var(--kd-page-raised);
+  --lgl-line: var(--kd-page-line);
+  --lgl-ink: var(--kd-ink-primary);
+  --lgl-ink-2: var(--kd-ink-secondary);
+  --lgl-accent: var(--kd-accent-text);
+  --lgl-soft: rgb(45 98 201 / 0.18);
+  --lgl-well: rgb(22 24 27 / 0.1);
+  --lgl-well-light: rgb(251 250 247 / 0.42);
+  --doc-mark: var(--kd-accent-mark);
+  background: var(--lgl-page);
+  color: var(--lgl-ink);
+}
+.doc :is(a, summary, button, input):focus-visible {
+  outline: 2px solid var(--doc-mark);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.doc strong {
+  color: var(--lgl-ink);
+  font-weight: 600;
+}
+/* Links in running text: the legal pages' underline. */
+.doc :is(.doc-body, .doc-ask-line, .lgl-write-note, .doc-search-none) a,
+.doc .lgl-write-mail {
+  color: var(--lgl-ink);
+  text-decoration: underline;
+  text-decoration-thickness: from-font;
+  text-underline-position: from-font;
+  transition: color 0.15s;
+}
+.doc :is(.doc-body, .doc-ask-line, .lgl-write-note, .doc-search-none) a:hover,
+.doc .lgl-write-mail:hover {
+  color: var(--lgl-accent);
+}
+.doc .doc-ask-line a,
+.doc .doc-search-none a {
+  color: var(--lgl-accent);
+}
+.doc .lgl-write-mail {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(19px, 5.4vw, 22px);
+  line-height: 28px;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+.doc-mail-20 {
+  width: 20px;
+  height: 20px;
+}
+
+/* Past the painted header (PastHeader.tsx), the nav takes /thanks's near-opaque page glass. */
+html[data-doc-past] .experience:is([data-page="docs"], [data-page="changelog"], [data-page="roadmap"]) :is(#gc-, .topnav.is-over-page) {
+  background: rgb(248 246 241 / 0.9);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+/* Header: every page holds the frame's height (286 at 390, 408 from 768), chips or not. */
+.doc-head {
+  min-height: 286px;
+}
+.doc-title {
+  overflow-wrap: break-word;
+  max-width: 100%;
+}
+@media (min-width: 768px) {
+  .doc-head {
+    min-height: 408px;
+  }
+}
+
+/* Lead under the header (Site/Lead 19/28 from 768, Body long 17/28 on phones). */
+.doc-lead {
+  max-width: 600px;
+  font-size: 17px;
+  line-height: 28px;
+  color: var(--lgl-ink-2);
+  text-wrap: pretty;
+}
+.doc-lead-wide {
+  max-width: 800px;
+}
+.rm-lead {
+  max-width: 760px;
+}
+@media (min-width: 768px) {
+  .doc-lead {
+    font-size: 19px;
+    letter-spacing: -0.005em;
+  }
+}
+
+/* ---------- Landing ---------- */
+.doc-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+@media (min-width: 1024px) {
+  .doc-intro {
+    flex-direction: row;
+    align-items: center;
+    gap: 48px;
+  }
+  .doc-intro .doc-lead {
+    flex: 0 1 600px;
+  }
+  .doc-intro-search {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+.doc-groups {
+  display: grid;
+  gap: 36px;
+  margin-top: 36px;
+}
+@media (min-width: 1024px) {
+  .doc-groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 56px 32px;
+    margin-top: 56px;
+  }
+}
+.doc-group-title {
+  margin: 0 0 14px;
+  color: var(--lgl-ink);
+}
+@media (min-width: 768px) {
+  .doc-group-title {
+    margin-bottom: 20px;
+  }
+}
+.doc-group-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Guide card (660:55955): S is a row, L a stacked card. */
+.doc-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 94px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 1px solid var(--lgl-line);
+  background: var(--lgl-raised);
+  color: var(--lgl-ink);
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+.doc-card:hover {
+  border-color: rgb(22 24 27 / 0.22);
+  background: color-mix(in srgb, var(--lgl-raised) 92%, var(--doc-mark));
+}
+.doc-card-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 12px;
+  background: var(--lgl-soft);
+  color: var(--lgl-accent);
+}
+.doc-card-text {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+.doc-card-title {
+  font-weight: 500;
+  color: var(--lgl-ink);
+}
+.doc-card-line {
+  color: var(--lgl-ink-2);
+}
+.doc-card-chevron {
+  flex: none;
+  color: var(--lgl-ink);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .doc-card-chevron {
+    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .doc-card:hover .doc-card-chevron {
+    transform: translateX(2px);
+  }
+}
+.doc-card.is-l {
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 22px 24px;
+  border-radius: 24px;
+}
+.doc-card.is-l .doc-card-text {
+  flex: none;
+  width: 100%;
+}
+.doc-card.is-l .doc-card-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 22px;
+  letter-spacing: -0.01em;
+}
+.doc-card-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--lgl-accent);
+}
+
+/* The wide card under the landing page and the roadmap (661:57892, 662:56591). */
+.doc-ask {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 36px;
+  padding: 24px;
+  border-radius: 16px;
+  border: 1px solid var(--lgl-line);
+  background: var(--lgl-raised);
+}
+.doc-ask.has-icon {
+  grid-template-columns: 44px minmax(0, 1fr);
+  column-gap: 12px;
+}
+.doc-ask-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  text-align: left;
+}
+@media (max-width: 767px) {
+  .doc-ask.has-icon .doc-ask-text {
+    display: contents;
+  }
+  .doc-ask.has-icon .doc-ask-title {
+    align-self: center;
+  }
+}
+.doc-ask.has-icon .doc-ask-line,
+.doc-ask.has-icon .doc-ask-action {
+  grid-column: 1 / -1;
+}
+.doc-ask-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 26px;
+  letter-spacing: -0.015em;
+  color: var(--lgl-ink);
+}
+.doc-ask-line {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--lgl-ink-2);
+}
+.doc-ask-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 52px;
+  padding-inline: 20px;
+  border-radius: 14px;
+  white-space: nowrap;
+}
+@media (min-width: 768px) {
+  .doc-ask,
+  .doc-ask.has-icon {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-top: 56px;
+    padding: 28px 32px;
+    border-radius: 28px;
+  }
+  .doc-ask.has-icon {
+    gap: 20px;
+    padding: 24px 28px;
+    border-radius: 16px;
+  }
+  .doc-ask.has-icon .doc-ask-text,
+  .doc-ask-text {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .doc-ask-title {
+    font-size: 28px;
+    line-height: 32px;
+  }
+  .doc-ask.has-icon .doc-ask-line {
+    font-size: 16px;
+    line-height: 24px;
+  }
+  .doc-ask-btn {
+    width: auto;
+  }
+}
+
+/* ---------- A guide ---------- */
+.doc-side {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  margin-bottom: 32px;
+}
+@media (min-width: 1024px) {
+  .doc-side {
+    position: sticky;
+    top: 88px;
+    gap: 24px;
+    margin-bottom: 0;
+  }
+}
+
+/* Docs nav item (660:55969): guide rows with their icon, the open guide's sections under it. */
+.doc-nav-card {
+  display: none;
+  padding: 12px 10px;
+  border-radius: 20px;
+  border: 1px solid var(--lgl-line);
+  background: var(--lgl-raised);
+}
+.doc-nav-head {
+  padding: 0 10px 10px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--lgl-ink-2);
+}
+.doc-nav-list,
+.doc-nav-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.doc-nav-sub {
+  margin-top: 2px;
+}
+.doc-nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--lgl-ink-2);
+  transition: background-color 0.15s;
+}
+.doc-nav-item:hover {
+  background: rgb(22 24 27 / 0.05);
+  color: var(--lgl-ink);
+}
+.doc-nav-item.is-on {
+  background: var(--lgl-well);
+  color: var(--lgl-ink);
+}
+.doc-nav-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.doc-nav-item.is-section {
+  padding-left: 30px;
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: 0.01em;
+}
+.doc-nav-item.is-section.is-on::before {
+  content: "";
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  width: 2px;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 1px;
+  background: var(--doc-mark);
+}
+.doc-nav-fold {
+  border-radius: 12px;
+  border: 1px solid var(--lgl-line);
+  background: var(--lgl-well-light);
+}
+.doc-nav-fold summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px 12px 16px;
+  cursor: pointer;
+  list-style: none;
+}
+.doc-nav-fold summary::-webkit-details-marker {
+  display: none;
+}
+.doc-nav-fold-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--lgl-ink);
+}
+.doc-nav-fold-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--lgl-ink-2);
+}
+.doc-nav-chevron {
+  flex: none;
+  color: var(--lgl-ink);
+}
+.doc-nav-fold[open] .doc-nav-chevron {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .doc-nav-chevron {
+    transition: transform 0.2s;
+  }
+}
+.doc-nav-fold .doc-nav-list {
+  padding: 0 6px 8px;
+}
+.doc-nav-fold .doc-nav-item {
+  min-height: 40px;
+  font-size: 14px;
+  line-height: 20px;
+}
+.doc-nav-fold .doc-nav-item.is-section {
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0;
+}
+@media (min-width: 1024px) {
+  .doc-nav-card {
+    display: block;
+  }
+  .doc-nav-fold {
+    display: none;
+  }
+}
+
+/* The guide's text (661:56300): Body long 17/28, numbered H3 sections, 14 between blocks. */
+.doc-body {
+  counter-reset: doc-step;
+  font-size: 17px;
+  line-height: 28px;
+  color: var(--lgl-ink-2);
+}
+.doc-body > * + * {
+  margin-top: 14px;
+}
+.doc-body > .doc-plain + *,
+.doc-body > h2 {
+  margin-top: 32px;
+}
+.doc-body > h2 + * {
+  margin-top: 14px;
+}
+.doc-h::before {
+  counter-increment: doc-step;
+  content: counter(doc-step) ".";
+  flex-shrink: 0;
+  color: var(--lgl-accent);
+}
+@media (min-width: 768px) {
+  .doc-body > .doc-plain + *,
+  .doc-body > h2 {
+    margin-top: 40px;
+  }
+  .doc-body > h2 + * {
+    margin-top: 16px;
+  }
+}
+.doc-body > ul:not(.doc-keys) {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.doc-body > ul:not(.doc-keys) > li {
+  position: relative;
+  padding-left: 18px;
+}
+.doc-body > ul:not(.doc-keys) > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 11px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lgl-ink-2);
+}
+
+/* The Scene keys: the key, the Scene's name, its line. */
+.doc-keys {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.doc-keys li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.doc-kbd {
+  flex: none;
+  min-width: 52px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--lgl-line);
+  background: var(--lgl-raised);
+  box-shadow: inset 0 -1.5px 0 rgb(22 24 27 / 0.08);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--lgl-ink);
+}
+.doc-keys-line {
+  color: var(--lgl-ink-2);
+}
+
+/* The SmartScreen boxes (/thanks draws them too): stacked on phones, side by side from 768. */
+.doc-body > .doc-ss {
+  display: grid;
+  gap: 14px;
+  align-items: start;
+  padding-top: 8px;
+}
+@media (min-width: 768px) {
+  .doc-body > .doc-ss {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+/* Docs prev next (660:56019). */
+.doc-pn {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 12px;
+}
+.doc-pn-card {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 70px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1px solid var(--lgl-line);
+  background: var(--lgl-raised);
+  color: var(--lgl-ink);
+  transition: border-color 0.15s;
+}
+.doc-pn-card:hover {
+  border-color: rgb(22 24 27 / 0.22);
+}
+.doc-pn-text {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-weight: 500;
+}
+.doc-pn-card.is-next .doc-pn-text {
+  align-items: flex-end;
+  text-align: right;
+}
+.doc-pn-dir {
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: 0.01em;
+  color: var(--lgl-ink-2);
+}
+.doc-pn-title {
+  font-size: 14px;
+  line-height: 20px;
+}
+.doc-pn-arrow {
+  flex: none;
+}
+.doc-pn-card.is-prev .doc-pn-arrow {
+  transform: rotate(180deg);
+}
+.doc-pn-card.is-next .doc-pn-arrow {
+  color: var(--lgl-accent);
+}
+@media (min-width: 768px) {
+  .doc-pn {
+    flex-direction: row;
+    gap: 24px;
+  }
+}
+
+/* Docs search (660:55994): Default, and Results with the accent ring. */
+.doc-search {
+  position: relative;
+  width: 100%;
+}
+.doc-search-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 8px 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--lgl-line);
+  background: var(--lgl-raised);
+  color: var(--lgl-ink);
+  cursor: text;
+}
+.doc-search-field:focus-within,
+.doc-search.is-open .doc-search-field {
+  border-color: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--doc-mark);
+}
+.doc .doc-search-input:focus-visible {
+  outline: none;
+}
+.doc-search-icon {
+  flex: none;
+}
+.doc-search-input {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--lgl-ink);
+  outline: none;
+}
+.doc-search-input::placeholder {
+  color: var(--lgl-ink-2);
+  opacity: 1;
+}
+.doc-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.doc-search-key {
+  flex: none;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgb(22 24 27 / 0.05);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--lgl-ink-2);
+}
+.doc-search-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px solid var(--lgl-line);
+  background: var(--lgl-raised);
+  box-shadow: 0 8px 12px rgb(13 13 20 / 0.14);
+}
+.doc-search-pop[hidden] {
+  display: none;
+}
+.doc-search-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.doc-search-hit {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-weight: 500;
+  color: var(--lgl-ink);
+}
+.doc-search-hit.is-on {
+  background: var(--lgl-well);
+}
+.doc-search-hit-title {
+  font-size: 12px;
+  line-height: 16px;
+}
+.doc-search-hit-line {
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: 0.01em;
+  color: var(--lgl-ink-2);
+}
+.doc-search-none {
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--lgl-ink-2);
+}
+
+/* Chip (59:118), as the changelog and the roadmap use it: a 22 px pill with a hairline rim. */
+.doc-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid var(--kd-line-divider);
+  box-shadow:
+    inset 0 -1.5px 2px rgb(22 24 27 / 0.08),
+    inset 0 1.5px 0.5px var(--kd-rim-highlight),
+    0 1px 6px rgb(22 24 27 / 0.12);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.doc-pill.is-accent {
+  color: var(--lgl-accent);
+  background: linear-gradient(rgb(45 98 201 / 0.18), rgb(45 98 201 / 0.18)), var(--kd-chip-base);
+}
+.doc-pill.is-up {
+  color: var(--kd-state-up);
+  background: linear-gradient(rgb(251 250 247 / 0.42), rgb(251 250 247 / 0.42)), var(--kd-chip-base);
+}
+.doc-pill.is-plain {
+  color: var(--lgl-ink-2);
+  background: linear-gradient(rgb(251 250 247 / 0.42), rgb(251 250 247 / 0.42)), var(--kd-chip-base);
+}
+
+/* ---------- Changelog (661:56040) ---------- */
+.cl-list {
+  margin-top: 24px;
+}
+.cl-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px 0 28px;
+  border-top: 1px solid var(--lgl-line);
+}
+.cl-when {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.cl-version {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 26px;
+  line-height: 30px;
+  letter-spacing: -0.015em;
+  color: var(--lgl-ink);
+}
+.cl-date {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--lgl-ink-2);
+}
+.cl-what {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+}
+.cl-kind {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.cl-items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 17px;
+  line-height: 28px;
+  color: var(--lgl-ink);
+}
+.cl-items li {
+  position: relative;
+  padding-left: 18px;
+}
+.cl-items li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 11px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lgl-ink);
+}
+@media (min-width: 768px) {
+  .cl-list {
+    margin-top: 40px;
+  }
+  .cl-entry {
+    flex-direction: row;
+    gap: 48px;
+    padding: 32px 0 40px;
+  }
+  .cl-when {
+    flex: none;
+    width: 200px;
+  }
+  .cl-what {
+    flex: 1 1 0;
+  }
+}
+
+/* ---------- Roadmap (661:56097) ---------- */
+.rm-groups {
+  display: grid;
+  gap: 48px;
+  margin-top: 48px;
+}
+@media (min-width: 1024px) {
+  .rm-groups {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px;
+    align-items: start;
+  }
+}
+.rm-group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.rm-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 28px;
+  line-height: 32px;
+  letter-spacing: -0.015em;
+  color: var(--lgl-ink);
+}
+.rm-dot {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--doc-mark);
+}
+.rm-group.is-later .rm-dot {
+  background: color-mix(in srgb, var(--doc-mark) 60%, var(--lgl-page));
+}
+.rm-group.is-paid .rm-dot {
+  background: color-mix(in srgb, var(--doc-mark) 28%, var(--lgl-page));
+}
+.rm-line {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--lgl-ink-2);
+}
+.rm-items {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.rm-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px 22px 18px;
+  border-radius: 20px;
+  border: 1px solid var(--lgl-line);
+  background: var(--lgl-raised);
+}
+.rm-item-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 22px;
+  letter-spacing: -0.01em;
+  color: var(--lgl-ink);
+}
+.rm-item-line {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--lgl-ink-2);
+}
+.rm-rule {
+  align-self: stretch;
+  height: 1px;
+  background: var(--lgl-line);
+}
+.rm-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--lgl-accent);
+  text-decoration: underline;
+  text-decoration-thickness: from-font;
+  text-underline-position: from-font;
+}
+.rm-link svg {
+  flex: none;
+  color: var(--lgl-ink-2);
+}
+.rm-link:hover {
+  color: var(--lgl-ink);
+}

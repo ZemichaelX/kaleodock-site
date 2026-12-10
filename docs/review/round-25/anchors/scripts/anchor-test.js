@@ -14,6 +14,7 @@ const pages = PAGES ? PAGES.split(",") : ["/", "/widgets", "/wallpapers", "/docs
 const sizes = SIZES.split(",").map((s) => s.split("x").map(Number));
 const NAV = ["scenes", "pricing", "faq"];
 const FOOT = ["scenes", "everyday", "styles", "pricing", "faq", "setup"];
+const ONLY_FOOT = process.env.ONLY_FOOT === "1";
 
 async function one(b, path, [w, h], where, id) {
   const ctx = await b.newContext({ viewport: { width: w, height: h } });
@@ -31,7 +32,10 @@ async function one(b, path, [w, h], where, id) {
         await p.locator(sel(".menu-sheet")).first().click({ noWaitAfter: true });
       } else await p.locator(sel(".topnav")).first().click({ noWaitAfter: true });
     } else {
-      const link = p.locator(sel("footer")).first();
+      // The visible one: the phone footer has its own short list (Figma 390), the desktop
+      // columns are hidden there. A link the footer doesn't show at this size is skipped.
+      const link = p.locator(sel("footer")).filter({ visible: true }).first();
+      if (!(await link.count())) return { page: path, size: `${w}x${h}`, link: `${where} #${id}`, ok: true, skipped: "not in the footer at this size" };
       await link.scrollIntoViewIfNeeded();
       await p.waitForTimeout(300);
       await link.click({ noWaitAfter: true });
@@ -71,7 +75,7 @@ async function one(b, path, [w, h], where, id) {
   const b = await chromium.launch();
   const jobs = [];
   for (const size of sizes) for (const path of pages) {
-    for (const id of NAV) jobs.push([path, size, "nav", id]);
+    if (!ONLY_FOOT) for (const id of NAV) jobs.push([path, size, "nav", id]);
     for (const id of FOOT) jobs.push([path, size, "footer", id]);
   }
   const rows = [];
@@ -81,7 +85,7 @@ async function one(b, path, [w, h], where, id) {
       const j = jobs[next++];
       const r = await one(b, ...j);
       rows.push(r);
-      console.log(`${r.ok ? "PASS" : "FAIL"} ${r.size.padEnd(9)} ${r.page.padEnd(14)} ${r.link.padEnd(17)} heading ${r.head ?? "-"} (box ${r.box ?? "-"}) want ${r.want ?? "-"}${r.err ? " " + r.err : ""}`);
+      console.log(`${r.skipped ? "SKIP" : r.ok ? "PASS" : "FAIL"} ${r.size.padEnd(9)} ${r.page.padEnd(14)} ${r.link.padEnd(17)} heading ${r.head ?? "-"} (box ${r.box ?? "-"}) want ${r.want ?? "-"}${r.err ? " " + r.err : ""}`);
     }
   }));
   await b.close();

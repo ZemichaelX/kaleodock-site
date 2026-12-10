@@ -13,6 +13,7 @@ import { MOOD_ON_DARK, moodName, moodThumb, moodThumbAvif, moodWallId, type Mood
 import { DeskWallImg } from "@/components/sections/wallpapers/DeskWallImg";
 import { ThumbImg } from "@/components/sections/wallpapers/ThumbImg";
 import { wallpaperCss, SCENE_BY_ID } from "@/lib/scenes";
+import "./moods.css";
 
 /** The section's copy (Figma 123:185 / 127:1188). The lead is shorter on phones. */
 export const moodsCopy = {
@@ -35,7 +36,8 @@ const loadDesk = () =>
  * A Scene card (Figma "Scene key" 121:139 on the dark page): the Scene's ribbons
  * wallpaper with its "Alt N" chip, the name under it. The Scene on the desk wears
  * a 2.5px ring and its name in the accent. A click switches the Scene, page-wide,
- * as Alt + its number does.
+ * as Alt + its number does. On short screens the same card is a compact chip (moods.css):
+ * a small thumbnail, the name and its key.
  */
 function SceneCard({ s, i, shown, progress }: { s: (typeof SCENES)[number]; i: number; shown: boolean; progress?: MotionValue<number> }) {
   const { setScene, demo } = useSceneFlags();
@@ -62,12 +64,18 @@ function SceneCard({ s, i, shown, progress }: { s: (typeof SCENES)[number]; i: n
           </span>
         </span>
         <span className="md-card-name font-display text-[18px] font-semibold leading-[22px] tracking-[-0.01em]">{s.name}</span>
+        <span className="md-card-key t-caption tabular-nums" aria-hidden>
+          {s.key}
+        </span>
       </button>
     </motion.li>
   );
 }
 
-/** The desk's frame: 16:9 (capped to the screen) from 640 up, the phone desk's 358:520 below. */
+/**
+ * The desk's frame: 16:9 from 640 up, the phone desk's 358:520 below, as large as the
+ * stage's room under the selector allows (moods.css, all CSS: nothing measures it).
+ */
 function DeskFrame({ id, phone, reduced }: DeskProps) {
   const box = useRef<HTMLDivElement>(null);
   const [Desk, setDesk] = useState<ComponentType<DeskProps> | null>(() => DeskChunk);
@@ -93,7 +101,7 @@ function DeskFrame({ id, phone, reduced }: DeskProps) {
   return (
     <div
       ref={box}
-      className="md-frame relative aspect-[358/520] w-full overflow-hidden rounded-[20px] sm:aspect-[16/9] sm:rounded-[28px] sm:max-h-[max(420px,calc(100svh-170px))]"
+      className="md-frame relative shrink-0 overflow-hidden rounded-[20px] sm:rounded-[28px]"
       style={{ background: wallpaperCss(SCENE_BY_ID[id], "blur") }}
       role="img"
       aria-label={`The ${moodName(id)} Scene's desk: its wallpaper, the Island, widgets and dock`}
@@ -112,8 +120,9 @@ function DeskFrame({ id, phone, reduced }: DeskProps) {
 
 /**
  * "Seven moods. One key." (Figma 123:185 at 1440, 127:1188 at 390): the header
- * with the Scene keys on the right, seven Scene cards, the Scene's desk, and a
- * footer line with how Scenes switch on their own. The desk follows the Scene
+ * with the Scene keys on the right, then the stage (seven Scene cards and the Scene's
+ * desk, one viewport tall below the nav, so the whole desk and its dock fit the screen),
+ * and a footer line with how Scenes switch on their own. The desk follows the Scene
  * picked anywhere (the cards, the keys, Alt + 1 to 7); with no Scene on (Alt + 0)
  * it shows its own, Game, as the Figma frame does.
  */
@@ -136,15 +145,18 @@ export function MoodsSection({ progress, sectionRef }: { progress?: MotionValue<
         }
         aside={wide ? <MoodKeys shown={shown} /> : undefined}
       />
-      <ul className="md-cards -mx-[var(--site-pad)] flex snap-x snap-mandatory scroll-px-[var(--site-pad)] gap-3 overflow-x-auto px-[var(--site-pad)] pb-1 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-7 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0">
-        {SCENES.map((s, i) => (
-          <SceneCard key={s.id} s={s} i={i} shown={s.id === shown} progress={progress} />
-        ))}
-      </ul>
-      <div className="mt-8 md:mt-14">
-        <DeskFrame id={shown} phone={phone} reduced={reduced} />
+      {/* Round 25: the stage, one viewport tall below the nav: the selector, then the desk fitted to the rest (moods.css). */}
+      <div className="md-stage">
+        <ul className="md-cards -mx-[var(--site-pad)] flex snap-x snap-mandatory scroll-px-[var(--site-pad)] gap-3 overflow-x-auto px-[var(--site-pad)] pb-1 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-7 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0">
+          {SCENES.map((s, i) => (
+            <SceneCard key={s.id} s={s} i={i} shown={s.id === shown} progress={progress} />
+          ))}
+        </ul>
+        <div className="md-desk-area">
+          <DeskFrame id={shown} phone={phone} reduced={reduced} />
+        </div>
       </div>
-      <div className="mt-8 flex flex-col gap-4 md:mt-14 lg:flex-row lg:items-center lg:justify-between">
+      <div className="md-foot mt-6 flex flex-col gap-4 md:mt-10 lg:flex-row lg:items-center lg:justify-between">
         <p className="t-small text-[var(--page-ink-2)] md:text-[16px] md:leading-6">
           <span className="md:hidden">Alt and a number switch the whole desk. Tap a Scene above to preview it here.</span>
           <span className="max-md:hidden">Alt and a number switch the whole desk. Alt + 0 brings your plain desktop back.</span>

@@ -1,0 +1,6 @@
+3417 run1: fps 3.5, frames>33ms 104, long tasks 123 (max 1162), forced>5ms 2 (worst 20, total 31), frame style+layout worst 654 total 4686
+      20ms user-callback|IdleRequestCallback|2cikr440zmkc7.js:59028
+      11ms event-listener|#document.onanimationend|2olo2e9e-_esu.js:214776
+3417 run2: fps 5.7, frames>33ms 140, long tasks 112 (max 1021), forced>5ms 0 (worst 0, total 0), frame style+layout worst 609 total 5519
+3417 run3: fps 3.8, frames>33ms 114, long tasks 132 (max 1077), forced>5ms 1 (worst 34, total 35), frame style+layout worst 393 total 4789
+      34ms user-callback|IdleRequestCallback|2cikr440zmkc7.js:59028

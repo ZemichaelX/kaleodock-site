@@ -1,0 +1,5 @@
+1366x768: stage 765 (viewport - nav 692), selector 12px below nav, thumbnails, desk 1214x598, dock bottom 853 (85px BELOW the viewport), no overlaps
+1440x900: stage 893 (viewport - nav 824), selector 12px below nav, thumbnails, desk 1280x720, dock bottom 981 (81px BELOW the viewport), no overlaps
+1536x816: stage 827 (viewport - nav 740), selector 12px below nav, thumbnails, desk 1365x646, dock bottom 915 (99px BELOW the viewport), no overlaps
+1920x1080: stage 1101 (viewport - nav 1004), selector 12px below nav, thumbnails, desk 1600x900, dock bottom 1189 (109px BELOW the viewport), no overlaps
+390x844: stage 673 (viewport - nav 776), selector 12px below nav, thumbnails (scrolls), desk 358x520, dock bottom 753 (91px inside), no overlaps

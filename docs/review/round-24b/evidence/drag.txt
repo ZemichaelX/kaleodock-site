@@ -1,0 +1,18 @@
+PASS  css: tray app into the dock (mouse)  (Firefox: 8 -> 9)
+PASS  css: reorder in the dock (mouse)  (firefox now at 1)
+PASS  css: every dock slot shows its icon
+PASS  css, scrolled: tray app into the dock (mouse)  (Firefox: 8 -> 9)
+PASS  css, scrolled: reorder in the dock (mouse)  (firefox now at 1)
+PASS  css, scrolled: every dock slot shows its icon
+PASS  css: tray app into the dock (touch long press)  (8 -> 9)
+PASS  css: touch: every dock slot shows its icon
+8/8 pass
+PASS  webgl: tray app into the dock (mouse)  (Firefox: 8 -> 9)
+PASS  webgl: reorder in the dock (mouse)  (firefox now at 1)
+PASS  webgl: every dock slot shows its icon
+PASS  webgl, scrolled: tray app into the dock (mouse)  (Firefox: 8 -> 9)
+PASS  webgl, scrolled: reorder in the dock (mouse)  (firefox now at 1)
+PASS  webgl, scrolled: every dock slot shows its icon
+PASS  webgl: tray app into the dock (touch long press)  (8 -> 9)
+PASS  webgl: touch: every dock slot shows its icon
+8/8 pass

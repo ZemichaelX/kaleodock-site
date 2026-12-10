@@ -314,9 +314,15 @@ export function scrollToAnchor(el: Element) {
     }
   };
   go(false);
-  // Re-aim while the page changes size under the scroll.
-  const ro = new ResizeObserver(() => !done && go(false));
+  // Re-aim while the page changes under the scroll: its height, and every section's own
+  // size (one above can shrink while one below grows, leaving the page's height the same).
+  let first = true;
+  const ro = new ResizeObserver(() => {
+    if (first) return void (first = false);
+    if (!done) go(false);
+  });
   ro.observe(document.body);
+  for (const s of document.querySelectorAll("main section[id], main [data-deferred]")) ro.observe(s);
   const stop = () => {
     if (done) return;
     done = true;

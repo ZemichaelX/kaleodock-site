@@ -36,15 +36,15 @@ async function one(b, path, [w, h], where, id) {
       await p.waitForTimeout(300);
       await link.click({ noWaitAfter: true });
     }
-    // Until the scroll and the layout have both been still for 1 s.
+    // Until the scroll and the layout have both been still for 2 s (at most 45 s: a loaded machine at CPU 4x).
     const t0 = Date.now();
     let last = "", still = 0;
-    while (Date.now() - t0 < 20000) {
+    while (Date.now() - t0 < 45000) {
       const s = await p.evaluate(() => `${Math.round(scrollY)}:${document.documentElement.scrollHeight}:${location.pathname}`).catch(() => "nav");
       still = s === last ? still + 1 : 0;
       last = s;
       // On the home page, moved off the top, and still for 1 s.
-      if (still >= 4 && s.endsWith(":/") && !s.startsWith("0:")) break;
+      if (still >= 8 && s.endsWith(":/") && !s.startsWith("0:")) break;
       await p.waitForTimeout(250);
     }
     const r = await p.evaluate((id) => {

@@ -1,0 +1,131 @@
+# Site checks (round 25 guard rails), on every PR. See scripts/contrast/README.md.
+#
+# - tone-lint: raw text colours and ink chosen in JS outside the token files
+#   (scripts/lint/tone-lint.mjs). Report mode (counts by file, never fails) until the tone
+#   rebuild lands; set the repository variable TONE_LINT_BLOCKING to 1 to make it blocking.
+# - build: one `next build` (not `npm run build`, which runs the DB migrations), shared
+#   with the shards as an artifact.
+# - contrast: every route at 1440x900, 1536x816, 1920x1080 and 390x844, Light and Dark,
+#   before and after launch, CPU 4x, cache off: first paint, scroll steps, the 8 Scene
+#   switches, wallpaper picks, the Edit overlay, the picker and the menus. Fails below
+#   4.5:1 (3:1 display text and icons) and on sideways scroll at 390. The jobs are
+#   packed into SHARDS shards of about equal weight (run.mjs --shard i/N).
+# - contrast-report: merges the shards' reports into one summary (the run's summary page
+#   and the contrast-report artifact, with crops of every failing element).
+name: Site checks
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  NEXT_PUBLIC_LOOPS_FORM_URL: https://app.loops.so/api/newsletter-form/ci-placeholder
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  tone-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Tone lint (${{ vars.TONE_LINT_BLOCKING == '1' && 'blocking' || 'report only' }})
+        run: node scripts/lint/tone-lint.mjs ${{ vars.TONE_LINT_BLOCKING == '1' && '' || '--report' }} --json=tone-lint.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tone-lint
+          path: tone-lint.json
+          if-no-files-found: ignore
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build
+        run: npx next build
+      - name: Pack the build
+        run: tar -czf next-build.tgz --exclude=.next/cache .next
+      - uses: actions/upload-artifact@v4
+        with:
+          name: next-build
+          path: next-build.tgz
+          retention-days: 1
+
+  contrast:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        # Keep in step with SHARDS below.
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    env:
+      SHARDS: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Playwright and Chromium
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: next-build
+      - run: tar -xzf next-build.tgz
+      - name: Contrast and overflow, shard ${{ matrix.shard }}
+        run: node scripts/contrast/run.mjs --serve=3416 --shard=${{ matrix.shard }}/${{ env.SHARDS }} --out=contrast-report
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: contrast-shard-${{ matrix.shard }}
+          path: contrast-report
+          if-no-files-found: ignore
+
+  contrast-report:
+    needs: contrast
+    if: always() && needs.contrast.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: contrast-shard-*
+          path: shards
+      - name: Merge the shards
+        run: |
+          node scripts/contrast/summary.mjs shards --out=contrast-report > /dev/null || echo "FAILED=1" >> "$GITHUB_ENV"
+          head -c 900000 contrast-report/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: contrast-report
+          path: contrast-report
+      - name: Result
+        run: |
+          if [ "${FAILED:-0}" = "1" ]; then echo "Contrast or overflow failures: see the summary and the contrast-report artifact."; exit 1; fi
+          if [ "${{ needs.contrast.result }}" != "success" ]; then echo "A contrast shard failed or did not finish: see its log."; exit 1; fi

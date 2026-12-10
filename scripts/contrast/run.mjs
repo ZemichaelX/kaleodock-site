@@ -1,0 +1,613 @@
+#!/usr/bin/env node
+/**
+ * Contrast and overflow check (round 25 guard rails). See scripts/contrast/README.md.
+ *
+ * Every route (read from the app, scripts/contrast/routes.mjs) at 1440x900, 1536x816,
+ * 1920x1080 and 390x844, in Light and Dark system themes, before and after launch
+ * (?checkout=1), with the CPU 4x slower and the cache off. It records frames from first
+ * paint, while scrolling each whole page in steps, during all 8 Scene switches, during
+ * light-to-dark and dark-to-light wallpaper picks, and with the Edit overlay, the
+ * wallpaper picker and the menus open. In each frame it measures every visible text
+ * element and control icon against the actual pixels behind it (probe.js, analyze.js).
+ * Below 4.5:1 fails (3:1 for display text, 24 px and up or 18.66 px bold, and icons).
+ * At 390 wide it also fails sideways scroll and names the widest element past the edge.
+ *
+ * Usage:
+ *   node scripts/contrast/run.mjs [--base=http://localhost:3416 | --serve[=port]]
+ *     [--route=/,/widgets] [--size=390x844,1440x900] [--theme=light|dark]
+ *     [--launched | --prelaunch] [--kind=page,scenes,hero] [--nogl]
+ *     [--shard=3/16] [--out=dir] [--list] [--no-fail] [--quick]
+ *   One shard locally:
+ *     node scripts/contrast/run.mjs --base=http://localhost:3416 --route=/widgets --size=390x844 --theme=dark --launched
+ *
+ * Writes <out>/report.json, <out>/summary.md and <out>/crops/*.png (default out:
+ * .next/contrast-report). Exits 1 when anything fails (unless --no-fail).
+ */
+import { createRequire } from "node:module";
+import { mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { discoverRoutes } from "./routes.mjs";
+import { renderSummary } from "./summary.mjs";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(HERE, "../..");
+const require = createRequire(import.meta.url);
+let chromium;
+try {
+  ({ chromium } = require("playwright"));
+} catch {
+  console.error("contrast: Playwright is not installed (npm i --no-save playwright@1, or set NODE_PATH to a global install).");
+  process.exit(2);
+}
+
+// ---- options ------------------------------------------------------------------------
+const args = process.argv.slice(2);
+const flag = (k) => {
+  const i = args.findIndex((x) => x === `--${k}` || x.startsWith(`--${k}=`));
+  if (i < 0) return undefined;
+  const a = args[i];
+  if (a.includes("=")) return a.slice(a.indexOf("=") + 1);
+  const next = args[i + 1];
+  return next && !next.startsWith("--") ? next : true;
+};
+const list = (k) => (typeof flag(k) === "string" ? flag(k).split(",").map((s) => s.trim()).filter(Boolean) : null);
+
+export const SIZES = ["1440x900", "1536x816", "1920x1080", "390x844"];
+export const THEMES = ["light", "dark"];
+const LAUNCH = flag("launched") ? [true] : flag("prelaunch") ? [false] : [false, true];
+const QUICK = !!flag("quick");
+// Scene switches and picks: a frame every STEP ms for SPAN ms after the key or click.
+const STEP = Number(flag("step")) || (QUICK ? 100 : 50);
+const SPAN = Number(flag("span")) || 800;
+const CPU = Number(flag("cpu")) || 4;
+const OUT = resolve(ROOT, typeof flag("out") === "string" ? flag("out") : ".next/contrast-report");
+const NOGL = !!flag("nogl");
+const VERBOSE = !!flag("verbose");
+
+const SCENE_KEYS = [
+  ["1", "Focus"],
+  ["2", "Game"],
+  ["3", "Stream"],
+  ["4", "Chill"],
+  ["5", "Night"],
+  ["6", "Code"],
+  ["7", "Create"],
+  ["0", "Desktop"],
+];
+
+// ---- the job list and shards ----------------------------------------------------------
+/**
+ * One job is one fresh browser context: a route at a size, theme and launch state, and
+ * a kind: "page" (first paint, then the whole page in scroll steps; at 390 also the
+ * overflow check and the phone menu), and on the home page "scenes" (all 8 Scene
+ * switches) and "hero" (wallpaper picks, the picker, the Edit overlay, the dock's menus).
+ * Weights are rough minutes on a CI runner, for packing jobs into shards.
+ */
+export function allJobs(routes = discoverRoutes(ROOT)) {
+  const jobs = [];
+  const heavy = { "/": 4, "/widgets": 2.5, "/wallpapers": 2 };
+  for (const route of routes)
+    for (const size of SIZES)
+      for (const theme of THEMES)
+        for (const launched of [false, true]) {
+          const sizeW = size === "390x844" ? 1.3 : size === "1920x1080" ? 1.15 : 1;
+          jobs.push({ route, size, theme, launched, kind: "page", w: (heavy[route] ?? 0.9) * sizeW });
+          if (route === "/") {
+            jobs.push({ route, size, theme, launched, kind: "scenes", w: 3.2 * sizeW });
+            jobs.push({ route, size, theme, launched, kind: "hero", w: 2.4 * sizeW });
+          }
+        }
+  return jobs.map((j) => ({ ...j, id: jobId(j) }));
+}
+const jobId = (j) => `${j.kind}${j.nogl ? "-nogl" : ""} ${j.route} ${j.size} ${j.theme} ${j.launched ? "launched" : "prelaunch"}`;
+
+/** Longest job first into the lightest shard: the same split on every machine. */
+export function shardOf(jobs, n) {
+  const bins = Array.from({ length: n }, () => ({ w: 0, jobs: [] }));
+  const sorted = [...jobs].sort((a, b) => b.w - a.w || a.id.localeCompare(b.id));
+  for (const j of sorted) {
+    const b = bins.reduce((m, x) => (x.w < m.w ? x : m), bins[0]);
+    b.w += j.w;
+    b.jobs.push(j);
+  }
+  return bins;
+}
+
+function selectJobs() {
+  let jobs = allJobs();
+  const routes = list("route");
+  const sizes = list("size");
+  const theme = list("theme");
+  const kinds = list("kind");
+  if (routes) jobs = jobs.filter((j) => routes.includes(j.route));
+  if (sizes) jobs = jobs.filter((j) => sizes.includes(j.size));
+  if (theme) jobs = jobs.filter((j) => theme.includes(j.theme));
+  if (kinds) jobs = jobs.filter((j) => kinds.includes(j.kind));
+  jobs = jobs.filter((j) => LAUNCH.includes(j.launched));
+  if (NOGL) jobs = jobs.filter((j) => j.route === "/").map((j) => ({ ...j, nogl: true, id: jobId({ ...j, nogl: true }) }));
+  const sh = flag("shard");
+  if (typeof sh === "string") {
+    const [i, n] = sh.split("/").map(Number);
+    jobs = shardOf(jobs, n)[i - 1].jobs;
+  }
+  return jobs;
+}
+
+// ---- server ---------------------------------------------------------------------------
+let server = null;
+async function startServer(port) {
+  const { spawn } = await import("node:child_process");
+  server = spawn(process.platform === "win32" ? "npx.cmd" : "npx", ["next", "start", "-p", String(port)], {
+    cwd: ROOT,
+    stdio: ["ignore", "pipe", "pipe"],
+    detached: process.platform !== "win32",
+  });
+  server.stderr.on("data", (d) => process.stderr.write(`[next] ${d}`));
+  const base = `http://localhost:${port}`;
+  for (let i = 0; i < 120; i++) {
+    try {
+      const r = await fetch(base + "/robots.txt");
+      if (r.ok) return base;
+    } catch {}
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error("contrast: next start did not answer in 60 s");
+}
+function stopServer() {
+  if (!server) return;
+  try {
+    if (process.platform !== "win32") process.kill(-server.pid, "SIGTERM");
+    else server.kill();
+  } catch {}
+  server = null;
+}
+
+// ---- one frame ------------------------------------------------------------------------
+const PROBE = readFileSync(join(HERE, "probe.js"), "utf8");
+const ANALYZE = readFileSync(join(HERE, "analyze.js"), "utf8");
+const cropName = (s) => s.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").slice(0, 90);
+
+class Recorder {
+  constructor(job, page, cdp, analyzer) {
+    Object.assign(this, { job, page, cdp, analyzer });
+    this.frame = 0;
+    this.measured = 0;
+    this.failures = [];
+    this.excluded = { hidden: 0, faded: 0, offscreen: 0, occluded: 0, notPainted: 0 };
+    this.unstable = 0;
+    this.notes = [];
+    this.cropped = new Set();
+    this.states = [];
+    this.timing = { collect: 0, shots: 0, analyze: 0 };
+  }
+  async shot() {
+    const { data } = await this.cdp.send("Page.captureScreenshot", { format: "png", optimizeForSpeed: true, captureBeyondViewport: false });
+    return data;
+  }
+  /** Measure the frame on screen. The page is frozen for it and stays frozen after. */
+  async sample(state) {
+    const T = this.timing;
+    // The page is frozen while it is measured, so the CPU throttle (which is there to test
+    // the page's own timing) is lifted for the measurement and put back after.
+    if (CPU > 1) await this.cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+    try {
+      return await this.measure(state, T);
+    } finally {
+      if (CPU > 1) await this.cdp.send("Emulation.setCPUThrottlingRate", { rate: CPU }).catch(() => {});
+    }
+  }
+  async measure(state, T) {
+    let col;
+    let s1;
+    let s2;
+    let stable = false;
+    for (let attempt = 0; attempt < 3 && !stable; attempt++) {
+      if (attempt) await this.page.evaluate((ms) => window.__kdc.runFor(ms), 16);
+      let t = Date.now();
+      const r = await this.page.evaluate(() => {
+        const m = window.__kdc.freeze();
+        return { m, c: window.__kdc.collect() };
+      });
+      T.collect += Date.now() - t;
+      col = r.c;
+      t = Date.now();
+      s1 = await this.shot();
+      await this.page.evaluate(() => window.__kdc.hideInk());
+      s2 = await this.shot();
+      const m2 = await this.page.evaluate(() => window.__kdc.showInk());
+      T.shots += Date.now() - t;
+      stable = m2 === r.m;
+    }
+    if (!stable) this.unstable++;
+    const frame = this.frame++;
+    this.states.push(`${frame} ${state} t=${col.t} y=${col.scrollY} n=${col.items.length}`);
+    if (VERBOSE) console.log(`  ${this.states.at(-1)} (${JSON.stringify(T)}) analyzer ${await this.analyzer.evaluate(() => window.__kdcT)}`);
+    for (const k of Object.keys(col.excluded)) this.excluded[k] += col.excluded[k];
+    if (!col.items.length) return { frame, fails: 0 };
+    const ta = Date.now();
+    const res = await this.analyzer.evaluate((a) => window.__kdcAnalyze(a), { s1, s2, items: col.items, crops: 12 });
+    T.analyze += Date.now() - ta;
+    let fails = 0;
+    col.items.forEach((it, i) => {
+      const r = res[i];
+      if (!r.painted) return void this.excluded.notPainted++;
+      this.measured++;
+      if (r.ratio >= it.required) return;
+      fails++;
+      const f = {
+        route: this.job.route,
+        size: this.job.size,
+        theme: this.job.theme,
+        launched: this.job.launched,
+        nogl: !!this.job.nogl,
+        kind: it.kind,
+        state,
+        frame,
+        t: col.t,
+        scrollY: col.scrollY,
+        sel: it.sel,
+        text: it.text,
+        px: it.px,
+        weight: it.weight,
+        opacity: it.opacity,
+        ratio: r.ratio,
+        pxRatio: r.pxRatio,
+        required: it.required,
+        ink: r.ink,
+        bg: r.bg,
+        box: it.boxes[0],
+        unstable: !stable || undefined,
+      };
+      const key = `${this.job.id}|${state.split(" @")[0]}|${it.sel}|${it.text}`;
+      if (r.crop && !this.cropped.has(key)) {
+        this.cropped.add(key);
+        const name = `${cropName(this.job.id)}--f${frame}--${cropName(it.sel + " " + it.text)}.png`;
+        mkdirSync(join(OUT, "crops"), { recursive: true });
+        writeFileSync(join(OUT, "crops", name), Buffer.from(r.crop, "base64"));
+        f.crop = `crops/${name}`;
+      }
+      this.failures.push(f);
+    });
+    return { frame, fails };
+  }
+  async runFor(ms) {
+    return this.page.evaluate((m) => window.__kdc.runFor(m), ms);
+  }
+  /** Let the page run until the DOM has been quiet for `quiet` ms (at least min, at most max). */
+  async settle(min = 400, quiet = 300, max = 3000) {
+    return this.page.evaluate((a) => window.__kdc.runUntilQuiet(a), { min, quiet, max });
+  }
+  /** Frames every STEP ms for SPAN ms after an action (the action runs while frozen, then time starts). */
+  async series(state, span = SPAN, step = STEP) {
+    for (let t = 0; t <= span; t += step) {
+      await this.sample(`${state} @${t}ms`);
+      if (t + step <= span) await this.runFor(step);
+    }
+    await this.settle();
+    await this.sample(`${state} @settled`);
+  }
+}
+
+// In-page helpers that need the probe (added to it once per page).
+const HELPERS = `
+(() => {
+  const K = window.__kdc;
+  const st = K.realSetTimeout;
+  // Run the page for ms of its own time, then freeze at the start of the next frame. On a
+  // slow, throttled page a frame can take longer than ms: then every frame is a sample.
+  K.runFor = (ms) => new Promise((r) => {
+    K.thaw();
+    const t0 = K.now();
+    let done = false;
+    const stop = () => { if (done) return; done = true; K.freeze(); r(K.now()); };
+    const tick = () => { if (done) return; if (K.now() - t0 >= ms) stop(); else K.realRaf(tick); };
+    K.realRaf(tick);
+    st(stop, ms * 4 + 1000);
+  });
+  K.runUntilQuiet = ({ min, quiet, max }) => new Promise((r) => {
+    K.thaw();
+    const t0 = performance.now();
+    let last = K.mut, lastAt = t0;
+    const tick = () => {
+      const now = performance.now();
+      if (K.mut !== last) { last = K.mut; lastAt = now; }
+      if ((now - t0 >= min && now - lastAt >= quiet) || now - t0 >= max) { K.freeze(); r(Math.round(now - t0)); }
+      else st(tick, 50);
+    };
+    st(tick, 50);
+  });
+  K.scrollTo = (y) => {
+    const l = window.__lenis;
+    if (l && l.scrollTo) l.scrollTo(y, { immediate: true, force: true });
+    window.scrollTo({ top: y, left: 0, behavior: "instant" });
+    return Math.round(window.scrollY);
+  };
+})();`;
+
+async function newPage(browser, job) {
+  const [w, h] = job.size.split("x").map(Number);
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, colorScheme: job.theme, reducedMotion: "no-preference" });
+  await ctx.addInitScript({ content: PROBE + HELPERS });
+  const page = await ctx.newPage();
+  const cdp = await ctx.newCDPSession(page);
+  await cdp.send("Network.enable");
+  await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
+  if (CPU > 1) await cdp.send("Emulation.setCPUThrottlingRate", { rate: CPU });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e.message).slice(0, 200)));
+  return { ctx, page, cdp, errors };
+}
+
+function urlFor(base, job) {
+  const q = ["glassdebug", "glassguard=off"];
+  if (job.launched) q.push("checkout=1");
+  if (job.nogl) q.push("nogl=1");
+  return `${base}${job.route}?${q.join("&")}`;
+}
+
+// ---- the job kinds --------------------------------------------------------------------
+async function loadQuietly(rec, base) {
+  await rec.page.goto(urlFor(base, rec.job), { waitUntil: "load", timeout: 120000 });
+  await rec.page.evaluate(() => document.fonts && document.fonts.ready);
+  await rec.page.evaluate(() => window.__kdc.freeze());
+  await rec.settle(1500, 500, 6000);
+}
+
+/** First paint: frames from the first contentful paint until the page has settled. */
+async function firstPaint(rec, base) {
+  await rec.page.goto(urlFor(base, rec.job), { waitUntil: "commit", timeout: 120000 });
+  const t0 = Date.now();
+  // Wait for the first contentful paint (the page is not frozen yet).
+  while (Date.now() - t0 < 60000) {
+    const painted = await rec.page.evaluate(() => performance.getEntriesByName("first-contentful-paint").length > 0).catch(() => false);
+    if (painted) break;
+    await new Promise((r) => setTimeout(r, 20));
+  }
+  let quietFrames = 0;
+  let lastMut = -1;
+  for (let i = 0; i < (QUICK ? 12 : 40); i++) {
+    await rec.sample(`first paint @frame${i}`);
+    const st = await rec.page.evaluate(() => ({ ready: document.readyState, fonts: document.fonts ? document.fonts.status : "loaded", t: window.__kdc.now(), mut: window.__kdc.mut }));
+    quietFrames = st.mut === lastMut ? quietFrames + 1 : 0;
+    lastMut = st.mut;
+    if (st.ready === "complete" && st.fonts === "loaded" && st.t > 2500 && quietFrames >= 2) break;
+    await rec.runFor(i < 10 ? 100 : 250);
+  }
+}
+
+async function scrollPage(rec, overflow) {
+  const vh = rec.page.viewportSize().height;
+  const step = Math.round(vh * 0.6);
+  let y = 0;
+  let worst = null;
+  for (let i = 0; i < 200; i++) {
+    const at = await rec.page.evaluate((yy) => window.__kdc.scrollTo(yy), y);
+    await rec.runFor(50);
+    await rec.sample(`scroll y=${at} @50ms`);
+    await rec.settle(300, 250, 2500);
+    await rec.sample(`scroll y=${at} @settled`);
+    if (overflow) {
+      const o = await rec.page.evaluate(() => window.__kdc.overflow());
+      if (o.culprit && (!worst || o.scrollWidth > worst.scrollWidth)) worst = { ...o, scrollY: at };
+    }
+    const H = await rec.page.evaluate(() => document.documentElement.scrollHeight);
+    if (at + vh >= H - 2 || (i > 0 && at < y - 2)) break;
+    y = Math.min(y + step, H - vh);
+  }
+  await rec.page.evaluate(() => window.__kdc.scrollTo(0));
+  await rec.settle(300, 250, 2000);
+  if (overflow) {
+    const o = await rec.page.evaluate(() => window.__kdc.overflow());
+    if (o.culprit && (!worst || o.scrollWidth > worst.scrollWidth)) worst = { ...o, scrollY: 0 };
+  }
+  return worst;
+}
+
+/**
+ * A real mouse click at the element's centre. (locator.click() waits for "scheduled
+ * navigations" after the click, which can stall for a long time on a 4x-throttled page.)
+ */
+async function tap(page, loc) {
+  await loc.scrollIntoViewIfNeeded({ timeout: 10000 }).catch(() => {});
+  const b = await loc.boundingBox({ timeout: 10000 });
+  if (!b) throw new Error("tap: the element has no box");
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+}
+
+async function openAndSample(rec, name, selector, { span = 500, step = 100, close = "Escape" } = {}) {
+  const el = rec.page.locator(selector).first();
+  if (!(await el.count()) || !(await el.isVisible().catch(() => false))) {
+    rec.notes.push(`${name}: no visible opener (${selector}) at this size`);
+    return false;
+  }
+  await rec.page.evaluate(() => window.__kdc.thaw());
+  await tap(rec.page, el);
+  await rec.page.evaluate(() => window.__kdc.freeze());
+  await rec.series(`${name} open`, span, step);
+  if (close) {
+    await rec.page.evaluate(() => window.__kdc.thaw());
+    await rec.page.keyboard.press(close);
+    await rec.page.evaluate(() => window.__kdc.freeze());
+    await rec.series(`${name} closing`, 300, 100);
+  }
+  return true;
+}
+
+async function jobPage(rec, base) {
+  await firstPaint(rec, base);
+  await rec.settle(500, 400, 4000);
+  const phone = rec.job.size.startsWith("390x");
+  const overflow = await scrollPage(rec, phone);
+  if (phone) await openAndSample(rec, "phone menu", ".topnav-menu");
+  return overflow;
+}
+
+async function jobScenes(rec, base) {
+  await loadQuietly(rec, base);
+  await rec.page.evaluate(() => window.__kdc.scrollTo(0));
+  await rec.settle();
+  let from = "Desktop";
+  for (const [key, name] of SCENE_KEYS) {
+    await rec.page.evaluate(() => window.__kdc.thaw());
+    await rec.page.keyboard.press(`Alt+Digit${key}`);
+    await rec.page.evaluate(() => window.__kdc.freeze());
+    await rec.series(`scene ${from} to ${name}`);
+    from = name;
+  }
+}
+
+/** The picker's thumbnails, lightest and darkest (mean luminance of the loaded image). */
+async function thumbTones(page) {
+  return page.evaluate(async () => {
+    const out = [];
+    const thumbs = [...document.querySelectorAll(".wpk-panel .wpk-thumb, [role=dialog] .wpk-thumb")];
+    for (const [i, b] of thumbs.entries()) {
+      const img = b.querySelector("img");
+      if (!img) continue;
+      if (!img.complete) await new Promise((r) => ((img.onload = r), (img.onerror = r), setTimeout(r, 1500)));
+      try {
+        const c = document.createElement("canvas");
+        c.width = 24;
+        c.height = 15;
+        const x = c.getContext("2d");
+        x.drawImage(img, 0, 0, 24, 15);
+        const d = x.getImageData(0, 0, 24, 15).data;
+        let s = 0;
+        for (let k = 0; k < d.length; k += 4) s += 0.2126 * d[k] + 0.7152 * d[k + 1] + 0.0722 * d[k + 2];
+        out.push({ i, lum: s / (d.length / 4) / 255, label: b.getAttribute("aria-label") });
+      } catch {}
+    }
+    return out;
+  });
+}
+
+async function pickWallpaper(rec, which, label) {
+  const opener = rec.page.locator("#top .wpk-btn").first();
+  await rec.page.evaluate(() => window.__kdc.thaw());
+  if (!(await rec.page.locator(".wpk-panel, [role=dialog] .wpk-thumb").first().isVisible().catch(() => false))) {
+    await tap(rec.page, opener);
+    await rec.page.waitForTimeout(700);
+  }
+  const tones = (await thumbTones(rec.page)).sort((a, b) => a.lum - b.lum);
+  if (tones.length < 2) {
+    rec.notes.push(`wallpaper pick: fewer than two thumbnails in the picker`);
+    return null;
+  }
+  const t = which === "light" ? tones[tones.length - 1] : tones[0];
+  // Clicked in the page and frozen in the same task, so frame 0 is the pick's first frame.
+  // (The panel re-renders around a pick, which a locator can chase for a long time.)
+  const ok = await rec.page.evaluate((i) => {
+    const b = document.querySelectorAll(".wpk-panel .wpk-thumb, [role=dialog] .wpk-thumb")[i];
+    if (b) b.click();
+    window.__kdc.freeze();
+    return !!b;
+  }, t.i);
+  if (!ok) {
+    rec.notes.push(`wallpaper pick: the thumbnail went away before the click`);
+    return null;
+  }
+  await rec.series(`${label} (${(t.label || "").split(":")[0]})`);
+  return t;
+}
+
+async function jobHero(rec, base) {
+  await loadQuietly(rec, base);
+  await rec.page.evaluate(() => window.__kdc.scrollTo(0));
+  await rec.settle();
+  // The wallpaper picker, open.
+  if (await openAndSample(rec, "wallpaper picker", "#top .wpk-btn", { close: null })) {
+    // Light, then dark (light to dark), then light again (dark to light).
+    await pickWallpaper(rec, "light", "pick light wallpaper");
+    await pickWallpaper(rec, "dark", "pick light-to-dark wallpaper");
+    await pickWallpaper(rec, "light", "pick dark-to-light wallpaper");
+    await rec.page.evaluate(() => window.__kdc.thaw());
+    await rec.page.keyboard.press("Escape");
+    await rec.settle();
+  }
+  // The Edit overlay.
+  await openAndSample(rec, "edit overlay", '#top [data-edit-toggle]', { span: 800, step: 100 });
+  await rec.settle();
+  // The dock's menus (tray flyouts), then the phone menu.
+  const MENUS = [
+    ["control center", '#top [aria-label*="Opens quick settings"], #top [aria-label*="Opens the tray menu"]'],
+    ["calendar flyout", '#top button[aria-label*="alendar"]'],
+    ["notifications flyout", '#top button[aria-label*="otification"]'],
+    ["phone menu", ".topnav-menu"],
+  ];
+  for (const [name, sel] of MENUS) {
+    await openAndSample(rec, name, sel);
+    await rec.settle();
+  }
+}
+
+// ---- main -----------------------------------------------------------------------------
+async function main() {
+  const jobs = selectJobs();
+  if (flag("list")) {
+    const n = typeof flag("shard") === "string" ? null : 16;
+    if (n) for (const [i, b] of shardOf(allJobs(), n).entries()) console.log(`shard ${i + 1}/${n}: ${b.jobs.length} jobs, weight ${b.w.toFixed(1)}`);
+    for (const j of jobs) console.log(j.id);
+    console.log(`${jobs.length} jobs`);
+    return 0;
+  }
+  let base = typeof flag("base") === "string" ? flag("base").replace(/\/$/, "") : process.env.CONTRAST_BASE_URL;
+  if (flag("serve")) base = await startServer(typeof flag("serve") === "string" ? flag("serve") : process.env.PORT || 3416);
+  if (!base) {
+    console.error("contrast: give --base=<url> or --serve[=port]");
+    return 2;
+  }
+  rmSync(OUT, { recursive: true, force: true });
+  mkdirSync(OUT, { recursive: true });
+  const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+  const actx = await browser.newContext({ viewport: { width: 200, height: 200 } });
+  const analyzer = await actx.newPage();
+  await analyzer.addScriptTag({ content: ANALYZE });
+
+  const report = { meta: { base, startedAt: new Date().toISOString(), cpu: CPU, step: STEP, span: SPAN, quick: QUICK, args }, jobs: [], failures: [], overflow: [] };
+  const t0 = Date.now();
+  for (const [n, job] of jobs.entries()) {
+    const tj = Date.now();
+    const { ctx, page, cdp, errors } = await newPage(browser, job);
+    const rec = new Recorder(job, page, cdp, analyzer);
+    let error = null;
+    let overflow = null;
+    try {
+      if (job.kind === "page") overflow = await jobPage(rec, base);
+      else if (job.kind === "scenes") await jobScenes(rec, base);
+      else if (job.kind === "hero") await jobHero(rec, base);
+    } catch (e) {
+      error = String(e && e.stack ? e.stack : e).slice(0, 800);
+    }
+    await ctx.close();
+    const ms = Date.now() - tj;
+    if (overflow) report.overflow.push({ route: job.route, size: job.size, theme: job.theme, launched: job.launched, ...overflow });
+    report.failures.push(...rec.failures);
+    report.jobs.push({ id: job.id, ...job, frames: rec.frame, measured: rec.measured, failures: rec.failures.length, excluded: rec.excluded, unstableFrames: rec.unstable, notes: rec.notes, states: rec.states, timing: rec.timing, pageErrors: errors.slice(0, 5), error, ms });
+    const uniq = new Set(rec.failures.map((f) => f.sel + f.text)).size;
+    console.log(`[${n + 1}/${jobs.length}] ${job.id}: ${rec.frame} frames, ${rec.measured} measured, ${rec.failures.length} failing (${uniq} elements)${overflow ? `, OVERFLOW ${overflow.scrollWidth}px by ${overflow.culprit.sel}` : ""}${error ? `, ERROR ${error.split("\n")[0]}` : ""} (${(ms / 1000).toFixed(0)} s)`);
+    writeFileSync(join(OUT, "report.json"), JSON.stringify(report));
+  }
+  report.meta.ms = Date.now() - t0;
+  await browser.close();
+  stopServer();
+  writeFileSync(join(OUT, "report.json"), JSON.stringify(report));
+  const md = renderSummary([report]);
+  writeFileSync(join(OUT, "summary.md"), md);
+  const bad = report.failures.length + report.overflow.length + report.jobs.filter((j) => j.error).length;
+  console.log(`\n${report.failures.length} failing measurements, ${report.overflow.length} overflow, ${report.jobs.filter((j) => j.error).length} job errors in ${(report.meta.ms / 60000).toFixed(1)} min. Report: ${OUT}`);
+  return bad && !flag("no-fail") ? 1 : 0;
+}
+
+process.on("SIGINT", () => {
+  stopServer();
+  process.exit(130);
+});
+main().then(
+  (code) => process.exit(code),
+  (e) => {
+    console.error(e);
+    stopServer();
+    process.exit(2);
+  },
+);

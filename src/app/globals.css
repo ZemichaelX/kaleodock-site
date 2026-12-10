@@ -7614,19 +7614,10 @@ html {
     --wall-o: 1;
   }
 }
+/* The fade itself is started by HeroSceneWall (Element.animate of --wall-o: 300 ms on the Scene
+   curve, 250 ms ease-in-out when the tone changes, 200 ms with reduced motion). */
 .wall-in {
   opacity: var(--wall-o);
-  animation: wall-o-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-.wall-in.is-quick {
-  animation-duration: 0.25s;
-  animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
-}
-@media (prefers-reduced-motion: reduce) {
-  .wall-in { animation-duration: 0.2s; }
-}
-.experience[data-reduced] .wall-in {
-  animation-duration: 0.2s;
 }
 /* Dock hover, reduced motion (Figma 392:21289): no magnify; a well fades in behind
    the icon, opacity only, 120ms. */

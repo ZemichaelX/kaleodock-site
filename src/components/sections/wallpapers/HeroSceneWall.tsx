@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { preload } from "react-dom";
 import type { Scene } from "@/lib/scenes";
 import { useScene } from "@/lib/state";
@@ -86,6 +86,28 @@ function Layer({ scene, className = "", first = false }: { scene: Scene; classNa
   const pair = scene.id === "desktop" ? NIGHT_DESKTOP_WALL : undefined;
   const src = useSyncExternalStore(subscribeViewport, () => clientHeroSrc(id), () => null);
   const bg: CSSProperties = { background: `url("${wallBlur(id)}") center / cover no-repeat, ${wallColor(id)}` };
+  const fading = className.includes("wall-in");
+  const quick = className.includes("is-quick");
+  const box = useRef<HTMLDivElement>(null);
+  // Round 24b: the fade in, started here (a main-thread animation of a registered number, so the
+  // wallpaper moves in the same frames as the text) and handed to lib/wallInk.ts, which follows
+  // its clock to change the ink. Started from script so nothing has to ask the page for it
+  // (getAnimations() flushed the switch frame's style).
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el || !fading) return;
+    const reduced = !!el.closest(".experience[data-reduced]") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const anim = el.animate([{ "--wall-o": 0 }, { "--wall-o": 1 }] as Keyframe[], {
+      duration: reduced ? 200 : quick ? 250 : 300,
+      easing: quick && !reduced ? "cubic-bezier(0.45, 0, 0.55, 1)" : "cubic-bezier(0.2, 0.8, 0.2, 1)",
+      fill: "both",
+    });
+    fadingLayers.set(scene.id, { el, anim, quick: quick && !reduced });
+    return () => {
+      anim.cancel();
+      if (fadingLayers.get(scene.id)?.el === el) fadingLayers.delete(scene.id);
+    };
+  }, [fading, quick, scene.id]);
   if (first) {
     // The placeholder under the first paint follows the pair too (globals.css, .wall-pair).
     const style = pair ? ({ ...bg, "--pair-bg": `url("${wallBlur(pair)}") center / cover no-repeat, ${wallColor(pair)}` } as CSSProperties) : bg;
@@ -95,18 +117,8 @@ function Layer({ scene, className = "", first = false }: { scene: Scene; classNa
       </div>
     );
   }
-  const fading = className.includes("wall-in");
   return (
-    <div
-      className={`absolute inset-0 ${className}`}
-      style={bg}
-      aria-hidden
-      // Round 24b: the layer fading in, for the ink to follow its fade (lib/wallInk.ts).
-      ref={(el) => {
-        if (el && fading) fadingLayers.set(scene.id, el);
-        else if (!el && fadingLayers.get(scene.id)?.isConnected === false) fadingLayers.delete(scene.id);
-      }}
-    >
+    <div ref={box} className={`absolute inset-0 ${className}`} style={bg} aria-hidden>
       {src && (
         // eslint-disable-next-line @next/next/no-img-element -- decoded ahead at idle (heroWalls.ts); the same file the engine draws
         <img

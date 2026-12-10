@@ -30,17 +30,16 @@ export const paintedSceneStore = {
   server: () => null as SceneId | null,
 };
 
-/** The CSS layer fading in for each Scene (HeroSceneWall registers it while it fades). */
-export const fadingLayers = new Map<SceneId, HTMLElement>();
+/** The CSS layer fading in for each Scene, with its fade (HeroSceneWall registers it while it fades). */
+export const fadingLayers = new Map<SceneId, { el: HTMLElement; anim: Animation; quick: boolean }>();
 
 function reducedNow() {
   return !!document.querySelector(".experience[data-reduced]") || (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
 }
 
 /** A CSS layer's fade: its share of the frame now, and whether the ink's moment has come. */
-export function layerFade(el: HTMLElement, anim: Animation | null) {
+export function layerFade(el: HTMLElement, anim: Animation | null, quick = el.classList.contains("is-quick")) {
   if (!anim) return { at: true, share: 1 };
-  const quick = el.classList.contains("is-quick");
   const dur = Number(anim.effect?.getTiming().duration) || 300;
   const t = anim.playState === "finished" ? dur : Math.max(0, Number(anim.currentTime ?? 0));
   const x = Math.min(1, t / dur);
@@ -62,21 +61,14 @@ export function inkMoment(f: { at: boolean; share: number }, frameMs: number): n
 /** Watches a CSS layer's fade by its animation's own clock (one getAnimations call once it is there). */
 function watchLayer(id: SceneId, fire: (late: boolean) => void) {
   let raf = 0;
-  let anim: Animation | null = null;
-  let el: HTMLElement | undefined;
   // Unknown until a second frame: strict (half, no crossfade) until frames prove smooth.
   let last = -Infinity;
   const tick = (now: number) => {
     const dt = now - last;
     last = now;
-    const cur = fadingLayers.get(id);
-    if (cur !== el) {
-      el = cur;
-      anim = null;
-    }
-    if (el?.isConnected) {
-      anim ??= el.getAnimations().filter((a) => (a as CSSAnimation).animationName === "wall-o-in").at(-1) ?? null;
-      const m = inkMoment(layerFade(el, anim), dt);
+    const f = fadingLayers.get(id);
+    if (f?.el.isConnected) {
+      const m = inkMoment(layerFade(f.el, f.anim, f.quick), dt);
       if (m) return fire(m.snap);
     }
     raf = requestAnimationFrame(tick);

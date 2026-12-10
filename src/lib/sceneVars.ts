@@ -6,36 +6,31 @@ import { sceneWallSrc, setLegibilityWall } from "./heroLegibility";
 import { hasHeroPick } from "./customWallpaper";
 import { whenWallHalf } from "./wallInk";
 
-// Round 18: in their own module, so the root layout's first-paint script (heroBoot.ts) uses the same values.
-export { inkTokens } from "./inkTokens";
-import { INK } from "./inkTokens";
+import { tintVars } from "./tint";
+import { toneForInk, writeTones } from "./tone";
 
 /**
- * The page-wide Scene tokens: accent, inks, light direction and page colour, as
+ * The page-wide Scene tokens: accent, light direction and page colour, as
  * CSS custom properties on the one root element (.experience). Everything that
  * follows the Scene's colours reads them, so a Scene switch is one style write,
  * not a React re-render of every section.
+ *
+ * Round 25 (docs/tone.md): no ink here. The root's tone (data-tone, lib/tone.ts) gives the
+ * page its ink from src/app/tone.css; the Scene adds only its page ink's tint.
  */
-export function sceneVars(scene: Scene, ink: "dark" | "light"): Record<string, string | number> {
-  const i = INK[ink];
-  const pageInk = INK[scene.ink];
+export function sceneVars(scene: Scene): Record<string, string | number> {
   return {
     "--accent": scene.accent,
     "--accent-ink": scene.accentInk,
     // Round 22: accent/chip, the fill for small chips that carry accent/on text.
     "--kd-accent-chip": scene.accentChip,
     "--kd-accent-on": scene.accentInk,
-    "--ink": i.ink,
-    "--ink-rgb": i.rgb,
-    // Round 12: desk glass lifts what is behind it under dark text, deepens it under light text.
-    "--dg-bright": ink === "light" ? 0.8 : 1.35,
     "--lx": scene.light[0],
     "--ly": scene.light[1],
     "--hlx": `${Math.round(50 - scene.light[0] * 50)}%`,
     "--hly": `${Math.round(50 - scene.light[1] * 50)}%`,
     "--page": scene.page,
-    "--page-ink": scene.pageInk,
-    "--page-ink-rgb": pageInk.rgb,
+    ...tintVars(scene),
     // Round 15: the desk glass's lift for this wallpaper, here (written with the other
     // tokens, in their parked frame) rather than by React on the hero, where it
     // restyled the whole hero inside the Scene's commit.
@@ -55,7 +50,7 @@ let raf = 0;
  * colour crossfades through .page-fade (opacity only). React writes the same
  * values when its own, deferred render lands.
  */
-export function applySceneToRoot(scene: Scene, ink: "dark" | "light", { wall = false }: { wall?: boolean } = {}) {
+export function applySceneToRoot(scene: Scene, { wall = false }: { wall?: boolean } = {}) {
   if (typeof document === "undefined") return;
   cancelAnimationFrame(raf);
   watchSections();
@@ -87,16 +82,19 @@ export function applySceneToRoot(scene: Scene, ink: "dark" | "light", { wall = f
     // Round 18: the hero's Scene-dependent attributes land with the tokens (one style recalc),
     // from the precomputed lookup (no reads). Only for the Scene's own wallpaper; a pick keeps
     // its path through HeroCustomWall.
-    if (html.hasAttribute("data-wall-dock") && !hasHeroPick(scene.id)) {
+    // Round 25 (docs/tone.md): the one writer, at the moment the new wallpaper is more than half
+    // painted: the page's tone, and for the Scene's own wallpaper the hero's (behind the Island,
+    // behind the dock), then each measured element's (setLegibilityWall). A pick's go through
+    // HeroCustomWall at its own half-painted moment.
+    const own = html.hasAttribute("data-wall-dock") && !hasHeroPick(scene.id);
+    writeTones(own ? { page: toneForInk(scene.ink), desk: toneForInk(scene.ink), dock: scene.wallTone } : { page: toneForInk(scene.ink) });
+    if (own) {
       setLegibilityWall(sceneWallSrc(scene), null);
-      if (html.dataset.wallTone !== scene.wallTone) html.dataset.wallTone = scene.wallTone;
       const veil = scene.wallVeil ?? "near";
       if (html.dataset.wallVeil !== veil) html.dataset.wallVeil = veil;
     }
-    const v = sceneVars(scene, ink);
+    const v = sceneVars(scene);
     for (const k in v) root.style.setProperty(k, String(v[k]));
-    root.dataset.ink = ink;
-    root.dataset.pageTone = scene.ink === "dark" ? "light" : "dark";
     unparkLater();
   }
 }

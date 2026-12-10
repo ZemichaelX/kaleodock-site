@@ -96,7 +96,7 @@ export function SearchArt() {
       </Piece>
       <Piece x={26.83} y={149.85} s={0.496} w={1376} tone="dark">
         {/* Round 24b (C): the hero's dock bar and chips (dock/DockFace), with the search field open over its apps. */}
-        <div className="kdock is-wide kd-face relative flex h-[62px] items-center py-[9px] pl-[11px] pr-[9px]" data-leg-ink="light" inert>
+        <div className="kdock is-wide kd-face relative flex h-[62px] items-center py-[9px] pl-[11px] pr-[9px]" data-tone="dark" inert>
           <span className="pointer-events-none absolute inset-0 -z-10" aria-hidden>
             <span className="kdock-glass absolute inset-0 rounded-[24px]" />
           </span>

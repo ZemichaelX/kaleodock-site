@@ -15,6 +15,7 @@ import { SystemTray, trayLength, type TrayPlan } from "./SystemTray";
 import { TrayBell } from "./TrayParts";
 import { DockPicture } from "./store";
 import { wallTileStyle } from "@/lib/wallFocal";
+import { toneForInk } from "@/lib/tone";
 
 /**
  * Round 24b (C): the hero's dock as a picture, for the desks in the sections (Seven
@@ -355,7 +356,7 @@ export const DockFace = memo(function DockFace(props: FaceProps) {
     <div
       className={`kdock is-wide kd-face relative flex items-center ${mini ? "w-max" : "w-full justify-between"} ${still ? "pointer-events-none" : ""} ${className}`}
       style={{ height: m.bar, paddingBlock: m.pad, paddingLeft: 11, paddingRight: 9, gap: mini ? 12 : undefined, ...fitted, ...vars }}
-      data-leg-ink={ink}
+      data-tone={toneForInk(ink)}
       data-glass={glass}
       inert={still || undefined}
       aria-hidden={still || undefined}

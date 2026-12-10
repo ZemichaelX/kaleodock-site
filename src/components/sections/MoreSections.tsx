@@ -1,6 +1,7 @@
 "use client";
 
 import { SCENE_COUNT } from "@/lib/scenes";
+import { toneForInk } from "@/lib/tone";
 import { SECTION_DARK, SECTION_LIGHT, SectionHeader } from "@/components/sections/SectionHeader";
 import { useMemo, type CSSProperties, type ReactNode } from "react";
 import { CheckmarkCircle16Regular, Mail16Regular, Timer16Regular } from "@fluentui/react-icons";
@@ -52,7 +53,7 @@ export function StylesSection() {
   // Phones show two cards a row: a shorter dock (two apps, the timer) keeps it legible.
   const md = useMedia("(min-width: 768px)", true);
   return (
-    <section id="styles" className={`${SECTION_DARK} lw`} style={vars}>
+    <section id="styles" className={`${SECTION_DARK} lw`} data-tone="dark" style={vars}>
       <SectionHeader className="!mb-8 md:!mb-14" title="Four kinds of glass." sub="The dock and the Island come in four finishes. Pick one here and the whole page switches to it." />
       <ul data-has-dock className="grid grid-cols-2 gap-x-4 gap-y-6 xl:grid-cols-4 xl:gap-y-0">
         {GLASS_STYLES.map((g) => {
@@ -62,12 +63,12 @@ export function StylesSection() {
               <div
                 className="lw-glass-card relative h-[140px] overflow-hidden rounded-[16px] md:h-[220px]"
                 data-on={on || undefined}
-                data-wall-ink={scene.ink}
+                data-tone={toneForInk(scene.ink)}
                 style={{ background: wall }}
                 aria-hidden
               >
                 <div className="absolute inset-x-0 top-[13px] flex justify-center px-2 md:top-5">
-                  <span className={`lw-glass is-${g.id} flex items-center gap-1.5 rounded-[12px] py-1.5 pl-2 pr-2.5 md:gap-2 md:rounded-[16px] md:py-2 md:pl-2.5 md:pr-3.5`}>
+                  <span data-tone={g.id === "solid" ? "dark" : undefined} className={`lw-glass is-${g.id} flex items-center gap-1.5 rounded-[12px] py-1.5 pl-2 pr-2.5 md:gap-2 md:rounded-[16px] md:py-2 md:pl-2.5 md:pr-3.5`}>
                     <Timer16Regular className="lw-glass-icon h-[14px] w-[14px] shrink-0 md:h-4 md:w-4" />
                     <span className="whitespace-nowrap text-[12px] font-semibold leading-[16px] tabular-nums md:text-[14px] md:leading-[18px] md:tracking-[-0.005em]">
                       <FocusLeft />
@@ -166,7 +167,7 @@ export function LightSection() {
   const { scene: active } = useScene();
   const vars = useMemo(() => sectionAccentVars(active, "light", "light"), [active]);
   return (
-    <section id="light" className={`${SECTION_LIGHT} lw`} style={vars}>
+    <section id="light" className={`${SECTION_LIGHT} lw`} data-tone="light" style={vars}>
       <SectionHeader
         className="!mb-8 md:!mb-12"
         title="Light on your PC."
@@ -263,7 +264,7 @@ function SceneMock() {
   const wall = useRibbons(scene);
   return (
     <div className="flex w-full flex-col items-center gap-2.5 md:gap-3">
-      <div className="relative h-[84px] w-full max-w-[250px] overflow-hidden rounded-[10px] md:h-24 md:max-w-[300px]" style={{ background: wall }} data-wall-ink={scene.ink} aria-hidden>
+      <div className="relative h-[84px] w-full max-w-[250px] overflow-hidden rounded-[10px] md:h-24 md:max-w-[300px]" style={{ background: wall }} data-tone={toneForInk(scene.ink)} aria-hidden>
         {/* Round 24b (C): the hero's dock at this scale (dock/DockFace), for the Scene on the desk. */}
         <div className="absolute inset-x-0 bottom-[8px]">
           <DockMini scene={scene.id} ink={scene.ink} apps={3} widgets={MINI_PHONE} fill={0.9} />
@@ -311,7 +312,7 @@ export function SetupSection() {
   const signupOpen = useSignupOpen();
   const cta = launched || signupOpen;
   return (
-    <section id="setup" className={`${SECTION_DARK} lw`} style={vars as CSSProperties}>
+    <section id="setup" className={`${SECTION_DARK} lw`} data-tone="dark" style={vars as CSSProperties}>
       <SectionHeader className="!mb-8 md:!mb-14" title="Set up in a minute." sub="Download, install, pick a Scene: one short journey from checkout to your first Scene." />
       <div className="relative">
         {/* The nodes' row from lg up, with the line from the first node to the last. */}

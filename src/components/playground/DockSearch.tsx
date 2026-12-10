@@ -152,6 +152,7 @@ export function DockSearch({
         >
           {/* The results and the field are one shape: the panel's lower 56px wraps the field. */}
           <motion.div
+            data-tone="light"
             className="dock-search-panel gc-surface gc-raised absolute inset-x-0 bottom-0 flex flex-col gap-0.5 px-2 pb-[56px] pt-2"
             initial={reduced ? false : { opacity: 0, y: down ? -8 : 8 }}
             animate={{ opacity: 1, y: 0 }}

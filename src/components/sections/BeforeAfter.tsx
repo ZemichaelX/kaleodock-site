@@ -297,7 +297,7 @@ export function BeforeAfter() {
   const before = small ? "/painted/before/desktop-phone.webp" : "/painted/before/desktop.webp";
 
   return (
-    <section id="compare" className={SECTION_LIGHT}>
+    <section id="compare" className={SECTION_LIGHT} data-tone="light">
       <SectionHeader
         title="Before and after."
         sub={

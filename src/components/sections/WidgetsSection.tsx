@@ -79,7 +79,7 @@ export function WidgetsSection() {
   const desk = "code-violet-nebula" as const;
 
   return (
-    <section id="widgets" className={SECTION_DARK}>
+    <section id="widgets" className={SECTION_DARK} data-tone="dark">
       <SectionHeader
         title={
           <>

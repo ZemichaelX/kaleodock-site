@@ -1,0 +1,35 @@
+case / element                 before worst (fails/samples)     after worst (fails/samples)
+-- wallpapers
+   nav logo                    1.12:1 (48/149)                  7.76:1 (0/149)
+   nav links                   1.00:1 (73/456)                  6.66:1 (0/456)
+   nav menu icon               1.58:1 (15/73)                   7.05:1 (0/73)
+-- widgets
+   nav logo                    1.11:1 (38/228)                  7.19:1 (0/228)
+   nav links                   1.00:1 (117/1026)                5.30:1 (0/1026)
+   nav menu icon               1.02:1 (7/57)                    6.28:1 (0/57)
+-- btt
+   back-to-top                 1.09:1 (58/356)                  7.01:1 (0/357)
+-- menu
+   menu links                  1.31:1 (8/60)                    5.53:1 (0/60)
+   menu more                   1.32:1 (2/20)                    6.08:1 (0/20)
+   nav logo                    3.27:1 (2/10)                    9.09:1 (0/10)
+   nav menu icon               3.84:1 (0/10)                    6.59:1 (0/10)
+-- switch
+   hero title                  1.40:1 (2/96)                    1.02:1 (4/96)   worst at css Alt+7 +41ms
+   hero sub                    1.04:1 (3/96)                    1.31:1 (4/96)   worst at css Alt+7 +41ms
+   hero pills                  1.20:1 (9/288)                   1.10:1 (12/288)   worst at css Alt+7 +41ms
+   nav logo                    1.26:1 (3/96)                    1.02:1 (4/96)   worst at css Alt+7 +41ms
+   nav links                   1.30:1 (18/576)                  1.00:1 (24/576)   worst at css Alt+7 +41ms
+-- pick
+   hero title                  1.04:1 (2/48)                    1.27:1 (3/28)   worst at gl light-to-dark +62ms
+   hero sub                    1.19:1 (2/48)                    1.08:1 (3/28)   worst at gl light-to-dark +62ms
+   hero pills                  1.01:1 (6/144)                   1.27:1 (9/84)   worst at gl light-to-dark +62ms
+   nav logo                    1.05:1 (2/48)                    1.21:1 (3/28)   worst at gl light-to-dark +62ms
+   nav links                   1.05:1 (12/288)                  1.25:1 (18/168)   worst at gl light-to-dark +62ms
+-- firstpaint
+   hero title                  10.40:1 (0/16)                   10.25:1 (0/16)
+   hero sub                    6.38:1 (0/16)                    6.28:1 (0/16)
+   hero pills                  10.70:1 (0/48)                   10.55:1 (0/48)
+   nav logo                    1.19:1 (13/80)                   13.15:1 (0/80)
+   nav links                   1.12:1 (42/240)                  11.20:1 (0/240)
+   nav menu icon               1.25:1 (5/40)                    10.23:1 (0/40)

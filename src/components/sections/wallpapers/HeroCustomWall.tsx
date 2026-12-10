@@ -6,7 +6,8 @@ import { NIGHT_DESKTOP_WALL, prepareWallpaper, useHeroKnown, useHeroPick, useNig
 import { engine } from "@/lib/glass/engine";
 import { inkMoment, layerFade, paintedSceneStore, snapInk } from "@/lib/wallInk";
 import { useScene } from "@/lib/state";
-import { measureSoon, prepareLegibility, sceneFallbackGrid, sceneWallSrc, setDeskInk, setLegibilityWall, wallKey } from "@/lib/heroLegibility";
+import { measureSoon, prepareLegibility, sceneFallbackGrid, sceneWallSrc, setLegibilityWall, wallKey } from "@/lib/heroLegibility";
+import { toneForInk, writeTones } from "@/lib/tone";
 import { ALL_SCENES, DESKTOP, SCENES } from "@/lib/scenes";
 import { heroCrop, subscribeViewport } from "@/lib/wallImages";
 
@@ -24,13 +25,14 @@ const FADE_MS = 400;
  * going back to the Scene's own fades the pick out. With reduced motion the
  * swap is instant.
  *
- * It also marks the desktop with the wallpaper's tone (data-wall-ink), so text
- * on the glass stays readable: light ink on a dark wallpaper, dark on a light one.
- * And <html> with the tone behind the dock (data-wall-tone, data-wall-veil), for
- * the dock's ink and tint: the dock sits outside the desktop.
+ * It also gives the desktop the wallpaper's tone behind the Island and the dock zone the tone
+ * behind the dock (round 25: lib/tone.ts, the one writer, at the moment the wallpaper is more
+ * than half painted; docs/tone.md), so text on the glass stays readable: light ink on a dark
+ * wallpaper, dark on a light one. And <html> with how busy the strip behind the dock is
+ * (data-wall-veil), for the dock's tint.
  */
 export function HeroCustomWall() {
-  const { scene, ink: sceneInk, reduced } = useScene();
+  const { scene, reduced } = useScene();
   // The visitor's pick, else (round 17) the Desktop's night pair on a dark system.
   const pick = useHeroPick(scene.id);
   // Round 18: the night pair is on screen from the first paint (the hero's <picture> picks it by
@@ -109,16 +111,8 @@ export function HeroCustomWall() {
       // half (the engine's or the fade's own frame), not when React's commit gets to them;
       // the commit below writes the same values.
       const target = shownUser ?? night;
+      writeTones({ desk: target?.topTone ?? target?.tone ?? toneForInk(scene.ink), dock: target?.tone ?? scene.wallTone });
       setLegibilityWall(target ? (target.wall ? wallKey(target.wall) : target.thumb || target.src) : sceneWallSrc(scene), target ? null : sceneFallbackGrid(scene));
-      const desk = document.querySelector<HTMLElement>("#top .desktop");
-      const tone = target?.topTone ?? target?.tone;
-      if (desk) {
-        if (tone) desk.dataset.wallInk = tone === "dark" ? "light" : "dark";
-        else delete desk.dataset.wallInk;
-      }
-      const html = document.documentElement;
-      const wallTone = target?.tone ?? scene.wallTone;
-      if (html.dataset.wallTone !== wallTone) html.dataset.wallTone = wallTone;
       flushSync(() => setLate({ scene: scene.id, pick: shownUser }));
     };
     // Round 24b (owner): with WebGL, from the frame the canvas paints the new wallpaper past its
@@ -165,9 +159,6 @@ export function HeroCustomWall() {
   // The desktop (Island, widgets) follows the picked wallpaper's tone behind the Island.
   const topTone = shownPick?.topTone ?? shownPick?.tone;
   const ink = topTone ? (topTone === "dark" ? "light" : "dark") : null;
-  // The top nav sits outside the desktop and keeps the Scene's ink; when the picked
-  // wallpaper's tone is the opposite, its glass gets more opaque (data-wall-clash).
-  const clash = !!ink && ink !== sceneInk;
   // The dock follows the tone behind it (the bottom centre strip): the pick's, or
   // the Scene's own wallpaper's. Round 9: data-wall-tone and data-wall-veil on <html>,
   // read by CSS only (globals.css, "Round 9 (tone)"), so nothing re-renders for it.
@@ -179,21 +170,13 @@ export function HeroCustomWall() {
   useLayoutEffect(() => {
     const desk = ref.current?.parentElement;
     if (!desk || !known) return;
-    if (ink) desk.dataset.wallInk = ink;
-    else delete desk.dataset.wallInk;
+    // Round 25: the desktop's tone (the "desk" group; the nav follows it until its own patch is measured).
+    writeTones({ desk: topTone ?? toneForInk(inkScene.ink) });
     if (desk.dataset.wallTopVeil !== topVeil) desk.dataset.wallTopVeil = topVeil;
     // The WebGL glass on the desktop (the Island) takes a tint for that ink and level too.
     engine.setDeskTint(ink, topVeil);
-    // Round 18: the nav's fallback ink until its own reading is in.
-    setDeskInk(ink);
-  }, [ink, topVeil, known]);
-  useEffect(
-    () => () => {
-      engine.setDeskTint(null, null);
-      setDeskInk(undefined);
-    },
-    [],
-  );
+  }, [ink, topTone, inkScene, topVeil, known]);
+  useEffect(() => () => engine.setDeskTint(null, null), []);
 
   // Round 15 (hero legibility): every hero element reads the wallpaper on screen behind
   // its own box (heroLegibility.ts). The pick's thumbnail, or the Scene's own file.
@@ -222,11 +205,6 @@ export function HeroCustomWall() {
     return () => ro.disconnect();
   }, []);
 
-  useLayoutEffect(() => {
-    if (!known) return;
-    document.documentElement.toggleAttribute("data-wall-clash", clash);
-  }, [clash, known]);
-  useEffect(() => () => document.documentElement.removeAttribute("data-wall-clash"), []);
 
   // The dock lives on the hero desktop (it scrolls away with it), so it is always
   // over this wallpaper: its ink and tint follow the wallpaper's tone while the hero is mounted.
@@ -240,8 +218,8 @@ export function HeroCustomWall() {
     if (!known) return;
     const html = document.documentElement;
     // Round 18: usually already set in the switch frame (sceneVars.ts): writing the same value
-    // again would invalidate style a second time.
-    if (html.dataset.wallTone !== wallTone) html.dataset.wallTone = wallTone;
+    // again would invalidate style a second time (the writer skips an unchanged tone).
+    writeTones({ dock: wallTone });
     if (html.dataset.wallVeil !== veil) html.dataset.wallVeil = veil;
   }, [wallTone, veil, known]);
   // Removed when the hero goes, not between two values (a remove and re-add invalidated style twice).

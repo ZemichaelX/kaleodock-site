@@ -4,6 +4,7 @@ import type { Scene } from "./scenes";
 import { heroCrop, type WallId } from "./wallImages";
 import type { LumaGrid } from "./wallLumaFine";
 import { engine } from "./glass/engine";
+import { toneForInk, writeTones, type ToneLeg } from "./tone";
 
 /**
  * Hero legibility (Figma "Hero legibility", 454:25591). The tone follows the
@@ -21,8 +22,9 @@ import { engine } from "./glass/engine";
  * Measured again whenever the wallpaper, the layout or an open panel changes.
  *
  * The wallpaper on screen (the Scene's own, or the picked one) is drawn once
- * into a 96 x 60 grid of relative luminance, cached per file. Results are data
- * attributes (data-leg-ink, data-leg-mix) read by CSS, and a small store for the nav.
+ * into a 96 x 60 grid of relative luminance, cached per file. Results are each element's
+ * tone (round 25: data-tone and data-tone-mix, written by lib/tone.ts, the one writer; CSS
+ * gives the ink, src/app/tone.css), the nav's included.
  *
  * Owner, round 16 (performance): nothing is measured or sampled during a Scene
  * switch. When the page is settled (the first idle moment after load, a resize, a
@@ -138,48 +140,6 @@ function classify(g: Grid, deskAspect: number, x0: number, y0: number, x1: numbe
   return { ink: onLight >= onDark ? "dark" : "light", mixed: true };
 }
 
-/* ---------- Round 18: the desktop's own ink, the nav's fallback ---------- */
-
-/**
- * The ink HeroCustomWall gives the desktop for the wallpaper on screen (null: the Scene's
- * own ink), published once the wallpaper store knows the picks and the scheme; undefined
- * before that. The nav takes it until its own reading (below) is in, and drops the
- * first-paint ink (heroBoot.ts) once it has it.
- */
-let deskInk: Ink | null | undefined;
-const deskListeners = new Set<() => void>();
-export const deskInkStore = {
-  subscribe(fn: () => void) {
-    deskListeners.add(fn);
-    return () => deskListeners.delete(fn);
-  },
-  get: () => deskInk,
-  server: () => undefined as Ink | null | undefined,
-};
-export function setDeskInk(ink: Ink | null | undefined) {
-  if (deskInk === ink) return;
-  deskInk = ink;
-  deskListeners.forEach((fn) => fn());
-}
-
-/* ---------- The nav's result (it lives outside the hero) ---------- */
-
-let navLeg: Leg | null = null;
-const navListeners = new Set<() => void>();
-export const navLegStore = {
-  subscribe(fn: () => void) {
-    navListeners.add(fn);
-    return () => navListeners.delete(fn);
-  },
-  get: () => navLeg,
-  server: () => null as Leg | null,
-};
-function setNav(l: Leg | null) {
-  if (navLeg?.ink === l?.ink && navLeg?.mixed === l?.mixed) return;
-  navLeg = l;
-  navListeners.forEach((fn) => fn());
-}
-
 /* ---------- Sections, snapshot and lookup ---------- */
 
 /** The hero's elements that pick their own ink (inside #top), and the panels that open over it. */
@@ -293,23 +253,53 @@ async function gridLoaded(src: string, fallback: Grid | null): Promise<Grid | nu
 }
 
 /** One read pass: where every section sits now. Only called when the page is settled. */
-function snapshot(): Snap | null {
+/**
+ * Round 25: the boxes come from a one-shot IntersectionObserver, which reports them from the
+ * browser's own rendering step: no script reads layout, so a snapshot never forces a restyle
+ * (a getBoundingClientRect pass at idle forced a whole section's restyle after it was released).
+ */
+function boxesOf(els: Element[]): Promise<Map<Element, DOMRectReadOnly>> {
+  return new Promise((resolve) => {
+    const out = new Map<Element, DOMRectReadOnly>();
+    if (!els.length || typeof IntersectionObserver === "undefined") return resolve(out);
+    const done = () => {
+      window.clearTimeout(late);
+      io.disconnect();
+      resolve(out);
+    };
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) out.set(e.target, e.boundingClientRect);
+      if (out.size >= els.length) done();
+    });
+    // An element removed before the observer reports never does: go with what came in.
+    const late = window.setTimeout(done, 1000);
+    for (const el of els) io.observe(el);
+  });
+}
+
+async function snapshot(): Promise<Snap | null> {
   const desk = document.querySelector<HTMLElement>("#top .desktop");
   if (!desk) return null;
-  const d = desk.getBoundingClientRect();
-  if (d.width < 10 || d.height < 10) return null;
-  const rel = (r: DOMRect): Box => [(r.left - d.left) / d.width, (r.top - d.top) / d.height, (r.right - d.left) / d.width, (r.bottom - d.top) / d.height];
   const els: HTMLElement[] = [];
   // Panels can render outside the hero (the picker is portalled to the page root).
   for (const sel of TARGETS) document.querySelectorAll<HTMLElement>(PANELS.includes(sel) ? sel : `#top ${sel}`).forEach((el) => els.push(el));
-  const items = els.map((el) => ({ el, r: el.getBoundingClientRect() })).filter((x) => x.r.width >= 2 && x.r.height >= 2).map((x) => ({ el: x.el, b: rel(x.r) }));
-  const nav = document.querySelector<HTMLElement>(".topnav")?.getBoundingClientRect();
+  const navEl = document.querySelector<HTMLElement>(".topnav");
   // Round 16: a wide dock's three parts (the apps, the widgets, the tray) are read on their own.
-  const docks = [...document.querySelectorAll<HTMLElement>("#top .kdock.is-wide")].map((el) => {
+  const dockEls = [...document.querySelectorAll<HTMLElement>("#top .kdock.is-wide")].map((el) => {
     watchParts(el);
     const parts = PARTS.map((name) => el.querySelector<HTMLElement>(`:scope > [data-g="${name}"]`)).filter((p): p is HTMLElement => !!p);
-    return { el, b: rel(el.getBoundingClientRect()), parts: parts.map((p) => ({ el: p, name: p.dataset.g as string, b: rel(p.getBoundingClientRect()) })) };
+    return { el, parts };
   });
+  const all = new Set<Element>([desk, ...els, ...dockEls.flatMap((k) => [k.el, ...k.parts])]);
+  if (navEl) all.add(navEl);
+  const box = await boxesOf([...all]);
+  const at = (el: Element) => box.get(el) ?? new DOMRectReadOnly();
+  const d = at(desk);
+  if (d.width < 10 || d.height < 10 || !desk.isConnected) return null;
+  const rel = (r: DOMRectReadOnly): Box => [(r.left - d.left) / d.width, (r.top - d.top) / d.height, (r.right - d.left) / d.width, (r.bottom - d.top) / d.height];
+  const items = els.map((el) => ({ el, r: at(el) })).filter((x) => x.r.width >= 2 && x.r.height >= 2).map((x) => ({ el: x.el, b: rel(x.r) }));
+  const nav = navEl ? at(navEl) : null;
+  const docks = dockEls.map((k) => ({ el: k.el, b: rel(at(k.el)), parts: k.parts.map((p) => ({ el: p, name: p.dataset.g as string, b: rel(at(p)) })) }));
   return { id: ++snapId, aspect: d.width / d.height, deskW: d.width, items, docks, nav: nav && nav.bottom > d.top && nav.top < d.bottom ? rel(nav) : null };
 }
 
@@ -331,8 +321,8 @@ function resultFor(g: Grid, s: Snap, src: string): Result {
  * zone: each part (the apps, the widgets, the tray with Wallpaper and Edit) is read over
  * its own stretch of the dock, the whole dock height, from the middle of the gap before it
  * to the middle of the gap after. When the parts agree, nothing changes: the dock's own
- * ink and glass hold. When they don't, each part gets its own ink (data-leg-ink,
- * data-leg-mix on the part), and the dock's glass takes each part's fill under it: a
+ * ink and glass hold. When they don't, each part gets its own tone (data-tone,
+ * data-tone-mix on the part), and the dock's glass takes each part's fill under it: a
  * left-to-right gradient that changes over the separators (data-leg-split, --leg-x1 and
  * --leg-x2; globals.css, "Round 16: dock and keys legibility"). A mixed part keeps the
  * stronger fill. The part boxes are the ones last seen under this wallpaper (each Scene's
@@ -360,25 +350,18 @@ function splitFor(k: Dock, seen: Box[] | undefined, box: (b: Box) => Leg, deskW:
   };
 }
 
-/** Writes a result: attributes only, and only where they change. Returns whether anything did. */
+const legTone = (l: Leg | null): ToneLeg | null => (l ? { tone: toneForInk(l.ink), mixed: l.mixed } : null);
+
+/** Writes a result through the one writer (lib/tone.ts), only where it changes. Returns whether anything did. */
 function write(s: Snap, r: Result): boolean {
   let changed = false;
+  const items: [Element, ToneLeg | null][] = [];
   const put = (el: HTMLElement, l: Leg | null) => {
-    if (!l) {
-      if (el.dataset.legInk === undefined && !el.hasAttribute("data-leg-mix")) return;
-      delete el.dataset.legInk;
-      el.removeAttribute("data-leg-mix");
-      changed = true;
-      return;
-    }
-    if (el.dataset.legInk !== l.ink) {
-      el.dataset.legInk = l.ink;
-      changed = true;
-    }
-    if (el.hasAttribute("data-leg-mix") !== l.mixed) {
-      el.toggleAttribute("data-leg-mix", l.mixed);
-      changed = true;
-    }
+    const want = legTone(l);
+    const mix = el.hasAttribute("data-tone-mix");
+    if (want ? el.dataset.tone === want.tone && mix === want.mixed : el.dataset.tone === undefined && !mix) return;
+    items.push([el, want]);
+    changed = true;
   };
   s.items.forEach((x, i) => {
     if (x.el.isConnected) put(x.el, r.items[i]);
@@ -419,8 +402,8 @@ function write(s: Snap, r: Result): boolean {
       put(p.el, l);
     });
   });
-  // The nav only reads the hero while it is over it (the page sets its ink below that).
-  setNav(r.nav);
+  // The nav's own patch while it is over the hero (else it follows the desktop's tone).
+  writeTones({ items, nav: legTone(r.nav) });
   return changed;
 }
 
@@ -435,7 +418,7 @@ function apply() {
     const g = gridNow(want.src, want.fallback);
     if (!g) {
       // Round 18: nothing to go on yet. The last wallpaper's ink would be wrong on this one, so it
-      // goes: the desktop's own ink for this wallpaper (data-wall-ink, HeroCustomWall) holds
+      // goes: the desktop's own tone for this wallpaper (.desktop[data-tone], HeroCustomWall) holds
       // until the settle pass writes this one's.
       write(snap, { snap: snap.id, items: snap.items.map(() => null), docks: snap.docks.map(() => ({ split: null })), nav: null });
       return;
@@ -454,8 +437,10 @@ async function settle() {
   const g = await gridLoaded(want.src, want.fallback);
   if (!g || current !== want) return;
   if (now() - lastSwitch < QUIET) return measureSoon();
-  const s = snapshot();
+  const s = await snapshot();
   if (!s) return;
+  // A switch while the boxes were on their way: this snapshot is for the old wallpaper's moment.
+  if (current !== want || now() - lastSwitch < QUIET) return measureSoon();
   snap = s;
   // This wallpaper's dock parts as they sit now (its Scene's own apps and widgets).
   partsSeen.set(

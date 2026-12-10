@@ -2,6 +2,7 @@
 
 import { memo, useEffect, useState } from "react";
 import { asStyle, sceneVars } from "@/lib/sceneVars";
+import { toneForInk } from "@/lib/tone";
 import { setScrolled } from "@/lib/scrolled";
 import { TopNav } from "@/components/TopNav";
 import { rasterizeWallpapers } from "@/lib/wallpaperRaster";
@@ -38,7 +39,7 @@ const SetupSection = deferred("setup", () => import("@/components/sections/MoreS
 const scrollToSection = (el: Element) => scrollToSettled(el);
 
 function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, string>>; gallery: Gallery }) {
-  const { scene, ink, style, reduced } = useScene();
+  const { scene, style, reduced } = useScene();
   const narrow = useMedia("(max-width: 767px)");
   useDeferredSections(scrollToSection);
 
@@ -92,10 +93,11 @@ function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, st
    * update. Round 14: when React wrote them too, its commit could land before
    * that frame and restyle the whole page inside the commit task (a long task).
    */
+  // Round 25 (docs/tone.md): the root declares the page's tone (data-tone, the "page" group);
+  // lib/tone.ts changes it with the Scene. Its ink comes from src/app/tone.css.
   const [root] = useState(() => ({
-    vars: asStyle(sceneVars(scene, ink)),
-    ink,
-    tone: scene.ink === "dark" ? "light" : "dark",
+    vars: asStyle(sceneVars(scene)),
+    tone: toneForInk(scene.ink),
     page: scene.page,
     id: scene.id,
   }));
@@ -108,8 +110,8 @@ function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, st
     <div
       className="experience min-h-screen bg-[var(--page)] text-[var(--page-ink)]"
       style={root.vars}
-      data-ink={root.ink}
-      data-page-tone={root.tone}
+      data-tone={root.tone}
+      data-tone-group="page"
       data-style={style}
       data-reduced={reduced ? "" : undefined}
     >
@@ -122,8 +124,8 @@ function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, st
       {/* Round 24: "Make Windows yours.", as on every page. */}
       <ClosingBand />
       <SiteFooter />
-      <TopNav home />
-      <BackToTop />
+      <TopNav home tone={root.tone} />
+      <BackToTop tone={root.tone} />
       <DragLayer />
       <SmoothScroll />
     </div>

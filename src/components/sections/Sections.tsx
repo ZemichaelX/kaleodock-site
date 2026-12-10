@@ -52,7 +52,7 @@ export function PricingSection() {
   const price = usePrice();
   const vars = useMemo(() => sectionAccentVars(scene, null, "light"), [scene]);
   return (
-    <section id="pricing" className={`${SECTION_LIGHT} lw`} style={vars}>
+    <section id="pricing" className={`${SECTION_LIGHT} lw`} data-tone="light" style={vars}>
       <SectionHeader
         className="!mb-8 md:!mb-12"
         title="Pay once. Keep it."
@@ -201,7 +201,7 @@ export function FaqSection() {
   const QUESTIONS = useMemo(() => questions(priceLine, amountText), [priceLine, amountText]);
   const [open, setOpen] = useState<string | null>(QUESTIONS[0].q);
   return (
-    <section id="faq" className={`${SECTION_LIGHT} lw`} style={vars}>
+    <section id="faq" className={`${SECTION_LIGHT} lw`} data-tone="light" style={vars}>
       <div className="flex flex-col lg:flex-row lg:items-start lg:gap-20">
         {/* Round 25: sticks where anchors land, 16px under the nav (76 + 16). */}
         <div className="lg:sticky lg:top-[92px] lg:w-[440px] lg:shrink-0">

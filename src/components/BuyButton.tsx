@@ -29,7 +29,8 @@ export function BuyButton({
   onOpened,
 }: {
   className?: string;
-  theme?: "light" | "dark";
+  /** The checkout's theme; "surface": the tone the button sits on (its nearest data-tone), read at the click. */
+  theme?: "light" | "dark" | "surface";
   children: ReactNode;
   onOpened?: () => void;
 }) {
@@ -46,7 +47,8 @@ export function BuyButton({
       className={`${className} ${busy ? "cursor-progress" : ""}`}
       onClick={async (e) => {
         e.preventDefault();
-        const opened = await openCheckout(theme, setPrice);
+        const t = theme === "surface" ? (e.currentTarget.closest<HTMLElement>("[data-tone]")?.dataset.tone === "dark" ? "dark" : "light") : theme;
+        const opened = await openCheckout(t, setPrice);
         if (opened) onOpened?.();
         else showPricing();
       }}

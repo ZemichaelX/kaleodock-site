@@ -36,7 +36,7 @@ export function openFlyout(id: string, byKey = false) {
   flyouts.open(id);
 }
 
-type Place = { style: CSSProperties; from: { x?: number; y?: number }; ink?: string; maxH: number };
+type Place = { style: CSSProperties; from: { x?: number; y?: number }; tone?: string; maxH: number };
 
 const GAP = POPOVER_GAP;
 
@@ -77,7 +77,8 @@ function place(anchor: HTMLElement, edge: Edge, align: Align, gap: number): Plac
   const H = layer.offsetHeight;
   const x = (v: number) => (v - L.left) / k;
   const y = (v: number) => (v - L.top) / k;
-  const ink = bar.dataset.legInk;
+  // Round 25 (docs/tone.md): the flyout is its own surface in the dock's tone (the dock's nearest data-tone).
+  const tone = bar.closest<HTMLElement>("[data-tone]")?.dataset.tone;
   if (edge === "bottom" || edge === "top") {
     const style: CSSProperties = { maxWidth: W - 24 };
     let maxH: number;
@@ -94,13 +95,13 @@ function place(anchor: HTMLElement, edge: Edge, align: Align, gap: number): Plac
     else if (align === "end") style.right = Math.max(12, W - x(A.right));
     else if (align === "start") style.left = Math.max(12, x(A.left));
     else style.left = x(A.left + A.width / 2);
-    return { style: { ...style, ["--fly-center" as string]: align === "center" ? "1" : "0" }, from: { y: edge === "bottom" ? 8 : -8 }, ink, maxH };
+    return { style: { ...style, ["--fly-center" as string]: align === "center" ? "1" : "0" }, from: { y: edge === "bottom" ? 8 : -8 }, tone, maxH };
   }
   const bottom = Math.max(12, H - y(A.bottom) - 8);
   const style: CSSProperties = { bottom };
   if (edge === "left") style.left = x(B.right) + gap;
   else style.right = W - x(B.left) + gap;
-  return { style, from: { x: edge === "left" ? -8 : 8 }, ink, maxH: H - bottom - DOCK_TOP };
+  return { style, from: { x: edge === "left" ? -8 : 8 }, tone, maxH: H - bottom - DOCK_TOP };
 }
 
 type FlyoutProps = {
@@ -228,7 +229,7 @@ function LiveFlyout({ id, anchor, edge, align = "end", gap = GAP, label, role = 
             id={`fly-${id}`}
             role={role}
             aria-label={label}
-            data-leg-ink={at.ink}
+            data-tone={at.tone}
             onKeyDown={onKey}
             data-lenis-prevent
             className={`td-pop gc-surface gc-raised pointer-events-auto relative ${className}`}

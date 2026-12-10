@@ -3,6 +3,7 @@
 import { ArrowUp20Regular } from "@fluentui/react-icons";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { onLenisScroll, scrollToY } from "@/lib/smoothScroll";
+import type { Tone } from "@/lib/tone";
 
 /**
  * Back to top (round 10): a round glass button in the page's right-hand margin.
@@ -21,8 +22,11 @@ import { onLenisScroll, scrollToY } from "@/lib/smoothScroll";
  *   full-width buttons) and comes back when the way is clear.
  * - Smooth scroll (instant with reduced motion, see scrollToY); a real button,
  *   so Tab, Enter and Space work.
+ * - Round 25 (owner, docs/tone.md): its own glass surface, in the page's tone (data-tone, the
+ *   "page" group: lib/tone.ts changes it with the Scene), with the protection fill of that tone,
+ *   so its arrow reads over a dark or a light section alike.
  */
-export function BackToTop() {
+export function BackToTop({ tone = "light" }: { /** Its tone in the server HTML: the page's. */ tone?: Tone }) {
   const [shown, setShown] = useState(false);
   const [lift, setLift] = useState(0);
   const btn = useRef<HTMLButtonElement>(null);
@@ -117,6 +121,9 @@ export function BackToTop() {
       ref={btn}
       type="button"
       data-back-to-top
+      data-tone={tone}
+      data-tone-group="page"
+      suppressHydrationWarning
       aria-label="Back to top"
       title="Back to top"
       tabIndex={on ? 0 : -1}

@@ -27,7 +27,7 @@ export function sectionScene(active: Scene, key: SectionWallKey): Scene {
 }
 
 /**
- * The glass text tone for that wallpaper, set as data-wall-ink on the
+ * The glass text tone for that wallpaper (round 25: as data-tone; docs/tone.md) on the
  * section's desk (see "Round 9 (sections)" in globals.css), only where it
  * differs from the page's own: a dark Scene wallpaper while the page is on
  * the light desktop.

@@ -20,7 +20,7 @@
  */
 (() => {
   if (window.__kdc) return;
-  const K = (window.__kdc = { frozen: false, mut: 0, paused: [], videos: [], frozenAt: 0, frozenTotal: 0, style: null });
+  const K = (window.__kdc = { frozen: false, mut: 0, paused: [], videos: [], frozenAt: 0, frozenTotal: 0, style: null, inertTouched: new WeakSet() });
 
   // ---- the page clock ---------------------------------------------------------------
   const realNow = performance.now.bind(performance);
@@ -82,6 +82,7 @@
   const mo = new MutationObserver((recs) => {
     for (const r of recs) {
       if (r.type === "attributes" && r.attributeName && r.attributeName.startsWith("data-kdc")) continue;
+      if (r.type === "attributes" && r.attributeName === "inert" && K.inertTouched.has(r.target)) continue;
       if (r.type === "childList" && [...r.addedNodes, ...r.removedNodes].every(ours)) continue;
       K.mut++;
     }
@@ -120,43 +121,72 @@
   };
   K.now = vnow;
 
-  // Transitions our own style change started: jump them to their end, so the shot is exact.
-  const finishNew = () => {
-    if (document.body) void document.body.offsetWidth;
-    const keep = new Set(K.paused);
-    for (const a of document.getAnimations()) {
-      if (keep.has(a)) continue;
+  // Our injected rules live in a cascade layer declared before every other stylesheet:
+  // for !important declarations the first layer wins, over later layers (Tailwind's) and
+  // unlayered rules alike, so a page rule with !important cannot keep text or a
+  // pass-through overlay as it is while we measure.
+  const LAYER = "kdc-probe";
+  // The declaration goes first in <head> (React 19 leaves foreign nodes in head alone when it
+  // hydrates); until there is a head, the first measurement adds it.
+  K.ensureLayer = () => {
+    const head = document.head;
+    if (!head) return;
+    if (K.layerEl && K.layerEl.isConnected && head.firstChild === K.layerEl) return;
+    const s = K.layerEl || document.createElement("style");
+    s.setAttribute("data-kdc-own", "");
+    s.textContent = `@layer ${LAYER};`;
+    head.insertBefore(s, head.firstChild);
+    K.layerEl = s;
+  };
+  K.ensureLayer();
+  const finishOrCancel = (a) => {
+    try {
+      a.finish();
+    } catch {
       try {
-        a.finish();
-      } catch {
-        try {
-          a.cancel();
-        } catch {}
-      }
+        a.cancel();
+      } catch {}
     }
   };
+  // Inject rules (in our layer). Transitions the change starts jump to their end at once,
+  // so the shot is exact; only animations that did not exist before are touched.
+  K.inject = (css) => {
+    K.ensureLayer();
+    const before = new Set(document.getAnimations());
+    const s = document.createElement("style");
+    s.setAttribute("data-kdc-own", "");
+    s.textContent = `@layer ${LAYER} { ${css} }`;
+    document.documentElement.appendChild(s);
+    if (document.body) void document.body.offsetWidth;
+    for (const a of document.getAnimations()) if (!before.has(a)) finishOrCancel(a);
+    return s;
+  };
+  K.eject = (s) => {
+    if (!s) return;
+    const before = new Set(document.getAnimations());
+    s.remove();
+    if (document.body) void document.body.offsetWidth;
+    for (const a of document.getAnimations()) if (!before.has(a)) finishOrCancel(a);
+  };
+  // Text goes transparent through -webkit-text-fill-color, not color: Tailwind's
+  // transition-colors (and most transitions) do not include it, so hiding the ink starts no
+  // transition and leaves a colour change in flight untouched.
   const INK_OFF = `
-    *, *::before, *::after, *::marker, *::placeholder {
-      color: transparent !important; -webkit-text-fill-color: transparent !important;
-      text-shadow: none !important; text-decoration-color: transparent !important;
-      caret-color: transparent !important; -webkit-text-stroke-color: transparent !important;
+    *, *::before, *::after, *::marker, *::placeholder, *::first-line, *::first-letter {
+      -webkit-text-fill-color: transparent !important;
+      text-shadow: none !important; caret-color: transparent !important;
+      -webkit-text-stroke-color: transparent !important;
     }
     svg text, svg tspan { fill: transparent !important; stroke: transparent !important; }
     [data-kdc-icon] { visibility: hidden !important; }
     [data-kdc-clip] { background-image: none !important; }
   `;
   K.hideInk = () => {
-    const s = document.createElement("style");
-    s.setAttribute("data-kdc-own", "");
-    s.textContent = INK_OFF;
-    K.style = s;
-    document.documentElement.appendChild(s);
-    finishNew();
+    K.style = K.inject(INK_OFF);
     return K.mut;
   };
   K.showInk = () => {
-    if (K.style) K.style.remove();
-    finishNew();
+    K.eject(K.style);
     K.style = null;
     return K.mut;
   };
@@ -454,14 +484,19 @@
   // Hit testing for occlusion with pointer-events forced on, in the same task (no frame is
   // painted with it, so nothing on screen changes).
   K.collect = () => {
-    const pe = document.createElement("style");
-    pe.setAttribute("data-kdc-own", "");
-    pe.textContent = "*, *::before, *::after { pointer-events: auto !important; }";
-    document.documentElement.appendChild(pe);
+    const pe = K.inject("*, *::before, *::after { pointer-events: auto !important; }");
+    // Inert content is skipped by hit testing whatever its pointer-events (a closing tray is
+    // inert while it still covers the page): lift inert for the same task too.
+    const inert = [...document.querySelectorAll("[inert]")].map((e) => [e, e.getAttribute("inert")]);
+    for (const [e] of inert) {
+      K.inertTouched.add(e);
+      e.removeAttribute("inert");
+    }
     try {
       return collect();
     } finally {
-      pe.remove();
+      for (const [e, v] of inert) e.setAttribute("inert", v);
+      K.eject(pe);
     }
   };
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { Dismiss20Regular, Mail16Regular, Navigation20Regular } from "@fluentui/react-icons";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -60,7 +60,9 @@ export function TopNav({ home = false }: { home?: boolean }) {
   // takes the design's protection for a patch that is part light, part dark: the mixed fill
   // (Light 62%, Dark 55% over the glass; globals.css, "Round 15: hero legibility").
   const navMixed = sc?.style !== "solid" && ((home && scrolled) || (!overPage && !under && !!heroLeg?.mixed));
-  const reduced = sc?.reduced ?? false;
+  // Pages without a Scene (legal pages, docs) read the system setting themselves.
+  const systemReduced = useReducedMotion();
+  const reduced = (sc?.reduced ?? false) || !!systemReduced;
   const [open, setOpen] = useState(false);
   const LAUNCHED = useLaunched();
   const path = usePathname();
@@ -74,7 +76,16 @@ export function TopNav({ home = false }: { home?: boolean }) {
     { label: "Wallpapers", href: "/wallpapers" },
     { label: "Pricing", href: at("#pricing") },
     { label: "FAQ", href: at("#faq") },
+    // Round 25 (Figma 662:56703 to 662:56807): Docs after FAQ, before and after launch.
+    { label: "Docs", href: "/docs" },
   ];
+  // Round 25 (Figma "Site menu - phone" 662:56684): the phone menu's smaller links, under a line.
+  const more = [
+    { label: "Changelog", href: "/changelog" },
+    { label: "Roadmap", href: "/roadmap" },
+  ];
+  // Docs stays marked on every guide.
+  const current = (href: string) => href === path || (href === "/docs" && path.startsWith("/docs/"));
 
   useEffect(() => {
     if (!open) return;
@@ -100,25 +111,27 @@ export function TopNav({ home = false }: { home?: boolean }) {
       transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 36 }}
       inert={hidden || undefined}
     >
-      <nav aria-label="Site" style={asStyle(inkTokens(ink))} data-leg-ink={ink} data-leg-mix={navMixed ? "" : undefined} className={`topnav pointer-events-auto mx-auto flex h-[52px] items-center gap-1 rounded-[18px] pl-1 pr-1.5 md:grid md:h-[60px] md:grid-cols-[1fr_auto_1fr] md:rounded-[20px] md:pl-3 md:pr-2 ${scrolled || !home ? "is-over-page" : ""}`}>
+      {/* Round 25: with Docs the six links need 1024 px; below that they fold into the menu, as
+          on phones. From 1024 to 1279 the launched nav drops its refund note so the button fits. */}
+      <nav aria-label="Site" style={asStyle(inkTokens(ink))} data-leg-ink={ink} data-leg-mix={navMixed ? "" : undefined} data-launched={LAUNCHED && path !== "/thanks" ? "" : undefined} className={`topnav pointer-events-auto mx-auto flex h-[52px] items-center gap-1 rounded-[18px] pl-1 pr-1.5 md:h-[60px] lg:grid lg:grid-cols-[1fr_auto_1fr] md:rounded-[20px] md:pl-3 md:pr-2 ${scrolled || !home ? "is-over-page" : ""}`}>
         <Link href={home ? "#top" : "/"} aria-label="Kaleo Dock home" className="flex h-10 items-center justify-self-start rounded-[12px] px-1.5 hover:bg-[var(--chip)]">
           <FanLockup fontSize={18} markSize={24} gap={8} plain tone={ink === "dark" ? "light" : "dark"} intro />
         </Link>
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-2 lg:flex">
           {links.map((l) => (
-            <Link key={l.label} href={l.href} aria-current={l.href === path ? "page" : undefined} className="t-nav inline-flex h-10 items-center rounded-[12px] px-3 text-[var(--ink)] hover:bg-[var(--chip)]">
+            <Link key={l.label} href={l.href} aria-current={current(l.href) ? "page" : undefined} className="t-nav inline-flex h-10 items-center whitespace-nowrap rounded-[12px] px-3 text-[var(--ink)] hover:bg-[var(--chip)]">
               {l.label}
             </Link>
           ))}
         </div>
         {path === "/thanks" ? (
           // Round 24 (Figma 641:46781): just bought, so no button here; the page has the download.
-          <span className="ml-auto justify-self-end md:ml-0" />
+          <span className="ml-auto justify-self-end lg:ml-0" />
         ) : LAUNCHED ? (
         // Round 24 (Figma 283:46999, 283:47165): the Refund note (S) beside Get the app; the
         // price chip from md up (phones keep the button short).
-        <span className="ml-auto flex shrink-0 items-center gap-3 justify-self-end md:ml-0">
-          <RefundNote size="S" className="nav-refund max-[359px]:hidden" />
+        <span className="ml-auto flex shrink-0 items-center gap-3 justify-self-end lg:ml-0">
+          <RefundNote size="S" className="nav-refund max-[359px]:hidden lg:max-xl:hidden" />
           <BuyButton
             theme={ink === "dark" ? "light" : "dark"}
             className="btn-primary t-button inline-flex h-10 shrink-0 items-center gap-2 rounded-[12px] px-3 md:h-11 md:pl-3.5 md:pr-1.5"
@@ -131,7 +144,7 @@ export function TopNav({ home = false }: { home?: boolean }) {
         ) : (
           <LaunchButton
             icon={<span className="max-md:hidden" aria-hidden><Mail16Regular className="block" /></span>}
-            className="btn-primary t-button ml-auto inline-flex h-10 shrink-0 items-center gap-2 justify-self-end rounded-[12px] px-2.5 max-md:text-[14px] max-[359px]:hidden md:ml-0 md:h-11 md:rounded-[11px] md:px-3.5"
+            className="btn-primary t-button ml-auto inline-flex h-10 shrink-0 items-center gap-2 justify-self-end rounded-[12px] px-2.5 max-md:text-[14px] max-[359px]:hidden lg:ml-0 md:h-11 md:rounded-[11px] md:px-3.5"
           />
         )}
         <button
@@ -139,7 +152,7 @@ export function TopNav({ home = false }: { home?: boolean }) {
           aria-expanded={open}
           aria-label={open ? "Close the menu" : "Open the menu"}
           onClick={() => setOpen((o) => !o)}
-          className="topnav-menu ml-1 grid h-10 w-10 shrink-0 place-items-center rounded-full text-[var(--ink)] md:hidden"
+          className="topnav-menu ml-1 grid h-10 w-10 shrink-0 place-items-center rounded-full text-[var(--ink)] lg:hidden"
         >
           {open ? <Dismiss20Regular /> : <Navigation20Regular />}
         </button>
@@ -150,20 +163,27 @@ export function TopNav({ home = false }: { home?: boolean }) {
       <AnimatePresence>
         {open && (
           <motion.div
-            className="menu-sheet pointer-events-auto mx-auto mt-2 max-w-[calc(var(--site-max)+24px)] rounded-[16px] p-1.5 md:hidden"
-            initial={{ opacity: 0, y: -6 }}
+            className="menu-sheet pointer-events-auto mx-auto mt-2 max-w-[calc(var(--site-max)+24px)] rounded-[22px] px-2 py-2.5 lg:hidden"
+            initial={{ opacity: 0, y: reduced ? 0 : -6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.16 }}
+            exit={{ opacity: 0, y: reduced ? 0 : -6 }}
+            transition={{ duration: reduced ? 0 : 0.16 }}
           >
             {links.map((l) => (
-              <Link key={l.label} href={l.href} aria-current={l.href === path ? "page" : undefined} onClick={() => setOpen(false)} className="block rounded-[12px] px-3 py-3 text-[15px] font-semibold text-[var(--menu-ink)] hover:bg-[var(--menu-chip)]">
+              <Link key={l.label} href={l.href} aria-current={current(l.href) ? "page" : undefined} onClick={() => setOpen(false)} className="menu-link block rounded-[12px] p-3 text-[var(--menu-ink)] hover:bg-[var(--menu-chip)]">
                 {l.label}
               </Link>
             ))}
             {!LAUNCHED && (
-              <LaunchButton onClick={() => setOpen(false)} className="mt-1 block w-full rounded-[12px] px-3 py-3 text-left text-[15px] font-semibold text-[var(--menu-ink)] hover:bg-[var(--menu-chip)]" />
+              <LaunchButton onClick={() => setOpen(false)} className="menu-link block w-full rounded-[12px] p-3 text-left text-[var(--menu-ink)] hover:bg-[var(--menu-chip)]" />
             )}
+            <div className="menu-more flex gap-1 pt-1">
+              {more.map((l) => (
+                <Link key={l.label} href={l.href} aria-current={current(l.href) ? "page" : undefined} onClick={() => setOpen(false)} className="t-nav rounded-[12px] px-3 py-2.5 text-[var(--menu-ink-2)] hover:bg-[var(--menu-chip)]">
+                  {l.label}
+                </Link>
+              ))}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

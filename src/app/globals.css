@@ -240,6 +240,38 @@ button.keycap:hover:not(.is-active) {
   backdrop-filter: blur(16px);
   box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.5);
 }
+/* Round 25 (Figma "Site menu - phone" 662:56684): the menu wears the Clear glass recipe below
+   (its fill follows --ink), so its words take the same ink: the main pages in Display S,
+   Changelog and Roadmap smaller, under a line. */
+.menu-sheet {
+  --menu-ink: var(--ink);
+  --menu-ink-2: rgb(var(--ink-rgb) / 0.82);
+  --menu-chip: rgb(var(--ink-rgb) / 0.07);
+}
+.menu-link {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.menu-more {
+  margin-top: 0;
+  border-top: 1px solid rgb(var(--ink-rgb) / 0.12);
+}
+/* Round 25 (Figma 662:56807): after launch the phone nav is the mark, the refund note, Get the
+   app and the menu, so the word goes; before launch it goes only where the launch button
+   would push the menu out (under 380 px). */
+@media (max-width: 767px) {
+  .topnav[data-launched] .fan-word {
+    display: none;
+  }
+}
+@media (max-width: 379px) {
+  .topnav .fan-word {
+    display: none;
+  }
+}
 
 /* ---------- Desktop ---------- */
 
@@ -8086,6 +8118,29 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
   --kt-chip-base: rgb(14 16 20 / 0.45);
 }
 
+/* Round 25 (Figma 661:56867 at 390): phones show the short footer, the lockup without the
+   blurb, Product and Help in two columns, 40 between the blocks, and no "Made for Windows"
+   line; the full columns (Product, Help, Legal) come back from 768. */
+.kd-foot-col.is-wide {
+  display: none;
+}
+@media (max-width: 767px) {
+  .kd-foot-grid {
+    row-gap: 40px;
+  }
+  .kd-foot-blurb,
+  .kd-foot-made {
+    display: none;
+  }
+}
+@media (min-width: 768px) {
+  .kd-foot-col.is-wide {
+    display: block;
+  }
+  .kd-foot-col.is-phone {
+    display: none;
+  }
+}
 /* Footer, Social (Figma 433:25375 at 390, 125:1285 at 1440): "Social", the handle
    once in Funnel Display Regular 20/24, then one row of 36px mono marks (20px
    glyphs at 88%), 4 apart, pulled 8px left so the first glyph lines up with

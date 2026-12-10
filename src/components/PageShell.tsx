@@ -29,13 +29,38 @@ const vars = {
 } as CSSProperties;
 
 /**
+ * Round 25 (Figma 660:55931): the Docs, Changelog and Roadmap pages wear the Desktop Scene's
+ * accent, as the site does at rest (the Figma's blue tab and launch button).
+ */
+const desk = SCENE_BY_ID.desktop;
+const deskVars = {
+  ...vars,
+  "--accent": desk.accent,
+  "--accent-ink": desk.accentInk,
+  "--kd-accent-chip": desk.accentChip,
+  "--kd-accent-on": desk.accentInk,
+} as CSSProperties;
+
+/**
  * Every page outside the home page: the nav, the page, then the closing band
  * and the footer. `flush` drops main's container and top padding, for pages
  * that draw their own full-bleed header (the legal pages).
  */
-export function PageShell({ children, flush = false, band = true, page }: { children: ReactNode; flush?: boolean; /** The closing band above the footer (not on /thanks). */ band?: boolean; /** Marks the page for page-only styles (data-page). */ page?: string }) {
+export function PageShell({
+  children,
+  flush = false,
+  band = true,
+  page,
+  palette = "focus",
+}: {
+  children: ReactNode;
+  flush?: boolean;
+  /** The closing band above the footer (not on /thanks). */ band?: boolean;
+  /** Marks the page for page-only styles (data-page). */ page?: string;
+  /** The accent: Focus (legal pages, thanks) or the Desktop Scene's (docs). */ palette?: "focus" | "desktop";
+}) {
   return (
-    <div className="experience flex min-h-screen flex-col bg-[var(--page)] text-[var(--page-ink)]" data-ink="dark" data-page-tone="light" data-page={page} style={vars}>
+    <div className="experience flex min-h-screen flex-col bg-[var(--page)] text-[var(--page-ink)]" data-ink="dark" data-page-tone="light" data-page={page} style={palette === "desktop" ? deskVars : vars}>
       <TopNav />
       <main className={flush ? "flex-1" : "site-wrap is-bleed flex-1 pb-20 pt-[104px] md:pt-[120px]"}>{children}</main>
       {band && <ClosingBand />}

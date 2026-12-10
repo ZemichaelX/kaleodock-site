@@ -1957,6 +1957,12 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
   .wq-seg-btn:focus-visible {
     outline-offset: -1px;
   }
+  /* Round 25: inside a widget (the Weather unit switch), the Calm emphasis: accent/soft
+     tint, accent/mark edge, ink label (Figma Segment, Emphasis=Calm). */
+  .wq-seg.is-calm .wq-seg-pill {
+    background: color-mix(in srgb, var(--accent) 20%, transparent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
 
   /* Album art as a play button: the glyph fades in on hover and stays while paused. */
   .wq-art-glyph {
@@ -4601,87 +4607,15 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
   }
 
   /* The dock, as a picture. */
-  .wph-dock {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    max-width: 100%;
-    padding: 8px 8px 8px 10px;
+  /* Round 25: the hero's dock (DockFace) across the header, the desk's full width. */
+  .wph-dockrow {
+    position: relative;
+    align-self: stretch;
+    height: 62px;
+    margin-inline: calc(-1 * var(--wph-wrap));
+    margin-bottom: -2px;
     pointer-events: none;
     user-select: none;
-  }
-  .wph-slot {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    flex-shrink: 0;
-  }
-  .wph-slot > img {
-    width: 26.4px;
-    height: 26.4px;
-    object-fit: contain;
-  }
-  .wph-slot > svg {
-    width: 20px;
-    height: 20px;
-  }
-  .wph-slot.is-wall {
-    width: 48px;
-  }
-  .wph-slot.is-wall > img {
-    width: 32px;
-    height: 22px;
-    border-radius: 6px;
-    border: 1px solid var(--kd-rim-edge);
-    object-fit: cover;
-  }
-  .wph-sep {
-    width: 1px;
-    height: 28px;
-    flex-shrink: 0;
-    background: var(--kd-line-divider);
-  }
-  .wph-tile {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 40px;
-    flex-shrink: 0;
-    padding: 0 12px 0 6px;
-    border-radius: 20px;
-    border: 1px solid var(--kd-rim-edge);
-    background: var(--kd-glass-clear);
-    box-shadow: var(--kd-surface-shadow);
-    color: var(--kd-ink-primary);
-  }
-  .wph-tray {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-shrink: 0;
-    padding-inline: 6px;
-    color: var(--kd-ink-primary);
-  }
-  .wph-tray > svg {
-    width: 16px;
-    height: 16px;
-  }
-  .wph-edit {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    height: 36px;
-    flex-shrink: 0;
-    padding: 0 10px;
-    border-radius: 12px;
-    background: var(--kd-fill-well);
-    color: var(--kd-ink-primary);
-  }
-  @media (min-width: 768px) {
-    .wph-edit {
-      padding: 0 14px 0 12px;
-    }
   }
 
   /* ---------- The sets ---------- */
@@ -8358,7 +8292,10 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
 .wf-row > :is(.wf-seg, .wf-btn, .wf-ibtn, .wf-toggle, .wf-chip) { align-self: auto; }
 .wf-seg.is-full { display: flex; width: 100%; }
 .wf-seg-item { display: flex; align-items: center; justify-content: center; height: 24px; padding: 0 12px; border-radius: 8px; color: var(--wf-ink-2); white-space: nowrap; }
-.wf-seg-item[data-on] { background: var(--wf-selected); color: var(--wf-ink); box-shadow: 0 1px 2px var(--wf-drop); }
+/* Round 25: tabs inside widgets use the Calm emphasis (Figma Segment 677:1106 to 677:1112): an
+   accent/soft tint with an accent/mark edge under ink, not the Accent fill the site's tabs keep.
+   The edge is an inset ring, so a selected segment is no wider than the rest. */
+.wf-seg-item[data-on] { background: var(--wf-soft); color: var(--wf-ink); box-shadow: inset 0 0 0 1px var(--wf-mark); }
 .wf-ibtn { display: grid; flex-shrink: 0; place-items: center; border-radius: 999px; background: var(--wf-well); color: var(--wf-ink); }
 .wf-ibtn[data-size="32"] { width: 32px; height: 32px; }
 .wf-ibtn[data-size="40"] { width: 40px; height: 40px; }
@@ -8709,7 +8646,7 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
 .wf-toggle.wdv-ctl .wf-toggle-knob { transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .wf-toggle.wdv-ctl[data-on] .wf-toggle-knob { transform: translateX(14px); }
 .wf-seg-item.wdv-ctl { cursor: pointer; }
-.wf-seg-item.wdv-ctl:not([data-on]):hover { color: var(--wf-ink); }
+.wf-seg-item.wdv-ctl:not([data-on]):hover { background: var(--wf-well); }
 /* A to-do: the whole row ticks; ticked, its text dims and strikes through. */
 .wdv-check { display: grid; flex-shrink: 0; place-items: center; width: 16px; height: 16px; border-radius: 4px; cursor: pointer; }
 .wdv-check::after { content: ""; position: absolute; inset: -2px -4px; border-radius: 6px; }
@@ -9946,69 +9883,11 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill) > [data-g="apps"] {
 }
 .thx-keys-n i { position: absolute; bottom: 5px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; }
 .thx-keys-alt { padding-left: 6px; font-size: 11px; line-height: 14px; font-weight: 500; color: var(--kd-ink-secondary, #2a2e33); }
-.thx-dock {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  height: 62px;
-  padding: 0 8px 0 10px;
-  border-radius: 24px;
-  color: var(--kd-ink-primary, #16181b);
-}
-.thx-dock-i { display: grid; place-items: center; width: 48px; height: 48px; flex: none; }
-.thx-dock-i img { width: 28px; height: 28px; }
-.thx-dock-i svg { width: 22px; height: 22px; }
-.thx-dock-i:first-child svg { width: 24px; height: 24px; }
-.thx-dock-div { width: 1px; height: 28px; margin-inline: 6px; flex: none; background: rgb(22 24 27 / 0.12); }
-.thx-chip {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 44px;
-  margin-inline: 2px;
-  padding: 0 12px 0 8px;
-  border-radius: 16px;
-  background: rgb(251 250 247 / 0.3);
-  box-shadow: inset 0 0 0 1px rgb(251 250 247 / 0.5), inset 0 1px 0.5px rgb(251 250 247 / 0.7);
-  white-space: nowrap;
-}
-.thx-chip > svg { width: 20px; height: 20px; flex: none; }
-.thx-chip-big { font-family: var(--font-display); font-weight: 600; font-size: 18px; line-height: 22px; font-variant-numeric: tabular-nums; }
-.thx-ring { flex: none; }
-.thx-ring circle { fill: none; stroke-width: 2.5; stroke: rgb(22 24 27 / 0.12); }
-.thx-ring circle + circle { stroke: #2d62c9; stroke-linecap: round; }
-.thx-art { width: 30px; height: 30px; border-radius: 8px; object-fit: cover; }
-.thx-np { display: flex; flex-direction: column; font-size: 11px; line-height: 14px; }
-.thx-np b { font-size: 12px; line-height: 15px; font-weight: 600; }
-.thx-np + svg { width: 16px; height: 16px; margin-left: 4px; }
-.thx-tray { display: flex; align-items: center; gap: 8px; padding-inline: 10px 6px; white-space: nowrap; }
-.thx-tray > svg { flex: none; }
-.thx-clock { display: flex; flex-direction: column; align-items: flex-end; margin-left: 6px; font-size: 11px; line-height: 14px; }
-.thx-clock b { font-size: 13px; line-height: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.thx-wthumb { width: 34px; height: 22px; margin-inline: 7px; border-radius: 6px; object-fit: cover; box-shadow: 0 0 0 1px rgb(251 250 247 / 0.5); }
-.thx-edit {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  margin-left: 4px;
-  padding-inline: 10px;
-  border-radius: 12px;
-  background: rgb(251 250 247 / 0.45);
-  font-size: 14px;
-  line-height: 18px;
-  font-weight: 600;
-}
-.thx-edit svg { width: 16px; height: 16px; }
+/* Round 25: the hero's dock (DockFaceFluid) across the page's width. */
+.thx-dockrow { position: relative; align-self: stretch; height: 62px; margin-inline: calc(-1 * max(var(--site-pad), calc((100vw - var(--site-max)) / 2))); }
 
 /* Phone and wide variants (the page's own rules, so they win over its display rules). */
 .thx-phone { display: none; }
-@media (max-width: 1279px) {
-  .thx-xl { display: none !important; }
-}
-@media (max-width: 1023px) {
-  .thx-lg { display: none !important; }
-}
 @media (max-width: 767px) {
   .thx-wide { display: none !important; }
   .thx-phone { display: inline; }
@@ -10030,12 +9909,6 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill) > [data-g="apps"] {
   .thx-key-row { flex-direction: column; gap: 14px; }
   .thx-key-box { flex: none; justify-content: center; padding-inline: 12px; }
   .thx-bottom { padding-top: 32px; }
-  .thx-dock { height: 60px; gap: 6px; padding: 0 8px 0 10px; }
-  .thx-dock-i { width: 44px; height: 44px; }
-  .thx-dock-i img { width: 26px; height: 26px; }
-  .thx-dock-div { margin-inline: 0; }
-  .thx-wthumb { width: 32px; margin-inline: 8px; }
-  .thx-edit { margin-left: 0; }
 }
 @media (max-width: 359px) {
   .thx-key-box { font-size: 16px; }
@@ -10196,3 +10069,13 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill) > [data-g="apps"] {
 .tt-cover[data-open] {
   background: rgb(var(--ink-rgb) / 0.08);
 }
+
+/* Round 25: DockFaceFluid draws one dock per width band; the viewport's band shows. */
+.dock-band { display: none; }
+.dock-band[data-band="0"] { display: contents; }
+@media (min-width: 640px) { .dock-band[data-band="0"] { display: none; } .dock-band[data-band="1"] { display: contents; } }
+@media (min-width: 768px) { .dock-band[data-band="1"] { display: none; } .dock-band[data-band="2"] { display: contents; } }
+@media (min-width: 1024px) { .dock-band[data-band="2"] { display: none; } .dock-band[data-band="3"] { display: contents; } }
+@media (min-width: 1280px) { .dock-band[data-band="3"] { display: none; } .dock-band[data-band="4"] { display: contents; } }
+@media (min-width: 1440px) { .dock-band[data-band="4"] { display: none; } .dock-band[data-band="5"] { display: contents; } }
+@media (min-width: 1920px) { .dock-band[data-band="5"] { display: none; } .dock-band[data-band="6"] { display: contents; } }

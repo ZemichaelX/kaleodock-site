@@ -24,7 +24,7 @@ import {
 } from "@/components/sections/teaser/widgets";
 import { wallBlur, wallColor } from "@/lib/wallImages";
 import { DeskWallImg } from "@/components/sections/wallpapers/DeskWallImg";
-import { LAUNCH_HUNDREDS, TOTAL_HUNDREDS } from "@/lib/widgetCatalog";
+import { CATALOG_LAUNCH, CATALOG_TOTAL } from "@/lib/widgetCatalog";
 
 type Filter = "all" | "builders" | "utilities";
 const FILTERS: { id: Filter; label: string }[] = [
@@ -49,9 +49,10 @@ function W({ kind, filter, className = "", children }: { kind: Exclude<Filter, "
  * Figma sizes, and the way to /widgets. The tabs light up the Builders or the
  * Utilities on the desk and dim the rest. Phones show four of them.
  *
- * The headline is the launch claim, as signed off, rounded down to the
- * hundred from the catalogue's own counts (CATALOG_LAUNCH, CATALOG_TOTAL in
- * src/lib/widgetCatalog.ts), so it can't drift from the list.
+ * The headline is the launch claim with the exact counts (round 25, owner:
+ * "121 widgets at launch, 224 designed"), from the catalogue's own counts
+ * (CATALOG_LAUNCH, CATALOG_TOTAL in src/lib/widgetCatalog.ts), so it can't
+ * drift from the list.
  */
 export function WidgetsSection() {
   const [filter, setFilter] = useState<Filter>("all");
@@ -82,9 +83,9 @@ export function WidgetsSection() {
       <SectionHeader
         title={
           <>
-            {LAUNCH_HUNDREDS} widgets at launch,
+            {CATALOG_LAUNCH} widgets at launch,
             <br />
-            {TOTAL_HUNDREDS} on the way.
+            {CATALOG_TOTAL} designed.
           </>
         }
         sub={

@@ -1,5 +1,6 @@
 "use client";
 
+import { POPOVER_GAP } from "@/lib/trayHeight";
 import { AnimatePresence, motion } from "framer-motion";
 import { useRef, type CSSProperties, type Dispatch, type ReactNode } from "react";
 import { BatteryTileGroup } from "@/components/dock/SystemTiles";
@@ -40,7 +41,7 @@ import { TourTray, widgetName } from "./TourTray";
 
 const RISE = { type: "spring" as const, stiffness: 340, damping: 30, mass: 0.9 };
 const DOCK_BOTTOM = 18;
-const ABOVE = 12;
+const ABOVE = POPOVER_GAP;
 /** Figma's phone dock sits 7px in from the desk's sides (the hero's rules otherwise). */
 const PHONE_INSET = 7;
 /** The tour's battery tile on a phone, with its separator, in the dock's tray group. */

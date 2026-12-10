@@ -29,7 +29,7 @@ import {
 } from "react";
 import { usePageStill, useRefraction } from "@/components/glass/refraction";
 import { engine } from "@/lib/glass/engine";
-import { DOCK_BOTTOM, DOCK_TOP } from "@/lib/trayHeight";
+import { DOCK_BOTTOM, DOCK_TOP, POPOVER_GAP } from "@/lib/trayHeight";
 import { AppIcon, StartGlyph } from "@/components/icons";
 import { SCENE_TRACK, WIDGET_COMPACT, WIDGET_WIDTH, Widget } from "@/components/hero/widgets";
 import { WidgetTile } from "@/components/widgets/Widgets";
@@ -1532,10 +1532,10 @@ export const Dock = memo(function Dock() {
   );
 
   // Round 16: the taskbar's flyouts that belong to the whole dock (app previews and menus, the toast).
-  const dockEdgeY = DOCK_BOTTOM + m.bar + 12;
+  const dockEdgeY = DOCK_BOTTOM + m.bar + POPOVER_GAP;
   const toastPlace: CSSProperties =
     edge === "top"
-      ? { top: DOCK_TOP + m.bar + 12, right: inset }
+      ? { top: DOCK_TOP + m.bar + POPOVER_GAP, right: inset }
       : edge === "left"
         ? { left: sideInset, bottom: 24 }
         : edge === "right"

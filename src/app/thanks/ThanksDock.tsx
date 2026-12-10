@@ -1,6 +1,4 @@
-import { Edit16Regular, Pause16Filled, Search20Regular, WeatherPartlyCloudyDay20Regular } from "@fluentui/react-icons";
-import { StartGlyph } from "@/components/icons";
-import { TrayBattery, TrayVolume, TrayWifi } from "@/components/trayIcons";
+import { DockFaceFluid } from "@/components/dock/DockFaceFluid";
 import { SCENES } from "@/lib/scenes";
 import { thumbSrc } from "@/lib/wallImages";
 
@@ -8,18 +6,12 @@ import { thumbSrc } from "@/lib/wallImages";
  * The bottom of /thanks (Figma 641:46781 / 641:47006): the Scene keys and the dock as
  * they look on the Desktop Scene, so the page reads as the app's own desktop. A picture
  * only: nothing here is a control, so it is hidden from assistive tech and drawn on the
- * server, whole from the first frame. Phones get the short dock.
+ * server, whole from the first frame (DockFaceFluid: one face per width band). Phones get
+ * the hero's phone dock.
  */
 
-/** "all": every width; "wide": from 768; "lg": from 1024 (now playing and the tray from 1280). */
-const APPS = [
-  { id: "chrome", show: "all" },
-  { id: "vscode", show: "wide" },
-  { id: "spotify", show: "all" },
-  { id: "discord", show: "all" },
-  { id: "figma", show: "lg" },
-  { id: "notion", show: "lg" },
-] as const;
+/** The wallpaper behind the page (Thanks.tsx): the dock's tile shows it. */
+const WALL = "four-petals-light" as const;
 
 export function ThanksDock() {
   return (
@@ -35,56 +27,9 @@ export function ThanksDock() {
         <span className="thx-keys-alt">Alt + key</span>
       </div>
 
-      <div className="gc-surface thx-dock">
-        <span className="thx-dock-i">
-          <StartGlyph size={24} />
-        </span>
-        <span className="thx-dock-i thx-wide">
-          <Search20Regular />
-        </span>
-        {APPS.map((a) => (
-          <span key={a.id} className={`thx-dock-i ${a.show === "all" ? "" : `thx-${a.show}`}`}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- small static SVG icons */}
-            <img src={`/icons/${a.id}.svg`} alt="" width={28} height={28} draggable={false} />
-          </span>
-        ))}
-        <span className="thx-dock-div" />
-        <span className="thx-chip thx-wide">
-          <svg width="26" height="26" viewBox="0 0 26 26" className="thx-ring">
-            <circle cx="13" cy="13" r="10.5" />
-            <circle cx="13" cy="13" r="10.5" pathLength="100" strokeDasharray="28 100" transform="rotate(-90 13 13)" />
-          </svg>
-          <span className="thx-chip-big">18:24</span>
-        </span>
-        <span className="thx-chip thx-xl">
-          {/* eslint-disable-next-line @next/next/no-img-element -- the small album art */}
-          <img src="/painted/hero/low-tide-study.webp" alt="" width={30} height={30} className="thx-art" draggable={false} />
-          <span className="thx-np">
-            <b>Low Tide Study</b>
-            <span>Mara Ilse</span>
-          </span>
-          <Pause16Filled />
-        </span>
-        <span className="thx-chip thx-wide">
-          <WeatherPartlyCloudyDay20Regular />
-          <span className="thx-chip-big">64&deg;</span>
-        </span>
-        <span className="thx-tray thx-xl">
-          <TrayWifi />
-          <TrayVolume />
-          <TrayBattery />
-          <span className="thx-clock">
-            <b>21:27</b>
-            <span>Sat 5 Dec</span>
-          </span>
-        </span>
-        <span className="thx-dock-div thx-wide" />
-        {/* eslint-disable-next-line @next/next/no-img-element -- the wallpaper swatch */}
-        <img src={thumbSrc("four-petals-light")} alt="" width={34} height={22} className="thx-wthumb" draggable={false} />
-        <span className="thx-edit">
-          <Edit16Regular />
-          <span className="thx-wide">Edit</span>
-        </span>
+      {/* Round 25: the hero's own dock (DockFace) on the Desktop Scene, with this wallpaper in its tile. */}
+      <div className="thx-dockrow">
+        <DockFaceFluid scene="desktop" ink="dark" thumb={thumbSrc(WALL)} bottom={0} />
       </div>
     </div>
   );

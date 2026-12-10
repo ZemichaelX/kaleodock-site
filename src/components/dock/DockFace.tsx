@@ -6,7 +6,7 @@ import { AppIconOn, StartGlyph } from "@/components/icons";
 import { WIDGET_COMPACT, WIDGET_WIDTH, Widget } from "@/components/hero/widgets";
 import { DOCK_SIZES, MAX_WIDGETS_IN_DOCK, defaultLayout, type BatteryStyle, type DockItem, type DockSize } from "@/lib/dockSetup";
 import { DOCK_GAP } from "@/lib/editMode";
-import { SCENE_BY_ID, wallpaperCss, type AppId, type GlassStyle, type SceneId, type WidgetId } from "@/lib/scenes";
+import { SCENE_BY_ID, type AppId, type GlassStyle, type SceneId, type WidgetId } from "@/lib/scenes";
 import { useReducedMotion } from "@/lib/state";
 import { DOCK_BOTTOM } from "@/lib/trayHeight";
 import { AppMarks, appState, runningApps } from "./AppExtras";
@@ -14,6 +14,7 @@ import { ClockTile, WifiTile } from "./SystemTiles";
 import { SystemTray, trayLength, type TrayPlan } from "./SystemTray";
 import { TrayBell } from "./TrayParts";
 import { DockPicture } from "./store";
+import { wallTileStyle } from "@/lib/wallFocal";
 
 /**
  * Round 24b (C): the hero's dock as a picture, for the desks in the sections (Seven
@@ -215,7 +216,7 @@ export const DockFaceSep = () => <span className="dock-sep block h-7 w-px shrink
 export function DockFaceWallpaper({ scene, thumb }: { scene: SceneId; thumb?: string }) {
   return (
     <span className="edit-btn wpk-btn flex h-11 w-12 shrink-0 items-center justify-center self-center rounded-[12px]" aria-hidden>
-      <span className="wpk-btn-thumb block h-[22px] w-8 rounded-[6px]" style={thumb ? { backgroundImage: `url("${thumb}")` } : { background: wallpaperCss(SCENE_BY_ID[scene], "swatch") }} />
+      <span className="wpk-btn-thumb block h-[22px] w-8 rounded-[6px]" style={wallTileStyle(scene, thumb, 32, 22)} />
     </span>
   );
 }

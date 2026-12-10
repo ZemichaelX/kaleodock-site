@@ -176,7 +176,7 @@ export function SegmentedControl<V extends string>({
       onKeyDown={onKey}
       onClick={stop ? (e) => e.stopPropagation() : undefined}
       onPointerDown={stop ? (e) => e.stopPropagation() : undefined}
-      className={`wq-seg relative grid shrink-0 rounded-[10px] p-[2px] ${height === 32 ? "h-8" : "h-7"} ${className}`}
+      className={`wq-seg is-calm relative grid shrink-0 rounded-[10px] p-[2px] ${height === 32 ? "h-8" : "h-7"} ${className}`}
       style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}
     >
       <span

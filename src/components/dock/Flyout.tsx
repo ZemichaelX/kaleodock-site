@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import { measureSoon } from "@/lib/heroLegibility";
 import { useEditingLate } from "@/lib/editMode";
 import type { Edge } from "@/lib/dockSetup";
-import { DOCK_TOP } from "@/lib/trayHeight";
+import { DOCK_TOP, POPOVER_GAP } from "@/lib/trayHeight";
 import { DockPicture, flyouts, onBeforeOpen, useFlyoutOpen } from "./store";
 
 /**
@@ -38,7 +38,7 @@ export function openFlyout(id: string, byKey = false) {
 
 type Place = { style: CSSProperties; from: { x?: number; y?: number }; ink?: string; maxH: number };
 
-const GAP = 12;
+const GAP = POPOVER_GAP;
 
 /** Each flyout's button and side (registered by the flyout), and where it was placed when it last opened. */
 type Align = "start" | "center" | "end" | "dock-end";

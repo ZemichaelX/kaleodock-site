@@ -1,5 +1,6 @@
 "use client";
 
+import { POPOVER_GAP } from "@/lib/trayHeight";
 import { measureSoon } from "@/lib/heroLegibility";
 import { ArrowCounterclockwise16Regular, ArrowRight16Regular, Checkmark12Filled, ChevronLeft16Regular, ChevronRight16Regular } from "@fluentui/react-icons";
 import { motion, useIsPresent, useMotionValue } from "framer-motion";
@@ -33,7 +34,8 @@ import { GENERIC_CATEGORIES, visible, type Wallpaper, type WallpaperCategory } f
  */
 
 const PANEL_W = 472;
-const GAP = 10;
+/** Round 25: the same gap from the dock's glass as every other panel the dock opens. */
+const GAP = POPOVER_GAP;
 /** Round 24b (owner): the panel keeps at least 16px from the viewport's edges. */
 const EDGE = 16;
 

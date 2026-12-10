@@ -1,17 +1,10 @@
 "use client";
 
-import {
-  ArrowCounterclockwise16Regular,
-  Edit16Regular,
-  Pause16Filled,
-  Search20Regular,
-  WeatherPartlyCloudyNight20Regular,
-} from "@fluentui/react-icons";
+import { ArrowCounterclockwise16Regular } from "@fluentui/react-icons";
 import { useEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
 import { usePageStill, useRefraction } from "@/components/glass/refraction";
 import { AlbumArt, Waveform } from "@/components/hero/widgets";
-import { StartGlyph } from "@/components/icons";
-import { TrayBattery, TrayVolume, TrayWifi } from "@/components/trayIcons";
+import { DockFaceFluid } from "@/components/dock/DockFaceFluid";
 import { useReducedMotion } from "@/lib/state";
 import { ALL_SCENES, SCENE_BY_ID, type SceneId, type WallVeil } from "@/lib/scenes";
 import type { WallTone, Wallpaper } from "@/lib/wallpapers";
@@ -29,7 +22,9 @@ import { ThumbImg } from "@/components/sections/wallpapers/ThumbImg";
  *   wallpaper (scripts/wallpaper-tone.mjs), so the ink holds AA over any of them.
  * - Glass refracts (SVG displacement, Chromium) only while the page is still
  *   and the header is on screen; otherwise it is the CSS blur glass.
- * - The dock is a picture of the dock (aria-hidden, nothing in it is a control).
+ * - The dock is the hero's dock as a picture (DockFace, round 25): the chosen Scene's
+ *   apps and widgets, the tray, and the wallpaper on screen in its tile. aria-hidden,
+ *   nothing in it is a control.
  */
 
 export const targetName = (id: SceneId) => (id === "desktop" ? "Your desktop" : SCENE_BY_ID[id].name);
@@ -178,7 +173,10 @@ export function WallpaperHeader({
               )}
             </span>
           </Glass>
-          <HeaderDock tone={bottom} live={live} thumb={shown?.thumb} />
+          {/* Round 25: the hero's own dock (DockFace), for the chosen Scene, with the wallpaper on screen in its tile. */}
+          <div className="wph-dockrow" aria-hidden>
+            <DockFaceFluid scene={target} ink={bottom.tone === "light" ? "dark" : "light"} thumb={shown?.thumb} bottom={0} />
+          </div>
         </div>
       </div>
     </header>
@@ -248,65 +246,5 @@ function ApplyTo({ target, onChoose }: { target: SceneId; onChoose: (t: SceneId)
         })}
       </div>
     </div>
-  );
-}
-
-/** The dock as a picture: the Start button, apps, three dock widgets, the tray, and the Wallpaper and Edit buttons. */
-function HeaderDock({ tone, live, thumb }: { tone: GlassTone; live: boolean; thumb?: string }) {
-  const apps: { file: string; wide?: true }[] = [{ file: "chrome" }, { file: "vscode", wide: true }, { file: "spotify" }, { file: "discord" }, { file: "figma", wide: true }, { file: "notion", wide: true }];
-  return (
-    <Glass tone={tone} radius={24} live={live} className="wph-dock" aria-hidden>
-      <span className="wph-slot">
-        <StartGlyph size={26} />
-      </span>
-      <span className="wph-slot max-md:hidden">
-        <Search20Regular className="text-[var(--kd-ink-primary)]" />
-      </span>
-      {apps.map((a) => (
-        <span key={a.file} className={`wph-slot ${a.wide ? "max-md:hidden" : ""}`}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- app logos, static SVGs */}
-          <img src={`/icons/${a.file}.svg`} alt="" width={26} height={26} draggable={false} />
-        </span>
-      ))}
-      <span className="wph-sep max-[1199px]:hidden" />
-      <span className="wph-tile max-[1199px]:hidden">
-        <svg width="28" height="28" viewBox="0 0 28 28" className="shrink-0">
-          <circle cx="14" cy="14" r="11" fill="none" stroke="currentColor" strokeOpacity="0.18" strokeWidth="3" />
-          <circle cx="14" cy="14" r="11" fill="none" stroke="var(--wph-accent)" strokeWidth="3" strokeLinecap="round" strokeDasharray="69.1" strokeDashoffset="26" transform="rotate(-90 14 14)" />
-        </svg>
-        <span className="t-d-s tabular-nums text-[var(--kd-ink-primary)]">18:24</span>
-      </span>
-      <span className="wph-tile max-[1199px]:hidden">
-        <AlbumArt track={0} size={28} radius={8} />
-        <span className="flex flex-col whitespace-nowrap">
-          <span className="t-label text-[var(--kd-ink-primary)]">Low Tide Study</span>
-          <span className="t-caption text-[var(--kd-ink-secondary)]">Mara Ilse</span>
-        </span>
-        <Pause16Filled className="text-[var(--kd-ink-primary)]" />
-      </span>
-      <span className="wph-tile max-[1199px]:hidden">
-        <WeatherPartlyCloudyNight20Regular className="text-[var(--kd-ink-primary)]" />
-        <span className="t-d-s text-[var(--kd-ink-primary)]">64°</span>
-      </span>
-      <span className="wph-sep max-lg:hidden" />
-      <span className="wph-tray max-lg:hidden">
-        <TrayWifi />
-        <TrayVolume />
-        <TrayBattery />
-        <span className="flex flex-col items-end whitespace-nowrap">
-          <span className="t-title tabular-nums text-[var(--kd-ink-primary)]">21:27</span>
-          <span className="t-caption text-[var(--kd-ink-secondary)]">Sat 5 Dec</span>
-        </span>
-      </span>
-      <span className="wph-sep" />
-      <span className="wph-slot is-wall">
-        {/* eslint-disable-next-line @next/next/no-img-element -- the wallpaper's own thumbnail, as the dock's Wallpaper button shows it */}
-        {thumb && <img src={thumb} alt="" width={32} height={22} draggable={false} />}
-      </span>
-      <span className="wph-edit">
-        <Edit16Regular />
-        <span className="t-title max-md:hidden">Edit</span>
-      </span>
-    </Glass>
   );
 }

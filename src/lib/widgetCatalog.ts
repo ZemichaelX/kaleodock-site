@@ -1287,13 +1287,8 @@ export const CATALOG_LAUNCH = WIDGET_CATALOG.filter((w) => w.launch).length;
 export const CATALOG_TOTAL = WIDGET_CATALOG.length;
 export const CATALOG_SOON = CATALOG_TOTAL - CATALOG_LAUNCH;
 
-/** A count rounded down to the hundred, as "100+": the home teaser's headline. */
-const hundreds = (n: number) => `${Math.floor(n / 100) * 100}+`;
-/** The home teaser's headline parts: "100+" at launch and "200+" in all, from the counts above. */
-export const LAUNCH_HUNDREDS = hundreds(CATALOG_LAUNCH);
-export const TOTAL_HUNDREDS = hundreds(CATALOG_TOTAL);
-/** "100+ widgets at launch, 200+ on the way", from the counts above. */
-export const WIDGET_COUNT_LINE = `${LAUNCH_HUNDREDS} widgets at launch, ${TOTAL_HUNDREDS} on the way`;
+/** The one widget count line (round 25, owner): "121 widgets at launch, 224 designed", from the counts above. */
+export const WIDGET_COUNT_LINE = `${CATALOG_LAUNCH} widgets at launch, ${CATALOG_TOTAL} designed`;
 
 /** One line per category, under its name on /widgets (Figma, Widgets page). */
 export const CATEGORY_BLURB: Record<WidgetCategory, string> = {

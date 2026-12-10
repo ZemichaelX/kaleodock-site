@@ -1,4 +1,4 @@
-cpu4 css css 347 frames, failing 0 {'start': (0, 9.22), 'focus->night': (0, 7.33), 'night->focus': (0, 3.9), 'to desktop': (0, 9.22), 'petals->night': (0, 5.34), 'night->petals': (0, 7.04)}
-cpu4 gl webgl 501 frames, failing 0 {'start': (0, 9.23), 'focus->night': (0, 9.23), 'night->focus': (0, 10.41), 'to desktop': (0, 9.23), 'petals->night': (0, 5.71), 'night->petals': (0, 9.08)}
-cpu1 css css 347 frames, failing 0 {'start': (0, 9.22), 'focus->night': (0, 3.85), 'night->focus': (0, 3.9), 'to desktop': (0, 9.22), 'petals->night': (0, 5.91), 'night->petals': (0, 3.61)}
-cpu1 gl webgl 394 frames, failing 5 {'start': (0, 9.23), 'focus->night': (0, 6.0), 'night->focus': (0, 6.25), 'to desktop': (0, 9.23), 'petals->night': (0, 5.1), 'night->petals': (5, 1.37)}
+cpu4 css css 405 frames, failing 0 {'start': (0, 9.22), 'focus->night': (0, 8.89), 'night->focus': (0, 3.9), 'to desktop': (0, 9.22), 'petals->night': (0, 4.76), 'night->petals': (0, 3.61)}
+cpu4 gl webgl 676 frames, failing 0 {'start': (0, 9.23), 'focus->night': (0, 4.58), 'night->focus': (0, 5.83), 'to desktop': (0, 9.23), 'petals->night': (0, 9.23), 'night->petals': (0, 4.82)}
+cpu1 css css 339 frames, failing 0 {'start': (0, 9.22), 'focus->night': (0, 5.1), 'night->focus': (0, 3.9), 'to desktop': (0, 9.22), 'petals->night': (0, 4.76), 'night->petals': (0, 4.76)}
+cpu1 gl webgl 505 frames, failing 2 {'start': (0, 9.23), 'focus->night': (0, 9.23), 'night->focus': (0, 10.52), 'to desktop': (0, 9.23), 'petals->night': (0, 4.23), 'night->petals': (2, 2.15)}

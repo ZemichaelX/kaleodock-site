@@ -286,9 +286,7 @@ class Engine {
     // once, in the frame the canvas paints the new wallpaper past half.
     const slow = this.lastDt > 34;
     const share = this.share;
-    // A lighter wallpaper coming in reads as light before it is half painted (its brightness
-    // dominates the blend): on slow frames the ink goes dark from 35% of it.
-    const half = this.quick && this.toneOf(this.wallB) === "light" ? 0.35 : 0.5;
+    const half = 0.5;
     if (slow ? share < half : this.mix < this.inkAt) return;
     for (const w of [...this.halfWaiters]) {
       if (!w.pred()) continue;

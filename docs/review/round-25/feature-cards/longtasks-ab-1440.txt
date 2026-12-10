@@ -1,0 +1,12 @@
+[before 1] 1440x900 @grid, CPU 4x, 20s: fps 24.7, frames>33ms 281, long tasks 108 (max 214 ms), LoAF 36 (max 190 ms, blocking 802 ms), forced>5ms 0, worst frame style+layout 90 ms
+[after  1] 1440x900 @grid, CPU 4x, 20s: fps 27.3, frames>33ms 264, long tasks 109 (max 327 ms), LoAF 24 (max 137 ms, blocking 480 ms), forced>5ms 0, worst frame style+layout 89 ms
+[before 2] 1440x900 @grid, CPU 4x, 20.1s: fps 29.4, frames>33ms 265, long tasks 95 (max 235 ms), LoAF 27 (max 200 ms, blocking 616 ms), forced>5ms 0, worst frame style+layout 105 ms
+[after  2] 1440x900 @grid, CPU 4x, 20.1s: fps 34, frames>33ms 260, long tasks 78 (max 149 ms), LoAF 17 (max 105 ms, blocking 244 ms), forced>5ms 0, worst frame style+layout 52 ms
+[before 3] 1440x900 @grid, CPU 4x, 20.1s: fps 34.7, frames>33ms 295, long tasks 72 (max 130 ms), LoAF 7 (max 103 ms, blocking 168 ms), forced>5ms 0, worst frame style+layout 52 ms
+[after  3] 1440x900 @grid, CPU 4x, 20s: fps 33.2, frames>33ms 250, long tasks 81 (max 189 ms), LoAF 11 (max 108 ms, blocking 174 ms), forced>5ms 0, worst frame style+layout 51 ms
+[before 1] 1440x900 @grid, CPU 4x, 20.1s: fps 14.5, frames>33ms 215, long tasks 122 (max 354 ms), LoAF 42 (max 259 ms, blocking 1458 ms), forced>5ms 0, worst frame style+layout 112 ms
+[after  1] 1440x900 @grid, CPU 4x, 20s: fps 13.9, frames>33ms 215, long tasks 126 (max 377 ms), LoAF 45 (max 447 ms, blocking 2569 ms), forced>5ms 0, worst frame style+layout 209 ms
+[before 2] 1440x900 @grid, CPU 4x, 20s: fps 21.8, frames>33ms 274, long tasks 112 (max 287 ms), LoAF 30 (max 232 ms, blocking 977 ms), forced>5ms 0, worst frame style+layout 90 ms
+[after  2] 1440x900 @grid, CPU 4x, 20.1s: fps 14.1, frames>33ms 200, long tasks 130 (max 367 ms), LoAF 42 (max 260 ms, blocking 1955 ms), forced>5ms 0, worst frame style+layout 114 ms
+[before 3] 1440x900 @grid, CPU 4x, 20.1s: fps 18, frames>33ms 242, long tasks 119 (max 303 ms), LoAF 53 (max 304 ms, blocking 1206 ms), forced>5ms 0, worst frame style+layout 191 ms
+[after  3] 1440x900 @grid, CPU 4x, 20.2s: fps 16.4, frames>33ms 207, long tasks 111 (max 452 ms), LoAF 41 (max 336 ms, blocking 2205 ms), forced>5ms 0, worst frame style+layout 147 ms

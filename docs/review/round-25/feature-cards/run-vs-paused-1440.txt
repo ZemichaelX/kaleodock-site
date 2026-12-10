@@ -1,0 +1,6 @@
+[A 1] 1440x900 @grid, CPU 4x, 20.1s: fps 8, frames>33ms 144, long tasks 122 (max 414 ms), LoAF 62 (max 449 ms, blocking 4271 ms), forced>5ms 0, worst frame style+layout 125 ms
+[B 1] 1440x900 @grid, CPU 4x, 20s: fps 11.8, frames>33ms 201, long tasks 130 (max 446 ms), LoAF 59 (max 283 ms, blocking 2479 ms), forced>5ms 0, worst frame style+layout 176 ms
+[A 2] 1440x900 @grid, CPU 4x, 20.1s: fps 14.3, frames>33ms 197, long tasks 132 (max 348 ms), LoAF 53 (max 244 ms, blocking 2279 ms), forced>5ms 0, worst frame style+layout 135 ms
+[B 2] 1440x900 @grid, CPU 4x, 20s: fps 10.4, frames>33ms 176, long tasks 131 (max 514 ms), LoAF 58 (max 478 ms, blocking 3119 ms), forced>5ms 0, worst frame style+layout 188 ms
+[A 3] 1440x900 @grid, CPU 4x, 20.2s: fps 9.9, frames>33ms 173, long tasks 124 (max 385 ms), LoAF 48 (max 331 ms, blocking 2869 ms), forced>5ms 0, worst frame style+layout 132 ms
+[B 3] 1440x900 @grid, CPU 4x, 20s: fps 13, frames>33ms 201, long tasks 124 (max 399 ms), LoAF 46 (max 350 ms, blocking 1986 ms), forced>5ms 0, worst frame style+layout 138 ms

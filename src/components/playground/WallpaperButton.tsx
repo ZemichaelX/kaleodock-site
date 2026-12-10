@@ -35,6 +35,9 @@ export function WallpaperButton({ vertical, marginBottom }: { vertical: boolean;
   // The visitor's pick, else the Desktop's night pair on a dark system (round 17).
   const pick = useHeroPick(scene.id);
   const current = pick ? pick.name : scene.id === "desktop" ? "the default" : `the ${scene.name} Scene’s own`;
+  // Round 24b (owner): the thumbnail is whole from the first paint; only a later change fades in.
+  const thumbKey = pick ? pick.thumb : scene.id;
+  const [firstThumb] = useState(thumbKey);
 
   // Edit mode takes the dock over: the picker closes when it opens.
   const [wasEditing, setWasEditing] = useState(editing);
@@ -117,8 +120,8 @@ export function WallpaperButton({ vertical, marginBottom }: { vertical: boolean;
       >
         {/* A tiny copy of the wallpaper on screen; keyed so a new one fades in (opacity only). */}
         <span
-          key={pick ? pick.thumb : scene.id}
-          className={`wpk-btn-thumb block rounded-[6px] ${vertical ? "h-[18px] w-[24px]" : "h-[22px] w-8"}`}
+          key={thumbKey}
+          className={`wpk-btn-thumb block rounded-[6px] ${thumbKey === firstThumb ? "" : "is-new"} ${vertical ? "h-[18px] w-[24px]" : "h-[22px] w-8"}`}
           style={pick ? { backgroundImage: `url("${pick.thumb}")` } : { background: wallpaperCss(scene, "swatch") }}
           aria-hidden
         />

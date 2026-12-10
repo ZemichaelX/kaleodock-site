@@ -282,6 +282,8 @@ function SceneMock() {
               aria-label={`${s.name} scene, Alt + ${s.key}`}
               title={s.name}
               className={`lw-key grid h-[26px] min-w-[21px] place-items-center rounded-[8px] px-[7px] text-[11px] font-medium leading-[14px] tabular-nums md:h-7 md:min-w-[25px] md:px-2 md:text-[12px] md:leading-4 ${on ? "is-on" : ""}`}
+              // Round 24b (owner): the lit key wears its own Scene's colour (Focus teal), not the section's accent.
+              style={on ? ({ "--mark": s.accent, "--on-mark": s.accentInk } as CSSProperties) : undefined}
             >
               {on ? `${s.key} ${s.name}` : s.key}
             </button>
@@ -293,7 +295,7 @@ function SceneMock() {
 }
 
 const STEPS = [
-  { n: 1, title: "Download", line: "Get the installer from this page. No account to make.", Mock: DownloadMock },
+  { n: 1, title: "Download", line: "It starts right after checkout, and the link comes by email too. No account to make.", Mock: DownloadMock },
   { n: 2, title: "Install", line: "About 30 seconds, and nothing in Windows changes.", Mock: InstallMock },
   { n: 3, title: "Pick a Scene", line: `Press Alt + 1 to ${SCENE_COUNT}, or let it switch by app or time.`, Mock: SceneMock },
 ];
@@ -354,17 +356,19 @@ export function SetupSection() {
       </div>
       {/* One action for the whole journey: the launch email until launch, then Get the app with the Refund note (round 24). */}
       {cta && (
-        <div className="mt-8 flex flex-col items-center justify-center gap-3 md:mt-10 md:flex-row md:gap-4">
+        // Round 24b (owner): the same blue button and paper price chip as the hero and the nav,
+        // in the page's own accent, not the section's.
+        <div className="mt-8 flex flex-col items-center justify-center gap-3 md:mt-10 md:flex-row md:gap-4" style={{ "--accent": active.accent, "--accent-ink": active.accentInk } as CSSProperties}>
           {launched ? (
             <>
-              <BuyButton theme="dark" className="lw-mark lw-cta t-button inline-flex h-[52px] items-center justify-between gap-3.5 rounded-[14px] pl-5 pr-[6px] max-md:w-full">
+              <BuyButton theme="dark" className="btn-primary t-button inline-flex h-[52px] items-center justify-between gap-4 rounded-[14px] pl-5 pr-[5px] max-md:w-full">
                 Get the app
-                <PriceChip className="lw-price-chip h-10 items-center justify-center rounded-[10px] px-2.5" />
+                <PriceChip className="hi-price-chip h-[42px] justify-center rounded-[10px] px-2.5" />
               </BuyButton>
               <RefundNote className="lw-refund" />
             </>
           ) : (
-            <LaunchButton target="hero" className="lw-mark lw-cta t-button inline-flex h-[52px] items-center justify-center gap-2 rounded-[14px] px-[22px] max-md:w-full" icon={<Mail16Regular aria-hidden />} />
+            <LaunchButton target="hero" className="btn-primary t-button inline-flex h-[52px] items-center justify-center gap-2 rounded-[14px] px-[22px] max-md:w-full" icon={<Mail16Regular aria-hidden />} />
           )}
         </div>
       )}

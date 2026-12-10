@@ -6,6 +6,7 @@ import type { Scene } from "@/lib/scenes";
 import { useScene } from "@/lib/state";
 import { avifFailed, clientHeroSrc, isAvif, toFallback, heroFallback, heroPreloads, heroPreloadsPaired, heroSources, heroSourcesPaired, noteHeroShown, pairOf, subscribeViewport, wallBlur, wallColor, type WallId } from "@/lib/wallImages";
 import { NIGHT_DESKTOP_WALL, ownWall, useSystemDark } from "@/lib/customWallpaper";
+import { fadingLayers } from "@/lib/wallInk";
 
 /**
  * Round 17: the Scene's own wallpaper on the hero desktop, as an image (the owner's pack,
@@ -25,19 +26,25 @@ export function HeroSceneWall() {
   // Two layers at most, keyed by Scene: the last one under, the new one fading in over it.
   // A layer that stays (the last Scene) keeps its element and its decoded image: nothing
   // remounts under the fade. The first paint's <picture> stays while its layer does.
-  const [s, setS] = useState({ cur: scene, layers: [{ scene, anim: false }], first: scene.id as string | null });
+  // Round 24b: a change of tone (light to dark or back) fades in 250 ms instead of 300.
+  const dark = useSystemDark();
+  const [s, setS] = useState({ cur: scene, layers: [{ scene, anim: false, quick: false }], first: scene.id as string | null });
   if (s.cur !== scene) {
-    const layers = [{ scene: s.cur, anim: false }, { scene, anim: true }];
+    const quick = toneOf(s.cur, dark) !== toneOf(scene, dark);
+    const layers = [{ scene: s.cur, anim: false, quick: false }, { scene, anim: true, quick }];
     setS({ cur: scene, layers, first: s.first && layers.some((l) => l.scene.id === s.first) ? s.first : null });
   }
   return (
     <>
       {s.layers.map((l) => (
-        <Layer key={l.scene.id} scene={l.scene} className={l.anim ? "wall-in" : ""} first={l.scene.id === s.first} />
+        <Layer key={l.scene.id} scene={l.scene} className={l.anim ? `wall-in ${l.quick ? "is-quick" : ""}` : ""} first={l.scene.id === s.first} />
       ))}
     </>
   );
 }
+
+/** The tone of a Scene's own wallpaper on screen (the Desktop's night pair on a dark system). */
+const toneOf = (scene: Scene, dark: boolean) => (scene.id === "desktop" && dark ? "dark" : scene.wallTone);
 
 const IMG = "pointer-events-none absolute inset-0 h-full w-full select-none object-cover";
 
@@ -88,8 +95,18 @@ function Layer({ scene, className = "", first = false }: { scene: Scene; classNa
       </div>
     );
   }
+  const fading = className.includes("wall-in");
   return (
-    <div className={`absolute inset-0 ${className}`} style={bg} aria-hidden>
+    <div
+      className={`absolute inset-0 ${className}`}
+      style={bg}
+      aria-hidden
+      // Round 24b: the layer fading in, for the ink to follow its fade (lib/wallInk.ts).
+      ref={(el) => {
+        if (el && fading) fadingLayers.set(scene.id, el);
+        else if (!el && fadingLayers.get(scene.id)?.isConnected === false) fadingLayers.delete(scene.id);
+      }}
+    >
       {src && (
         // eslint-disable-next-line @next/next/no-img-element -- decoded ahead at idle (heroWalls.ts); the same file the engine draws
         <img

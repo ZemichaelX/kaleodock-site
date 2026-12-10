@@ -2,6 +2,8 @@
 
 import { ArrowDownload16Regular, CheckmarkCircle16Regular, Copy16Regular, Key16Regular, Mail16Regular } from "@fluentui/react-icons";
 import { useEffect, useRef, useState } from "react";
+import { BuyButton } from "@/components/BuyButton";
+import { RefundNote } from "@/components/RefundNote";
 import { HeroPicture } from "@/components/sections/wallpapers/HeroSceneWall";
 import { DOWNLOAD_URL } from "@/lib/checkout";
 import { INSTALLER_URL } from "@/lib/launch";
@@ -27,16 +29,11 @@ const POLL_FOR_MS = 30_000;
 
 type Key = { state: "waiting" } | { state: "ready"; key: string } | { state: "email" } | { state: "refunded" };
 
-/** `txn`: undefined until the URL is read, "" when it has none. */
-function useLicenseKey(txn: string | undefined): Key {
+function useLicenseKey(txn: string): Key {
   const [key, setKey] = useState<Key>({ state: "waiting" });
   useEffect(() => {
-    if (txn === undefined) return;
-    if (!txn) {
-      // Without a transaction there is nothing to look up: the email has the key.
-      const t = window.setTimeout(() => setKey({ state: "email" }), 0);
-      return () => window.clearTimeout(t);
-    }
+    // Without a transaction the page shows no key card.
+    if (!txn) return;
     let stop = false;
     let timer = 0;
     const until = Date.now() + POLL_FOR_MS;
@@ -65,7 +62,7 @@ function useLicenseKey(txn: string | undefined): Key {
 }
 
 /** The download, started once per purchase (a reload doesn't start it again). */
-function useAutoDownload(txn: string | undefined) {
+function useAutoDownload(txn: string) {
   useEffect(() => {
     if (!txn || !DOWNLOAD_URL) return;
     const flag = `kd-download-${txn}`;
@@ -87,18 +84,8 @@ function useAutoDownload(txn: string | undefined) {
   }, [txn]);
 }
 
-function useTxn(): string | undefined {
-  const [txn, setTxn] = useState<string | undefined>(undefined);
-  useEffect(() => {
-    const v = new URLSearchParams(window.location.search).get("txn");
-    const t = window.setTimeout(() => setTxn(v && /^txn_[a-z0-9]{26}$/.test(v) ? v : ""), 0);
-    return () => window.clearTimeout(t);
-  }, []);
-  return txn;
-}
-
-export function Thanks() {
-  const txn = useTxn();
+/** `txn`: the purchase's Paddle transaction ID from the URL (checked on the server), "" when there is none. */
+export function Thanks({ txn }: { txn: string }) {
   const key = useLicenseKey(txn);
   useAutoDownload(txn);
   return (
@@ -108,28 +95,57 @@ export function Thanks() {
       </div>
 
       <div className="thx-in site-wrap is-bleed">
-        <div className="thx-main">
-          <p className="site-pill thx-pill t-label">
-            <CheckmarkCircle16Regular aria-hidden />
-            Payment received
-          </p>
-          <div className="thx-head">
-            <h1 id="thx-title" className="thx-title">
-              Thanks. Kaleo Dock <br className="thx-wide" />
-              is downloading.
-            </h1>
-            <p className="thx-lead">The installer is on its way to your Downloads folder. Open it when it finishes, then enter your key.</p>
+        {txn ? (
+          <>
+            <div className="thx-main">
+              <p className="site-pill thx-pill t-label">
+                <CheckmarkCircle16Regular aria-hidden />
+                Payment received
+              </p>
+              <div className="thx-head">
+                <h1 id="thx-title" className="thx-title">
+                  Thanks. Kaleo Dock <br className="thx-wide" />
+                  is downloading.
+                </h1>
+                <p className="thx-lead">The installer is on its way to your Downloads folder. Open it when it finishes, then enter your key.</p>
+              </div>
+              <div className="thx-again">
+                <a href={INSTALLER_URL} download={installerFileName(INSTALLER_URL)} className="lw-site-btn thx-btn t-button">
+                  <ArrowDownload16Regular aria-hidden />
+                  Download again
+                </a>
+                <p className="t-small thx-ink-2 thx-wide">Didn&rsquo;t start? This gets it again.</p>
+              </div>
+              <KeyCard k={key} />
+            </div>
+            <SmartScreen />
+          </>
+        ) : (
+          // Round 24b (owner): no purchase in the URL, so no claim of one. What this page is for,
+          // a way to buy, and the support address for anyone who bought and lost the link.
+          <div className="thx-main">
+            <div className="thx-head">
+              <h1 id="thx-title" className="thx-title">
+                Looking for your <br className="thx-wide" />
+                download?
+              </h1>
+              <p className="thx-lead">After checkout, this page starts the download and shows your license key. The email you get from us has both too.</p>
+            </div>
+            <div className="thx-again">
+              <BuyButton theme="light" className="btn-primary thx-btn t-button">
+                Get the app
+              </BuyButton>
+              <RefundNote className="thx-ink-2" />
+            </div>
+            <p className="t-small thx-ink-2">
+              Bought it and lost the email? Write to{" "}
+              <a href={SUPPORT_MAILTO} className="thx-mail">
+                {SUPPORT_EMAIL}
+              </a>{" "}
+              and we&rsquo;ll send your key again.
+            </p>
           </div>
-          <div className="thx-again">
-            <a href={INSTALLER_URL} download={installerFileName(INSTALLER_URL)} className="lw-site-btn thx-btn t-button">
-              <ArrowDownload16Regular aria-hidden />
-              Download again
-            </a>
-            <p className="t-small thx-ink-2 thx-wide">Didn&rsquo;t start? This gets it again.</p>
-          </div>
-          <KeyCard k={key} />
-        </div>
-        <SmartScreen />
+        )}
       </div>
 
       <ThanksDock />

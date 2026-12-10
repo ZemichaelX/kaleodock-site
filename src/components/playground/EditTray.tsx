@@ -192,28 +192,39 @@ const TrayTile = memo(function TrayTile({ item, inDock, touch, children, label }
     const r = dock.insert(getActiveSceneId(), item);
     edit.say(r === "ok" ? `Added ${name}.` : r === "duplicate" ? `${name} is already in the dock.` : `The dock holds up to ${MAX_WIDGETS_IN_DOCK} widgets.`);
   };
+  // Round 24b (owner): a tile toggles. One already in the dock comes out of it.
+  const remove = () => {
+    const sid = getActiveSceneId();
+    const i = layoutOf(getSetup(), sid).items.findIndex((x) => x.k === item.k && x.id === item.id);
+    if (i < 0) return;
+    dock.remove(sid, i);
+    edit.say(`Removed ${name}.`);
+  };
+  const toggle = () => (inDock ? remove() : add("dock"));
   // Apps live in the dock once; a widget in the dock can still go on the desktop.
   const draggable = !(inDock && item.k === "app");
   const pressedBy = useRef("");
   return (
     <button
       type="button"
-      aria-label={`${name}${inDock ? ", in the dock" : ""}. ${
-        touch ? "Tap to add, or hold and drag into the dock." : item.k === "widget" ? "Enter adds it to the dock, Shift and Enter puts it on the desktop." : "Enter adds it to the dock."
-      }`}
-      aria-disabled={inDock}
+      aria-label={
+        inDock
+          ? `${name}, in the dock. ${touch ? "Tap to remove it." : item.k === "widget" ? "Enter removes it, Shift and Enter puts it on the desktop." : "Enter removes it."}`
+          : `${name}. ${touch ? "Tap to add, or hold and drag into the dock." : item.k === "widget" ? "Enter adds it to the dock, Shift and Enter puts it on the desktop." : "Enter adds it to the dock."}`
+      }
+      aria-pressed={inDock}
       // Touch: vertical swipes scroll the tray; a long press picks the tile up.
       className={`tray-tile group relative flex min-h-[76px] shrink-0 flex-col items-center justify-center gap-1.5 rounded-[12px] px-1 pb-2 pt-2.5 ${touch ? "touch-pan-y" : "touch-none"} ${inDock ? "is-in" : ""} ${inDock && item.k === "widget" ? "can-drag" : ""}`}
       onContextMenu={(e) => e.preventDefault()}
       onPointerDown={(e) => {
         pressedBy.current = e.pointerType;
         if (!draggable) return;
-        beginDrag(e, { from: "tray", item }, { onDrop: (t, x, y) => applyDrop(getActiveSceneId(), { from: "tray", item }, t, x, y), onTap: () => !inDock && add("dock") });
+        beginDrag(e, { from: "tray", item }, { onDrop: (t, x, y) => applyDrop(getActiveSceneId(), { from: "tray", item }, t, x, y), onTap: toggle });
       }}
       onClick={(e) => {
-        // Touch taps and keyboard presses (detail 0) add the item; mouse clicks are taps in beginDrag.
-        if (inDock) return;
-        if (e.detail === 0 || pressedBy.current === "touch") add("dock");
+        // Touch taps, keyboard presses (detail 0) and clicks on a tile that can't be dragged
+        // toggle here; other mouse clicks are taps in beginDrag.
+        if (e.detail === 0 || pressedBy.current === "touch" || !draggable) toggle();
       }}
       onKeyDown={(e) => {
         if (e.key === "Enter" && e.shiftKey && item.k === "widget") {

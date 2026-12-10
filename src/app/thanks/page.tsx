@@ -16,11 +16,14 @@ export const metadata: Metadata = {
  * shows with Copy, and the SmartScreen help. Production keeps the current page until
  * launch; previews show the new one.
  */
-export default function ThanksPage() {
+export default async function ThanksPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   if (IS_PRODUCTION && !LAUNCHED) return <ThanksBeforeLaunch />;
+  // Round 24b: read on the server, so the first paint is already the purchase or the neutral page.
+  const q = (await searchParams).txn;
+  const txn = typeof q === "string" && /^txn_[a-z0-9]{26}$/.test(q) ? q : "";
   return (
     <PageShell flush band={false} page="thanks">
-      <Thanks />
+      <Thanks txn={txn} />
     </PageShell>
   );
 }

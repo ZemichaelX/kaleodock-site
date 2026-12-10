@@ -232,7 +232,7 @@ export function SceneProvider({
     setActiveId(id);
     switchListeners.forEach((fn) => fn(id, autoSwitching));
     const next = SCENE_BY_ID[id];
-    applySceneToRoot(next, inkFor(next, styleRef.current));
+    applySceneToRoot(next, inkFor(next, styleRef.current), { wall: true });
     // The glass crossfade starts with the page's tokens, in the frame after the
     // one that shows the click.
     requestAnimationFrame(() => requestAnimationFrame(() => activeId === id && engine.setScene(id)));

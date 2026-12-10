@@ -915,8 +915,9 @@ section[data-off] .skeleton::after {
     background: color-mix(in srgb, var(--accent) 16%, transparent);
     box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 70%, transparent);
   }
-  .tray-tile.is-in:not(.can-drag) {
-    cursor: default;
+  /* Round 24b: a tile in the dock is a toggle too (a click takes it out). */
+  .tray-tile.is-in:hover {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
   }
   .tray-tile.is-in > span:nth-child(2) {
     color: var(--tray-ink);
@@ -1561,6 +1562,12 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
 .hero-custom-wall {
   opacity: var(--wp-o);
   animation-name: wp-o-in;
+  /* Round 24b: the Scene curve, as the engine's crossfade, so the ink's moment is the same. */
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hero-custom-wall.is-quick {
+  animation-duration: 0.25s;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
 }
 .hero-custom-wall.is-out {
   animation-name: wp-o-out;
@@ -2835,6 +2842,9 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .kdock-glas
     box-shadow:
       0 0 0 1px rgb(var(--ink-rgb) / 0.22),
       0 1px 2px rgb(0 0 0 / 0.18);
+  }
+  /* Round 24b: a new wallpaper fades in; the first one is there from the first paint. */
+  .wpk-btn-thumb.is-new {
     animation: wp-fade-in 0.4s ease-out both;
   }
   .edit-btn.is-on .wpk-btn-thumb {
@@ -7587,8 +7597,29 @@ html {
 /* Round 18: 300 ms (was 520). Every backdrop-filter over the wallpaper re-blurs on each
    frame of the fade; the ease-out curve does most of its change early, so it reads the same
    in about half the frames. */
+/* Round 24b: a main-thread fade (a registered number, as the picks' --wp-o), so the wallpaper
+   moves in the same frames as the text and the ink can follow it (lib/wallInk.ts). 250 ms
+   when the tone changes (.is-quick). */
+@property --wall-o {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@keyframes wall-o-in {
+  from {
+    --wall-o: 0;
+  }
+  to {
+    --wall-o: 1;
+  }
+}
 .wall-in {
-  animation: wall-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  opacity: var(--wall-o);
+  animation: wall-o-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.wall-in.is-quick {
+  animation-duration: 0.25s;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
 }
 @media (prefers-reduced-motion: reduce) {
   .wall-in { animation-duration: 0.2s; }
@@ -10016,4 +10047,63 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill) > [data-g="apps"] {
 }
 @media (max-width: 359px) {
   .thx-key-box { font-size: 16px; }
+}
+
+/* ---------- Round 24b: the ink's crossfade ----------
+   When the wallpaper behind the hero changes tone, the text, icons and glyphs on it change
+   ink over 120 ms (not a hard pop), starting a little before the wallpaper is half on screen
+   (lib/wallInk.ts). In the base layer with no specificity, so an element's own transition
+   (a button's hover, a widget's) keeps its own. Reduced motion: at once. */
+@layer base {
+  :where(#top, .topnav-wrap) :where(*) {
+    transition-property: color, fill, stroke;
+    transition-duration: 0.12s;
+    transition-timing-function: linear;
+  }
+  :where(.experience[data-reduced], .experience.ink-snap) :where(#top, .topnav-wrap) :where(*) {
+    transition: none;
+  }
+}
+
+/* Round 24b (owner): the wallpaper picker's kinds row. A fade at an edge with more to show,
+   and a round arrow there that scrolls; the tabs stay reachable by keyboard (arrow keys). */
+.wpk-chips-wrap[data-more-right] .wpk-chips {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent calc(100% - 8px));
+  mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent calc(100% - 8px));
+}
+.wpk-chips-wrap[data-more-left] .wpk-chips {
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 56px), transparent calc(100% - 8px));
+  mask-image: linear-gradient(to left, #000 calc(100% - 56px), transparent calc(100% - 8px));
+}
+.wpk-chips-wrap[data-more-left][data-more-right] .wpk-chips {
+  -webkit-mask-image: linear-gradient(to right, transparent 8px, #000 56px, #000 calc(100% - 56px), transparent calc(100% - 8px));
+  mask-image: linear-gradient(to right, transparent 8px, #000 56px, #000 calc(100% - 56px), transparent calc(100% - 8px));
+}
+.wpk-chips-arrow {
+  position: absolute;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  color: var(--ink);
+  background: rgb(var(--ink-rgb) / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.14);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: background 0.15s;
+}
+.wpk-chips-arrow:hover {
+  background: rgb(var(--ink-rgb) / 0.16);
+}
+.wpk-chips-arrow.is-right {
+  right: 4px;
+}
+.wpk-chips-arrow.is-left {
+  left: 4px;
+}
+.wpk-chips-arrow svg {
+  width: 16px;
+  height: 16px;
 }

@@ -38,6 +38,17 @@ type State = { picks: Partial<Record<SceneId, PickedWallpaper>>; decoded: Readon
 const STORAGE_KEY = "kaleo:wallpaper-picks:v1";
 const EMPTY: State = { picks: {}, decoded: new Set(), dark: false, night: null, known: false };
 let state: State = EMPTY;
+
+// Round 24b: the engine asks a wallpaper's tone (a Scene's own, or a pick) to shorten the
+// crossfade when the tone changes (lib/glass/engine.ts, fadeMs).
+engine.toneOf = (key: string) => {
+  if (key.startsWith("custom:")) {
+    const src = key.slice("custom:".length);
+    const p = [...Object.values(state.picks), state.night].find((x) => x?.src === src);
+    return p?.tone ?? null;
+  }
+  return SCENE_BY_ID[key as SceneId]?.wallTone ?? null;
+};
 const listeners = new Set<() => void>();
 
 function set(next: Partial<State>) {

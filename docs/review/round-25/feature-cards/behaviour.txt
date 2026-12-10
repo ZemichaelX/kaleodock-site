@@ -1,0 +1,10 @@
+1440, grid on screen, 10 s:  scenes 4, island 2, search 0, control 0, tray 0, notes 0, previews 0, screens 0
+1440, scrolled to the top, 6 s:  scenes 0, island 0, search 0, control 0, tray 0, notes 0, previews 0, screens 0
+1440, on screen, tab hidden, 6 s:  scenes 0, island 0, search 0, control 0, tray 0, notes 0, previews 0, screens 0
+1440, tab visible again, 6 s:  scenes 0, island 0, search 0, control 3, tray 0, notes 0, previews 0, screens 0
+1440, 50 s of turns: 43 steps; turn order control > tray > notes > previews > scenes > island > search > control > tray > notes; steps within 400 ms of another card's step: 6 (hand-overs only)
+390, card scenes centred, 8 s:  scenes 4, island 0, search 0, control 0, tray 0, notes 0, previews 0, screens 0
+390, card search centred, 8 s:  scenes 0, island 0, search 5, control 0, tray 0, notes 0, previews 0, screens 0
+390, card notes centred, 8 s:  scenes 0, island 0, search 0, control 0, tray 0, notes 3, previews 0, screens 0
+1440 reduced motion, 6 s:  scenes 0, island 0, search 0, control 0, tray 0, notes 0, previews 0, screens 0
+  steps: scenes=0 island=0 search=0 control=0 tray=3 notes=still previews=0 screens=null

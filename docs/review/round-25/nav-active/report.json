@@ -1,0 +1,77 @@
+[
+ {
+  "case": "widgets",
+  "marked": "Widgets",
+  "aria": "page",
+  "row": "496,573,657,759,835,893",
+  "ink": "light",
+  "pillOn": true,
+  "aligned": true,
+  "contrast": "text 12.50:1, edge vs glass 4.20:1, fill vs glass 1.35:1"
+ },
+ {
+  "case": "wallpapers",
+  "marked": "Wallpapers",
+  "aria": "page",
+  "row": "496,573,657,759,835,893",
+  "ink": "dark",
+  "pillOn": true,
+  "aligned": true,
+  "contrast": "text 13.90:1, edge vs glass 3.75:1, fill vs glass 1.19:1"
+ },
+ {
+  "case": "docs-guide",
+  "marked": "Docs",
+  "aria": "page",
+  "row": "496,573,657,759,835,893",
+  "ink": "dark",
+  "pillOn": true,
+  "aligned": true,
+  "contrast": "text 13.94:1, edge vs glass 4.17:1, fill vs glass 1.19:1"
+ },
+ {
+  "case": "changelog",
+  "marked": null,
+  "row": "496,573,657,759,835,893"
+ },
+ {
+  "case": "home-hero",
+  "marked": null,
+  "row": "496,573,657,759,835,893"
+ },
+ {
+  "case": "home-scenes",
+  "marked": "Scenes",
+  "aria": "location",
+  "row": "496,573,657,759,835,893",
+  "ink": "dark",
+  "pillOn": true,
+  "aligned": true,
+  "contrast": "text 14.92:1, edge vs glass 4.80:1, fill vs glass 1.06:1"
+ },
+ {
+  "case": "home-widgets",
+  "marked": null,
+  "row": "496,573,657,759,835,893"
+ },
+ {
+  "case": "home-pricing",
+  "marked": "Pricing",
+  "aria": "location",
+  "row": "496,573,657,759,835,893",
+  "ink": "light",
+  "pillOn": true,
+  "aligned": true,
+  "contrast": "text 12.15:1, edge vs glass 4.45:1, fill vs glass 1.37:1"
+ },
+ {
+  "case": "home-faq",
+  "marked": "FAQ",
+  "aria": "location",
+  "row": "496,573,657,759,835,893",
+  "ink": "dark",
+  "pillOn": true,
+  "aligned": true,
+  "contrast": "text 14.99:1, edge vs glass 4.30:1, fill vs glass 1.07:1"
+ }
+]

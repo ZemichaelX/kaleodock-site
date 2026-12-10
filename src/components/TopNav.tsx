@@ -86,6 +86,12 @@ export function TopNav({ home = false }: { home?: boolean }) {
   ];
   // Docs stays marked on every guide.
   const current = (href: string) => href === path || (href === "/docs" && path.startsWith("/docs/"));
+  // Round 25 (owner): the active link. Other pages: the page's own link (aria-current="page").
+  // Home: scroll-spy marks Scenes, Pricing or FAQ while that section is under the middle of
+  // the screen (aria-current="location"); nothing in the hero or between them.
+  const spy = useSectionSpy(home);
+  const activeHref = home ? (spy ? at(spy) : null) : (links.find((l) => current(l.href))?.href ?? null);
+  const ariaCurrent = (href: string) => (home ? (href === activeHref ? "location" : undefined) : current(href) ? "page" : undefined);
 
   useEffect(() => {
     if (!open) return;
@@ -117,13 +123,7 @@ export function TopNav({ home = false }: { home?: boolean }) {
         <Link href={home ? "#top" : "/"} aria-label="Kaleo Dock home" className="flex h-10 items-center justify-self-start rounded-[12px] px-1.5 hover:bg-[var(--chip)]">
           <FanLockup fontSize={18} markSize={24} gap={8} plain tone={ink === "dark" ? "light" : "dark"} intro />
         </Link>
-        <div className="hidden items-center gap-2 lg:flex">
-          {links.map((l) => (
-            <Link key={l.label} href={l.href} aria-current={current(l.href) ? "page" : undefined} className="t-nav inline-flex h-10 items-center whitespace-nowrap rounded-[12px] px-3 text-[var(--ink)] hover:bg-[var(--chip)]">
-              {l.label}
-            </Link>
-          ))}
-        </div>
+        <NavLinks links={links} active={activeHref} ariaCurrent={ariaCurrent} reduced={reduced} />
         {path === "/thanks" ? (
           // Round 24 (Figma 641:46781): just bought, so no button here; the page has the download.
           <span className="ml-auto justify-self-end lg:ml-0" />
@@ -170,7 +170,7 @@ export function TopNav({ home = false }: { home?: boolean }) {
             transition={{ duration: reduced ? 0 : 0.16 }}
           >
             {links.map((l) => (
-              <Link key={l.label} href={l.href} aria-current={current(l.href) ? "page" : undefined} onClick={() => setOpen(false)} className="menu-link block rounded-[12px] p-3 text-[var(--menu-ink)] hover:bg-[var(--menu-chip)]">
+              <Link key={l.label} href={l.href} aria-current={ariaCurrent(l.href)} onClick={() => setOpen(false)} className="menu-link block rounded-[12px] p-3 text-[var(--menu-ink)] hover:bg-[var(--menu-chip)]">
                 {l.label}
               </Link>
             ))}
@@ -199,6 +199,112 @@ export function TopNav({ home = false }: { home?: boolean }) {
  * the attribute (the Wallpapers header changes it with the wallpaper), and a watch
  * on main's direct children so sections that mount later are seen. No layout reads.
  */
+/**
+ * Round 25 (owner): the nav's links with the active one marked by a soft pill behind it, the
+ * nav pills' radius and height. One pill slides between links (transform and width, 200 ms)
+ * and fades in or out where it stands; no motion under reduced motion. The links' offsets are
+ * read in a ResizeObserver callback (after layout, only when the row resizes), never while
+ * scrolling, so marking a link costs no layout.
+ */
+function NavLinks({
+  links,
+  active,
+  ariaCurrent,
+  reduced,
+}: {
+  links: { label: string; href: string }[];
+  active: string | null;
+  ariaCurrent: (href: string) => "page" | "location" | undefined;
+  reduced: boolean;
+}) {
+  const row = useRef<HTMLDivElement>(null);
+  const [boxes, setBoxes] = useState<Record<string, { x: number; w: number }>>({});
+  useEffect(() => {
+    const el = row.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      const next: Record<string, { x: number; w: number }> = {};
+      for (const a of el.querySelectorAll<HTMLElement>("a[data-href]")) next[a.dataset.href!] = { x: a.offsetLeft, w: a.offsetWidth };
+      setBoxes(next);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  // Where the pill stands: the active link's box, or the last one while it fades out.
+  const [last, setLast] = useState<string | null>(active);
+  if (active && active !== last) setLast(active);
+  const at = boxes[active ?? last ?? ""];
+  // Slide only from one link to another; appearing or leaving is a fade where it stands.
+  const [prevActive, setPrevActive] = useState(active);
+  const slide = !!active && !!prevActive && active !== prevActive;
+  if (active !== prevActive) setPrevActive(active);
+  return (
+    <div ref={row} className="nav-links relative hidden items-center gap-2 lg:flex">
+      <span
+        className="nav-pill pointer-events-none absolute left-0 top-0 h-10 rounded-[12px]"
+        data-on={active && at ? "" : undefined}
+        data-slide={slide && !reduced ? "" : undefined}
+        style={at ? { width: at.w, transform: `translateX(${at.x}px)` } : { width: 0 }}
+        aria-hidden
+      />
+      {links.map((l) => (
+        <Link key={l.label} href={l.href} data-href={l.href} aria-current={ariaCurrent(l.href)} className="t-nav relative inline-flex h-10 items-center whitespace-nowrap rounded-[12px] px-3 text-[var(--ink)] hover:bg-[var(--chip)]">
+          {l.label}
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Home's scroll-spy: which of Scenes, Pricing and FAQ is under the screen's middle, or null.
+ * IntersectionObserver only (a band from 45% to 50% of the viewport's height), so it reads no
+ * layout while scrolling. The sections mount as they come near, so a MutationObserver picks
+ * them up when they appear and stops once all three are watched.
+ */
+const SPY = ["#scenes", "#pricing", "#faq"] as const;
+function useSectionSpy(on: boolean): (typeof SPY)[number] | null {
+  const [hit, setHit] = useState<(typeof SPY)[number] | null>(null);
+  useEffect(() => {
+    if (!on) return;
+    const inBand = new Set<string>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const id = `#${(e.target as HTMLElement).id}`;
+          if (e.isIntersecting) inBand.add(id);
+          else inBand.delete(id);
+        }
+        setHit(SPY.find((s) => inBand.has(s)) ?? null);
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    const watched = new Set<Element>();
+    const attach = () => {
+      for (const s of SPY) {
+        const el = document.querySelector(s);
+        if (el && !watched.has(el)) {
+          watched.add(el);
+          io.observe(el);
+        }
+      }
+      return watched.size === SPY.length;
+    };
+    let mo: MutationObserver | null = null;
+    if (!attach()) {
+      mo = new MutationObserver(() => {
+        if (attach()) mo?.disconnect();
+      });
+      mo.observe(document.body, { childList: true, subtree: true });
+    }
+    return () => {
+      io.disconnect();
+      mo?.disconnect();
+    };
+  }, [on]);
+  return on ? hit : null;
+}
+
 const TONED = "[data-nav-tone], .sec-dark, .sec-light, section#top";
 type BandTone = "dark" | "light" | "hero" | null;
 function toneOf(el: HTMLElement): BandTone {

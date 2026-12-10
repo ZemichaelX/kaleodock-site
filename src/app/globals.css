@@ -10136,3 +10136,46 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill):not(.kd-face) > [data-g="
 @media (min-width: 1280px) { .dock-band[data-band="3"] { display: none; } .dock-band[data-band="4"] { display: contents; } }
 @media (min-width: 1440px) { .dock-band[data-band="4"] { display: none; } .dock-band[data-band="5"] { display: contents; } }
 @media (min-width: 1920px) { .dock-band[data-band="5"] { display: none; } .dock-band[data-band="6"] { display: contents; } }
+
+/* ---------- Round 25: the nav's active link ----------
+   A soft pill behind the current page's link (or, on home, the section in view), the nav
+   pills' radius and height, text at full ink. It follows the tone of what it sits in, read
+   from that surface's own ink (k: 0 under dark ink, 1 under light ink, as the widget tokens
+   do): on light glass page/raised at 60%, on dark glass off-white at 12%. A 1px inset edge in
+   the ink holds the pill at 3:1 against the glass around it (measured: nav-active.js), so
+   light glass takes more of the ink (66%) than dark glass (40%). The nav and the phone menu
+   each use their own ink, so each pill matches its own surface. */
+.nav-pill,
+.menu-sheet .menu-link[aria-current] {
+  --np-k: clamp(0, (r - 40) / 180, 1);
+  background: rgb(from var(--ink) calc(248 + 3 * var(--np-k)) calc(246 + 4 * var(--np-k)) calc(241 + 6 * var(--np-k)) / calc(0.6 - 0.48 * var(--np-k)));
+  box-shadow: inset 0 0 0 1px rgb(from var(--ink) r g b / calc(0.66 - 0.26 * clamp(0, (r - 40) / 180, 1)));
+}
+.nav-pill {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.nav-pill[data-on] {
+  opacity: 1;
+}
+.nav-pill[data-slide] {
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s cubic-bezier(0.3, 0.7, 0.3, 1),
+    width 0.2s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.nav-links a[aria-current] {
+  color: var(--ink);
+}
+.nav-links a[aria-current]:hover {
+  background: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-pill,
+  .nav-pill[data-slide] {
+    transition: none;
+  }
+}
+.experience[data-reduced] .nav-pill {
+  transition: none;
+}

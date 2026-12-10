@@ -159,6 +159,14 @@
   color: var(--ink);
 }
 
+/* A light-toned kit surface (.md-tone-light: the Before and after desk, the Scenes desks) stays
+   light under Solid, opaque, as its own Solid fill says (--md-solid), so its dark ink reads: the
+   glass recipe's Solid fill made it dark under that dark ink. */
+.experience[data-style="solid"] :is(#tone-, .md-glass).md-tone-light,
+.experience[data-style="solid"] :is(#tone-, .md-tone-light) .md-glass:not(.md-tone-dark) {
+  --gc-fill: var(--md-solid);
+}
+
 /*
  * Floating surfaces: the nav, the phone menu and back to top never rely on what is under
  * them. Each is its own glass with the protection fill of its own tone. The one exception is

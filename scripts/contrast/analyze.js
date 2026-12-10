@@ -6,7 +6,7 @@
  *
  *   painted  whether any pixel of its boxes changed between the shots (if not, the text is
  *            not on screen: covered, masked or transparent, and is skipped)
- *   ratio    the contrast the check judges by: the 10th percentile worst background pixel.
+ *   ratio    the contrast the check judges by: the 10th percentile worst background pixel within 3 px of its glyphs.
  *            Normally the ink is the computed colour composited (with its opacity chain)
  *            over each background pixel, which is what the glyph's core really paints and
  *            does not suffer from anti-aliasing. For text under a blend mode or filter, for
@@ -54,6 +54,8 @@ window.__kdcAnalyze = async ({ s1, s2, items, crops }) => {
   let cropsLeft = crops;
   // Which item last took each pixel (boxes can overlap: each pixel once per item).
   const stamp = new Uint32Array(W * H);
+  const near = new Uint32Array(W * H);
+  const NEAR = 3;
   let n = 0;
   for (const it of items) {
     n++;
@@ -82,12 +84,28 @@ window.__kdcAnalyze = async ({ s1, s2, items, crops }) => {
       out.push({ painted: false, glyph: glyph.length });
       continue;
     }
-    // Background: every pixel of the boxes in the second shot (subsampled on big boxes).
-    const step = Math.max(1, Math.floor(idx.length / 20000));
+    // Background: the second shot's pixels behind and around the glyphs (within NEAR px of a
+    // glyph pixel, inside the item's boxes), subsampled on big items. A line box is often
+    // taller or wider than the chip or badge the text sits on; what is next to the strokes
+    // is what the eye compares them with.
+    const nearIdx = [];
+    for (const i of glyph) {
+      const gx = i % W;
+      const gy = (i - gx) / W;
+      for (let y = Math.max(0, gy - NEAR); y <= Math.min(H - 1, gy + NEAR); y++)
+        for (let x = Math.max(0, gx - NEAR); x <= Math.min(W - 1, gx + NEAR); x++) {
+          const j = y * W + x;
+          if (stamp[j] === n && near[j] !== n) {
+            near[j] = n;
+            nearIdx.push(j);
+          }
+        }
+    }
+    const step = Math.max(1, Math.floor(nearIdx.length / 20000));
     const bgL = [];
     const bgPx = [];
-    for (let k = 0; k < idx.length; k += step) {
-      const o = idx[k] * 4;
+    for (let k = 0; k < nearIdx.length; k += step) {
+      const o = nearIdx[k] * 4;
       bgPx.push(o);
       bgL.push(L(B.d[o], B.d[o + 1], B.d[o + 2]));
     }

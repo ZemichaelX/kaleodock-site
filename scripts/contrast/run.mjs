@@ -233,7 +233,7 @@ class Recorder {
     for (const k of Object.keys(col.excluded)) this.excluded[k] += col.excluded[k];
     if (!col.items.length) return { frame, fails: 0 };
     const ta = Date.now();
-    const res = await this.analyzer.evaluate((a) => window.__kdcAnalyze(a), { s1, s2, items: col.items, crops: 12 });
+    const res = await this.analyzer.evaluate((a) => window.__kdcAnalyze(a), { s1, s2, items: col.items, crops: 40 });
     T.analyze += Date.now() - ta;
     let fails = 0;
     col.items.forEach((it, i) => {

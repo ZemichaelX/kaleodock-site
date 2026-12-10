@@ -105,7 +105,7 @@ export function renderSummary(reports, { top = 50 } = {}) {
   if (worst.length) {
     L.push(`## Worst ${worst.length} elements`);
     L.push("");
-    L.push("Each element once, at its worst frame. Ratio is ink against the 10th percentile worst background pixel in its box. '(px n)' marks a frame where the glyph pixels read at n:1 although the computed ink does not (a paint that lags the style, usually mid-load): check the crop.");
+    L.push("Each element once, at its worst frame. Ratio is ink against the 10th percentile worst background pixel within 3 px of its glyphs. '(px n)' marks a frame where the glyph pixels read at n:1 although the computed ink does not (a paint that lags the style, usually mid-load): check the crop.");
     L.push("");
     L.push("| # | Ratio | Needs | Element | Text | Page | Worst at | State, frame | Ink on bg | Fails in |");
     L.push("|---:|---:|---:|---|---|---|---|---|---|---|");

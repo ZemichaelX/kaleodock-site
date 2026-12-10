@@ -36,8 +36,11 @@ How a frame is measured (`probe.js` in the page, `analyze.js` in a separate page
 3. Screenshot. Then make all text and the collected icons transparent (CSS, any transition
    that starts is finished at once) and screenshot again: the background.
 4. Restore and check the page did not change between the shots (a MutationObserver
-   count); a frame that moved is retaken up to twice.
-5. Per element: the background is every pixel of its boxes in the second shot. The ink is
+   count, and the collected elements' computed ink and opacity, which a stylesheet that
+   lands mid-frame changes without a DOM mutation); a frame that moved is retaken up to
+   twice.
+5. Per element: the background is the second shot's pixels within 3 px of its glyphs
+   (the pixels that changed between the shots), inside its boxes. The ink is
    its computed colour composited with its opacity chain over each background pixel; the
    ratio is the 10th percentile worst pixel. Under a blend mode or filter, for gradient
    text and for multi-colour icons, the ink is the most extreme glyph pixel of the first

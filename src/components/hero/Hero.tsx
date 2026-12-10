@@ -106,7 +106,7 @@ function GlassTray({ className = "", vertical = false, place }: { className?: st
           aria-checked={style === g.id}
           title={g.label}
           onClick={() => setStyle(g.id)}
-          className={`t-title relative h-8 rounded-[10px] px-3 transition-colors max-md:flex-1 ${style === g.id ? "text-[var(--kd-accent-on)]" : "text-[var(--ink)] hover:bg-[var(--chip)]"}`}
+          className={`t-title relative h-8 rounded-[10px] px-3 max-md:flex-1 ${style === g.id ? "text-[var(--kd-accent-on)]" : "text-[var(--ink)] hover:bg-[var(--chip)]"}`}
         >
           {style === g.id && <motion.span layoutId={`tray-pill-${pillId}`} layoutDependency={style} className="absolute inset-0 rounded-[10px] bg-[var(--kd-accent-chip)]" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
           <span className="relative">{g.id === "solid" ? "Solid" : g.label}</span>

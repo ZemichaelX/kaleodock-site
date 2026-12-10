@@ -98,9 +98,16 @@ runs at one moment: when a new wallpaper or Scene is more than half painted.
 - Under the same wallpaper, when the layout moved what is behind a measured element (a resize,
   a panel, a desktop widget dragged): `heroLegibility`'s settle pass and `Layers.tsx`.
 
-The large hero text and the nav crossfade their ink over 120 ms at that moment (round 24b);
-reduced motion and slow frames snap. Writes are attribute writes only, and only where the value
-changes: no layout reads on the scroll or switch paths. The settle pass gets its boxes from a
+Round 25b: the ink changes at that moment as one piece, with no crossfade of its own (the
+120 ms crossfade of round 24b put grey text over the wallpaper, and Tailwind's colour transitions
+on the Glass switch and the Scene keys left the old ink on the new glass for 150 ms). Nothing on
+the hero or the nav transitions its text colour, and a fill drawn from the ink (the Edit button)
+changes with it. The WebGL glass reads each pane's tone as it draws, and the engine now runs the
+writer before it paints that frame, so the glass's tint and the ink change in the same frame.
+Before the first switch is painted, the hero's outputs stay on the Scene the page opened on
+(`HeroCustomWall`; they followed the Scene in state, whose commit lands long before its
+wallpaper). Writes are attribute writes only, and only where the value changes: no layout reads
+on the scroll or switch paths. The settle pass gets its boxes from a
 one-shot IntersectionObserver (the browser's own rendering step), so measuring never forces a
 restyle either.
 
@@ -125,6 +132,15 @@ only as one piece, through the writer, never per letter and never while scrollin
   down).
 - The phone menu: the nav's tone, the protection fill.
 - Back to top: the page's tone, the protection fill.
+- The dock's menus (round 25b): the tray flyouts (`.td-pop`), the wallpaper picker
+  (`.wpk-panel`) and the Edit tray (`.edit-tray`) open over any part of any wallpaper: the
+  protection fill of their tone, and their secondary text in `--ink-2` (no ink at part opacity).
+
+Pieces drawn over a part light, part dark picture take the Figma fill for mixed content
+(`--mix-fill`, 66% light, 64% dark): the More than a taskbar cards' small UI (`.mtt .kg`), the
+Before and after labels and handle (`.ba-tag`) and the /wallpapers header's dock
+(`.wph-dockrow`). On /widgets each desk's cards take a veil for their wallpaper (`DESK_WALL` in
+`desks.ts`, `--wpg-veil`): the fill's alpha, raised only where the wallpaper is busy under them.
 
 ## 6. Checking it
 
@@ -136,12 +152,19 @@ only as one piece, through the writer, never per letter and never while scrollin
   4.5:1 for text, 3:1 for display text and icons.
 - The lint and the CI contrast test (another round) enforce rules 1, 2 and 4.
 
+## Moved onto the contract (round 25b)
+
+- The teaser kit (`.kt-dark`, `.kt-light`) and the Scenes section's desks (`.md-tone-dark`,
+  `.md-tone-light`) are tone surfaces in `tone.css`; their own tokens in globals.css are their
+  glass, wells and lines only (the kit keeps its own `--chip` and `--wq-pill`). The desks'
+  tertiary ink is the tone's `--ink-3` (it was 42% of the ink).
+- The widget detail view (`.wdv-card`) and the widgets page's desk cards take their ink from
+  their `data-tone` (the card's, the desk's); `--wq-ink` is gone.
+- The glass style previews (`.lw-glass`) take the card's tone (they were dark on a dark Scene).
+- Windows' desktop icon labels take their wallpaper's tone (`DesktopIcons tone`).
+
 ## Still outside the contract
 
-Component tone systems that predate it and set their own ink from their own class, not from
-`data-tone`: the teaser kit (`.kt-dark`, `.kt-light`), the Scenes section's desks
-(`.md-tone-dark`, `.md-tone-light`), the widget detail view (`.wdv-card`), the widgets page's
-cards (`--wq-ink`), the /wallpapers header glass (`--kd-ink-*`), the widget frame (`--wf-*`), the
-dock's tooltip and the mock app windows (`hero/apps.tsx`, `apps2.tsx`, `windows.tsx`). They are
-fixed-tone surfaces with their own tokens beside them; moving their ink into `tone.css` is the
-next step.
+The /wallpapers header glass (`--kd-ink-*`), the dock's tooltip and the mock app windows
+(`hero/apps.tsx`, `apps2.tsx`, `windows.tsx`): fixed-tone surfaces with their own tokens beside
+them. The widget frame's `--wf-*` steps are derived from the surface's `--ink`, as rule 2 allows.

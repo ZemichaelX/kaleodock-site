@@ -136,10 +136,11 @@ export function sceneEase(t: number) {
 
 /**
  * Round 24b: the ink follows the wallpaper that is painted more than half. The new wallpaper's
- * share of the frame is sceneEase(t); it passes 0.5 at HALF_T of the crossfade. The ink starts
- * its 120 ms crossfade INK_LEAD_MS before that, so the text is halfway when the wallpaper is.
+ * share of the frame is sceneEase(t); it passes 0.5 at HALF_T of the crossfade. Round 25
+ * (owner): the ink changes as one piece in that frame, with no crossfade of its own (it led
+ * by 60 ms for a 120 ms crossfade): INK_LEAD_MS is 0.
  */
-export const INK_LEAD_MS = 60;
+export const INK_LEAD_MS = 0;
 export const HALF_T = (() => {
   let lo = 0;
   let hi = 1;
@@ -1265,9 +1266,12 @@ class Engine {
     this.measured = null;
     if (!m || !this.surfaces.length || this.failed) return;
     const t0 = performance.now();
-    this.paint(m);
     // Round 24b: the ink changes in the frame the canvas paints the new wallpaper past half.
+    // Round 25: before the paint, not after it: the panes read their tone (data-tone) as they
+    // are drawn, so the glass's tint changes in the same frame as the ink, as one piece (after
+    // it, the switch frame showed the new ink on the old tint).
     this.checkPainted();
+    this.paint(m);
     // Safety net: a frame whose drawing calls block the main thread for over
     // 200ms (a full command buffer waits on a stuck GPU) turns WebGL off.
     if (this.fault("frame") && !this.drewAt) {

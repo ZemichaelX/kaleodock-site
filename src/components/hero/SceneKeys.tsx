@@ -1,6 +1,6 @@
 "use client";
 
-import { animate, motion, useMotionValue, useTransform } from "framer-motion";
+import { motion, useMotionValue, useTransform } from "framer-motion";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { SCENES, type SceneId } from "@/lib/scenes";
 import { useSceneFlags, useActiveSceneId } from "@/lib/state";
@@ -25,7 +25,7 @@ const ITEMS: Item[] = [
  */
 export function SceneKeys({ className = "", style }: { className?: string; style?: CSSProperties }) {
   // The picked Scene, updated in the click itself: the pill moves in the same frame.
-  const { setScene, demo, reduced } = useSceneFlags();
+  const { setScene, demo } = useSceneFlags();
   const sceneId = useActiveSceneId();
   const row = useRef<HTMLDivElement>(null);
   const [peek, setPeek] = useState<SceneId | null>(null);
@@ -56,26 +56,15 @@ export function SceneKeys({ className = "", style }: { className?: string; style
   const px = useMotionValue(0);
   const ps = useMotionValue(1);
   const radius = useTransform(ps, (k) => `${10 / k}px / 10px`);
-  const from = useRef<{ x: number; w: number } | null>(null);
+  // Round 25 (owner, every frame legible): the pill moves to the new key at once. Sliding (a
+  // 200 ms spring), it sat under the key it left while that key's number had already turned
+  // back to the glass's ink (dark on the accent chip, 2.5:1), and the new key's light number
+  // sat on bare glass.
   useLayoutEffect(() => {
     if (!to || !to.w) return;
-    const prev = from.current;
-    from.current = { x: to.x, w: to.w };
-    if (!prev || reduced || (prev.x === to.x && prev.w === to.w)) {
-      px.set(to.x);
-      ps.set(1);
-      return;
-    }
-    px.set(prev.x);
-    ps.set(prev.w / to.w);
-    const spring = { type: "spring" as const, stiffness: 520, damping: 38 };
-    const a = animate(px, to.x, spring);
-    const b = animate(ps, 1, spring);
-    return () => {
-      a.stop();
-      b.stop();
-    };
-  }, [to, reduced, px, ps]);
+    px.set(to.x);
+    ps.set(1);
+  }, [to, px, ps]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const keys = ["ArrowRight", "ArrowLeft", "Home", "End"];

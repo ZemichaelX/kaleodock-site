@@ -13,8 +13,8 @@ import type { SceneId } from "./scenes";
  *   moves in the same frames as the text; its timing is read each frame (no style reads).
  * - Reduced motion, a hidden tab, or the hero off screen: at once.
  *
- * The ink starts its 120 ms crossfade a little before half (inkStartMs), so the text is
- * halfway when the wallpaper is. Only the latest switch writes: a quicker one replaces it.
+ * Round 25 (owner): the ink changes as one piece in the frame the wallpaper passes half
+ * (inkStartMs), with no crossfade. Only the latest switch writes: a quicker one replaces it.
  */
 let seq = 0;
 let painted: SceneId | null = null;
@@ -30,8 +30,8 @@ export const paintedSceneStore = {
   server: () => null as SceneId | null,
 };
 
-/** The CSS layer fading in for each Scene, with its fade (HeroSceneWall registers it while it fades). */
-export const fadingLayers = new Map<SceneId, { el: HTMLElement; anim: Animation; quick: boolean }>();
+/** The CSS layer fading in for each Scene, with its fade and when it started (HeroSceneWall registers it while it fades). */
+export const fadingLayers = new Map<SceneId, { el: HTMLElement; anim: Animation; quick: boolean; at: number }>();
 
 function reducedNow() {
   return !!document.querySelector(".experience[data-reduced]") || (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -59,7 +59,7 @@ export function inkMoment(f: { at: boolean; share: number }, frameMs: number): n
 }
 
 /** Watches a CSS layer's fade by its animation's own clock (one getAnimations call once it is there). */
-function watchLayer(id: SceneId, fire: (late: boolean) => void) {
+function watchLayer(id: SceneId, since: number, fire: () => void) {
   let raf = 0;
   // Unknown until a second frame: strict (half, no crossfade) until frames prove smooth.
   let last = -Infinity;
@@ -67,9 +67,9 @@ function watchLayer(id: SceneId, fire: (late: boolean) => void) {
     const dt = now - last;
     last = now;
     const f = fadingLayers.get(id);
-    if (f?.el.isConnected) {
+    if (f?.el.isConnected && f.at >= since) {
       const m = inkMoment(layerFade(f.el, f.anim, f.quick), dt);
-      if (m) return fire(m.snap);
+      if (m) return fire();
     }
     raf = requestAnimationFrame(tick);
   };
@@ -77,37 +77,30 @@ function watchLayer(id: SceneId, fire: (late: boolean) => void) {
   return () => cancelAnimationFrame(raf);
 }
 
-/** For the frame the ink changes in when the wallpaper is already past half: no crossfade (globals.css, .ink-snap). */
-export function snapInk() {
-  const root = document.querySelector<HTMLElement>(".experience");
-  if (!root) return;
-  root.classList.add("ink-snap");
-  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("ink-snap")));
-}
-
 /**
  * Runs `run` (the ink's writes for Scene `id`) once that Scene's wallpaper is about half
  * painted. A later call supersedes this one.
  */
-export function whenWallHalf(id: SceneId, run: () => void) {
+export function whenWallHalf(id: SceneId, run: () => void, since = performance.now()) {
   const my = ++seq;
   let done = false;
   const cancels: (() => void)[] = [];
-  // A layer left from an earlier switch to this Scene never counts: only one that mounts now.
-  fadingLayers.delete(id);
-  const fire = (late = false) => {
+  // A layer left from an earlier switch to this Scene never counts: only one whose fade started
+  // since the switch (`since`, the switch's own moment). Round 25b: not a delete here, which
+  // dropped the new layer when its commit landed before this call (a slow frame), and left the
+  // ink to the 2 s safety net while the wallpaper had long changed.
+  const fire = () => {
     if (done) return;
     done = true;
     cancels.forEach((c) => c());
     if (my !== seq) return;
-    if (late) snapInk();
     run();
     painted = id;
     listeners.forEach((fn) => fn());
   };
   if (document.hidden || reducedNow() || !engine.deskOnScreen) return fire();
   if (engine.effective === "webgl") cancels.push(engine.whenPainted(() => engine.sceneB === id && engine.waitingFor !== id, fire));
-  else cancels.push(watchLayer(id, fire));
+  else cancels.push(watchLayer(id, since, fire));
   // A safety net: a canvas that stops drawing, a layer that never mounts. Not while the
   // canvas is still drawing the last wallpaper because this Scene's texture is on its way:
   // the ink waits for the wallpaper, however long that takes.
@@ -115,7 +108,7 @@ export function whenWallHalf(id: SceneId, run: () => void) {
   const net = (left: number) => {
     t = window.setTimeout(() => {
       if (left > 0 && engine.effective === "webgl" && engine.deskOnScreen && engine.waitingFor === id) net(left - 1);
-      else fire(true);
+      else fire();
     }, 2000);
   };
   net(5);

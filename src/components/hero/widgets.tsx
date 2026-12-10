@@ -51,7 +51,7 @@ export function Ring({
         cy={size / 2}
         r={r}
         fill="none"
-        stroke="var(--accent)"
+        stroke="var(--td-accent, var(--accent))"
         strokeWidth={stroke}
         strokeLinecap="round"
         strokeDasharray={c}

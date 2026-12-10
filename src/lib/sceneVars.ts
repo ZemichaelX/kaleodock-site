@@ -61,7 +61,9 @@ export function applySceneToRoot(scene: Scene, { wall = false }: { wall?: boolea
   // written once that wallpaper is painted more than half (wallInk.ts), in one restyle: the
   // text's tone follows the wallpaper on screen, never the switch frame. A change of glass
   // style (no new wallpaper) writes them in the second frame, as before.
-  raf = requestAnimationFrame(() => (raf = requestAnimationFrame(() => (wall ? whenWallHalf(scene.id, apply) : apply()))));
+  // The switch's own moment: the CSS wallpaper layer that fades in from here is this switch's.
+  const since = performance.now();
+  raf = requestAnimationFrame(() => (raf = requestAnimationFrame(() => (wall ? whenWallHalf(scene.id, apply, since) : apply()))));
   function apply() {
     // Round 17c: writes only. Which sections to park comes from the observers'
     // flags (watchSections), never from a layout read here: a read after these

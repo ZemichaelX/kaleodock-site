@@ -94,6 +94,19 @@ export function SmoothScroll() {
     let lastSwitch = 0;
     let queued = false;
     let timer = 0;
+    // Round 25: the page's size as the ResizeObserver saw it (after layout, free to read). Lenis's
+    // own resize reads scrollHeight and scrollWidth, and at idle after a Scene switch the
+    // page's layout can be dirty, so that read forced a layout (the 16-switch test's one
+    // remaining forced read). The idle step hands Lenis the observed size instead.
+    let seen: { w: number; h: number } | null = null;
+    const dims = (l as unknown as { dimensions: { width: number; height: number; scrollWidth: number; scrollHeight: number } }).dimensions;
+    const applySeen = () => {
+      if (!seen || !dims) return l.resize();
+      dims.width = window.innerWidth;
+      dims.height = window.innerHeight;
+      dims.scrollWidth = Math.max(seen.w, dims.width);
+      dims.scrollHeight = Math.max(seen.h, dims.height);
+    };
     const resizeSoon = () => {
       if (queued) return;
       queued = true;
@@ -102,13 +115,20 @@ export function SmoothScroll() {
         whenIdle(() => {
           queued = false;
           if (performance.now() - lastSwitch < 1000) return resizeSoon();
-          l.resize();
+          applySeen();
         }), wait);
     };
     const offSwitch = onSceneSwitch(() => {
       lastSwitch = performance.now();
     });
-    const ro = new ResizeObserver(resizeSoon);
+    const ro = new ResizeObserver((entries) => {
+      for (const e of entries) {
+        if (e.target !== document.documentElement) continue;
+        const box = e.borderBoxSize?.[0];
+        if (box) seen = { w: Math.round(box.inlineSize), h: Math.round(box.blockSize) };
+      }
+      resizeSoon();
+    });
     ro.observe(document.documentElement);
     ro.observe(document.body);
     const onWindow = () => l.resize();

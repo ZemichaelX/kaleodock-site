@@ -15,7 +15,8 @@ import { IslandBig } from "@/components/hero/Island";
 import { DesktopIcons } from "@/components/hero/desktopApps";
 import { AppIcon, StartGlyph } from "@/components/icons";
 import { CalendarM, CpuM, ClockS } from "@/components/sections/moods/widgets";
-import { moodTone, moodVars, moodWallId } from "@/components/sections/moods/tone";
+import { MOOD_TONE, moodTone, moodVars, moodWallId } from "@/components/sections/moods/tone";
+import { DockFace } from "@/components/dock/DockFace";
 import { DeskWallImg } from "@/components/sections/wallpapers/DeskWallImg";
 import { BLUR } from "@/lib/paintedBlur";
 import { useMinuteLive, useSceneFlags } from "@/lib/state";
@@ -31,9 +32,10 @@ import { SCENE_BY_ID, wallpaperCss, type AppId } from "@/lib/scenes";
  *
  * The desk is drawn at its design size (1280 x 720; 358 x 520 on phones) and
  * scaled down only on narrower frames; wider frames lay it out at real size,
- * anchored like a desktop. Kaleo Dock's pieces sit in its half: the Island, the
- * icons and the dock follow the divider and fade out where the half is too
- * narrow for them, so the divider never cuts one in two.
+ * anchored like a desktop. Kaleo Dock's pieces sit in its half: the Island and
+ * the icons follow the divider and fade out where the half is too narrow for
+ * them, so the divider never cuts one in two. The dock (round 24b: the hero's,
+ * dock/DockFace) spans the desk like the stock taskbar, and is uncovered with it.
  */
 const WIDE = { w: 1280, h: 720 };
 const SMALL = { w: 358, h: 520 };
@@ -102,45 +104,6 @@ function Windows11Taskbar({ small }: { small: boolean }) {
   );
 }
 
-/** Kaleo Dock's dock (dark clear glass, as on every Scene desk): Start, Search, apps, the status cluster and clock. */
-function KaleoDock({ small }: { small: boolean }) {
-  const now = useMinuteLive();
-  const apps: AppId[] = small ? ["chrome", "spotify"] : ["chrome", "vscode", "spotify"];
-  // Phones (Figma 146:5973): a compact dock, 32px slots, to fit Kaleo Dock's half.
-  const slot = small ? "h-8 w-8" : "h-11 w-11";
-  return (
-    <div className={`md-glass md-tone-dark flex items-center whitespace-nowrap ${small ? "gap-1 rounded-[18px] px-2 py-1.5" : "gap-1.5 rounded-[24px] px-2.5 py-2"}`} style={moodVars(CHILL)}>
-      <span className={`grid place-items-center ${slot}`}>
-        <StartGlyph size={small ? 20 : 26} />
-      </span>
-      {!small && (
-        <span className="md-ink grid h-11 w-11 place-items-center">
-          <Search16Regular style={{ width: 20, height: 20 }} />
-        </span>
-      )}
-      {apps.map((a) => (
-        <span key={a} className={`grid place-items-center ${slot}`}>
-          <AppIcon app={a} size={small ? 24 : 30} onDark />
-        </span>
-      ))}
-      <span className={`md-line-bg mx-0.5 w-px ${small ? "h-5" : "h-7"}`} />
-      <span className={`md-ink flex items-center gap-2.5 ${small ? "px-1" : "px-1.5"}`}>
-        <TrayWifi style={I16} />
-        {!small && (
-          <>
-            <TrayVolume style={I16} />
-            <TrayBattery style={I16} />
-            <span className="flex flex-col items-end">
-              <span className="md-title tabular-nums">{now ? `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}` : "21:27"}</span>
-              <span className="md-caption md-ink-2">{now ? now.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) : "Sat 5 Dec"}</span>
-            </span>
-          </>
-        )}
-      </span>
-    </div>
-  );
-}
-
 /** The Island on phones: the cover and the waveform only (Figma 146:5973). */
 function IslandCompact() {
   const m = useMusic();
@@ -183,11 +146,9 @@ function useWidth<T extends HTMLElement>(fallback: number) {
 /** Kaleo Dock over the same desktop, in the Chill Scene. */
 function KaleoDesk({ small, split, deskW }: { small: boolean; split: MotionValue<number>; deskW: number }) {
   const [island, islandW] = useWidth<HTMLDivElement>(small ? 82 : 202);
-  const [dock, dockW] = useWidth<HTMLDivElement>(small ? 150 : 400);
   const [stack, stackW] = useWidth<HTMLDivElement>(164);
   const icons = useHalf(split, deskW, 92, "start", small);
   const isl = useHalf(split, deskW, islandW, "center", small);
-  const dk = useHalf(split, deskW, dockW, "center", small);
   const st = useHalf(split, deskW, stackW, "center", small);
   const islandOpacity = useTransform(split, (v) => Math.max(0, Math.min(1, (((100 - v) / 100) * deskW - islandW - 20) / 40)));
   return (
@@ -215,9 +176,9 @@ function KaleoDesk({ small, split, deskW }: { small: boolean; split: MotionValue
           </div>
         </>
       )}
-      <motion.div ref={dock} className="absolute left-0" style={{ x: dk.x, opacity: dk.opacity, bottom: small ? 12 : 14 }}>
-        <KaleoDock small={small} />
-      </motion.div>
+      {/* Round 24b (C): the hero's dock, drawn for Chill (dock/DockFace). It spans the desk
+          as the taskbar on the left does, so the divider uncovers it the same way. */}
+      <DockFace scene={CHILL} width={deskW} ink={MOOD_TONE[CHILL].tone === "light" ? "dark" : "light"} />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { deskSrc, thumbSrc } from "@/lib/wallImages";
 import type { CSSProperties } from "react";
-import { SCENE_BY_ID, type AppId, type SceneId } from "@/lib/scenes";
+import { SCENE_BY_ID, type SceneId } from "@/lib/scenes";
 
 export type MoodId = Exclude<SceneId, "desktop">;
 
@@ -50,18 +50,6 @@ export function moodVars(id: MoodId): CSSProperties {
 }
 
 export const moodTone = (id: MoodId) => `md-tone-${MOOD_TONE[id].tone}`;
-
-/** The dock's own pieces per Scene (Figma): apps after Start and Search, then the widget chips. */
-export type Chip = "focus" | "calendar" | "cpu" | "nowplaying" | "clock" | "weather";
-export const MOOD_DOCK: Record<MoodId, { apps: AppId[]; chips: Chip[] }> = {
-  focus: { apps: ["chrome", "vscode", "notion", "spotify"], chips: ["focus", "calendar"] },
-  game: { apps: ["steam", "discord", "spotify"], chips: ["cpu", "nowplaying"] },
-  stream: { apps: ["obs", "discord", "chrome"], chips: ["cpu", "clock"] },
-  chill: { apps: ["spotify", "chrome", "figma"], chips: ["nowplaying", "weather"] },
-  night: { apps: ["notion", "spotify"], chips: ["clock", "weather"] },
-  code: { apps: ["vscode", "chrome", "notion", "spotify"], chips: ["cpu", "clock"] },
-  create: { apps: ["figma", "chrome", "spotify", "notion"], chips: ["nowplaying", "focus"] },
-};
 
 /** The pill on the left of the desk, where the Scene holds alerts (Figma). */
 export const MOOD_PILL: Partial<Record<MoodId, string>> = {

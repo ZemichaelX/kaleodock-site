@@ -1,0 +1,5 @@
+compare: 1 face(s) after Alt+5: kept; long tasks [83]
+styles: 4 face(s) after Alt+5: re-rendered, re-rendered, re-rendered, re-rendered; long tasks [72,72]
+setup: 1 face(s) after Alt+5: re-rendered; long tasks [96,96,96]
+scenes: 1 face(s) after Alt+5: re-rendered; long tasks [145,145,145,145,76,50,76,50,76,50,76,50]
+try: 1 face(s) after Alt+5: re-rendered; long tasks [52,52,52,52,52,70,70,70,70,70]

@@ -1,8 +1,10 @@
 "use client";
 
-import { Dismiss16Regular, Note16Regular, Pause16Filled, Search16Regular } from "@fluentui/react-icons";
+import { Dismiss16Regular, Note16Regular, Search16Regular } from "@fluentui/react-icons";
 import { useRef, type CSSProperties, type ReactNode } from "react";
 import { StartGlyph } from "@/components/icons";
+import { DockFaceChip } from "@/components/dock/DockFace";
+import { DOCK_SIZES } from "@/lib/dockSetup";
 import { Panel } from "@/components/sections/control/Panel";
 import { INITIAL } from "@/components/sections/control/model";
 import { IslandPill, MomentMusic } from "@/components/sections/teaser/island";
@@ -73,18 +75,6 @@ const RESULTS: { group?: string; icon: ReactNode; name: string; hint: string; on
   { group: "Web", icon: <Search16Regular className="h-6 w-6" />, name: "Search the web for “fig”", hint: "Ctrl Enter" },
 ];
 
-function FocusRing() {
-  // The Focus timer's ring: the round so far in the accent (18:24 left of 25 min).
-  const r = 11;
-  const c = 2 * Math.PI * r;
-  return (
-    <svg width={28} height={28} viewBox="0 0 28 28" className="shrink-0 -rotate-90" aria-hidden>
-      <circle cx={14} cy={14} r={r} fill="none" stroke="var(--ink-4)" strokeWidth={3} />
-      <circle cx={14} cy={14} r={r} fill="none" stroke="var(--accent)" strokeWidth={3} strokeLinecap="round" strokeDasharray={`${c * 0.74} ${c}`} />
-    </svg>
-  );
-}
-
 export function SearchArt() {
   return (
     <>
@@ -105,8 +95,12 @@ export function SearchArt() {
         </div>
       </Piece>
       <Piece x={26.83} y={149.85} s={0.496} w={1376} tone="dark">
-        <div className="kg mtt-dock relative flex h-[60px] items-center rounded-3xl py-2 pl-2.5 pr-2">
-          <span className="absolute left-[72px] top-2 h-px w-[270px] bg-[var(--kt-line)]" />
+        {/* Round 24b (C): the hero's dock bar and chips (dock/DockFace), with the search field open over its apps. */}
+        <div className="kdock is-wide kd-face relative flex h-[62px] items-center py-[9px] pl-[11px] pr-[9px]" data-leg-ink="light" inert>
+          <span className="pointer-events-none absolute inset-0 -z-10" aria-hidden>
+            <span className="kdock-glass absolute inset-0 rounded-[24px]" />
+          </span>
+          <span className="dock-sep absolute left-[72px] top-2 h-px w-[270px]" />
           <span className="grid h-11 w-11 place-items-center">
             <StartGlyph size={26} />
           </span>
@@ -117,32 +111,12 @@ export function SearchArt() {
             <span className="flex-1" />
             <span className="mtt-kbd rounded-lg px-2 py-1">Esc</span>
           </span>
-          <span className="absolute left-[366px] top-4 h-7 w-px bg-[var(--kt-line)]" />
+          <span className="dock-sep absolute left-[368px] top-[17px] h-7 w-px" />
           {/* The dock's widgets past the field: the frame crops after Focus, a wider card shows the next two. */}
-          <span className="absolute left-[377px] top-2.5 flex gap-1.5">
-            <span className="kg flex h-10 items-center gap-2 rounded-[20px] pl-1.5 pr-3">
-              <FocusRing />
-              <span className="mtt-num">18:24</span>
-            </span>
-            <span className="kg flex h-10 items-center gap-2 rounded-[20px] pl-1.5 pr-3">
-              <span className="flex h-8 w-[30px] flex-col items-center justify-center rounded-lg bg-[var(--kt-well-strong)]">
-                <span className="mtt-caption -mb-0.5">SAT</span>
-                <span className="mtt-title">5</span>
-              </span>
-              <span className="flex flex-col whitespace-nowrap">
-                <span className="mtt-label">Call with Alex Morgan</span>
-                <span className="mtt-caption">Now, until 22:00</span>
-              </span>
-            </span>
-            <span className="kg flex h-10 items-center gap-2 rounded-[20px] pl-1.5 pr-3">
-              {/* eslint-disable-next-line @next/next/no-img-element -- the song's painted cover */}
-              <img src="/painted/hero/low-tide-study.webp" alt="" width={28} height={28} className="h-7 w-7 rounded-full object-cover" />
-              <span className="flex flex-col whitespace-nowrap">
-                <span className="mtt-label">Low Tide Study</span>
-                <span className="mtt-caption">Mara Ilse</span>
-              </span>
-              <Pause16Filled className="h-4 w-4" />
-            </span>
+          <span className="absolute left-[383px] top-[11px] flex gap-1.5">
+            <DockFaceChip id="pomodoro" scene="desktop" m={DOCK_SIZES.M} />
+            <DockFaceChip id="calendar" scene="desktop" m={DOCK_SIZES.M} />
+            <DockFaceChip id="nowplaying" scene="desktop" m={DOCK_SIZES.M} />
           </span>
         </div>
       </Piece>

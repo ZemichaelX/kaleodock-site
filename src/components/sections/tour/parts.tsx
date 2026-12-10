@@ -1,49 +1,39 @@
 "use client";
 
-import {
-  CalendarLtr16Regular,
-  Checkmark16Regular,
-  DeveloperBoard16Regular,
-  WeatherPartlyCloudyNight20Regular,
-  Edit16Regular,
-  Pause16Filled,
-  Play16Filled,
-  Search20Regular,
-  Subtract12Filled,
-  WeatherMoon16Filled,
-  WifiOff20Regular,
-  Airplane20Regular,
-  BatterySaver20Regular,
-} from "@fluentui/react-icons";
+import { Checkmark16Regular, Edit16Regular, Pause16Filled, Play16Filled, Subtract12Filled } from "@fluentui/react-icons";
 import { AnimatePresence, motion, useAnimationControls } from "framer-motion";
-import type { CSSProperties, Dispatch, ReactNode } from "react";
+import type { Dispatch, ReactNode } from "react";
 import { Ring, fmt, usePomodoro } from "@/components/hero/widgets";
-import { AppIcon, StartGlyph } from "@/components/icons";
-import { volumeGlyph } from "@/components/sections/control/Panel";
-import { TrayBattery, TrayWifi } from "@/components/trayIcons";
+import { RollingNumber } from "@/components/motion";
 import { IslandShell } from "@/components/kit/IslandShell";
 import { MomentApp, MomentDnd, MomentMusic, MomentTimer, MomentTimerDone } from "@/components/sections/teaser/island";
 import { APP_LABELS, SCENES, SCENE_BY_ID, type AppId, type SceneId } from "@/lib/scenes";
 import { useTick } from "@/lib/state";
+import { POMODORO_SAMPLE_LEFT } from "@/lib/widgetState";
 import type { TourAction, TourState } from "./model";
 
 /**
  * Round 14: the pieces of the tour's desk, drawn to Figma's Try it desk
  * (145:4869, 145:5724): the 44px Island and its moments, the Scene key row,
- * and the dock's items (44px slots, 40px pill chips, the status group, the
- * wallpaper and Edit buttons). Everything sits on the kit's Clear glass (.kg)
- * in the desk's tone (teaser/tone.ts).
+ * and the tour's live pieces in the dock. The Island and keys sit on the kit's
+ * Clear glass (.kg) in the desk's tone (teaser/tone.ts); round 24b, the dock is
+ * the hero's (dock/DockFace).
  */
 
 export const FOCUS_LEN = 25 * 60;
 export const SPRING = { type: "spring" as const, stiffness: 380, damping: 34, mass: 0.9 };
 export const SNAP = { duration: 0 };
 
-/** The tour's own focus timer: 25 min from the click, looping into a fresh block rather than ever showing 00:00. */
+/**
+ * The tour's own focus timer. Round 24b (C): it rests where the site's focus timer does
+ * (18:24 left of 25 min, the hero dock's sample, POMODORO_SAMPLE_LEFT), so its ring shows
+ * the round so far; a click runs it down from there, then on into fresh blocks rather
+ * than ever showing 00:00.
+ */
 export function useFocusLeft(from: number | null) {
   const tick = useTick();
   const elapsed = from === null ? 0 : Math.max(0, tick - from);
-  const left = FOCUS_LEN - (elapsed % FOCUS_LEN);
+  const left = elapsed < POMODORO_SAMPLE_LEFT ? POMODORO_SAMPLE_LEFT - elapsed : FOCUS_LEN - ((elapsed - POMODORO_SAMPLE_LEFT) % FOCUS_LEN);
   return { left, progress: 1 - left / FOCUS_LEN };
 }
 
@@ -168,32 +158,33 @@ export function SceneKeys({ s, dispatch, phone, reduced }: { s: TourState; dispa
   );
 }
 
-/* ---------- Dock items ---------- */
+/* ---------- Dock items ----------
+   Round 24b (C): the dock is the hero's (dock/DockFace): its bar, app slots, chips and
+   round tray tiles. These are the tour's own live pieces in it: the apps as buttons that
+   tell the Island they launched, the song and the timer the Island follows, the cover
+   over the tray that opens the tour's Control Center, and Edit. */
 
-export const SLOT = 44;
-export const PHONE_SLOT = 40;
-
-/** An app: bounces when clicked, which also tells the Island it launched. */
+/** An app: the hero's slot (DockFaceApp) as a button. It bounces when clicked, which also tells the Island it launched. */
 export function DockApp({
   app,
   size,
   reduced,
-  onDark,
   wiggle,
   index,
   enter,
   onOpen,
   badge,
+  children,
 }: {
   app: AppId;
   size: number;
   reduced: boolean;
-  onDark: boolean;
   wiggle: boolean;
   index: number;
   enter: boolean;
   onOpen: () => void;
   badge?: ReactNode;
+  children: ReactNode;
 }) {
   const bounce = useAnimationControls();
   return (
@@ -216,24 +207,12 @@ export function DockApp({
           className="tt-app grid h-full w-full place-items-center rounded-[12px]"
           animate={bounce}
         >
-          <AppIcon app={app} size={size === SLOT ? 30 : 27} onDark={onDark} />
+          {children}
         </motion.button>
       </span>
       {badge}
     </motion.div>
   );
-}
-
-export function DockGlyph({ kind, size }: { kind: "start" | "search"; size: number }) {
-  return (
-    <span className="grid shrink-0 place-items-center text-[var(--ink)]" style={{ width: size, height: size }} aria-hidden>
-      {kind === "start" ? <StartGlyph size={size === SLOT ? 26 : 24} /> : <Search20Regular style={{ width: 20, height: 20 }} />}
-    </span>
-  );
-}
-
-export function DockSep() {
-  return <span className="h-7 w-px shrink-0 bg-[var(--kt-line)]" aria-hidden />;
 }
 
 export function RemoveBadge({ label, onClick }: { label: string; onClick: () => void }) {
@@ -244,103 +223,47 @@ export function RemoveBadge({ label, onClick }: { label: string; onClick: () => 
   );
 }
 
-/** Figma dock chip, Now playing: the cover, the title over the artist, play or pause. */
-export function MusicChip({ playing, tile }: { playing: boolean; tile: boolean }) {
-  const art = (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src="/painted/hero/low-tide-study.webp" alt="" width={28} height={28} className={tile ? "h-full w-full object-cover" : "h-7 w-7 shrink-0 rounded-full object-cover"} draggable={false} />
-  );
-  if (tile) {
-    return (
-      <span className="relative block h-full w-full overflow-hidden rounded-[12px]">
-        {art}
-        <span className="absolute inset-0 grid place-items-center bg-[rgb(14_16_19/0.35)] text-[#f4f1ea]">{playing ? <Pause16Filled style={{ width: 14, height: 14 }} /> : <Play16Filled style={{ width: 14, height: 14 }} />}</span>
-      </span>
-    );
-  }
+/* The hero's chip type (hero/widgets.tsx): values in Display S, titles 12/16 Medium, captions 11/14. */
+const val = "t-d-s t-trim whitespace-nowrap tracking-[-0.01em] text-[var(--ink)] tabular-nums";
+const ttl = "block whitespace-nowrap text-[12px] leading-[16px] font-medium text-[var(--ink)]";
+const cap = "block whitespace-nowrap t-caption tracking-[0.01em] text-[var(--ink-2)]";
+const row = "flex h-full w-full min-w-0 items-center gap-2 pl-1.5 pr-3 text-left";
+
+/** The hero's Now playing chip (DockNowPlaying), playing the tour's own song: the cover, the title over the artist, play or pause. Compact: the cover and the button. */
+export function MusicChip({ playing, compact = false }: { playing: boolean; compact?: boolean }) {
   return (
-    <span className="flex h-full items-center gap-2 pl-1.5 pr-3 text-left">
-      {art}
-      <span className="min-w-0">
-        <span className="t-label block whitespace-nowrap text-[var(--ink)]">Low Tide Study</span>
-        <span className="t-caption block whitespace-nowrap text-[var(--ink-2)]">Mara Ilse</span>
-      </span>
+    <span className={row}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/painted/hero/low-tide-study.webp" alt="" width={28} height={28} className="h-7 w-7 shrink-0 rounded-full object-cover" draggable={false} />
+      {!compact && (
+        <span className="min-w-0 flex-1">
+          <span className={`${ttl} truncate`}>Low Tide Study</span>
+          <span className={`${cap} truncate`}>Mara Ilse</span>
+        </span>
+      )}
       <span className="shrink-0 text-[var(--ink)]">{playing ? <Pause16Filled style={{ width: 16, height: 16 }} /> : <Play16Filled style={{ width: 16, height: 16 }} />}</span>
     </span>
   );
 }
 
-/** Figma dock chip, Focus timer: a ring and the time left (Display S). */
-export function TimerChip({ from, tile }: { from: number | null; tile: boolean }) {
+/** The hero's Focus timer chip (DockPomodoro), on the tour's own timer: a 28px ring with the round so far, and the time left. */
+export function TimerChip({ from }: { from: number | null }) {
   const f = useFocusLeft(from);
-  if (tile) {
-    return (
-      <span className="relative grid h-full w-full place-items-center">
-        <Ring progress={f.progress} size={30} stroke={3} smooth={false} track="var(--kt-track)" />
-        <span className="t-caption absolute tabular-nums text-[var(--ink)]">{fmt(f.left).slice(0, 2)}</span>
-      </span>
-    );
-  }
   return (
-    <span className="flex h-full items-center gap-2 pl-1.5 pr-3">
-      <Ring progress={f.progress} size={28} stroke={3} smooth={false} track="var(--kt-track)" />
-      <span className="t-d-s tabular-nums text-[var(--ink)]">{fmt(f.left)}</span>
+    <span className={row}>
+      <Ring progress={f.progress} size={28} stroke={3} smooth={false} />
+      <span className={val}>
+        <RollingNumber value={fmt(f.left)} dir="down" />
+      </span>
     </span>
   );
 }
 
 /**
- * The other dock chips, at the sample moment (Sat 5 Dec, 21:27, New York), so
- * they agree with the desk's clock and calendar: the weather, a clock, today's
- * next event and the CPU.
+ * Over the dock's tray (the hero's round tiles, which show the tour's own quick settings):
+ * one button that opens the tour's Control Center, as the hero's Battery tile opens its quick settings.
  */
-export const CHIP_WIDTH: Record<string, number> = { weather: 86, clock: 84, calendar: 188, system: 112 };
-
-export function SampleChip({ id }: { id: string }) {
-  if (id === "weather")
-    return (
-      <span className="flex h-full items-center gap-2 pl-2 pr-3">
-        <WeatherPartlyCloudyNight20Regular style={{ width: 20, height: 20 }} className="shrink-0" aria-hidden />
-        <span className="t-d-s tabular-nums">64°</span>
-        <span className="sr-only">New York, partly cloudy</span>
-      </span>
-    );
-  if (id === "clock")
-    return (
-      <span className="flex h-full flex-col justify-center px-3">
-        <span className="t-d-s leading-[18px] tabular-nums">21:27</span>
-        <span className="t-caption text-[var(--ink-2)]">Sat 5 Dec</span>
-      </span>
-    );
-  if (id === "calendar")
-    return (
-      <span className="flex h-full items-center gap-2 pl-1.5 pr-3">
-        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)]" aria-hidden>
-          <CalendarLtr16Regular style={{ width: 16, height: 16 }} />
-        </span>
-        <span className="min-w-0">
-          <span className="t-label block truncate font-semibold">Call with Alex Morgan</span>
-          <span className="t-caption block text-[var(--ink-2)]">Now, until 22:00</span>
-        </span>
-      </span>
-    );
-  return (
-    <span className="flex h-full items-center gap-2 pl-2 pr-3">
-      <DeveloperBoard16Regular style={{ width: 16, height: 16 }} className="shrink-0" aria-hidden />
-      <span className="t-d-s tabular-nums">34%</span>
-      <span className="t-caption text-[var(--ink-2)]">CPU</span>
-    </span>
-  );
-}
-
-/**
- * The status group (Wi-Fi, sound, battery) and the clock: one button that opens
- * Control Center. Its glyphs follow the panel's state.
- */
-export function StatusButton({ s, dispatch, phone }: { s: TourState; dispatch: Dispatch<TourAction>; phone: boolean }) {
-  const c = s.ccs;
-  const vol = volumeGlyph(c);
-  const g = { width: 16, height: 16 };
+export function StatusCover({ s, dispatch }: { s: TourState; dispatch: Dispatch<TourAction> }) {
   return (
     <button
       type="button"
@@ -348,36 +271,13 @@ export function StatusButton({ s, dispatch, phone }: { s: TourState; dispatch: D
       aria-expanded={s.cc}
       aria-label="Quick settings"
       onClick={() => dispatch({ type: "cc" })}
-      className={`tt-status flex h-11 shrink-0 items-center rounded-[12px] px-1.5 text-[var(--ink)] ${phone ? "gap-2" : "gap-2.5"}`}
+      className="tt-cover absolute -inset-1 z-10 rounded-[24px]"
       data-open={s.cc ? "" : undefined}
-    >
-      {c.airplane ? <Airplane20Regular style={g} /> : c.wifi ? <TrayWifi style={g} /> : <WifiOff20Regular style={g} />}
-      <vol.Icon style={g} />
-      {c.saver ? <BatterySaver20Regular style={g} /> : <TrayBattery style={g} />}
-      {c.dnd && <WeatherMoon16Filled style={g} />}
-      {!phone && (
-        <span className="ml-0.5 flex flex-col items-end">
-          <span className="t-title tabular-nums">21:27</span>
-          <span className="t-caption text-[var(--ink-2)]">Sat 5 Dec</span>
-        </span>
-      )}
-    </button>
+    />
   );
 }
 
-/** Figma Dock button, Wallpaper: the wallpaper on screen, as a small thumbnail. */
-export function WallThumb({ src, bg }: { src?: string; bg: string }) {
-  return (
-    <span className="grid h-11 w-12 shrink-0 place-items-center" aria-hidden>
-      <span className="tt-thumb block h-[22px] w-8 overflow-hidden rounded-[6px]" style={{ background: bg } as CSSProperties}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {src && <img src={src} alt="" className="h-full w-full object-cover" draggable={false} />}
-      </span>
-    </span>
-  );
-}
-
-/** Figma Dock button, Edit: a well with the glyph and "Edit"; on (accent) while the tray is open. */
+/** The hero's Edit button (Dock.tsx, EditButton): Edit, then Done with a check while the tray is open. The glyph alone on phones. */
 export function EditButton({ on, onClick, phone }: { on: boolean; onClick: () => void; phone: boolean }) {
   return (
     <button
@@ -386,10 +286,11 @@ export function EditButton({ on, onClick, phone }: { on: boolean; onClick: () =>
       aria-pressed={on}
       aria-label={on ? "Done editing the dock" : "Edit the dock"}
       onClick={onClick}
-      className={`tt-edit t-title flex h-9 shrink-0 items-center gap-1.5 rounded-[12px] ${phone ? "px-2.5" : "pl-3 pr-3.5"} ${on ? "is-on" : ""}`}
+      className={`edit-btn dock-edit flex h-9 shrink-0 items-center justify-center gap-1.5 self-center rounded-[12px] leading-none ${phone ? "w-10" : "t-title pl-3 pr-3.5"} ${on ? "is-on" : ""}`}
+      style={phone ? undefined : { width: 73 }}
     >
-      {on && phone ? <Checkmark16Regular style={{ width: 16, height: 16 }} /> : <Edit16Regular style={{ width: 16, height: 16 }} />}
-      {!phone && <span>Edit</span>}
+      {on ? <Checkmark16Regular style={{ width: 16, height: 16 }} /> : <Edit16Regular style={{ width: 16, height: 16 }} />}
+      {!phone && <span>{on ? "Done" : "Edit"}</span>}
     </button>
   );
 }

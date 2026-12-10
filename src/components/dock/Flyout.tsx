@@ -1,13 +1,13 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { measureSoon } from "@/lib/heroLegibility";
 import { useEditingLate } from "@/lib/editMode";
 import type { Edge } from "@/lib/dockSetup";
 import { DOCK_TOP } from "@/lib/trayHeight";
-import { flyouts, onBeforeOpen, useFlyoutOpen } from "./store";
+import { DockPicture, flyouts, onBeforeOpen, useFlyoutOpen } from "./store";
 
 /**
  * Round 16: the dock's flyouts (Figma "Dock - taskbar parts"). One opens at a
@@ -103,19 +103,7 @@ function place(anchor: HTMLElement, edge: Edge, align: Align, gap: number): Plac
   return { style, from: { x: edge === "left" ? -8 : 8 }, ink, maxH: H - bottom - DOCK_TOP };
 }
 
-export function Flyout({
-  id,
-  anchor,
-  edge,
-  align = "end",
-  gap = GAP,
-  label,
-  role = "dialog",
-  className = "",
-  width,
-  children,
-  reduced,
-}: {
+type FlyoutProps = {
   id: string;
   anchor: RefObject<HTMLElement | null>;
   edge: Edge;
@@ -127,7 +115,14 @@ export function Flyout({
   width?: number;
   children: ReactNode;
   reduced: boolean;
-}) {
+};
+
+/** Round 24b (C): a dock drawn as a picture (store.ts, DockPicture) mounts no flyout, so each id keeps one anchor: the hero's. */
+export function Flyout(props: FlyoutProps) {
+  return useContext(DockPicture) ? null : <LiveFlyout {...props} />;
+}
+
+function LiveFlyout({ id, anchor, edge, align = "end", gap = GAP, label, role = "dialog", className = "", width, children, reduced }: FlyoutProps) {
   const open = useFlyoutOpen(id);
   const editing = useEditingLate();
   const panel = useRef<HTMLDivElement>(null);

@@ -35,8 +35,8 @@ import { temp, useTempUnit } from "@/lib/weather";
  * - Clock M: "New York" sits on the time's foot (Row align end), not raised 10.
  * - Clock S: the time is the S value hero, Display/L 36 (Figma 48, off the scale;
  *   64 would not fit the 132 px column).
- * - Focus timer: the ring value is the spec's ring style, 26 (Figma Display/S 18),
- *   so the ring is 96 with a 6 stroke (Figma 88, 8) to keep room around it.
+ * - Focus timer (round 25, as Figma): the time in the ring is Display/S 18 and the
+ *   ring 88 with an 8 stroke (it was the ring style 26 in a 96 ring, too big in the tile).
  * - The content inset is 16 from the card's edge (Figma: a 1 px rim plus 16).
  *
  * Hover (motion spec 392:21289, Widget hover): 160ms cubic-bezier(0.2, 0.8,
@@ -206,8 +206,8 @@ function FocusCard({ tile }: { tile?: TileAttrs }) {
       <WidgetFrame size="S" icon={<TargetArrow16Regular />} title="Focus">
         <Stack align="center">
           <span role="img" aria-label={`Focus timer, ${p.label} left of 25 minutes`}>
-            <Ring p={done} d={96} stroke={6}>
-              <RingValue>{p.label}</RingValue>
+            <Ring p={done} d={88} stroke={8}>
+              <RingValue time>{p.label}</RingValue>
               <Text kind="caption">of 25 min</Text>
             </Ring>
           </span>

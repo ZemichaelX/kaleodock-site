@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowSortDownLines16Regular, DeveloperBoard16Regular, Eye16Regular, Pause16Filled, Play16Filled, TaskListSquareLtr16Regular, TemperatureDegreeCelsius16Regular } from "@fluentui/react-icons";
+import { ArrowDownload16Regular, CheckboxChecked16Regular, DeveloperBoard16Regular, Eye16Regular, Gauge16Regular, Pause16Filled, Play16Filled, Temperature16Regular } from "@fluentui/react-icons";
 import { RollingNumber } from "@/components/motion";
 import { useEffect } from "react";
 import { WeatherGlyph } from "@/components/widgets/WeatherGlyph";
@@ -192,30 +192,40 @@ const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
    Calendar and Now playing have a compact form for tight docks: the date tile
    alone, and the art with play or pause. */
 
-/** Chip widths in px, as drawn in Figma (the last three are the 1920 dock's). */
+/**
+ * Chip widths in px, as drawn in Figma (the Widgets page's Size=Dock variants; GitHub,
+ * To-dos and Network are the 1920 dock's). Round 25: the Game and Stream chips and the
+ * 1920 ones follow their Dock variants, one line each (FPS 111, GPU 123, Live 131,
+ * Viewers 95, GitHub 104, To-dos 92, Network 119); they were two-line chips before.
+ */
 export const WIDGET_WIDTH: Record<WidgetId, number> = {
   pomodoro: 102,
   calendar: 176,
   nowplaying: 164,
   weather: 78,
   system: 127,
-  github: 112,
-  todos: 96,
-  network: 120,
+  github: 104,
+  todos: 92,
+  network: 119,
   clock: 96,
-  fps: 104,
-  gputemp: 112,
-  livetimer: 112,
-  viewers: 108,
+  fps: 111,
+  gputemp: 123,
+  livetimer: 131,
+  viewers: 95,
 };
 /** Compact chips (labels hidden): the date tile; the art and pause. */
 export const WIDGET_COMPACT: Partial<Record<WidgetId, number>> = { calendar: 44, nowplaying: 72 };
 
-/* Type: values in Display S (18/22 SemiBold), titles 12/16 Medium, captions 11/14 Medium. */
+/* Type: values in Display S (18/22 SemiBold), titles 12/16 Medium, captions 11/14 Medium,
+   a unit after a value (Figma "days", "FPS", "GPU", "live") 12/16 Medium. */
 const val = "t-d-s t-trim whitespace-nowrap tracking-[-0.01em] text-[var(--ink)] tabular-nums";
 const ttl = "block whitespace-nowrap text-[12px] leading-[16px] font-medium text-[var(--ink)]";
 const cap = "block whitespace-nowrap t-caption tracking-[0.01em] text-[var(--ink-2)]";
+const unit = "whitespace-nowrap t-label text-[var(--ink-2)]";
 const row = "flex h-full w-full min-w-0 items-center gap-2 pl-1.5 pr-3 text-left";
+/** A one-line reading chip (Figma Size=Dock): 12 in on both sides, 8 between the parts. */
+const line = "flex h-full w-full min-w-0 items-center gap-2 px-3";
+const g16 = { width: 16, height: 16 };
 
 /** Figma Focus timer chip: a 28px ring and the time left. A press pauses or resumes. */
 function DockPomodoro() {
@@ -318,34 +328,35 @@ function DockNowPlaying({ compact }: { compact: boolean }) {
   );
 }
 
-/** The 1920 dock: a GitHub streak, the to-dos left, the network's download rate. */
+/** The 1920 dock (Figma Dock variants): a GitHub streak, the to-dos left, the network's download rate. */
 function DockGithub() {
   return (
-    <div className="flex h-full w-full min-w-0 items-center gap-2 px-3" aria-label="GitHub streak, 14 days">
+    <div className={line} aria-label="GitHub streak, 23 days">
       <span className="kt-logo-mono block h-4 w-4 shrink-0" style={{ ["--logo" as string]: "url(/logos/github.svg)" }} aria-hidden />
-      <span className={val}>14 days</span>
+      <span className={val}>23</span>
+      <span className={unit}>days</span>
     </div>
   );
 }
 function DockTodos() {
   return (
-    <div className="flex h-full w-full min-w-0 items-center gap-2 px-3" aria-label="To-dos, 3 left">
-      <TaskListSquareLtr16Regular className="shrink-0 text-[var(--ink)]" style={{ width: 16, height: 16 }} aria-hidden />
-      <span className={val}>3 left</span>
+    <div className={line} aria-label="To-dos, 4 left">
+      <CheckboxChecked16Regular className="shrink-0 text-[var(--ink)]" style={g16} aria-hidden />
+      <span className={val}>4 left</span>
     </div>
   );
 }
 function DockNetwork() {
   const tick = useTick();
   const s = series(tick, 0.42, 0.3, 17);
-  const v = (s[s.length - 1] * 10).toFixed(1);
+  // Megabits a second, as the Network speed widget says it (84.2 Mb/s down at the sample moment).
+  const v = String(Math.round(s[s.length - 1] * 200));
   return (
-    <div className="flex h-full w-full min-w-0 items-center gap-2 px-3" aria-label={`Network, ${v} MB/s down`}>
-      <ArrowSortDownLines16Regular className="shrink-0 text-[var(--ink)]" style={{ width: 16, height: 16 }} aria-hidden />
+    <div className={line} aria-label={`Network, ${v} Mb/s down`}>
+      <ArrowDownload16Regular className="shrink-0 text-[var(--ink)]" style={g16} aria-hidden />
       <span className={val}>
-        <RollingNumber value={v} />
+        <RollingNumber value={v} /> Mb/s
       </span>
-      <span className="t-caption text-[var(--ink-2)]">MB/s</span>
     </div>
   );
 }
@@ -373,67 +384,54 @@ function DockClock() {
 
 /* ---------- Game and Stream (round 13): what used to be in the Island now sits in the dock ---------- */
 
-/** Game: frames per second, the 1% low under it. */
+/** Game: frames per second (Figma FPS counter, Size=Dock). */
 function DockFps() {
   const f = fps(useTick());
   return (
-    <div className={`${row} pl-3`}>
-      <span className="min-w-0">
-        <span className="flex items-baseline gap-1">
-          <span className={val}>
-            <RollingNumber value={String(f.fps)} />
-          </span>
-          <span className="text-[11px] font-semibold text-[var(--ink-2)]">FPS</span>
-        </span>
-        <span className={`${cap} tabular-nums`}>1% low {f.low}</span>
+    <div className={line} aria-label={`${f.fps} frames per second, 1% low ${f.low}`}>
+      <Gauge16Regular className="shrink-0 text-[var(--ink)]" style={g16} aria-hidden />
+      <span className={val}>
+        <RollingNumber value={String(f.fps)} />
       </span>
+      <span className={unit}>FPS</span>
     </div>
   );
 }
 
-/** Game: the GPU's temperature. */
+/** Game: the GPU's temperature (Figma GPU temperature, Size=Dock). */
 function DockGpuTemp() {
   const f = fps(useTick());
   return (
-    <div className={`${row} pl-2.5`}>
-      <TemperatureDegreeCelsius16Regular className="shrink-0 text-[var(--accent)]" style={{ width: 20, height: 20 }} aria-hidden />
-      <span className="min-w-0">
-        <span className={`${val} block`}>
-          <RollingNumber value={`${f.gpu}°C`} />
-        </span>
-        <span className={cap}>GPU temp</span>
+    <div className={line}>
+      <Temperature16Regular className="shrink-0 text-[var(--accent)]" style={g16} aria-hidden />
+      <span className={val}>
+        <RollingNumber value={`${f.gpu}°C`} />
       </span>
+      <span className={unit}>GPU</span>
     </div>
   );
 }
 
-/** Stream: how long you've been live. */
+/** Stream: how long you've been live (Figma Live timer, Size=Dock): the red dot, the time, "live". */
 function DockLiveTimer() {
   const s = stream(useTick());
   return (
-    <div className={`${row} pl-3`}>
-      <span className="min-w-0">
-        <span className={`${val} block`}>{fmtHms(s.live)}</span>
-        <span className={`${cap} flex items-center gap-1.5`}>
-          <span className="live-dot h-1.5 w-1.5 shrink-0 rounded-full bg-[#E5484D]" aria-hidden />
-          Live
-        </span>
-      </span>
+    <div className={line}>
+      <span className="live-dot h-2 w-2 shrink-0 rounded-full bg-[#E5484D]" aria-hidden />
+      <span className={val}>{fmtHms(s.live)}</span>
+      <span className={unit}>live</span>
     </div>
   );
 }
 
-/** Stream: viewers right now. */
+/** Stream: viewers right now (Figma Viewer count, Size=Dock). */
 function DockViewers() {
   const s = stream(useTick());
   return (
-    <div className={`${row} pl-2.5`}>
-      <Eye16Regular className="shrink-0 text-[var(--accent)]" style={{ width: 20, height: 20 }} aria-hidden />
-      <span className="min-w-0">
-        <span className={`${val} block`}>
-          <RollingNumber value={s.viewers.toLocaleString("en-US")} />
-        </span>
-        <span className={cap}>Viewers</span>
+    <div className={line} aria-label={`${s.viewers.toLocaleString("en-US")} viewers`}>
+      <Eye16Regular className="shrink-0 text-[var(--accent)]" style={g16} aria-hidden />
+      <span className={val}>
+        <RollingNumber value={s.viewers.toLocaleString("en-US")} />
       </span>
     </div>
   );

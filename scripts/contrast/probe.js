@@ -192,6 +192,9 @@
   };
 
   // ---- collect ------------------------------------------------------------------------
+  // Logotypes are exempt from contrast rules: the Kaleo fan mark (it also plays an intro
+  // animation) and the Windows mark on the Start button.
+  const LOGOS = 'svg.fan-intro, a[aria-label="Kaleo Dock home"] svg, button[aria-label="Start"] svg';
   const CONTROL = 'a, button, [role="button"], [role="tab"], [role="menuitem"], [role="menuitemradio"], [role="switch"], [role="checkbox"], [role="radio"], [role="option"], [role="link"], label, summary, select';
   const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE", "TITLE", "HEAD", "OPTION"]);
 
@@ -428,6 +431,7 @@
     // app icons, brand marks, exempt like any logotype) and wallpaper thumbnails.
     const icons = [...document.querySelectorAll("svg")].filter((e) => {
       if (e.parentElement && e.parentElement.closest("svg")) return false;
+      if (e.matches(LOGOS)) return false;
       return !!e.closest(CONTROL);
     });
     for (const el of icons) {

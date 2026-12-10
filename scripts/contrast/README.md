@@ -70,8 +70,10 @@ Not measured, and why (counted in every job's `excluded`):
   `clip-path`, or transparent ink).
 - Images (`<img>`): the dock's app icons are the apps' own logos (logotypes are exempt
   from contrast rules) and the rest are wallpaper thumbnails and pictures, not glyphs.
-  Multi-colour inline svg marks inside controls (the Kaleo fan, the Start logo) ARE
-  measured, by their most extreme pixels.
+  For the same reason two inline svg logotypes are skipped (`LOGOS` in probe.js): the
+  Kaleo fan mark in the nav (it also plays an intro animation) and the Windows mark on the
+  Start button. Other multi-colour svg icons inside controls are measured, by their most
+  extreme pixels. The "Kaleo Dock" wordmark is text and is measured.
 - Generated text (`::before`/`::after` content) is not separately measured (its pixels
   fall inside its element's box only when the element has text of its own).
 

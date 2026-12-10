@@ -10128,4 +10128,70 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill) > [data-g="apps"] {
 .edit-tray img {
   -webkit-user-drag: none;
   user-select: none;
+
+/* ---------- Round 24b (C): the hero's dock drawn in the sections (dock/DockFace) ----------
+   A face with a finish of its own (Four kinds of glass, the tour's Style) wears it
+   whatever the page's style: the recipe's values for that finish on its glass, chips
+   and tiles, and its own ink. The .experience prefix and the ids inside :is() keep
+   these above the page's style rules (Prism and Solid). */
+.experience .kd-face[data-glass="clear"],
+.experience .kd-face[data-glass="prism"] {
+  --gc-al: 0.1;
+  --gc-ad: 0.2;
+  --gc-frost: 10px;
+}
+.experience .kd-face[data-glass="frost"] {
+  --gc-al: 0.42;
+  --gc-ad: 0.48;
+  --gc-frost: 24px;
+}
+.experience .kd-face[data-glass]:not([data-glass="solid"]) :is(#gc-, .kdock-glass, .gc-surface) {
+  --gc-fill: rgb(from var(--ink) calc(251 - 237 * clamp(0, (r - 40) / 180, 1)) calc(250 - 234 * clamp(0, (r - 40) / 180, 1)) calc(247 - 227 * clamp(0, (r - 40) / 180, 1)) / calc(var(--gc-al) + (var(--gc-ad) - var(--gc-al)) * clamp(0, (r - 40) / 180, 1)));
+  --gc-edge: rgb(from var(--ink) 251 250 247 / calc(0.55 + -0.33 * clamp(0, (r - 40) / 180, 1)));
+  --gc-hi: rgb(from var(--ink) 251 250 247 / calc(0.75 + -0.45 * clamp(0, (r - 40) / 180, 1)));
+  --gc-shade: rgb(from var(--ink) calc(22 - 22 * clamp(0, (r - 40) / 180, 1)) calc(24 - 24 * clamp(0, (r - 40) / 180, 1)) calc(27 - 27 * clamp(0, (r - 40) / 180, 1)) / calc(0.08 + 0.2 * clamp(0, (r - 40) / 180, 1)));
+  --gc-drop: rgb(from var(--ink) calc(22 - 22 * clamp(0, (r - 40) / 180, 1)) calc(24 - 24 * clamp(0, (r - 40) / 180, 1)) calc(27 - 27 * clamp(0, (r - 40) / 180, 1)) / calc(0.12 + 0.16 * clamp(0, (r - 40) / 180, 1)));
+}
+.experience .kd-face[data-glass]:not([data-glass="solid"]) :is(#gc-, .kdock-glass, .td-tile.gc-surface) {
+  -webkit-backdrop-filter: blur(var(--gc-frost));
+  backdrop-filter: blur(var(--gc-frost));
+}
+.experience .kd-face[data-glass="prism"]:not([data-glass="solid"]) :is(#gc-, .kdock-glass, .gc-surface) {
+  --gc-edge: color-mix(in srgb, var(--accent) 60%, rgb(251 250 247 / 0.4));
+}
+.experience .kd-face[data-glass="solid"] :is(#gc-, .kdock-glass, .gc-surface) {
+  --gc-fill: rgb(14 16 20 / 0.92);
+  --gc-edge: rgb(251 250 247 / 0.14);
+  --gc-hi: rgb(251 250 247 / 0.22);
+  --gc-shade: rgb(0 0 0 / 0.32);
+  --gc-drop: rgb(0 0 0 / 0.3);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* Its own ink on a Solid page too (the hero's ink rules stand down there). */
+.experience[data-style="solid"] .kd-face[data-glass]:not([data-glass="solid"])[data-leg-ink="dark"] {
+  --ink: #16181b;
+  --ink-rgb: 22 24 27;
+  --ink-2: #2a2e33;
+  --ink-3: rgb(22 24 27 / 0.72);
+  --ink-4: rgb(22 24 27 / 0.14);
+  --chip: rgb(22 24 27 / 0.08);
+  color: var(--ink);
+}
+.experience[data-style="solid"] .kd-face[data-glass][data-leg-ink="light"] {
+  --ink: #f4f1ea;
+  --ink-rgb: 244 241 234;
+  --ink-2: #e2ded6;
+  --ink-3: rgb(244 241 234 / 0.7);
+  --ink-4: rgb(244 241 234 / 0.18);
+  --chip: rgb(244 241 234 / 0.08);
+  color: var(--ink);
+}
+/* The tour's cover over the tray (its quick settings): a soft well on hover and while open. */
+.tt-cover {
+  transition: background 0.15s;
+}
+.tt-cover:hover,
+.tt-cover[data-open] {
+  background: rgb(var(--ink-rgb) / 0.08);
 }

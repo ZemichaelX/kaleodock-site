@@ -1,7 +1,7 @@
 "use client";
 
 import { Checkmark16Regular, Headphones20Regular, SpeakerMute20Regular, WifiOff20Regular } from "@fluentui/react-icons";
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useContext, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { Panel } from "@/components/sections/control/Panel";
 import { BATTERY, batteryLeft } from "@/components/sections/control/model";
 import { dispatchCC, useCCState } from "@/components/sections/control/store";
@@ -12,7 +12,7 @@ import { BatteryTile, levelTone } from "./BatteryTile";
 import { Flyout, openFlyout, toggleFlyout } from "./Flyout";
 import { NEXT_EVENT, WIFI_NETWORKS, WORLD_CLOCKS } from "./sample";
 import { CalendarBody } from "./TrayParts";
-import { flyouts, useBatteryFlags, useFlyoutOpen, useTileFlags } from "./store";
+import { DockPicture, flyouts, useBatteryFlags, useFlyoutOpen, useTileFlags } from "./store";
 
 /**
  * Round 16: the dock's system tiles (Figma "Dock - system tiles", 423:59734):
@@ -40,6 +40,9 @@ export const TILE_W = {
 
 /** A tile's hover card: above the tile on a bottom dock, below on a top one, beside on a side one. */
 function Card({ edge, children, wide }: { edge: Edge; children: React.ReactNode; wide?: boolean }) {
+  // Round 24b (C): a dock drawn as a picture (DockFace) never shows its hover cards, so it doesn't carry them.
+  const picture = useContext(DockPicture);
+  if (picture) return null;
   return (
     <span role="tooltip" className={`td-card gc-surface gc-raised is-${edge} ${wide ? "is-wide" : ""}`}>
       {children}

@@ -18,7 +18,7 @@ import {
 import type { ComponentType, SVGProps } from "react";
 import { useId } from "react";
 import type { AppId } from "@/lib/scenes";
-import { useScene } from "@/lib/state";
+import { useScene, useSceneFlags } from "@/lib/state";
 
 /** Start: four rounded panes in the scene accent. */
 export function StartGlyph({ size = 26 }: { size?: number }) {
@@ -92,7 +92,20 @@ const GENERIC: Placeholder = { glyph: Grid24Filled, from: "#9AA3B2", to: "#5E677
  */
 export function AppIcon({ app, size = 44, onDark }: { app: AppId; size?: number; onDark?: boolean }) {
   const { icons, ink } = useScene();
-  const dark = onDark ?? ink === "light";
+  return <AppLogo app={app} size={size} icons={icons} dark={onDark ?? ink === "light"} />;
+}
+
+/**
+ * Round 24b (C): the same icon on a background the caller knows (the docks drawn for a
+ * Scene, dock/DockFace). It reads only the icon set, never the Scene, so a Scene switch
+ * does not re-render it.
+ */
+export function AppIconOn({ app, size = 44, dark }: { app: AppId; size?: number; dark: boolean }) {
+  const { icons } = useSceneFlags();
+  return <AppLogo app={app} size={size} icons={icons} dark={dark} />;
+}
+
+function AppLogo({ app, size, icons, dark }: { app: AppId; size: number; icons: Record<string, string>; dark: boolean }) {
   const file = (dark && icons[`${app}-on-dark`]) || icons[app];
   if (file) {
     return (

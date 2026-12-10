@@ -1,0 +1,7 @@
+start {"dock":[112,1328,62],"apps":["chrome","vscode","notion","discord","spotify"],"chips":3,"wifi":"Wi-Fi, connected to Home","cc":false,"editing":"false","island":"Low Tide StudyMara Ilse","overflow":false}
+launched {"dock":[112,1328,62],"apps":["chrome","vscode","notion","discord","spotify"],"chips":3,"wifi":"Wi-Fi, connected to Home","cc":false,"editing":"false","island":"ChromeLaunched","overflow":false}
+music+timer {"dock":[112,1328,62],"apps":["chrome","vscode","notion","discord","spotify"],"chips":3,"wifi":"Wi-Fi, connected to Home","cc":false,"editing":"false","island":"18:21of 25 min","overflow":false}
+cc open {"dock":[112,1328,62],"apps":["chrome","vscode","notion","discord","spotify"],"chips":3,"wifi":"Wi-Fi, connected to Home","cc":true,"editing":"false","island":"18:20of 25 min","overflow":false}
+wifi off {"dock":[112,1328,62],"apps":["chrome","vscode","notion","discord","spotify"],"chips":3,"wifi":"Wi-Fi, off","cc":true,"editing":"false","island":"18:20of 25 min","overflow":false}
+editing {"dock":[112,1328,56],"apps":["chrome","vscode","notion","discord","spotify","figma"],"chips":4,"wifi":"Wi-Fi, off","cc":false,"editing":"true","island":"18:16of 25 min","overflow":false}
+size L, done {"dock":[112,1328,57],"apps":["chrome","vscode","notion","discord","spotify","figma"],"chips":4,"wifi":"Wi-Fi, off","cc":false,"editing":"false","island":"18:14of 25 min","overflow":false}

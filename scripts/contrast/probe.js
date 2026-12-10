@@ -422,15 +422,20 @@
     return { items, excluded, scrollY: Math.round(window.scrollY), t: Math.round(vnow()), vw, vh };
   };
 
-  /** Sideways scroll: the document wider than the viewport, and the widest element past its right edge. */
+  /**
+   * Sideways scroll: the document wider than the viewport, and the widest element past its
+   * right edge. The page's body clips sideways overflow (overflow-x: hidden), which hides the
+   * scroll but cuts the content off instead, so a visible element past the edge fails too
+   * (`cut`), even while scrollWidth equals the viewport.
+   */
   K.overflow = () => {
     const vw = document.documentElement.clientWidth;
     const sw = document.documentElement.scrollWidth;
-    if (sw <= vw) return { scrollWidth: sw, viewport: vw, culprit: null };
     let best = null;
     for (const el of document.body.querySelectorAll("*")) {
       const q = el.getBoundingClientRect();
-      if (q.width === 0 || q.right <= vw + 0.5) continue;
+      if (q.width === 0 || q.height === 0 || q.right <= vw + 0.5) continue;
+      if (el.checkVisibility && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
       // Inside a sideways scroller or a clipping box that ends in the viewport: not the page's problem.
       let clipped = false;
       for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
@@ -445,9 +450,11 @@
       // The widest reach wins; on a tie the innermost element (it is the one that pushes).
       if (!best || right > best.right || (right === best.right && best.el.contains(el))) best = { el, right };
     }
+    if (sw <= vw && !best) return { scrollWidth: sw, viewport: vw, culprit: null };
     return {
       scrollWidth: sw,
       viewport: vw,
+      cut: sw <= vw,
       culprit: best ? { sel: shortSel(best.el), right: best.right, over: best.right - vw, text: (best.el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 50) } : null,
     };
   };

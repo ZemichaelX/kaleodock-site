@@ -14,6 +14,8 @@ import { dirname, join, resolve } from "node:path";
 const launchName = (l) => (l ? "launched" : "pre-launch");
 /** "scene Desktop to Focus @150ms" -> "scene Desktop to Focus"; "scroll y=1200 @settled" -> "scroll". */
 export const stateGroup = (s) => (s.startsWith("scroll ") ? "scroll" : s.startsWith("first paint") ? "first paint" : s.replace(/ @.*$/, ""));
+/** Live numbers (a timer, a clock) change an element's label every frame: group them as one. */
+export const norm = (s) => String(s ?? "").replace(/\d+/g, "#");
 const esc = (s) => String(s ?? "").replace(/\|/g, "\\|").replace(/\n/g, " ");
 const r2 = (x) => (Math.round(x * 100) / 100).toFixed(2);
 
@@ -29,7 +31,7 @@ export function renderSummary(reports, { top = 50 } = {}) {
   // One row per element and state, keeping its worst frame.
   const uniq = new Map();
   for (const f of fails) {
-    const key = [f.route, f.size, f.theme, f.launched, f.nogl, stateGroup(f.state), f.sel, f.text].join("|");
+    const key = [f.route, f.size, f.theme, f.launched, f.nogl, stateGroup(f.state), norm(f.sel), norm(f.text)].join("|");
     const u = uniq.get(key);
     if (!u) uniq.set(key, { ...f, frames: 1 });
     else {
@@ -90,7 +92,7 @@ export function renderSummary(reports, { top = 50 } = {}) {
   // The worst elements: one row per element across states and sizes.
   const byEl = new Map();
   for (const r of rows) {
-    const k = [r.route, r.sel, r.text].join("|");
+    const k = [r.route, norm(r.sel), norm(r.text)].join("|");
     const x = byEl.get(k);
     if (!x) byEl.set(k, { ...r, pairs: 1, where: new Set([`${r.size} ${r.theme} ${launchName(r.launched)}`]) });
     else {
@@ -117,9 +119,11 @@ export function renderSummary(reports, { top = 50 } = {}) {
   if (overflow.length) {
     L.push("## Sideways scroll at 390");
     L.push("");
-    L.push("| Route | Theme | Launch | Document width | Widest element past the edge | Over by |");
-    L.push("|---|---|---|---:|---|---:|");
-    for (const o of overflow) L.push(`| ${o.route} | ${o.theme} | ${launchName(o.launched)} | ${o.scrollWidth} (viewport ${o.viewport}) | \`${esc(o.culprit?.sel)}\` ${esc(o.culprit?.text)} | ${o.culprit?.over ?? "?"} px |`);
+    L.push("A page scrolls sideways (document wider than the viewport), or the body's `overflow-x: hidden` hides the scroll and cuts a visible element off at the right edge instead.");
+    L.push("");
+    L.push("| Route | Theme | Launch | Kind | Document width | Widest element past the edge | Over by | At y |");
+    L.push("|---|---|---|---|---:|---|---:|---:|");
+    for (const o of overflow) L.push(`| ${o.route} | ${o.theme} | ${launchName(o.launched)} | ${o.cut ? "cut off" : "scrolls"} | ${o.scrollWidth} (viewport ${o.viewport}) | \`${esc(o.culprit?.sel)}\` ${esc(o.culprit?.text)} | ${o.culprit?.over ?? "?"} px | ${o.scrollY} |`);
     L.push("");
   }
 

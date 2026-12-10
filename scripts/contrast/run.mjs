@@ -28,7 +28,7 @@ import { mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { discoverRoutes } from "./routes.mjs";
-import { renderSummary } from "./summary.mjs";
+import { norm, renderSummary } from "./summary.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../..");
@@ -96,6 +96,8 @@ export function allJobs(routes = discoverRoutes(ROOT)) {
           if (route === "/") {
             jobs.push({ route, size, theme, launched, kind: "scenes", w: 3.2 * sizeW });
             jobs.push({ route, size, theme, launched, kind: "hero", w: 2.4 * sizeW });
+            // The CSS glass path (?nogl=1, what a browser without WebGL gets): the Scene switches.
+            if (!launched && (size === "1440x900" || size === "390x844")) jobs.push({ route, size, theme, launched, kind: "scenes", nogl: true, w: 3.2 * sizeW });
           }
         }
   return jobs.map((j) => ({ ...j, id: jobId(j) }));
@@ -125,7 +127,8 @@ function selectJobs() {
   if (theme) jobs = jobs.filter((j) => theme.includes(j.theme));
   if (kinds) jobs = jobs.filter((j) => kinds.includes(j.kind));
   jobs = jobs.filter((j) => LAUNCH.includes(j.launched));
-  if (NOGL) jobs = jobs.filter((j) => j.route === "/").map((j) => ({ ...j, nogl: true, id: jobId({ ...j, nogl: true }) }));
+  if (flag("overflow-only")) jobs = jobs.filter((j) => j.kind === "page" && j.size === "390x844").map((j) => ({ ...j, kind: "overflow", id: jobId({ ...j, kind: "overflow" }) }));
+  if (NOGL) jobs = jobs.filter((j) => j.route === "/" && !j.nogl).map((j) => ({ ...j, nogl: true, id: jobId({ ...j, nogl: true }) }));
   const sh = flag("shard");
   if (typeof sh === "string") {
     const [i, n] = sh.split("/").map(Number);
@@ -259,7 +262,7 @@ class Recorder {
         box: it.boxes[0],
         unstable: !stable || undefined,
       };
-      const key = `${this.job.id}|${state.split(" @")[0]}|${it.sel}|${it.text}`;
+      const key = `${this.job.id}|${state.split(" @")[0]}|${norm(it.sel)}|${norm(it.text)}`;
       if (r.crop && !this.cropped.has(key)) {
         this.cropped.add(key);
         const name = `${cropName(this.job.id)}--f${frame}--${cropName(it.sel + " " + it.text)}.png`;
@@ -376,32 +379,39 @@ async function firstPaint(rec, base) {
   }
 }
 
-async function scrollPage(rec, overflow) {
+async function scrollPage(rec, overflow, measure = true) {
   const vh = rec.page.viewportSize().height;
   const step = Math.round(vh * 0.6);
   let y = 0;
   let worst = null;
+  const check = async (at) => {
+    const o = await rec.page.evaluate(() => window.__kdc.overflow());
+    if (o.culprit && (!worst || o.culprit.over > worst.culprit.over)) worst = { ...o, scrollY: at };
+  };
   for (let i = 0; i < 200; i++) {
     const at = await rec.page.evaluate((yy) => window.__kdc.scrollTo(yy), y);
-    await rec.runFor(50);
-    await rec.sample(`scroll y=${at} @50ms`);
-    await rec.settle(300, 250, 2500);
-    await rec.sample(`scroll y=${at} @settled`);
-    if (overflow) {
-      const o = await rec.page.evaluate(() => window.__kdc.overflow());
-      if (o.culprit && (!worst || o.scrollWidth > worst.scrollWidth)) worst = { ...o, scrollY: at };
+    // --quick keeps only the settled frame of each step.
+    if (measure && !QUICK) {
+      await rec.runFor(50);
+      await rec.sample(`scroll y=${at} @50ms`);
     }
+    await rec.settle(300, 250, 2500);
+    if (measure) await rec.sample(`scroll y=${at} @settled`);
+    if (overflow) await check(at);
     const H = await rec.page.evaluate(() => document.documentElement.scrollHeight);
     if (at + vh >= H - 2 || (i > 0 && at < y - 2)) break;
     y = Math.min(y + step, H - vh);
   }
   await rec.page.evaluate(() => window.__kdc.scrollTo(0));
   await rec.settle(300, 250, 2000);
-  if (overflow) {
-    const o = await rec.page.evaluate(() => window.__kdc.overflow());
-    if (o.culprit && (!worst || o.scrollWidth > worst.scrollWidth)) worst = { ...o, scrollY: 0 };
-  }
+  if (overflow) await check(0);
   return worst;
+}
+
+/** --overflow-only: the sideways-scroll check alone (load, scroll through, no contrast frames). */
+async function jobOverflow(rec, base) {
+  await loadQuietly(rec, base);
+  return scrollPage(rec, true, false);
 }
 
 /**
@@ -545,7 +555,8 @@ async function jobHero(rec, base) {
 async function main() {
   const jobs = selectJobs();
   if (flag("list")) {
-    const n = typeof flag("shard") === "string" ? null : 16;
+    // The split CI uses (SHARDS in .github/workflows/site-checks.yml).
+    const n = typeof flag("shard") === "string" ? null : Number(process.env.SHARDS) || 20;
     if (n) for (const [i, b] of shardOf(allJobs(), n).entries()) console.log(`shard ${i + 1}/${n}: ${b.jobs.length} jobs, weight ${b.w.toFixed(1)}`);
     for (const j of jobs) console.log(j.id);
     console.log(`${jobs.length} jobs`);
@@ -576,6 +587,7 @@ async function main() {
       if (job.kind === "page") overflow = await jobPage(rec, base);
       else if (job.kind === "scenes") await jobScenes(rec, base);
       else if (job.kind === "hero") await jobHero(rec, base);
+      else if (job.kind === "overflow") overflow = await jobOverflow(rec, base);
     } catch (e) {
       error = String(e && e.stack ? e.stack : e).slice(0, 800);
     }

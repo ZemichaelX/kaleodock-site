@@ -1290,7 +1290,7 @@ export const Dock = memo(function Dock() {
     // Round 24b (owner): while editing, every item in the dock is on screen: all its apps and
     // widgets, no hidden scroll. The tray goes to its smallest; if that still doesn't fit, the
     // dock is drawn smaller (fit, below) rather than hiding anything.
-    if (editing && !phone) {
+    if (editing) {
       a = apps.length;
       slim.add("calendar");
       slim.add("nowplaying");

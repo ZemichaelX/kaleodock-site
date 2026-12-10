@@ -444,7 +444,10 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
         {/* Round 17c: phones show the M dock whatever size is saved (Dock.tsx: touch). */}
         <div className="relative z-[11] flex flex-col gap-4 px-4 pt-4 md:hidden" style={{ paddingBottom: DOCK_BOTTOM + DOCK_SIZES.M.bar + 16 }}>
           {!editing && <GlassTray className="flex w-full" />}
-          <ClockWidget size="S" />
+          {/* Round 24b: out of sight while editing (it drew over the Edit panel), its space kept. */}
+          <div className={editing ? "invisible" : undefined}>
+            <ClockWidget size="S" />
+          </div>
         </div>
 
         {/* The Scene keys: part of the desktop, just above the dock on the left, on the

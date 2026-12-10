@@ -176,7 +176,7 @@ export const DockFaceApp = memo(function DockFaceApp({ app, scene, m, ink, runni
  */
 export const DockFaceChip = memo(function DockFaceChip({ id, scene, m, slim = false, children }: { id: WidgetId; scene: SceneId; m: Metrics; slim?: boolean; children?: ReactNode }) {
   return (
-    <span className="dock-chip gc-surface block shrink-0 overflow-hidden rounded-[20px]">
+    <span className="dock-chip gc-surface block shrink-0 overflow-hidden rounded-[20px]" data-chip={id}>
       <span className="block" style={{ zoom: m.zoom, width: chipWidth(id, slim), height: CHIP_H }}>
         {children ?? <Widget id={id} scene={scene} compact={slim} />}
       </span>

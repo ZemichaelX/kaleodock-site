@@ -277,14 +277,15 @@ function HeaderDock({ tone, live, thumb }: { tone: GlassTone; live: boolean; thu
         <span className="t-d-s tabular-nums text-[var(--kd-ink-primary)]">18:24</span>
       </span>
       <span className="wph-tile max-[1199px]:hidden">
-        <AlbumArt track={0} size={28} radius={8} />
+        <AlbumArt track={0} size={28} radius={14} />
         <span className="flex flex-col whitespace-nowrap">
           <span className="t-label text-[var(--kd-ink-primary)]">Low Tide Study</span>
           <span className="t-caption text-[var(--kd-ink-secondary)]">Mara Ilse</span>
         </span>
         <Pause16Filled className="text-[var(--kd-ink-primary)]" />
       </span>
-      <span className="wph-tile max-[1199px]:hidden">
+      {/* Figma's Weather dock chip: 8 in beside the 20 px glyph (round 25). */}
+      <span className="wph-tile max-[1199px]:hidden" style={{ paddingLeft: 8 }}>
         <WeatherPartlyCloudyNight20Regular className="text-[var(--kd-ink-primary)]" />
         <span className="t-d-s text-[var(--kd-ink-primary)]">64°</span>
       </span>

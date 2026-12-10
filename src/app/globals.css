@@ -9960,26 +9960,30 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill) > [data-g="apps"] {
 .thx-dock-i svg { width: 22px; height: 22px; }
 .thx-dock-i:first-child svg { width: 24px; height: 24px; }
 .thx-dock-div { width: 1px; height: 28px; margin-inline: 6px; flex: none; background: rgb(22 24 27 / 0.12); }
+/* Round 25 (widget sizing): the chips as the Figma Dock variants draw them (the hero's
+   chips, hero/widgets.tsx): 40 tall, radius 20, 6 in on the left (8 beside a 20 px glyph)
+   and 12 on the right, a 28 px ring, the song 12/16 Medium over 11/14. */
 .thx-chip {
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 44px;
+  height: 40px;
   margin-inline: 2px;
-  padding: 0 12px 0 8px;
-  border-radius: 16px;
+  padding: 0 12px 0 6px;
+  border-radius: 20px;
   background: rgb(251 250 247 / 0.3);
   box-shadow: inset 0 0 0 1px rgb(251 250 247 / 0.5), inset 0 1px 0.5px rgb(251 250 247 / 0.7);
   white-space: nowrap;
 }
 .thx-chip > svg { width: 20px; height: 20px; flex: none; }
+.thx-chip:has(> svg:first-child:not(.thx-ring)) { padding-left: 8px; }
 .thx-chip-big { font-family: var(--font-display); font-weight: 600; font-size: 18px; line-height: 22px; font-variant-numeric: tabular-nums; }
 .thx-ring { flex: none; }
-.thx-ring circle { fill: none; stroke-width: 2.5; stroke: rgb(22 24 27 / 0.12); }
+.thx-ring circle { fill: none; stroke-width: 3; stroke: rgb(22 24 27 / 0.12); }
 .thx-ring circle + circle { stroke: #2d62c9; stroke-linecap: round; }
-.thx-art { width: 30px; height: 30px; border-radius: 8px; object-fit: cover; }
+.thx-art { width: 28px; height: 28px; border-radius: 14px; object-fit: cover; }
 .thx-np { display: flex; flex-direction: column; font-size: 11px; line-height: 14px; }
-.thx-np b { font-size: 12px; line-height: 15px; font-weight: 600; }
+.thx-np b { font-size: 12px; line-height: 16px; font-weight: 500; }
 .thx-np + svg { width: 16px; height: 16px; margin-left: 4px; }
 .thx-tray { display: flex; align-items: center; gap: 8px; padding-inline: 10px 6px; white-space: nowrap; }
 .thx-tray > svg { flex: none; }

@@ -50,15 +50,15 @@ export function ThanksDock() {
         ))}
         <span className="thx-dock-div" />
         <span className="thx-chip thx-wide">
-          <svg width="26" height="26" viewBox="0 0 26 26" className="thx-ring">
-            <circle cx="13" cy="13" r="10.5" />
-            <circle cx="13" cy="13" r="10.5" pathLength="100" strokeDasharray="28 100" transform="rotate(-90 13 13)" />
+          <svg width="28" height="28" viewBox="0 0 28 28" className="thx-ring">
+            <circle cx="14" cy="14" r="12.5" />
+            <circle cx="14" cy="14" r="12.5" pathLength="100" strokeDasharray="28 100" transform="rotate(-90 14 14)" />
           </svg>
           <span className="thx-chip-big">18:24</span>
         </span>
         <span className="thx-chip thx-xl">
           {/* eslint-disable-next-line @next/next/no-img-element -- the small album art */}
-          <img src="/painted/hero/low-tide-study.webp" alt="" width={30} height={30} className="thx-art" draggable={false} />
+          <img src="/painted/hero/low-tide-study.webp" alt="" width={28} height={28} className="thx-art" draggable={false} />
           <span className="thx-np">
             <b>Low Tide Study</b>
             <span>Mara Ilse</span>

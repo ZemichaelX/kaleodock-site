@@ -137,11 +137,22 @@ export function useBound(key: string | undefined, initial: number) {
   return key && d.on && key in d.values ? d.values[key] : initial;
 }
 
-/** A sample string swapped for its live value in the detail view. */
+/**
+ * Round 25 (widget sizing): a host's own live values for a face's sample strings, outside
+ * the detail view. A Scene desk draws the catalogue face (the Figma component) and swaps
+ * its sample clock, focus timer and song for the live ones the dock and the Island show,
+ * so the desk keeps the catalogue's sizes without a second drawing of the widget. The
+ * parts stay pictures: only text changes.
+ */
+export const SampleText = createContext<Record<string, string> | null>(null);
+
+/** A sample string swapped for its live value in the detail view, or for the host's (SampleText). */
 export function useLiveText<T>(children: T): T | string {
   const d = useDetail();
-  if (!d.on || typeof children !== "string") return children;
-  return d.text(children) ?? children;
+  const host = useContext(SampleText);
+  if (typeof children !== "string") return children;
+  if (d.on) return d.text(children) ?? children;
+  return host?.[children] ?? children;
 }
 
 /** Battery slosh: spring stiffness 260, damping 14, at most 18 degrees either way. */

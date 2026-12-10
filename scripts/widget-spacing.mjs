@@ -11,7 +11,10 @@
  *              wells) is on the scale 0, 4, 8, 12, 16, 24, 32
  *   head-gap   header to body (and body to footer) is the size's gap (S/M 12,
  *              L 16) and never smaller than a gap inside the body
- *   hero       hero font size per size (value 36/48, ring 26/36, phrase 18/26;
+ *   ring       (round 25) a widget's ring, gauge or dial (a .wf-ring of 80 or more)
+ *              is 88 at S and M, 120 at L
+ *   hero       hero font size per size (value 36/48, ring 26/36, a time in a ring 18
+ *              (ringTime, the Focus timer as Figma sets it), phrase 18/26;
  *              clock 64, calculator 48, specimen only with their exception);
  *              no text over 18 px that isn't a hero; values on one line
  *   ramp       every text size on the ramp 11, 12, 13, 14, 18, 26, 36, 48, 64
@@ -122,6 +125,7 @@ function measure() {
   const HERO = {
     value: { S: 36, M: 36, L: 48 },
     ring: { S: 26, M: 26, L: 36 },
+    ringTime: { S: 18, M: 18, L: 18 },
     phrase: { S: 18, M: 18, L: 26 },
     clock: { S: 64, M: 64, L: 64 },
     calc: { S: 48, M: 48, L: 48 },
@@ -129,6 +133,8 @@ function measure() {
   };
   const NEED = { clock: "clock", calc: "calculator", specimen: "specimen" };
   const INSET = 16;
+  // Round 25: a widget's ring, gauge or dial is 88 at S and M, 120 at L (painted size).
+  const RING = { S: 88, M: 88, L: 120 };
   const EPS = 0.75;
   const onScale = (g) => SCALE.some((s) => Math.abs(g - s) <= EPS);
   const r1 = (n) => Math.round(n * 10) / 10;
@@ -295,6 +301,13 @@ function measure() {
     for (const el of all) {
       const cs = getComputedStyle(el);
       if (cs.backgroundColor === "rgb(255, 255, 255)") fail("white", `${label(el)} has a pure white fill`);
+    }
+    // ring: the widget's ring (a .wf-ring of 80 or more) is the size's ring. A tile with
+    // several rings is the written exception (Headphone battery, Device batteries).
+    const rings = [...frame.querySelectorAll(".wf-ring")];
+    for (const el of rings.length > 1 ? [] : rings) {
+      const b = el.getBoundingClientRect();
+      if (Math.max(b.width, b.height) >= 80 - EPS && (Math.abs(b.width - RING[size]) > EPS || Math.abs(b.height - RING[size]) > EPS)) fail("ring", `ring is ${r1(b.width)} x ${r1(b.height)}, ${size} wants ${RING[size]}`);
     }
     for (const el of frame.querySelectorAll("[data-wf-hero]")) {
       const kind = el.dataset.wfHero;

@@ -328,7 +328,7 @@ function ClockWidget({ size }: { size: WSize }) {
       }
     >
       <Row gap={16}>
-        <Face d={128} />
+        <Face d={120} />
         <Stack gap={4} grow>
           <ClockHero>
             <HM now={now} />
@@ -809,7 +809,7 @@ function Sessions({ session }: { session: number }) {
   );
 }
 
-/** The focus ring: the sweep eases between ticks (steps under reduced motion), the time in it. */
+/** The focus ring: the sweep eases between ticks (steps under reduced motion), the time in it. 88 at M, 120 at L (round 25, the rules' ring sizes). */
 function FocusRing({ progress, d, stroke, children }: { progress: number; d: number; stroke: number; children: ReactNode }) {
   return (
     <span className="wf-ring" style={{ width: d, height: d }}>
@@ -849,8 +849,8 @@ function FocusWidget({ size }: { size: WSize }) {
     return (
       <Live id="pomodoro" size="M" title="Focus timer" chip={state}>
         <Row gap={16}>
-          <FocusRing progress={p.progress} d={104} stroke={8}>
-            <RingValue>{left}</RingValue>
+          <FocusRing progress={p.progress} d={88} stroke={8}>
+            <RingValue time>{left}</RingValue>
           </FocusRing>
           <Stack gap={8} grow>
             <Stack gap={0}>
@@ -882,8 +882,8 @@ function FocusWidget({ size }: { size: WSize }) {
       }
     >
       <Stack gap={0} align="center">
-        <FocusRing progress={p.progress} d={200} stroke={10}>
-          <RingValue>{left}</RingValue>
+        <FocusRing progress={p.progress} d={120} stroke={10}>
+          <RingValue time>{left}</RingValue>
           <Text>{p.running ? "Focus" : "Paused"}</Text>
         </FocusRing>
       </Stack>

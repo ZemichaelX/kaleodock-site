@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { scrollToEl } from "@/lib/smoothScroll";
-import { DOWNLOAD_URL, noteMissingDownload, openCheckout, useCheckoutStatus } from "@/lib/checkout";
+import { openCheckout, useCheckoutStatus } from "@/lib/checkout";
 import { useSetPrice } from "@/components/PriceProvider";
 
 function showPricing() {
@@ -56,37 +56,11 @@ export function BuyButton({
   );
 }
 
-/**
- * Downloads the 7-day free trial. Until NEXT_PUBLIC_DOWNLOAD_URL is set it
- * scrolls to Pricing, where a note says the download isn't live yet.
- */
-export function TrialButton({ className = "", children, onClick }: { className?: string; children: ReactNode; onClick?: () => void }) {
-  return (
-    <a
-      href={DOWNLOAD_URL || "/#pricing"}
-      data-own-click
-      className={className}
-      onClick={(e) => {
-        onClick?.();
-        if (DOWNLOAD_URL) return;
-        e.preventDefault();
-        noteMissingDownload();
-        showPricing();
-      }}
-    >
-      {children}
-    </a>
-  );
-}
-
-/** Shown near the main Buy button when checkout or the download can't open. */
+/** Shown near the main Get the app button when checkout can't open. */
 export function CheckoutNote({ className = "" }: { className?: string }) {
   const status = useCheckoutStatus();
   if (status === "unavailable") {
     return <p className={className}>Checkout opens here at launch.</p>;
-  }
-  if (status === "nodownload") {
-    return <p className={className}>The free trial download goes live at launch.</p>;
   }
   if (status === "error") {
     return <p className={className}>Checkout didn&rsquo;t load. Check your connection or ad blocker, then try again.</p>;

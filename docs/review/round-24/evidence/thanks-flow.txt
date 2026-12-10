@@ -1,0 +1,38 @@
+
+# /api/license/key
+PASS  a malformed ID gets nothing (404)
+PASS  a transaction Paddle doesn't know gets nothing (404)
+PASS  a completed transaction for another product gets nothing (404)
+PASS  a transaction still being paid is pending (202)
+PASS  paid, before the webhook: pending (202), no key
+PASS  answers are never cached  (no-store)
+PASS  the route asked Paddle with the server's API key
+PASS  webhook stores the license (200)
+PASS  after the webhook: the key (200)  (KD-WW5K-GH45-KX56-AZXG)
+PASS  only the key's hash is stored
+PASS  the license email carries licenseKey and downloadUrl  (["licenseKey","downloadUrl"])
+PASS  a refunded purchase: no key (410)
+PASS  a verified transaction isn't asked of Paddle again
+PASS  one caller is rate limited (40 a minute)  (5 of 45 refused)
+PASS  one transaction is rate limited across callers (30 a minute)  (5 of 35 refused)
+
+# Browser
+PASS  Get the app shows with ?checkout=1
+PASS  checkout.completed goes to /thanks?txn=<id>  (/thanks?txn=txn_01r24test00000000000000005&checkout=1)
+PASS  the overlay opened with the sandbox launch price  ({"env":"sandbox","items":[{"priceId":"pri_01m8k0xd1dm24hmqqrntvbybh4","quantity":1}],"settings":{"displayMode":"overlay","variant":"one-page","theme":"light","locale":"en"}})
+PASS  the download started on its own  (1 request(s))
+PASS  the page stayed on /thanks
+PASS  before the webhook: Getting your key
+PASS  the key appears once the webhook lands (polling)  (KD-HC6H-ATNV-K467-ZY6H)
+PASS  Copy puts the key on the clipboard
+PASS  the button says Copied
+PASS  a reload doesn't start the download again  (1 request(s))
+PASS  Download again links to the installer
+PASS  no button in the nav on /thanks
+PASS  no key in time: Your key is on its way by email.  (after 30.5 s)
+PASS  it gave up after about 30 s
+PASS  another product's transaction: no key shown
+PASS  a failing download link leaves /thanks in place  (2 request(s), /thanks)
+PASS  and the key still shows
+
+32 passed, 0 failed

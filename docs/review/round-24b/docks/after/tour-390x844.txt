@@ -1,0 +1,10 @@
+start {"dock":[23,367,62],"apps":["chrome","spotify"],"chips":0,"wifi":null,"cc":false,"editing":"false","island":"Low Tide StudyMara Ilse","overflow":false}
+launched {"dock":[23,367,62],"apps":["chrome","spotify"],"chips":0,"wifi":null,"cc":false,"editing":"false","island":"ChromeLaunched","overflow":false}
+missing music
+missing timer
+music+timer {"dock":[23,367,62],"apps":["chrome","spotify"],"chips":0,"wifi":null,"cc":false,"editing":"false","island":"ChromeLaunched","overflow":false}
+cc open {"dock":[23,367,62],"apps":["chrome","spotify"],"chips":0,"wifi":null,"cc":true,"editing":"false","island":"Low Tide StudyMara Ilse","overflow":false}
+wifi off {"dock":[23,367,62],"apps":["chrome","spotify"],"chips":0,"wifi":null,"cc":true,"editing":"false","island":"Low Tide StudyMara Ilse","overflow":false}
+missing add clock
+editing {"dock":[23,367,56],"apps":["chrome","spotify","figma"],"chips":0,"wifi":null,"cc":false,"editing":"true","island":"Low Tide StudyMara Ilse","overflow":false}
+size L, done {"dock":[23,367,56],"apps":["chrome","spotify","figma"],"chips":0,"wifi":null,"cc":false,"editing":"false","island":"Low Tide StudyMara Ilse","overflow":false}

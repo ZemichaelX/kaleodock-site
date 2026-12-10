@@ -18,11 +18,11 @@ export default function TermsPage() {
     <LegalPage
       page="terms"
       title="Terms"
-      updated="7 December 2026"
+      updated="9 December 2026"
       summary={
         <ul>
-          <li>{PRICE_LINE}, buys a lifetime license for up to 3 PCs, with every future update.</li>
-          <li>Try it free for 7 days first. If you buy and change your mind, you get a full refund within 14 days.</li>
+          <li>{PRICE_LINE} It buys a lifetime license for up to 3 PCs, with every future update.</li>
+          <li>If you buy and change your mind, you get a full refund within 14 days.</li>
           <li>Paddle sells it for us and handles payment, tax and refunds.</li>
           <li>Your key is yours: don&rsquo;t share, resell or crack it.</li>
         </ul>
@@ -51,11 +51,7 @@ export default function TermsPage() {
         <li>All future updates, including new major versions.</li>
       </ul>
 
-      <h2>Free trial</h2>
-      <p>
-        You can try every feature free for 7 days before you buy. The trial is handled inside the app and starts when you first install Kaleo Dock. When it ends, you can buy a
-        license or activate one you already have.
-      </p>
+      <h2>Refunds</h2>
       <p>
         If you buy and change your mind, you can ask for a full refund within 14 days of buying. The <Link href="/refund">refund policy</Link> explains how.
       </p>

@@ -121,10 +121,47 @@ const PARALLEL_COMPLETION = 0x91b1; // KHR_parallel_shader_compile COMPLETION_ST
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 /** cubic-bezier(0.2, 0.8, 0.2, 1): the Scene switch's curve (Figma 392:21289). */
-function sceneEase(t: number) {
+export function sceneEase(t: number) {
   // Solve x(u) = t for u (Newton), then return y(u).
   const bx = (u: number) => 3 * (1 - u) * (1 - u) * u * 0.2 + 3 * (1 - u) * u * u * 0.2 + u * u * u;
   const by = (u: number) => 3 * (1 - u) * (1 - u) * u * 0.8 + 3 * (1 - u) * u * u + u * u * u;
+  let u = t;
+  for (let i = 0; i < 6; i++) {
+    const d = (bx(u + 1e-4) - bx(u - 1e-4)) / 2e-4;
+    if (Math.abs(d) < 1e-6) break;
+    u = Math.min(1, Math.max(0, u - (bx(u) - t) / d));
+  }
+  return by(u);
+}
+
+/**
+ * Round 24b: the ink follows the wallpaper that is painted more than half. The new wallpaper's
+ * share of the frame is sceneEase(t); it passes 0.5 at HALF_T of the crossfade. The ink starts
+ * its 120 ms crossfade INK_LEAD_MS before that, so the text is halfway when the wallpaper is.
+ */
+export const INK_LEAD_MS = 60;
+export const HALF_T = (() => {
+  let lo = 0;
+  let hi = 1;
+  for (let i = 0; i < 30; i++) {
+    const mid = (lo + hi) / 2;
+    if (sceneEase(mid) < 0.5) lo = mid;
+    else hi = mid;
+  }
+  return hi;
+})();
+/** When the ink should start changing, in ms into a crossfade of `dur` ms (`quick`: the tone-change curve, half at 0.5). */
+export const inkStartMs = (dur: number, quick = false) => Math.max(0, (quick ? 0.5 : HALF_T) * dur - INK_LEAD_MS);
+/**
+ * A change of tone (light to dark or back) crossfades in 250 ms on a symmetric ease-in-out
+ * (cubic-bezier(0.45, 0, 0.55, 1), as .wall-in.is-quick in CSS): half is at 125 ms, late
+ * enough for the ink's 120 ms crossfade to start before it and be halfway with it. The
+ * Scene curve passes half after about 30 ms, too soon for any crossfade of the text.
+ */
+export const QUICK_FADE_MS = 250;
+export function quickEase(t: number) {
+  const bx = (u: number) => 3 * (1 - u) * (1 - u) * u * 0.45 + 3 * (1 - u) * u * u * 0.55 + u * u * u;
+  const by = (u: number) => 3 * (1 - u) * u * u + u * u * u;
   let u = t;
   for (let i = 0; i < 6; i++) {
     const d = (bx(u + 1e-4) - bx(u - 1e-4)) / 2e-4;
@@ -207,6 +244,64 @@ class Engine {
   private drewEpoch = 0;
   private firstFrameAt = 0;
   private firstTimer = 0;
+
+  /** Round 24b: a wallpaper key's tone ("desktop", "focus", "custom:<src>"), registered by lib/customWallpaper.ts. */
+  toneOf: (key: string) => "dark" | "light" | null = () => null;
+  /** When this crossfade's ink should start (0..1 of mixDur). */
+  private inkAt = 0;
+  private halfWaiters = new Set<{ pred: () => boolean; cb: (late: boolean) => void }>();
+  /** This crossfade changes the tone: the quick, symmetric curve. */
+  private quick = false;
+  /** How much of the frame the new wallpaper paints now (0..1). */
+  get share() {
+    const t = Math.max(0, Math.min(1, this.mix));
+    return this.quick ? quickEase(t) : sceneEase(t);
+  }
+
+  /** Whether the hero desktop is on screen (the canvas draws only then). */
+  get deskOnScreen() {
+    return this.deskVisible;
+  }
+  /** The Scene whose own wallpaper is still waiting for its texture (it keeps the last one on screen). */
+  get waitingFor() {
+    return this.ownWaiting;
+  }
+
+  /**
+   * Round 24b: calls `cb` from the frame the canvas paints once `pred()` holds and the
+   * crossfade has reached its ink moment (inkStartMs): the ink follows the wallpaper the
+   * canvas actually paints, however late the texture or a busy frame made it. Returns a cancel.
+   */
+  whenPainted(pred: () => boolean, cb: (late: boolean) => void) {
+    const w = { pred, cb };
+    this.halfWaiters.add(w);
+    this.kick(400);
+    return () => void this.halfWaiters.delete(w);
+  }
+  private lastDt = 16;
+  private checkPainted() {
+    if (!this.halfWaiters.size) return;
+    // Smooth frames: the ink's crossfade starts a little before half (inkAt). Slow frames
+    // (over 34 ms, a busy or weak machine): a crossfade can't play out, so the ink changes at
+    // once, in the frame the canvas paints the new wallpaper past half.
+    const slow = this.lastDt > 34;
+    const share = this.share;
+    const half = 0.5;
+    if (slow ? share < half : this.mix < this.inkAt) return;
+    for (const w of [...this.halfWaiters]) {
+      if (!w.pred()) continue;
+      this.halfWaiters.delete(w);
+      w.cb(slow || share >= half);
+    }
+  }
+  /** The crossfade's length: quick when the wallpaper's tone changes. */
+  private fadeMs(from: string, to: string, normal: number) {
+    const a = this.toneOf(from);
+    const b = this.toneOf(to);
+    this.quick = !this.reduced && !!a && !!b && a !== b;
+    if (this.reduced) return 200;
+    return this.quick ? QUICK_FADE_MS : normal;
+  }
 
   subscribe(fn: Listener) {
     this.listeners.add(fn);
@@ -315,7 +410,9 @@ class Engine {
     this.mix = instant || document.hidden ? 1 : 0;
     this.mixStart = performance.now();
     // Round 18: 300 ms (was 520), with the CSS fade (.wall-in): fewer frames re-blur the glass.
-    this.mixDur = this.reduced ? 200 : 300;
+    // Round 24b: 250 ms when the wallpaper's tone changes, so the ink's change is short too.
+    this.mixDur = this.fadeMs(this.wallA, this.wallB, 300);
+    this.inkAt = inkStartMs(this.mixDur, this.quick) / this.mixDur;
     this.kick(this.mixDur + 200);
   }
 
@@ -412,7 +509,8 @@ class Engine {
     // Instant before the canvas has first shown: nothing on screen to fade from.
     this.mix = this.reduced || document.hidden || !this.ready ? 1 : 0;
     this.mixStart = performance.now();
-    this.mixDur = 400;
+    this.mixDur = this.fadeMs(this.wallA, this.wallB, 400);
+    this.inkAt = inkStartMs(this.mixDur, this.quick) / this.mixDur;
     this.kick(this.mixDur + 200);
     window.setTimeout(() => this.prune(), this.mixDur + 400);
     // HeroCustomWall switches the text's tone as the new wallpaper fades in (shownWall).
@@ -1047,7 +1145,7 @@ class Engine {
     const drifting = !this.reduced && !this.driftHeld && this.mode === "webgl" && this.deskVisible && !document.hidden;
 
     if (transitioning) {
-      const t = Math.min((now - this.mixStart) / this.mixDur, 1);
+      const t = Math.max(0, Math.min((now - this.mixStart) / this.mixDur, 1));
       this.mix = t;
     }
 
@@ -1058,6 +1156,7 @@ class Engine {
     const dt = now - this.lastFrame;
     const minGap = active || transitioning ? 0 : now < this.scrollingUntil ? Infinity : 31;
     if (dt >= minGap) {
+      if (this.lastFrame) this.lastDt = dt;
       if (this.lastFrame && !document.hidden) {
         if (!this.reduced && this.mode === "webgl") this.timeAcc += Math.min(dt, 50) / 1000;
         this.trackPerf(dt, active || transitioning);
@@ -1070,6 +1169,8 @@ class Engine {
 
   private trackPerf(dt: number, active: boolean) {
     if (this.mode !== "webgl" || !active) return;
+    // ?glassdebug&glassguard=off (testing on a software GPU) holds this net off too.
+    if (this.debug && /[?&]glassguard=off\b/.test(window.location.search)) return;
     this.frameCount++;
     if (dt > 34) this.slowFrames++;
     if (this.frameCount >= 90) {
@@ -1081,12 +1182,36 @@ class Engine {
   }
 
   /*
-   * Each frame is split in two, on Framer Motion's frame loop: every DOM read
-   * (boxes, sizes, radii) happens in the read step, before anything on the
-   * page writes styles, so it never forces a style or layout pass; the GL
-   * drawing happens in the render step.
+   * Round 24b: each frame's DOM reads (boxes, sizes, radii, visibility) and its GL drawing
+   * happen right after the browser's own style and layout pass for that frame, in a
+   * ResizeObserver callback: a hidden 1px box changes width each frame we draw, and its
+   * observer runs after layout, before paint, where reads are free. Before, the reads ran in
+   * Framer's read step at the start of the frame; any React commit between frames (a Scene
+   * switch, the clock, a rolling number) left layout dirty there, so the first read forced it
+   * (20 to 40 ms on a switch). Without ResizeObserver: Framer's read and render steps.
    */
   private pending = false;
+  private tickBox: HTMLDivElement | null = null;
+  private tickN = 0;
+
+  /** Ask for this frame's measure and draw after layout. False when it can't (no ResizeObserver, no body yet). */
+  private afterLayout(): boolean {
+    if (typeof ResizeObserver === "undefined" || !document.body) return false;
+    if (!this.tickBox) {
+      const el = document.createElement("div");
+      el.setAttribute("aria-hidden", "true");
+      el.style.cssText = "position:fixed;left:0;top:0;width:1px;height:1px;pointer-events:none;visibility:hidden;contain:strict";
+      new ResizeObserver(() => {
+        if (!this.pending) return;
+        this.measure();
+        this.draw();
+      }).observe(el);
+      document.body.appendChild(el);
+      this.tickBox = el;
+    }
+    this.tickBox.style.width = `${(this.tickN++ % 2) + 1}px`;
+    return true;
+  }
   private measured: {
     desk: { x: number; y: number; w: number; h: number; scale: number; radius: number };
     surf: Map<Surface, { cssW: number; cssH: number; cr: DOMRect }>;
@@ -1096,6 +1221,7 @@ class Engine {
   private schedule() {
     if (this.pending) return;
     this.pending = true;
+    if (this.afterLayout()) return;
     frameloop.read(this.measure);
     frameloop.render(this.draw);
   }
@@ -1140,6 +1266,8 @@ class Engine {
     if (!m || !this.surfaces.length || this.failed) return;
     const t0 = performance.now();
     this.paint(m);
+    // Round 24b: the ink changes in the frame the canvas paints the new wallpaper past half.
+    this.checkPainted();
     // Safety net: a frame whose drawing calls block the main thread for over
     // 200ms (a full command buffer waits on a stuck GPU) turns WebGL off.
     if (this.fault("frame") && !this.drewAt) {
@@ -1170,7 +1298,7 @@ class Engine {
     const deskScale = m.desk.scale;
     const deskRadius = m.desk.radius;
 
-    const mix = sceneEase(this.mix);
+    const mix = this.share;
     const a = SCENE_BY_ID[this.sceneA];
     const b = SCENE_BY_ID[this.sceneB];
     const ua = sceneUniforms(this.sceneA);

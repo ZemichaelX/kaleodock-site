@@ -16,13 +16,13 @@ import type { PriceState } from "./pricing";
  * src/lib/paddle.ts.
  */
 
-/** Where the free-trial installer lives. Empty until the download is published. */
+/** Where the installer lives (NEXT_PUBLIC_DOWNLOAD_URL). Empty until the download is published. */
 export const DOWNLOAD_URL = process.env.NEXT_PUBLIC_DOWNLOAD_URL ?? "";
 
 /** Saved by the checkout so /thanks can say where the key was sent. */
 export const CHECKOUT_STORAGE_KEY = "kaleo-dock-checkout";
 
-type Status = "idle" | "loading" | "open" | "error" | "unavailable" | "nodownload";
+type Status = "idle" | "loading" | "open" | "error" | "unavailable";
 let status: Status = "idle";
 const listeners = new Set<() => void>();
 function setStatus(s: Status) {
@@ -42,6 +42,25 @@ export function useCheckoutStatus(): Status {
   );
 }
 
+/**
+ * Round 24: /thanks for a purchase, by its transaction ID (it starts the download and asks
+ * the server for the key). Previews keep the ?checkout=1 switch on.
+ */
+export function thanksUrl(transactionId: string | null | undefined) {
+  const url = new URL("/thanks", window.location.origin);
+  if (transactionId) url.searchParams.set("txn", transactionId);
+  if (CHECKOUT_SWITCH_ALLOWED && (new URLSearchParams(window.location.search).get("checkout") === "1" || safeSession("kd-checkout") === "1")) url.searchParams.set("checkout", "1");
+  return url.toString();
+}
+
+function safeSession(k: string) {
+  try {
+    return sessionStorage.getItem(k);
+  } catch {
+    return null;
+  }
+}
+
 function onEvent(event: PaddleEventData) {
   if (event.name === "checkout.completed" && event.data) {
     try {
@@ -49,13 +68,10 @@ function onEvent(event: PaddleEventData) {
     } catch {
       // Storage can be blocked; /thanks has wording that works without it.
     }
+    // Round 24 (owner): straight to /thanks with the transaction, where the download starts.
+    window.location.assign(thanksUrl(event.data.transaction_id));
   }
   if (event.name === "checkout.closed" && status === "open") setStatus("idle");
-}
-
-/** Report that the trial download isn't published yet, so the note can say so. */
-export function noteMissingDownload() {
-  setStatus("nodownload");
 }
 
 let loading: Promise<Paddle | undefined> | null = null;
@@ -101,11 +117,10 @@ export async function openCheckout(theme: "light" | "dark", onPrice?: (p: PriceS
       setStatus("error");
       return false;
     }
-    const thanks = new URL("/thanks", window.location.origin);
-    if (CHECKOUT_SWITCH_ALLOWED && new URLSearchParams(window.location.search).get("checkout") === "1") thanks.searchParams.set("checkout", "1");
+    // No successUrl: checkout.completed (onEvent) goes to /thanks with the transaction ID.
     instance.Checkout.open({
       items: [{ priceId: q.priceId, quantity: 1 }],
-      settings: { displayMode: "overlay", variant: "one-page", theme, locale: "en", successUrl: thanks.toString() },
+      settings: { displayMode: "overlay", variant: "one-page", theme, locale: "en" },
     });
     setStatus("open");
     return true;

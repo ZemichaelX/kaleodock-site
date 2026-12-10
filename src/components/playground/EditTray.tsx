@@ -192,28 +192,39 @@ const TrayTile = memo(function TrayTile({ item, inDock, touch, children, label }
     const r = dock.insert(getActiveSceneId(), item);
     edit.say(r === "ok" ? `Added ${name}.` : r === "duplicate" ? `${name} is already in the dock.` : `The dock holds up to ${MAX_WIDGETS_IN_DOCK} widgets.`);
   };
+  // Round 24b (owner): a tile toggles. One already in the dock comes out of it.
+  const remove = () => {
+    const sid = getActiveSceneId();
+    const i = layoutOf(getSetup(), sid).items.findIndex((x) => x.k === item.k && x.id === item.id);
+    if (i < 0) return;
+    dock.remove(sid, i);
+    edit.say(`Removed ${name}.`);
+  };
+  const toggle = () => (inDock ? remove() : add("dock"));
   // Apps live in the dock once; a widget in the dock can still go on the desktop.
   const draggable = !(inDock && item.k === "app");
   const pressedBy = useRef("");
   return (
     <button
       type="button"
-      aria-label={`${name}${inDock ? ", in the dock" : ""}. ${
-        touch ? "Tap to add, or hold and drag into the dock." : item.k === "widget" ? "Enter adds it to the dock, Shift and Enter puts it on the desktop." : "Enter adds it to the dock."
-      }`}
-      aria-disabled={inDock}
+      aria-label={
+        inDock
+          ? `${name}, in the dock. ${touch ? "Tap to remove it." : item.k === "widget" ? "Enter removes it, Shift and Enter puts it on the desktop." : "Enter removes it."}`
+          : `${name}. ${touch ? "Tap to add, or hold and drag into the dock." : item.k === "widget" ? "Enter adds it to the dock, Shift and Enter puts it on the desktop." : "Enter adds it to the dock."}`
+      }
+      aria-pressed={inDock}
       // Touch: vertical swipes scroll the tray; a long press picks the tile up.
       className={`tray-tile group relative flex min-h-[76px] shrink-0 flex-col items-center justify-center gap-1.5 rounded-[12px] px-1 pb-2 pt-2.5 ${touch ? "touch-pan-y" : "touch-none"} ${inDock ? "is-in" : ""} ${inDock && item.k === "widget" ? "can-drag" : ""}`}
       onContextMenu={(e) => e.preventDefault()}
       onPointerDown={(e) => {
         pressedBy.current = e.pointerType;
         if (!draggable) return;
-        beginDrag(e, { from: "tray", item }, { onDrop: (t, x, y) => applyDrop(getActiveSceneId(), { from: "tray", item }, t, x, y), onTap: () => !inDock && add("dock") });
+        beginDrag(e, { from: "tray", item }, { onDrop: (t, x, y) => applyDrop(getActiveSceneId(), { from: "tray", item }, t, x, y), onTap: toggle });
       }}
       onClick={(e) => {
-        // Touch taps and keyboard presses (detail 0) add the item; mouse clicks are taps in beginDrag.
-        if (inDock) return;
-        if (e.detail === 0 || pressedBy.current === "touch") add("dock");
+        // Touch taps, keyboard presses (detail 0) and clicks on a tile that can't be dragged
+        // toggle here; other mouse clicks are taps in beginDrag.
+        if (e.detail === 0 || pressedBy.current === "touch" || !draggable) toggle();
       }}
       onKeyDown={(e) => {
         if (e.key === "Enter" && e.shiftKey && item.k === "widget") {
@@ -277,12 +288,13 @@ function SetupCode() {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-2">
-        <output className="code-field flex h-9 min-w-0 flex-1 items-center truncate rounded-[12px] px-3 font-mono text-[12.5px] tabular-nums text-[var(--tray-ink)]" aria-label="Your setup code">
+        {/* Round 24b (owner): a block, so a code longer than the field ends in an ellipsis (the whole code is in the title and is what Copy copies). */}
+        <output title={code} className="code-field block h-9 min-w-0 flex-1 truncate rounded-[12px] px-3 font-mono text-[12.5px] leading-9 tabular-nums text-[var(--tray-ink)]" aria-label="Your setup code">
           {code}
         </output>
-        <button type="button" onClick={copy} className="tray-btn flex h-9 shrink-0 items-center gap-1.5 rounded-[12px] px-3 text-[12.5px] font-semibold">
+        <button type="button" onClick={copy} aria-label="Copy setup code" className="tray-btn flex h-9 shrink-0 items-center gap-1.5 rounded-[12px] px-3 text-[12.5px] font-semibold">
           {copied ? <Checkmark16Regular style={{ width: 15, height: 15 }} /> : <Copy16Regular style={{ width: 15, height: 15 }} />}
-          {copied ? "Copied" : "Copy setup code"}
+          {copied ? "Copied" : "Copy code"}
         </button>
       </div>
       <form
@@ -486,8 +498,11 @@ const TrayPanel = memo(function TrayPanel({ open, side, sideInset, top, wide }: 
         top: topAt,
         ["--tray-bottom" as string]: topAt ?? bottom,
       }}
-      className={`edit-tray @container absolute mx-auto overflow-y-auto overscroll-contain rounded-[16px] p-4 md:p-5 ${topAt ? "is-top origin-top" : "origin-bottom"}`}
+      // Round 24b (owner): the panel fits the room between the Island and the dock; what's taller
+      // scrolls inside it, with a fade at an edge that has more (TrayScroll).
+      className={`edit-tray @container absolute mx-auto flex flex-col overflow-hidden rounded-[16px] ${topAt ? "is-top origin-top" : "origin-bottom"}`}
     >
+      <TrayScroll>
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
         <div>
           <h2 id="tray-title" tabIndex={-1} className="font-display text-[20px] font-medium leading-[24px] tracking-[-0.01em] text-[var(--tray-ink)] outline-none">
@@ -524,6 +539,36 @@ const TrayPanel = memo(function TrayPanel({ open, side, sideInset, top, wide }: 
           <SetupCode />
         </div>
       </div>
+      </TrayScroll>
     </div>
   );
 });
+
+/** The panel's content, scrolling inside it when the room is short; a fade marks an edge with more. */
+function TrayScroll({ children }: { children: ReactNode }) {
+  const el = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState({ up: false, down: false });
+  useEffect(() => {
+    const box = el.current;
+    if (!box) return;
+    const read = () => {
+      const up = box.scrollTop > 2;
+      const down = box.scrollTop + box.clientHeight < box.scrollHeight - 2;
+      setMore((m) => (m.up === up && m.down === down ? m : { up, down }));
+    };
+    read();
+    box.addEventListener("scroll", read, { passive: true });
+    const ro = new ResizeObserver(read);
+    ro.observe(box);
+    if (box.firstElementChild) ro.observe(box.firstElementChild);
+    return () => {
+      box.removeEventListener("scroll", read);
+      ro.disconnect();
+    };
+  }, []);
+  return (
+    <div ref={el} data-lenis-prevent className="tray-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 md:p-5" data-more-up={more.up || undefined} data-more-down={more.down || undefined}>
+      <div>{children}</div>
+    </div>
+  );
+}

@@ -5,25 +5,23 @@
  * 142:5808): one desk per Scene, its glass wallpaper, the Island in the Scene's
  * moment, the alert pill where the Scene holds alerts, four widgets (M and two S
  * on the left, L on the right) and the dock. Device=Phone (358 x 520) drops the
- * pill and the L widget and keeps Start, two apps and one chip in the dock.
+ * pill and the L widget. Round 24b: the dock is the hero's (dock/DockFace), so the
+ * phone desk shows the hero's phone dock.
  *
  * Its own chunk (MoodsSection loads it as the section comes near). The desk is
  * drawn at its design size (1280 wide, 358 on phones) and scaled down only on
  * narrower frames; wider frames lay it out at real size, anchored like a desktop
- * (the widgets on the right, the Island and dock centred). All glass is CSS: the
+ * (the widgets on the right, the Island centred, the dock across). All glass is CSS: the
  * WebGL panes belong to the hero.
  */
 
-import { Search16Regular } from "@fluentui/react-icons";
-import { TrayBattery, TrayVolume, TrayWifi } from "@/components/trayIcons";
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useDeferredValue, useEffect, useRef, useState, type ReactNode } from "react";
 import { IslandBig } from "@/components/hero/Island";
 import { IslandShell } from "@/components/kit/IslandShell";
-import { AppIcon, StartGlyph } from "@/components/icons";
+import { DockFace } from "@/components/dock/DockFace";
 import { preloadWalls } from "@/components/sections/showcase/deskKit";
-import { useMinuteLive } from "@/lib/state";
-import { MOOD_DOCK, MOOD_IDS, MOOD_PILL, MOOD_TONE, moodTone, moodVars, moodWall, moodWallId, type Chip, type MoodId } from "./tone";
+import { MOOD_IDS, MOOD_PILL, MOOD_TONE, moodTone, moodVars, moodWall, moodWallId, type MoodId } from "./tone";
 import { DeskWallImg } from "@/components/sections/wallpapers/DeskWallImg";
 import * as W from "./widgets";
 
@@ -38,14 +36,6 @@ const DESK: Record<MoodId, [() => ReactNode, () => ReactNode, () => ReactNode, (
   create: [W.NowPlayingM, W.ColourS, W.FocusS, W.ClipboardL],
 };
 
-const CHIP: Record<Chip, () => ReactNode> = {
-  focus: W.DockFocus,
-  calendar: W.DockCalendar,
-  cpu: W.DockCpu,
-  nowplaying: W.DockNowPlaying,
-  clock: W.DockClock,
-  weather: W.DockWeather,
-};
 
 /**
  * Design widths: the phone desk is 358 (Figma). The desktop desk is 1280 x 720 in
@@ -111,60 +101,17 @@ function DeskIsland({ id, reduced }: { id: MoodId; reduced: boolean }) {
   );
 }
 
-/** The taskbar clock in the dock's status cluster, as on the hero: the visitor's time, the date under it. */
-function StatusClock() {
-  const now = useMinuteLive();
-  return (
-    <span className="flex flex-col items-end">
-      <span className="md-title md-ink tabular-nums">{now ? `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}` : "21:27"}</span>
-      <span className="md-caption md-ink-2 whitespace-nowrap">{now ? now.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) : "Sat 5 Dec"}</span>
-    </span>
-  );
-}
-
-const I16 = { width: 16, height: 16 };
-
-/** The dock: dark clear glass on every Scene (Figma); its widget chips take the desk's tone. */
-function DeskDock({ id, phone }: { id: MoodId; phone: boolean }) {
-  const d = MOOD_DOCK[id];
-  const apps = phone ? d.apps.slice(0, 2) : d.apps;
-  const chips = phone ? d.chips.slice(0, 1) : d.chips;
-  return (
-    <div className="md-glass md-tone-dark flex items-center gap-1.5 rounded-[24px] px-2.5 py-2" style={moodVars(id)}>
-      <span className="grid h-11 w-11 place-items-center">
-        <StartGlyph size={26} />
-      </span>
-      {!phone && (
-        <span className="md-ink grid h-11 w-11 place-items-center">
-          <Search16Regular style={{ width: 20, height: 20 }} />
-        </span>
-      )}
-      {apps.map((a) => (
-        <span key={a} className="grid h-11 w-11 place-items-center">
-          <AppIcon app={a} size={30} onDark />
-        </span>
-      ))}
-      <span className="md-line-bg mx-0.5 h-7 w-px" />
-      <span className={`contents ${moodTone(id)}`}>
-        {chips.map((c) => {
-          const C = CHIP[c];
-          return <C key={c} />;
-        })}
-      </span>
-      {!phone && (
-        <>
-          <span className="md-line-bg mx-0.5 h-7 w-px" />
-          <span className="md-ink flex items-center gap-2.5 px-1.5">
-            <TrayWifi style={I16} />
-            <TrayVolume style={I16} />
-            <TrayBattery style={I16} />
-            <StatusClock />
-          </span>
-        </>
-      )}
-    </div>
-  );
-}
+/**
+ * Round 24b (C): the dock is the hero's, drawn for this Scene (dock/DockFace): its own
+ * apps and widgets from its default dock, laid out for the desk's width as the hero lays
+ * itself out for a screen that wide, in the ink the wallpaper behind it calls for.
+ * It stays mounted across a Scene switch (outside the content's crossfade, which would
+ * mount a second dock), and takes the new Scene in a render of its own, after the
+ * desk's (useDeferredValue), so the switch's work comes in two shorter tasks.
+ */
+const DeskDock = memo(function DeskDock({ id, width }: { id: MoodId; width: number }) {
+  return <DockFace scene={id} width={width} ink={MOOD_TONE[id].tone === "light" ? "dark" : "light"} style={moodVars(id)} />;
+});
 
 /** Everything on one Scene's desk but the wallpaper and the Island. */
 function DeskContent({ id, phone }: { id: MoodId; phone: boolean }) {
@@ -180,9 +127,6 @@ function DeskContent({ id, phone }: { id: MoodId; phone: boolean }) {
             <S1 />
             <S2 />
           </div>
-        </div>
-        <div className="absolute bottom-3.5 left-1/2 -translate-x-1/2">
-          <DeskDock id={id} phone />
         </div>
       </>
     );
@@ -203,15 +147,13 @@ function DeskContent({ id, phone }: { id: MoodId; phone: boolean }) {
         </div>
         <L />
       </div>
-      <div className="absolute bottom-[23px] left-1/2 -translate-x-1/2">
-        <DeskDock id={id} phone={false} />
-      </div>
     </>
   );
 }
 
 export function MoodsDesk({ id, phone, reduced }: { id: MoodId; phone: boolean; reduced: boolean }) {
   const [ref, box] = useBox(phone ? PHONE_W : DESK_MIN);
+  const dockId = useDeferredValue(id);
 
   // The other Scenes' wallpapers decode in idle time, so a switch never waits on one.
   useEffect(() => preloadWalls(MOOD_IDS.map(moodWall)), []);
@@ -238,6 +180,7 @@ export function MoodsDesk({ id, phone, reduced }: { id: MoodId; phone: boolean; 
               <DeskContent id={id} phone={phone} />
             </motion.div>
           </AnimatePresence>
+          <DeskDock id={dockId} width={box.w} />
         </div>
       )}
     </div>

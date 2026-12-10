@@ -31,16 +31,9 @@ const mono = JetBrains_Mono({
 });
 
 const TITLE = "Kaleo Dock: Windows finally feels like yours";
-/**
- * Checkout round: pages are regenerated at most hourly, so the price line follows
- * LAUNCH_DATE (launch price, then the regular price) without a redeploy. Before a
- * launch date is set the output is the same every time.
- */
-export const revalidate = 3600;
-
 // Absolute URLs (OG and Twitter images, canonical links) resolve against the live domain.
 export function generateMetadata(): Metadata {
-  const description = `Kaleo Dock replaces the Windows taskbar with a dock, a live Island and ${SCENE_COUNT_WORD} Scenes. Windows 10 and 11. ${currentPrice().line}.`;
+  const description = `Kaleo Dock replaces the Windows taskbar with a dock, a live Island and ${SCENE_COUNT_WORD} Scenes. Windows 10 and 11. ${currentPrice().line}`;
   return {
     metadataBase: new URL(SITE_URL),
     title: TITLE,

@@ -137,3 +137,19 @@ export async function validate(key: string, device: string): Promise<LicenseResu
   if (!live.rows.some((r) => r.device_hash === device)) return { ok: false, error: "not_activated", devices: { used: live.rows.length, max: MAX_DEVICES } };
   return { ok: true, ...activationToken(lic.id, device), devices: { used: live.rows.length, max: MAX_DEVICES } };
 }
+
+/**
+ * Round 24 (/thanks): the key for a purchase, once the webhook has stored its license:
+ * derived again from the transaction ID and checked against the stored hash (the key
+ * itself is never stored). "pending" until the webhook has run; "revoked" after a full
+ * refund or a chargeback.
+ */
+export async function keyForTransaction(transactionId: string): Promise<{ status: "ready"; key: string } | { status: "pending" | "revoked" }> {
+  const { rows } = await db().query<{ key_hash: string; revoked_at: Date | null }>("select key_hash, revoked_at from licenses where paddle_transaction_id = $1 and env = $2", [transactionId, ENV]);
+  const lic = rows[0];
+  if (!lic) return { status: "pending" };
+  if (lic.revoked_at) return { status: "revoked" };
+  const key = deriveKey(transactionId);
+  if (hashKey(key) !== lic.key_hash) throw new Error("stored key hash doesn't match the derived key");
+  return { status: "ready", key };
+}

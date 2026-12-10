@@ -58,7 +58,9 @@ async function grid(file, gw, gh, fit) {
 
 const fine = [];
 for (const [id, w] of Object.entries(WALLS)) {
-  for (const [crop, widths] of Object.entries(w.hero)) {
+  for (const [crop, avifWidths] of Object.entries(w.hero)) {
+    // Round 23: the JPEG fallback's own widths where it has them (wallFiles.ts heroJpg).
+    const widths = w.heroJpg?.[crop] ?? avifWidths;
     const file = path.join(ROOT, "public", w.dir, `hero-${crop}-${widths[widths.length - 1]}.jpg`);
     const [gw, gh] = gridOf(crop);
     const g = await grid(file, gw, gh);
@@ -90,7 +92,7 @@ const coarse = [];
 for (const [scene, wall] of Object.entries(SCENE_WALL)) {
   const w = WALLS[wall];
   const crop = w.hero["1366"] ? "1366" : "1440";
-  const widths = w.hero[crop];
+  const widths = w.heroJpg?.[crop] ?? w.hero[crop];
   const g = await grid(path.join(ROOT, "public", w.dir, `hero-${crop}-${widths[widths.length - 1]}.jpg`), 16, 9, 16 / 9);
   coarse.push(`  ${scene}: [${Array.from(g, (L) => Math.round(L * 100)).join(", ")}],`);
 }

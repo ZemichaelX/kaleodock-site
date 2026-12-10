@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { createContext, useContext, useSyncExternalStore } from "react";
 import { INITIAL, reduce, type CCAction, type CCState } from "./model";
 
 /**
@@ -17,8 +17,15 @@ export function dispatchCC(a: CCAction) {
   listeners.forEach((fn) => fn());
 }
 
+/**
+ * Round 24b (C): a dock with quick settings of its own (the tour's, which keeps its own
+ * copy) gives its tray tiles that state instead, so they show what its panel says.
+ */
+export const CCStateOverride = createContext<CCState | null>(null);
+
 export function useCCState(): CCState {
-  return useSyncExternalStore(
+  const own = useContext(CCStateOverride);
+  const shared = useSyncExternalStore(
     (cb) => {
       listeners.add(cb);
       return () => listeners.delete(cb);
@@ -26,4 +33,5 @@ export function useCCState(): CCState {
     () => state,
     () => INITIAL,
   );
+  return own ?? shared;
 }

@@ -1,0 +1,13 @@
+switchcpu.js, 1440x900, headless Chromium (software rendering), RUNS=3, same machine, back to back.
+Main-thread script + layout + style ms for 7 Scene switches (Alt + 1 to 7), less the same 7 s idle (live readings), median.
+
+place     before (b89ecae)   after
+top       1801               1828
+scenes    2089               2021
+compare    772                823
+try       1238               1244
+styles     574                642
+
+rerender.js: the Before and after dock (Chill, fixed) keeps its render on a hero Scene switch ("kept");
+the faces that show the Scene on screen (Seven moods, Four kinds of glass, Set up, Try it) re-render, as before.
+count.js: DOM nodes per face: moods 133, before/after 150, try 161, each glass card 75, set up 67, search art 58; hero dock 242.

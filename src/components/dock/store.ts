@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { createContext, useContext, useSyncExternalStore } from "react";
 import { NOTE_GROUPS, DEMO_TOAST, type NoteGroup } from "./sample";
 
 /**
@@ -51,8 +51,16 @@ export const flyouts = {
     flyoutStore.set(id);
   },
 };
+/**
+ * Round 24b (C): a dock drawn as a picture (DockFace on a section's desk). Its tray tiles
+ * are the hero's own, but they open nothing: no flyout mounts inside it (Flyout.tsx), so
+ * the hero's flyouts keep their one anchor each, and none of its tiles shows as open.
+ */
+export const DockPicture = createContext(false);
+const noSubscribe = () => () => {};
 export function useFlyoutOpen(id: string) {
-  return useSyncExternalStore(flyoutStore.subscribe, () => flyoutStore.get() === id, () => false);
+  const picture = useContext(DockPicture);
+  return useSyncExternalStore(picture ? noSubscribe : flyoutStore.subscribe, () => !picture && flyoutStore.get() === id, () => false);
 }
 
 /* ---------- Notifications ---------- */

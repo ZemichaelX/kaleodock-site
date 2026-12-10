@@ -803,7 +803,7 @@ const Jira = brand("Jira");
 const TICKETS: [string, string, "up" | "down", "warn" | "tertiary" | "up", string][] = [
   ["Card hover states", "FN-214", "up", "warn", "In progress"],
   ["Refund webhook", "FN-209", "up", "tertiary", "To do"],
-  ["Trial ended email copy", "FN-198", "up", "up", "In review"],
+  ["Refund email copy", "FN-198", "up", "up", "In review"],
   ["Image upload skips", "FN-191", "down", "tertiary", "To do"],
   ["Shortcuts on Windows 10", "FN-188", "up", "warn", "In progress"],
 ];
@@ -835,7 +835,7 @@ function JiraTickets({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={icon} title="Assigned to you" chip={<Chip tone="warning">2 due today</Chip>} footer={<Text kind="caption">1 more: Trial ended email copy</Text>}>
+      <WidgetFrame size="M" icon={icon} title="Assigned to you" chip={<Chip tone="warning">2 due today</Chip>} footer={<Text kind="caption">1 more: Refund email copy</Text>}>
         <Stack gap={4}>
           {TICKETS.slice(0, 2).map((t) => (
             <Ticket key={t[1]} t={t} />
@@ -1095,7 +1095,7 @@ function NextMeeting({ size }: V) {
       <Well pad={12} gap={4}>
         <Text>Agenda</Text>
         <Text kind="body" tone="primary" wrap>
-          Billing go-live, trial copy, launch post
+          Billing go-live, pricing copy, launch post
         </Text>
       </Well>
     </WidgetFrame>

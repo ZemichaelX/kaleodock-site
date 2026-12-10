@@ -915,8 +915,9 @@ section[data-off] .skeleton::after {
     background: color-mix(in srgb, var(--accent) 16%, transparent);
     box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 70%, transparent);
   }
-  .tray-tile.is-in:not(.can-drag) {
-    cursor: default;
+  /* Round 24b: a tile in the dock is a toggle too (a click takes it out). */
+  .tray-tile.is-in:hover {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
   }
   .tray-tile.is-in > span:nth-child(2) {
     color: var(--tray-ink);
@@ -1525,6 +1526,20 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
   }
 }
 
+/* ---------- Round 24: the Refund note (Figma 637:46766) ----------
+   Next to every Get the app button: Site/Small in the context's secondary ink. On the hero
+   wallpaper and in the nav that is the glass ink (--ink-2, which follows the wallpaper's
+   legibility); in page sections the page's; on the closing band's night painting its sub ink. */
+.refund-note {
+  color: var(--refund-ink, var(--ink-2, #2a2e33));
+}
+.lw-refund {
+  --refund-ink: var(--page-ink-2);
+}
+.cband-refund {
+  --refund-ink: #e2ded6;
+}
+
 /* ---------- Round 18b: the nav paints whole ----------
    The parser can yield, and the browser paint, part way through the nav (seen once in 12
    loads at CPU 4x: the mark's first bar and no wordmark). Its contents show once its last
@@ -1547,6 +1562,12 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
 .hero-custom-wall {
   opacity: var(--wp-o);
   animation-name: wp-o-in;
+  /* Round 24b: the Scene curve, as the engine's crossfade, so the ink's moment is the same. */
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hero-custom-wall.is-quick {
+  animation-duration: 0.25s;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
 }
 .hero-custom-wall.is-out {
   animation-name: wp-o-out;
@@ -2089,9 +2110,10 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
   .dock-layer .edit-tray {
     max-height: calc(100% - var(--tray-bottom, 80px) - 64px);
   }
+  /* Round 24b (owner): at least 16px below the Island (its bottom is 140px down the desktop). */
   @media (min-width: 768px) {
     .dock-layer .edit-tray {
-      max-height: calc(100% - var(--tray-bottom, 80px) - 132px);
+      max-height: calc(100% - var(--tray-bottom, 80px) - 156px);
     }
   }
 
@@ -2821,6 +2843,9 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .kdock-glas
     box-shadow:
       0 0 0 1px rgb(var(--ink-rgb) / 0.22),
       0 1px 2px rgb(0 0 0 / 0.18);
+  }
+  /* Round 24b: a new wallpaper fades in; the first one is there from the first paint. */
+  .wpk-btn-thumb.is-new {
     animation: wp-fade-in 0.4s ease-out both;
   }
   .edit-btn.is-on .wpk-btn-thumb {
@@ -4199,12 +4224,6 @@ html[data-capture] body {
     background: var(--kd-page-raised);
     color: var(--kd-accent-text);
   }
-  .hi-trial {
-    background: rgb(251 250 247 / 0.34);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
-  }
-
   /* The desk widgets (src/components/kit): clear glass, a lit rim, Figma ink. */
   .kit-w {
     box-shadow: inset 0 1.5px 0.5px var(--kd-rim-highlight), inset 0 -1.5px 2px var(--kd-rim-shade);
@@ -5565,7 +5584,7 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
     background-position: 14px 50%;
   }
 }
-/* After launch: Download free trial (Site button) and Buy (Buy button, Size L). */
+/* After launch: Get the app (Buy button, Size L) with the Refund note beside it. */
 .cband-actions {
   display: flex;
   flex-wrap: wrap;
@@ -5581,16 +5600,6 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
   transition:
     background-color 0.15s,
     filter 0.15s;
-}
-.cband-btn-ghost {
-  gap: 8px;
-  padding: 0 20px;
-  color: #f4f1ea;
-  background: rgb(244 241 234 / 0.14);
-  box-shadow: inset 0 0 0 1px rgb(244 241 234 / 0.12);
-}
-.cband-btn-ghost:hover {
-  background: rgb(244 241 234 / 0.2);
 }
 .cband-btn-buy {
   gap: 14px;
@@ -7589,14 +7598,26 @@ html {
 /* Round 18: 300 ms (was 520). Every backdrop-filter over the wallpaper re-blurs on each
    frame of the fade; the ease-out curve does most of its change early, so it reads the same
    in about half the frames. */
+/* Round 24b: a main-thread fade (a registered number, as the picks' --wp-o), so the wallpaper
+   moves in the same frames as the text and the ink can follow it (lib/wallInk.ts). 250 ms
+   when the tone changes (.is-quick). */
+@property --wall-o {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@keyframes wall-o-in {
+  from {
+    --wall-o: 0;
+  }
+  to {
+    --wall-o: 1;
+  }
+}
+/* The fade itself is started by HeroSceneWall (Element.animate of --wall-o: 300 ms on the Scene
+   curve, 250 ms ease-in-out when the tone changes, 200 ms with reduced motion). */
 .wall-in {
-  animation: wall-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-@media (prefers-reduced-motion: reduce) {
-  .wall-in { animation-duration: 0.2s; }
-}
-.experience[data-reduced] .wall-in {
-  animation-duration: 0.2s;
+  opacity: var(--wall-o);
 }
 /* Dock hover, reduced motion (Figma 392:21289): no magnify; a well fades in behind
    the icon, opacity only, 120ms. */
@@ -9724,4 +9745,454 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill) > [data-g="apps"] {
 :is(#gc-, section[data-far]) * {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
+}
+
+/* ---------- Round 24: /thanks after checkout (Figma 641:46781, 641:47006) ---------- */
+.thx {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  padding-bottom: 20px;
+  color: var(--page-ink);
+}
+.thx-wall {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+.thx-wall picture { display: contents; }
+.thx-in {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 32px;
+  padding-top: 120px;
+}
+.thx-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+  width: 600px;
+  max-width: 100%;
+  padding-top: 12px;
+}
+.thx-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px 6px 10px;
+  border-radius: 999px;
+}
+.thx-head { display: flex; flex-direction: column; gap: 16px; }
+.thx-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 56px;
+  line-height: 58px;
+  letter-spacing: -0.03em;
+  color: var(--kd-ink-primary, #16181b);
+}
+.thx-lead { font-size: 19px; line-height: 28px; color: var(--kd-ink-secondary, #2a2e33); }
+.thx-ink-2 { color: var(--kd-ink-secondary, #2a2e33); }
+.thx-again { display: flex; align-items: center; gap: 16px; }
+.thx-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 52px;
+  padding-inline: 20px;
+  border-radius: 14px;
+  white-space: nowrap;
+}
+.thx-btn:disabled { opacity: 0.55; cursor: default; }
+.thx-card { border-radius: 28px; }
+.thx-key {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  padding: 22px 24px;
+}
+.thx-key-head { display: flex; align-items: center; gap: 8px; }
+.thx-key-head svg { width: 16px; height: 16px; flex: none; }
+.thx-key-title { flex: 1; font-size: 14px; line-height: 18px; font-weight: 600; letter-spacing: -0.005em; }
+.thx-key-row { display: flex; gap: 12px; }
+.thx-key-box {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  padding-inline: 16px;
+  border-radius: 12px;
+  background: var(--kd-page-raised, #f8f6f1);
+  box-shadow: inset 0 0 0 1px var(--page-line);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 24px;
+  color: var(--kd-ink-primary, #16181b);
+  user-select: all;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.thx-key-box.is-waiting { font-family: inherit; font-size: 15px; user-select: none; }
+.thx-note { display: flex; align-items: flex-start; gap: 8px; }
+.thx-note svg { width: 16px; height: 16px; flex: none; margin-top: 2px; }
+.thx-smart {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: none;
+  width: 344px;
+  padding: 20px;
+}
+.thx-smart-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 22px;
+  letter-spacing: -0.01em;
+  color: var(--kd-ink-primary, #16181b);
+}
+.thx-steps { display: flex; flex-direction: column; gap: 14px; }
+.thx-steps li { display: flex; flex-direction: column; gap: 8px; }
+.thx-step { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; color: var(--kd-ink-primary, #16181b); }
+.thx-n {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 10px;
+  background: var(--kd-accent-mark, #2d62c9);
+  color: var(--kd-accent-on-mark, #f4f1ea);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+/* The SmartScreen dialog, drawn (not a screenshot), in its own blue. */
+.thx-ss {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #17549e;
+  color: #f4f2ec;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+.thx-ss-title { font-size: 14px; line-height: 18px; font-weight: 600; letter-spacing: -0.005em; }
+.thx-ss-line { display: block; max-width: 100%; height: 6px; border-radius: 3px; background: rgb(244 242 236 / 0.35); }
+.thx-ss-link { padding: 2px 6px; border: 1.5px solid #f4f2ec; border-radius: 6px; text-decoration: underline; }
+.thx-ss-meta { font-size: 11px; line-height: 14px; letter-spacing: 0.01em; color: rgb(244 242 236 / 0.85); }
+.thx-ss-btns { display: flex; justify-content: flex-end; gap: 8px; align-self: stretch; }
+.thx-ss-btn { padding: 5px 14px; border-radius: 4px; background: #2969b2; }
+.thx-ss-btn.is-on { padding: 3.5px 12.5px; border: 1.5px solid #f4f2ec; }
+.thx-mail { color: var(--kd-accent-text, #1d4ba8); text-decoration: underline; text-underline-offset: 2px; }
+.thx-mail:hover { text-decoration-thickness: 2px; }
+
+/* The bottom: Scene keys and the dock, a picture of the Desktop Scene. */
+.thx-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 40px;
+  pointer-events: none;
+  user-select: none;
+}
+.thx-keys {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 46px;
+  padding: 6px 12px 6px 6px;
+  border-radius: 16px;
+}
+.thx-keys-desk {
+  display: grid;
+  place-items: center;
+  height: 32px;
+  padding-inline: 12px;
+  border-radius: 10px;
+  background: #2d62c9;
+  color: #f4f1ea;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+}
+.thx-keys-n {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 32px;
+  padding-bottom: 6px;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--kd-ink-primary, #16181b);
+}
+.thx-keys-n i { position: absolute; bottom: 5px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; }
+.thx-keys-alt { padding-left: 6px; font-size: 11px; line-height: 14px; font-weight: 500; color: var(--kd-ink-secondary, #2a2e33); }
+.thx-dock {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 62px;
+  padding: 0 8px 0 10px;
+  border-radius: 24px;
+  color: var(--kd-ink-primary, #16181b);
+}
+.thx-dock-i { display: grid; place-items: center; width: 48px; height: 48px; flex: none; }
+.thx-dock-i img { width: 28px; height: 28px; }
+.thx-dock-i svg { width: 22px; height: 22px; }
+.thx-dock-i:first-child svg { width: 24px; height: 24px; }
+.thx-dock-div { width: 1px; height: 28px; margin-inline: 6px; flex: none; background: rgb(22 24 27 / 0.12); }
+.thx-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  margin-inline: 2px;
+  padding: 0 12px 0 8px;
+  border-radius: 16px;
+  background: rgb(251 250 247 / 0.3);
+  box-shadow: inset 0 0 0 1px rgb(251 250 247 / 0.5), inset 0 1px 0.5px rgb(251 250 247 / 0.7);
+  white-space: nowrap;
+}
+.thx-chip > svg { width: 20px; height: 20px; flex: none; }
+.thx-chip-big { font-family: var(--font-display); font-weight: 600; font-size: 18px; line-height: 22px; font-variant-numeric: tabular-nums; }
+.thx-ring { flex: none; }
+.thx-ring circle { fill: none; stroke-width: 2.5; stroke: rgb(22 24 27 / 0.12); }
+.thx-ring circle + circle { stroke: #2d62c9; stroke-linecap: round; }
+.thx-art { width: 30px; height: 30px; border-radius: 8px; object-fit: cover; }
+.thx-np { display: flex; flex-direction: column; font-size: 11px; line-height: 14px; }
+.thx-np b { font-size: 12px; line-height: 15px; font-weight: 600; }
+.thx-np + svg { width: 16px; height: 16px; margin-left: 4px; }
+.thx-tray { display: flex; align-items: center; gap: 8px; padding-inline: 10px 6px; white-space: nowrap; }
+.thx-tray > svg { flex: none; }
+.thx-clock { display: flex; flex-direction: column; align-items: flex-end; margin-left: 6px; font-size: 11px; line-height: 14px; }
+.thx-clock b { font-size: 13px; line-height: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.thx-wthumb { width: 34px; height: 22px; margin-inline: 7px; border-radius: 6px; object-fit: cover; box-shadow: 0 0 0 1px rgb(251 250 247 / 0.5); }
+.thx-edit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  margin-left: 4px;
+  padding-inline: 10px;
+  border-radius: 12px;
+  background: rgb(251 250 247 / 0.45);
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+}
+.thx-edit svg { width: 16px; height: 16px; }
+
+/* Phone and wide variants (the page's own rules, so they win over its display rules). */
+.thx-phone { display: none; }
+@media (max-width: 1279px) {
+  .thx-xl { display: none !important; }
+}
+@media (max-width: 1023px) {
+  .thx-lg { display: none !important; }
+}
+@media (max-width: 767px) {
+  .thx-wide { display: none !important; }
+  .thx-phone { display: inline; }
+}
+@media (max-width: 1100px) {
+  .thx-in { flex-direction: column; align-items: stretch; }
+  .thx-main { width: 100%; max-width: 640px; }
+  .thx-smart { width: 100%; max-width: 640px; }
+}
+@media (max-width: 767px) {
+  .thx-in { gap: 20px; padding-top: 96px; }
+  .thx-main { gap: 20px; padding-top: 0; }
+  .thx-head { gap: 20px; }
+  .thx-title { font-size: 36px; line-height: 38px; letter-spacing: -0.025em; }
+  .thx-lead { font-size: 16px; line-height: 24px; }
+  .thx-again { align-self: stretch; }
+  .thx-again .thx-btn { flex: 1; }
+  .thx-key { gap: 14px; padding: 20px; }
+  .thx-key-row { flex-direction: column; gap: 14px; }
+  .thx-key-box { flex: none; justify-content: center; padding-inline: 12px; }
+  .thx-bottom { padding-top: 32px; }
+  .thx-dock { height: 60px; gap: 6px; padding: 0 8px 0 10px; }
+  .thx-dock-i { width: 44px; height: 44px; }
+  .thx-dock-i img { width: 26px; height: 26px; }
+  .thx-dock-div { margin-inline: 0; }
+  .thx-wthumb { width: 32px; margin-inline: 8px; }
+  .thx-edit { margin-left: 0; }
+}
+@media (max-width: 359px) {
+  .thx-key-box { font-size: 16px; }
+}
+
+/* ---------- Round 24b: the ink's crossfade ----------
+   When the wallpaper behind the hero changes tone, the large text changes ink over 120 ms
+   (not a hard pop), starting a little before the wallpaper is half on screen (lib/wallInk.ts).
+   In the base layer with no specificity, so an element's own transition keeps its own.
+   Reduced motion and slow frames: at once. */
+@layer base {
+  /* Only the large text, where a hard pop shows: the headline and its line, the trust pills,
+     the nav's wordmark and links. Every element with a colour transition restyles each frame
+     it runs, and all of the hero's took the switch from 25 long tasks to 54 (CPU 4x, 16
+     switches); this set costs a handful of elements. Icons and small labels change at once. */
+  :where(#top .hi-title, #top .hc-sub, #top .hi-text, #top .site-pill, .topnav .fan-word, .topnav .t-nav) {
+    transition-property: color;
+    transition-duration: 0.12s;
+    transition-timing-function: linear;
+  }
+  :where(.experience[data-reduced], .experience.ink-snap) :where(#top .hi-title, #top .hc-sub, #top .hi-text, #top .site-pill, .topnav .fan-word, .topnav .t-nav) {
+    transition: none;
+  }
+}
+
+/* Round 24b (owner): the wallpaper picker's kinds row. A fade at an edge with more to show,
+   and a round arrow there that scrolls; the tabs stay reachable by keyboard (arrow keys). */
+.wpk-chips-wrap[data-more-right] .wpk-chips {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent calc(100% - 8px));
+  mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent calc(100% - 8px));
+}
+.wpk-chips-wrap[data-more-left] .wpk-chips {
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 56px), transparent calc(100% - 8px));
+  mask-image: linear-gradient(to left, #000 calc(100% - 56px), transparent calc(100% - 8px));
+}
+.wpk-chips-wrap[data-more-left][data-more-right] .wpk-chips {
+  -webkit-mask-image: linear-gradient(to right, transparent 8px, #000 56px, #000 calc(100% - 56px), transparent calc(100% - 8px));
+  mask-image: linear-gradient(to right, transparent 8px, #000 56px, #000 calc(100% - 56px), transparent calc(100% - 8px));
+}
+.wpk-chips-arrow {
+  position: absolute;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  color: var(--ink);
+  background: rgb(var(--ink-rgb) / 0.1);
+  box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.14);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: background 0.15s;
+}
+.wpk-chips-arrow:hover {
+  background: rgb(var(--ink-rgb) / 0.16);
+}
+.wpk-chips-arrow.is-right {
+  right: 4px;
+}
+.wpk-chips-arrow.is-left {
+  left: 4px;
+}
+.wpk-chips-arrow svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Round 24b (owner): the Edit panel's content scrolls inside it when the room is short, with
+   a fade at the edge that has more; the panel's own glass and rim stay whole. */
+.tray-scroll {
+  scrollbar-width: thin;
+}
+.tray-scroll[data-more-down] {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+}
+.tray-scroll[data-more-up] {
+  -webkit-mask-image: linear-gradient(to top, #000 calc(100% - 32px), transparent);
+  mask-image: linear-gradient(to top, #000 calc(100% - 32px), transparent);
+}
+.tray-scroll[data-more-up][data-more-down] {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 32px, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 32px, #000 calc(100% - 40px), transparent);
+}
+
+/* Round 24b: nothing in the dock or the Edit panel starts the browser's own image drag
+   (it would cancel the dock's drag on the first move). */
+.dock-layer img,
+.edit-tray img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* ---------- Round 24b (C): the hero's dock drawn in the sections (dock/DockFace) ----------
+   A face with a finish of its own (Four kinds of glass, the tour's Style) wears it
+   whatever the page's style: the recipe's values for that finish on its glass, chips
+   and tiles, and its own ink. The .experience prefix and the ids inside :is() keep
+   these above the page's style rules (Prism and Solid). */
+.experience .kd-face[data-glass="clear"],
+.experience .kd-face[data-glass="prism"] {
+  --gc-al: 0.1;
+  --gc-ad: 0.2;
+  --gc-frost: 10px;
+}
+.experience .kd-face[data-glass="frost"] {
+  --gc-al: 0.42;
+  --gc-ad: 0.48;
+  --gc-frost: 24px;
+}
+.experience .kd-face[data-glass]:not([data-glass="solid"]) :is(#gc-, .kdock-glass, .gc-surface) {
+  --gc-fill: rgb(from var(--ink) calc(251 - 237 * clamp(0, (r - 40) / 180, 1)) calc(250 - 234 * clamp(0, (r - 40) / 180, 1)) calc(247 - 227 * clamp(0, (r - 40) / 180, 1)) / calc(var(--gc-al) + (var(--gc-ad) - var(--gc-al)) * clamp(0, (r - 40) / 180, 1)));
+  --gc-edge: rgb(from var(--ink) 251 250 247 / calc(0.55 + -0.33 * clamp(0, (r - 40) / 180, 1)));
+  --gc-hi: rgb(from var(--ink) 251 250 247 / calc(0.75 + -0.45 * clamp(0, (r - 40) / 180, 1)));
+  --gc-shade: rgb(from var(--ink) calc(22 - 22 * clamp(0, (r - 40) / 180, 1)) calc(24 - 24 * clamp(0, (r - 40) / 180, 1)) calc(27 - 27 * clamp(0, (r - 40) / 180, 1)) / calc(0.08 + 0.2 * clamp(0, (r - 40) / 180, 1)));
+  --gc-drop: rgb(from var(--ink) calc(22 - 22 * clamp(0, (r - 40) / 180, 1)) calc(24 - 24 * clamp(0, (r - 40) / 180, 1)) calc(27 - 27 * clamp(0, (r - 40) / 180, 1)) / calc(0.12 + 0.16 * clamp(0, (r - 40) / 180, 1)));
+}
+.experience .kd-face[data-glass]:not([data-glass="solid"]) :is(#gc-, .kdock-glass, .td-tile.gc-surface) {
+  -webkit-backdrop-filter: blur(var(--gc-frost));
+  backdrop-filter: blur(var(--gc-frost));
+}
+.experience .kd-face[data-glass="prism"]:not([data-glass="solid"]) :is(#gc-, .kdock-glass, .gc-surface) {
+  --gc-edge: color-mix(in srgb, var(--accent) 60%, rgb(251 250 247 / 0.4));
+}
+.experience .kd-face[data-glass="solid"] :is(#gc-, .kdock-glass, .gc-surface) {
+  --gc-fill: rgb(14 16 20 / 0.92);
+  --gc-edge: rgb(251 250 247 / 0.14);
+  --gc-hi: rgb(251 250 247 / 0.22);
+  --gc-shade: rgb(0 0 0 / 0.32);
+  --gc-drop: rgb(0 0 0 / 0.3);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* Its own ink on a Solid page too (the hero's ink rules stand down there). */
+.experience[data-style="solid"] .kd-face[data-glass]:not([data-glass="solid"])[data-leg-ink="dark"] {
+  --ink: #16181b;
+  --ink-rgb: 22 24 27;
+  --ink-2: #2a2e33;
+  --ink-3: rgb(22 24 27 / 0.72);
+  --ink-4: rgb(22 24 27 / 0.14);
+  --chip: rgb(22 24 27 / 0.08);
+  color: var(--ink);
+}
+.experience[data-style="solid"] .kd-face[data-glass][data-leg-ink="light"] {
+  --ink: #f4f1ea;
+  --ink-rgb: 244 241 234;
+  --ink-2: #e2ded6;
+  --ink-3: rgb(244 241 234 / 0.7);
+  --ink-4: rgb(244 241 234 / 0.18);
+  --chip: rgb(244 241 234 / 0.08);
+  color: var(--ink);
+}
+/* The tour's cover over the tray (its quick settings): a soft well on hover and while open. */
+.tt-cover {
+  transition: background 0.15s;
+}
+.tt-cover:hover,
+.tt-cover[data-open] {
+  background: rgb(var(--ink-rgb) / 0.08);
 }

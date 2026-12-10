@@ -1,6 +1,6 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { IS_PRODUCTION, paddle } from "@/lib/paddle";
+import { IS_PRODUCTION, paddle, priceKindOf } from "@/lib/paddle";
 
 /**
  * Paddle Billing webhook signatures: the Paddle-Signature header is
@@ -41,4 +41,35 @@ export async function customerEmail(customerId: string): Promise<string | null> 
   if (!res.ok) throw new Error(`Paddle customers API ${res.status}`);
   const json = (await res.json()) as { data?: { email?: string } };
   return json.data?.email ?? null;
+}
+
+/** A Paddle transaction ID as Paddle writes them ("txn_" and 26 lowercase letters and digits). */
+export const isTransactionId = (s: unknown): s is string => typeof s === "string" && /^txn_[a-z0-9]{26}$/.test(s);
+
+export type TransactionCheck = "ours" | "pending" | "not_ours";
+
+/**
+ * Round 24 (/thanks): is this transaction a paid purchase of Kaleo Dock, in this
+ * deployment's Paddle account? Paid or completed, with one of our two prices. Needs
+ * PADDLE_API_KEY with read access to transactions. Not found, another product, or not
+ * paid yet ("pending": the overlay can be a moment ahead of Paddle's records) never
+ * reads as ours.
+ */
+export async function checkTransaction(transactionId: string): Promise<TransactionCheck> {
+  const key = process.env.PADDLE_API_KEY;
+  if (!key) throw new Error("PADDLE_API_KEY is not set");
+  const base = (!IS_PRODUCTION && process.env.KD_TEST_PADDLE_API) || paddle.api;
+  const res = await fetch(`${base}/transactions/${encodeURIComponent(transactionId)}`, {
+    headers: { Authorization: `Bearer ${key}` },
+    cache: "no-store",
+  });
+  if (res.status === 404) return "not_ours";
+  if (!res.ok) throw new Error(`Paddle transactions API ${res.status}`);
+  const json = (await res.json()) as { data?: { status?: string; items?: { price?: { id?: string }; price_id?: string }[] } };
+  const d = json.data ?? {};
+  const ourPrice = (d.items ?? []).some((i) => priceKindOf(i.price?.id ?? i.price_id));
+  if (!ourPrice) return "not_ours";
+  if (d.status === "completed" || d.status === "paid") return "ours";
+  // Ready or billed: the payment is going through. Draft, canceled or past due never become a key here.
+  return d.status === "ready" || d.status === "billed" ? "pending" : "not_ours";
 }

@@ -1,0 +1,8 @@
+== css pre-launch
+3411 run1: fps 25.1, frames>33ms 353, long tasks 20 (max 216), forced>5ms 0 (worst 0, total 0), frame style+layout worst 154 total 2248
+== css launched
+3411 run1: fps 22.8, frames>33ms 327, long tasks 35 (max 340), forced>5ms 0 (worst 0, total 0), frame style+layout worst 314 total 3152
+== webgl pre-launch
+3411 run1: fps 6.2, frames>33ms 146, long tasks 151 (max 394), forced>5ms 0 (worst 0, total 0), frame style+layout worst 217 total 2255
+== webgl launched
+3411 run1: fps 10.3, frames>33ms 213, long tasks 123 (max 331), forced>5ms 0 (worst 0, total 0), frame style+layout worst 188 total 2658

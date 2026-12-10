@@ -126,7 +126,7 @@ export function WallpaperHeader({
   const scene = SCENE_BY_ID[target];
   const accent = { "--wph-accent": target === "desktop" ? "var(--kd-accent-mark)" : scene.accent, "--wph-on-accent": target === "desktop" ? "var(--kd-accent-on-mark)" : scene.accentInk } as CSSProperties;
 
-  const kindsLine = `${counts.total} wallpapers in ${counts.sets} sets: ${word(counts.kinds)} kinds, and ${counts.sceneSets === counts.scenes ? "one set made for each Scene" : `${word(counts.sceneSets)} sets made for Scenes`}.`;
+  const kindsLine = `${counts.total} wallpapers in ${counts.sets} sets: ${word(counts.kinds)} kinds, and ${counts.sceneSets === counts.scenes ? "one set for each Scene" : `${word(counts.sceneSets)} sets made for Scenes`}.`;
   const status = inUse ? `In use ${onTargetLower(target)}` : `${setLabel} set, ${shown?.look ?? shown?.tone ?? "light"} tone`;
 
   return (
@@ -152,7 +152,7 @@ export function WallpaperHeader({
           </h1>
           <p className="t-body text-[var(--kd-ink-secondary)]">
             {kindsLine}
-            <span className="max-md:hidden"> Pick where it goes, then pick one.</span> Each Scene keeps its own.
+            {" "}Choose where a wallpaper goes, then pick one. Each Scene keeps its own, here and on the desktop on the home page.
           </p>
           <ApplyTo target={target} onChoose={onTarget} />
           <p className="t-small text-[var(--kd-ink-secondary)] max-md:hidden">Live wallpapers are coming later.</p>

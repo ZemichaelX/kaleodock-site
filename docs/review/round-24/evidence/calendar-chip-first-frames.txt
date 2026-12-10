@@ -1,0 +1,30 @@
+== main 788e3a6
+1440x900 light: 103 frames with the chip on screen, 20 EMPTY
+first: {"t":311,"visible":true,"tile":"","title":""}
+empty e.g.: {"t":311,"visible":true,"tile":"","title":""}
+1920x1080 light: 92 frames with the chip on screen, 16 EMPTY
+first: {"t":341,"visible":true,"tile":"","title":""}
+empty e.g.: {"t":341,"visible":true,"tile":"","title":""}
+390x844 light: 0 frames with the chip on screen, 0 EMPTY
+first: undefined
+1440x900 dark: 79 frames with the chip on screen, 14 EMPTY
+first: {"t":532,"visible":true,"tile":"","title":""}
+empty e.g.: {"t":532,"visible":true,"tile":"","title":""}
+1920x1080 dark: 63 frames with the chip on screen, 14 EMPTY
+first: {"t":379,"visible":true,"tile":"","title":""}
+empty e.g.: {"t":379,"visible":true,"tile":"","title":""}
+390x844 dark: 0 frames with the chip on screen, 0 EMPTY
+first: undefined
+== this branch
+1440x900 light: 108 frames with the chip on screen, 0 EMPTY
+first: {"t":593,"visible":true,"tile":"Sat5","title":"Sat5Call with Alex Morgan, Now, until 22:00"}
+1920x1080 light: 78 frames with the chip on screen, 0 EMPTY
+first: {"t":531,"visible":true,"tile":"Sat5","title":"Sat5Call with Alex Morgan, Now, until 22:00"}
+390x844 light: 0 frames with the chip on screen, 0 EMPTY
+first: undefined
+1440x900 dark: 98 frames with the chip on screen, 0 EMPTY
+first: {"t":412,"visible":true,"tile":"Sat5","title":"Sat5Call with Alex Morgan, Now, until 22:00"}
+1920x1080 dark: 86 frames with the chip on screen, 0 EMPTY
+first: {"t":268,"visible":true,"tile":"Sat5","title":"Sat5Call with Alex Morgan, Now, until 22:00"}
+390x844 dark: 0 frames with the chip on screen, 0 EMPTY
+first: undefined

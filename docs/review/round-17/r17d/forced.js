@@ -4,7 +4,7 @@
 const { chromium } = require('playwright');
 (async () => {
   const gl = !!process.env.GL;
-  const b = await chromium.launch(gl ? { headless: false, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } : {});
+  const b = await chromium.launch(gl ? { headless: !process.env.HEADFUL, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } : {});
   const c = await b.newContext({ viewport: { width: 1440, height: 900 } });
   const p = await c.newPage();
   const cdp = await c.newCDPSession(p);
@@ -27,7 +27,7 @@ const { chromium } = require('playwright');
     // innerWidth/innerHeight don't force layout; scrollY doesn't either. Not wrapped.
   });
   await p.route('**/api.open-meteo.com/**', (r) => r.abort());
-  await p.goto(`http://localhost:${process.env.PORT || 3411}/${gl ? '?glassguard=off' : '?nogl=1'}`, { waitUntil: 'load' });
+  await p.goto(`http://localhost:${process.env.PORT || 3411}/${gl ? '?glassdebug&glassguard=off' : '?nogl=1'}${process.env.Q || ''}`, { waitUntil: 'load' });
   await p.waitForTimeout(3000);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   for (const k of [1, 2, 3, 4, 5, 6, 7, 0]) { await p.keyboard.press(`Alt+${k}`); await p.waitForTimeout(1500); }

@@ -1,0 +1,10 @@
+== main css pre-launch
+3412 run1: fps 21.2, frames>33ms 307, long tasks 48 (max 233), forced>5ms 0 (worst 0, total 0), frame style+layout worst 211 total 3496
+== main css launched
+3412 run1: fps 31.3, frames>33ms 305, long tasks 25 (max 161), forced>5ms 0 (worst 0, total 0), frame style+layout worst 125 total 2404
+== main webgl pre-launch
+3412 run1: fps 7.6, frames>33ms 179, long tasks 166 (max 421), forced>5ms 19 (worst 27, total 291), frame style+layout worst 245 total 2084
+      257ms user-callback|FrameRequestCallback|0d4c1yaidwc64.js:881
+== main webgl launched
+3412 run1: fps 7.5, frames>33ms 162, long tasks 143 (max 524), forced>5ms 24 (worst 32, total 391), frame style+layout worst 208 total 2341
+      358ms user-callback|FrameRequestCallback|0d4c1yaidwc64.js:881

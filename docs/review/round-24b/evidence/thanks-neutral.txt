@@ -1,0 +1,4 @@
+/thanks with no transaction, a malformed one, and a valid one (server HTML):
+/thanks :: 'Payment received' x0, 'is downloading' x0, neutral heading x1, Get the app: 1, support address: 1
+/thanks?txn=bogus :: 'Payment received' x0, 'is downloading' x0, neutral heading x1, Get the app: 1, support address: 1
+/thanks?txn=txn_01r24test00000000000000001 :: 'Payment received' x1, 'is downloading' x1, neutral heading x0, Get the app: 0, support address: 1

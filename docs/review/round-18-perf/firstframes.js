@@ -8,7 +8,7 @@
 // and which wallpaper is on top (the <picture>'s loaded file, its placeholder, a picked layer and
 // its opacity). Its verdict per frame is in the "probe" output: FLASH = visible headline whose ink
 // has the wall's tone.
-// Usage: PORT=3411 SCHEME=dark SIZE=1440x900 [PICK=desktop/four-petals-night] [OUT=dir] node firstframes.js
+// Usage: PORT=3411 SCHEME=dark SIZE=1440x900 [PICK=desktop/four-petals-night] [PATH_Q=/thanks] [OUT=dir] node firstframes.js
 const { chromium, devices } = require('playwright');
 const fs = require('fs');
 (async () => {
@@ -25,7 +25,7 @@ const fs = require('fs');
     const relLum = (c) => 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b);
     const lum = (c) => { const m = c.match(/[\d.]+/g); return m ? (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255 : -1; };
     const tick = () => {
-      const e = document.querySelector('#top h1') || document.querySelector('#top .t-hero');
+      const e = document.querySelector('#top h1') || document.querySelector('#top .t-hero') || document.querySelector('#thx-title');
       const r = { t: Math.round(performance.now()) };
       if (e) {
         let o = 1;
@@ -44,6 +44,9 @@ const fs = require('fs');
           else if (img && /four-petals-light/.test(img.src)) wall = 'light';
           else wall = '?';
         }
+        // Round 24 (/thanks): one wallpaper, Four petals light, its blur placeholder until it loads.
+        const thx = document.querySelector('.thx-wall img');
+        if (thx) wall = thx.complete && thx.naturalWidth ? toneOf(thx.currentSrc) : 'light';
         r.base = wall;
         for (const l of document.querySelectorAll('.desktop .hero-custom-wall')) {
           const lo = +getComputedStyle(l).opacity; const tone = toneOf(l.style.backgroundImage);
@@ -102,12 +105,12 @@ const fs = require('fs');
   cdp.on('Tracing.dataCollected', (d) => events.push(...d.value));
   const done = new Promise((r) => cdp.once('Tracing.tracingComplete', r));
   await cdp.send('Tracing.start', { categories: 'devtools.timeline,disabled-by-default-devtools.screenshot', transferMode: 'ReportEvents' });
-  await p.goto(`http://localhost:${process.env.PORT || 3411}/?nogl=1`, { waitUntil: 'load', timeout: 120000 });
+  await p.goto(`http://localhost:${process.env.PORT || 3411}${process.env.PATH_Q || '/?nogl=1'}`, { waitUntil: 'load', timeout: 120000 });
   await p.waitForTimeout(6000);
   await cdp.send('Tracing.end');
   await done;
   // The headline's box, settled.
-  const box = await p.evaluate(() => { const e = document.querySelector('#top h1') || document.querySelector('#top .t-hero'); const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
+  const box = await p.evaluate(() => { const e = document.querySelector('#top h1') || document.querySelector('#top .t-hero') || document.querySelector('#thx-title'); const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
   const shots = events.filter((e) => e.name === 'Screenshot').sort((a, z) => a.ts - z.ts);
   const out = process.env.OUT; if (out) fs.mkdirSync(out, { recursive: true });
   const t0 = shots.length ? shots[0].ts : 0;

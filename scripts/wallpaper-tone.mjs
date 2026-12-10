@@ -95,6 +95,15 @@ function veilOf(s, tone = toneOf(s.lum)) {
   return c >= 9 ? "far" : c >= 6 ? "mid" : "near";
 }
 
+/**
+ * The hero 1440 crop an owner wallpaper's folder holds: hero-1440-1440.jpg (round 17's ladder),
+ * else round 23's single full-size file, hero-1440-2880.jpg (the same crop, at 2x).
+ */
+function heroOf(dir, names) {
+  const has = (n) => names.some((d) => d.name === n);
+  return has("hero-1440-1440.jpg") ? "hero-1440-1440.jpg" : has("hero-1440-2880.jpg") ? "hero-1440-2880.jpg" : null;
+}
+
 function walk(dir, out = []) {
   let names = [];
   try {
@@ -105,7 +114,7 @@ function walk(dir, out = []) {
   for (const d of names) {
     const p = path.join(dir, d.name);
     if (d.isDirectory()) walk(p, out);
-    else if (IMAGE.test(d.name) && !/-thumb\.[a-z]+$/i.test(d.name) && (!p.includes(`${path.sep}wallpapers${path.sep}`) || d.name === "hero-1440-1440.jpg")) out.push(p);
+    else if (IMAGE.test(d.name) && !/-thumb\.[a-z]+$/i.test(d.name) && (!p.includes(`${path.sep}wallpapers${path.sep}`) || heroOf(dir, names) === d.name)) out.push(p);
   }
   return out;
 }

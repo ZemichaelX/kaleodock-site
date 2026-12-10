@@ -258,7 +258,7 @@ function Dub({ size }: V) {
 const MAILS: [string, string, string, number[]][] = [
   ["Welcome to Fieldnote", "99% delivered, 41% opened", "612", [0.2, 0.3, 0.26, 0.5, 0.56, 0.7, 0.8]],
   ["Your receipt", "100% delivered", "388", [0.2, 0.36, 0.3, 0.44, 0.38, 0.6, 0.76]],
-  ["Your trial ends tomorrow", "2 bounced", "204", [0.1, 0.16, 0.3, 0.26, 0.5, 0.46, 0.8]],
+  ["Your invoice is ready", "2 bounced", "204", [0.1, 0.16, 0.3, 0.26, 0.5, 0.46, 0.8]],
 ];
 const SENDS = [0.1, 0.1, 0.4, 0.1, 0.1, 0.1, 0.1, 0.5, 0.1, 0.1, 0.4, 0.8, 0.1, 0.4, 0.1, 0.1, 0.8, 0.4, 0.1, 0.4, 0.1, 1, 0.4, 0.1];
 
@@ -294,7 +294,7 @@ function Resend({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={icon} title="fieldnote.app" chip={<Chip tone="error">3 bounced</Chip>} footer={<Text kind="caption">1 more: Your trial ends tomorrow</Text>} gap={4}>
+      <WidgetFrame size="M" icon={icon} title="fieldnote.app" chip={<Chip tone="error">3 bounced</Chip>} footer={<Text kind="caption">1 more: Your invoice is ready</Text>} gap={4}>
         <MailRow m={MAILS[0]} />
         <MailRow m={MAILS[1]} />
       </WidgetFrame>

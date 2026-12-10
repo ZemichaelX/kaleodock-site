@@ -3,25 +3,37 @@
 import { SCENE_COUNT } from "@/lib/scenes";
 import { SECTION_DARK, SECTION_LIGHT, SectionHeader } from "@/components/sections/SectionHeader";
 import { useMemo, type CSSProperties, type ReactNode } from "react";
-import { ArrowDownload16Regular, CheckmarkCircle16Regular, Mail16Regular, Timer16Regular } from "@fluentui/react-icons";
+import { CheckmarkCircle16Regular, Mail16Regular, Timer16Regular } from "@fluentui/react-icons";
 import { FanMark } from "@/components/brand/Fan";
-import { TrialButton } from "@/components/BuyButton";
+import { BuyButton } from "@/components/BuyButton";
+import { PriceChip } from "@/components/PriceChip";
+import { RefundNote } from "@/components/RefundNote";
 import { LaunchButton } from "@/components/LaunchSignup";
 import { useLaunched, useSignupOpen } from "@/lib/useLaunched";
 import { DOWNLOAD_URL } from "@/lib/checkout";
 import { installerFileName } from "@/lib/site";
-import { AppIcon, StartGlyph } from "@/components/icons";
-import { GLASS_STYLES, SCENES, wallpaperCss, type AppId, type GlassStyle, type Scene } from "@/lib/scenes";
+import { AppIcon } from "@/components/icons";
+import { DockMini, type MiniTrayPart } from "@/components/dock/DockFace";
+import { usePomodoro } from "@/components/hero/widgets";
+import { GLASS_STYLES, SCENES, wallpaperCss, type AppId, type GlassStyle, type Scene, type WidgetId } from "@/lib/scenes";
 import { sectionAccentVars, sectionScene } from "@/lib/sectionWalls";
-import { useScene, useTick } from "@/lib/state";
+import { useMedia, useScene, useTick } from "@/lib/state";
 
 /** Round 17: a Scene's own wallpaper (the owner's pack) as a card-sized CSS background. */
 function useRibbons(scene: Scene): string {
   return wallpaperCss(scene, "card");
 }
 
-/** The dock's apps for a small demo dock: brand icons only (no drawn placeholders such as Pinwall). */
-const demoApps = (scene: Scene, n: number) => scene.apps.filter((a) => a !== "pinwall").slice(0, n) as AppId[];
+/** The Island's Focus pill: the site's focus timer, so it agrees with the dock's ring under it (round 24b). */
+function FocusLeft() {
+  return <>Focus {usePomodoro().label}</>;
+}
+
+/** The small docks' widgets (dock/DockFace, DockMini): the Focus timer's ring and the calendar's date tile; the ring alone where room is short. */
+const MINI_WIDE: WidgetId[] = ["pomodoro", "calendar"];
+const MINI_PHONE: WidgetId[] = ["pomodoro"];
+/** Two cards a row on phones: the bell and the compact clock, so the dock stays big enough to read. */
+const MINI_TRAY_PHONE: MiniTrayPart[] = ["bell", "clock-compact"];
 
 /* ---------- Four kinds of glass (Figma 144:4775 / 146:6158) ---------- */
 
@@ -38,6 +50,8 @@ export function StylesSection() {
   const scene = sectionScene(active, "styles");
   const wall = useRibbons(scene);
   const vars = useMemo(() => sectionAccentVars(active, "styles", "dark"), [active]);
+  // Phones show two cards a row: a shorter dock (two apps, the timer) keeps it legible.
+  const md = useMedia("(min-width: 768px)", true);
   return (
     <section id="styles" className={`${SECTION_DARK} lw`} style={vars}>
       <SectionHeader className="!mb-8 md:!mb-14" title="Four kinds of glass." sub="The dock and the Island come in four finishes. Pick one here and the whole page switches to it." />
@@ -56,20 +70,14 @@ export function StylesSection() {
                 <div className="absolute inset-x-0 top-[13px] flex justify-center px-2 md:top-5">
                   <span className={`lw-glass is-${g.id} flex items-center gap-1.5 rounded-[12px] py-1.5 pl-2 pr-2.5 md:gap-2 md:rounded-[16px] md:py-2 md:pl-2.5 md:pr-3.5`}>
                     <Timer16Regular className="lw-glass-icon h-[14px] w-[14px] shrink-0 md:h-4 md:w-4" />
-                    <span className="whitespace-nowrap text-[12px] font-semibold leading-[16px] tabular-nums md:text-[14px] md:leading-[18px] md:tracking-[-0.005em]">Focus 18:24</span>
+                    <span className="whitespace-nowrap text-[12px] font-semibold leading-[16px] tabular-nums md:text-[14px] md:leading-[18px] md:tracking-[-0.005em]">
+                      <FocusLeft />
+                    </span>
                   </span>
                 </div>
-                <div className="absolute inset-x-0 bottom-[13px] flex justify-center px-2 md:bottom-5">
-                  <span data-own-dock className={`lw-glass is-${g.id} flex items-center gap-0.5 rounded-[12px] p-1 md:gap-1 md:rounded-[16px] md:p-1.5`}>
-                    <span className="grid h-7 w-7 place-items-center md:h-9 md:w-9">
-                      <StartGlyph size={18} />
-                    </span>
-                    {demoApps(scene, 4).map((a, i) => (
-                      <span key={a} className={`grid h-7 w-7 place-items-center md:h-9 md:w-9 ${i === 3 ? "max-md:hidden" : ""}`}>
-                        <AppIcon app={a} size={20} onDark={g.id === "solid" || scene.ink === "light" ? true : undefined} />
-                      </span>
-                    ))}
-                  </span>
+                {/* Round 24b (C): the hero's dock at this scale (dock/DockFace), in this card's finish. */}
+                <div data-own-dock className="absolute inset-x-0 bottom-[13px] md:bottom-5">
+                  <DockMini scene={scene.id} ink={g.id === "solid" ? "light" : scene.ink} glass={g.id} apps={md ? 3 : 2} widgets={md ? MINI_WIDE : MINI_PHONE} tray={md ? undefined : MINI_TRAY_PHONE} fill={0.9} />
                 </div>
               </div>
               <div className="mt-2.5 flex items-start justify-between gap-3 md:mt-4">
@@ -257,16 +265,10 @@ function SceneMock() {
   return (
     <div className="flex w-full flex-col items-center gap-2.5 md:gap-3">
       <div className="relative h-[84px] w-full max-w-[250px] overflow-hidden rounded-[10px] md:h-24 md:max-w-[300px]" style={{ background: wall }} data-wall-ink={scene.ink} aria-hidden>
-        <span className="lw-glass is-clear absolute bottom-[8px] left-1/2 flex -translate-x-1/2 items-center gap-0.5 rounded-[8px] p-1">
-          <span className="grid h-[22px] w-[22px] place-items-center">
-            <StartGlyph size={13} />
-          </span>
-          {demoApps(scene, 4).map((a) => (
-            <span key={a} className="grid h-[22px] w-[22px] place-items-center">
-              <AppIcon app={a} size={14} onDark={scene.ink === "light" ? true : undefined} />
-            </span>
-          ))}
-        </span>
+        {/* Round 24b (C): the hero's dock at this scale (dock/DockFace), for the Scene on the desk. */}
+        <div className="absolute inset-x-0 bottom-[8px]">
+          <DockMini scene={scene.id} ink={scene.ink} apps={3} widgets={MINI_PHONE} fill={0.9} />
+        </div>
       </div>
       <div className="flex flex-wrap justify-center gap-1" role="group" aria-label="Scenes">
         {SCENES.map((s) => {
@@ -280,6 +282,8 @@ function SceneMock() {
               aria-label={`${s.name} scene, Alt + ${s.key}`}
               title={s.name}
               className={`lw-key grid h-[26px] min-w-[21px] place-items-center rounded-[8px] px-[7px] text-[11px] font-medium leading-[14px] tabular-nums md:h-7 md:min-w-[25px] md:px-2 md:text-[12px] md:leading-4 ${on ? "is-on" : ""}`}
+              // Round 24b (owner): the lit key wears its own Scene's colour (Focus teal), not the section's accent.
+              style={on ? ({ "--mark": s.accent, "--on-mark": s.accentInk } as CSSProperties) : undefined}
             >
               {on ? `${s.key} ${s.name}` : s.key}
             </button>
@@ -291,7 +295,7 @@ function SceneMock() {
 }
 
 const STEPS = [
-  { n: 1, title: "Download", line: "Get the installer from this page. No account to make.", Mock: DownloadMock },
+  { n: 1, title: "Download", line: "It starts right after checkout, and the link comes by email too. No account to make.", Mock: DownloadMock },
   { n: 2, title: "Install", line: "About 30 seconds, and nothing in Windows changes.", Mock: InstallMock },
   { n: 3, title: "Pick a Scene", line: `Press Alt + 1 to ${SCENE_COUNT}, or let it switch by app or time.`, Mock: SceneMock },
 ];
@@ -309,7 +313,7 @@ export function SetupSection() {
   const cta = launched || signupOpen;
   return (
     <section id="setup" className={`${SECTION_DARK} lw`} style={vars as CSSProperties}>
-      <SectionHeader className="!mb-8 md:!mb-14" title="Set up in a minute." sub="Download, install, pick a Scene: one short journey from the trial to your first Scene." />
+      <SectionHeader className="!mb-8 md:!mb-14" title="Set up in a minute." sub="Download, install, pick a Scene: one short journey from checkout to your first Scene." />
       <div className="relative">
         {/* The nodes' row from lg up, with the line from the first node to the last. */}
         <div className="relative mb-4 grid grid-cols-3 gap-5 max-lg:hidden" aria-hidden>
@@ -350,16 +354,21 @@ export function SetupSection() {
           ))}
         </ol>
       </div>
-      {/* One action for the whole journey: the launch email until launch, then the trial. */}
+      {/* One action for the whole journey: the launch email until launch, then Get the app with the Refund note (round 24). */}
       {cta && (
-        <div className="mt-8 flex justify-center md:mt-10">
+        // Round 24b (owner): the same blue button and paper price chip as the hero and the nav,
+        // in the page's own accent, not the section's.
+        <div className="mt-8 flex flex-col items-center justify-center gap-3 md:mt-10 md:flex-row md:gap-4" style={{ "--accent": active.accent, "--accent-ink": active.accentInk } as CSSProperties}>
           {launched ? (
-            <TrialButton className="lw-mark lw-cta t-button inline-flex h-[52px] items-center justify-center gap-2 rounded-[14px] px-[22px] max-md:w-full">
-              <ArrowDownload16Regular aria-hidden />
-              Download free trial
-            </TrialButton>
+            <>
+              <BuyButton theme="dark" className="btn-primary t-button inline-flex h-[52px] items-center justify-between gap-4 rounded-[14px] pl-5 pr-[5px] max-md:w-full">
+                Get the app
+                <PriceChip className="hi-price-chip h-[42px] justify-center rounded-[10px] px-2.5" />
+              </BuyButton>
+              <RefundNote className="lw-refund" />
+            </>
           ) : (
-            <LaunchButton target="hero" className="lw-mark lw-cta t-button inline-flex h-[52px] items-center justify-center gap-2 rounded-[14px] px-[22px] max-md:w-full" icon={<Mail16Regular aria-hidden />} />
+            <LaunchButton target="hero" className="btn-primary t-button inline-flex h-[52px] items-center justify-center gap-2 rounded-[14px] px-[22px] max-md:w-full" icon={<Mail16Regular aria-hidden />} />
           )}
         </div>
       )}

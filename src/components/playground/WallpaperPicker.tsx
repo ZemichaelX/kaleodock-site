@@ -1,7 +1,7 @@
 "use client";
 
 import { measureSoon } from "@/lib/heroLegibility";
-import { ArrowCounterclockwise16Regular, ArrowRight16Regular, Checkmark12Filled } from "@fluentui/react-icons";
+import { ArrowCounterclockwise16Regular, ArrowRight16Regular, Checkmark12Filled, ChevronLeft16Regular, ChevronRight16Regular } from "@fluentui/react-icons";
 import { motion, useIsPresent, useMotionValue } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
@@ -34,6 +34,8 @@ import { GENERIC_CATEGORIES, visible, type Wallpaper, type WallpaperCategory } f
 
 const PANEL_W = 472;
 const GAP = 10;
+/** Round 24b (owner): the panel keeps at least 16px from the viewport's edges. */
+const EDGE = 16;
 
 export type PickerPos = { left?: number; right?: number; bottom?: number; /** Round 16: a dock on the top edge opens the picker below it. */ top?: number; originX: string; lift: number; host: HTMLElement };
 
@@ -46,15 +48,15 @@ export function placePicker(anchor: HTMLElement, vertical: boolean): PickerPos {
   const bar = anchor.closest<HTMLElement>("[role=toolbar]") ?? anchor;
   const b = anchor.getBoundingClientRect();
   const d = bar.getBoundingClientRect();
-  const w = Math.min(PANEL_W, vw - 24);
+  const w = Math.min(PANEL_W, vw - 2 * EDGE);
   const lift = heroDockLift.get();
   if (vertical) {
-    const bottom = Math.max(12, vh - b.bottom);
+    const bottom = Math.max(EDGE, vh - b.bottom);
     if (d.left < vw / 2) return { left: d.right + GAP, bottom, originX: "0%", lift, host };
     return { right: vw - d.left + GAP, bottom, originX: "100%", lift, host };
   }
   const cx = b.left + b.width / 2;
-  const left = Math.min(Math.max(12, cx - w / 2), vw - 12 - w);
+  const left = Math.min(Math.max(EDGE, cx - w / 2), vw - EDGE - w);
   // Round 16: a dock on the top edge (its middle above the screen's middle) opens it below.
   if (d.top + d.height / 2 < vh / 2) return { left, top: d.bottom + GAP, originX: `${((cx - left) / w) * 100}%`, lift, host };
   return { left, bottom: vh - d.top + GAP, originX: `${((cx - left) / w) * 100}%`, lift, host };
@@ -200,7 +202,7 @@ export function WallpaperPicker({
         )}
       </div>
 
-      <div role="tablist" aria-label="Wallpaper kinds" className={`wpk-chips mt-2.5 flex gap-1 overflow-x-auto pb-0.5 ${sheet ? "-mx-4 px-4" : "-mx-1 px-1"}`}>
+      <ChipRow sheet={sheet}>
         {chips.map((c, i) => {
           const on = c.id === cat;
           return (
@@ -220,7 +222,7 @@ export function WallpaperPicker({
             </button>
           );
         })}
-      </div>
+      </ChipRow>
 
       <Grid key={cat} id={`${id}-grid`} items={items} cols={cols} scene={scene.id} current={wearing} />
 
@@ -267,7 +269,7 @@ export function WallpaperPicker({
       </motion.div>
     </div>
   ) : (
-    <motion.div className="pointer-events-none fixed z-[60]" style={{ left: pos.left, right: pos.right, bottom: pos.bottom, top: pos.top, width: Math.min(PANEL_W, window.innerWidth - 24), y: followY }}>
+    <motion.div className="pointer-events-none fixed z-[60]" style={{ left: pos.left, right: pos.right, bottom: pos.bottom, top: pos.top, width: Math.min(PANEL_W, window.innerWidth - 2 * EDGE), y: followY }}>
       <motion.div
         ref={panel}
         id={id}
@@ -339,7 +341,7 @@ function Grid({ id, items, cols, scene, current }: { id: string; items: Wallpape
               className="wpk-thumb group relative block w-full rounded-[8px]"
             >
               <span className="block aspect-[16/10] overflow-hidden rounded-[8px]">
-                <ThumbImg src={w.thumb} avif={w.thumbAvif} alt="" width={480} height={300} loading="lazy" decoding="async" className="block h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.05]" />
+                <ThumbImg src={w.thumb} avif={w.thumbAvif} alt={w.alt ?? ""} width={480} height={300} loading="lazy" decoding="async" className="block h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.05]" />
               </span>
               {/* Round 17: one of a light and dark pair (Four petals), labelled as the pair. */}
               {w.pair && (
@@ -358,5 +360,53 @@ function Grid({ id, items, cols, scene, current }: { id: string; items: Wallpape
         );
       })}
     </ul>
+  );
+}
+
+/**
+ * Round 24b (owner): the kinds of wallpaper in one row that scrolls sideways, with a fade at
+ * an edge that has more to show and an arrow that scrolls there. Scroll position and sizes
+ * come from the scroll event and a ResizeObserver, never read per frame.
+ */
+function ChipRow({ sheet, children }: { sheet: boolean; children: React.ReactNode }) {
+  const row = useRef<HTMLDivElement>(null);
+  const [more, setMore] = useState({ left: false, right: false });
+  useEffect(() => {
+    const el = row.current;
+    if (!el) return;
+    const read = () => {
+      const left = el.scrollLeft > 2;
+      const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
+      setMore((m) => (m.left === left && m.right === right ? m : { left, right }));
+    };
+    read();
+    el.addEventListener("scroll", read, { passive: true });
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => {
+      el.removeEventListener("scroll", read);
+      ro.disconnect();
+    };
+  }, []);
+  const go = (dir: 1 | -1) => {
+    const el = row.current;
+    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.6, behavior: "smooth" });
+  };
+  return (
+    <div className={`wpk-chips-wrap relative mt-2.5 ${sheet ? "-mx-4" : "-mx-1"}`} data-more-left={more.left || undefined} data-more-right={more.right || undefined}>
+      <div ref={row} role="tablist" aria-label="Wallpaper kinds" className={`wpk-chips flex gap-1 overflow-x-auto pb-0.5 ${sheet ? "px-4" : "px-1"}`}>
+        {children}
+      </div>
+      {more.left && (
+        <button type="button" tabIndex={-1} aria-hidden onClick={() => go(-1)} className="wpk-chips-arrow is-left">
+          <ChevronLeft16Regular />
+        </button>
+      )}
+      {more.right && (
+        <button type="button" tabIndex={-1} aria-hidden onClick={() => go(1)} className="wpk-chips-arrow is-right">
+          <ChevronRight16Regular />
+        </button>
+      )}
+    </div>
   );
 }

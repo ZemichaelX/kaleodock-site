@@ -46,8 +46,8 @@ export const DEMO_TOAST = {
   app: "Slack",
   logo: "/logos/slack.svg",
   title: "Maya in #launch",
-  body: "Pricing page copy is in. Can you check the trial line before 22:30 so we can ship it with the build?",
-  short: "Can you check the trial line before 22:30?",
+  body: "Pricing page copy is in. Can you check the refund line before 22:30 so we can ship it with the build?",
+  short: "Can you check the refund line before 22:30?",
 };
 
 /** Hidden tray icons (Figma 462:27334): apps that run in the background. */

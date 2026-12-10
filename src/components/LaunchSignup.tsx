@@ -204,7 +204,7 @@ export function LaunchSignup({
 }
 
 /**
- * Every Buy and Download trial button until launch: "Get the launch email".
+ * Every Get the app button until launch: "Get the launch email".
  * It focuses the hero's form when that one is on screen; otherwise it brings
  * Pricing's form into view (the footer's off the home page) and focuses it.
  */

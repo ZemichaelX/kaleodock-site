@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { preload } from "react-dom";
 import type { Scene } from "@/lib/scenes";
 import { useScene } from "@/lib/state";
 import { avifFailed, clientHeroSrc, isAvif, toFallback, heroFallback, heroPreloads, heroPreloadsPaired, heroSources, heroSourcesPaired, noteHeroShown, pairOf, subscribeViewport, wallBlur, wallColor, type WallId } from "@/lib/wallImages";
 import { NIGHT_DESKTOP_WALL, ownWall, useSystemDark } from "@/lib/customWallpaper";
+import { fadingLayers } from "@/lib/wallInk";
 
 /**
  * Round 17: the Scene's own wallpaper on the hero desktop, as an image (the owner's pack,
@@ -25,19 +26,25 @@ export function HeroSceneWall() {
   // Two layers at most, keyed by Scene: the last one under, the new one fading in over it.
   // A layer that stays (the last Scene) keeps its element and its decoded image: nothing
   // remounts under the fade. The first paint's <picture> stays while its layer does.
-  const [s, setS] = useState({ cur: scene, layers: [{ scene, anim: false }], first: scene.id as string | null });
+  // Round 24b: a change of tone (light to dark or back) fades in 250 ms instead of 300.
+  const dark = useSystemDark();
+  const [s, setS] = useState({ cur: scene, layers: [{ scene, anim: false, quick: false }], first: scene.id as string | null });
   if (s.cur !== scene) {
-    const layers = [{ scene: s.cur, anim: false }, { scene, anim: true }];
+    const quick = toneOf(s.cur, dark) !== toneOf(scene, dark);
+    const layers = [{ scene: s.cur, anim: false, quick: false }, { scene, anim: true, quick }];
     setS({ cur: scene, layers, first: s.first && layers.some((l) => l.scene.id === s.first) ? s.first : null });
   }
   return (
     <>
       {s.layers.map((l) => (
-        <Layer key={l.scene.id} scene={l.scene} className={l.anim ? "wall-in" : ""} first={l.scene.id === s.first} />
+        <Layer key={l.scene.id} scene={l.scene} className={l.anim ? `wall-in ${l.quick ? "is-quick" : ""}` : ""} first={l.scene.id === s.first} />
       ))}
     </>
   );
 }
+
+/** The tone of a Scene's own wallpaper on screen (the Desktop's night pair on a dark system). */
+const toneOf = (scene: Scene, dark: boolean) => (scene.id === "desktop" && dark ? "dark" : scene.wallTone);
 
 const IMG = "pointer-events-none absolute inset-0 h-full w-full select-none object-cover";
 
@@ -79,6 +86,28 @@ function Layer({ scene, className = "", first = false }: { scene: Scene; classNa
   const pair = scene.id === "desktop" ? NIGHT_DESKTOP_WALL : undefined;
   const src = useSyncExternalStore(subscribeViewport, () => clientHeroSrc(id), () => null);
   const bg: CSSProperties = { background: `url("${wallBlur(id)}") center / cover no-repeat, ${wallColor(id)}` };
+  const fading = className.includes("wall-in");
+  const quick = className.includes("is-quick");
+  const box = useRef<HTMLDivElement>(null);
+  // Round 24b: the fade in, started here (a main-thread animation of a registered number, so the
+  // wallpaper moves in the same frames as the text) and handed to lib/wallInk.ts, which follows
+  // its clock to change the ink. Started from script so nothing has to ask the page for it
+  // (getAnimations() flushed the switch frame's style).
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el || !fading) return;
+    const reduced = !!el.closest(".experience[data-reduced]") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const anim = el.animate([{ "--wall-o": 0 }, { "--wall-o": 1 }] as Keyframe[], {
+      duration: reduced ? 200 : quick ? 250 : 300,
+      easing: quick && !reduced ? "cubic-bezier(0.45, 0, 0.55, 1)" : "cubic-bezier(0.2, 0.8, 0.2, 1)",
+      fill: "both",
+    });
+    fadingLayers.set(scene.id, { el, anim, quick: quick && !reduced });
+    return () => {
+      anim.cancel();
+      if (fadingLayers.get(scene.id)?.el === el) fadingLayers.delete(scene.id);
+    };
+  }, [fading, quick, scene.id]);
   if (first) {
     // The placeholder under the first paint follows the pair too (globals.css, .wall-pair).
     const style = pair ? ({ ...bg, "--pair-bg": `url("${wallBlur(pair)}") center / cover no-repeat, ${wallColor(pair)}` } as CSSProperties) : bg;
@@ -89,7 +118,7 @@ function Layer({ scene, className = "", first = false }: { scene: Scene; classNa
     );
   }
   return (
-    <div className={`absolute inset-0 ${className}`} style={bg} aria-hidden>
+    <div ref={box} className={`absolute inset-0 ${className}`} style={bg} aria-hidden>
       {src && (
         // eslint-disable-next-line @next/next/no-img-element -- decoded ahead at idle (heroWalls.ts); the same file the engine draws
         <img

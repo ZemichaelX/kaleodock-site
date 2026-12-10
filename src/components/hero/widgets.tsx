@@ -6,7 +6,7 @@ import { useEffect } from "react";
 import { WeatherGlyph } from "@/components/widgets/WeatherGlyph";
 import { fmtHms, fps, series, sparkPath, stream } from "@/lib/live";
 import type { SceneId, WidgetId } from "@/lib/scenes";
-import { useMinuteLive, useNow, useNowMs, useReducedMotion, useTick } from "@/lib/state";
+import { SAMPLE_START, useMinuteLive, useNow, useNowMs, useReducedMotion, useTick } from "@/lib/state";
 import { CITY, describe, temp, useTempUnit, useWeather } from "@/lib/weather";
 import {
   POMODORO_LENGTH,
@@ -232,27 +232,29 @@ function DockPomodoro() {
 
 /** Figma Calendar chip: the date tile, then what's on and until when. Compact: the tile alone. */
 function DockCalendar({ compact }: { compact: boolean }) {
-  const now = useMinuteLive();
-  const e = now ? nextEvent(now) : null;
+  // Round 24: the sample moment until the clock runs (server and hydration), like the tray's
+  // clock, so the chip paints whole from the first frame; the live value is the same minute.
+  const now = useMinuteLive() ?? SAMPLE_START;
+  const e = nextEvent(now);
   const tile = (
     <span className="flex h-8 w-[30px] shrink-0 flex-col items-center justify-center rounded-[8px] bg-[var(--chip-strong,rgb(var(--ink-rgb)/0.14))] leading-none">
-      <span className="dock-cal-day text-[11px] font-medium uppercase leading-[14px] tracking-[0.01em] text-[var(--ink-2)]">{now ? DAYS[now.getDay()] : "\u00a0"}</span>
-      <span className="-mt-0.5 text-[14px] font-semibold leading-[18px] tabular-nums text-[var(--ink)]">{now ? now.getDate() : "\u00a0"}</span>
+      <span className="dock-cal-day text-[11px] font-medium uppercase leading-[14px] tracking-[0.01em] text-[var(--ink-2)]">{DAYS[now.getDay()]}</span>
+      <span className="-mt-0.5 text-[14px] font-semibold leading-[18px] tabular-nums text-[var(--ink)]">{now.getDate()}</span>
     </span>
   );
   if (compact)
     return (
-      <div className="flex h-full w-full items-center justify-center px-1.5" title={e ? `${e.title}, ${e.when}` : undefined}>
+      <div className="flex h-full w-full items-center justify-center px-1.5" title={`${e.title}, ${e.when}`}>
         {tile}
-        {e && <span className="sr-only">{`${e.title}, ${e.when}`}</span>}
+        <span className="sr-only">{`${e.title}, ${e.when}`}</span>
       </div>
     );
   return (
     <div className={row}>
       {tile}
       <span className="min-w-0">
-        <span className={`${ttl} truncate`}>{e?.title ?? "\u00a0"}</span>
-        <span className={`${cap} truncate tabular-nums`}>{e?.when ?? "\u00a0"}</span>
+        <span className={`${ttl} truncate`}>{e.title}</span>
+        <span className={`${cap} truncate tabular-nums`}>{e.when}</span>
       </span>
     </div>
   );

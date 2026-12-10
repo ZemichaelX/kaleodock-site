@@ -1,0 +1,142 @@
+# Guard rails: contrast, overflow and tone lint
+
+Round 25. Three checks run on every PR (`.github/workflows/site-checks.yml`).
+
+## 1. Contrast and overflow (`scripts/contrast/run.mjs`)
+
+What it visits: every route the app has (`routes.mjs` reads `src/app/**/page.tsx` and
+expands `/docs/[guide]` from `src/content/docs/*.mdx`; `/dev/*` is skipped), at 1440x900,
+1536x816, 1920x1080 and 390x844, in Light and Dark system themes, before launch and after
+(`?checkout=1`, which `CHECKOUT_SWITCH_ALLOWED` honours on every non-production build,
+CI included). CPU 4x slower and the cache off (CDP), from a fresh browser context per job.
+Pages load with `?glassdebug&glassguard=off`, so the WebGL glass runs on the software GPU
+(`--use-angle=swiftshader`); `--nogl` runs the home page on the CSS glass path instead.
+
+Jobs (one fresh context each):
+
+- `page`, every route: frames from the first contentful paint until the page settles, then
+  the whole page in scroll steps of 60% of the viewport (a frame 50 ms after each step and
+  one when the DOM has settled, so lazy sections mount). At 390 also the sideways-scroll
+  check and the phone menu (`.topnav-menu`) open.
+- `scenes`, home: all 8 Scene switches (Alt+1 to Alt+7, then Alt+0), a frame every 50 ms
+  for 800 ms after each key, and one settled.
+- `hero`, home: the wallpaper picker open, a light pick, a light-to-dark pick and a
+  dark-to-light pick (the lightest and darkest thumbnails in the picker, by their pixels),
+  each with frames for 800 ms; the Edit overlay opening and closing; the Control Center,
+  Calendar and Notifications flyouts and the phone menu open and closing.
+
+How a frame is measured (`probe.js` in the page, `analyze.js` in a separate page):
+
+1. Freeze: running animations and transitions are paused, rAF callbacks and timers are
+   held and the page clock stops (so "50 ms later" is 50 ms of the page's own time).
+2. Collect every visible text element (an element with its own text, its line boxes from a
+   Range, clipped by the viewport and overflow ancestors, with parts covered by another
+   element dropped by hit testing) and every glyph icon (an inline `svg`, 6 to 48 px,
+   inside a control). Text fields count with their value or placeholder.
+3. Screenshot. Then make all text and the collected icons transparent and screenshot
+   again: the background. Text goes transparent through `-webkit-text-fill-color` (not
+   `color`, so no colour transition starts and one in flight is left alone), icons through
+   `visibility`. The probe's rules sit in a cascade layer declared first in `<head>`, so
+   their `!important` beats any page rule, Tailwind's layers included.
+
+   Occlusion (step 2) hit-tests with `elementsFromPoint` while pointer events are forced
+   on and `inert` is lifted, in the same task (nothing is painted that way): the topmost
+   thing at the text that paints (a background, a backdrop filter, an image, its own text)
+   and is not the element or its control hides it. So a closing (inert) tray, a scrim or a
+   pass-through overlay counts.
+4. Restore and check the page did not change between the shots (a MutationObserver
+   count, and the collected elements' computed ink and opacity, which a stylesheet that
+   lands mid-frame changes without a DOM mutation); a frame that moved is retaken up to
+   twice.
+5. Per element: the background is the second shot's pixels within 3 px of its glyphs
+   (the pixels that changed between the shots), inside its boxes. The ink is
+   its computed colour composited with its opacity chain over each background pixel; the
+   ratio is the 10th percentile worst pixel. Under a blend mode or filter, for gradient
+   text and for multi-colour icons, the ink is the most extreme glyph pixel of the first
+   shot instead. Both numbers are in the JSON (`ratio`, `pxRatio`).
+6. Fails below 4.5:1, or 3:1 for display text (24 px and up, or 18.66 px and bold) and
+   icons. The CPU throttle is lifted while a frozen frame is measured.
+
+Not measured, and why (counted in every job's `excluded`):
+
+- `hidden`: `display: none`, `visibility: hidden`, or `checkVisibility()` false.
+- `faded`: opacity chain, or ink alpha times the opacity chain, below 0.1 (an element fading
+  in or out that is not yet visible, or transparent ink).
+  Anything at 0.1 and above IS measured, so mid-fade frames can fail.
+- `offscreen`: no part of its boxes inside the viewport and its clipping ancestors.
+- `occluded`: something else is on top of it (hit test at its boxes), e.g. page text
+  under an open menu sheet or a dialog's scrim.
+- `notPainted`: no pixel of its boxes changes when its ink is removed (masked, clipped by
+  `clip-path`, or transparent ink).
+- Images (`<img>`): the dock's app icons are the apps' own logos (logotypes are exempt
+  from contrast rules) and the rest are wallpaper thumbnails and pictures, not glyphs.
+  For the same reason two inline svg logotypes are skipped (`LOGOS` in probe.js): the
+  Kaleo fan mark in the nav (it also plays an intro animation) and the Windows mark on the
+  Start button. Other multi-colour svg icons inside controls are measured, by their most
+  extreme pixels. The "Kaleo Dock" wordmark is text and is measured.
+- Generated text (`::before`/`::after` content) is not separately measured (its pixels
+  fall inside its element's box only when the element has text of its own).
+
+Decorative pictures (`aria-hidden` dock pictures, widget art) ARE measured: their text is
+visible, and it is exactly what the tone system has to get right.
+
+Sideways scroll (390 only): `document.documentElement.scrollWidth > clientWidth` at any
+scroll step fails, naming the element that reaches furthest past the right edge (outside
+any scroller that ends in the viewport).
+
+### Run it
+
+```sh
+npx next build && npx next start -p 3416 &
+# everything (hours on one machine)
+node scripts/contrast/run.mjs --base=http://localhost:3416
+# one shard of CI's split, or one slice
+node scripts/contrast/run.mjs --base=http://localhost:3416 --shard=3/20
+node scripts/contrast/run.mjs --base=http://localhost:3416 --route=/widgets --size=390x844 --theme=dark --launched
+node scripts/contrast/run.mjs --base=http://localhost:3416 --route=/ --kind=scenes --size=1440x900
+# --serve[=port] starts and stops `next start` itself; --list prints the jobs;
+# --quick samples less (100 ms steps, shorter first paint); --no-fail always exits 0;
+# --verbose prints every frame; --out=dir (default .next/contrast-report)
+node scripts/contrast/summary.mjs dir1 dir2 --out=merged   # merge reports
+```
+
+Output: `report.json` (every failing measurement: element, text, page, size, theme,
+launch state, state, frame, page time, ratio, required, ink and background hex, box),
+`summary.md` (by route, by state, the worst 50 elements, overflow, job notes) and
+`crops/*.png` (each failing element at 2x, once per element and state).
+
+### CI
+
+`build` runs `npx next build` once and passes `.next` to 20 `contrast` shards (jobs packed
+by weight, `shardOf` in run.mjs). Each shard installs Chromium, starts `next start` and
+runs its jobs; `contrast-report` merges them into the run summary and the
+`contrast-report` artifact and fails when anything failed. To change the shard count,
+edit both `SHARDS` and the matrix list in the workflow.
+
+## 2. Tone lint (`scripts/lint/tone-lint.mjs`)
+
+ESLint rules in `scripts/lint/eslint-plugin-kd-tone.mjs` (wired in `eslint.config.mjs`)
+and a CSS check in `scripts/lint/tone-css.mjs`. Config (token files, ignored artwork
+files, ink helper names, ink custom property names) is at the top of the plugin.
+
+- `kd-tone/no-raw-ink`: literal colours as text or icon ink: Tailwind `text-[#...]`,
+  `text-[rgb(...)]`, `text-white`, `text-zinc-500/70`, `fill-`, `stroke-`, `placeholder-`,
+  `caret-`, `decoration-`; style objects (`color: "#..."`); SVG `fill="#..."`; DOM writes.
+- `kd-tone/no-js-ink`: ink chosen in JS: `color: someVariable` in a style, ink custom
+  properties (`--ink`, `--text`, `--accent-ink`, ...) set from JS, `inkTokens()` and
+  `inkFor()` called or imported outside the token module, light/dark conditionals that
+  return a literal colour.
+- CSS: `color`, `fill`, `stroke`, `-webkit-text-fill-color`, `caret-color`,
+  `text-decoration-color` with a literal colour, and ink custom properties defined with
+  one, outside `src/styles/tone.css`.
+
+```sh
+node scripts/lint/tone-lint.mjs --report   # counts by file and rule, exit 0
+node scripts/lint/tone-lint.mjs            # every problem, exit 1 on any
+```
+
+Making it blocking: CI runs `--report` until the tone rebuild lands. Set the repository
+variable `TONE_LINT_BLOCKING` to `1` (Settings, Secrets and variables, Actions,
+Variables) and the job runs without `--report`, failing on any problem. To also enforce
+it in every local `npm run lint`, change `TONE_LINT`'s default in `eslint.config.mjs`
+from `"off"` to `"error"`.

@@ -73,4 +73,7 @@ await shot(p, await p.$("#everyday section[aria-label='Keep awake']"), "everyday
 await shot(p, await p.$("#everyday section[aria-label='Timer, Pasta']"), "everyday-timer");
 await shot(p, await p.$("#try section[aria-label='Calendar, today']"), "try-calendar");
 await shot(p, await p.$("#widgets section[aria-label='Now playing']"), "teaser-now-playing");
+await p.goto(`${BASE}/thanks?nogl=1`, { waitUntil: "networkidle" });
+await p.waitForTimeout(800);
+await shot(p, await p.$(".thx-dock"), "thanks-dock");
 await browser.close();

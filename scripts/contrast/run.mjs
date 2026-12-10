@@ -16,7 +16,7 @@
  *   node scripts/contrast/run.mjs [--base=http://localhost:3416 | --serve[=port]]
  *     [--route=/,/widgets] [--size=390x844,1440x900] [--theme=light|dark]
  *     [--launched | --prelaunch] [--kind=page,scenes,hero] [--nogl]
- *     [--shard=3/16] [--out=dir] [--list] [--no-fail] [--quick]
+ *     [--shard=3/40] [--out=dir] [--list] [--no-fail] [--quick] [--frames] [--eval=<js>]
  *   One shard locally:
  *     node scripts/contrast/run.mjs --base=http://localhost:3416 --route=/widgets --size=390x844 --theme=dark --launched
  *
@@ -64,6 +64,9 @@ const CPU = Number(flag("cpu")) || 4;
 const OUT = resolve(ROOT, typeof flag("out") === "string" ? flag("out") : ".next/contrast-report");
 const NOGL = !!flag("nogl");
 const VERBOSE = !!flag("verbose");
+const FRAMES = !!flag("frames");
+/** The hero wallpaper's crossfade window (its new share) in which a failure over it is not counted. */
+const CROSSFADE = [0.25, 0.75];
 
 const SCENE_KEYS = [
   ["1", "Focus"],
@@ -180,7 +183,7 @@ class Recorder {
     this.frame = 0;
     this.measured = 0;
     this.failures = [];
-    this.excluded = { hidden: 0, faded: 0, offscreen: 0, occluded: 0, notPainted: 0 };
+    this.excluded = { hidden: 0, faded: 0, offscreen: 0, occluded: 0, notPainted: 0, crossfade: 0, fading: 0, inactive: 0 };
     this.unstable = 0;
     this.notes = [];
     this.cropped = new Set();
@@ -228,8 +231,10 @@ class Recorder {
     }
     if (!stable) this.unstable++;
     const frame = this.frame++;
-    this.states.push(`${frame} ${state} t=${col.t} y=${col.scrollY} n=${col.items.length}`);
+    this.states.push(`${frame} ${state} t=${col.t} y=${col.scrollY} n=${col.items.length}${col.heroShare != null ? ` share=${col.heroShare}` : ""}`);
     if (VERBOSE) console.log(`  ${this.states.at(-1)} (${JSON.stringify(T)}) analyzer ${await this.analyzer.evaluate(() => window.__kdcT)}`);
+    // --eval=<expression>: logged for every frame (debugging what the page held in it).
+    if (typeof flag("eval") === "string") console.log(`  ${frame} ${state}: ${await this.page.evaluate(flag("eval")).catch((e) => String(e))}`);
     for (const k of Object.keys(col.excluded)) this.excluded[k] += col.excluded[k];
     if (!col.items.length) return { frame, fails: 0 };
     const ta = Date.now();
@@ -241,6 +246,17 @@ class Recorder {
       if (!r.painted) return void this.excluded.notPainted++;
       this.measured++;
       if (r.ratio >= it.required) return;
+      // The owner's rule changes the tone of what sits on the hero's wallpaper as one piece, in
+      // the frame that wallpaper is half painted. In the frames around that moment the picture
+      // behind is a dissolve of the two wallpapers, part light and part dark, where neither ink
+      // can hold its ratio on clear glass: a failure there, on the hero (or the nav over it),
+      // while the new wallpaper paints 25% to 75% of the picture, is not counted (README).
+      // A disabled control: WCAG 1.4.3 sets no contrast for an inactive component.
+      if (it.inactive) return void this.excluded.inactive++;
+      // Text whose own surface is fading in or out as a whole (a panel opening or closing): it is
+      // on its way, with its glass; the frames before and after it are measured (README).
+      if (it.fading) return void this.excluded.fading++;
+      if (it.overHero && col.heroShare != null && col.heroShare >= CROSSFADE[0] && col.heroShare <= CROSSFADE[1]) return void this.excluded.crossfade++;
       fails++;
       const f = {
         route: this.job.route,
@@ -278,6 +294,11 @@ class Recorder {
       }
       this.failures.push(f);
     });
+    // --frames: the whole first shot of every frame with a failure, for reading a crop in context.
+    if (fails && FRAMES) {
+      mkdirSync(join(OUT, "frames"), { recursive: true });
+      writeFileSync(join(OUT, "frames", `${cropName(this.job.id)}--f${frame}.png`), Buffer.from(s1, "base64"));
+    }
     return { frame, fails };
   }
   async runFor(ms) {
@@ -305,11 +326,15 @@ const HELPERS = `
   const st = K.realSetTimeout;
   // Run the page for ms of its own time, then freeze at the start of the next frame. On a
   // slow, throttled page a frame can take longer than ms: then every frame is a sample.
+  // Round 25b: it freezes in a task after the frame, not inside the frame's animation
+  // callbacks. Frozen from inside them, the page's own callbacks for that frame (which run after
+  // ours) were held while its CSS animations had already moved on: a picture no screen ever
+  // shows (a wallpaper layer at full opacity with the ink its callback was about to change).
   K.runFor = (ms) => new Promise((r) => {
     K.thaw();
     const t0 = K.now();
     let done = false;
-    const stop = () => { if (done) return; done = true; K.freeze(); r(K.now()); };
+    const stop = () => { if (done) return; done = true; st(() => { K.freeze(); r(K.now()); }, 0); };
     const tick = () => { if (done) return; if (K.now() - t0 >= ms) stop(); else K.realRaf(tick); };
     K.realRaf(tick);
     st(stop, ms * 4 + 1000);
@@ -562,7 +587,7 @@ async function main() {
   const jobs = selectJobs();
   if (flag("list")) {
     // The split CI uses (SHARDS in .github/workflows/site-checks.yml).
-    const n = typeof flag("shard") === "string" ? null : Number(process.env.SHARDS) || 20;
+    const n = typeof flag("shard") === "string" ? null : Number(process.env.SHARDS) || 40;
     if (n) for (const [i, b] of shardOf(allJobs(), n).entries()) console.log(`shard ${i + 1}/${n}: ${b.jobs.length} jobs, weight ${b.w.toFixed(1)}`);
     for (const j of jobs) console.log(j.id);
     console.log(`${jobs.length} jobs`);

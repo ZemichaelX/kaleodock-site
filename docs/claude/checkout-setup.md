@@ -53,6 +53,16 @@ node -e "const k=require('crypto').generateKeyPairSync('ed25519');console.log('P
 3. Paste the HTML from `emails/license-key.html` (the editor's custom HTML / import option). It uses two data variables, `licenseKey` and `downloadUrl`, written `{DATA_VARIABLE:licenseKey}` and `{DATA_VARIABLE:downloadUrl}`. If your editor shows them differently, insert those two variables with the editor's data variable button in the same places.
 4. **Publish**. Copy the transactional ID from the page: `LOOPS_LICENSE_EMAIL_ID`.
 
+### Widget requests to support (round 25, optional)
+
+"Request a widget" on /widgets stores each request in the `widget_requests` table (migration `0003_widget_requests.sql`). To also get each one by email at support@kaleodock.com:
+
+1. Loops > **Transactional** > **New**. Name: "Widget request". From: `Kaleo Dock <support@mail.kaleodock.com>`. Subject: `Widget request: {DATA_VARIABLE:service}`.
+2. Paste the HTML from `emails/widget-request.html`. Data variables: `widget`, `service`, `why`, `replyTo` and `requestId` (empty optional answers arrive as "Not given" / "No email left").
+3. **Publish**. Copy its transactional ID: `LOOPS_WIDGET_REQUEST_EMAIL_ID`.
+
+Without it the requests are still stored, and no email is sent. A Loops error never fails a request (it's logged as `[widget-request] ... email to support failed`).
+
 ## 4. Paddle
 
 Do this twice: in the **sandbox** dashboard (sandbox-vendors.paddle.com) and in the **live** dashboard (vendors.paddle.com).
@@ -88,6 +98,7 @@ vercel.com > kaleodock-site > **Settings > Environment Variables**. Add each as 
 | `PADDLE_API_KEY` | Reads the buyer's email from Paddle | Paddle > API keys, Customers: Read (step 4) | live key | sandbox key |
 | `LOOPS_API_KEY` | Sends the license email | Loops > Settings > API (step 3) | yes | same key |
 | `LOOPS_LICENSE_EMAIL_ID` | Which Loops email to send | Loops > Transactional > the email's ID (step 3) | yes | same ID |
+| `LOOPS_WIDGET_REQUEST_EMAIL_ID` (optional) | Emails each widget request to support@kaleodock.com | Loops > Transactional > the widget request email's ID (step 3) | yes | optional (same ID) |
 | `LICENSE_KEY_SECRET` | The secret license keys are derived from. Never change Production's after launch | Your computer (step 2), 32 random bytes | its own value | its own value |
 | `LICENSE_SIGNING_KEY` | Signs activation tokens | Your computer (step 2), the PRIVATE line | Production pair | Preview pair |
 | `DATABASE_URL` | The database | Added by the Neon integration (step 1) | main branch, automatic | each preview's own branch, automatic |

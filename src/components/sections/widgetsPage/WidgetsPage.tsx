@@ -24,6 +24,8 @@ import {
 import { Desk, deskId } from "./Desk";
 import { WidgetFace } from "./WidgetFace";
 import { SAMPLE_LINE, WidgetSheet } from "./WidgetSheet";
+import { RequestBand, RequestNoResults, WidgetRequestDialog } from "./WidgetRequest";
+import { WIDGET_REQUEST_HASH } from "@/lib/widgetRequest";
 
 type Status = "all" | "launch" | "soon";
 type Group = "All" | WidgetGroup;
@@ -153,6 +155,9 @@ export function WidgetsPage() {
   const search = useRef<HTMLInputElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const results = useRef<HTMLDivElement>(null);
+  // Request a widget (round 25): the band, the No results card, or #request-a-widget open it.
+  const [request, setRequest] = useState<{ prefill: string } | null>(null);
+  const requestFrom = useRef<HTMLElement | null>(null);
 
   // What the search and the group leave; status counts read this.
   const pool = useMemo(() => WIDGET_CATALOG.filter((w) => (group === "All" || w.group === group) && widgetMatches(w, words)), [group, words]);
@@ -240,6 +245,25 @@ export function WidgetsPage() {
     },
     [byCat, jumpCat],
   );
+
+  const openRequest = useCallback((el: HTMLElement | null, prefill = "") => {
+    requestFrom.current = el;
+    setRequest({ prefill });
+  }, []);
+  const closeRequest = useCallback(() => {
+    setRequest(null);
+    // Drop the hash, so the same link opens the form again.
+    if (window.location.hash === `#${WIDGET_REQUEST_HASH}`) history.replaceState(history.state, "", window.location.pathname + window.location.search);
+  }, []);
+  // The deep link: /widgets#request-a-widget opens the form, on load and on a hash change.
+  useEffect(() => {
+    const read = () => {
+      if (window.location.hash === `#${WIDGET_REQUEST_HASH}`) openRequest(null);
+    };
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, [openRequest]);
 
   const groupTabs: [Group, number][] = [["All", CATALOG_TOTAL], ...WIDGET_GROUPS.map((g) => [g, GROUP_COUNT[g]] as [Group, number])];
   const q = query.trim();
@@ -361,31 +385,17 @@ export function WidgetsPage() {
         <p className="sr-only" aria-live="polite">
           {filtered ? (shown.length ? `${shown.length} widgets shown` : "No widgets match") : ""}
         </p>
-        {shown.length === 0 && (
-          <div className="wpg-empty">
-            <p className="t-h3">No widgets match{q ? ` “${q}”` : ""}</p>
-            <p className="t-body text-[var(--kd-ink-secondary)]">Try a shorter word, a service like GitHub, or what it does, like forecast, crypto or timer.</p>
-            <button
-              type="button"
-              className="wpg-action t-small font-semibold"
-              onClick={() => {
-                setQuery("");
-                setGroup("All");
-                setStatus("all");
-              }}
-            >
-              Show every widget
-            </button>
-          </div>
-        )}
+        {shown.length === 0 && <RequestNoResults query={q} onOpen={(el) => openRequest(el, q)} />}
         {cats.map((c, i) => (
           <Desk key={c} category={c} items={byCat.get(c)!} size={size === "any" ? null : size} eager={i === 0} filtered={filtered} onOpen={onOpen} />
         ))}
+        {shown.length > 0 && <RequestBand onOpen={(el) => openRequest(el)} />}
         <div className="wpg-foot t-caption">
           <span>{SAMPLE_LINE}</span>
           <span>{countLine}</span>
         </div>
       </div>
+      <WidgetRequestDialog open={!!request} prefill={request?.prefill ?? ""} onClose={closeRequest} returnTo={requestFrom} />
       <WidgetSheet w={open?.w ?? null} size={open?.size} onClose={onClose} returnTo={returnTo} onMore={onMore} onSwitch={onSwitch} />
     </div>
   );

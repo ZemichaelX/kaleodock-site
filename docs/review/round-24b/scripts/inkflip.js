@@ -25,7 +25,7 @@ const fs = require("fs");
       const h = document.querySelector("#top .hi-title");
       const g = window.__kdGlass;
       const layers = [...document.querySelectorAll("#top .wall-in, #top .hero-custom-wall")].map((e) => `${e.classList.contains("wall-in") ? "w" : "p"}${e.classList.contains("is-out") ? "-out" : ""}:${(+getComputedStyle(e).opacity).toFixed(2)}`).join(" ");
-      window.__ink.push({ t: performance.timeOrigin + performance.now(), c: h ? getComputedStyle(h).color : null, leg: h?.closest("[data-leg-ink]")?.dataset.legInk, ink: document.querySelector(".experience")?.dataset.ink, mix: g ? +g.mix.toFixed(3) : null, share: g ? +g.share.toFixed(3) : null, b: g ? g.sceneB : null, wall: g ? g.shownWall : null, layers });
+      window.__ink.push({ glass: document.documentElement.dataset.glass, eff: window.__kdGlass ? window.__kdGlass.effective + "/" + window.__kdGlass.mode + "/" + window.__kdGlass.ready : null, t: performance.timeOrigin + performance.now(), c: h ? getComputedStyle(h).color : null, leg: h?.closest("[data-leg-ink]")?.dataset.legInk, ink: document.querySelector(".experience")?.dataset.ink, mix: g ? +g.mix.toFixed(3) : null, share: g ? +g.share.toFixed(3) : null, b: g ? g.sceneB : null, wall: g ? g.shownWall : null, layers });
     }).observe(box);
     const step = () => { if (!box.isConnected && document.body) document.body.appendChild(box); box.style.width = (k++ % 2) + 1 + "px"; requestAnimationFrame(step); };
     requestAnimationFrame(step);
@@ -51,7 +51,19 @@ const fs = require("fs");
     frames.push({ i, t: f.metadata.timestamp * 1000, step });
     cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {});
   });
-  await p.evaluate(() => { window.__inkOn = true; });
+  await p.evaluate(() => {
+    window.__inkOn = true;
+    // With ?glassdebug: the engine's ink callbacks, logged with the frame they run in.
+    const g = window.__kdGlass;
+    window.__eng = [];
+    if (g) {
+      const T = () => performance.timeOrigin + performance.now();
+      const orig = g.whenPainted.bind(g);
+      g.whenPainted = (pred, cb) => { window.__eng.push({ t: T(), e: "register", wall: g.shownWall.slice(-14), mix: +g.mix.toFixed(2) }); return orig(pred, (late) => { window.__eng.push({ t: T(), e: "fire", late, share: +g.share.toFixed(2) }); cb(late); }); };
+      const oc = g.checkPainted.bind(g);
+      g.checkPainted = () => { if (g.halfWaiters.size) window.__eng.push({ t: T(), e: "check", share: +g.share.toFixed(2), dt: g.lastDt | 0, preds: [...g.halfWaiters].map((w) => w.pred()).join() }); return oc(); };
+    }
+  });
   await cdp.send("Page.startScreencast", { format: "jpeg", quality: 92, everyNthFrame: 1 });
   await p.waitForTimeout(500);
   const go = async (name, fn, wait = 2500) => { step = name; await fn(); await p.waitForTimeout(wait); };
@@ -69,6 +81,7 @@ const fs = require("fs");
   await go("night->petals", () => pick("Four petals, the light"), 3000);
   await cdp.send("Page.stopScreencast");
   const probe = await p.evaluate(() => window.__ink);
+  fs.writeFileSync(`${out}/engine.json`, JSON.stringify(await p.evaluate(() => window.__eng || [])));
   fs.writeFileSync(`${out}/probe.json`, JSON.stringify(probe));
   fs.writeFileSync(`${out}/meta.json`, JSON.stringify({ frames, boxes, glass, mode: gl ? "gl" : "css" }));
   console.log(JSON.stringify({ frames: frames.length, glass, boxes }));

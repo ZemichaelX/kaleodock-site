@@ -286,11 +286,14 @@ class Engine {
     // once, in the frame the canvas paints the new wallpaper past half.
     const slow = this.lastDt > 34;
     const share = this.share;
-    if (slow ? share < 0.5 : this.mix < this.inkAt) return;
+    // A lighter wallpaper coming in reads as light before it is half painted (its brightness
+    // dominates the blend): on slow frames the ink goes dark from 35% of it.
+    const half = this.quick && this.toneOf(this.wallB) === "light" ? 0.35 : 0.5;
+    if (slow ? share < half : this.mix < this.inkAt) return;
     for (const w of [...this.halfWaiters]) {
       if (!w.pred()) continue;
       this.halfWaiters.delete(w);
-      w.cb(slow || share >= 0.5);
+      w.cb(slow || share >= half);
     }
   }
   /** The crossfade's length: quick when the wallpaper's tone changes. */
@@ -1168,6 +1171,8 @@ class Engine {
 
   private trackPerf(dt: number, active: boolean) {
     if (this.mode !== "webgl" || !active) return;
+    // ?glassdebug&glassguard=off (testing on a software GPU) holds this net off too.
+    if (this.debug && /[?&]glassguard=off\b/.test(window.location.search)) return;
     this.frameCount++;
     if (dt > 34) this.slowFrames++;
     if (this.frameCount >= 90) {

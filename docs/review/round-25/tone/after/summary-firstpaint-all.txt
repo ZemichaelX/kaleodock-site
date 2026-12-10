@@ -1,0 +1,10 @@
+
+== firstpaint: 872 samples, 0 under threshold
+  hero title     worst 10.25:1 (min 9.84, need 3) at light 390 / frame11 "Windows finally feels li"
+  hero sub       worst  6.28:1 (min 6.16, need 4.5) at light 390 / frame11 "A dock, a live Island an"
+  hero pills     worst 10.55:1 (min 1.69, need 4.5) at light 390 / frame11 "14-day refund"
+  nav logo       worst 13.15:1 (min 13.15, need 4.5) at light 390 / frame11 "Kaleo Dock"
+  nav links      worst  11.2:1 (min 11.2, need 4.5) at light 1440 / frame9 "Docs"
+  nav menu icon  worst 10.23:1 (min 10.23, need 3) at light 390 / frame11 ""
+
+161s

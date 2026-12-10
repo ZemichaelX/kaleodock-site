@@ -1,0 +1,44 @@
+
+== wallpapers: 678 samples, 136 under threshold
+  nav logo       worst  1.12:1 (min 1.12, need 4.5) at 1440 y4080 "Kaleo Dock"
+  nav links      worst     1:1 (min 1, need 4.5) at 1440 y3840 "Widgets"
+  nav menu icon  worst  1.58:1 (min 1.44, need 3) at 390 y3840 ""
+
+== widgets: 1311 samples, 162 under threshold
+  nav logo       worst  1.11:1 (min 1.11, need 4.5) at 1440x900 desk18(dark) +220 "Kaleo Dock"
+  nav links      worst     1:1 (min 1, need 4.5) at 1440x900 desk18(dark) +40 "Scenes"
+  nav menu icon  worst  1.02:1 (min 1.02, need 3) at 390x844 desk18(dark) +40 ""
+
+== btt: 356 samples, 58 under threshold
+  back-to-top    worst  1.09:1 (min 1.08, need 3) at 390 / y1013 over section#scenes.relative.site-wrap ""
+
+== menu: 100 samples, 12 under threshold
+  menu links     worst  1.31:1 (min 1.27, need 4.5) at dark / 0% "Scenes"
+  menu more      worst  1.32:1 (min 1.31, need 4.5) at dark / 0% "Roadmap"
+  nav logo       worst  3.27:1 (min 3.14, need 4.5) at light /wallpapers 30% "Kaleo Dock"
+  nav menu icon  worst  3.84:1 (min 3.44, need 3) at light /wallpapers 30% ""
+
+== switch: 1152 samples, 35 under threshold
+  hero title     worst   1.4:1 (min 1.35, need 3) at css Alt+4 +44ms "Windows finally feels li"
+  hero sub       worst  1.04:1 (min 1.01, need 4.5) at css Alt+4 +44ms "A dock, a live Island an"
+  hero pills     worst   1.2:1 (min 1.15, need 4.5) at css Alt+4 +44ms "One paymentOne payment, "
+  nav logo       worst  1.26:1 (min 1.26, need 4.5) at css Alt+4 +44ms "Kaleo Dock"
+  nav links      worst   1.3:1 (min 1.3, need 4.5) at css Alt+4 +44ms "Scenes"
+
+== pick: 336 samples, 0 under threshold
+  hero title     worst  10.1:1 (min 9.87, need 3) at css dark-to-light +61ms "Windows finally feels li"
+  hero sub       worst  7.82:1 (min 7.74, need 4.5) at css dark-to-light +61ms "A dock, a live Island an"
+  hero pills     worst 10.32:1 (min 1.3, need 4.5) at css dark-to-light +61ms "14-day refund"
+  nav logo       worst  11.9:1 (min 11.81, need 4.5) at css dark-to-light +61ms "Kaleo Dock"
+  nav links      worst  9.95:1 (min 9.95, need 4.5) at css dark-to-light +61ms "Docs"
+
+== firstpaint: 440 samples, 60 under threshold
+  hero title     worst  10.4:1 (min 9.98, need 3) at light 390 / frame12 "Windows finally feels li"
+  hero sub       worst  6.38:1 (min 6.25, need 4.5) at light 390 / frame12 "A dock, a live Island an"
+  hero pills     worst  10.7:1 (min 1.69, need 4.5) at light 390 / frame12 "14-day refund"
+  nav logo       worst  1.19:1 (min 1.19, need 4.5) at light 1440 /widgets frame9 "Kaleo Dock"
+  nav links      worst  1.12:1 (min 1.12, need 4.5) at light 1440 /widgets frame9 "Scenes"
+  nav menu icon  worst  1.25:1 (min 1.25, need 3) at light 390 /widgets frame9 ""
+
+913s
+ALLDONE

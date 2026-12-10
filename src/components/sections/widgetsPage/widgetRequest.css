@@ -1,0 +1,324 @@
+/*
+ * Request a widget (round 25; WidgetRequest.tsx). Figma section "Request a widget":
+ * Site and Phone form 656:53580, entries 657:53159, the band at the end of /widgets
+ * (657:95193, 657:95204), No results (657:95216, 657:95403), dialog 1440 (657:95499,
+ * 657:95585, 657:95651) and sheet 390 (657:95754, 657:95828, 657:95882).
+ * Its own file so it doesn't touch globals.css. Tokens are the Figma variables from
+ * globals.css (--kd-*); the site's primary here is the accent mark, as in the frames.
+ */
+.wrq,
+.wrq-band,
+.wrq-none {
+  /* Fill / well strong on the Light tone (the root value is the dark-tone well). */
+  --wrq-well-strong: rgb(22 24 27 / 0.1);
+  --wrq-accent: var(--kd-accent-mark, #2d62c9);
+  --wrq-on-accent: var(--kd-accent-on-mark, #f4f1ea);
+  color-scheme: light;
+  color: var(--kd-ink-primary);
+  font-family: var(--font-sans);
+}
+
+/* ---- Ways in: the band and the No results card ---- */
+.wrq-band {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: 48px;
+  padding: 22px 20px;
+  border: 1px solid var(--kd-page-line);
+  border-radius: 24px;
+  background: var(--kd-page-raised);
+  /* The hash lands here: clear of the nav and the sticky filter bar. */
+  scroll-margin-top: 160px;
+}
+.wrq-badge {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--wrq-well-strong);
+}
+.wrq-badge svg { width: 16px; height: 16px; }
+.wrq-band-copy { display: flex; flex-direction: column; gap: 6px; width: 100%; min-width: 0; }
+.wrq-band-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 22px;
+  letter-spacing: -0.01em;
+  text-box: trim-both cap alphabetic;
+}
+.wrq-band-line { margin: 0; font-size: 16px; line-height: 24px; color: var(--kd-ink-secondary); }
+.wrq-wide { display: none; }
+.wrq-band .wrq-site-btn { width: 100%; justify-content: center; }
+.wpg-results .wrq-band + .wpg-foot { margin-top: 32px; }
+@media (min-width: 768px) {
+  .wrq-band {
+    flex-direction: row;
+    align-items: center;
+    gap: 24px;
+    margin-top: 72px;
+    padding: 28px 32px;
+    border-radius: 28px;
+  }
+  .wrq-band .wrq-badge { width: 48px; height: 48px; border-radius: 12px; }
+  .wrq-band-copy { flex: 1 1 0; }
+  .wrq-band-title { font-weight: 500; font-size: 28px; line-height: 32px; letter-spacing: -0.015em; text-box: normal; }
+  .wrq-wide { display: inline; }
+  .wrq-band .wrq-site-btn { width: auto; }
+  /* Figma: the count line's frame starts 72 below the band, its text 21 into it. */
+  .wpg-results .wrq-band + .wpg-foot { margin-top: 93px; }
+}
+
+.wrq-none {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 560px;
+  margin-inline: auto;
+  padding: 28px 20px;
+  border: 1px solid var(--kd-page-line);
+  border-radius: 24px;
+  background: var(--kd-page-raised);
+  text-align: center;
+}
+.wrq-none .wrq-badge { width: 44px; height: 44px; border-radius: 12px; }
+.wrq-none-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 22px;
+  letter-spacing: -0.01em;
+  text-box: trim-both cap alphabetic;
+  overflow-wrap: anywhere;
+}
+.wrq-none-line { margin: 0; font-size: 14px; line-height: 20px; color: var(--kd-ink-secondary); }
+.wrq-none-ask { margin: 0; font-size: 14px; line-height: 18px; font-weight: 600; letter-spacing: -0.005em; }
+.wrq-none .wrq-site-btn.is-full { width: 100%; justify-content: center; }
+@media (min-width: 768px) {
+  .wrq-none { padding: 36px 32px; border-radius: 28px; }
+  .wrq-none .wrq-site-btn.is-full { width: auto; }
+}
+
+/* Site button (Figma 121:20): secondary, a soft well with a hairline. */
+.wrq-site-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+  padding: 0 20px;
+  border: 1px solid var(--kd-page-line);
+  border-radius: 14px;
+  background: var(--wrq-well-strong);
+  color: var(--kd-ink-primary);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.wrq-site-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+.wrq-site-btn:hover { background: rgb(22 24 27 / 0.14); }
+.wrq-site-btn:active { background: rgb(22 24 27 / 0.18); }
+.wrq-site-btn:focus-visible { outline: 2px solid var(--wrq-accent); outline-offset: 2px; border-radius: 14px; }
+
+/* ---- The dialog (from 768px) and the bottom sheet (phones) ---- */
+.wrq-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgb(15 17 21 / 0.34);
+}
+.wrq {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 40px);
+  padding: 10px 16px calc(28px + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--kd-page-line);
+  border-bottom: 0;
+  border-radius: 28px 28px 0 0;
+  background: var(--kd-page-raised);
+  box-shadow: 0 24px 64px rgb(13 13 20 / 0.28);
+  outline: none;
+}
+.wrq-top {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  height: 40px;
+}
+.wrq-spacer { width: 40px; height: 40px; }
+.wrq-grab { width: 40px; height: 4px; border-radius: 2px; background: var(--wrq-well-strong); }
+@media (min-width: 768px) {
+  .wrq-scrim { display: grid; place-items: center; padding: 24px; }
+  .wrq {
+    position: relative;
+    inset: auto;
+    width: min(600px, 100%);
+    max-height: calc(100dvh - 48px);
+    padding: 24px 40px 36px;
+    border-bottom: 1px solid var(--kd-page-line);
+    border-radius: 28px;
+  }
+  .wrq-top { justify-content: flex-end; }
+}
+/* Icon button (Figma 59:81), 40 with a 20 icon. */
+.wrq-x {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: var(--kd-fill-well);
+  box-shadow: inset 0 1px 0 rgb(251 249 244 / 0.2);
+  color: var(--kd-ink-primary);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.wrq-x svg { width: 20px; height: 20px; }
+.wrq-x:hover { background: rgb(22 24 27 / 0.06); }
+.wrq-x:focus-visible { outline: 2px solid var(--wrq-accent); outline-offset: 2px; border-radius: 999px; }
+
+/* ---- The form (Figma Widget request form, Site 520 and Phone 358 wide) ---- */
+.wrq-form { display: flex; flex-direction: column; gap: 18px; }
+.wrq-head { display: flex; flex-direction: column; gap: 6px; }
+.wrq-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 26px;
+  line-height: 30px;
+  letter-spacing: -0.015em;
+  text-box: trim-both cap alphabetic;
+}
+.wrq-sub { margin: 0; font-size: 13px; line-height: 18px; color: var(--kd-ink-secondary); }
+.wrq-sent-icon { width: 32px; height: 32px; color: var(--wrq-accent); }
+.wrq-sent-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 22px;
+  letter-spacing: -0.01em;
+  text-box: trim-both cap alphabetic;
+}
+
+.wrq-fields { position: relative; display: flex; flex-direction: column; gap: 16px; transition: opacity 0.15s ease; }
+.wrq-fields.is-busy { opacity: 0.6; }
+.wrq-field { display: flex; flex-direction: column; gap: 8px; }
+.wrq-label { display: flex; align-items: flex-start; gap: 6px; font-size: 12px; line-height: 16px; font-weight: 500; }
+.wrq-optional { font-size: 11px; line-height: 14px; letter-spacing: 0.01em; color: var(--kd-ink-secondary); }
+.wrq-input {
+  display: block;
+  width: 100%;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--kd-line-divider);
+  border-radius: 12px;
+  background: var(--kd-fill-well);
+  color: var(--kd-ink-primary);
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+textarea.wrq-input { padding: 12px 14px; resize: none; }
+.wrq-input.is-tall { height: 88px; }
+.wrq-input.is-mid { height: 72px; }
+.wrq-input::placeholder { color: color-mix(in srgb, var(--kd-ink-secondary) 72%, transparent); opacity: 1; }
+.wrq-input:focus,
+.wrq-input:focus-visible {
+  outline: none;
+  border-color: var(--wrq-accent);
+  box-shadow: 0 0 0 3px rgb(45 98 201 / 0.18);
+}
+.wrq-input[aria-invalid="true"] { border-color: var(--kd-state-down); }
+.wrq-input[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px rgb(154 43 24 / 0.16); }
+.wrq-error { margin: -2px 0 0; font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.01em; color: var(--kd-state-down); }
+.wrq-trap { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+
+.wrq-foot { display: flex; align-items: center; gap: 12px; }
+.wrq-foot.is-stacked { flex-direction: column; align-items: stretch; }
+.wrq-note { flex: 1 1 0; min-width: 0; margin: 0; font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.01em; color: var(--kd-ink-secondary); }
+.wrq-foot.is-stacked .wrq-note { flex: none; }
+
+/* Button (Figma 59:44): 32 tall. Primary on the accent, Secondary in a well. */
+.wrq-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  max-width: 100%;
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+.wrq-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+.wrq-btn.is-accent {
+  background: var(--wrq-accent);
+  color: var(--wrq-on-accent);
+  box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.1), inset 0 1px 0 rgb(251 249 244 / 0.25);
+}
+.wrq-btn.is-accent:hover { background: color-mix(in srgb, var(--wrq-accent) 88%, #fbfaf7); }
+.wrq-btn.is-accent:active { background: color-mix(in srgb, var(--wrq-accent) 88%, #16181b); }
+.wrq-btn.is-well {
+  background: var(--wrq-well-strong);
+  color: var(--kd-ink-primary);
+  box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.1), inset 0 1px 0 rgb(251 249 244 / 0.18);
+}
+.wrq-btn.is-well:hover { background: rgb(22 24 27 / 0.14); }
+.wrq-btn.is-well:active { background: rgb(22 24 27 / 0.18); }
+.wrq-btn:disabled { opacity: 0.4; cursor: default; }
+.wrq-btn.is-accent:disabled { background: var(--wrq-accent); }
+.wrq-btn.is-full { width: 100%; }
+.wrq-btn:focus-visible { outline: 2px solid var(--wrq-accent); outline-offset: 2px; border-radius: 10px; }
+
+/* Notice (Figma 651:47091): Error when sending failed, Warning when offline. */
+.wrq-notice {
+  --tone: var(--kd-state-down);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--tone) 35%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
+}
+.wrq-notice.is-warn { --tone: var(--kd-state-warn); }
+.wrq-notice-icon { display: grid; flex-shrink: 0; place-items: center; padding-top: 1px; color: var(--tone); }
+.wrq-notice-icon svg { width: 16px; height: 16px; }
+.wrq-notice-title { margin: 0; font-size: 14px; line-height: 18px; font-weight: 600; letter-spacing: -0.005em; }
+.wrq-notice-line { margin: 0; font-size: 13px; line-height: 18px; color: var(--kd-ink-secondary); }
+.wrq-notice-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wrq-site-btn,
+  .wrq-x,
+  .wrq-input,
+  .wrq-fields,
+  .wrq-btn { transition: none; }
+}

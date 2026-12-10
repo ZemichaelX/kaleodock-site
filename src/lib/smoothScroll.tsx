@@ -41,8 +41,9 @@ export function SmoothScroll() {
       // layout in the switch's frames (24 ms on the owner's GPU). We resize it ourselves
       // below, at idle and not while a switch settles.
       autoResize: false,
-      // Anchor links stop 24px above their target, clear of the dock.
-      anchors: { offset: -84 },
+      // Round 25: in-page anchors are ours (scrollToAnchor, below): the heading lands 16px
+      // under the nav, and late layout can't leave it short.
+      anchors: false,
       // Scrollable insides (the edit tray, menus) keep their own scrolling.
       prevent: (node) => node.closest?.("[data-lenis-prevent]") != null,
     });
@@ -257,22 +258,83 @@ export function refreshScroll() {
   lenis?.resize();
 }
 
+/** Round 25: how far below the nav's bottom an anchor's heading lands. */
+export const ANCHOR_GAP = 16;
+
+/** The bottom of the fixed nav in px (76 from md up, 68 on phones), read once per anchor. */
+function navBottom() {
+  const n = document.querySelector(".topnav");
+  return n ? Math.round(n.getBoundingClientRect().bottom) : 76;
+}
+
+/** A section's heading (what the visitor came for), or the element itself. */
+function anchorHead(el: Element): Element {
+  if (el.matches("h1, h2, h3")) return el;
+  return el.querySelector("h1, h2") ?? el;
+}
+
 /**
- * Lands on a section after the page has changed under it (sections that load
- * later, DeferredSection.tsx): a fresh size, the scroll, then one correction
- * once it has arrived, if anything still moved under it.
+ * Round 25 (owner: "the heading lands 16 px under the nav every time"): lands an anchor's
+ * heading ANCHOR_GAP under the nav, in one scroll, smoothly unless reduced motion is on.
+ *
+ * Whatever lays out late above the target (a section mounting, an image, a desk scaling)
+ * can move it while the scroll runs. Instead of aiming once and correcting on a timer, it
+ * watches the page's size (ResizeObserver: callbacks run after layout, so reading the
+ * heading's position there costs no extra layout) and re-aims the running scroll at the
+ * heading's new place. When the scroll arrives it checks the heading and corrects any
+ * leftover at once. It stops watching after 3 s, or as soon as the visitor scrolls.
  */
-export function scrollToSettled(el: Element, offset = -84) {
-  refreshScroll();
-  scrollToEl(el, offset);
+export function scrollToAnchor(el: Element) {
+  // The logo's #top is the page's top, not the hero's heading.
+  if (el.id === "top") return scrollToY(0);
+  const head = anchorHead(el);
+  const offset = -(navBottom() + ANCHOR_GAP);
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  window.setTimeout(() => {
-    const off = el.getBoundingClientRect().top + offset;
-    if (Math.abs(off) > 4) {
-      refreshScroll();
-      scrollToY(window.scrollY + off, { immediate: true });
+  let done = false;
+  // The heading's place in the page from layout offsets, not its box on screen: a heading
+  // that animates in (a few px of translate) would otherwise be aimed at mid-animation.
+  const pageTop = (n: Element) => {
+    let y = 0;
+    for (let e = n as HTMLElement | null; e; e = e.offsetParent as HTMLElement | null) y += e.offsetTop;
+    return y;
+  };
+  const target = () => pageTop(head) + offset;
+  const settle = () => {
+    if (done) return;
+    const off = target() - window.scrollY;
+    if (Math.abs(off) > 1) scrollToY(window.scrollY + off, { immediate: true });
+  };
+  const go = (immediate: boolean) => {
+    refreshScroll();
+    if (lenis) {
+      syncLenis(lenis);
+      lenis.scrollTo(target(), { immediate: immediate || reduced, force: true, onComplete: settle });
+    } else {
+      window.scrollTo({ top: target(), behavior: immediate || reduced ? "instant" : "smooth" });
     }
-  }, reduced ? 50 : 1400);
+  };
+  go(false);
+  // Re-aim while the page changes size under the scroll.
+  const ro = new ResizeObserver(() => !done && go(false));
+  ro.observe(document.body);
+  const stop = () => {
+    if (done) return;
+    done = true;
+    ro.disconnect();
+    for (const t of ["wheel", "touchstart", "keydown", "pointerdown"] as const) window.removeEventListener(t, stop, true);
+  };
+  for (const t of ["wheel", "touchstart", "keydown", "pointerdown"] as const) window.addEventListener(t, stop, { capture: true, passive: true });
+  // Without Lenis (touch, reduced motion) there's no completion callback: check once the
+  // native smooth scroll has had time to arrive.
+  window.setTimeout(() => {
+    if (!lenis) settle();
+    stop();
+  }, reduced ? 120 : 3000);
+}
+
+/** Kept for callers that land on a section after the page changed under it: the anchor landing. */
+export function scrollToSettled(el: Element) {
+  scrollToAnchor(el);
 }
 
 /** Scrolls an element into view, clear of the dock. */

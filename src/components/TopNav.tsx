@@ -170,7 +170,7 @@ export function TopNav({ home = false }: { home?: boolean }) {
             transition={{ duration: reduced ? 0 : 0.16 }}
           >
             {links.map((l) => (
-              <Link key={l.label} href={l.href} aria-current={ariaCurrent(l.href)} onClick={() => setOpen(false)} className="menu-link block rounded-[12px] p-3 text-[var(--menu-ink)] hover:bg-[var(--menu-chip)]">
+              <Link key={l.label} href={l.href} scroll={!l.href.includes("#")} aria-current={ariaCurrent(l.href)} onClick={() => setOpen(false)} className="menu-link block rounded-[12px] p-3 text-[var(--menu-ink)] hover:bg-[var(--menu-chip)]">
                 {l.label}
               </Link>
             ))}
@@ -248,7 +248,7 @@ function NavLinks({
         aria-hidden
       />
       {links.map((l) => (
-        <Link key={l.label} href={l.href} data-href={l.href} aria-current={ariaCurrent(l.href)} className="t-nav relative inline-flex h-10 items-center whitespace-nowrap rounded-[12px] px-3 text-[var(--ink)] hover:bg-[var(--chip)]">
+        <Link key={l.label} href={l.href} scroll={!l.href.includes("#")} data-href={l.href} aria-current={ariaCurrent(l.href)} className="t-nav relative inline-flex h-10 items-center whitespace-nowrap rounded-[12px] px-3 text-[var(--ink)] hover:bg-[var(--chip)]">
           {l.label}
         </Link>
       ))}

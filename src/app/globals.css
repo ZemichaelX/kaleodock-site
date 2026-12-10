@@ -29,10 +29,22 @@
 html {
   background: #ece8de;
   scroll-behavior: smooth;
-  /* Anchor jumps and focus scrolling stay clear of the top nav. (Round 9: no
-     bottom padding: the dock is part of the hero, nothing is pinned there.) */
-  scroll-padding-top: 84px;
+  /* Anchor jumps and focus scrolling stay clear of the top nav: its bottom (16px + 52px on
+     phones, 16px + 60px from md up). Round 25: headings with an id land 16px under it
+     (scroll-margin below); the home page's section links land the same way in script
+     (smoothScroll.tsx, scrollToAnchor). */
+  --nav-bottom: 68px;
+  scroll-padding-top: var(--nav-bottom);
   -webkit-tap-highlight-color: transparent;
+}
+
+@media (min-width: 768px) {
+  html {
+    --nav-bottom: 76px;
+  }
+}
+:where(h1, h2, h3)[id] {
+  scroll-margin-top: 16px;
 }
 
 body {
@@ -4470,6 +4482,36 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
     -webkit-backdrop-filter: blur(16px) saturate(1.4);
     backdrop-filter: blur(16px) saturate(1.4);
   }
+  /* Round 25: the same gradient rim as every glass surface (Figma 389:20361), on the
+     header's own tones: its 1px border goes clear and the ring draws the rim. */
+  .wph-glass {
+    border-color: transparent;
+    --gc-rim-top: rgb(251 250 247 / 0.55);
+    --gc-rim-side: rgb(251 250 247 / 0.55);
+    --gc-rim-bottom: rgb(251 250 247 / 0.55);
+  }
+  .wph-glass[data-tone="dark"] {
+    --gc-rim-top: rgb(251 250 247 / 0.22);
+    --gc-rim-side: rgb(251 250 247 / 0.1);
+    --gc-rim-bottom: rgb(251 250 247 / 0.03);
+  }
+  .wph-glass::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: 1;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(180deg, var(--gc-rim-top), var(--gc-rim-side) 45%, var(--gc-rim-bottom));
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
   .wph-glass[data-tone="light"] {
     --kd-glass-clear: rgb(251 250 247 / 0.26);
     --kd-ink-primary: #16181b;
@@ -7370,14 +7412,45 @@ button.tt-chip:hover { --kt-glass: var(--kt-well-strong); }
   --gc-hi: rgb(from var(--ink) 251 250 247 / calc(0.75 + -0.45 * clamp(0, (r - 40) / 180, 1)));
   --gc-shade: rgb(from var(--ink) calc(22 - 22 * clamp(0, (r - 40) / 180, 1)) calc(24 - 24 * clamp(0, (r - 40) / 180, 1)) calc(27 - 27 * clamp(0, (r - 40) / 180, 1)) / calc(0.08 + 0.2 * clamp(0, (r - 40) / 180, 1)));
   --gc-drop: rgb(from var(--ink) calc(22 - 22 * clamp(0, (r - 40) / 180, 1)) calc(24 - 24 * clamp(0, (r - 40) / 180, 1)) calc(27 - 27 * clamp(0, (r - 40) / 180, 1)) / calc(0.12 + 0.16 * clamp(0, (r - 40) / 180, 1)));
+  /* Round 25 (Figma 389:20361): the rim is a 1px gradient, top to bottom: rim/top, rim/side
+     at 45%, rim/bottom. Light 55% all round; Dark 22%, 10%, 3%. Drawn by the ::after ring
+     below; the box-shadow keeps the highlight, the shade and the drop. */
+  --gc-rim-top: rgb(from var(--ink) 251 250 247 / calc(0.55 - 0.33 * clamp(0, (r - 40) / 180, 1)));
+  --gc-rim-side: rgb(from var(--ink) 251 250 247 / calc(0.55 - 0.45 * clamp(0, (r - 40) / 180, 1)));
+  --gc-rim-bottom: rgb(from var(--ink) 251 250 247 / calc(0.55 - 0.52 * clamp(0, (r - 40) / 180, 1)));
   --gc-rim:
-    inset 0 0 0 1px var(--gc-edge),
     inset 0 1px 0.5px var(--gc-hi),
     inset 0 -2px 8px var(--gc-shade);
   background: var(--gc-fill);
   box-shadow: var(--gc-rim), 0 12px 32px var(--gc-drop);
   -webkit-backdrop-filter: blur(var(--gc-frost));
   backdrop-filter: blur(var(--gc-frost));
+}
+/* Round 25: the rim ring, 1px inside the edge, on every glass surface. A masked ::after (no
+   border, so no surface changes size); the surfaces that were static become relative in the
+   base layer, so any position they set themselves still wins (checked: no visible child
+   re-anchors). */
+@layer base {
+  :where(.topnav, .kdock-glass, .kg, .md-glass, .site-pill, .hk-keys, .edit-tray, .wpk-panel, .menu-sheet, .dock-tip, .back-to-top, .kwidget, .glass, .lw-glass, .hero-card, .gc-surface, .gc-raised) {
+    position: relative;
+  }
+}
+:is(#gc-, .topnav, .kdock-glass, .kg, .md-glass, .site-pill, .hk-keys, .edit-tray, .wpk-panel, .menu-sheet, .dock-tip, .back-to-top, .kwidget, .glass, .lw-glass, .hero-card, .gc-surface, .gc-raised)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(180deg, var(--gc-rim-top), var(--gc-rim-side) 45%, var(--gc-rim-bottom));
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
 }
 /* Raised frost: menus, trays, the search results. */
 :is(#gc-, .edit-tray, .wpk-panel, .menu-sheet, .gc-raised) {
@@ -7399,6 +7472,10 @@ html[data-glass="webgl"] :is(#gc-, .glass) {
 .experience[data-style="prism"] :is(#gc-, .topnav, .kdock-glass, .kg, .md-glass, .site-pill, .hk-keys, .edit-tray, .wpk-panel, .menu-sheet, .dock-tip, .back-to-top, .kwidget, .glass, .lw-glass, .hero-card, .gc-surface, .gc-raised),
 :is(#gc-, .lw-glass.is-prism) {
   --gc-edge: color-mix(in srgb, var(--accent) 60%, rgb(251 250 247 / 0.4));
+  /* Round 25: Prism's own tinted, fading rim comes from Design; until then its accent edge, even. */
+  --gc-rim-top: var(--gc-edge);
+  --gc-rim-side: var(--gc-edge);
+  --gc-rim-bottom: var(--gc-edge);
 }
 /* Frost on a preview card that shows it whatever the page's style. */
 :is(#gc-, .lw-glass.is-frost) {
@@ -7411,6 +7488,10 @@ html[data-glass="webgl"] :is(#gc-, .glass) {
 :is(#gc-, .lw-glass.is-solid) {
   --gc-fill: rgb(14 16 20 / 0.92);
   --gc-edge: rgb(251 250 247 / 0.14);
+  /* Solid is the dark tone: Figma's dark rim. */
+  --gc-rim-top: rgb(251 250 247 / 0.22);
+  --gc-rim-side: rgb(251 250 247 / 0.1);
+  --gc-rim-bottom: rgb(251 250 247 / 0.03);
   --gc-hi: rgb(251 250 247 / 0.22);
   --gc-shade: rgb(0 0 0 / 0.32);
   --gc-drop: rgb(0 0 0 / 0.3);
@@ -9941,7 +10022,7 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill):not(.kd-face) > [data-g="
 .thx-keys-n i { position: absolute; bottom: 5px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; }
 .thx-keys-alt { padding-left: 6px; font-size: 11px; line-height: 14px; font-weight: 500; color: var(--kd-ink-secondary, #2a2e33); }
 /* Round 25: the hero's dock (DockFaceFluid) across the page's width. */
-.thx-dockrow { position: relative; align-self: stretch; height: 62px; margin-inline: calc(-1 * max(var(--site-pad), calc((100vw - var(--site-max)) / 2))); }
+.thx-dockrow { position: relative; align-self: stretch; height: 62px; }
 
 /* Phone and wide variants (the page's own rules, so they win over its display rules). */
 .thx-phone { display: none; }

@@ -64,7 +64,7 @@ function Col({ c, phone }: { c: Column; phone?: boolean }) {
                 {l.label}
               </a>
             ) : (
-              <Link href={l.href} className="kd-foot-link">
+              <Link href={l.href} scroll={!l.href.includes("#")} className="kd-foot-link">
                 {l.label}
               </Link>
             )}

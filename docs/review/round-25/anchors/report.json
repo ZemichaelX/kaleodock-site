@@ -1,0 +1,176 @@
+[
+ {
+  "page": "/",
+  "size": "1440x900",
+  "link": "nav #scenes",
+  "ok": false,
+  "err": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.topnav a[href=\"/#scenes\"], .topnav a[hr"
+ },
+ {
+  "page": "/",
+  "size": "1440x900",
+  "link": "nav #faq",
+  "ok": false,
+  "err": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.topnav a[href=\"/#faq\"], .topnav a[href="
+ },
+ {
+  "page": "/",
+  "size": "1440x900",
+  "link": "nav #pricing",
+  "head": 12744,
+  "box": 12744,
+  "want": 92,
+  "ok": false,
+  "secs": 36.1
+ },
+ {
+  "page": "/",
+  "size": "1440x900",
+  "link": "footer #scenes",
+  "head": 92,
+  "box": 92,
+  "want": 92,
+  "ok": true,
+  "secs": 15.5
+ },
+ {
+  "page": "/",
+  "size": "1440x900",
+  "link": "footer #everyday",
+  "head": 92,
+  "box": 92,
+  "want": 92,
+  "ok": true,
+  "secs": 20.7
+ },
+ {
+  "page": "/",
+  "size": "1440x900",
+  "link": "footer #styles",
+  "head": 92,
+  "box": 92,
+  "want": 92,
+  "ok": true,
+  "secs": 26.8
+ },
+ {
+  "page": "/",
+  "size": "1440x900",
+  "link": "footer #setup",
+  "head": 92,
+  "box": 92,
+  "want": 92,
+  "ok": true,
+  "secs": 24.5
+ },
+ {
+  "page": "/",
+  "size": "1440x900",
+  "link": "footer #faq",
+  "head": 92,
+  "box": 92,
+  "want": 92,
+  "ok": true,
+  "secs": 26.2
+ },
+ {
+  "page": "/",
+  "size": "1440x900",
+  "link": "footer #pricing",
+  "head": 92,
+  "box": 92,
+  "want": 92,
+  "ok": true,
+  "secs": 12.2
+ },
+ {
+  "page": "/widgets",
+  "size": "1440x900",
+  "link": "nav #scenes",
+  "head": 142,
+  "box": 142,
+  "want": 92,
+  "ok": false,
+  "secs": 36.9
+ },
+ {
+  "page": "/widgets",
+  "size": "1440x900",
+  "link": "nav #pricing",
+  "head": 92,
+  "box": 92,
+  "want": 92,
+  "ok": true,
+  "secs": 49.1
+ },
+ {
+  "page": "/widgets",
+  "size": "1440x900",
+  "link": "nav #faq",
+  "head": 96,
+  "box": 96,
+  "want": 92,
+  "ok": false,
+  "secs": 41.1
+ },
+ {
+  "page": "/widgets",
+  "size": "1440x900",
+  "link": "footer #scenes",
+  "head": 92,
+  "box": 92,
+  "want": 92,
+  "ok": true,
+  "secs": 24.9
+ },
+ {
+  "page": "/widgets",
+  "size": "1440x900",
+  "link": "footer #everyday",
+  "head": 92,
+  "box": 92,
+  "want": 92,
+  "ok": true,
+  "secs": 21.7
+ },
+ {
+  "page": "/widgets",
+  "size": "1440x900",
+  "link": "footer #styles",
+  "head": 92,
+  "box": 92,
+  "want": 92,
+  "ok": true,
+  "secs": 30
+ },
+ {
+  "page": "/widgets",
+  "size": "1440x900",
+  "link": "footer #setup",
+  "head": -2665,
+  "box": -2665,
+  "want": 92,
+  "ok": false,
+  "secs": 23.7
+ },
+ {
+  "page": "/widgets",
+  "size": "1440x900",
+  "link": "footer #pricing",
+  "head": 92,
+  "box": 92,
+  "want": 92,
+  "ok": true,
+  "secs": 21.9
+ },
+ {
+  "page": "/widgets",
+  "size": "1440x900",
+  "link": "footer #faq",
+  "head": 92,
+  "box": 92,
+  "want": 92,
+  "ok": true,
+  "secs": 16.1
+ }
+]

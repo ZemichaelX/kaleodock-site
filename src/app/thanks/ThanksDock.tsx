@@ -15,16 +15,21 @@ const WALL = "four-petals-light" as const;
 
 export function ThanksDock() {
   return (
-    <div className="thx-bottom site-wrap is-bleed" aria-hidden>
-      <div className="site-pill thx-keys thx-wide">
-        <span className="thx-keys-desk">Desktop</span>
-        {SCENES.map((s, i) => (
-          <span key={s.id} className="thx-keys-n">
-            {i + 1}
-            <i style={{ background: s.accent }} />
-          </span>
-        ))}
-        <span className="thx-keys-alt">Alt + key</span>
+    <div className="thx-bottom" aria-hidden>
+      {/* Round 25: only the keys sit in the site's padded box; the dock row spans the page's
+          own width, with no negative margins (no 100vw: a page with a classic scrollbar
+          scrolled sideways by its width). */}
+      <div className="site-wrap is-bleed flex w-full flex-col items-start">
+        <div className="site-pill thx-keys thx-wide">
+          <span className="thx-keys-desk">Desktop</span>
+          {SCENES.map((s, i) => (
+            <span key={s.id} className="thx-keys-n">
+              {i + 1}
+              <i style={{ background: s.accent }} />
+            </span>
+          ))}
+          <span className="thx-keys-alt">Alt + key</span>
+        </div>
       </div>
 
       {/* Round 25: the hero's own dock (DockFace) on the Desktop Scene, with this wallpaper in its tile. */}

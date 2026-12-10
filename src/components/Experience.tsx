@@ -23,9 +23,10 @@ import type { SceneId } from "@/lib/scenes";
 import { SceneProvider, useMedia, useScene } from "@/lib/state";
 
 // Below the fold: each heavy section is its own chunk, loaded on the first input and
-// mounted as it comes near (DeferredSection.tsx). Heights: phones, then md up.
-const BeforeAfter = deferred("compare", () => import("@/components/sections/BeforeAfter").then((m) => m.BeforeAfter), { id: "compare", height: [600, 1050] });
-const TourSection = deferred<{ wallpapers: Partial<Record<SceneId, string>>; gallery: Gallery }>("try", () => import("@/components/sections/Tour").then((m) => m.TourSection), { id: "try", height: [970, 1280] });
+// mounted as it comes near (DeferredSection.tsx). Heights: phones, then md up (round 25:
+// measured; Before and after and Try it follow the screen's height, as the sections do).
+const BeforeAfter = deferred("compare", () => import("@/components/sections/BeforeAfter").then((m) => m.BeforeAfter), { id: "compare", height: [846, "calc(100svh + 278px)"] });
+const TourSection = deferred<{ wallpapers: Partial<Record<SceneId, string>>; gallery: Gallery }>("try", () => import("@/components/sections/Tour").then((m) => m.TourSection), { id: "try", height: [968, "calc(100svh + 378px)"] });
 const EverydaySection = deferred("everyday", () => import("@/components/sections/Everyday").then((m) => m.EverydaySection), { id: "everyday", height: [1280, 1315] });
 // Round 16: "More than a taskbar." (Figma 478:30104), after Useful every day.
 const MoreThanTaskbarSection = deferred("more", () => import("@/components/sections/moreThanTaskbar/MoreThanTaskbar").then((m) => m.MoreThanTaskbarSection), { id: "more", height: [3130, 1234] });

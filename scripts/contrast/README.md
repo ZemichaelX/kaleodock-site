@@ -33,8 +33,17 @@ How a frame is measured (`probe.js` in the page, `analyze.js` in a separate page
    Range, clipped by the viewport and overflow ancestors, with parts covered by another
    element dropped by hit testing) and every glyph icon (an inline `svg`, 6 to 48 px,
    inside a control). Text fields count with their value or placeholder.
-3. Screenshot. Then make all text and the collected icons transparent (CSS, any transition
-   that starts is finished at once) and screenshot again: the background.
+3. Screenshot. Then make all text and the collected icons transparent and screenshot
+   again: the background. Text goes transparent through `-webkit-text-fill-color` (not
+   `color`, so no colour transition starts and one in flight is left alone), icons through
+   `visibility`. The probe's rules sit in a cascade layer declared first in `<head>`, so
+   their `!important` beats any page rule, Tailwind's layers included.
+
+   Occlusion (step 2) hit-tests with `elementsFromPoint` while pointer events are forced
+   on and `inert` is lifted, in the same task (nothing is painted that way): the topmost
+   thing at the text that paints (a background, a backdrop filter, an image, its own text)
+   and is not the element or its control hides it. So a closing (inert) tray, a scrim or a
+   pass-through overlay counts.
 4. Restore and check the page did not change between the shots (a MutationObserver
    count, and the collected elements' computed ink and opacity, which a stylesheet that
    lands mid-frame changes without a DOM mutation); a frame that moved is retaken up to

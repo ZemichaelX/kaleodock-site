@@ -163,7 +163,6 @@
 
   // ---- collect ------------------------------------------------------------------------
   const CONTROL = 'a, button, [role="button"], [role="tab"], [role="menuitem"], [role="menuitemradio"], [role="switch"], [role="checkbox"], [role="radio"], [role="option"], [role="link"], label, summary, select';
-  const MODAL = '[role="dialog"], [aria-modal="true"], [class*="scrim"], .menu-sheet';
   const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE", "TITLE", "HEAD", "OPTION"]);
 
   const parseColor = (c) => {
@@ -196,7 +195,7 @@
     return parts.join(" > ");
   };
 
-  K.collect = () => {
+  const collect = () => {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     for (const e of document.querySelectorAll("[data-kdc-icon], [data-kdc-clip]")) {
@@ -248,26 +247,46 @@
       return r - l >= 2 && b - t >= 2 ? { x: Math.floor(l), y: Math.floor(t), w: Math.ceil(r) - Math.floor(l), h: Math.ceil(b) - Math.floor(t) } : null;
     };
     const related = (el, hit) => hit === el || el.contains(hit) || hit.contains(el);
-    // A box is occluded when something unrelated sits on top of its centre. Elements that
-    // take no pointer events cannot be hit-tested; for those only a modal surface counts.
-    const visibleAt = (el, b, pe) => {
+    // Does this element paint something that hides what is under it? Layout wrappers,
+    // elements below 10% opacity and empty boxes do not.
+    const paints = new Map();
+    const opaqueish = (e) => {
+      if (paints.has(e)) return paints.get(e);
+      let v = false;
+      const s = cs(e);
+      if (chain(e).o >= 0.1) {
+        const bg = parseColor(s.backgroundColor);
+        v =
+          (bg && bg[3] > 0.1) ||
+          s.backgroundImage !== "none" ||
+          (s.backdropFilter && s.backdropFilter !== "none") ||
+          /^(IMG|CANVAS|VIDEO|svg|INPUT|TEXTAREA)$/i.test(e.tagName) ||
+          [...e.childNodes].some((n) => n.nodeType === 3 && /\S/.test(n.data));
+      }
+      paints.set(e, v);
+      return v;
+    };
+    // A box is occluded when, at two of three points along it, the topmost thing that paints
+    // is not the element (or its own control). Hit testing runs with pointer-events forced on
+    // (see collect), so overlays that ignore the pointer, a closing tray, a scrim, still count.
+    const visibleAt = (el, b) => {
       const pts = [
         [b.x + b.w / 2, b.y + b.h / 2],
         [b.x + Math.min(b.w - 1, 4), b.y + b.h / 2],
         [b.x + Math.max(1, b.w - 4), b.y + b.h / 2],
       ];
+      const ctl = el.closest(CONTROL);
       let seen = 0;
       for (const [x, y] of pts) {
-        const hit = document.elementFromPoint(x, y);
-        if (!hit || related(el, hit)) seen++;
-        else if (pe) {
-          const m = hit.closest(MODAL);
-          if (!m || m.contains(el)) seen++;
-        } else {
-          // A sibling label inside the same control is fine (the hit belongs to the same button).
-          const c = el.closest(CONTROL);
-          if (c && c.contains(hit)) seen++;
+        let ok = true;
+        for (const hit of document.elementsFromPoint(x, y)) {
+          if (related(el, hit) || (ctl && ctl.contains(hit))) break;
+          if (opaqueish(hit)) {
+            ok = false;
+            break;
+          }
         }
+        if (ok) seen++;
       }
       return seen >= 2;
     };
@@ -324,8 +343,7 @@
         excluded.offscreen++;
         continue;
       }
-      const pe = cs(el).pointerEvents === "none";
-      boxes = boxes.filter((b) => visibleAt(el, b, pe));
+      boxes = boxes.filter((b) => visibleAt(el, b));
       if (!boxes.length) {
         excluded.occluded++;
         continue;
@@ -363,7 +381,7 @@
       const pl = parseFloat(s.paddingLeft) + parseFloat(s.borderLeftWidth);
       const pr = parseFloat(s.paddingRight) + parseFloat(s.borderRightWidth);
       const b = cut({ left: q.left + pl, right: q.right - pr, top: q.top + q.height * 0.2, bottom: q.bottom - q.height * 0.2 }, clip(el));
-      if (!b || !visibleAt(el, b, s.pointerEvents === "none")) continue;
+      if (!b || !visibleAt(el, b)) continue;
       const ph = !el.value;
       let ink = parseColor(s.color);
       if (ph) {
@@ -390,7 +408,7 @@
       if (o < 0.1) continue;
       const b = cut(q, clip(el));
       if (!b) continue;
-      if (!visibleAt(el, b, cs(el).pointerEvents === "none")) continue;
+      if (!visibleAt(el, b)) continue;
       // A one-colour icon (a Fluent icon: every shape filled or stroked with currentColor) has
       // a computed ink. A multi-colour one (a logo mark, a coloured glyph) is judged by its
       // most extreme glyph pixels instead (ink stays null).
@@ -432,6 +450,19 @@
     }
     K.lastEls = els;
     return { items, excluded, scrollY: Math.round(window.scrollY), t: Math.round(vnow()), vw, vh };
+  };
+  // Hit testing for occlusion with pointer-events forced on, in the same task (no frame is
+  // painted with it, so nothing on screen changes).
+  K.collect = () => {
+    const pe = document.createElement("style");
+    pe.setAttribute("data-kdc-own", "");
+    pe.textContent = "*, *::before, *::after { pointer-events: auto !important; }";
+    document.documentElement.appendChild(pe);
+    try {
+      return collect();
+    } finally {
+      pe.remove();
+    }
   };
 
   /**

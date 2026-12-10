@@ -281,6 +281,7 @@
       return { px: Math.round(px * 10) / 10, weight: w, display: px >= 24 || (px >= 18.66 && w >= 700) };
     };
     const items = [];
+    const els = [];
     const excluded = { hidden: 0, faded: 0, offscreen: 0, occluded: 0 };
     const visible = (el) => {
       const s = cs(el);
@@ -331,14 +332,21 @@
       }
       const s = cs(el);
       const clipText = /text/.test(s.backgroundClip || s.webkitBackgroundClip || "");
+      const ink = parseColor(s.webkitTextFillColor && s.webkitTextFillColor !== s.color && !clipText ? s.webkitTextFillColor : s.color);
+      // Transparent ink (below 10% with its opacity chain) is not visible text.
+      if (!clipText && ink && ink[3] * o < 0.1) {
+        excluded.faded++;
+        continue;
+      }
       if (clipText) el.setAttribute("data-kdc-clip", "");
       const st = style(el);
+      els.push(el);
       items.push({
         kind: "text",
         sel: shortSel(el),
         text: nodes.map((n) => n.data).join(" ").replace(/\s+/g, " ").trim().slice(0, 60),
         boxes: boxes.slice(0, 40),
-        ink: parseColor(s.webkitTextFillColor && s.webkitTextFillColor !== s.color && !clipText ? s.webkitTextFillColor : s.color),
+        ink,
         opacity: Math.round(o * 1000) / 1000,
         pixelInk: blend || clipText,
         ...st,
@@ -362,7 +370,9 @@
         const pcs = getComputedStyle(el, "::placeholder");
         ink = parseColor(pcs.color) || ink;
       }
+      if (ink && ink[3] * o < 0.1) continue;
       const st = style(el);
+      els.push(el);
       items.push({ kind: "text", sel: shortSel(el) + (ph ? "::placeholder" : ""), text: (el.value || el.placeholder).slice(0, 60), boxes: [b], ink, opacity: Math.round(o * 1000) / 1000, pixelInk: false, ...st, required: st.display ? 3 : 4.5 });
     }
     // Icons: glyph icons (inline svg; the Fluent system icons are inline svg) inside a
@@ -405,6 +415,7 @@
       }
       el.setAttribute("data-kdc-icon", "");
       const ctl = el.closest(CONTROL);
+      els.push(el);
       items.push({
         kind: "icon",
         sel: shortSel(el),
@@ -419,8 +430,22 @@
         required: 3,
       });
     }
+    K.lastEls = els;
     return { items, excluded, scrollY: Math.round(window.scrollY), t: Math.round(vnow()), vw, vh };
   };
+
+  /**
+   * The collected elements' computed ink and opacity, as one string. A stylesheet that lands
+   * or a CSSOM write changes styles without a DOM mutation: if this differs before the first
+   * shot and after the second, the frame is retaken.
+   */
+  K.inkSig = () =>
+    (K.lastEls || [])
+      .map((e) => {
+        const s = getComputedStyle(e);
+        return `${s.color}|${s.opacity}|${s.fill}|${s.visibility}`;
+      })
+      .join(";");
 
   /**
    * Sideways scroll: the document wider than the viewport, and the widest element past its

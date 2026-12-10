@@ -105,13 +105,13 @@ export function renderSummary(reports, { top = 50 } = {}) {
   if (worst.length) {
     L.push(`## Worst ${worst.length} elements`);
     L.push("");
-    L.push("Each element once, at its worst frame. Ratio is ink against the 10th percentile worst background pixel in its box.");
+    L.push("Each element once, at its worst frame. Ratio is ink against the 10th percentile worst background pixel in its box. '(px n)' marks a frame where the glyph pixels read at n:1 although the computed ink does not (a paint that lags the style, usually mid-load): check the crop.");
     L.push("");
     L.push("| # | Ratio | Needs | Element | Text | Page | Worst at | State, frame | Ink on bg | Fails in |");
     L.push("|---:|---:|---:|---|---|---|---|---|---|---|");
     worst.forEach((r, i) => {
       const crop = r.crop ? ` ([crop](${r.crop}))` : "";
-      L.push(`| ${i + 1} | ${r2(r.ratio)} | ${r.required} | \`${esc(r.sel)}\` ${r.kind === "icon" ? "(icon)" : `(${r.px}px${r.weight >= 600 ? " " + r.weight : ""})`} | ${esc(r.text)} | ${r.route}${r.nogl ? " (CSS glass)" : ""} | ${r.size} ${r.theme} ${launchName(r.launched)} | ${esc(r.state)}, frame ${r.frame}, t=${r.t}ms${r.scrollY ? `, y=${r.scrollY}` : ""}${crop} | ${r.ink} on ${r.bg} | ${r.pairs} states, ${r.where.size} setups |`);
+      L.push(`| ${i + 1} | ${r2(r.ratio)}${r.mismatch || (r.kind === "text" && r.pxRatio >= r.required * 1.5) ? " (px " + r2(r.pxRatio) + ")" : ""} | ${r.required} | \`${esc(r.sel)}\` ${r.kind === "icon" ? "(icon)" : `(${r.px}px${r.weight >= 600 ? " " + r.weight : ""})`} | ${esc(r.text)} | ${r.route}${r.nogl ? " (CSS glass)" : ""} | ${r.size} ${r.theme} ${launchName(r.launched)} | ${esc(r.state)}, frame ${r.frame}, t=${r.t}ms${r.scrollY ? `, y=${r.scrollY}` : ""}${crop} | ${r.ink} on ${r.bg} | ${r.pairs} states, ${r.where.size} setups |`);
     });
     L.push("");
   }

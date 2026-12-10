@@ -86,18 +86,21 @@ const SCENE_KEYS = [
  */
 export function allJobs(routes = discoverRoutes(ROOT)) {
   const jobs = [];
-  const heavy = { "/": 4, "/widgets": 2.5, "/wallpapers": 2 };
+  // Measured (round 25, local runs scaled to a runner): minutes per job.
+  const heavy = { "/": 2.5, "/widgets": 2.4, "/wallpapers": 0.7 };
   for (const route of routes)
     for (const size of SIZES)
       for (const theme of THEMES)
         for (const launched of [false, true]) {
-          const sizeW = size === "390x844" ? 1.3 : size === "1920x1080" ? 1.15 : 1;
-          jobs.push({ route, size, theme, launched, kind: "page", w: (heavy[route] ?? 0.9) * sizeW });
+          const phone = size === "390x844";
+          const sizeW = size === "1920x1080" ? 1.3 : size === "1536x816" ? 1.05 : 1;
+          const pageW = (heavy[route] ?? 0.3) * (phone && route === "/widgets" ? 1.4 : 1);
+          jobs.push({ route, size, theme, launched, kind: "page", w: pageW * sizeW });
           if (route === "/") {
-            jobs.push({ route, size, theme, launched, kind: "scenes", w: 3.2 * sizeW });
-            jobs.push({ route, size, theme, launched, kind: "hero", w: 2.4 * sizeW });
+            jobs.push({ route, size, theme, launched, kind: "scenes", w: (phone ? 2.2 : 4.5) * sizeW });
+            jobs.push({ route, size, theme, launched, kind: "hero", w: (phone ? 2 : 3.5) * sizeW });
             // The CSS glass path (?nogl=1, what a browser without WebGL gets): the Scene switches.
-            if (!launched && (size === "1440x900" || size === "390x844")) jobs.push({ route, size, theme, launched, kind: "scenes", nogl: true, w: 3.2 * sizeW });
+            if (!launched && (size === "1440x900" || phone)) jobs.push({ route, size, theme, launched, kind: "scenes", nogl: true, w: phone ? 1.6 : 3.5 });
           }
         }
   return jobs.map((j) => ({ ...j, id: jobId(j) }));
@@ -210,7 +213,8 @@ class Recorder {
       let t = Date.now();
       const r = await this.page.evaluate(() => {
         const m = window.__kdc.freeze();
-        return { m, c: window.__kdc.collect() };
+        const c = window.__kdc.collect();
+        return { m, c, sig: window.__kdc.inkSig() };
       });
       T.collect += Date.now() - t;
       col = r.c;
@@ -218,9 +222,9 @@ class Recorder {
       s1 = await this.shot();
       await this.page.evaluate(() => window.__kdc.hideInk());
       s2 = await this.shot();
-      const m2 = await this.page.evaluate(() => window.__kdc.showInk());
+      const after = await this.page.evaluate(() => ({ m: window.__kdc.showInk(), sig: window.__kdc.inkSig() }));
       T.shots += Date.now() - t;
-      stable = m2 === r.m;
+      stable = after.m === r.m && after.sig === r.sig;
     }
     if (!stable) this.unstable++;
     const frame = this.frame++;
@@ -261,6 +265,8 @@ class Recorder {
         bg: r.bg,
         box: it.boxes[0],
         unstable: !stable || undefined,
+        // The pixels read clearly although the computed ink does not: a paint that lags the style.
+        mismatch: (it.kind === "text" && !it.pixelInk && r.pxRatio >= it.required * 1.5) || undefined,
       };
       const key = `${this.job.id}|${state.split(" @")[0]}|${norm(it.sel)}|${norm(it.text)}`;
       if (r.crop && !this.cropped.has(key)) {

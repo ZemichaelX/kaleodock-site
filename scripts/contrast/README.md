@@ -48,7 +48,8 @@ How a frame is measured (`probe.js` in the page, `analyze.js` in a separate page
 Not measured, and why (counted in every job's `excluded`):
 
 - `hidden`: `display: none`, `visibility: hidden`, or `checkVisibility()` false.
-- `faded`: opacity chain below 0.1 (an element fading in or out that is not yet visible).
+- `faded`: opacity chain, or ink alpha times the opacity chain, below 0.1 (an element fading
+  in or out that is not yet visible, or transparent ink).
   Anything at 0.1 and above IS measured, so mid-fade frames can fail.
 - `offscreen`: no part of its boxes inside the viewport and its clipping ancestors.
 - `occluded`: something else is on top of it (hit test at its boxes), e.g. page text

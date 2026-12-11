@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
-import { NIGHT_DESKTOP_WALL, prepareWallpaper, useHeroKnown, useHeroPick, useNightPair } from "@/lib/customWallpaper";
+import { NIGHT_DESKTOP_WALL, prepareWallpaper, useHeroKnown, useHeroPick, useNightPair, nightPairSrc } from "@/lib/customWallpaper";
 import { engine } from "@/lib/glass/engine";
 import { inkMoment, layerFade, paintedSceneStore } from "@/lib/wallInk";
 import { useScene } from "@/lib/state";
@@ -61,7 +61,11 @@ export function HeroCustomWall() {
     // Round 24b: a change of tone crossfades in 250 ms (.is-quick), the ink with it.
     setLayers((prev) => {
       const showing = prev.filter((l) => !l.out).at(-1)?.tone ?? scene.wallTone;
-      if (!cur) return prev.map((l) => ({ ...l, out: true, quick: (l.tone ?? showing) !== scene.wallTone }));
+      // Round 25b: the night pair leaves at once: the Desktop's own layer under it (HeroSceneWall)
+      // is the same night picture, and the next Scene fades in over that. Fading it out as well
+      // left three quarters of the night on screen at the new wallpaper's half (and its ink).
+      const night = nightPairSrc();
+      if (!cur) return prev.filter((l) => l.src !== night).map((l) => ({ ...l, out: true, quick: (l.tone ?? showing) !== scene.wallTone }));
       const tone = pick?.tone;
       return [...prev.filter((l) => l.src !== cur && !l.out), { src: cur, tone, quick: !!tone && tone !== showing }];
     });

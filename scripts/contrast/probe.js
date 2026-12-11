@@ -707,7 +707,9 @@
    */
   K.heroShare = () => {
     const g = window.__kdGlass;
-    if (g && g.effective === "webgl") return g.mix > 0 && g.mix < 1 ? Math.round(g.share * 1000) / 1000 : null;
+    // The canvas when it is what the hero shows (desktopShowing; it stays hidden until it has
+    // drawn), else the CSS layers under it.
+    if (g && g.effective === "webgl" && g.desktopShowing !== false) return g.mix > 0 && g.mix < 1 ? Math.round(g.share * 1000) / 1000 : null;
     for (const el of document.querySelectorAll("#top .wall-in, #top .hero-custom-wall")) {
       const o = +getComputedStyle(el).opacity;
       if (o > 0 && o < 1) return Math.round((el.classList.contains("is-out") ? 1 - o : o) * 1000) / 1000;

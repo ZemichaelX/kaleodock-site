@@ -263,6 +263,14 @@ class Engine {
   get deskOnScreen() {
     return this.deskVisible;
   }
+  /**
+   * Round 25b: whether the desktop's canvas is what the hero shows. It stays hidden until it
+   * first draws a wallpaper it has (a pick or a Scene's own image still loading keeps it hidden),
+   * and then the CSS layers under it are what is on screen. An attribute read, no style.
+   */
+  get desktopShowing() {
+    return this.effective === "webgl" && this.surfaces.some((s) => s.layer === "desktop" && s.canvas.dataset.drawn === "1");
+  }
   /** The Scene whose own wallpaper is still waiting for its texture (it keeps the last one on screen). */
   get waitingFor() {
     return this.ownWaiting;

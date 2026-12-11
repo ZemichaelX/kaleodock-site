@@ -157,6 +157,9 @@ export function heroPickFor(scene: SceneId): PickedWallpaper | null {
   return systemPick(scene);
 }
 
+/** The night pair's file on this screen, when the system is dark (null otherwise). */
+export const nightPairSrc = () => (state.dark ? (state.night?.src ?? null) : null);
+
 /** Round 18: whether the hero wears anything but the Scene's own wallpaper (a pick, or the night pair). No React. */
 export const hasHeroPick = (scene: SceneId) => !!(state.picks[scene] ?? systemPick(scene));
 

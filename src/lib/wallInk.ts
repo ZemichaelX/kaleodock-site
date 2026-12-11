@@ -59,7 +59,7 @@ export function inkMoment(f: { at: boolean; share: number }, frameMs: number): n
 }
 
 /** Watches a CSS layer's fade by its animation's own clock (one getAnimations call once it is there). */
-function watchLayer(id: SceneId, since: number, fire: () => void) {
+function watchLayer(id: SceneId, since: number, fire: () => void, when: () => boolean = () => true) {
   let raf = 0;
   // Unknown until a second frame: strict (half, no crossfade) until frames prove smooth.
   let last = -Infinity;
@@ -67,7 +67,7 @@ function watchLayer(id: SceneId, since: number, fire: () => void) {
     const dt = now - last;
     last = now;
     const f = fadingLayers.get(id);
-    if (f?.el.isConnected && f.at >= since) {
+    if (f?.el.isConnected && f.at >= since && when()) {
       const m = inkMoment(layerFade(f.el, f.anim, f.quick), dt);
       if (m) return fire();
     }
@@ -99,8 +99,14 @@ export function whenWallHalf(id: SceneId, run: () => void, since = performance.n
     listeners.forEach((fn) => fn());
   };
   if (document.hidden || reducedNow() || !engine.deskOnScreen) return fire();
-  if (engine.effective === "webgl") cancels.push(engine.whenPainted(() => engine.sceneB === id && engine.waitingFor !== id, fire));
-  else cancels.push(watchLayer(id, since, fire));
+  // Round 25b: the ink follows the picture that is on screen. With WebGL that is the canvas once
+  // it has drawn; until then (the night pair or a Scene's image not on it yet) the CSS layers
+  // under the hidden canvas are, and their fade decides (the canvas had faded Focus in, unseen,
+  // and the ink went with it while the night pair was what the visitor saw).
+  if (engine.effective === "webgl") {
+    cancels.push(engine.whenPainted(() => engine.desktopShowing && engine.sceneB === id && engine.waitingFor !== id, fire));
+    cancels.push(watchLayer(id, since, fire, () => !engine.desktopShowing));
+  } else cancels.push(watchLayer(id, since, fire));
   // A safety net: a canvas that stops drawing, a layer that never mounts. Not while the
   // canvas is still drawing the last wallpaper because this Scene's texture is on its way:
   // the ink waits for the wallpaper, however long that takes. Round 25b: nor while the canvas
@@ -109,7 +115,7 @@ export function whenWallHalf(id: SceneId, run: () => void, since = performance.n
   // ink on the old wallpaper, dark text on the night pair for half a second).
   let t = 0;
   const busy = () => {
-    if (engine.effective === "webgl") return engine.deskOnScreen && (engine.waitingFor === id || engine.sceneB !== id || engine.mix < 1);
+    if (engine.desktopShowing) return engine.deskOnScreen && (engine.waitingFor === id || engine.sceneB !== id || engine.mix < 1);
     const f = fadingLayers.get(id);
     return !(f && f.at >= since);
   };

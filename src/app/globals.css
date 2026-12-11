@@ -2704,7 +2704,7 @@ html.lenis {
     color: rgb(var(--ink-rgb) / 0.78);
   }
   .hc-seg-hint {
-    color: rgb(var(--ink-rgb) / 0.8);
+    color: var(--ink-2);
   }
 
   .experience[data-reduced] .hc-line {
@@ -3243,7 +3243,7 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] :where(#top
     background: rgb(var(--ink-rgb) / 0.1);
   }
   .hk-keys .hc-seg-hint {
-    color: rgb(var(--ink-rgb) / 0.86);
+    color: var(--ink-2);
   }
 }
 
@@ -4294,8 +4294,9 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
 .hk14 .hc-seg-key:not(.is-active):hover {
   background: rgb(var(--ink-rgb) / 0.1);
 }
+/* Round 25b: solid secondary ink (78% of the ink held 4.1:1 on Chill's apricot). */
 .hk14 .hc-seg-hint {
-  color: rgb(var(--ink-rgb) / 0.78);
+  color: var(--ink-2);
 }
 /* Round 14: dock chips are pills (Figma dock: 40 tall, radius 20). */
 /* ---------- Round 14: section tones (Figma Marketing site) ----------

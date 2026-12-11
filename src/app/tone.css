@@ -236,6 +236,12 @@
   color: var(--on-accent);
 }
 
+/* The Light section's price chip is paper on the accent button, whatever the section's tone: its
+   price in the accent deepened toward the ink (the section's light mark read 3.8:1 on it). */
+.lw .lw-price-chip {
+  color: color-mix(in oklch, var(--accent) 55%, #16181b);
+}
+
 /* The Fan lockup takes its colours from the surface it sits on (FanLockup toned). */
 .fan-toned .fan-word {
   color: var(--fan-word);

@@ -6131,7 +6131,7 @@ section[data-off] .lw-bar-fill {
   background: var(--mark);
 }
 .lw .lw-price-chip {
-  color: var(--mark-text);
+  /* Its ink: tone.css. */
   background: #f4f1ea;
   gap: 1px;
 }
@@ -6775,8 +6775,9 @@ section[data-off] .lw-bar-fill {
   color: var(--ink);
 }
 .desktop-icons[data-tone="dark"] .desktop-icon-label {
-  /* Windows' halo, close enough to the strokes to hold them over the stock blue's light bloom. */
-  text-shadow: 0 0 1px rgb(0 0 0 / 0.9), 0 1px 2px rgb(0 0 0 / 0.85), 0 0 4px rgb(0 0 0 / 0.7), 0 0 10px rgb(0 0 0 / 0.5);
+  /* Windows' halo, close enough to the strokes to hold them over the stock blue's light bloom
+     (a soft one left the 3 px around them at 2.7:1 on phones). */
+  text-shadow: 0 0 1px rgb(0 0 0 / 0.95), 0 0 2px rgb(0 0 0 / 0.9), 0 1px 3px rgb(0 0 0 / 0.85), 0 0 6px rgb(0 0 0 / 0.7);
 }
 .desktop-icons[data-tone="light"] .desktop-icon-label {
   text-shadow: 0 0 6px rgb(251 250 247 / 0.7);

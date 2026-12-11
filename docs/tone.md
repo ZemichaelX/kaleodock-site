@@ -104,6 +104,8 @@ on the Glass switch and the Scene keys left the old ink on the new glass for 150
 the hero or the nav transitions its text colour, and a fill drawn from the ink (the Edit button)
 changes with it. The WebGL glass reads each pane's tone as it draws, and the engine now runs the
 writer before it paints that frame, so the glass's tint and the ink change in the same frame.
+Selection pills under light ink (the Scene keys, the Glass switch, the Edit tray's segments)
+move to their option at once: sliding, they left that ink on bare glass for a few frames.
 Before the first switch is painted, the hero's outputs stay on the Scene the page opened on
 (`HeroCustomWall`; they followed the Scene in state, whose commit lands long before its
 wallpaper). Writes are attribute writes only, and only where the value changes: no layout reads

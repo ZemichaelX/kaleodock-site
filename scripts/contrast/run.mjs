@@ -464,12 +464,15 @@ async function openAndSample(rec, name, selector, { span = 500, step = 100, clos
   }
   await rec.page.evaluate(() => window.__kdc.thaw());
   await tap(rec.page, el);
-  await rec.page.evaluate(() => window.__kdc.freeze());
+  // Round 25b: frozen after the first frame the action renders (a freeze in the same task as
+  // the action held a transition the compositor had already run: a tray gone from the screen
+  // while its style still said it was there).
+  await rec.runFor(0);
   await rec.series(`${name} open`, span, step);
   if (close) {
     await rec.page.evaluate(() => window.__kdc.thaw());
     await rec.page.keyboard.press(close);
-    await rec.page.evaluate(() => window.__kdc.freeze());
+    await rec.runFor(0);
     await rec.series(`${name} closing`, 300, 100);
   }
   return true;
@@ -492,7 +495,7 @@ async function jobScenes(rec, base) {
   for (const [key, name] of SCENE_KEYS) {
     await rec.page.evaluate(() => window.__kdc.thaw());
     await rec.page.keyboard.press(`Alt+Digit${key}`);
-    await rec.page.evaluate(() => window.__kdc.freeze());
+    await rec.runFor(0);
     await rec.series(`scene ${from} to ${name}`);
     from = name;
   }
@@ -536,14 +539,15 @@ async function pickWallpaper(rec, which, label) {
     return null;
   }
   const t = which === "light" ? tones[tones.length - 1] : tones[0];
-  // Clicked in the page and frozen in the same task, so frame 0 is the pick's first frame.
+  // Clicked in the page, then frozen after the first frame it renders.
   // (The panel re-renders around a pick, which a locator can chase for a long time.)
   const ok = await rec.page.evaluate((i) => {
     const b = document.querySelectorAll(".wpk-panel .wpk-thumb, [role=dialog] .wpk-thumb")[i];
     if (b) b.click();
-    window.__kdc.freeze();
     return !!b;
   }, t.i);
+  // Frame 0 is the first frame the pick renders (round 25b: frozen after it, as every action).
+  await rec.runFor(0);
   if (!ok) {
     rec.notes.push(`wallpaper pick: the thumbnail went away before the click`);
     return null;

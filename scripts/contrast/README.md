@@ -110,6 +110,9 @@ name, and listed in the summary's "Not measured" line):
 
 How the background is read (round 25b corrections):
 
+- An action (a key, a click, a pick) is frozen after the first frame it renders, so `@0ms`
+  is that frame (a freeze in the action's own task held a transition the compositor had
+  already run: an Edit tray gone from the screen while its style still said it was there).
 - A frame is frozen in a task right after the browser rendered it, not inside its animation
   callbacks: frozen from inside them, the page's own callbacks for that frame were held while
   its CSS animations had already moved on (a wallpaper layer at full opacity under the ink

@@ -2836,10 +2836,9 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] :where(#top
   --glass-fb: rgb(46 50 56 / 0.66);
 }
 /* Secondary and tertiary text on the hero desktop's glass (the Island's artist, its "now")
-   hold AA on every wallpaper: 80% and 78% ink instead of 72% and 50%.
-   Overrides tone.css's steps for the desktop (derived from its tone's --ink-rgb). */
+   hold AA on every wallpaper. Round 25b: secondary is tone.css's solid --ink-2 (the 80% ink
+   this set read 4.2:1 on Chill's sun), tertiary 78% ink instead of 72%. */
 .experience .desktop[data-tone] {
-  --ink-2: rgb(var(--ink-rgb) / 0.8);
   --ink-3: rgb(var(--ink-rgb) / 0.78);
 }
 /* Round 9 (tone): most of the dock's text sits in its widget chips; they take a little

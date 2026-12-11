@@ -113,9 +113,11 @@ export function whenWallHalf(id: SceneId, run: () => void, since = performance.n
     const f = fadingLayers.get(id);
     return !(f && f.at >= since);
   };
+  // While the canvas is busy with this Scene, the net keeps waiting (the wallpaper on screen is
+  // still the last one, and so is the ink); a superseded switch never fires (seq).
   const net = (left: number) => {
     t = window.setTimeout(() => {
-      if (left > 0 && busy()) net(left - 1);
+      if (busy() && (left > 0 || engine.effective === "webgl")) net(Math.max(0, left - 1));
       else fire();
     }, 2000);
   };

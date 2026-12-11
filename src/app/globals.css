@@ -8681,8 +8681,9 @@ html[data-glass="webgl"] .isl.isl-site {
 .kdock,
 .td-pop,
 .td-toast {
-  /* Round 25: on light glass the accent deepened toward the ink, so a ring or a bar holds 3:1 (Create's pink was 2.3:1 on a light dock). */
-  --td-accent: color-mix(in srgb, var(--accent) 60%, var(--ink));
+  /* Round 25: on light glass the accent deepened toward the ink, so a ring or a bar holds 3:1 (Create's pink was 2.3:1 on a light dock).
+     Round 25b: half and half (at 60%, Create's ring fell to 2.97:1 as the night pair came in under the dock). */
+  --td-accent: color-mix(in srgb, var(--accent) 50%, var(--ink));
   --td-low: #e29624;
   --td-crit: #ce412b;
   --td-track: rgb(var(--ink-rgb) / 0.12);
@@ -9392,7 +9393,7 @@ section[data-off] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .t
    property is computed where it is declared, not where it is used). Solid keeps one dark
    glass and one light ink. */
 .experience:not([data-style="solid"]) .kdock [data-leg-part] {
-  --td-accent: color-mix(in srgb, var(--accent) 60%, var(--ink));
+  --td-accent: color-mix(in srgb, var(--accent) 50%, var(--ink));
   --td-low: #e29624;
   --td-crit: #ce412b;
   --td-track: rgb(var(--ink-rgb) / 0.12);

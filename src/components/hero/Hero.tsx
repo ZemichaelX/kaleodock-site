@@ -87,10 +87,11 @@ function GlassTray({ className = "", vertical = false, place }: { className?: st
       } ${className}`}
       style={{ borderRadius: 14, ...place }}
     >
-      {/* A label, not a control: small caps with an icon, set apart by a divider. */}
+      {/* A label, not a control: small caps with an icon, set apart by a divider. Round 25b: the
+          primary ink (the secondary fell to 3.8:1 on clear glass as a light wallpaper came in). */}
       <span
         id={`${pillId}-label`}
-        className={`t-label flex items-center gap-1.5 text-[var(--ink-2)] ${
+        className={`t-label flex items-center gap-1.5 text-[var(--ink)] ${
           vertical ? "justify-center pb-0.5 pt-1.5" : "pl-2.5 pr-1.5"
         }`}
       >

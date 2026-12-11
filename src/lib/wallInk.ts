@@ -116,8 +116,10 @@ export function whenWallHalf(id: SceneId, run: () => void, since = performance.n
   let t = 0;
   const busy = () => {
     if (engine.desktopShowing) return engine.deskOnScreen && (engine.waitingFor === id || engine.sceneB !== id || engine.mix < 1);
+    // Round 25b: nor while the CSS layer's fade is short of half (a first switch whose layer
+    // mounted 1.2 s late had the net change the ink 2 s in, at 7% of the new wallpaper).
     const f = fadingLayers.get(id);
-    return !(f && f.at >= since);
+    return !(f && f.at >= since) || (f.el.isConnected && layerFade(f.el, f.anim, f.quick).share < 0.5);
   };
   // While the canvas is busy with this Scene, the net keeps waiting (the wallpaper on screen is
   // still the last one, and so is the ink); a superseded switch never fires (seq).

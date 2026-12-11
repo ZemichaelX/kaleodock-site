@@ -4105,12 +4105,14 @@ html[data-capture] body {
     padding: 20px;
     box-shadow: inset 0 1.5px 0.5px var(--kd-rim-highlight), inset 0 -1.5px 2px var(--kd-rim-shade);
   }
+  /* Round 25b: the clear fill of its own tone (tone.css, --clear-rgb), the tone its ink comes
+     from: these followed the page's tone before (.experience[data-tone]), and over the night
+     pair a light pill fill sat under the desktop's light ink. */
   html[data-glass="css"] .hi-card {
-    background: rgb(251 250 247 / 0.42);
+    background: rgb(var(--clear-rgb) / 0.42);
     -webkit-backdrop-filter: blur(16px) saturate(1.3);
     backdrop-filter: blur(16px) saturate(1.3);
   }
-  html[data-glass="css"] .experience[data-tone="dark"] .hi-card,
   html[data-glass="css"] .experience[data-style="solid"] .hi-card {
     background: rgb(23 25 29 / 0.42);
   }
@@ -4154,12 +4156,14 @@ html[data-capture] body {
      panes go to the card, the Island, the switcher and the widgets. */
   .site-pill {
     color: var(--ink);
-    background: rgb(251 250 247 / 0.34);
+    background: rgb(var(--clear-rgb) / 0.34);
     -webkit-backdrop-filter: blur(16px) saturate(1.3);
     backdrop-filter: blur(16px) saturate(1.3);
     box-shadow: inset 0 1px 0.5px var(--kd-rim-highlight), inset 0 -1px 1.5px var(--kd-rim-shade), 0 0 0 1px rgb(251 250 247 / 0.22);
   }
-  .experience[data-tone="dark"] .site-pill,
+  .experience[data-tone="dark"] .site-pill {
+    box-shadow: inset 0 1px 0.5px rgb(251 250 247 / 0.24), 0 0 0 1px rgb(251 250 247 / 0.12);
+  }
   .experience[data-style="solid"] .site-pill {
     background: rgb(23 25 29 / 0.34);
     box-shadow: inset 0 1px 0.5px rgb(251 250 247 / 0.24), 0 0 0 1px rgb(251 250 247 / 0.12);
@@ -4179,9 +4183,12 @@ html[data-capture] body {
     box-shadow: inset 0 1.5px 0.5px var(--kd-rim-highlight), inset 0 -1.5px 2px var(--kd-rim-shade);
   }
   html[data-glass="css"] .kit-w {
-    background: rgb(251 250 247 / 0.4);
+    background: rgb(var(--clear-rgb) / 0.4);
   }
-  html[data-glass="css"] .experience[data-tone="dark"] .kit-w,
+  /* Over a part light, part dark patch (heroLegibility, data-tone-mix): the mixed-content fill. */
+  html[data-glass="css"] .experience:not([data-style="solid"]) :is(.hi-card, .site-pill, .kit-w):is([data-tone-mix], [data-tone-mix] *) {
+    background: var(--mix-fill);
+  }
   html[data-glass="css"] .experience[data-style="solid"] .kit-w {
     background: rgb(23 25 29 / 0.4);
   }
@@ -4189,12 +4196,14 @@ html[data-capture] body {
   .scene-hint {
     box-shadow: inset 0 1.5px 0.5px var(--kd-rim-highlight), inset 0 -1.5px 2px var(--kd-rim-shade), 0 10px 24px rgb(16 18 22 / 0.14);
   }
+  /* Round 25b: the fill of its own tone (the one its ink comes from, tone.css), the mixed-content
+     fill, as the WebGL glass gives it (data-protect). It followed the page's tone before: light
+     fill under the desktop's light ink when the two differed. */
   html[data-glass="css"] .scene-hint {
-    background: rgb(251 250 247 / 0.62);
+    background: var(--mix-fill);
     -webkit-backdrop-filter: blur(16px) saturate(1.3);
     backdrop-filter: blur(16px) saturate(1.3);
   }
-  html[data-glass="css"] .experience[data-tone="dark"] .scene-hint,
   html[data-glass="css"] .experience[data-style="solid"] .scene-hint {
     background: rgb(23 25 29 / 0.6);
   }

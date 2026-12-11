@@ -145,8 +145,14 @@
     // on a busy, throttled page the freeze task can come long after it (an animation went on
     // by 200 ms there, past the moment the page's own frame callback had seen).
     const tl = document.timeline ? document.timeline.currentTime : null;
+    // Animations still waiting for their start time (an action's transition, started in the
+    // frame just rendered): the compositor may already be running them, so the first
+    // screenshot after the pause can still show the compositor's own copy (run.mjs takes a
+    // throwaway screenshot first when there are any).
+    K.pending = 0;
     for (const a of K.paused) {
       const st0 = a.startTime;
+      if (st0 == null) K.pending++;
       a.pause();
       if (tl != null && st0 != null)
         try {

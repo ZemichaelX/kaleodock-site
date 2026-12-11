@@ -113,6 +113,12 @@ How the background is read (round 25b corrections):
 - An action (a key, a click, a pick) is frozen after the first frame it renders, so `@0ms`
   is that frame (a freeze in the action's own task held a transition the compositor had
   already run: an Edit tray gone from the screen while its style still said it was there).
+  When the freeze pauses an animation whose start time has not resolved yet (a transition the
+  action started in that frame), the compositor keeps showing its own running copy until a
+  style change reaches it: the first shot showed the tray gone, the ink-off shot showed it
+  back, and the icons were judged as wallpaper on tray glass (1.1:1). Such a frame first goes
+  through the ink-off style and a throwaway screenshot, so both shots show the paused frame.
+  With `--frames` the ink-off shot is saved beside each failing frame (`-bg.png`).
 - A frame is frozen in a task right after the browser rendered it, not inside its animation
   callbacks: frozen from inside them, the page's own callbacks for that frame were held while
   its CSS animations had already moved on (a wallpaper layer at full opacity under the ink

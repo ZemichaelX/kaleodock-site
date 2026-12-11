@@ -217,11 +217,21 @@ class Recorder {
       const r = await this.page.evaluate(() => {
         const m = window.__kdc.freeze();
         const c = window.__kdc.collect();
-        return { m, c, sig: window.__kdc.inkSig() };
+        return { m, c, sig: window.__kdc.inkSig(), pending: window.__kdc.pending };
       });
       T.collect += Date.now() - t;
       col = r.c;
       t = Date.now();
+      // An animation paused before its start time resolved (probe.js): the compositor kept
+      // running its own copy (an Edit tray already gone from the first shot while the style held
+      // it at full opacity), and only a style change sends it the paused state. So one round
+      // trip through the ink-off style and a throwaway shot first: both shots then show the
+      // paused frame.
+      if (r.pending) {
+        await this.page.evaluate(() => window.__kdc.hideInk());
+        await this.shot();
+        await this.page.evaluate(() => window.__kdc.showInk());
+      }
       s1 = await this.shot();
       await this.page.evaluate(() => window.__kdc.hideInk());
       s2 = await this.shot();
@@ -299,6 +309,7 @@ class Recorder {
     if (fails && FRAMES) {
       mkdirSync(join(OUT, "frames"), { recursive: true });
       writeFileSync(join(OUT, "frames", `${cropName(this.job.id)}--f${frame}.png`), Buffer.from(s1, "base64"));
+      writeFileSync(join(OUT, "frames", `${cropName(this.job.id)}--f${frame}-bg.png`), Buffer.from(s2, "base64"));
     }
     return { frame, fails };
   }

@@ -1454,6 +1454,16 @@ class Engine {
       // its texture is on the canvas: the CSS layer already shows the image.
       const ownPending = s.layer === "desktop" && b.kind === "image" && this.wallB === this.sceneB && !s.tex[this.sceneB];
       if (warm || ((pickPending || ownPending) && !canvas.dataset.drawn)) continue;
+      // Round 25b: the desktop's canvas shows itself for the first time mid-crossfade (its
+      // wallpaper's texture arrived during it): the CSS layers under it have already shown this
+      // wallpaper, and the ink went with them, so it shows the end of its crossfade, not a step
+      // back to the last wallpaper (dark night under Focus's new ink).
+      if (!canvas.dataset.drawn && s.layer === "desktop" && this.mix < 1) {
+        this.mix = 1;
+        canvas.dataset.drawn = "1";
+        this.paint(m);
+        return;
+      }
       if (!canvas.dataset.drawn) canvas.dataset.drawn = "1";
       if (!this.ready && s.layer === "desktop") {
         this.ready = true;

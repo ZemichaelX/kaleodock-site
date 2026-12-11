@@ -49,6 +49,8 @@ Also in the token file, because they depend on the tone:
   glass's own 10%: 66% in all), Dark stronger than the Figma's 55% (72% in all; 64% measured
   4.3:1 for the nav's active link over the brightest desks on /widgets);
 - `--mix-fill`, the Figma fill for a hero pane over a part light, part dark patch (66%, 64%);
+- `--clear-rgb`, the CSS glass's clear fill (the launch card, the site pills, the desk widgets,
+  each at its own alpha): of the surface's own tone, never the page's;
 - `--nav-active` and `--nav-active-rim` (Figma nav/active 713:71626, nav/active-rim 713:71627),
   the nav's active link pill, and the phone menu's current page;
 - the Fan lockup's colours on its surface (`FanLockup tone="surface"`);
@@ -164,7 +166,15 @@ Before and after labels and handle (`.ba-tag`) and the /wallpapers header's dock
 - The widget detail view (`.wdv-card`) and the widgets page's desk cards take their ink from
   their `data-tone` (the card's, the desk's); `--wq-ink` is gone.
 - The glass style previews (`.lw-glass`) take the card's tone (they were dark on a dark Scene).
-- Windows' desktop icon labels take their wallpaper's tone (`DesktopIcons tone`).
+- Windows' desktop icon labels take their wallpaper's tone (`DesktopIcons tone`); on the dark
+  one a small plate of the Dark protection fill (55%) sits behind the white label (no halo held
+  the stock blue's bloom).
+- The CSS glass of the hero (launch card, pills, desk widgets, the Scenes hint) takes the fill of
+  its own tone, the one its ink comes from (it followed `.experience[data-tone]` before), and the
+  mixed fill over a mixed patch. A glass fill never fades on a change of tone (only into WebGL):
+  the ink changes at once, so the fill has to as well.
+- The ink of a CSS-glass Scene switch waits for the new layer to pass half even when the safety
+  net fires (`wallInk.ts`): a late-mounting layer had the net change the ink at 7%.
 
 ## Still outside the contract
 

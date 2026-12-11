@@ -123,7 +123,7 @@ export function TopNav({ home = false, tone = "light" }: { home?: boolean; /** T
             className="btn-primary t-button inline-flex h-10 shrink-0 items-center gap-2 rounded-[12px] px-3 md:h-11 md:pl-3.5 md:pr-1.5"
           >
             Get the app
-            {/* As in the hero card: the chip deepens the accent under light text and lifts it under dark text, so the small price holds AA (tone.css, --price-chip). */}
+            {/* As in the hero card: the chip deepens the accent under light text and lifts it under dark text, so the small price holds AA (tone.css, .nav-price-chip, keyed on the accent ink). */}
             <PriceChip className="nav-price-chip [&>span:first-child]:opacity-100 max-md:hidden" />
           </BuyButton>
         </span>

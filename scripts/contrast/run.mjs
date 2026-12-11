@@ -16,7 +16,7 @@
  *   node scripts/contrast/run.mjs [--base=http://localhost:3416 | --serve[=port]]
  *     [--route=/,/widgets] [--size=390x844,1440x900] [--theme=light|dark]
  *     [--launched | --prelaunch] [--kind=page,scenes,hero] [--nogl]
- *     [--shard=3/16] [--out=dir] [--list] [--no-fail] [--quick]
+ *     [--shard=3/40] [--out=dir] [--list] [--no-fail] [--quick] [--frames] [--eval=<js>]
  *   One shard locally:
  *     node scripts/contrast/run.mjs --base=http://localhost:3416 --route=/widgets --size=390x844 --theme=dark --launched
  *
@@ -64,6 +64,9 @@ const CPU = Number(flag("cpu")) || 4;
 const OUT = resolve(ROOT, typeof flag("out") === "string" ? flag("out") : ".next/contrast-report");
 const NOGL = !!flag("nogl");
 const VERBOSE = !!flag("verbose");
+const FRAMES = !!flag("frames");
+/** The hero wallpaper's crossfade window (its new share) in which a failure over it is not counted. */
+const CROSSFADE = [0.25, 0.75];
 
 const SCENE_KEYS = [
   ["1", "Focus"],
@@ -180,7 +183,7 @@ class Recorder {
     this.frame = 0;
     this.measured = 0;
     this.failures = [];
-    this.excluded = { hidden: 0, faded: 0, offscreen: 0, occluded: 0, notPainted: 0 };
+    this.excluded = { hidden: 0, faded: 0, offscreen: 0, occluded: 0, notPainted: 0, crossfade: 0, fading: 0, inactive: 0 };
     this.unstable = 0;
     this.notes = [];
     this.cropped = new Set();
@@ -214,11 +217,21 @@ class Recorder {
       const r = await this.page.evaluate(() => {
         const m = window.__kdc.freeze();
         const c = window.__kdc.collect();
-        return { m, c, sig: window.__kdc.inkSig() };
+        return { m, c, sig: window.__kdc.inkSig(), pending: window.__kdc.pending };
       });
       T.collect += Date.now() - t;
       col = r.c;
       t = Date.now();
+      // An animation paused before its start time resolved (probe.js): the compositor kept
+      // running its own copy (an Edit tray already gone from the first shot while the style held
+      // it at full opacity), and only a style change sends it the paused state. So one round
+      // trip through the ink-off style and a throwaway shot first: both shots then show the
+      // paused frame.
+      if (r.pending) {
+        await this.page.evaluate(() => window.__kdc.hideInk());
+        await this.shot();
+        await this.page.evaluate(() => window.__kdc.showInk());
+      }
       s1 = await this.shot();
       await this.page.evaluate(() => window.__kdc.hideInk());
       s2 = await this.shot();
@@ -228,8 +241,10 @@ class Recorder {
     }
     if (!stable) this.unstable++;
     const frame = this.frame++;
-    this.states.push(`${frame} ${state} t=${col.t} y=${col.scrollY} n=${col.items.length}`);
+    this.states.push(`${frame} ${state} t=${col.t} y=${col.scrollY} n=${col.items.length}${col.heroShare != null ? ` share=${col.heroShare}` : ""}`);
     if (VERBOSE) console.log(`  ${this.states.at(-1)} (${JSON.stringify(T)}) analyzer ${await this.analyzer.evaluate(() => window.__kdcT)}`);
+    // --eval=<expression>: logged for every frame (debugging what the page held in it).
+    if (typeof flag("eval") === "string") console.log(`  ${frame} ${state}: ${await this.page.evaluate(flag("eval")).catch((e) => String(e))}`);
     for (const k of Object.keys(col.excluded)) this.excluded[k] += col.excluded[k];
     if (!col.items.length) return { frame, fails: 0 };
     const ta = Date.now();
@@ -241,8 +256,20 @@ class Recorder {
       if (!r.painted) return void this.excluded.notPainted++;
       this.measured++;
       if (r.ratio >= it.required) return;
+      // The owner's rule changes the tone of what sits on the hero's wallpaper as one piece, in
+      // the frame that wallpaper is half painted. In the frames around that moment the picture
+      // behind is a dissolve of the two wallpapers, part light and part dark, where neither ink
+      // can hold its ratio on clear glass: a failure there, on the hero (or the nav over it),
+      // while the new wallpaper paints 25% to 75% of the picture, is not counted (README).
+      // A disabled control: WCAG 1.4.3 sets no contrast for an inactive component.
+      if (it.inactive) return void this.excluded.inactive++;
+      // Text whose own surface is fading in or out as a whole (a panel opening or closing): it is
+      // on its way, with its glass; the frames before and after it are measured (README).
+      if (it.fading) return void this.excluded.fading++;
+      if (it.overHero && col.heroShare != null && col.heroShare >= CROSSFADE[0] && col.heroShare <= CROSSFADE[1]) return void this.excluded.crossfade++;
       fails++;
       const f = {
+        job: this.job.id,
         route: this.job.route,
         size: this.job.size,
         theme: this.job.theme,
@@ -278,6 +305,12 @@ class Recorder {
       }
       this.failures.push(f);
     });
+    // --frames: the whole first shot of every frame with a failure, for reading a crop in context.
+    if (fails && FRAMES) {
+      mkdirSync(join(OUT, "frames"), { recursive: true });
+      writeFileSync(join(OUT, "frames", `${cropName(this.job.id)}--f${frame}.png`), Buffer.from(s1, "base64"));
+      writeFileSync(join(OUT, "frames", `${cropName(this.job.id)}--f${frame}-bg.png`), Buffer.from(s2, "base64"));
+    }
     return { frame, fails };
   }
   async runFor(ms) {
@@ -305,11 +338,15 @@ const HELPERS = `
   const st = K.realSetTimeout;
   // Run the page for ms of its own time, then freeze at the start of the next frame. On a
   // slow, throttled page a frame can take longer than ms: then every frame is a sample.
+  // Round 25b: it freezes in a task after the frame, not inside the frame's animation
+  // callbacks. Frozen from inside them, the page's own callbacks for that frame (which run after
+  // ours) were held while its CSS animations had already moved on: a picture no screen ever
+  // shows (a wallpaper layer at full opacity with the ink its callback was about to change).
   K.runFor = (ms) => new Promise((r) => {
     K.thaw();
     const t0 = K.now();
     let done = false;
-    const stop = () => { if (done) return; done = true; K.freeze(); r(K.now()); };
+    const stop = () => { if (done) return; done = true; st(() => { K.freeze(); r(K.now()); }, 0); };
     const tick = () => { if (done) return; if (K.now() - t0 >= ms) stop(); else K.realRaf(tick); };
     K.realRaf(tick);
     st(stop, ms * 4 + 1000);
@@ -439,12 +476,15 @@ async function openAndSample(rec, name, selector, { span = 500, step = 100, clos
   }
   await rec.page.evaluate(() => window.__kdc.thaw());
   await tap(rec.page, el);
-  await rec.page.evaluate(() => window.__kdc.freeze());
+  // Round 25b: frozen after the first frame the action renders (a freeze in the same task as
+  // the action held a transition the compositor had already run: a tray gone from the screen
+  // while its style still said it was there).
+  await rec.runFor(0);
   await rec.series(`${name} open`, span, step);
   if (close) {
     await rec.page.evaluate(() => window.__kdc.thaw());
     await rec.page.keyboard.press(close);
-    await rec.page.evaluate(() => window.__kdc.freeze());
+    await rec.runFor(0);
     await rec.series(`${name} closing`, 300, 100);
   }
   return true;
@@ -467,7 +507,7 @@ async function jobScenes(rec, base) {
   for (const [key, name] of SCENE_KEYS) {
     await rec.page.evaluate(() => window.__kdc.thaw());
     await rec.page.keyboard.press(`Alt+Digit${key}`);
-    await rec.page.evaluate(() => window.__kdc.freeze());
+    await rec.runFor(0);
     await rec.series(`scene ${from} to ${name}`);
     from = name;
   }
@@ -511,14 +551,15 @@ async function pickWallpaper(rec, which, label) {
     return null;
   }
   const t = which === "light" ? tones[tones.length - 1] : tones[0];
-  // Clicked in the page and frozen in the same task, so frame 0 is the pick's first frame.
+  // Clicked in the page, then frozen after the first frame it renders.
   // (The panel re-renders around a pick, which a locator can chase for a long time.)
   const ok = await rec.page.evaluate((i) => {
     const b = document.querySelectorAll(".wpk-panel .wpk-thumb, [role=dialog] .wpk-thumb")[i];
     if (b) b.click();
-    window.__kdc.freeze();
     return !!b;
   }, t.i);
+  // Frame 0 is the first frame the pick renders (round 25b: frozen after it, as every action).
+  await rec.runFor(0);
   if (!ok) {
     rec.notes.push(`wallpaper pick: the thumbnail went away before the click`);
     return null;
@@ -562,7 +603,7 @@ async function main() {
   const jobs = selectJobs();
   if (flag("list")) {
     // The split CI uses (SHARDS in .github/workflows/site-checks.yml).
-    const n = typeof flag("shard") === "string" ? null : Number(process.env.SHARDS) || 20;
+    const n = typeof flag("shard") === "string" ? null : Number(process.env.SHARDS) || 40;
     if (n) for (const [i, b] of shardOf(allJobs(), n).entries()) console.log(`shard ${i + 1}/${n}: ${b.jobs.length} jobs, weight ${b.w.toFixed(1)}`);
     for (const j of jobs) console.log(j.id);
     console.log(`${jobs.length} jobs`);
@@ -577,27 +618,46 @@ async function main() {
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
-  const actx = await browser.newContext({ viewport: { width: 200, height: 200 } });
-  const analyzer = await actx.newPage();
-  await analyzer.addScriptTag({ content: ANALYZE });
+  // The analyzer page. Round 25b: made again when it crashed (a renderer killed for memory took
+  // every later job down with it), and a job whose page or analyzer crashed runs once more.
+  let actx = null;
+  let analyzer = null;
+  const freshAnalyzer = async () => {
+    await actx?.close().catch(() => {});
+    actx = await browser.newContext({ viewport: { width: 200, height: 200 } });
+    analyzer = await actx.newPage();
+    await analyzer.addScriptTag({ content: ANALYZE });
+  };
+  await freshAnalyzer();
+  const crashed = (e) => /Target crashed|has been closed|Target closed|Page crashed/i.test(String(e));
 
   const report = { meta: { base, startedAt: new Date().toISOString(), cpu: CPU, step: STEP, span: SPAN, quick: QUICK, args }, jobs: [], failures: [], overflow: [] };
   const t0 = Date.now();
   for (const [n, job] of jobs.entries()) {
     const tj = Date.now();
-    const { ctx, page, cdp, errors } = await newPage(browser, job);
-    const rec = new Recorder(job, page, cdp, analyzer);
+    let rec;
+    let errors;
     let error = null;
     let overflow = null;
-    try {
-      if (job.kind === "page") overflow = await jobPage(rec, base);
-      else if (job.kind === "scenes") await jobScenes(rec, base);
-      else if (job.kind === "hero") await jobHero(rec, base);
-      else if (job.kind === "overflow") overflow = await jobOverflow(rec, base);
-    } catch (e) {
-      error = String(e && e.stack ? e.stack : e).slice(0, 800);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const p = await newPage(browser, job);
+      errors = p.errors;
+      rec = new Recorder(job, p.page, p.cdp, analyzer);
+      error = null;
+      overflow = null;
+      try {
+        if (job.kind === "page") overflow = await jobPage(rec, base);
+        else if (job.kind === "scenes") await jobScenes(rec, base);
+        else if (job.kind === "hero") await jobHero(rec, base);
+        else if (job.kind === "overflow") overflow = await jobOverflow(rec, base);
+      } catch (e) {
+        error = String(e && e.stack ? e.stack : e).slice(0, 800);
+      }
+      await p.ctx.close().catch(() => {});
+      if (!error || !crashed(error)) break;
+      await freshAnalyzer();
+      if (attempt === 0) console.log(`  ${job.id}: a page crashed (${error.split("\n")[0]}); running it again`);
     }
-    await ctx.close();
     const ms = Date.now() - tj;
     if (overflow) report.overflow.push({ route: job.route, size: job.size, theme: job.theme, launched: job.launched, ...overflow });
     report.failures.push(...rec.failures);

@@ -2,9 +2,9 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
-import { NIGHT_DESKTOP_WALL, prepareWallpaper, useHeroKnown, useHeroPick, useNightPair } from "@/lib/customWallpaper";
+import { NIGHT_DESKTOP_WALL, prepareWallpaper, useHeroKnown, useHeroPick, useNightPair, nightPairSrc } from "@/lib/customWallpaper";
 import { engine } from "@/lib/glass/engine";
-import { inkMoment, layerFade, paintedSceneStore, snapInk } from "@/lib/wallInk";
+import { inkMoment, layerFade, paintedSceneStore } from "@/lib/wallInk";
 import { useScene } from "@/lib/state";
 import { measureSoon, prepareLegibility, sceneFallbackGrid, sceneWallSrc, setLegibilityWall, wallKey } from "@/lib/heroLegibility";
 import { toneForInk, writeTones } from "@/lib/tone";
@@ -61,7 +61,11 @@ export function HeroCustomWall() {
     // Round 24b: a change of tone crossfades in 250 ms (.is-quick), the ink with it.
     setLayers((prev) => {
       const showing = prev.filter((l) => !l.out).at(-1)?.tone ?? scene.wallTone;
-      if (!cur) return prev.map((l) => ({ ...l, out: true, quick: (l.tone ?? showing) !== scene.wallTone }));
+      // Round 25b: the night pair leaves at once: the Desktop's own layer under it (HeroSceneWall)
+      // is the same night picture, and the next Scene fades in over that. Fading it out as well
+      // left three quarters of the night on screen at the new wallpaper's half (and its ink).
+      const night = nightPairSrc();
+      if (!cur) return prev.filter((l) => l.src !== night).map((l) => ({ ...l, out: true, quick: (l.tone ?? showing) !== scene.wallTone }));
       const tone = pick?.tone;
       return [...prev.filter((l) => l.src !== cur && !l.out), { src: cur, tone, quick: !!tone && tone !== showing }];
     });
@@ -104,9 +108,7 @@ export function HeroCustomWall() {
   useLayoutEffect(() => {
     if (late.pick?.src === shownUser?.src) return;
     // In the frame it happens: the attributes below are written in this same commit.
-    const go = (late = false) => {
-      // A slow frame already paints the new wallpaper past half: the ink changes at once.
-      if (late) snapInk();
+    const go = () => {
       // The ink's attributes are written here, in the frame that paints the wallpaper past
       // half (the engine's or the fade's own frame), not when React's commit gets to them;
       // the commit below writes the same values.
@@ -138,8 +140,8 @@ export function HeroCustomWall() {
       if (el) anim ??= el.getAnimations().at(-1) ?? null;
       // Fading out (back to the Scene's own), the new wallpaper's share is the fade's progress too.
       const m = el ? inkMoment(layerFade(el, anim), dt) : null;
-      if (m) go(m.snap);
-      else if (performance.now() - t0 > FADE_MS * 3) go(true);
+      if (m) go();
+      else if (performance.now() - t0 > FADE_MS * 3) go();
       else raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -150,7 +152,11 @@ export function HeroCustomWall() {
   // Round 24b (owner): during a Scene switch the ink outputs below (legibility, the desktop's
   // ink, the dock's tone) stay on the Scene whose wallpaper is painted more than half
   // (lib/wallInk.ts), and move to the new one when it is.
-  const painted = useSyncExternalStore(paintedSceneStore.subscribe, paintedSceneStore.get, paintedSceneStore.server) ?? scene.id;
+  // Round 25: before the first switch is painted, the Scene the page opened on (not the one in
+  // state: on the first switch that one changes at the commit, long before its wallpaper is on
+  // screen, and its tones landed on the old wallpaper).
+  const [opened] = useState(scene.id);
+  const painted = useSyncExternalStore(paintedSceneStore.subscribe, paintedSceneStore.get, paintedSceneStore.server) ?? opened;
   const [held, setHeld] = useState({ scene, pick: livePick });
   const settled = painted === scene.id;
   if (settled && (held.scene !== scene || held.pick !== livePick)) setHeld({ scene, pick: livePick });

@@ -2,14 +2,13 @@
 
 import { measureSoon } from "@/lib/heroLegibility";
 import { Add12Regular, ArrowCounterclockwise16Regular, Checkmark16Regular, Copy16Regular } from "@fluentui/react-icons";
-import { motion } from "framer-motion";
 import { memo, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AppIcon } from "@/components/icons";
 import { WIDGET_NAMES, WidgetTile } from "@/components/widgets/Widgets";
 import { MAX_WIDGETS_IN_DOCK, TRAY_APPS, TRAY_WIDGETS, applyDecoded, decodeSetup, dock, encodeSetup, getSetup, layoutOf, useSetup, type BatteryStyle, type DockItem, type DockShape, type DockSize, type Edge } from "@/lib/dockSetup";
 import { beginDrag, edit, useEditing, zones } from "@/lib/editMode";
 import { ALL_SCENES, APP_LABELS, GLASS_STYLES, wallpaperCss, type SceneId } from "@/lib/scenes";
-import { getActiveSceneId, useMedia, useScene, useSceneFlags } from "@/lib/state";
+import { getActiveSceneId, useMedia, useScene } from "@/lib/state";
 import { DOCK_BOTTOM, DOCK_TOP, TRAY_GAP } from "@/lib/trayHeight";
 import { whenIdle } from "@/lib/idle";
 import { applyDrop, itemName } from "./drop";
@@ -47,7 +46,8 @@ function Segmented<T extends string>({
               value === o.id ? "text-[var(--kd-accent-on)]" : "text-[var(--tray-ink)] hover:bg-[var(--tray-chip)]"
             }`}
           >
-            {value === o.id && <motion.span layoutId={`${id}-on`} layoutDependency={value} className="absolute inset-0 rounded-[8px] bg-[var(--kd-accent-chip)]" transition={{ type: "spring", stiffness: 480, damping: 36 }} />}
+            {/* Round 25b: the pill sits under its option at once (sliding, it left the option's light ink on bare glass as the tray opened). */}
+            {value === o.id && <span className="absolute inset-0 rounded-[8px] bg-[var(--kd-accent-chip)]" />}
             <span className="relative flex items-center">{o.label}</span>
           </button>
         ))}

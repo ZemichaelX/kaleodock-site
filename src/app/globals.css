@@ -440,7 +440,15 @@ section[data-off] .skeleton::after {
   }
 
   /* Before WebGL is ready the glass is CSS; fade between the two. */
+  /* Round 25b: the fill fades only into WebGL (the handoff), never on a change of tone: there
+     it changed over 300 ms while the ink changed at once, dark ink on a still dark fill (3.6:1
+     as a first Scene switch left the night pair). A transition is the destination style's. */
   .glass {
+    transition:
+      backdrop-filter 0.3s ease,
+      -webkit-backdrop-filter 0.3s ease;
+  }
+  html[data-glass="webgl"] .glass {
     transition:
       background-color 0.3s ease,
       backdrop-filter 0.3s ease,
@@ -799,11 +807,12 @@ section[data-off] .skeleton::after {
       radial-gradient(70% 90% at var(--hlx) var(--hly), rgb(255 253 248 / 0.22), rgb(255 253 248 / 0) 70%),
       linear-gradient(rgb(255 253 248 / 0.06), rgb(255 253 248 / 0.06));
   }
+  /* Round 25: its fill is drawn from its ink, so it changes with it, at once (a 200 ms fill
+     transition left light ink on the old light fill for its length). */
   .edit-btn {
     color: var(--ink);
     background: rgb(var(--ink-rgb) / 0.06);
     box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.1);
-    transition: background 0.2s;
   }
   .edit-btn:hover {
     background: rgb(var(--ink-rgb) / 0.12);
@@ -855,8 +864,9 @@ section[data-off] .skeleton::after {
   /* The tray is the dock's glass, tinted with the Scene's accent. */
   .edit-tray {
     --tray-ink: var(--ink);
-    --tray-ink-2: rgb(var(--ink-rgb) / 0.74);
-    --tray-ink-3: rgb(var(--ink-rgb) / 0.54);
+    /* Round 25: solid secondary ink (ink at 74% and 54% fell to 3:1 on busy wallpapers). */
+    --tray-ink-2: var(--ink-2);
+    --tray-ink-3: var(--ink-2);
     --tray-chip: rgb(var(--ink-rgb) / 0.07);
     --tray-line: rgb(var(--ink-rgb) / 0.12);
     --tray-error: color-mix(in srgb, #d0453a 80%, var(--ink));
@@ -1598,7 +1608,7 @@ html.lenis {
 
   /* The picker: one glass layer, tinted for the dock's ink. Thumbnails are plain images. */
   .wpk-panel {
-    --wpk-ink-2: rgb(var(--ink-rgb) / 0.64);
+    --wpk-ink-2: var(--ink-2);
     color: var(--ink);
     background:
       radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%),
@@ -1637,11 +1647,13 @@ html.lenis {
   .wpk-reset {
     color: var(--ink);
     background: rgb(var(--ink-rgb) / 0.07);
-    transition: background 0.15s;
   }
+  /* Round 25b: the fill eases on hover only, never as a chip turns on or the tone changes (its
+     ink changes at once). */
   .wpk-chip:hover,
   .wpk-reset:hover {
     background: rgb(var(--ink-rgb) / 0.13);
+    transition: background 0.15s;
   }
   .wpk-chip.is-on {
     color: var(--kd-accent-on);
@@ -2312,7 +2324,9 @@ html.lenis {
     transition: transform 0.26s var(--mo-spring);
   }
 
-  /* RollingNumber: each changed digit is a slot clipped top and bottom; old out, new in. */
+  /* RollingNumber: each changed digit is a slot clipped top and bottom; old out, new in.
+     Round 25 (contrast): the digits slide at full ink, never fade: the slot's clip hides them
+     as they leave, so no frame shows a half-faded digit over the surface. */
   .mo-roll {
     display: inline-block;
     white-space: pre;
@@ -2345,25 +2359,21 @@ html.lenis {
   @keyframes mo-roll-in-up {
     from {
       transform: translateY(100%);
-      opacity: 0;
     }
   }
   @keyframes mo-roll-in-down {
     from {
       transform: translateY(-100%);
-      opacity: 0;
     }
   }
   @keyframes mo-roll-out-up {
     to {
       transform: translateY(-100%);
-      opacity: 0;
     }
   }
   @keyframes mo-roll-out-down {
     to {
       transform: translateY(100%);
-      opacity: 0;
     }
   }
 
@@ -2678,10 +2688,10 @@ html.lenis {
   }
 
   /* The Scene keys: one glass segmented control. */
+  /* Round 25: no colour transition: the keys' ink changes in the frame their tone does. */
   .hc-seg-key {
     color: var(--ink);
     cursor: pointer;
-    transition: color 0.2s ease;
   }
   .hc-seg-key:not(.is-active):hover {
     background: rgb(var(--ink-rgb) / 0.09);
@@ -2704,7 +2714,7 @@ html.lenis {
     color: rgb(var(--ink-rgb) / 0.78);
   }
   .hc-seg-hint {
-    color: rgb(var(--ink-rgb) / 0.8);
+    color: var(--ink-2);
   }
 
   .experience[data-reduced] .hc-line {
@@ -2740,7 +2750,7 @@ html.lenis {
    invalidate only the dock's subtree; nothing re-renders.
    Unlayered on purpose: it overrides the layered .kdock and .kdock-glass rules.
    ========================================================================== */
-html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"]) .kdock {
+html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"]) :where(#top) .kdock {
   /* Round 25: the dock's ink is its tone's (the dock zone's data-tone, or its own measured one). */
   --wt-tint: 250 247 240;
   --glass-fb: rgb(250 247 240 / 0.46);
@@ -2748,7 +2758,7 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
   --wq-pill: rgb(253 251 246);
   --wq-pill-edge: rgb(0 0 0 / 0.06);
 }
-html[data-wall-dock][data-wall-tone="dark"] .experience:not([data-style="solid"]) .kdock {
+html[data-wall-dock][data-wall-tone="dark"] .experience:not([data-style="solid"]) :where(#top) .kdock {
   --wt-tint: 18 20 24;
   --glass-fb: rgb(16 18 22 / 0.4);
   --chip-solid: rgb(28 30 34);
@@ -2756,19 +2766,19 @@ html[data-wall-dock][data-wall-tone="dark"] .experience:not([data-style="solid"]
   --wq-pill-edge: rgb(255 253 248 / 0.1);
 }
 /* Tint amounts: --wt-r while the dock refracts (clear glass), --wt-b for the blur fallback. */
-html[data-wall-dock][data-wall-tone][data-wall-veil="far"] .experience:not([data-style="solid"]) .kdock {
+html[data-wall-dock][data-wall-tone][data-wall-veil="far"] .experience:not([data-style="solid"]) :where(#top) .kdock {
   --wt-r: 0.2;
   --wt-b: 0.36;
 }
-html[data-wall-dock][data-wall-tone][data-wall-veil="mid"] .experience:not([data-style="solid"]) .kdock {
+html[data-wall-dock][data-wall-tone][data-wall-veil="mid"] .experience:not([data-style="solid"]) :where(#top) .kdock {
   --wt-r: 0.38;
   --wt-b: 0.46;
 }
-html[data-wall-dock][data-wall-tone][data-wall-veil="near"] .experience:not([data-style="solid"]) .kdock {
+html[data-wall-dock][data-wall-tone][data-wall-veil="near"] .experience:not([data-style="solid"]) :where(#top) .kdock {
   --wt-r: 0.58;
   --wt-b: 0.62;
 }
-html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdock {
+html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) :where(#top) .kdock {
   /* Secondary text holds AA too: a little more ink than elsewhere. */
   --ink-2: rgb(var(--ink-rgb) / 0.86);
   --ink-3: rgb(var(--ink-rgb) / 0.6);
@@ -2776,18 +2786,18 @@ html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdoc
   --chip: rgb(var(--ink-rgb) / 0.08);
 }
 /* The tint goes on the dock's glass layer (.kdock-glass, see "Round 9 (dock)"). */
-html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdock-glass {
+html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) :where(#top) .kdock-glass {
   background: rgb(var(--wt-tint) / var(--wt-b));
 }
-html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdock-glass.is-refracting {
+html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) :where(#top) .kdock-glass.is-refracting {
   background: rgb(var(--wt-tint) / var(--wt-r));
 }
 /* Frost is frosted: more tint than Clear. Prism keeps its accent wash. */
-html[data-wall-dock][data-wall-tone] .experience[data-style="frost"] .kdock-glass,
-html[data-wall-dock][data-wall-tone] .experience[data-style="frost"] .kdock-glass.is-refracting {
+html[data-wall-dock][data-wall-tone] .experience[data-style="frost"] :where(#top) .kdock-glass,
+html[data-wall-dock][data-wall-tone] .experience[data-style="frost"] :where(#top) .kdock-glass.is-refracting {
   background: rgb(var(--wt-tint) / calc(var(--wt-b) + 0.12));
 }
-html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .kdock-glass.is-refracting {
+html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] :where(#top) .kdock-glass.is-refracting {
   background: color-mix(in srgb, var(--accent) 8%, rgb(var(--wt-tint) / var(--wt-r)));
 }
 @layer components {
@@ -2836,10 +2846,9 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .kdock-glas
   --glass-fb: rgb(46 50 56 / 0.66);
 }
 /* Secondary and tertiary text on the hero desktop's glass (the Island's artist, its "now")
-   hold AA on every wallpaper: 80% and 78% ink instead of 72% and 50%.
-   Overrides tone.css's steps for the desktop (derived from its tone's --ink-rgb). */
+   hold AA on every wallpaper. Round 25b: secondary is tone.css's solid --ink-2 (the 80% ink
+   this set read 4.2:1 on Chill's sun), tertiary 78% ink instead of 72%. */
 .experience .desktop[data-tone] {
-  --ink-2: rgb(var(--ink-rgb) / 0.8);
   --ink-3: rgb(var(--ink-rgb) / 0.78);
 }
 /* Round 9 (tone): most of the dock's text sits in its widget chips; they take a little
@@ -3160,10 +3169,10 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .kdock-glas
   z-index: 40;
   cursor: auto;
 }
-html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdock .qs-panel {
+html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) :where(#top) .kdock .qs-panel {
   background: rgb(var(--wt-tint) / 0.8);
 }
-html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .kdock .qs-panel {
+html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] :where(#top) .kdock .qs-panel {
   background: color-mix(in srgb, var(--accent) 8%, rgb(var(--wt-tint) / 0.8));
 }
 [data-reduced] .kdock .qs-dnd {
@@ -3244,7 +3253,7 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .kdock .qs-
     background: rgb(var(--ink-rgb) / 0.1);
   }
   .hk-keys .hc-seg-hint {
-    color: rgb(var(--ink-rgb) / 0.86);
+    color: var(--ink-2);
   }
 }
 
@@ -3846,7 +3855,7 @@ html[data-glass="css"] .desktop[data-tone="dark"] .hero-card.glass {
       0 22px 42px -18px rgb(0 0 0 / 0.46);
   }
   /* The dock's Control Center panel: over the dock's own tone tint (Round 9 fixes, dock). */
-  html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdock .qs-panel.dg-panel {
+  html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) :where(#top) .kdock .qs-panel.dg-panel {
     background: linear-gradient(var(--dg-tint) 35%, var(--dg-tint-low));
   }
   /* Frost: the frosted style, heavier on purpose. */
@@ -4090,8 +4099,13 @@ html[data-capture] body {
 }
 @layer components {
   /* The headline and lead sit straight on the wallpaper. */
+  /* Round 25b: the lead and the refund note in the primary ink: they sit straight on the
+     wallpaper, and the secondary ink held 4.0:1 on Chill's apricot. */
   .hero-intro .hc-sub {
-    color: var(--ink-2);
+    color: var(--ink);
+  }
+  .hero-intro .hi-refund {
+    --refund-ink: var(--ink);
   }
   .hero-intro .hi-title {
     text-wrap: balance;
@@ -4101,12 +4115,14 @@ html[data-capture] body {
     padding: 20px;
     box-shadow: inset 0 1.5px 0.5px var(--kd-rim-highlight), inset 0 -1.5px 2px var(--kd-rim-shade);
   }
+  /* Round 25b: the clear fill of its own tone (tone.css, --clear-rgb), the tone its ink comes
+     from: these followed the page's tone before (.experience[data-tone]), and over the night
+     pair a light pill fill sat under the desktop's light ink. */
   html[data-glass="css"] .hi-card {
-    background: rgb(251 250 247 / 0.42);
+    background: rgb(var(--clear-rgb) / 0.42);
     -webkit-backdrop-filter: blur(16px) saturate(1.3);
     backdrop-filter: blur(16px) saturate(1.3);
   }
-  html[data-glass="css"] .experience[data-tone="dark"] .hi-card,
   html[data-glass="css"] .experience[data-style="solid"] .hi-card {
     background: rgb(23 25 29 / 0.42);
   }
@@ -4150,12 +4166,14 @@ html[data-capture] body {
      panes go to the card, the Island, the switcher and the widgets. */
   .site-pill {
     color: var(--ink);
-    background: rgb(251 250 247 / 0.34);
+    background: rgb(var(--clear-rgb) / 0.34);
     -webkit-backdrop-filter: blur(16px) saturate(1.3);
     backdrop-filter: blur(16px) saturate(1.3);
     box-shadow: inset 0 1px 0.5px var(--kd-rim-highlight), inset 0 -1px 1.5px var(--kd-rim-shade), 0 0 0 1px rgb(251 250 247 / 0.22);
   }
-  .experience[data-tone="dark"] .site-pill,
+  .experience[data-tone="dark"] .site-pill {
+    box-shadow: inset 0 1px 0.5px rgb(251 250 247 / 0.24), 0 0 0 1px rgb(251 250 247 / 0.12);
+  }
   .experience[data-style="solid"] .site-pill {
     background: rgb(23 25 29 / 0.34);
     box-shadow: inset 0 1px 0.5px rgb(251 250 247 / 0.24), 0 0 0 1px rgb(251 250 247 / 0.12);
@@ -4175,9 +4193,12 @@ html[data-capture] body {
     box-shadow: inset 0 1.5px 0.5px var(--kd-rim-highlight), inset 0 -1.5px 2px var(--kd-rim-shade);
   }
   html[data-glass="css"] .kit-w {
-    background: rgb(251 250 247 / 0.4);
+    background: rgb(var(--clear-rgb) / 0.4);
   }
-  html[data-glass="css"] .experience[data-tone="dark"] .kit-w,
+  /* Over a part light, part dark patch (heroLegibility, data-tone-mix): the mixed-content fill. */
+  html[data-glass="css"] .experience:not([data-style="solid"]) :is(.hi-card, .site-pill, .kit-w):is([data-tone-mix], [data-tone-mix] *) {
+    background: var(--mix-fill);
+  }
   html[data-glass="css"] .experience[data-style="solid"] .kit-w {
     background: rgb(23 25 29 / 0.4);
   }
@@ -4185,12 +4206,14 @@ html[data-capture] body {
   .scene-hint {
     box-shadow: inset 0 1.5px 0.5px var(--kd-rim-highlight), inset 0 -1.5px 2px var(--kd-rim-shade), 0 10px 24px rgb(16 18 22 / 0.14);
   }
+  /* Round 25b: the fill of its own tone (the one its ink comes from, tone.css), the mixed-content
+     fill, as the WebGL glass gives it (data-protect). It followed the page's tone before: light
+     fill under the desktop's light ink when the two differed. */
   html[data-glass="css"] .scene-hint {
-    background: rgb(251 250 247 / 0.62);
+    background: var(--mix-fill);
     -webkit-backdrop-filter: blur(16px) saturate(1.3);
     backdrop-filter: blur(16px) saturate(1.3);
   }
-  html[data-glass="css"] .experience[data-tone="dark"] .scene-hint,
   html[data-glass="css"] .experience[data-style="solid"] .scene-hint {
     background: rgb(23 25 29 / 0.6);
   }
@@ -4215,7 +4238,8 @@ html[data-capture] body {
   }
   .scene-hint .sh-close {
     color: var(--ink-2);
-    transition: background-color 0.15s ease, color 0.15s ease;
+    /* Round 25: no colour transition: its ink changes in the frame its tone does. */
+    transition: background-color 0.15s ease;
   }
   .scene-hint .sh-close:hover {
     background: rgb(var(--ink-rgb) / 0.1);
@@ -4289,8 +4313,9 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
 .hk14 .hc-seg-key:not(.is-active):hover {
   background: rgb(var(--ink-rgb) / 0.1);
 }
+/* Round 25b: solid secondary ink (78% of the ink held 4.1:1 on Chill's apricot). */
 .hk14 .hc-seg-hint {
-  color: rgb(var(--ink-rgb) / 0.78);
+  color: var(--ink-2);
 }
 /* Round 14: dock chips are pills (Figma dock: 40 tall, radius 20). */
 /* ---------- Round 14: section tones (Figma Marketing site) ----------
@@ -4416,7 +4441,9 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
     --kd-glass-clear: rgb(251 250 247 / 0.58);
   }
   .wph-glass[data-tone="dark"] {
-    --kd-glass-clear: rgb(14 16 20 / 0.28);
+    /* Round 25b: 40% before the veil is measured (28% held the Scene chips' light ink at 4.1:1
+       over the night petals in the first frames on phones). */
+    --kd-glass-clear: rgb(14 16 20 / 0.4);
     --kd-ink-primary: #f4f1ea;
     --kd-ink-secondary: #e2ded6;
     --kd-rim-edge: rgb(251 250 247 / 0.14);
@@ -4494,10 +4521,13 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
     border-radius: 10px;
     background: var(--kd-fill-well);
     color: var(--kd-ink-primary);
-    transition: background-color 0.15s ease;
   }
+  /* Round 25b: the fill eases on hover only. On every change it also eased the tone's switch
+     (the header's glass goes dark as it hydrates): the light ink sat on the light well for
+     150 ms (3.4:1 in the first frames on phones). */
   .wph-chip:hover {
     background: color-mix(in srgb, var(--kd-fill-well), var(--kd-ink-primary) 8%);
+    transition: background-color 0.15s ease;
   }
   .wph-chip[aria-checked="true"] {
     background: var(--wph-accent);
@@ -5606,10 +5636,12 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
 
 /* Footer: the dark base under the band (Figma 235:701 / 235:731). Padding here
    wins over container classes a caller may still pass. */
+/* Round 25: the footer is a dark tone surface (data-tone="dark", SiteFooter.tsx): its ink is the
+   tone's (src/app/tone.css). */
 .kd-foot {
   background: var(--kd-page-base);
   border-top: 0;
-  color: #f4f1ea;
+  color: var(--ink);
   padding: 40px 16px 32px;
 }
 .kd-foot-in {
@@ -5627,13 +5659,13 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
 .kd-foot-blurb {
   margin-top: 14px;
   max-width: 320px;
-  color: #e2ded6;
+  color: var(--ink-2);
 }
 .kd-foot-head {
   font-size: 12px;
   line-height: 16px;
   font-weight: 500;
-  color: #e2ded6;
+  color: var(--ink-2);
 }
 .kd-foot-col ul {
   font-size: 14px;
@@ -5647,7 +5679,7 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
   font-size: 14px;
   line-height: 20px;
   font-weight: 500;
-  color: #f4f1ea;
+  color: var(--ink);
   overflow-wrap: anywhere;
   text-underline-offset: 3px;
 }
@@ -5671,7 +5703,7 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
   line-height: 14px;
   font-weight: 500;
   letter-spacing: 0.01em;
-  color: #e2ded6;
+  color: var(--ink-2);
 }
 @media (min-width: 768px) {
   .kd-foot {
@@ -5812,7 +5844,8 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
 }
 .lw-glass {
   isolation: isolate;
-  color: #16181b;
+  /* Round 25: the card's tone gives the ink (it was dark on a dark Scene's ribbons too). */
+  color: var(--ink);
   background: rgb(251 250 247 / 0.26);
   -webkit-backdrop-filter: blur(2px) saturate(1.6) brightness(1.04);
   backdrop-filter: blur(2px) saturate(1.6) brightness(1.04);
@@ -5839,7 +5872,6 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
   backdrop-filter: blur(15px) saturate(1.3);
 }
 .lw-glass.is-solid {
-  color: #f4f1ea;
   background: #17191d;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -6123,7 +6155,7 @@ section[data-off] .lw-bar-fill {
   background: var(--mark);
 }
 .lw .lw-price-chip {
-  color: var(--mark-text);
+  /* Its ink: tone.css. */
   background: #f4f1ea;
   gap: 1px;
 }
@@ -6573,8 +6605,6 @@ section[data-off] .lw-bar-fill {
 
   .wpg-desk {
     --cols: 2;
-    --wq-ink: #16181b;
-    --wq-ink-rgb: 22 24 27;
     position: relative;
     isolation: isolate;
     overflow: hidden;
@@ -6585,7 +6615,7 @@ section[data-off] .lw-bar-fill {
   @media (min-width: 768px) {
     .wpg-desk { margin-inline: 0; border-radius: 32px; }
   }
-  .wpg-desk[data-tone="dark"] { --wq-ink: #f4f1ea; --wq-ink-rgb: 244 241 234; background-color: #15161a; }
+  .wpg-desk[data-tone="dark"] { background-color: #15161a; }
   .wpg-frost {
     position: absolute;
     inset: -24px;
@@ -6625,10 +6655,9 @@ section[data-off] .lw-bar-fill {
   }
 
   /* ---- The widget card (Figma widget, Clear glass): S 164, M 344 x 164, L 344 x 344 ---- */
+  /* Round 25: the card's ink is its desk's tone (the desk's data-tone, tone.css); its fill is
+     the desk's veil (desks.ts, --wpg-veil: more where the wallpaper is busy under the cards). */
   .wpg-card {
-    --ink: var(--wq-ink, #16181b);
-    --ink-rgb: var(--wq-ink-rgb, 22 24 27);
-    --ink-2: #2a2e33;
     position: relative;
     display: flex;
     flex-direction: column;
@@ -6637,7 +6666,7 @@ section[data-off] .lw-bar-fill {
     padding: 16px;
     border-radius: 28px;
     border: 1px solid var(--kd-rim-edge);
-    background: rgb(251 250 247 / 0.26);
+    background: rgb(251 250 247 / var(--wpg-veil, 0.26));
     box-shadow: var(--kd-surface-shadow);
     color: var(--ink);
     text-align: left;
@@ -6647,15 +6676,14 @@ section[data-off] .lw-bar-fill {
     transition: outline-color 0.15s ease;
   }
   .wpg-card[data-size="S"] { padding: 12px; border-radius: 24px; }
-  .wpg-card.is-hero { --wq-ink: #f4f1ea; --wq-ink-rgb: 244 241 234; }
   .wpg-desk[data-tone="dark"] .wpg-card,
   .wpg-card.is-hero {
-    --ink: #f4f1ea;
-    --ink-rgb: 244 241 234;
-    --ink-2: #e2ded6;
-    background: var(--wpg-glass-dark, rgb(14 16 20 / 0.28));
+    background: var(--wpg-glass-dark);
     border-color: rgb(251 250 247 / 0.14);
     box-shadow: inset 0 1.5px 0.5px rgb(251 250 247 / 0.16), inset 0 -1.5px 2px rgb(0 0 0 / 0.12), 0 12px 28px rgb(0 0 0 / 0.16);
+  }
+  .wpg-desk[data-tone="dark"] .wpg-card {
+    background: rgb(14 16 20 / var(--wpg-veil, 0.28));
   }
   .wpg-card.is-hero {
     -webkit-backdrop-filter: blur(16px) saturate(1.3);
@@ -6765,6 +6793,23 @@ section[data-off] .lw-bar-fill {
   }
   .experience[data-reduced] .wpg-island-wave span { animation: none; }
 }
+/* Round 25: the desktop icons' labels (desktopApps.tsx) in their wallpaper's tone: on a dark one
+   Windows' white label, on a light one the dark ink with a soft light halo.
+   Round 25b: on the dark one a small plate of the Figma Dark protection fill (55%) behind the
+   white label: the stock blue's light bloom runs right up to the strokes, and no halo held them
+   (2.5:1 at 390 with a four-ring shadow). */
+.desktop-icon-label {
+  color: var(--ink);
+}
+.desktop-icons[data-tone="dark"] .desktop-icon-label {
+  padding: 1px 3px;
+  border-radius: 4px;
+  background: rgb(14 16 20 / 0.55);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
+}
+.desktop-icons[data-tone="light"] .desktop-icon-label {
+  text-shadow: 0 0 6px rgb(251 250 247 / 0.7);
+}
 /* ---------- Round 14: seven moods and before/after ----------
    "Seven moods. One key." (Figma 123:185 / 127:1188, src/components/sections/moods)
    and "Before and after." (144:4551 / 146:5973, BeforeAfter.tsx). The desks'
@@ -6772,10 +6817,12 @@ section[data-off] .lw-bar-fill {
    blur, the lit rim and the drop shadow of Figma's Clear / Surface. Tokens are
    the Figma "Kaleo - Tone" values: md-tone-light (light glass, dark ink) and
    md-tone-dark (dark glass, light ink). */
+/* Round 25: the ink is the tone's (src/app/tone.css: .md-tone-light and .md-tone-dark are tone
+   surfaces there); the desk's own tokens below are its glass, wells and lines. */
 .md-tone-light {
-  --md-ink: #16181b;
-  --md-ink-2: #2a2e33;
-  --md-ink-3: rgb(22 24 27 / 0.42);
+  --md-ink: var(--ink);
+  --md-ink-2: var(--ink-2);
+  --md-ink-3: var(--ink-3);
   --md-glass: rgb(251 250 247 / 0.3);
   --md-rim: rgb(251 250 247 / 0.55);
   --md-hi: rgb(251 250 247 / 0.75);
@@ -6791,14 +6838,11 @@ section[data-off] .lw-bar-fill {
   --md-down: #9a2b18;
   --md-blur: blur(18px) saturate(1.35) brightness(1.06);
   --md-solid: #f8f6f1;
-  --ink: #16181b;
-  --ink-2: #2a2e33;
-  --ink-rgb: 22 24 27;
 }
 .md-tone-dark {
-  --md-ink: #f4f1ea;
-  --md-ink-2: #e2ded6;
-  --md-ink-3: #b5b1a9;
+  --md-ink: var(--ink);
+  --md-ink-2: var(--ink-2);
+  --md-ink-3: var(--ink-3);
   --md-glass: rgb(14 16 20 / 0.3);
   --md-rim: rgb(251 250 247 / 0.14);
   --md-hi: rgb(251 250 247 / 0.3);
@@ -6814,9 +6858,6 @@ section[data-off] .lw-bar-fill {
   --md-down: #ffad9e;
   --md-blur: blur(18px) saturate(1.3) brightness(0.94);
   --md-solid: #17191d;
-  --ink: #f4f1ea;
-  --ink-2: #e2ded6;
-  --ink-rgb: 244 241 234;
 }
 .md-glass {
   color: var(--md-ink);
@@ -6976,14 +7017,10 @@ section[data-off] .lw-bar-fill {
    Tone" glass, ink and fill variables, plus the names older pieces read (--ink,
    --ink-2, --ink-rgb, --chip). .kg is Clear/Surface: the tinted glass, its hairline
    rim, the lit top and shaded bottom edges and the drop shadow. */
-.kt-dark {
-  --ink: #f4f1ea;
-  --ink-rgb: 244 241 234;
-  --ink-2: #e2ded6;
-  --ink-3: rgb(244 241 234 / 0.7);
-  --ink-4: rgb(244 241 234 / 0.18);
+/* Round 25: the kit's ink is its tone's (src/app/tone.css: .kt-dark and .kt-light are tone
+   surfaces there). Its own chip and pill stay (an id in :is() keeps them over the token file's). */
+:is(#kt-, .kt-dark) {
   --chip: rgb(244 241 234 / 0.08);
-  --chip-solid: rgb(28 30 34);
   --kt-glass: rgb(14 16 20 / 0.28);
   --kt-rim: rgb(251 250 247 / 0.14);
   --kt-hi: rgb(251 250 247 / 0.3);
@@ -6999,16 +7036,9 @@ section[data-off] .lw-bar-fill {
   --kt-cell: rgb(244 241 234 / 0.1);
   --wq-pill: rgb(14 16 20 / 0.5);
   --wq-pill-edge: rgb(251 250 247 / 0.14);
-  color: var(--ink);
 }
-.kt-light {
-  --ink: #16181b;
-  --ink-rgb: 22 24 27;
-  --ink-2: #2a2e33;
-  --ink-3: rgb(22 24 27 / 0.72);
-  --ink-4: rgb(22 24 27 / 0.14);
+:is(#kt-, .kt-light) {
   --chip: rgb(251 250 247 / 0.42);
-  --chip-solid: rgb(250 247 240);
   --kt-glass: rgb(251 250 247 / 0.26);
   --kt-rim: rgb(251 250 247 / 0.55);
   --kt-hi: rgb(251 250 247 / 0.75);
@@ -7024,7 +7054,6 @@ section[data-off] .lw-bar-fill {
   --kt-cell: rgb(22 24 27 / 0.08);
   --wq-pill: rgb(251 250 247 / 0.78);
   --wq-pill-edge: rgb(22 24 27 / 0.06);
-  color: var(--ink);
 }
 /* The tour's edit tray picks the glass: Frost is thicker, Solid opaque, Prism catches colour at the rim. */
 .kt-dark[data-glass="frost"] { --kt-glass: rgb(20 22 27 / 0.55); }
@@ -7965,7 +7994,8 @@ html[data-glass="webgl"] .isl.isl-site {
 .mtt-results-name { font-size: 14px; font-weight: 500; }
 .mtt-results-hint { font-size: 12px; color: var(--ink-2); }
 .mtt-field { font-size: 15px; font-weight: 500; }
-.mtt-kbd { font-size: 11px; font-weight: 500; color: var(--ink-2); background: var(--kt-well); }
+/* Round 25: the key in its primary ink (secondary held 4.2:1 on the small dock over the sky). */
+.mtt-kbd { font-size: 11px; font-weight: 500; color: var(--ink); background: var(--kt-well); }
 .mtt-num {
   font-family: var(--font-display);
   font-size: 18px;
@@ -8048,7 +8078,7 @@ html[data-glass="webgl"] .isl.isl-site {
   line-height: 24px;
   font-weight: 400;
   letter-spacing: -0.01em;
-  color: #f4f1ea;
+  color: var(--ink);
 }
 .kd-foot-col ul.kd-foot-marks {
   display: flex;
@@ -8063,11 +8093,11 @@ html[data-glass="webgl"] .isl.isl-site {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  color: rgb(244 241 234 / 0.88);
+  color: var(--ink-2);
   transition: background-color 0.15s, color 0.15s;
 }
 .kd-foot-mark:hover {
-  color: #f4f1ea;
+  color: var(--ink);
   background: rgb(244 241 234 / 0.08);
 }
 .kd-foot-mark:focus-visible {
@@ -8108,17 +8138,20 @@ html[data-glass="webgl"] .isl.isl-site {
   --wf-hi: rgb(from var(--ink) 251 250 247 / calc(0.75 + -0.45 * clamp(0, (r - 40) / 180, 1)));
   --wf-shade: rgb(from var(--ink) calc(22 + -22 * clamp(0, (r - 40) / 180, 1)) calc(24 + -24 * clamp(0, (r - 40) / 180, 1)) calc(27 + -27 * clamp(0, (r - 40) / 180, 1)) / calc(0.08 + 0.2 * clamp(0, (r - 40) / 180, 1)));
   --wf-drop: rgb(from var(--ink) calc(22 + -22 * clamp(0, (r - 40) / 180, 1)) calc(24 + -24 * clamp(0, (r - 40) / 180, 1)) calc(27 + -27 * clamp(0, (r - 40) / 180, 1)) / calc(0.12 + 0.16 * clamp(0, (r - 40) / 180, 1)));
-  --wf-up: rgb(from var(--ink) calc(15 + 124 * clamp(0, (r - 40) / 180, 1)) calc(99 + 133 * clamp(0, (r - 40) / 180, 1)) calc(64 + 120 * clamp(0, (r - 40) / 180, 1)) / 1);
+  --wf-up: rgb(from var(--ink) calc(11 + 128 * clamp(0, (r - 40) / 180, 1)) calc(84 + 148 * clamp(0, (r - 40) / 180, 1)) calc(54 + 130 * clamp(0, (r - 40) / 180, 1)) / 1);
   --wf-down: rgb(from var(--ink) calc(154 + 101 * clamp(0, (r - 40) / 180, 1)) calc(43 + 130 * clamp(0, (r - 40) / 180, 1)) calc(24 + 134 * clamp(0, (r - 40) / 180, 1)) / 1);
   --wf-warn: rgb(from var(--ink) calc(106 + 149 * clamp(0, (r - 40) / 180, 1)) calc(66 + 145 * clamp(0, (r - 40) / 180, 1)) calc(8 + 130 * clamp(0, (r - 40) / 180, 1)) / 1);
   --wf-mark: var(--accent);
-  /* Ink on the accent: dark on a bright accent (Stream's lime), light on a deep one, by the accent's luma. */
-  --wf-on-mark: rgb(from var(--accent) calc(244 - 222 * clamp(0, (0.2126 * r + 0.7152 * g + 0.0722 * b - 150) * 1000, 1)) calc(241 - 217 * clamp(0, (0.2126 * r + 0.7152 * g + 0.0722 * b - 150) * 1000, 1)) calc(234 - 207 * clamp(0, (0.2126 * r + 0.7152 * g + 0.0722 * b - 150) * 1000, 1)));
+  /* Ink on the accent: dark on a bright accent (Stream's lime), light on a deep one. Round 25: by
+     the accent's relative luminance (gamma 2.2), dark from 0.179, where the two inks' contrast
+     cross; the old sRGB luma at 150 put light ink on Spotify's green (2.3:1). */
+  --wf-on-mark: rgb(from var(--accent) calc(244 - 222 * clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1)) calc(241 - 217 * clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1)) calc(234 - 207 * clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1)));
   /* Round 22 accent/chip: small chips that carry accent/on text (today, Now, badges, the selected chip). */
   --wf-chip: var(--kd-accent-chip, var(--accent));
   --wf-on-chip: var(--kd-accent-on, var(--wf-on-mark));
   --wf-soft: color-mix(in srgb, var(--accent) 20%, transparent);
-  --wf-accent-text: color-mix(in srgb, var(--accent) 68%, var(--ink));
+  /* Round 25: 40% of the accent (68% held 2.1:1 for the names in Chat on light glass over the sea). */
+  --wf-accent-text: color-mix(in srgb, var(--accent) 40%, var(--ink));
   position: relative;
   box-sizing: border-box;
   display: flex;
@@ -8256,7 +8289,7 @@ html[data-glass="webgl"] .isl.isl-site {
 .wf-btn > svg { width: 16px; height: 16px; flex-shrink: 0; }
 .wf-key { display: inline-flex; flex-shrink: 0; align-items: center; height: 18px; padding: 2px 6px; border-radius: 8px; background: var(--wf-well-strong); color: var(--wf-ink-2); white-space: nowrap; }
 .wf-check { display: block; flex-shrink: 0; width: 16px; height: 16px; color: var(--wf-ink-2); }
-.wf-check.is-on { color: var(--wf-mark); }
+.wf-check.is-on { color: var(--wf-accent-text); }
 
 /* Surfaces and readings */
 .wf-well { display: flex; flex-direction: column; min-width: 0; background: var(--wf-well); }
@@ -8365,12 +8398,8 @@ html[data-glass="webgl"] .isl.isl-site {
 .wdv-item[data-held] { cursor: grabbing; }
 
 /* The card: tone and glass from Figma's Volume variants (192:1668), Clear the default. */
+/* Round 25: its ink is its tone's (data-tone on the card, src/app/tone.css). */
 .wdv-card {
-  --wq-ink: #16181b;
-  --wq-ink-rgb: 22 24 27;
-  --ink: #16181b;
-  --ink-rgb: 22 24 27;
-  --ink-2: #2a2e33;
   --wdv-hi: rgb(251 250 247 / 0.75);
   --wdv-shade: rgb(22 24 27 / 0.08);
   --wdv-drop: rgb(22 24 27 / 0.12);
@@ -8387,11 +8416,6 @@ html[data-glass="webgl"] .isl.isl-site {
   animation: wdv-pop 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 .wdv-card[data-tone="dark"] {
-  --wq-ink: #f4f1ea;
-  --wq-ink-rgb: 244 241 234;
-  --ink: #f4f1ea;
-  --ink-rgb: 244 241 234;
-  --ink-2: #e2ded6;
   --wdv-hi: rgb(251 250 247 / 0.3);
   --wdv-shade: rgb(0 0 0 / 0.28);
   --wdv-drop: rgb(0 0 0 / 0.28);
@@ -8674,7 +8698,9 @@ html[data-glass="webgl"] .isl.isl-site {
 .kdock,
 .td-pop,
 .td-toast {
-  --td-accent: var(--accent);
+  /* Round 25: on light glass the accent deepened toward the ink, so a ring or a bar holds 3:1 (Create's pink was 2.3:1 on a light dock).
+     Round 25b: half and half (at 60%, Create's ring fell to 2.97:1 as the night pair came in under the dock). */
+  --td-accent: color-mix(in srgb, var(--accent) 50%, var(--ink));
   --td-low: #e29624;
   --td-crit: #ce412b;
   --td-track: rgb(var(--ink-rgb) / 0.12);
@@ -9095,9 +9121,10 @@ html[data-glass="webgl"] .isl.isl-site {
 .td-switch.is-on .td-switch-knob {
   transform: translateX(16px);
 }
+/* Round 25: on light glass the badge is the accent itself, carrying the accent's own ink (the
+   deepened --td-accent under that ink fell to 3.1:1); on dark glass the lifted accent and dark ink. */
 .td-badge {
-  background: var(--td-accent);
-  color: #f8f6f1;
+  background: var(--accent);
   font-size: 11px;
   line-height: 14px;
   font-weight: 600;
@@ -9105,6 +9132,7 @@ html[data-glass="webgl"] .isl.isl-site {
 }
 :is(.kdock, .td-pop, .td-toast)[data-tone="dark"] .td-badge,
 .experience[data-style="solid"] .td-badge {
+  background: var(--td-accent);
   color: #181a1f;
 }
 .td-today {
@@ -9351,11 +9379,8 @@ section[data-off] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .t
    the wallpaper behind it (Figma 454:25591, heroLegibility.ts), text 4.5:1 and glyphs
    3:1 on every wallpaper (docs/review/round-16/contrast.md). */
 
-/* The bell's count sits on the accent: its text is the Scene's own text-on-accent (a fixed
-   off-white fell to 3.2:1 on Create's pink and Chill's amber). Light tone keeps its dark text. */
-.td-badge {
-  color: var(--accent-ink);
-}
+/* The bell's count sits on the accent: its ink is picked from the accent itself (tone.css,
+   .td-badge; a fixed off-white fell to 3.2:1 on Create's pink and Chill's amber). */
 
 /* Battery collapsed to icon-only (owner): the same neutral tile as Wi-Fi and Sound. The
    glyph is the tile's ink; low and critical colour it, in shades that hold 3:1 on the glass. */
@@ -9385,7 +9410,7 @@ section[data-off] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .t
    property is computed where it is declared, not where it is used). Solid keeps one dark
    glass and one light ink. */
 .experience:not([data-style="solid"]) .kdock [data-leg-part] {
-  --td-accent: var(--accent);
+  --td-accent: color-mix(in srgb, var(--accent) 50%, var(--ink));
   --td-low: #e29624;
   --td-crit: #ce412b;
   --td-track: rgb(var(--ink-rgb) / 0.12);
@@ -9408,11 +9433,13 @@ section[data-off] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .t
   --td-low-ink: #f4b454;
   --td-crit-ink: #ff8a73;
 }
-.experience:not([data-style="solid"]) .kdock [data-leg-part][data-tone="light"] .td-badge {
-  color: var(--accent-ink);
-}
 .experience:not([data-style="solid"]) .kdock [data-leg-part][data-tone="dark"] .td-badge {
+  background: var(--td-accent);
   color: #181a1f;
+}
+.experience:not([data-style="solid"]) .kdock [data-leg-part][data-tone="light"] .td-badge {
+  background: var(--badge-bg);
+  color: var(--on-accent);
 }
 /* Each part's fill under it: Glass Clear's own (10% Light, 20% Dark; Frost raises both),
    or the stronger fill over a mixed patch (66% Light, 64% Dark), as in round 15. */
@@ -9863,25 +9890,10 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill):not(.kd-face) > [data-g="
   .thx-key-box { font-size: 16px; }
 }
 
-/* ---------- Round 24b: the ink's crossfade ----------
-   When the wallpaper behind the hero changes tone, the large text changes ink over 120 ms
-   (not a hard pop), starting a little before the wallpaper is half on screen (lib/wallInk.ts).
-   In the base layer with no specificity, so an element's own transition keeps its own.
-   Reduced motion and slow frames: at once. */
-@layer base {
-  /* Only the large text, where a hard pop shows: the headline and its line, the trust pills,
-     the nav's wordmark and links. Every element with a colour transition restyles each frame
-     it runs, and all of the hero's took the switch from 25 long tasks to 54 (CPU 4x, 16
-     switches); this set costs a handful of elements. Icons and small labels change at once. */
-  :where(#top .hi-title, #top .hc-sub, #top .hi-text, #top .site-pill, .topnav .fan-word, .topnav .t-nav) {
-    transition-property: color;
-    transition-duration: 0.12s;
-    transition-timing-function: linear;
-  }
-  :where(.experience[data-reduced], .experience.ink-snap) :where(#top .hi-title, #top .hc-sub, #top .hi-text, #top .site-pill, .topnav .fan-word, .topnav .t-nav) {
-    transition: none;
-  }
-}
+/* ---------- Round 24b: the ink's crossfade (removed in round 25) ----------
+   Round 25 (owner): the ink changes as one piece, in the frame the wallpaper is more than half
+   painted (lib/wallInk.ts), never as grey text fading over the wallpaper: no colour transition
+   on the hero's text or the nav. */
 
 /* Round 24b (owner): the wallpaper picker's kinds row. A fade at an edge with more to show,
    and a round arrow there that scrolls; the tabs stay reachable by keyboard (arrow keys). */

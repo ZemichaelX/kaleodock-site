@@ -154,7 +154,7 @@ function KaleoDesk({ small, split, deskW }: { small: boolean; split: MotionValue
   return (
     <div className={`pointer-events-none absolute inset-0 ${moodTone(CHILL)}`} style={moodVars(CHILL)}>
       <motion.div className="absolute left-0" style={{ x: icons.x, opacity: icons.opacity, top: small ? 16 : 60 }}>
-        <DesktopIcons />
+        <DesktopIcons tone="light" />
       </motion.div>
       {small ? (
         <>
@@ -186,7 +186,7 @@ function KaleoDesk({ small, split, deskW }: { small: boolean; split: MotionValue
 /** A corner label on the frame ("Windows 11", "Kaleo Dock"), light clear glass. */
 function Corner({ side, children }: { side: "left" | "right"; children: React.ReactNode }) {
   return (
-    <span className={`md-glass md-tone-light absolute top-5 flex items-center gap-1.5 rounded-[10px] py-1.5 pl-2.5 pr-3 ${side === "left" ? "left-5" : "right-5"}`}>
+    <span className={`ba-tag md-glass md-tone-light absolute top-5 flex items-center gap-1.5 rounded-[10px] py-1.5 pl-2.5 pr-3 ${side === "left" ? "left-5" : "right-5"}`}>
       {children}
     </span>
   );
@@ -369,12 +369,12 @@ export function BeforeAfter() {
           className="compare-input peer pointer-events-none absolute inset-0 h-full w-full opacity-0"
         />
         <motion.div className="compare-divider pointer-events-none absolute inset-y-0 z-[4] w-0.5 -translate-x-1/2 bg-[rgb(248_246_241/0.9)]" style={{ left }} aria-hidden>
-          <span className="compare-handle md-glass md-tone-light absolute left-1/2 top-1/2 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full">
+          <span className="ba-tag compare-handle md-glass md-tone-light absolute left-1/2 top-1/2 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full">
             <ArrowBidirectionalLeftRight16Regular style={{ width: 18, height: 18 }} />
           </span>
           {/* Until the first drag, a small hint under the handle. */}
           <span
-            className={`md-glass md-tone-light md-label absolute left-1/2 top-[calc(50%+30px)] hidden -translate-x-1/2 rounded-[10px] py-1.5 pl-2.5 pr-3 transition-opacity duration-300 sm:block ${touched ? "opacity-0" : "opacity-100"}`}
+            className={`ba-tag md-glass md-tone-light md-label absolute left-1/2 top-[calc(50%+30px)] hidden -translate-x-1/2 rounded-[10px] py-1.5 pl-2.5 pr-3 transition-opacity duration-300 sm:block ${touched ? "opacity-0" : "opacity-100"}`}
           >
             Drag
           </span>

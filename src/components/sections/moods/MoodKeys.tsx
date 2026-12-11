@@ -38,7 +38,7 @@ export function MoodKeys({ shown }: { shown: MoodId }) {
         })}
       </div>
       {!demo && (
-        <span className="t-caption pl-1 text-[rgb(226_222_214)]" aria-hidden>
+        <span className="t-caption pl-1 text-[var(--ink-2)]" aria-hidden>
           Alt + key
         </span>
       )}

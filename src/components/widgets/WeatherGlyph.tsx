@@ -52,7 +52,7 @@ export function WeatherGlyph({ sky, isDay = true, size = 28, className = "" }: {
     </g>
   );
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden>
+    <svg width={size} height={size} viewBox="0 0 24 24" className={`weather-glyph ${className}`} aria-hidden>
       <defs>
         <linearGradient id={`${id}-sun`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#FFDB7A" />

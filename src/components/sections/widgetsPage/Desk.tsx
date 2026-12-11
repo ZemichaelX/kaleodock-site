@@ -154,9 +154,10 @@ export const Desk = memo(function Desk({
 
   const vars = useMemo(() => {
     const v: Record<string, string> = { "--wall": wallImage(wall.src), "--wall-thumb": wallThumbImage(wall.src) };
+    if (wall.veil) v["--wpg-veil"] = String(wall.veil);
     for (const c of COLUMNS) v[`--gh${c}`] = `${gridHeight(desks[c].layout)}px`;
     return v as CSSProperties;
-  }, [desks, wall.src]);
+  }, [desks, wall.src, wall.veil]);
 
   const frost = useMemo(() => (near && cols ? frostMask(desks[cols].slots, desks[cols].layout) : null), [near, cols, desks]);
 

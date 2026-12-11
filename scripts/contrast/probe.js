@@ -62,18 +62,63 @@
   const ct = window.clearTimeout.bind(window);
   K.realSetTimeout = st;
   const heldT = new Map();
+  // Round 25b: a timeout is due by the page's own clock, not the wall clock. Measuring a frame
+  // takes a second or two of real time; counted, a page's 2 s safety net fired after two
+  // frames of 50 ms (it changed the ink before the wallpaper it waited for had started).
+  let tseq = 0;
+  const tmap = new Map(); // our id -> the browser's current timer
   window.setTimeout = (fn, ms, ...args) => {
     if (typeof fn !== "function") return st(fn, ms, ...args);
-    const id = st(() => {
-      if (K.frozen) heldT.set(id, () => fn(...args));
-      else fn(...args);
-    }, ms);
+    const id = 1e7 + ++tseq;
+    const due = vnow() + (+ms || 0);
+    const arm = (delay) =>
+      tmap.set(
+        id,
+        st(() => {
+          if (K.frozen) return void heldT.set(id, () => arm(Math.max(0, due - vnow())));
+          const left = due - vnow();
+          if (left > 1) return void arm(left);
+          tmap.delete(id);
+          fn(...args);
+        }, delay),
+      );
+    arm(+ms || 0);
     return id;
   };
   window.clearTimeout = (id) => {
     heldT.delete(id);
-    ct(id);
+    const r = tmap.get(id);
+    tmap.delete(id);
+    ct(r !== undefined ? r : id);
   };
+  // Message-channel tasks (React's scheduler commits through one) and idle callbacks wait
+  // while frozen too: a commit left to run between two frames mounted a wallpaper layer whose
+  // fade then ran on, in real time, while the frame was measured.
+  const RMC = window.MessageChannel;
+  const onmsg = RMC && Object.getOwnPropertyDescriptor(MessagePort.prototype, "onmessage");
+  if (RMC && onmsg && onmsg.set) {
+    window.MessageChannel = class extends RMC {
+      constructor() {
+        super();
+        const port = this.port1;
+        let fn = null;
+        onmsg.set.call(port, (ev) => {
+          if (!fn) return;
+          if (K.frozen) heldT.set(Symbol(), () => fn.call(port, ev));
+          else fn.call(port, ev);
+        });
+        Object.defineProperty(port, "onmessage", { configurable: true, get: () => fn, set: (f) => void (fn = f) });
+      }
+    };
+  }
+  if (window.requestIdleCallback) {
+    const ric = window.requestIdleCallback.bind(window);
+    window.requestIdleCallback = (fn, opts) =>
+      ric((d) => {
+        if (K.frozen) heldT.set(Symbol(), () => fn({ didTimeout: true, timeRemaining: () => 0 }));
+        else fn(d);
+      }, opts);
+  }
   const si = window.setInterval.bind(window);
   window.setInterval = (fn, ms, ...args) => (typeof fn !== "function" ? si(fn, ms, ...args) : si(() => !K.frozen && fn(...args), ms));
 
@@ -96,7 +141,24 @@
     K.frozenAt = realNow();
     K.frozen = true;
     K.paused = document.getAnimations().filter((a) => a.playState === "running");
-    for (const a of K.paused) a.pause();
+    // Held where the last rendered frame drew them: the timeline's time is the frame's, and
+    // on a busy, throttled page the freeze task can come long after it (an animation went on
+    // by 200 ms there, past the moment the page's own frame callback had seen).
+    const tl = document.timeline ? document.timeline.currentTime : null;
+    // Animations still waiting for their start time (an action's transition, started in the
+    // frame just rendered): the compositor may already be running them, so the first
+    // screenshot after the pause can still show the compositor's own copy (run.mjs takes a
+    // throwaway screenshot first when there are any).
+    K.pending = 0;
+    for (const a of K.paused) {
+      const st0 = a.startTime;
+      if (st0 == null) K.pending++;
+      a.pause();
+      if (tl != null && st0 != null)
+        try {
+          a.currentTime = Math.max(0, (tl - st0) * (a.playbackRate || 1));
+        } catch {}
+    }
     K.videos = [...document.querySelectorAll("video")].filter((v) => !v.paused);
     for (const v of K.videos) v.pause();
     return K.mut;
@@ -105,10 +167,21 @@
     if (!K.frozen) return;
     K.frozenTotal += realNow() - K.frozenAt;
     K.frozen = false;
+    // Resumed from where it was held, from the last frame's time (a start time, not play(): play()
+    // waits for the next frame to start again, so an animation thawed for one frame at a time
+    // never moved).
+    const now = document.timeline ? document.timeline.currentTime : null;
     for (const a of K.paused) {
       try {
-        if (a.playState === "paused") a.play();
-      } catch {}
+        if (a.playState !== "paused") continue;
+        const rate = a.playbackRate || 1;
+        if (now != null && a.currentTime != null) a.startTime = now - a.currentTime / rate;
+        else a.play();
+      } catch {
+        try {
+          a.play();
+        } catch {}
+      }
     }
     K.paused = [];
     for (const v of K.videos) v.play().catch(() => {});
@@ -174,7 +247,7 @@
   const INK_OFF = `
     *, *::before, *::after, *::marker, *::placeholder, *::first-line, *::first-letter {
       -webkit-text-fill-color: transparent !important;
-      text-shadow: none !important; caret-color: transparent !important;
+      caret-color: transparent !important;
       -webkit-text-stroke-color: transparent !important;
     }
     svg text, svg tspan { fill: transparent !important; stroke: transparent !important; }
@@ -193,8 +266,13 @@
 
   // ---- collect ------------------------------------------------------------------------
   // Logotypes are exempt from contrast rules: the Kaleo fan mark (it also plays an intro
-  // animation) and the Windows mark on the Start button.
-  const LOGOS = 'svg.fan-intro, a[aria-label="Kaleo Dock home"] svg, button[aria-label="Start"] svg';
+  // animation), the Windows mark on the Start button, and the services' brand marks in the
+  // widget frame (svg.wf-logo: Gmail, WhatsApp, Stripe and the rest; the inline svg twin of
+  // the dock's app icons, which are <img> and skipped for the same reason). Fluent Emoji
+  // (svg.wf-emoji) and the weather illustrations (svg.weather-glyph: a sun, a cloud, rain, in
+  // their own colours) and the widgets' key art (svg.wf-art: a game's cover, a sky and a ridge)
+  // are pictures, not glyphs, like any other image.
+  const LOGOS = 'svg.fan-intro, a[aria-label="Kaleo Dock home"] svg, button[aria-label="Start"] svg, svg.wf-logo, svg.wf-emoji, svg.weather-glyph, svg.wf-art';
   const CONTROL = 'a, button, [role="button"], [role="tab"], [role="menuitem"], [role="menuitemradio"], [role="switch"], [role="checkbox"], [role="radio"], [role="option"], [role="link"], label, summary, select';
   const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE", "TITLE", "HEAD", "OPTION"]);
 
@@ -206,7 +284,31 @@
     }
     const m2 = String(c).match(/color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?\)/);
     if (m2) return [m2[1] * 255, m2[2] * 255, m2[3] * 255, m2[4] !== undefined ? +m2[4] : 1];
-    return null;
+    // Any other colour (oklch(), lab(), color(display-p3 ...), a color-mix() result kept in its
+    // own space): drawn into one canvas pixel, which gives its sRGB bytes. Without this an
+    // accent mixed in oklch was dropped, and a progress ring was judged by its 20% track alone.
+    return otherColor(String(c));
+  };
+  const colorCache = new Map();
+  let colorCtx = null;
+  const otherColor = (c) => {
+    if (!c || c === "none" || /^url\(|^(transparent|currentcolor|context-fill|context-stroke)$/i.test(c)) return null;
+    if (colorCache.has(c)) return colorCache.get(c);
+    let out = null;
+    try {
+      colorCtx ??= Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+      colorCtx.clearRect(0, 0, 1, 1);
+      colorCtx.fillStyle = "rgb(1 2 3 / 0)";
+      colorCtx.fillStyle = c;
+      // A colour the canvas does not take leaves the sentinel: unknown.
+      if (colorCtx.fillStyle !== "rgba(1, 2, 3, 0)") {
+        colorCtx.fillRect(0, 0, 1, 1);
+        const d = colorCtx.getImageData(0, 0, 1, 1).data;
+        out = [d[0], d[1], d[2], d[3] / 255];
+      }
+    } catch {}
+    colorCache.set(c, out);
+    return out;
   };
 
   const shortSel = (el) => {
@@ -241,16 +343,53 @@
       if (!s) css.set(e, (s = getComputedStyle(e)));
       return s;
     };
+    /*
+     * Elements in the middle of a finite fade of their opacity (a CSS transition or animation, or
+     * a Web Animation, running or held by freeze()): a panel opening or closing, a card leaving.
+     * Loops (a pulse) are not fades. run.mjs does not count a failure of text inside one
+     * while the fade holds it below full opacity: the text and its own surface are on their
+     * way in or out together (README).
+     */
+    const fadingEls = new Set();
+    for (const a of document.getAnimations()) {
+      const t = a.effect && a.effect.target;
+      if (!t || a.playState === "finished" || a.playState === "idle") continue;
+      if (a.effect.getTiming && a.effect.getTiming().iterations === Infinity) continue;
+      let props = [];
+      if (a.transitionProperty) props = [a.transitionProperty];
+      else
+        try {
+          props = a.effect.getKeyframes().flatMap((k) => Object.keys(k));
+        } catch {}
+      if (props.includes("opacity")) fadingEls.add(t);
+    }
+    // A fade a script drives (Framer Motion writes the inline opacity each frame, with no
+    // Animation object): an element whose inline opacity moved since the last frame measured.
+    if (K.oFrameT !== vnow()) {
+      K.oPrev = K.oCur || new WeakMap();
+      K.oCur = new WeakMap();
+      K.oFrameT = vnow();
+    }
+    for (const e of document.querySelectorAll("[style*='opacity']")) {
+      const v = e.style.opacity;
+      K.oCur.set(e, v);
+      const was = K.oPrev.get(e);
+      if (was !== undefined && was !== v && +v < 1) fadingEls.add(e);
+    }
     const chain = (el) => {
       let o = 1;
       let blend = false;
+      let fading = false;
       for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
         const s = cs(e);
         o *= +s.opacity;
+        if (fadingEls.has(e) && +s.opacity < 0.98) fading = true;
         if (s.mixBlendMode !== "normal" || (s.filter !== "none" && !/^drop-shadow/.test(s.filter))) blend = true;
       }
-      return { o, blend };
+      return { o, blend, fading };
     };
+    // An inactive control (disabled): WCAG sets no contrast for it; run.mjs does not count it.
+    const inactive = (el) => !!el.closest(":disabled, [aria-disabled='true']");
     const clip = (el) => {
       const r = { l: 0, t: 0, r: vw, b: vh };
       for (let e = el.parentElement; e && e !== document.documentElement && e !== document.body; e = e.parentElement) {
@@ -332,6 +471,11 @@
       const px = fs * (scale > 0.2 && scale < 5 ? scale : 1);
       return { px: Math.round(px * 10) / 10, weight: w, display: px >= 24 || (px >= 18.66 && w >= 700) };
     };
+    // Over the hero's wallpaper: inside the hero, or the nav (and its menu) while the hero is
+    // under it (run.mjs, the crossfade rule).
+    const hero = document.querySelector("#top");
+    const heroBottom = hero ? hero.getBoundingClientRect().bottom : -1;
+    const overHero = (el) => !!(el.closest("#top") || (heroBottom > 80 && el.closest(".topnav-wrap")));
     const items = [];
     const els = [];
     const excluded = { hidden: 0, faded: 0, offscreen: 0, occluded: 0 };
@@ -340,6 +484,84 @@
       if (s.visibility !== "visible" || s.display === "none") return false;
       if (el.checkVisibility && !el.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true })) return false;
       return true;
+    };
+
+    /*
+     * Floating surfaces (position fixed or sticky: the nav, a sticky filter bar, back to top,
+     * a picker) and what they paint. Text that runs partly under one (a line half under the
+     * nav, the footer's small print beside back to top) is measured on its visible part only:
+     * the pixels the floating surface covers are left out of that text's glyphs and
+     * background (`masks`), because they belong to the surface on top, not to what is behind
+     * the text. Text wholly under one is occluded as before. Text inside the surface is never
+     * masked by it, and a surface counts only where it is above the text (hit test).
+     */
+    const surfaceOf = (e) => {
+      const s = cs(e);
+      const bg = parseColor(s.backgroundColor);
+      return (bg && bg[3] > 0.1) || s.backgroundImage !== "none" || (s.backdropFilter && s.backdropFilter !== "none") || /^(IMG|CANVAS|VIDEO)$/i.test(e.tagName);
+    };
+    const floaters = [];
+    for (const f of document.body ? document.body.querySelectorAll("*") : []) {
+      const p = cs(f).position;
+      if (p !== "fixed" && p !== "sticky") continue;
+      if (floaters.some((x) => x.el.contains(f))) continue;
+      if (!visible(f) || chain(f).o < 0.1) continue;
+      const rects = [];
+      // The surface's own drop shadow is part of it: it is painted by the surface, over the page.
+      const shadowOut = (e) => {
+        const o = { l: 0, t: 0, r: 0, b: 0 };
+        const re = /(rgba?\([^)]*\)|color\([^)]*\))?\s*(-?[\d.]+)px\s+(-?[\d.]+)px\s+([\d.]+)px\s+(-?[\d.]+)px(\s+inset)?/g;
+        for (const m of String(cs(e).boxShadow || "").matchAll(re)) {
+          if (m[6]) continue;
+          const c = m[1] ? parseColor(m[1]) : null;
+          if (c && c[3] < 0.05) continue;
+          const [x, y, blur, spread] = [+m[2], +m[3], +m[4], +m[5]];
+          o.l = Math.max(o.l, blur + spread - x);
+          o.r = Math.max(o.r, blur + spread + x);
+          o.t = Math.max(o.t, blur + spread - y);
+          o.b = Math.max(o.b, blur + spread + y);
+        }
+        return o;
+      };
+      const add = (e) => {
+        const q = e.getBoundingClientRect();
+        const sh = shadowOut(e);
+        if (q.width * q.height >= 64 && q.right > 0 && q.bottom > 0 && q.left < vw && q.top < vh)
+          rects.push({ l: q.left, t: q.top, r: q.right, b: q.bottom, sl: q.left - sh.l, st: q.top - sh.t, sr: q.right + sh.r, sb: q.bottom + sh.b, el: e });
+      };
+      if (surfaceOf(f)) add(f);
+      else for (const d of f.querySelectorAll("*")) if (rects.length < 24 && visible(d) && surfaceOf(d) && !rects.some((x) => x.el.contains(d))) add(d);
+      if (rects.length) floaters.push({ el: f, rects, fixed: cs(f).position === "fixed" });
+    }
+    const masksFor = (el, boxes) => {
+      const out = [];
+      for (const f of floaters) {
+        if (f.el.contains(el)) continue;
+        const mask = (q) => out.push({ x: Math.floor(q.sl), y: Math.floor(q.st), w: Math.ceil(q.sr) - Math.floor(q.sl), h: Math.ceil(q.sb) - Math.floor(q.st) });
+        for (const q of f.rects) {
+          let done = false;
+          for (const b of boxes) {
+            const l = Math.max(b.x, q.l);
+            const t = Math.max(b.y, q.t);
+            const r = Math.min(b.x + b.w, q.r);
+            const bt = Math.min(b.y + b.h, q.b);
+            if (r - l < 1 || bt - t < 1) continue;
+            // Above the text here? The surface (or something in it) comes before the text in paint order.
+            for (const hit of document.elementsFromPoint((l + r) / 2, (t + bt) / 2)) {
+              if (q.el === hit || q.el.contains(hit)) {
+                mask(q);
+                break;
+              }
+              if (related(el, hit)) break;
+            }
+            done = true;
+            break;
+          }
+          // Only under its drop shadow: a fixed surface (the nav, back to top) is above the page.
+          if (!done && f.fixed && boxes.some((b) => Math.min(b.x + b.w, q.sr) - Math.max(b.x, q.sl) >= 1 && Math.min(b.y + b.h, q.sb) - Math.max(b.y, q.st) >= 1)) mask(q);
+        }
+      }
+      return out;
     };
 
     // Text: every element with its own non-blank text.
@@ -358,7 +580,7 @@
         excluded.hidden++;
         continue;
       }
-      const { o, blend } = chain(el);
+      const { o, blend, fading } = chain(el);
       if (o < 0.1) {
         excluded.faded++;
         continue;
@@ -397,9 +619,13 @@
         sel: shortSel(el),
         text: nodes.map((n) => n.data).join(" ").replace(/\s+/g, " ").trim().slice(0, 60),
         boxes: boxes.slice(0, 40),
+        masks: masksFor(el, boxes.slice(0, 40)),
         ink,
         opacity: Math.round(o * 1000) / 1000,
         pixelInk: blend || clipText,
+        overHero: overHero(el),
+        fading: fading || undefined,
+        inactive: inactive(el) || undefined,
         ...st,
         required: st.display ? 3 : 4.5,
       });
@@ -407,7 +633,7 @@
     // Text fields: their value or placeholder.
     for (const el of document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), textarea")) {
       if (!visible(el) || !(el.value || el.placeholder)) continue;
-      const { o } = chain(el);
+      const { o, fading } = chain(el);
       if (o < 0.1) continue;
       const q = el.getBoundingClientRect();
       const s = cs(el);
@@ -424,7 +650,7 @@
       if (ink && ink[3] * o < 0.1) continue;
       const st = style(el);
       els.push(el);
-      items.push({ kind: "text", sel: shortSel(el) + (ph ? "::placeholder" : ""), text: (el.value || el.placeholder).slice(0, 60), boxes: [b], ink, opacity: Math.round(o * 1000) / 1000, pixelInk: false, ...st, required: st.display ? 3 : 4.5 });
+      items.push({ kind: "text", sel: shortSel(el) + (ph ? "::placeholder" : ""), text: (el.value || el.placeholder).slice(0, 60), boxes: [b], masks: masksFor(el, [b]), ink, opacity: Math.round(o * 1000) / 1000, pixelInk: false, overHero: overHero(el), fading: fading || undefined, inactive: inactive(el) || undefined, ...st, required: st.display ? 3 : 4.5 });
     }
     // Icons: glyph icons (inline svg; the Fluent system icons are inline svg) inside a
     // control, 6 to 48 px. Images are not glyphs: they are the apps' own logos (the dock's
@@ -438,7 +664,7 @@
       const q = el.getBoundingClientRect();
       if (q.width < 6 || q.height < 6 || q.width > 48 || q.height > 48) continue;
       if (!visible(el)) continue;
-      const { o, blend } = chain(el);
+      const { o, blend, fading } = chain(el);
       if (o < 0.1) continue;
       const b = cut(q, clip(el));
       if (!b) continue;
@@ -456,6 +682,9 @@
             [s.fill, +s.fillOpacity],
             [s.stroke, +s.strokeOpacity],
           ]) {
+            // A gradient or pattern paint (url(#...)) is a colour too: the icon is multi-colour,
+            // judged by its pixels (a weather glyph's sun, not its 50% highlight rim alone).
+            if (/^url\(/.test(paint) && op * +s.opacity > 0.02) inks.add(paint);
             const f = parseColor(paint);
             if (paint === "none" || !f || f[3] * op * +s.opacity <= 0.02) continue;
             const c = [f[0], f[1], f[2], Math.round(f[3] * op * +s.opacity * 1000) / 1000];
@@ -473,9 +702,13 @@
         sel: shortSel(el),
         text: (ctl.getAttribute("aria-label") || ctl.textContent || "").replace(/\s+/g, " ").trim().slice(0, 60),
         boxes: [b],
+        masks: masksFor(el, [b]),
         ink,
         opacity: Math.round(o * 1000) / 1000,
         pixelInk: blend || !ink,
+        overHero: overHero(el),
+        fading: fading || undefined,
+        inactive: inactive(el) || undefined,
         px: Math.round(Math.max(q.width, q.height)),
         weight: 0,
         display: true,
@@ -483,7 +716,24 @@
       });
     }
     K.lastEls = els;
-    return { items, excluded, scrollY: Math.round(window.scrollY), t: Math.round(vnow()), vw, vh };
+    return { items, excluded, heroShare: K.heroShare(), scrollY: Math.round(window.scrollY), t: Math.round(vnow()), vw, vh };
+  };
+  /**
+   * How far the hero's wallpaper crossfade is in this frame: the new wallpaper's share of the
+   * picture (0..1), or null when none is running. WebGL: the engine's own share (exposed with
+   * ?glassdebug as window.__kdGlass). CSS glass: the fading layer's opacity (.wall-in for a
+   * Scene, .hero-custom-wall for a pick; a layer going out gives the new one 1 - opacity).
+   */
+  K.heroShare = () => {
+    const g = window.__kdGlass;
+    // The canvas when it is what the hero shows (desktopShowing; it stays hidden until it has
+    // drawn), else the CSS layers under it.
+    if (g && g.effective === "webgl" && g.desktopShowing !== false) return g.mix > 0 && g.mix < 1 ? Math.round(g.share * 1000) / 1000 : null;
+    for (const el of document.querySelectorAll("#top .wall-in, #top .hero-custom-wall")) {
+      const o = +getComputedStyle(el).opacity;
+      if (o > 0 && o < 1) return Math.round((el.classList.contains("is-out") ? 1 - o : o) * 1000) / 1000;
+    }
+    return null;
   };
   // Hit testing for occlusion with pointer-events forced on, in the same task (no frame is
   // painted with it, so nothing on screen changes).

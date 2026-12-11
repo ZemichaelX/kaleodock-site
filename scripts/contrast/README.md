@@ -28,7 +28,8 @@ Jobs (one fresh context each):
 How a frame is measured (`probe.js` in the page, `analyze.js` in a separate page):
 
 1. Freeze: running animations and transitions are paused, rAF callbacks and timers are
-   held and the page clock stops (so "50 ms later" is 50 ms of the page's own time).
+   held and the page clock stops (so "50 ms later" is 50 ms of the page's own time). The
+   freeze lands in a task right after a rendered frame (round 25b, see below).
 2. Collect every visible text element (an element with its own text, its line boxes from a
    Range, clipped by the viewport and overflow ancestors, with parts covered by another
    element dropped by hit testing) and every glyph icon (an inline `svg`, 6 to 48 px,
@@ -70,15 +71,74 @@ Not measured, and why (counted in every job's `excluded`):
   `clip-path`, or transparent ink).
 - Images (`<img>`): the dock's app icons are the apps' own logos (logotypes are exempt
   from contrast rules) and the rest are wallpaper thumbnails and pictures, not glyphs.
-  For the same reason two inline svg logotypes are skipped (`LOGOS` in probe.js): the
-  Kaleo fan mark in the nav (it also plays an intro animation) and the Windows mark on the
-  Start button. Other multi-colour svg icons inside controls are measured, by their most
-  extreme pixels. The "Kaleo Dock" wordmark is text and is measured.
+  For the same reason a few inline svg pictures are skipped (`LOGOS` in probe.js): the
+  Kaleo fan mark in the nav (it also plays an intro animation), the Windows mark on the
+  Start button, the services' brand marks in the widget frame (`svg.wf-logo`: Gmail,
+  WhatsApp, Stripe, the inline twin of the dock's `<img>` app logos), and two kinds of
+  full-colour pictures that are images, not glyphs: the Fluent Emoji in the Emoji widget
+  (`svg.wf-emoji`), the weather illustrations (`svg.weather-glyph`) and the widgets' key
+  art (`svg.wf-art`, a game's cover). Other multi-colour
+  svg icons inside controls are measured, by their most extreme pixels. The "Kaleo Dock"
+  wordmark is text and is measured.
 - Generated text (`::before`/`::after` content) is not separately measured (its pixels
   fall inside its element's box only when the element has text of its own).
 
 Decorative pictures (`aria-hidden` dock pictures, widget art) ARE measured: their text is
 visible, and it is exactly what the tone system has to get right.
+
+Measured, but a failure is not counted (round 25b; each counted in `excluded` under its
+name, and listed in the summary's "Not measured" line):
+
+- `crossfade`: text and icons over the hero's wallpaper (inside `#top`, or the nav while
+  the hero is under it) in a frame where that wallpaper is in the middle of its crossfade:
+  the new wallpaper paints 25% to 75% of the picture (`heroShare`: the WebGL engine's own
+  share, `window.__kdGlass` with `?glassdebug`, or the fading CSS layer's opacity). The
+  owner's rule changes the tone of everything on the hero as one piece, in the frame the
+  new wallpaper is half painted (docs/tone.md); in the frames around it the picture behind
+  is a dissolve of a light and a dark wallpaper, and no ink holds its ratio on clear glass
+  over it. Outside that window (a lagging ink at 90%, the old ink at 10%) every failure
+  counts. `CROSSFADE` in run.mjs.
+- `fading`: text and icons inside an element that is in the middle of a finite opacity
+  fade (a CSS transition or animation, or a Web Animation, on `opacity`, held below 0.98;
+  or an inline opacity a script moves frame by frame, as Framer Motion does, seen as an
+  inline opacity below 1 that changed since the last measured frame):
+  a panel opening or closing, a card leaving as the Edit overlay opens. The text fades with
+  its own surface; the frames before and after the fade are measured. A loop (a pulse) is
+  not a fade, and a translucent style that does not move is measured as before.
+- `inactive`: text and icons of a disabled control (`:disabled`, `aria-disabled="true"`).
+  WCAG 1.4.3 sets no contrast requirement for an inactive component.
+
+How the background is read (round 25b corrections):
+
+- An action (a key, a click, a pick) is frozen after the first frame it renders, so `@0ms`
+  is that frame (a freeze in the action's own task held a transition the compositor had
+  already run: an Edit tray gone from the screen while its style still said it was there).
+  When the freeze pauses an animation whose start time has not resolved yet (a transition the
+  action started in that frame), the compositor keeps showing its own running copy until a
+  style change reaches it: the first shot showed the tray gone, the ink-off shot showed it
+  back, and the icons were judged as wallpaper on tray glass (1.1:1). Such a frame first goes
+  through the ink-off style and a throwaway screenshot, so both shots show the paused frame.
+  With `--frames` the ink-off shot is saved beside each failing frame (`-bg.png`).
+- A frame is frozen in a task right after the browser rendered it, not inside its animation
+  callbacks: frozen from inside them, the page's own callbacks for that frame were held while
+  its CSS animations had already moved on (a wallpaper layer at full opacity under the ink
+  its callback was about to change), a picture no screen ever shows.
+- A text-shadow is part of what is behind the glyphs, so the background shot keeps it (only
+  the fill goes transparent). Windows' white desktop labels carry their dark halo; it was
+  dropped from the background before, which judged the label against the bare wallpaper.
+- Pixels a floating surface covers (position fixed or sticky: the nav, the sticky filter
+  bar on /widgets, back to top) are left out of the glyphs and the background of text that
+  runs partly under it (`masks` in probe.js, applied in analyze.js). A line half under the
+  nav was judged against the nav's protection fill and the blurred copy of itself the
+  nav's backdrop filter shows; the footer's small print beside back to top against the
+  button. The surface's own drop shadow is part of it (a line just below the nav sat in its
+  shadow). Text inside the surface is never masked by it, and a surface counts only where
+  hit testing puts it above the text (a fixed one also over its shadow band). Text wholly
+  under one is `occluded` as before.
+- Any CSS colour is read: `oklch()`, `lab()`, a `color-mix()` kept in its own space are
+  drawn into a canvas pixel for their sRGB value (they were dropped, so a progress ring was
+  judged by its 20% track alone), and a gradient paint (`url(#...)`) makes an svg icon
+  multi-colour (judged by its pixels).
 
 Sideways scroll (390 only): `document.documentElement.scrollWidth > clientWidth` at any
 scroll step fails, naming the element that reaches furthest past the right edge (outside
@@ -91,12 +151,13 @@ npx next build && npx next start -p 3416 &
 # everything (hours on one machine)
 node scripts/contrast/run.mjs --base=http://localhost:3416
 # one shard of CI's split, or one slice
-node scripts/contrast/run.mjs --base=http://localhost:3416 --shard=3/20
+node scripts/contrast/run.mjs --base=http://localhost:3416 --shard=3/40
 node scripts/contrast/run.mjs --base=http://localhost:3416 --route=/widgets --size=390x844 --theme=dark --launched
 node scripts/contrast/run.mjs --base=http://localhost:3416 --route=/ --kind=scenes --size=1440x900
 # --serve[=port] starts and stops `next start` itself; --list prints the jobs;
 # --quick samples less (100 ms steps, shorter first paint); --no-fail always exits 0;
-# --verbose prints every frame; --out=dir (default .next/contrast-report)
+# --verbose prints every frame; --eval=<js> logs an expression per frame;
+# --frames saves each failing frame whole (frames/); --out=dir (default .next/contrast-report)
 node scripts/contrast/summary.mjs dir1 dir2 --out=merged   # merge reports
 ```
 
@@ -107,7 +168,7 @@ launch state, state, frame, page time, ratio, required, ink and background hex, 
 
 ### CI
 
-`build` runs `npx next build` once and passes `.next` to 20 `contrast` shards (jobs packed
+`build` runs `npx next build` once and passes `.next` to 40 `contrast` shards (jobs packed
 by weight, `shardOf` in run.mjs). Each shard installs Chromium, starts `next start` and
 runs its jobs; `contrast-report` merges them into the run summary and the
 `contrast-report` artifact and fails when anything failed. To change the shard count,

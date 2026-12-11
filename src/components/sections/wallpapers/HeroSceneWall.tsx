@@ -102,7 +102,7 @@ function Layer({ scene, className = "", first = false }: { scene: Scene; classNa
       easing: quick && !reduced ? "cubic-bezier(0.45, 0, 0.55, 1)" : "cubic-bezier(0.2, 0.8, 0.2, 1)",
       fill: "both",
     });
-    fadingLayers.set(scene.id, { el, anim, quick: quick && !reduced });
+    fadingLayers.set(scene.id, { el, anim, quick: quick && !reduced, at: performance.now() });
     return () => {
       anim.cancel();
       if (fadingLayers.get(scene.id)?.el === el) fadingLayers.delete(scene.id);

@@ -115,7 +115,7 @@ export function Signal({ n, d = 18, tone = "accent" }: { n: number; d?: 18 | 22;
   return (
     <svg width={d} height={d} viewBox={`0 0 ${d} ${d}`} style={{ display: "block", flexShrink: 0 }} aria-hidden>
       {[0.33, 0.55, 0.77, 1].map((h, i) => (
-        <rect key={i} x={i * (w + gap)} y={d - d * h} width={w} height={d * h} rx="1" fill={i < n ? (tone === "accent" ? "var(--wf-mark)" : "var(--wf-ink)") : "var(--wf-track)"} />
+        <rect key={i} x={i * (w + gap)} y={d - d * h} width={w} height={d * h} rx="1" fill={i < n ? (tone === "accent" ? "var(--wf-accent-text)" : "var(--wf-ink)") : "var(--wf-track)"} />
       ))}
     </svg>
   );
@@ -130,7 +130,7 @@ export function Scene({ pal, h, w, r = 8 }: { pal: readonly [string, string, str
   const id = useId().replace(/:/g, "");
   const [top, bottom, sun, ridge] = pal;
   return (
-    <svg width={w ?? "100%"} height={h} viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" style={{ display: "block", flexShrink: 0, borderRadius: r }} aria-hidden>
+    <svg className="wf-art" width={w ?? "100%"} height={h} viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" style={{ display: "block", flexShrink: 0, borderRadius: r }} aria-hidden>
       <defs>
         <linearGradient id={`${id}s`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={top} />

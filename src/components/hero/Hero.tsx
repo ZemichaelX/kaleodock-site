@@ -87,10 +87,11 @@ function GlassTray({ className = "", vertical = false, place }: { className?: st
       } ${className}`}
       style={{ borderRadius: 14, ...place }}
     >
-      {/* A label, not a control: small caps with an icon, set apart by a divider. */}
+      {/* A label, not a control: small caps with an icon, set apart by a divider. Round 25b: the
+          primary ink (the secondary fell to 3.8:1 on clear glass as a light wallpaper came in). */}
       <span
         id={`${pillId}-label`}
-        className={`t-label flex items-center gap-1.5 text-[var(--ink-2)] ${
+        className={`t-label flex items-center gap-1.5 text-[var(--ink)] ${
           vertical ? "justify-center pb-0.5 pt-1.5" : "pl-2.5 pr-1.5"
         }`}
       >
@@ -106,9 +107,10 @@ function GlassTray({ className = "", vertical = false, place }: { className?: st
           aria-checked={style === g.id}
           title={g.label}
           onClick={() => setStyle(g.id)}
-          className={`t-title relative h-8 rounded-[10px] px-3 transition-colors max-md:flex-1 ${style === g.id ? "text-[var(--kd-accent-on)]" : "text-[var(--ink)] hover:bg-[var(--chip)]"}`}
+          className={`t-title relative h-8 rounded-[10px] px-3 max-md:flex-1 ${style === g.id ? "text-[var(--kd-accent-on)]" : "text-[var(--ink)] hover:bg-[var(--chip)]"}`}
         >
-          {style === g.id && <motion.span layoutId={`tray-pill-${pillId}`} layoutDependency={style} className="absolute inset-0 rounded-[10px] bg-[var(--kd-accent-chip)]" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+          {/* Round 25b: the pill sits under the style at once (sliding, it left the new style's light ink on bare glass). */}
+          {style === g.id && <span className="absolute inset-0 rounded-[10px] bg-[var(--kd-accent-chip)]" />}
           <span className="relative">{g.id === "solid" ? "Solid" : g.label}</span>
         </button>
       ))}

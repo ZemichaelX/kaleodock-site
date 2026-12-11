@@ -502,7 +502,7 @@ function ArtButton({ index, size, playing, title }: { index: number; size: numbe
     <button type="button" onClick={music.toggle} aria-label={playing ? `Pause ${title}` : `Play ${title}`} className="wq-art relative block shrink-0 rounded-[12px]" style={{ width: size, height: size }}>
       <AlbumArt track={index} size="100%" radius={12} />
       <span className={`wq-art-glyph absolute inset-0 grid place-items-center ${playing ? "" : "is-shown"}`} aria-hidden>
-        <span className="grid h-8 w-8 place-items-center rounded-full bg-[rgb(14_16_19/0.55)] text-[#F4F1EA]">
+        <span className="grid h-8 w-8 place-items-center rounded-full bg-[rgb(14_16_19/0.55)] text-[var(--ink)]" data-tone="dark">
           <PlayPause playing={playing} />
         </span>
       </span>
@@ -1115,7 +1115,7 @@ export function WidgetTile({ id, size = 40, still = false }: { id: WidgetId; siz
         <Press still={still} onClick={music.toggle} label={m.playing ? "Pause music" : "Play music"} className="relative block overflow-hidden rounded-[12px]" style={box}>
           <AlbumArt track={m.index} size={size} radius={12} />
           {!m.playing && !still && (
-            <span className="absolute inset-0 grid place-items-center bg-[rgb(14_16_19/0.45)] text-[#F4F1EA]">
+            <span className="absolute inset-0 grid place-items-center bg-[rgb(14_16_19/0.45)] text-[var(--ink)]" data-tone="dark">
               <Play16Filled style={{ width: 14, height: 14 }} />
             </span>
           )}

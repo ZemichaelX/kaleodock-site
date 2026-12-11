@@ -60,11 +60,15 @@ window.__kdcAnalyze = async ({ s1, s2, items, crops }) => {
   for (const it of items) {
     n++;
     const idx = [];
+    // Pixels a floating surface covers (probe.js, masks) are not this item's: stamp them first.
+    for (const m of it.masks || [])
+      for (let y = Math.max(0, m.y); y < Math.min(H, m.y + m.h); y++)
+        for (let x = Math.max(0, m.x), row = y * W; x < Math.min(W, m.x + m.w); x++) stamp[row + x] = n + 0x80000000;
     for (const b of it.boxes) {
       for (let y = Math.max(0, b.y); y < Math.min(H, b.y + b.h); y++)
         for (let x = Math.max(0, b.x), row = y * W; x < Math.min(W, b.x + b.w); x++) {
           const i = row + x;
-          if (stamp[i] !== n) {
+          if (stamp[i] !== n && stamp[i] !== n + 0x80000000) {
             stamp[i] = n;
             idx.push(i);
           }

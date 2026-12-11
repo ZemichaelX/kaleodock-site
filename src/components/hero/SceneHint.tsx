@@ -199,6 +199,7 @@ export function SceneHint({ place, narrow }: { place: { bottom: number; right?: 
         ref={setRef}
         role="status"
         aria-live="polite"
+        data-protect
         className="scene-hint glass absolute z-[15] flex h-11 items-center gap-2 rounded-[16px] pl-3.5 pr-1.5"
         style={{ ...style, "--sh-accent": accent } as CSSProperties}
         initial={reduced ? { opacity: 0 } : { opacity: 0, y: 14 }}

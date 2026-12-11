@@ -274,14 +274,19 @@ const ICONS: { label: string; icon: ReactNode }[] = [
 /** Before and after (round 10): the stock icons plus a plain folder, the same on both sides. */
 const PLAIN: { label: string; icon: ReactNode }[] = [...ICONS.slice(0, 3), { label: "Projects", icon: <GradientIcon {...FOLDER} size={36} /> }];
 
-export function DesktopIcons({ className = "", plain = false }: { className?: string; plain?: boolean }) {
+/**
+ * Round 25: the labels take the tone of the wallpaper they sit on (data-tone, ink from tone.css):
+ * Windows' own white labels with their shadow on a dark wallpaper (the stock blue), dark ink on a
+ * light one (Kaleo Dock's Chill desk), where white labels fell to 1.5:1.
+ */
+export function DesktopIcons({ className = "", plain = false, tone = "dark" }: { className?: string; plain?: boolean; tone?: "light" | "dark" }) {
   return (
-    <ul className={`flex flex-col gap-1 ${className}`} aria-label="Desktop icons">
+    <ul className={`desktop-icons flex flex-col gap-1 ${className}`} aria-label="Desktop icons" data-tone={tone}>
       {(plain ? PLAIN : ICONS).map((i) => (
         <li key={i.label}>
           <span className="desktop-icon flex w-[76px] flex-col items-center gap-1 rounded-[8px] px-1 py-1.5 text-center">
             {i.icon}
-            <span className="text-[11.5px] leading-[14px] text-[#F7F5F0] [text-shadow:0_1px_2px_rgb(0_0_0/0.85),0_0_4px_rgb(0_0_0/0.55),0_0_12px_rgb(0_0_0/0.45)] font-medium">{i.label}</span>
+            <span className="desktop-icon-label text-[11.5px] font-medium leading-[14px]">{i.label}</span>
           </span>
         </li>
       ))}

@@ -71,14 +71,20 @@ jobs:
   contrast:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    # Round 25b: 20 shards of about 45 minutes each hit the old 40 minute limit (9 of 20 were
+    # cancelled). 40 shards are about 25 minutes of jobs each (the longest single job, the
+    # Scene switches at 1920x1080, is about 22), plus setup; 60 leaves room for a slow runner.
+    timeout-minutes: 60
     strategy:
       fail-fast: false
+      # A personal account runs at most 20 Linux jobs at once: the 40 shards go in two waves
+      # (about an hour for the whole check), and other workflows are not starved past that.
+      max-parallel: 20
       matrix:
         # Keep in step with SHARDS below.
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40]
     env:
-      SHARDS: 20
+      SHARDS: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -107,7 +113,7 @@ jobs:
     needs: contrast
     if: always() && needs.contrast.result != 'skipped'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

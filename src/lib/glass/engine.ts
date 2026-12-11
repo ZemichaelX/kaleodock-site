@@ -136,10 +136,11 @@ export function sceneEase(t: number) {
 
 /**
  * Round 24b: the ink follows the wallpaper that is painted more than half. The new wallpaper's
- * share of the frame is sceneEase(t); it passes 0.5 at HALF_T of the crossfade. The ink starts
- * its 120 ms crossfade INK_LEAD_MS before that, so the text is halfway when the wallpaper is.
+ * share of the frame is sceneEase(t); it passes 0.5 at HALF_T of the crossfade. Round 25
+ * (owner): the ink changes as one piece in that frame, with no crossfade of its own (it led
+ * by 60 ms for a 120 ms crossfade): INK_LEAD_MS is 0.
  */
-export const INK_LEAD_MS = 60;
+export const INK_LEAD_MS = 0;
 export const HALF_T = (() => {
   let lo = 0;
   let hi = 1;
@@ -261,6 +262,14 @@ class Engine {
   /** Whether the hero desktop is on screen (the canvas draws only then). */
   get deskOnScreen() {
     return this.deskVisible;
+  }
+  /**
+   * Round 25b: whether the desktop's canvas is what the hero shows. It stays hidden until it
+   * first draws a wallpaper it has (a pick or a Scene's own image still loading keeps it hidden),
+   * and then the CSS layers under it are what is on screen. An attribute read, no style.
+   */
+  get desktopShowing() {
+    return this.effective === "webgl" && this.surfaces.some((s) => s.layer === "desktop" && s.canvas.dataset.drawn === "1");
   }
   /** The Scene whose own wallpaper is still waiting for its texture (it keeps the last one on screen). */
   get waitingFor() {
@@ -1265,9 +1274,12 @@ class Engine {
     this.measured = null;
     if (!m || !this.surfaces.length || this.failed) return;
     const t0 = performance.now();
-    this.paint(m);
     // Round 24b: the ink changes in the frame the canvas paints the new wallpaper past half.
+    // Round 25: before the paint, not after it: the panes read their tone (data-tone) as they
+    // are drawn, so the glass's tint changes in the same frame as the ink, as one piece (after
+    // it, the switch frame showed the new ink on the old tint).
     this.checkPainted();
+    this.paint(m);
     // Safety net: a frame whose drawing calls block the main thread for over
     // 200ms (a full command buffer waits on a stuck GPU) turns WebGL off.
     if (this.fault("frame") && !this.drewAt) {
@@ -1419,7 +1431,9 @@ class Engine {
           // (62% or 55%: 66% or 64% in all). The sign of the amount tells the shader which tone base to use.
           const leg = p.el.closest<HTMLElement>("[data-tone]");
           const paneDark = leg ? leg.dataset.tone === "light" : darkInk;
-          const mixed = !!leg?.hasAttribute("data-tone-mix");
+          // Round 25b: a floating pane (the Scenes hint, data-protect) always takes the mixed fill,
+          // as the CSS glass gives it (62%): it sits over whatever part of the wallpaper is there.
+          const mixed = !!leg?.hasAttribute("data-tone-mix") || p.el.hasAttribute("data-protect");
           const base = p.tint ?? (mixed ? (paneDark ? 0.66 : 0.64) : paneDark ? 0.1 : 0.2);
           const amount = p.layer === "desktop" && !mixed ? Math.min(0.9, base + veil) : base;
           params.set([radius, visual, paneDark || p.tint !== null ? amount : -amount, p.shadow], n * 4);
@@ -1441,7 +1455,21 @@ class Engine {
       // Round 14: likewise a painted Scene wallpaper (Desktop's Glass sunrise) until
       // its texture is on the canvas: the CSS layer already shows the image.
       const ownPending = s.layer === "desktop" && b.kind === "image" && this.wallB === this.sceneB && !s.tex[this.sceneB];
-      if (warm || ((pickPending || ownPending) && !canvas.dataset.drawn)) continue;
+      // Round 25b: nor while it keeps the last wallpaper for a Scene whose texture is on its way
+      // (ownWaiting): a canvas never shown yet would show the old wallpaper (the night pair) over
+      // the CSS layers that have already moved on to the new one, ink and all.
+      const waitPending = s.layer === "desktop" && !!this.ownWaiting && this.ownWaiting === this.sceneB;
+      if (warm || ((pickPending || ownPending || waitPending) && !canvas.dataset.drawn)) continue;
+      // Round 25b: the desktop's canvas shows itself for the first time mid-crossfade (its
+      // wallpaper's texture arrived during it): the CSS layers under it have already shown this
+      // wallpaper, and the ink went with them, so it shows the end of its crossfade, not a step
+      // back to the last wallpaper (dark night under Focus's new ink).
+      if (!canvas.dataset.drawn && s.layer === "desktop" && this.mix < 1) {
+        this.mix = 1;
+        canvas.dataset.drawn = "1";
+        this.paint(m);
+        return;
+      }
       if (!canvas.dataset.drawn) canvas.dataset.drawn = "1";
       if (!this.ready && s.layer === "desktop") {
         this.ready = true;

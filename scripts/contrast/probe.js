@@ -357,6 +357,19 @@
         } catch {}
       if (props.includes("opacity")) fadingEls.add(t);
     }
+    // A fade a script drives (Framer Motion writes the inline opacity each frame, with no
+    // Animation object): an element whose inline opacity moved since the last frame measured.
+    if (K.oFrameT !== vnow()) {
+      K.oPrev = K.oCur || new WeakMap();
+      K.oCur = new WeakMap();
+      K.oFrameT = vnow();
+    }
+    for (const e of document.querySelectorAll("[style*='opacity']")) {
+      const v = e.style.opacity;
+      K.oCur.set(e, v);
+      const was = K.oPrev.get(e);
+      if (was !== undefined && was !== v && +v < 1) fadingEls.add(e);
+    }
     const chain = (el) => {
       let o = 1;
       let blend = false;

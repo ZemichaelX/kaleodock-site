@@ -99,7 +99,9 @@ name, and listed in the summary's "Not measured" line):
   over it. Outside that window (a lagging ink at 90%, the old ink at 10%) every failure
   counts. `CROSSFADE` in run.mjs.
 - `fading`: text and icons inside an element that is in the middle of a finite opacity
-  fade (a CSS transition or animation, or a Web Animation, on `opacity`, held below 0.98):
+  fade (a CSS transition or animation, or a Web Animation, on `opacity`, held below 0.98;
+  or an inline opacity a script moves frame by frame, as Framer Motion does, seen as an
+  inline opacity below 1 that changed since the last measured frame):
   a panel opening or closing, a card leaving as the Edit overlay opens. The text fades with
   its own surface; the frames before and after the fade are measured. A loop (a pulse) is
   not a fade, and a translucent style that does not move is measured as before.

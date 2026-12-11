@@ -4422,7 +4422,9 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
     --kd-glass-clear: rgb(251 250 247 / 0.58);
   }
   .wph-glass[data-tone="dark"] {
-    --kd-glass-clear: rgb(14 16 20 / 0.28);
+    /* Round 25b: 40% before the veil is measured (28% held the Scene chips' light ink at 4.1:1
+       over the night petals in the first frames on phones). */
+    --kd-glass-clear: rgb(14 16 20 / 0.4);
     --kd-ink-primary: #f4f1ea;
     --kd-ink-secondary: #e2ded6;
     --kd-rim-edge: rgb(251 250 247 / 0.14);

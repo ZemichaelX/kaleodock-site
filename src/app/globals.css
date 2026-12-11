@@ -440,7 +440,15 @@ section[data-off] .skeleton::after {
   }
 
   /* Before WebGL is ready the glass is CSS; fade between the two. */
+  /* Round 25b: the fill fades only into WebGL (the handoff), never on a change of tone: there
+     it changed over 300 ms while the ink changed at once, dark ink on a still dark fill (3.6:1
+     as a first Scene switch left the night pair). A transition is the destination style's. */
   .glass {
+    transition:
+      backdrop-filter 0.3s ease,
+      -webkit-backdrop-filter 0.3s ease;
+  }
+  html[data-glass="webgl"] .glass {
     transition:
       background-color 0.3s ease,
       backdrop-filter 0.3s ease,

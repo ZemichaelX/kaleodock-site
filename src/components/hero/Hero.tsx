@@ -108,7 +108,8 @@ function GlassTray({ className = "", vertical = false, place }: { className?: st
           onClick={() => setStyle(g.id)}
           className={`t-title relative h-8 rounded-[10px] px-3 max-md:flex-1 ${style === g.id ? "text-[var(--kd-accent-on)]" : "text-[var(--ink)] hover:bg-[var(--chip)]"}`}
         >
-          {style === g.id && <motion.span layoutId={`tray-pill-${pillId}`} layoutDependency={style} className="absolute inset-0 rounded-[10px] bg-[var(--kd-accent-chip)]" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+          {/* Round 25b: the pill sits under the style at once (sliding, it left the new style's light ink on bare glass). */}
+          {style === g.id && <span className="absolute inset-0 rounded-[10px] bg-[var(--kd-accent-chip)]" />}
           <span className="relative">{g.id === "solid" ? "Solid" : g.label}</span>
         </button>
       ))}

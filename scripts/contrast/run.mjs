@@ -664,6 +664,15 @@ async function main() {
     report.jobs.push({ id: job.id, ...job, frames: rec.frame, measured: rec.measured, failures: rec.failures.length, excluded: rec.excluded, unstableFrames: rec.unstable, notes: rec.notes, states: rec.states, timing: rec.timing, pageErrors: errors.slice(0, 5), error, ms });
     const uniq = new Set(rec.failures.map((f) => f.sel + f.text)).size;
     console.log(`[${n + 1}/${jobs.length}] ${job.id}: ${rec.frame} frames, ${rec.measured} measured, ${rec.failures.length} failing (${uniq} elements)${overflow ? `, OVERFLOW ${overflow.scrollWidth}px by ${overflow.culprit.sel}` : ""}${error ? `, ERROR ${error.split("\n")[0]}` : ""} (${(ms / 1000).toFixed(0)} s)`);
+    // Round 25b: name the failing elements in the log too (the worst frame of each), so a
+    // CI run explains itself without downloading the artifact.
+    const worst = new Map();
+    for (const f of rec.failures) {
+      const k = f.sel + "|" + f.text;
+      if (!worst.has(k) || f.ratio < worst.get(k).ratio) worst.set(k, f);
+    }
+    for (const f of [...worst.values()].sort((a, b) => a.ratio - b.ratio).slice(0, 12))
+      console.log(`    FAIL ${f.ratio.toFixed(2)} < ${f.required} ${f.kind} ${f.sel.slice(0, 70)} "${String(f.text).slice(0, 30)}" | ${f.state} | frame ${f.frame} t${Math.round(f.t ?? 0)} | ink ${f.ink} bg ${f.bg}`);
     writeFileSync(join(OUT, "report.json"), JSON.stringify(report));
   }
   report.meta.ms = Date.now() - t0;

@@ -259,6 +259,7 @@ class Recorder {
       if (it.overHero && col.heroShare != null && col.heroShare >= CROSSFADE[0] && col.heroShare <= CROSSFADE[1]) return void this.excluded.crossfade++;
       fails++;
       const f = {
+        job: this.job.id,
         route: this.job.route,
         size: this.job.size,
         theme: this.job.theme,

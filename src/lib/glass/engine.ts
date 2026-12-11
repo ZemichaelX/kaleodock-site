@@ -1455,7 +1455,11 @@ class Engine {
       // Round 14: likewise a painted Scene wallpaper (Desktop's Glass sunrise) until
       // its texture is on the canvas: the CSS layer already shows the image.
       const ownPending = s.layer === "desktop" && b.kind === "image" && this.wallB === this.sceneB && !s.tex[this.sceneB];
-      if (warm || ((pickPending || ownPending) && !canvas.dataset.drawn)) continue;
+      // Round 25b: nor while it keeps the last wallpaper for a Scene whose texture is on its way
+      // (ownWaiting): a canvas never shown yet would show the old wallpaper (the night pair) over
+      // the CSS layers that have already moved on to the new one, ink and all.
+      const waitPending = s.layer === "desktop" && !!this.ownWaiting && this.ownWaiting === this.sceneB;
+      if (warm || ((pickPending || ownPending || waitPending) && !canvas.dataset.drawn)) continue;
       // Round 25b: the desktop's canvas shows itself for the first time mid-crossfade (its
       // wallpaper's texture arrived during it): the CSS layers under it have already shown this
       // wallpaper, and the ink went with them, so it shows the end of its crossfade, not a step

@@ -1431,7 +1431,9 @@ class Engine {
           // (62% or 55%: 66% or 64% in all). The sign of the amount tells the shader which tone base to use.
           const leg = p.el.closest<HTMLElement>("[data-tone]");
           const paneDark = leg ? leg.dataset.tone === "light" : darkInk;
-          const mixed = !!leg?.hasAttribute("data-tone-mix");
+          // Round 25b: a floating pane (the Scenes hint, data-protect) always takes the mixed fill,
+          // as the CSS glass gives it (62%): it sits over whatever part of the wallpaper is there.
+          const mixed = !!leg?.hasAttribute("data-tone-mix") || p.el.hasAttribute("data-protect");
           const base = p.tint ?? (mixed ? (paneDark ? 0.66 : 0.64) : paneDark ? 0.1 : 0.2);
           const amount = p.layer === "desktop" && !mixed ? Math.min(0.9, base + veil) : base;
           params.set([radius, visual, paneDark || p.tint !== null ? amount : -amount, p.shadow], n * 4);

@@ -4089,8 +4089,13 @@ html[data-capture] body {
 }
 @layer components {
   /* The headline and lead sit straight on the wallpaper. */
+  /* Round 25b: the lead and the refund note in the primary ink: they sit straight on the
+     wallpaper, and the secondary ink held 4.0:1 on Chill's apricot. */
   .hero-intro .hc-sub {
-    color: var(--ink-2);
+    color: var(--ink);
+  }
+  .hero-intro .hi-refund {
+    --refund-ink: var(--ink);
   }
   .hero-intro .hi-title {
     text-wrap: balance;
@@ -8664,7 +8669,7 @@ html[data-glass="webgl"] .isl.isl-site {
 .td-pop,
 .td-toast {
   /* Round 25: on light glass the accent deepened toward the ink, so a ring or a bar holds 3:1 (Create's pink was 2.3:1 on a light dock). */
-  --td-accent: color-mix(in srgb, var(--accent) 72%, var(--ink));
+  --td-accent: color-mix(in srgb, var(--accent) 60%, var(--ink));
   --td-low: #e29624;
   --td-crit: #ce412b;
   --td-track: rgb(var(--ink-rgb) / 0.12);
@@ -9374,7 +9379,7 @@ section[data-off] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .t
    property is computed where it is declared, not where it is used). Solid keeps one dark
    glass and one light ink. */
 .experience:not([data-style="solid"]) .kdock [data-leg-part] {
-  --td-accent: color-mix(in srgb, var(--accent) 72%, var(--ink));
+  --td-accent: color-mix(in srgb, var(--accent) 60%, var(--ink));
   --td-low: #e29624;
   --td-crit: #ce412b;
   --td-track: rgb(var(--ink-rgb) / 0.12);

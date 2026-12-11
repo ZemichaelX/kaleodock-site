@@ -1647,11 +1647,13 @@ html.lenis {
   .wpk-reset {
     color: var(--ink);
     background: rgb(var(--ink-rgb) / 0.07);
-    transition: background 0.15s;
   }
+  /* Round 25b: the fill eases on hover only, never as a chip turns on or the tone changes (its
+     ink changes at once). */
   .wpk-chip:hover,
   .wpk-reset:hover {
     background: rgb(var(--ink-rgb) / 0.13);
+    transition: background 0.15s;
   }
   .wpk-chip.is-on {
     color: var(--kd-accent-on);
@@ -4519,20 +4521,13 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
     border-radius: 10px;
     background: var(--kd-fill-well);
     color: var(--kd-ink-primary);
-    transition: background-color 0.15s ease;
   }
+  /* Round 25b: the fill eases on hover only. On every change it also eased the tone's switch
+     (the header's glass goes dark as it hydrates): the light ink sat on the light well for
+     150 ms (3.4:1 in the first frames on phones). */
   .wph-chip:hover {
     background: color-mix(in srgb, var(--kd-fill-well), var(--kd-ink-primary) 8%);
-  }
-  /* Round 25b: on dark glass a darker well, with a light ring to set it apart: the light well
-     lifted the chip toward its light ink (4.3:1, and 3.4:1 over a petal, while the wallpaper was
-     still its blurred placeholder in the first frames on phones). */
-  .wph-glass[data-tone="dark"] .wph-chip:not([aria-checked="true"]) {
-    background: rgb(14 16 20 / 0.24);
-    box-shadow: inset 0 0 0 1px rgb(244 241 234 / 0.12);
-  }
-  .wph-glass[data-tone="dark"] .wph-chip:not([aria-checked="true"]):hover {
-    background: rgb(14 16 20 / 0.34);
+    transition: background-color 0.15s ease;
   }
   .wph-chip[aria-checked="true"] {
     background: var(--wph-accent);

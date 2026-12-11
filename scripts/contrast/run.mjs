@@ -602,27 +602,46 @@ async function main() {
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
-  const actx = await browser.newContext({ viewport: { width: 200, height: 200 } });
-  const analyzer = await actx.newPage();
-  await analyzer.addScriptTag({ content: ANALYZE });
+  // The analyzer page. Round 25b: made again when it crashed (a renderer killed for memory took
+  // every later job down with it), and a job whose page or analyzer crashed runs once more.
+  let actx = null;
+  let analyzer = null;
+  const freshAnalyzer = async () => {
+    await actx?.close().catch(() => {});
+    actx = await browser.newContext({ viewport: { width: 200, height: 200 } });
+    analyzer = await actx.newPage();
+    await analyzer.addScriptTag({ content: ANALYZE });
+  };
+  await freshAnalyzer();
+  const crashed = (e) => /Target crashed|has been closed|Target closed|Page crashed/i.test(String(e));
 
   const report = { meta: { base, startedAt: new Date().toISOString(), cpu: CPU, step: STEP, span: SPAN, quick: QUICK, args }, jobs: [], failures: [], overflow: [] };
   const t0 = Date.now();
   for (const [n, job] of jobs.entries()) {
     const tj = Date.now();
-    const { ctx, page, cdp, errors } = await newPage(browser, job);
-    const rec = new Recorder(job, page, cdp, analyzer);
+    let rec;
+    let errors;
     let error = null;
     let overflow = null;
-    try {
-      if (job.kind === "page") overflow = await jobPage(rec, base);
-      else if (job.kind === "scenes") await jobScenes(rec, base);
-      else if (job.kind === "hero") await jobHero(rec, base);
-      else if (job.kind === "overflow") overflow = await jobOverflow(rec, base);
-    } catch (e) {
-      error = String(e && e.stack ? e.stack : e).slice(0, 800);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const p = await newPage(browser, job);
+      errors = p.errors;
+      rec = new Recorder(job, p.page, p.cdp, analyzer);
+      error = null;
+      overflow = null;
+      try {
+        if (job.kind === "page") overflow = await jobPage(rec, base);
+        else if (job.kind === "scenes") await jobScenes(rec, base);
+        else if (job.kind === "hero") await jobHero(rec, base);
+        else if (job.kind === "overflow") overflow = await jobOverflow(rec, base);
+      } catch (e) {
+        error = String(e && e.stack ? e.stack : e).slice(0, 800);
+      }
+      await p.ctx.close().catch(() => {});
+      if (!error || !crashed(error)) break;
+      await freshAnalyzer();
+      if (attempt === 0) console.log(`  ${job.id}: a page crashed (${error.split("\n")[0]}); running it again`);
     }
-    await ctx.close();
     const ms = Date.now() - tj;
     if (overflow) report.overflow.push({ route: job.route, size: job.size, theme: job.theme, launched: job.launched, ...overflow });
     report.failures.push(...rec.failures);

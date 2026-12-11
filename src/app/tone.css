@@ -174,8 +174,9 @@
  * holds in the first frames and on a reload part way down too).
  */
 /* The dock's floating panels are menus too (the owner's rule: menus are floating surfaces): the
-   tray flyouts, the wallpaper picker and the Edit tray open over any part of any wallpaper. */
-:is(#tone-, .menu-sheet, .back-to-top, .td-pop, .wpk-panel, .edit-tray),
+   tray flyouts, the notification toast, the wallpaper picker and the Edit tray open over any
+   part of any wallpaper (the toast kept the tone it opened with through a Scene switch). */
+:is(#tone-, .menu-sheet, .back-to-top, .td-pop, .td-toast, .wpk-panel, .edit-tray),
 :is(#tone-, .topnav):not([data-clear]),
 :is(#tone-, .topnav)[data-tone-mix] {
   --gc-fill: var(--protect);

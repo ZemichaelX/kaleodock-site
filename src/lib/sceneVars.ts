@@ -5,6 +5,7 @@ import { whenIdle } from "./idle";
 import { sceneWallSrc, setLegibilityWall, wallKey } from "./heroLegibility";
 import { heroPickFor } from "./customWallpaper";
 import { whenWallHalf } from "./wallInk";
+import { engine } from "./glass/engine";
 
 import { tintVars } from "./tint";
 import { toneForInk, writeTones } from "./tone";
@@ -104,6 +105,17 @@ export function applySceneToRoot(scene: Scene, { wall = false }: { wall?: boolea
       const veil = scene.wallVeil ?? "near";
       if (html.dataset.wallVeil !== veil) html.dataset.wallVeil = veil;
     } else writeTones({ page: toneForInk(scene.ink) });
+    // Round 25b: the WebGL glass's tint for the desktop (the Island, the tray, the widgets) in the
+    // same frame as the tones, as HeroCustomWall sets it later from its commit: left to that, the
+    // first frames of Focus after the night pair drew Focus's glass in the night's dark tint
+    // under the new dark ink.
+    if (hero) {
+      const top = pick ? (pick.topTone ?? pick.tone) : null;
+      const topVeil = (pick ? pick.topVeil : scene.topVeil) ?? "near";
+      engine.setDeskTint(top ? (top === "dark" ? "light" : "dark") : null, topVeil);
+      const desk = document.querySelector<HTMLElement>("#top .desktop");
+      if (desk && desk.dataset.wallTopVeil !== topVeil) desk.dataset.wallTopVeil = topVeil;
+    }
     const v = sceneVars(scene);
     for (const k in v) root.style.setProperty(k, String(v[k]));
     unparkLater();

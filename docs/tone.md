@@ -132,7 +132,8 @@ only as one piece, through the writer, never per letter and never while scrollin
   down).
 - The phone menu: the nav's tone, the protection fill.
 - Back to top: the page's tone, the protection fill.
-- The dock's menus (round 25b): the tray flyouts (`.td-pop`), the wallpaper picker
+- The dock's menus (round 25b): the tray flyouts (`.td-pop`), the notification toast
+  (`.td-toast`), the wallpaper picker
   (`.wpk-panel`) and the Edit tray (`.edit-tray`) open over any part of any wallpaper: the
   protection fill of their tone, and their secondary text in `--ink-2` (no ink at part opacity).
 

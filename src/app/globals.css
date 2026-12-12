@@ -6378,7 +6378,6 @@ section[data-off] .lw-bar-fill {
     overflow-x: auto;
     scrollbar-width: none;
     overscroll-behavior-x: contain;
-    margin-right: calc(-1 * var(--site-pad));
     border-top-right-radius: 0;
     border-bottom-right-radius: 0;
     -webkit-backdrop-filter: none;
@@ -6386,6 +6385,11 @@ section[data-off] .lw-bar-fill {
     background: rgb(14 16 20 / 0.42);
   }
   .wpg-groups::-webkit-scrollbar { display: none; }
+  /* Round 25: the groups row (ScrollRow) bleeds to the screen's right edge on phones. */
+  .wpg-groups-row { flex: 1 1 auto; margin-right: calc(-1 * var(--site-pad)); }
+  @media (min-width: 768px) {
+    .wpg-groups-row { flex: none; margin-right: 0; }
+  }
   @media (min-width: 768px) {
     .wpg-groups {
       padding: 6px;
@@ -6483,7 +6487,6 @@ section[data-off] .lw-bar-fill {
       box-shadow: 0 8px 24px rgb(22 24 27 / 0.08);
     }
   }
-  .wpg-strip { position: relative; min-width: 0; }
   .wpg-cats {
     padding: 4px;
     border-radius: 14px;
@@ -6515,40 +6518,6 @@ section[data-off] .lw-bar-fill {
   .wpg-strip-scroll button:hover { background: rgb(22 24 27 / 0.05); }
   .wpg-strip-scroll button[aria-current="true"] { background: rgb(22 24 27 / 0.1); color: var(--kd-ink-primary); }
   .wpg-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--kd-accent-mark); }
-  /* Fades and chevrons where more tabs wait. */
-  .wpg-strip::before,
-  .wpg-strip::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 72px;
-    pointer-events: none;
-    border-radius: inherit;
-    transition: opacity 0.15s ease;
-  }
-  .wpg-strip::before { left: 0; background: linear-gradient(90deg, var(--kd-page-raised) 40%, transparent); }
-  .wpg-strip::after { right: 0; background: linear-gradient(270deg, var(--kd-page-raised) 40%, transparent); }
-  .wpg-strip[data-start]::before,
-  .wpg-strip[data-end]::after { opacity: 0; }
-  .wpg-strip-btn {
-    position: absolute;
-    top: 50%;
-    z-index: 1;
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    margin-top: -14px;
-    border-radius: 999px;
-    color: var(--kd-ink-primary);
-    transition: opacity 0.15s ease, background-color 0.15s ease;
-  }
-  .wpg-strip-btn:hover { background: rgb(22 24 27 / 0.06); }
-  .wpg-strip-btn.is-prev { left: 4px; }
-  .wpg-strip-btn.is-next { right: 4px; }
-  .wpg-strip[data-start] .is-prev,
-  .wpg-strip[data-end] .is-next { opacity: 0; pointer-events: none; }
   .wpg-bar-filters { display: flex; gap: 8px; flex-shrink: 0; }
   .wpg-seg {
     display: flex;
@@ -6796,7 +6765,6 @@ section[data-off] .lw-bar-fill {
     .wpg-island-wave span { animation: none; }
     .wpg-tools,
     .wpg-card,
-    .wpg-strip-btn,
     .wpg-more svg { transition: none; }
   }
   .experience[data-reduced] .wpg-island-wave span { animation: none; }
@@ -9917,49 +9885,6 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill):not(.kd-face) > [data-g="
    Round 25 (owner): the ink changes as one piece, in the frame the wallpaper is more than half
    painted (lib/wallInk.ts), never as grey text fading over the wallpaper: no colour transition
    on the hero's text or the nav. */
-
-/* Round 24b (owner): the wallpaper picker's kinds row. A fade at an edge with more to show,
-   and a round arrow there that scrolls; the tabs stay reachable by keyboard (arrow keys). */
-.wpk-chips-wrap[data-more-right] .wpk-chips {
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent calc(100% - 8px));
-  mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent calc(100% - 8px));
-}
-.wpk-chips-wrap[data-more-left] .wpk-chips {
-  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 56px), transparent calc(100% - 8px));
-  mask-image: linear-gradient(to left, #000 calc(100% - 56px), transparent calc(100% - 8px));
-}
-.wpk-chips-wrap[data-more-left][data-more-right] .wpk-chips {
-  -webkit-mask-image: linear-gradient(to right, transparent 8px, #000 56px, #000 calc(100% - 56px), transparent calc(100% - 8px));
-  mask-image: linear-gradient(to right, transparent 8px, #000 56px, #000 calc(100% - 56px), transparent calc(100% - 8px));
-}
-.wpk-chips-arrow {
-  position: absolute;
-  top: 0;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 999px;
-  color: var(--ink);
-  background: rgb(var(--ink-rgb) / 0.1);
-  box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.14);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  transition: background 0.15s;
-}
-.wpk-chips-arrow:hover {
-  background: rgb(var(--ink-rgb) / 0.16);
-}
-.wpk-chips-arrow.is-right {
-  right: 4px;
-}
-.wpk-chips-arrow.is-left {
-  left: 4px;
-}
-.wpk-chips-arrow svg {
-  width: 16px;
-  height: 16px;
-}
 
 /* Round 24b (owner): the Edit panel's content scrolls inside it when the room is short, with
    a fade at the edge that has more; the panel's own glass and rim stay whole. */

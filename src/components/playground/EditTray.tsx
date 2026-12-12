@@ -458,7 +458,7 @@ const TrayPanel = memo(function TrayPanel({ open, side, sideInset, top, wide }: 
         label="Style"
         value={style}
         onChange={setStyle}
-        options={GLASS_STYLES.map((g) => ({ id: g.id, label: g.id === "solid" ? "Solid" : g.label }))}
+        options={GLASS_STYLES.map((g) => ({ id: g.id, label: g.label }))}
       />
       <div className="flex flex-col gap-2">
         <span className="text-[12px] font-medium text-[var(--tray-ink-2)]">Scene</span>

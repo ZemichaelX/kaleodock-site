@@ -31,6 +31,9 @@ const INCLUDED: { text: string; phone?: true }[] = [
   { text: "14-day refund, no reason needed", phone: true },
 ];
 
+/** The free trial (FAQ "Is there a free trial?"), a line of its own on the price card. */
+const TRIAL = { text: "7-day free trial, no card" };
+
 function Included({ items, className = "" }: { items: typeof INCLUDED; className?: string }) {
   return (
     <ul className={`flex flex-col gap-2.5 md:gap-3.5 ${className}`}>
@@ -52,7 +55,9 @@ export function PricingSection() {
   const price = usePrice();
   const vars = useMemo(() => sectionAccentVars(scene, null, "light"), [scene]);
   return (
-    <section id="pricing" className={`${SECTION_LIGHT} lw`} data-tone="light" style={vars}>
+    // Round 25 (owner): FAQ follows on the same light page, so the two sections share one gap
+    // (FAQ's top padding), as a tone change gives every other pair: no bottom padding here.
+    <section id="pricing" className={`${SECTION_LIGHT} lw !pb-0`} data-tone="light" style={vars}>
       <SectionHeader
         className="!mb-8 md:!mb-12"
         title="Pay once. Keep it."
@@ -78,7 +83,9 @@ export function PricingSection() {
           </p>
           {/* The regular price, never struck through (it has not been charged), and no countdown. */}
           <p className="t-body text-pretty tabular-nums text-[var(--page-ink-2)]">{price.line} One license covers up to 3&nbsp;PCs.</p>
-          <Included items={INCLUDED.filter((x) => x.phone)} className="md:hidden" />
+          {/* Round 25 (owner, docs/decisions.md 2026-12-10): the trial, on the card at every width. */}
+          <Included items={[TRIAL]} className="max-md:hidden" />
+          <Included items={[TRIAL, ...INCLUDED.filter((x) => x.phone)]} className="md:hidden" />
           {launched ? (
             // Round 24 (Figma 283:47085): Get the app with the Refund note beside it (under it on phones).
             <div className="flex w-full flex-col gap-3 md:flex-row md:flex-wrap md:items-center">

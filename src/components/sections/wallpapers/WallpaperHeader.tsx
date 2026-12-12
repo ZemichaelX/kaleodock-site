@@ -3,7 +3,7 @@
 import { ArrowCounterclockwise16Regular } from "@fluentui/react-icons";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
 import { usePageStill, useRefraction } from "@/components/glass/refraction";
-import { AlbumArt, Waveform } from "@/components/hero/widgets";
+import { Waveform } from "@/components/hero/widgets";
 import { DockFaceFluid } from "@/components/dock/DockFaceFluid";
 import { useReducedMotion } from "@/lib/state";
 import { ALL_SCENES, SCENE_BY_ID, type SceneId, type WallVeil } from "@/lib/scenes";
@@ -133,7 +133,9 @@ export function WallpaperHeader({
       <HeaderWallpaper w={shown} reduced={reduced} />
 
       <Glass tone={top} radius={22} live={live} className="wph-island max-md:hidden" aria-hidden>
-        <AlbumArt track={0} size={32} radius={10} />
+        {/* Round 25 (owner): the song's real cover (Figma Island 728:113169), sharp at 3x; not the painted gradient. */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- a 32px cover, sized here */}
+        <img src="/painted/hero/low-tide-study-s.webp" alt="" width={32} height={32} className="h-8 w-8 shrink-0 rounded-[10px] object-cover" draggable={false} />
         <span className="flex flex-col whitespace-nowrap">
           <span className="t-title text-[var(--kd-ink-primary)]">Low Tide Study</span>
           <span className="t-caption text-[var(--kd-ink-secondary)]">Mara Ilse</span>

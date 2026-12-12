@@ -3,6 +3,7 @@
 import {
   ArrowDownload16Regular,
   CircleHalfFill16Regular,
+  EyeOff16Regular,
   Flag16Regular,
   History16Regular,
   Key16Regular,
@@ -28,6 +29,7 @@ const ICONS = {
   shield: ShieldCheckmark16Regular,
   history: History16Regular,
   flag: Flag16Regular,
+  eyeOff: EyeOff16Regular,
 } satisfies Record<DocIconName, unknown>;
 
 export function DocIcon({ name, className }: { name: DocIconName; className?: string }) {

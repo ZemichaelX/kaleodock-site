@@ -632,7 +632,7 @@ export const GLASS_STYLES: { id: GlassStyle; label: string }[] = [
   { id: "clear", label: "Clear" },
   { id: "prism", label: "Prism" },
   { id: "frost", label: "Frost" },
-  { id: "solid", label: "Solid dark" },
+  { id: "solid", label: "Solid" },
 ];
 
 export const APP_LABELS: Record<AppId, string> = {

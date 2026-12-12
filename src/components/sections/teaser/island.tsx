@@ -63,7 +63,7 @@ function Row({ children, wide = false }: { children: ReactNode; wide?: boolean }
 }
 
 /** The song's cover in the round 32px slot. */
-export function MomentArt({ src = "/painted/hero/low-tide-study.webp", art }: { src?: string; art?: ReactNode }) {
+export function MomentArt({ src = "/painted/hero/low-tide-study-s.webp", art }: { src?: string; art?: ReactNode }) {
   if (art)
     return (
       <span className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full" data-lead aria-hidden>

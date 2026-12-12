@@ -1,0 +1,60 @@
+
+1366x768 section gaps (content bottom to next content top):
+  140px  top > scenes  (pb 0px, pt 120px)
+  242px  scenes > compare  (pb 120px, pt 120px)
+  240px  compare > try  (pb 120px, pt 120px)
+  240px  try > everyday  (pb 120px, pt 120px)
+  248px  everyday > more  (pb 120px, pt 128px)
+  248px  more > widgets  (pb 128px, pt 120px)
+  256px  widgets > wallpapers  (pb 120px, pt 120px)
+  246px  wallpapers > styles  (pb 120px, pt 120px)
+  240px  styles > light  (pb 120px, pt 120px)
+  240px  light > setup  (pb 120px, pt 120px)
+  240px  setup > pricing  (pb 120px, pt 120px)
+  120px  pricing > faq  (pb 0px, pt 120px)
+moods 1366x768: {"navB":76,"stageTop":76,"cardsTop":88,"frameTop":148,"frameBottom":752,"frameW":1074,"frameH":604,"dockBottom":732,"vh":768,"fits":true}
+
+1536x816 section gaps (content bottom to next content top):
+  140px  top > scenes  (pb 0px, pt 120px)
+  242px  scenes > compare  (pb 120px, pt 120px)
+  240px  compare > try  (pb 120px, pt 120px)
+  240px  try > everyday  (pb 120px, pt 120px)
+  248px  everyday > more  (pb 120px, pt 128px)
+  248px  more > widgets  (pb 128px, pt 120px)
+  256px  widgets > wallpapers  (pb 120px, pt 120px)
+  246px  wallpapers > styles  (pb 120px, pt 120px)
+  240px  styles > light  (pb 120px, pt 120px)
+  240px  light > setup  (pb 120px, pt 120px)
+  240px  setup > pricing  (pb 120px, pt 120px)
+  120px  pricing > faq  (pb 0px, pt 120px)
+moods 1536x816: {"navB":76,"stageTop":76,"cardsTop":88,"frameTop":148,"frameBottom":800,"frameW":1159,"frameH":652,"dockBottom":780,"vh":816,"fits":true}
+
+1920x1080 section gaps (content bottom to next content top):
+  140px  top > scenes  (pb 0px, pt 120px)
+  242px  scenes > compare  (pb 120px, pt 120px)
+  240px  compare > try  (pb 120px, pt 120px)
+  240px  try > everyday  (pb 120px, pt 120px)
+  248px  everyday > more  (pb 120px, pt 128px)
+  248px  more > widgets  (pb 128px, pt 120px)
+  256px  widgets > wallpapers  (pb 120px, pt 120px)
+  246px  wallpapers > styles  (pb 120px, pt 120px)
+  240px  styles > light  (pb 120px, pt 120px)
+  240px  light > setup  (pb 120px, pt 120px)
+  240px  setup > pricing  (pb 120px, pt 120px)
+  120px  pricing > faq  (pb 0px, pt 120px)
+moods 1920x1080: {"navB":76,"stageTop":76,"cardsTop":88,"frameTop":259,"frameBottom":1064,"frameW":1431,"frameH":805,"dockBottom":1044,"vh":1080,"fits":true}
+
+390x844 section gaps (content bottom to next content top):
+  64px  top > scenes  (pb 0px, pt 64px)
+  128px  scenes > compare  (pb 64px, pt 64px)
+  160px  compare > try  (pb 64px, pt 64px)
+  128px  try > everyday  (pb 64px, pt 64px)
+  128px  everyday > more  (pb 64px, pt 64px)
+  128px  more > widgets  (pb 64px, pt 64px)
+  128px  widgets > wallpapers  (pb 64px, pt 64px)
+  212px  wallpapers > styles  (pb 64px, pt 64px)
+  128px  styles > light  (pb 64px, pt 64px)
+  128px  light > setup  (pb 64px, pt 64px)
+  128px  setup > pricing  (pb 64px, pt 64px)
+  64px  pricing > faq  (pb 0px, pt 64px)
+moods 390x844: {"navB":68,"stageTop":68,"cardsTop":80,"frameTop":225,"frameBottom":745,"frameW":358,"frameH":520,"dockBottom":725,"vh":844,"fits":true}

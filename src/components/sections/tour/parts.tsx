@@ -234,7 +234,7 @@ export function MusicChip({ playing, compact = false }: { playing: boolean; comp
   return (
     <span className={row}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/painted/hero/low-tide-study.webp" alt="" width={28} height={28} className="h-7 w-7 shrink-0 rounded-full object-cover" draggable={false} />
+      <img src="/painted/hero/low-tide-study-s.webp" alt="" width={28} height={28} className="h-7 w-7 shrink-0 rounded-full object-cover" draggable={false} />
       {!compact && (
         <span className="min-w-0 flex-1">
           <span className={`${ttl} truncate`}>Low Tide Study</span>

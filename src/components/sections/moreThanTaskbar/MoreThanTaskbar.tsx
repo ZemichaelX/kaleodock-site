@@ -166,7 +166,7 @@ export function MoreThanTaskbarSection() {
     },
     {
       title: "Every screen",
-      line: "A full dock on the main screen, a compact one on the rest, hidden in full screen.",
+      line: "A full dock on the main screen, a compact one on the rest. Auto-hide gives a window the whole screen.",
       art: (
         <Art name="screens">
           <ScreensArt />

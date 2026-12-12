@@ -111,7 +111,7 @@ function GlassTray({ className = "", vertical = false, place }: { className?: st
         >
           {/* Round 25b: the pill sits under the style at once (sliding, it left the new style's light ink on bare glass). */}
           {style === g.id && <span className="absolute inset-0 rounded-[10px] bg-[var(--kd-accent-chip)]" />}
-          <span className="relative">{g.id === "solid" ? "Solid" : g.label}</span>
+          <span className="relative">{g.label}</span>
         </button>
       ))}
     </div>

@@ -29,7 +29,7 @@ function FocusLeft() {
   return <>Focus {usePomodoro().label}</>;
 }
 
-/** The small docks' widgets (dock/DockFace, DockMini): the Focus timer's ring and the calendar's date tile; the ring alone where room is short. */
+/** The small docks' widgets (dock/DockFace, DockMini): the Focus timer's ring and the calendar's glyph; the ring alone where room is short. */
 const MINI_WIDE: WidgetId[] = ["pomodoro", "calendar"];
 const MINI_PHONE: WidgetId[] = ["pomodoro"];
 /** Two cards a row on phones: the bell and the compact clock, so the dock stays big enough to read. */

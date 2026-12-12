@@ -321,8 +321,16 @@ export function SceneProvider({
     };
     const events = ["pointerdown", "keydown", "touchstart", "wheel"] as const;
     for (const t of events) window.addEventListener(t, onInput, { passive: true, capture: true });
+    // Round 25 (owner, cold load in a background tab): the loop's clock starts when the page is
+    // first seen. A tab opened in the background ran its wait while hidden and switched the Scene
+    // right as it came to the front, over the first frames; now the first Scene gets its full turn.
+    const onShow = () => {
+      if (!document.hidden) schedule(DEMO_INTERVAL);
+    };
+    document.addEventListener("visibilitychange", onShow);
     schedule(DEMO_INTERVAL);
     return () => {
+      document.removeEventListener("visibilitychange", onShow);
       for (const t of events) window.removeEventListener(t, onInput, { capture: true });
       if (timer !== undefined) window.clearTimeout(timer);
     };

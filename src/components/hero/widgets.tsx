@@ -313,7 +313,7 @@ function DockNowPlaying({ compact }: { compact: boolean }) {
     <button type="button" onClick={music.toggle} aria-label={m.playing ? `Pause ${m.track.title}` : `Play ${m.track.title}`} className={row}>
       {m.index === 0 ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src="/painted/hero/low-tide-study.webp" alt="" width={28} height={28} className="h-7 w-7 shrink-0 rounded-full object-cover" />
+        <img src="/painted/hero/low-tide-study-s.webp" alt="" width={28} height={28} className="h-7 w-7 shrink-0 rounded-full object-cover" />
       ) : (
         <span className="shrink-0">
           <AlbumArt track={m.index} size={28} radius={14} />

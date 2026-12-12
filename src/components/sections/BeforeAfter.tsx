@@ -110,7 +110,7 @@ function IslandCompact() {
   return (
     <span className="flex items-center gap-2.5 pl-1.5 pr-4">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/painted/hero/low-tide-study.webp" alt="" width={32} height={32} className="h-8 w-8 rounded-[10px] object-cover" />
+      <img src="/painted/hero/low-tide-study-s.webp" alt="" width={32} height={32} className="h-8 w-8 rounded-[10px] object-cover" />
       <Waveform bars={7} height={18} playing={m.playing} className="island-wave" />
     </span>
   );

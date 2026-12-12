@@ -5,9 +5,9 @@
  */
 
 /** Fluent UI System Icons the guides use (Figma "Docs nav item" and "Guide card"). */
-export type DocIconName = "download" | "key" | "laptop" | "scenes" | "keyboard" | "taskbar" | "shield" | "history" | "flag";
+export type DocIconName = "download" | "key" | "laptop" | "scenes" | "keyboard" | "taskbar" | "shield" | "history" | "flag" | "eyeOff";
 
-export type GuideGroup = "setup" | "everyday" | "safety";
+export type GuideGroup = "setup" | "everyday" | "dock" | "safety";
 
 /** `export const meta` at the top of every guide in src/content/docs. */
 export type GuideMeta = {
@@ -22,6 +22,8 @@ export type GuideMeta = {
 export const GUIDE_GROUPS: { id: GuideGroup; title: string }[] = [
   { id: "setup", title: "Set up" },
   { id: "everyday", title: "Everyday use" },
+  // Round 25 (Figma 767:61880, 767:61902, 767:61924): the Dock group, with Hide the dock.
+  { id: "dock", title: "Dock" },
   { id: "safety", title: "Safety and privacy" },
 ];
 

@@ -1,0 +1,2 @@
+node btt.js (build 0884992, port 3425): 1366x768, 1536x816, 1920x1080, 390x844 on /, /widgets, /wallpapers, /docs, /docs/install, /changelog
+stops 821, button shown at 421, fails 0 (never over a card or a control; never shown while the closing band is on screen)

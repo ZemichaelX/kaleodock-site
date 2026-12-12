@@ -3,6 +3,7 @@
 import { Apps16Regular, Clock16Regular } from "@fluentui/react-icons";
 import { motion, motionValue, useTransform, type MotionValue } from "framer-motion";
 import { useEffect, useRef, useState, type ComponentType, type Ref } from "react";
+import { ScrollRow } from "@/components/kit/ScrollRow";
 import { LiveScope } from "@/components/sections/catalog/LiveScope";
 import { SECTION_DARK, SectionHeader } from "@/components/sections/SectionHeader";
 import { SCENES } from "@/lib/scenes";
@@ -47,7 +48,7 @@ function SceneCard({ s, i, shown, progress }: { s: (typeof SCENES)[number]; i: n
   const opacity = useTransform(p, [0.3 + i * 0.04, 0.65 + i * 0.025], [0, 1]);
   const id = s.id as MoodId;
   return (
-    <motion.li className="md-card-li shrink-0 snap-start" style={progress ? { y, opacity } : undefined}>
+    <motion.li className="md-card-li shrink-0" style={progress ? { y, opacity } : undefined}>
       <button
         type="button"
         onClick={() => setScene(s.id)}
@@ -147,11 +148,18 @@ export function MoodsSection({ progress, sectionRef }: { progress?: MotionValue<
       />
       {/* Round 25: the stage, one viewport tall below the nav: the selector, then the desk fitted to the rest (moods.css). */}
       <div className="md-stage">
-        <ul className="md-cards -mx-[var(--site-pad)] flex snap-x snap-mandatory scroll-px-[var(--site-pad)] gap-3 overflow-x-auto px-[var(--site-pad)] pb-1 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-7 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0">
+        <ScrollRow
+          as="ul"
+          label="Scenes"
+          items="Scenes"
+          active={shown}
+          className="md-cards-row -mx-[var(--site-pad)] lg:mx-0"
+          rowClassName="md-cards gap-3 px-[var(--site-pad)] pb-1 lg:grid lg:grid-cols-7 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0"
+        >
           {SCENES.map((s, i) => (
             <SceneCard key={s.id} s={s} i={i} shown={s.id === shown} progress={progress} />
           ))}
-        </ul>
+        </ScrollRow>
         <div className="md-desk-area">
           <DeskFrame id={shown} phone={phone} reduced={reduced} />
         </div>

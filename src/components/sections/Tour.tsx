@@ -1,6 +1,7 @@
 "use client";
 
 import { Pause16Regular, Play16Regular } from "@fluentui/react-icons";
+import { ScrollRow } from "@/components/kit/ScrollRow";
 import { AnimatePresence, motion } from "framer-motion";
 import { Activity, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type RefObject } from "react";
 import { DESK_FRAME, SECTION_DARK, SectionHeader } from "@/components/sections/SectionHeader";
@@ -164,7 +165,7 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
 
       {/* The chapters, above the desk. data-dock-clear: never under a dock on phones. */}
       <div data-dock-clear className="mb-4 flex items-center justify-between gap-3 md:mb-5">
-        <div className="tt-tabs flex min-w-0 gap-0.5 overflow-x-auto rounded-[12px] p-[3px]" role="tablist" aria-label="Chapters">
+        <ScrollRow className="min-w-0" rowClassName="tt-tabs gap-0.5 rounded-[12px] p-[3px]" rowProps={{ role: "tablist" }} label="Chapters" items="chapters" active={chapter}>
           {CHAPTERS.map((c, i) => {
             const on = i === chapter;
             return (
@@ -187,7 +188,7 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
               </button>
             );
           })}
-        </div>
+        </ScrollRow>
         {!reduced && (
           <button
             type="button"

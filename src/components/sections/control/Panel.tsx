@@ -21,7 +21,7 @@ import {
   WifiOff20Regular,
 } from "@fluentui/react-icons";
 import { useState, type ComponentType, type CSSProperties, type Dispatch, type ReactNode, type Ref } from "react";
-import { BatterySaverGlyph, IconSwap, SwitchMark, PillGroup, Pulse, RollingNumber, StateGlyph, ValueBubble, useValueBubble, type Preset } from "@/components/motion";
+import { BatterySaverGlyph, IconSwap, PillGroup, Pulse, RollingNumber, StateGlyph, ValueBubble, useValueBubble, type Preset } from "@/components/motion";
 import { TrayBluetooth, TrayVolume, TrayWifi } from "@/components/trayIcons";
 import { GLYPH, IconButton, T, useAAAccent } from "@/components/widgets/ui";
 import { BATTERY, MIN_BRIGHTNESS, batteryLeft, type CCAction, type CCState, type Output, type ToggleKey } from "./model";
@@ -166,14 +166,11 @@ function Tile({
           <span className={`cc-face is-off block min-w-0 truncate [grid-area:1/1] ${T.label} font-semibold`}>{t.label}</span>
           <span className={`cc-face is-on block min-w-0 truncate [grid-area:1/1] ${T.label} font-semibold`}>{t.label}</span>
         </span>
-        {/* One switch per tile, so its knob slides (with the tile's own delay: Airplane
-            mode turns Wi-Fi, then Bluetooth, off in sequence) instead of crossfading. */}
-        <span className="flex min-w-0 items-center gap-1.5">
-          <SwitchMark on={on} className="cc-switch" />
-          <span className="grid min-w-0">
-            <span className={`cc-face is-off cc-note block min-w-0 truncate [grid-area:1/1] ${T.cap}`}>Off</span>
-            <span className={`cc-face is-on cc-note block min-w-0 truncate [grid-area:1/1] ${T.cap}`}>{t.sub ?? "On"}</span>
-          </span>
+        {/* Round 25 (owner): the whole tile is the switch (role="switch" on the button), so
+            there is no switch drawn inside it; the tile's fill and this word say on or off. */}
+        <span className="grid min-w-0">
+          <span className={`cc-face is-off cc-note block min-w-0 truncate [grid-area:1/1] ${T.cap}`}>Off</span>
+          <span className={`cc-face is-on cc-note block min-w-0 truncate [grid-area:1/1] ${T.cap}`}>{t.sub ?? "On"}</span>
         </span>
       </span>
     </button>

@@ -51,8 +51,10 @@
   .md-stage { --md-nav: 76px; }
 }
 
-.md-stage .md-cards {
+.md-stage .md-cards-row {
   flex: none;
+}
+.md-stage .md-cards {
   height: var(--md-sel-h);
 }
 .md-stage .md-card-img {

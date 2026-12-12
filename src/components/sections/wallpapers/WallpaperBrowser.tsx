@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { Checkmark12Filled, Image16Regular, WeatherMoon16Regular, WeatherSunny16Regular } from "@fluentui/react-icons";
+import { ScrollRow } from "@/components/kit/ScrollRow";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { WallpaperHeader, onTargetLower, type HeaderCounts } from "@/components/sections/wallpapers/WallpaperHeader";
 import { useGallery } from "@/components/sections/wallpapers/WallpaperProvider";
@@ -247,17 +248,6 @@ function FilterBar({
   tone: ToneFilter;
   onTone: (t: ToneFilter) => void;
 }) {
-  const strip = useRef<HTMLDivElement>(null);
-  // Keep the chosen chip in view inside the row, scrolling the row only (never the page).
-  useEffect(() => {
-    const s = strip.current;
-    const b = s?.querySelector<HTMLElement>(`[data-key="${set}"]`);
-    if (!s || !b) return;
-    const left = b.offsetLeft - 8;
-    const right = b.offsetLeft + b.offsetWidth + 8 - s.clientWidth;
-    if (s.scrollLeft > left) s.scrollLeft = left;
-    else if (s.scrollLeft < right) s.scrollLeft = right;
-  }, [set]);
   const items: { s: SetId; label: string; count: number }[] = [
     { s: "all", label: "All", count: total },
     ...kinds.map((c) => ({ s: c.id as SetId, label: c.label, count: visible(gallery[c.id]).length })),
@@ -271,7 +261,7 @@ function FilterBar({
   return (
     <div className="wpx-bar" data-tone="light">
       <nav aria-label="Wallpaper sets" className="min-w-0 flex-1">
-        <div ref={strip} className="wpx-sets">
+        <ScrollRow rowClassName="wpx-sets" label="Wallpaper sets" items="sets" active={set}>
           {items.map(({ s, label, count }) => (
             <button key={s} type="button" data-key={s} onClick={() => onSet(s)} aria-current={set === s ? "true" : undefined} className="wpx-set">
               {s === "all" && <span className="wpx-set-dot" aria-hidden />}
@@ -279,7 +269,7 @@ function FilterBar({
               <span className="wpx-set-count tabular-nums">{count}</span>
             </button>
           ))}
-        </div>
+        </ScrollRow>
       </nav>
       <div role="group" aria-label="Tone" className={`wpx-tones ${SEL_GROUP} max-md:hidden`}>
         {tones.map(({ t, label }) => (

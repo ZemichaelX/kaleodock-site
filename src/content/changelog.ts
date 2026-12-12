@@ -29,6 +29,8 @@ export const RELEASES: Release[] = [
     date: null,
     new: [
       "A dock that replaces the Windows taskbar, on any screen edge, in three sizes.",
+      // Figma "Changelog - 1440" 767:61954 (and 767:61958 at 390).
+      "The dock can hide itself, always or only when a window is in the way, so windows get the whole screen.",
       "The Island above the dock: now playing, timers, charging, app launched and Do Not Disturb.",
       `${cap(SCENE_COUNT_WORD)} Scenes, ${SCENES[0].name} to ${SCENES[SCENES.length - 1].name}, each one key away with Alt+1 to Alt+${SCENE_COUNT}.`,
       `${CATALOG_LAUNCH} widgets at launch, in the dock or on the desktop, in S, M or L.`,

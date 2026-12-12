@@ -1,0 +1,105 @@
+/*
+ * Round 25 (owner): the one horizontal scroller (ScrollRow.tsx). Whole items, a soft fade at
+ * an edge with more, and a chevron there. The fade is a mask on the row, so it reads on any
+ * surface (page, glass, wallpaper); it reaches into the last whole item so the row visibly
+ * goes on. Items the edge would cut are hidden (data-srow-cut, set by the component).
+ */
+/* In the components layer, so a row's own utilities (lg:grid, lg:overflow-visible) win. */
+@layer components {
+  .srow {
+    position: relative;
+    min-width: 0;
+  }
+  .srow-row {
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+    /* The start chevron's room (CHEVRON_ROOM): a snapped item starts just past it. */
+    scroll-padding-inline: 36px;
+  }
+  .srow-row::-webkit-scrollbar {
+    display: none;
+  }
+  .srow-row > * {
+    flex-shrink: 0;
+    scroll-snap-align: start;
+    transition: opacity 0.16s ease;
+  }
+  /* !important: an item's own inline opacity (an entrance animation) must not show a cut item. */
+  .srow-row > [data-srow-cut] {
+    opacity: 0 !important;
+  }
+  /* --srow-fs / --srow-fe: the fade's length at each end (ScrollRow.tsx), from just inside the
+     first or last whole item to the edge. */
+  .srow[data-more-end] > .srow-row {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--srow-fe, 64px)), transparent calc(100% - 4px));
+    mask-image: linear-gradient(to right, #000 calc(100% - var(--srow-fe, 64px)), transparent calc(100% - 4px));
+  }
+  .srow[data-more-start] > .srow-row {
+    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - var(--srow-fs, 64px)), transparent calc(100% - 4px));
+    mask-image: linear-gradient(to left, #000 calc(100% - var(--srow-fs, 64px)), transparent calc(100% - 4px));
+  }
+  .srow[data-more-start][data-more-end] > .srow-row {
+    -webkit-mask-image: linear-gradient(to right, transparent 4px, #000 var(--srow-fs, 64px), #000 calc(100% - var(--srow-fe, 64px)), transparent calc(100% - 4px));
+    mask-image: linear-gradient(to right, transparent 4px, #000 var(--srow-fs, 64px), #000 calc(100% - var(--srow-fe, 64px)), transparent calc(100% - 4px));
+  }
+
+  /* The chevrons: round, in the surface's own ink (tone tokens), over the fade. */
+  .srow-chev {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    margin-top: -14px;
+    border-radius: 999px;
+    color: var(--ink);
+    background: rgb(var(--ink-rgb) / 0.1);
+    box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.14);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.16s ease,
+      visibility 0s linear 0.16s,
+      background-color 0.15s ease;
+  }
+  .srow-chev svg {
+    width: 16px;
+    height: 16px;
+  }
+  .srow-chev:hover {
+    background: rgb(var(--ink-rgb) / 0.16);
+  }
+  .srow-chev:focus-visible {
+    outline: 2px solid var(--accent, currentColor);
+    outline-offset: 2px;
+  }
+  .srow-chev.is-prev {
+    left: 4px;
+  }
+  .srow-chev.is-next {
+    right: 4px;
+  }
+  .srow[data-more-start] > .srow-chev.is-prev,
+  .srow[data-more-end] > .srow-chev.is-next {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 0.16s ease,
+      visibility 0s,
+      background-color 0.15s ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .srow-row > *,
+    .srow-chev {
+      transition: none;
+    }
+  }
+}

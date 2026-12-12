@@ -1,6 +1,7 @@
 "use client";
 
-import { Apps16Regular, CheckmarkCircle16Regular, ChevronLeft16Regular, ChevronRight16Regular, Hourglass16Regular, Search16Regular, Table16Regular } from "@fluentui/react-icons";
+import { ScrollRow } from "@/components/kit/ScrollRow";
+import { Apps16Regular, CheckmarkCircle16Regular, Hourglass16Regular, Search16Regular, Table16Regular } from "@fluentui/react-icons";
 import { HeroPicture } from "@/components/sections/wallpapers/HeroSceneWall";
 import { subjectVars } from "@/lib/wallCrop";
 import "@/components/sections/wallpapers/wallCrop.css";
@@ -69,46 +70,12 @@ function Island() {
   );
 }
 
-/** A tab strip that scrolls inside its bar, with a fade and a chevron where more tabs wait. */
+/** A tab strip that scrolls inside its bar: the site's one scroller (ScrollRow), whole tabs, a fade and a chevron where more wait. */
 function ScrollStrip({ children, active, label, className = "" }: { children: ReactNode; active: string | null; label: string; className?: string }) {
-  const strip = useRef<HTMLDivElement>(null);
-  const [edge, setEdge] = useState({ start: true, end: false });
-  const read = useCallback(() => {
-    const s = strip.current;
-    if (!s) return;
-    setEdge({ start: s.scrollLeft < 4, end: s.scrollLeft + s.clientWidth > s.scrollWidth - 4 });
-  }, []);
-  useEffect(() => {
-    read();
-    const s = strip.current;
-    if (!s) return;
-    const ro = new ResizeObserver(read);
-    ro.observe(s);
-    return () => ro.disconnect();
-  }, [read]);
-  // Keep the active tab in view, inside the strip only (never scrolls the page).
-  useEffect(() => {
-    const s = strip.current;
-    const b = active ? s?.querySelector<HTMLElement>(`[data-key="${CSS.escape(active)}"]`) : null;
-    if (!s || !b) return;
-    const left = b.offsetLeft - 40;
-    const right = b.offsetLeft + b.offsetWidth + 48 - s.clientWidth;
-    if (s.scrollLeft > left) s.scrollTo({ left, behavior: "smooth" });
-    else if (s.scrollLeft < right) s.scrollTo({ left: right, behavior: "smooth" });
-  }, [active]);
-  const by = (d: number) => strip.current?.scrollBy({ left: d * Math.max(160, (strip.current?.clientWidth ?? 300) * 0.6), behavior: "smooth" });
   return (
-    <div className={`wpg-strip ${className}`} data-start={edge.start || undefined} data-end={edge.end || undefined}>
-      <div ref={strip} className="wpg-strip-scroll" onScroll={read} role="list" aria-label={label}>
-        {children}
-      </div>
-      <button type="button" className="wpg-strip-btn is-prev" onClick={() => by(-1)} aria-label="Earlier categories" tabIndex={-1}>
-        <ChevronLeft16Regular aria-hidden />
-      </button>
-      <button type="button" className="wpg-strip-btn is-next" onClick={() => by(1)} aria-label="More categories" tabIndex={-1}>
-        <ChevronRight16Regular aria-hidden />
-      </button>
-    </div>
+    <ScrollRow className={className} rowClassName="wpg-strip-scroll" rowProps={{ role: "list" }} label={label} items="categories" active={active}>
+      {children}
+    </ScrollRow>
   );
 }
 
@@ -333,7 +300,7 @@ export function WidgetsPage() {
             ))}
           </div>
           <div className="wpg-hero-foot">
-            <div className={`wpg-groups ${SEL_GROUP}`} role="radiogroup" aria-label="Widget groups">
+            <ScrollRow className="wpg-groups-row" rowClassName={`wpg-groups ${SEL_GROUP}`} rowProps={{ role: "radiogroup" }} label="Widget groups" items="groups" active={group}>
               {groupTabs.map(([g, n]) => (
                 <button
                   key={g}
@@ -350,7 +317,7 @@ export function WidgetsPage() {
                   <span className="t-label tabular-nums">{n}</span>
                 </button>
               ))}
-            </div>
+            </ScrollRow>
             <p className="wpg-hint t-label">Scroll to browse, or jump to a category</p>
           </div>
         </div>

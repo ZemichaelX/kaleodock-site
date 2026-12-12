@@ -4206,9 +4206,9 @@ html[data-capture] body {
   html[data-glass="css"] .kit-w {
     background: rgb(var(--clear-rgb) / 0.4);
   }
-  /* Over a part light, part dark patch (heroLegibility, data-tone-mix): the mixed-content fill. */
+  /* Over a part light, part dark patch (heroLegibility, data-tone-mix): the guard (tone.css). */
   html[data-glass="css"] .experience:not([data-style="solid"]) :is(.hi-card, .site-pill, .kit-w):is([data-tone-mix], [data-tone-mix] *) {
-    background: var(--mix-fill);
+    background: var(--glass-guard);
   }
   html[data-glass="css"] .experience[data-style="solid"] .kit-w {
     background: rgb(23 25 29 / 0.4);
@@ -4231,10 +4231,10 @@ html[data-capture] body {
     line-height: 16px;
     box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.16);
   }
-  /* Round 25b: the plain cap (Alt) takes its tone's protection fill, not 10% of its own ink:
+  /* Round 25b: the plain cap (Alt) takes its tone's guard (tone.css), not 10% of its own ink:
      that tint moved the cap toward its text (4.34:1 mid-switch on CI, Game to Stream). */
   .scene-hint .sh-cap-plain {
-    background: var(--protect);
+    background: var(--glass-guard);
     color: var(--ink);
     box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.16), inset 0 -1px 0 rgb(var(--ink-rgb) / 0.12);
   }
@@ -7259,13 +7259,6 @@ button.tt-chip:hover { --kt-glass: var(--kt-well-strong); }
   --gc-ad: 0.48;
   --gc-frost: 24px;
 }
-/* Round 25b: the hero desk's CSS glass (no WebGL) takes the fill the WebGL panes draw there,
-   their 10% or 20% plus the desk's veil: at 10% the clock widget's light-tone ink read 4.2:1 over
-   Chill's sun as the wallpaper changed. */
-html[data-glass="css"] .experience:is([data-style="clear"], [data-style="prism"]) #top .desktop {
-  --gc-al: 0.2;
-  --gc-ad: 0.3;
-}
 :is(#gc-, .topnav, .kdock-glass, .kg, .md-glass, .site-pill, .hk-keys, .edit-tray, .wpk-panel, .menu-sheet, .dock-tip, .back-to-top, .kwidget, .glass, .lw-glass, .hero-card, .gc-surface, .gc-raised) {
   --gc-fill: rgb(from var(--ink) calc(251 - 237 * clamp(0, (r - 40) / 180, 1)) calc(250 - 234 * clamp(0, (r - 40) / 180, 1)) calc(247 - 227 * clamp(0, (r - 40) / 180, 1)) / calc(var(--gc-al) + (var(--gc-ad) - var(--gc-al)) * clamp(0, (r - 40) / 180, 1)));
   --gc-edge: rgb(from var(--ink) 251 250 247 / calc(0.55 + -0.33 * clamp(0, (r - 40) / 180, 1)));
@@ -7331,19 +7324,16 @@ html[data-glass="webgl"] :is(#gc-, .glass):where(:not([data-gl-pending])) {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-/* Round 25b: except the Scenes hint, which keeps its CSS fill with WebGL too (tone.css): no blur
-   over the animated canvas, which would be re-blurred every frame. */
-html[data-glass="webgl"] :is(#gc-, .scene-hint) {
-  background: var(--gc-fill);
-}
 /* Prism: the rim catches the Scene's accent. */
 .experience[data-style="prism"] :is(#gc-, .topnav, .kdock-glass, .kg, .md-glass, .site-pill, .hk-keys, .edit-tray, .wpk-panel, .menu-sheet, .dock-tip, .back-to-top, .kwidget, .glass, .lw-glass, .hero-card, .gc-surface, .gc-raised),
 :is(#gc-, .lw-glass.is-prism) {
   --gc-edge: color-mix(in srgb, var(--accent) 60%, rgb(251 250 247 / 0.4));
-  /* Round 25: Prism's own tinted, fading rim comes from Design; until then its accent edge, even. */
-  --gc-rim-top: var(--gc-edge);
-  --gc-rim-side: var(--gc-edge);
-  --gc-rim-bottom: var(--gc-edge);
+  /* Round 25c (owner): Prism's rim, the same ring as every glass (top, side from 45%, bottom):
+     top off-white 55% Light / 22% Dark (the recipe's rim/top), sides the Scene's accent at 30%,
+     bottom the accent at 6%. */
+  --gc-rim-top: rgb(from var(--ink) 251 250 247 / calc(0.55 - 0.33 * clamp(0, (r - 40) / 180, 1)));
+  --gc-rim-side: rgb(from var(--accent) r g b / 0.3);
+  --gc-rim-bottom: rgb(from var(--accent) r g b / 0.06);
 }
 /* Frost on a preview card that shows it whatever the page's style. */
 :is(#gc-, .lw-glass.is-frost) {
@@ -7839,10 +7829,10 @@ html[data-glass="webgl"] .isl.isl-site {
    Each hero element carries the tone of the wallpaper behind its own box (round 25:
    data-tone, measured by heroLegibility.ts and written by lib/tone.ts; its ink comes from
    src/app/tone.css) and, over a part light, part dark patch, data-tone-mix. */
-/* Mixed patch: one more fill on the glass, Light 62% or Dark 55% of the tone base (tone.css, --mix-fill). */
+/* Mixed patch: glass/guard on the glass, Light 62% or Dark 55% of the tone base (tone.css, --glass-guard). */
 .experience:not([data-style="solid"]) :is(#leg-, [data-tone-mix])[data-tone],
 .experience:not([data-style="solid"]) :is(#leg-, [data-tone-mix])[data-tone] .kdock-glass {
-  --gc-fill: var(--mix-fill);
+  --gc-fill: var(--glass-guard);
 }
 /* A mixed headline: one soft ellipse behind the text block only, 860 by 400, in the
    tone base at 62%, fading out (the blur, drawn as a gradient: nothing to filter). */
@@ -9912,6 +9902,23 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill):not(.kd-face) > [data-g="
   --gc-drop: rgb(0 0 0 / 0.3);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+/* Round 25c: a face's finish sets its rim too, whatever the page's style: Prism's ring (top
+   off-white, sides accent 30%, bottom accent 6%) on a Prism face, the recipe's on Clear and Frost. */
+.experience .kd-face[data-glass="prism"] :is(#gc-, .kdock-glass, .gc-surface) {
+  --gc-rim-top: rgb(from var(--ink) 251 250 247 / calc(0.55 - 0.33 * clamp(0, (r - 40) / 180, 1)));
+  --gc-rim-side: rgb(from var(--accent) r g b / 0.3);
+  --gc-rim-bottom: rgb(from var(--accent) r g b / 0.06);
+}
+.experience .kd-face:is([data-glass="clear"], [data-glass="frost"]) :is(#gc-, .kdock-glass, .gc-surface) {
+  --gc-rim-top: rgb(from var(--ink) 251 250 247 / calc(0.55 - 0.33 * clamp(0, (r - 40) / 180, 1)));
+  --gc-rim-side: rgb(from var(--ink) 251 250 247 / calc(0.55 - 0.45 * clamp(0, (r - 40) / 180, 1)));
+  --gc-rim-bottom: rgb(from var(--ink) 251 250 247 / calc(0.55 - 0.52 * clamp(0, (r - 40) / 180, 1)));
+}
+.experience .kd-face[data-glass="solid"] :is(#gc-, .kdock-glass, .gc-surface) {
+  --gc-rim-top: rgb(251 250 247 / 0.22);
+  --gc-rim-side: rgb(251 250 247 / 0.1);
+  --gc-rim-bottom: rgb(251 250 247 / 0.03);
 }
 /* Its own ink on a Solid page too: a drawn dock with its own glass keeps its own tone (tone.css leaves it out of Solid). */
 /* The tour's cover over the tray (its quick settings): a soft well on hover and while open. */

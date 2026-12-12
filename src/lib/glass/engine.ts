@@ -1308,7 +1308,7 @@ class Engine {
     this.checkPainted();
     this.flushPrePaint();
     this.paint(m);
-    this.syncPending(m);
+    this.syncPending();
     // Safety net: a frame whose drawing calls block the main thread for over
     // 200ms (a full command buffer waits on a stuck GPU) turns WebGL off.
     if (this.fault("frame") && !this.drewAt) {
@@ -1341,10 +1341,11 @@ class Engine {
    * switch) never takes it back, which toggled a backdrop blur over the canvas (+45% style and
    * layout over 16 switches). No reads but the canvases' data-drawn attribute.
    */
-  private syncPending(m: NonNullable<Engine["measured"]>) {
+  private syncPending() {
     let shown: Set<GlassLayer> | null = null;
     for (const p of this.panes) {
-      if (p.drawn || !m.panes.has(p)) continue;
+      // Round 25c: only a pane this frame actually drew (not one past MAX_RECTS, or off the canvas).
+      if (p.drawn || !this.paintedPanes.has(p)) continue;
       if (!shown) {
         shown = new Set<GlassLayer>();
         for (const s of this.surfaces) if (s.canvas.dataset.drawn === "1") shown.add(s.layer);
@@ -1355,7 +1356,11 @@ class Engine {
     }
   }
 
+  /** The panes the last paint drew (syncPending). */
+  private paintedPanes = new Set<Pane>();
+
   private paint(m: NonNullable<Engine["measured"]>) {
+    this.paintedPanes.clear();
     const deskRect = m.desk;
     const deskScale = m.desk.scale;
     const deskRadius = m.desk.radius;
@@ -1482,10 +1487,15 @@ class Engine {
           // (62% or 55%: 66% or 64% in all). The sign of the amount tells the shader which tone base to use.
           const leg = p.el.closest<HTMLElement>("[data-tone]");
           const paneDark = leg ? leg.dataset.tone === "light" : darkInk;
-          // Round 25b: a floating pane (the Scenes hint, data-protect) always takes the mixed fill,
-          // as the CSS glass gives it (62%): it sits over whatever part of the wallpaper is there.
-          const mixed = !!leg?.hasAttribute("data-tone-mix") || p.el.hasAttribute("data-protect");
+          // Round 25c (owner): one glass, one guard. A pane takes glass/guard (tone.css --glass-guard,
+          // 62% or 55% on top of the clear glass: 66% or 64% in all) over a mixed patch, and a
+          // floating surface (data-floating: the Scenes hint, a toast over whatever is there) is
+          // one by definition, as the CSS floating surfaces are (tone.css).
+          const mixed = !!leg?.hasAttribute("data-tone-mix") || p.el.hasAttribute("data-floating");
           const base = p.tint ?? (mixed ? (paneDark ? 0.66 : 0.64) : paneDark ? 0.1 : 0.2);
+          // Round 25c (measured, kept): the guard rule in time. Without it, 14 (Light) and 25 (Dark)
+          // measurements failed in the middle of the 16 switches at 1536 (the 25% to 75% window CI
+          // leaves out), none with it.
           // Round 25b: while the wallpaper crossfades, the picture behind a pane is two
           // wallpapers at once (mixed content): clear glass takes up to 30% more of its tone base,
           // most at the half, none at the ends (4 s (1 - s) of the share). The ink, held on the
@@ -1494,6 +1504,7 @@ class Engine {
           const amount = p.layer === "desktop" && !mixed ? Math.min(0.9, base + veil + xf) : base;
           params.set([radius, visual, paneDark || p.tint !== null ? amount : -amount, p.shadow], n * 4);
           alphas[n] = alpha;
+          this.paintedPanes.add(p);
           n++;
         }
       }

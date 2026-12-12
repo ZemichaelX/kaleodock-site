@@ -9998,6 +9998,8 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill):not(.kd-face) > [data-g="
 :is(#sel-, .kd-sel-ink):focus-visible {
   outline: 2px solid var(--kd-tile);
   outline-offset: 2px;
+}
+
 /* ---------- Round 25d: one dock tile anatomy (Figma 818:77074) ----------
    Every dock on the site draws its tiles from the same parts (dock/, hero/widgets.tsx).
    Tray glyphs (the overflow, the language, the bell, the privacy marks, and Battery, Wi-Fi

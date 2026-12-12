@@ -1,3 +1,4 @@
+import { onLenisScroll } from "./smoothScroll";
 import { writeTones, type NavBand } from "./tone";
 
 /**
@@ -12,9 +13,8 @@ import { writeTones, type NavBand } from "./tone";
  *   (the /widgets desks).
  * Over none of them, the nav takes the page's own tone (the root's data-tone).
  *
- * One IntersectionObserver whose root is the line through the nav's middle (the viewport less
- * all but that line), so the browser reports bands as they cross it: no layout is read while
- * scrolling (no getBoundingClientRect, no forced layout). The innermost band on the line wins
+ * The band under the line through the nav's middle, from spans measured after layout (see
+ * watchNavBands): no layout is read while scrolling (no forced layout). The innermost band on the line wins
  * (a desk inside the page's main, a header inside a section). The answer goes through the one
  * writer, writeTones, which changes the nav's data-tone only when it differs.
  */
@@ -31,21 +31,34 @@ function bandOf(el: HTMLElement): NavBand {
 }
 
 export function watchNavBands(): () => void {
-  if (typeof window === "undefined" || !("IntersectionObserver" in window)) return () => {};
-  const on = new Set<HTMLElement>();
+  if (typeof window === "undefined" || !("ResizeObserver" in window)) return () => {};
+  /*
+   * Round 25c (owner answers): the tone is decided in the frame the page moves, not after it.
+   * The IntersectionObserver this replaced reported a crossing after that frame was painted, so
+   * a jump (an anchor link, a scroll step) showed one frame of the last band's tone: at the
+   * guard's 55% a dark nav over a light section read 3.5:1 there (the old 72% fill hid it).
+   * Now every scroll (the native event, and Lenis's own callback in the frame it moves the page)
+   * picks the band under the nav's middle line from each band's span in document coordinates.
+   * The spans are measured only when something changed size since the last measure (a
+   * ResizeObserver on the bands, the body and the viewport marks them stale, reading nothing):
+   * the read happens at that next scroll, never in a ResizeObserver callback (where the glass
+   * engine's own writes in the same round would make it a forced layout, 70ms on a Scene switch),
+   * and a Scene switch, which does not scroll, reads no layout at all.
+   */
   const watched = new Set<HTMLElement>();
-  let io: IntersectionObserver | null = null;
+  let spans: { el: HTMLElement; top: number; bottom: number }[] = [];
+  let line = navLine();
   let last: NavBand | undefined;
 
+  let stale = true;
   const pick = () => {
+    if (stale) measure();
+    const y = window.scrollY + line;
     let best: HTMLElement | null = null;
-    for (const el of on) {
-      if (!el.isConnected) {
-        on.delete(el);
-        continue;
-      }
+    for (const sp of spans) {
+      if (y < sp.top || y >= sp.bottom) continue;
       // The innermost: no other band on the line sits inside it.
-      if (!best || best.contains(el)) best = el;
+      if (!best || best.contains(sp.el)) best = sp.el;
     }
     const band = best ? bandOf(best) : null;
     if (band === last) return;
@@ -53,33 +66,34 @@ export function watchNavBands(): () => void {
     writeTones({ navBand: band });
   };
 
-  const build = () => {
-    io?.disconnect();
-    on.clear();
-    const y = navLine();
-    io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          const el = e.target as HTMLElement;
-          if (e.isIntersecting) on.add(el);
-          else on.delete(el);
-        }
-        pick();
-      },
-      { rootMargin: `${-y}px 0px ${-(window.innerHeight - y - 1)}px 0px`, threshold: 0 },
-    );
-    for (const el of watched) io.observe(el);
+  const measure = () => {
+    stale = false;
+    const sy = window.scrollY;
+    line = navLine();
+    spans = [];
+    for (const el of watched) {
+      if (!el.isConnected) {
+        watched.delete(el);
+        ro.unobserve(el);
+        continue;
+      }
+      const r = el.getBoundingClientRect();
+      if (r.height > 0) spans.push({ el, top: r.top + sy, bottom: r.bottom + sy });
+    }
   };
+  const ro = new ResizeObserver(() => {
+    stale = true;
+  });
+  ro.observe(document.documentElement);
+  ro.observe(document.body);
 
   const collect = () => {
     for (const el of document.querySelectorAll<HTMLElement>(BANDS)) {
       if (watched.has(el) || el.closest(".topnav-wrap")) continue;
       watched.add(el);
-      io?.observe(el);
+      ro.observe(el);
     }
   };
-
-  build();
   collect();
 
   // Sections that mount later (home's DeferredSection) are watched as they appear, once a frame.
@@ -88,25 +102,22 @@ export function watchNavBands(): () => void {
     if (queued) return;
     queued = requestAnimationFrame(() => {
       queued = 0;
-      for (const el of watched) if (!el.isConnected) watched.delete(el);
       collect();
     });
   });
   mo.observe(document.body, { childList: true, subtree: true });
 
-  // The line moves with the viewport's height and the nav's size: rebuild on resize (debounced).
-  let t = 0;
-  const onResize = () => {
-    clearTimeout(t);
-    t = window.setTimeout(build, 120);
-  };
-  window.addEventListener("resize", onResize);
+  window.addEventListener("scroll", pick, { passive: true });
+  const offLenis = onLenisScroll(pick);
+  // The first tone, once the page has laid out (mount, not a Scene switch).
+  const first = requestAnimationFrame(() => requestAnimationFrame(pick));
 
   return () => {
-    io?.disconnect();
+    ro.disconnect();
     mo.disconnect();
     cancelAnimationFrame(queued);
-    clearTimeout(t);
-    window.removeEventListener("resize", onResize);
+    cancelAnimationFrame(first);
+    window.removeEventListener("scroll", pick);
+    offLenis();
   };
 }

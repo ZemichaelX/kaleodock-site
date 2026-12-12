@@ -7922,6 +7922,9 @@ html[data-glass="webgl"] .isl.isl-site {
 .mtt-keys-n { font-size: 14px; line-height: 18px; font-weight: 600; letter-spacing: -0.005em; }
 .mtt-keys-hint, .mtt-caption, .mtt-results-group { font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: 0.01em; color: var(--ink-2); }
 .mtt-keys-hint { margin-left: 4px; }
+/* Round 25c: the picture's keys caption matches the hero's own (hk14, primary ink since round
+   25b): the secondary ink read 4.36:1 on the 55% dark guard over the card's bright sky. */
+.mtt-keys-hint { color: var(--ink); }
 .mtt-title { font-size: 14px; line-height: 18px; font-weight: 600; letter-spacing: -0.005em; }
 .mtt-label { font-size: 12px; line-height: 16px; font-weight: 500; }
 .mtt-results { border-radius: 20px 20px 14px 14px; }

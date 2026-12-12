@@ -41,11 +41,13 @@
   --dg-bright: 1.35;
   --wq-pill: rgb(253 251 246);
   --wq-pill-edge: rgb(0 0 0 / 0.06);
-  /* Floating surfaces (the nav, its menu, back to top): the Figma protection fill, Light 62%
-     over the glass's own 10% (66% in all), so the ink holds 4.5:1 over anything, black included. */
+  /* Round 25c (owner): one guard. glass/guard (Figma VariableID:756:33238, surface/cover's Guard
+     mode): Light 62% of the tone base on top of glass/clear's 10%, one colour of 66% in all. The
+     fill of any glass whose text needs help: over a mixed patch (data-tone-mix), and the floating
+     surfaces that sit over anything (menus, back to top, the Scenes hint's plain cap). */
+  --glass-guard: rgb(251 250 247 / 0.66);
+  /* The nav's own protection (lane B moves the nav onto --glass-guard). */
   --protect: rgb(251 250 247 / 0.66);
-  /* A hero pane over a part light, part dark patch (heroLegibility): the Figma fill, as the WebGL glass draws it. */
-  --mix-fill: rgb(251 250 247 / 0.66);
   /* The CSS glass's clear fill (the launch card, the pills, the desk widgets), at their own alpha. */
   --clear-rgb: 251 250 247;
   /* The nav's active link (Figma nav/active 713:71626, nav/active-rim 713:71627). */
@@ -84,10 +86,10 @@
   --dg-bright: 0.8;
   --wq-pill: rgb(255 253 248 / 0.2);
   --wq-pill-edge: rgb(255 253 248 / 0.1);
-  /* Dark: stronger than the Figma 55% over the glass's own 20% (64% in all), which measured 4.3:1
-     for the active link over the brightest desks on /widgets: 72% holds 5:1 there, pill included. */
+  /* glass/guard: Dark 55% of the tone base on top of glass/clear's 20%, 64% in all. */
+  --glass-guard: rgb(14 16 20 / 0.64);
+  /* The nav's own protection (lane B): 72% held its active link 5:1 over the brightest desks on /widgets. */
   --protect: rgb(14 16 20 / 0.72);
-  --mix-fill: rgb(14 16 20 / 0.64);
   --clear-rgb: 23 25 29;
   --nav-active: rgb(251 250 247 / 0.12);
   --nav-active-rim: rgb(var(--ink-rgb) / 0.4);
@@ -146,6 +148,7 @@
   --menu-ink-2: rgb(var(--ink-rgb) / 0.82);
   --menu-chip: rgb(var(--ink-rgb) / 0.07);
   --dg-bright: 0.8;
+  --glass-guard: rgb(14 16 20 / 0.64);
   --protect: rgb(14 16 20 / 0.72);
   --nav-active: rgb(251 250 247 / 0.12);
   --nav-active-rim: rgb(var(--ink-rgb) / 0.4);
@@ -179,37 +182,31 @@
 /* The dock's floating panels are menus too (the owner's rule: menus are floating surfaces): the
    tray flyouts, the notification toast, the wallpaper picker and the Edit tray open over any
    part of any wallpaper (the toast kept the tone it opened with through a Scene switch). */
-:is(#tone-, .menu-sheet, .back-to-top, .td-pop, .td-toast, .wpk-panel, .edit-tray),
+/* Round 25c: the Scenes hint is a toast over the desk (data-floating; engine.ts draws the guard on
+   its WebGL pane too). Its text sat at 4.2:1 on clear glass over Focus's stone edge, settled. */
+:is(#tone-, .menu-sheet, .back-to-top, .td-pop, .td-toast, .wpk-panel, .edit-tray, .scene-hint) {
+  --gc-fill: var(--glass-guard);
+}
 :is(#tone-, .topnav):not([data-clear]),
 :is(#tone-, .topnav)[data-tone-mix] {
   --gc-fill: var(--protect);
 }
 /* The small pieces of UI drawn over the More than a taskbar cards' pictures (a sky over dark
-   hills: part light, part dark under one pill) take the Figma fill for mixed content (--mix-fill),
-   as a hero pane does over a mixed patch: their glass was 10% to 20%, and the Scene keys' light
-   digits sat at 2:1 on the sky. */
+   hills: part light, part dark under one pill) take the guard, as a hero pane does over a mixed
+   patch: their glass was 10% to 20%, and the Scene keys' light digits sat at 2:1 on the sky. */
 .mtt :is(#tone-, .kg, .kdock-glass) {
-  --gc-fill: var(--mix-fill);
-}
-/* The Scenes hint (SceneHint.tsx) is CSS glass with WebGL too (round 25b): a floating toast whose
-   words and width change on every switch, so a WebGL pane, measured a frame or more behind, left
-   the new words on bare wallpaper on a slow machine. The mixed-content fill of its own tone. */
-:is(#tone-, .scene-hint) {
-  --gc-fill: var(--mix-fill);
-}
-.experience[data-style="solid"] :is(#tone-, .scene-hint) {
-  --gc-fill: rgb(23 25 29 / 0.6);
+  --gc-fill: var(--glass-guard);
 }
 /* Before and after's labels and handle sit over two wallpapers that move under them (Windows'
-   blue, Chill's apricot): the mixed-content fill too (their 10% glass held 4.3:1 on the blue). */
+   blue, Chill's apricot): mixed patches, the guard (their 10% glass held 4.3:1 on the blue). */
 :is(#tone-, .ba-tag) {
-  --gc-fill: var(--mix-fill);
+  --gc-fill: var(--glass-guard);
 }
 /* The /wallpapers header's dock is the hero's dock as a picture, over whichever wallpaper is
    chosen: one strip of it can be a petal, the next the room. Its chips and glass take the
-   mixed-content fill (the CPU chip's dark ink read 3.5:1 on Four petals' olive petal). */
+   guard (the CPU chip's dark ink read 3.5:1 on Four petals' olive petal). */
 .wph-dockrow :is(#tone-, .gc-surface, .kdock-glass) {
-  --gc-fill: var(--mix-fill);
+  --gc-fill: var(--glass-guard);
 }
 /* The Scene desks' widgets on a light wallpaper (Before and after's Chill desk, the Scenes
    section's Focus, Chill and Create desks): the glass's 10% over the apricot and the bright

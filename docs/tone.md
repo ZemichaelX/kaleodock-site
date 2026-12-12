@@ -45,10 +45,9 @@ resolved where it is declared.
 
 Also in the token file, because they depend on the tone:
 
-- `--protect`, the protection fill for floating surfaces: Light as the Figma (62% over the
-  glass's own 10%: 66% in all), Dark stronger than the Figma's 55% (72% in all; 64% measured
-  4.3:1 for the nav's active link over the brightest desks on /widgets);
-- `--mix-fill`, the Figma fill for a hero pane over a part light, part dark patch (66%, 64%);
+- `--glass-guard`, the one guard (round 25c, below): Figma's `glass/guard` on top of the clear
+  glass, one colour, Light 66%, Dark 64%;
+- `--protect`, the nav's own protection (Light 66%, Dark 72%), until the nav moves onto the guard;
 - `--clear-rgb`, the CSS glass's clear fill (the launch card, the site pills, the desk widgets,
   each at its own alpha): of the surface's own tone, never the page's;
 - `--nav-active` and `--nav-active-rim` (Figma nav/active 713:71626, nav/active-rim 713:71627),
@@ -120,11 +119,39 @@ Groups change together, as one piece: `page` (the root, back to top), `nav` (the
 `html[data-wall-tone]`). The nav follows its own measured patch of the hero when known, else the
 desk.
 
-## 5. Floating surfaces
+## 5. One glass, one guard (round 25c, owner)
+
+Every glass surface is the one recipe (Glass Clear, Figma 389:20358, and its Prism, Frost and
+Solid values), WebGL where it runs, CSS where it does not. No surface gets a fill of its own.
+Where text needs help, the glass takes the guard and nothing else:
+
+- `glass/guard` (Figma VariableID:756:33238, the Guard mode of `surface/cover`): Light 62% of
+  the tone base (#fbfaf7), Dark 55% (#0e1014), on top of `glass/clear` (10%, 20%). In CSS one
+  colour, `--glass-guard` in `tone.css`: Light `rgb(251 250 247 / 0.66)`, Dark
+  `rgb(14 16 20 / 0.64)`. The WebGL glass draws the same (engine.ts, 0.66 / 0.64).
+- It goes on a mixed patch: the wallpaper under the surface is part light, part dark
+  (`heroLegibility.ts` measures it and `data-tone-mix` marks it), exactly as Figma's dock does.
+  A wallpaper with nothing worked out yet counts as mixed.
+- Floating surfaces sit over any part of anything, so they are a mixed patch by definition:
+  the phone menu, back to top, the dock's menus and toast, and the Scenes hint (a toast over
+  the desk, `data-floating`, which the WebGL glass reads too) take the guard. The nav keeps `--protect` (Dark 72%) until it moves onto the guard.
+- Pictures of mixed content take it too: the More than a taskbar cards' small UI, the Before
+  and after labels, the /wallpapers header's dock.
+- The desk widgets are clear glass (10% / 20%) like every hero pane, with the guard over a
+  mixed patch. The Scenes hint is a WebGL pane again, our glass (it keeps its CSS glass until
+  WebGL first draws it, `data-gl-pending`), with the guard as a floating surface.
+- Contrast misses of under 0.2 in a single mid-animation frame are reported, not chased. A
+  miss in settled state is a bug, and the fix is the guard rule, never a one-off fill.
+
+Rims: Clear, Frost and Solid keep the recipe's ring (Light 55% all round; Dark 22%, 10%, 3%).
+Prism (round 25c, owner): top off-white 55% Light / 22% Dark, sides the Scene's accent at 30%,
+bottom the accent at 6%. A drawn dock face wears its own finish's ring whatever the page's style.
+
+## 6. Floating surfaces
 
 The nav (logo, links, button), the phone menu and back to top never rely on what is under them
-being one tone. Each is its own glass surface with the protection fill of its own tone
-(`--protect`), so its ink holds 4.5:1 over anything, black or white included. It changes tone
+being one tone. Each is its own glass surface with the guard of its own tone
+(`--glass-guard`; the nav's `--protect`), so its ink holds 4.5:1 over anything. It changes tone
 only as one piece, through the writer, never per letter and never while scrolling.
 
 - The nav's tone: on home, the hero's (the wallpaper behind it); on /wallpapers, the header
@@ -134,20 +161,19 @@ only as one piece, through the writer, never per letter and never while scrollin
   (`data-tone-mix`). From the first pixel of scroll it takes the protection, through a
   scroll-driven animation (no script, so it holds in the first frames and on a reload part way
   down).
-- The phone menu: the nav's tone, the protection fill.
-- Back to top: the page's tone, the protection fill.
+- The phone menu: the nav's tone, the guard.
+- Back to top: the page's tone, the guard.
 - The dock's menus (round 25b): the tray flyouts (`.td-pop`), the notification toast
   (`.td-toast`), the wallpaper picker
   (`.wpk-panel`) and the Edit tray (`.edit-tray`) open over any part of any wallpaper: the
-  protection fill of their tone, and their secondary text in `--ink-2` (no ink at part opacity).
+  guard of their tone, and their secondary text in `--ink-2` (no ink at part opacity).
 
-Pieces drawn over a part light, part dark picture take the Figma fill for mixed content
-(`--mix-fill`, 66% light, 64% dark): the More than a taskbar cards' small UI (`.mtt .kg`), the
-Before and after labels and handle (`.ba-tag`) and the /wallpapers header's dock
-(`.wph-dockrow`). On /widgets each desk's cards take a veil for their wallpaper (`DESK_WALL` in
+Pieces drawn over a part light, part dark picture take the guard (`--glass-guard`): the More
+than a taskbar cards' small UI (`.mtt .kg`), the Before and after labels and handle (`.ba-tag`)
+and the /wallpapers header's dock (`.wph-dockrow`). On /widgets each desk's cards take a veil for their wallpaper (`DESK_WALL` in
 `desks.ts`, `--wpg-veil`): the fill's alpha, raised only where the wallpaper is busy under them.
 
-## 6. Checking it
+## 7. Checking it
 
 - `docs/review/round-25/tone/scripts/tone-probe.js`: contrast measured from screenshots (the text
   hidden, the pixels behind each glyph run, the computed ink over each pixel): the nav while
@@ -171,7 +197,7 @@ Before and after labels and handle (`.ba-tag`) and the /wallpapers header's dock
   the stock blue's bloom).
 - The CSS glass of the hero (launch card, pills, desk widgets, the Scenes hint) takes the fill of
   its own tone, the one its ink comes from (it followed `.experience[data-tone]` before), and the
-  mixed fill over a mixed patch. A glass fill never fades on a change of tone (only into WebGL):
+  guard over a mixed patch. A glass fill never fades on a change of tone (only into WebGL):
   the ink changes at once, so the fill has to as well.
 - The ink of a CSS-glass Scene switch waits for the new layer to pass half even when the safety
   net fires (`wallInk.ts`): a late-mounting layer had the net change the ink at 7%.
@@ -183,16 +209,22 @@ Before and after labels and handle (`.ba-tag`) and the /wallpapers header's dock
   always changes in the frame the ink does.
 - No glass fill fades: `.glass` and the desk widgets (`.kit-hover`) ease no background, since the
   ink never eases.
-- While the wallpaper crossfades, the hero's clear panes take up to 30% more of their tone base
-  (most at the half): two wallpapers at once are mixed content. CSS glass on the hero desk is
-  20% / 30% (what the WebGL panes draw there).
-- The Scenes hint is CSS glass with WebGL too, with the mixed-content fill (`tone.css`): its words
-  and width change on every switch and a WebGL pane lagged them.
-- A wallpaper with nothing worked out yet gives the hero's measured elements the mixed fill.
+- While the wallpaper crossfades, the hero's clear WebGL panes take up to 30% more of their tone
+  base (most at the half): two wallpapers at once are a mixed patch, the guard rule in time,
+  for every pane alike. Round 25c measured it (16 switches, 1536, Light and Dark): without it
+  14 and 25 measurements failed mid-crossfade, with it none. Kept.
+- Round 25c: the hero desk's CSS glass is the recipe's 10% / 20% again (25b raised it to
+  20% / 30%), and the Scenes hint is a WebGL pane again (25b made it CSS glass with a fill of
+  its own and a blur over the canvas). The widgets take the guard over a mixed patch, the hint
+  as a floating surface.
+- A wallpaper with nothing worked out yet gives the hero's measured elements the guard.
 - A glass pane that has just mounted (the 390 Glass tray as the Edit overlay closes) keeps its
   CSS glass until the frame WebGL first draws it (`data-gl-pending`, engine.ts `syncPending`).
+  Round 25c: "draws it" means this pane, in that frame: a pane past the shader's limit
+  (`MAX_RECTS`, now 8: the Glass switch, the hero card, the Island, three widgets and the
+  Scenes hint) was never drawn but dropped its CSS glass all the same, and had no glass at all.
   One way only: panes fading out and back in on a switch don't take it back.
-- The Scenes hint's plain keycap (Alt) uses its tone's `--protect` fill, not a tint of its own ink.
+- The Scenes hint's plain keycap (Alt) uses its tone's guard, not a tint of its own ink.
 
 ## Still outside the contract
 

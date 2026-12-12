@@ -19,7 +19,7 @@ import { wallFile } from "@/lib/wallImages";
 import "@/components/sections/wallpapers/wallCrop.css";
 import "./glassSamples.css";
 import { usePomodoro } from "@/components/hero/widgets";
-import { GLASS_STYLES, SCENES, wallpaperCss, type AppId, type GlassStyle, type Scene, type WidgetId } from "@/lib/scenes";
+import { GLASS_STYLES, SCENES, wallpaperCss, type AppId, type GlassStyle, type Scene } from "@/lib/scenes";
 import { sectionScene } from "@/lib/sectionWalls";
 import { useMedia, useScene, useTick } from "@/lib/state";
 import { SEL } from "@/components/ui/Selected";

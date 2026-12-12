@@ -542,6 +542,14 @@ async function pickWallpaper(rec, which, label) {
   const opener = rec.page.locator("#top .wpk-btn").first();
   await rec.page.evaluate(() => window.__kdc.thaw());
   if (!(await rec.page.locator(".wpk-panel, [role=dialog] .wpk-thumb").first().isVisible().catch(() => false))) {
+    // Round 25c: wait for the opener like the other steps (openAndSample) instead of erroring the
+    // whole job: on a slow runner the dock can take longer than tap()'s 10s to show it. A pick
+    // that cannot run is recorded, not hidden.
+    const shown = await opener.waitFor({ state: "visible", timeout: 30000 }).then(() => true, () => false);
+    if (!shown) {
+      rec.notes.push(`wallpaper pick (${label}): the picker button (#top .wpk-btn) did not show in 30s`);
+      return null;
+    }
     await tap(rec.page, opener);
     await rec.page.waitForTimeout(700);
   }
@@ -673,6 +681,8 @@ async function main() {
     }
     for (const f of [...worst.values()].sort((a, b) => a.ratio - b.ratio).slice(0, 12))
       console.log(`    FAIL ${f.ratio.toFixed(2)} < ${f.required} ${f.kind} ${f.sel.slice(0, 70)} "${String(f.text).slice(0, 30)}" | ${f.state} | frame ${f.frame} t${Math.round(f.t ?? 0)} | ink ${f.ink} bg ${f.bg}`);
+    // Round 25c: and its notes (a step that could not run at this size or on this runner).
+    for (const note of rec.notes ?? []) console.log(`    NOTE ${note}`);
     writeFileSync(join(OUT, "report.json"), JSON.stringify(report));
   }
   report.meta.ms = Date.now() - t0;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, type CSSProperties } from "react";
 import { avifFailed, deskSrc, isAvif, subscribeViewport, toFallback, type WallId } from "@/lib/wallImages";
 
 /**
@@ -10,8 +10,26 @@ import { avifFailed, deskSrc, isAvif, subscribeViewport, toFallback, type WallId
  * hydration only (these desks are below the fold); the frame's own background holds the
  * blurred placeholder until then. Lazy unless `eager`.
  */
-export function DeskWallImg({ id, frame, className = "", eager = false }: { id: WallId; frame?: number; className?: string; eager?: boolean }) {
-  const src = useSyncExternalStore(subscribeViewport, () => deskSrc(id, frame), () => null);
+export function DeskWallImg({
+  id,
+  frame,
+  className = "",
+  eager = false,
+  full = false,
+  style,
+  crop,
+}: {
+  id: WallId;
+  frame?: number;
+  className?: string;
+  eager?: boolean;
+  /** Round 25c: the wallpaper's own framing (its gallery file) on the desk, not the desk crop (phones keep the phone crop). */
+  full?: boolean;
+  style?: CSSProperties;
+  /** Round 25c: which crop this is, for the re-crop's subject box (wallCrop.css). */
+  crop?: "desk" | "wall";
+}) {
+  const src = useSyncExternalStore(subscribeViewport, () => deskSrc(id, frame, undefined, full), () => null);
   if (!src) return null;
   return (
     // eslint-disable-next-line @next/next/no-img-element -- already sized per screen (wallpapers-build.mjs)
@@ -21,6 +39,8 @@ export function DeskWallImg({ id, frame, className = "", eager = false }: { id: 
       loading={eager ? undefined : "lazy"}
       decoding="async"
       draggable={false}
+      style={style}
+      data-crop={crop}
       className={`pointer-events-none select-none object-cover ${className}`}
       onError={(e) => {
         const el = e.currentTarget;

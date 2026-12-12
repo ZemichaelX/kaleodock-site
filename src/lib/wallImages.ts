@@ -272,12 +272,14 @@ export function useSrc(id: WallId, use: WallUse, width: number, fmt: WallFormat 
  * viewport, capped at the site container). Picked in script like the hero, so what is
  * decoded ahead is exactly what shows.
  */
-export function deskSrc(id: WallId, frame = 0.95, fmt: WallFormat = wallFormat()): string {
+export function deskSrc(id: WallId, frame = 0.95, fmt: WallFormat = wallFormat(), full = false): string {
   const f = files(id);
   const dpr = window.devicePixelRatio || 1;
   if (mq("(max-width: 639px)").matches && f.deskPhone) return url(id, `deskphone-${widthFor(f.deskPhone, window.innerWidth * dpr)}`, fmt);
-  const widths = f.desk ?? f.wall;
-  return url(id, `${f.desk ? "desk" : "wall"}-${widthFor(widths, Math.min(window.innerWidth * frame, 1376) * dpr)}`, fmt);
+  // Round 25c: `full`, the wallpaper's own 16:9 framing (the gallery size) in place of the desk crop.
+  const desk = f.desk && !full;
+  const widths = desk ? f.desk! : f.wall;
+  return url(id, `${desk ? "desk" : "wall"}-${widthFor(widths, Math.min(window.innerWidth * frame, 1376) * dpr)}`, fmt);
 }
 
 /** The 480 x 300 thumbnail (tiles, cards) or the 192 x 120 swatch. */

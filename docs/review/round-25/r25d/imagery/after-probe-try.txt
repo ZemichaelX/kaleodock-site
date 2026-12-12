@@ -1,0 +1,34 @@
+try-focus 1366x768: /wallpapers/scenes/night/desk-1280.avif subject 97,68 to 425,458 (in box), 100% on screen; UI over it: 1 elements, worst 83.4%
+    Calendar, today              47048 px2 (83.4% of it)
+try-game 1366x768: /wallpapers/scenes/night/desk-1280.avif subject 97,68 to 425,458 (in box), 100% on screen; UI over it: 1 elements, worst 83.4%
+    Calendar, today              47048 px2 (83.4% of it)
+try-stream 1366x768: /wallpapers/scenes/night/desk-1280.avif subject 97,68 to 425,458 (in box), 100% on screen; UI over it: 1 elements, worst 83.4%
+    Calendar, today              47048 px2 (83.4% of it)
+try-chill 1366x768: /wallpapers/scenes/night/desk-1280.avif subject 97,68 to 425,458 (in box), 100% on screen; UI over it: 1 elements, worst 83.4%
+    Calendar, today              47048 px2 (83.4% of it)
+try-night 1366x768: /wallpapers/scenes/night/desk-1280.avif subject 97,68 to 425,458 (in box), 100% on screen; UI over it: 1 elements, worst 83.4%
+    Calendar, today              47048 px2 (83.4% of it)
+try-create 1366x768: /wallpapers/scenes/night/desk-1280.avif subject 97,68 to 425,458 (in box), 100% on screen; UI over it: 1 elements, worst 83.4%
+    Calendar, today              47048 px2 (83.4% of it)
+try-code 1366x768: /wallpapers/scenes/code/wall-1280.avif subject 716,65 to 1056,461 (in box), 100% on screen; UI over it: 0 elements, worst 0.0%
+try-focus 1536x816: /wallpapers/scenes/night/desk-1920.avif subject 109,77 to 478,514 (in box), 100% on screen; UI over it: 1 elements, worst 79.9%
+    Calendar, today              45067 px2 (79.9% of it)
+try-game 1536x816: /wallpapers/scenes/code/wall-1920.avif subject 805,62 to 1188,507 (in box), 100% on screen; UI over it: 0 elements, worst 0.0%
+try-stream 1536x816: /wallpapers/scenes/game/wall-1920.avif subject 819,8 to 1297,561 (in box), 100% on screen; UI over it: 0 elements, worst 0.0%
+try-chill 1536x816: /wallpapers/scenes/game/wall-1920.avif subject 819,8 to 1297,561 (in box), 100% on screen; UI over it: 0 elements, worst 0.0%
+try-night 1536x816: /wallpapers/scenes/code/wall-1920.avif subject 805,62 to 1188,507 (in box), 100% on screen; UI over it: 0 elements, worst 0.0%
+try-create 1536x816: /wallpapers/scenes/night/desk-1920.avif subject 109,77 to 478,514 (in box), 100% on screen; UI over it: 1 elements, worst 79.9%
+    Calendar, today              45067 px2 (79.9% of it)
+try-code 1536x816: /wallpapers/scenes/code/wall-1920.avif subject 805,62 to 1188,507 (in box), 100% on screen; UI over it: 0 elements, worst 0.0%
+try-focus 1920x1080: /wallpapers/scenes/night/desk-1920.avif subject 128,90 to 560,603 (in box), 100% on screen; UI over it: 1 elements, worst 74.4%
+    Calendar, today              41984 px2 (74.4% of it)
+try-game 1920x1080: /wallpapers/scenes/code/wall-1920.avif subject 944,144 to 1392,666 (in box), 100% on screen; UI over it: 0 elements, worst 0.0%
+try-stream 1920x1080: /wallpapers/scenes/code/wall-1920.avif subject 944,144 to 1392,666 (in box), 100% on screen; UI over it: 0 elements, worst 0.0%
+try-chill 1920x1080: /wallpapers/scenes/night/desk-1920.avif subject 128,90 to 560,603 (in box), 100% on screen; UI over it: 1 elements, worst 74.4%
+    Calendar, today              41984 px2 (74.4% of it)
+try-night 1920x1080: /wallpapers/scenes/night/desk-1920.avif subject 128,90 to 560,603 (in box), 100% on screen; UI over it: 1 elements, worst 74.4%
+    Calendar, today              41984 px2 (74.4% of it)
+try-create 1920x1080: /wallpapers/scenes/night/desk-1920.avif subject 128,90 to 560,603 (in box), 100% on screen; UI over it: 1 elements, worst 74.4%
+    Calendar, today              41984 px2 (74.4% of it)
+try-code 1920x1080: /wallpapers/scenes/night/desk-1920.avif subject 128,90 to 560,603 (in box), 100% on screen; UI over it: 1 elements, worst 74.4%
+    Calendar, today              41984 px2 (74.4% of it)

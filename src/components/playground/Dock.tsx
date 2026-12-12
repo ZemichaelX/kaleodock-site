@@ -1275,7 +1275,7 @@ export const Dock = memo(function Dock() {
   // The tray group: the tray, a separator, Wallpaper (48), Edit, Show desktop (8), 6px apart.
   // Round 17c: the group is zoomed with the dock size (m.zoom), like the widget chips.
   const trayGroupW = (p: TrayPlan) => (phone ? 48 + GAP + 40 : trayLength(p, setup.battery) + GAP + 1 + GAP + 48 + GAP + (wide ? EDIT_WIDE : 40) + GAP + 8) * m.zoom;
-  const fitBottom = () => {
+  const fitBottom = (edit = editing) => {
     const apps = rest.filter((i) => i.k === "app");
     const ws = phone ? [] : widgetsShown.slice(0, MAX_WIDGETS_IN_DOCK);
     let a = phone ? Math.min(3, apps.length) : Math.min(8, apps.length);
@@ -1290,7 +1290,7 @@ export const Dock = memo(function Dock() {
     // Round 24b (owner): while editing, every item in the dock is on screen: all its apps and
     // widgets, no hidden scroll. The tray goes to its smallest; if that still doesn't fit, the
     // dock is drawn smaller (fit, below) rather than hiding anything.
-    if (editing) {
+    if (edit) {
       a = apps.length;
       slim.add("calendar");
       slim.add("nowplaying");
@@ -1335,6 +1335,12 @@ export const Dock = memo(function Dock() {
     if (tight.scrolls) fitted = tight;
   }
   const { tiles, inArea, scrolls, len, shown, slim, plan, fit } = fitted;
+  // Round 25c (owner): the dock's height while editing, known before Edit starts (the dock enters
+  // its edit state a frame after the tray opens, and a dock too full for the width is then drawn
+  // smaller). The tray sits on this height (--kdock-edit-h, EditTray.tsx), so it is the right size
+  // from its first frame and never grows once visible (it grew 24px at 390, a visible jump).
+  const editFit = vertical || pill ? 1 : fitBottom(true).fit;
+  const editH = Math.ceil(m.bar * (editFit < 1 ? editFit : 1));
   // The apps group's width (bottom dock): Start, Search and the app strip.
   const appsGroupW = 2 * m.icon + 2 * GAP + len;
 
@@ -1555,7 +1561,7 @@ export const Dock = memo(function Dock() {
     const sep = <span className="dock-sep block h-7 w-px shrink-0" aria-hidden />;
     const top = edge === "top";
     return (
-      <div ref={layer} className={`dock-layer pointer-events-none absolute inset-0 z-30 ${top ? "is-top" : ""}`}>
+      <div ref={layer} className={`dock-layer pointer-events-none absolute inset-0 z-30 ${top ? "is-top" : ""}`} style={{ "--kdock-edit-h": `${editH}px` } as CSSProperties}>
         {glass.filter}
         {/* The dock never moves for edit mode: the tray is its own panel above it (below a top dock), as wide as the dock. */}
         <EditTray side={null} sideInset={sideInset} top={top} wide={pill} />

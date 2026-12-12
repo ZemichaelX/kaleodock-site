@@ -391,8 +391,11 @@ const TrayPanel = memo(function TrayPanel({ open, side, sideInset, top, wide }: 
   const { scene, setScene, style, setStyle } = useScene();
   const setup = useSetup();
   const touch = useMedia("(max-width: 767px)");
-  const bottom = side ? `${DOCK_BOTTOM}px` : top ? "auto" : `calc(var(--kdock-h, 56px) + ${DOCK_BOTTOM + TRAY_GAP}px)`;
-  const topAt = top && !side ? `calc(var(--kdock-h, 56px) + ${DOCK_TOP + TRAY_GAP}px)` : undefined;
+  // Round 25c: on the dock's edit-mode height (Dock.tsx --kdock-edit-h), not its live one: the dock
+  // takes its edit size a frame after the tray opens, and the tray must not resize once visible.
+  const dockH = "var(--kdock-edit-h, var(--kdock-h, 56px))";
+  const bottom = side ? `${DOCK_BOTTOM}px` : top ? "auto" : `calc(${dockH} + ${DOCK_BOTTOM + TRAY_GAP}px)`;
+  const topAt = top && !side ? `calc(${dockH} + ${DOCK_TOP + TRAY_GAP}px)` : undefined;
   const place = side
     ? { left: side === "left" ? sideInset : 12, right: side === "right" ? sideInset : 12, maxWidth: 1040 }
     : { left: 0, right: 0, width: touch ? `max(var(--kdock-w, ${PHONE_MIN}px), min(100% - 24px, ${PHONE_MIN}px))` : wide ? "calc(100% - 64px)" : "var(--kdock-w, 640px)" };

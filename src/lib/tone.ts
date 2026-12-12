@@ -30,6 +30,36 @@ export const toneForInk = (ink: "light" | "dark"): Tone => (ink === "light" ? "d
 const current: Partial<Record<ToneGroup, Tone>> = {};
 /** The nav over the hero: its own measured patch, when known (else the desk's tone). */
 let navLeg: ToneLeg | null = null;
+/** A page's own measured top (the /wallpapers header's wallpaper), for its "measured" band. */
+let navTop: Tone | null = null;
+/**
+ * Round 25c (owner): what is under the nav at the current scroll (lib/navBand.ts, an
+ * IntersectionObserver on the line through the nav's middle): "measured" (the home hero, the
+ * /wallpapers header: their measured patch), a band's own tone (a section, a header, a desk, the
+ * closing band, the footer), or null (none: the page's own tone). Undefined until first seen:
+ * the server's tone (and the boot script's) stands.
+ */
+export type NavBand = "measured" | Tone | null;
+let navBand: NavBand | undefined;
+
+/** The page root's tone (an attribute read, no layout). */
+function pageTone(): Tone | undefined {
+  if (current.page) return current.page;
+  const t = typeof document === "undefined" ? undefined : document.querySelector<HTMLElement>(".experience")?.dataset.tone;
+  return t === "light" || t === "dark" ? t : undefined;
+}
+
+/** The nav's tone from what is under it. */
+function navResolve(): ToneLeg | null {
+  if (navBand === undefined || navBand === "measured") {
+    if (navTop) return { tone: navTop, mixed: false };
+    const tone = navLeg?.tone ?? current.desk;
+    return tone ? { tone, mixed: navLeg?.mixed ?? false } : null;
+  }
+  if (navBand) return { tone: navBand, mixed: false };
+  const page = pageTone();
+  return page ? { tone: page, mixed: false } : null;
+}
 
 function put(el: Element, leg: ToneLeg | null) {
   const h = el as HTMLElement;
@@ -59,18 +89,20 @@ function putGroup(group: ToneGroup, leg: ToneLeg) {
  * - nav: the nav's own measured patch over the hero (null: none, it follows the desk)
  * - items: single measured elements (null removes the element's own tone: it inherits again)
  */
-export function writeTones(w: { page?: Tone; desk?: Tone; dock?: Tone; nav?: ToneLeg | null; navTone?: Tone; items?: [Element, ToneLeg | null][] }) {
+export function writeTones(w: { page?: Tone; desk?: Tone; dock?: Tone; nav?: ToneLeg | null; navTone?: Tone; navBand?: NavBand; items?: [Element, ToneLeg | null][] }) {
   if (w.page) putGroup("page", { tone: w.page, mixed: false });
   if (w.desk) putGroup("desk", { tone: w.desk, mixed: false });
   if (w.dock) putGroup("dock", { tone: w.dock, mixed: false });
   if (w.items) for (const [el, leg] of w.items) if (el.isConnected) put(el, leg);
-  // The nav: a page that sets it (the /wallpapers header) or, on home, its measured patch over
-  // the hero, else the tone behind the Island.
+  // The nav (round 25c): the tone of what is under it. Over a "measured" band, a page's own
+  // measured top (the /wallpapers header) or, on home, its measured patch over the hero, else the
+  // tone behind the Island; over any other band, that band's tone; over none, the page's.
   if (w.nav !== undefined) navLeg = w.nav;
-  if (w.navTone) putGroup("nav", { tone: w.navTone, mixed: false });
-  else if (w.nav !== undefined || w.desk) {
-    const tone = navLeg?.tone ?? current.desk;
-    if (tone) putGroup("nav", { tone, mixed: navLeg?.mixed ?? false });
+  if (w.navTone) navTop = w.navTone;
+  if (w.navBand !== undefined) navBand = w.navBand;
+  if (w.nav !== undefined || w.desk || w.navTone || w.navBand !== undefined || w.page) {
+    const leg = navResolve();
+    if (leg) putGroup("nav", leg);
   }
 }
 

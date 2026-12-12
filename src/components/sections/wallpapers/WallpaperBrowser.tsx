@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { Checkmark12Filled, Image16Regular, WeatherMoon16Regular, WeatherSunny16Regular } from "@fluentui/react-icons";
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { WallpaperHeader, onTargetLower, type HeaderCounts } from "@/components/sections/wallpapers/WallpaperHeader";
 import { useGallery } from "@/components/sections/wallpapers/WallpaperProvider";
 import { isOwnWallpaper, useSystemDark, pickWallpaper, requestPickerOpen, resetWallpaper, useScenePick, wallpaperSrc, warmWallpaper } from "@/lib/customWallpaper";
@@ -10,6 +10,7 @@ import { ThumbImg } from "@/components/sections/wallpapers/ThumbImg";
 import { BLUR } from "@/lib/paintedBlur";
 import { SCENES, SCENE_BY_ID, type SceneId } from "@/lib/scenes";
 import { CATEGORIES, findWallpaper, visible, type Gallery, type WallTone, type Wallpaper, type WallpaperCategory } from "@/lib/wallpapers";
+import { SEL, SEL_GROUP } from "@/components/ui/Selected";
 
 /**
  * /wallpapers (Figma "Wallpapers - 1440" 159:8, "- 390" 159:520): the header
@@ -182,10 +183,10 @@ export function WallpaperBrowser() {
           { id: "scenes", label: "Scene sets", all: single.flatMap((s) => s.all), items: single.flatMap((s) => s.items), merged: true },
         ]
       : perSet;
-  const scene = SCENE_BY_ID[target];
 
+  // Round 25c: the page's accent (the Desktop's here), not the target Scene's: lib/accent.ts.
   return (
-    <div className="wpx" style={{ "--wpx-accent": scene.accent, "--wpx-on-accent": scene.accentInk } as CSSProperties}>
+    <div className="wpx">
       <WallpaperHeader
         counts={counts}
         target={target}
@@ -280,7 +281,7 @@ function FilterBar({
           ))}
         </div>
       </nav>
-      <div role="group" aria-label="Tone" className="wpx-tones max-md:hidden">
+      <div role="group" aria-label="Tone" className={`wpx-tones ${SEL_GROUP} max-md:hidden`}>
         {tones.map(({ t, label }) => (
           <button key={t} type="button" aria-pressed={tone === t} onClick={() => onTone(t)} className="wpx-tone t-label">
             {label}
@@ -358,7 +359,7 @@ const Tile = memo(function Tile({ w, on, target, onPick, sceneOf }: { w: Wallpap
       >
         <ThumbImg src={w.thumb} avif={w.thumbAvif} alt={w.alt ?? ""} width={480} height={300} loading="lazy" decoding="async" className="wpx-img" />
         {on && (
-          <span className="wpx-badge t-label">
+          <span className={`wpx-badge ${SEL} t-label`}>
             <Checkmark12Filled aria-hidden />
             In use
           </span>

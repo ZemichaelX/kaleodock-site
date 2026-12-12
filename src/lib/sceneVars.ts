@@ -8,6 +8,7 @@ import { whenWallHalf } from "./wallInk";
 import { engine } from "./glass/engine";
 
 import { tintVars } from "./tint";
+import { accentVars } from "./accent";
 import { toneForInk, writeTones } from "./tone";
 
 /**
@@ -21,11 +22,8 @@ import { toneForInk, writeTones } from "./tone";
  */
 export function sceneVars(scene: Scene): Record<string, string | number> {
   return {
-    "--accent": scene.accent,
-    "--accent-ink": scene.accentInk,
-    // Round 22: accent/chip, the fill for small chips that carry accent/on text.
-    "--kd-accent-chip": scene.accentChip,
-    "--kd-accent-on": scene.accentInk,
+    // Round 25c: the page's accent, one token path (lib/accent.ts): every page control reads it.
+    ...accentVars(scene),
     "--lx": scene.light[0],
     "--ly": scene.light[1],
     "--hlx": `${Math.round(50 - scene.light[0] * 50)}%`,

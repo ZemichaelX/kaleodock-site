@@ -12,6 +12,7 @@ import { getActiveSceneId, useMedia, useScene } from "@/lib/state";
 import { DOCK_BOTTOM, DOCK_TOP, TRAY_GAP } from "@/lib/trayHeight";
 import { whenIdle } from "@/lib/idle";
 import { applyDrop, itemName } from "./drop";
+import { SEL_INK, SelectedPill } from "@/components/ui/Selected";
 
 /* ---------- Small controls ---------- */
 
@@ -43,11 +44,12 @@ function Segmented<T extends string>({
             aria-label={o.title}
             onClick={() => onChange(o.id)}
             className={`relative flex h-7 min-w-[34px] items-center justify-center rounded-[8px] px-2 text-[12px] font-semibold ${
-              value === o.id ? "text-[var(--kd-accent-on)]" : "text-[var(--tray-ink)] hover:bg-[var(--tray-chip)]"
+              value === o.id ? SEL_INK : "text-[var(--tray-ink)] hover:bg-[var(--tray-chip)]"
             }`}
           >
             {/* Round 25b: the pill sits under its option at once (sliding, it left the option's light ink on bare glass as the tray opened). */}
-            {value === o.id && <span className="absolute inset-0 rounded-[8px] bg-[var(--kd-accent-chip)]" />}
+            {/* Round 25c: the site's one selected style (ui/Selected.tsx). */}
+            {value === o.id && <SelectedPill radius={8} />}
             <span className="relative flex items-center">{o.label}</span>
           </button>
         ))}

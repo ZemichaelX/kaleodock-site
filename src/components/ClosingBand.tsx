@@ -35,7 +35,7 @@ export function ClosingBand({ className = "" }: { className?: string }) {
   const PRICE_LINE = usePrice().line;
   if (!LAUNCHED && !signupOpen) return null;
   return (
-    <section aria-labelledby="closing-band-title" className={`cband-wrap ${className}`} data-capture-hide>
+    <section aria-labelledby="closing-band-title" className={`cband-wrap ${className}`} data-band="dark" data-capture-hide>
       <div className="cband" style={art}>
         {/* Decorative: the art directed WebP exports, over their blur placeholders (the band's background). */}
         <picture className="cband-art">

@@ -46,6 +46,8 @@ export function moodVars(id: MoodId): CSSProperties {
     // Round 22 accent/chip: the Scene's chip on a light desk; on a dark desk chips wear the mark.
     "--kd-accent-chip": t.tone === "dark" ? t.mark : SCENE_BY_ID[id].accentChip,
     "--kd-accent-on": t.tone === "dark" ? "#16181B" : SCENE_BY_ID[id].accentInk,
+    // Round 25c: the desk's own accent/hi, so its selected pieces (accent/tile on the dark tone) stay its Scene's.
+    "--kd-accent-hi": t.mark,
   } as CSSProperties;
 }
 

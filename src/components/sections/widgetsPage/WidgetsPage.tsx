@@ -26,6 +26,7 @@ import { WidgetFace } from "./WidgetFace";
 import { SAMPLE_LINE, WidgetSheet } from "./WidgetSheet";
 import { RequestBand, RequestNoResults, WidgetRequestDialog } from "./WidgetRequest";
 import { WIDGET_REQUEST_HASH } from "@/lib/widgetRequest";
+import { SEL_GROUP } from "@/components/ui/Selected";
 
 type Status = "all" | "launch" | "soon";
 type Group = "All" | WidgetGroup;
@@ -108,7 +109,7 @@ function ScrollStrip({ children, active, label, className = "" }: { children: Re
 
 function Seg<T extends string>({ value, onChange, opts, label, className = "" }: { value: T; onChange: (v: T) => void; opts: [T, string, number?][]; label: string; className?: string }) {
   return (
-    <div role="radiogroup" aria-label={label} className={`wpg-seg ${className}`}>
+    <div role="radiogroup" aria-label={label} className={`wpg-seg ${SEL_GROUP} ${className}`}>
       {opts.map(([k, l, n]) => (
         <button
           key={k}
@@ -324,7 +325,7 @@ export function WidgetsPage() {
             ))}
           </div>
           <div className="wpg-hero-foot">
-            <div className="wpg-groups" role="radiogroup" aria-label="Widget groups">
+            <div className={`wpg-groups ${SEL_GROUP}`} role="radiogroup" aria-label="Widget groups">
               {groupTabs.map(([g, n]) => (
                 <button
                   key={g}

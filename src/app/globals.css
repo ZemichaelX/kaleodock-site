@@ -18,10 +18,12 @@
    them, and registered colour tokens cost a typed computed value on every element
    at each Scene switch. */
 :root {
-  --accent: #1f7a6b;
-  /* Round 22 accent/chip (Focus until the Scene's tokens are written; sceneVars.ts). */
-  --kd-accent-chip: #1b6a5d;
+  /* Round 25c: the Desktop's accent until a page root writes its own (lib/accent.ts). */
+  --accent: #2d62c9;
+  --kd-accent-chip: #2a5bba;
   --kd-accent-on: #f4f1ea;
+  --kd-accent-hi: #9dbdff;
+  --kd-accent-text-dark: #b4ccff;
   --page: #ece8de;
   --page-ink: #1b2220;
 }
@@ -1048,9 +1050,10 @@ html.lenis {
     background: #0c0e12;
     border-top: 1px solid rgb(244 241 234 / 0.08);
   }
+  /* Round 25c: the primary pairing (accent/chip under accent/on), as every primary button. */
   .footer-btn-primary {
-    color: var(--accent-ink);
-    background: var(--accent);
+    color: var(--kd-accent-on);
+    background: var(--kd-accent-chip);
     box-shadow: inset 0 1px 0 rgb(255 253 248 / 0.25);
     transition: filter 0.2s;
   }
@@ -2697,16 +2700,7 @@ html.lenis {
   .hc-seg-key:not(.is-active):hover {
     background: rgb(var(--ink-rgb) / 0.09);
   }
-  .hc-seg-key.is-active {
-    color: var(--kd-accent-on);
-  }
-  .hc-seg-pill {
-    background: var(--kd-accent-chip);
-    box-shadow:
-      inset 0 1px 0 rgb(255 253 248 / 0.3),
-      inset 0 -1px 0 rgb(0 0 0 / 0.16),
-      0 3px 10px -4px color-mix(in srgb, var(--accent) 75%, black);
-  }
+  /* Round 25c: the active key and its pill are the one selected style (ui/Selected.tsx). */
 
   /* The control strip under the CTAs: a hairline that fades at both ends. */
 
@@ -4306,15 +4300,8 @@ html[data-capture] body {
     0 0 0 1px rgb(var(--ink-rgb) / 0.12),
     0 12px 28px rgb(0 0 0 / 0.22);
 }
-html[data-wall-tone="dark"] .hk14 .hc-seg-key.is-active,
-.experience[data-style="solid"] .hk14 .hc-seg-key.is-active {
-  color: #16181b;
-}
-html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
-.experience[data-style="solid"] .hk14 .hc-seg-pill {
-  background: color-mix(in oklch, var(--accent) 52%, #f4f1ea);
-  box-shadow: inset 0 1px 0 rgb(251 250 247 / 0.5), 0 2px 8px -3px rgb(0 0 0 / 0.4);
-}
+/* Round 25c: over a dark strip (or Solid) the active key is the dark tone's accent/tile, the
+   Scene's accent/hi under the dark ink: the one selected style, from the keys' tone (tone.css). */
 .hk14 .hc-seg-key:not(.is-active):hover {
   background: rgb(var(--ink-rgb) / 0.1);
 }
@@ -4537,10 +4524,7 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
     background: color-mix(in srgb, var(--kd-fill-well), var(--kd-ink-primary) 8%);
     transition: background-color 0.15s ease;
   }
-  .wph-chip[aria-checked="true"] {
-    background: var(--wph-accent);
-    color: var(--wph-on-accent);
-  }
+  /* The picked target (aria-checked): the one selected style (ui/Selected.tsx, round 25c). */
   .wph-chip:focus-visible,
   .wph-btn:focus-visible {
     outline: 2px solid var(--kd-ink-primary);
@@ -4584,8 +4568,9 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
     gap: 6px;
     padding: 10px 14px;
     border-radius: 12px;
-    background: var(--wph-accent);
-    color: var(--wph-on-accent);
+    /* Round 25c: a page control: the primary pairing of the page's accent (lib/accent.ts). */
+    background: var(--kd-accent-chip);
+    color: var(--kd-accent-on);
     font-size: 12px;
     line-height: 16px;
     font-weight: 500;
@@ -4718,7 +4703,7 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
     background: color-mix(in srgb, var(--kd-ink-secondary) 35%, transparent);
   }
   .wpx-set[aria-current="true"] .wpx-set-dot {
-    background: var(--wpx-accent);
+    background: var(--kd-tile);
   }
   /* Where the sets don't fit, the row fades at its end so it reads as scrollable. */
   @media (max-width: 1279px) {
@@ -4736,7 +4721,7 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
   .wpx-set:focus-visible,
   .wpx-tone:focus-visible,
   .wpx-link:focus-visible {
-    outline: 2px solid var(--wpx-accent);
+    outline: 2px solid var(--kd-tile);
     outline-offset: -2px;
   }
   .wpx-tones {
@@ -4753,11 +4738,7 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
     color: var(--kd-ink-secondary);
     white-space: nowrap;
   }
-  .wpx-tone[aria-pressed="true"] {
-    background: var(--kd-page-raised);
-    color: var(--kd-ink-primary);
-    box-shadow: 0 1px 2px rgb(22 24 27 / 0.08);
-  }
+  /* The picked tone (aria-pressed): the one selected style (ui/Selected.tsx, round 25c). */
   .wpx-link {
     font-weight: 600;
     color: var(--kd-ink-primary);
@@ -4868,7 +4849,7 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
   }
   .wpx-tile.is-on::after {
     box-shadow:
-      inset 0 0 0 2px var(--wpx-accent),
+      inset 0 0 0 2px var(--kd-tile),
       inset 0 0 0 3px rgb(251 250 247 / 0.6);
   }
   @media (min-width: 768px) {
@@ -4878,7 +4859,7 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
     }
   }
   .wpx-tile:focus-visible {
-    outline: 2px solid var(--wpx-accent);
+    outline: 2px solid var(--kd-tile);
     outline-offset: 3px;
   }
   .wpx-img {
@@ -4897,8 +4878,7 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
     height: 24px;
     padding: 0 8px;
     border-radius: 8px;
-    background: var(--wpx-accent);
-    color: var(--wpx-on-accent);
+    /* "In use": the one selected style (ui/Selected.tsx, round 25c). */
   }
   .wpx-use {
     position: absolute;
@@ -5051,10 +5031,7 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
 .lgl-tab:hover {
   background: rgb(22 24 27 / 0.06);
 }
-.lgl-tab.is-on {
-  background: var(--kd-accent-chip);
-  color: var(--kd-accent-on);
-}
+/* The current tab (aria-current): the one selected style (ui/Selected.tsx, .lgl-tabs.kd-seg). */
 .lgl-title {
   margin: 0;
   color: var(--lgl-ink);
@@ -5404,11 +5381,8 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
   background: var(--kd-page-base);
   padding: 16px 16px 0;
 }
+/* Round 25c: no accent of its own (it was Night's amber): the page's, as every control outside a mock. */
 .cband {
-  --accent: #ffd99a;
-  --accent-ink: #16181b;
-  --kd-accent-chip: #ffd99a;
-  --kd-accent-on: #16181b;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -5538,8 +5512,9 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
 .cband-btn-buy {
   gap: 14px;
   padding: 6px 6px 6px 20px;
-  color: var(--accent-ink);
-  background: var(--accent);
+  /* Round 25c: the primary pairing of the page's accent. */
+  color: var(--kd-accent-on);
+  background: var(--kd-accent-chip);
 }
 .cband-btn-buy:hover {
   filter: brightness(1.05);
@@ -5765,14 +5740,14 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
 /* Try on a wallpaper, Four kinds of glass, Light on your PC, Set up in a minute,
    Pay once. Keep it. and Questions. (Figma 125:996 to 125:1193, 144:4775,
    144:4956; phones 128:1523 to 128:1632, 146:6158, 146:6317). Each section is
-   .lw on a .sec-dark or .sec-light tone and carries its accent tokens inline
-   (sectionAccentVars in src/lib/sectionWalls.ts): --mark, --on-mark,
-   --mark-text, --mark-glow. The defaults below are the page's own accent. */
+   .lw on a .sec-dark or .sec-light tone. Round 25c (owner): its accent is the page's, one
+   token path (lib/accent.ts, src/app/tone.css): --mark is the tone's accent/tile (the chip on
+   light, accent/hi on dark), --on-mark its ink, --mark-text the accent as text on the tone. */
 .lw {
-  --mark: var(--accent);
-  --on-mark: var(--accent-ink);
-  --mark-text: var(--accent);
-  --mark-glow: color-mix(in srgb, var(--accent) 55%, transparent);
+  --mark: var(--kd-tile);
+  --on-mark: var(--kd-on-tile);
+  --mark-text: var(--kd-accent-fg);
+  --mark-glow: color-mix(in srgb, var(--kd-tile) 55%, transparent);
   --lw-well: rgb(22 24 27 / 0.1);
   --lw-raised: #f8f6f1;
 }
@@ -5820,7 +5795,7 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
   box-shadow: inset 0 0 0 1px var(--page-line);
 }
 .lw-wp-tile[data-on]::after {
-  box-shadow: inset 0 0 0 2.5px var(--mark);
+  box-shadow: inset 0 0 0 2.5px var(--kd-tile);
 }
 .lw-wp-tile:hover {
   transform: translateY(-2px);
@@ -5828,12 +5803,9 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
 .lw-wp-tile:active {
   transform: translateY(0);
 }
+/* "In use": the one selected style (ui/Selected.tsx), and the tile's ring in the same accent/tile. */
 .lw-wp-badge {
   z-index: 3;
-  color: #2a2e33;
-  background: rgb(251 250 247 / 0.62);
-  -webkit-backdrop-filter: blur(12px) saturate(1.3);
-  backdrop-filter: blur(12px) saturate(1.3);
 }
 .lw-wp-badge svg {
   width: 16px;
@@ -5935,10 +5907,7 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
 .lw-use:hover {
   background: rgb(244 241 234 / 0.14);
 }
-.lw-use.is-on {
-  color: var(--on-mark);
-  background: var(--mark);
-}
+/* .lw-use.is-on ("In use"): the one selected style (ui/Selected.tsx). */
 
 /* Light on your PC: the raised card, the accent number, and the Task Manager-style bars. */
 .lw-raised {
@@ -6036,10 +6005,7 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
 .lw-key:hover {
   background: rgb(244 241 234 / 0.22);
 }
-.lw-key.is-on {
-  color: var(--on-mark);
-  background: var(--mark);
-}
+/* .lw-key.is-on: the one selected style (ui/Selected.tsx). */
 .lw-cta {
   transition:
     filter 0.2s,
@@ -6410,8 +6376,7 @@ section[data-off] .lw-bar-fill {
   }
   .wpg-groups button span { color: var(--wpg-ink-light-2); }
   .wpg-groups button:hover { background: rgb(244 241 234 / 0.1); }
-  .wpg-groups button[aria-checked="true"] { background: #cfc8ff; color: #16181b; }
-  .wpg-groups button[aria-checked="true"] span { color: #16181b; }
+  /* The picked group (aria-checked): the one selected style (ui/Selected.tsx, round 25c; it was Code's lilac). */
   @media (min-width: 768px) {
     .wpg-groups button { height: 40px; padding: 0 16px; gap: 8px; border-radius: 12px; }
   }
@@ -6572,7 +6537,7 @@ section[data-off] .lw-bar-fill {
   }
   .wpg-seg-n { color: var(--kd-ink-secondary); }
   .wpg-seg button:hover { background: rgb(251 250 247 / 0.6); }
-  .wpg-seg button[aria-checked="true"] { background: #fbfaf7; box-shadow: 0 1px 3px rgb(22 24 27 / 0.12); }
+  /* The picked filter (aria-checked): the one selected style (ui/Selected.tsx, round 25c). */
   .wpg-seg.is-size button { padding: 0 10px; font-weight: 500; }
   .wpg-bar-filters .is-status { flex: 1; }
   .wpg-bar-filters .is-size { display: none; }
@@ -6765,7 +6730,6 @@ section[data-off] .lw-bar-fill {
   .wpg-status.is-launch { background: rgb(45 98 201 / 0.18); color: var(--kd-accent-text); }
   .wpg-seg.is-wide { padding: 4px; background: rgb(22 24 27 / 0.05); }
   .wpg-seg.is-wide button { height: 32px; color: var(--kd-ink-secondary); }
-  .wpg-seg.is-wide button[aria-checked="true"] { color: var(--kd-ink-primary); }
   .wpg-facts > div {
     display: flex;
     align-items: center;
@@ -6964,7 +6928,7 @@ section[data-off] .lw-bar-fill {
 .md-keys-name { color: #16181b; transition: background-color 0.3s ease; }
 .md-key { color: #f4f1ea; transition: background-color 0.2s ease; }
 .md-key:hover { background: rgb(244 241 234 / 0.08); }
-.md-key.is-on { background: rgb(244 241 234 / 0.14); }
+/* .md-key.is-on: the one selected style (ui/Selected.tsx, round 25c). */
 .md-key:focus-visible { outline: 2px solid #f4f1ea; outline-offset: 1px; }
 .md-cards li { width: 136px; }
 .md-card-img { height: 105px; box-shadow: inset 0 0 0 1px rgb(244 241 234 / 0.12); }
@@ -7156,11 +7120,7 @@ button.kround.is-primary:hover { filter: brightness(1.06); background: var(--acc
   transition: background 0.15s, color 0.15s;
 }
 .kseg-btn:hover { color: var(--page-ink); }
-.kseg-btn.is-on {
-  color: var(--page-ink);
-  background: rgb(var(--page-ink-rgb) / 0.18);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
-}
+/* .kseg-btn.is-on: the one selected style (ui/Selected.tsx, round 25c). */
 .ksite-btn {
   color: var(--page-ink);
   background: rgb(var(--page-ink-rgb) / 0.14);
@@ -7221,7 +7181,8 @@ button.kround.is-primary:hover { filter: brightness(1.06); background: var(--acc
   }
 }
 
-/* Try it: the chapter tabs and the play button wear the desk's accent mark (--tt-mark). */
+/* Try it: the chapter tabs (the one selected style, ui/Selected.tsx) and the play button wear the
+   page's accent as the dark tone's accent/tile (round 25c: not the desk's). */
 .tt-tabs { background: rgb(244 241 234 / 0.08); scrollbar-width: none; }
 .tt-tabs::-webkit-scrollbar { display: none; }
 .tt-tab {
@@ -7229,11 +7190,10 @@ button.kround.is-primary:hover { filter: brightness(1.06); background: var(--acc
   transition: color 0.2s, background 0.15s;
 }
 .tt-tab:not(.is-on):hover { background: rgb(244 241 234 / 0.08); }
-.tt-tab.is-on { color: #16181b; }
-.tt-tab-pill { background: var(--tt-mark); }
+.tt-tab.is-on:hover { background: transparent; }
 .tt-play {
-  color: #16181b;
-  background: var(--tt-mark);
+  color: var(--kd-on-tile);
+  background: var(--kd-tile);
   transition: filter 0.15s;
 }
 .tt-play:hover { filter: brightness(1.06); }
@@ -7293,7 +7253,7 @@ button.tt-chip:hover { --kt-glass: var(--kt-well-strong); }
    boost (saturate 1.5) turned it into a large green bloom. On /thanks only: no boost,
    a shorter blur and a 90% tint, so nothing blooms. Every other page keeps
    the nav as on main (its proper glass comes in round 15). */
-.experience[data-page="thanks"] .topnav.is-over-page {
+.experience[data-page="thanks"] .topnav.is-over-page[data-tone="light"] {
   background: rgb(248 246 241 / 0.9);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
@@ -7619,7 +7579,7 @@ html {
 }
 /* The checkout round's /thanks nav rule stays as it was (owner): the near-opaque
    page glass over the light page, so nothing blooms behind the nav. */
-.experience[data-page="thanks"] :is(#gc-, .topnav.is-over-page) {
+.experience[data-page="thanks"] :is(#gc-, .topnav.is-over-page[data-tone="light"]) {
   background: rgb(248 246 241 / 0.9);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
@@ -8533,11 +8493,9 @@ html[data-glass="webgl"] .isl.isl-site {
   cursor: pointer;
 }
 .wdv-seg button svg { width: 16px; height: 16px; flex-shrink: 0; }
-.wdv-seg button[aria-checked="true"] { background: rgb(251 250 247 / 0.72); box-shadow: 0 1px 3px rgb(0 0 0 / 0.1); color: #16181b; }
-.wdv-seg button:focus-visible { outline: 2px solid var(--kd-accent-mark, var(--accent)); outline-offset: 1px; }
+/* The picked size or tone (aria-checked) and the focus ring: the one selected style (ui/Selected.tsx, round 25c). */
 .wdv-stage[data-tone="dark"] .wdv-seg { background: rgb(244 241 234 / 0.08); }
 .wdv-stage[data-tone="dark"] .wdv-seg button { color: #e2ded6; }
-.wdv-stage[data-tone="dark"] .wdv-seg button[aria-checked="true"] { background: rgb(14 16 20 / 0.45); color: #f4f1ea; }
 .wdv-bar {
   position: absolute;
   inset: auto 16px 16px;
@@ -8554,7 +8512,6 @@ html[data-glass="webgl"] .isl.isl-site {
 .wdv-seg.is-tone button { padding: 8px; }
 .wdv-seg.is-full { width: 100%; padding: 4px; border-radius: 12px; background: rgb(22 24 27 / 0.05); }
 .wdv-seg.is-full button { flex: 1 1 0; min-width: 0; padding: 8px 10px; border-radius: 9px; line-height: 16px; }
-.wdv-seg.is-full button[aria-checked="true"] { background: #fbfaf7; box-shadow: 0 1px 3px rgb(22 24 27 / 0.12); }
 
 /* Close: a well on the panel, glass in the phone's stage. */
 .wdv-x {
@@ -10083,4 +10040,32 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill):not(.kd-face) > [data-g="
 }
 .experience[data-reduced] .nav-pill {
   transition: none;
+}
+
+/* ---------- Round 25c (owner): the one selected style ----------
+   Every single-select control outside a drawn desk (src/components/ui/Selected.tsx): solid
+   Figma accent/tile (626:87089) under accent/on-tile (820:250), the surface's tone tokens
+   --kd-tile and --kd-on-tile (tone.css, from the page's accent, lib/accent.ts). Light: the
+   Scene's chip under its on ink; Dark: its accent/hi under the dark ink. No shadow, no ring:
+   the fill is the state. The focus ring is 2px of the tile, 2px out. Sizes and radii stay each
+   control's own. No colour transition (the ink changes in the frame its tone does). */
+:is(#sel-, .kd-sel),
+:is(#sel-, .kd-seg) > :is([aria-checked="true"], [aria-pressed="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"])) {
+  background: var(--kd-tile);
+  color: var(--kd-on-tile);
+  box-shadow: none;
+  transition: none;
+}
+:is(#sel-, .kd-seg) > :is([aria-checked="true"], [aria-pressed="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"])) :where(span:not(.kd-sel-keep)),
+:is(#sel-, .kd-sel-ink),
+:is(#sel-, .kd-sel-ink) :where(span:not(.kd-sel-keep)) {
+  color: var(--kd-on-tile);
+}
+:is(#sel-, .kd-seg) > :is([aria-checked="true"], [aria-pressed="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"])):hover {
+  background: var(--kd-tile);
+}
+:is(#sel-, .kd-seg) > :focus-visible,
+:is(#sel-, .kd-sel-ink):focus-visible {
+  outline: 2px solid var(--kd-tile);
+  outline-offset: 2px;
 }

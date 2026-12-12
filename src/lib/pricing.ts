@@ -1,8 +1,8 @@
 /**
- * The price, in one place (round 24, owner). $6.99 is the launch price; it goes up
- * to $9.99 later, when the owner switches PRICE_KIND to "regular". The regular
- * price has never been charged, so it is never shown struck through, and there is
- * no countdown and no date anywhere: the words say it.
+ * The price, in one place (round 24, owner). $6.99 is the launch price. Round 25c (owner,
+ * 12 Dec): the site never mentions a later price; the line is "$6.99 launch price. One
+ * payment." everywhere. The regular price stays here as config (PRICE_KIND, the Paddle
+ * Regular price ID) and is shown only if the owner switches PRICE_KIND to "regular".
  */
 export const LAUNCH_PRICE = 6.99;
 export const REGULAR_PRICE = 9.99;
@@ -13,8 +13,8 @@ const usd = (n: number) => `$${n.toFixed(2)}`;
 export const LAUNCH_PRICE_TEXT = usd(LAUNCH_PRICE);
 /** "$9.99" */
 export const REGULAR_PRICE_TEXT = usd(REGULAR_PRICE);
-/** "$6.99 launch price. Goes up to $9.99 later.": the price in one line, everywhere (a full sentence pair, with its stops). */
-export const PRICE_LINE = `${LAUNCH_PRICE_TEXT} launch price. Goes up to ${REGULAR_PRICE_TEXT} later.`;
+/** "$6.99 launch price. One payment.": the price in one line, everywhere (a full sentence pair, with its stops). */
+export const PRICE_LINE = `${LAUNCH_PRICE_TEXT} launch price. One payment.`;
 
 /**
  * Which price applies: the launch price until the owner raises it. Both the page and the

@@ -45,9 +45,9 @@ resolved where it is declared.
 
 Also in the token file, because they depend on the tone:
 
-- `--glass-guard`, the one guard (round 25c, below): Figma's `glass/guard` on top of the clear
-  glass, one colour, Light 66%, Dark 64%;
-- `--protect`, the nav's own protection (Light 66%, Dark 72%), until the nav moves onto the guard;
+- `--glass-guard`, the one guard (round 25c, below): Figma's `glass/guard`, a mode of the glass's
+  top fill (it replaces the clear fill, never sits on it): Light 62%, Dark 55%. The nav's fill,
+  mixed patches and floating surfaces all take it; no surface has a per-wallpaper veil;
 - `--clear-rgb`, the CSS glass's clear fill (the launch card, the site pills, the desk widgets,
   each at its own alpha): of the surface's own tone, never the page's;
 - `--nav-active` and `--nav-active-rim` (Figma nav/active 713:71626, nav/active-rim 713:71627),
@@ -126,15 +126,16 @@ Solid values), WebGL where it runs, CSS where it does not. No surface gets a fil
 Where text needs help, the glass takes the guard and nothing else:
 
 - `glass/guard` (Figma VariableID:756:33238, the Guard mode of `surface/cover`): Light 62% of
-  the tone base (#fbfaf7), Dark 55% (#0e1014), on top of `glass/clear` (10%, 20%). In CSS one
-  colour, `--glass-guard` in `tone.css`: Light `rgb(251 250 247 / 0.66)`, Dark
-  `rgb(14 16 20 / 0.64)`. The WebGL glass draws the same (engine.ts, 0.66 / 0.64).
+  the tone base (#fbfaf7), Dark 55% (#0e1014). A mode of the same top fill (owner, round 25c):
+  it replaces `glass/clear` (10%, 20%), it is not added to it. In CSS, `--glass-guard` in
+  `tone.css`: Light `rgb(251 250 247 / 0.62)`, Dark `rgb(14 16 20 / 0.55)`. The WebGL glass draws
+  the same (engine.ts, 0.62 / 0.55). No per-wallpaper desk veil (round 9's, WebGL and CSS, is gone).
 - It goes on a mixed patch: the wallpaper under the surface is part light, part dark
   (`heroLegibility.ts` measures it and `data-tone-mix` marks it), exactly as Figma's dock does.
   A wallpaper with nothing worked out yet counts as mixed.
 - Floating surfaces sit over any part of anything, so they are a mixed patch by definition:
   the phone menu, back to top, the dock's menus and toast, and the Scenes hint (a toast over
-  the desk, `data-floating`, which the WebGL glass reads too) take the guard. The nav keeps `--protect` (Dark 72%) until it moves onto the guard.
+  the desk, `data-floating`, which the WebGL glass reads too) take the guard. The nav's fill is the guard of its tone.
 - Pictures of mixed content take it too: the More than a taskbar cards' small UI, the Before
   and after labels, the /wallpapers header's dock.
 - The desk widgets are clear glass (10% / 20%) like every hero pane, with the guard over a
@@ -151,7 +152,7 @@ bottom the accent at 6%. A drawn dock face wears its own finish's ring whatever 
 
 The nav (logo, links, button), the phone menu and back to top never rely on what is under them
 being one tone. Each is its own glass surface with the guard of its own tone
-(`--glass-guard`; the nav's `--protect`), so its ink holds 4.5:1 over anything. It changes tone
+(`--glass-guard`), so its ink holds 4.5:1 over anything. It changes tone
 only as one piece, through the writer, never per letter and never while scrolling.
 
 - The nav's tone (round 25c, owner): what is under its middle at the current scroll, on every
@@ -165,10 +166,9 @@ only as one piece, through the writer, never per letter and never while scrollin
   (`navBand`). Over a "measured" band the nav keeps round 25's rule: the hero's measured patch
   (`nav`), else the desk's tone, or the /wallpapers header's top (`navTone`). The server HTML
   still has a first-paint tone (`TopNav tone`, `PageShell navTone`, the boot script on home).
-- The nav's fill (round 25c): its own tone's, never a blend of the two. `--nav-fill` (tone.css:
-  Dark near-black at 55%, Light off-white at 62%, the Figma guard) over the glass's own
-  `--nav-base` (20%, 10%). The ink-driven glass fill (`--gc-fill`) and `--protect` no longer
-  apply to the nav; the phone menu and back to top keep `--protect`. Solid keeps its opaque
+- The nav's fill (round 25c): its own tone's, never a blend of the two: `--glass-guard`
+  (Dark near-black at 55%, Light off-white at 62%, the Figma guard, in place of the glass's
+  clear fill). The phone menu and back to top take the same guard. Solid keeps its opaque
   dark glass. Because the tone follows what is under it, the dark fill only sits over dark
   content and the light fill over light: no mid-grey slab. The docs pages' 90% page glass past
   their header is gone; /thanks keeps its blur without the colour boost.
@@ -177,7 +177,7 @@ only as one piece, through the writer, never per letter and never while scrollin
   #FBFAF7 12% and 48%). Docs stays active on /changelog and /roadmap.
 - The one clear moment: the home nav at rest at the very top, over the hero's wallpaper
   (`data-clear`), unless the measured band behind it is part light, part dark
-  (`data-tone-mix`). From the first pixel of scroll it takes its fill (--nav-fill), through a
+  (`data-tone-mix`). From the first pixel of scroll it takes its fill (--glass-guard), through a
   scroll-driven animation (no script, so it holds in the first frames and on a reload part way
   down).
 - The phone menu: the nav's tone, the guard.

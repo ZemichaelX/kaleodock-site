@@ -196,7 +196,7 @@ function Budget({ size }: V) {
 const SUBS: [string, string, string][] = [
   ["Northwave Music", "Wed 9 Dec", "$10.99"],
   ["Reelhouse", "Mon 14 Dec", "$15.49"],
-  ["Cloudnest 2 TB", "Fri 18 Dec", "$9.99"],
+  ["Cloudnest 2 TB", "Fri 18 Dec", "$4.99"],
   ["Paperlane Pro", "Tue 22 Dec", "$12.00"],
   ["Gym", "Fri 1 Jan", "$33.00"],
 ];

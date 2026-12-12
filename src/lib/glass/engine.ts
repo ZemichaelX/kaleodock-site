@@ -402,7 +402,10 @@ class Engine {
   setDeskTint(ink: "dark" | "light" | null, veil: "far" | "mid" | "near" | null) {
     // Light text on dark glass gets a little tint even over a calm wallpaper:
     // thin bright detail (contour lines, stars) mustn't run through the text.
-    const extra = veil === "near" ? DESK_VEIL.near : veil === "mid" ? DESK_VEIL.mid : ink === "light" ? 0.1 : 0;
+    // Round 25c (owner): no per-wallpaper veil. One protection system: glass/guard on mixed
+    // patches (paint, below). The veil argument is kept for its callers and ignored.
+    void veil;
+    const extra = 0;
     if (this.deskInk === ink && this.deskVeil === extra) return;
     this.deskInk = ink;
     this.deskVeil = extra;
@@ -1484,15 +1487,15 @@ class Engine {
           // wallpaper behind it. Round 25: its nearest tone (data-tone and data-tone-mix, lib/tone.ts;
           // docs/tone.md). Clear glass is 10% of the Light tone base under dark ink (a light tone),
           // 20% of the Dark one under light ink; a pane over a mixed patch gets one more fill
-          // (62% or 55%: 66% or 64% in all). The sign of the amount tells the shader which tone base to use.
+          // (glass/guard, 62% or 55%, in place of the clear fill). The sign tells the shader which tone base to use.
           const leg = p.el.closest<HTMLElement>("[data-tone]");
           const paneDark = leg ? leg.dataset.tone === "light" : darkInk;
-          // Round 25c (owner): one glass, one guard. A pane takes glass/guard (tone.css --glass-guard,
-          // 62% or 55% on top of the clear glass: 66% or 64% in all) over a mixed patch, and a
+          // Round 25c (owner): one glass, one guard. A pane takes glass/guard (tone.css --glass-guard:
+          // a mode of the same top fill, so 62% or 55% in place of the clear glass) over a mixed patch, and a
           // floating surface (data-floating: the Scenes hint, a toast over whatever is there) is
           // one by definition, as the CSS floating surfaces are (tone.css).
           const mixed = !!leg?.hasAttribute("data-tone-mix") || p.el.hasAttribute("data-floating");
-          const base = p.tint ?? (mixed ? (paneDark ? 0.66 : 0.64) : paneDark ? 0.1 : 0.2);
+          const base = p.tint ?? (mixed ? (paneDark ? 0.62 : 0.55) : paneDark ? 0.1 : 0.2);
           // Round 25c (measured, kept): the guard rule in time. Without it, 14 (Light) and 25 (Dark)
           // measurements failed in the middle of the 16 switches at 1536 (the 25% to 75% window CI
           // leaves out), none with it.

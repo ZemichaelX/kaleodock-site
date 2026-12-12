@@ -22,6 +22,10 @@
   --accent: #2d62c9;
   --kd-accent-chip: #2a5bba;
   --kd-accent-on: #f4f1ea;
+  --kd-accent-chip-l: #2a5bba;
+  --kd-accent-on-l: #f4f1ea;
+  --kd-accent-chip-d: #2a5bba;
+  --kd-accent-on-d: #f4f1ea;
   --kd-accent-hi: #9dbdff;
   --kd-accent-text-dark: #b4ccff;
   --page: #ece8de;
@@ -2817,29 +2821,9 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] :where(#top
   }
 }
 
-/* Round 9 (tone): the desktop's CSS glass (?nogl=1, weak devices, reduced motion: the
-   Island, the style tray, widgets) takes more tint over a busy or mid-tone area behind
-   the Island. HeroCustomWall sets .desktop[data-wall-top-veil] (mid | near) from
-   scripts/wallpaper-tone.mjs; the WebGL glass gets the same through engine.setDeskTint.
-   Light glass under dark ink, dark glass under light ink; Solid is already opaque. */
-.experience:not([data-style="solid"]) .desktop[data-tone="light"][data-wall-top-veil="mid"] {
-  --glass-fb: rgb(250 247 240 / 0.58);
-}
-.experience:not([data-style="solid"]) .desktop[data-tone="light"][data-wall-top-veil="near"] {
-  --glass-fb: rgb(250 247 240 / 0.7);
-}
-.experience:not([data-style="solid"]) .desktop[data-tone="dark"][data-wall-top-veil="mid"] {
-  --glass-fb: rgb(16 18 22 / 0.52);
-}
-.experience:not([data-style="solid"]) .desktop[data-tone="dark"][data-wall-top-veil="near"] {
-  --glass-fb: rgb(16 18 22 / 0.64);
-}
-.experience[data-style="frost"] .desktop[data-tone="light"]:is([data-wall-top-veil="mid"], [data-wall-top-veil="near"]) {
-  --glass-fb: rgb(250 247 240 / 0.74);
-}
-.experience[data-style="frost"] .desktop[data-tone="dark"]:is([data-wall-top-veil="mid"], [data-wall-top-veil="near"]) {
-  --glass-fb: rgb(46 50 56 / 0.66);
-}
+/* Round 25c (owner): the desktop's CSS glass has no per-wallpaper veil (the round 9
+   .desktop[data-wall-top-veil] fills are gone, as is the WebGL desk veil): one protection
+   system, glass/guard on mixed patches (tone.css). */
 /* Secondary and tertiary text on the hero desktop's glass (the Island's artist, its "now")
    hold AA on every wallpaper. Round 25b: secondary is tone.css's solid --ink-2 (the 80% ink
    this set read 4.2:1 on Chill's sun), tertiary 78% ink instead of 72%. */
@@ -8057,9 +8041,9 @@ html[data-glass="webgl"] .isl.isl-site {
 @media (prefers-reduced-motion: reduce) {
   .kd-foot-mark { transition: none; }
 }
-/* The frame's rhythm from md up: 128 above and below, the lead 16 under the heading. */
+/* The lead 16 under the heading from md up. Round 25c (owner): the section keeps the site's one
+   section gap (SECTION_Y, 120 between sections), not the frame's own 128 above and below. */
 @media (min-width: 768px) {
-  .mtt.mtt { padding-block: 128px; }
   .mtt .mtt-head > div > p { margin-top: 16px; }
 }
 /* The recipe draws the rim as an inset shadow (the kit's border is transparent):

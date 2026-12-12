@@ -16,16 +16,29 @@ import type { Scene } from "./scenes";
  * - --kd-accent-fg: the accent as text on that tone (Figma accent/text: text-on-light, text-on-dark).
  * Primary buttons keep the chip pairing (--kd-accent-chip under --kd-accent-on) on every tone.
  */
-export function accentVars(s: Pick<Scene, "accent" | "accentInk" | "accentChip" | "accentHi" | "accentText" | "accentTextDark">): Record<string, string> {
+export function accentVars(s: Pick<Scene, "accent" | "accentInk" | "accentChip" | "chipLight" | "onChip" | "accentHi" | "accentText" | "accentTextDark">): Record<string, string> {
   return {
     "--accent": s.accent,
     "--accent-ink": s.accentInk,
     // Round 22 accent/chip, the fill for chips and primary buttons that carry accent/on text.
     "--kd-accent-chip": s.accentChip,
     "--kd-accent-on": s.accentInk,
+    // Round 25c (owner): the chip pair per tone, which tone.css picks: Light, Figma's accent/chip
+    // under accent/on-chip; Dark, the current pair.
+    ...chipPairs(s),
     "--kd-accent-hi": s.accentHi,
     // Figma accent/text-on-light and accent/text-on-dark.
     "--kd-accent-text": s.accentText,
     "--kd-accent-text-dark": s.accentTextDark,
+  };
+}
+
+/** The chip pairs for both tones (tone.css sets --kd-accent-chip and --kd-accent-on from them). */
+export function chipPairs(s: Pick<Scene, "accentChip" | "accentInk" | "chipLight" | "onChip">, dark?: { chip: string; on: string }): Record<string, string> {
+  return {
+    "--kd-accent-chip-l": s.chipLight,
+    "--kd-accent-on-l": s.onChip,
+    "--kd-accent-chip-d": dark?.chip ?? s.accentChip,
+    "--kd-accent-on-d": dark?.on ?? s.accentInk,
   };
 }

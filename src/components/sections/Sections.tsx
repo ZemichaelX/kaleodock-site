@@ -53,9 +53,7 @@ export function PricingSection() {
   const launched = useLaunched();
   const price = usePrice();
   return (
-    // Round 25 (owner): FAQ follows on the same light page, so the two sections share one gap
-    // (FAQ's top padding), as a tone change gives every other pair: no bottom padding here.
-    <section id="pricing" className={`${SECTION_LIGHT} lw !pb-0`} data-tone="light">
+    <section id="pricing" className={`${SECTION_LIGHT} lw`} data-tone="light">
       <SectionHeader
         className="!mb-8 md:!mb-12"
         title="Pay once. Keep it."

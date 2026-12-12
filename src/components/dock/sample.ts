@@ -119,7 +119,7 @@ export const RECENT: Partial<Record<AppId, string[]>> = {
 export const TODAY = [
   { id: "e1", title: "Call with Alex Morgan", where: "Google Meet", when: "10:30", color: "accent" },
   { id: "e2", title: "Design review", where: "Studio room", when: "14:00", color: "accent" },
-  { id: "e3", title: "Cloudnest 2 TB renews", where: "$9.99, card ending 4417", when: "All day", color: "ink" },
+  { id: "e3", title: "Cloudnest 2 TB renews", where: "$4.99, card ending 4417", when: "All day", color: "ink" },
 ] as const;
 /** Days in December with something on (the dots under the dates). */
 export const BUSY_DAYS = [5, 9, 14, 18, 24];

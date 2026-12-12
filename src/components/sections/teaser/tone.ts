@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { SCENE_BY_ID, type SceneId } from "@/lib/scenes";
+import { chipPairs } from "@/lib/accent";
 
 /**
  * Round 14: the Figma "Kaleo - Tone" modes for glass on a wallpaper. A dark
@@ -24,8 +25,10 @@ export function toneVars(id: SceneId, tone: Tone = toneOf(id)): CSSProperties {
     "--accent": mark,
     "--accent-ink": tone === "dark" ? "#16181b" : s.accentInk,
     // Round 22 accent/chip: the Scene's chip on the Light tone; on the Dark tone chips wear the mark.
-    "--kd-accent-chip": tone === "dark" ? mark : s.accentChip,
-    "--kd-accent-on": tone === "dark" ? "#16181b" : s.accentInk,
+    "--kd-accent-chip": tone === "dark" ? mark : s.chipLight,
+    "--kd-accent-on": tone === "dark" ? "#16181b" : s.onChip,
+    // Round 25c: both tones' pairs, for the tone tokens inside the desk (tone.css).
+    ...chipPairs(s, { chip: darkMark(s.accent), on: "#16181b" }),
     // Round 25c: the mock's own accent/hi (accent/tile on the dark tone), so its selected pieces stay its Scene's.
     "--kd-accent-hi": mark,
     "--accent-text": tone === "dark" ? mark : `color-mix(in oklch, ${s.accent} 62%, #16181b)`,

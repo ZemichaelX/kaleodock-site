@@ -59,7 +59,7 @@
 }
 
 /* Round 25c (owner): past the painted header the nav keeps the site's nav fill of its tone (tone.css,
-   --nav-fill), as on every page: the near-opaque page glass it took here (90%) is gone. */
+   --glass-guard), as on every page: the near-opaque page glass it took here (90%) is gone. */
 
 /* Header: every page holds the frame's height (286 at 390, 408 from 768), chips or not. */
 .doc-head {

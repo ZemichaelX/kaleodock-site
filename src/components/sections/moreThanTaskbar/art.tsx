@@ -57,7 +57,7 @@ function Pointer() {
 
 /** Desktop, then the seven Scenes, then back to the desktop. */
 export const SCENES_LOOP = { durs: [2200, 1700, 1700, 1700, 1700, 1700, 1700, 1700], react: true, restAnywhere: true } as const;
-const NAMES = [SCENE_BY_ID.desktop, ...SCENES].map((s) => ({ id: s.id, name: s.id === "desktop" ? "Desktop" : s.name, accent: s.accent, chip: s.accentChip, ink: s.accentInk }));
+const NAMES = [SCENE_BY_ID.desktop, ...SCENES].map((s) => ({ id: s.id, name: s.id === "desktop" ? "Desktop" : s.name, accent: s.accent, chip: s.chipLight, ink: s.onChip }));
 
 /**
  * The wallpapers behind the Scenes card: each Scene's card-sized file, layered
@@ -91,7 +91,7 @@ function KeysPill({ tone, on, gone }: { tone: Tone; on: boolean; gone: boolean }
               key={n.id}
               className="mtt-keys-on mtt-keys-chip rounded-[11px] px-3 py-1.5 text-center [grid-area:1/1]"
               data-i={i}
-              style={{ "--kd-accent-chip": tone === "dark" ? darkMark(n.accent) : n.chip, "--kd-accent-on": tone === "dark" ? "#16181b" : n.ink } as CSSProperties}
+              style={{ "--kd-accent-chip": tone === "dark" ? darkMark(n.accent) : n.chip, "--kd-accent-on": tone === "dark" ? "#16181b" : n.ink, "--kd-accent-chip-l": n.chip, "--kd-accent-on-l": n.ink, "--kd-accent-chip-d": darkMark(n.accent), "--kd-accent-on-d": "#16181b" } as CSSProperties}
             >
               {n.name}
             </span>

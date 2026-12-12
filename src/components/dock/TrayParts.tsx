@@ -131,7 +131,9 @@ export function TrayLanguage({ edge, reduced }: { edge: Edge; reduced: boolean }
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={(e) => toggleFlyout("language", e)}
-        className={`td-tile is-bare is-accent flex h-10 w-12 shrink-0 flex-col items-center justify-center rounded-[20px] ${open ? "is-on" : ""}`}
+        // Round 25c: words, not a glyph, so it keeps the Glass Clear backing the Clock and Battery tiles
+        // have (bare, "ENG / US" read 4.1:1 on Code's purple through the dock glass alone).
+        className={`td-tile gc-surface is-bare is-accent flex h-10 w-12 shrink-0 flex-col items-center justify-center rounded-[20px] ${open ? "is-on" : ""}`}
       >
         <span className="td-lang t-label text-[var(--ink)]">{cur.tile[0]}</span>
         <span className="td-lang t-caption tracking-[0.01em] text-[var(--ink-2)]">{cur.tile[1]}</span>

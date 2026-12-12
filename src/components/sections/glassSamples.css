@@ -129,3 +129,9 @@
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+/* Round 25c (owner: where text needs help, glass/guard): the Focus pill is the samples' one piece of
+   text, over the sculpture by design, so it takes its tone's guard (Clear's 20% under light ink read
+   3.06:1 on Create's green ribbon at 390, Dark). The dock row under it keeps each finish as it is. */
+:is(#gc-, .lw-glass-card) :is(#gc-, .lw-sample-pill.is-clear, .lw-sample-pill.is-prism, .lw-sample-pill.is-frost) {
+  --gc-fill: var(--glass-guard);
+}

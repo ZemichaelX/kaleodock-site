@@ -4457,6 +4457,12 @@ html[data-capture] body {
   .wph-glass[data-tone="dark"][data-veil="near"] {
     --kd-glass-clear: rgb(14 16 20 / 0.56);
   }
+  /* Round 25c (owner: glass/guard where text needs help): the "In use" card floats over whatever
+     part of the wallpaper is under it (a petal at first paint read 2.7:1 under its 26% glass), so
+     it takes its tone's guard, as the header's dock row does (tone.css). */
+  .wph-glass.wph-now {
+    --kd-glass-clear: var(--glass-guard);
+  }
 
   /* The Island: centred under the nav (desktop only, like the Figma frames). */
   .wph-island {

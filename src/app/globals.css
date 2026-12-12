@@ -174,9 +174,12 @@ button.keycap:hover:not(.is-active) {
   background: rgb(var(--ink-rgb) / 0.14);
 }
 
+/* Round 25b: the Scene's accent/chip with its on-ink, the pairing made for text on the accent
+   (set with the accent by sceneVars, PageShell and the sections). Focus's teal with its light
+   ink held 4.6:1, 4.4 as a card or the Edit tray's Done faded in (CI, 390 dark). */
 .btn-primary {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--kd-accent-chip);
+  color: var(--kd-accent-on);
   box-shadow:
     inset 0 1px 0 rgb(255 253 248 / 0.28),
     0 6px 18px -8px color-mix(in srgb, var(--accent) 80%, black);
@@ -1097,16 +1100,20 @@ html.lenis {
 .edge-screen .edge-bar {
   fill: var(--tray-ink-2);
 }
+/* Round 25b: the chosen screen's marks are the accent with a fifth of the tray's own ink in it
+   (darker on a light tray, lighter on a dark one): the raw Desktop blue read 2.96:1 on the
+   light tray's tinted screen (CI, 1920x1080, Edit overlay opening). */
 .edge-screen.is-on {
+  --edge-on: color-mix(in srgb, var(--accent) 80%, var(--tray-ink));
   background: color-mix(in srgb, var(--accent) 16%, transparent);
-  box-shadow: inset 0 0 0 1.5px var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--edge-on);
 }
 .edge-screen.is-on .edge-frame {
-  stroke: var(--accent);
+  stroke: var(--edge-on);
   fill: color-mix(in srgb, var(--accent) 10%, transparent);
 }
 .edge-screen.is-on .edge-bar {
-  fill: var(--accent);
+  fill: var(--edge-on);
 }
 
 /* ==========================================================================
@@ -4311,9 +4318,12 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
 .hk14 .hc-seg-key:not(.is-active):hover {
   background: rgb(var(--ink-rgb) / 0.1);
 }
-/* Round 25b: solid secondary ink (78% of the ink held 4.1:1 on Chill's apricot). */
+/* Round 25b: the primary ink. The keys are CSS glass (no WebGL pane to take the crossfade's
+   extra fill), and in the frames before a switch's half the next wallpaper already darkens
+   Chill's apricot under the old tone's ink: the secondary read 4.42:1 there on CI (Chill to
+   Night, 1536x816, 50 ms in). */
 .hk14 .hc-seg-hint {
-  color: var(--ink-2);
+  color: var(--ink);
 }
 /* Round 14: dock chips are pills (Figma dock: 40 tall, radius 20). */
 /* ---------- Round 14: section tones (Figma Marketing site) ----------

@@ -251,7 +251,9 @@ export function TimerChip({ from }: { from: number | null }) {
   const f = useFocusLeft(from);
   return (
     <span className={row}>
-      <Ring progress={f.progress} size={28} stroke={3} smooth={false} />
+      {/* Round 25b: the hero dock's timer track (hero/widgets.tsx), which holds 3:1 on its own: an
+          unstarted timer is all track, and at 18% it read 1.6:1 on the Try it desk (CI, 1440). */}
+      <Ring progress={f.progress} size={28} stroke={3} smooth={false} track="rgb(var(--ink-rgb) / 0.5)" />
       <span className={val}>
         <RollingNumber value={fmt(f.left)} dir="down" />
       </span>

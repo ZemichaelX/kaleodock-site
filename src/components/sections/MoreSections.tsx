@@ -358,7 +358,7 @@ export function SetupSection() {
       {cta && (
         // Round 24b (owner): the same blue button and paper price chip as the hero and the nav,
         // in the page's own accent, not the section's.
-        <div className="mt-8 flex flex-col items-center justify-center gap-3 md:mt-10 md:flex-row md:gap-4" style={{ "--accent": active.accent, "--accent-ink": active.accentInk } as CSSProperties}>
+        <div className="mt-8 flex flex-col items-center justify-center gap-3 md:mt-10 md:flex-row md:gap-4" style={{ "--accent": active.accent, "--accent-ink": active.accentInk, "--kd-accent-chip": active.accentChip, "--kd-accent-on": active.accentInk } as CSSProperties}>
           {launched ? (
             <>
               <BuyButton theme="dark" className="btn-primary t-button inline-flex h-[52px] items-center justify-between gap-4 rounded-[14px] pl-5 pr-[5px] max-md:w-full">

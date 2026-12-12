@@ -4083,6 +4083,9 @@ html[data-capture] body {
   .t-d-s { font-size: 18px; line-height: 22px; }
   /* Widget numbers trim to the cap height (Figma: cap trim). The site's Display styles don't. */
   .t-trim { text-box: trim-both cap alphabetic; }
+  /* Round 25d: Display/Dock (Figma 818:77074), every value in every dock tile: Funnel Display
+     Regular 17/22, -1%, tabular figures (a ticking number never changes its width). Units in ink 2. */
+  .t-dock { font-family: var(--font-display); font-size: 17px; line-height: 22px; font-weight: 400; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink); }
 }
 
 /* ---------- Round 14: the home hero (Figma 122:38 / 127:1080) ---------- */
@@ -8663,7 +8666,7 @@ html[data-glass="webgl"] .isl.isl-site {
   --gc-line: rgb(from var(--ink) calc(22 - -222 * clamp(0, (r - 40) / 180, 1)) calc(24 - -217 * clamp(0, (r - 40) / 180, 1)) calc(27 - -207 * clamp(0, (r - 40) / 180, 1)) / calc(0.1 + 0.02 * clamp(0, (r - 40) / 180, 1)));
 }
 :is(#td-, .kdock, .td-pop, .td-toast)[data-tone="dark"],
-.experience[data-style="solid"] :is(#td-, .kdock, .td-pop, .td-toast) {
+.experience[data-style="solid"] :is(#td-, .kdock:not(.kd-face[data-glass]:not([data-glass="solid"])), .td-pop, .td-toast) {
   --td-accent: color-mix(in srgb, var(--accent) 52%, #f4f1ea);
   --td-low: #f4b454;
   --td-crit: #f46d58;
@@ -8702,26 +8705,27 @@ html[data-glass="webgl"] .isl.isl-site {
   outline: 2px solid var(--td-accent);
   outline-offset: 2px;
 }
+/* Round 25d: Text/Title (Figma Dock tile/Wi-Fi: the network's name, 14/18 SemiBold). */
 .td-label {
-  font-size: 13px;
-  line-height: 16px;
+  font-size: 14px;
+  line-height: 18px;
   font-weight: 600;
   letter-spacing: -0.005em;
   white-space: nowrap;
 }
 /* Fixed widths (the Figma tiles), so a state change never resizes the dock. */
 [data-tile="wifi"]:not(.w-10) {
-  width: 134px;
+  width: 126px;
   justify-content: flex-start;
 }
 [data-tile="sound"]:not(.w-10) {
-  width: 140px;
+  width: 126px;
 }
 [data-tile="clock"].h-10 {
-  width: 138px;
+  width: 127px;
 }
-[data-tile="clock"].h-10.flex-col {
-  width: 82px;
+[data-tile="clock"].h-10.is-compact {
+  width: 67px;
 }
 .td-bat.is-ring:not(.w-10) {
   width: 92px;
@@ -8734,10 +8738,10 @@ html[data-glass="webgl"] .isl.isl-site {
 .td-bat {
   --bat: var(--td-accent);
 }
-.td-bat[data-tone="low"] {
+.td-bat[data-level="low"] {
   --bat: var(--td-low);
 }
-.td-bat[data-tone="crit"] {
+.td-bat[data-level="crit"] {
   --bat: var(--td-crit);
 }
 .td-lift {
@@ -8753,9 +8757,10 @@ html[data-glass="webgl"] .isl.isl-site {
   backdrop-filter: blur(3px);
   color: var(--ink);
 }
+/* Round 25d: the lens's number in Text/Title (Figma Dock tile/Battery, 14/18 SemiBold). */
 .td-num {
-  font-size: 13px;
-  line-height: 16px;
+  font-size: 14px;
+  line-height: 18px;
   font-weight: 600;
   letter-spacing: -0.005em;
   font-variant-numeric: tabular-nums;
@@ -8901,7 +8906,7 @@ html[data-glass="webgl"] .isl.isl-site {
   font-family: var(--font-display);
   font-size: 18px;
   line-height: 22px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: -0.01em;
   white-space: nowrap;
   color: var(--ink);
@@ -9079,7 +9084,7 @@ html[data-glass="webgl"] .isl.isl-site {
   font-variant-numeric: tabular-nums;
 }
 :is(.kdock, .td-pop, .td-toast)[data-tone="dark"] .td-badge,
-.experience[data-style="solid"] .td-badge {
+.experience[data-style="solid"] :is(.kdock:not(.kd-face[data-glass]:not([data-glass="solid"])), .td-pop, .td-toast) .td-badge {
   background: var(--td-accent);
   color: #181a1f;
 }
@@ -9339,17 +9344,17 @@ section[data-off] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .t
   --td-crit-ink: #b3321f;
 }
 :is(#td-, .kdock, .td-pop, .td-toast)[data-tone="dark"],
-.experience[data-style="solid"] :is(#td-, .kdock, .td-pop, .td-toast) {
+.experience[data-style="solid"] :is(#td-, .kdock:not(.kd-face[data-glass]:not([data-glass="solid"])), .td-pop, .td-toast) {
   --td-low-ink: #f4b454;
   --td-crit-ink: #ff8a73;
 }
 .td-bat-glyph {
   color: var(--ink);
 }
-.td-bat[data-tone="low"] .td-bat-glyph {
+.td-bat[data-level="low"] .td-bat-glyph {
   color: var(--td-low-ink);
 }
-.td-bat[data-tone="crit"] .td-bat-glyph {
+.td-bat[data-level="crit"] .td-bat-glyph {
   color: var(--td-crit-ink);
 }
 
@@ -9993,4 +9998,100 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill):not(.kd-face) > [data-g="
 :is(#sel-, .kd-sel-ink):focus-visible {
   outline: 2px solid var(--kd-tile);
   outline-offset: 2px;
+/* ---------- Round 25d: one dock tile anatomy (Figma 818:77074) ----------
+   Every dock on the site draws its tiles from the same parts (dock/, hero/widgets.tsx).
+   Tray glyphs (the overflow, the language, the bell, the privacy marks, and Battery, Wi-Fi
+   and Sound collapsed to icons) are 20px Fluent glyphs with no backing at rest; hover shows
+   the page/raised backing of the tile's own tone (Figma 819:76869 and 819:76873), and the
+   overflow and the language take the accent tile while their menu is open (462:27203,
+   462:27428). Full tiles (Battery, Wi-Fi, Sound, the Clock) keep the rim and Glass Clear. */
+.td-tile.is-bare {
+  /* page/raised for the tile's tone, from its own ink (dark ink: #f8f6f1; light ink: #181a1f). */
+  --td-hover: rgb(from var(--ink) calc(248 - 224 * clamp(0, (r - 40) / 180, 1)) calc(246 - 220 * clamp(0, (r - 40) / 180, 1)) calc(241 - 210 * clamp(0, (r - 40) / 180, 1)));
+  background: none;
+  box-shadow: none;
+}
+.td-tile.is-bare::after {
+  background: var(--td-hover);
+}
+.td-tile.is-bare.is-accent.is-on {
+  color: var(--kd-accent-on);
+}
+.td-tile.is-bare.is-accent.is-on::after {
+  background: var(--kd-accent-chip);
+}
+.td-tile.is-bare.is-accent.is-on .td-lang {
+  color: var(--kd-accent-on);
+}
+/* The language tile's two lines: ENG in Text/Label, US in Text/Caption, as one block. */
+.td-lang {
+  display: block;
+  text-align: center;
+}
+/* Sound's glyph keeps the Figma 20px slot; its target reaches 4px past it. */
+.td-glyph-btn.is-slot {
+  position: relative;
+}
+.td-glyph-btn.is-slot::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+}
+/* Show desktop (464:27682): a hairline divider at rest, 24 tall, at the left of a 12px target;
+   hover and the hidden state show an 8px well beside it. Never a bar that reads as a scrollbar. */
+.td-showdesk,
+.td-showdesk:hover,
+.td-showdesk.is-on {
+  background: none;
+  opacity: 1;
+}
+.td-showdesk::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  width: 1px;
+  height: 24px;
+  background: var(--gc-line);
+}
+.td-showdesk::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 0;
+  width: 8px;
+  height: 44px;
+  border-radius: 4px;
+  background: var(--gc-well);
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+.td-showdesk.is-side::before {
+  left: 10px;
+  top: 0;
+  width: 24px;
+  height: 1px;
+}
+.td-showdesk.is-side::after {
+  left: 0;
+  top: 4px;
+  width: 44px;
+  height: 8px;
+}
+.td-showdesk:hover::after,
+.td-showdesk.is-on::after {
+  opacity: 1;
+}
+.experience[data-reduced] .td-showdesk::after {
+  transition: none;
+}
+/* The bell under its count (TrayParts.tsx): the badge (16px) sits in the tile's top right corner
+   (26px from its left, at its top: 2px further out than Figma 463:27308, where it sat on the
+   bell's shoulder and its accent behind the stroke read 1.8:1, as the contrast check judges a
+   glyph by what lies within 3px of it). Its centre is 24px right of the 20px glyph's left and
+   2px above it; the glyph is cleared 3.5px round the badge (it only touches the shoulder's edge). */
+.td-bell-cut {
+  -webkit-mask-image: radial-gradient(circle at 24px -2px, transparent 11.5px, #000 12px);
+  mask-image: radial-gradient(circle at 24px -2px, transparent 11.5px, #000 12px);
 }

@@ -1,12 +1,31 @@
 "use client";
 
-import { ArrowDownload16Regular, CheckboxChecked16Regular, DeveloperBoard16Regular, Eye16Regular, Gauge16Regular, Pause16Filled, Play16Filled, Temperature16Regular } from "@fluentui/react-icons";
+import {
+  ArrowDownload20Regular,
+  Calendar20Regular,
+  CheckboxChecked20Regular,
+  DeveloperBoard20Regular,
+  Eye20Regular,
+  Gauge20Regular,
+  Pause16Filled,
+  Play16Filled,
+  Temperature20Regular,
+  WeatherCloudy20Regular,
+  WeatherDrizzle20Regular,
+  WeatherFog20Regular,
+  WeatherMoon20Regular,
+  WeatherPartlyCloudyDay20Regular,
+  WeatherPartlyCloudyNight20Regular,
+  WeatherRain20Regular,
+  WeatherSnow20Regular,
+  WeatherSunny20Regular,
+  WeatherThunderstorm20Regular,
+} from "@fluentui/react-icons";
 import { RollingNumber } from "@/components/motion";
 import { useEffect } from "react";
-import { WeatherGlyph } from "@/components/widgets/WeatherGlyph";
 import { fmtHms, fps, series, sparkPath, stream } from "@/lib/live";
 import type { SceneId, WidgetId } from "@/lib/scenes";
-import { SAMPLE_START, useMinuteLive, useNow, useNowMs, useReducedMotion, useTick } from "@/lib/state";
+import { SAMPLE_START, clockParts, useMinuteLive, useNowMs, useReducedMotion, useTick } from "@/lib/state";
 import { CITY, describe, temp, useTempUnit, useWeather } from "@/lib/weather";
 import {
   POMODORO_LENGTH,
@@ -31,6 +50,7 @@ export function Ring({
   stroke = 4,
   track = "var(--ink-4)",
   smooth = true,
+  cap = "round",
 }: {
   progress: number;
   size?: number;
@@ -38,6 +58,8 @@ export function Ring({
   track?: string;
   /** Ease the sweep between ticks. Off in the dock: a 25 minute ring moves a fraction of a pixel a second, and the transition would repaint it every frame. */
   smooth?: boolean;
+  /** The sweep's ends (the dock's 20px ring: butt, as Figma draws it). */
+  cap?: "round" | "butt";
 }) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
@@ -53,7 +75,7 @@ export function Ring({
         fill="none"
         stroke="var(--td-accent, var(--accent))"
         strokeWidth={stroke}
-        strokeLinecap="round"
+        strokeLinecap={cap}
         strokeDasharray={c}
         strokeDashoffset={c * (1 - progress)}
         style={{ transition: reduced ? "none" : "stroke-dashoffset 1s linear" }}
@@ -182,150 +204,220 @@ export function useWeatherReading() {
   return { live: false, temp: w.data.temp, label: d.label, sky: d.sky, isDay: w.data.isDay, data: w.data };
 }
 
-const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-/* ---------- Dock widgets (round 15, Figma 392:21335 and 392:21241) ----------
-   Each widget in the dock is a chip with its own glass: 40px tall, radius 20,
-   6px in on the left and 12px on the right, 8px between its parts. Widths are
-   fixed (Figma), so the dock's collapse rules (Dock.tsx) can work from them
-   without measuring, and a changing value never shifts its neighbours.
-   Calendar and Now playing have a compact form for tight docks: the date tile
-   alone, and the art with play or pause. */
+/* ---------- Dock tiles: one anatomy (round 25d, Figma 818:77074) ----------
+   Every tile in every dock (the hero's, and the docks drawn in the sections, which compose
+   these same parts) is a 40px pill: a 20px leading slot (a Fluent glyph, a 20px ring or a
+   20px cover), the value in Display/Dock (Funnel Display Regular 17/22, tabular figures) with
+   its unit in ink 2, and secondary text in Text/Label (12/16 Medium) ink 2; 12px side padding,
+   8px between the parts. No badges and no progress bars (not in v1).
+   Widths are fixed at what the content hugs for the sample values (Figma), so the dock's
+   collapse rules (Dock.tsx, DockFace.tsx) work from them without measuring, and a value that
+   ticks never shifts its neighbours (tabular figures keep its width).
+   Calendar and Now playing have a compact form for tight docks: the glyph alone, and the
+   cover with play or pause. */
 
 /**
- * Chip widths in px, as drawn in Figma (the Widgets page's Size=Dock variants; GitHub,
- * To-dos and Network are the 1920 dock's). Round 25: the Game and Stream chips and the
- * 1920 ones follow their Dock variants, one line each (FPS 111, GPU 123, Live 131,
- * Viewers 95, GitHub 104, To-dos 92, Network 119); they were two-line chips before.
+ * Chip widths in px at 1x: the content's own width for the sample values, plus the 12px
+ * padding on each side (measured in Funnel Display and Funnel Sans, round 25d,
+ * docs/review/round-25/r25d/dock/scripts/measure.js). Now playing fits its longest title;
+ * Network fits three digits.
  */
 export const WIDGET_WIDTH: Record<WidgetId, number> = {
-  pomodoro: 102,
-  calendar: 176,
-  nowplaying: 164,
+  pomodoro: 95,
+  calendar: 170,
+  nowplaying: 160,
   weather: 78,
-  system: 127,
+  system: 126,
   github: 104,
-  todos: 92,
-  network: 119,
-  clock: 96,
-  fps: 111,
-  gputemp: 123,
-  livetimer: 131,
+  todos: 88,
+  network: 117,
+  clock: 127,
+  fps: 110,
+  gputemp: 122,
+  livetimer: 136,
   viewers: 95,
 };
-/** Compact chips (labels hidden): the date tile; the art and pause. */
-export const WIDGET_COMPACT: Partial<Record<WidgetId, number>> = { calendar: 44, nowplaying: 72 };
+/** Compact chips (labels hidden): the calendar glyph; the cover and pause. */
+export const WIDGET_COMPACT: Partial<Record<WidgetId, number>> = { calendar: 44, nowplaying: 68 };
 
-/* Type: values in Display S (18/22 SemiBold), titles 12/16 Medium, captions 11/14 Medium,
-   a unit after a value (Figma "days", "FPS", "GPU", "live") 12/16 Medium. */
-const val = "t-d-s t-trim whitespace-nowrap tracking-[-0.01em] text-[var(--ink)] tabular-nums";
-const ttl = "block whitespace-nowrap text-[12px] leading-[16px] font-medium text-[var(--ink)]";
-const cap = "block whitespace-nowrap t-caption tracking-[0.01em] text-[var(--ink-2)]";
-const unit = "whitespace-nowrap t-label text-[var(--ink-2)]";
-const row = "flex h-full w-full min-w-0 items-center gap-2 pl-1.5 pr-3 text-left";
-/** A one-line reading chip (Figma Size=Dock): 12 in on both sides, 8 between the parts. */
-const line = "flex h-full w-full min-w-0 items-center gap-2 px-3";
-const g16 = { width: 16, height: 16 };
+/** The tile's row: 12px in on both sides, 8px between the parts. */
+export const TILE_ROW = "flex h-full w-full min-w-0 items-center gap-2 px-3 text-left";
+/** Display/Dock: the value (Funnel Display Regular 17/22, tabular figures). */
+const val = "t-dock";
+/** A unit that belongs to the value (°, %): the value's type in ink 2. */
+const unitSym = "t-dock text-[var(--ink-2)]";
+/** A word after the value (days, FPS, live): Text/Label in ink 2. */
+const unitWord = "t-label whitespace-nowrap text-[var(--ink-2)]";
+const ttl = "block truncate whitespace-nowrap t-label text-[var(--ink)]";
+const sub = "block truncate whitespace-nowrap t-label text-[var(--ink-2)]";
+const g20 = { width: 20, height: 20 };
 
-/** Figma Focus timer chip: a 28px ring and the time left. A press pauses or resumes. */
+/** Figma Focus timer: a 20px ring and the time left. The face, for the hero's timer and the tour's. */
+export function TimerFace({ label, progress }: { label: string; progress: number }) {
+  return (
+    <>
+      {/* Round 25b: a track that holds 3:1 on its own (at 18% it was all a timer that has just
+          started shows: 1.6:1 to 2.6:1). Figma's 1.5px stroke, butt ends. */}
+      <Ring progress={progress} size={20} stroke={1.75} smooth={false} track="rgb(var(--ink-rgb) / 0.5)" cap="butt" />
+      <span className={val}>
+        <RollingNumber value={label} dir="down" />
+      </span>
+    </>
+  );
+}
+
+/** Figma Now playing: the 20px cover, the title over the artist, play or pause. Compact: the cover and the button. */
+export function NowPlayingFace({ track, title, artist, playing, compact }: { track: number; title: string; artist: string; playing: boolean; compact: boolean }) {
+  return (
+    <>
+      {track === 0 ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src="/painted/hero/low-tide-study-s.webp" alt="" width={20} height={20} className="h-5 w-5 shrink-0 rounded-[6px] object-cover" draggable={false} />
+      ) : (
+        <AlbumArt track={track} size={20} radius={6} />
+      )}
+      {!compact && (
+        <span className="min-w-0 flex-1">
+          <span className={ttl}>{title}</span>
+          <span className={sub}>{artist}</span>
+        </span>
+      )}
+      <span className="grid h-5 w-4 shrink-0 place-items-center text-[var(--ink)]">{playing ? <Pause16Filled style={{ width: 16, height: 16 }} /> : <Play16Filled style={{ width: 16, height: 16 }} />}</span>
+    </>
+  );
+}
+
+/**
+ * Figma Dock tile/Clock (425:22900): the time in Display/Dock, the date in Text/Label ink 2,
+ * on one baseline. No day bar. Compact: the time alone. The same face for the tray's Clock
+ * and the Clock widget, in every dock. The minute digits come in from 4px below.
+ */
+export function ClockFace({ now, compact = false, reduced = false }: { now: Date | null; compact?: boolean; reduced?: boolean }) {
+  const p = clockParts(now);
+  const [hh, mm] = p.time.split(":");
+  return (
+    <>
+      <span className="t-dock">
+        {hh}:
+        <span className="td-mm" key={mm} data-reduced={reduced ? "" : undefined}>
+          {mm}
+        </span>
+      </span>
+      {!compact && <span className="t-label whitespace-nowrap text-[var(--ink-2)]">{p.short}</span>}
+    </>
+  );
+}
+
+/** Figma Weather glyphs (Fluent, Regular 20), by sky and day or night. */
+function SkyGlyph({ sky, isDay }: { sky: string; isDay: boolean }) {
+  const G =
+    sky === "clear"
+      ? isDay
+        ? WeatherSunny20Regular
+        : WeatherMoon20Regular
+      : sky === "partly"
+        ? isDay
+          ? WeatherPartlyCloudyDay20Regular
+          : WeatherPartlyCloudyNight20Regular
+        : sky === "cloudy"
+          ? WeatherCloudy20Regular
+          : sky === "fog"
+            ? WeatherFog20Regular
+            : sky === "drizzle"
+              ? WeatherDrizzle20Regular
+              : sky === "rain"
+                ? WeatherRain20Regular
+                : sky === "snow"
+                  ? WeatherSnow20Regular
+                  : WeatherThunderstorm20Regular;
+  return <G className="shrink-0 text-[var(--ink)]" style={g20} aria-hidden />;
+}
+
 function DockPomodoro() {
   const p = usePomodoro();
   return (
-    <button type="button" onClick={pomodoro.toggle} aria-label={`${p.running ? "Pause" : "Start"} focus timer, ${p.label} left`} className={row}>
-      {/* Round 25b: a track that holds 3:1 on its own (at 16% it was all a timer that has just
-          started shows: 1.6:1 to 2.6:1). */}
-      <Ring progress={p.progress} size={28} stroke={3} smooth={false} track="rgb(var(--ink-rgb) / 0.5)" />
-      <span className={val}>
-        <RollingNumber value={p.label} dir="down" />
-      </span>
+    <button type="button" onClick={pomodoro.toggle} aria-label={`${p.running ? "Pause" : "Start"} focus timer, ${p.label} left`} className={TILE_ROW}>
+      <TimerFace label={p.label} progress={p.progress} />
     </button>
   );
 }
 
-/** Figma Calendar chip: the date tile, then what's on and until when. Compact: the tile alone. */
+/** Figma Calendar: the calendar glyph, then what's on and until when. Compact: the glyph alone. */
 function DockCalendar({ compact }: { compact: boolean }) {
   // Round 24: the sample moment until the clock runs (server and hydration), like the tray's
   // clock, so the chip paints whole from the first frame; the live value is the same minute.
   const now = useMinuteLive() ?? SAMPLE_START;
   const e = nextEvent(now);
-  const tile = (
-    <span className="flex h-8 w-[30px] shrink-0 flex-col items-center justify-center rounded-[8px] bg-[var(--chip-strong,rgb(var(--ink-rgb)/0.14))] leading-none">
-      <span className="dock-cal-day text-[11px] font-medium uppercase leading-[14px] tracking-[0.01em] text-[var(--ink-2)]">{DAYS[now.getDay()]}</span>
-      <span className="-mt-0.5 text-[14px] font-semibold leading-[18px] tabular-nums text-[var(--ink)]">{now.getDate()}</span>
-    </span>
-  );
+  const glyph = <Calendar20Regular className="shrink-0 text-[var(--ink)]" style={g20} aria-hidden />;
   if (compact)
     return (
-      <div className="flex h-full w-full items-center justify-center px-1.5" title={`${e.title}, ${e.when}`}>
-        {tile}
+      <div className="flex h-full w-full items-center justify-center" title={`${e.title}, ${e.when}`}>
+        {glyph}
         <span className="sr-only">{`${e.title}, ${e.when}`}</span>
       </div>
     );
   return (
-    <div className={row}>
-      {tile}
+    <div className={TILE_ROW}>
+      {glyph}
       <span className="min-w-0">
-        <span className={`${ttl} truncate`}>{e.title}</span>
-        <span className={`${cap} truncate tabular-nums`}>{e.when}</span>
+        <span className={ttl}>{e.title}</span>
+        <span className={`${sub} tabular-nums`}>{e.when}</span>
       </span>
     </div>
   );
 }
 
-/** Figma Weather chip: the sky and the temperature. */
 function DockWeather() {
   const w = useWeatherReading();
   const u = useTempUnit();
   return (
-    <div className="flex h-full w-full min-w-0 items-center gap-2 pl-2 pr-3" title={w ? `${CITY.name}, sample reading` : undefined}>
-      {w ? <WeatherGlyph sky={w.sky} isDay={w.isDay} size={20} /> : <span className="skeleton h-5 w-5 shrink-0 rounded-[6px]" aria-hidden />}
+    <div className={TILE_ROW} title={w ? `${CITY.name}, sample reading` : undefined}>
+      {w ? <SkyGlyph sky={w.sky} isDay={w.isDay} /> : <span className="skeleton h-5 w-5 shrink-0 rounded-[6px]" aria-hidden />}
       {/* Until the first reading arrives: a shimmering bar the size of the temperature, never a bare degree sign. */}
-      <span className={val}>{w ? <RollingNumber value={`${temp(w.temp, u)}°`} /> : <span className="skeleton my-[2px] block h-4 w-9 rounded-[6px]" aria-label="Loading weather" />}</span>
+      {w ? (
+        <span className="flex items-baseline">
+          <span className={val}>
+            <RollingNumber value={String(temp(w.temp, u))} />
+          </span>
+          <span className={unitSym}>°</span>
+        </span>
+      ) : (
+        <span className="skeleton my-[3px] block h-4 w-8 rounded-[6px]" aria-label="Loading weather" />
+      )}
       <span className="sr-only">{CITY.name}</span>
     </div>
   );
 }
 
-/** Figma CPU chip: the board glyph, the load and a 32px trace. Game shows the GPU's temperature. */
+/** Figma CPU: the board glyph, the load and a 32px trace. Game shows the GPU's temperature. */
 function DockSystem({ scene }: { scene: SceneId }) {
   const tick = useTick();
   const gpu = scene === "game";
   const s = series(tick, gpu ? 0.62 : 0.34, gpu ? 0.3 : 0.32, gpu ? 3 : 11);
-  const value = gpu ? `${fps(tick).gpu}°` : `${Math.round(s[s.length - 1] * 100)}%`;
+  const n = gpu ? fps(tick).gpu : Math.round(s[s.length - 1] * 100);
   const path = sparkPath(s, 32, 14);
   return (
-    <div className="flex h-full w-full min-w-0 items-center gap-2 px-3" aria-label={`${gpu ? "GPU" : "CPU"} ${value}`}>
-      <DeveloperBoard16Regular className="shrink-0 text-[var(--ink)]" style={{ width: 16, height: 16 }} aria-hidden />
-      <span className={val}>
-        <RollingNumber value={value} />
+    <div className={TILE_ROW} aria-label={`${gpu ? "GPU" : "CPU"} ${n}${gpu ? "°" : "%"}`}>
+      <DeveloperBoard20Regular className="shrink-0 text-[var(--ink)]" style={g20} aria-hidden />
+      <span className="flex items-baseline">
+        <span className={val}>
+          <RollingNumber value={String(n)} />
+        </span>
+        <span className={unitSym}>{gpu ? "°" : "%"}</span>
       </span>
       <svg width="32" height="16" viewBox="0 -1 32 16" className="shrink-0 overflow-visible" aria-hidden>
-        <path d={path} fill="none" stroke="var(--accent)" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
+        <path d={path} fill="none" stroke="var(--td-accent, var(--accent))" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
       </svg>
     </div>
   );
 }
 
-/** Figma Now playing chip: the art, the title over the artist, play or pause. Compact: art and the button. */
 function DockNowPlaying({ compact }: { compact: boolean }) {
   const m = useMusic();
   return (
-    <button type="button" onClick={music.toggle} aria-label={m.playing ? `Pause ${m.track.title}` : `Play ${m.track.title}`} className={row}>
-      {m.index === 0 ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src="/painted/hero/low-tide-study-s.webp" alt="" width={28} height={28} className="h-7 w-7 shrink-0 rounded-full object-cover" />
-      ) : (
-        <span className="shrink-0">
-          <AlbumArt track={m.index} size={28} radius={14} />
-        </span>
-      )}
-      {!compact && (
-        <span className="min-w-0 flex-1">
-          <span className={`${ttl} truncate`}>{m.track.title}</span>
-          <span className={`${cap} truncate`}>{m.track.artist}</span>
-        </span>
-      )}
-      <span className="shrink-0 text-[var(--ink)]">{m.playing ? <Pause16Filled style={{ width: 16, height: 16 }} /> : <Play16Filled style={{ width: 16, height: 16 }} />}</span>
+    <button type="button" onClick={music.toggle} aria-label={m.playing ? `Pause ${m.track.title}` : `Play ${m.track.title}`} className={TILE_ROW}>
+      <NowPlayingFace track={m.index} title={m.track.title} artist={m.track.artist} playing={m.playing} compact={compact} />
     </button>
   );
 }
@@ -333,18 +425,19 @@ function DockNowPlaying({ compact }: { compact: boolean }) {
 /** The 1920 dock (Figma Dock variants): a GitHub streak, the to-dos left, the network's download rate. */
 function DockGithub() {
   return (
-    <div className={line} aria-label="GitHub streak, 23 days">
-      <span className="kt-logo-mono block h-4 w-4 shrink-0" style={{ ["--logo" as string]: "url(/logos/github.svg)" }} aria-hidden />
+    <div className={TILE_ROW} aria-label="GitHub streak, 23 days">
+      <span className="kt-logo-mono block h-5 w-5 shrink-0" style={{ ["--logo" as string]: "url(/logos/github.svg)" }} aria-hidden />
       <span className={val}>23</span>
-      <span className={unit}>days</span>
+      <span className={unitWord}>days</span>
     </div>
   );
 }
 function DockTodos() {
   return (
-    <div className={line} aria-label="To-dos, 4 left">
-      <CheckboxChecked16Regular className="shrink-0 text-[var(--ink)]" style={g16} aria-hidden />
-      <span className={val}>4 left</span>
+    <div className={TILE_ROW} aria-label="To-dos, 4 left">
+      <CheckboxChecked20Regular className="shrink-0 text-[var(--ink)]" style={g20} aria-hidden />
+      <span className={val}>4</span>
+      <span className={unitWord}>left</span>
     </div>
   );
 }
@@ -354,32 +447,23 @@ function DockNetwork() {
   // Megabits a second, as the Network speed widget says it (84.2 Mb/s down at the sample moment).
   const v = String(Math.round(s[s.length - 1] * 200));
   return (
-    <div className={line} aria-label={`Network, ${v} Mb/s down`}>
-      <ArrowDownload16Regular className="shrink-0 text-[var(--ink)]" style={g16} aria-hidden />
+    <div className={TILE_ROW} aria-label={`Network, ${v} Mb/s down`}>
+      <ArrowDownload20Regular className="shrink-0 text-[var(--ink)]" style={g20} aria-hidden />
       <span className={val}>
-        <RollingNumber value={v} /> Mb/s
+        <RollingNumber value={v} />
       </span>
+      <span className={unitWord}>Mb/s</span>
     </div>
   );
 }
 
+/** The Clock widget: the tray Clock's face (ClockFace), in a chip. */
 function DockClock() {
-  const now = useNow();
+  const now = useMinuteLive();
+  const reduced = useReducedMotion();
   return (
-    <div className="flex h-full flex-col items-start justify-center px-3">
-      <div className={`${val}`}>
-        {now ? (
-          <>
-            <RollingNumber value={String(now.getHours()).padStart(2, "0")} dir="up" />
-            <span className="clock-colon">:</span>
-            <RollingNumber value={String(now.getMinutes()).padStart(2, "0")} dir="up" />
-          </>
-        ) : (
-          <span className="skeleton my-[2px] block h-[18px] w-[52px] rounded-[6px]" aria-label="Loading time" />
-        )}
-      </div>
-      {/* A placeholder keeps the line's height before the clock knows the date, so the time doesn't jump. */}
-      <span className={cap}>{now ? now.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) : "\u00a0"}</span>
+    <div className="flex h-full w-full min-w-0 items-baseline gap-2 px-3 pt-[9px]">
+      <ClockFace now={now} reduced={reduced} />
     </div>
   );
 }
@@ -390,12 +474,12 @@ function DockClock() {
 function DockFps() {
   const f = fps(useTick());
   return (
-    <div className={line} aria-label={`${f.fps} frames per second, 1% low ${f.low}`}>
-      <Gauge16Regular className="shrink-0 text-[var(--ink)]" style={g16} aria-hidden />
+    <div className={TILE_ROW} aria-label={`${f.fps} frames per second, 1% low ${f.low}`}>
+      <Gauge20Regular className="shrink-0 text-[var(--ink)]" style={g20} aria-hidden />
       <span className={val}>
         <RollingNumber value={String(f.fps)} />
       </span>
-      <span className={unit}>FPS</span>
+      <span className={unitWord}>FPS</span>
     </div>
   );
 }
@@ -404,12 +488,15 @@ function DockFps() {
 function DockGpuTemp() {
   const f = fps(useTick());
   return (
-    <div className={line}>
-      <Temperature16Regular className="shrink-0 text-[var(--accent)]" style={g16} aria-hidden />
-      <span className={val}>
-        <RollingNumber value={`${f.gpu}°C`} />
+    <div className={TILE_ROW} aria-label={`GPU ${f.gpu}°C`}>
+      <Temperature20Regular className="shrink-0 text-[var(--ink)]" style={g20} aria-hidden />
+      <span className="flex items-baseline">
+        <span className={val}>
+          <RollingNumber value={String(f.gpu)} />
+        </span>
+        <span className={unitSym}>°C</span>
       </span>
-      <span className={unit}>GPU</span>
+      <span className={unitWord}>GPU</span>
     </div>
   );
 }
@@ -418,10 +505,12 @@ function DockGpuTemp() {
 function DockLiveTimer() {
   const s = stream(useTick());
   return (
-    <div className={line}>
-      <span className="live-dot h-2 w-2 shrink-0 rounded-full bg-[#E5484D]" aria-hidden />
+    <div className={TILE_ROW}>
+      <span className="grid h-5 w-5 shrink-0 place-items-center" aria-hidden>
+        <span className="live-dot h-2 w-2 rounded-full bg-[#E5484D]" />
+      </span>
       <span className={val}>{fmtHms(s.live)}</span>
-      <span className={unit}>live</span>
+      <span className={unitWord}>live</span>
     </div>
   );
 }
@@ -430,8 +519,8 @@ function DockLiveTimer() {
 function DockViewers() {
   const s = stream(useTick());
   return (
-    <div className={line} aria-label={`${s.viewers.toLocaleString("en-US")} viewers`}>
-      <Eye16Regular className="shrink-0 text-[var(--accent)]" style={g16} aria-hidden />
+    <div className={TILE_ROW} aria-label={`${s.viewers.toLocaleString("en-US")} viewers`}>
+      <Eye20Regular className="shrink-0 text-[var(--ink)]" style={g20} aria-hidden />
       <span className={val}>
         <RollingNumber value={s.viewers.toLocaleString("en-US")} />
       </span>

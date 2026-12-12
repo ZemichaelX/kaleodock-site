@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertOff16Regular, Alert16Regular, Calendar16Regular, Camera16Regular, Checkmark16Regular, ChevronLeft16Regular, ChevronRight16Regular, ChevronUp16Regular, Dismiss16Regular, Mic16Regular, ShieldCheckmark16Regular } from "@fluentui/react-icons";
+import { AlertOff16Regular, AlertOff20Regular, Alert16Regular, Alert20Regular, Calendar16Regular, Camera20Regular, Checkmark16Regular, ChevronLeft16Regular, ChevronRight16Regular, ChevronUp20Regular, Dismiss16Regular, Mic20Regular, ShieldCheckmark16Regular } from "@fluentui/react-icons";
 import { useRef, useState } from "react";
 import { AppIcon } from "@/components/icons";
 import { dispatchCC, useCCState } from "@/components/sections/control/store";
@@ -20,7 +20,8 @@ import { notes, notesStore, useFlyoutOpen, useStore } from "./store";
  */
 
 /** Widths along the dock (for the collapse rules in Dock.tsx). */
-export const PART_W = { overflow: 40, bell: 40, language: 48, privacy: 84, showDesktop: 8 } as const;
+/** Round 25d: the privacy pill is two 30px marks (a dot and a 20px glyph), 8 apart, 12 in (Figma 462:27378); Show desktop is 12 (464:27682). */
+export const PART_W = { overflow: 40, bell: 40, language: 48, privacy: 92, showDesktop: 12 } as const;
 
 /* ---------- Tray overflow: hidden icons (462:27203, 462:27334) ---------- */
 
@@ -38,9 +39,9 @@ export function TrayOverflow({ edge, reduced }: { edge: Edge; reduced: boolean }
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={(e) => toggleFlyout("hidden", e)}
-        className={`td-tile gc-surface grid h-10 w-10 shrink-0 place-items-center rounded-[20px] ${open ? "is-on" : ""}`}
+        className={`td-tile is-bare is-accent grid h-10 w-10 shrink-0 place-items-center rounded-[20px] ${open ? "is-on" : ""}`}
       >
-        <ChevronUp16Regular aria-hidden className="td-chev" style={{ width: 16, height: 16, transform: up ? "rotate(180deg)" : undefined }} />
+        <ChevronUp20Regular aria-hidden className="td-chev" style={{ width: 20, height: 20, transform: up ? "rotate(180deg)" : undefined }} />
       </button>
       <Flyout id="hidden" anchor={btn} edge={edge} align="center" label="Hidden icons" reduced={reduced} width={216} className="rounded-[20px] p-4">
         <div className="flex flex-col gap-3">
@@ -83,15 +84,15 @@ export function TrayPrivacy({ edge, reduced }: { edge: Edge; reduced: boolean })
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={(e) => toggleFlyout("privacy", e)}
-        className={`td-tile gc-surface flex h-10 shrink-0 items-center gap-2 rounded-[20px] px-3 ${open ? "is-on" : ""}`}
+        className={`td-tile is-bare flex h-10 shrink-0 items-center gap-2 rounded-[20px] px-3 ${open ? "is-on" : ""}`}
       >
-        <span className="flex h-4 w-[26px] items-center justify-between" aria-hidden>
+        <span className="flex h-5 w-[30px] items-center justify-between" aria-hidden>
           <span className="h-1.5 w-1.5 rounded-full" style={{ background: PRIVACY[0].color }} />
-          <Camera16Regular style={{ width: 16, height: 16 }} />
+          <Camera20Regular style={{ width: 20, height: 20 }} />
         </span>
-        <span className="flex h-4 w-[26px] items-center justify-between" aria-hidden>
+        <span className="flex h-5 w-[30px] items-center justify-between" aria-hidden>
           <span className="h-1.5 w-1.5 rounded-full" style={{ background: PRIVACY[1].color }} />
-          <Mic16Regular style={{ width: 16, height: 16 }} />
+          <Mic20Regular style={{ width: 20, height: 20 }} />
         </span>
       </button>
       <Flyout id="privacy" anchor={btn} edge={edge} align="center" label="In use now" reduced={reduced} width={256} className="rounded-[16px] p-4">
@@ -130,10 +131,10 @@ export function TrayLanguage({ edge, reduced }: { edge: Edge; reduced: boolean }
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={(e) => toggleFlyout("language", e)}
-        className={`td-tile gc-surface flex h-10 w-12 shrink-0 flex-col items-center justify-center rounded-[20px] ${open ? "is-on" : ""}`}
+        className={`td-tile is-bare is-accent flex h-10 w-12 shrink-0 flex-col items-center justify-center rounded-[20px] ${open ? "is-on" : ""}`}
       >
-        <span className="text-[12px] font-semibold leading-4 text-[var(--ink)]">{cur.tile[0]}</span>
-        <span className="t-caption leading-[12px] text-[var(--ink-2)]">{cur.tile[1]}</span>
+        <span className="td-lang t-label text-[var(--ink)]">{cur.tile[0]}</span>
+        <span className="td-lang t-caption tracking-[0.01em] text-[var(--ink-2)]">{cur.tile[1]}</span>
       </button>
       <Flyout id="language" anchor={btn} edge={edge} align="center" role="menu" label="Keyboard" reduced={reduced} width={296} className="rounded-[20px] p-4">
         <div className="flex flex-col gap-1">
@@ -190,11 +191,13 @@ export function TrayBell({ edge, reduced, count = true }: { edge: Edge; reduced:
           toggleFlyout("notes", e);
           notes.seen();
         }}
-        className={`td-tile td-bell gc-surface relative grid h-10 w-10 shrink-0 place-items-center rounded-[20px] ${open ? "is-on" : ""}`}
+        className={`td-tile td-bell is-bare relative grid h-10 w-10 shrink-0 place-items-center rounded-[20px] ${open ? "is-on" : ""}`}
       >
-        {dnd ? <AlertOff16Regular aria-hidden style={{ width: 16, height: 16 }} /> : <Alert16Regular aria-hidden style={{ width: 16, height: 16 }} />}
+        {/* Round 25d: with the count showing, the bell is cut away under it (3.5px clear round
+            the badge), so the badge never sits on the glyph's strokes (Figma 463:27308). */}
+        {dnd ? <AlertOff20Regular aria-hidden style={{ width: 20, height: 20 }} /> : <Alert20Regular aria-hidden className={n.unread > 0 && count ? "td-bell-cut" : undefined} style={{ width: 20, height: 20 }} />}
         {n.unread > 0 && !dnd && count && (
-          <span className="td-badge absolute left-6 top-0.5 grid h-4 min-w-4 place-items-center rounded-[8px] px-1" aria-hidden key={n.unread}>
+          <span className="td-badge absolute left-[26px] top-0 grid h-4 min-w-4 place-items-center rounded-[8px] px-1" aria-hidden key={n.unread}>
             {n.unread > 99 ? "99+" : n.unread}
           </span>
         )}
@@ -358,7 +361,9 @@ export function CalendarBody() {
 /* ---------- Show desktop (464:27682) ---------- */
 
 /**
- * A thin strip at the far end of the dock, after Edit. Hover highlights it; after
+ * Round 25d (Figma 464:27682): the far end of the dock, after Edit: a 12px wide target with a
+ * hairline divider at rest (never a bar that reads as a scrollbar); hover shows an 8px well.
+ * Hover after
  * 500 ms the desk widgets fade to outlines (a peek). A click hides them; another
  * brings them back. The hero has no app windows, so the desk widgets stand in.
  */
@@ -387,7 +392,7 @@ export function ShowDesktop({ vertical }: { vertical: boolean }) {
         setHidden(next);
         desk()?.toggleAttribute("data-desk-hidden", next);
       }}
-      className={`td-showdesk shrink-0 rounded-full ${vertical ? "h-2 w-9 self-center" : "h-9 w-2 self-center"} ${hidden ? "is-on" : ""}`}
+      className={`td-showdesk relative shrink-0 self-center ${vertical ? "is-side h-3 w-11" : "h-11 w-3"} ${hidden ? "is-on" : ""}`}
     />
   );
 }

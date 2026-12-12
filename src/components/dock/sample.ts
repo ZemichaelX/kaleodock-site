@@ -99,9 +99,8 @@ export function windowsOf(app: AppId, scene: SceneId, name: string): Win[] {
 }
 
 /** Badges, progress and attention on the Desktop Scene's dock (Figma 464:27671, 466:28317). */
-export const APP_STATE: Partial<Record<AppId, { badge?: number; progress?: number; attention?: boolean }>> = {
-  discord: { badge: 3 },
-  figma: { progress: 0.42 },
+/** Round 25d (owner): no app badges and no progress bars on dock icons in v1; the bell keeps its count. */
+export const APP_STATE: Partial<Record<AppId, { attention?: boolean }>> = {
   vscode: { attention: true },
 };
 

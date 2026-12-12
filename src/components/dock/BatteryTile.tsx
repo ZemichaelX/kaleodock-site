@@ -188,7 +188,7 @@ export function BatteryFace({ look, angle, slide }: { look: BatteryLook; angle?:
     );
   if (style === "ring")
     return layout === "full" ? (
-      <span className="flex items-center gap-2 px-4">
+      <span className="flex items-center gap-2 px-3">
         <Ring level={level} charging={charging} />
         <span className="td-num">{num}</span>
       </span>
@@ -196,7 +196,7 @@ export function BatteryFace({ look, angle, slide }: { look: BatteryLook; angle?:
       <Ring level={level} charging={charging} />
     );
   return layout === "full" ? (
-    <span className="flex items-center gap-1.5 px-4">
+    <span className="flex items-center gap-1.5 px-3">
       {charging && <Bolt />}
       <Dots level={level} />
       <span className="td-num">{num}</span>
@@ -304,12 +304,12 @@ export const BatteryTile = forwardRef<HTMLButtonElement, TileProps>(function Bat
       ref={ref}
       type="button"
       data-tile="battery"
-      data-tone={tone}
+      data-level={tone}
       aria-label={label}
       aria-haspopup="dialog"
       aria-expanded={expanded}
       aria-controls={controls}
-      className={`td-tile td-bat gc-surface relative flex shrink-0 items-center justify-center rounded-[20px] is-${style} ${layout === "full" ? (style === "liquid" ? "w-[100px]" : "") : "w-10"} h-10 touch-none select-none`}
+      className={`td-tile td-bat relative flex shrink-0 items-center justify-center rounded-[20px] is-${style} ${layout === "full" ? `gc-surface ${style === "liquid" ? "w-[100px]" : ""}` : "is-bare w-10"} h-10 touch-none select-none`}
       style={{ x, y, scale: lift, zIndex: z }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}

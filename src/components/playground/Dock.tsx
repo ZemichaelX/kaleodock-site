@@ -44,7 +44,7 @@ import { EditTray } from "./EditTray";
 import { QuickSettingsOverlay } from "./QuickSettings";
 import { AppFlyouts, AppMarks, appIconHandlers, appState, appStateLabel, useRunningApps } from "@/components/dock/AppExtras";
 import { PillTray, SIDE_TRAY_LEN, SideTray, SystemTray, trayLength, type TrayPlan } from "@/components/dock/SystemTray";
-import { ShowDesktop } from "@/components/dock/TrayParts";
+import { PART_W, ShowDesktop } from "@/components/dock/TrayParts";
 import { DockToast } from "@/components/dock/Toast";
 import { useTileFlags } from "@/components/dock/store";
 import { WallpaperButton } from "./WallpaperButton";
@@ -1205,7 +1205,7 @@ export const Dock = memo(function Dock() {
   const lead = vp.w >= 640 ? 2 * pitch + 13 : 0;
   // The tray (from 640 up), Wallpaper and Edit, after a separator; Show desktop at the far end.
   const quick = vp.w >= 640;
-  const sys = 13 + ((quick ? SIDE_TRAY_LEN + GAP : 0) + 40 + GAP + (wide ? EDIT_WIDE : 40) + GAP + 8) * m.zoom;
+  const sys = 13 + ((quick ? SIDE_TRAY_LEN + GAP : 0) + 40 + GAP + (wide ? EDIT_WIDE : 40) + GAP + PART_W.showDesktop) * m.zoom;
   // A side dock stays clear of the top nav's band, and centred.
   const space = vertical ? vp.h - 2 * SIDE_CLEAR : vp.w - 24;
   // The widgets in the dock, with the slot of one being dragged (its placeholder or a fresh gap).
@@ -1255,10 +1255,10 @@ export const Dock = memo(function Dock() {
    * Show desktop) is 522px from 1280 up, where round 15's was 278px, so widgets give way:
    *   width | apps                  | widgets                                                        | tray
    *   1920  | Start, Search, 8 apps | Focus, Calendar, Now playing, Weather, CPU                     | tiles icon-only, overflow, bell, Clock full
-   *   1440  | Start, Search, 5 apps | Focus, Calendar (date tile), Now playing, Weather              | tiles icon-only, overflow, bell, Clock full
-   *   1366  | Start, Search, 5 apps | Focus, Calendar (date tile), Now playing (art + pause), Weather| tiles icon-only, overflow, bell, Clock full
-   *   1280  | Start, Search, 4 apps | Focus, Calendar (date tile), Now playing (art + pause), Weather| tiles icon-only, overflow, bell, Clock full
-   *   1024  | Start, Search, 4 apps | Focus, Calendar (date tile)                                    | tiles icon-only, overflow, bell, Clock compact
+   *   1440  | Start, Search, 5 apps | Focus, Calendar (glyph)    , Now playing, Weather              | tiles icon-only, overflow, bell, Clock full
+   *   1366  | Start, Search, 5 apps | Focus, Calendar (glyph)    , Now playing (art + pause), Weather| tiles icon-only, overflow, bell, Clock full
+   *   1280  | Start, Search, 4 apps | Focus, Calendar (glyph)    , Now playing (art + pause), Weather| tiles icon-only, overflow, bell, Clock full
+   *   1024  | Start, Search, 4 apps | Focus, Calendar (glyph)                                        | tiles icon-only, overflow, bell, Clock compact
    *    390  | Start, 3 apps         | none (in the Control Center)                                   | Wallpaper, Edit
    * Scenes with fewer or narrower widgets get the full tiles and the language back (Focus at 1920).
    */
@@ -1274,7 +1274,7 @@ export const Dock = memo(function Dock() {
   const plan0: TrayPlan = { tiles: forced ?? "icon", extras: false, privacy: privacyNow, clock: vp.w >= 1280 ? "full" : "compact" };
   // The tray group: the tray, a separator, Wallpaper (48), Edit, Show desktop (8), 6px apart.
   // Round 17c: the group is zoomed with the dock size (m.zoom), like the widget chips.
-  const trayGroupW = (p: TrayPlan) => (phone ? 48 + GAP + 40 : trayLength(p, setup.battery) + GAP + 1 + GAP + 48 + GAP + (wide ? EDIT_WIDE : 40) + GAP + 8) * m.zoom;
+  const trayGroupW = (p: TrayPlan) => (phone ? 48 + GAP + 40 : trayLength(p, setup.battery) + GAP + 1 + GAP + 48 + GAP + (wide ? EDIT_WIDE : 40) + GAP + PART_W.showDesktop) * m.zoom;
   const fitBottom = (edit = editing) => {
     const apps = rest.filter((i) => i.k === "app");
     const ws = phone ? [] : widgetsShown.slice(0, MAX_WIDGETS_IN_DOCK);

@@ -53,7 +53,7 @@ const IMG = "pointer-events-none absolute inset-0 h-full w-full select-none obje
  * matches the screen is fetched: the preloads' media never overlap), fetchpriority high,
  * AVIF then WebP per band. Notes the file it chose (noteHeroShown) for everything after.
  */
-export function HeroPicture({ id, dark, className }: { id: WallId; dark?: WallId; className?: string }) {
+export function HeroPicture({ id, dark, className, style, crop }: { id: WallId; dark?: WallId; className?: string; style?: CSSProperties; crop?: "hero" }) {
   // Round 17: with a dark pair (the Desktop's night pair), a dark system gets it on first paint.
   for (const p of dark ? heroPreloadsPaired(id, dark) : heroPreloads(id)) preload(p.href, { as: "image", type: "image/avif", fetchPriority: "high", imageSrcSet: p.imageSrcSet, imageSizes: p.imageSizes, media: p.media });
   const note = (src: string) => noteHeroShown(dark ? pairOf(src, id, dark) : id, src);
@@ -69,6 +69,8 @@ export function HeroPicture({ id, dark, className }: { id: WallId; dark?: WallId
         decoding="async"
         draggable={false}
         className={className}
+        style={style}
+        data-crop={crop}
         ref={(el) => {
           if (el?.complete && el.naturalWidth) note(el.currentSrc);
         }}
@@ -102,7 +104,7 @@ function Layer({ scene, className = "", first = false }: { scene: Scene; classNa
       easing: quick && !reduced ? "cubic-bezier(0.45, 0, 0.55, 1)" : "cubic-bezier(0.2, 0.8, 0.2, 1)",
       fill: "both",
     });
-    fadingLayers.set(scene.id, { el, anim, quick: quick && !reduced });
+    fadingLayers.set(scene.id, { el, anim, quick: quick && !reduced, at: performance.now() });
     return () => {
       anim.cancel();
       if (fadingLayers.get(scene.id)?.el === el) fadingLayers.delete(scene.id);

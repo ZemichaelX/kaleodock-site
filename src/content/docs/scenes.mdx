@@ -1,0 +1,34 @@
+import { SCENE_COUNT, SCENE_COUNT_WORD } from "@/lib/scenes";
+
+export const meta = {
+  title: `Scenes and Alt+1 to ${SCENE_COUNT}`,
+  description: `${SCENE_COUNT_WORD[0].toUpperCase()}${SCENE_COUNT_WORD.slice(1)} moods for the whole desk, one key each.`,
+  icon: "scenes",
+  group: "everyday",
+};
+
+<Plain>
+- A Scene changes your wallpaper, dock layout, widgets, accent colour and Do Not Disturb at once.
+- <SceneRange /> switch Scenes. Alt+0 brings your desktop back.
+- Scenes can also switch on their own, by app or time of day.
+</Plain>
+
+A Scene is a saved setup for one kind of work or play. One key changes the whole desk.
+
+## The Scenes
+
+<SceneKeys />
+
+## Switch with a key
+
+Hold Alt and press a number. Alt+0 turns the Scene off and brings back your own desktop.
+
+## What a Scene changes
+
+Switching a Scene changes the wallpaper, the dock layout, the widgets, the accent colour and Do Not Disturb, all at once.
+
+The Island follows it too. Focus and Create run the focus timer, Stream and Night hold your alerts, and the others show what’s playing.
+
+## Let Scenes switch on their own
+
+A Scene can switch on by itself when you open an app, or at a time of day. Set it up in Kaleo Dock’s Settings, then Scenes: each Scene can have its own app or time.

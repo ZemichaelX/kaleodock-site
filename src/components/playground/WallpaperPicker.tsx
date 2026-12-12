@@ -1,7 +1,9 @@
 "use client";
 
+import { POPOVER_GAP } from "@/lib/trayHeight";
 import { measureSoon } from "@/lib/heroLegibility";
-import { ArrowCounterclockwise16Regular, ArrowRight16Regular, Checkmark12Filled, ChevronLeft16Regular, ChevronRight16Regular } from "@fluentui/react-icons";
+import { ArrowCounterclockwise16Regular, ArrowRight16Regular, Checkmark12Filled } from "@fluentui/react-icons";
+import { ScrollRow } from "@/components/kit/ScrollRow";
 import { motion, useIsPresent, useMotionValue } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
@@ -33,7 +35,8 @@ import { GENERIC_CATEGORIES, visible, type Wallpaper, type WallpaperCategory } f
  */
 
 const PANEL_W = 472;
-const GAP = 10;
+/** Round 25: the same gap from the dock's glass as every other panel the dock opens. */
+const GAP = POPOVER_GAP;
 /** Round 24b (owner): the panel keeps at least 16px from the viewport's edges. */
 const EDGE = 16;
 
@@ -202,7 +205,7 @@ export function WallpaperPicker({
         )}
       </div>
 
-      <ChipRow sheet={sheet}>
+      <ChipRow sheet={sheet} active={cat}>
         {chips.map((c, i) => {
           const on = c.id === cat;
           return (
@@ -364,49 +367,13 @@ function Grid({ id, items, cols, scene, current }: { id: string; items: Wallpape
 }
 
 /**
- * Round 24b (owner): the kinds of wallpaper in one row that scrolls sideways, with a fade at
- * an edge that has more to show and an arrow that scrolls there. Scroll position and sizes
- * come from the scroll event and a ResizeObserver, never read per frame.
+ * Round 24b (owner): the kinds of wallpaper in one row that scrolls sideways. Round 25: the
+ * site's one scroller (ScrollRow): whole chips, a fade and a chevron at an edge with more.
  */
-function ChipRow({ sheet, children }: { sheet: boolean; children: React.ReactNode }) {
-  const row = useRef<HTMLDivElement>(null);
-  const [more, setMore] = useState({ left: false, right: false });
-  useEffect(() => {
-    const el = row.current;
-    if (!el) return;
-    const read = () => {
-      const left = el.scrollLeft > 2;
-      const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 2;
-      setMore((m) => (m.left === left && m.right === right ? m : { left, right }));
-    };
-    read();
-    el.addEventListener("scroll", read, { passive: true });
-    const ro = new ResizeObserver(read);
-    ro.observe(el);
-    return () => {
-      el.removeEventListener("scroll", read);
-      ro.disconnect();
-    };
-  }, []);
-  const go = (dir: 1 | -1) => {
-    const el = row.current;
-    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.6, behavior: "smooth" });
-  };
+function ChipRow({ sheet, children, active }: { sheet: boolean; children: React.ReactNode; active?: unknown }) {
   return (
-    <div className={`wpk-chips-wrap relative mt-2.5 ${sheet ? "-mx-4" : "-mx-1"}`} data-more-left={more.left || undefined} data-more-right={more.right || undefined}>
-      <div ref={row} role="tablist" aria-label="Wallpaper kinds" className={`wpk-chips flex gap-1 overflow-x-auto pb-0.5 ${sheet ? "px-4" : "px-1"}`}>
-        {children}
-      </div>
-      {more.left && (
-        <button type="button" tabIndex={-1} aria-hidden onClick={() => go(-1)} className="wpk-chips-arrow is-left">
-          <ChevronLeft16Regular />
-        </button>
-      )}
-      {more.right && (
-        <button type="button" tabIndex={-1} aria-hidden onClick={() => go(1)} className="wpk-chips-arrow is-right">
-          <ChevronRight16Regular />
-        </button>
-      )}
-    </div>
+    <ScrollRow className={`mt-2.5 ${sheet ? "-mx-4" : "-mx-1"}`} rowClassName={`wpk-chips gap-1 pb-0.5 ${sheet ? "px-4" : "px-1"}`} rowProps={{ role: "tablist" }} label="Wallpaper kinds" items="kinds" active={active}>
+      {children}
+    </ScrollRow>
   );
 }

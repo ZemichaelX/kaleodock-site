@@ -1,5 +1,6 @@
 "use client";
 
+import { POPOVER_GAP } from "@/lib/trayHeight";
 import { measureSoon } from "@/lib/heroLegibility";
 import { useMinuteLive } from "@/lib/state";
 
@@ -132,16 +133,16 @@ export function QuickSettings({ vertical, edge, marginBottom, lift, clock = fals
 
   const vol = volumeGlyph(s);
   const glass = style === "solid" ? "is-solid" : "is-frost";
-  // Clear of the dock's top edge (bottom dock), or of its side (side docks), by 12px.
+  // Clear of the dock's top edge (bottom dock), or of its side (side docks), by POPOVER_GAP.
   const place: CSSProperties = vertical
     ? {
         bottom: 0,
         marginLeft: 0,
-        left: edge === "left" ? `calc(100% + ${lift + 12}px)` : "auto",
-        right: edge === "right" ? `calc(100% + ${lift + 12}px)` : "auto",
+        left: edge === "left" ? `calc(100% + ${lift + POPOVER_GAP}px)` : "auto",
+        right: edge === "right" ? `calc(100% + ${lift + POPOVER_GAP}px)` : "auto",
         transformOrigin: edge === "left" ? "0% 100%" : "100% 100%",
       }
-    : { bottom: `calc(100% + ${lift + 12}px)` };
+    : { bottom: `calc(100% + ${lift + POPOVER_GAP}px)` };
 
   return (
     <span ref={wrap} className={`relative shrink-0 ${vertical ? "self-center" : "self-end"}`} style={vertical ? undefined : { marginBottom }} onKeyDown={onKey}>

@@ -6,7 +6,7 @@ import { Panel } from "@/components/sections/control/Panel";
 import { BATTERY, batteryLeft } from "@/components/sections/control/model";
 import { dispatchCC, useCCState } from "@/components/sections/control/store";
 import { clockParts, sampleInstant, useMinuteLive } from "@/lib/state";
-import { useMusic } from "@/components/hero/widgets";
+import { ClockFace, useMusic } from "@/components/hero/widgets";
 import type { BatteryStyle, Edge } from "@/lib/dockSetup";
 import { BatteryTile, levelTone } from "./BatteryTile";
 import { Flyout, openFlyout, toggleFlyout } from "./Flyout";
@@ -17,8 +17,11 @@ import { DockPicture, flyouts, useBatteryFlags, useFlyoutOpen, useTileFlags } fr
 /**
  * Round 16: the dock's system tiles (Figma "Dock - system tiles", 423:59734):
  * Battery, Wi-Fi, Sound and Clock, in the same Glass Clear as the dock, 40 tall,
- * radius 20, 16px side insets. Full layout, or the icon-only layout they
- * collapse to (Clock never collapses; Compact on phones and side docks).
+ * radius 20. Full layout, or the icon-only layout they collapse to (Clock never
+ * collapses; Compact on phones and side docks).
+ * Round 25d (Figma 818:77074, one anatomy): full tiles 12px in, 8px between parts,
+ * 20px glyphs; icon-only tiles are the bare glyph (no backing at rest, page/raised
+ * on hover); the Clock is the time in Display/Dock and the date in ink 2, no day bar.
  * Hover (or keyboard focus) shows a small card 8px above the tile, in the same
  * glass (Figma 431:24357). Values: the hero desk's one battery (82%, about
  * 5h 10m left, as the Control Center), the Control Center's Wi-Fi and volume.
@@ -33,9 +36,10 @@ export const TILE_W = {
   battery: { full: 100, icon: 40 },
   batteryRing: { full: 92, icon: 40 },
   batteryDots: { full: 108, icon: 40 },
-  wifi: { full: 134, icon: 40 },
-  sound: { full: 140, icon: 40 },
-  clock: { full: 138, icon: 82 },
+  wifi: { full: 126, icon: 40 },
+  sound: { full: 126, icon: 40 },
+  /** Round 25d (Figma 425:22900): the time and the date on one line, no day bar; Compact is the time alone. */
+  clock: { full: 127, icon: 67 },
 } as const;
 
 /** A tile's hover card: above the tile on a bottom dock, below on a top one, beside on a side one. */
@@ -141,7 +145,7 @@ export function WifiTile({ layout, edge, reduced }: { layout: TileLayout; edge: 
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={(e) => toggleFlyout("wifi", e)}
-        className={`td-tile gc-surface flex h-10 shrink-0 items-center justify-center rounded-[20px] ${layout === "full" ? "gap-2 px-4" : "w-10"}`}
+        className={`td-tile flex h-10 shrink-0 items-center justify-center rounded-[20px] ${layout === "full" ? "gc-surface gap-2 px-3" : "is-bare w-10"}`}
       >
         <Signal state={state} />
         {layout === "full" && (
@@ -326,8 +330,8 @@ export function SoundTile({ layout, edge, reduced }: { layout: TileLayout; edge:
   return (
     <span ref={wrap} className="td-hov relative flex shrink-0" data-open={open ? "" : undefined}>
       {layout === "full" ? (
-        <span data-tile="sound" className={`td-tile gc-surface flex h-10 shrink-0 items-center gap-2.5 rounded-[20px] pl-3 pr-4 ${muted ? "is-muted" : ""}`}>
-          <button ref={btn} type="button" aria-label={`${muted ? "Unmute" : "Mute"}. ${label}`} aria-pressed={muted} onClick={() => dispatchCC({ type: "mute" })} className="td-glyph-btn grid h-7 w-7 place-items-center rounded-full">
+        <span data-tile="sound" className={`td-tile gc-surface flex h-10 shrink-0 items-center gap-2 rounded-[20px] px-3 ${muted ? "is-muted" : ""}`}>
+          <button ref={btn} type="button" aria-label={`${muted ? "Unmute" : "Mute"}. ${label}`} aria-pressed={muted} onClick={() => dispatchCC({ type: "mute" })} className="td-glyph-btn is-slot grid h-5 w-5 place-items-center rounded-full">
             <span className="td-swap" key={muted ? "m" : phones ? "h" : "s"}>
               <OutputGlyph muted={muted} phones={phones} />
             </span>
@@ -344,7 +348,7 @@ export function SoundTile({ layout, edge, reduced }: { layout: TileLayout; edge:
           aria-haspopup="dialog"
           aria-expanded={open}
           onClick={(e) => toggleFlyout("sound", e)}
-          className="td-tile gc-surface grid h-10 w-10 shrink-0 place-items-center rounded-[20px]"
+          className="td-tile is-bare grid h-10 w-10 shrink-0 place-items-center rounded-[20px]"
         >
           <OutputGlyph muted={muted} phones={phones} />
         </button>
@@ -383,23 +387,6 @@ export function SoundTile({ layout, edge, reduced }: { layout: TileLayout; edge:
 
 /* ---------- Clock ---------- */
 
-/** The day line (Figma 427:60805): a bar from sunrise to midnight; daylight in the accent, the night so far in ink, a marker for now. */
-const SUNRISE = 7 * 60 + 5;
-const SUNSET = 16 * 60 + 29;
-function DayLine({ mins }: { mins: number }) {
-  const span = 24 * 60 - SUNRISE;
-  const sun = ((SUNSET - SUNRISE) / span) * 48;
-  const now = Math.max(0, Math.min(1, (mins - SUNRISE) / span)) * 48;
-  return (
-    <span className="relative block h-1.5 w-12" aria-hidden>
-      <span className="absolute left-0 top-[1.5px] block h-[3px] w-12 rounded-[1.5px] bg-[var(--td-track)]" />
-      <span className="absolute left-0 top-[1.5px] block h-[3px] rounded-l-[1.5px] bg-[var(--td-accent)]" style={{ width: sun }} />
-      <span className="td-night absolute left-0 top-[1.5px] block h-[3px] w-12 origin-left rounded-[1.5px] bg-[var(--ink-3)]" style={{ transform: `translateX(${sun}px) scaleX(${Math.max(0, now - sun) / 48})` }} />
-      <span className="td-now absolute left-0 top-0 block h-1.5 w-0.5 rounded-[1px] bg-[var(--ink)]" style={{ transform: `translateX(${now - 1}px)` }} />
-    </span>
-  );
-}
-
 export function ClockTile({ layout, edge, reduced, vertical }: { layout: "full" | "compact"; edge: Edge; reduced: boolean; vertical?: boolean }) {
   const now = useMinuteLive();
   const p = clockParts(now);
@@ -409,7 +396,6 @@ export function ClockTile({ layout, edge, reduced, vertical }: { layout: "full" 
     const t = sampleInstant(now ?? new Date(2026, 11, 5, 21, 27));
     return `${t.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: tz })}, ${t.toLocaleDateString("en-GB", { weekday: "short", timeZone: tz })}`;
   };
-  const [hh, mm] = p.time.split(":");
   return (
     <span className="td-hov relative flex shrink-0" data-open={open ? "" : undefined}>
       <button
@@ -420,23 +406,16 @@ export function ClockTile({ layout, edge, reduced, vertical }: { layout: "full" 
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={(e) => toggleFlyout("calendar", e)}
-        className={`td-tile gc-surface flex shrink-0 items-center rounded-[20px] ${
-          vertical ? "h-11 w-11 flex-col justify-center gap-0.5 rounded-[14px]" : layout === "full" ? "h-10 gap-2.5 px-4" : "h-10 flex-col justify-center px-4"
-        }`}
+        className={`td-tile gc-surface flex shrink-0 rounded-[20px] ${vertical ? "h-11 w-11 flex-col items-center justify-center gap-0.5 rounded-[14px]" : `h-10 items-baseline gap-2 px-3 pt-[9px] ${layout === "compact" ? "is-compact" : ""}`}`}
       >
-        <span className={`td-time tabular-nums ${vertical ? "is-small" : ""}`}>
-          {hh}:
-          <span className="td-mm" key={mm} data-reduced={reduced ? "" : undefined}>
-            {mm}
-          </span>
-        </span>
-        {layout === "full" && !vertical ? (
-          <span className="flex flex-col gap-[5px]">
-            <span className="t-caption whitespace-nowrap text-[var(--ink-2)]">{p.short}</span>
-            <DayLine mins={p.mins} />
-          </span>
+        {vertical ? (
+          <>
+            <span className="td-time is-small tabular-nums">{p.time}</span>
+            <span className="whitespace-nowrap text-[10px] leading-3 text-[var(--ink-2)]">{p.short.split(" ").slice(0, 2).join(" ")}</span>
+          </>
         ) : (
-          <span className={`whitespace-nowrap text-[var(--ink-2)] ${vertical ? "text-[10px] leading-3" : "t-caption"}`}>{vertical ? p.short.split(" ").slice(0, 2).join(" ") : p.short}</span>
+          /* Round 25d: the Clock's one face (Figma 425:22900), shared with the Clock widget: no day bar. */
+          <ClockFace now={now} compact={layout === "compact"} reduced={reduced} />
         )}
       </button>
       <Card edge={edge} wide>

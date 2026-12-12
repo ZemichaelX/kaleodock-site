@@ -101,7 +101,7 @@ function Spark({ values, h, fill = true, w = 120, className = "" }: { values: nu
   return (
     <svg width="100%" height={h} viewBox={`0 -1 ${w} ${h + 2}`} preserveAspectRatio="none" className={`block overflow-visible ${className}`} aria-hidden>
       {fill && <path d={`${d} L${w} ${h} L0 ${h} Z`} fill="var(--accent)" fillOpacity="0.16" />}
-      <path d={d} fill="none" stroke="var(--accent)" strokeWidth="1.75" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      <path d={d} fill="none" stroke="var(--spark-ink, var(--accent))" strokeWidth="1.75" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }
@@ -328,7 +328,7 @@ function ClockWidget({ size }: { size: WSize }) {
       }
     >
       <Row gap={16}>
-        <Face d={128} />
+        <Face d={120} />
         <Stack gap={4} grow>
           <ClockHero>
             <HM now={now} />
@@ -502,7 +502,7 @@ function ArtButton({ index, size, playing, title }: { index: number; size: numbe
     <button type="button" onClick={music.toggle} aria-label={playing ? `Pause ${title}` : `Play ${title}`} className="wq-art relative block shrink-0 rounded-[12px]" style={{ width: size, height: size }}>
       <AlbumArt track={index} size="100%" radius={12} />
       <span className={`wq-art-glyph absolute inset-0 grid place-items-center ${playing ? "" : "is-shown"}`} aria-hidden>
-        <span className="grid h-8 w-8 place-items-center rounded-full bg-[rgb(14_16_19/0.55)] text-[#F4F1EA]">
+        <span className="grid h-8 w-8 place-items-center rounded-full bg-[rgb(14_16_19/0.55)] text-[var(--ink)]" data-tone="dark">
           <PlayPause playing={playing} />
         </span>
       </span>
@@ -809,7 +809,7 @@ function Sessions({ session }: { session: number }) {
   );
 }
 
-/** The focus ring: the sweep eases between ticks (steps under reduced motion), the time in it. */
+/** The focus ring: the sweep eases between ticks (steps under reduced motion), the time in it. 88 at M, 120 at L (round 25, the rules' ring sizes). */
 function FocusRing({ progress, d, stroke, children }: { progress: number; d: number; stroke: number; children: ReactNode }) {
   return (
     <span className="wf-ring" style={{ width: d, height: d }}>
@@ -849,8 +849,8 @@ function FocusWidget({ size }: { size: WSize }) {
     return (
       <Live id="pomodoro" size="M" title="Focus timer" chip={state}>
         <Row gap={16}>
-          <FocusRing progress={p.progress} d={104} stroke={8}>
-            <RingValue>{left}</RingValue>
+          <FocusRing progress={p.progress} d={88} stroke={8}>
+            <RingValue time>{left}</RingValue>
           </FocusRing>
           <Stack gap={8} grow>
             <Stack gap={0}>
@@ -882,8 +882,8 @@ function FocusWidget({ size }: { size: WSize }) {
       }
     >
       <Stack gap={0} align="center">
-        <FocusRing progress={p.progress} d={200} stroke={10}>
-          <RingValue>{left}</RingValue>
+        <FocusRing progress={p.progress} d={120} stroke={10}>
+          <RingValue time>{left}</RingValue>
           <Text>{p.running ? "Focus" : "Paused"}</Text>
         </FocusRing>
       </Stack>
@@ -1115,7 +1115,7 @@ export function WidgetTile({ id, size = 40, still = false }: { id: WidgetId; siz
         <Press still={still} onClick={music.toggle} label={m.playing ? "Pause music" : "Play music"} className="relative block overflow-hidden rounded-[12px]" style={box}>
           <AlbumArt track={m.index} size={size} radius={12} />
           {!m.playing && !still && (
-            <span className="absolute inset-0 grid place-items-center bg-[rgb(14_16_19/0.45)] text-[#F4F1EA]">
+            <span className="absolute inset-0 grid place-items-center bg-[rgb(14_16_19/0.45)] text-[var(--ink)]" data-tone="dark">
               <Play16Filled style={{ width: 14, height: 14 }} />
             </span>
           )}

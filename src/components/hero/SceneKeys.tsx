@@ -1,10 +1,11 @@
 "use client";
 
-import { animate, motion, useMotionValue, useTransform } from "framer-motion";
+import { motion, useMotionValue, useTransform } from "framer-motion";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { SCENES, type SceneId } from "@/lib/scenes";
 import { useSceneFlags, useActiveSceneId } from "@/lib/state";
 import { warmSceneWall } from "@/lib/heroWalls";
+import { SEL, SEL_INK, SelectedPill } from "@/components/ui/Selected";
 
 type Item = { id: SceneId; label: string; key: number; name: string };
 
@@ -18,14 +19,15 @@ const ITEMS: Item[] = [
 
 /**
  * The Scene keys, as a small glass control on the desktop: Desktop | 1 to 7.
- * The active key wears the Scene's accent, a pill that slides between keys.
+ * The active key wears the site's one selected style (ui/Selected.tsx: the Scene's accent/tile),
+ * a pill that moves between keys.
  * To the right, the shortcut for the key under the cursor (or the active one):
  * its name and Alt + key. Arrow keys, Home and End move along the row; Alt +
  * digit works anywhere on the page (SceneProvider).
  */
 export function SceneKeys({ className = "", style }: { className?: string; style?: CSSProperties }) {
   // The picked Scene, updated in the click itself: the pill moves in the same frame.
-  const { setScene, demo, reduced } = useSceneFlags();
+  const { setScene, demo } = useSceneFlags();
   const sceneId = useActiveSceneId();
   const row = useRef<HTMLDivElement>(null);
   const [peek, setPeek] = useState<SceneId | null>(null);
@@ -56,26 +58,15 @@ export function SceneKeys({ className = "", style }: { className?: string; style
   const px = useMotionValue(0);
   const ps = useMotionValue(1);
   const radius = useTransform(ps, (k) => `${10 / k}px / 10px`);
-  const from = useRef<{ x: number; w: number } | null>(null);
+  // Round 25 (owner, every frame legible): the pill moves to the new key at once. Sliding (a
+  // 200 ms spring), it sat under the key it left while that key's number had already turned
+  // back to the glass's ink (dark on the accent chip, 2.5:1), and the new key's light number
+  // sat on bare glass.
   useLayoutEffect(() => {
     if (!to || !to.w) return;
-    const prev = from.current;
-    from.current = { x: to.x, w: to.w };
-    if (!prev || reduced || (prev.x === to.x && prev.w === to.w)) {
-      px.set(to.x);
-      ps.set(1);
-      return;
-    }
-    px.set(prev.x);
-    ps.set(prev.w / to.w);
-    const spring = { type: "spring" as const, stiffness: 520, damping: 38 };
-    const a = animate(px, to.x, spring);
-    const b = animate(ps, 1, spring);
-    return () => {
-      a.stop();
-      b.stop();
-    };
-  }, [to, reduced, px, ps]);
+    px.set(to.x);
+    ps.set(1);
+  }, [to, px, ps]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const keys = ["ArrowRight", "ArrowLeft", "Home", "End"];
@@ -101,7 +92,7 @@ export function SceneKeys({ className = "", style }: { className?: string; style
       >
         {to && to.w > 0 && (
           <motion.span
-            className="hc-seg-pill pointer-events-none absolute left-0 top-0"
+            className={`hc-seg-pill ${SEL} pointer-events-none absolute left-0 top-0`}
             style={{ x: px, scaleX: ps, originX: 0, y: to.y, width: to.w, height: to.h, borderRadius: radius }}
             aria-hidden
           />
@@ -131,10 +122,10 @@ export function SceneKeys({ className = "", style }: { className?: string; style
               onBlur={() => setPeek(null)}
               className={`hc-seg-key t-title relative grid h-8 place-items-center rounded-[10px] tabular-nums ${
                 i === 0 ? "px-3" : "w-[30px] max-md:w-auto max-md:min-w-[26px] max-md:flex-1"
-              } ${active ? "is-active" : ""}`}
+              } ${active ? `is-active ${SEL_INK}` : ""}`}
             >
               {/* Until the keys are measured (first paint), the pill sits in the active key. */}
-              {active && !to?.w && <span className="hc-seg-pill absolute inset-0 rounded-[10px]" aria-hidden />}
+              {active && !to?.w && <SelectedPill radius={10} className="hc-seg-pill" />}
               <span className={`relative ${accent ? "-mt-1" : ""}`}>{it.label}</span>
               {accent && <span className="absolute bottom-[3px] left-1/2 h-[5px] w-[5px] -translate-x-1/2 rounded-full" style={{ background: accent }} aria-hidden />}
             </button>

@@ -18,10 +18,12 @@
    them, and registered colour tokens cost a typed computed value on every element
    at each Scene switch. */
 :root {
-  --accent: #1f7a6b;
-  /* Round 22 accent/chip (Focus until the Scene's tokens are written; sceneVars.ts). */
-  --kd-accent-chip: #1b6a5d;
+  /* Round 25c: the Desktop's accent until a page root writes its own (lib/accent.ts). */
+  --accent: #2d62c9;
+  --kd-accent-chip: #2a5bba;
   --kd-accent-on: #f4f1ea;
+  --kd-accent-hi: #9dbdff;
+  --kd-accent-text-dark: #b4ccff;
   --page: #ece8de;
   --page-ink: #1b2220;
 }
@@ -29,10 +31,22 @@
 html {
   background: #ece8de;
   scroll-behavior: smooth;
-  /* Anchor jumps and focus scrolling stay clear of the top nav. (Round 9: no
-     bottom padding: the dock is part of the hero, nothing is pinned there.) */
-  scroll-padding-top: 84px;
+  /* Anchor jumps and focus scrolling stay clear of the top nav: its bottom (16px + 52px on
+     phones, 16px + 60px from md up). Round 25: headings with an id land 16px under it
+     (scroll-margin below); the home page's section links land the same way in script
+     (smoothScroll.tsx, scrollToAnchor). */
+  --nav-bottom: 68px;
+  scroll-padding-top: var(--nav-bottom);
   -webkit-tap-highlight-color: transparent;
+}
+
+@media (min-width: 768px) {
+  html {
+    --nav-bottom: 76px;
+  }
+}
+:where(h1, h2, h3)[id] {
+  scroll-margin-top: 16px;
 }
 
 body {
@@ -54,19 +68,9 @@ body {
 }
 
 @layer components {
-/* Ink tokens. Glass text uses --ink, page text uses --page-ink. */
+/* Ink tokens. Glass text uses --ink, page text uses --page-ink. Round 25: every ink token comes
+   from the surface's tone (data-tone) in src/app/tone.css, the one token file (docs/tone.md). */
 .experience {
-  --ink-2: rgb(var(--ink-rgb) / 0.72);
-  --ink-3: rgb(var(--ink-rgb) / 0.5);
-  --ink-4: rgb(var(--ink-rgb) / 0.18);
-  --chip: rgb(var(--ink-rgb) / 0.08);
-}
-.experience {
-  /* Round 11: secondary and tertiary text hold 4.5:1 on every page surface (axe, all pages):
-     tertiary at 70% clears the darkest tinted chips and rails, secondary steps up to 80%. */
-  --page-ink-2: color-mix(in srgb, var(--page-ink) 80%, transparent);
-  --page-ink-3: color-mix(in srgb, var(--page-ink) 70%, transparent);
-  --page-line: color-mix(in srgb, var(--page-ink) 14%, transparent);
   --rim-cool: 186 214 236;
   /* No transition on the Scene tokens: animating inherited custom properties
      restyled the whole page on every frame of a switch. The page colour fades
@@ -98,22 +102,7 @@ body {
   }
 }
 
-/* Fallback glass tint, used by CSS glass and the scrolled dock. */
-.experience[data-ink="dark"] {
-  --glass-fb: rgb(250 247 240 / 0.46);
-}
-.experience[data-ink="light"] {
-  --glass-fb: rgb(16 18 22 / 0.4);
-}
-.experience[data-style="frost"][data-ink="dark"] {
-  --glass-fb: rgb(250 247 240 / 0.66);
-}
-.experience[data-style="frost"][data-ink="light"] {
-  --glass-fb: rgb(46 50 56 / 0.55);
-}
-.experience[data-style="solid"] {
-  --glass-fb: rgb(14 16 19 / 0.86);
-}
+/* Fallback glass tint, used by CSS glass and the scrolled dock: per tone and glass style, in tone.css (round 25). */
 
 /* ---------- Glass ---------- */
 
@@ -187,9 +176,12 @@ button.keycap:hover:not(.is-active) {
   background: rgb(var(--ink-rgb) / 0.14);
 }
 
+/* Round 25b: the Scene's accent/chip with its on-ink, the pairing made for text on the accent
+   (set with the accent by sceneVars, PageShell and the sections). Focus's teal with its light
+   ink held 4.6:1, 4.4 as a card or the Edit tray's Done faded in (CI, 390 dark). */
 .btn-primary {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--kd-accent-chip);
+  color: var(--kd-accent-on);
   box-shadow:
     inset 0 1px 0 rgb(255 253 248 / 0.28),
     0 6px 18px -8px color-mix(in srgb, var(--accent) 80%, black);
@@ -233,12 +225,38 @@ button.keycap:hover:not(.is-active) {
   transform: translateY(0);
 }
 .menu-sheet {
-  --menu-ink: #f4f1ea;
-  --menu-chip: rgb(244 241 234 / 0.08);
   background: rgb(20 22 26 / 0.94);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
   box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.5);
+}
+/* Round 25 (Figma "Site menu - phone" 662:56684): the menu wears the Clear glass recipe below
+   (its fill follows --ink), so its words take the same ink: the main pages in Display S,
+   Changelog and Roadmap smaller, under a line. Round 25: its own surface in the nav's tone,
+   with the protection fill; --menu-ink and friends come from that tone (tone.css). */
+.menu-link {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.menu-more {
+  margin-top: 0;
+  border-top: 1px solid rgb(var(--ink-rgb) / 0.12);
+}
+/* Round 25 (Figma 662:56807): after launch the phone nav is the mark, the refund note, Get the
+   app and the menu, so the word goes; before launch it goes only where the launch button
+   would push the menu out (under 380 px). */
+@media (max-width: 767px) {
+  .topnav[data-launched] .fan-word {
+    display: none;
+  }
+}
+@media (max-width: 379px) {
+  .topnav .fan-word {
+    display: none;
+  }
 }
 
 /* ---------- Desktop ---------- */
@@ -323,7 +341,7 @@ button.keycap:hover:not(.is-active) {
     inset 0 0 0 1px color-mix(in srgb, var(--page-ink) 8%, transparent),
     0 30px 60px -40px color-mix(in srgb, var(--accent) 45%, transparent);
 }
-[data-page-tone="dark"] .pricing-panel {
+.experience[data-tone="dark"] .pricing-panel {
   box-shadow:
     inset 0 1px 0 rgb(255 253 248 / 0.1),
     inset 0 0 0 1px rgb(255 253 248 / 0.06),
@@ -427,9 +445,11 @@ section[data-off] .skeleton::after {
   }
 
   /* Before WebGL is ready the glass is CSS; fade between the two. */
+  /* Round 25b: the fill never fades. Every glass surface's fill is its tone's (--gc-fill), and on
+     a change of tone it eased over 300 ms while the ink changed at once: dark ink on a still dark
+     fill (3.6:1 as a first Scene switch left the night pair, more on a slow machine). */
   .glass {
     transition:
-      background-color 0.3s ease,
       backdrop-filter 0.3s ease,
       -webkit-backdrop-filter 0.3s ease;
   }
@@ -629,8 +649,8 @@ section[data-off] .skeleton::after {
 
   /* Social logos: dark marks on light pages, light marks on dark pages. */
   /* Kai's shadow: near-black on light pages, the accent glow on dark ones. */
-  [data-page-tone="light"] .kai-shadow-dark,
-  [data-page-tone="dark"] .kai-shadow-light {
+  .experience[data-tone="light"] .kai-shadow-dark,
+  .experience[data-tone="dark"] .kai-shadow-light {
     display: none;
   }
   /* !important: these sit on elements that also carry a display utility. */
@@ -643,12 +663,6 @@ section[data-off] .skeleton::after {
 @layer components {
   /* Widgets: the same glass family as the dock, without a backdrop filter so
      they stay cheap while the page scrolls. Depth from a layered shadow. */
-  .experience[data-ink="dark"] {
-    --chip-solid: rgb(250 247 240);
-  }
-  .experience[data-ink="light"] {
-    --chip-solid: rgb(28 30 34);
-  }
   .kwidget {
     --event: color-mix(in srgb, var(--accent) 16%, rgb(var(--ink-rgb) / 0.05));
     position: relative;
@@ -792,11 +806,12 @@ section[data-off] .skeleton::after {
       radial-gradient(70% 90% at var(--hlx) var(--hly), rgb(255 253 248 / 0.22), rgb(255 253 248 / 0) 70%),
       linear-gradient(rgb(255 253 248 / 0.06), rgb(255 253 248 / 0.06));
   }
+  /* Round 25: its fill is drawn from its ink, so it changes with it, at once (a 200 ms fill
+     transition left light ink on the old light fill for its length). */
   .edit-btn {
     color: var(--ink);
     background: rgb(var(--ink-rgb) / 0.06);
     box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.1);
-    transition: background 0.2s;
   }
   .edit-btn:hover {
     background: rgb(var(--ink-rgb) / 0.12);
@@ -848,8 +863,9 @@ section[data-off] .skeleton::after {
   /* The tray is the dock's glass, tinted with the Scene's accent. */
   .edit-tray {
     --tray-ink: var(--ink);
-    --tray-ink-2: rgb(var(--ink-rgb) / 0.74);
-    --tray-ink-3: rgb(var(--ink-rgb) / 0.54);
+    /* Round 25: solid secondary ink (ink at 74% and 54% fell to 3:1 on busy wallpapers). */
+    --tray-ink-2: var(--ink-2);
+    --tray-ink-3: var(--ink-2);
     --tray-chip: rgb(var(--ink-rgb) / 0.07);
     --tray-line: rgb(var(--ink-rgb) / 0.12);
     --tray-error: color-mix(in srgb, #d0453a 80%, var(--ink));
@@ -1034,9 +1050,10 @@ html.lenis {
     background: #0c0e12;
     border-top: 1px solid rgb(244 241 234 / 0.08);
   }
+  /* Round 25c: the primary pairing (accent/chip under accent/on), as every primary button. */
   .footer-btn-primary {
-    color: var(--accent-ink);
-    background: var(--accent);
+    color: var(--kd-accent-on);
+    background: var(--kd-accent-chip);
     box-shadow: inset 0 1px 0 rgb(255 253 248 / 0.25);
     transition: filter 0.2s;
   }
@@ -1086,16 +1103,20 @@ html.lenis {
 .edge-screen .edge-bar {
   fill: var(--tray-ink-2);
 }
+/* Round 25b: the chosen screen's marks are the accent with a fifth of the tray's own ink in it
+   (darker on a light tray, lighter on a dark one): the raw Desktop blue read 2.96:1 on the
+   light tray's tinted screen (CI, 1920x1080, Edit overlay opening). */
 .edge-screen.is-on {
+  --edge-on: color-mix(in srgb, var(--accent) 80%, var(--tray-ink));
   background: color-mix(in srgb, var(--accent) 16%, transparent);
-  box-shadow: inset 0 0 0 1.5px var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--edge-on);
 }
 .edge-screen.is-on .edge-frame {
-  stroke: var(--accent);
+  stroke: var(--edge-on);
   fill: color-mix(in srgb, var(--accent) 10%, transparent);
 }
 .edge-screen.is-on .edge-bar {
-  fill: var(--accent);
+  fill: var(--edge-on);
 }
 
 /* ==========================================================================
@@ -1131,12 +1152,7 @@ html.lenis {
   background: color-mix(in srgb, var(--glass-fb, rgb(250 247 240 / 0.5)) 86%, transparent);
 }
 .experience[data-style="solid"] .topnav {
-  --ink: #f4f1ea;
-  --ink-rgb: 244 241 234;
-  --dg-bright: 0.8;
-  --chip: rgb(244 241 234 / 0.08);
   background: rgb(16 18 22 / 0.9);
-  color: var(--ink);
 }
 
 /* ==========================================================================
@@ -1361,39 +1377,7 @@ html.lenis {
     animation: none;
   }
 
-  /* Text on the hero's glass follows a picked wallpaper's tone (HeroCustomWall sets data-wall-ink). */
-  .desktop[data-wall-ink="dark"] {
-    --ink: #1b1f1d;
-    --ink-rgb: 27 31 29;
-    --dg-bright: 1.35;
-    --glass-fb: rgb(250 247 240 / 0.46);
-    --chip-solid: rgb(250 247 240);
-  }
-  .desktop[data-wall-ink="light"] {
-    --ink: #f6f2ea;
-    --ink-rgb: 246 242 234;
-    --dg-bright: 0.8;
-    --glass-fb: rgb(16 18 22 / 0.4);
-    --chip-solid: rgb(28 30 34);
-  }
-  .desktop[data-wall-ink] {
-    --ink-2: rgb(var(--ink-rgb) / 0.72);
-    --ink-3: rgb(var(--ink-rgb) / 0.5);
-    --ink-4: rgb(var(--ink-rgb) / 0.18);
-    --chip: rgb(var(--ink-rgb) / 0.08);
-  }
-  .experience[data-style="frost"] .desktop[data-wall-ink="dark"] {
-    --glass-fb: rgb(250 247 240 / 0.66);
-  }
-  .experience[data-style="frost"] .desktop[data-wall-ink="light"] {
-    --glass-fb: rgb(46 50 56 / 0.55);
-  }
-  .experience[data-style="solid"] .desktop[data-wall-ink] {
-    --ink: #f6f2ea;
-    --ink-rgb: 246 242 234;
-    --dg-bright: 0.8;
-    --glass-fb: rgb(14 16 19 / 0.86);
-  }
+  /* Text on the hero's glass follows the desktop's tone (round 25: .desktop[data-tone], tone.css). */
 
   /* Live wallpapers: painted layers moved by transform and opacity only.
      Paused unless the row is on screen (data-run); still with reduced motion (data-still). */
@@ -1439,14 +1423,6 @@ html.lenis {
       transform: rotate(360deg);
     }
   }
-}
-/* The top nav keeps the Scene's ink. Over a picked wallpaper of the opposite tone (data-wall-clash on <html>)
-   its glass gets more opaque so the links stay readable. Unlayered, like .topnav itself. */
-html[data-wall-clash] .experience[data-ink="dark"]:not([data-style="solid"]) .topnav:not(.is-over-page) {
-  background: rgb(246 243 236 / 0.84);
-}
-html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .topnav:not(.is-over-page) {
-  background: rgb(20 22 26 / 0.78);
 }
 
 /* ---------- Round 8, sections: Scene cards, Island moments, Before and after, bento ----------
@@ -1625,7 +1601,7 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
   .hero-glow {
     opacity: 0.88;
   }
-  .experience[data-page-tone="dark"] .hero-glow {
+  .experience[data-tone="dark"] .hero-glow {
     opacity: 0.72;
   }
   .hero-glow-tail {
@@ -1636,7 +1612,7 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
 
   /* The picker: one glass layer, tinted for the dock's ink. Thumbnails are plain images. */
   .wpk-panel {
-    --wpk-ink-2: rgb(var(--ink-rgb) / 0.64);
+    --wpk-ink-2: var(--ink-2);
     color: var(--ink);
     background:
       radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%),
@@ -1649,7 +1625,8 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
       0 24px 48px -20px rgb(0 0 0 / 0.45),
       0 2px 6px rgb(0 0 0 / 0.08);
   }
-  .experience[data-ink="light"] .wpk-panel {
+  .experience[data-tone="dark"] .wpk-panel,
+  .experience[data-style="solid"] .wpk-panel {
     background:
       radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%),
       rgb(20 22 26 / 0.72);
@@ -1674,11 +1651,13 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
   .wpk-reset {
     color: var(--ink);
     background: rgb(var(--ink-rgb) / 0.07);
-    transition: background 0.15s;
   }
+  /* Round 25b: the fill eases on hover only, never as a chip turns on or the tone changes (its
+     ink changes at once). */
   .wpk-chip:hover,
   .wpk-reset:hover {
     background: rgb(var(--ink-rgb) / 0.13);
+    transition: background 0.15s;
   }
   .wpk-chip.is-on {
     color: var(--kd-accent-on);
@@ -1883,16 +1862,8 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
    Hover and state changes move opacity and transform only.
    ========================================================================== */
 @layer components {
-  /* The segmented control's pill, per ink: near-white on light glass, a lifted grey on dark glass. */
-  .experience[data-ink="dark"],
-.desktop[data-wall-ink="dark"] {
-    --wq-pill: rgb(253 251 246);
-    --wq-pill-edge: rgb(0 0 0 / 0.06);
-  }
-  .experience[data-ink="light"],
-.desktop[data-wall-ink="light"],
-.experience[data-style="solid"] .desktop[data-wall-ink],
-.cc-panel.is-solid {
+  /* The segmented control's pill, per tone (round 25: tone.css); a solid panel takes the dark one. */
+  .cc-panel.is-solid {
     --wq-pill: rgb(255 253 248 / 0.2);
     --wq-pill-edge: rgb(255 253 248 / 0.1);
   }
@@ -1957,6 +1928,12 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
   .wq-seg-btn:focus-visible {
     outline-offset: -1px;
   }
+  /* Round 25: inside a widget (the Weather unit switch), the Calm emphasis: accent/soft
+     tint, accent/mark edge, ink label (Figma Segment, Emphasis=Calm). */
+  .wq-seg.is-calm .wq-seg-pill {
+    background: color-mix(in srgb, var(--accent) 20%, transparent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
 
   /* Album art as a play button: the glyph fades in on hover and stays while paused. */
   .wq-art-glyph {
@@ -1999,13 +1976,13 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
   .kwidget {
     --ink-2: rgb(var(--ink-rgb) / 0.8);
   }
-  .experience[data-ink="light"]:not([data-style="solid"]) .kwidget,
-  .experience:not([data-style="solid"]) .desktop[data-wall-ink="light"] .kwidget {
+  .experience[data-tone="dark"]:not([data-style="solid"]) .kwidget,
+  .experience:not([data-style="solid"]) .desktop[data-tone="dark"] .kwidget {
     --event: color-mix(in srgb, var(--accent) 12%, rgb(0 0 0 / 0.14));
     background: rgb(14 16 20 / 0.5);
   }
-  .experience[data-ink="dark"]:not([data-style="solid"]) .kwidget,
-  .experience:not([data-style="solid"]) .desktop[data-wall-ink="dark"] .kwidget {
+  .experience[data-tone="light"]:not([data-style="solid"]) .kwidget,
+  .experience:not([data-style="solid"]) .desktop[data-tone="light"] .kwidget {
     background: rgb(250 247 240 / 0.5);
   }
 
@@ -2351,7 +2328,9 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
     transition: transform 0.26s var(--mo-spring);
   }
 
-  /* RollingNumber: each changed digit is a slot clipped top and bottom; old out, new in. */
+  /* RollingNumber: each changed digit is a slot clipped top and bottom; old out, new in.
+     Round 25 (contrast): the digits slide at full ink, never fade: the slot's clip hides them
+     as they leave, so no frame shows a half-faded digit over the surface. */
   .mo-roll {
     display: inline-block;
     white-space: pre;
@@ -2384,25 +2363,21 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
   @keyframes mo-roll-in-up {
     from {
       transform: translateY(100%);
-      opacity: 0;
     }
   }
   @keyframes mo-roll-in-down {
     from {
       transform: translateY(-100%);
-      opacity: 0;
     }
   }
   @keyframes mo-roll-out-up {
     to {
       transform: translateY(-100%);
-      opacity: 0;
     }
   }
   @keyframes mo-roll-out-down {
     to {
       transform: translateY(100%);
-      opacity: 0;
     }
   }
 
@@ -2661,17 +2636,17 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
     --hc-veil-k: 1;
   }
   /* Light text needs a little more: the bright wallpapers (Stream's wave, Game's band) sit behind it. */
-  .experience[data-ink="light"] .island,
-  .desktop[data-wall-ink="light"] .island,
+  .experience[data-tone="dark"] .island,
+  .desktop[data-tone="dark"] .island,
   .experience[data-style="solid"] .island {
     --hc-veil: 10 12 16;
     --hc-veil-k: 1.3;
   }
   /* Prism splits the Scene's accent into the glass, so it lifts bright patches further. */
-  .experience[data-style="prism"][data-ink="light"] .island {
+  .experience[data-style="prism"][data-tone="dark"] .island {
     --hc-veil-k: 1.75;
   }
-  .experience:not([data-style="solid"]) .desktop[data-wall-ink="dark"] .island {
+  .experience:not([data-style="solid"]) .desktop[data-tone="light"] .island {
     --hc-veil: 250 247 240;
     --hc-veil-k: 1;
   }
@@ -2717,24 +2692,15 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
   }
 
   /* The Scene keys: one glass segmented control. */
+  /* Round 25: no colour transition: the keys' ink changes in the frame their tone does. */
   .hc-seg-key {
     color: var(--ink);
     cursor: pointer;
-    transition: color 0.2s ease;
   }
   .hc-seg-key:not(.is-active):hover {
     background: rgb(var(--ink-rgb) / 0.09);
   }
-  .hc-seg-key.is-active {
-    color: var(--kd-accent-on);
-  }
-  .hc-seg-pill {
-    background: var(--kd-accent-chip);
-    box-shadow:
-      inset 0 1px 0 rgb(255 253 248 / 0.3),
-      inset 0 -1px 0 rgb(0 0 0 / 0.16),
-      0 3px 10px -4px color-mix(in srgb, var(--accent) 75%, black);
-  }
+  /* Round 25c: the active key and its pill are the one selected style (ui/Selected.tsx). */
 
   /* The control strip under the CTAs: a hairline that fades at both ends. */
 
@@ -2743,7 +2709,7 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
     color: rgb(var(--ink-rgb) / 0.78);
   }
   .hc-seg-hint {
-    color: rgb(var(--ink-rgb) / 0.8);
+    color: var(--ink-2);
   }
 
   .experience[data-reduced] .hc-line {
@@ -2779,20 +2745,15 @@ html[data-wall-clash] .experience[data-ink="light"]:not([data-style="solid"]) .t
    invalidate only the dock's subtree; nothing re-renders.
    Unlayered on purpose: it overrides the layered .kdock and .kdock-glass rules.
    ========================================================================== */
-html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"]) .kdock {
-  --ink: #1b1f1d;
-  --ink-rgb: 27 31 29;
-  --dg-bright: 1.35;
+html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"]) :where(#top) .kdock {
+  /* Round 25: the dock's ink is its tone's (the dock zone's data-tone, or its own measured one). */
   --wt-tint: 250 247 240;
   --glass-fb: rgb(250 247 240 / 0.46);
   --chip-solid: rgb(250 247 240);
   --wq-pill: rgb(253 251 246);
   --wq-pill-edge: rgb(0 0 0 / 0.06);
 }
-html[data-wall-dock][data-wall-tone="dark"] .experience:not([data-style="solid"]) .kdock {
-  --ink: #f6f2ea;
-  --ink-rgb: 246 242 234;
-  --dg-bright: 0.8;
+html[data-wall-dock][data-wall-tone="dark"] .experience:not([data-style="solid"]) :where(#top) .kdock {
   --wt-tint: 18 20 24;
   --glass-fb: rgb(16 18 22 / 0.4);
   --chip-solid: rgb(28 30 34);
@@ -2800,19 +2761,19 @@ html[data-wall-dock][data-wall-tone="dark"] .experience:not([data-style="solid"]
   --wq-pill-edge: rgb(255 253 248 / 0.1);
 }
 /* Tint amounts: --wt-r while the dock refracts (clear glass), --wt-b for the blur fallback. */
-html[data-wall-dock][data-wall-tone][data-wall-veil="far"] .experience:not([data-style="solid"]) .kdock {
+html[data-wall-dock][data-wall-tone][data-wall-veil="far"] .experience:not([data-style="solid"]) :where(#top) .kdock {
   --wt-r: 0.2;
   --wt-b: 0.36;
 }
-html[data-wall-dock][data-wall-tone][data-wall-veil="mid"] .experience:not([data-style="solid"]) .kdock {
+html[data-wall-dock][data-wall-tone][data-wall-veil="mid"] .experience:not([data-style="solid"]) :where(#top) .kdock {
   --wt-r: 0.38;
   --wt-b: 0.46;
 }
-html[data-wall-dock][data-wall-tone][data-wall-veil="near"] .experience:not([data-style="solid"]) .kdock {
+html[data-wall-dock][data-wall-tone][data-wall-veil="near"] .experience:not([data-style="solid"]) :where(#top) .kdock {
   --wt-r: 0.58;
   --wt-b: 0.62;
 }
-html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdock {
+html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) :where(#top) .kdock {
   /* Secondary text holds AA too: a little more ink than elsewhere. */
   --ink-2: rgb(var(--ink-rgb) / 0.86);
   --ink-3: rgb(var(--ink-rgb) / 0.6);
@@ -2820,18 +2781,18 @@ html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdoc
   --chip: rgb(var(--ink-rgb) / 0.08);
 }
 /* The tint goes on the dock's glass layer (.kdock-glass, see "Round 9 (dock)"). */
-html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdock-glass {
+html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) :where(#top) .kdock-glass {
   background: rgb(var(--wt-tint) / var(--wt-b));
 }
-html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdock-glass.is-refracting {
+html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) :where(#top) .kdock-glass.is-refracting {
   background: rgb(var(--wt-tint) / var(--wt-r));
 }
 /* Frost is frosted: more tint than Clear. Prism keeps its accent wash. */
-html[data-wall-dock][data-wall-tone] .experience[data-style="frost"] .kdock-glass,
-html[data-wall-dock][data-wall-tone] .experience[data-style="frost"] .kdock-glass.is-refracting {
+html[data-wall-dock][data-wall-tone] .experience[data-style="frost"] :where(#top) .kdock-glass,
+html[data-wall-dock][data-wall-tone] .experience[data-style="frost"] :where(#top) .kdock-glass.is-refracting {
   background: rgb(var(--wt-tint) / calc(var(--wt-b) + 0.12));
 }
-html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .kdock-glass.is-refracting {
+html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] :where(#top) .kdock-glass.is-refracting {
   background: color-mix(in srgb, var(--accent) 8%, rgb(var(--wt-tint) / var(--wt-r)));
 }
 @layer components {
@@ -2861,35 +2822,28 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .kdock-glas
    the Island. HeroCustomWall sets .desktop[data-wall-top-veil] (mid | near) from
    scripts/wallpaper-tone.mjs; the WebGL glass gets the same through engine.setDeskTint.
    Light glass under dark ink, dark glass under light ink; Solid is already opaque. */
-.experience[data-ink="dark"]:not([data-style="solid"]) .desktop:not([data-wall-ink])[data-wall-top-veil="mid"],
-.experience:not([data-style="solid"]) .desktop[data-wall-ink="dark"][data-wall-top-veil="mid"] {
+.experience:not([data-style="solid"]) .desktop[data-tone="light"][data-wall-top-veil="mid"] {
   --glass-fb: rgb(250 247 240 / 0.58);
 }
-.experience[data-ink="dark"]:not([data-style="solid"]) .desktop:not([data-wall-ink])[data-wall-top-veil="near"],
-.experience:not([data-style="solid"]) .desktop[data-wall-ink="dark"][data-wall-top-veil="near"] {
+.experience:not([data-style="solid"]) .desktop[data-tone="light"][data-wall-top-veil="near"] {
   --glass-fb: rgb(250 247 240 / 0.7);
 }
-.experience[data-ink="light"]:not([data-style="solid"]) .desktop:not([data-wall-ink])[data-wall-top-veil="mid"],
-.experience:not([data-style="solid"]) .desktop[data-wall-ink="light"][data-wall-top-veil="mid"] {
+.experience:not([data-style="solid"]) .desktop[data-tone="dark"][data-wall-top-veil="mid"] {
   --glass-fb: rgb(16 18 22 / 0.52);
 }
-.experience[data-ink="light"]:not([data-style="solid"]) .desktop:not([data-wall-ink])[data-wall-top-veil="near"],
-.experience:not([data-style="solid"]) .desktop[data-wall-ink="light"][data-wall-top-veil="near"] {
+.experience:not([data-style="solid"]) .desktop[data-tone="dark"][data-wall-top-veil="near"] {
   --glass-fb: rgb(16 18 22 / 0.64);
 }
-.experience[data-style="frost"][data-ink="dark"] .desktop:not([data-wall-ink]):is([data-wall-top-veil="mid"], [data-wall-top-veil="near"]),
-.experience[data-style="frost"] .desktop[data-wall-ink="dark"]:is([data-wall-top-veil="mid"], [data-wall-top-veil="near"]) {
+.experience[data-style="frost"] .desktop[data-tone="light"]:is([data-wall-top-veil="mid"], [data-wall-top-veil="near"]) {
   --glass-fb: rgb(250 247 240 / 0.74);
 }
-.experience[data-style="frost"][data-ink="light"] .desktop:not([data-wall-ink]):is([data-wall-top-veil="mid"], [data-wall-top-veil="near"]),
-.experience[data-style="frost"] .desktop[data-wall-ink="light"]:is([data-wall-top-veil="mid"], [data-wall-top-veil="near"]) {
+.experience[data-style="frost"] .desktop[data-tone="dark"]:is([data-wall-top-veil="mid"], [data-wall-top-veil="near"]) {
   --glass-fb: rgb(46 50 56 / 0.66);
 }
 /* Secondary and tertiary text on the hero desktop's glass (the Island's artist, its "now")
-   hold AA on every wallpaper: 80% and 78% ink instead of 72% and 50%.
-   Overrides .experience and .desktop[data-wall-ink]. */
-.experience .desktop {
-  --ink-2: rgb(var(--ink-rgb) / 0.8);
+   hold AA on every wallpaper. Round 25b: secondary is tone.css's solid --ink-2 (the 80% ink
+   this set read 4.2:1 on Chill's sun), tertiary 78% ink instead of 72%. */
+.experience .desktop[data-tone] {
   --ink-3: rgb(var(--ink-rgb) / 0.78);
 }
 /* Round 9 (tone): most of the dock's text sits in its widget chips; they take a little
@@ -3210,10 +3164,10 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .kdock-glas
   z-index: 40;
   cursor: auto;
 }
-html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdock .qs-panel {
+html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) :where(#top) .kdock .qs-panel {
   background: rgb(var(--wt-tint) / 0.8);
 }
-html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .kdock .qs-panel {
+html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] :where(#top) .kdock .qs-panel {
   background: color-mix(in srgb, var(--accent) 8%, rgb(var(--wt-tint) / 0.8));
 }
 [data-reduced] .kdock .qs-dnd {
@@ -3252,16 +3206,16 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .kdock .qs-
   }
 
   /* The veil: the opposite of the text colour, so the text always has something to stand on. */
-  .experience[data-ink="light"] .hero-card,
-  .desktop[data-wall-ink="light"] .hero-card,
+  .experience[data-tone="dark"] .hero-card,
+  .desktop[data-tone="dark"] .hero-card,
   .experience[data-style="solid"] .hero-card {
     --hc-veil: 10 12 16;
     --hc-veil-k: 1.3;
   }
-  .experience[data-style="prism"][data-ink="light"] .hero-card {
+  .experience[data-style="prism"][data-tone="dark"] .hero-card {
     --hc-veil-k: 1.75;
   }
-  .experience:not([data-style="solid"]) .desktop[data-wall-ink="dark"] .hero-card {
+  .experience:not([data-style="solid"]) .desktop[data-tone="light"] .hero-card {
     --hc-veil: 250 247 240;
     --hc-veil-k: 1;
   }
@@ -3277,8 +3231,8 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .kdock .qs-
       0 0 1px rgb(var(--hc-veil) / 0.45),
       0 0 10px rgb(var(--hc-veil) / 0.7);
   }
-  .experience[data-ink="light"] .hero-card h1,
-  .desktop[data-wall-ink="light"] .hero-card h1 {
+  .experience[data-tone="dark"] .hero-card h1,
+  .desktop[data-tone="dark"] .hero-card h1 {
     text-shadow: 0 1px 14px rgb(0 0 0 / 0.22);
   }
   .hc-trust-dot {
@@ -3294,7 +3248,7 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .kdock .qs-
     background: rgb(var(--ink-rgb) / 0.1);
   }
   .hk-keys .hc-seg-hint {
-    color: rgb(var(--ink-rgb) / 0.86);
+    color: var(--ink-2);
   }
 }
 
@@ -3309,17 +3263,11 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .kdock .qs-
 }
 /* They sit over the same strip of wallpaper as the dock: the dock's ink and tint. */
 html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"]) .hk-keys {
-  --ink: #1b1f1d;
-  --ink-rgb: 27 31 29;
-  --dg-bright: 1.35;
-  --ink-4: rgb(27 31 29 / 0.2);
+  --ink-4: rgb(var(--ink-rgb) / 0.2);
   --wt-tint: 250 247 240;
 }
 html[data-wall-dock][data-wall-tone="dark"] .experience:not([data-style="solid"]) .hk-keys {
-  --ink: #f6f2ea;
-  --ink-rgb: 246 242 234;
-  --dg-bright: 0.8;
-  --ink-4: rgb(246 242 234 / 0.2);
+  --ink-4: rgb(var(--ink-rgb) / 0.2);
   --wt-tint: 18 20 24;
 }
 html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .hk-keys {
@@ -3428,6 +3376,11 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
   .tray-dot {
     background: var(--accent);
   }
+  /* Round 25b: the widget tiles' sparkline in the accent deepened toward the ink, as the dock's
+     rings (the System tile's line read 2.8:1 on the tray's light glass). */
+  .tray-glyph {
+    --spark-ink: color-mix(in srgb, var(--accent) 60%, var(--ink));
+  }
   /* Not in the dock: a quiet "+" on hover or keyboard focus. */
   .tray-plus {
     width: 12px;
@@ -3464,8 +3417,7 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
 @layer components {
   /* CSS glass (no WebGL): the same even off-white body, a little deeper toward
      the bottom to offset a wallpaper that darkens downward. */
-  html[data-glass="css"] .experience[data-ink="dark"] .desktop:not([data-wall-ink="light"]) .hero-card,
-  html[data-glass="css"] .desktop[data-wall-ink="dark"] .hero-card {
+  html[data-glass="css"] .desktop[data-tone="light"] .hero-card {
     background-image: linear-gradient(180deg, rgb(250 247 240 / 0.18), rgb(250 247 240 / 0.34));
   }
 }
@@ -3637,8 +3589,8 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
       0 22px 44px -26px rgb(0 0 0 / 0.3),
       0 2px 6px rgb(0 0 0 / 0.08);
   }
-  .experience[data-ink="light"] .hero-card,
-  .desktop[data-wall-ink="light"] .hero-card {
+  .experience[data-tone="dark"] .hero-card,
+  .desktop[data-tone="dark"] .hero-card {
     box-shadow:
       inset 0 1.5px 0 rgb(255 253 248 / 0.34),
       inset 1.5px 0 0 rgb(255 253 248 / 0.2),
@@ -3715,7 +3667,9 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
     transition: opacity 0.25s ease;
   }
   @media (max-width: 767px) {
-    html:not([data-hydrated]) .kdock {
+    /* Round 25: not the dock pictures (DockFace, .kd-face): they are laid out per band
+       on the server (DockFaceFluid), and pages without the hero never set data-hydrated. */
+    html:not([data-hydrated]) .kdock:not(.kd-face) {
       visibility: hidden;
       opacity: 0;
     }
@@ -3834,8 +3788,7 @@ html[data-glass="css"] .hero-card.glass {
   -webkit-backdrop-filter: blur(28px) saturate(1.6);
   backdrop-filter: blur(28px) saturate(1.6);
 }
-html[data-glass="css"] .experience[data-ink="light"] .desktop:not([data-wall-ink="dark"]) .hero-card.glass,
-html[data-glass="css"] .desktop[data-wall-ink="light"] .hero-card.glass {
+html[data-glass="css"] .desktop[data-tone="dark"] .hero-card.glass {
   background: rgb(14 16 20 / 0.2);
 }
 /* The hero card's ghost button: a frosted backing in the glass's own colour (light
@@ -3902,7 +3855,7 @@ html[data-glass="css"] .desktop[data-wall-ink="light"] .hero-card.glass {
       0 22px 42px -18px rgb(0 0 0 / 0.46);
   }
   /* The dock's Control Center panel: over the dock's own tone tint (Round 9 fixes, dock). */
-  html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .kdock .qs-panel.dg-panel {
+  html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) :where(#top) .kdock .qs-panel.dg-panel {
     background: linear-gradient(var(--dg-tint) 35%, var(--dg-tint-low));
   }
   /* Frost: the frosted style, heavier on purpose. */
@@ -3942,7 +3895,9 @@ html[data-glass="css"] .desktop[data-wall-ink="light"] .hero-card.glass {
 @layer components {
   .ls {
     --ls-ink: var(--ink);
-    --ls-ink-2: rgb(var(--ink-rgb) / 0.78);
+    /* Round 25b: the tone's solid secondary ink, never the ink at 78% (grey text on glass over
+       a wallpaper: 3.7:1 as a Scene changed under the launch card). */
+    --ls-ink-2: var(--ink-2);
     --ls-field: rgb(var(--ink-rgb) / 0.07);
     --ls-line: rgb(var(--ink-rgb) / 0.22);
     --ls-ph: rgb(var(--ink-rgb) / 0.55);
@@ -4128,6 +4083,9 @@ html[data-capture] body {
   .t-d-s { font-size: 18px; line-height: 22px; }
   /* Widget numbers trim to the cap height (Figma: cap trim). The site's Display styles don't. */
   .t-trim { text-box: trim-both cap alphabetic; }
+  /* Round 25d: Display/Dock (Figma 818:77074), every value in every dock tile: Funnel Display
+     Regular 17/22, -1%, tabular figures (a ticking number never changes its width). Units in ink 2. */
+  .t-dock { font-family: var(--font-display); font-size: 17px; line-height: 22px; font-weight: 400; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink); }
 }
 
 /* ---------- Round 14: the home hero (Figma 122:38 / 127:1080) ---------- */
@@ -4146,8 +4104,19 @@ html[data-capture] body {
 }
 @layer components {
   /* The headline and lead sit straight on the wallpaper. */
+  /* Round 25b: the lead and the refund note in the primary ink: they sit straight on the
+     wallpaper, and the secondary ink held 4.0:1 on Chill's apricot. */
   .hero-intro .hc-sub {
-    color: var(--ink-2);
+    color: var(--ink);
+    /* Round 25b: a soft halo of its own tone's clear fill (tone.css --clear-rgb), as the hero
+       card's lead had: in the frames before a crossfade's half the next wallpaper already darkens
+       or lightens what is behind it (4.3:1 as Night came in over Chill). */
+    text-shadow:
+      0 0 2px rgb(var(--clear-rgb) / 0.45),
+      0 0 12px rgb(var(--clear-rgb) / 0.55);
+  }
+  .hero-intro .hi-refund {
+    --refund-ink: var(--ink);
   }
   .hero-intro .hi-title {
     text-wrap: balance;
@@ -4157,12 +4126,15 @@ html[data-capture] body {
     padding: 20px;
     box-shadow: inset 0 1.5px 0.5px var(--kd-rim-highlight), inset 0 -1.5px 2px var(--kd-rim-shade);
   }
+  /* Round 25b: the clear fill of its own tone (tone.css, --clear-rgb), the tone its ink comes
+     from: these followed the page's tone before (.experience[data-tone]), and over the night
+     pair a light pill fill sat under the desktop's light ink. */
   html[data-glass="css"] .hi-card {
-    background: rgb(251 250 247 / 0.42);
+    background: rgb(var(--clear-rgb) / 0.42);
     -webkit-backdrop-filter: blur(16px) saturate(1.3);
     backdrop-filter: blur(16px) saturate(1.3);
   }
-  html[data-glass="css"] .experience[data-ink="light"] .hi-card {
+  html[data-glass="css"] .experience[data-style="solid"] .hi-card {
     background: rgb(23 25 29 / 0.42);
   }
   .hi-signup .ls-label {
@@ -4205,12 +4177,15 @@ html[data-capture] body {
      panes go to the card, the Island, the switcher and the widgets. */
   .site-pill {
     color: var(--ink);
-    background: rgb(251 250 247 / 0.34);
+    background: rgb(var(--clear-rgb) / 0.34);
     -webkit-backdrop-filter: blur(16px) saturate(1.3);
     backdrop-filter: blur(16px) saturate(1.3);
     box-shadow: inset 0 1px 0.5px var(--kd-rim-highlight), inset 0 -1px 1.5px var(--kd-rim-shade), 0 0 0 1px rgb(251 250 247 / 0.22);
   }
-  .experience[data-ink="light"] .site-pill {
+  .experience[data-tone="dark"] .site-pill {
+    box-shadow: inset 0 1px 0.5px rgb(251 250 247 / 0.24), 0 0 0 1px rgb(251 250 247 / 0.12);
+  }
+  .experience[data-style="solid"] .site-pill {
     background: rgb(23 25 29 / 0.34);
     box-shadow: inset 0 1px 0.5px rgb(251 250 247 / 0.24), 0 0 0 1px rgb(251 250 247 / 0.12);
   }
@@ -4229,22 +4204,18 @@ html[data-capture] body {
     box-shadow: inset 0 1.5px 0.5px var(--kd-rim-highlight), inset 0 -1.5px 2px var(--kd-rim-shade);
   }
   html[data-glass="css"] .kit-w {
-    background: rgb(251 250 247 / 0.4);
+    background: rgb(var(--clear-rgb) / 0.4);
   }
-  html[data-glass="css"] .experience[data-ink="light"] .kit-w {
+  /* Over a part light, part dark patch (heroLegibility, data-tone-mix): the guard (tone.css). */
+  html[data-glass="css"] .experience:not([data-style="solid"]) :is(.hi-card, .site-pill, .kit-w):is([data-tone-mix], [data-tone-mix] *) {
+    background: var(--glass-guard);
+  }
+  html[data-glass="css"] .experience[data-style="solid"] .kit-w {
     background: rgb(23 25 29 / 0.4);
   }
   /* The Scenes hint (SceneHint.tsx): the widgets' clear glass, a dot and the named key in that Scene's accent. */
   .scene-hint {
     box-shadow: inset 0 1.5px 0.5px var(--kd-rim-highlight), inset 0 -1.5px 2px var(--kd-rim-shade), 0 10px 24px rgb(16 18 22 / 0.14);
-  }
-  html[data-glass="css"] .scene-hint {
-    background: rgb(251 250 247 / 0.62);
-    -webkit-backdrop-filter: blur(16px) saturate(1.3);
-    backdrop-filter: blur(16px) saturate(1.3);
-  }
-  html[data-glass="css"] .experience[data-ink="light"] .scene-hint {
-    background: rgb(23 25 29 / 0.6);
   }
   .scene-hint .sh-ink {
     color: var(--ink);
@@ -4260,14 +4231,17 @@ html[data-capture] body {
     line-height: 16px;
     box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.16);
   }
+  /* Round 25b: the plain cap (Alt) takes its tone's guard (tone.css), not 10% of its own ink:
+     that tint moved the cap toward its text (4.34:1 mid-switch on CI, Game to Stream). */
   .scene-hint .sh-cap-plain {
-    background: rgb(var(--ink-rgb) / 0.1);
+    background: var(--glass-guard);
     color: var(--ink);
     box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.16), inset 0 -1px 0 rgb(var(--ink-rgb) / 0.12);
   }
   .scene-hint .sh-close {
     color: var(--ink-2);
-    transition: background-color 0.15s ease, color 0.15s ease;
+    /* Round 25: no colour transition: its ink changes in the frame its tone does. */
+    transition: background-color 0.15s ease;
   }
   .scene-hint .sh-close:hover {
     background: rgb(var(--ink-rgb) / 0.1);
@@ -4305,11 +4279,9 @@ html[data-capture] body {
 }
 /* Round 14: the hero Island's big moments (Figma 121:124). */
 .island-big .island-lead {
-  color: color-mix(in srgb, var(--accent) 86%, #16181b);
+  /* Round 25: the accent mixed into its surface's ink (tone.css, --lead-mix), so it follows the Island's own tone. */
+  color: color-mix(in srgb, var(--accent) var(--lead-mix, 86%), var(--ink));
   background: color-mix(in srgb, var(--accent) 16%, transparent);
-}
-.experience[data-ink="light"] .island-big .island-lead {
-  color: color-mix(in srgb, var(--accent) 55%, #f4f1ea);
 }
 .island-big .island-wave .wave-bar {
   width: 2.5px;
@@ -4331,42 +4303,31 @@ html[data-capture] body {
     0 0 0 1px rgb(var(--ink-rgb) / 0.12),
     0 12px 28px rgb(0 0 0 / 0.22);
 }
-html[data-wall-tone="dark"] .hk14 .hc-seg-key.is-active,
-.experience[data-style="solid"] .hk14 .hc-seg-key.is-active {
-  color: #16181b;
-}
-html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
-.experience[data-style="solid"] .hk14 .hc-seg-pill {
-  background: color-mix(in oklch, var(--accent) 52%, #f4f1ea);
-  box-shadow: inset 0 1px 0 rgb(251 250 247 / 0.5), 0 2px 8px -3px rgb(0 0 0 / 0.4);
-}
+/* Round 25c: over a dark strip (or Solid) the active key is the dark tone's accent/tile, the
+   Scene's accent/hi under the dark ink: the one selected style, from the keys' tone (tone.css). */
 .hk14 .hc-seg-key:not(.is-active):hover {
   background: rgb(var(--ink-rgb) / 0.1);
 }
+/* Round 25b: the primary ink. The keys are CSS glass (no WebGL pane to take the crossfade's
+   extra fill), and in the frames before a switch's half the next wallpaper already darkens
+   Chill's apricot under the old tone's ink: the secondary read 4.42:1 there on CI (Chill to
+   Night, 1536x816, 50 ms in). */
 .hk14 .hc-seg-hint {
-  color: rgb(var(--ink-rgb) / 0.78);
+  color: var(--ink);
 }
 /* Round 14: dock chips are pills (Figma dock: 40 tall, radius 20). */
 /* ---------- Round 14: section tones (Figma Marketing site) ----------
    Sections alternate a dark page and a light one, whatever the Scene; the Scene
    keeps the accent. Each tone re-declares the page inks it derives. */
+/* Round 25: each section also declares data-tone (SectionHeader's SECTION_DARK and SECTION_LIGHT
+   go with data-tone="dark" and "light"); its inks come from that tone (tone.css). */
 .sec-dark {
   --page: #101114;
-  --page-ink: #f4f1ea;
-  --page-ink-rgb: 244 241 234;
-  --page-ink-2: rgb(244 241 234 / 0.78);
-  --page-ink-3: rgb(244 241 234 / 0.66);
-  --page-line: rgb(244 241 234 / 0.12);
   background: var(--page);
   color: var(--page-ink);
 }
 .sec-light {
   --page: #f2f0eb;
-  --page-ink: #16181b;
-  --page-ink-rgb: 22 24 27;
-  --page-ink-2: rgb(22 24 27 / 0.8);
-  --page-ink-3: rgb(22 24 27 / 0.7);
-  --page-line: rgb(22 24 27 / 0.1);
   background: var(--page);
   color: var(--page-ink);
 }
@@ -4430,6 +4391,36 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
     -webkit-backdrop-filter: blur(16px) saturate(1.4);
     backdrop-filter: blur(16px) saturate(1.4);
   }
+  /* Round 25: the same gradient rim as every glass surface (Figma 389:20361), on the
+     header's own tones: its 1px border goes clear and the ring draws the rim. */
+  .wph-glass {
+    border-color: transparent;
+    --gc-rim-top: rgb(251 250 247 / 0.55);
+    --gc-rim-side: rgb(251 250 247 / 0.55);
+    --gc-rim-bottom: rgb(251 250 247 / 0.55);
+  }
+  .wph-glass[data-tone="dark"] {
+    --gc-rim-top: rgb(251 250 247 / 0.22);
+    --gc-rim-side: rgb(251 250 247 / 0.1);
+    --gc-rim-bottom: rgb(251 250 247 / 0.03);
+  }
+  .wph-glass::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: 1;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(180deg, var(--gc-rim-top), var(--gc-rim-side) 45%, var(--gc-rim-bottom));
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
   .wph-glass[data-tone="light"] {
     --kd-glass-clear: rgb(251 250 247 / 0.26);
     --kd-ink-primary: #16181b;
@@ -4448,7 +4439,9 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
     --kd-glass-clear: rgb(251 250 247 / 0.58);
   }
   .wph-glass[data-tone="dark"] {
-    --kd-glass-clear: rgb(14 16 20 / 0.28);
+    /* Round 25b: 40% before the veil is measured (28% held the Scene chips' light ink at 4.1:1
+       over the night petals in the first frames on phones). */
+    --kd-glass-clear: rgb(14 16 20 / 0.4);
     --kd-ink-primary: #f4f1ea;
     --kd-ink-secondary: #e2ded6;
     --kd-rim-edge: rgb(251 250 247 / 0.14);
@@ -4463,6 +4456,12 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
   }
   .wph-glass[data-tone="dark"][data-veil="near"] {
     --kd-glass-clear: rgb(14 16 20 / 0.56);
+  }
+  /* Round 25c (owner: glass/guard where text needs help): the "In use" card floats over whatever
+     part of the wallpaper is under it (a petal at first paint read 2.7:1 under its 26% glass), so
+     it takes its tone's guard, as the header's dock row does (tone.css). */
+  .wph-glass.wph-now {
+    --kd-glass-clear: var(--glass-guard);
   }
 
   /* The Island: centred under the nav (desktop only, like the Figma frames). */
@@ -4526,15 +4525,15 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
     border-radius: 10px;
     background: var(--kd-fill-well);
     color: var(--kd-ink-primary);
-    transition: background-color 0.15s ease;
   }
+  /* Round 25b: the fill eases on hover only. On every change it also eased the tone's switch
+     (the header's glass goes dark as it hydrates): the light ink sat on the light well for
+     150 ms (3.4:1 in the first frames on phones). */
   .wph-chip:hover {
     background: color-mix(in srgb, var(--kd-fill-well), var(--kd-ink-primary) 8%);
+    transition: background-color 0.15s ease;
   }
-  .wph-chip[aria-checked="true"] {
-    background: var(--wph-accent);
-    color: var(--wph-on-accent);
-  }
+  /* The picked target (aria-checked): the one selected style (ui/Selected.tsx, round 25c). */
   .wph-chip:focus-visible,
   .wph-btn:focus-visible {
     outline: 2px solid var(--kd-ink-primary);
@@ -4578,8 +4577,9 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
     gap: 6px;
     padding: 10px 14px;
     border-radius: 12px;
-    background: var(--wph-accent);
-    color: var(--wph-on-accent);
+    /* Round 25c: a page control: the primary pairing of the page's accent (lib/accent.ts). */
+    background: var(--kd-accent-chip);
+    color: var(--kd-accent-on);
     font-size: 12px;
     line-height: 16px;
     font-weight: 500;
@@ -4601,87 +4601,15 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
   }
 
   /* The dock, as a picture. */
-  .wph-dock {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    max-width: 100%;
-    padding: 8px 8px 8px 10px;
+  /* Round 25: the hero's dock (DockFace) across the header, the desk's full width. */
+  .wph-dockrow {
+    position: relative;
+    align-self: stretch;
+    height: 62px;
+    margin-inline: calc(-1 * var(--wph-wrap));
+    margin-bottom: -2px;
     pointer-events: none;
     user-select: none;
-  }
-  .wph-slot {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    flex-shrink: 0;
-  }
-  .wph-slot > img {
-    width: 26.4px;
-    height: 26.4px;
-    object-fit: contain;
-  }
-  .wph-slot > svg {
-    width: 20px;
-    height: 20px;
-  }
-  .wph-slot.is-wall {
-    width: 48px;
-  }
-  .wph-slot.is-wall > img {
-    width: 32px;
-    height: 22px;
-    border-radius: 6px;
-    border: 1px solid var(--kd-rim-edge);
-    object-fit: cover;
-  }
-  .wph-sep {
-    width: 1px;
-    height: 28px;
-    flex-shrink: 0;
-    background: var(--kd-line-divider);
-  }
-  .wph-tile {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 40px;
-    flex-shrink: 0;
-    padding: 0 12px 0 6px;
-    border-radius: 20px;
-    border: 1px solid var(--kd-rim-edge);
-    background: var(--kd-glass-clear);
-    box-shadow: var(--kd-surface-shadow);
-    color: var(--kd-ink-primary);
-  }
-  .wph-tray {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-shrink: 0;
-    padding-inline: 6px;
-    color: var(--kd-ink-primary);
-  }
-  .wph-tray > svg {
-    width: 16px;
-    height: 16px;
-  }
-  .wph-edit {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    height: 36px;
-    flex-shrink: 0;
-    padding: 0 10px;
-    border-radius: 12px;
-    background: var(--kd-fill-well);
-    color: var(--kd-ink-primary);
-  }
-  @media (min-width: 768px) {
-    .wph-edit {
-      padding: 0 14px 0 12px;
-    }
   }
 
   /* ---------- The sets ---------- */
@@ -4784,7 +4712,7 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
     background: color-mix(in srgb, var(--kd-ink-secondary) 35%, transparent);
   }
   .wpx-set[aria-current="true"] .wpx-set-dot {
-    background: var(--wpx-accent);
+    background: var(--kd-tile);
   }
   /* Where the sets don't fit, the row fades at its end so it reads as scrollable. */
   @media (max-width: 1279px) {
@@ -4802,7 +4730,7 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
   .wpx-set:focus-visible,
   .wpx-tone:focus-visible,
   .wpx-link:focus-visible {
-    outline: 2px solid var(--wpx-accent);
+    outline: 2px solid var(--kd-tile);
     outline-offset: -2px;
   }
   .wpx-tones {
@@ -4819,11 +4747,7 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
     color: var(--kd-ink-secondary);
     white-space: nowrap;
   }
-  .wpx-tone[aria-pressed="true"] {
-    background: var(--kd-page-raised);
-    color: var(--kd-ink-primary);
-    box-shadow: 0 1px 2px rgb(22 24 27 / 0.08);
-  }
+  /* The picked tone (aria-pressed): the one selected style (ui/Selected.tsx, round 25c). */
   .wpx-link {
     font-weight: 600;
     color: var(--kd-ink-primary);
@@ -4934,7 +4858,7 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
   }
   .wpx-tile.is-on::after {
     box-shadow:
-      inset 0 0 0 2px var(--wpx-accent),
+      inset 0 0 0 2px var(--kd-tile),
       inset 0 0 0 3px rgb(251 250 247 / 0.6);
   }
   @media (min-width: 768px) {
@@ -4944,7 +4868,7 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
     }
   }
   .wpx-tile:focus-visible {
-    outline: 2px solid var(--wpx-accent);
+    outline: 2px solid var(--kd-tile);
     outline-offset: 3px;
   }
   .wpx-img {
@@ -4963,8 +4887,7 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
     height: 24px;
     padding: 0 8px;
     border-radius: 8px;
-    background: var(--wpx-accent);
-    color: var(--wpx-on-accent);
+    /* "In use": the one selected style (ui/Selected.tsx, round 25c). */
   }
   .wpx-use {
     position: absolute;
@@ -5117,10 +5040,7 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
 .lgl-tab:hover {
   background: rgb(22 24 27 / 0.06);
 }
-.lgl-tab.is-on {
-  background: var(--kd-accent-chip);
-  color: var(--kd-accent-on);
-}
+/* The current tab (aria-current): the one selected style (ui/Selected.tsx, .lgl-tabs.kd-seg). */
 .lgl-title {
   margin: 0;
   color: var(--lgl-ink);
@@ -5470,11 +5390,8 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
   background: var(--kd-page-base);
   padding: 16px 16px 0;
 }
+/* Round 25c: no accent of its own (it was Night's amber): the page's, as every control outside a mock. */
 .cband {
-  --accent: #ffd99a;
-  --accent-ink: #16181b;
-  --kd-accent-chip: #ffd99a;
-  --kd-accent-on: #16181b;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -5604,8 +5521,9 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
 .cband-btn-buy {
   gap: 14px;
   padding: 6px 6px 6px 20px;
-  color: var(--accent-ink);
-  background: var(--accent);
+  /* Round 25c: the primary pairing of the page's accent. */
+  color: var(--kd-accent-on);
+  background: var(--kd-accent-chip);
 }
 .cband-btn-buy:hover {
   filter: brightness(1.05);
@@ -5710,10 +5628,12 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
 
 /* Footer: the dark base under the band (Figma 235:701 / 235:731). Padding here
    wins over container classes a caller may still pass. */
+/* Round 25: the footer is a dark tone surface (data-tone="dark", SiteFooter.tsx): its ink is the
+   tone's (src/app/tone.css). */
 .kd-foot {
   background: var(--kd-page-base);
   border-top: 0;
-  color: #f4f1ea;
+  color: var(--ink);
   padding: 40px 16px 32px;
 }
 .kd-foot-in {
@@ -5731,13 +5651,13 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
 .kd-foot-blurb {
   margin-top: 14px;
   max-width: 320px;
-  color: #e2ded6;
+  color: var(--ink-2);
 }
 .kd-foot-head {
   font-size: 12px;
   line-height: 16px;
   font-weight: 500;
-  color: #e2ded6;
+  color: var(--ink-2);
 }
 .kd-foot-col ul {
   font-size: 14px;
@@ -5751,7 +5671,7 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
   font-size: 14px;
   line-height: 20px;
   font-weight: 500;
-  color: #f4f1ea;
+  color: var(--ink);
   overflow-wrap: anywhere;
   text-underline-offset: 3px;
 }
@@ -5775,7 +5695,7 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
   line-height: 14px;
   font-weight: 500;
   letter-spacing: 0.01em;
-  color: #e2ded6;
+  color: var(--ink-2);
 }
 @media (min-width: 768px) {
   .kd-foot {
@@ -5829,14 +5749,14 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
 /* Try on a wallpaper, Four kinds of glass, Light on your PC, Set up in a minute,
    Pay once. Keep it. and Questions. (Figma 125:996 to 125:1193, 144:4775,
    144:4956; phones 128:1523 to 128:1632, 146:6158, 146:6317). Each section is
-   .lw on a .sec-dark or .sec-light tone and carries its accent tokens inline
-   (sectionAccentVars in src/lib/sectionWalls.ts): --mark, --on-mark,
-   --mark-text, --mark-glow. The defaults below are the page's own accent. */
+   .lw on a .sec-dark or .sec-light tone. Round 25c (owner): its accent is the page's, one
+   token path (lib/accent.ts, src/app/tone.css): --mark is the tone's accent/tile (the chip on
+   light, accent/hi on dark), --on-mark its ink, --mark-text the accent as text on the tone. */
 .lw {
-  --mark: var(--accent);
-  --on-mark: var(--accent-ink);
-  --mark-text: var(--accent);
-  --mark-glow: color-mix(in srgb, var(--accent) 55%, transparent);
+  --mark: var(--kd-tile);
+  --on-mark: var(--kd-on-tile);
+  --mark-text: var(--kd-accent-fg);
+  --mark-glow: color-mix(in srgb, var(--kd-tile) 55%, transparent);
   --lw-well: rgb(22 24 27 / 0.1);
   --lw-raised: #f8f6f1;
 }
@@ -5884,7 +5804,7 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
   box-shadow: inset 0 0 0 1px var(--page-line);
 }
 .lw-wp-tile[data-on]::after {
-  box-shadow: inset 0 0 0 2.5px var(--mark);
+  box-shadow: inset 0 0 0 2.5px var(--kd-tile);
 }
 .lw-wp-tile:hover {
   transform: translateY(-2px);
@@ -5892,12 +5812,9 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
 .lw-wp-tile:active {
   transform: translateY(0);
 }
+/* "In use": the one selected style (ui/Selected.tsx), and the tile's ring in the same accent/tile. */
 .lw-wp-badge {
   z-index: 3;
-  color: #2a2e33;
-  background: rgb(251 250 247 / 0.62);
-  -webkit-backdrop-filter: blur(12px) saturate(1.3);
-  backdrop-filter: blur(12px) saturate(1.3);
 }
 .lw-wp-badge svg {
   width: 16px;
@@ -5916,7 +5833,8 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
 }
 .lw-glass {
   isolation: isolate;
-  color: #16181b;
+  /* Round 25: the card's tone gives the ink (it was dark on a dark Scene's ribbons too). */
+  color: var(--ink);
   background: rgb(251 250 247 / 0.26);
   -webkit-backdrop-filter: blur(2px) saturate(1.6) brightness(1.04);
   backdrop-filter: blur(2px) saturate(1.6) brightness(1.04);
@@ -5943,7 +5861,6 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
   backdrop-filter: blur(15px) saturate(1.3);
 }
 .lw-glass.is-solid {
-  color: #f4f1ea;
   background: #17191d;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -5956,9 +5873,8 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
 .lw-glass.is-solid .lw-glass-icon {
   color: #f4a08c;
 }
-/* On a dark Scene's ribbons (a Scene is on): dark-tinted glass and off-white ink. */
-[data-wall-ink="light"] .lw-glass:not(.is-solid) {
-  color: #f4f1ea;
+/* On a dark Scene's ribbons (a Scene is on): dark-tinted glass; its ink from the card's tone (round 25). */
+.lw-glass-card[data-tone="dark"] .lw-glass:not(.is-solid) {
   background: rgb(23 25 29 / 0.3);
   box-shadow:
     inset 0 0 0 1px rgb(251 250 247 / 0.22),
@@ -5966,17 +5882,17 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
     inset 0 -1px 2px rgb(0 0 0 / 0.2),
     0 12px 28px rgb(0 0 0 / 0.28);
 }
-[data-wall-ink="light"] .lw-glass.is-frost {
+.lw-glass-card[data-tone="dark"] .lw-glass.is-frost {
   background: rgb(23 25 29 / 0.46);
 }
-[data-wall-ink="light"] .lw-glass.is-prism {
+.lw-glass-card[data-tone="dark"] .lw-glass.is-prism {
   box-shadow:
     inset 0 0 0 1.5px var(--mark-glow),
     inset -6px -8px 14px var(--mark-glow),
     inset 0 1px 0.5px rgb(251 250 247 / 0.3),
     0 12px 28px rgb(0 0 0 / 0.28);
 }
-[data-wall-ink="light"] .lw-glass .lw-glass-icon {
+.lw-glass-card[data-tone="dark"] .lw-glass .lw-glass-icon {
   color: #f4a08c;
 }
 .lw-card-title {
@@ -6000,10 +5916,7 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
 .lw-use:hover {
   background: rgb(244 241 234 / 0.14);
 }
-.lw-use.is-on {
-  color: var(--on-mark);
-  background: var(--mark);
-}
+/* .lw-use.is-on ("In use"): the one selected style (ui/Selected.tsx). */
 
 /* Light on your PC: the raised card, the accent number, and the Task Manager-style bars. */
 .lw-raised {
@@ -6101,10 +6014,7 @@ html[data-wall-tone="dark"] .hk14 .hc-seg-pill,
 .lw-key:hover {
   background: rgb(244 241 234 / 0.22);
 }
-.lw-key.is-on {
-  color: var(--on-mark);
-  background: var(--mark);
-}
+/* .lw-key.is-on: the one selected style (ui/Selected.tsx). */
 .lw-cta {
   transition:
     filter 0.2s,
@@ -6228,7 +6138,7 @@ section[data-off] .lw-bar-fill {
   background: var(--mark);
 }
 .lw .lw-price-chip {
-  color: var(--mark-text);
+  /* Its ink: tone.css. */
   background: #f4f1ea;
   gap: 1px;
 }
@@ -6443,7 +6353,6 @@ section[data-off] .lw-bar-fill {
     overflow-x: auto;
     scrollbar-width: none;
     overscroll-behavior-x: contain;
-    margin-right: calc(-1 * var(--site-pad));
     border-top-right-radius: 0;
     border-bottom-right-radius: 0;
     -webkit-backdrop-filter: none;
@@ -6451,6 +6360,11 @@ section[data-off] .lw-bar-fill {
     background: rgb(14 16 20 / 0.42);
   }
   .wpg-groups::-webkit-scrollbar { display: none; }
+  /* Round 25: the groups row (ScrollRow) bleeds to the screen's right edge on phones. */
+  .wpg-groups-row { flex: 1 1 auto; margin-right: calc(-1 * var(--site-pad)); }
+  @media (min-width: 768px) {
+    .wpg-groups-row { flex: none; margin-right: 0; }
+  }
   @media (min-width: 768px) {
     .wpg-groups {
       padding: 6px;
@@ -6475,8 +6389,7 @@ section[data-off] .lw-bar-fill {
   }
   .wpg-groups button span { color: var(--wpg-ink-light-2); }
   .wpg-groups button:hover { background: rgb(244 241 234 / 0.1); }
-  .wpg-groups button[aria-checked="true"] { background: #cfc8ff; color: #16181b; }
-  .wpg-groups button[aria-checked="true"] span { color: #16181b; }
+  /* The picked group (aria-checked): the one selected style (ui/Selected.tsx, round 25c; it was Code's lilac). */
   @media (min-width: 768px) {
     .wpg-groups button { height: 40px; padding: 0 16px; gap: 8px; border-radius: 12px; }
   }
@@ -6548,7 +6461,6 @@ section[data-off] .lw-bar-fill {
       box-shadow: 0 8px 24px rgb(22 24 27 / 0.08);
     }
   }
-  .wpg-strip { position: relative; min-width: 0; }
   .wpg-cats {
     padding: 4px;
     border-radius: 14px;
@@ -6580,40 +6492,6 @@ section[data-off] .lw-bar-fill {
   .wpg-strip-scroll button:hover { background: rgb(22 24 27 / 0.05); }
   .wpg-strip-scroll button[aria-current="true"] { background: rgb(22 24 27 / 0.1); color: var(--kd-ink-primary); }
   .wpg-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--kd-accent-mark); }
-  /* Fades and chevrons where more tabs wait. */
-  .wpg-strip::before,
-  .wpg-strip::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 72px;
-    pointer-events: none;
-    border-radius: inherit;
-    transition: opacity 0.15s ease;
-  }
-  .wpg-strip::before { left: 0; background: linear-gradient(90deg, var(--kd-page-raised) 40%, transparent); }
-  .wpg-strip::after { right: 0; background: linear-gradient(270deg, var(--kd-page-raised) 40%, transparent); }
-  .wpg-strip[data-start]::before,
-  .wpg-strip[data-end]::after { opacity: 0; }
-  .wpg-strip-btn {
-    position: absolute;
-    top: 50%;
-    z-index: 1;
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    margin-top: -14px;
-    border-radius: 999px;
-    color: var(--kd-ink-primary);
-    transition: opacity 0.15s ease, background-color 0.15s ease;
-  }
-  .wpg-strip-btn:hover { background: rgb(22 24 27 / 0.06); }
-  .wpg-strip-btn.is-prev { left: 4px; }
-  .wpg-strip-btn.is-next { right: 4px; }
-  .wpg-strip[data-start] .is-prev,
-  .wpg-strip[data-end] .is-next { opacity: 0; pointer-events: none; }
   .wpg-bar-filters { display: flex; gap: 8px; flex-shrink: 0; }
   .wpg-seg {
     display: flex;
@@ -6637,7 +6515,7 @@ section[data-off] .lw-bar-fill {
   }
   .wpg-seg-n { color: var(--kd-ink-secondary); }
   .wpg-seg button:hover { background: rgb(251 250 247 / 0.6); }
-  .wpg-seg button[aria-checked="true"] { background: #fbfaf7; box-shadow: 0 1px 3px rgb(22 24 27 / 0.12); }
+  /* The picked filter (aria-checked): the one selected style (ui/Selected.tsx, round 25c). */
   .wpg-seg.is-size button { padding: 0 10px; font-weight: 500; }
   .wpg-bar-filters .is-status { flex: 1; }
   .wpg-bar-filters .is-size { display: none; }
@@ -6678,8 +6556,6 @@ section[data-off] .lw-bar-fill {
 
   .wpg-desk {
     --cols: 2;
-    --wq-ink: #16181b;
-    --wq-ink-rgb: 22 24 27;
     position: relative;
     isolation: isolate;
     overflow: hidden;
@@ -6690,7 +6566,7 @@ section[data-off] .lw-bar-fill {
   @media (min-width: 768px) {
     .wpg-desk { margin-inline: 0; border-radius: 32px; }
   }
-  .wpg-desk[data-tone="dark"] { --wq-ink: #f4f1ea; --wq-ink-rgb: 244 241 234; background-color: #15161a; }
+  .wpg-desk[data-tone="dark"] { background-color: #15161a; }
   .wpg-frost {
     position: absolute;
     inset: -24px;
@@ -6730,10 +6606,9 @@ section[data-off] .lw-bar-fill {
   }
 
   /* ---- The widget card (Figma widget, Clear glass): S 164, M 344 x 164, L 344 x 344 ---- */
+  /* Round 25: the card's ink is its desk's tone (the desk's data-tone, tone.css); its fill is
+     the desk's veil (desks.ts, --wpg-veil: more where the wallpaper is busy under the cards). */
   .wpg-card {
-    --ink: var(--wq-ink, #16181b);
-    --ink-rgb: var(--wq-ink-rgb, 22 24 27);
-    --ink-2: #2a2e33;
     position: relative;
     display: flex;
     flex-direction: column;
@@ -6742,7 +6617,7 @@ section[data-off] .lw-bar-fill {
     padding: 16px;
     border-radius: 28px;
     border: 1px solid var(--kd-rim-edge);
-    background: rgb(251 250 247 / 0.26);
+    background: rgb(251 250 247 / var(--wpg-veil, 0.26));
     box-shadow: var(--kd-surface-shadow);
     color: var(--ink);
     text-align: left;
@@ -6752,15 +6627,14 @@ section[data-off] .lw-bar-fill {
     transition: outline-color 0.15s ease;
   }
   .wpg-card[data-size="S"] { padding: 12px; border-radius: 24px; }
-  .wpg-card.is-hero { --wq-ink: #f4f1ea; --wq-ink-rgb: 244 241 234; }
   .wpg-desk[data-tone="dark"] .wpg-card,
   .wpg-card.is-hero {
-    --ink: #f4f1ea;
-    --ink-rgb: 244 241 234;
-    --ink-2: #e2ded6;
-    background: var(--wpg-glass-dark, rgb(14 16 20 / 0.28));
+    background: var(--wpg-glass-dark);
     border-color: rgb(251 250 247 / 0.14);
     box-shadow: inset 0 1.5px 0.5px rgb(251 250 247 / 0.16), inset 0 -1.5px 2px rgb(0 0 0 / 0.12), 0 12px 28px rgb(0 0 0 / 0.16);
+  }
+  .wpg-desk[data-tone="dark"] .wpg-card {
+    background: rgb(14 16 20 / var(--wpg-veil, 0.28));
   }
   .wpg-card.is-hero {
     -webkit-backdrop-filter: blur(16px) saturate(1.3);
@@ -6834,7 +6708,6 @@ section[data-off] .lw-bar-fill {
   .wpg-status.is-launch { background: rgb(45 98 201 / 0.18); color: var(--kd-accent-text); }
   .wpg-seg.is-wide { padding: 4px; background: rgb(22 24 27 / 0.05); }
   .wpg-seg.is-wide button { height: 32px; color: var(--kd-ink-secondary); }
-  .wpg-seg.is-wide button[aria-checked="true"] { color: var(--kd-ink-primary); }
   .wpg-facts > div {
     display: flex;
     align-items: center;
@@ -6865,10 +6738,26 @@ section[data-off] .lw-bar-fill {
     .wpg-island-wave span { animation: none; }
     .wpg-tools,
     .wpg-card,
-    .wpg-strip-btn,
     .wpg-more svg { transition: none; }
   }
   .experience[data-reduced] .wpg-island-wave span { animation: none; }
+}
+/* Round 25: the desktop icons' labels (desktopApps.tsx) in their wallpaper's tone: on a dark one
+   Windows' white label, on a light one the dark ink with a soft light halo.
+   Round 25b: on the dark one a small plate of the Figma Dark protection fill (55%) behind the
+   white label: the stock blue's light bloom runs right up to the strokes, and no halo held them
+   (2.5:1 at 390 with a four-ring shadow). */
+.desktop-icon-label {
+  color: var(--ink);
+}
+.desktop-icons[data-tone="dark"] .desktop-icon-label {
+  padding: 1px 3px;
+  border-radius: 4px;
+  background: rgb(14 16 20 / 0.55);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
+}
+.desktop-icons[data-tone="light"] .desktop-icon-label {
+  text-shadow: 0 0 6px rgb(251 250 247 / 0.7);
 }
 /* ---------- Round 14: seven moods and before/after ----------
    "Seven moods. One key." (Figma 123:185 / 127:1188, src/components/sections/moods)
@@ -6877,10 +6766,12 @@ section[data-off] .lw-bar-fill {
    blur, the lit rim and the drop shadow of Figma's Clear / Surface. Tokens are
    the Figma "Kaleo - Tone" values: md-tone-light (light glass, dark ink) and
    md-tone-dark (dark glass, light ink). */
+/* Round 25: the ink is the tone's (src/app/tone.css: .md-tone-light and .md-tone-dark are tone
+   surfaces there); the desk's own tokens below are its glass, wells and lines. */
 .md-tone-light {
-  --md-ink: #16181b;
-  --md-ink-2: #2a2e33;
-  --md-ink-3: rgb(22 24 27 / 0.42);
+  --md-ink: var(--ink);
+  --md-ink-2: var(--ink-2);
+  --md-ink-3: var(--ink-3);
   --md-glass: rgb(251 250 247 / 0.3);
   --md-rim: rgb(251 250 247 / 0.55);
   --md-hi: rgb(251 250 247 / 0.75);
@@ -6896,14 +6787,11 @@ section[data-off] .lw-bar-fill {
   --md-down: #9a2b18;
   --md-blur: blur(18px) saturate(1.35) brightness(1.06);
   --md-solid: #f8f6f1;
-  --ink: #16181b;
-  --ink-2: #2a2e33;
-  --ink-rgb: 22 24 27;
 }
 .md-tone-dark {
-  --md-ink: #f4f1ea;
-  --md-ink-2: #e2ded6;
-  --md-ink-3: #b5b1a9;
+  --md-ink: var(--ink);
+  --md-ink-2: var(--ink-2);
+  --md-ink-3: var(--ink-3);
   --md-glass: rgb(14 16 20 / 0.3);
   --md-rim: rgb(251 250 247 / 0.14);
   --md-hi: rgb(251 250 247 / 0.3);
@@ -6919,9 +6807,6 @@ section[data-off] .lw-bar-fill {
   --md-down: #ffad9e;
   --md-blur: blur(18px) saturate(1.3) brightness(0.94);
   --md-solid: #17191d;
-  --ink: #f4f1ea;
-  --ink-2: #e2ded6;
-  --ink-rgb: 244 241 234;
 }
 .md-glass {
   color: var(--md-ink);
@@ -7020,7 +6905,7 @@ section[data-off] .lw-bar-fill {
 .md-keys-name { color: #16181b; transition: background-color 0.3s ease; }
 .md-key { color: #f4f1ea; transition: background-color 0.2s ease; }
 .md-key:hover { background: rgb(244 241 234 / 0.08); }
-.md-key.is-on { background: rgb(244 241 234 / 0.14); }
+/* .md-key.is-on: the one selected style (ui/Selected.tsx, round 25c). */
 .md-key:focus-visible { outline: 2px solid #f4f1ea; outline-offset: 1px; }
 .md-cards li { width: 136px; }
 .md-card-img { height: 105px; box-shadow: inset 0 0 0 1px rgb(244 241 234 / 0.12); }
@@ -7081,14 +6966,10 @@ section[data-off] .lw-bar-fill {
    Tone" glass, ink and fill variables, plus the names older pieces read (--ink,
    --ink-2, --ink-rgb, --chip). .kg is Clear/Surface: the tinted glass, its hairline
    rim, the lit top and shaded bottom edges and the drop shadow. */
-.kt-dark {
-  --ink: #f4f1ea;
-  --ink-rgb: 244 241 234;
-  --ink-2: #e2ded6;
-  --ink-3: rgb(244 241 234 / 0.7);
-  --ink-4: rgb(244 241 234 / 0.18);
+/* Round 25: the kit's ink is its tone's (src/app/tone.css: .kt-dark and .kt-light are tone
+   surfaces there). Its own chip and pill stay (an id in :is() keeps them over the token file's). */
+:is(#kt-, .kt-dark) {
   --chip: rgb(244 241 234 / 0.08);
-  --chip-solid: rgb(28 30 34);
   --kt-glass: rgb(14 16 20 / 0.28);
   --kt-rim: rgb(251 250 247 / 0.14);
   --kt-hi: rgb(251 250 247 / 0.3);
@@ -7104,16 +6985,9 @@ section[data-off] .lw-bar-fill {
   --kt-cell: rgb(244 241 234 / 0.1);
   --wq-pill: rgb(14 16 20 / 0.5);
   --wq-pill-edge: rgb(251 250 247 / 0.14);
-  color: var(--ink);
 }
-.kt-light {
-  --ink: #16181b;
-  --ink-rgb: 22 24 27;
-  --ink-2: #2a2e33;
-  --ink-3: rgb(22 24 27 / 0.72);
-  --ink-4: rgb(22 24 27 / 0.14);
+:is(#kt-, .kt-light) {
   --chip: rgb(251 250 247 / 0.42);
-  --chip-solid: rgb(250 247 240);
   --kt-glass: rgb(251 250 247 / 0.26);
   --kt-rim: rgb(251 250 247 / 0.55);
   --kt-hi: rgb(251 250 247 / 0.75);
@@ -7129,7 +7003,6 @@ section[data-off] .lw-bar-fill {
   --kt-cell: rgb(22 24 27 / 0.08);
   --wq-pill: rgb(251 250 247 / 0.78);
   --wq-pill-edge: rgb(22 24 27 / 0.06);
-  color: var(--ink);
 }
 /* The tour's edit tray picks the glass: Frost is thicker, Solid opaque, Prism catches colour at the rim. */
 .kt-dark[data-glass="frost"] { --kt-glass: rgb(20 22 27 / 0.55); }
@@ -7224,11 +7097,7 @@ button.kround.is-primary:hover { filter: brightness(1.06); background: var(--acc
   transition: background 0.15s, color 0.15s;
 }
 .kseg-btn:hover { color: var(--page-ink); }
-.kseg-btn.is-on {
-  color: var(--page-ink);
-  background: rgb(var(--page-ink-rgb) / 0.18);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
-}
+/* .kseg-btn.is-on: the one selected style (ui/Selected.tsx, round 25c). */
 .ksite-btn {
   color: var(--page-ink);
   background: rgb(var(--page-ink-rgb) / 0.14);
@@ -7289,7 +7158,8 @@ button.kround.is-primary:hover { filter: brightness(1.06); background: var(--acc
   }
 }
 
-/* Try it: the chapter tabs and the play button wear the desk's accent mark (--tt-mark). */
+/* Try it: the chapter tabs (the one selected style, ui/Selected.tsx) and the play button wear the
+   page's accent as the dark tone's accent/tile (round 25c: not the desk's). */
 .tt-tabs { background: rgb(244 241 234 / 0.08); scrollbar-width: none; }
 .tt-tabs::-webkit-scrollbar { display: none; }
 .tt-tab {
@@ -7297,11 +7167,10 @@ button.kround.is-primary:hover { filter: brightness(1.06); background: var(--acc
   transition: color 0.2s, background 0.15s;
 }
 .tt-tab:not(.is-on):hover { background: rgb(244 241 234 / 0.08); }
-.tt-tab.is-on { color: #16181b; }
-.tt-tab-pill { background: var(--tt-mark); }
+.tt-tab.is-on:hover { background: transparent; }
 .tt-play {
-  color: #16181b;
-  background: var(--tt-mark);
+  color: var(--kd-on-tile);
+  background: var(--kd-tile);
   transition: filter 0.15s;
 }
 .tt-play:hover { filter: brightness(1.06); }
@@ -7361,7 +7230,7 @@ button.tt-chip:hover { --kt-glass: var(--kt-well-strong); }
    boost (saturate 1.5) turned it into a large green bloom. On /thanks only: no boost,
    a shorter blur and a 90% tint, so nothing blooms. Every other page keeps
    the nav as on main (its proper glass comes in round 15). */
-.experience[data-page="thanks"] .topnav.is-over-page {
+.experience[data-page="thanks"] .topnav.is-over-page[data-tone="light"] {
   background: rgb(248 246 241 / 0.9);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
@@ -7402,14 +7271,45 @@ button.tt-chip:hover { --kt-glass: var(--kt-well-strong); }
   --gc-hi: rgb(from var(--ink) 251 250 247 / calc(0.75 + -0.45 * clamp(0, (r - 40) / 180, 1)));
   --gc-shade: rgb(from var(--ink) calc(22 - 22 * clamp(0, (r - 40) / 180, 1)) calc(24 - 24 * clamp(0, (r - 40) / 180, 1)) calc(27 - 27 * clamp(0, (r - 40) / 180, 1)) / calc(0.08 + 0.2 * clamp(0, (r - 40) / 180, 1)));
   --gc-drop: rgb(from var(--ink) calc(22 - 22 * clamp(0, (r - 40) / 180, 1)) calc(24 - 24 * clamp(0, (r - 40) / 180, 1)) calc(27 - 27 * clamp(0, (r - 40) / 180, 1)) / calc(0.12 + 0.16 * clamp(0, (r - 40) / 180, 1)));
+  /* Round 25 (Figma 389:20361): the rim is a 1px gradient, top to bottom: rim/top, rim/side
+     at 45%, rim/bottom. Light 55% all round; Dark 22%, 10%, 3%. Drawn by the ::after ring
+     below; the box-shadow keeps the highlight, the shade and the drop. */
+  --gc-rim-top: rgb(from var(--ink) 251 250 247 / calc(0.55 - 0.33 * clamp(0, (r - 40) / 180, 1)));
+  --gc-rim-side: rgb(from var(--ink) 251 250 247 / calc(0.55 - 0.45 * clamp(0, (r - 40) / 180, 1)));
+  --gc-rim-bottom: rgb(from var(--ink) 251 250 247 / calc(0.55 - 0.52 * clamp(0, (r - 40) / 180, 1)));
   --gc-rim:
-    inset 0 0 0 1px var(--gc-edge),
     inset 0 1px 0.5px var(--gc-hi),
     inset 0 -2px 8px var(--gc-shade);
   background: var(--gc-fill);
   box-shadow: var(--gc-rim), 0 12px 32px var(--gc-drop);
   -webkit-backdrop-filter: blur(var(--gc-frost));
   backdrop-filter: blur(var(--gc-frost));
+}
+/* Round 25: the rim ring, 1px inside the edge, on every glass surface. A masked ::after (no
+   border, so no surface changes size); the surfaces that were static become relative in the
+   base layer, so any position they set themselves still wins (checked: no visible child
+   re-anchors). */
+@layer base {
+  :where(.topnav, .kdock-glass, .kg, .md-glass, .site-pill, .hk-keys, .edit-tray, .wpk-panel, .menu-sheet, .dock-tip, .back-to-top, .kwidget, .glass, .lw-glass, .hero-card, .gc-surface, .gc-raised) {
+    position: relative;
+  }
+}
+:is(#gc-, .topnav, .kdock-glass, .kg, .md-glass, .site-pill, .hk-keys, .edit-tray, .wpk-panel, .menu-sheet, .dock-tip, .back-to-top, .kwidget, .glass, .lw-glass, .hero-card, .gc-surface, .gc-raised)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(180deg, var(--gc-rim-top), var(--gc-rim-side) 45%, var(--gc-rim-bottom));
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
 }
 /* Raised frost: menus, trays, the search results. */
 :is(#gc-, .edit-tray, .wpk-panel, .menu-sheet, .gc-raised) {
@@ -7421,8 +7321,11 @@ button.tt-chip:hover { --kt-glass: var(--kt-well-strong); }
   content: none;
 }
 /* WebGL glass: the shader paints the refraction and the fill (engine.ts, same
-   recipe colours); the CSS adds only the rim and the drop. */
-html[data-glass="webgl"] :is(#gc-, .glass) {
+   recipe colours); the CSS adds only the rim and the drop. Round 25b: not while the pane is
+   pending (data-gl-pending, engine.ts syncPending: just mounted, not drawn by a shown canvas
+   yet): it keeps the CSS glass until the frame WebGL draws it (the 390 Glass tray,
+   remounted as the Edit overlay closed, showed "Frost" on the bare wallpaper at 4.2:1). */
+html[data-glass="webgl"] :is(#gc-, .glass):where(:not([data-gl-pending])) {
   background: transparent;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -7431,6 +7334,12 @@ html[data-glass="webgl"] :is(#gc-, .glass) {
 .experience[data-style="prism"] :is(#gc-, .topnav, .kdock-glass, .kg, .md-glass, .site-pill, .hk-keys, .edit-tray, .wpk-panel, .menu-sheet, .dock-tip, .back-to-top, .kwidget, .glass, .lw-glass, .hero-card, .gc-surface, .gc-raised),
 :is(#gc-, .lw-glass.is-prism) {
   --gc-edge: color-mix(in srgb, var(--accent) 60%, rgb(251 250 247 / 0.4));
+  /* Round 25c (owner): Prism's rim, the same ring as every glass (top, side from 45%, bottom):
+     top off-white 55% Light / 22% Dark (the recipe's rim/top), sides the Scene's accent at 30%,
+     bottom the accent at 6%. */
+  --gc-rim-top: rgb(from var(--ink) 251 250 247 / calc(0.55 - 0.33 * clamp(0, (r - 40) / 180, 1)));
+  --gc-rim-side: rgb(from var(--accent) r g b / 0.3);
+  --gc-rim-bottom: rgb(from var(--accent) r g b / 0.06);
 }
 /* Frost on a preview card that shows it whatever the page's style. */
 :is(#gc-, .lw-glass.is-frost) {
@@ -7443,20 +7352,17 @@ html[data-glass="webgl"] :is(#gc-, .glass) {
 :is(#gc-, .lw-glass.is-solid) {
   --gc-fill: rgb(14 16 20 / 0.92);
   --gc-edge: rgb(251 250 247 / 0.14);
+  /* Solid is the dark tone: Figma's dark rim. */
+  --gc-rim-top: rgb(251 250 247 / 0.22);
+  --gc-rim-side: rgb(251 250 247 / 0.1);
+  --gc-rim-bottom: rgb(251 250 247 / 0.03);
   --gc-hi: rgb(251 250 247 / 0.22);
   --gc-shade: rgb(0 0 0 / 0.32);
   --gc-drop: rgb(0 0 0 / 0.3);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-/* The style previews set colour, not ink: give them their ink so the tone follows. */
-.lw-glass {
-  --ink: #16181b;
-}
-[data-wall-ink="light"] .lw-glass,
-.lw-glass.is-solid {
-  --ink: #f4f1ea;
-}
+/* The style previews take their ink from their card's tone (round 25: data-tone on .lw-glass-card, and on the Solid preview). */
 /* The kit's glass keeps its 1px border box; the recipe's inset rim draws the edge. */
 :is(#gc-, .kg) {
   border-color: transparent;
@@ -7522,9 +7428,7 @@ html[data-glass="webgl"] :is(#gc-, .glass) {
   pointer-events: none;
 }
 .dock-search-panel {
-  --ink: #16181b;
-  --ink-rgb: 22 24 27;
-  --ink-2: #2a2e33;
+  /* Round 25: a light surface (data-tone in DockSearch.tsx); Solid makes it dark (tone.css). */
   border-radius: 20px 20px 14px 14px;
 }
 .dock-search-panel .dock-search-row.is-on {
@@ -7541,11 +7445,6 @@ html[data-glass="webgl"] :is(#gc-, .glass) {
 }
 .dock-search-input {
   caret-color: var(--accent);
-}
-.experience[data-style="solid"] .dock-search-panel {
-  --ink: #f4f1ea;
-  --ink-rgb: 244 241 234;
-  --ink-2: #e2ded6;
 }
 .experience[data-style="solid"] .dock-search-panel .dock-search-row.is-on {
   background: rgb(244 241 234 / 0.1);
@@ -7647,7 +7546,7 @@ html {
 }
 /* The checkout round's /thanks nav rule stays as it was (owner): the near-opaque
    page glass over the light page, so nothing blooms behind the nav. */
-.experience[data-page="thanks"] :is(#gc-, .topnav.is-over-page) {
+.experience[data-page="thanks"] :is(#gc-, .topnav.is-over-page[data-tone="light"]) {
   background: rgb(248 246 241 / 0.9);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
@@ -7830,10 +7729,10 @@ html[data-glass="css"] .isl-site {
 /* Widget hover (motion spec 392:21289): 160ms cubic-bezier(0.2, 0.8, 0.2, 1), a 2px lift, a
    rim-highlight layer 0 to 1, the shadow layer 0.6 to 1. Layers fade; box-shadow never animates.
    Reduced motion: the rim highlight only, 120ms, no lift. */
+/* Round 25b: the fill does not fade (it is the widget's tone's, and its ink changes at once: an
+   eased fill left dark glass under new dark ink in the frames after a switch). */
 .kit-hover {
-  transition:
-    transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    background-color 0.3s ease;
+  transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .kit-shadow,
 .kit-rim {
@@ -7861,12 +7760,12 @@ html[data-glass="css"] .isl-site {
   .kit-hover:hover .kit-rim { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kit-hover { transition: background-color 0.3s ease; }
+  .kit-hover { transition: none; }
   .kit-hover:hover { transform: none; }
   .kit-hover:hover .kit-shadow { opacity: 0.6; }
   .kit-rim { transition-duration: 120ms; transition-timing-function: linear; }
 }
-.experience[data-reduced] .kit-hover { transition: background-color 0.3s ease; }
+.experience[data-reduced] .kit-hover { transition: none; }
 .experience[data-reduced] .kit-hover:hover { transform: none; }
 .experience[data-reduced] .kit-hover:hover .kit-shadow { opacity: 0.6; }
 .experience[data-reduced] .kit-rim { transition-duration: 120ms; transition-timing-function: linear; }
@@ -7914,18 +7813,8 @@ html[data-glass="webgl"] .isl.isl-site {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-/* The Scenes hint sits on the dock's strip of wallpaper, like the Scene keys: it takes
-   that strip's tone (data-wall-tone), so its text reads on the clear glass. */
-html[data-wall-dock][data-wall-tone="dark"] .experience:not([data-style="solid"]) .scene-hint {
-  --ink: #f4f1ea;
-  --ink-rgb: 244 241 234;
-  --ink-2: rgb(244 241 234 / 0.8);
-}
-html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"]) .scene-hint {
-  --ink: #16181b;
-  --ink-rgb: 22 24 27;
-  --ink-2: rgb(22 24 27 / 0.78);
-}
+/* The Scenes hint sits on the dock's strip of wallpaper, like the Scene keys: it is in the
+   dock zone, so it takes that strip's tone (round 25: data-tone-group="dock", tone.css). */
 /* Phones: the hero has no Scene keys to point at (Figma 127:1080) and the hint would sit
    on the clock widget, so it isn't shown there. */
 @media (max-width: 767px) {
@@ -7943,44 +7832,13 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
   text-wrap: balance;
 }
 /* ---------- Round 15: hero legibility (Figma 454:25591) ----------
-   Each hero element carries the ink the wallpaper behind its own box calls for
-   (data-leg-ink, measured by heroLegibility.ts) and, over a part light, part dark
-   patch, data-leg-mix. Ids inside :is() keep these above the older tone rules
-   (Scene ink, data-wall-ink, data-wall-tone). Solid keeps its own light ink. */
-.experience:not([data-style="solid"]) :is(#leg-, [data-leg-ink="light"]) {
-  --ink: #f4f1ea;
-  --ink-rgb: 244 241 234;
-  --ink-2: #e2ded6;
-  --ink-3: rgb(244 241 234 / 0.7);
-  --ink-4: rgb(244 241 234 / 0.18);
-  --chip: rgb(244 241 234 / 0.08);
-  --chip-solid: rgb(28 30 34);
-  --dg-bright: 0.8;
-  --glass-fb: rgb(16 18 22 / 0.4);
-  color: var(--ink);
-}
-.experience:not([data-style="solid"]) :is(#leg-, [data-leg-ink="dark"]) {
-  --ink: #16181b;
-  --ink-rgb: 22 24 27;
-  --ink-2: #2a2e33;
-  --ink-3: rgb(22 24 27 / 0.72);
-  --ink-4: rgb(22 24 27 / 0.14);
-  --chip: rgb(22 24 27 / 0.08);
-  --chip-solid: rgb(250 247 240);
-  --dg-bright: 1.35;
-  --glass-fb: rgb(250 247 240 / 0.46);
-  color: var(--ink);
-}
-/* Mixed patch: one more fill on the glass, Light 62% or Dark 55% of the tone base. */
-.experience:not([data-style="solid"]) :is(#leg-, [data-leg-mix])[data-leg-ink="dark"],
-.experience:not([data-style="solid"]) :is(#leg-, [data-leg-mix])[data-leg-ink="dark"] .kdock-glass {
-  /* The glass's own 10% plus one more fill of 62%: 66% in all. */
-  --gc-fill: rgb(251 250 247 / 0.66);
-}
-.experience:not([data-style="solid"]) :is(#leg-, [data-leg-mix])[data-leg-ink="light"],
-.experience:not([data-style="solid"]) :is(#leg-, [data-leg-mix])[data-leg-ink="light"] .kdock-glass {
-  /* The glass's own 20% plus one more fill of 55%: 64% in all. */
-  --gc-fill: rgb(14 16 20 / 0.64);
+   Each hero element carries the tone of the wallpaper behind its own box (round 25:
+   data-tone, measured by heroLegibility.ts and written by lib/tone.ts; its ink comes from
+   src/app/tone.css) and, over a part light, part dark patch, data-tone-mix. */
+/* Mixed patch: glass/guard on the glass, Light 62% or Dark 55% of the tone base (tone.css, --glass-guard). */
+.experience:not([data-style="solid"]) :is(#leg-, [data-tone-mix])[data-tone],
+.experience:not([data-style="solid"]) :is(#leg-, [data-tone-mix])[data-tone] .kdock-glass {
+  --gc-fill: var(--glass-guard);
 }
 /* A mixed headline: one soft ellipse behind the text block only, 860 by 400, in the
    tone base at 62%, fading out (the blur, drawn as a gradient: nothing to filter). */
@@ -7988,7 +7846,7 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
   position: relative;
   isolation: isolate;
 }
-.hi-text[data-leg-mix]::before {
+.hi-text[data-tone-mix]::before {
   content: "";
   position: absolute;
   left: 50%;
@@ -8001,29 +7859,10 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
   pointer-events: none;
   background: radial-gradient(closest-side, var(--leg-base) 0%, var(--leg-base) 74%, transparent 100%);
 }
-.hi-text[data-leg-ink="light"] { --leg-base: rgb(14 16 20 / 0.62); }
-.hi-text[data-leg-ink="dark"] { --leg-base: rgb(251 250 247 / 0.62); }
-/* Solid makes the glass opaque, but the headline sits on the wallpaper: it keeps
-   following the wallpaper (ink and scrim) in every glass option. */
-.experience[data-style="solid"] :is(#leg-, .hi-text[data-leg-ink="light"]) {
-  --ink: #f4f1ea;
-  --ink-rgb: 244 241 234;
-  --ink-2: #e2ded6;
-  color: var(--ink);
-}
-.experience[data-style="solid"] :is(#leg-, .hi-text[data-leg-ink="dark"]) {
-  --ink: #16181b;
-  --ink-rgb: 22 24 27;
-  --ink-2: #2a2e33;
-  color: var(--ink);
-}
-/* The Island's leading glyph and the Scene keys' quiet hint follow the measured ink
-   too (inner rules set their own colour from the Scene's ink). */
-.experience:not([data-style="solid"]) :is(#leg-, [data-leg-ink="dark"]) .isl-lead:not(.is-mark) { color: #16181b; }
-.experience:not([data-style="solid"]) :is(#leg-, [data-leg-ink="light"]) .isl-lead:not(.is-mark) { color: #f4f1ea; }
-.experience:not([data-style="solid"]) :is(#leg-, [data-leg-ink]) .hc-seg-hint { color: var(--ink); }
+.hi-text[data-tone="dark"] { --leg-base: rgb(14 16 20 / 0.62); }
+.hi-text[data-tone="light"] { --leg-base: rgb(251 250 247 / 0.62); }
 /* The picker's names and captions in full secondary ink (64% of the ink fell to 3.7:1 on busy glass). */
-.experience :is(#leg-, .wpk-panel[data-leg-ink]) {
+.experience :is(#leg-, .wpk-panel[data-tone]) {
   --wpk-ink-2: var(--ink-2);
 }
 
@@ -8105,7 +7944,8 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
 .mtt-results-name { font-size: 14px; font-weight: 500; }
 .mtt-results-hint { font-size: 12px; color: var(--ink-2); }
 .mtt-field { font-size: 15px; font-weight: 500; }
-.mtt-kbd { font-size: 11px; font-weight: 500; color: var(--ink-2); background: var(--kt-well); }
+/* Round 25: the key in its primary ink (secondary held 4.2:1 on the small dock over the sky). */
+.mtt-kbd { font-size: 11px; font-weight: 500; color: var(--ink); background: var(--kt-well); }
 .mtt-num {
   font-family: var(--font-display);
   font-size: 18px;
@@ -8150,6 +7990,29 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
   --kt-chip-base: rgb(14 16 20 / 0.45);
 }
 
+/* Round 25 (Figma 661:56867 at 390): phones show the short footer, the lockup without the
+   blurb, Product and Help in two columns, 40 between the blocks, and no "Made for Windows"
+   line; the full columns (Product, Help, Legal) come back from 768. */
+.kd-foot-col.is-wide {
+  display: none;
+}
+@media (max-width: 767px) {
+  .kd-foot-grid {
+    row-gap: 40px;
+  }
+  .kd-foot-blurb,
+  .kd-foot-made {
+    display: none;
+  }
+}
+@media (min-width: 768px) {
+  .kd-foot-col.is-wide {
+    display: block;
+  }
+  .kd-foot-col.is-phone {
+    display: none;
+  }
+}
 /* Footer, Social (Figma 433:25375 at 390, 125:1285 at 1440): "Social", the handle
    once in Funnel Display Regular 20/24, then one row of 36px mono marks (20px
    glyphs at 88%), 4 apart, pulled 8px left so the first glyph lines up with
@@ -8165,7 +8028,7 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
   line-height: 24px;
   font-weight: 400;
   letter-spacing: -0.01em;
-  color: #f4f1ea;
+  color: var(--ink);
 }
 .kd-foot-col ul.kd-foot-marks {
   display: flex;
@@ -8180,11 +8043,11 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  color: rgb(244 241 234 / 0.88);
+  color: var(--ink-2);
   transition: background-color 0.15s, color 0.15s;
 }
 .kd-foot-mark:hover {
-  color: #f4f1ea;
+  color: var(--ink);
   background: rgb(244 241 234 / 0.08);
 }
 .kd-foot-mark:focus-visible {
@@ -8225,17 +8088,20 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
   --wf-hi: rgb(from var(--ink) 251 250 247 / calc(0.75 + -0.45 * clamp(0, (r - 40) / 180, 1)));
   --wf-shade: rgb(from var(--ink) calc(22 + -22 * clamp(0, (r - 40) / 180, 1)) calc(24 + -24 * clamp(0, (r - 40) / 180, 1)) calc(27 + -27 * clamp(0, (r - 40) / 180, 1)) / calc(0.08 + 0.2 * clamp(0, (r - 40) / 180, 1)));
   --wf-drop: rgb(from var(--ink) calc(22 + -22 * clamp(0, (r - 40) / 180, 1)) calc(24 + -24 * clamp(0, (r - 40) / 180, 1)) calc(27 + -27 * clamp(0, (r - 40) / 180, 1)) / calc(0.12 + 0.16 * clamp(0, (r - 40) / 180, 1)));
-  --wf-up: rgb(from var(--ink) calc(15 + 124 * clamp(0, (r - 40) / 180, 1)) calc(99 + 133 * clamp(0, (r - 40) / 180, 1)) calc(64 + 120 * clamp(0, (r - 40) / 180, 1)) / 1);
+  --wf-up: rgb(from var(--ink) calc(11 + 128 * clamp(0, (r - 40) / 180, 1)) calc(84 + 148 * clamp(0, (r - 40) / 180, 1)) calc(54 + 130 * clamp(0, (r - 40) / 180, 1)) / 1);
   --wf-down: rgb(from var(--ink) calc(154 + 101 * clamp(0, (r - 40) / 180, 1)) calc(43 + 130 * clamp(0, (r - 40) / 180, 1)) calc(24 + 134 * clamp(0, (r - 40) / 180, 1)) / 1);
   --wf-warn: rgb(from var(--ink) calc(106 + 149 * clamp(0, (r - 40) / 180, 1)) calc(66 + 145 * clamp(0, (r - 40) / 180, 1)) calc(8 + 130 * clamp(0, (r - 40) / 180, 1)) / 1);
   --wf-mark: var(--accent);
-  /* Ink on the accent: dark on a bright accent (Stream's lime), light on a deep one, by the accent's luma. */
-  --wf-on-mark: rgb(from var(--accent) calc(244 - 222 * clamp(0, (0.2126 * r + 0.7152 * g + 0.0722 * b - 150) * 1000, 1)) calc(241 - 217 * clamp(0, (0.2126 * r + 0.7152 * g + 0.0722 * b - 150) * 1000, 1)) calc(234 - 207 * clamp(0, (0.2126 * r + 0.7152 * g + 0.0722 * b - 150) * 1000, 1)));
+  /* Ink on the accent: dark on a bright accent (Stream's lime), light on a deep one. Round 25: by
+     the accent's relative luminance (gamma 2.2), dark from 0.179, where the two inks' contrast
+     cross; the old sRGB luma at 150 put light ink on Spotify's green (2.3:1). */
+  --wf-on-mark: rgb(from var(--accent) calc(244 - 222 * clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1)) calc(241 - 217 * clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1)) calc(234 - 207 * clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1)));
   /* Round 22 accent/chip: small chips that carry accent/on text (today, Now, badges, the selected chip). */
   --wf-chip: var(--kd-accent-chip, var(--accent));
   --wf-on-chip: var(--kd-accent-on, var(--wf-on-mark));
   --wf-soft: color-mix(in srgb, var(--accent) 20%, transparent);
-  --wf-accent-text: color-mix(in srgb, var(--accent) 68%, var(--ink));
+  /* Round 25: 40% of the accent (68% held 2.1:1 for the names in Chat on light glass over the sea). */
+  --wf-accent-text: color-mix(in srgb, var(--accent) 40%, var(--ink));
   position: relative;
   box-sizing: border-box;
   display: flex;
@@ -8358,7 +8224,10 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
 .wf-row > :is(.wf-seg, .wf-btn, .wf-ibtn, .wf-toggle, .wf-chip) { align-self: auto; }
 .wf-seg.is-full { display: flex; width: 100%; }
 .wf-seg-item { display: flex; align-items: center; justify-content: center; height: 24px; padding: 0 12px; border-radius: 8px; color: var(--wf-ink-2); white-space: nowrap; }
-.wf-seg-item[data-on] { background: var(--wf-selected); color: var(--wf-ink); box-shadow: 0 1px 2px var(--wf-drop); }
+/* Round 25: tabs inside widgets use the Calm emphasis (Figma Segment 677:1106 to 677:1112): an
+   accent/soft tint with an accent/mark edge under ink, not the Accent fill the site's tabs keep.
+   The edge is an inset ring, so a selected segment is no wider than the rest. */
+.wf-seg-item[data-on] { background: var(--wf-soft); color: var(--wf-ink); box-shadow: inset 0 0 0 1px var(--wf-mark); }
 .wf-ibtn { display: grid; flex-shrink: 0; place-items: center; border-radius: 999px; background: var(--wf-well); color: var(--wf-ink); }
 .wf-ibtn[data-size="32"] { width: 32px; height: 32px; }
 .wf-ibtn[data-size="40"] { width: 40px; height: 40px; }
@@ -8370,7 +8239,7 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
 .wf-btn > svg { width: 16px; height: 16px; flex-shrink: 0; }
 .wf-key { display: inline-flex; flex-shrink: 0; align-items: center; height: 18px; padding: 2px 6px; border-radius: 8px; background: var(--wf-well-strong); color: var(--wf-ink-2); white-space: nowrap; }
 .wf-check { display: block; flex-shrink: 0; width: 16px; height: 16px; color: var(--wf-ink-2); }
-.wf-check.is-on { color: var(--wf-mark); }
+.wf-check.is-on { color: var(--wf-accent-text); }
 
 /* Surfaces and readings */
 .wf-well { display: flex; flex-direction: column; min-width: 0; background: var(--wf-well); }
@@ -8479,12 +8348,8 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
 .wdv-item[data-held] { cursor: grabbing; }
 
 /* The card: tone and glass from Figma's Volume variants (192:1668), Clear the default. */
+/* Round 25: its ink is its tone's (data-tone on the card, src/app/tone.css). */
 .wdv-card {
-  --wq-ink: #16181b;
-  --wq-ink-rgb: 22 24 27;
-  --ink: #16181b;
-  --ink-rgb: 22 24 27;
-  --ink-2: #2a2e33;
   --wdv-hi: rgb(251 250 247 / 0.75);
   --wdv-shade: rgb(22 24 27 / 0.08);
   --wdv-drop: rgb(22 24 27 / 0.12);
@@ -8501,11 +8366,6 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
   animation: wdv-pop 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 .wdv-card[data-tone="dark"] {
-  --wq-ink: #f4f1ea;
-  --wq-ink-rgb: 244 241 234;
-  --ink: #f4f1ea;
-  --ink-rgb: 244 241 234;
-  --ink-2: #e2ded6;
   --wdv-hi: rgb(251 250 247 / 0.3);
   --wdv-shade: rgb(0 0 0 / 0.28);
   --wdv-drop: rgb(0 0 0 / 0.28);
@@ -8600,11 +8460,9 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
   cursor: pointer;
 }
 .wdv-seg button svg { width: 16px; height: 16px; flex-shrink: 0; }
-.wdv-seg button[aria-checked="true"] { background: rgb(251 250 247 / 0.72); box-shadow: 0 1px 3px rgb(0 0 0 / 0.1); color: #16181b; }
-.wdv-seg button:focus-visible { outline: 2px solid var(--kd-accent-mark, var(--accent)); outline-offset: 1px; }
+/* The picked size or tone (aria-checked) and the focus ring: the one selected style (ui/Selected.tsx, round 25c). */
 .wdv-stage[data-tone="dark"] .wdv-seg { background: rgb(244 241 234 / 0.08); }
 .wdv-stage[data-tone="dark"] .wdv-seg button { color: #e2ded6; }
-.wdv-stage[data-tone="dark"] .wdv-seg button[aria-checked="true"] { background: rgb(14 16 20 / 0.45); color: #f4f1ea; }
 .wdv-bar {
   position: absolute;
   inset: auto 16px 16px;
@@ -8621,7 +8479,6 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
 .wdv-seg.is-tone button { padding: 8px; }
 .wdv-seg.is-full { width: 100%; padding: 4px; border-radius: 12px; background: rgb(22 24 27 / 0.05); }
 .wdv-seg.is-full button { flex: 1 1 0; min-width: 0; padding: 8px 10px; border-radius: 9px; line-height: 16px; }
-.wdv-seg.is-full button[aria-checked="true"] { background: #fbfaf7; box-shadow: 0 1px 3px rgb(22 24 27 / 0.12); }
 
 /* Close: a well on the panel, glass in the phone's stage. */
 .wdv-x {
@@ -8709,7 +8566,7 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
 .wf-toggle.wdv-ctl .wf-toggle-knob { transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .wf-toggle.wdv-ctl[data-on] .wf-toggle-knob { transform: translateX(14px); }
 .wf-seg-item.wdv-ctl { cursor: pointer; }
-.wf-seg-item.wdv-ctl:not([data-on]):hover { color: var(--wf-ink); }
+.wf-seg-item.wdv-ctl:not([data-on]):hover { background: var(--wf-well); }
 /* A to-do: the whole row ticks; ticked, its text dims and strikes through. */
 .wdv-check { display: grid; flex-shrink: 0; place-items: center; width: 16px; height: 16px; border-radius: 4px; cursor: pointer; }
 .wdv-check::after { content: ""; position: absolute; inset: -2px -4px; border-radius: 6px; }
@@ -8788,7 +8645,9 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
 .kdock,
 .td-pop,
 .td-toast {
-  --td-accent: var(--accent);
+  /* Round 25: on light glass the accent deepened toward the ink, so a ring or a bar holds 3:1 (Create's pink was 2.3:1 on a light dock).
+     Round 25b: half and half (at 60%, Create's ring fell to 2.97:1 as the night pair came in under the dock). */
+  --td-accent: color-mix(in srgb, var(--accent) 50%, var(--ink));
   --td-low: #e29624;
   --td-crit: #ce412b;
   --td-track: rgb(var(--ink-rgb) / 0.12);
@@ -8802,8 +8661,8 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
   --gc-well-strong: rgb(from var(--ink) calc(251 - 7 * clamp(0, (r - 40) / 180, 1)) calc(250 - 9 * clamp(0, (r - 40) / 180, 1)) calc(247 - 13 * clamp(0, (r - 40) / 180, 1)) / calc(0.62 + -0.48 * clamp(0, (r - 40) / 180, 1)));
   --gc-line: rgb(from var(--ink) calc(22 - -222 * clamp(0, (r - 40) / 180, 1)) calc(24 - -217 * clamp(0, (r - 40) / 180, 1)) calc(27 - -207 * clamp(0, (r - 40) / 180, 1)) / calc(0.1 + 0.02 * clamp(0, (r - 40) / 180, 1)));
 }
-:is(#td-, .kdock, .td-pop, .td-toast)[data-leg-ink="light"],
-.experience[data-style="solid"] :is(#td-, .kdock, .td-pop, .td-toast) {
+:is(#td-, .kdock, .td-pop, .td-toast)[data-tone="dark"],
+.experience[data-style="solid"] :is(#td-, .kdock:not(.kd-face[data-glass]:not([data-glass="solid"])), .td-pop, .td-toast) {
   --td-accent: color-mix(in srgb, var(--accent) 52%, #f4f1ea);
   --td-low: #f4b454;
   --td-crit: #f46d58;
@@ -8842,26 +8701,27 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
   outline: 2px solid var(--td-accent);
   outline-offset: 2px;
 }
+/* Round 25d: Text/Title (Figma Dock tile/Wi-Fi: the network's name, 14/18 SemiBold). */
 .td-label {
-  font-size: 13px;
-  line-height: 16px;
+  font-size: 14px;
+  line-height: 18px;
   font-weight: 600;
   letter-spacing: -0.005em;
   white-space: nowrap;
 }
 /* Fixed widths (the Figma tiles), so a state change never resizes the dock. */
 [data-tile="wifi"]:not(.w-10) {
-  width: 134px;
+  width: 126px;
   justify-content: flex-start;
 }
 [data-tile="sound"]:not(.w-10) {
-  width: 140px;
+  width: 126px;
 }
 [data-tile="clock"].h-10 {
-  width: 138px;
+  width: 127px;
 }
-[data-tile="clock"].h-10.flex-col {
-  width: 82px;
+[data-tile="clock"].h-10.is-compact {
+  width: 67px;
 }
 .td-bat.is-ring:not(.w-10) {
   width: 92px;
@@ -8874,10 +8734,10 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
 .td-bat {
   --bat: var(--td-accent);
 }
-.td-bat[data-tone="low"] {
+.td-bat[data-level="low"] {
   --bat: var(--td-low);
 }
-.td-bat[data-tone="crit"] {
+.td-bat[data-level="crit"] {
   --bat: var(--td-crit);
 }
 .td-lift {
@@ -8893,9 +8753,10 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
   backdrop-filter: blur(3px);
   color: var(--ink);
 }
+/* Round 25d: the lens's number in Text/Title (Figma Dock tile/Battery, 14/18 SemiBold). */
 .td-num {
-  font-size: 13px;
-  line-height: 16px;
+  font-size: 14px;
+  line-height: 18px;
   font-weight: 600;
   letter-spacing: -0.005em;
   font-variant-numeric: tabular-nums;
@@ -9041,7 +8902,7 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
   font-family: var(--font-display);
   font-size: 18px;
   line-height: 22px;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: -0.01em;
   white-space: nowrap;
   color: var(--ink);
@@ -9209,16 +9070,18 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
 .td-switch.is-on .td-switch-knob {
   transform: translateX(16px);
 }
+/* Round 25: on light glass the badge is the accent itself, carrying the accent's own ink (the
+   deepened --td-accent under that ink fell to 3.1:1); on dark glass the lifted accent and dark ink. */
 .td-badge {
-  background: var(--td-accent);
-  color: #f8f6f1;
+  background: var(--accent);
   font-size: 11px;
   line-height: 14px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-[data-leg-ink="light"] .td-badge,
-.experience[data-style="solid"] .td-badge {
+:is(.kdock, .td-pop, .td-toast)[data-tone="dark"] .td-badge,
+.experience[data-style="solid"] :is(.kdock:not(.kd-face[data-glass]:not([data-glass="solid"])), .td-pop, .td-toast) .td-badge {
+  background: var(--td-accent);
   color: #181a1f;
 }
 .td-today {
@@ -9287,11 +9150,11 @@ html[data-wall-dock][data-wall-tone="light"] .experience:not([data-style="solid"
 .td-thumb-side {
   background: rgb(22 24 27 / 0.06);
 }
-[data-leg-ink="light"] .td-thumb,
+:is(.kdock, .td-pop, .td-toast)[data-tone="dark"] .td-thumb,
 .experience[data-style="solid"] .td-thumb {
   background: #1c1e22;
 }
-[data-leg-ink="light"] :is(.td-thumb-line, .td-thumb-box, .td-thumb-side),
+:is(.kdock, .td-pop, .td-toast)[data-tone="dark"] :is(.td-thumb-line, .td-thumb-box, .td-thumb-side),
 .experience[data-style="solid"] :is(.td-thumb-line, .td-thumb-box, .td-thumb-side) {
   background: rgb(244 241 234 / 0.08);
 }
@@ -9465,11 +9328,8 @@ section[data-off] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .t
    the wallpaper behind it (Figma 454:25591, heroLegibility.ts), text 4.5:1 and glyphs
    3:1 on every wallpaper (docs/review/round-16/contrast.md). */
 
-/* The bell's count sits on the accent: its text is the Scene's own text-on-accent (a fixed
-   off-white fell to 3.2:1 on Create's pink and Chill's amber). Light tone keeps its dark text. */
-.td-badge {
-  color: var(--accent-ink);
-}
+/* The bell's count sits on the accent: its ink is picked from the accent itself (tone.css,
+   .td-badge; a fixed off-white fell to 3.2:1 on Create's pink and Chill's amber). */
 
 /* Battery collapsed to icon-only (owner): the same neutral tile as Wi-Fi and Sound. The
    glyph is the tile's ink; low and critical colour it, in shades that hold 3:1 on the glass. */
@@ -9479,18 +9339,18 @@ section[data-off] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .t
   --td-low-ink: #9a5a06;
   --td-crit-ink: #b3321f;
 }
-:is(#td-, .kdock, .td-pop, .td-toast)[data-leg-ink="light"],
-.experience[data-style="solid"] :is(#td-, .kdock, .td-pop, .td-toast) {
+:is(#td-, .kdock, .td-pop, .td-toast)[data-tone="dark"],
+.experience[data-style="solid"] :is(#td-, .kdock:not(.kd-face[data-glass]:not([data-glass="solid"])), .td-pop, .td-toast) {
   --td-low-ink: #f4b454;
   --td-crit-ink: #ff8a73;
 }
 .td-bat-glyph {
   color: var(--ink);
 }
-.td-bat[data-tone="low"] .td-bat-glyph {
+.td-bat[data-level="low"] .td-bat-glyph {
   color: var(--td-low-ink);
 }
-.td-bat[data-tone="crit"] .td-bat-glyph {
+.td-bat[data-level="crit"] .td-bat-glyph {
   color: var(--td-crit-ink);
 }
 
@@ -9499,7 +9359,7 @@ section[data-off] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .t
    property is computed where it is declared, not where it is used). Solid keeps one dark
    glass and one light ink. */
 .experience:not([data-style="solid"]) .kdock [data-leg-part] {
-  --td-accent: var(--accent);
+  --td-accent: color-mix(in srgb, var(--accent) 50%, var(--ink));
   --td-low: #e29624;
   --td-crit: #ce412b;
   --td-track: rgb(var(--ink-rgb) / 0.12);
@@ -9512,7 +9372,7 @@ section[data-off] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .t
   --gc-line: rgb(from var(--ink) calc(22 - -222 * clamp(0, (r - 40) / 180, 1)) calc(24 - -217 * clamp(0, (r - 40) / 180, 1)) calc(27 - -207 * clamp(0, (r - 40) / 180, 1)) / calc(0.1 + 0.02 * clamp(0, (r - 40) / 180, 1)));
   --chip-strong: var(--gc-well-strong);
 }
-.experience:not([data-style="solid"]) .kdock [data-leg-part][data-leg-ink="light"] {
+.experience:not([data-style="solid"]) .kdock [data-leg-part][data-tone="dark"] {
   --td-accent: color-mix(in srgb, var(--accent) 52%, #f4f1ea);
   --td-low: #f4b454;
   --td-crit: #f46d58;
@@ -9522,11 +9382,13 @@ section[data-off] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .t
   --td-low-ink: #f4b454;
   --td-crit-ink: #ff8a73;
 }
-.experience:not([data-style="solid"]) .kdock [data-leg-part][data-leg-ink="dark"] .td-badge {
-  color: var(--accent-ink);
-}
-.experience:not([data-style="solid"]) .kdock [data-leg-part][data-leg-ink="light"] .td-badge {
+.experience:not([data-style="solid"]) .kdock [data-leg-part][data-tone="dark"] .td-badge {
+  background: var(--td-accent);
   color: #181a1f;
+}
+.experience:not([data-style="solid"]) .kdock [data-leg-part][data-tone="light"] .td-badge {
+  background: var(--badge-bg);
+  color: var(--on-accent);
 }
 /* Each part's fill under it: Glass Clear's own (10% Light, 20% Dark; Frost raises both),
    or the stronger fill over a mixed patch (66% Light, 64% Dark), as in round 15. */
@@ -9688,7 +9550,7 @@ section[data-off] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .t
    would push Wallpaper and Edit out of its right end until the script lays it out for
    the screen (55px at 1280): the app group gives way and clips instead, so the tray and
    the buttons sit where they will stay. */
-html:not([data-hydrated]) .kdock.is-wide:not(.is-pill) > [data-g="apps"] {
+html:not([data-hydrated]) .kdock.is-wide:not(.is-pill):not(.kd-face) > [data-g="apps"] {
   flex-shrink: 1;
   min-width: 0;
   overflow-x: clip;
@@ -9946,69 +9808,11 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill) > [data-g="apps"] {
 }
 .thx-keys-n i { position: absolute; bottom: 5px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; }
 .thx-keys-alt { padding-left: 6px; font-size: 11px; line-height: 14px; font-weight: 500; color: var(--kd-ink-secondary, #2a2e33); }
-.thx-dock {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  height: 62px;
-  padding: 0 8px 0 10px;
-  border-radius: 24px;
-  color: var(--kd-ink-primary, #16181b);
-}
-.thx-dock-i { display: grid; place-items: center; width: 48px; height: 48px; flex: none; }
-.thx-dock-i img { width: 28px; height: 28px; }
-.thx-dock-i svg { width: 22px; height: 22px; }
-.thx-dock-i:first-child svg { width: 24px; height: 24px; }
-.thx-dock-div { width: 1px; height: 28px; margin-inline: 6px; flex: none; background: rgb(22 24 27 / 0.12); }
-.thx-chip {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 44px;
-  margin-inline: 2px;
-  padding: 0 12px 0 8px;
-  border-radius: 16px;
-  background: rgb(251 250 247 / 0.3);
-  box-shadow: inset 0 0 0 1px rgb(251 250 247 / 0.5), inset 0 1px 0.5px rgb(251 250 247 / 0.7);
-  white-space: nowrap;
-}
-.thx-chip > svg { width: 20px; height: 20px; flex: none; }
-.thx-chip-big { font-family: var(--font-display); font-weight: 600; font-size: 18px; line-height: 22px; font-variant-numeric: tabular-nums; }
-.thx-ring { flex: none; }
-.thx-ring circle { fill: none; stroke-width: 2.5; stroke: rgb(22 24 27 / 0.12); }
-.thx-ring circle + circle { stroke: #2d62c9; stroke-linecap: round; }
-.thx-art { width: 30px; height: 30px; border-radius: 8px; object-fit: cover; }
-.thx-np { display: flex; flex-direction: column; font-size: 11px; line-height: 14px; }
-.thx-np b { font-size: 12px; line-height: 15px; font-weight: 600; }
-.thx-np + svg { width: 16px; height: 16px; margin-left: 4px; }
-.thx-tray { display: flex; align-items: center; gap: 8px; padding-inline: 10px 6px; white-space: nowrap; }
-.thx-tray > svg { flex: none; }
-.thx-clock { display: flex; flex-direction: column; align-items: flex-end; margin-left: 6px; font-size: 11px; line-height: 14px; }
-.thx-clock b { font-size: 13px; line-height: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.thx-wthumb { width: 34px; height: 22px; margin-inline: 7px; border-radius: 6px; object-fit: cover; box-shadow: 0 0 0 1px rgb(251 250 247 / 0.5); }
-.thx-edit {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 36px;
-  margin-left: 4px;
-  padding-inline: 10px;
-  border-radius: 12px;
-  background: rgb(251 250 247 / 0.45);
-  font-size: 14px;
-  line-height: 18px;
-  font-weight: 600;
-}
-.thx-edit svg { width: 16px; height: 16px; }
+/* Round 25: the hero's dock (DockFaceFluid) across the page's width. */
+.thx-dockrow { position: relative; align-self: stretch; height: 62px; }
 
 /* Phone and wide variants (the page's own rules, so they win over its display rules). */
 .thx-phone { display: none; }
-@media (max-width: 1279px) {
-  .thx-xl { display: none !important; }
-}
-@media (max-width: 1023px) {
-  .thx-lg { display: none !important; }
-}
 @media (max-width: 767px) {
   .thx-wide { display: none !important; }
   .thx-phone { display: inline; }
@@ -10030,79 +9834,15 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill) > [data-g="apps"] {
   .thx-key-row { flex-direction: column; gap: 14px; }
   .thx-key-box { flex: none; justify-content: center; padding-inline: 12px; }
   .thx-bottom { padding-top: 32px; }
-  .thx-dock { height: 60px; gap: 6px; padding: 0 8px 0 10px; }
-  .thx-dock-i { width: 44px; height: 44px; }
-  .thx-dock-i img { width: 26px; height: 26px; }
-  .thx-dock-div { margin-inline: 0; }
-  .thx-wthumb { width: 32px; margin-inline: 8px; }
-  .thx-edit { margin-left: 0; }
 }
 @media (max-width: 359px) {
   .thx-key-box { font-size: 16px; }
 }
 
-/* ---------- Round 24b: the ink's crossfade ----------
-   When the wallpaper behind the hero changes tone, the large text changes ink over 120 ms
-   (not a hard pop), starting a little before the wallpaper is half on screen (lib/wallInk.ts).
-   In the base layer with no specificity, so an element's own transition keeps its own.
-   Reduced motion and slow frames: at once. */
-@layer base {
-  /* Only the large text, where a hard pop shows: the headline and its line, the trust pills,
-     the nav's wordmark and links. Every element with a colour transition restyles each frame
-     it runs, and all of the hero's took the switch from 25 long tasks to 54 (CPU 4x, 16
-     switches); this set costs a handful of elements. Icons and small labels change at once. */
-  :where(#top .hi-title, #top .hc-sub, #top .hi-text, #top .site-pill, .topnav .fan-word, .topnav .t-nav) {
-    transition-property: color;
-    transition-duration: 0.12s;
-    transition-timing-function: linear;
-  }
-  :where(.experience[data-reduced], .experience.ink-snap) :where(#top .hi-title, #top .hc-sub, #top .hi-text, #top .site-pill, .topnav .fan-word, .topnav .t-nav) {
-    transition: none;
-  }
-}
-
-/* Round 24b (owner): the wallpaper picker's kinds row. A fade at an edge with more to show,
-   and a round arrow there that scrolls; the tabs stay reachable by keyboard (arrow keys). */
-.wpk-chips-wrap[data-more-right] .wpk-chips {
-  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent calc(100% - 8px));
-  mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent calc(100% - 8px));
-}
-.wpk-chips-wrap[data-more-left] .wpk-chips {
-  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 56px), transparent calc(100% - 8px));
-  mask-image: linear-gradient(to left, #000 calc(100% - 56px), transparent calc(100% - 8px));
-}
-.wpk-chips-wrap[data-more-left][data-more-right] .wpk-chips {
-  -webkit-mask-image: linear-gradient(to right, transparent 8px, #000 56px, #000 calc(100% - 56px), transparent calc(100% - 8px));
-  mask-image: linear-gradient(to right, transparent 8px, #000 56px, #000 calc(100% - 56px), transparent calc(100% - 8px));
-}
-.wpk-chips-arrow {
-  position: absolute;
-  top: 0;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 999px;
-  color: var(--ink);
-  background: rgb(var(--ink-rgb) / 0.1);
-  box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.14);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  transition: background 0.15s;
-}
-.wpk-chips-arrow:hover {
-  background: rgb(var(--ink-rgb) / 0.16);
-}
-.wpk-chips-arrow.is-right {
-  right: 4px;
-}
-.wpk-chips-arrow.is-left {
-  left: 4px;
-}
-.wpk-chips-arrow svg {
-  width: 16px;
-  height: 16px;
-}
+/* ---------- Round 24b: the ink's crossfade (removed in round 25) ----------
+   Round 25 (owner): the ink changes as one piece, in the frame the wallpaper is more than half
+   painted (lib/wallInk.ts), never as grey text fading over the wallpaper: no colour transition
+   on the hero's text or the nav. */
 
 /* Round 24b (owner): the Edit panel's content scrolls inside it when the room is short, with
    a fade at the edge that has more; the panel's own glass and rim stay whole. */
@@ -10169,25 +9909,24 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill) > [data-g="apps"] {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-/* Its own ink on a Solid page too (the hero's ink rules stand down there). */
-.experience[data-style="solid"] .kd-face[data-glass]:not([data-glass="solid"])[data-leg-ink="dark"] {
-  --ink: #16181b;
-  --ink-rgb: 22 24 27;
-  --ink-2: #2a2e33;
-  --ink-3: rgb(22 24 27 / 0.72);
-  --ink-4: rgb(22 24 27 / 0.14);
-  --chip: rgb(22 24 27 / 0.08);
-  color: var(--ink);
+/* Round 25c: a face's finish sets its rim too, whatever the page's style: Prism's ring (top
+   off-white, sides accent 30%, bottom accent 6%) on a Prism face, the recipe's on Clear and Frost. */
+.experience .kd-face[data-glass="prism"] :is(#gc-, .kdock-glass, .gc-surface) {
+  --gc-rim-top: rgb(from var(--ink) 251 250 247 / calc(0.55 - 0.33 * clamp(0, (r - 40) / 180, 1)));
+  --gc-rim-side: rgb(from var(--accent) r g b / 0.3);
+  --gc-rim-bottom: rgb(from var(--accent) r g b / 0.06);
 }
-.experience[data-style="solid"] .kd-face[data-glass][data-leg-ink="light"] {
-  --ink: #f4f1ea;
-  --ink-rgb: 244 241 234;
-  --ink-2: #e2ded6;
-  --ink-3: rgb(244 241 234 / 0.7);
-  --ink-4: rgb(244 241 234 / 0.18);
-  --chip: rgb(244 241 234 / 0.08);
-  color: var(--ink);
+.experience .kd-face:is([data-glass="clear"], [data-glass="frost"]) :is(#gc-, .kdock-glass, .gc-surface) {
+  --gc-rim-top: rgb(from var(--ink) 251 250 247 / calc(0.55 - 0.33 * clamp(0, (r - 40) / 180, 1)));
+  --gc-rim-side: rgb(from var(--ink) 251 250 247 / calc(0.55 - 0.45 * clamp(0, (r - 40) / 180, 1)));
+  --gc-rim-bottom: rgb(from var(--ink) 251 250 247 / calc(0.55 - 0.52 * clamp(0, (r - 40) / 180, 1)));
 }
+.experience .kd-face[data-glass="solid"] :is(#gc-, .kdock-glass, .gc-surface) {
+  --gc-rim-top: rgb(251 250 247 / 0.22);
+  --gc-rim-side: rgb(251 250 247 / 0.1);
+  --gc-rim-bottom: rgb(251 250 247 / 0.03);
+}
+/* Its own ink on a Solid page too: a drawn dock with its own glass keeps its own tone (tone.css leaves it out of Solid). */
 /* The tour's cover over the tray (its quick settings): a soft well on hover and while open. */
 .tt-cover {
   transition: background 0.15s;
@@ -10195,4 +9934,179 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill) > [data-g="apps"] {
 .tt-cover:hover,
 .tt-cover[data-open] {
   background: rgb(var(--ink-rgb) / 0.08);
+}
+
+/* Round 25: DockFaceFluid draws one dock per width band; the viewport's band shows. */
+.dock-band { display: none; }
+.dock-band[data-band="0"] { display: contents; }
+@media (min-width: 640px) { .dock-band[data-band="0"] { display: none; } .dock-band[data-band="1"] { display: contents; } }
+@media (min-width: 768px) { .dock-band[data-band="1"] { display: none; } .dock-band[data-band="2"] { display: contents; } }
+@media (min-width: 1024px) { .dock-band[data-band="2"] { display: none; } .dock-band[data-band="3"] { display: contents; } }
+@media (min-width: 1280px) { .dock-band[data-band="3"] { display: none; } .dock-band[data-band="4"] { display: contents; } }
+@media (min-width: 1440px) { .dock-band[data-band="4"] { display: none; } .dock-band[data-band="5"] { display: contents; } }
+@media (min-width: 1920px) { .dock-band[data-band="5"] { display: none; } .dock-band[data-band="6"] { display: contents; } }
+
+/* ---------- Round 25: the nav's active link ----------
+   A soft pill behind the current page's link (or, on home, the section in view), the nav
+   pills' radius and height, text at full ink. It follows the tone of what it sits in, read
+   from that surface's own ink (k: 0 under dark ink, 1 under light ink, as the widget tokens
+   do): on light glass page/raised at 60%, on dark glass off-white at 12%. A 1px inset edge in
+   the ink holds the pill at 3:1 against the glass around it (measured: nav-active.js), so
+   light glass takes more of the ink (66%) than dark glass (40%). The nav and the phone menu
+   each use their own ink, so each pill matches its own surface. */
+/* Round 25 (tone contract): its fill and rim are its surface's tone tokens, --nav-active and
+   --nav-active-rim (tone.css). */
+.nav-pill {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.nav-pill[data-on] {
+  opacity: 1;
+}
+.nav-pill[data-slide] {
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s cubic-bezier(0.3, 0.7, 0.3, 1),
+    width 0.2s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.nav-links a[aria-current] {
+  color: var(--ink);
+}
+.nav-links a[aria-current]:hover {
+  background: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-pill,
+  .nav-pill[data-slide] {
+    transition: none;
+  }
+}
+.experience[data-reduced] .nav-pill {
+  transition: none;
+}
+
+/* ---------- Round 25c (owner): the one selected style ----------
+   Every single-select control outside a drawn desk (src/components/ui/Selected.tsx): solid
+   Figma accent/tile (626:87089) under accent/on-tile (820:250), the surface's tone tokens
+   --kd-tile and --kd-on-tile (tone.css, from the page's accent, lib/accent.ts). Light: the
+   Scene's chip under its on ink; Dark: its accent/hi under the dark ink. No shadow, no ring:
+   the fill is the state. The focus ring is 2px of the tile, 2px out. Sizes and radii stay each
+   control's own. No colour transition (the ink changes in the frame its tone does). */
+:is(#sel-, .kd-sel),
+:is(#sel-, .kd-seg) > :is([aria-checked="true"], [aria-pressed="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"])) {
+  background: var(--kd-tile);
+  color: var(--kd-on-tile);
+  box-shadow: none;
+  transition: none;
+}
+:is(#sel-, .kd-seg) > :is([aria-checked="true"], [aria-pressed="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"])) :where(span:not(.kd-sel-keep)),
+:is(#sel-, .kd-sel-ink),
+:is(#sel-, .kd-sel-ink) :where(span:not(.kd-sel-keep)) {
+  color: var(--kd-on-tile);
+}
+:is(#sel-, .kd-seg) > :is([aria-checked="true"], [aria-pressed="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"])):hover {
+  background: var(--kd-tile);
+}
+:is(#sel-, .kd-seg) > :focus-visible,
+:is(#sel-, .kd-sel-ink):focus-visible {
+  outline: 2px solid var(--kd-tile);
+  outline-offset: 2px;
+}
+
+/* ---------- Round 25d: one dock tile anatomy (Figma 818:77074) ----------
+   Every dock on the site draws its tiles from the same parts (dock/, hero/widgets.tsx).
+   Tray glyphs (the overflow, the language, the bell, the privacy marks, and Battery, Wi-Fi
+   and Sound collapsed to icons) are 20px Fluent glyphs with no backing at rest; hover shows
+   the page/raised backing of the tile's own tone (Figma 819:76869 and 819:76873), and the
+   overflow and the language take the accent tile while their menu is open (462:27203,
+   462:27428). Full tiles (Battery, Wi-Fi, Sound, the Clock) keep the rim and Glass Clear. */
+.td-tile.is-bare {
+  /* page/raised for the tile's tone, from its own ink (dark ink: #f8f6f1; light ink: #181a1f). */
+  --td-hover: rgb(from var(--ink) calc(248 - 224 * clamp(0, (r - 40) / 180, 1)) calc(246 - 220 * clamp(0, (r - 40) / 180, 1)) calc(241 - 210 * clamp(0, (r - 40) / 180, 1)));
+  background: none;
+  box-shadow: none;
+}
+.td-tile.is-bare::after {
+  background: var(--td-hover);
+}
+.td-tile.is-bare.is-accent.is-on {
+  color: var(--kd-accent-on);
+}
+.td-tile.is-bare.is-accent.is-on::after {
+  background: var(--kd-accent-chip);
+}
+.td-tile.is-bare.is-accent.is-on .td-lang {
+  color: var(--kd-accent-on);
+}
+/* The language tile's two lines: ENG in Text/Label, US in Text/Caption, as one block. */
+.td-lang {
+  display: block;
+  text-align: center;
+}
+/* Sound's glyph keeps the Figma 20px slot; its target reaches 4px past it. */
+.td-glyph-btn.is-slot {
+  position: relative;
+}
+.td-glyph-btn.is-slot::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+}
+/* Show desktop (464:27682): a hairline divider at rest, 24 tall, at the left of a 12px target;
+   hover and the hidden state show an 8px well beside it. Never a bar that reads as a scrollbar. */
+.td-showdesk,
+.td-showdesk:hover,
+.td-showdesk.is-on {
+  background: none;
+  opacity: 1;
+}
+.td-showdesk::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  width: 1px;
+  height: 24px;
+  background: var(--gc-line);
+}
+.td-showdesk::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 0;
+  width: 8px;
+  height: 44px;
+  border-radius: 4px;
+  background: var(--gc-well);
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+.td-showdesk.is-side::before {
+  left: 10px;
+  top: 0;
+  width: 24px;
+  height: 1px;
+}
+.td-showdesk.is-side::after {
+  left: 0;
+  top: 4px;
+  width: 44px;
+  height: 8px;
+}
+.td-showdesk:hover::after,
+.td-showdesk.is-on::after {
+  opacity: 1;
+}
+.experience[data-reduced] .td-showdesk::after {
+  transition: none;
+}
+/* The bell under its count (TrayParts.tsx): the badge (16px) sits in the tile's top right corner
+   (26px from its left, at its top: 2px further out than Figma 463:27308, where it sat on the
+   bell's shoulder and its accent behind the stroke read 1.8:1, as the contrast check judges a
+   glyph by what lies within 3px of it). Its centre is 24px right of the 20px glyph's left and
+   2px above it; the glyph is cleared 3.5px round the badge (it only touches the shoulder's edge). */
+.td-bell-cut {
+  -webkit-mask-image: radial-gradient(circle at 24px -2px, transparent 11.5px, #000 12px);
+  mask-image: radial-gradient(circle at 24px -2px, transparent 11.5px, #000 12px);
 }

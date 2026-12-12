@@ -1,0 +1,6 @@
+3417 run1: fps 2.5, frames>33ms 81, long tasks 117 (max 2220), forced>5ms 4 (worst 70, total 188), frame style+layout worst 611 total 4972
+      117ms user-callback|TimerHandler:setTimeout|1i0fr4c0lv98r.js:74213
+      53ms user-callback|IdleRequestCallback|2cikr440zmkc7.js:59028
+      17ms user-callback|TimerHandler:setTimeout|1i0fr4c0lv98r.js:39922
+3417 run2: fps 2.2, frames>33ms 77, long tasks 115 (max 1631), forced>5ms 0 (worst 1, total 1), frame style+layout worst 1120 total 5920
+3417 run3: fps 2.3, frames>33ms 76, long tasks 113 (max 2438), forced>5ms 0 (worst 4, total 4), frame style+layout worst 896 total 5182

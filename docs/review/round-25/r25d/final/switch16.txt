@@ -1,0 +1,7 @@
+16 Alt+digit switches, WebGL (SwiftShader), CPU 4x, merged build 41dcd60. Rows 1-3 pre-launch, 4-6 launched.
+3412 run1: fps 6.2, frames>33ms 148, long tasks 150 (max 343), forced>5ms 0 (worst 0, total 0), frame style+layout worst 208 total 2242
+3412 run2: fps 6.6, frames>33ms 153, long tasks 154 (max 336), forced>5ms 0 (worst 0, total 0), frame style+layout worst 178 total 2123
+3412 run3: fps 6.1, frames>33ms 143, long tasks 145 (max 368), forced>5ms 1 (worst 5, total 5), frame style+layout worst 215 total 2360
+3412 run1: fps 7.3, frames>33ms 174, long tasks 174 (max 262), forced>5ms 0 (worst 0, total 0), frame style+layout worst 125 total 1725
+3412 run2: fps 12.4, frames>33ms 197, long tasks 128 (max 291), forced>5ms 0 (worst 0, total 0), frame style+layout worst 129 total 2111
+3412 run3: fps 7.3, frames>33ms 171, long tasks 171 (max 293), forced>5ms 0 (worst 0, total 0), frame style+layout worst 127 total 1771

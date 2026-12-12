@@ -14,6 +14,7 @@ import { BEHAVIOURS, DetailProvider, SLOSH, useDetail } from "@/components/widge
 import { useMedia, useReducedMotion } from "@/lib/state";
 import { CATALOG_SIZES, NOT_AFFILIATED, SIZE_LABEL, SIZE_PX, WIDGET_CATALOG, type CatalogSize, type CatalogWidget } from "@/lib/widgetCatalog";
 import { WidgetFace } from "./WidgetFace";
+import { SEL_GROUP } from "@/components/ui/Selected";
 
 /** The one sample-data line, everywhere a widget is shown large. */
 export const SAMPLE_LINE = `Sample numbers. ${NOT_AFFILIATED}`;
@@ -45,7 +46,7 @@ function Seg<T extends string>({ value, onChange, opts, label, className = "" }:
     (e.currentTarget.parentElement?.querySelector(`[data-k="${next}"]`) as HTMLElement | null)?.focus();
   };
   return (
-    <div role="radiogroup" aria-label={label} className={`wdv-seg ${className}`}>
+    <div role="radiogroup" aria-label={label} className={`wdv-seg ${SEL_GROUP} ${className}`}>
       {opts.map(([k, l, aria]) => (
         <button key={k} type="button" role="radio" aria-checked={value === k} aria-label={aria} tabIndex={value === k ? 0 : -1} data-k={k} onClick={() => onChange(k)} onKeyDown={key}>
           {l}

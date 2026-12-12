@@ -1,8 +1,9 @@
 "use client";
 
 import { SCENE_COUNT } from "@/lib/scenes";
+import { toneForInk } from "@/lib/tone";
 import { SECTION_DARK, SECTION_LIGHT, SectionHeader } from "@/components/sections/SectionHeader";
-import { useMemo, type CSSProperties, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { CheckmarkCircle16Regular, Mail16Regular, Timer16Regular } from "@fluentui/react-icons";
 import { FanMark } from "@/components/brand/Fan";
 import { BuyButton } from "@/components/BuyButton";
@@ -10,14 +11,18 @@ import { PriceChip } from "@/components/PriceChip";
 import { RefundNote } from "@/components/RefundNote";
 import { LaunchButton } from "@/components/LaunchSignup";
 import { useLaunched, useSignupOpen } from "@/lib/useLaunched";
-import { DOWNLOAD_URL } from "@/lib/checkout";
-import { installerFileName } from "@/lib/site";
-import { AppIcon } from "@/components/icons";
-import { DockMini, type MiniTrayPart } from "@/components/dock/DockFace";
+import { INSTALLER_FILE } from "@/lib/site";
+import { AppIcon, AppIconOn, StartGlyph } from "@/components/icons";
+import { subjectVars } from "@/lib/wallCrop";
+import type { WallId } from "@/lib/wallFiles";
+import { wallFile } from "@/lib/wallImages";
+import "@/components/sections/wallpapers/wallCrop.css";
+import "./glassSamples.css";
 import { usePomodoro } from "@/components/hero/widgets";
-import { GLASS_STYLES, SCENES, wallpaperCss, type AppId, type GlassStyle, type Scene, type WidgetId } from "@/lib/scenes";
-import { sectionAccentVars, sectionScene } from "@/lib/sectionWalls";
+import { GLASS_STYLES, SCENES, wallpaperCss, type AppId, type GlassStyle, type Scene } from "@/lib/scenes";
+import { sectionScene } from "@/lib/sectionWalls";
 import { useMedia, useScene, useTick } from "@/lib/state";
+import { SEL } from "@/components/ui/Selected";
 
 /** Round 17: a Scene's own wallpaper (the owner's pack) as a card-sized CSS background. */
 function useRibbons(scene: Scene): string {
@@ -29,13 +34,31 @@ function FocusLeft() {
   return <>Focus {usePomodoro().label}</>;
 }
 
-/** The small docks' widgets (dock/DockFace, DockMini): the Focus timer's ring and the calendar's date tile; the ring alone where room is short. */
-const MINI_WIDE: WidgetId[] = ["pomodoro", "calendar"];
-const MINI_PHONE: WidgetId[] = ["pomodoro"];
-/** Two cards a row on phones: the bell and the compact clock, so the dock stays big enough to read. */
-const MINI_TRAY_PHONE: MiniTrayPart[] = ["bell", "clock-compact"];
 
 /* ---------- Four kinds of glass (Figma 144:4775 / 146:6158) ---------- */
+
+/** The sample dock's apps after Start (Figma 144:4786): four from md up, three on phones. */
+const SAMPLE_APPS: AppId[] = ["figma", "chrome", "spotify", "notion"];
+
+/**
+ * Round 25c (owner: no scaled-down screens in thumbnails): a dock drawn at its real size, the
+ * Start mark and a few apps in 36 px tiles (28 on phones), on the glass its parent gives it.
+ * The icons follow the glass's ink (`dark`: light ink on dark glass).
+ */
+function SampleDock({ apps, dark, size }: { apps: AppId[]; dark: boolean; size: number }) {
+  return (
+    <>
+      <span className="lw-sample-tile">
+        <StartGlyph size={size} />
+      </span>
+      {apps.map((a) => (
+        <span key={a} className="lw-sample-tile">
+          <AppIconOn app={a} size={size} dark={dark} />
+        </span>
+      ))}
+    </>
+  );
+}
 
 const STYLE_LINES: Record<GlassStyle, string> = {
   clear: "Clean glass that bends the wallpaper at its edges. The default.",
@@ -49,11 +72,10 @@ export function StylesSection() {
   // Create's ribbons while no Scene is on; the hero keeps its own wallpaper.
   const scene = sectionScene(active, "styles");
   const wall = useRibbons(scene);
-  const vars = useMemo(() => sectionAccentVars(active, "styles", "dark"), [active]);
   // Phones show two cards a row: a shorter dock (two apps, the timer) keeps it legible.
   const md = useMedia("(min-width: 768px)", true);
   return (
-    <section id="styles" className={`${SECTION_DARK} lw`} style={vars}>
+    <section id="styles" className={`${SECTION_DARK} lw`} data-tone="dark">
       <SectionHeader className="!mb-8 md:!mb-14" title="Four kinds of glass." sub="The dock and the Island come in four finishes. Pick one here and the whole page switches to it." />
       <ul data-has-dock className="grid grid-cols-2 gap-x-4 gap-y-6 xl:grid-cols-4 xl:gap-y-0">
         {GLASS_STYLES.map((g) => {
@@ -61,24 +83,24 @@ export function StylesSection() {
           return (
             <li key={g.id} className="flex min-w-0 flex-col">
               <div
-                className="lw-glass-card relative h-[140px] overflow-hidden rounded-[16px] md:h-[220px]"
+                className="lw-glass-card relative h-[140px] overflow-hidden rounded-[14px] md:h-[220px] md:rounded-[16px]"
                 data-on={on || undefined}
-                data-wall-ink={scene.ink}
+                data-tone={toneForInk(scene.ink)}
                 style={{ background: wall }}
                 aria-hidden
               >
-                <div className="absolute inset-x-0 top-[13px] flex justify-center px-2 md:top-5">
-                  <span className={`lw-glass is-${g.id} flex items-center gap-1.5 rounded-[12px] py-1.5 pl-2 pr-2.5 md:gap-2 md:rounded-[16px] md:py-2 md:pl-2.5 md:pr-3.5`}>
-                    <Timer16Regular className="lw-glass-icon h-[14px] w-[14px] shrink-0 md:h-4 md:w-4" />
-                    <span className="whitespace-nowrap text-[12px] font-semibold leading-[16px] tabular-nums md:text-[14px] md:leading-[18px] md:tracking-[-0.005em]">
-                      <FocusLeft />
-                    </span>
+                {/* Round 25c (Figma 144:4775, 146:6158): the Island's Focus pill and a dock at their real
+                    size, in this card's finish, not a scaled-down desktop. A glass sample sits over the
+                    wallpaper's sculpture: what each finish does to it is the difference between them. */}
+                <span data-tone={g.id === "solid" ? "dark" : undefined} className={`lw-glass lw-sample-pill is-${g.id}`}>
+                  <Timer16Regular className="lw-glass-icon h-[14px] w-[14px] shrink-0 md:h-4 md:w-4" />
+                  <span className="whitespace-nowrap tabular-nums">
+                    <FocusLeft />
                   </span>
-                </div>
-                {/* Round 24b (C): the hero's dock at this scale (dock/DockFace), in this card's finish. */}
-                <div data-own-dock className="absolute inset-x-0 bottom-[13px] md:bottom-5">
-                  <DockMini scene={scene.id} ink={g.id === "solid" ? "light" : scene.ink} glass={g.id} apps={md ? 3 : 2} widgets={md ? MINI_WIDE : MINI_PHONE} tray={md ? undefined : MINI_TRAY_PHONE} fill={0.9} />
-                </div>
+                </span>
+                <span data-tone={g.id === "solid" ? "dark" : undefined} className={`lw-glass lw-sample-dock is-${g.id}`}>
+                  <SampleDock apps={md ? SAMPLE_APPS : SAMPLE_APPS.slice(0, 3)} dark={g.id === "solid" || scene.ink === "light"} size={md ? 22 : 17} />
+                </span>
               </div>
               <div className="mt-2.5 flex items-start justify-between gap-3 md:mt-4">
                 <div className="min-w-0 md:pt-0">
@@ -90,7 +112,7 @@ export function StylesSection() {
                   onClick={() => setStyle(g.id)}
                   aria-pressed={on}
                   aria-label={on ? `${g.label}, in use` : `Use ${g.label}`}
-                  className={`lw-use h-7 shrink-0 rounded-[8px] px-2.5 text-[12px] font-medium leading-[16px] md:h-8 md:px-3 md:text-[14px] md:font-semibold md:leading-[18px] md:tracking-[-0.005em] ${on ? "is-on" : ""}`}
+                  className={`lw-use h-7 shrink-0 rounded-[8px] px-2.5 text-[12px] font-medium leading-[16px] md:h-8 md:px-3 md:text-[14px] md:font-semibold md:leading-[18px] md:tracking-[-0.005em] ${on ? `is-on ${SEL}` : ""}`}
                 >
                   {on ? "In use" : "Use"}
                 </button>
@@ -164,10 +186,8 @@ function ProcessReadout() {
 }
 
 export function LightSection() {
-  const { scene: active } = useScene();
-  const vars = useMemo(() => sectionAccentVars(active, "light", "light"), [active]);
   return (
-    <section id="light" className={`${SECTION_LIGHT} lw`} style={vars}>
+    <section id="light" className={`${SECTION_LIGHT} lw`} data-tone="light">
       <SectionHeader
         className="!mb-8 md:!mb-12"
         title="Light on your PC."
@@ -225,7 +245,7 @@ function DownloadMock() {
           <FanMark size={24} variant="dark" />
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="truncate text-[13px] font-semibold leading-4 tracking-[-0.005em] text-[var(--page-ink)] md:text-[14px] md:leading-[18px]">{installerFileName(DOWNLOAD_URL)}</span>
+          <span className="truncate text-[13px] font-semibold leading-4 tracking-[-0.005em] text-[var(--page-ink)] md:text-[14px] md:leading-[18px]">{INSTALLER_FILE}</span>
           <span className="lw-caption flex items-center gap-1">
             <CheckmarkCircle16Regular className="h-3.5 w-3.5" />
             Done
@@ -256,19 +276,33 @@ function InstallMock() {
   );
 }
 
+/** The setup desk's apps after Start (Figma 144:5019). */
+const SETUP_APPS: AppId[] = ["chrome", "vscode", "notion", "spotify"];
+
+/** The Scene's wallpaper on the setup desk: its 16:9 picture, re-cropped (wallCrop.css, .lw-setup-desk). */
+function SetupWall({ id }: { id: WallId }) {
+  return (
+    <picture>
+      <source type="image/avif" srcSet={wallFile(id, "wall-1280", "avif")} />
+      <img src={wallFile(id, "wall-1280", "webp")} alt="" loading="lazy" decoding="async" draggable={false} data-crop="full" className="wcrop-img" style={subjectVars(id, ["wall"])} />
+    </picture>
+  );
+}
+
 /** Step 3: a small desk wearing a Scene's ribbons; the keys under it switch the page's Scene. */
 function SceneMock() {
   const { scene: active, setScene } = useScene();
   // Focus while no Scene is on (Figma: Focus ribbons, key 1 lit), else the Scene on screen.
   const scene = sectionScene(active, "setup");
-  const wall = useRibbons(scene);
   return (
     <div className="flex w-full flex-col items-center gap-2.5 md:gap-3">
-      <div className="relative h-[84px] w-full max-w-[250px] overflow-hidden rounded-[10px] md:h-24 md:max-w-[300px]" style={{ background: wall }} data-wall-ink={scene.ink} aria-hidden>
-        {/* Round 24b (C): the hero's dock at this scale (dock/DockFace), for the Scene on the desk. */}
-        <div className="absolute inset-x-0 bottom-[8px]">
-          <DockMini scene={scene.id} ink={scene.ink} apps={3} widgets={MINI_PHONE} fill={0.9} />
-        </div>
+      <div className="wcrop lw-setup-desk relative h-[84px] w-full max-w-[250px] rounded-[10px] md:h-24 md:max-w-[300px]" style={{ background: wallpaperCss(scene, "blur") }} data-tone={toneForInk(scene.ink)} aria-hidden>
+        {/* Round 25c (Figma 144:5018, 146:6373): the Scene's wallpaper, cropped so its sculpture sits
+            clear of the dock (wallCrop.css), and a dock at its real size (36 px tiles). */}
+        {scene.image && <SetupWall id={scene.image} />}
+        <span className="lw-glass lw-setup-dock is-clear">
+          <SampleDock apps={SETUP_APPS} dark={scene.ink === "light"} size={22} />
+        </span>
       </div>
       <div className="flex flex-wrap justify-center gap-1" role="group" aria-label="Scenes">
         {SCENES.map((s) => {
@@ -281,9 +315,8 @@ function SceneMock() {
               aria-pressed={s.id === active.id}
               aria-label={`${s.name} scene, Alt + ${s.key}`}
               title={s.name}
-              className={`lw-key grid h-[26px] min-w-[21px] place-items-center rounded-[8px] px-[7px] text-[11px] font-medium leading-[14px] tabular-nums md:h-7 md:min-w-[25px] md:px-2 md:text-[12px] md:leading-4 ${on ? "is-on" : ""}`}
-              // Round 24b (owner): the lit key wears its own Scene's colour (Focus teal), not the section's accent.
-              style={on ? ({ "--mark": s.accent, "--on-mark": s.accentInk } as CSSProperties) : undefined}
+              className={`lw-key grid h-[26px] min-w-[21px] place-items-center rounded-[8px] px-[7px] text-[11px] font-medium leading-[14px] tabular-nums md:h-7 md:min-w-[25px] md:px-2 md:text-[12px] md:leading-4 ${on ? `is-on ${SEL}` : ""}`}
+              // Round 25c (owner): the lit key is a page control, below the desk: the one selected style.
             >
               {on ? `${s.key} ${s.name}` : s.key}
             </button>
@@ -306,13 +339,11 @@ const STEPS = [
  * per step with a small mock: the download, the installer, the Scene keys.
  */
 export function SetupSection() {
-  const { scene: active } = useScene();
-  const vars = useMemo(() => sectionAccentVars(active, "setup", "dark"), [active]);
   const launched = useLaunched();
   const signupOpen = useSignupOpen();
   const cta = launched || signupOpen;
   return (
-    <section id="setup" className={`${SECTION_DARK} lw`} style={vars as CSSProperties}>
+    <section id="setup" className={`${SECTION_DARK} lw`} data-tone="dark">
       <SectionHeader className="!mb-8 md:!mb-14" title="Set up in a minute." sub="Download, install, pick a Scene: one short journey from checkout to your first Scene." />
       <div className="relative">
         {/* The nodes' row from lg up, with the line from the first node to the last. */}
@@ -357,8 +388,8 @@ export function SetupSection() {
       {/* One action for the whole journey: the launch email until launch, then Get the app with the Refund note (round 24). */}
       {cta && (
         // Round 24b (owner): the same blue button and paper price chip as the hero and the nav,
-        // in the page's own accent, not the section's.
-        <div className="mt-8 flex flex-col items-center justify-center gap-3 md:mt-10 md:flex-row md:gap-4" style={{ "--accent": active.accent, "--accent-ink": active.accentInk } as CSSProperties}>
+        // in the page's own accent (round 25c: the only accent a section has).
+        <div className="mt-8 flex flex-col items-center justify-center gap-3 md:mt-10 md:flex-row md:gap-4">
           {launched ? (
             <>
               <BuyButton theme="dark" className="btn-primary t-button inline-flex h-[52px] items-center justify-between gap-4 rounded-[14px] pl-5 pr-[5px] max-md:w-full">

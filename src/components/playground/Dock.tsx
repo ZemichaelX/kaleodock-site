@@ -29,7 +29,7 @@ import {
 } from "react";
 import { usePageStill, useRefraction } from "@/components/glass/refraction";
 import { engine } from "@/lib/glass/engine";
-import { DOCK_BOTTOM, DOCK_TOP } from "@/lib/trayHeight";
+import { DOCK_BOTTOM, DOCK_TOP, POPOVER_GAP } from "@/lib/trayHeight";
 import { AppIcon, StartGlyph } from "@/components/icons";
 import { SCENE_TRACK, WIDGET_COMPACT, WIDGET_WIDTH, Widget } from "@/components/hero/widgets";
 import { WidgetTile } from "@/components/widgets/Widgets";
@@ -44,7 +44,7 @@ import { EditTray } from "./EditTray";
 import { QuickSettingsOverlay } from "./QuickSettings";
 import { AppFlyouts, AppMarks, appIconHandlers, appState, appStateLabel, useRunningApps } from "@/components/dock/AppExtras";
 import { PillTray, SIDE_TRAY_LEN, SideTray, SystemTray, trayLength, type TrayPlan } from "@/components/dock/SystemTray";
-import { ShowDesktop } from "@/components/dock/TrayParts";
+import { PART_W, ShowDesktop } from "@/components/dock/TrayParts";
 import { DockToast } from "@/components/dock/Toast";
 import { useTileFlags } from "@/components/dock/store";
 import { WallpaperButton } from "./WallpaperButton";
@@ -1205,7 +1205,7 @@ export const Dock = memo(function Dock() {
   const lead = vp.w >= 640 ? 2 * pitch + 13 : 0;
   // The tray (from 640 up), Wallpaper and Edit, after a separator; Show desktop at the far end.
   const quick = vp.w >= 640;
-  const sys = 13 + ((quick ? SIDE_TRAY_LEN + GAP : 0) + 40 + GAP + (wide ? EDIT_WIDE : 40) + GAP + 8) * m.zoom;
+  const sys = 13 + ((quick ? SIDE_TRAY_LEN + GAP : 0) + 40 + GAP + (wide ? EDIT_WIDE : 40) + GAP + PART_W.showDesktop) * m.zoom;
   // A side dock stays clear of the top nav's band, and centred.
   const space = vertical ? vp.h - 2 * SIDE_CLEAR : vp.w - 24;
   // The widgets in the dock, with the slot of one being dragged (its placeholder or a fresh gap).
@@ -1255,10 +1255,10 @@ export const Dock = memo(function Dock() {
    * Show desktop) is 522px from 1280 up, where round 15's was 278px, so widgets give way:
    *   width | apps                  | widgets                                                        | tray
    *   1920  | Start, Search, 8 apps | Focus, Calendar, Now playing, Weather, CPU                     | tiles icon-only, overflow, bell, Clock full
-   *   1440  | Start, Search, 5 apps | Focus, Calendar (date tile), Now playing, Weather              | tiles icon-only, overflow, bell, Clock full
-   *   1366  | Start, Search, 5 apps | Focus, Calendar (date tile), Now playing (art + pause), Weather| tiles icon-only, overflow, bell, Clock full
-   *   1280  | Start, Search, 4 apps | Focus, Calendar (date tile), Now playing (art + pause), Weather| tiles icon-only, overflow, bell, Clock full
-   *   1024  | Start, Search, 4 apps | Focus, Calendar (date tile)                                    | tiles icon-only, overflow, bell, Clock compact
+   *   1440  | Start, Search, 5 apps | Focus, Calendar (glyph)    , Now playing, Weather              | tiles icon-only, overflow, bell, Clock full
+   *   1366  | Start, Search, 5 apps | Focus, Calendar (glyph)    , Now playing (art + pause), Weather| tiles icon-only, overflow, bell, Clock full
+   *   1280  | Start, Search, 4 apps | Focus, Calendar (glyph)    , Now playing (art + pause), Weather| tiles icon-only, overflow, bell, Clock full
+   *   1024  | Start, Search, 4 apps | Focus, Calendar (glyph)                                        | tiles icon-only, overflow, bell, Clock compact
    *    390  | Start, 3 apps         | none (in the Control Center)                                   | Wallpaper, Edit
    * Scenes with fewer or narrower widgets get the full tiles and the language back (Focus at 1920).
    */
@@ -1274,8 +1274,8 @@ export const Dock = memo(function Dock() {
   const plan0: TrayPlan = { tiles: forced ?? "icon", extras: false, privacy: privacyNow, clock: vp.w >= 1280 ? "full" : "compact" };
   // The tray group: the tray, a separator, Wallpaper (48), Edit, Show desktop (8), 6px apart.
   // Round 17c: the group is zoomed with the dock size (m.zoom), like the widget chips.
-  const trayGroupW = (p: TrayPlan) => (phone ? 48 + GAP + 40 : trayLength(p, setup.battery) + GAP + 1 + GAP + 48 + GAP + (wide ? EDIT_WIDE : 40) + GAP + 8) * m.zoom;
-  const fitBottom = () => {
+  const trayGroupW = (p: TrayPlan) => (phone ? 48 + GAP + 40 : trayLength(p, setup.battery) + GAP + 1 + GAP + 48 + GAP + (wide ? EDIT_WIDE : 40) + GAP + PART_W.showDesktop) * m.zoom;
+  const fitBottom = (edit = editing) => {
     const apps = rest.filter((i) => i.k === "app");
     const ws = phone ? [] : widgetsShown.slice(0, MAX_WIDGETS_IN_DOCK);
     let a = phone ? Math.min(3, apps.length) : Math.min(8, apps.length);
@@ -1290,7 +1290,7 @@ export const Dock = memo(function Dock() {
     // Round 24b (owner): while editing, every item in the dock is on screen: all its apps and
     // widgets, no hidden scroll. The tray goes to its smallest; if that still doesn't fit, the
     // dock is drawn smaller (fit, below) rather than hiding anything.
-    if (editing) {
+    if (edit) {
       a = apps.length;
       slim.add("calendar");
       slim.add("nowplaying");
@@ -1335,6 +1335,12 @@ export const Dock = memo(function Dock() {
     if (tight.scrolls) fitted = tight;
   }
   const { tiles, inArea, scrolls, len, shown, slim, plan, fit } = fitted;
+  // Round 25c (owner): the dock's height while editing, known before Edit starts (the dock enters
+  // its edit state a frame after the tray opens, and a dock too full for the width is then drawn
+  // smaller). The tray sits on this height (--kdock-edit-h, EditTray.tsx), so it is the right size
+  // from its first frame and never grows once visible (it grew 24px at 390, a visible jump).
+  const editFit = vertical || pill ? 1 : fitBottom(true).fit;
+  const editH = Math.ceil(m.bar * (editFit < 1 ? editFit : 1));
   // The apps group's width (bottom dock): Start, Search and the app strip.
   const appsGroupW = 2 * m.icon + 2 * GAP + len;
 
@@ -1532,10 +1538,10 @@ export const Dock = memo(function Dock() {
   );
 
   // Round 16: the taskbar's flyouts that belong to the whole dock (app previews and menus, the toast).
-  const dockEdgeY = DOCK_BOTTOM + m.bar + 12;
+  const dockEdgeY = DOCK_BOTTOM + m.bar + POPOVER_GAP;
   const toastPlace: CSSProperties =
     edge === "top"
-      ? { top: DOCK_TOP + m.bar + 12, right: inset }
+      ? { top: DOCK_TOP + m.bar + POPOVER_GAP, right: inset }
       : edge === "left"
         ? { left: sideInset, bottom: 24 }
         : edge === "right"
@@ -1555,7 +1561,7 @@ export const Dock = memo(function Dock() {
     const sep = <span className="dock-sep block h-7 w-px shrink-0" aria-hidden />;
     const top = edge === "top";
     return (
-      <div ref={layer} className={`dock-layer pointer-events-none absolute inset-0 z-30 ${top ? "is-top" : ""}`}>
+      <div ref={layer} className={`dock-layer pointer-events-none absolute inset-0 z-30 ${top ? "is-top" : ""}`} style={{ "--kdock-edit-h": `${editH}px` } as CSSProperties}>
         {glass.filter}
         {/* The dock never moves for edit mode: the tray is its own panel above it (below a top dock), as wide as the dock. */}
         <EditTray side={null} sideInset={sideInset} top={top} wide={pill} />

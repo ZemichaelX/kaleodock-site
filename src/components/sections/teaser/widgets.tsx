@@ -280,11 +280,10 @@ export function NowPlayingWidget() {
         <Row gap={16} align="stretch" grow>
           <Thumb src="/painted/hero/low-tide-study.webp" square radius={12} />
           <Stack gap={8} grow>
-            <Stack gap={0}>
-              <Text kind="title" tone="primary">
-                Low Tide Study
-              </Text>
-              <Text kind="caption">Mara Ilse</Text>
+            {/* Round 25: the song as Figma's Now playing M sets it, Display/S 18 over a 12 label, 4 apart. */}
+            <Stack gap={4}>
+              <Small>Low Tide Study</Small>
+              <Text>Mara Ilse</Text>
             </Stack>
             <Stack gap={4}>
               <Meter p={71 / 214} h={4} />

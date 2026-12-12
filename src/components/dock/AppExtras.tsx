@@ -14,7 +14,7 @@ import { flyoutStore, flyouts, useFlyoutOpen } from "./store";
 /**
  * Round 16: the dock's app parts (Figma "Dock - taskbar parts"): window previews
  * on hover over a running app (464:27495), the app's right-click menu
- * (464:27614), and badges, progress and attention on its icon (464:27671). One
+ * (464:27614), and attention on its icon (464:27671; round 25d: no badges or progress in v1). One
  * preview and one menu exist for the whole dock; an icon points them at itself
  * (a small store), so no icon carries a flyout of its own. Sample windows only.
  */
@@ -257,33 +257,22 @@ export function AppFlyouts({ edge, reduced, scene }: { edge: Edge; reduced: bool
   );
 }
 
-/* ---------- Badge, progress and attention on an icon (inside its scaled glyph box) ---------- */
+/* ---------- Attention on an icon (inside its scaled glyph box) ----------
+   Round 25d (owner): no badges and no progress bars on app icons in v1, in any dock. */
 
-export function AppMarks({ scene, app, box, running }: { scene: SceneId; app: AppId; box: number; running: boolean }) {
+export function AppMarks({ scene, app, running }: { scene: SceneId; app: AppId; box?: number; running: boolean }) {
   const st = running ? appState(scene, app) : undefined;
-  if (!st) return null;
-  const k = box / 44;
-  return (
-    <>
-      {st.attention && <span className="td-attn absolute rounded-[12px]" style={{ inset: 0 }} aria-hidden />}
-      {st.badge ? (
-        <span className="td-badge absolute grid place-items-center" style={{ top: 4 * k, right: 2 * k, height: 16 * k, minWidth: 16 * k, borderRadius: 8 * k, fontSize: 11 * k, padding: `0 ${4 * k}px` }} aria-hidden>
-          {st.badge > 99 ? "99+" : st.badge}
-        </span>
-      ) : null}
-      {st.progress !== undefined && (
-        <span className="td-progress absolute left-1/2 block overflow-hidden rounded-full" style={{ bottom: 3 * k, width: 24 * k, height: 3 * k, marginLeft: -12 * k }} aria-hidden>
-          <span className="block h-full w-full origin-left rounded-full" style={{ transform: `scaleX(${st.progress})` }} />
-        </span>
-      )}
-    </>
-  );
+  if (!st?.attention) return null;
+  // 2px in from a 44px slot (in the glyph box, at any scale): a phone dock's app strip shows 8px past its last whole slot
+  // (room for magnification) and the next slot starts 6px on, so a full-slot glow left a 2px
+  // sliver at the strip's end that read as a scrollbar (round 25d, 390).
+  return <span className="td-attn absolute rounded-[25%]" style={{ inset: "4.6%" }} aria-hidden />;
 }
 
 /** What a screen reader hears about an icon's state. */
 export function appStateLabel(scene: SceneId, app: AppId, running: boolean) {
   const st = running ? appState(scene, app) : undefined;
-  const bits = [running ? "running" : "", st?.badge ? `${st.badge} new` : "", st?.progress !== undefined ? `${Math.round(st.progress * 100)}% done` : "", st?.attention ? "needs attention" : ""].filter(Boolean);
+  const bits = [running ? "running" : "", st?.attention ? "needs attention" : ""].filter(Boolean);
   return bits.length ? `, ${bits.join(", ")}` : "";
 }
 

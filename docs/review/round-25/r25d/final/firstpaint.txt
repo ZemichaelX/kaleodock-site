@@ -1,0 +1,21 @@
+light 1440x900  /docs          frames 142, first h1 frame t102 ("Funnel Display"), fonts loaded t102, CLS 0.000: ok
+light 1440x900  /docs/install  frames 144, first h1 frame t106 ("Funnel Display"), fonts loaded t106, CLS 0.000: ok
+light 1440x900  /changelog     frames 145, first h1 frame t110 ("Funnel Display"), fonts loaded t110, CLS 0.000: ok
+light 1440x900  /roadmap       frames 145, first h1 frame t108 ("Funnel Display"), fonts loaded t108, CLS 0.000: ok
+light 1440x900  /widgets       frames 119, first h1 frame t107 ("Funnel Display"), fonts loaded t107, CLS 0.000: ok
+light 390x844   /docs          frames 146, first h1 frame t236 ("Funnel Display"), fonts loaded t103, CLS 0.000: ok
+light 390x844   /docs/install  frames 148, first h1 frame t99 ("Funnel Display"), fonts loaded t99, CLS 0.000: ok
+light 390x844   /changelog     frames 149, first h1 frame t88 ("Funnel Display"), fonts loaded t88, CLS 0.000: ok
+light 390x844   /roadmap       frames 147, first h1 frame t151 ("Funnel Display"), fonts loaded t395, CLS 0.000: ok
+light 390x844   /widgets       frames 132, first h1 frame t277 ("Funnel Display"), fonts loaded t115, CLS 0.000: ok
+dark  1440x900  /docs          frames 141, first h1 frame t107 ("Funnel Display"), fonts loaded t107, CLS 0.000: ok
+dark  1440x900  /docs/install  frames 144, first h1 frame t150 ("Funnel Display"), fonts loaded t415, CLS 0.000: ok
+dark  1440x900  /changelog     frames 144, first h1 frame t154 ("Funnel Display"), fonts loaded t445, CLS 0.000: ok
+dark  1440x900  /roadmap       frames 148, first h1 frame t91 ("Funnel Display"), fonts loaded t91, CLS 0.000: ok
+dark  1440x900  /widgets       frames 123, first h1 frame t339 ("Funnel Display"), fonts loaded t1087, CLS 0.000: ok
+dark  390x844   /docs          frames 147, first h1 frame t97 ("Funnel Display"), fonts loaded t97, CLS 0.000: ok
+dark  390x844   /docs/install  frames 146, first h1 frame t97 ("Funnel Display"), fonts loaded t97, CLS 0.000: ok
+dark  390x844   /changelog     frames 145, first h1 frame t147 ("Funnel Display"), fonts loaded t394, CLS 0.000: ok
+dark  390x844   /roadmap       frames 146, first h1 frame t98 ("Funnel Display"), fonts loaded t98, CLS 0.000: ok
+dark  390x844   /widgets       frames 131, first h1 frame t149 ("Funnel Display"), fonts loaded t149, CLS 0.000: ok
+all cases ok

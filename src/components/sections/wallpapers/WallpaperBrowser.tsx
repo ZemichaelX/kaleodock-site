@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { Checkmark12Filled, Image16Regular, WeatherMoon16Regular, WeatherSunny16Regular } from "@fluentui/react-icons";
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { ScrollRow } from "@/components/kit/ScrollRow";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { WallpaperHeader, onTargetLower, type HeaderCounts } from "@/components/sections/wallpapers/WallpaperHeader";
 import { useGallery } from "@/components/sections/wallpapers/WallpaperProvider";
 import { isOwnWallpaper, useSystemDark, pickWallpaper, requestPickerOpen, resetWallpaper, useScenePick, wallpaperSrc, warmWallpaper } from "@/lib/customWallpaper";
@@ -10,6 +11,7 @@ import { ThumbImg } from "@/components/sections/wallpapers/ThumbImg";
 import { BLUR } from "@/lib/paintedBlur";
 import { SCENES, SCENE_BY_ID, type SceneId } from "@/lib/scenes";
 import { CATEGORIES, findWallpaper, visible, type Gallery, type WallTone, type Wallpaper, type WallpaperCategory } from "@/lib/wallpapers";
+import { SEL, SEL_GROUP } from "@/components/ui/Selected";
 
 /**
  * /wallpapers (Figma "Wallpapers - 1440" 159:8, "- 390" 159:520): the header
@@ -182,10 +184,10 @@ export function WallpaperBrowser() {
           { id: "scenes", label: "Scene sets", all: single.flatMap((s) => s.all), items: single.flatMap((s) => s.items), merged: true },
         ]
       : perSet;
-  const scene = SCENE_BY_ID[target];
 
+  // Round 25c: the page's accent (the Desktop's here), not the target Scene's: lib/accent.ts.
   return (
-    <div className="wpx" style={{ "--wpx-accent": scene.accent, "--wpx-on-accent": scene.accentInk } as CSSProperties}>
+    <div className="wpx">
       <WallpaperHeader
         counts={counts}
         target={target}
@@ -246,17 +248,6 @@ function FilterBar({
   tone: ToneFilter;
   onTone: (t: ToneFilter) => void;
 }) {
-  const strip = useRef<HTMLDivElement>(null);
-  // Keep the chosen chip in view inside the row, scrolling the row only (never the page).
-  useEffect(() => {
-    const s = strip.current;
-    const b = s?.querySelector<HTMLElement>(`[data-key="${set}"]`);
-    if (!s || !b) return;
-    const left = b.offsetLeft - 8;
-    const right = b.offsetLeft + b.offsetWidth + 8 - s.clientWidth;
-    if (s.scrollLeft > left) s.scrollLeft = left;
-    else if (s.scrollLeft < right) s.scrollLeft = right;
-  }, [set]);
   const items: { s: SetId; label: string; count: number }[] = [
     { s: "all", label: "All", count: total },
     ...kinds.map((c) => ({ s: c.id as SetId, label: c.label, count: visible(gallery[c.id]).length })),
@@ -268,9 +259,9 @@ function FilterBar({
     { t: "dark", label: "Dark" },
   ];
   return (
-    <div className="wpx-bar">
+    <div className="wpx-bar" data-tone="light">
       <nav aria-label="Wallpaper sets" className="min-w-0 flex-1">
-        <div ref={strip} className="wpx-sets">
+        <ScrollRow rowClassName="wpx-sets" label="Wallpaper sets" items="sets" active={set}>
           {items.map(({ s, label, count }) => (
             <button key={s} type="button" data-key={s} onClick={() => onSet(s)} aria-current={set === s ? "true" : undefined} className="wpx-set">
               {s === "all" && <span className="wpx-set-dot" aria-hidden />}
@@ -278,9 +269,9 @@ function FilterBar({
               <span className="wpx-set-count tabular-nums">{count}</span>
             </button>
           ))}
-        </div>
+        </ScrollRow>
       </nav>
-      <div role="group" aria-label="Tone" className="wpx-tones max-md:hidden">
+      <div role="group" aria-label="Tone" className={`wpx-tones ${SEL_GROUP} max-md:hidden`}>
         {tones.map(({ t, label }) => (
           <button key={t} type="button" aria-pressed={tone === t} onClick={() => onTone(t)} className="wpx-tone t-label">
             {label}
@@ -358,7 +349,7 @@ const Tile = memo(function Tile({ w, on, target, onPick, sceneOf }: { w: Wallpap
       >
         <ThumbImg src={w.thumb} avif={w.thumbAvif} alt={w.alt ?? ""} width={480} height={300} loading="lazy" decoding="async" className="wpx-img" />
         {on && (
-          <span className="wpx-badge t-label">
+          <span className={`wpx-badge ${SEL} t-label`}>
             <Checkmark12Filled aria-hidden />
             In use
           </span>

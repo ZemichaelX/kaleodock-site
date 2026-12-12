@@ -1,0 +1,188 @@
+/* ---------- Round 25c (owner): UI never sits on the wallpaper's sculpture ----------
+   Re-crop per viewport, never move the UI (src/lib/wallCrop.ts). The frame (.wcrop) is a size
+   container; the image (.wcrop-img) is sized and placed in container units so that an anchor
+   in the subject's box lands on a target in the frame, at --cz times a plain cover, clamped so
+   the image always covers the frame. Static layout: nothing animates, nothing runs in script.
+
+   Per image (inline, from wallCrop.ts): --car (the file's aspect) and the subject's box in the
+   file, --sx0 --sy0 --sx1 --sy1 (0 to 1). Where the file changes with the viewport, each
+   crop's box is given as --<kind>-x0 ... and data-crop maps the one on screen below.
+   Per place (CSS, by viewport): --cax --cay (the anchor in the subject's box, 0 to 1: 0.5 0.5
+   its centre, 0.5 0 its top edge), --ctx --cty (where the anchor goes in the frame, 0 to 1,
+   may be past an edge to crop the subject out) and --cz (zoom over a cover, 1 or more).
+   Without a subject box the image is a centred cover, as before. */
+.wcrop {
+  container-type: size;
+  overflow: hidden;
+}
+.wcrop-img {
+  --cw: calc(var(--cz, 1) * max(100cqw, 100cqh * var(--car, 1.6)));
+  --ch: calc(var(--cw) / var(--car, 1.6));
+  --cfx: calc(var(--sx0, 0.5) + var(--cax, 0.5) * (var(--sx1, 0.5) - var(--sx0, 0.5)));
+  --cfy: calc(var(--sy0, 0.5) + var(--cay, 0.5) * (var(--sy1, 0.5) - var(--sy0, 0.5)));
+  position: absolute;
+  inset: auto;
+  width: var(--cw);
+  height: var(--ch);
+  max-width: none;
+  max-height: none;
+  object-fit: fill;
+  left: clamp(100cqw - var(--cw), var(--ctx, 0.5) * 100cqw - var(--cfx) * var(--cw), 0px);
+  top: clamp(100cqh - var(--ch), var(--cty, 0.5) * 100cqh - var(--cfy) * var(--ch), 0px);
+}
+
+/* The hero's crops (wallImages.ts, BANDS_R23): 390 below 768, 1920 from 1600, 1440 between. */
+.wcrop-img[data-crop="hero"] {
+  --car: 1.6;
+  --sx0: var(--hero1440-x0, 0.5);
+  --sy0: var(--hero1440-y0, 0.5);
+  --sx1: var(--hero1440-x1, 0.5);
+  --sy1: var(--hero1440-y1, 0.5);
+}
+@media (max-width: 767px) {
+  .wcrop-img[data-crop="hero"] {
+    --car: 0.39;
+    --sx0: var(--hero390-x0, 0.5);
+    --sy0: var(--hero390-y0, 0.5);
+    --sx1: var(--hero390-x1, 0.5);
+    --sy1: var(--hero390-y1, 0.5);
+  }
+}
+@media (min-width: 1600px) {
+  .wcrop-img[data-crop="hero"] {
+    --car: 1.7778;
+    --sx0: var(--hero1920-x0, 0.5);
+    --sy0: var(--hero1920-y0, 0.5);
+    --sx1: var(--hero1920-x1, 0.5);
+    --sy1: var(--hero1920-y1, 0.5);
+  }
+}
+/* The desk crops (wallImages.ts, deskSrc): the phone desk below 640, the 16:9 desk from 640. */
+.wcrop-img[data-crop="desk"] {
+  --car: 1.7778;
+  --sx0: var(--desk-x0, 0.5);
+  --sy0: var(--desk-y0, 0.5);
+  --sx1: var(--desk-x1, 0.5);
+  --sy1: var(--desk-y1, 0.5);
+}
+/* "wall": the 16:9 picture on a desk (the phone crop under 640, as deskSrc picks); "full": the
+   16:9 picture at every size. */
+.wcrop-img:is([data-crop="wall"], [data-crop="full"]) {
+  --car: 1.7778;
+  --sx0: var(--wall-x0, 0.5);
+  --sy0: var(--wall-y0, 0.5);
+  --sx1: var(--wall-x1, 0.5);
+  --sy1: var(--wall-y1, 0.5);
+}
+@media (max-width: 639px) {
+  .wcrop-img:is([data-crop="desk"], [data-crop="wall"]) {
+    --car: 0.6885;
+    --sx0: var(--deskphone-x0, 0.5);
+    --sy0: var(--deskphone-y0, 0.5);
+    --sx1: var(--deskphone-x1, 0.5);
+    --sy1: var(--deskphone-y1, 0.5);
+  }
+}
+
+/* ---------- /widgets: the header (Code's Glass cubes) ----------
+   The copy and search on the left, the four widgets on the right, the groups along the bottom,
+   "Scroll to browse" bottom right. From 1500 wide the cubes rise from the header's bottom edge
+   between the groups and that line, the top of the stack under the widgets (its top edge at 77%
+   of the frame, its middle at 65%, at 1.2x a cover so the stack can sit that far right). Below
+   1500 that gap is narrower than the stack at any crop: the cubes sit just below the header's
+   edge and their blue light stays. On phones the header is all UI: the same. */
+.wpg-hero-wall .wcrop-img {
+  --cax: 0.5;
+  --cay: 0;
+  --ctx: 0.66;
+  --cty: 1.03;
+  --cz: 1.85;
+}
+@media (min-width: 1500px) {
+  .wpg-hero-wall .wcrop-img {
+    --ctx: 0.655;
+    --cty: 0.77;
+    --cz: 1.2;
+  }
+}
+@media (min-width: 1600px) {
+  .wpg-hero-wall .wcrop-img {
+    --ctx: 0.63;
+    --cty: 0.775;
+    --cz: 1.08;
+  }
+}
+@media (max-width: 767px) {
+  .wpg-hero-wall .wcrop-img {
+    --cay: 0;
+    --ctx: 0.72;
+    --cty: 1.04;
+    --cz: 1;
+  }
+}
+
+/* ---------- Home, Try it: the desk (TourStage) ----------
+   The desk's widget sits top left, the Island top centre, the keys and the dock along the
+   bottom: the calm part is the middle right. The Scenes whose own framing puts the subject on
+   the right show it (wallCrop.ts TOUR_WALL), centred there. Phones show the phone crop, which has
+   no sculpture. */
+.tour-wall .wcrop-img {
+  --ctx: 0.72;
+  --cty: 0.44;
+}
+/* Night, Create and Stream keep their sculpture on the left in both framings: at 1.6x a cover the
+   desk shows the calm right part of the picture, the sculpture past the left edge (a sliver of
+   Create's knot and the tail of Stream's discs stay, below the widget). */
+.tour-wall .wcrop-img[data-crop="desk"] {
+  --cax: 1;
+  --ctx: -0.03;
+  --cty: 0.5;
+  --cz: 1.6;
+}
+
+/* ---------- /wallpapers: the header ----------
+   The title card on the left, the Island top centre, the wallpaper's own card bottom right
+   and the dock along the bottom: the calm part is right of the title card, above the
+   wallpaper's card. On phones the title card, that card and the dock fill the header: the
+   subject sits past the right edge, and its light stays. */
+.wph-wall .wcrop-img {
+  --ctx: 0.69;
+  --cty: 0.47;
+}
+/* Below 1500 the frame is about the picture's own shape: at 1.12x the subject can move up as
+   far as the edges allow and sit centred in the gap between the title card and the wallpaper's
+   card (each edge within about 10 px of the sculpture's outer box, which its lobes don't fill). */
+@media (min-width: 768px) and (max-width: 1499px) {
+  .wph-wall .wcrop-img {
+    --ctx: 0.59;
+    --cty: 0.3;
+    --cz: 1.12;
+  }
+}
+@media (max-width: 767px) {
+  .wph-wall .wcrop-img {
+    --cax: 0;
+    --ctx: 1.08;
+    --cty: 0.45;
+  }
+}
+
+/* ---------- Home, Set up in a minute: the Scene desk (step 3) ----------
+   The dock fills the small desk's width and most of its height: the sculpture sits above the
+   desk's top edge (the bottom of its box 6% above it, at 1.3x a cover) and the floor's light
+   under it stays. A taller sculpture (Game's blades, Code's cubes) keeps its foot in view. */
+.lw-setup-desk .wcrop-img {
+  --cay: 1;
+  --cty: -0.06;
+  --cz: 1.3;
+}
+
+/* ---------- Home, Useful every day: the Island and Control Center wells (Focus's Sage stones) ----------
+   The Island's stack and the panel sit in the middle of each well: the stones' right edge goes to
+   a fifth of the way in, at 1.12x a cover, so they sit at the well's left edge, partly past it. On
+   phones the well shows the phone crop, which has no sculpture. */
+.every-wall .wcrop-img {
+  --cax: 1;
+  --ctx: 0.2;
+  --cz: 1.12;
+}

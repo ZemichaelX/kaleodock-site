@@ -13,7 +13,6 @@ import { PriceChip } from "@/components/PriceChip";
 import { SECTION_LIGHT, SectionHeader } from "@/components/sections/SectionHeader";
 import { BLUR } from "@/lib/paintedBlur";
 import { SCENE_COUNT } from "@/lib/scenes";
-import { sectionAccentVars } from "@/lib/sectionWalls";
 import { useScene, useSceneFlags } from "@/lib/state";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/site";
 
@@ -30,6 +29,9 @@ const INCLUDED: { text: string; phone?: true }[] = [
   { text: "Steps aside in fullscreen games" },
   { text: "14-day refund, no reason needed", phone: true },
 ];
+
+/** The free trial (FAQ "Is there a free trial?"), a line of its own on the price card. */
+const TRIAL = { text: "7-day free trial, no card" };
 
 function Included({ items, className = "" }: { items: typeof INCLUDED; className?: string }) {
   return (
@@ -50,9 +52,10 @@ export function PricingSection() {
   const { scene } = useScene();
   const launched = useLaunched();
   const price = usePrice();
-  const vars = useMemo(() => sectionAccentVars(scene, null, "light"), [scene]);
   return (
-    <section id="pricing" className={`${SECTION_LIGHT} lw`} style={vars}>
+    // Round 25 (owner): FAQ follows on the same light page, so the two sections share one gap
+    // (FAQ's top padding), as a tone change gives every other pair: no bottom padding here.
+    <section id="pricing" className={`${SECTION_LIGHT} lw !pb-0`} data-tone="light">
       <SectionHeader
         className="!mb-8 md:!mb-12"
         title="Pay once. Keep it."
@@ -78,7 +81,9 @@ export function PricingSection() {
           </p>
           {/* The regular price, never struck through (it has not been charged), and no countdown. */}
           <p className="t-body text-pretty tabular-nums text-[var(--page-ink-2)]">{price.line} One license covers up to 3&nbsp;PCs.</p>
-          <Included items={INCLUDED.filter((x) => x.phone)} className="md:hidden" />
+          {/* Round 25 (owner, docs/decisions.md 2026-12-10): the trial, on the card at every width. */}
+          <Included items={[TRIAL]} className="max-md:hidden" />
+          <Included items={[TRIAL, ...INCLUDED.filter((x) => x.phone)]} className="md:hidden" />
           {launched ? (
             // Round 24 (Figma 283:47085): Get the app with the Refund note beside it (under it on phones).
             <div className="flex w-full flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
@@ -114,11 +119,13 @@ export function PricingSection() {
 type QA = { q: string; a: string };
 
 /** Figma's seven first, in its order; then the rest of the answers the site already gave. */
-function questions(priceLine: string): QA[] {
+function questions(priceLine: string, amount: string): QA[] {
   return [
 
   { q: "Does Kaleo Dock change Windows?", a: "No. It runs on top of Windows and never modifies it. Close Kaleo Dock and your normal taskbar is back." },
   { q: "What does it cost?", a: `${priceLine} You pay once, tax included. No subscription and no renewals.` },
+  // Round 25 (owner): the 7-day trial is back.
+  { q: "Is there a free trial?", a: `Yes, 7 days with every feature, no card needed. After that, buy once for ${amount}.` },
   { q: "How many PCs can I use it on?", a: "One license works on up to 3\u00a0PCs." },
   { q: "Do I get updates?", a: "Yes. A license includes all future updates, major versions too." },
   { q: "Will it slow down my games?", a: "It uses under 1% CPU when idle and steps aside when a game goes fullscreen." },
@@ -193,15 +200,14 @@ function Stuck({ className = "" }: { className?: string }) {
 }
 
 export function FaqSection() {
-  const { scene } = useScene();
-  const vars = useMemo(() => sectionAccentVars(scene, null, "light"), [scene]);
-  const priceLine = usePrice().line;
-  const QUESTIONS = useMemo(() => questions(priceLine), [priceLine]);
+  const { line: priceLine, amountText } = usePrice();
+  const QUESTIONS = useMemo(() => questions(priceLine, amountText), [priceLine, amountText]);
   const [open, setOpen] = useState<string | null>(QUESTIONS[0].q);
   return (
-    <section id="faq" className={`${SECTION_LIGHT} lw`} style={vars}>
+    <section id="faq" className={`${SECTION_LIGHT} lw`} data-tone="light">
       <div className="flex flex-col lg:flex-row lg:items-start lg:gap-20">
-        <div className="lg:sticky lg:top-24 lg:w-[440px] lg:shrink-0">
+        {/* Round 25: sticks where anchors land, 16px under the nav (76 + 16). */}
+        <div className="lg:sticky lg:top-[92px] lg:w-[440px] lg:shrink-0">
           <SectionHeader className="!mb-6 max-lg:!mb-8 [&_h2]:max-w-none" title="Questions." sub="Short answers about buying, using and trusting Kaleo Dock." />
           <Stuck className="max-lg:hidden" />
         </div>

@@ -7,29 +7,31 @@ import { wallFile } from "@/lib/wallImages";
  * page, matched by image): the gallery categories in public/painted, and (round 17)
  * the owner's pack where a desk wore a Scene's painting before ("wall:<id>", the
  * Scene's own wallpaper or one of the Desktop set). `dark` desks carry dark glass and
- * light ink.
+ * light ink. Round 25: `veil`, where the wallpaper is busy under the cards, is the alpha of the
+ * cards' fill (default 0.26 light, 0.28 dark), raised until every card's text holds AA over the
+ * wallpaper's worst patch (the contrast check, scripts/contrast).
  */
-export const DESK_WALL: Record<WidgetCategory, { src: string; dark?: boolean }> = {
-  Builders: { src: "wall:focus" },
+export const DESK_WALL: Record<WidgetCategory, { src: string; dark?: boolean; veil?: number }> = {
+  Builders: { src: "wall:focus", veil: 0.4 },
   Utilities: { src: "wall:chill" },
   Time: { src: "wall:create" },
-  Weather: { src: "wall:four-petals-light" },
+  Weather: { src: "wall:four-petals-light", veil: 0.46 },
   // Calendar's Figma desk is a soft beige wash that isn't in the site set; Morning fog is the closest.
   Calendar: { src: "minimal/03" },
   Music: { src: "wall:chill" },
-  System: { src: "cities/03" },
+  System: { src: "cities/03", veil: 0.6 },
   Productivity: { src: "wall:create" },
-  Gaming: { src: "nature/02" },
-  Streaming: { src: "nature/05" },
-  Social: { src: "cities/04" },
-  Creative: { src: "abstract/02" },
+  Gaming: { src: "nature/02", veil: 0.56 },
+  Streaming: { src: "nature/05", veil: 0.56 },
+  Social: { src: "cities/04", veil: 0.56 },
+  Creative: { src: "abstract/02", veil: 0.62 },
   Code: { src: "minimal/04", dark: true },
   Health: { src: "minimal/06" },
   Home: { src: "glass/06" },
   Money: { src: "space/06", dark: true },
   Trading: { src: "abstract/06", dark: true },
-  Travel: { src: "wall:glass-sunrise" },
-  News: { src: "space/05", dark: true },
+  Travel: { src: "wall:glass-sunrise", veil: 0.5 },
+  News: { src: "space/05", dark: true, veil: 0.58 },
 };
 
 /** The owner's files for a "wall:<id>" desk: the desk crop where there is one, else the gallery size. */

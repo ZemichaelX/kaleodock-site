@@ -38,6 +38,13 @@ type Pane = {
    * instead of staying at full strength until the content is gone.
    */
   fade: HTMLElement | null;
+  /**
+   * Round 25b: whether a shown canvas has drawn this pane yet. Until it has (a pane just
+   * mounted: the 390 Glass tray as the Edit overlay closes), its element carries data-gl-pending and
+   * keeps the CSS glass (globals.css), so its text never sits on bare wallpaper for the frames
+   * before the engine's next draw.
+   */
+  drawn: boolean;
 };
 
 type Surface = {
@@ -136,10 +143,11 @@ export function sceneEase(t: number) {
 
 /**
  * Round 24b: the ink follows the wallpaper that is painted more than half. The new wallpaper's
- * share of the frame is sceneEase(t); it passes 0.5 at HALF_T of the crossfade. The ink starts
- * its 120 ms crossfade INK_LEAD_MS before that, so the text is halfway when the wallpaper is.
+ * share of the frame is sceneEase(t); it passes 0.5 at HALF_T of the crossfade. Round 25
+ * (owner): the ink changes as one piece in that frame, with no crossfade of its own (it led
+ * by 60 ms for a 120 ms crossfade): INK_LEAD_MS is 0.
  */
-export const INK_LEAD_MS = 60;
+export const INK_LEAD_MS = 0;
 export const HALF_T = (() => {
   let lo = 0;
   let hi = 1;
@@ -262,6 +270,14 @@ class Engine {
   get deskOnScreen() {
     return this.deskVisible;
   }
+  /**
+   * Round 25b: whether the desktop's canvas is what the hero shows. It stays hidden until it
+   * first draws a wallpaper it has (a pick or a Scene's own image still loading keeps it hidden),
+   * and then the CSS layers under it are what is on screen. An attribute read, no style.
+   */
+  get desktopShowing() {
+    return this.effective === "webgl" && this.surfaces.some((s) => s.layer === "desktop" && s.canvas.dataset.drawn === "1");
+  }
   /** The Scene whose own wallpaper is still waiting for its texture (it keeps the last one on screen). */
   get waitingFor() {
     return this.ownWaiting;
@@ -277,6 +293,24 @@ class Engine {
     this.halfWaiters.add(w);
     this.kick(400);
     return () => void this.halfWaiters.delete(w);
+  }
+  private prePaint: (() => void)[] = [];
+  /**
+   * Round 25b: runs `fn` (tone writes) in the next frame the canvas draws, just before it paints,
+   * so the panes' tint changes in the frame the ink does. A write made between draws (a CSS
+   * layer's fade, the safety net) was on screen with the last frame's tint until something
+   * drew again: after a crossfade the engine sleeps, and on a slow machine the dark-tinted
+   * widgets kept the new dark ink. Runs at once when the canvas is not what the hero shows.
+   */
+  beforePaint(fn: () => void) {
+    if (!this.desktopShowing || this.failed) return fn();
+    this.prePaint.push(fn);
+    this.kick(200);
+    // Never held for long: a canvas that does not draw again (sized out, stalled) lets it through.
+    window.setTimeout(() => this.flushPrePaint(), 250);
+  }
+  private flushPrePaint() {
+    if (this.prePaint.length) for (const fn of this.prePaint.splice(0)) fn();
   }
   private lastDt = 16;
   private checkPainted() {
@@ -617,7 +651,8 @@ class Engine {
    * element is hidden (display, visibility, opacity 0) or has no size draws nothing.
    */
   register(el: HTMLElement, layer: GlassLayer, opts: { tint?: number; shadow?: number; lightVeil?: number; fade?: HTMLElement | null } = {}) {
-    const pane: Pane = { el, layer, tint: opts.tint ?? null, shadow: opts.shadow ?? 0.22, lightVeil: opts.lightVeil ?? 1, fade: opts.fade ?? null };
+    const pane: Pane = { el, layer, tint: opts.tint ?? null, shadow: opts.shadow ?? 0.22, lightVeil: opts.lightVeil ?? 1, fade: opts.fade ?? null, drawn: false };
+    el.setAttribute("data-gl-pending", "");
     this.panes.add(pane);
     if (!this.paneRO && typeof ResizeObserver !== "undefined") this.paneRO = new ResizeObserver(() => this.kick(200));
     this.paneRO?.observe(el);
@@ -625,6 +660,7 @@ class Engine {
     return () => {
       this.panes.delete(pane);
       this.paneRO?.unobserve(el);
+      el.removeAttribute("data-gl-pending");
       this.kick(200);
     };
   }
@@ -1265,9 +1301,14 @@ class Engine {
     this.measured = null;
     if (!m || !this.surfaces.length || this.failed) return;
     const t0 = performance.now();
-    this.paint(m);
     // Round 24b: the ink changes in the frame the canvas paints the new wallpaper past half.
+    // Round 25: before the paint, not after it: the panes read their tone (data-tone) as they
+    // are drawn, so the glass's tint changes in the same frame as the ink, as one piece (after
+    // it, the switch frame showed the new ink on the old tint).
     this.checkPainted();
+    this.flushPrePaint();
+    this.paint(m);
+    this.syncPending();
     // Safety net: a frame whose drawing calls block the main thread for over
     // 200ms (a full command buffer waits on a stuck GPU) turns WebGL off.
     if (this.fault("frame") && !this.drewAt) {
@@ -1293,7 +1334,33 @@ class Engine {
     }
   };
 
+  /**
+   * Round 25b: after a paint, a pane drawn for the first time on a canvas the hero shows drops
+   * data-gl-pending (set when it registered): its CSS glass gives way to the WebGL pane in this
+   * same frame. One way only: a pane fading out and back in (the desk widgets on every Scene
+   * switch) never takes it back, which toggled a backdrop blur over the canvas (+45% style and
+   * layout over 16 switches). No reads but the canvases' data-drawn attribute.
+   */
+  private syncPending() {
+    let shown: Set<GlassLayer> | null = null;
+    for (const p of this.panes) {
+      // Round 25c: only a pane this frame actually drew (not one past MAX_RECTS, or off the canvas).
+      if (p.drawn || !this.paintedPanes.has(p)) continue;
+      if (!shown) {
+        shown = new Set<GlassLayer>();
+        for (const s of this.surfaces) if (s.canvas.dataset.drawn === "1") shown.add(s.layer);
+      }
+      if (!shown.has(p.layer)) continue;
+      p.drawn = true;
+      p.el.removeAttribute("data-gl-pending");
+    }
+  }
+
+  /** The panes the last paint drew (syncPending). */
+  private paintedPanes = new Set<Pane>();
+
   private paint(m: NonNullable<Engine["measured"]>) {
+    this.paintedPanes.clear();
     const deskRect = m.desk;
     const deskScale = m.desk.scale;
     const deskRadius = m.desk.radius;
@@ -1318,6 +1385,7 @@ class Engine {
     const glassOn = this.mode === "webgl";
     // The desktop's text ink: the picked wallpaper's, or the Scene's (light glass under dark text).
     const darkInk = (this.deskInk ?? b.ink) === "dark";
+    const xs = this.share;
 
     for (const s of this.surfaces) {
       // The desktop canvas is off screen: skip it (its last frame stays put).
@@ -1413,18 +1481,30 @@ class Engine {
           const veil = darkInk ? this.deskVeil * p.lightVeil : this.deskVeil;
           // Glass Clear: 10% fill under dark text, 20% under light text, plus the veil a busy wallpaper needs.
           // Round 15 (hero legibility, Figma 454:25591): each pane's ink comes from the
-          // wallpaper behind it (data-leg-ink, heroLegibility.ts). Clear glass is 10% of
-          // the Light tone base under dark ink, 20% of the Dark one under light ink; a
-          // pane over a mixed patch (data-leg-mix) gets one more fill (62% or 55%: 66% or 64%
-          // in all). The sign of the
-          // amount tells the shader which tone base to use.
-          const leg = p.el.closest<HTMLElement>("[data-leg-ink]");
-          const paneDark = leg ? leg.dataset.legInk === "dark" : darkInk;
-          const mixed = !!leg?.hasAttribute("data-leg-mix");
+          // wallpaper behind it. Round 25: its nearest tone (data-tone and data-tone-mix, lib/tone.ts;
+          // docs/tone.md). Clear glass is 10% of the Light tone base under dark ink (a light tone),
+          // 20% of the Dark one under light ink; a pane over a mixed patch gets one more fill
+          // (62% or 55%: 66% or 64% in all). The sign of the amount tells the shader which tone base to use.
+          const leg = p.el.closest<HTMLElement>("[data-tone]");
+          const paneDark = leg ? leg.dataset.tone === "light" : darkInk;
+          // Round 25c (owner): one glass, one guard. A pane takes glass/guard (tone.css --glass-guard,
+          // 62% or 55% on top of the clear glass: 66% or 64% in all) over a mixed patch, and a
+          // floating surface (data-floating: the Scenes hint, a toast over whatever is there) is
+          // one by definition, as the CSS floating surfaces are (tone.css).
+          const mixed = !!leg?.hasAttribute("data-tone-mix") || p.el.hasAttribute("data-floating");
           const base = p.tint ?? (mixed ? (paneDark ? 0.66 : 0.64) : paneDark ? 0.1 : 0.2);
-          const amount = p.layer === "desktop" && !mixed ? Math.min(0.9, base + veil) : base;
+          // Round 25c (measured, kept): the guard rule in time. Without it, 14 (Light) and 25 (Dark)
+          // measurements failed in the middle of the 16 switches at 1536 (the 25% to 75% window CI
+          // leaves out), none with it.
+          // Round 25b: while the wallpaper crossfades, the picture behind a pane is two
+          // wallpapers at once (mixed content): clear glass takes up to 30% more of its tone base,
+          // most at the half, none at the ends (4 s (1 - s) of the share). The ink, held on the
+          // old wallpaper's tone until the half, read 4.3:1 a quarter of the way in on a slow machine.
+          const xf = p.tint === null && !mixed && this.mix > 0 && this.mix < 1 ? 1.2 * xs * (1 - xs) : 0;
+          const amount = p.layer === "desktop" && !mixed ? Math.min(0.9, base + veil + xf) : base;
           params.set([radius, visual, paneDark || p.tint !== null ? amount : -amount, p.shadow], n * 4);
           alphas[n] = alpha;
+          this.paintedPanes.add(p);
           n++;
         }
       }
@@ -1442,8 +1522,37 @@ class Engine {
       // Round 14: likewise a painted Scene wallpaper (Desktop's Glass sunrise) until
       // its texture is on the canvas: the CSS layer already shows the image.
       const ownPending = s.layer === "desktop" && b.kind === "image" && this.wallB === this.sceneB && !s.tex[this.sceneB];
-      if (warm || ((pickPending || ownPending) && !canvas.dataset.drawn)) continue;
-      if (!canvas.dataset.drawn) canvas.dataset.drawn = "1";
+      // Round 25b: nor while it keeps the last wallpaper for a Scene whose texture is on its way
+      // (ownWaiting): a canvas never shown yet would show the old wallpaper (the night pair) over
+      // the CSS layers that have already moved on to the new one, ink and all.
+      const waitPending = s.layer === "desktop" && !!this.ownWaiting && this.ownWaiting === this.sceneB;
+      if (warm || ((pickPending || ownPending || waitPending) && !canvas.dataset.drawn)) continue;
+      // Round 25b: the desktop's canvas shows itself for the first time mid-crossfade (its
+      // wallpaper's texture arrived during it): the CSS layers under it have already shown this
+      // wallpaper, and the ink went with them, so it shows the end of its crossfade, not a step
+      // back to the last wallpaper (dark night under Focus's new ink).
+      if (!canvas.dataset.drawn && s.layer === "desktop" && this.mix < 1) {
+        this.mix = 1;
+        canvas.dataset.drawn = "1";
+        // Round 25b: the ink moment is this paint (the whole new wallpaper at once): its tone
+        // writes land before it, as in draw(), so the ink and the panes' tint change with the
+        // picture (left to the next frame, a slow machine showed Game under Focus's dark ink).
+        this.checkPainted();
+        this.flushPrePaint();
+        this.paint(m);
+        return;
+      }
+      if (!canvas.dataset.drawn) {
+        canvas.dataset.drawn = "1";
+        // The same for a first paint after the crossfade: a switch waiting on this canvas
+        // (whenPainted) gets its moment in this paint, not the next (the engine may sleep).
+        if (s.layer === "desktop" && this.halfWaiters.size) {
+          this.checkPainted();
+          this.flushPrePaint();
+          this.paint(m);
+          return;
+        }
+      }
       if (!this.ready && s.layer === "desktop") {
         this.ready = true;
         document.documentElement.dataset.glass = this.effective;

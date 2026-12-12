@@ -2,17 +2,17 @@
 
 import { measureSoon } from "@/lib/heroLegibility";
 import { Add12Regular, ArrowCounterclockwise16Regular, Checkmark16Regular, Copy16Regular } from "@fluentui/react-icons";
-import { motion } from "framer-motion";
 import { memo, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AppIcon } from "@/components/icons";
 import { WIDGET_NAMES, WidgetTile } from "@/components/widgets/Widgets";
 import { MAX_WIDGETS_IN_DOCK, TRAY_APPS, TRAY_WIDGETS, applyDecoded, decodeSetup, dock, encodeSetup, getSetup, layoutOf, useSetup, type BatteryStyle, type DockItem, type DockShape, type DockSize, type Edge } from "@/lib/dockSetup";
 import { beginDrag, edit, useEditing, zones } from "@/lib/editMode";
 import { ALL_SCENES, APP_LABELS, GLASS_STYLES, wallpaperCss, type SceneId } from "@/lib/scenes";
-import { getActiveSceneId, useMedia, useScene, useSceneFlags } from "@/lib/state";
+import { getActiveSceneId, useMedia, useScene } from "@/lib/state";
 import { DOCK_BOTTOM, DOCK_TOP, TRAY_GAP } from "@/lib/trayHeight";
 import { whenIdle } from "@/lib/idle";
 import { applyDrop, itemName } from "./drop";
+import { SEL_INK, SelectedPill } from "@/components/ui/Selected";
 
 /* ---------- Small controls ---------- */
 
@@ -43,11 +43,13 @@ function Segmented<T extends string>({
             title={o.title}
             aria-label={o.title}
             onClick={() => onChange(o.id)}
-            className={`relative flex h-7 min-w-[34px] items-center justify-center rounded-[8px] px-2 text-[12px] font-semibold transition-colors ${
-              value === o.id ? "text-[var(--kd-accent-on)]" : "text-[var(--tray-ink)] hover:bg-[var(--tray-chip)]"
+            className={`relative flex h-7 min-w-[34px] items-center justify-center rounded-[8px] px-2 text-[12px] font-semibold ${
+              value === o.id ? SEL_INK : "text-[var(--tray-ink)] hover:bg-[var(--tray-chip)]"
             }`}
           >
-            {value === o.id && <motion.span layoutId={`${id}-on`} layoutDependency={value} className="absolute inset-0 rounded-[8px] bg-[var(--kd-accent-chip)]" transition={{ type: "spring", stiffness: 480, damping: 36 }} />}
+            {/* Round 25b: the pill sits under its option at once (sliding, it left the option's light ink on bare glass as the tray opened). */}
+            {/* Round 25c: the site's one selected style (ui/Selected.tsx). */}
+            {value === o.id && <SelectedPill radius={8} />}
             <span className="relative flex items-center">{o.label}</span>
           </button>
         ))}
@@ -391,8 +393,11 @@ const TrayPanel = memo(function TrayPanel({ open, side, sideInset, top, wide }: 
   const { scene, setScene, style, setStyle } = useScene();
   const setup = useSetup();
   const touch = useMedia("(max-width: 767px)");
-  const bottom = side ? `${DOCK_BOTTOM}px` : top ? "auto" : `calc(var(--kdock-h, 56px) + ${DOCK_BOTTOM + TRAY_GAP}px)`;
-  const topAt = top && !side ? `calc(var(--kdock-h, 56px) + ${DOCK_TOP + TRAY_GAP}px)` : undefined;
+  // Round 25c: on the dock's edit-mode height (Dock.tsx --kdock-edit-h), not its live one: the dock
+  // takes its edit size a frame after the tray opens, and the tray must not resize once visible.
+  const dockH = "var(--kdock-edit-h, var(--kdock-h, 56px))";
+  const bottom = side ? `${DOCK_BOTTOM}px` : top ? "auto" : `calc(${dockH} + ${DOCK_BOTTOM + TRAY_GAP}px)`;
+  const topAt = top && !side ? `calc(${dockH} + ${DOCK_TOP + TRAY_GAP}px)` : undefined;
   const place = side
     ? { left: side === "left" ? sideInset : 12, right: side === "right" ? sideInset : 12, maxWidth: 1040 }
     : { left: 0, right: 0, width: touch ? `max(var(--kdock-w, ${PHONE_MIN}px), min(100% - 24px, ${PHONE_MIN}px))` : wide ? "calc(100% - 64px)" : "var(--kdock-w, 640px)" };
@@ -458,7 +463,7 @@ const TrayPanel = memo(function TrayPanel({ open, side, sideInset, top, wide }: 
         label="Style"
         value={style}
         onChange={setStyle}
-        options={GLASS_STYLES.map((g) => ({ id: g.id, label: g.id === "solid" ? "Solid" : g.label }))}
+        options={GLASS_STYLES.map((g) => ({ id: g.id, label: g.label }))}
       />
       <div className="flex flex-col gap-2">
         <span className="text-[12px] font-medium text-[var(--tray-ink-2)]">Scene</span>

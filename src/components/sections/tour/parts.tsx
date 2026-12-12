@@ -1,10 +1,9 @@
 "use client";
 
-import { Checkmark16Regular, Edit16Regular, Pause16Filled, Play16Filled, Subtract12Filled } from "@fluentui/react-icons";
+import { Checkmark16Regular, Edit16Regular, Subtract12Filled } from "@fluentui/react-icons";
 import { AnimatePresence, motion, useAnimationControls } from "framer-motion";
 import type { Dispatch, ReactNode } from "react";
-import { Ring, fmt, usePomodoro } from "@/components/hero/widgets";
-import { RollingNumber } from "@/components/motion";
+import { NowPlayingFace, TILE_ROW, TimerFace, fmt, usePomodoro } from "@/components/hero/widgets";
 import { IslandShell } from "@/components/kit/IslandShell";
 import { MomentApp, MomentDnd, MomentMusic, MomentTimer, MomentTimerDone } from "@/components/sections/teaser/island";
 import { APP_LABELS, SCENES, SCENE_BY_ID, type AppId, type SceneId } from "@/lib/scenes";
@@ -223,38 +222,21 @@ export function RemoveBadge({ label, onClick }: { label: string; onClick: () => 
   );
 }
 
-/* The hero's chip type (hero/widgets.tsx): values in Display S, titles 12/16 Medium, captions 11/14. */
-const val = "t-d-s t-trim whitespace-nowrap tracking-[-0.01em] text-[var(--ink)] tabular-nums";
-const ttl = "block whitespace-nowrap text-[12px] leading-[16px] font-medium text-[var(--ink)]";
-const cap = "block whitespace-nowrap t-caption tracking-[0.01em] text-[var(--ink-2)]";
-const row = "flex h-full w-full min-w-0 items-center gap-2 pl-1.5 pr-3 text-left";
-
-/** The hero's Now playing chip (DockNowPlaying), playing the tour's own song: the cover, the title over the artist, play or pause. Compact: the cover and the button. */
+/** The hero's Now playing tile (hero/widgets.tsx, NowPlayingFace), playing the tour's own song. Compact: the cover and the button. */
 export function MusicChip({ playing, compact = false }: { playing: boolean; compact?: boolean }) {
   return (
-    <span className={row}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/painted/hero/low-tide-study.webp" alt="" width={28} height={28} className="h-7 w-7 shrink-0 rounded-full object-cover" draggable={false} />
-      {!compact && (
-        <span className="min-w-0 flex-1">
-          <span className={`${ttl} truncate`}>Low Tide Study</span>
-          <span className={`${cap} truncate`}>Mara Ilse</span>
-        </span>
-      )}
-      <span className="shrink-0 text-[var(--ink)]">{playing ? <Pause16Filled style={{ width: 16, height: 16 }} /> : <Play16Filled style={{ width: 16, height: 16 }} />}</span>
+    <span className={TILE_ROW}>
+      <NowPlayingFace track={0} title="Low Tide Study" artist="Mara Ilse" playing={playing} compact={compact} />
     </span>
   );
 }
 
-/** The hero's Focus timer chip (DockPomodoro), on the tour's own timer: a 28px ring with the round so far, and the time left. */
+/** The hero's Focus timer tile (hero/widgets.tsx, TimerFace), on the tour's own timer. */
 export function TimerChip({ from }: { from: number | null }) {
   const f = useFocusLeft(from);
   return (
-    <span className={row}>
-      <Ring progress={f.progress} size={28} stroke={3} smooth={false} />
-      <span className={val}>
-        <RollingNumber value={fmt(f.left)} dir="down" />
-      </span>
+    <span className={TILE_ROW}>
+      <TimerFace label={fmt(f.left)} progress={f.progress} />
     </span>
   );
 }

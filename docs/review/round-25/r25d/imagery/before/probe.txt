@@ -1,0 +1,49 @@
+widgets-hero 1366x768: /wallpapers/scenes/code/hero-1440-1440.avif subject 587,316 to 915,691 (in box), 100% on screen; UI over it: 6 elements, worst 90.9%
+    224 widgets in 19 categories 1851 px2 (3.9% of it)
+    224 widgets19 categories121  1457 px2 (8.7% of it)
+    Search widgetsCtrl K         2719 px2 (8.7% of it)
+    Claude Code1.4Mtokens today5 2404 px2 (4.3% of it)
+    Battery health91%of design c 24462 px2 (90.9% of it)
+    Widget groups                10219 px2 (27.0% of it)
+try-code 1366x768: no box
+hero-focus 1366x768: no subject box for /wallpapers/desktop/four-petals-light/hero-1366-1366.avif?v=f1f3cf68
+hero-desktop 1366x768: no subject box for /wallpapers/desktop/four-petals-light/hero-1366-1366.avif?v=f1f3cf68
+wallpapers 1366x768: /wallpapers/desktop/four-petals-light/wall-1920.avif subject 697,403 to 1011,672 (in box), 100% on screen; UI over it: 1 elements, worst 12.1%
+    Four petalsIn use on your de 2376 px2 (12.1% of it)
+everyday-focus 1366x768: /wallpapers/scenes/focus/desk-1280.avif subject 669,579 to 921,752 (in box), 100% on screen; UI over it: 1 elements, worst 13.9%
+    Control Center               17134 px2 (13.9% of it)
+widgets-hero 1536x816: /wallpapers/scenes/code/hero-1440-1920.avif subject 660,312 to 1029,734 (in box), 92% on screen; UI over it: 3 elements, worst 62.5%
+    Claude Code1.4Mtokens today5 2091 px2 (3.7% of it)
+    Battery health91%of design c 16812 px2 (62.5% of it)
+    Widget groups                6782 px2 (17.9% of it)
+try-code 1536x816: no box
+hero-focus 1536x816: no subject box for /wallpapers/desktop/four-petals-light/hero-1366-1366.avif?v=f1f3cf68
+hero-desktop 1536x816: no subject box for /wallpapers/desktop/four-petals-light/hero-1366-1366.avif?v=f1f3cf68
+wallpapers 1536x816: /wallpapers/desktop/four-petals-light/wall-1920.avif subject 783,442 to 1137,744 (in box), 100% on screen; UI over it: 1 elements, worst 1.1%
+    Four petalsIn use on your de 222 px2 (1.1% of it)
+everyday-focus 1536x816: /wallpapers/scenes/focus/desk-1280.avif subject 792,579 to 1044,752 (in box), 100% on screen; UI over it: 1 elements, worst 13.9%
+    Control Center               17145 px2 (13.9% of it)
+widgets-hero 1920x1080: /wallpapers/scenes/code/hero-1920-3840.avif subject 826,307 to 1286,782 (in box), 83% on screen; UI over it: 3 elements, worst 30.7%
+    Claude Code1.4Mtokens today5 1270 px2 (2.3% of it)
+    Battery health91%of design c 8266 px2 (30.7% of it)
+    Widget groups                1895 px2 (5.0% of it)
+try-code 1920x1080: no box
+hero-focus 1920x1080: no subject box for /wallpapers/desktop/four-petals-light/hero-1920-1920.avif?v=f1f3cf68
+hero-desktop 1920x1080: no subject box for /wallpapers/desktop/four-petals-light/hero-1920-1920.avif?v=f1f3cf68
+wallpapers 1920x1080: /wallpapers/desktop/four-petals-light/wall-1920.avif subject 979,462 to 1421,840 (in box), 100% on screen; UI over it: 0 elements, worst 0.0%
+everyday-focus 1920x1080: /wallpapers/scenes/focus/desk-1280.avif subject 1042,579 to 1295,752 (in box), 100% on screen; UI over it: 1 elements, worst 13.9%
+    Control Center               17136 px2 (13.9% of it)
+widgets-hero 390x844: /wallpapers/scenes/code/hero-390-390.avif subject 195,535 to 367,735 (in box), 48% on screen; UI over it: 2 elements, worst 45.9%
+    Claude Code1.4Mtokens today5 495 px2 (0.9% of it)
+    Widget groups                8580 px2 (45.9% of it)
+try-code 390x844: no box
+hero-focus 390x844: /wallpapers/desktop/four-petals-light/hero-390-390.avif subject 211,749 to 367,899 (in box), 100% on screen; UI over it: 2 elements, worst 2.5%
+    Dock                         546 px2 (2.5% of it)
+    kdock-glass absolute inset-0 546 px2 (2.5% of it)
+hero-desktop 390x844: /wallpapers/desktop/four-petals-light/hero-390-390.avif subject 211,749 to 367,899 (in box), 100% on screen; UI over it: 2 elements, worst 2.5%
+    Dock                         546 px2 (2.5% of it)
+    kdock-glass absolute inset-0 546 px2 (2.5% of it)
+wallpapers 390x844: /wallpapers/desktop/four-petals-light/wall-1920.avif subject 206,336 to 466,558 (in box), 71% on screen; UI over it: 2 elements, worst 46.9%
+    Every wallpaper.72 wallpaper 19789 px2 (15.1% of it)
+    Four petalsIn use on your de 9728 px2 (46.9% of it)
+everyday-focus 390x844: no subject box for /wallpapers/scenes/focus/deskphone-716.avif?v=59ad753c

@@ -212,7 +212,7 @@ function KeepAwake({ size }: V) {
 }
 
 /* ---------- Timer (101:1803) ---------- */
-// Figma draws the S ring value at Display/S 18; the spec's ring style is 26 at S and M.
+// Figma: the ring value at the ring style (26 at S and M, 36 at L) in an 88 or 120 ring (round 25).
 
 function Timer({ size }: V) {
   if (size === "S")
@@ -1037,7 +1037,7 @@ function Headphones({ size }: V) {
     <Row between padX={size === "M" ? 12 : 8}>
       {BUDS.map(([k, p]) => (
         <Stack key={k} gap={4} align="center">
-          <Ring p={p} d={d} stroke={d === 64 ? 6 : 7} tone={p < 0.5 ? "warn" : "accent"}>
+          <Ring p={p} d={d} stroke={d === 64 ? 6 : 7} tone={p < 0.5 ? "warn" : "accent"} several>
             {d === 64 ? (
               <Text kind="title" tone="primary">
                 {Math.round(p * 100)}%

@@ -2,7 +2,7 @@
 
 import { Subtract12Filled } from "@fluentui/react-icons";
 import { AnimatePresence, motion, useTransform } from "framer-motion";
-import { useRef, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useLayoutEffect, useRef, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { AppIcon } from "@/components/icons";
 import { SIZE_PX, WIDGET_NAMES, WidgetCard, WidgetTile } from "@/components/widgets/Widgets";
 import { dock, layoutOf, snap, useSetup, type Overlay, type OverlaySize } from "@/lib/dockSetup";
@@ -10,7 +10,7 @@ import { beginDrag, edit, pointer, useEdit, zones, type DragState, useEditingLat
 import type { SceneId } from "@/lib/scenes";
 import { useScene, useSceneFlags } from "@/lib/state";
 import { useHeroPick } from "@/lib/customWallpaper";
-import { inkTokens } from "@/lib/sceneVars";
+import { toneForInk, writeTones } from "@/lib/tone";
 import { liftFor, wallLumaAt } from "@/lib/wallLuma";
 import { applyDrop, NEW_GRAB } from "./drop";
 
@@ -63,6 +63,10 @@ function OverlayWidget({ o, editing, hidden, sceneId, avoid }: { o: Overlay; edi
   const { ink, lift } = useWidgetInk(sceneId, o.x, Math.max(minTop, o.y), w, h);
   // Solid is a dark panel with light text whatever is behind it: the Scene's ink stays.
   const { style } = useSceneFlags();
+  // Round 25 (docs/tone.md): the wallpaper patch's tone, through the one writer (ink from tone.css).
+  useLayoutEffect(() => {
+    if (ref.current) writeTones({ items: [[ref.current, style === "solid" ? null : { tone: toneForInk(ink), mixed: false }]] });
+  }, [ink, style]);
 
   const remove = () => {
     const r = ref.current?.getBoundingClientRect();
@@ -144,7 +148,7 @@ function OverlayWidget({ o, editing, hidden, sceneId, avoid }: { o: Overlay; edi
         opacity: hidden ? 0 : 1,
         // Round 16: the same corners as the widget frame's glass (24 on S, 28 on M and L).
         borderRadius: o.size === "S" ? 24 : 28,
-        ...(style === "solid" ? null : { ...(inkTokens(ink) as CSSProperties), ...lift }),
+        ...(style === "solid" ? null : lift),
       }}
       initial={{ opacity: 0, scale: 0.94 }}
       animate={{ opacity: hidden ? 0 : 1, scale: 1, width: w, height: h }}

@@ -1,0 +1,402 @@
+[
+ {
+  "page": "/",
+  "size": "1440x900",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": true,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/widgets",
+  "size": "1440x900",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": true,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/wallpapers",
+  "size": "1440x900",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": true,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/docs",
+  "size": "1440x900",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": true,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/docs/install",
+  "size": "1440x900",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": true,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/docs/keyboard-shortcuts",
+  "size": "1440x900",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": true,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/changelog",
+  "size": "1440x900",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": true,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/roadmap",
+  "size": "1440x900",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": true,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/thanks",
+  "size": "1440x900",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": true,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/privacy",
+  "size": "1440x900",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": true,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/",
+  "size": "1536x816",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": true,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/widgets",
+  "size": "1536x816",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": true,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/wallpapers",
+  "size": "1536x816",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": true,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/docs",
+  "size": "1536x816",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": true,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/docs/install",
+  "size": "1536x816",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": true,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/docs/keyboard-shortcuts",
+  "size": "1536x816",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": true,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/changelog",
+  "size": "1536x816",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": true,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/roadmap",
+  "size": "1536x816",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": true,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/thanks",
+  "size": "1536x816",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": true,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/privacy",
+  "size": "1536x816",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": true,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/",
+  "size": "1920x1080",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": true,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/widgets",
+  "size": "1920x1080",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": true,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/wallpapers",
+  "size": "1920x1080",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": true,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/docs",
+  "size": "1920x1080",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": true,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/docs/install",
+  "size": "1920x1080",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": true,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/docs/keyboard-shortcuts",
+  "size": "1920x1080",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": true,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/changelog",
+  "size": "1920x1080",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": true,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/roadmap",
+  "size": "1920x1080",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": true,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/thanks",
+  "size": "1920x1080",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": true,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/privacy",
+  "size": "1920x1080",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": true,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/",
+  "size": "390x844",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": false,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/widgets",
+  "size": "390x844",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": false,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/wallpapers",
+  "size": "390x844",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": false,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/docs",
+  "size": "390x844",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": false,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/docs/install",
+  "size": "390x844",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": false,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/docs/keyboard-shortcuts",
+  "size": "390x844",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": false,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/changelog",
+  "size": "390x844",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": false,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/roadmap",
+  "size": "390x844",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": false,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/thanks",
+  "size": "390x844",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": false,
+  "socials": 5,
+  "helpColumn": true
+ },
+ {
+  "page": "/privacy",
+  "size": "390x844",
+  "sideways": false,
+  "cut": [],
+  "navOverlap": 0,
+  "docsInNav": false,
+  "socials": 5,
+  "helpColumn": true
+ }
+]

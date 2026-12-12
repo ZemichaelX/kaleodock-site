@@ -10,6 +10,8 @@ import { toneClass, toneVars } from "@/components/sections/teaser/tone";
 import { SCENE_BY_ID, wallpaperCss } from "@/lib/scenes";
 import { DeskWallImg } from "@/components/sections/wallpapers/DeskWallImg";
 import { SECTION_WALL } from "@/lib/sectionWalls";
+import { subjectVars } from "@/lib/wallCrop";
+import "@/components/sections/wallpapers/wallCrop.css";
 
 /**
  * "Useful every day" (round 14, Figma 124:398 / 127:1307), on the light page:
@@ -22,6 +24,8 @@ import { SECTION_WALL } from "@/lib/sectionWalls";
 
 /** Focus, the section's wallpaper (lib/sectionWalls.ts: control). */
 const WALL = SECTION_WALL.control;
+/** Round 25c: the stones' box in Focus's desk crops (wallCrop.ts). */
+const WALL_SUBJECT = subjectVars(SCENE_BY_ID[WALL].image!, ["desk", "deskphone"]);
 
 function Well({ className = "", children, label }: { className?: string; children: ReactNode; label?: string }) {
   return (
@@ -31,8 +35,11 @@ function Well({ className = "", children, label }: { className?: string; childre
       className={`${toneClass("light")} relative flex items-center justify-center overflow-hidden ${className}`}
       style={{ background: wallpaperCss(SCENE_BY_ID[WALL], "blur"), ...toneVars(WALL, "light") } as CSSProperties}
     >
-      {/* Round 17: Focus's own wallpaper (Sage stones), the desk crop. */}
-      <DeskWallImg id={SCENE_BY_ID[WALL].image!} frame={0.5} className="absolute inset-0 h-full w-full" />
+      {/* Round 17: Focus's own wallpaper (Sage stones), the desk crop. Round 25c: re-cropped so the
+          stones sit at the well's left edge, clear of the Island stack and the panel (wallCrop.css). */}
+      <div className="wcrop every-wall absolute inset-0">
+        <DeskWallImg id={SCENE_BY_ID[WALL].image!} frame={0.5} crop="desk" style={WALL_SUBJECT} className="wcrop-img" />
+      </div>
       <div className="relative max-w-full">{children}</div>
     </div>
   );
@@ -59,7 +66,7 @@ function ControlCenterPanel() {
 
 export function EverydaySection() {
   return (
-    <section id="everyday" className={SECTION_LIGHT}>
+    <section id="everyday" className={SECTION_LIGHT} data-tone="light">
       <SectionHeader
         className="r14-head"
         title="Useful every day."

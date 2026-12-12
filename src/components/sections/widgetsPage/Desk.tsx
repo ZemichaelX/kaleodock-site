@@ -154,9 +154,10 @@ export const Desk = memo(function Desk({
 
   const vars = useMemo(() => {
     const v: Record<string, string> = { "--wall": wallImage(wall.src), "--wall-thumb": wallThumbImage(wall.src) };
+    if (wall.veil) v["--wpg-veil"] = String(wall.veil);
     for (const c of COLUMNS) v[`--gh${c}`] = `${gridHeight(desks[c].layout)}px`;
     return v as CSSProperties;
-  }, [desks, wall.src]);
+  }, [desks, wall.src, wall.veil]);
 
   const frost = useMemo(() => (near && cols ? frostMask(desks[cols].slots, desks[cols].layout) : null), [near, cols, desks]);
 
@@ -175,7 +176,7 @@ export const Desk = memo(function Desk({
         </div>
         {!filtered && <p className="wpg-blurb">{CATEGORY_BLURB[category]}</p>}
       </header>
-      <div className="wpg-desk" data-tone={wall.dark ? "dark" : "light"} style={vars}>
+      <div className="wpg-desk" data-band="" data-tone={wall.dark ? "dark" : "light"} style={vars}>
         {frost && <div className="wpg-frost" style={{ maskImage: frost.url, WebkitMaskImage: frost.url, maskSize: frost.size, WebkitMaskSize: frost.size } as CSSProperties} aria-hidden />}
         <div className="wpg-grid">
           {near && tiles.map((t) => <WidgetTile key={t.k} w={t.slot.w} size={t.slot.size} area={t.vars as CSSProperties} onOpen={onOpen} />)}

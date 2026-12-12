@@ -1,0 +1,310 @@
+/*
+ * Round 25 (owner): text tone, done once for the whole site. The contract is docs/tone.md.
+ *
+ * This is the site's one token file for text colour. Every surface text sits on declares
+ * data-tone="light" (a light surface: dark ink) or data-tone="dark" (a dark surface: light
+ * ink) in the server HTML; the rules below give that surface, and everything inside it, its
+ * ink as custom properties. Text reads var(--ink) (glass) or var(--page-ink) (page) and their
+ * steps; nothing else in the site writes a text colour, and nothing picks ink in JS.
+ *
+ * Every derived token is declared again on each surface: a custom property built from another
+ * (--ink-2 from --ink-rgb) is resolved where it is declared and inherited as a colour, so a
+ * nested surface that redeclared only --ink would inherit its parent's --ink-2.
+ *
+ * Unlayered, after globals.css (layout.tsx), so it outranks the layered component rules.
+ *
+ * The Scene's page ink is a tint of these two (sceneVars.ts writes --tint-light-rgb or
+ * --tint-dark-rgb on the home page's root, the colour the Scene's page text has always had).
+ * Sections with a fixed tone, whatever the Scene (.sec-dark, .sec-light), drop the tint.
+ */
+
+/* The older kits' tone classes are tone surfaces too: the teaser kit (.kt-*) and the Scene desks
+   (.md-tone-*); their own glass tokens stay beside them in globals.css. */
+:is([data-tone="light"], .kt-light, .md-tone-light) {
+  --ink-rgb: var(--tint-light-rgb, 22 24 27);
+  --ink: rgb(var(--ink-rgb));
+  /* Secondary text is a solid colour, never ink at part opacity over an image. */
+  --ink-2: #2a2e33;
+  --ink-3: rgb(var(--ink-rgb) / 0.72);
+  --ink-4: rgb(var(--ink-rgb) / 0.16);
+  --chip: rgb(var(--ink-rgb) / 0.08);
+  --chip-solid: rgb(250 247 240);
+  --page-ink-rgb: var(--ink-rgb);
+  --page-ink: var(--ink);
+  --page-ink-2: rgb(var(--ink-rgb) / 0.8);
+  --page-ink-3: rgb(var(--ink-rgb) / 0.7);
+  --page-line: rgb(var(--ink-rgb) / 0.12);
+  --menu-ink: var(--ink);
+  --menu-ink-2: rgb(var(--ink-rgb) / 0.82);
+  --menu-chip: rgb(var(--ink-rgb) / 0.07);
+  --glass-fb: rgb(250 247 240 / 0.46);
+  --dg-bright: 1.35;
+  --wq-pill: rgb(253 251 246);
+  --wq-pill-edge: rgb(0 0 0 / 0.06);
+  /* Round 25c (owner): one guard. glass/guard (Figma VariableID:756:33238, surface/cover's Guard
+     mode): Light 62% of the tone base on top of glass/clear's 10%, one colour of 66% in all. The
+     fill of any glass whose text needs help: over a mixed patch (data-tone-mix), and the floating
+     surfaces that sit over anything (menus, back to top, the Scenes hint's plain cap). */
+  --glass-guard: rgb(251 250 247 / 0.66);
+  /* The CSS glass's clear fill (the launch card, the pills, the desk widgets), at their own alpha. */
+  --clear-rgb: 251 250 247;
+  /* The nav's active link (Figma nav/active 713:71626, nav/active-rim 713:71627, Light: #F8F6F1
+     at 60%, rim #16181B at 60%). */
+  --nav-active: rgb(248 246 241 / 0.6);
+  --nav-active-rim: rgb(22 24 27 / 0.6);
+  /* The nav's own fill on this tone (round 25c): the Figma guard, Light 62%, over the glass's own
+     10% (--nav-base). One token, --nav-fill, that the glass guard (--glass-guard) will feed. */
+  --nav-fill: rgb(251 250 247 / 0.62);
+  --nav-base: rgb(251 250 247 / 0.1);
+  /* Round 25c: the selected style (Figma accent/tile 626:87089, accent/on-tile 820:250), from the
+     page's accent (lib/accent.ts). Light: accent/chip under accent/on. */
+  --kd-tile: var(--kd-accent-chip);
+  --kd-on-tile: var(--kd-accent-on);
+  /* The accent as text on this tone (Under 1%, a hovered question). */
+  --kd-accent-fg: var(--kd-accent-text);
+  /* The Fan lockup on this surface (Fan.tsx, toned): ink word and pin, the colour bars as drawn. */
+  --fan-word: #101217;
+  --fan-pin: #101217;
+  --fan-edge: #101217;
+  --fan-edge-o: 0.12;
+  --fan-blend: normal;
+  --fan-body-o: 1;
+  --fan-stop0: 0.8;
+  /* The Island's big moment's lead: the accent mixed into the ink. */
+  --lead-mix: 86%;
+  color: var(--ink);
+}
+
+:is([data-tone="dark"], .kt-dark, .md-tone-dark) {
+  --ink-rgb: var(--tint-dark-rgb, 244 241 234);
+  --ink: rgb(var(--ink-rgb));
+  --ink-2: #e2ded6;
+  --ink-3: rgb(var(--ink-rgb) / 0.72);
+  --ink-4: rgb(var(--ink-rgb) / 0.18);
+  --chip: rgb(var(--ink-rgb) / 0.08);
+  --chip-solid: rgb(28 30 34);
+  --page-ink-rgb: var(--ink-rgb);
+  --page-ink: var(--ink);
+  --page-ink-2: rgb(var(--ink-rgb) / 0.78);
+  --page-ink-3: rgb(var(--ink-rgb) / 0.68);
+  --page-line: rgb(var(--ink-rgb) / 0.12);
+  --menu-ink: var(--ink);
+  --menu-ink-2: rgb(var(--ink-rgb) / 0.82);
+  --menu-chip: rgb(var(--ink-rgb) / 0.07);
+  --glass-fb: rgb(16 18 22 / 0.4);
+  --dg-bright: 0.8;
+  --wq-pill: rgb(255 253 248 / 0.2);
+  --wq-pill-edge: rgb(255 253 248 / 0.1);
+  /* glass/guard: Dark 55% of the tone base on top of glass/clear's 20%, 64% in all. */
+  --glass-guard: rgb(14 16 20 / 0.64);
+  --clear-rgb: 23 25 29;
+  --nav-active: rgb(251 250 247 / 0.12);
+  --nav-active-rim: rgb(251 250 247 / 0.48);
+  /* Dark: the Figma guard, 55%, over the glass's own 20%. */
+  --nav-fill: rgb(14 16 20 / 0.55);
+  --nav-base: rgb(14 16 20 / 0.2);
+  /* Dark: accent/tile is accent/hi (the Scene's light accent) under the dark ink. */
+  --kd-tile: var(--kd-accent-hi);
+  --kd-on-tile: #16181b;
+  --kd-accent-fg: var(--kd-accent-text-dark);
+  --fan-word: #f3f1ec;
+  --fan-pin: #f3f1ec;
+  --fan-edge: #f3f1ec;
+  --fan-edge-o: 0.3;
+  --fan-blend: screen;
+  --fan-body-o: 0.92;
+  --fan-stop0: 0.55;
+  --lead-mix: 55%;
+  color: var(--ink);
+}
+
+/* The CSS glass's fallback fill per glass style (Frost is more frosted; Solid is opaque). */
+.experience[data-style="frost"][data-tone="light"],
+.experience[data-style="frost"] [data-tone="light"] {
+  --glass-fb: rgb(250 247 240 / 0.66);
+}
+.experience[data-style="frost"][data-tone="dark"],
+.experience[data-style="frost"] [data-tone="dark"] {
+  --glass-fb: rgb(46 50 56 / 0.55);
+}
+.experience[data-style="solid"][data-tone],
+.experience[data-style="solid"] [data-tone] {
+  --glass-fb: rgb(14 16 19 / 0.86);
+}
+
+/* Sections whose tone is fixed whatever the Scene keep the neutral inks (no Scene tint), the footer too. */
+:is(.sec-dark, .sec-light, .kd-foot)[data-tone] {
+  --tint-light-rgb: initial;
+  --tint-dark-rgb: initial;
+}
+
+/*
+ * The Solid glass style makes every glass surface opaque dark: their tone is dark, whatever
+ * the wallpaper or the page, and so is anything measured inside them. The headline is not on
+ * glass (it sits on the wallpaper), so it keeps its own.
+ */
+.experience[data-style="solid"] :is(.topnav, .menu-sheet, .back-to-top, .kdock:not(.kd-face[data-glass]:not([data-glass="solid"])), .isl, .hi-card, .site-pill, .tray, .kit-w, .hk-keys, .scene-hint, .wpk-panel, .qs-panel, .edit-tray, .td-pop, .td-toast, .dock-search-panel),
+.experience[data-style="solid"] :is(.topnav, .kdock:not(.kd-face[data-glass]:not([data-glass="solid"])), .isl, .hi-card, .tray, .kit-w, .hk-keys, .wpk-panel, .qs-panel, .edit-tray, .td-pop, .td-toast) [data-tone="light"]:not(.hi-text) {
+  --tint-light-rgb: initial;
+  --tint-dark-rgb: initial;
+  --ink-rgb: 244 241 234;
+  --ink: rgb(var(--ink-rgb));
+  --ink-2: #e2ded6;
+  --ink-3: rgb(var(--ink-rgb) / 0.72);
+  --ink-4: rgb(var(--ink-rgb) / 0.18);
+  --chip: rgb(var(--ink-rgb) / 0.08);
+  --chip-solid: rgb(28 30 34);
+  --page-ink-rgb: var(--ink-rgb);
+  --page-ink: var(--ink);
+  --page-ink-2: rgb(var(--ink-rgb) / 0.78);
+  --page-ink-3: rgb(var(--ink-rgb) / 0.68);
+  --menu-ink: var(--ink);
+  --menu-ink-2: rgb(var(--ink-rgb) / 0.82);
+  --menu-chip: rgb(var(--ink-rgb) / 0.07);
+  --dg-bright: 0.8;
+  --glass-guard: rgb(14 16 20 / 0.64);
+  --nav-active: rgb(251 250 247 / 0.12);
+  --nav-active-rim: rgb(251 250 247 / 0.48);
+  /* Dark: the Figma guard, 55%, over the glass's own 20%. */
+  --nav-fill: rgb(14 16 20 / 0.55);
+  --nav-base: rgb(14 16 20 / 0.2);
+  /* Dark: accent/tile is accent/hi (the Scene's light accent) under the dark ink. */
+  --kd-tile: var(--kd-accent-hi);
+  --kd-on-tile: #16181b;
+  --kd-accent-fg: var(--kd-accent-text-dark);
+  --fan-word: #f3f1ec;
+  --fan-pin: #f3f1ec;
+  --fan-edge: #f3f1ec;
+  --fan-edge-o: 0.3;
+  --fan-blend: screen;
+  --fan-body-o: 0.92;
+  --fan-stop0: 0.55;
+  --lead-mix: 55%;
+  color: var(--ink);
+}
+
+/* A light-toned kit surface (.md-tone-light: the Before and after desk, the Scenes desks) stays
+   light under Solid, opaque, as its own Solid fill says (--md-solid), so its dark ink reads: the
+   glass recipe's Solid fill made it dark under that dark ink. */
+.experience[data-style="solid"] :is(#tone-, .md-glass).md-tone-light,
+.experience[data-style="solid"] :is(#tone-, .md-tone-light) .md-glass:not(.md-tone-dark) {
+  --gc-fill: var(--md-solid);
+}
+
+/*
+ * Floating surfaces: the nav, the phone menu and back to top never rely on what is under
+ * them. Each is its own glass with the protection fill of its own tone. The one exception is
+ * the home page's nav at rest at the top, over the hero's wallpaper: clear glass while the
+ * band behind it is one tone (the wallpaper's measured band; data-tone-mix when it is not), and
+ * the protection from the first pixel of scroll (a scroll-driven animation: no script, so it
+ * holds in the first frames and on a reload part way down too).
+ */
+/* The dock's floating panels are menus too (the owner's rule: menus are floating surfaces): the
+   tray flyouts, the notification toast, the wallpaper picker and the Edit tray open over any
+   part of any wallpaper (the toast kept the tone it opened with through a Scene switch). */
+/* Round 25c: the Scenes hint is a toast over the desk (data-floating; engine.ts draws the guard on
+   its WebGL pane too). Its text sat at 4.2:1 on clear glass over Focus's stone edge, settled. */
+:is(#tone-, .menu-sheet, .back-to-top, .td-pop, .td-toast, .wpk-panel, .edit-tray, .scene-hint) {
+  --gc-fill: var(--glass-guard);
+}
+/* The small pieces of UI drawn over the More than a taskbar cards' pictures (a sky over dark
+   hills: part light, part dark under one pill) take the guard, as a hero pane does over a mixed
+   patch: their glass was 10% to 20%, and the Scene keys' light digits sat at 2:1 on the sky. */
+.mtt :is(#tone-, .kg, .kdock-glass) {
+  --gc-fill: var(--glass-guard);
+}
+/* Before and after's labels and handle sit over two wallpapers that move under them (Windows'
+   blue, Chill's apricot): mixed patches, the guard (their 10% glass held 4.3:1 on the blue). */
+:is(#tone-, .ba-tag) {
+  --gc-fill: var(--glass-guard);
+}
+/* The /wallpapers header's dock is the hero's dock as a picture, over whichever wallpaper is
+   chosen: one strip of it can be a petal, the next the room. Its chips and glass take the
+   guard (the CPU chip's dark ink read 3.5:1 on Four petals' olive petal). */
+.wph-dockrow :is(#tone-, .gc-surface, .kdock-glass) {
+  --gc-fill: var(--glass-guard);
+}
+/* The Scene desks' widgets on a light wallpaper (Before and after's Chill desk, the Scenes
+   section's Focus, Chill and Create desks): the glass's 10% over the apricot and the bright
+   ribbons held the secondary text at 3.1:1. A 42% fill holds it over the whole desk. */
+.md-tone-light :is(#tone-, .md-w),
+:is(#tone-, .md-w).md-tone-light {
+  --gc-fill: rgb(251 250 247 / 0.42);
+}
+/* Round 25c (owner): the nav's fill is its own tone's, never a blend: Dark is the near-black
+   guard at 55%, Light the off-white guard at 62%, each over the glass's own base (--nav-fill
+   over --nav-base, both per tone above). Its tone comes from what is under it (lib/navBand.ts),
+   so the dark fill only ever sits over dark content and the light one over light: no mid-grey
+   slab. Solid keeps its opaque dark glass. */
+.experience:not([data-style="solid"]) :is(#tone-, .topnav):not([data-clear]),
+.experience:not([data-style="solid"]) :is(#tone-, .topnav)[data-tone-mix] {
+  background: linear-gradient(var(--nav-fill), var(--nav-fill)), var(--nav-base);
+}
+@keyframes tone-protect {
+  to {
+    background: linear-gradient(var(--nav-fill), var(--nav-fill)), var(--nav-base);
+  }
+}
+.experience:not([data-style="solid"]) .topnav[data-clear]:not([data-tone-mix]) {
+  animation: tone-protect linear both;
+  animation-timeline: scroll(root block);
+  animation-range: 0px 2px;
+}
+@supports not (animation-timeline: scroll()) {
+  /* Without scroll timelines the home nav takes the protection after its first scroll (TopNav). */
+  .experience:not([data-style="solid"]) .topnav[data-clear].is-over-page {
+    background: linear-gradient(var(--nav-fill), var(--nav-fill)), var(--nav-base);
+  }
+}
+
+/* Ink on the accent itself, from the accent (not from a separate --accent-ink, which a drawn
+   dock that sets only its Scene's --accent left behind: Stream's dark ink on Focus's teal):
+   dark from a relative luminance of 0.179, where the two inks' contrast cross. The dock's bell
+   count on light glass sits on the accent. */
+.td-badge {
+  --on-accent: rgb(from var(--accent) calc(248 - 224 * clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1)) calc(246 - 220 * clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1)) calc(241 - 210 * clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1)));
+  /* The count is 11 px text: the accent moved 30% away from its ink (toward white under dark
+     ink, toward black under light), so Chill's amber or Create's pink hold 4.5:1 either way. */
+  --badge-bg: rgb(from var(--accent) calc(r + ((255 - r) * clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1) - r * (1 - clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1))) * 0.3) calc(g + ((255 - g) * clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1) - g * (1 - clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1))) * 0.3) calc(b + ((255 - b) * clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1) - b * (1 - clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1))) * 0.3));
+  background: var(--badge-bg);
+  color: var(--on-accent);
+}
+
+/* The Light section's price chip is paper on the accent button, whatever the section's tone: its
+   price in the accent deepened toward the ink (the section's light mark read 3.8:1 on it; at 55%,
+   3.5:1 for a light teal mark: 40%, round 25b). */
+.lw .lw-price-chip {
+  color: color-mix(in oklch, var(--accent) 40%, #16181b);
+}
+
+/* The Fan lockup takes its colours from the surface it sits on (FanLockup toned). */
+.fan-toned .fan-word {
+  color: var(--fan-word);
+}
+.fan-toned .fan-pin {
+  fill: var(--fan-pin);
+}
+.fan-toned .fan-edge {
+  stroke: var(--fan-edge);
+  stroke-opacity: var(--fan-edge-o);
+}
+.fan-toned .fan-body {
+  mix-blend-mode: var(--fan-blend);
+  fill-opacity: var(--fan-body-o);
+}
+.fan-toned .fan-stop0 {
+  stop-opacity: var(--fan-stop0);
+}
+
+/* The nav's price chip (TopNav) and its active link pill, in their surface's tone. */
+/* The nav's price chip sits on the accent button, so it follows the accent's own ink, not the
+   nav's tone: it deepens the accent under light ink and lifts it under dark ink (the ink's
+   opposite at 30%), so the small price holds AA on every Scene's accent. */
+.nav-price-chip {
+  background: rgb(from var(--accent-ink, #f4f1ea) calc(255 - r) calc(255 - g) calc(255 - b) / 0.3);
+}
+.nav-pill,
+.menu-sheet .menu-link[aria-current] {
+  background: var(--nav-active);
+  box-shadow: inset 0 0 0 1px var(--nav-active-rim);
+}

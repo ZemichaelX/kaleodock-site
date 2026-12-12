@@ -24,7 +24,8 @@ import {
 } from "@/components/sections/teaser/widgets";
 import { wallBlur, wallColor } from "@/lib/wallImages";
 import { DeskWallImg } from "@/components/sections/wallpapers/DeskWallImg";
-import { LAUNCH_HUNDREDS, TOTAL_HUNDREDS } from "@/lib/widgetCatalog";
+import { CATALOG_LAUNCH, CATALOG_TOTAL } from "@/lib/widgetCatalog";
+import { SEL_GROUP } from "@/components/ui/Selected";
 
 type Filter = "all" | "builders" | "utilities";
 const FILTERS: { id: Filter; label: string }[] = [
@@ -49,16 +50,17 @@ function W({ kind, filter, className = "", children }: { kind: Exclude<Filter, "
  * Figma sizes, and the way to /widgets. The tabs light up the Builders or the
  * Utilities on the desk and dim the rest. Phones show four of them.
  *
- * The headline is the launch claim, as signed off, rounded down to the
- * hundred from the catalogue's own counts (CATALOG_LAUNCH, CATALOG_TOTAL in
- * src/lib/widgetCatalog.ts), so it can't drift from the list.
+ * The headline is the launch claim with the exact counts (round 25, owner:
+ * "121 widgets at launch, 224 designed"), from the catalogue's own counts
+ * (CATALOG_LAUNCH, CATALOG_TOTAL in src/lib/widgetCatalog.ts), so it can't
+ * drift from the list.
  */
 export function WidgetsSection() {
   const [filter, setFilter] = useState<Filter>("all");
   const [fitRef, fit] = useFitWidth(344);
 
   const tabs = (
-    <div role="radiogroup" aria-label="Show widgets" className="kseg flex h-7 items-center gap-0.5 rounded-[10px] p-0.5">
+    <div role="radiogroup" aria-label="Show widgets" className={`kseg ${SEL_GROUP} flex h-7 items-center gap-0.5 rounded-[10px] p-0.5`}>
       {FILTERS.map((f) => (
         <button
           key={f.id}
@@ -78,13 +80,13 @@ export function WidgetsSection() {
   const desk = "code-violet-nebula" as const;
 
   return (
-    <section id="widgets" className={SECTION_DARK}>
+    <section id="widgets" className={SECTION_DARK} data-tone="dark">
       <SectionHeader
         title={
           <>
-            {LAUNCH_HUNDREDS} widgets at launch,
+            {CATALOG_LAUNCH} widgets at launch,
             <br />
-            {TOTAL_HUNDREDS} on the way.
+            {CATALOG_TOTAL} designed.
           </>
         }
         sub={

@@ -299,11 +299,12 @@
 }
 
 /* The nav's price chip (TopNav) and its active link pill, in their surface's tone. */
-/* The nav's price chip sits on the accent button, so it follows the accent's own ink, not the
-   nav's tone: it deepens the accent under light ink and lifts it under dark ink (the ink's
-   opposite at 30%), so the small price holds AA on every Scene's accent. */
+/* The nav's price chip sits on the button's chip fill, so it follows that fill's own ink
+   (--kd-accent-on, round 25c: the pair of the button's tone), not the nav's tone: it deepens the
+   chip under light ink and lifts it under dark ink (the ink's opposite at 30%). From the raw
+   --accent-ink it lifted Create's new Light chip under light ink (3.1:1). */
 .nav-price-chip {
-  background: rgb(from var(--accent-ink, #f4f1ea) calc(255 - r) calc(255 - g) calc(255 - b) / 0.3);
+  background: rgb(from var(--kd-accent-on, #f4f1ea) calc(255 - r) calc(255 - g) calc(255 - b) / 0.3);
 }
 .nav-pill,
 .menu-sheet .menu-link[aria-current] {

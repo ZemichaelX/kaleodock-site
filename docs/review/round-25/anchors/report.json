@@ -17,7 +17,7 @@
   "box": 92,
   "want": 92,
   "ok": true,
-  "secs": 5.6
+  "secs": 5.4
  },
  {
   "page": "/",
@@ -27,7 +27,7 @@
   "box": 92,
   "want": 92,
   "ok": true,
-  "secs": 5.5
+  "secs": 5.6
  },
  {
   "page": "/",
@@ -37,7 +37,7 @@
   "box": 92,
   "want": 92,
   "ok": true,
-  "secs": 4.5
+  "secs": 4.6
  },
  {
   "page": "/",
@@ -47,7 +47,7 @@
   "box": 92,
   "want": 92,
   "ok": true,
-  "secs": 4.6
+  "secs": 4.7
  },
  {
   "page": "/",
@@ -57,7 +57,7 @@
   "box": 92,
   "want": 92,
   "ok": true,
-  "secs": 4.7
+  "secs": 4.6
  },
  {
   "page": "/",
@@ -77,7 +77,7 @@
   "box": 92,
   "want": 92,
   "ok": true,
-  "secs": 4.1
+  "secs": 4
  },
  {
   "page": "/",
@@ -87,12 +87,22 @@
   "box": 92,
   "want": 92,
   "ok": true,
-  "secs": 4.4
+  "secs": 4.5
  },
  {
   "page": "/widgets",
   "size": "1440x900",
   "link": "nav #scenes",
+  "head": 92,
+  "box": 92,
+  "want": 92,
+  "ok": true,
+  "secs": 5.7
+ },
+ {
+  "page": "/widgets",
+  "size": "1440x900",
+  "link": "nav #pricing",
   "head": 92,
   "box": 92,
   "want": 92,
@@ -102,22 +112,12 @@
  {
   "page": "/widgets",
   "size": "1440x900",
-  "link": "nav #pricing",
-  "head": 92,
-  "box": 92,
-  "want": 92,
-  "ok": true,
-  "secs": 6.1
- },
- {
-  "page": "/widgets",
-  "size": "1440x900",
   "link": "nav #faq",
   "head": 92,
   "box": 92,
   "want": 92,
   "ok": true,
-  "secs": 6.1
+  "secs": 6.2
  },
  {
   "page": "/widgets",
@@ -127,7 +127,7 @@
   "box": 92,
   "want": 92,
   "ok": true,
-  "secs": 7.3
+  "secs": 7.2
  },
  {
   "page": "/widgets",
@@ -137,7 +137,7 @@
   "box": 92,
   "want": 92,
   "ok": true,
-  "secs": 6.9
+  "secs": 7.5
  },
  {
   "page": "/widgets",
@@ -147,7 +147,7 @@
   "box": 92,
   "want": 92,
   "ok": true,
-  "secs": 6.8
+  "secs": 7.2
  },
  {
   "page": "/widgets",
@@ -157,7 +157,7 @@
   "box": 92,
   "want": 92,
   "ok": true,
-  "secs": 6.9
+  "secs": 7
  },
  {
   "page": "/widgets",
@@ -167,7 +167,7 @@
   "box": 92,
   "want": 92,
   "ok": true,
-  "secs": 6.3
+  "secs": 6.6
  },
  {
   "page": "/widgets",
@@ -177,7 +177,7 @@
   "box": 92,
   "want": 92,
   "ok": true,
-  "secs": 7
+  "secs": 6.9
  },
  {
   "page": "/docs",
@@ -187,42 +187,12 @@
   "box": 92,
   "want": 92,
   "ok": true,
-  "secs": 7
+  "secs": 6.7
  },
  {
   "page": "/docs",
   "size": "1440x900",
   "link": "nav #pricing",
-  "head": 92,
-  "box": 92,
-  "want": 92,
-  "ok": true,
-  "secs": 7.4
- },
- {
-  "page": "/docs",
-  "size": "1440x900",
-  "link": "nav #faq",
-  "head": 92,
-  "box": 92,
-  "want": 92,
-  "ok": true,
-  "secs": 6.9
- },
- {
-  "page": "/docs",
-  "size": "1440x900",
-  "link": "footer #scenes",
-  "head": 92,
-  "box": 92,
-  "want": 92,
-  "ok": true,
-  "secs": 6.6
- },
- {
-  "page": "/docs",
-  "size": "1440x900",
-  "link": "footer #everyday",
   "head": 92,
   "box": 92,
   "want": 92,
@@ -232,12 +202,42 @@
  {
   "page": "/docs",
   "size": "1440x900",
+  "link": "nav #faq",
+  "head": 92,
+  "box": 92,
+  "want": 92,
+  "ok": true,
+  "secs": 6.9
+ },
+ {
+  "page": "/docs",
+  "size": "1440x900",
+  "link": "footer #scenes",
+  "head": 92,
+  "box": 92,
+  "want": 92,
+  "ok": true,
+  "secs": 6.3
+ },
+ {
+  "page": "/docs",
+  "size": "1440x900",
+  "link": "footer #everyday",
+  "head": 92,
+  "box": 92,
+  "want": 92,
+  "ok": true,
+  "secs": 6.9
+ },
+ {
+  "page": "/docs",
+  "size": "1440x900",
   "link": "footer #styles",
   "head": 92,
   "box": 92,
   "want": 92,
   "ok": true,
-  "secs": 8.1
+  "secs": 7.5
  },
  {
   "page": "/docs",
@@ -247,7 +247,7 @@
   "box": 92,
   "want": 92,
   "ok": true,
-  "secs": 8.3
+  "secs": 7
  },
  {
   "page": "/docs",
@@ -257,7 +257,7 @@
   "box": 92,
   "want": 92,
   "ok": true,
-  "secs": 8.6
+  "secs": 7.6
  },
  {
   "page": "/docs",
@@ -267,7 +267,7 @@
   "box": 92,
   "want": 92,
   "ok": true,
-  "secs": 8.1
+  "secs": 7.1
  },
  {
   "page": "/",
@@ -277,7 +277,7 @@
   "box": 84,
   "want": 84,
   "ok": true,
-  "secs": 3.6
+  "secs": 3.4
  },
  {
   "page": "/",
@@ -287,7 +287,7 @@
   "box": 84,
   "want": 84,
   "ok": true,
-  "secs": 4.2
+  "secs": 3.8
  },
  {
   "page": "/",
@@ -297,7 +297,7 @@
   "box": 84,
   "want": 84,
   "ok": true,
-  "secs": 3.9
+  "secs": 3.7
  },
  {
   "page": "/",
@@ -307,7 +307,7 @@
   "box": 84,
   "want": 84,
   "ok": true,
-  "secs": 3.9
+  "secs": 3.8
  },
  {
   "page": "/",
@@ -341,7 +341,7 @@
   "box": 84,
   "want": 84,
   "ok": true,
-  "secs": 3.4
+  "secs": 3.5
  },
  {
   "page": "/",
@@ -358,7 +358,7 @@
   "box": 84,
   "want": 84,
   "ok": true,
-  "secs": 5.6
+  "secs": 5.8
  },
  {
   "page": "/widgets",
@@ -368,7 +368,7 @@
   "box": 84,
   "want": 84,
   "ok": true,
-  "secs": 5.5
+  "secs": 5.7
  },
  {
   "page": "/widgets",
@@ -378,7 +378,7 @@
   "box": 84,
   "want": 84,
   "ok": true,
-  "secs": 5.6
+  "secs": 5.9
  },
  {
   "page": "/widgets",
@@ -388,7 +388,7 @@
   "box": 84,
   "want": 84,
   "ok": true,
-  "secs": 6.3
+  "secs": 6.6
  },
  {
   "page": "/widgets",
@@ -412,7 +412,7 @@
   "box": 84,
   "want": 84,
   "ok": true,
-  "secs": 6.2
+  "secs": 6.6
  },
  {
   "page": "/widgets",
@@ -422,7 +422,7 @@
   "box": 84,
   "want": 84,
   "ok": true,
-  "secs": 6.3
+  "secs": 6.2
  },
  {
   "page": "/widgets",
@@ -449,7 +449,7 @@
   "box": 84,
   "want": 84,
   "ok": true,
-  "secs": 5.7
+  "secs": 6.1
  },
  {
   "page": "/docs",
@@ -459,7 +459,7 @@
   "box": 84,
   "want": 84,
   "ok": true,
-  "secs": 5.9
+  "secs": 6.1
  },
  {
   "page": "/docs",
@@ -469,7 +469,7 @@
   "box": 84,
   "want": 84,
   "ok": true,
-  "secs": 5.9
+  "secs": 6
  },
  {
   "page": "/docs",
@@ -493,7 +493,7 @@
   "box": 84,
   "want": 84,
   "ok": true,
-  "secs": 6.1
+  "secs": 6.7
  },
  {
   "page": "/docs",
@@ -503,7 +503,7 @@
   "box": 84,
   "want": 84,
   "ok": true,
-  "secs": 5.9
+  "secs": 6.3
  },
  {
   "page": "/docs",

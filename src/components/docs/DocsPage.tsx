@@ -4,6 +4,7 @@ import { PageShell } from "@/components/PageShell";
 import { BLUR } from "@/lib/paintedBlur";
 import { PastHeader } from "./PastHeader";
 import "./docs.css";
+import { SEL_GROUP } from "@/components/ui/Selected";
 
 /* ---------- Round 25: Docs, Changelog and Roadmap (Figma 660:55931) ----------
    Built on the legal pages (PageShell's LegalPage): the same header on the pricing
@@ -20,7 +21,7 @@ export type Chip = { text: string; strong?: boolean };
 
 export function DocsPage({ tab, title, chips = [], children }: { tab: DocsTab; title: string; chips?: Chip[]; children: ReactNode }) {
   return (
-    <PageShell flush page={tab} palette="desktop">
+    <PageShell flush page={tab}>
       <div className="doc">
         <header className="lgl-head doc-head">
           {/* eslint-disable-next-line @next/next/no-img-element -- a pre-sized WebP export with its own blur placeholder */}
@@ -37,7 +38,7 @@ export function DocsPage({ tab, title, chips = [], children }: { tab: DocsTab; t
             style={{ backgroundImage: `url("${BLUR.pricing}")` }}
           />
           <div className="lgl-head-in site-wrap is-bleed">
-            <nav aria-label="Docs, changelog and roadmap" className="lgl-tabs">
+            <nav aria-label="Docs, changelog and roadmap" className={`lgl-tabs ${SEL_GROUP}`}>
               {TABS.map((t) => (
                 <Link key={t.id} href={t.href} className={`lgl-tab ${t.id === tab ? "is-on" : ""}`} aria-current={t.id === tab ? "page" : undefined}>
                   {t.label}

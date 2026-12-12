@@ -127,11 +127,30 @@ being one tone. Each is its own glass surface with the protection fill of its ow
 (`--protect`), so its ink holds 4.5:1 over anything, black or white included. It changes tone
 only as one piece, through the writer, never per letter and never while scrolling.
 
-- The nav's tone: on home, the hero's (the wallpaper behind it); on /wallpapers, the header
-  wallpaper's top; on /widgets, the dark header's; elsewhere, the light page's.
+- The nav's tone (round 25c, owner): what is under its middle at the current scroll, on every
+  page. Surfaces the nav can sit over are bands: every `section`, `header` and `footer` with a
+  `data-tone`, and anything marked `data-band` ("measured": the home hero and the /wallpapers
+  header, whose tone is their measured wallpaper; "light" or "dark": a fixed one, the closing
+  band; empty: "my data-tone", the /widgets desks). Over no band, the page's own tone.
+  `src/lib/navBand.ts` watches them with one IntersectionObserver whose root is the line through
+  the nav's middle (42 px down on phones, 46 px from 768), so it reads no layout while
+  scrolling; the innermost band on the line wins, and its tone goes through `writeTones`
+  (`navBand`). Over a "measured" band the nav keeps round 25's rule: the hero's measured patch
+  (`nav`), else the desk's tone, or the /wallpapers header's top (`navTone`). The server HTML
+  still has a first-paint tone (`TopNav tone`, `PageShell navTone`, the boot script on home).
+- The nav's fill (round 25c): its own tone's, never a blend of the two. `--nav-fill` (tone.css:
+  Dark near-black at 55%, Light off-white at 62%, the Figma guard) over the glass's own
+  `--nav-base` (20%, 10%). The ink-driven glass fill (`--gc-fill`) and `--protect` no longer
+  apply to the nav; the phone menu and back to top keep `--protect`. Solid keeps its opaque
+  dark glass. Because the tone follows what is under it, the dark fill only sits over dark
+  content and the light fill over light: no mid-grey slab. The docs pages' 90% page glass past
+  their header is gone; /thanks keeps its blur without the colour boost.
+- The nav's active link (Figma Nav Active, nav/active 713:71626 and nav/active-rim 713:71627):
+  `--nav-active` fill with a 1px `--nav-active-rim` (Light #F8F6F1 60% and #16181B 60%, Dark
+  #FBFAF7 12% and 48%). Docs stays active on /changelog and /roadmap.
 - The one clear moment: the home nav at rest at the very top, over the hero's wallpaper
   (`data-clear`), unless the measured band behind it is part light, part dark
-  (`data-tone-mix`). From the first pixel of scroll it takes the protection, through a
+  (`data-tone-mix`). From the first pixel of scroll it takes its fill (--nav-fill), through a
   scroll-driven animation (no script, so it holds in the first frames and on a reload part way
   down).
 - The phone menu: the nav's tone, the protection fill.

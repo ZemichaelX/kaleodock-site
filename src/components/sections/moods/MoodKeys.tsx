@@ -3,6 +3,7 @@
 import { SCENES } from "@/lib/scenes";
 import { useSceneFlags, useActiveSceneId } from "@/lib/state";
 import { MOOD_ON_DARK, moodName, type MoodId } from "./tone";
+import { SEL } from "@/components/ui/Selected";
 
 /**
  * The Scene keys beside the section header (Figma 123:190, "Scene key" on a dark
@@ -29,7 +30,7 @@ export function MoodKeys({ shown }: { shown: MoodId }) {
               aria-pressed={active === s.id}
               aria-label={demo ? `${s.name} scene` : `${s.name} scene, Alt + ${s.key}`}
               title={s.name}
-              className={`md-key t-title relative flex h-8 w-[30px] flex-col items-center justify-center gap-[3px] rounded-[9px] tabular-nums ${on ? "is-on" : ""}`}
+              className={`md-key t-title relative flex h-8 w-[30px] flex-col items-center justify-center gap-[3px] rounded-[9px] tabular-nums ${on ? `is-on ${SEL}` : ""}`}
             >
               <span className="leading-[18px]">{s.key}</span>
               <span className="h-[5px] w-[5px] rounded-full" style={{ background: s.accent }} aria-hidden />

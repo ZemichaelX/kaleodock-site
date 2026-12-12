@@ -58,12 +58,8 @@
   height: 20px;
 }
 
-/* Past the painted header (PastHeader.tsx), the nav takes /thanks's near-opaque page glass. */
-html[data-doc-past] .experience:is([data-page="docs"], [data-page="changelog"], [data-page="roadmap"]) :is(#gc-, .topnav.is-over-page) {
-  background: rgb(248 246 241 / 0.9);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-}
+/* Round 25c (owner): past the painted header the nav keeps the site's nav fill of its tone (tone.css,
+   --nav-fill), as on every page: the near-opaque page glass it took here (90%) is gone. */
 
 /* Header: every page holds the frame's height (286 at 390, 408 from 768), chips or not. */
 .doc-head {

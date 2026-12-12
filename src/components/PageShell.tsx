@@ -8,36 +8,28 @@ import { TopNav } from "@/components/TopNav";
 import { BLUR } from "@/lib/paintedBlur";
 import { SCENE_BY_ID } from "@/lib/scenes";
 import { tintVars } from "@/lib/tint";
+import { accentVars } from "@/lib/accent";
 import type { Tone } from "@/lib/tone";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/site";
+import { SEL_GROUP } from "@/components/ui/Selected";
 
-/** Pages outside the desktop (legal, thanks) use the Focus scene's palette. */
-const focus = SCENE_BY_ID.focus;
+/**
+ * Round 25c (owner): pages without a Scene (/widgets, /wallpapers, docs, legal, thanks) wear
+ * the Desktop's accent, as the site does at rest: one token path (lib/accent.ts), so the nav's
+ * button, the closing band, the tabs and filters are the Desktop blue on every one of them.
+ */
+const desk = SCENE_BY_ID.desktop;
+/** The paper and its ink's tint stay the Focus page's (the warm off-white these pages were drawn on). */
+const paper = SCENE_BY_ID.focus;
 const vars = {
-  "--accent": focus.accent,
-  "--accent-ink": focus.accentInk,
-  "--kd-accent-chip": focus.accentChip,
-  "--kd-accent-on": focus.accentInk,
+  ...accentVars(desk),
   // Round 25: the ink comes from the page's tone (data-tone, src/app/tone.css), tinted as the Focus page.
-  ...tintVars(focus),
-  "--page": focus.page,
+  ...tintVars(paper),
+  "--page": paper.page,
   "--lx": 0,
   "--ly": 1,
   "--hlx": "50%",
   "--hly": "0%",
-} as CSSProperties;
-
-/**
- * Round 25 (Figma 660:55931): the Docs, Changelog and Roadmap pages wear the Desktop Scene's
- * accent, as the site does at rest (the Figma's blue tab and launch button).
- */
-const desk = SCENE_BY_ID.desktop;
-const deskVars = {
-  ...vars,
-  "--accent": desk.accent,
-  "--accent-ink": desk.accentInk,
-  "--kd-accent-chip": desk.accentChip,
-  "--kd-accent-on": desk.accentInk,
 } as CSSProperties;
 
 /**
@@ -50,18 +42,16 @@ export function PageShell({
   flush = false,
   band = true,
   page,
-  palette = "focus",
   navTone = "light",
 }: {
   children: ReactNode;
   flush?: boolean;
   /** The closing band above the footer (not on /thanks). */ band?: boolean;
   /** Marks the page for page-only styles (data-page). */ page?: string;
-  /** The accent: Focus (legal pages, thanks) or the Desktop Scene's (docs). */ palette?: "focus" | "desktop";
   /** The nav's tone: the tone of the page's top at rest (a dark header: dark). */ navTone?: Tone;
 }) {
   return (
-    <div className="experience flex min-h-screen flex-col bg-[var(--page)] text-[var(--page-ink)]" data-tone="light" data-page={page} style={palette === "desktop" ? deskVars : vars}>
+    <div className="experience flex min-h-screen flex-col bg-[var(--page)] text-[var(--page-ink)]" data-tone="light" data-page={page} style={vars}>
       <TopNav tone={navTone} />
       <main className={flush ? "flex-1" : "site-wrap is-bleed flex-1 pb-20 pt-[104px] md:pt-[120px]"}>{children}</main>
       {band && <ClosingBand />}
@@ -171,7 +161,7 @@ export function LegalPage({
             style={{ backgroundImage: `url("${BLUR.pricing}")` }}
           />
           <div className="lgl-head-in site-wrap is-bleed">
-            <nav aria-label="Legal pages" className="lgl-tabs">
+            <nav aria-label="Legal pages" className={`lgl-tabs ${SEL_GROUP}`}>
               {LEGAL_PAGES.map((p) => (
                 <Link key={p.id} href={p.href} className={`lgl-tab ${p.id === page ? "is-on" : ""}`} aria-current={p.id === page ? "page" : undefined}>
                   {p.label}

@@ -176,7 +176,7 @@ export const Desk = memo(function Desk({
         </div>
         {!filtered && <p className="wpg-blurb">{CATEGORY_BLURB[category]}</p>}
       </header>
-      <div className="wpg-desk" data-tone={wall.dark ? "dark" : "light"} style={vars}>
+      <div className="wpg-desk" data-band="" data-tone={wall.dark ? "dark" : "light"} style={vars}>
         {frost && <div className="wpg-frost" style={{ maskImage: frost.url, WebkitMaskImage: frost.url, maskSize: frost.size, WebkitMaskSize: frost.size } as CSSProperties} aria-hidden />}
         <div className="wpg-grid">
           {near && tiles.map((t) => <WidgetTile key={t.k} w={t.slot.w} size={t.slot.size} area={t.vars as CSSProperties} onOpen={onOpen} />)}

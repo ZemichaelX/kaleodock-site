@@ -29,6 +29,7 @@ import { HeroCard } from "./card/HeroCard";
 import { SceneKeys } from "./SceneKeys";
 import { HeroDeskWidgets, ClockWidget, KIT_M } from "@/components/kit/HeroDesk";
 import { toneForInk } from "@/lib/tone";
+import { SEL_INK, SelectedPill } from "@/components/ui/Selected";
 
 /**
  * The scroll stage (from md up, without reduced motion): the desktop is pinned
@@ -107,10 +108,11 @@ function GlassTray({ className = "", vertical = false, place }: { className?: st
           aria-checked={style === g.id}
           title={g.label}
           onClick={() => setStyle(g.id)}
-          className={`t-title relative h-8 rounded-[10px] px-3 max-md:flex-1 ${style === g.id ? "text-[var(--kd-accent-on)]" : "text-[var(--ink)] hover:bg-[var(--chip)]"}`}
+          className={`t-title relative h-8 rounded-[10px] px-3 max-md:flex-1 ${style === g.id ? SEL_INK : "text-[var(--ink)] hover:bg-[var(--chip)]"}`}
         >
-          {/* Round 25b: the pill sits under the style at once (sliding, it left the new style's light ink on bare glass). */}
-          {style === g.id && <span className="absolute inset-0 rounded-[10px] bg-[var(--kd-accent-chip)]" />}
+          {/* Round 25b: the pill sits under the style at once (sliding, it left the new style's light ink on bare glass).
+              Round 25c: the site's one selected style (ui/Selected.tsx). */}
+          {style === g.id && <SelectedPill radius={10} />}
           <span className="relative">{g.id === "solid" ? "Solid" : g.label}</span>
         </button>
       ))}
@@ -516,7 +518,7 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   // that stays (LCP), with no second paint after the scripts.
   return (
     <>
-      <section id="top" data-dock={setup.size} className={stage ? "hero-stage relative" : "relative h-[100svh] min-h-[640px] overflow-hidden max-md:h-auto max-md:min-h-[100svh]"} aria-label="Kaleo Dock desktop">
+      <section id="top" data-band="measured" data-dock={setup.size} className={stage ? "hero-stage relative" : "relative h-[100svh] min-h-[640px] overflow-hidden max-md:h-auto max-md:min-h-[100svh]"} aria-label="Kaleo Dock desktop">
         <div ref={topMark} className="pointer-events-none absolute left-0 top-0 h-[9px] w-px" aria-hidden />
         <div ref={track} className="hero-track relative" style={{ height: stage ? `${100 + PIN}svh` : narrow ? "auto" : "100%" }}>
           <div className={stage ? "hero-sticky sticky top-0 h-[100svh]" : "relative h-full max-md:h-auto"}>

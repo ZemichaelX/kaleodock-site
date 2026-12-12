@@ -3,7 +3,7 @@
 import { SCENE_COUNT } from "@/lib/scenes";
 import { toneForInk } from "@/lib/tone";
 import { SECTION_DARK, SECTION_LIGHT, SectionHeader } from "@/components/sections/SectionHeader";
-import { useMemo, type CSSProperties, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { CheckmarkCircle16Regular, Mail16Regular, Timer16Regular } from "@fluentui/react-icons";
 import { FanMark } from "@/components/brand/Fan";
 import { BuyButton } from "@/components/BuyButton";
@@ -16,8 +16,9 @@ import { AppIcon } from "@/components/icons";
 import { DockMini, type MiniTrayPart } from "@/components/dock/DockFace";
 import { usePomodoro } from "@/components/hero/widgets";
 import { GLASS_STYLES, SCENES, wallpaperCss, type AppId, type GlassStyle, type Scene, type WidgetId } from "@/lib/scenes";
-import { sectionAccentVars, sectionScene } from "@/lib/sectionWalls";
+import { sectionScene } from "@/lib/sectionWalls";
 import { useMedia, useScene, useTick } from "@/lib/state";
+import { SEL } from "@/components/ui/Selected";
 
 /** Round 17: a Scene's own wallpaper (the owner's pack) as a card-sized CSS background. */
 function useRibbons(scene: Scene): string {
@@ -49,11 +50,10 @@ export function StylesSection() {
   // Create's ribbons while no Scene is on; the hero keeps its own wallpaper.
   const scene = sectionScene(active, "styles");
   const wall = useRibbons(scene);
-  const vars = useMemo(() => sectionAccentVars(active, "styles", "dark"), [active]);
   // Phones show two cards a row: a shorter dock (two apps, the timer) keeps it legible.
   const md = useMedia("(min-width: 768px)", true);
   return (
-    <section id="styles" className={`${SECTION_DARK} lw`} data-tone="dark" style={vars}>
+    <section id="styles" className={`${SECTION_DARK} lw`} data-tone="dark">
       <SectionHeader className="!mb-8 md:!mb-14" title="Four kinds of glass." sub="The dock and the Island come in four finishes. Pick one here and the whole page switches to it." />
       <ul data-has-dock className="grid grid-cols-2 gap-x-4 gap-y-6 xl:grid-cols-4 xl:gap-y-0">
         {GLASS_STYLES.map((g) => {
@@ -90,7 +90,7 @@ export function StylesSection() {
                   onClick={() => setStyle(g.id)}
                   aria-pressed={on}
                   aria-label={on ? `${g.label}, in use` : `Use ${g.label}`}
-                  className={`lw-use h-7 shrink-0 rounded-[8px] px-2.5 text-[12px] font-medium leading-[16px] md:h-8 md:px-3 md:text-[14px] md:font-semibold md:leading-[18px] md:tracking-[-0.005em] ${on ? "is-on" : ""}`}
+                  className={`lw-use h-7 shrink-0 rounded-[8px] px-2.5 text-[12px] font-medium leading-[16px] md:h-8 md:px-3 md:text-[14px] md:font-semibold md:leading-[18px] md:tracking-[-0.005em] ${on ? `is-on ${SEL}` : ""}`}
                 >
                   {on ? "In use" : "Use"}
                 </button>
@@ -164,10 +164,8 @@ function ProcessReadout() {
 }
 
 export function LightSection() {
-  const { scene: active } = useScene();
-  const vars = useMemo(() => sectionAccentVars(active, "light", "light"), [active]);
   return (
-    <section id="light" className={`${SECTION_LIGHT} lw`} data-tone="light" style={vars}>
+    <section id="light" className={`${SECTION_LIGHT} lw`} data-tone="light">
       <SectionHeader
         className="!mb-8 md:!mb-12"
         title="Light on your PC."
@@ -281,9 +279,8 @@ function SceneMock() {
               aria-pressed={s.id === active.id}
               aria-label={`${s.name} scene, Alt + ${s.key}`}
               title={s.name}
-              className={`lw-key grid h-[26px] min-w-[21px] place-items-center rounded-[8px] px-[7px] text-[11px] font-medium leading-[14px] tabular-nums md:h-7 md:min-w-[25px] md:px-2 md:text-[12px] md:leading-4 ${on ? "is-on" : ""}`}
-              // Round 24b (owner): the lit key wears its own Scene's colour (Focus teal), not the section's accent.
-              style={on ? ({ "--mark": s.accent, "--on-mark": s.accentInk } as CSSProperties) : undefined}
+              className={`lw-key grid h-[26px] min-w-[21px] place-items-center rounded-[8px] px-[7px] text-[11px] font-medium leading-[14px] tabular-nums md:h-7 md:min-w-[25px] md:px-2 md:text-[12px] md:leading-4 ${on ? `is-on ${SEL}` : ""}`}
+              // Round 25c (owner): the lit key is a page control, below the desk: the one selected style.
             >
               {on ? `${s.key} ${s.name}` : s.key}
             </button>
@@ -306,13 +303,11 @@ const STEPS = [
  * per step with a small mock: the download, the installer, the Scene keys.
  */
 export function SetupSection() {
-  const { scene: active } = useScene();
-  const vars = useMemo(() => sectionAccentVars(active, "setup", "dark"), [active]);
   const launched = useLaunched();
   const signupOpen = useSignupOpen();
   const cta = launched || signupOpen;
   return (
-    <section id="setup" className={`${SECTION_DARK} lw`} data-tone="dark" style={vars as CSSProperties}>
+    <section id="setup" className={`${SECTION_DARK} lw`} data-tone="dark">
       <SectionHeader className="!mb-8 md:!mb-14" title="Set up in a minute." sub="Download, install, pick a Scene: one short journey from checkout to your first Scene." />
       <div className="relative">
         {/* The nodes' row from lg up, with the line from the first node to the last. */}
@@ -357,8 +352,8 @@ export function SetupSection() {
       {/* One action for the whole journey: the launch email until launch, then Get the app with the Refund note (round 24). */}
       {cta && (
         // Round 24b (owner): the same blue button and paper price chip as the hero and the nav,
-        // in the page's own accent, not the section's.
-        <div className="mt-8 flex flex-col items-center justify-center gap-3 md:mt-10 md:flex-row md:gap-4" style={{ "--accent": active.accent, "--accent-ink": active.accentInk, "--kd-accent-chip": active.accentChip, "--kd-accent-on": active.accentInk } as CSSProperties}>
+        // in the page's own accent (round 25c: the only accent a section has).
+        <div className="mt-8 flex flex-col items-center justify-center gap-3 md:mt-10 md:flex-row md:gap-4">
           {launched ? (
             <>
               <BuyButton theme="dark" className="btn-primary t-button inline-flex h-[52px] items-center justify-between gap-4 rounded-[14px] pl-5 pr-[5px] max-md:w-full">

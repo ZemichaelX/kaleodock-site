@@ -10,6 +10,7 @@ import { ALL_SCENES, SCENE_BY_ID, type SceneId, type WallVeil } from "@/lib/scen
 import type { WallTone, Wallpaper } from "@/lib/wallpapers";
 import { ThumbImg } from "@/components/sections/wallpapers/ThumbImg";
 import { writeTones } from "@/lib/tone";
+import { SEL_GROUP } from "@/components/ui/Selected";
 
 /**
  * The top of /wallpapers (Figma "Wallpapers" 234:143 / 235:360): the page is a
@@ -129,7 +130,7 @@ export function WallpaperHeader({
   const status = inUse ? `In use ${onTargetLower(target)}` : `${setLabel} set, ${shown?.look ?? shown?.tone ?? "light"} tone`;
 
   return (
-    <header ref={box} className="wph" style={{ ...accent, background: shown?.strip ?? "#B76A62" }} aria-labelledby="wph-title">
+    <header ref={box} className="wph" data-band="measured" style={{ ...accent, background: shown?.strip ?? "#B76A62" }} aria-labelledby="wph-title">
       <HeaderWallpaper w={shown} reduced={reduced} />
 
       <Glass tone={top} radius={22} live={live} className="wph-island max-md:hidden" aria-hidden>
@@ -229,7 +230,7 @@ function ApplyTo({ target, onChoose }: { target: SceneId; onChoose: (t: SceneId)
       <p id="wph-apply" className="t-label text-[var(--kd-ink-secondary)]">
         Apply to
       </p>
-      <div ref={group} role="radiogroup" aria-labelledby="wph-apply" className="flex flex-wrap gap-1.5">
+      <div ref={group} role="radiogroup" aria-labelledby="wph-apply" className={`${SEL_GROUP} flex flex-wrap gap-1.5`}>
         {ALL_SCENES.map((s, i) => {
           const on = s.id === target;
           return (

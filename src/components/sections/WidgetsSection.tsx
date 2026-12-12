@@ -25,6 +25,7 @@ import {
 import { wallBlur, wallColor } from "@/lib/wallImages";
 import { DeskWallImg } from "@/components/sections/wallpapers/DeskWallImg";
 import { CATALOG_LAUNCH, CATALOG_TOTAL } from "@/lib/widgetCatalog";
+import { SEL_GROUP } from "@/components/ui/Selected";
 
 type Filter = "all" | "builders" | "utilities";
 const FILTERS: { id: Filter; label: string }[] = [
@@ -59,7 +60,7 @@ export function WidgetsSection() {
   const [fitRef, fit] = useFitWidth(344);
 
   const tabs = (
-    <div role="radiogroup" aria-label="Show widgets" className="kseg flex h-7 items-center gap-0.5 rounded-[10px] p-0.5">
+    <div role="radiogroup" aria-label="Show widgets" className={`kseg ${SEL_GROUP} flex h-7 items-center gap-0.5 rounded-[10px] p-0.5`}>
       {FILTERS.map((f) => (
         <button
           key={f.id}

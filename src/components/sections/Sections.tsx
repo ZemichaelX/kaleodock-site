@@ -13,7 +13,6 @@ import { PriceChip } from "@/components/PriceChip";
 import { SECTION_LIGHT, SectionHeader } from "@/components/sections/SectionHeader";
 import { BLUR } from "@/lib/paintedBlur";
 import { SCENE_COUNT } from "@/lib/scenes";
-import { sectionAccentVars } from "@/lib/sectionWalls";
 import { useScene, useSceneFlags } from "@/lib/state";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/site";
 
@@ -50,9 +49,8 @@ export function PricingSection() {
   const { scene } = useScene();
   const launched = useLaunched();
   const price = usePrice();
-  const vars = useMemo(() => sectionAccentVars(scene, null, "light"), [scene]);
   return (
-    <section id="pricing" className={`${SECTION_LIGHT} lw`} data-tone="light" style={vars}>
+    <section id="pricing" className={`${SECTION_LIGHT} lw`} data-tone="light">
       <SectionHeader
         className="!mb-8 md:!mb-12"
         title="Pay once. Keep it."
@@ -195,13 +193,11 @@ function Stuck({ className = "" }: { className?: string }) {
 }
 
 export function FaqSection() {
-  const { scene } = useScene();
-  const vars = useMemo(() => sectionAccentVars(scene, null, "light"), [scene]);
   const { line: priceLine, amountText } = usePrice();
   const QUESTIONS = useMemo(() => questions(priceLine, amountText), [priceLine, amountText]);
   const [open, setOpen] = useState<string | null>(QUESTIONS[0].q);
   return (
-    <section id="faq" className={`${SECTION_LIGHT} lw`} data-tone="light" style={vars}>
+    <section id="faq" className={`${SECTION_LIGHT} lw`} data-tone="light">
       <div className="flex flex-col lg:flex-row lg:items-start lg:gap-20">
         {/* Round 25: sticks where anchors land, 16px under the nav (76 + 16). */}
         <div className="lg:sticky lg:top-[92px] lg:w-[440px] lg:shrink-0">

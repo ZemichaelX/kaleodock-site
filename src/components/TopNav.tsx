@@ -14,6 +14,7 @@ import { FanLockup } from "@/components/brand/Fan";
 import { useScrolled } from "@/lib/scrolled";
 import { useSceneOptional } from "@/lib/state";
 import { adoptTones, toneOf, type Tone } from "@/lib/tone";
+import { watchNavBands } from "@/lib/navBand";
 
 /**
  * The site's own navigation, in a glass bar across the top, so nobody mistakes
@@ -37,6 +38,9 @@ export function TopNav({ home = false, tone = "light" }: { home?: boolean; /** T
    * that band is part light, part dark (data-tone-mix). Nothing here picks an ink.
    */
   useLayoutEffect(() => adoptTones(), []);
+  // Round 25c (owner): the nav's tone is what is under it at this scroll, on every page (the
+  // hero by its wallpaper, each section, header, desk and the footer by its declared tone).
+  useEffect(() => watchNavBands(), []);
   // Pages without a Scene (legal pages, docs) read the system setting themselves.
   const systemReduced = useReducedMotion();
   const reduced = (sc?.reduced ?? false) || !!systemReduced;
@@ -60,8 +64,9 @@ export function TopNav({ home = false, tone = "light" }: { home?: boolean; /** T
     { label: "Changelog", href: "/changelog" },
     { label: "Roadmap", href: "/roadmap" },
   ];
-  // Docs stays marked on every guide.
-  const current = (href: string) => href === path || (href === "/docs" && path.startsWith("/docs/"));
+  // Docs stays marked on every guide, and on Changelog and Roadmap (round 25c, owner: the Docs
+  // section's other two tabs).
+  const current = (href: string) => href === path || (href === "/docs" && (path.startsWith("/docs/") || path === "/changelog" || path === "/roadmap"));
   // Round 25 (owner): the active link. Other pages: the page's own link (aria-current="page").
   // Home: scroll-spy marks Scenes, Pricing or FAQ while that section is under the middle of
   // the screen (aria-current="location"); nothing in the hero or between them.

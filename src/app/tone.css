@@ -48,9 +48,20 @@
   --mix-fill: rgb(251 250 247 / 0.66);
   /* The CSS glass's clear fill (the launch card, the pills, the desk widgets), at their own alpha. */
   --clear-rgb: 251 250 247;
-  /* The nav's active link (Figma nav/active 713:71626, nav/active-rim 713:71627). */
+  /* The nav's active link (Figma nav/active 713:71626, nav/active-rim 713:71627, Light: #F8F6F1
+     at 60%, rim #16181B at 60%). */
   --nav-active: rgb(248 246 241 / 0.6);
-  --nav-active-rim: rgb(var(--ink-rgb) / 0.66);
+  --nav-active-rim: rgb(22 24 27 / 0.6);
+  /* The nav's own fill on this tone (round 25c): the Figma guard, Light 62%, over the glass's own
+     10% (--nav-base). One token, --nav-fill, that the glass guard (--glass-guard) will feed. */
+  --nav-fill: rgb(251 250 247 / 0.62);
+  --nav-base: rgb(251 250 247 / 0.1);
+  /* Round 25c: the selected style (Figma accent/tile 626:87089, accent/on-tile 820:250), from the
+     page's accent (lib/accent.ts). Light: accent/chip under accent/on. */
+  --kd-tile: var(--kd-accent-chip);
+  --kd-on-tile: var(--kd-accent-on);
+  /* The accent as text on this tone (Under 1%, a hovered question). */
+  --kd-accent-fg: var(--kd-accent-text);
   /* The Fan lockup on this surface (Fan.tsx, toned): ink word and pin, the colour bars as drawn. */
   --fan-word: #101217;
   --fan-pin: #101217;
@@ -90,7 +101,14 @@
   --mix-fill: rgb(14 16 20 / 0.64);
   --clear-rgb: 23 25 29;
   --nav-active: rgb(251 250 247 / 0.12);
-  --nav-active-rim: rgb(var(--ink-rgb) / 0.4);
+  --nav-active-rim: rgb(251 250 247 / 0.48);
+  /* Dark: the Figma guard, 55%, over the glass's own 20%. */
+  --nav-fill: rgb(14 16 20 / 0.55);
+  --nav-base: rgb(14 16 20 / 0.2);
+  /* Dark: accent/tile is accent/hi (the Scene's light accent) under the dark ink. */
+  --kd-tile: var(--kd-accent-hi);
+  --kd-on-tile: #16181b;
+  --kd-accent-fg: var(--kd-accent-text-dark);
   --fan-word: #f3f1ec;
   --fan-pin: #f3f1ec;
   --fan-edge: #f3f1ec;
@@ -148,7 +166,14 @@
   --dg-bright: 0.8;
   --protect: rgb(14 16 20 / 0.72);
   --nav-active: rgb(251 250 247 / 0.12);
-  --nav-active-rim: rgb(var(--ink-rgb) / 0.4);
+  --nav-active-rim: rgb(251 250 247 / 0.48);
+  /* Dark: the Figma guard, 55%, over the glass's own 20%. */
+  --nav-fill: rgb(14 16 20 / 0.55);
+  --nav-base: rgb(14 16 20 / 0.2);
+  /* Dark: accent/tile is accent/hi (the Scene's light accent) under the dark ink. */
+  --kd-tile: var(--kd-accent-hi);
+  --kd-on-tile: #16181b;
+  --kd-accent-fg: var(--kd-accent-text-dark);
   --fan-word: #f3f1ec;
   --fan-pin: #f3f1ec;
   --fan-edge: #f3f1ec;
@@ -218,9 +243,18 @@
 :is(#tone-, .md-w).md-tone-light {
   --gc-fill: rgb(251 250 247 / 0.42);
 }
+/* Round 25c (owner): the nav's fill is its own tone's, never a blend: Dark is the near-black
+   guard at 55%, Light the off-white guard at 62%, each over the glass's own base (--nav-fill
+   over --nav-base, both per tone above). Its tone comes from what is under it (lib/navBand.ts),
+   so the dark fill only ever sits over dark content and the light one over light: no mid-grey
+   slab. Solid keeps its opaque dark glass. */
+.experience:not([data-style="solid"]) :is(#tone-, .topnav):not([data-clear]),
+.experience:not([data-style="solid"]) :is(#tone-, .topnav)[data-tone-mix] {
+  background: linear-gradient(var(--nav-fill), var(--nav-fill)), var(--nav-base);
+}
 @keyframes tone-protect {
   to {
-    background: var(--protect);
+    background: linear-gradient(var(--nav-fill), var(--nav-fill)), var(--nav-base);
   }
 }
 .experience:not([data-style="solid"]) .topnav[data-clear]:not([data-tone-mix]) {
@@ -231,7 +265,7 @@
 @supports not (animation-timeline: scroll()) {
   /* Without scroll timelines the home nav takes the protection after its first scroll (TopNav). */
   .experience:not([data-style="solid"]) .topnav[data-clear].is-over-page {
-    --gc-fill: var(--protect);
+    background: linear-gradient(var(--nav-fill), var(--nav-fill)), var(--nav-base);
   }
 }
 

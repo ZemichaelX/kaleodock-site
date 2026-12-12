@@ -2,10 +2,9 @@
 
 import { Pause16Regular, Play16Regular } from "@fluentui/react-icons";
 import { AnimatePresence, motion } from "framer-motion";
-import { Activity, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { Activity, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type RefObject } from "react";
 import { DESK_FRAME, SECTION_DARK, SectionHeader } from "@/components/sections/SectionHeader";
 import { wallSources, type Box } from "@/components/sections/showcase/deskKit";
-import { darkMark } from "@/components/sections/teaser/tone";
 import { TourStage } from "@/components/sections/tour/TourStage";
 import { CHAPTERS, tourReduce, type TourAction } from "@/components/sections/tour/model";
 import { CHAPTER_SCRIPTS } from "@/components/sections/tour/scripts";
@@ -16,6 +15,7 @@ import type { Gallery } from "@/lib/wallpaperGallery";
 
 /** Set when public/demo/demo.mp4 exists; the video then replaces the simulation. */
 import { DemoVideoContext } from "./DemoVideo";
+import { SEL, SEL_INK } from "@/components/ui/Selected";
 export { DemoVideoContext };
 
 /** How long the Island says an app launched. */
@@ -155,11 +155,11 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
   // The wallpaper on the desk: the Scene's own, or the chapter's while no Scene is on.
   const look = s.scene === "desktop" ? ch.wall : s.scene;
   const lookScene = SCENE_BY_ID[look];
-  // The tabs and the play button wear the desk's accent, lifted for the dark page (Figma: Code #CFC8FF, Night #FFD99A).
-  const mark = { "--tt-mark": darkMark(lookScene.accent) } as CSSProperties;
+  // Round 25c (owner): the tabs and the play button are page controls, outside the desk: the
+  // page's accent, the one selected style (ui/Selected.tsx), not the desk's.
 
   return (
-    <section id="try" className={SECTION_DARK} data-tone="dark" style={mark}>
+    <section id="try" className={SECTION_DARK} data-tone="dark">
       <SectionHeader className="r14-head" title="Try it." sub={<><span className="max-md:hidden">One desk, four things to try. Pick a chapter and watch, or click anything on the desk yourself.</span><span className="md:hidden">Scenes, the Island, Control Center and Edit mode, on a real desk.</span></>} />
 
       {/* The chapters, above the desk. data-dock-clear: never under a dock on phones. */}
@@ -174,9 +174,9 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
                 role="tab"
                 aria-selected={on}
                 onClick={() => pick(i)}
-                className={`tt-tab relative h-7 shrink-0 overflow-hidden rounded-[9px] px-[9px] text-[12px] font-semibold leading-4 md:h-[34px] md:px-4 md:text-[14px] md:leading-[18px] md:tracking-[-0.005em] ${on ? "is-on" : ""}`}
+                className={`tt-tab relative h-7 shrink-0 overflow-hidden rounded-[9px] px-[9px] text-[12px] font-semibold leading-4 md:h-[34px] md:px-4 md:text-[14px] md:leading-[18px] md:tracking-[-0.005em] ${on ? `is-on ${SEL_INK}` : ""}`}
               >
-                {on && <motion.span layoutId="tt-tab-pill" layoutDependency={c.id} className="tt-tab-pill absolute inset-0 rounded-[9px]" transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 480, damping: 38 }} />}
+                {on && <motion.span layoutId="tt-tab-pill" layoutDependency={c.id} className={`tt-tab-pill ${SEL} absolute inset-0 rounded-[9px]`} transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 480, damping: 38 }} />}
                 <span className="relative">{c.short}</span>
                 {/* The playing chapter's progress, a hairline along the bottom of its tab. */}
                 {on && !reduced && (

@@ -11,6 +11,7 @@
  * change animates transform or opacity only.
  */
 
+import { accentVars } from "@/lib/accent";
 import { Search24Regular } from "@fluentui/react-icons";
 import { AnimatePresence, motion, motionValue, useAnimationControls, useMotionValue, useSpring, useTransform, type MotionValue } from "framer-motion";
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
@@ -44,10 +45,8 @@ export function deskVars(id: SceneId): CSSProperties {
   const s = SCENE_BY_ID[id];
   const light = s.ink === "light";
   return {
-    "--accent": s.accent,
-    "--accent-ink": s.accentInk,
-    "--kd-accent-chip": s.accentChip,
-    "--kd-accent-on": s.accentInk,
+    // Round 25c: a drawn desk keeps its Scene's accent on itself (lib/accent.ts).
+    ...accentVars(s),
     "--glass-fb": light ? "rgb(16 18 22 / 0.56)" : "rgb(250 247 240 / 0.66)",
   } as CSSProperties;
 }

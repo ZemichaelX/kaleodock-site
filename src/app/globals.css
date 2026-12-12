@@ -4227,8 +4227,10 @@ html[data-capture] body {
     line-height: 16px;
     box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.16);
   }
+  /* Round 25b: the plain cap (Alt) takes its tone's protection fill, not 10% of its own ink:
+     that tint moved the cap toward its text (4.34:1 mid-switch on CI, Game to Stream). */
   .scene-hint .sh-cap-plain {
-    background: rgb(var(--ink-rgb) / 0.1);
+    background: var(--protect);
     color: var(--ink);
     box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.16), inset 0 -1px 0 rgb(var(--ink-rgb) / 0.12);
   }

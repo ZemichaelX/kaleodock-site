@@ -127,7 +127,8 @@ How the background is read (round 25b corrections):
   the fill goes transparent). Windows' white desktop labels carry their dark halo; it was
   dropped from the background before, which judged the label against the bare wallpaper.
 - Pixels a floating surface covers (position fixed or sticky: the nav, the sticky filter
-  bar on /widgets, back to top) are left out of the glyphs and the background of text that
+  bar on /widgets, back to top; and the dock's floating panels, `.td-toast` and `.td-pop`,
+  which are positioned inside the dock) are left out of the glyphs and the background of text that
   runs partly under it (`masks` in probe.js, applied in analyze.js). A line half under the
   nav was judged against the nav's protection fill and the blurred copy of itself the
   nav's backdrop filter shows; the footer's small print beside back to top against the

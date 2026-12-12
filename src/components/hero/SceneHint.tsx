@@ -5,7 +5,6 @@ import { Dismiss12Regular } from "@fluentui/react-icons";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useCapture } from "@/lib/capture";
-import { engine } from "@/lib/glass/engine";
 import { SCENE_BY_ID, type SceneId } from "@/lib/scenes";
 import { onSceneSwitch, useMedia, useSceneFlags } from "@/lib/state";
 
@@ -71,11 +70,8 @@ export function SceneHint({ place, narrow }: { place: { bottom: number; right?: 
   const [dockRight, setDockRight] = useState<number | null>(null);
   const switches = useRef(0);
   const ref = useRef<HTMLDivElement>(null);
-  // The toast's element while it is on screen, its exit included (AnimatePresence keeps it until it has faded).
-  const [toast, setToast] = useState<HTMLDivElement | null>(null);
   const setRef = useCallback((n: HTMLDivElement | null) => {
     ref.current = n;
-    setToast(n);
   }, []);
 
   // Count the visitor's own switches from load, so a quick visitor skips ahead.
@@ -157,11 +153,7 @@ export function SceneHint({ place, narrow }: { place: { bottom: number; right?: 
     };
   }, [visible, narrow, place?.right, step]);
 
-  // Clear glass on the desktop layer while it shows, fading with it (CSS glass without WebGL).
-  useEffect(() => {
-    if (!toast) return;
-    return engine.register(toast, "desktop", { shadow: 0, fade: toast });
-  }, [toast]);
+  // Round 25b: CSS glass, WebGL or not (globals.css, .scene-hint.glass): no pane to lag its text.
 
   let node: ReactNode = null;
   if (visible && place) {

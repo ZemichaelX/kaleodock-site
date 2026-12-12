@@ -4,7 +4,7 @@ import type { Scene } from "./scenes";
 import { heroCrop, type WallId } from "./wallImages";
 import type { LumaGrid } from "./wallLumaFine";
 import { engine } from "./glass/engine";
-import { toneForInk, writeTones, type ToneLeg } from "./tone";
+import { toneForInk, toneOf, writeTones, type ToneLeg } from "./tone";
 
 /**
  * Hero legibility (Figma "Hero legibility", 454:25591). The tone follows the
@@ -419,8 +419,12 @@ function apply() {
     if (!g) {
       // Round 18: nothing to go on yet. The last wallpaper's ink would be wrong on this one, so it
       // goes: the desktop's own tone for this wallpaper (.desktop[data-tone], HeroCustomWall) holds
-      // until the settle pass writes this one's.
-      write(snap, { snap: snap.id, items: snap.items.map(() => null), docks: snap.docks.map(() => ({ split: null })), nav: null });
+      // until the settle pass writes this one's. Round 25b: with the mixed-content fill, since
+      // nothing says what part of the wallpaper is behind each one (on a slow machine the idle
+      // work that knows it had not run, and clear glass held 4.3:1 over Chill's sun).
+      const desk = toneOf("desk");
+      const leg: Leg | null = desk ? { ink: desk === "dark" ? "light" : "dark", mixed: true } : null;
+      write(snap, { snap: snap.id, items: snap.items.map(() => leg), docks: snap.docks.map(() => ({ split: null })), nav: null });
       return;
     }
     r = resultFor(g, snap, want.src);

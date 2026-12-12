@@ -500,11 +500,17 @@
       const bg = parseColor(s.backgroundColor);
       return (bg && bg[3] > 0.1) || s.backgroundImage !== "none" || (s.backdropFilter && s.backdropFilter !== "none") || /^(IMG|CANVAS|VIDEO)$/i.test(e.tagName);
     };
+    // The dock's floating panels (a notification toast, a tray flyout) float over the desktop
+    // and the Edit panel whatever their position property (absolute inside the dock): round
+    // 25b, a toast over the lower half of an Edit tray option was read as its background.
+    const FLOATING = ".td-toast, .td-pop";
     const floaters = [];
     for (const f of document.body ? document.body.querySelectorAll("*") : []) {
       const p = cs(f).position;
-      if (p !== "fixed" && p !== "sticky") continue;
-      if (floaters.some((x) => x.el.contains(f))) continue;
+      const panel = f.matches(FLOATING);
+      if (p !== "fixed" && p !== "sticky" && !panel) continue;
+      // A panel inside a sticky or fixed surface (the hero's stage) is its own floating surface.
+      if (!panel && floaters.some((x) => x.el.contains(f))) continue;
       if (!visible(f) || chain(f).o < 0.1) continue;
       const rects = [];
       // The surface's own drop shadow is part of it: it is painted by the surface, over the page.

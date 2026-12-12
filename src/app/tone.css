@@ -191,6 +191,15 @@
 .mtt :is(#tone-, .kg, .kdock-glass) {
   --gc-fill: var(--mix-fill);
 }
+/* The Scenes hint (SceneHint.tsx) is CSS glass with WebGL too (round 25b): a floating toast whose
+   words and width change on every switch, so a WebGL pane, measured a frame or more behind, left
+   the new words on bare wallpaper on a slow machine. The mixed-content fill of its own tone. */
+:is(#tone-, .scene-hint) {
+  --gc-fill: var(--mix-fill);
+}
+.experience[data-style="solid"] :is(#tone-, .scene-hint) {
+  --gc-fill: rgb(23 25 29 / 0.6);
+}
 /* Before and after's labels and handle sit over two wallpapers that move under them (Windows'
    blue, Chill's apricot): the mixed-content fill too (their 10% glass held 4.3:1 on the blue). */
 :is(#tone-, .ba-tag) {
@@ -240,9 +249,10 @@
 }
 
 /* The Light section's price chip is paper on the accent button, whatever the section's tone: its
-   price in the accent deepened toward the ink (the section's light mark read 3.8:1 on it). */
+   price in the accent deepened toward the ink (the section's light mark read 3.8:1 on it; at 55%,
+   3.5:1 for a light teal mark: 40%, round 25b). */
 .lw .lw-price-chip {
-  color: color-mix(in oklch, var(--accent) 55%, #16181b);
+  color: color-mix(in oklch, var(--accent) 40%, #16181b);
 }
 
 /* The Fan lockup takes its colours from the surface it sits on (FanLockup toned). */

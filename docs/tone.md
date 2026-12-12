@@ -176,6 +176,20 @@ Before and after labels and handle (`.ba-tag`) and the /wallpapers header's dock
 - The ink of a CSS-glass Scene switch waits for the new layer to pass half even when the safety
   net fires (`wallInk.ts`): a late-mounting layer had the net change the ink at 7%.
 
+## Slow machines (round 25b, CI runners)
+
+- A tone write made between the canvas's frames waits for its next paint (`engine.beforePaint`),
+  and the canvas's first paint of a switch is that switch's ink moment, so the WebGL panes' tint
+  always changes in the frame the ink does.
+- No glass fill fades: `.glass` and the desk widgets (`.kit-hover`) ease no background, since the
+  ink never eases.
+- While the wallpaper crossfades, the hero's clear panes take up to 30% more of their tone base
+  (most at the half): two wallpapers at once are mixed content. CSS glass on the hero desk is
+  20% / 30% (what the WebGL panes draw there).
+- The Scenes hint is CSS glass with WebGL too, with the mixed-content fill (`tone.css`): its words
+  and width change on every switch and a WebGL pane lagged them.
+- A wallpaper with nothing worked out yet gives the hero's measured elements the mixed fill.
+
 ## Still outside the contract
 
 The /wallpapers header glass (`--kd-ink-*`), the dock's tooltip and the mock app windows

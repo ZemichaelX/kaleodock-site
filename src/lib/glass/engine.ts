@@ -287,6 +287,24 @@ class Engine {
     this.kick(400);
     return () => void this.halfWaiters.delete(w);
   }
+  private prePaint: (() => void)[] = [];
+  /**
+   * Round 25b: runs `fn` (tone writes) in the next frame the canvas draws, just before it paints,
+   * so the panes' tint changes in the frame the ink does. A write made between draws (a CSS
+   * layer's fade, the safety net) was on screen with the last frame's tint until something
+   * drew again: after a crossfade the engine sleeps, and on a slow machine the dark-tinted
+   * widgets kept the new dark ink. Runs at once when the canvas is not what the hero shows.
+   */
+  beforePaint(fn: () => void) {
+    if (!this.desktopShowing || this.failed) return fn();
+    this.prePaint.push(fn);
+    this.kick(200);
+    // Never held for long: a canvas that does not draw again (sized out, stalled) lets it through.
+    window.setTimeout(() => this.flushPrePaint(), 250);
+  }
+  private flushPrePaint() {
+    if (this.prePaint.length) for (const fn of this.prePaint.splice(0)) fn();
+  }
   private lastDt = 16;
   private checkPainted() {
     if (!this.halfWaiters.size) return;
@@ -1279,6 +1297,7 @@ class Engine {
     // are drawn, so the glass's tint changes in the same frame as the ink, as one piece (after
     // it, the switch frame showed the new ink on the old tint).
     this.checkPainted();
+    this.flushPrePaint();
     this.paint(m);
     // Safety net: a frame whose drawing calls block the main thread for over
     // 200ms (a full command buffer waits on a stuck GPU) turns WebGL off.
@@ -1330,6 +1349,7 @@ class Engine {
     const glassOn = this.mode === "webgl";
     // The desktop's text ink: the picked wallpaper's, or the Scene's (light glass under dark text).
     const darkInk = (this.deskInk ?? b.ink) === "dark";
+    const xs = this.share;
 
     for (const s of this.surfaces) {
       // The desktop canvas is off screen: skip it (its last frame stays put).
@@ -1435,7 +1455,12 @@ class Engine {
           // as the CSS glass gives it (62%): it sits over whatever part of the wallpaper is there.
           const mixed = !!leg?.hasAttribute("data-tone-mix") || p.el.hasAttribute("data-protect");
           const base = p.tint ?? (mixed ? (paneDark ? 0.66 : 0.64) : paneDark ? 0.1 : 0.2);
-          const amount = p.layer === "desktop" && !mixed ? Math.min(0.9, base + veil) : base;
+          // Round 25b: while the wallpaper crossfades, the picture behind a pane is two
+          // wallpapers at once (mixed content): clear glass takes up to 30% more of its tone base,
+          // most at the half, none at the ends (4 s (1 - s) of the share). The ink, held on the
+          // old wallpaper's tone until the half, read 4.3:1 a quarter of the way in on a slow machine.
+          const xf = p.tint === null && !mixed && this.mix > 0 && this.mix < 1 ? 1.2 * xs * (1 - xs) : 0;
+          const amount = p.layer === "desktop" && !mixed ? Math.min(0.9, base + veil + xf) : base;
           params.set([radius, visual, paneDark || p.tint !== null ? amount : -amount, p.shadow], n * 4);
           alphas[n] = alpha;
           n++;
@@ -1467,10 +1492,25 @@ class Engine {
       if (!canvas.dataset.drawn && s.layer === "desktop" && this.mix < 1) {
         this.mix = 1;
         canvas.dataset.drawn = "1";
+        // Round 25b: the ink moment is this paint (the whole new wallpaper at once): its tone
+        // writes land before it, as in draw(), so the ink and the panes' tint change with the
+        // picture (left to the next frame, a slow machine showed Game under Focus's dark ink).
+        this.checkPainted();
+        this.flushPrePaint();
         this.paint(m);
         return;
       }
-      if (!canvas.dataset.drawn) canvas.dataset.drawn = "1";
+      if (!canvas.dataset.drawn) {
+        canvas.dataset.drawn = "1";
+        // The same for a first paint after the crossfade: a switch waiting on this canvas
+        // (whenPainted) gets its moment in this paint, not the next (the engine may sleep).
+        if (s.layer === "desktop" && this.halfWaiters.size) {
+          this.checkPainted();
+          this.flushPrePaint();
+          this.paint(m);
+          return;
+        }
+      }
       if (!this.ready && s.layer === "desktop") {
         this.ready = true;
         document.documentElement.dataset.glass = this.effective;

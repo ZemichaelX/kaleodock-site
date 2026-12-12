@@ -84,6 +84,7 @@ function watchLayer(id: SceneId, since: number, fire: () => void, when: () => bo
 export function whenWallHalf(id: SceneId, run: () => void, since = performance.now()) {
   const my = ++seq;
   let done = false;
+  let viaEngine = false;
   const cancels: (() => void)[] = [];
   // A layer left from an earlier switch to this Scene never counts: only one whose fade started
   // since the switch (`since`, the switch's own moment). Round 25b: not a delete here, which
@@ -94,9 +95,17 @@ export function whenWallHalf(id: SceneId, run: () => void, since = performance.n
     done = true;
     cancels.forEach((c) => c());
     if (my !== seq) return;
-    run();
-    painted = id;
-    listeners.forEach((fn) => fn());
+    const go = () => {
+      if (my !== seq) return;
+      run();
+      painted = id;
+      listeners.forEach((fn) => fn());
+    };
+    // From the engine's own frame (whenPainted) the canvas paints right after; from anywhere
+    // else (a CSS layer's fade, the net) the write waits for the canvas's next paint when the
+    // canvas is what the hero shows, so the glass's tint changes with the ink (engine.beforePaint).
+    if (viaEngine || document.hidden || !engine.deskOnScreen) go();
+    else engine.beforePaint(go);
   };
   if (document.hidden || reducedNow() || !engine.deskOnScreen) return fire();
   // Round 25b: the ink follows the picture that is on screen. With WebGL that is the canvas once
@@ -104,7 +113,15 @@ export function whenWallHalf(id: SceneId, run: () => void, since = performance.n
   // under the hidden canvas are, and their fade decides (the canvas had faded Focus in, unseen,
   // and the ink went with it while the night pair was what the visitor saw).
   if (engine.effective === "webgl") {
-    cancels.push(engine.whenPainted(() => engine.desktopShowing && engine.sceneB === id && engine.waitingFor !== id, fire));
+    cancels.push(
+      engine.whenPainted(
+        () => engine.desktopShowing && engine.sceneB === id && engine.waitingFor !== id,
+        () => {
+          viaEngine = true;
+          fire();
+        },
+      ),
+    );
     cancels.push(watchLayer(id, since, fire, () => !engine.desktopShowing));
   } else cancels.push(watchLayer(id, since, fire));
   // A safety net: a canvas that stops drawing, a layer that never mounts. Not while the

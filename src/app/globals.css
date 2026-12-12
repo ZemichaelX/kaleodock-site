@@ -440,17 +440,11 @@ section[data-off] .skeleton::after {
   }
 
   /* Before WebGL is ready the glass is CSS; fade between the two. */
-  /* Round 25b: the fill fades only into WebGL (the handoff), never on a change of tone: there
-     it changed over 300 ms while the ink changed at once, dark ink on a still dark fill (3.6:1
-     as a first Scene switch left the night pair). A transition is the destination style's. */
+  /* Round 25b: the fill never fades. Every glass surface's fill is its tone's (--gc-fill), and on
+     a change of tone it eased over 300 ms while the ink changed at once: dark ink on a still dark
+     fill (3.6:1 as a first Scene switch left the night pair, more on a slow machine). */
   .glass {
     transition:
-      backdrop-filter 0.3s ease,
-      -webkit-backdrop-filter 0.3s ease;
-  }
-  html[data-glass="webgl"] .glass {
-    transition:
-      background-color 0.3s ease,
       backdrop-filter 0.3s ease,
       -webkit-backdrop-filter 0.3s ease;
   }
@@ -3381,6 +3375,11 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
   .tray-dot {
     background: var(--accent);
   }
+  /* Round 25b: the widget tiles' sparkline in the accent deepened toward the ink, as the dock's
+     rings (the System tile's line read 2.8:1 on the tray's light glass). */
+  .tray-glyph {
+    --spark-ink: color-mix(in srgb, var(--accent) 60%, var(--ink));
+  }
   /* Not in the dock: a quiet "+" on hover or keyboard focus. */
   .tray-plus {
     width: 12px;
@@ -3895,7 +3894,9 @@ html[data-glass="css"] .desktop[data-tone="dark"] .hero-card.glass {
 @layer components {
   .ls {
     --ls-ink: var(--ink);
-    --ls-ink-2: rgb(var(--ink-rgb) / 0.78);
+    /* Round 25b: the tone's solid secondary ink, never the ink at 78% (grey text on glass over
+       a wallpaper: 3.7:1 as a Scene changed under the launch card). */
+    --ls-ink-2: var(--ink-2);
     --ls-field: rgb(var(--ink-rgb) / 0.07);
     --ls-line: rgb(var(--ink-rgb) / 0.22);
     --ls-ph: rgb(var(--ink-rgb) / 0.55);
@@ -4103,6 +4104,12 @@ html[data-capture] body {
      wallpaper, and the secondary ink held 4.0:1 on Chill's apricot. */
   .hero-intro .hc-sub {
     color: var(--ink);
+    /* Round 25b: a soft halo of its own tone's clear fill (tone.css --clear-rgb), as the hero
+       card's lead had: in the frames before a crossfade's half the next wallpaper already darkens
+       or lightens what is behind it (4.3:1 as Night came in over Chill). */
+    text-shadow:
+      0 0 2px rgb(var(--clear-rgb) / 0.45),
+      0 0 12px rgb(var(--clear-rgb) / 0.55);
   }
   .hero-intro .hi-refund {
     --refund-ink: var(--ink);
@@ -4205,17 +4212,6 @@ html[data-capture] body {
   /* The Scenes hint (SceneHint.tsx): the widgets' clear glass, a dot and the named key in that Scene's accent. */
   .scene-hint {
     box-shadow: inset 0 1.5px 0.5px var(--kd-rim-highlight), inset 0 -1.5px 2px var(--kd-rim-shade), 0 10px 24px rgb(16 18 22 / 0.14);
-  }
-  /* Round 25b: the fill of its own tone (the one its ink comes from, tone.css), the mixed-content
-     fill, as the WebGL glass gives it (data-protect). It followed the page's tone before: light
-     fill under the desktop's light ink when the two differed. */
-  html[data-glass="css"] .scene-hint {
-    background: var(--mix-fill);
-    -webkit-backdrop-filter: blur(16px) saturate(1.3);
-    backdrop-filter: blur(16px) saturate(1.3);
-  }
-  html[data-glass="css"] .experience[data-style="solid"] .scene-hint {
-    background: rgb(23 25 29 / 0.6);
   }
   .scene-hint .sh-ink {
     color: var(--ink);
@@ -7320,6 +7316,13 @@ button.tt-chip:hover { --kt-glass: var(--kt-well-strong); }
   --gc-ad: 0.48;
   --gc-frost: 24px;
 }
+/* Round 25b: the hero desk's CSS glass (no WebGL) takes the fill the WebGL panes draw there,
+   their 10% or 20% plus the desk's veil: at 10% the clock widget's light-tone ink read 4.2:1 over
+   Chill's sun as the wallpaper changed. */
+html[data-glass="css"] .experience:is([data-style="clear"], [data-style="prism"]) #top .desktop {
+  --gc-al: 0.2;
+  --gc-ad: 0.3;
+}
 :is(#gc-, .topnav, .kdock-glass, .kg, .md-glass, .site-pill, .hk-keys, .edit-tray, .wpk-panel, .menu-sheet, .dock-tip, .back-to-top, .kwidget, .glass, .lw-glass, .hero-card, .gc-surface, .gc-raised) {
   --gc-fill: rgb(from var(--ink) calc(251 - 237 * clamp(0, (r - 40) / 180, 1)) calc(250 - 234 * clamp(0, (r - 40) / 180, 1)) calc(247 - 227 * clamp(0, (r - 40) / 180, 1)) / calc(var(--gc-al) + (var(--gc-ad) - var(--gc-al)) * clamp(0, (r - 40) / 180, 1)));
   --gc-edge: rgb(from var(--ink) 251 250 247 / calc(0.55 + -0.33 * clamp(0, (r - 40) / 180, 1)));
@@ -7381,6 +7384,11 @@ html[data-glass="webgl"] :is(#gc-, .glass) {
   background: transparent;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+/* Round 25b: except the Scenes hint, which keeps its CSS fill with WebGL too (tone.css): no blur
+   over the animated canvas, which would be re-blurred every frame. */
+html[data-glass="webgl"] :is(#gc-, .scene-hint) {
+  background: var(--gc-fill);
 }
 /* Prism: the rim catches the Scene's accent. */
 .experience[data-style="prism"] :is(#gc-, .topnav, .kdock-glass, .kg, .md-glass, .site-pill, .hk-keys, .edit-tray, .wpk-panel, .menu-sheet, .dock-tip, .back-to-top, .kwidget, .glass, .lw-glass, .hero-card, .gc-surface, .gc-raised),
@@ -7779,10 +7787,10 @@ html[data-glass="css"] .isl-site {
 /* Widget hover (motion spec 392:21289): 160ms cubic-bezier(0.2, 0.8, 0.2, 1), a 2px lift, a
    rim-highlight layer 0 to 1, the shadow layer 0.6 to 1. Layers fade; box-shadow never animates.
    Reduced motion: the rim highlight only, 120ms, no lift. */
+/* Round 25b: the fill does not fade (it is the widget's tone's, and its ink changes at once: an
+   eased fill left dark glass under new dark ink in the frames after a switch). */
 .kit-hover {
-  transition:
-    transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    background-color 0.3s ease;
+  transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .kit-shadow,
 .kit-rim {
@@ -7810,12 +7818,12 @@ html[data-glass="css"] .isl-site {
   .kit-hover:hover .kit-rim { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kit-hover { transition: background-color 0.3s ease; }
+  .kit-hover { transition: none; }
   .kit-hover:hover { transform: none; }
   .kit-hover:hover .kit-shadow { opacity: 0.6; }
   .kit-rim { transition-duration: 120ms; transition-timing-function: linear; }
 }
-.experience[data-reduced] .kit-hover { transition: background-color 0.3s ease; }
+.experience[data-reduced] .kit-hover { transition: none; }
 .experience[data-reduced] .kit-hover:hover { transform: none; }
 .experience[data-reduced] .kit-hover:hover .kit-shadow { opacity: 0.6; }
 .experience[data-reduced] .kit-rim { transition-duration: 120ms; transition-timing-function: linear; }

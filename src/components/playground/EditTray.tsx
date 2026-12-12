@@ -42,7 +42,7 @@ function Segmented<T extends string>({
             title={o.title}
             aria-label={o.title}
             onClick={() => onChange(o.id)}
-            className={`relative flex h-7 min-w-[34px] items-center justify-center rounded-[8px] px-2 text-[12px] font-semibold transition-colors ${
+            className={`relative flex h-7 min-w-[34px] items-center justify-center rounded-[8px] px-2 text-[12px] font-semibold ${
               value === o.id ? "text-[var(--kd-accent-on)]" : "text-[var(--tray-ink)] hover:bg-[var(--tray-chip)]"
             }`}
           >

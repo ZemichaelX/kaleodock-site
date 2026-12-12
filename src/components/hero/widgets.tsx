@@ -232,7 +232,9 @@ function DockPomodoro() {
   const p = usePomodoro();
   return (
     <button type="button" onClick={pomodoro.toggle} aria-label={`${p.running ? "Pause" : "Start"} focus timer, ${p.label} left`} className={row}>
-      <Ring progress={p.progress} size={28} stroke={3} smooth={false} />
+      {/* Round 25b: a track that holds 3:1 on its own (at 16% it was all a timer that has just
+          started shows: 1.6:1 to 2.6:1). */}
+      <Ring progress={p.progress} size={28} stroke={3} smooth={false} track="rgb(var(--ink-rgb) / 0.5)" />
       <span className={val}>
         <RollingNumber value={p.label} dir="down" />
       </span>

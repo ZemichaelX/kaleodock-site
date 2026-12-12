@@ -11,6 +11,8 @@ import type { WallTone, Wallpaper } from "@/lib/wallpapers";
 import { ThumbImg } from "@/components/sections/wallpapers/ThumbImg";
 import { writeTones } from "@/lib/tone";
 import { SEL_GROUP } from "@/components/ui/Selected";
+import { cropVars, gallerySubject, SUBJECT, type Box } from "@/lib/wallCrop";
+import "@/components/sections/wallpapers/wallCrop.css";
 
 /**
  * The top of /wallpapers (Figma "Wallpapers" 234:143 / 235:360): the page is a
@@ -188,13 +190,23 @@ export function WallpaperHeader({
   );
 }
 
+/** The thumbnail (16:10, cut from the owner's 16:9 file, centred) holds the same subject a little wider. */
+function toThumb(b: Box): Box {
+  const t = (x: number) => Math.round(((x - 0.05) / 0.9) * 1000) / 1000;
+  return [t(b[0]), b[1], t(b[2]), b[3]];
+}
+
 /** The wallpaper: its thumbnail at once, the full image faded in over it once decoded. A change crossfades. */
 function HeaderWallpaper({ w, reduced }: { w: Wallpaper | null; reduced: boolean }) {
   const [loaded, setLoaded] = useState<string | null>(null);
   if (!w) return null;
+  // Round 25c (owner): the subject never sits under the header's UI; re-cropped per viewport (wallCrop.css).
+  const sub = gallerySubject(w.thumb, w.full, w.wall);
+  const own = w.wall ? SUBJECT[w.wall]?.wall : undefined;
+  const thumbSub = own ? toThumb(own) : gallerySubject(w.thumb, w.thumb).box;
   return (
-    <div className="wph-wall" aria-hidden>
-      <ThumbImg key={w.thumb} src={w.thumb} avif={w.thumbAvif} alt="" className="wph-wall-img" />
+    <div className="wph-wall wcrop" aria-hidden>
+      <ThumbImg key={w.thumb} src={w.thumb} avif={w.thumbAvif} alt="" className="wph-wall-img wcrop-img" style={cropVars(thumbSub, 1.6)} />
       {/* The full size: the painted set's 1920 x 1200 WebP, or (round 17) the owner's 1920 AVIF and WebP. */}
       <ThumbImg
         key={w.full}
@@ -207,7 +219,8 @@ function HeaderWallpaper({ w, reduced }: { w: Wallpaper | null; reduced: boolean
           if (el?.complete && el.naturalWidth && loaded !== w.full) setLoaded(w.full);
         }}
         onLoad={() => setLoaded(w.full)}
-        className={`wph-wall-img wph-wall-full ${loaded === w.full ? "is-in" : ""} ${reduced ? "is-still" : ""}`}
+        style={cropVars(sub.box, sub.ar)}
+        className={`wph-wall-img wcrop-img wph-wall-full ${loaded === w.full ? "is-in" : ""} ${reduced ? "is-still" : ""}`}
       />
     </div>
   );

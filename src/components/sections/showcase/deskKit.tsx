@@ -18,6 +18,9 @@ import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState
 import { AppIcon, StartGlyph } from "@/components/icons";
 import { WidgetCard } from "@/components/widgets/Widgets";
 import { DeskWallImg } from "@/components/sections/wallpapers/DeskWallImg";
+import "@/components/sections/wallpapers/wallCrop.css";
+import { subjectVars, TOUR_WALL } from "@/lib/wallCrop";
+import type { WallId } from "@/lib/wallFiles";
 import { whenIdle } from "@/lib/idle";
 import { toneForInk } from "@/lib/tone";
 import { ALL_SCENES, APP_LABELS, SCENE_BY_ID, wallpaperCss, type AppId, type SceneId, type WidgetId } from "@/lib/scenes";
@@ -189,9 +192,23 @@ export function Wallpaper({ scene, srcs, reduced }: { scene: SceneId; srcs: Wall
           // eslint-disable-next-line @next/next/no-img-element
           <img src={src} alt="" decoding="async" draggable={false} className="absolute inset-0 h-full w-full select-none object-cover" />
         ) : (
-          SCENE_BY_ID[scene].image && <DeskWallImg id={SCENE_BY_ID[scene].image!} eager className="absolute inset-0 h-full w-full" />
+          SCENE_BY_ID[scene].image && <TourWallImg id={SCENE_BY_ID[scene].image!} />
         )}
       </Fade>
+    </div>
+  );
+}
+
+/**
+ * Round 25c (owner): the desk's widget never sits on the wallpaper's sculpture. The desk shows
+ * the wallpaper's own framing where that puts the subject on the right (wallCrop.ts TOUR_WALL),
+ * re-cropped per viewport so it sits in the calm middle right (wallCrop.css, .tour-wall).
+ */
+function TourWallImg({ id }: { id: WallId }) {
+  const full = TOUR_WALL[id] === "wall";
+  return (
+    <div className="wcrop tour-wall absolute inset-0">
+      <DeskWallImg id={id} eager full={full} crop={full ? "wall" : "desk"} style={subjectVars(id, ["desk", "deskphone", "wall"])} className="wcrop-img" />
     </div>
   );
 }

@@ -2,6 +2,8 @@
 
 import { Apps16Regular, CheckmarkCircle16Regular, ChevronLeft16Regular, ChevronRight16Regular, Hourglass16Regular, Search16Regular, Table16Regular } from "@fluentui/react-icons";
 import { HeroPicture } from "@/components/sections/wallpapers/HeroSceneWall";
+import { subjectVars } from "@/lib/wallCrop";
+import "@/components/sections/wallpapers/wallCrop.css";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { scrollToY } from "@/lib/smoothScroll";
 import {
@@ -27,6 +29,9 @@ import { SAMPLE_LINE, WidgetSheet } from "./WidgetSheet";
 import { RequestBand, RequestNoResults, WidgetRequestDialog } from "./WidgetRequest";
 import { WIDGET_REQUEST_HASH } from "@/lib/widgetRequest";
 import { SEL_GROUP } from "@/components/ui/Selected";
+
+/** Round 25c: the cubes' box in each of Code's hero crops (wallCrop.ts), for the header's re-crop. */
+const HERO_SUBJECT = subjectVars("code", ["hero390", "hero1440", "hero1920"]);
 
 type Status = "all" | "launch" | "soon";
 type Group = "All" | WidgetGroup;
@@ -273,8 +278,11 @@ export function WidgetsPage() {
   return (
     <div className="wpg">
       <header className="wpg-hero" data-tone="dark">
-        {/* Round 17: Code's own wallpaper (Glass cubes), its hero crops, preloaded. */}
-        <HeroPicture id="code" className="wpg-hero-img absolute inset-0 h-full w-full" />
+        {/* Round 17: Code's own wallpaper (Glass cubes), its hero crops, preloaded. Round 25c: cropped
+            per viewport so the cubes sit clear of the copy, the widgets and the groups (wallCrop.css). */}
+        <div className="wcrop wpg-hero-wall absolute inset-0 -z-[2]" aria-hidden>
+          <HeroPicture id="code" crop="hero" style={HERO_SUBJECT} className="wpg-hero-img wcrop-img" />
+        </div>
         <span className="wpg-hero-shade" aria-hidden />
         <Island />
         <div className="wpg-hero-inner">

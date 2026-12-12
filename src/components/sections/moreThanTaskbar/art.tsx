@@ -1,23 +1,21 @@
 "use client";
 
-import { Dismiss16Regular, Note16Regular, Search16Regular } from "@fluentui/react-icons";
-import { MotionConfig } from "framer-motion";
-import { memo, useRef, type CSSProperties, type ReactNode } from "react";
+import { AlertSnooze20Regular, BrightnessHigh16Regular, Dismiss12Regular, DocumentText16Regular, Globe16Regular, Search16Regular, Speaker216Regular, WeatherMoon20Regular } from "@fluentui/react-icons";
+import { memo, type ComponentType, type CSSProperties, type ReactNode } from "react";
 import { StartGlyph } from "@/components/icons";
-import { DockFaceChip } from "@/components/dock/DockFace";
 import { IslandShell } from "@/components/kit/IslandShell";
-import { DOCK_SIZES } from "@/lib/dockSetup";
-import { Panel } from "@/components/sections/control/Panel";
-import { INITIAL, type CCState } from "@/components/sections/control/model";
+import type { CCState } from "@/components/sections/control/model";
+import { TrayBluetooth, TrayWifi } from "@/components/trayIcons";
 import { MomentApp, MomentCharging, MomentDnd, MomentMusic, MomentTimer } from "@/components/sections/teaser/island";
 import { darkMark, toneClass, toneOf, type Tone } from "@/components/sections/teaser/tone";
 import { SCENES, SCENE_BY_ID, wallpaperCss } from "@/lib/scenes";
 
 /**
- * The eight small pictures in "More than a taskbar" (Figma 478:30104). Each is
- * the real piece of UI drawn at its own size (1x, as in the dock and the
- * desktop) and scaled down to the size the frame shows it at, so rims, type
- * and spacing shrink together as they do in Figma. Every piece sits on a
+ * The eight small pictures in "More than a taskbar" (Figma 478:30104). Round 25c
+ * (owner: no scaled-down screens in thumbnails): Search, Control Center, Window
+ * previews and Every screen are simplified drawings at their real size (s = 1),
+ * every label 11 px or more; the Scenes keys, the Island, the tray and the toasts
+ * keep the real pieces (the keys and the toasts at the frame's scale). Every piece sits on a
  * 260 x 200 stage, centred in the card's picture well (the frame's well is
  * 260 wide at 1440); a wider well shows more wallpaper around it.
  *
@@ -160,100 +158,111 @@ export const IslandArt = memo(function IslandArt({ step, reduced }: { step: numb
   );
 });
 
-/* ---------- Search in the dock (s = 0.496): "fig" typed into the field, then the results on it ---------- */
+/* ---------- Search in the dock: "fig" typed into the field, then the results on it ----------
+   Round 25c (owner: no scaled-down screens): a simplified field and three results drawn at their
+   real size on the 260 x 200 stage, every label 11 px or more. */
 
 /** The results for "fig" (its rest, and the still), cleared to an empty field, then f, fi, fig typed and the results again. */
 export const SEARCH_LOOP: Loop = { durs: [3400, 1500, 170, 170, 380], still: "0" };
 
-const RESULTS: { group?: string; icon: ReactNode; name: string; hint: string; on?: boolean }[] = [
+const RESULTS: { icon: ReactNode; name: string; hint: string; on?: boolean }[] = [
   // eslint-disable-next-line @next/next/no-img-element -- the app's real logo, a static SVG
-  { group: "Apps", icon: <img src="/icons/figma.svg" alt="" width={24} height={24} className="h-6 w-6 object-contain p-[2px]" />, name: "Figma", hint: "Enter", on: true },
-  { group: "Files", icon: <Note16Regular className="h-6 w-6" />, name: "fieldnote-brand.fig", hint: "Downloads" },
-  { icon: <Note16Regular className="h-6 w-6" />, name: "fig-export-notes.md", hint: "Documents" },
-  { group: "Web", icon: <Search16Regular className="h-6 w-6" />, name: "Search the web for “fig”", hint: "Ctrl Enter" },
+  { icon: <img src="/icons/figma.svg" alt="" width={16} height={16} className="h-4 w-4 object-contain" />, name: "Figma", hint: "App", on: true },
+  { icon: <DocumentText16Regular className="h-4 w-4" />, name: "fieldnote-brand.fig", hint: "File" },
+  { icon: <Globe16Regular className="h-4 w-4" />, name: "Search the web", hint: "Web" },
 ];
 
 export const SearchArt = memo(function SearchArt() {
   return (
     <>
       {/* The results, on their own glass above the field (a sibling, so its frost reads the wallpaper). */}
-      <Piece x={26.83 + 60 * 0.496} y={149.85 - 264 * 0.496} s={0.496} w={294} tone="light">
-        <div className="kg mtt-results mtt-pop flex flex-col gap-0.5 px-2 pb-14 pt-2">
+      <Piece x={14} y={22} s={1} w={232} tone="light">
+        <div className="kg mtt-pop flex flex-col gap-0.5 rounded-[16px] p-1.5">
           {RESULTS.map((r) => (
-            <div key={r.name}>
-              {r.group && <p className="mtt-results-group pb-1 pl-2.5 pt-2">{r.group}</p>}
-              <div className={`flex items-center gap-2.5 rounded-[14px] px-2.5 py-2 ${r.on ? "bg-[var(--kt-well)]" : ""}`}>
-                {r.icon}
-                <span className="mtt-results-name whitespace-nowrap">{r.name}</span>
-                <span className="flex-1" />
-                <span className="mtt-results-hint shrink-0 whitespace-nowrap">{r.hint}</span>
-              </div>
+            <div key={r.name} className={`flex h-8 items-center gap-2 rounded-[10px] px-2 ${r.on ? "bg-[var(--kt-well-strong)]" : ""}`}>
+              {r.icon}
+              <span className="mtt-label min-w-0 flex-1 truncate">{r.name}</span>
+              <span className="mtt-caption shrink-0">{r.hint}</span>
             </div>
           ))}
         </div>
       </Piece>
-      <Piece x={26.83} y={149.85} s={0.496} w={1376} tone="dark">
-        {/* Round 24b (C): the hero's dock bar and chips (dock/DockFace), with the search field open over its apps. */}
-        <div className="kdock is-wide kd-face relative flex h-[62px] items-center py-[9px] pl-[11px] pr-[9px]" data-tone="dark" inert>
-          <span className="pointer-events-none absolute inset-0 -z-10" aria-hidden>
-            <span className="kdock-glass absolute inset-0 rounded-[24px]" />
+      <Piece x={14} y={140} s={1} w={232} tone="dark">
+        {/* The dock's search field, open: the Start mark, the query and its caret, Esc. */}
+        <div className="kg flex h-11 items-center gap-2 rounded-[16px] pl-2.5 pr-2">
+          <StartGlyph size={18} />
+          <span className="h-5 w-px bg-[var(--ink-4)]" />
+          <Search16Regular className="h-4 w-4 shrink-0" />
+          {/* The query is drawn by cards.css per step (f, fi, fig), the caret after it; "Search" while empty. */}
+          <span className="relative flex flex-1 items-center">
+            <span className="mtt-field mtt-q" />
+            <span className="mtt-caret h-[16px] w-[1.5px] bg-[var(--accent)]" />
+            <span className="mtt-field mtt-ph absolute left-[6px] top-1/2 -translate-y-1/2 whitespace-nowrap">Search</span>
           </span>
-          <span className="dock-sep absolute left-[72px] top-2 h-px w-[270px]" />
-          <span className="grid h-11 w-11 place-items-center">
-            <StartGlyph size={26} />
-          </span>
-          <span className="ml-1.5 flex h-11 w-[294px] items-center gap-2 rounded-b-[14px] pl-3 pr-1.5">
-            <Search16Regular className="h-[18px] w-[18px] shrink-0" />
-            {/* The query is drawn by cards.css per step (f, fi, fig), the caret after it; "Search" while empty. */}
-            <span className="relative flex items-center">
-              <span className="mtt-field mtt-q" />
-              <span className="mtt-caret h-[18px] w-[1.5px] bg-[var(--accent)]" />
-              <span className="mtt-field mtt-ph absolute left-[6px] top-1/2 -translate-y-1/2 whitespace-nowrap">Search</span>
-            </span>
-            <span className="flex-1" />
-            <span className="mtt-kbd rounded-lg px-2 py-1">Esc</span>
-          </span>
-          <span className="dock-sep absolute left-[368px] top-[17px] h-7 w-px" />
-          {/* The dock's widgets past the field: the frame crops after Focus, a wider card shows the next two. */}
-          <span className="absolute left-[383px] top-[11px] flex gap-1.5">
-            <DockFaceChip id="pomodoro" scene="desktop" m={DOCK_SIZES.M} />
-            <DockFaceChip id="calendar" scene="desktop" m={DOCK_SIZES.M} />
-            <DockFaceChip id="nowplaying" scene="desktop" m={DOCK_SIZES.M} />
-          </span>
+          <span className="mtt-kbd rounded-md px-1.5 py-0.5">Esc</span>
         </div>
       </Piece>
     </>
   );
 });
 
-/* ---------- Control Center (s = 0.4612): the live site's panel, its tiles switched one by one ---------- */
+/* ---------- Control Center: four tiles switched one by one ----------
+   Round 25c: a simplified panel at its real size. Each tile is the toggle (no switch inside):
+   on, it fills with the accent; off, it is a plain well. Wi-Fi, Bluetooth, Do not disturb and
+   Night light, then the volume and brightness bars. */
 
 /** Do not disturb on, Night light on, Bluetooth off, then each back. The pointer rests on the next tile first. */
-const CC_STATES: CCState[] = [
-  INITIAL,
-  { ...INITIAL, dnd: true },
-  { ...INITIAL, dnd: true, night: true },
-  { ...INITIAL, dnd: true, night: true, bt: false },
-  { ...INITIAL, night: true, bt: false },
-  { ...INITIAL, bt: false },
+const CC_STATES: Pick<CCState, "wifi" | "bt" | "dnd" | "night">[] = [
+  { wifi: true, bt: true, dnd: false, night: false },
+  { wifi: true, bt: true, dnd: true, night: false },
+  { wifi: true, bt: true, dnd: true, night: true },
+  { wifi: true, bt: false, dnd: true, night: true },
+  { wifi: true, bt: false, dnd: false, night: true },
+  { wifi: true, bt: false, dnd: false, night: false },
 ];
 export const CC_LOOP: Loop = { durs: [2000, 1400, 1400, 1600, 1200, 1200], still: "0", react: true };
 
-const noop = () => {};
+const TILES: { key: "wifi" | "bt" | "dnd" | "night"; name: string; Icon: ComponentType<{ className?: string }>; on: string; off: string }[] = [
+  { key: "wifi", name: "Wi-Fi", Icon: TrayWifi, on: "Home", off: "Off" },
+  { key: "bt", name: "Bluetooth", Icon: TrayBluetooth, on: "On", off: "Off" },
+  { key: "dnd", name: "Do not disturb", Icon: AlertSnooze20Regular, on: "On", off: "Off" },
+  { key: "night", name: "Night light", Icon: WeatherMoon20Regular, on: "On", off: "Off" },
+];
+
+function Bar({ Icon, value }: { Icon: ComponentType<{ className?: string }>; value: number }) {
+  return (
+    <div className="flex h-5 items-center gap-2 px-1">
+      <Icon className="h-4 w-4 shrink-0" />
+      <span className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--kt-track)]">
+        <span className="absolute inset-y-0 left-0 rounded-full bg-[var(--ink)]" style={{ width: `${value}%` }} />
+      </span>
+    </div>
+  );
+}
 
 export const ControlArt = memo(function ControlArt({ step, reduced }: { step: number; reduced: boolean }) {
-  const first = useRef<HTMLButtonElement>(null);
+  const s = CC_STATES[Math.max(0, step)];
   return (
     <>
-      <Piece x={52} y={16} s={0.4612} w={340} tone="light">
-        {/* The same panel as the dock's and the Everyday section's, inert; its tiles crossfade and settle (transform, opacity). */}
-        <div className="kg w-[340px] rounded-[20px]" inert>
-          {/* The tiles' accent layers, faces and switches move in CSS (on the compositor). The glyphs'
-              springs would run in script every frame: in this small copy their moves cut to the end
-              and only their fades play. */}
-          <MotionConfig reducedMotion="always">
-            <Panel s={CC_STATES[Math.max(0, step)]} dispatch={noop} firstRef={first} />
-          </MotionConfig>
+      <Piece x={14} y={12} s={1} w={232} tone="light">
+        <div className="kg flex flex-col gap-2 rounded-[18px] p-2.5">
+          <div className="grid grid-cols-2 gap-2">
+            {TILES.map(({ key, name, Icon, on, off }) => (
+              // The whole tile is the toggle: its fill and its text change with the state (crossfade in cards.css).
+              <div key={key} className="mtt-tile relative h-[52px] rounded-[12px]" data-on={s[key] ? "" : undefined}>
+                <span className="mtt-tile-on absolute inset-0 rounded-[12px]" />
+                <span className="relative flex h-full flex-col justify-center gap-1 px-2">
+                  <span className="flex items-center justify-between gap-1">
+                    <Icon className="h-4 w-4 shrink-0" />
+                    <span className="mtt-caption mtt-tile-state">{s[key] ? on : off}</span>
+                  </span>
+                  <span className="mtt-label truncate">{name}</span>
+                </span>
+              </div>
+            ))}
+          </div>
+          <Bar Icon={Speaker216Regular} value={64} />
+          <Bar Icon={BrightnessHigh16Regular} value={90} />
         </div>
       </Piece>
       {!reduced && <Pointer />}
@@ -362,42 +371,55 @@ export const NotificationArt = memo(function NotificationArt() {
   );
 });
 
-/* ---------- Window previews (s = 0.3239): three Chrome windows, the pointer hovering one, then the next ---------- */
+/* ---------- Window previews: three windows over the dock, the pointer hovering one, then the next ----------
+   Round 25c: simplified window cards at their real size (titles 11 px), each a page sketch, not
+   a shrunk screenshot; the dock's Chrome under them. */
 
-/** Docs (the frame's), Inbox, Docs, Pricing. */
+/** Docs, Inbox, Docs, Notes. */
 export const PREVIEWS_LOOP: Loop = { durs: [1800, 1400, 1300, 1400], still: "0" };
 
 type Bar = [x: number, y: number, w: number, h: number];
 const WINDOWS: { title: string; bars: Bar[] }[] = [
-  { title: "Pricing - Fieldnote", bars: [[12, 26, 120, 10], [12, 44, 176, 6], [12, 56, 150, 6], [12, 76, 84, 36], [104, 76, 84, 36]] },
-  { title: "Docs - Fieldnote", bars: [[12, 26, 60, 90], [80, 26, 108, 8], [80, 40, 90, 6], [80, 52, 100, 6], [80, 64, 70, 6]] },
-  { title: "Inbox", bars: [[12, 26, 176, 8], [12, 42, 176, 8], [12, 58, 176, 8], [12, 74, 176, 8], [12, 90, 120, 8]] },
+  { title: "Notes", bars: [[6, 6, 40, 6], [6, 16, 56, 3], [6, 23, 48, 3], [6, 32, 26, 16], [36, 32, 26, 16]] },
+  { title: "Docs", bars: [[6, 6, 18, 42], [28, 6, 34, 5], [28, 15, 30, 3], [28, 22, 32, 3], [28, 29, 22, 3]] },
+  { title: "Inbox", bars: [[6, 6, 56, 4], [6, 15, 56, 4], [6, 24, 56, 4], [6, 33, 56, 4], [6, 42, 40, 4]] },
 ];
 
 export const PreviewsArt = memo(function PreviewsArt({ reduced }: { reduced: boolean }) {
   return (
     <>
-      <Piece x={16} y={68} s={0.3239} tone="light">
-        <div className="kg relative flex items-start gap-3 rounded-[20px] p-4">
+      <Piece x={11} y={22} s={1} w={238} tone="light">
+        <div className="kg relative flex items-start gap-[5px] rounded-[16px] p-1.5">
           {/* The hover well slides from window to window (translateX); each window's close button fades in under it. */}
-          <span className="mtt-hover absolute left-4 top-4 h-[168px] w-[216px] rounded-xl bg-[var(--kt-well)]" />
+          <span className="mtt-hover absolute left-1.5 top-1.5 h-[88px] w-[72px] rounded-[10px] bg-[var(--kt-well-strong)]" />
           {WINDOWS.map((w, i) => (
-            <div key={w.title} className="relative flex w-[216px] flex-col gap-2 rounded-xl p-2" data-win={i}>
-              <div className="flex h-5 items-center gap-2">
+            <div key={w.title} className="relative flex w-[72px] flex-col gap-1 rounded-[10px] p-1" data-win={i}>
+              <div className="flex h-4 items-center gap-1">
                 {/* eslint-disable-next-line @next/next/no-img-element -- the app's real logo, a static SVG */}
-                <img src="/icons/chrome.svg" alt="" width={16} height={16} className="h-4 w-4 shrink-0" />
-                <span className="mtt-label min-w-0 flex-1 truncate">{w.title}</span>
-                <span className="mtt-win-x grid h-5 w-5 shrink-0 place-items-center rounded-[10px] bg-[var(--kt-well)]">
-                  <Dismiss16Regular className="h-4 w-4" />
+                <img src="/icons/chrome.svg" alt="" width={12} height={12} className="h-3 w-3 shrink-0" />
+                <span className="mtt-caption min-w-0 flex-1 truncate text-[var(--ink)]">{w.title}</span>
+                <span className="mtt-win-x grid h-3.5 w-3.5 shrink-0 place-items-center rounded-full bg-[var(--kt-well-strong)]">
+                  <Dismiss12Regular className="h-2.5 w-2.5" />
                 </span>
               </div>
-              <div className="mtt-thumb relative h-[124px] w-[200px] overflow-hidden rounded">
-                <span className="absolute inset-x-0 top-0 h-3.5 bg-[var(--kt-well)]" />
+              <div className="mtt-thumb relative h-[54px] w-[64px] overflow-hidden rounded-[6px]">
                 {w.bars.map(([x, y, bw, bh], j) => (
-                  <span key={j} className="absolute rounded-[2px] bg-[var(--kt-well)]" style={{ left: x, top: y, width: bw, height: bh }} />
+                  <span key={j} className="absolute rounded-[2px] bg-[var(--kt-track)]" style={{ left: x, top: y, width: bw, height: bh }} />
                 ))}
               </div>
             </div>
+          ))}
+        </div>
+      </Piece>
+      {/* The dock under them: Chrome lit, with three windows open. */}
+      <Piece x={74} y={146} s={1} w={112} tone="light">
+        <div className="kg flex h-11 items-center justify-center gap-1 rounded-[16px] px-1.5">
+          {(["vscode", "chrome", "spotify"] as const).map((a) => (
+            <span key={a} className={`relative grid h-8 w-8 place-items-center rounded-[10px] ${a === "chrome" ? "bg-[var(--kt-well-strong)]" : ""}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- the apps' real logos, static SVGs */}
+              <img src={`/icons/${a}.svg`} alt="" width={20} height={20} className="h-5 w-5" />
+              {a === "chrome" && <span className="absolute bottom-0.5 h-[3px] w-3 rounded-full bg-[var(--accent)]" />}
+            </span>
           ))}
         </div>
       </Piece>
@@ -406,88 +428,63 @@ export const PreviewsArt = memo(function PreviewsArt({ reduced }: { reduced: boo
   );
 });
 
-/* ---------- Every screen (s = 0.1583): the multi-monitor and full-screen spec sheet, small ---------- */
+/* ---------- Every screen: a full dock on the main screen, a compact one on the other, and auto-hide ----------
+   Round 25c: two screens drawn simply (a wallpaper wash, a dock made of plain tiles), labels on
+   glass chips at 11 px. The main screen's dock slides away and back: auto-hide, with the 4 px edge
+   that brings it up again. Still under reduced motion (the dock shown). */
 
-function Screen({ x, y, w, h, dark, children }: { x: number; y: number; w: number; h: number; dark?: boolean; children?: ReactNode }) {
+/** The dock shown, then hidden (auto-hide), then back. */
+export const SCREENS_LOOP: Loop = { durs: [2600, 2000], still: "0" };
+
+function Tiles({ n, size }: { n: number; size: number }) {
   return (
-    <div className="mtt-screen absolute overflow-hidden rounded-[10px]" style={{ left: x, top: y, width: w, height: h }}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- the section's own wallpaper, already loaded by the other cards */}
-      {!dark && <img src={LAKE} alt="" className="absolute inset-0 h-full w-full object-cover" />}
-      {dark && <span className="absolute inset-0 bg-[#0f1217]" />}
-      {children}
-    </div>
-  );
-}
-
-const MiniDock = ({ x, y, w, h }: { x: number; y: number; w: number; h: number }) => <span className="mtt-minidock absolute" style={{ left: x, top: y, width: w, height: h, borderRadius: h / 2 }} />;
-
-function SpecRows({ x, y, label, text, rows }: { x: number; y: number; label: number; text: number; rows: [string, string][] }) {
-  return (
-    <div className="absolute flex flex-col gap-2" style={{ left: x, top: y }}>
-      {rows.map(([k, v]) => (
-        <div key={k} className="flex gap-2">
-          <span className="shrink-0 text-[var(--kd-ink-primary)]" style={{ width: label }}>
-            {k}
-          </span>
-          <span className="shrink-0 text-[var(--kd-ink-secondary)]" style={{ width: text }}>
-            {v}
-          </span>
-        </div>
+    <>
+      {Array.from({ length: n }, (_, i) => (
+        <span key={i} className="mtt-dock-tile shrink-0" style={{ width: size, height: size, borderRadius: size / 3.5 }} />
       ))}
-    </div>
+    </>
   );
 }
 
 export function ScreensArt() {
   return (
-    <Piece x={16} y={45} s={0.15833} w={1440}>
-      <div className="mtt-sheet relative h-[700px] w-[1440px] overflow-hidden rounded-3xl">
-        <p className="mtt-sheet-title absolute left-12 top-10">Multi-monitor</p>
-        <Screen x={48} y={96} w={380} h={238}>
-          <MiniDock x={14} y={208} w={340} h={18} />
-        </Screen>
-        <Screen x={448} y={116} w={300} h={188}>
-          <MiniDock x={69} y={162} w={150} h={14} />
-        </Screen>
-        <p className="absolute left-12 top-[346px] w-[380px]">Main screen: full dock</p>
-        <p className="absolute left-[448px] top-[316px] w-[300px]">Other screens: compact dock, apps on that screen only</p>
-        <SpecRows
-          x={48}
-          y={420}
-          label={110}
-          text={560}
-          rows={[
-            ["Show dock on", "Main screen only, or every screen. Default: every screen, compact on the others."],
-            ["Widgets", "Only on the main screen dock. The Island follows the screen with the active window."],
-            ["Moving", "Drag a window to another screen and its icon moves to that dock."],
-          ]}
-        />
-        <p className="mtt-sheet-title absolute left-[820px] top-10">Full screen</p>
-        <Screen x={820} y={96} w={280} h={175} dark>
-          <span className="absolute h-9 w-9 rounded-full bg-[#f4f1ea]" style={{ left: 116, top: 64 }} />
-        </Screen>
-        <Screen x={1120} y={96} w={280} h={175} dark>
-          <MiniDock x={14} y={145} w={240} h={18} />
-          <span className="absolute inset-x-0 bottom-0 h-1 bg-[var(--accent)]" />
-          <svg className="absolute" style={{ left: 164, top: 144 }} width={16} height={22} viewBox="0 0 16 22" aria-hidden>
-            <path d="M1 1v17l4.5-4.2 3 6.7 3-1.4-3-6.5H14L1 1Z" fill="#f4f1ea" stroke="#0f1217" strokeWidth={1.2} strokeLinejoin="round" />
-          </svg>
-        </Screen>
-        <p className="absolute left-[820px] top-[283px] w-[280px]">A full-screen app or game: the dock hides</p>
-        <p className="absolute left-[1120px] top-[283px] w-[280px]">Rest on the bottom edge for 300 ms: it slides up</p>
-        <SpecRows
-          x={820}
-          y={380}
-          label={96}
-          text={460}
-          rows={[
-            ["Hide when", "An app is full screen, or a game runs in exclusive mode. Game Scene can keep it hidden on every window."],
-            ["Reveal", "Pointer rests on the edge for 300 ms, or Win. The 4 px edge is the only hot zone."],
-            ["Hide again", "1 s after the pointer leaves the dock. Toasts wait in the list while hidden."],
-            ["Motion", "Slide 24 and fade, 200 ms. Reduced motion: fade only."],
-          ]}
-        />
-      </div>
-    </Piece>
+    <>
+      <Piece x={10} y={26} s={1} w={240} tone="light">
+        <div className="relative h-[150px] w-[240px]">
+          {/* Main screen: 150 x 94, the full dock. */}
+          <div className="mtt-screen absolute left-0 top-0 h-[94px] w-[150px] overflow-hidden rounded-[8px]">
+            <span className="mtt-screen-wash absolute inset-0" />
+            <span className="mtt-dock-bar mtt-autohide absolute bottom-[6px] left-1/2 flex h-[18px] -translate-x-1/2 items-center gap-[3px] rounded-[7px] px-[4px]">
+              <Tiles n={7} size={11} />
+            </span>
+            <span className="mtt-hot absolute inset-x-0 bottom-0 h-1 bg-[var(--accent)]" />
+          </div>
+          <span className="mtt-stand absolute left-[65px] top-[94px] h-2 w-5" />
+          {/* Other screen: 80 x 50, the compact dock. */}
+          <div className="mtt-screen absolute left-[160px] top-[22px] h-[50px] w-[80px] overflow-hidden rounded-[6px]">
+            <span className="mtt-screen-wash absolute inset-0" />
+            <span className="mtt-dock-bar absolute bottom-[4px] left-1/2 flex h-[12px] -translate-x-1/2 items-center gap-[2px] rounded-[5px] px-[3px]">
+              <Tiles n={3} size={7} />
+            </span>
+          </div>
+          <span className="mtt-stand absolute left-[192px] top-[72px] h-2 w-4" />
+        </div>
+      </Piece>
+      <Piece x={10} y={134} s={1} w={240} tone="light">
+        <div className="flex items-start justify-between gap-2">
+          <span className="kg mtt-chip grid whitespace-nowrap rounded-[10px] px-2 py-1">
+            <span className="mtt-caption mtt-say text-[var(--ink)] [grid-area:1/1]" data-say="0">
+              Main screen: full dock
+            </span>
+            <span className="mtt-caption mtt-say text-[var(--ink)] [grid-area:1/1]" data-say="1">
+              Full screen: hidden
+            </span>
+          </span>
+          <span className="kg mtt-chip shrink-0 rounded-[10px] px-2 py-1">
+            <span className="mtt-caption whitespace-nowrap text-[var(--ink)]">Others: compact</span>
+          </span>
+        </div>
+      </Piece>
+    </>
   );
 }

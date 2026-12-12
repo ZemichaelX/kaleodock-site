@@ -16,6 +16,7 @@ import {
   PREVIEWS_LOOP,
   PreviewsArt,
   SCENES_LOOP,
+  SCREENS_LOOP,
   ScenesArt,
   ScenesBack,
   ScreensArt,
@@ -42,10 +43,12 @@ import "./cards.css";
  * wallpapers and accents, the Island morphs through its states, Search types
  * "fig" and its results appear, the Control Center switches tiles, the tray
  * gives up Slack to the dock, toasts rise and leave, and the pointer hovers
- * window previews. Only transform and opacity move. The cards take turns, one
- * at a time and only on screen (on phones the most visible one; from 768px the
- * turn goes round the grid), and under reduced motion each shows one still
- * state. Every screen stays still. The whole section is a
+ * window previews, and the main screen's dock auto-hides and comes back. Only
+ * transform and opacity move. The cards take turns, one at a time and only on
+ * screen (on phones the most visible one; from 768px the turn goes round the
+ * grid), and under reduced motion each shows one still state. Round 25c: Search,
+ * Control Center, Window previews and Every screen are simplified drawings at
+ * their real size, not shrunk UI. The whole section is a
  * deferred chunk (Experience.tsx).
  *
  * Accent: while no Scene is on, the cards wear Focus's green as the frame
@@ -168,7 +171,7 @@ export function MoreThanTaskbarSection() {
       title: "Every screen",
       line: "A full dock on the main screen, a compact one on the rest, hidden in full screen.",
       art: (
-        <Art name="screens">
+        <Art name="screens" loop={SCREENS_LOOP}>
           <ScreensArt />
         </Art>
       ),

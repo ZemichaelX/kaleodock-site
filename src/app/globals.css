@@ -7381,8 +7381,11 @@ html[data-glass="css"] .experience:is([data-style="clear"], [data-style="prism"]
   content: none;
 }
 /* WebGL glass: the shader paints the refraction and the fill (engine.ts, same
-   recipe colours); the CSS adds only the rim and the drop. */
-html[data-glass="webgl"] :is(#gc-, .glass) {
+   recipe colours); the CSS adds only the rim and the drop. Round 25b: not while the pane is
+   pending (data-gl-pending, engine.ts syncPending: just mounted, not drawn by a shown canvas
+   yet): it keeps the CSS glass until the frame WebGL draws it (the 390 Glass tray,
+   remounted as the Edit overlay closed, showed "Frost" on the bare wallpaper at 4.2:1). */
+html[data-glass="webgl"] :is(#gc-, .glass):where(:not([data-gl-pending])) {
   background: transparent;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;

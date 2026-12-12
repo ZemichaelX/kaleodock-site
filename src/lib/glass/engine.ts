@@ -38,6 +38,13 @@ type Pane = {
    * instead of staying at full strength until the content is gone.
    */
   fade: HTMLElement | null;
+  /**
+   * Round 25b: whether a shown canvas has drawn this pane yet. Until it has (a pane just
+   * mounted: the 390 Glass tray as the Edit overlay closes), its element carries data-gl-pending and
+   * keeps the CSS glass (globals.css), so its text never sits on bare wallpaper for the frames
+   * before the engine's next draw.
+   */
+  drawn: boolean;
 };
 
 type Surface = {
@@ -644,7 +651,8 @@ class Engine {
    * element is hidden (display, visibility, opacity 0) or has no size draws nothing.
    */
   register(el: HTMLElement, layer: GlassLayer, opts: { tint?: number; shadow?: number; lightVeil?: number; fade?: HTMLElement | null } = {}) {
-    const pane: Pane = { el, layer, tint: opts.tint ?? null, shadow: opts.shadow ?? 0.22, lightVeil: opts.lightVeil ?? 1, fade: opts.fade ?? null };
+    const pane: Pane = { el, layer, tint: opts.tint ?? null, shadow: opts.shadow ?? 0.22, lightVeil: opts.lightVeil ?? 1, fade: opts.fade ?? null, drawn: false };
+    el.setAttribute("data-gl-pending", "");
     this.panes.add(pane);
     if (!this.paneRO && typeof ResizeObserver !== "undefined") this.paneRO = new ResizeObserver(() => this.kick(200));
     this.paneRO?.observe(el);
@@ -652,6 +660,7 @@ class Engine {
     return () => {
       this.panes.delete(pane);
       this.paneRO?.unobserve(el);
+      el.removeAttribute("data-gl-pending");
       this.kick(200);
     };
   }
@@ -1299,6 +1308,7 @@ class Engine {
     this.checkPainted();
     this.flushPrePaint();
     this.paint(m);
+    this.syncPending(m);
     // Safety net: a frame whose drawing calls block the main thread for over
     // 200ms (a full command buffer waits on a stuck GPU) turns WebGL off.
     if (this.fault("frame") && !this.drewAt) {
@@ -1323,6 +1333,27 @@ class Engine {
       requestAnimationFrame(() => requestAnimationFrame(mark));
     }
   };
+
+  /**
+   * Round 25b: after a paint, a pane drawn for the first time on a canvas the hero shows drops
+   * data-gl-pending (set when it registered): its CSS glass gives way to the WebGL pane in this
+   * same frame. One way only: a pane fading out and back in (the desk widgets on every Scene
+   * switch) never takes it back, which toggled a backdrop blur over the canvas (+45% style and
+   * layout over 16 switches). No reads but the canvases' data-drawn attribute.
+   */
+  private syncPending(m: NonNullable<Engine["measured"]>) {
+    let shown: Set<GlassLayer> | null = null;
+    for (const p of this.panes) {
+      if (p.drawn || !m.panes.has(p)) continue;
+      if (!shown) {
+        shown = new Set<GlassLayer>();
+        for (const s of this.surfaces) if (s.canvas.dataset.drawn === "1") shown.add(s.layer);
+      }
+      if (!shown.has(p.layer)) continue;
+      p.drawn = true;
+      p.el.removeAttribute("data-gl-pending");
+    }
+  }
 
   private paint(m: NonNullable<Engine["measured"]>) {
     const deskRect = m.desk;

@@ -189,6 +189,10 @@ Before and after labels and handle (`.ba-tag`) and the /wallpapers header's dock
 - The Scenes hint is CSS glass with WebGL too, with the mixed-content fill (`tone.css`): its words
   and width change on every switch and a WebGL pane lagged them.
 - A wallpaper with nothing worked out yet gives the hero's measured elements the mixed fill.
+- A glass pane that has just mounted (the 390 Glass tray as the Edit overlay closes) keeps its
+  CSS glass until the frame WebGL first draws it (`data-gl-pending`, engine.ts `syncPending`).
+  One way only: panes fading out and back in on a switch don't take it back.
+- The Scenes hint's plain keycap (Alt) uses its tone's `--protect` fill, not a tint of its own ink.
 
 ## Still outside the contract
 

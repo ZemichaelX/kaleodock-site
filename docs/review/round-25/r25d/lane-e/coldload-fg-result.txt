@@ -1,3 +1,0 @@
-ok   dark prelaunch 390 /  hidden while loading: NO, frames while hidden 0, first visible frame t=530ms, surfaces 17
-ok   dark launched  390 /  hidden while loading: NO, frames while hidden 0, first visible frame t=535ms, surfaces 17
-fails 0

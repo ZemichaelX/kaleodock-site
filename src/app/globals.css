@@ -10294,3 +10294,11 @@ html[data-glass="css"] .experience:not([data-style="solid"]) #top .desktop :is(#
     --gc-fill: var(--glass-guard);
   }
 }
+/* Round 31: the captions under the hero's buttons sit straight on the wallpaper, as the lead does:
+   the lead's halo of its own tone's clear fill, for the frames before a crossfade's half when the
+   next wallpaper already darkens or lightens what is behind them (4.48:1 at Chill to Night). */
+.hero-intro .ta .refund-note {
+  text-shadow:
+    0 0 2px rgb(var(--clear-rgb) / 0.45),
+    0 0 12px rgb(var(--clear-rgb) / 0.55);
+}

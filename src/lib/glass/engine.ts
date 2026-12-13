@@ -1504,7 +1504,11 @@ class Engine {
           // most at the half, none at the ends (4 s (1 - s) of the share). The ink, held on the
           // old wallpaper's tone until the half, read 4.3:1 a quarter of the way in on a slow machine.
           const xf = p.tint === null && !mixed && this.mix > 0 && this.mix < 1 ? 1.2 * xs * (1 - xs) : 0;
-          const amount = p.layer === "desktop" && !mixed ? Math.min(0.9, base + veil + xf) : base;
+          // Round 31: a pane already on the guard (a mixed patch, or floating like the Scenes hint)
+          // takes half that in time, up to 15% more of its tone base at the half: CI read the hint's
+          // light ink at 4.44:1 on the dark guard over Game to Stream, in three runs.
+          const xg = p.tint === null && mixed && this.mix > 0 && this.mix < 1 ? 0.6 * xs * (1 - xs) : 0;
+          const amount = p.layer === "desktop" ? Math.min(0.9, mixed ? base + xg : base + veil + xf) : base;
           params.set([radius, visual, paneDark || p.tint !== null ? amount : -amount, p.shadow], n * 4);
           alphas[n] = alpha;
           this.paintedPanes.add(p);

@@ -10268,3 +10268,15 @@ html[data-glass="css"] .experience:not([data-style="solid"]) #top .desktop :is(#
   .dl-buy { flex-direction: column; align-items: center; }
   .dl-buy .ta-btn { width: 100%; max-width: 228px; }
 }
+/* Round 31: in the hero the Buy button sits straight on the wallpaper. It takes the hero's ink
+   (heroLegibility, as the refund note does) on its tone's guard, the one protection for text
+   over a wallpaper (tone.css --glass-guard), with Figma's hairline: CI read the page ink on a 10%
+   well at 4.07:1 in the first frame of Chill to Night. */
+.hero-intro .ta .lw-site-btn {
+  color: var(--ink);
+  background: var(--glass-guard);
+  box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.14);
+}
+.hero-intro .ta .lw-site-btn:hover {
+  background: linear-gradient(rgb(var(--ink-rgb) / 0.06), rgb(var(--ink-rgb) / 0.06)), var(--glass-guard);
+}

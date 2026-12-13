@@ -10133,10 +10133,12 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill):not(.kd-face) > [data-g="
    lib/glass/cssXfade.ts animates its opacity over a wallpaper crossfade on the engine's curve
    (up to 0.3 at the half, none at the ends). At rest it is invisible. Solid is opaque already;
    panes over a mixed patch wear the guard and are skipped by the script. */
-html[data-glass="css"] .experience:not([data-style="solid"]) :is(#top .desktop :is(#gc-, .glass), .scene-hint.glass) {
+html[data-glass="css"] .experience:not([data-style="solid"]) :is(#top .desktop :is(#gc-, .glass), .scene-hint.glass),
+.experience:not([data-style="solid"]) .scene-hint.glass[data-gl-pending] {
   isolation: isolate;
 }
-html[data-glass="css"] .experience:not([data-style="solid"]) :is(#top .desktop :is(#gc-, .glass), .scene-hint.glass)::before {
+html[data-glass="css"] .experience:not([data-style="solid"]) :is(#top .desktop :is(#gc-, .glass), .scene-hint.glass)::before,
+.experience:not([data-style="solid"]) .scene-hint.glass[data-gl-pending]::before {
   content: "";
   position: absolute;
   inset: 0;

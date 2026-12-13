@@ -920,9 +920,11 @@ section[data-off] .skeleton::after {
   .tray-tile {
     background: var(--tray-chip);
     cursor: grab;
+    /* Round 25c: no fill transition: a tile's ink changes in the frame its fill does (the selected
+       style's rule). Eased, the 390 tray's selected tiles showed light labels on a light fill for
+       200ms as the overlay opened and took its tone (1.5:1). */
     transition:
       transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
-      background-color 0.2s ease,
       box-shadow 0.2s ease;
   }
   .tray-tile:hover:not(.is-in),
@@ -930,18 +932,6 @@ section[data-off] .skeleton::after {
     transform: translateY(-2px);
     background: rgb(var(--ink-rgb) / 0.12);
     box-shadow: 0 8px 18px -10px rgb(0 0 0 / 0.35);
-  }
-  .tray-tile.is-in {
-    background: color-mix(in srgb, var(--accent) 16%, transparent);
-    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 70%, transparent);
-  }
-  /* Round 24b: a tile in the dock is a toggle too (a click takes it out). */
-  .tray-tile.is-in:hover {
-    background: color-mix(in srgb, var(--accent) 22%, transparent);
-  }
-  .tray-tile.is-in > span:nth-child(2) {
-    color: var(--tray-ink);
-    font-weight: 600;
   }
   .seg {
     background: var(--tray-chip);
@@ -3352,13 +3342,27 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
   .tray-tile.can-drag:hover {
     box-shadow: none;
   }
-  /* In the dock: a thin accent ring and a small dot, no badge. */
-  .tray-tile.is-in {
-    background: color-mix(in srgb, var(--accent) 8%, var(--tray-chip));
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent);
+  /* In the dock: the site's one selected style (round 25c, owner): solid accent/tile under
+     accent/on-tile of the tray's tone (tone.css --kd-tile / --kd-on-tile), no ring. The see-through
+     accent tint it replaces put "Notion" at 3.65:1 on Night and Desktop. The label (EditTray.tsx), the dot
+     and a widget's sparkline take the on-tile ink; the app icon keeps its own colours. A tile in the
+     dock is a toggle too (a click takes it out): hover keeps the fill. */
+  .tray-tile.is-in,
+  .tray-tile.is-in:hover {
+    background: var(--kd-tile);
+    box-shadow: none;
+  }
+  /* A widget's face keeps its own ink: on the solid tile it sits on its tone's base (opaque),
+     as an app icon keeps its own colours (its 8% ink backing vanished into the tile). */
+  .tray-tile.is-in .tray-glyph {
+    --chip: rgb(var(--clear-rgb));
+  }
+  .tray-tile.is-in:focus-visible {
+    outline: 2px solid var(--kd-tile);
+    outline-offset: 2px;
   }
   .tray-dot {
-    background: var(--accent);
+    background: var(--kd-on-tile);
   }
   /* Round 25b: the widget tiles' sparkline in the accent deepened toward the ink, as the dock's
      rings (the System tile's line read 2.8:1 on the tray's light glass). */

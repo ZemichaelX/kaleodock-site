@@ -236,8 +236,8 @@ const TrayTile = memo(function TrayTile({ item, inDock, touch, children, label }
       }}
     >
       <span className="tray-glyph">{children}</span>
-      <span className="line-clamp-2 max-w-full px-0.5 text-center text-[11.5px] font-medium leading-[13px] text-[var(--tray-ink-2)]">{label}</span>
-      {/* In the dock: a thin accent ring and a small dot. Not in it: a quiet "+" on hover. */}
+      <span className={`line-clamp-2 max-w-full px-0.5 text-center text-[11.5px] leading-[13px] ${inDock ? "font-semibold text-[var(--kd-on-tile)]" : "font-medium text-[var(--tray-ink-2)]"}`}>{label}</span>
+      {/* In the dock: the one selected style (solid accent tile) and a small dot. Not in it: a quiet "+" on hover. */}
       {inDock ? <span className="tray-dot absolute right-2 top-2 h-1.5 w-1.5 rounded-full" aria-hidden /> : <Add12Regular className="tray-plus absolute right-1.5 top-1.5" aria-hidden />}
     </button>
   );

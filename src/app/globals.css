@@ -10273,10 +10273,24 @@ html[data-glass="css"] .experience:not([data-style="solid"]) #top .desktop :is(#
    over a wallpaper (tone.css --glass-guard), with Figma's hairline: CI read the page ink on a 10%
    well at 4.07:1 in the first frame of Chill to Night. */
 .hero-intro .ta .lw-site-btn {
+  /* The guard picked from the ink itself (as the glass recipe is), so ink and fill change in
+     the same frame: the section's --glass-guard follows data-tone, which can turn a frame apart
+     from the hero's legibility ink (1.96:1 at Focus to Game). Light under dark ink, 62%; dark
+     under light ink, 55%. */
+  --ta-guard: rgb(from var(--ink) calc(251 - 237 * clamp(0, (r - 40) / 180, 1)) calc(250 - 234 * clamp(0, (r - 40) / 180, 1)) calc(247 - 227 * clamp(0, (r - 40) / 180, 1)) / calc(0.62 - 0.07 * clamp(0, (r - 40) / 180, 1)));
   color: var(--ink);
-  background: var(--glass-guard);
+  background: var(--ta-guard);
   box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.14);
+  transition: none;
 }
 .hero-intro .ta .lw-site-btn:hover {
-  background: linear-gradient(rgb(var(--ink-rgb) / 0.06), rgb(var(--ink-rgb) / 0.06)), var(--glass-guard);
+  background: linear-gradient(rgb(var(--ink-rgb) / 0.06), rgb(var(--ink-rgb) / 0.06)), var(--ta-guard);
+}
+/* Round 31: on phones the /thanks and /download cards scroll over the petals (part light, part
+   dark under them): they take the guard, the one protection (the support link read 2.82:1 on
+   clear glass over the olive petal). From 768 they sit clear of the sculpture: clear glass. */
+@media (max-width: 767px) {
+  .thx :is(#gc-, .thx-card) {
+    --gc-fill: var(--glass-guard);
+  }
 }

@@ -7189,17 +7189,31 @@ button.tt-chip:hover { --kt-glass: var(--kt-well-strong); }
   transition: background 0.15s, box-shadow 0.15s;
 }
 .tt-tile:hover { background: var(--kt-well-strong); }
+/* Round 30b (Design): a tile in the dock is the selected state: solid accent/tile under
+   accent/on-tile, like every selected state (Figma Tray tile 155:6524 "In dock"). The see-through
+   accent tint it replaces put "Notion" at 3.65:1 on Night and the Desktop; now 10.65:1. The label
+   and the dot take the on-tile ink (TourTray.tsx). */
 .tt-tile.is-on {
-  background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--kt-well);
+  background: var(--kd-accent-chip);
   box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--kd-accent-on);
 }
+.tt-tile.is-on:hover { background: var(--kd-accent-chip); filter: brightness(1.06); }
 .tt-seg { color: var(--ink); transition: background 0.15s, color 0.15s; }
 .tt-seg:not(.is-on):not(:disabled):hover { background: var(--kt-well); }
 .tt-seg.is-on { color: var(--kd-accent-on); background: var(--kd-accent-chip); }
 .tt-seg:disabled { opacity: 0.45; cursor: not-allowed; }
 .tt-reset { color: var(--ink); background: var(--kt-well); transition: background 0.15s; }
 .tt-reset:hover { background: var(--kt-well-strong); }
-.tt-done { color: var(--accent-ink); background: var(--accent); transition: filter 0.15s; }
+/* Round 30b (Design): the tour's primary button = action/fill + action/on (App context: accent/tile
+   + accent/on-tile), like every primary button. */
+.tt-done {
+  --kd-action-fill: var(--kd-accent-chip);
+  --kd-action-on: var(--kd-accent-on);
+  color: var(--kd-action-on);
+  background: var(--kd-action-fill);
+  transition: filter 0.15s;
+}
 .tt-done:hover { filter: brightness(1.06); }
 .tt-scene { box-shadow: 0 0 0 1px var(--kt-rim); }
 .tt-scene.is-on { box-shadow: 0 0 0 2px var(--accent); }
@@ -7336,18 +7350,18 @@ html[data-glass="webgl"] :is(#gc-, .glass):where(:not([data-gl-pending])) {
   --gc-ad: 0.48;
   --gc-frost: 24px;
 }
-/* Solid: opaque dark, light ink, no see-through. */
-.experience[data-style="solid"] :is(#gc-, .topnav, .kdock-glass, .kg, .md-glass, .site-pill, .hk-keys, .edit-tray, .wpk-panel, .menu-sheet, .dock-tip, .back-to-top, .kwidget, .glass, .lw-glass, .hero-card, .gc-surface, .gc-raised),
+/* Solid: opaque, no see-through. Round 30b (Design): page/raised in the surface's own tone, picked
+   from its --ink as the glass recipe is (t = clamp(0, (r - 40) / 180, 1)): #F8F6F1 under dark ink,
+   #181A1F under light ink. The fixed dark fill it replaces put the desk mocks' dark ink on dark
+   surfaces on light-wall Scenes (1.0 to 1.4:1). The hero, nav and dock set light ink in Solid, so
+   they stay dark as before. The Island skins take the same values (.isl). */
+.experience[data-style="solid"] :is(#gc-, .topnav, .kdock-glass, .kg, .md-glass, .site-pill, .hk-keys, .edit-tray, .wpk-panel, .menu-sheet, .dock-tip, .back-to-top, .kwidget, .glass, .lw-glass, .hero-card, .gc-surface, .gc-raised, .isl),
 :is(#gc-, .lw-glass.is-solid) {
-  --gc-fill: rgb(14 16 20 / 0.92);
-  --gc-edge: rgb(251 250 247 / 0.14);
-  /* Solid is the dark tone: Figma's dark rim. */
-  --gc-rim-top: rgb(251 250 247 / 0.22);
-  --gc-rim-side: rgb(251 250 247 / 0.1);
-  --gc-rim-bottom: rgb(251 250 247 / 0.03);
-  --gc-hi: rgb(251 250 247 / 0.22);
-  --gc-shade: rgb(0 0 0 / 0.32);
-  --gc-drop: rgb(0 0 0 / 0.3);
+  --gc-fill: rgb(from var(--ink) calc(248 - 224 * clamp(0, (r - 40) / 180, 1)) calc(246 - 220 * clamp(0, (r - 40) / 180, 1)) calc(241 - 210 * clamp(0, (r - 40) / 180, 1)));
+  --gc-edge: rgb(from var(--ink) calc(22 + 229 * clamp(0, (r - 40) / 180, 1)) calc(24 + 226 * clamp(0, (r - 40) / 180, 1)) calc(27 + 220 * clamp(0, (r - 40) / 180, 1)) / calc(0.1 + 0.04 * clamp(0, (r - 40) / 180, 1)));
+  --gc-hi: rgb(from var(--ink) 251 250 247 / calc(0.6 - 0.38 * clamp(0, (r - 40) / 180, 1)));
+  --gc-shade: rgb(from var(--ink) 0 0 0 / calc(0.06 + 0.26 * clamp(0, (r - 40) / 180, 1)));
+  --gc-drop: rgb(from var(--ink) 0 0 0 / calc(0.12 + 0.18 * clamp(0, (r - 40) / 180, 1)));
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
@@ -7786,15 +7800,17 @@ html[data-glass="webgl"] .isl.isl-site {
 .experience[data-style="prism"] .isl {
   --gc-edge: color-mix(in srgb, var(--accent) 60%, rgb(251 250 247 / 0.4));
 }
-.experience[data-style="solid"] .isl.isl-site,
-.experience[data-style="solid"] .isl.isl-kit,
-.experience[data-style="solid"] .isl.isl-md,
-[data-glass="solid"] .isl.isl-kit {
-  --isl-fill: rgb(14 16 20 / 0.92);
+/* Island skins in Solid (round 30b): the surface's own page/raised (the Solid rule above), not a fixed dark. */
+.experience[data-style="solid"] :is(.isl.isl-site, .isl.isl-kit, .isl.isl-md) {
+  --isl-fill: var(--gc-fill);
   --isl-blur: none;
-  --isl-rim: rgb(251 250 247 / 0.14);
-  --isl-hi: rgb(251 250 247 / 0.22);
-  --isl-shade: rgb(0 0 0 / 0.32);
+  --isl-rim: var(--gc-edge);
+  --isl-hi: var(--gc-hi);
+  --isl-shade: var(--gc-shade);
+}
+[data-glass="solid"] .isl.isl-kit {
+  --isl-fill: var(--kt-glass);
+  --isl-blur: none;
 }
 /* Dock chips sit on the dock's own frosted glass: a second backdrop blur under each
    chip costs a full filter pass per chip and changes nothing you can see. */
@@ -9062,19 +9078,19 @@ html[data-glass="webgl"] .isl.isl-site {
 .td-switch.is-on .td-switch-knob {
   transform: translateX(16px);
 }
-/* Round 25: on light glass the badge is the accent itself, carrying the accent's own ink (the
-   deepened --td-accent under that ink fell to 3.1:1); on dark glass the lifted accent and dark ink. */
+/* Round 30b (Design): one badge pair, Figma badge/fill and badge/text (Kaleo - Tone), with a value
+   per tone, picked from the ink of the surface under it (not the Scene): light glass (dark ink)
+   #9A2B18 under #F8F6F1, 7.12:1; dark glass and Solid (light ink) #FFB3A3 under #181A1F, 10.14:1.
+   Replaces the Scene accent (Chill's "3" read 4.25:1). */
 .td-badge {
-  background: var(--accent);
+  --kd-badge-fill: rgb(from var(--ink) calc(154 + 101 * clamp(0, (r - 40) / 180, 1)) calc(43 + 136 * clamp(0, (r - 40) / 180, 1)) calc(24 + 139 * clamp(0, (r - 40) / 180, 1)));
+  --kd-badge-text: rgb(from var(--ink) calc(248 - 224 * clamp(0, (r - 40) / 180, 1)) calc(246 - 220 * clamp(0, (r - 40) / 180, 1)) calc(241 - 210 * clamp(0, (r - 40) / 180, 1)));
+  background: var(--kd-badge-fill);
+  color: var(--kd-badge-text);
   font-size: 11px;
   line-height: 14px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-}
-:is(.kdock, .td-pop, .td-toast)[data-tone="dark"] .td-badge,
-.experience[data-style="solid"] :is(.kdock:not(.kd-face[data-glass]:not([data-glass="solid"])), .td-pop, .td-toast) .td-badge {
-  background: var(--td-accent);
-  color: #181a1f;
 }
 .td-today {
   background: var(--kd-accent-chip);
@@ -9320,9 +9336,6 @@ section[data-off] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .t
    the wallpaper behind it (Figma 454:25591, heroLegibility.ts), text 4.5:1 and glyphs
    3:1 on every wallpaper (docs/review/round-16/contrast.md). */
 
-/* The bell's count sits on the accent: its ink is picked from the accent itself (tone.css,
-   .td-badge; a fixed off-white fell to 3.2:1 on Create's pink and Chill's amber). */
-
 /* Battery collapsed to icon-only (owner): the same neutral tile as Wi-Fi and Sound. The
    glyph is the tile's ink; low and critical colour it, in shades that hold 3:1 on the glass. */
 .kdock,
@@ -9373,14 +9386,6 @@ section[data-off] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .t
   --td-lens-edge: rgb(251 250 247 / 0.22);
   --td-low-ink: #f4b454;
   --td-crit-ink: #ff8a73;
-}
-.experience:not([data-style="solid"]) .kdock [data-leg-part][data-tone="dark"] .td-badge {
-  background: var(--td-accent);
-  color: #181a1f;
-}
-.experience:not([data-style="solid"]) .kdock [data-leg-part][data-tone="light"] .td-badge {
-  background: var(--badge-bg);
-  color: var(--on-accent);
 }
 /* Each part's fill under it: Glass Clear's own (10% Light, 20% Dark; Frost raises both),
    or the stronger fill over a mixed patch (66% Light, 64% Dark), as in round 15. */
@@ -10129,3 +10134,24 @@ html[data-glass="css"] .experience:not([data-style="solid"]) #top .desktop :is(#
   opacity: 0;
 }
 
+/* ---------- Round 30b (Design): Try it, the Edit sheet is a panel ----------
+   Like Start search, Alt+Tab, Settings and License: glass/blur-panel (24) and, from 640 wide where
+   the wall under it has mixed 48 px patches (Focus, Stream and Code's tour crops: 9, 8 and 2 of 154
+   patches), glass/guard as the top fill. No new guard strength: the guard's own values. Under 640
+   (phone desks) no Scene has mixed patches: glass. TourTray.tsx: .tt-sheet, data-scene. */
+:root { --kd-glass-blur-panel: 24px; }
+.kt-dark { --kd-glass-guard: rgb(14 16 20 / 0.55); }
+.kt-light { --kd-glass-guard: rgb(251 250 247 / 0.62); }
+:is(#gc-, .kg).tt-sheet {
+  -webkit-backdrop-filter: blur(var(--kd-glass-blur-panel));
+  backdrop-filter: blur(var(--kd-glass-blur-panel));
+}
+.experience[data-style="solid"] :is(#gc-, .kg).tt-sheet {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+@media (min-width: 640px) {
+  .experience:not([data-style="solid"]) :is(#gc-, .kg).tt-sheet:is([data-scene="focus"], [data-scene="stream"], [data-scene="code"]) {
+    background: linear-gradient(var(--kd-glass-guard), var(--kd-glass-guard)), var(--gc-fill);
+  }
+}

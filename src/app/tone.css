@@ -259,18 +259,7 @@
   }
 }
 
-/* Ink on the accent itself, from the accent (not from a separate --accent-ink, which a drawn
-   dock that sets only its Scene's --accent left behind: Stream's dark ink on Focus's teal):
-   dark from a relative luminance of 0.179, where the two inks' contrast cross. The dock's bell
-   count on light glass sits on the accent. */
-.td-badge {
-  --on-accent: rgb(from var(--accent) calc(248 - 224 * clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1)) calc(246 - 220 * clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1)) calc(241 - 210 * clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1)));
-  /* The count is 11 px text: the accent moved 30% away from its ink (toward white under dark
-     ink, toward black under light), so Chill's amber or Create's pink hold 4.5:1 either way. */
-  --badge-bg: rgb(from var(--accent) calc(r + ((255 - r) * clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1) - r * (1 - clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1))) * 0.3) calc(g + ((255 - g) * clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1) - g * (1 - clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1))) * 0.3) calc(b + ((255 - b) * clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1) - b * (1 - clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1))) * 0.3));
-  background: var(--badge-bg);
-  color: var(--on-accent);
-}
+/* The dock's bell count: one badge pair from the surface's ink (round 30b, globals.css .td-badge). */
 
 /* The Light section's price chip is paper on the accent button, whatever the section's tone: its
    price in the accent deepened toward the ink (the section's light mark read 3.8:1 on it; at 55%,

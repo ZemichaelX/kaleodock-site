@@ -18,6 +18,7 @@ export function DeskWallImg({
   full = false,
   style,
   crop,
+  tour = false,
 }: {
   id: WallId;
   frame?: number;
@@ -28,8 +29,10 @@ export function DeskWallImg({
   style?: CSSProperties;
   /** Round 25c: which crop this is, for the re-crop's subject box (wallCrop.css). */
   crop?: "desk" | "wall";
+  /** Round 30: the Try it desk's own crop from 640 wide (wallFiles tour), phones keep the phone crop. */
+  tour?: boolean;
 }) {
-  const src = useSyncExternalStore(subscribeViewport, () => deskSrc(id, frame, undefined, full), () => null);
+  const src = useSyncExternalStore(subscribeViewport, () => deskSrc(id, frame, undefined, full, tour), () => null);
   if (!src) return null;
   return (
     // eslint-disable-next-line @next/next/no-img-element -- already sized per screen (wallpapers-build.mjs)

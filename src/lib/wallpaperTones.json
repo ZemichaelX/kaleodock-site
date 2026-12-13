@@ -1170,17 +1170,17 @@
  "/wallpapers/scenes/focus/hero-1440-1440.jpg": {
   "tone": "light",
   "veil": "far",
-  "lum": 0.662,
-  "p10": 0.561,
-  "p90": 0.776,
-  "color": "#D8D3C3",
+  "lum": 0.644,
+  "p10": 0.596,
+  "p90": 0.7,
+  "color": "#D9D1C3",
   "top": {
    "tone": "light",
-   "veil": "far",
-   "lum": 0.585,
-   "p10": 0.5,
-   "p90": 0.686,
-   "color": "#D3C7B8"
+   "veil": "mid",
+   "lum": 0.5,
+   "p10": 0.432,
+   "p90": 0.582,
+   "color": "#C6BAAA"
   }
  },
  "/wallpapers/scenes/game-neon-rain/hero-1440-1440.jpg": {

@@ -26,7 +26,7 @@ const scenesTs = fs.readFileSync(path.join(ROOT, "src/lib/scenes.ts"), "utf8");
 const SCENE_WALL = Object.fromEntries([...scenesTs.matchAll(/id: "([a-z]+)",[\s\S]*?image: "([a-z0-9-]+)"/g)].map((m) => [m[1], m[2]]));
 
 /** Viewport each crop was made for (CSS px), and the grid it gets. */
-const CROP = { "1440": [1440, 900], "1366": [1366, 768], "1920": [1920, 1080], "2560": [2560, 1080], "4k": [1920, 1080], "390": [390, 1000] };
+const CROP = { "1440": [1440, 900], "1280": [1280, 1280], "1366": [1366, 768], "1920": [1920, 1080], "2560": [2560, 1080], "4k": [1920, 1080], "390": [390, 1000] };
 const gridOf = (crop) => {
   const [w, h] = CROP[crop];
   const cell = crop === "390" ? 24 : crop === "4k" ? 32 : 32;

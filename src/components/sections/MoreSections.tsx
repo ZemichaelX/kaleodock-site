@@ -14,7 +14,7 @@ import { useLaunched, useSignupOpen } from "@/lib/useLaunched";
 import { INSTALLER_FILE } from "@/lib/site";
 import { AppIcon, AppIconOn, StartGlyph } from "@/components/icons";
 import { subjectVars } from "@/lib/wallCrop";
-import type { WallId } from "@/lib/wallFiles";
+import { WALL_FILES, type WallFiles, type WallId } from "@/lib/wallFiles";
 import { wallFile } from "@/lib/wallImages";
 import "@/components/sections/wallpapers/wallCrop.css";
 import "./glassSamples.css";
@@ -64,7 +64,7 @@ const STYLE_LINES: Record<GlassStyle, string> = {
   clear: "Clean glass that bends the wallpaper at its edges. The default.",
   prism: "Clear glass with a rim tinted by the Scene's accent colour.",
   frost: "Soft, blurred glass that keeps a busy wallpaper calm.",
-  solid: "An opaque dark finish, for the most contrast.",
+  solid: "An opaque finish, for the most contrast.",
 };
 
 export function StylesSection() {
@@ -279,8 +279,22 @@ function InstallMock() {
 /** The setup desk's apps after Start (Figma 144:5019). */
 const SETUP_APPS: AppId[] = ["chrome", "vscode", "notion", "spotify"];
 
-/** The Scene's wallpaper on the setup desk: its 16:9 picture, re-cropped (wallCrop.css, .lw-setup-desk). */
+/**
+ * The Scene's wallpaper on the setup desk. Round 30 (Design): the Scene's own strip crop (300 x 96,
+ * 1x and 2x), cut so the sculpture sits clear of the dock: a plain centred cover. A wallpaper
+ * without one (the Desktop) keeps its 16:9 picture, re-cropped (wallCrop.css, .lw-setup-desk).
+ */
 function SetupWall({ id }: { id: WallId }) {
+  const strip = (WALL_FILES[id] as WallFiles).strip;
+  if (strip) {
+    const set = (fmt: "avif" | "webp") => strip.map((w, i) => `${wallFile(id, `strip-${w}`, fmt)} ${i + 1}x`).join(", ");
+    return (
+      <picture>
+        <source type="image/avif" srcSet={set("avif")} />
+        <img src={wallFile(id, `strip-${strip[0]}`, "webp")} srcSet={set("webp")} alt="" loading="lazy" decoding="async" draggable={false} className="absolute inset-0 h-full w-full rounded-[inherit] object-cover" />
+      </picture>
+    );
+  }
   return (
     <picture>
       <source type="image/avif" srcSet={wallFile(id, "wall-1280", "avif")} />

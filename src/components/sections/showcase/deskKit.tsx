@@ -14,13 +14,14 @@
 import { accentVars } from "@/lib/accent";
 import { Search24Regular } from "@fluentui/react-icons";
 import { AnimatePresence, motion, motionValue, useAnimationControls, useMotionValue, useSpring, useTransform, type MotionValue } from "framer-motion";
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { AppIcon, StartGlyph } from "@/components/icons";
 import { WidgetCard } from "@/components/widgets/Widgets";
 import { DeskWallImg } from "@/components/sections/wallpapers/DeskWallImg";
 import "@/components/sections/wallpapers/wallCrop.css";
 import { subjectVars, TOUR_WALL } from "@/lib/wallCrop";
-import type { WallId } from "@/lib/wallFiles";
+import { WALL_FILES, type WallFiles, type WallId } from "@/lib/wallFiles";
+import { subscribeViewport } from "@/lib/wallImages";
 import { whenIdle } from "@/lib/idle";
 import { toneForInk } from "@/lib/tone";
 import { ALL_SCENES, APP_LABELS, SCENE_BY_ID, wallpaperCss, type AppId, type SceneId, type WidgetId } from "@/lib/scenes";
@@ -206,6 +207,11 @@ export function Wallpaper({ scene, srcs, reduced }: { scene: SceneId; srcs: Wall
  */
 function TourWallImg({ id }: { id: WallId }) {
   const full = TOUR_WALL[id] === "wall";
+  // Round 30 (Design): from 640 wide the desk shows its own crop (wallFiles tour), cut so the
+  // sculpture sits clear of the desk's UI: a plain centred cover, no re-crop. Phones keep the
+  // phone crop as before.
+  const wide = useSyncExternalStore(subscribeViewport, () => window.matchMedia("(min-width: 640px)").matches, () => false);
+  if (wide && (WALL_FILES[id] as WallFiles).tour) return <DeskWallImg id={id} eager tour className="absolute inset-0 h-full w-full" />;
   return (
     <div className="wcrop tour-wall absolute inset-0">
       <DeskWallImg id={id} eager full={full} crop={full ? "wall" : "desk"} style={subjectVars(id, ["desk", "deskphone", "wall"])} className="wcrop-img" />

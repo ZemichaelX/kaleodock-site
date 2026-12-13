@@ -28,13 +28,16 @@
  *
  * Widths per use (never wider than the crop itself):
  *   hero 1440 (2880 x 1800): 768 1280 1440 1920 2560 2880
+ *   hero 1280 (2560 x 2560): 768 1024 1280 1920 2560   (round 30b: Focus, 768 to 1279 wide)
  *   hero 390 (780 x 2000):   390 780
  *   hero 1366 (1366 x 768):  1280 1366
  *   hero 1920 (1920 x 1080): 1440 1920
  *   hero 2560 (2560 x 1080): 1920 2560
  *   hero 4k (3840 x 2160):   2560 3840
  *   desk (2560 x 1440):      640 1280 1920 2560
- *   deskphone (716 x 1040):  358 716
+ *   tour (2560 x 1440):      640 1280 1920 2560   (round 30: the Try it desk)
+ *   strip (600 x 192):       300 600              (round 30: Set up step 3)
+ *   deskphone (716 x 1040):  358 716 (1074 from a 1074 wide source)
  *   wall (5120 x 2880):      1280 1920 2560
  *
  * Glass sunrise is not in the pack: it is derived from the repo's own painting
@@ -64,13 +67,16 @@ if (!PACK || !fs.existsSync(path.join(PACK, "scenes"))) {
 const SCENES = ["focus", "game", "stream", "chill", "night", "code", "create"];
 const LADDER = {
   "hero-1440": [768, 1280, 1440, 1920, 2560, 2880],
+  "hero-1280": [768, 1024, 1280, 1920, 2560],
   "hero-390": [390, 780],
   "hero-1366": [1280, 1366],
   "hero-1920": [1440, 1920],
   "hero-2560": [1920, 2560],
   "hero-4k": [2560, 3840],
   desk: [640, 1280, 1920, 2560],
-  deskphone: [358, 716],
+  tour: [640, 1280, 1920, 2560],
+  strip: [300, 600],
+  deskphone: [358, 716, 1074],
   wall: [1280, 1920, 2560],
 };
 const AVIF = { quality: 60, effort: 4, chromaSubsampling: "4:2:0" };
@@ -96,6 +102,8 @@ function sourcesIn(dir, name) {
     if ((m = f.match(/-hero-(\d+)x(\d+)@(\d)x\.jpg$/i))) src[`hero-${m[1]}`] = p;
     else if (/-3840x2160\.jpg$/i.test(f)) src["hero-4k"] = p;
     else if (/-desk-1280x720@2x\.jpg$/i.test(f)) src.desk = p;
+    else if (/-tour-1280x720@2x\.jpg$/i.test(f)) src.tour = p;
+    else if (/-strip-300x96@2x\.jpg$/i.test(f)) src.strip = p;
     else if (/-desk-phone-358x520@2x\.jpg$/i.test(f)) src.deskphone = p;
     else if (/-5120x2880\.jpg$/i.test(f)) src.master = p;
   }
@@ -194,12 +202,16 @@ export type WallFiles = {
   dir: string;
   /** A version from the files' bytes, added to every URL (?v=): the files are cached for a year. */
   v: string;
-  /** Hero crops by viewport ("1440", "390", "1366", "1920", "2560", "4k"): widths. */
-  hero: Partial<Record<"1440" | "390" | "1366" | "1920" | "2560" | "4k", number[]>>;
+  /** Hero crops by viewport ("1440", "390", "1280", "1366", "1920", "2560", "4k"): widths. */
+  hero: Partial<Record<"1440" | "390" | "1280" | "1366" | "1920" | "2560" | "4k", number[]>>;
   /** Round 23: the JPEG fallback's widths where they differ from the AVIF's (scripts/wallpapers-r23.mjs). */
   heroJpg?: Partial<Record<"1440" | "390" | "1920", number[]>>;
   desk?: number[];
   deskPhone?: number[];
+  /** Round 30: the Try it desk's own crop (1280 x 720@2x), from 640 wide. */
+  tour?: number[];
+  /** Round 30: the Set up step 3 strip (300 x 96@2x). */
+  strip?: number[];
   /** The gallery's full size, from the 16:9 master. */
   wall: number[];
   color: string;

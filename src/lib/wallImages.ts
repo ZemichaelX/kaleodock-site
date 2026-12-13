@@ -27,7 +27,7 @@ export type { WallId };
  * 768 wide, 1440 from 768 to 1599, 1920 from 1600. Four petals keeps the bands above.
  */
 
-export type HeroCrop = "1440" | "390" | "1366" | "1920" | "2560" | "4k";
+export type HeroCrop = "1440" | "390" | "1280" | "1366" | "1920" | "2560" | "4k";
 export type WallFormat = "avif" | "webp";
 
 const A16 = "(min-aspect-ratio: 17/10)";
@@ -62,7 +62,7 @@ const BANDS: Band[] = [
 ];
 
 /** Width / height of each crop, for "cover". */
-const CROP_ASPECT: Record<HeroCrop, number> = { "1440": 1.6, "390": 0.39, "1366": 1366 / 768, "1920": 16 / 9, "2560": 2560 / 1080, "4k": 16 / 9 };
+const CROP_ASPECT: Record<HeroCrop, number> = { "1440": 1.6, "390": 0.39, "1280": 1, "1366": 1366 / 768, "1920": 16 / 9, "2560": 2560 / 1080, "4k": 16 / 9 };
 
 const files = (id: WallId): WallFiles => WALL_FILES[id];
 /** One of a wallpaper's files: "<dir>/<name>.<fmt>?v=<version>" (cached for a year, next.config.ts). */
@@ -81,11 +81,24 @@ const BANDS_R23: Band[] = [
   { crop: "1440", only: "(min-width: 768px) and (max-width: 1599px)", sizes: "(max-aspect-ratio: 8/5) 160vh, 100vw" },
 ];
 
+/**
+ * Round 30b (Design): a fourth crop for the tablet band, square so one file covers portrait
+ * and landscape tablets (only Focus has it): 390 below 768, 1280 from 768 to 1279, 1920 from
+ * 1600, 1440 from 1280 to 1599 (the default).
+ */
+const BANDS_R30B: Band[] = [
+  BANDS_R23[0],
+  { crop: "1280", media: "(min-width: 768px) and (max-width: 1279px)", only: "(min-width: 768px) and (max-width: 1279px)", sizes: "(max-aspect-ratio: 1/1) 100vh, 100vw" },
+  BANDS_R23[1],
+  { ...BANDS_R23[2], only: "(min-width: 1280px) and (max-width: 1599px)" },
+];
+
 /** The bands a wallpaper has crops for, in order. The last one is the default (no media). */
 function bandsOf(id: WallId): Band[] {
   const hero = files(id).hero;
   const crops = Object.keys(hero).sort().join(",");
   if (crops === "1440,1920,390") return BANDS_R23;
+  if (crops === "1280,1440,1920,390") return BANDS_R30B;
   const own = BANDS.filter((b) => hero[b.crop]);
   // Its own exclusive media: only the 1440 + 390 pair needs a simpler split than the full list.
   if (own.length === 2 && own[0].crop === "390") return [own[0], { ...own[1], media: undefined, only: "(min-width: 768px)" }];
@@ -272,10 +285,12 @@ export function useSrc(id: WallId, use: WallUse, width: number, fmt: WallFormat 
  * viewport, capped at the site container). Picked in script like the hero, so what is
  * decoded ahead is exactly what shows.
  */
-export function deskSrc(id: WallId, frame = 0.95, fmt: WallFormat = wallFormat(), full = false): string {
+export function deskSrc(id: WallId, frame = 0.95, fmt: WallFormat = wallFormat(), full = false, tour = false): string {
   const f = files(id);
   const dpr = window.devicePixelRatio || 1;
   if (mq("(max-width: 639px)").matches && f.deskPhone) return url(id, `deskphone-${widthFor(f.deskPhone, window.innerWidth * dpr)}`, fmt);
+  // Round 30 (Design): the Try it desk's own crop, solved against its UI, from 640 wide.
+  if (tour && f.tour) return url(id, `tour-${widthFor(f.tour, Math.min(window.innerWidth * frame, 1376) * dpr)}`, fmt);
   // Round 25c: `full`, the wallpaper's own 16:9 framing (the gallery size) in place of the desk crop.
   const desk = f.desk && !full;
   const widths = desk ? f.desk! : f.wall;

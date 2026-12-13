@@ -175,7 +175,7 @@ export function TourStage({ box, s, dispatch, reduced, walls, wall }: { box: Box
           </TourIsland>
         </div>
 
-        <TourTray s={s} dispatch={dispatch} apps={apps} width={phone ? box.w - 16 : Math.min(1074, box.w - 32)} phone={phone} reduced={reduced} bottom={above} thumb={thumb} />
+        <TourTray s={s} dispatch={dispatch} apps={apps} width={phone ? box.w - 16 : Math.min(1074, box.w - 32)} phone={phone} reduced={reduced} bottom={above} thumb={thumb} look={look} />
 
         <CCStateOverride.Provider value={s.ccs}>
           <DockFace

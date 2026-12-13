@@ -550,20 +550,87 @@ const TrayPanel = memo(function TrayPanel({ open, side, sideInset, top, wide }: 
 });
 
 /** The panel's content, scrolling inside it when the room is short; a fade marks an edge with more. */
+const TRAY_FADE = 12; // globals.css --tray-fade
+
+/**
+ * Round 25c (owner): the fade never lies over text where the panel rests. The edge with more
+ * would fall wherever the room ends, maybe through a row of labels (light labels on solid
+ * selected tiles read 1.5:1 under a fade). So, at rest, the content may start up to its top
+ * padding higher (`shift`: only padding scrolls away, no fade at the top for it) and the scroller
+ * may end a little higher (`trim`, panel padding below it), the least of both that leaves no text
+ * in the bottom band; at the end, the content gets the extra room (`pad`) that leaves none in the
+ * top band. Measured after layout (ResizeObserver) in content coordinates; reads no layout of
+ * its own, and the values it wrote are taken back out before it measures again.
+ */
+type Fit = { trim: number; pad: number; shift: number };
+const NO_FIT: Fit = { trim: 0, pad: 0, shift: 0 };
+function fadeFit(box: HTMLElement, prev: Fit, padTop: number): Fit {
+  const r = box.getBoundingClientRect();
+  // The panel may be scaled (it opens from 0.985): rects are scaled, the box's sizes are not.
+  const k = box.offsetHeight ? r.height / box.offsetHeight : 1;
+  const at = (y: number) => (y - r.top) / k - box.clientTop + box.scrollTop;
+  const texts: [number, number][] = [];
+  const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    if (!n.nodeValue || !n.nodeValue.trim()) continue;
+    range.selectNodeContents(n);
+    const b = range.getBoundingClientRect();
+    if (b.height >= 4 && b.width >= 2) texts.push([at(b.top), at(b.bottom)]);
+  }
+  const clear = (lo: number, hi: number) => !texts.some(([t, bt]) => bt > lo && t < hi);
+  const full = box.scrollHeight - prev.pad;
+  const room = box.clientHeight + prev.trim;
+  if (full <= room + 2) return NO_FIT;
+  let best: Fit | null = null;
+  let cost = Infinity;
+  for (let trim = 0; trim <= 48; trim++) {
+    if (trim * 2 >= cost) break;
+    for (let shift = 0; shift <= padTop; shift++) {
+      const edge = shift + room - trim;
+      if (trim * 2 + shift < cost && clear(edge - TRAY_FADE, edge)) {
+        cost = trim * 2 + shift;
+        best = { trim, shift, pad: 0 };
+      }
+    }
+  }
+  const fit = best ?? { trim: 0, shift: 0, pad: 0 };
+  const top = full - (room - fit.trim);
+  for (let pad = 0; pad <= 48; pad++) {
+    if (clear(top + pad, top + pad + TRAY_FADE)) return { ...fit, pad };
+  }
+  return fit;
+}
+
 function TrayScroll({ children }: { children: ReactNode }) {
   const el = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState({ up: false, down: false });
+  const fit = useRef<Fit>(NO_FIT);
   useEffect(() => {
     const box = el.current;
     if (!box) return;
+    const padTop = parseFloat(getComputedStyle(box).paddingTop) || 0;
     const read = () => {
-      const up = box.scrollTop > 2;
+      // Only the top padding scrolled away hides nothing: no fade for it.
+      const up = box.scrollTop > padTop + 1;
       const down = box.scrollTop + box.clientHeight < box.scrollHeight - 2;
       setMore((m) => (m.up === up && m.down === down ? m : { up, down }));
     };
-    read();
+    const size = () => {
+      const prev = fit.current;
+      const f = fadeFit(box, prev, padTop);
+      if (f.trim !== prev.trim || f.pad !== prev.pad) {
+        box.style.marginBottom = f.trim ? `${f.trim}px` : "";
+        box.style.setProperty("--tray-end-pad", `${f.pad}px`);
+      }
+      // At rest (nothing scrolled past the padding yet): start where the bottom band is clear.
+      if (f.shift !== prev.shift && box.scrollTop <= padTop) box.scrollTop = f.shift;
+      fit.current = f;
+      read();
+    };
+    size();
     box.addEventListener("scroll", read, { passive: true });
-    const ro = new ResizeObserver(read);
+    const ro = new ResizeObserver(size);
     ro.observe(box);
     if (box.firstElementChild) ro.observe(box.firstElementChild);
     return () => {
@@ -573,7 +640,7 @@ function TrayScroll({ children }: { children: ReactNode }) {
   }, []);
   return (
     <div ref={el} data-lenis-prevent className="tray-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 md:p-5" data-more-up={more.up || undefined} data-more-down={more.down || undefined}>
-      <div>{children}</div>
+      <div style={{ paddingBottom: "var(--tray-end-pad, 0px)" }}>{children}</div>
     </div>
   );
 }

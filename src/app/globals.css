@@ -9837,21 +9837,25 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill):not(.kd-face) > [data-g="
    on the hero's text or the nav. */
 
 /* Round 24b (owner): the Edit panel's content scrolls inside it when the room is short, with
-   a fade at the edge that has more; the panel's own glass and rim stay whole. */
+   a fade at the edge that has more; the panel's own glass and rim stay whole.
+   Round 25c (owner): the fade is 12px, the depth of the panel's padding, not 40px: the solid
+   selected tiles' light labels under a 40px fade read 1.5:1. It goes when that edge is reached
+   (data-more-up / data-more-down, EditTray.tsx). */
 .tray-scroll {
   scrollbar-width: thin;
+  --tray-fade: 12px;
 }
 .tray-scroll[data-more-down] {
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--tray-fade)), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--tray-fade)), transparent);
 }
 .tray-scroll[data-more-up] {
-  -webkit-mask-image: linear-gradient(to top, #000 calc(100% - 32px), transparent);
-  mask-image: linear-gradient(to top, #000 calc(100% - 32px), transparent);
+  -webkit-mask-image: linear-gradient(to top, #000 calc(100% - var(--tray-fade)), transparent);
+  mask-image: linear-gradient(to top, #000 calc(100% - var(--tray-fade)), transparent);
 }
 .tray-scroll[data-more-up][data-more-down] {
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 32px, #000 calc(100% - 40px), transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 32px, #000 calc(100% - 40px), transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--tray-fade), #000 calc(100% - var(--tray-fade)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--tray-fade), #000 calc(100% - var(--tray-fade)), transparent);
 }
 
 /* Round 24b: nothing in the dock or the Edit panel starts the browser's own image drag

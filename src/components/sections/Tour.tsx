@@ -153,8 +153,8 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
   }, [mounted, rootRef]);
 
   const ch = CHAPTERS[chapter];
-  // The wallpaper on the desk: the Scene's own, or the chapter's while no Scene is on.
-  const look = s.scene === "desktop" ? ch.wall : s.scene;
+  // The wallpaper on the desk: the Scene's own, the Desktop's too (round 32).
+  const look = s.scene;
   const lookScene = SCENE_BY_ID[look];
   // Round 25c (owner): the tabs and the play button are page controls, outside the desk: the
   // page's accent, the one selected style (ui/Selected.tsx), not the desk's.
@@ -211,7 +211,7 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
           style={{ background: wallpaperCss(lookScene, "blur") }}
         >
           <Activity mode={near ? "visible" : "hidden"}>
-            <LiveContext.Provider value={seen}>{mounted && box && <TourStage box={box} s={s} dispatch={dispatch} reduced={reduced} walls={walls} wall={ch.wall} />}</LiveContext.Provider>
+            <LiveContext.Provider value={seen}>{mounted && box && <TourStage box={box} s={s} dispatch={dispatch} reduced={reduced} walls={walls} />}</LiveContext.Provider>
           </Activity>
         </div>
         {!reduced && mounted && <DemoCursor layerRef={layerRef} />}

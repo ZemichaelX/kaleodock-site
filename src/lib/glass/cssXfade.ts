@@ -32,12 +32,21 @@ export function cssCrossfadeFill(ms: number, ease: Ease) {
   if (typeof document === "undefined" || ms <= 0) return;
   if (document.documentElement.dataset.glass !== "css") return;
   const panes = document.querySelectorAll<HTMLElement>("#top .desktop .glass:not([data-tone-mix])");
-  if (!panes.length) return;
+  // Round 32: panes already on the guard that float over the hero (the Scenes hint) take half, as
+  // the WebGL engine gives guard panes (engine.ts, xg): CI's CSS-glass runs read the hint at 4.44:1.
+  const floating = document.querySelectorAll<HTMLElement>(".scene-hint.glass");
+  if (!panes.length && !floating.length) return;
   const s = bezier(ease);
-  const frames: Keyframe[] = [];
-  for (let i = 0; i <= 12; i++) {
-    const share = s(i / 12);
-    frames.push({ opacity: 1.2 * share * (1 - share), offset: i / 12 });
-  }
-  for (const p of panes) p.animate(frames, { duration: ms, easing: "linear", pseudoElement: "::before" });
+  const curve = (k: number): Keyframe[] => {
+    const frames: Keyframe[] = [];
+    for (let i = 0; i <= 12; i++) {
+      const share = s(i / 12);
+      frames.push({ opacity: k * share * (1 - share), offset: i / 12 });
+    }
+    return frames;
+  };
+  const full = curve(1.2);
+  const half = curve(0.6);
+  for (const p of panes) p.animate(full, { duration: ms, easing: "linear", pseudoElement: "::before" });
+  for (const p of floating) p.animate(half, { duration: ms, easing: "linear", pseudoElement: "::before" });
 }

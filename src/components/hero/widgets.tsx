@@ -238,8 +238,8 @@ export const WIDGET_WIDTH: Record<WidgetId, number> = {
   livetimer: 136,
   viewers: 95,
 };
-/** Compact chips (labels hidden): the calendar glyph; the cover and pause. */
-export const WIDGET_COMPACT: Partial<Record<WidgetId, number>> = { calendar: 44, nowplaying: 68 };
+/** Compact chips: the calendar glyph and the date ("Sat 5", round 32); the cover and pause. */
+export const WIDGET_COMPACT: Partial<Record<WidgetId, number>> = { calendar: 92, nowplaying: 68 };
 
 /** The tile's row: 12px in on both sides, 8px between the parts. */
 export const TILE_ROW = "flex h-full w-full min-w-0 items-center gap-2 px-3 text-left";
@@ -343,7 +343,11 @@ function DockPomodoro() {
   );
 }
 
-/** Figma Calendar: the calendar glyph, then what's on and until when. Compact: the glyph alone. */
+/**
+ * Figma Calendar: the calendar glyph, then what's on and until when. Compact (a full dock, Game,
+ * Stream and Code at 1536): the glyph and the date ("Sat 5"), never the glyph alone (round 32,
+ * owner: Figma's tile anatomy); what's on stays its accessible name and title.
+ */
 function DockCalendar({ compact }: { compact: boolean }) {
   // Round 24: the sample moment until the clock runs (server and hydration), like the tray's
   // clock, so the chip paints whole from the first frame; the live value is the same minute.
@@ -352,8 +356,11 @@ function DockCalendar({ compact }: { compact: boolean }) {
   const glyph = <Calendar20Regular className="shrink-0 text-[var(--ink)]" style={g20} aria-hidden />;
   if (compact)
     return (
-      <div className="flex h-full w-full items-center justify-center" title={`${e.title}, ${e.when}`}>
+      <div className={TILE_ROW} title={`${e.title}, ${e.when}`}>
         {glyph}
+        <span className={`${val} whitespace-nowrap tabular-nums`} aria-hidden>
+          {now.toLocaleDateString("en-GB", { weekday: "short", day: "numeric" })}
+        </span>
         <span className="sr-only">{`${e.title}, ${e.when}`}</span>
       </div>
     );

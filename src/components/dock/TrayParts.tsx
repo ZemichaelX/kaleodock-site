@@ -131,12 +131,13 @@ export function TrayLanguage({ edge, reduced }: { edge: Edge; reduced: boolean }
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={(e) => toggleFlyout("language", e)}
-        // Round 25c: words, not a glyph, so it keeps the Glass Clear backing the Clock and Battery tiles
-        // have (bare, "ENG / US" read 4.1:1 on Code's purple through the dock glass alone).
-        className={`td-tile gc-surface is-bare is-accent flex h-10 w-12 shrink-0 flex-col items-center justify-center rounded-[20px] ${open ? "is-on" : ""}`}
+        // Round 32 (owner): a tray glyph, so no backing at rest (hover and open show one, as on the
+        // others). Round 25c gave it Glass Clear because "US" in the secondary ink read 4.1:1 on
+        // Code's purple through the dock glass alone: both lines now take the primary ink.
+        className={`td-tile is-bare is-accent flex h-10 w-12 shrink-0 flex-col items-center justify-center rounded-[20px] ${open ? "is-on" : ""}`}
       >
         <span className="td-lang t-label text-[var(--ink)]">{cur.tile[0]}</span>
-        <span className="td-lang t-caption tracking-[0.01em] text-[var(--ink-2)]">{cur.tile[1]}</span>
+        <span className="td-lang t-caption tracking-[0.01em] text-[var(--ink)]">{cur.tile[1]}</span>
       </button>
       <Flyout id="language" anchor={btn} edge={edge} align="center" role="menu" label="Keyboard" reduced={reduced} width={296} className="rounded-[20px] p-4">
         <div className="flex flex-col gap-1">

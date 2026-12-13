@@ -10302,3 +10302,19 @@ html[data-glass="css"] .experience:not([data-style="solid"]) #top .desktop :is(#
     0 0 2px rgb(var(--clear-rgb) / 0.45),
     0 0 12px rgb(var(--clear-rgb) / 0.55);
 }
+
+/* Round 32 (owner, GPU): the hero's chips draw no backdrop blur. Each chip's blur(10px) over the
+   wallpaper was a compositor filter pass every frame of a Scene switch (the wallpaper moves under
+   it); the fourth chip ("7-day free trial") added one and the switches dropped 1 to 7 frames on the
+   owner's GPU. The chips take Frost's fill strength instead (42% Light, 48% Dark), static, so
+   nothing re-rasters per frame: 5 blur passes over the hero in place of 9 (8 before the trial
+   chip). Over a mixed patch (heroLegibility's data-tone-mix) they take the guard, on both paths. */
+.hero-intro :is(#gc-, .site-pill) {
+  --gc-al: 0.42;
+  --gc-ad: 0.48;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.experience:not([data-style="solid"]) .hero-intro :is(#gc-, .site-pill):is([data-tone-mix], [data-tone-mix] *) {
+  --gc-fill: var(--glass-guard);
+}

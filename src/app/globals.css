@@ -9408,6 +9408,15 @@ section[data-off] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .t
 .kdock[data-leg-tray="light"] { --lf-tray: rgb(14 16 20 / var(--gc-ad)); }
 .kdock[data-leg-tray="dark-mix"] { --lf-tray: rgb(251 250 247 / 0.66); }
 .kdock[data-leg-tray="light-mix"] { --lf-tray: rgb(14 16 20 / 0.64); }
+/* Round 32: one protection system in the split dock too. On a busy wallpaper (veil mid or near) a
+   part's plain fill is the guard of its tone, as the unsplit dock's is (--wt-fill): Code's tray
+   part was clear glass (20%) and its bare "ENG" read 4.28:1. Mixed parts keep their stronger fill. */
+html:is([data-wall-veil="mid"], [data-wall-veil="near"]) .kdock[data-leg-apps="dark"] { --lf-apps: rgb(251 250 247 / 0.62); }
+html:is([data-wall-veil="mid"], [data-wall-veil="near"]) .kdock[data-leg-apps="light"] { --lf-apps: rgb(14 16 20 / 0.55); }
+html:is([data-wall-veil="mid"], [data-wall-veil="near"]) .kdock[data-leg-widgets="dark"] { --lf-widgets: rgb(251 250 247 / 0.62); }
+html:is([data-wall-veil="mid"], [data-wall-veil="near"]) .kdock[data-leg-widgets="light"] { --lf-widgets: rgb(14 16 20 / 0.55); }
+html:is([data-wall-veil="mid"], [data-wall-veil="near"]) .kdock[data-leg-tray="dark"] { --lf-tray: rgb(251 250 247 / 0.62); }
+html:is([data-wall-veil="mid"], [data-wall-veil="near"]) .kdock[data-leg-tray="light"] { --lf-tray: rgb(14 16 20 / 0.55); }
 /* One pane, three fills: each changes to the next over the separator between two parts. */
 .experience:not([data-style="solid"]) :is(#leg-, .kdock[data-leg-split]) .kdock-glass {
   background: linear-gradient(

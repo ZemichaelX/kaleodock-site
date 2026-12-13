@@ -77,7 +77,7 @@ export function StylesSection() {
   return (
     <section id="styles" className={`${SECTION_DARK} lw`} data-tone="dark">
       <SectionHeader className="!mb-8 md:!mb-14" title="Four kinds of glass." sub="The dock and the Island come in four finishes. Pick one here and the whole page switches to it." />
-      <ul data-has-dock className="grid grid-cols-2 gap-x-4 gap-y-6 xl:grid-cols-4 xl:gap-y-0">
+      <ul data-has-dock data-band="mixed" className="grid grid-cols-2 gap-x-4 gap-y-6 xl:grid-cols-4 xl:gap-y-0">
         {GLASS_STYLES.map((g) => {
           const on = g.id === style;
           return (

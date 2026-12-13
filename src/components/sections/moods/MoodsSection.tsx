@@ -103,6 +103,9 @@ function DeskFrame({ id, phone, reduced }: DeskProps) {
     <div
       ref={box}
       className="md-frame relative shrink-0 overflow-hidden rounded-[20px] sm:rounded-[28px]"
+      // Round 25c: a picture of a desk in the dark section; under the nav it is light and dark at
+      // once, so the nav takes its Light guard here (lib/navBand.ts "mixed").
+      data-band="mixed"
       style={{ background: wallpaperCss(SCENE_BY_ID[id], "blur") }}
       role="img"
       aria-label={`The ${moodName(id)} Scene's desk: its wallpaper, the Island, widgets and dock`}
@@ -155,6 +158,8 @@ export function MoodsSection({ progress, sectionRef }: { progress?: MotionValue<
           active={shown}
           className="md-cards-row -mx-[var(--site-pad)] lg:mx-0"
           rowClassName="md-cards gap-3 px-[var(--site-pad)] pb-1 lg:grid lg:grid-cols-7 lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0"
+          // Round 25c: a row of wallpaper pictures in the dark section: "mixed" for the nav (Light).
+          rowProps={{ "data-band": "mixed" }}
         >
           {SCENES.map((s, i) => (
             <SceneCard key={s.id} s={s} i={i} shown={s.id === shown} progress={progress} />

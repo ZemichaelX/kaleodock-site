@@ -26,6 +26,10 @@ const navLine = () => (window.innerWidth >= 768 ? 46 : 42);
 function bandOf(el: HTMLElement): NavBand {
   const v = el.getAttribute("data-band");
   if (v === "measured" || v === "light" || v === "dark") return v;
+  // Round 25c: "mixed", a row of pictures in a dark section (the glass samples): light and dark
+  // under the nav at once. The Light guard (62%) holds both inks over dark; the Dark one (55%)
+  // turned a mid-grey slab over the bright pictures (4.3:1), so a mixed band is Light.
+  if (v === "mixed") return "light";
   const t = el.dataset.tone;
   return t === "light" || t === "dark" ? t : null;
 }
@@ -46,7 +50,9 @@ export function watchNavBands(): () => void {
    * and a Scene switch, which does not scroll, reads no layout at all.
    */
   const watched = new Set<HTMLElement>();
-  let spans: { el: HTMLElement; top: number; bottom: number }[] = [];
+  let spans: { el: HTMLElement; top: number; bottom: number; left: number; right: number }[] = [];
+  let navLeft = 0;
+  let navRight = 0;
   let line = navLine();
   let last: NavBand | undefined;
 
@@ -60,7 +66,14 @@ export function watchNavBands(): () => void {
       // The innermost: no other band on the line sits inside it.
       if (!best || best.contains(sp.el)) best = sp.el;
     }
-    const band = best ? bandOf(best) : null;
+    let band = best ? bandOf(best) : null;
+    // Round 25c: Dark only when the band is dark across the nav's whole width. A dark band
+    // narrower than the nav (the /widgets desks at 1920) leaves the nav's ends over the light
+    // page, where the Dark guard read 4.3:1 under the logo; the Light guard holds over both.
+    if (band === "dark" && best) {
+      const sp = spans.find((x) => x.el === best);
+      if (sp && (sp.left > navLeft + 1 || sp.right < navRight - 1)) band = "light";
+    }
     if (band === last) return;
     last = band;
     writeTones({ navBand: band });
@@ -78,8 +91,12 @@ export function watchNavBands(): () => void {
         continue;
       }
       const r = el.getBoundingClientRect();
-      if (r.height > 0) spans.push({ el, top: r.top + sy, bottom: r.bottom + sy });
+      if (r.height > 0) spans.push({ el, top: r.top + sy, bottom: r.bottom + sy, left: r.left, right: r.right });
     }
+    const nav = document.querySelector<HTMLElement>(".topnav");
+    const nr = nav?.getBoundingClientRect();
+    navLeft = nr ? nr.left : 0;
+    navRight = nr ? nr.right : window.innerWidth;
   };
   const ro = new ResizeObserver(() => {
     stale = true;

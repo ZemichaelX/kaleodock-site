@@ -166,6 +166,11 @@ only as one piece, through the writer, never per letter and never while scrollin
   (`navBand`). Over a "measured" band the nav keeps round 25's rule: the hero's measured patch
   (`nav`), else the desk's tone, or the /wallpapers header's top (`navTone`). The server HTML
   still has a first-paint tone (`TopNav tone`, `PageShell navTone`, the boot script on home).
+- The nav's tone in time (round 25c): picked on every scroll, native or Lenis, in the frame the
+  page moves, from band spans measured at the next scroll after anything changed size (never in
+  a ResizeObserver callback). Dark only when the band under the line is dark across the nav's
+  whole width; `data-band="mixed"` (rows of pictures in a dark section) means Light, because the
+  Light guard holds both inks over dark and the Dark guard does not hold over light.
 - The nav's fill (round 25c): its own tone's, never a blend of the two: `--glass-guard`
   (Dark near-black at 55%, Light off-white at 62%, the Figma guard, in place of the glass's
   clear fill). The phone menu and back to top take the same guard. Solid keeps its opaque

@@ -1509,6 +1509,13 @@ html.lenis {
 .cband-refund {
   --refund-ink: #e2ded6;
 }
+/* Round 31: the band is the night painting, not a tone scope: its Buy button (the soft well,
+   lw-site-btn) takes the dark tone's light ink and hairline. */
+.cband-actions {
+  --page-ink: #f4f1ea;
+  --page-ink-rgb: 244 241 234;
+  --page-line: rgb(244 241 234 / 0.22);
+}
 
 /* ---------- Round 18b: the nav paints whole ----------
    The parser can yield, and the browser paint, part way through the nav (seen once in 12
@@ -10154,4 +10161,110 @@ html[data-glass="css"] .experience:not([data-style="solid"]) #top .desktop :is(#
   .experience:not([data-style="solid"]) :is(#gc-, .kg).tt-sheet:is([data-scene="focus"], [data-scene="stream"], [data-scene="code"]) {
     background: linear-gradient(var(--kd-glass-guard), var(--kd-glass-guard)), var(--gc-fill);
   }
+}
+
+/* ---------- Round 31 (owner): Trial actions (Figma 687:62648) ----------
+   Download free (accent pair) with the trial line under it, Buy (soft well, hairline) with the
+   Refund note under it. Row: side by side, 12 between; Stack: full width, centred captions;
+   auto: Stack below 768, Row from 768. Buttons 52 high, 14 radius, 20 in (S: 36, 11, 14). */
+@layer components {
+
+.ta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px 12px;
+}
+.ta-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.ta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 52px;
+  padding: 0 20px;
+  border-radius: 14px;
+  white-space: nowrap;
+}
+.ta-btn svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.ta-btn.is-s {
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 11px;
+}
+.ta[data-layout="stack"] {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  width: 100%;
+}
+.ta[data-layout="stack"] .ta-col {
+  align-items: center;
+  text-align: center;
+}
+.ta[data-layout="stack"] .ta-col + .ta-col {
+  padding-top: 12px;
+}
+.ta[data-layout="stack"] .ta-btn {
+  width: 100%;
+}
+@media (max-width: 767px) {
+  .ta[data-layout="auto"] {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    width: 100%;
+  }
+  .ta[data-layout="auto"] .ta-col {
+    align-items: center;
+    text-align: center;
+  }
+  .ta[data-layout="auto"] .ta-col + .ta-col {
+    padding-top: 12px;
+  }
+  .ta[data-layout="auto"] .ta-btn {
+    width: 100%;
+  }
+}
+}
+.thx-ta {
+  --refund-ink: var(--kd-ink-secondary, #2a2e33);
+}
+
+/* ---------- Round 31: /download (Figma 687:63205 / 687:63422) ----------
+   /thanks's desktop; the "After your 7 days" card in place of the key card: 22 by 24 in, 16
+   between rows, each line a Fluent 16 glyph and Site/Small, then Buy with the Refund note. */
+.dl-after {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  padding: 22px 24px;
+}
+.dl-after .thx-key-title { color: var(--kd-ink-primary, #16181b); }
+.dl-days { display: flex; flex-direction: column; gap: 16px; }
+.dl-days li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--kd-ink-secondary, #2a2e33);
+}
+.dl-days svg { width: 16px; height: 16px; flex: none; margin-top: 2px; }
+.dl-buy { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+@media (max-width: 767px) {
+  .dl-after { gap: 14px; padding: 20px; }
+  .dl-buy { flex-direction: column; align-items: center; }
+  .dl-buy .ta-btn { width: 100%; max-width: 228px; }
 }

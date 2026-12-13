@@ -6,14 +6,12 @@ import { SECTION_DARK, SECTION_LIGHT, SectionHeader } from "@/components/section
 import { type ReactNode } from "react";
 import { CheckmarkCircle16Regular, Mail16Regular, Timer16Regular } from "@fluentui/react-icons";
 import { FanMark } from "@/components/brand/Fan";
-import { BuyButton } from "@/components/BuyButton";
-import { PriceChip } from "@/components/PriceChip";
-import { RefundNote } from "@/components/RefundNote";
 import { LaunchButton } from "@/components/LaunchSignup";
 import { useLaunched, useSignupOpen } from "@/lib/useLaunched";
 import { INSTALLER_FILE } from "@/lib/site";
 import { AppIcon, AppIconOn, StartGlyph } from "@/components/icons";
 import { subjectVars } from "@/lib/wallCrop";
+import { TrialActions } from "@/components/TrialActions";
 import { WALL_FILES, type WallFiles, type WallId } from "@/lib/wallFiles";
 import { wallFile } from "@/lib/wallImages";
 import "@/components/sections/wallpapers/wallCrop.css";
@@ -399,18 +397,14 @@ export function SetupSection() {
           ))}
         </ol>
       </div>
-      {/* One action for the whole journey: the launch email until launch, then Get the app with the Refund note (round 24). */}
+      {/* One action for the whole journey: the launch email until launch, then Download free and Buy (round 31). */}
       {cta && (
         // Round 24b (owner): the same blue button and paper price chip as the hero and the nav,
         // in the page's own accent (round 25c: the only accent a section has).
         <div className="mt-8 flex flex-col items-center justify-center gap-3 md:mt-10 md:flex-row md:gap-4">
           {launched ? (
             <>
-              <BuyButton theme="dark" className="btn-primary t-button inline-flex h-[52px] items-center justify-between gap-4 rounded-[14px] pl-5 pr-[5px] max-md:w-full">
-                Get the app
-                <PriceChip className="hi-price-chip h-[42px] justify-center rounded-[10px] px-2.5" />
-              </BuyButton>
-              <RefundNote className="lw-refund" />
+              <TrialActions layout="auto" theme="dark" className="lw-refund" />
             </>
           ) : (
             <LaunchButton target="hero" className="btn-primary t-button inline-flex h-[52px] items-center justify-center gap-2 rounded-[14px] px-[22px] max-md:w-full" icon={<Mail16Regular aria-hidden />} />

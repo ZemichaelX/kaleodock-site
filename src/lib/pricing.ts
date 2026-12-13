@@ -17,6 +17,13 @@ export const REGULAR_PRICE_TEXT = usd(REGULAR_PRICE);
 export const PRICE_LINE = `${LAUNCH_PRICE_TEXT} launch price. One payment.`;
 
 /**
+ * Round 31 (owner): the 7-day free trial as a way in. The chip in the hero's row ("7-day free
+ * trial", before and after launch) and the line under every Download free button.
+ */
+export const TRIAL_CHIP = "7-day free trial";
+export const TRIAL_LINE = "7 days, every feature, no card.";
+
+/**
  * Which price applies: the launch price until the owner raises it. Both the page and the
  * checkout read it (src/lib/server/price.ts, /api/checkout/price), so the price shown and
  * the price charged can't disagree.

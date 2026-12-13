@@ -1,12 +1,11 @@
 "use client";
 
-import { ArrowCounterclockwise16Regular, Desktop16Regular, Money16Regular } from "@fluentui/react-icons";
+import { ArrowCounterclockwise16Regular, CheckmarkCircle16Regular, Desktop16Regular, Money16Regular } from "@fluentui/react-icons";
 import { motion } from "framer-motion";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { BuyButton } from "@/components/BuyButton";
-import { RefundNote } from "@/components/RefundNote";
-import { PriceChip } from "@/components/PriceChip";
+import { TrialActions } from "@/components/TrialActions";
 import { LaunchSignup } from "@/components/LaunchSignup";
+import { TRIAL_CHIP } from "@/lib/pricing";
 import { engine } from "@/lib/glass/engine";
 import { useLaunched, useSignupOpen } from "@/lib/useLaunched";
 import { SCENE_COUNT_WORD } from "@/lib/scenes";
@@ -19,19 +18,20 @@ const EASE = [0.2, 0.8, 0.2, 1] as const;
 
 /**
  * The plain facts (docs/decisions.md), as Site pills (Figma 239:14975, Style Glass). Round 24: the
- * payment, the refund and Windows. After launch the refund sits beside Get the app (the Refund
- * note), so its pill goes.
+ * payment, the refund and Windows. After launch the refund sits under Buy (the Refund note), so
+ * its pill goes. Round 31 (owner): the 7-day free trial last, before and after launch.
  */
 const PILLS = [
   { Icon: Money16Regular, text: "One payment, lifetime", short: "One payment" },
   { Icon: ArrowCounterclockwise16Regular, text: "14-day refund", prelaunch: true },
   { Icon: Desktop16Regular, text: "Windows 10 and 11" },
+  { Icon: CheckmarkCircle16Regular, text: TRIAL_CHIP },
 ];
 
 /**
  * The hero's left column (round 14, Figma 122:38 / 127:1080): the headline and
- * lead straight on the wallpaper, the launch email in a clear glass card (or,
- * after launch, Get the app with the Refund note, Figma 283:46999), and the plain facts as pills.
+ * lead straight on the wallpaper, the launch email in a clear glass card (or, after launch,
+ * the Trial actions on the wallpaper, Figma 687:62648), and the plain facts as pills.
  * While the hero frames itself on scroll, or in edit mode, it shrinks away
  * toward the Island (`origin`, in px from its own top left) and its card leaves
  * the glass engine once it is gone.
@@ -55,14 +55,19 @@ export function HeroCard({
   const [live, setLive] = useState(shown);
   if (shown && !live) setLive(true);
 
+  // Round 31: the card is glass only while it is the card. Before this, a preview's ?checkout=1
+  // turned the hero launched after hydration and React kept the card's <div> for the button
+  // row (same type, same place): the engine went on drawing a flat pane behind the row. The
+  // branches now have their own keys, and the registration follows which one shows.
+  const isCard = !LAUNCHED && signupOpen;
   useEffect(() => {
     const el = card.current;
-    if (!el || !live) return;
+    if (!el || !live || !isCard) return;
     // Clear glass under dark text: a light tint (Figma glass/clear, 26%), none of the
     // engine's wallpaper veil; it fades with the column as it leaves for the Island.
     // Round 15: the Glass Clear fill (the engine's recipe tint) and the CSS drop shadow.
     return engine.register(el, "desktop", { shadow: 0, lightVeil: 0, fade: wrap.current });
-  }, [live]);
+  }, [live, isCard]);
 
   useLayoutEffect(() => {
     const el = wrap.current;
@@ -96,20 +101,12 @@ export function HeroCard({
       </div>
 
       {LAUNCHED ? (
-        <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-2.5">
-          <BuyButton
-            theme="surface"
-            className="btn-primary t-button inline-flex h-[52px] items-center justify-between gap-4 rounded-[14px] pl-5 pr-[5px] max-md:w-full"
-          >
-            Get the app
-            <PriceChip className="hi-price-chip h-[42px] justify-center rounded-[10px] px-2.5" />
-          </BuyButton>
-          <RefundNote className="hi-refund" />
-        </div>
+        // Round 31: Download free and Buy, straight on the wallpaper like the pills (no glass).
+        <TrialActions key="trial" layout="auto" className="hi-refund" />
       ) : (
         signupOpen && (
           // Until launch: the launch email (round 13) in a clear glass card, with the price line.
-          <div ref={card} className={`glass hi-card w-full max-w-[480px] ${reduced ? "" : "island-intro"}`} style={{ borderRadius: 22 }}>
+          <div key="signup" ref={card} className={`glass hi-card w-full max-w-[480px] ${reduced ? "" : "island-intro"}`} style={{ borderRadius: 22 }}>
             <LaunchSignup source="hero" surface="glass" priceLine className="hi-signup max-w-none" />
           </div>
         )

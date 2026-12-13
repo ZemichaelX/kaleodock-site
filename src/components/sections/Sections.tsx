@@ -7,9 +7,8 @@ import { Add20Regular, Checkmark12Filled, Flash16Regular, QuestionCircle16Regula
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useId, useMemo, useState } from "react";
-import { BuyButton, CheckoutNote } from "@/components/BuyButton";
-import { RefundNote } from "@/components/RefundNote";
-import { PriceChip } from "@/components/PriceChip";
+import { CheckoutNote } from "@/components/BuyButton";
+import { TrialActions } from "@/components/TrialActions";
 import { SECTION_LIGHT, SectionHeader } from "@/components/sections/SectionHeader";
 import { BLUR } from "@/lib/paintedBlur";
 import { SCENE_COUNT } from "@/lib/scenes";
@@ -83,17 +82,10 @@ export function PricingSection() {
           <Included items={[TRIAL]} className="max-md:hidden" />
           <Included items={[TRIAL, ...INCLUDED.filter((x) => x.phone)]} className="md:hidden" />
           {launched ? (
-            // Round 24 (Figma 283:47085): Get the app with the Refund note beside it (under it on phones).
-            <div className="flex w-full flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
-              <BuyButton
-                theme={scene.ink === "dark" ? "light" : "dark"}
-                className="btn-primary lw-buy t-button inline-flex h-[52px] items-center justify-between gap-3.5 rounded-[14px] pl-5 pr-[6px] max-md:w-full"
-              >
-                Get the app
-                <PriceChip className="lw-price-chip h-10 items-center justify-center rounded-[10px] px-2.5" />
-              </BuyButton>
-              <RefundNote className="lw-refund" />
-              <CheckoutNote className="t-small w-full font-medium text-[var(--page-ink)]" />
+            // Round 31 (Figma Trial actions "Stack", the card's layout): Download free, then Buy.
+            <div className="flex w-full flex-col gap-3">
+              <TrialActions layout="stack" theme={scene.ink === "dark" ? "light" : "dark"} className="lw-refund" />
+              <CheckoutNote className="t-small w-full text-center font-medium text-[var(--page-ink)]" />
             </div>
           ) : (
             <LaunchSignup source="pricing" surface="page" className="lw-signup !max-w-none" />

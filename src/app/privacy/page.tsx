@@ -96,7 +96,7 @@ export default function PrivacyPage() {
           The site is hosted by Vercel. Like most hosts, Vercel processes technical request data, such as your IP address and browser, to deliver pages and keep the site secure.
         </li>
         <li>
-          When you point at or click a Get the app button, the site loads Paddle&rsquo;s checkout from Paddle. The checkout runs on Paddle&rsquo;s systems and may use cookies that Paddle
+          When you point at or click a Buy button, the site loads Paddle&rsquo;s checkout from Paddle. The checkout runs on Paddle&rsquo;s systems and may use cookies that Paddle
           needs for payment and fraud prevention.
         </li>
       </ul>

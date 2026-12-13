@@ -7,7 +7,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { BuyButton } from "@/components/BuyButton";
 import { RefundNote } from "@/components/RefundNote";
-import { PriceChip } from "@/components/PriceChip";
+import { NavTrialActions } from "@/components/TrialActions";
+import { usePrice } from "@/components/PriceProvider";
 import { LaunchButton } from "@/components/LaunchSignup";
 import { useLaunched } from "@/lib/useLaunched";
 import { FanLockup } from "@/components/brand/Fan";
@@ -46,6 +47,7 @@ export function TopNav({ home = false, tone = "light" }: { home?: boolean; /** T
   const reduced = (sc?.reduced ?? false) || !!systemReduced;
   const [open, setOpen] = useState(false);
   const LAUNCHED = useLaunched();
+  const price = usePrice();
   const path = usePathname();
   const box = useRef<HTMLDivElement>(null);
   const hidden = false;
@@ -119,19 +121,10 @@ export function TopNav({ home = false, tone = "light" }: { home?: boolean; /** T
           // Round 24 (Figma 641:46781): just bought, so no button here; the page has the download.
           <span className="ml-auto justify-self-end lg:ml-0" />
         ) : LAUNCHED ? (
-        // Round 24 (Figma 283:46999, 283:47165): the Refund note (S) beside Get the app; the
-        // price chip from md up (phones keep the button short).
-        <span className="ml-auto flex shrink-0 items-center gap-3 justify-self-end lg:ml-0">
-          <RefundNote size="S" className="nav-refund max-[359px]:hidden lg:max-xl:hidden" />
-          <BuyButton
-            theme="surface"
-            className="btn-primary t-button inline-flex h-10 shrink-0 items-center gap-2 rounded-[12px] px-3 md:h-11 md:pl-3.5 md:pr-1.5"
-          >
-            Get the app
-            {/* As in the hero card: the chip deepens the accent under light text and lifts it under dark text, so the small price holds AA (tone.css, .nav-price-chip, keyed on the accent ink). */}
-            <PriceChip className="nav-price-chip [&>span:first-child]:opacity-100 max-md:hidden" />
-          </BuyButton>
-        </span>
+          // Round 31 (Figma Trial actions "Nav" / "Phone nav", 687:62648): the Refund note (S), Buy
+          // and Download free; phones keep Download free, Buy is in the menu. /download is the
+          // download already: the Refund note and Buy (Figma 687:63206).
+          <NavTrialActions download={path !== "/download"} />
         ) : (
           <LaunchButton
             icon={<span className="max-md:hidden" aria-hidden><Mail16Regular className="block" /></span>}
@@ -171,6 +164,15 @@ export function TopNav({ home = false, tone = "light" }: { home?: boolean; /** T
             ))}
             {!LAUNCHED && (
               <LaunchButton onClick={() => setOpen(false)} className="menu-link block w-full rounded-[12px] p-3 text-left text-[var(--menu-ink)] hover:bg-[var(--menu-chip)]" />
+            )}
+            {LAUNCHED && path !== "/thanks" && (
+              // Round 31 (Figma "Phone nav": Buy lives in the menu sheet), with its Refund note.
+              <div className="menu-buy flex items-center justify-between gap-3 p-3 md:hidden">
+                <BuyButton theme="surface" onOpened={() => setOpen(false)} className="lw-site-btn t-button ta-btn is-s">
+                  Buy, {price.amountText}
+                </BuyButton>
+                <RefundNote size="S" className="text-[var(--menu-ink-2)]" />
+              </div>
             )}
             <div className="menu-more flex gap-1 pt-1">
               {more.map((l) => (

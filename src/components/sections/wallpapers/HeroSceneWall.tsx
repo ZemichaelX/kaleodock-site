@@ -7,6 +7,7 @@ import { useScene } from "@/lib/state";
 import { avifFailed, clientHeroSrc, isAvif, toFallback, heroFallback, heroPreloads, heroPreloadsPaired, heroSources, heroSourcesPaired, noteHeroShown, pairOf, subscribeViewport, wallBlur, wallColor, type WallId } from "@/lib/wallImages";
 import { NIGHT_DESKTOP_WALL, ownWall, useSystemDark } from "@/lib/customWallpaper";
 import { fadingLayers } from "@/lib/wallInk";
+import { cssCrossfadeFill } from "@/lib/glass/cssXfade";
 
 /**
  * Round 17: the Scene's own wallpaper on the hero desktop, as an image (the owner's pack,
@@ -99,11 +100,15 @@ function Layer({ scene, className = "", first = false }: { scene: Scene; classNa
     const el = box.current;
     if (!el || !fading) return;
     const reduced = !!el.closest(".experience[data-reduced]") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const ms = reduced ? 200 : quick ? 250 : 300;
+    const ease: [number, number, number, number] = quick && !reduced ? [0.45, 0, 0.55, 1] : [0.2, 0.8, 0.2, 1];
     const anim = el.animate([{ "--wall-o": 0 }, { "--wall-o": 1 }] as Keyframe[], {
-      duration: reduced ? 200 : quick ? 250 : 300,
-      easing: quick && !reduced ? "cubic-bezier(0.45, 0, 0.55, 1)" : "cubic-bezier(0.2, 0.8, 0.2, 1)",
+      duration: ms,
+      easing: `cubic-bezier(${ease.join(", ")})`,
       fill: "both",
     });
+    // Round 25c: the CSS glass's mid-crossfade fill, on the same clock (lib/glass/cssXfade.ts).
+    cssCrossfadeFill(ms, ease);
     fadingLayers.set(scene.id, { el, anim, quick: quick && !reduced, at: performance.now() });
     return () => {
       anim.cancel();

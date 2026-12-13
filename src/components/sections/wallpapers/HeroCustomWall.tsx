@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 import { flushSync } from "react-dom";
 import { NIGHT_DESKTOP_WALL, prepareWallpaper, useHeroKnown, useHeroPick, useNightPair, nightPairSrc } from "@/lib/customWallpaper";
 import { engine } from "@/lib/glass/engine";
+import { cssCrossfadeFill } from "@/lib/glass/cssXfade";
 import { inkMoment, layerFade, paintedSceneStore } from "@/lib/wallInk";
 import { useScene } from "@/lib/state";
 import { measureSoon, prepareLegibility, sceneFallbackGrid, sceneWallSrc, setLegibilityWall, wallKey } from "@/lib/heroLegibility";
@@ -75,6 +76,17 @@ export function HeroCustomWall() {
     const t = window.setTimeout(() => setLayers((prev) => prev.filter((l) => !l.out && l.src === shown)), reduced ? 0 : FADE_MS + 40);
     return () => window.clearTimeout(t);
   }, [layers, shown, reduced]);
+  // Round 25c: a pick's crossfade gives the CSS glass the WebGL glass's mid-crossfade fill, on the
+  // layer's own duration and curve (globals.css .hero-custom-wall; lib/glass/cssXfade.ts).
+  const fadeFor = useRef<string | null | undefined>(undefined);
+  useLayoutEffect(() => {
+    const was = fadeFor.current;
+    fadeFor.current = shown;
+    if (was === undefined || was === shown || reduced) return;
+    const quick = layers.some((l) => l.quick && (l.out || l.src === shown));
+    cssCrossfadeFill(quick ? 250 : FADE_MS, quick ? [0.45, 0, 0.55, 1] : [0.2, 0.8, 0.2, 1]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the moment the shown pick changes
+  }, [shown]);
 
   // The pick counts as shown once it is on screen: on the WebGL canvas when that
   // draws the wallpaper (it covers this layer), else here once decoded. So the

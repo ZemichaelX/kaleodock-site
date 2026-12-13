@@ -2764,18 +2764,18 @@ html[data-wall-dock][data-wall-tone="dark"] .experience:not([data-style="solid"]
   --wq-pill: rgb(255 253 248 / 0.2);
   --wq-pill-edge: rgb(255 253 248 / 0.1);
 }
-/* Tint amounts: --wt-r while the dock refracts (clear glass), --wt-b for the blur fallback. */
-html[data-wall-dock][data-wall-tone][data-wall-veil="far"] .experience:not([data-style="solid"]) :where(#top) .kdock {
-  --wt-r: 0.2;
-  --wt-b: 0.36;
+/* Round 25c (owner): one protection system. The dock's glass is the Glass Clear fill of its tone
+   (Light 10%, Dark 20%) where the strip behind it reads (data-wall-veil "far"), and the guard
+   (glass/guard, Light 62%, Dark 55%) where it sits near the point neither ink reads ("mid",
+   "near"): a mixed patch. The round 9 graded veils (20/38/58%, 36/46/62%) are gone. */
+html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) :where(#top) .kdock {
+  --wt-fill: rgb(var(--clear-rgb) / 0.1);
 }
-html[data-wall-dock][data-wall-tone][data-wall-veil="mid"] .experience:not([data-style="solid"]) :where(#top) .kdock {
-  --wt-r: 0.38;
-  --wt-b: 0.46;
+html[data-wall-dock][data-wall-tone="dark"] .experience:not([data-style="solid"]) :where(#top) .kdock {
+  --wt-fill: rgb(var(--clear-rgb) / 0.2);
 }
-html[data-wall-dock][data-wall-tone][data-wall-veil="near"] .experience:not([data-style="solid"]) :where(#top) .kdock {
-  --wt-r: 0.58;
-  --wt-b: 0.62;
+html[data-wall-dock][data-wall-tone]:is([data-wall-veil="mid"], [data-wall-veil="near"]) .experience:not([data-style="solid"]) :where(#top) .kdock {
+  --wt-fill: var(--glass-guard);
 }
 html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) :where(#top) .kdock {
   /* Secondary text holds AA too: a little more ink than elsewhere. */
@@ -2785,19 +2785,17 @@ html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) :wher
   --chip: rgb(var(--ink-rgb) / 0.08);
 }
 /* The tint goes on the dock's glass layer (.kdock-glass, see "Round 9 (dock)"). */
-html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) :where(#top) .kdock-glass {
-  background: rgb(var(--wt-tint) / var(--wt-b));
-}
+html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) :where(#top) .kdock-glass,
 html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) :where(#top) .kdock-glass.is-refracting {
-  background: rgb(var(--wt-tint) / var(--wt-r));
+  background: var(--wt-fill);
 }
-/* Frost is frosted: more tint than Clear. Prism keeps its accent wash. */
+/* Frost is frosted: 12% more of the tone base than Clear. Prism keeps its accent wash. */
 html[data-wall-dock][data-wall-tone] .experience[data-style="frost"] :where(#top) .kdock-glass,
 html[data-wall-dock][data-wall-tone] .experience[data-style="frost"] :where(#top) .kdock-glass.is-refracting {
-  background: rgb(var(--wt-tint) / calc(var(--wt-b) + 0.12));
+  background: linear-gradient(rgb(var(--clear-rgb) / 0.12), rgb(var(--clear-rgb) / 0.12)), var(--wt-fill);
 }
 html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] :where(#top) .kdock-glass.is-refracting {
-  background: color-mix(in srgb, var(--accent) 8%, rgb(var(--wt-tint) / var(--wt-r)));
+  background: color-mix(in srgb, var(--accent) 8%, var(--wt-fill));
 }
 @layer components {
   /* The wallpaper button shows the wallpaper on screen: a tiny rounded copy. */
@@ -3254,21 +3252,23 @@ html[data-wall-dock][data-wall-tone="dark"] .experience:not([data-style="solid"]
   --ink-4: rgb(var(--ink-rgb) / 0.2);
   --wt-tint: 18 20 24;
 }
+/* Round 25c (owner): the Scene keys take the dock's one system: Glass Clear where the strip reads,
+   the guard where it is mixed (data-wall-veil "mid", "near"); no graded veil (40/50/64%). */
 html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) .hk-keys {
-  --wt-b: 0.4;
-  background: rgb(var(--wt-tint) / var(--wt-b));
+  --wt-fill: rgb(var(--clear-rgb) / 0.1);
+  background: var(--wt-fill);
 }
-html[data-wall-dock][data-wall-tone][data-wall-veil="mid"] .experience:not([data-style="solid"]) .hk-keys {
-  --wt-b: 0.5;
+html[data-wall-dock][data-wall-tone="dark"] .experience:not([data-style="solid"]) .hk-keys {
+  --wt-fill: rgb(var(--clear-rgb) / 0.2);
 }
-html[data-wall-dock][data-wall-tone][data-wall-veil="near"] .experience:not([data-style="solid"]) .hk-keys {
-  --wt-b: 0.64;
+html[data-wall-dock][data-wall-tone]:is([data-wall-veil="mid"], [data-wall-veil="near"]) .experience:not([data-style="solid"]) .hk-keys {
+  --wt-fill: var(--glass-guard);
 }
 html[data-wall-dock][data-wall-tone] .experience[data-style="frost"] .hk-keys {
-  background: rgb(var(--wt-tint) / calc(var(--wt-b) + 0.12));
+  background: linear-gradient(rgb(var(--clear-rgb) / 0.12), rgb(var(--clear-rgb) / 0.12)), var(--wt-fill);
 }
 html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
-  background: color-mix(in srgb, var(--accent) 8%, rgb(var(--wt-tint) / var(--wt-b)));
+  background: color-mix(in srgb, var(--accent) 8%, var(--wt-fill));
 }
 
 /* ---------- Round 9 fixes (wallpapers page) ----------
@@ -4416,11 +4416,10 @@ html[data-capture] body {
     --kd-fill-well: rgb(251 250 247 / 0.42);
     --kd-line-divider: rgb(22 24 27 / 0.12);
   }
-  .wph-glass[data-tone="light"][data-veil="mid"] {
-    --kd-glass-clear: rgb(251 250 247 / 0.42);
-  }
-  .wph-glass[data-tone="light"][data-veil="near"] {
-    --kd-glass-clear: rgb(251 250 247 / 0.58);
+  /* Round 25c (owner): one protection system: over a strip near the point neither ink reads
+     (data-veil "mid", "near"), the guard of its tone; the graded veils (42%, 58%) are gone. */
+  .wph-glass[data-tone="light"]:is([data-veil="mid"], [data-veil="near"]) {
+    --kd-glass-clear: var(--glass-guard);
   }
   .wph-glass[data-tone="dark"] {
     /* Round 25b: 40% before the veil is measured (28% held the Scene chips' light ink at 4.1:1
@@ -4435,11 +4434,8 @@ html[data-capture] body {
     --kd-fill-well: rgb(244 241 234 / 0.1);
     --kd-line-divider: rgb(244 241 234 / 0.14);
   }
-  .wph-glass[data-tone="dark"][data-veil="mid"] {
-    --kd-glass-clear: rgb(14 16 20 / 0.42);
-  }
-  .wph-glass[data-tone="dark"][data-veil="near"] {
-    --kd-glass-clear: rgb(14 16 20 / 0.56);
+  .wph-glass[data-tone="dark"]:is([data-veil="mid"], [data-veil="near"]) {
+    --kd-glass-clear: var(--glass-guard);
   }
   /* Round 25c (owner: glass/guard where text needs help): the "In use" card floats over whatever
      part of the wallpaper is under it (a petal at first paint read 2.7:1 under its 26% glass), so
@@ -6591,7 +6587,7 @@ section[data-off] .lw-bar-fill {
 
   /* ---- The widget card (Figma widget, Clear glass): S 164, M 344 x 164, L 344 x 344 ---- */
   /* Round 25: the card's ink is its desk's tone (the desk's data-tone, tone.css); its fill is
-     the desk's veil (desks.ts, --wpg-veil: more where the wallpaper is busy under the cards). */
+     Figma's Clear/Surface (26% Light, 28% Dark), or the guard on a busy desk (desks.ts guard). */
   .wpg-card {
     position: relative;
     display: flex;
@@ -6601,7 +6597,7 @@ section[data-off] .lw-bar-fill {
     padding: 16px;
     border-radius: 28px;
     border: 1px solid var(--kd-rim-edge);
-    background: rgb(251 250 247 / var(--wpg-veil, 0.26));
+    background: rgb(251 250 247 / 0.26);
     box-shadow: var(--kd-surface-shadow);
     color: var(--ink);
     text-align: left;
@@ -6618,7 +6614,12 @@ section[data-off] .lw-bar-fill {
     box-shadow: inset 0 1.5px 0.5px rgb(251 250 247 / 0.16), inset 0 -1.5px 2px rgb(0 0 0 / 0.12), 0 12px 28px rgb(0 0 0 / 0.16);
   }
   .wpg-desk[data-tone="dark"] .wpg-card {
-    background: rgb(14 16 20 / var(--wpg-veil, 0.28));
+    background: rgb(14 16 20 / 0.28);
+  }
+  /* Round 25c (owner): one protection system. A desk whose wallpaper is busy under its cards
+     (desks.ts guard) puts them on the guard of their tone, not a veil of its own. */
+  .wpg-desk[data-guard] .wpg-card:not(.is-hero) {
+    background: var(--glass-guard);
   }
   .wpg-card.is-hero {
     -webkit-backdrop-filter: blur(16px) saturate(1.3);
@@ -10097,3 +10098,26 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill):not(.kd-face) > [data-g="
   -webkit-mask-image: radial-gradient(circle at 24px -2px, transparent 11.5px, #000 12px);
   mask-image: radial-gradient(circle at 24px -2px, transparent 11.5px, #000 12px);
 }
+
+/* Round 25c (owner): the CSS glass takes the WebGL glass's mid-crossfade fill. Each clear desk
+   pane's ::before is its tone base under its content (the pane is its own stacking context);
+   lib/glass/cssXfade.ts animates its opacity over a wallpaper crossfade on the engine's curve
+   (up to 0.3 at the half, none at the ends). At rest it is invisible. Solid is opaque already;
+   panes over a mixed patch wear the guard and are skipped by the script. */
+html[data-glass="css"] .experience:not([data-style="solid"]) #top .desktop :is(#gc-, .glass) {
+  isolation: isolate;
+}
+html[data-glass="css"] .experience:not([data-style="solid"]) #top .desktop :is(#gc-, .glass)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  padding: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: rgb(var(--clear-rgb));
+  -webkit-mask: none;
+  mask: none;
+  opacity: 0;
+}
+

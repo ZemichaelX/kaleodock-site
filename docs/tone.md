@@ -194,8 +194,15 @@ only as one piece, through the writer, never per letter and never while scrollin
 
 Pieces drawn over a part light, part dark picture take the guard (`--glass-guard`): the More
 than a taskbar cards' small UI (`.mtt .kg`), the Before and after labels and handle (`.ba-tag`)
-and the /wallpapers header's dock (`.wph-dockrow`). On /widgets each desk's cards take a veil for their wallpaper (`DESK_WALL` in
-`desks.ts`, `--wpg-veil`): the fill's alpha, raised only where the wallpaper is busy under them.
+and the /wallpapers header's dock (`.wph-dockrow`).
+
+Round 25c (owner): one protection system. The last per-wallpaper veils are gone and each surface
+that had one takes the guard where its wallpaper is busy, and the clear glass everywhere else:
+- the hero dock and the Scene keys (`.kdock`, `.hk-keys`): clear 10% / 20%, the guard when the
+  wallpaper's `veil` is mid or near (`html[data-wall-veil]`), in Clear, Frost and Prism alike;
+- the /widgets desk cards: clear 26% / 28% (Figma's Clear/Surface), the guard on a desk marked
+  `guard` in `DESK_WALL` (desks.ts, `.wpg-desk[data-guard]`);
+- the /wallpapers header card (`.wph-glass`): the guard on a mid or near wallpaper.
 
 ## 7. Checking it
 
@@ -237,6 +244,11 @@ and the /wallpapers header's dock (`.wph-dockrow`). On /widgets each desk's card
   base (most at the half): two wallpapers at once are a mixed patch, the guard rule in time,
   for every pane alike. Round 25c measured it (16 switches, 1536, Light and Dark): without it
   14 and 25 measurements failed mid-crossfade, with it none. Kept.
+- Round 25c (owner): the CSS glass (`?nogl=1`, a browser without WebGL) does the same, so both
+  renderers behave alike: src/lib/glass/cssXfade.ts fades a `::before` of the tone base under each
+  clear hero pane through `1.2·s·(1−s)` of the wallpaper's fade (its duration and easing), on the
+  Scene and the custom wallpaper crossfades. CI shard 26 (Chill to Night, 1440 Light, CSS glass)
+  read 4.20 and 4.48 at 350 ms without it, 0 failing with it.
 - Round 25c: the hero desk's CSS glass is the recipe's 10% / 20% again (25b raised it to
   20% / 30%), and the Scenes hint is a WebGL pane again (25b made it CSS glass with a fill of
   its own and a blur over the canvas). The widgets take the guard over a mixed patch, the hint

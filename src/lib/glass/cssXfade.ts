@@ -34,9 +34,11 @@ export function cssCrossfadeFill(ms: number, ease: Ease) {
   const panes = css ? document.querySelectorAll<HTMLElement>("#top .desktop .glass:not([data-tone-mix])") : [];
   // Round 32: panes already on the guard that float over the hero (the Scenes hint) take half, as
   // the WebGL engine gives guard panes (engine.ts, xg), whenever CSS draws them: on the CSS-glass
-  // path, and on WebGL while the pane is still pending (the engine draws no pending pane). CI read
-  // the hint at 4.44:1 mid Game to Stream, pending on WebGL, in five runs.
-  const floating = document.querySelectorAll<HTMLElement>(css ? ".scene-hint.glass" : ".scene-hint.glass[data-gl-pending]");
+  // path, and on WebGL while the pane is pending (the engine draws no pending pane). The hint can
+  // turn pending after the fade starts (a new message registers it again), so it is animated on
+  // every fade: its ::before only exists while CSS draws it (globals.css), and picks the running
+  // animation up if it turns pending part way. CI read the hint at 4.44:1 mid Game to Stream.
+  const floating = document.querySelectorAll<HTMLElement>(".scene-hint.glass");
   if (!panes.length && !floating.length) return;
   const s = bezier(ease);
   const curve = (k: number): Keyframe[] => {

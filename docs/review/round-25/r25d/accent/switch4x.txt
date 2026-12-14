@@ -1,0 +1,9 @@
+PORTS=3422 RUNS=2 GL=1 node docs/review/round-17/r17d/switch4x.js (shared, heavily loaded machine: fps figures are not meaningful)
+3422 run1: forced>5ms 0 (worst 0, total 0)
+3422 run2: forced>5ms 0 (worst 0, total 0)
+Q="&checkout=1", first run:
+3422 run1: forced>5ms 0 (worst 0, total 0)
+3422 run2: forced>5ms 1 (worst 18, total 18)   <- one 18 ms forced layout, not repeated
+Q="&checkout=1", second run:
+3422 run1: forced>5ms 0 (worst 0, total 0)
+3422 run2: forced>5ms 0 (worst 0, total 0)

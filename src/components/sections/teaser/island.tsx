@@ -1,4 +1,5 @@
-import { AlertOff16Regular, BatteryCharge20Regular, Checkmark16Regular, Pause16Filled, Timer16Regular } from "@fluentui/react-icons";
+import { Checkmark16Regular, Pause16Filled, Timer16Regular } from "@fluentui/react-icons";
+import { SysGlyph } from "@/components/SysGlyph";
 import type { CSSProperties, ReactNode } from "react";
 import { AppIcon } from "@/components/icons";
 import { APP_LABELS, type AppId } from "@/lib/scenes";
@@ -31,8 +32,9 @@ export const ISLAND_COPY = {
 /** 20px glyphs for the leading circle (the 16px Fluent glyphs drawn at 20, as in Figma). */
 const G = { width: 20, height: 20 } as const;
 export const TimerGlyph = () => <Timer16Regular style={G} />;
-export const ChargeGlyph = () => <BatteryCharge20Regular style={G} />;
-export const DndGlyph = () => <AlertOff16Regular style={G} />;
+/** Round 32: the system states use Kaleo's Regular glyphs (charging at 82%, the nearest 10; do not disturb). */
+export const ChargeGlyph = () => <SysGlyph set="reg20" name="battery-charging-80" />;
+export const DndGlyph = () => <SysGlyph set="reg20" name="bell-off" />;
 export const DoneGlyph = () => <Checkmark16Regular style={G} />;
 
 /** The 32px leading circle: a glyph on the accent's soft tint, or (mark) on the accent itself. */
@@ -63,7 +65,7 @@ function Row({ children, wide = false }: { children: ReactNode; wide?: boolean }
 }
 
 /** The song's cover in the round 32px slot. */
-export function MomentArt({ src = "/painted/hero/low-tide-study.webp", art }: { src?: string; art?: ReactNode }) {
+export function MomentArt({ src = "/painted/hero/low-tide-study-s.webp", art }: { src?: string; art?: ReactNode }) {
   if (art)
     return (
       <span className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full" data-lead aria-hidden>

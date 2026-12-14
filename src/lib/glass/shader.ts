@@ -19,7 +19,10 @@
  * Coordinates: everything is in viewport CSS pixels, y down.
  */
 
-export const MAX_RECTS = 6;
+/* Round 25c: 8. The hero desk has the Glass switch, the hero card, the Island and up to three
+   widgets, and the Scenes hint is a pane again: the 7th pane was never drawn (no glass at all
+   under the hint, 4.2:1 over Focus's stone). The loop stops at uCount, so unused slots cost nothing. */
+export const MAX_RECTS = 8;
 
 export const VERT = /* glsl */ `
 attribute vec2 aPos;

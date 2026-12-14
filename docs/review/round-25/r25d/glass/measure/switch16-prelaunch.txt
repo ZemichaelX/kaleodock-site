@@ -1,0 +1,2 @@
+3421 run1: fps 6.2, frames>33ms 150, long tasks 153 (max 385), forced>5ms 0 (worst 0, total 0), frame style+layout worst 216 total 2081
+3421 run2: fps 7.1, frames>33ms 169, long tasks 170 (max 262), forced>5ms 0 (worst 0, total 0), frame style+layout worst 120 total 1452

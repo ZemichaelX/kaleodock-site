@@ -1,0 +1,112 @@
+"use client";
+
+import { ArrowDownload16Regular, Calendar16Regular, CheckmarkCircle16Regular, Desktop16Regular, Hourglass16Regular, Key16Regular } from "@fluentui/react-icons";
+import { useEffect } from "react";
+import { BuyButton } from "@/components/BuyButton";
+import { RefundNote } from "@/components/RefundNote";
+import { usePrice } from "@/components/PriceProvider";
+import { HeroPicture } from "@/components/sections/wallpapers/HeroSceneWall";
+import { DOWNLOAD_URL } from "@/lib/checkout";
+import { INSTALLER_URL } from "@/lib/launch";
+import { INSTALLER_FILE } from "@/lib/site";
+import { wallBlur, wallColor } from "@/lib/wallImages";
+import { SmartScreen } from "../thanks/Thanks";
+import { ThanksDock } from "../thanks/ThanksDock";
+
+/**
+ * /download (round 31, Figma "Downloaded the trial" 687:63205 / 687:63422): /thanks's desktop
+ * (Four petals, the Desktop Scene's keys and dock), the trial in place of the key.
+ *
+ * - The installer starts once per visit (NEXT_PUBLIC_DOWNLOAD_URL), Download again as the fallback.
+ * - After your 7 days: what happens on day 5 and day 7, and Buy with the Refund note.
+ * - While the installer is unsigned, the SmartScreen card shows the two clicks.
+ */
+
+const WALL = "four-petals-light" as const;
+
+function useAutoDownload() {
+  useEffect(() => {
+    if (!DOWNLOAD_URL) return;
+    const flag = "kd-download-trial";
+    try {
+      if (sessionStorage.getItem(flag)) return;
+      sessionStorage.setItem(flag, "1");
+    } catch {
+      // No storage: start it anyway.
+    }
+    // In a hidden frame, as on /thanks: if the link ever fails, the error stays in the frame.
+    const t = window.setTimeout(() => {
+      const f = document.createElement("iframe");
+      f.hidden = true;
+      f.src = DOWNLOAD_URL;
+      document.body.appendChild(f);
+    }, 400);
+    return () => window.clearTimeout(t);
+  }, []);
+}
+
+export function Download() {
+  useAutoDownload();
+  const price = usePrice();
+  return (
+    <section className="thx" aria-labelledby="thx-title" style={{ background: `url("${wallBlur(WALL)}") center / cover no-repeat, ${wallColor(WALL)}` }}>
+      <div className="thx-wall" aria-hidden>
+        <HeroPicture id={WALL} className="h-full w-full object-cover" />
+      </div>
+
+      <div className="thx-in site-wrap is-bleed">
+        <div className="thx-main">
+          <p className="site-pill thx-pill t-label">
+            <CheckmarkCircle16Regular aria-hidden />
+            Free for 7 days
+          </p>
+          <div className="thx-head">
+            <h1 id="thx-title" className="thx-title">
+              Kaleo Dock <br className="thx-wide" />
+              is downloading.
+            </h1>
+            <p className="thx-lead">The installer is on its way to your Downloads folder. Open it when it finishes and your 7 free days start. No card, no account.</p>
+          </div>
+          <div className="thx-again">
+            <a href={INSTALLER_URL} download={INSTALLER_FILE} className="lw-site-btn thx-btn t-button">
+              <ArrowDownload16Regular aria-hidden />
+              Download again
+            </a>
+            <p className="t-small thx-ink-2 thx-wide">Didn&rsquo;t start? This gets it again.</p>
+          </div>
+
+          <div className="gc-surface thx-card dl-after">
+            <div className="thx-key-head">
+              <Hourglass16Regular aria-hidden />
+              <h2 className="thx-key-title">After your 7 days</h2>
+              <p className="t-small thx-ink-2">Every feature until then</p>
+            </div>
+            <ul className="dl-days">
+              <li>
+                <Calendar16Regular aria-hidden />
+                Day 5: a quiet reminder in the dock shows the days left.
+              </li>
+              <li>
+                <Desktop16Regular aria-hidden />
+                Day 7: the dock stops and your Windows taskbar comes straight back.
+              </li>
+              <li>
+                <Key16Regular aria-hidden />
+                Buy a key any time to keep going. Nothing to reinstall.
+              </li>
+            </ul>
+            <div className="dl-buy">
+              <BuyButton theme="light" className="lw-site-btn t-button ta-btn">
+                Buy, {price.amountText}
+              </BuyButton>
+              <RefundNote className="thx-ta" />
+            </div>
+          </div>
+        </div>
+        <SmartScreen />
+      </div>
+
+      <ThanksDock />
+    </section>
+  );
+}

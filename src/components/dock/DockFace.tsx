@@ -6,14 +6,17 @@ import { AppIconOn, StartGlyph } from "@/components/icons";
 import { WIDGET_COMPACT, WIDGET_WIDTH, Widget } from "@/components/hero/widgets";
 import { DOCK_SIZES, MAX_WIDGETS_IN_DOCK, defaultLayout, type BatteryStyle, type DockItem, type DockSize } from "@/lib/dockSetup";
 import { DOCK_GAP } from "@/lib/editMode";
-import { SCENE_BY_ID, wallpaperCss, type AppId, type GlassStyle, type SceneId, type WidgetId } from "@/lib/scenes";
+import { SCENE_BY_ID, type AppId, type GlassStyle, type SceneId, type WidgetId } from "@/lib/scenes";
 import { useReducedMotion } from "@/lib/state";
 import { DOCK_BOTTOM } from "@/lib/trayHeight";
 import { AppMarks, appState, runningApps } from "./AppExtras";
 import { ClockTile, WifiTile } from "./SystemTiles";
+import { collapseDock } from "./collapse";
 import { SystemTray, trayLength, type TrayPlan } from "./SystemTray";
-import { TrayBell } from "./TrayParts";
+import { PART_W, TrayBell } from "./TrayParts";
 import { DockPicture } from "./store";
+import { wallTileStyle } from "@/lib/wallFocal";
+import { toneForInk } from "@/lib/tone";
 
 /**
  * Round 24b (C): the hero's dock as a picture, for the desks in the sections (Seven
@@ -27,11 +30,11 @@ import { DockPicture } from "./store";
  * draws the same dock from the same parts, for a given Scene and desk width:
  * - the bar and its glass (.kdock.is-wide, .kdock-glass), the metrics (DOCK_SIZES), the
  *   group gaps and separators;
- * - the app slots with their run dots, badges and progress (AppMarks, .td-run);
+ * - the app slots with their run dots (AppMarks, .td-run; round 25d: no badges or progress);
  * - the widget chips (hero/widgets.tsx, Widget), each Scene's own from its default dock
  *   (dockSetup.ts, defaultLayout), at the chip widths the hero uses;
  * - the tray's round tiles (SystemTray: overflow, bell, Battery, Wi-Fi, Sound and the
- *   Clock with its day bar), the wallpaper button, Edit and Show desktop;
+ *   Clock, no day bar), the wallpaper button, Edit and Show desktop;
  * - the hero's collapse rules (fitFull, from Dock.tsx's fitBottom), so a desk 1280
  *   wide shows what the hero shows on a 1280 screen.
  *
@@ -72,15 +75,13 @@ export type DockFit = {
 
 /**
  * The hero's collapse rules for the full bottom dock (Dock.tsx, fitBottom), for a desk
- * `width` px wide: the tray's tiles go icon-only first, then the 1920-only widgets,
- * apps after the fifth, the fifth widget, the Calendar and Now playing labels, apps
- * after the fourth, then widgets and apps from the end. Room left gives back the
- * language and privacy, then the full tiles. `trayExtra` is room the caller's own tray
- * parts take (the tour's battery on phones), in 1x px.
+ * `width` px wide: the order is in collapse.ts (round 32: the Calendar goes first and
+ * whole; from 1280 the apps and the language outrank the other widgets). `trayExtra` is
+ * room the caller's own tray parts take (the tour's battery on phones), in 1x px.
  *
  * `keep` (the tour, where the visitor adds apps and widgets in Edit): nothing drops, as
- * every item stays in the hero's dock while it is edited; the tiles and labels still
- * collapse first, and a dock still wider than the desk is scaled down to fit (`scale`).
+ * every item stays in the hero's dock while it is edited; the tiles and Now playing's label
+ * still collapse first, and a dock still wider than the desk is scaled down to fit (`scale`).
  */
 export function fitFull({
   items,
@@ -109,39 +110,38 @@ export function fitFull({
   const inner = width - 2 * inset - 20;
   const privacy = scene === "desktop" || scene === "stream" || scene === "create";
   const plan0: TrayPlan = { tiles: "icon", extras: false, privacy, clock: wide ? "full" : "compact" };
-  const trayGroupW = (p: TrayPlan) => (phone ? 48 + GAP + 40 : trayLength(p, battery) + GAP + 1 + GAP + 48 + GAP + (wide ? EDIT_WIDE : 40) + GAP + 8) * m.zoom + trayExtra;
+  const trayGroupW = (p: TrayPlan) => (phone ? 48 + GAP + 40 : trayLength(p, battery) + GAP + 1 + GAP + 48 + GAP + (wide ? EDIT_WIDE : 40) + GAP + PART_W.showDesktop) * m.zoom + trayExtra;
   const apps = items.filter((i): i is Extract<DockItem, { k: "app" }> => i.k === "app").map((i) => i.id);
-  const ws = phone ? [] : items.filter((i): i is Extract<DockItem, { k: "widget" }> => i.k === "widget").slice(0, MAX_WIDGETS_IN_DOCK);
-  let a = keep ? apps.length : phone ? Math.min(3, apps.length) : Math.min(8, apps.length);
-  let n = ws.length;
-  const slim = new Set<string>();
+  const all = phone ? [] : items.filter((i): i is Extract<DockItem, { k: "widget" }> => i.k === "widget").slice(0, MAX_WIDGETS_IN_DOCK);
   const appsW = (k: number) => (phone ? 1 : 2) * m.icon + k * m.icon + (phone ? k : k + 1) * GAP;
-  const rowW = (k: number) => (k ? ws.slice(0, k).reduce((t, w) => t + chipWidth(w.id, slim.has(w.id)) * m.zoom, 0) + 6 * (k - 1) : 0);
-  // Separators sit in the middle of the group gaps; each gap needs 16px.
-  const need = (p: TrayPlan) => appsW(a) + rowW(n) + trayGroupW(p) + (n ? 2 * 16 + 2 : 16 + 1);
-  const fits = (p: TrayPlan = plan0) => need(p) <= inner;
+  const chipW = (id: string, slim: boolean) => chipWidth(id as WidgetId, slim) * m.zoom;
+  const needOf = (a: number, ws: typeof all, slim: Set<string>, p: TrayPlan) =>
+    appsW(a) + (ws.length ? ws.reduce((t, w) => t + chipW(w.id, slim.has(w.id)), 0) + 6 * (ws.length - 1) : 0) + trayGroupW(p) + (ws.length ? 2 * 16 + 2 : 16 + 1);
+  let a: number;
+  let ws = all;
+  let slim = new Set<string>();
   let plan = plan0;
+  let scale = 1;
   if (keep) {
-    if (!phone) for (const id of ["calendar", "nowplaying"]) if (!fits() && ws.some((w) => w.id === id)) slim.add(id);
+    // Nothing drops: Now playing goes compact, the tray gives back what fits, and a dock
+    // still wider than the desk is scaled down. The Calendar keeps its event (round 32).
+    a = apps.length;
+    if (!phone && needOf(a, ws, slim, plan0) > inner && ws.some((w) => w.id === "nowplaying")) slim = new Set(["nowplaying"]);
     const extras = { ...plan0, extras: true };
-    if (!phone && fits(extras)) plan = extras;
+    if (!phone && needOf(a, ws, slim, extras) <= inner) plan = extras;
     const full: TrayPlan = { ...plan, tiles: "full" };
-    if (!phone && fits(full)) plan = full;
+    if (!phone && needOf(a, ws, slim, full) <= inner) plan = full;
+    scale = Math.min(1, inner / needOf(a, ws, slim, plan));
   } else if (!phone) {
-    while (!fits() && n > 5) n--;
-    if (!fits()) a = Math.min(a, 5);
-    if (!fits() && n > 4) n = 4;
-    for (const id of ["calendar", "nowplaying"]) if (!fits() && ws.slice(0, n).some((w) => w.id === id)) slim.add(id);
-    if (!fits()) a = Math.min(a, 4);
-    while (!fits() && n > 0) n--;
-    while (!fits() && a > 1) a--;
-    const extras = { ...plan0, extras: true };
-    if (fits(extras)) plan = extras;
-    const full: TrayPlan = { ...plan, tiles: "full" };
-    if (fits(full)) plan = full;
+    const r = collapseDock({ apps: apps.length, widgets: all, appsW, chipW, trayW: trayGroupW, inner, plan0, wide, fullTiles: "full" });
+    a = r.a;
+    ws = r.list.slice(0, r.n);
+    slim = r.slim;
+    plan = r.plan;
   } else {
     // The hero's phone dock always fits; a caller's extra tray part may not.
-    while (!fits() && a > 1) a--;
+    a = Math.min(3, apps.length);
+    while (needOf(a, ws, slim, plan0) > inner && a > 1) a--;
   }
   let shown = apps.slice(0, a);
   // Phones (Figma 127:1080): the Desktop Scene's dock leads with Chrome, Spotify and Discord.
@@ -150,13 +150,12 @@ export function fitFull({
     const rank = (x: AppId) => (first.includes(x) ? first.indexOf(x) : first.length);
     shown = [...apps].sort((x, y) => rank(x) - rank(y)).slice(0, a);
   }
-  const scale = keep ? Math.min(1, inner / need(plan)) : 1;
-  return { phone, wide, quick, inset, apps: shown, widgets: ws.slice(0, n).map((w) => ({ id: w.id, slim: slim.has(w.id) })), plan, scale };
+  return { phone, wide, quick, inset, apps: shown, widgets: ws.map((w) => ({ id: w.id, slim: slim.has(w.id) })), plan, scale };
 }
 
 /* ---------- The parts, as the hero draws them ---------- */
 
-/** One app slot (Dock.tsx, DockEntry and AppGlyph): the icon, its badge or progress, the run dot. */
+/** One app slot (Dock.tsx, DockEntry and AppGlyph): the icon, its attention glow, the run dot. */
 export const DockFaceApp = memo(function DockFaceApp({ app, scene, m, ink, running = false }: { app: AppId; scene: SceneId; m: Metrics; ink: DockInk; running?: boolean }) {
   return (
     <span className="relative grid h-full w-full place-items-center">
@@ -176,7 +175,7 @@ export const DockFaceApp = memo(function DockFaceApp({ app, scene, m, ink, runni
  */
 export const DockFaceChip = memo(function DockFaceChip({ id, scene, m, slim = false, children }: { id: WidgetId; scene: SceneId; m: Metrics; slim?: boolean; children?: ReactNode }) {
   return (
-    <span className="dock-chip gc-surface block shrink-0 overflow-hidden rounded-[20px]">
+    <span className="dock-chip gc-surface block shrink-0 overflow-hidden rounded-[20px]" data-chip={id}>
       <span className="block" style={{ zoom: m.zoom, width: chipWidth(id, slim), height: CHIP_H }}>
         {children ?? <Widget id={id} scene={scene} compact={slim} />}
       </span>
@@ -193,7 +192,7 @@ const MiniTray = memo(function MiniTray({ parts, reduced }: { parts: string; red
         .filter(Boolean)
         .map((p) =>
           p === "bell" ? (
-            <TrayBell key={p} edge="bottom" reduced={reduced} />
+            <TrayBell key={p} edge="bottom" reduced={reduced} count={false} />
           ) : p === "wifi" ? (
             <WifiTile key={p} layout="icon" edge="bottom" reduced={reduced} />
           ) : (
@@ -215,7 +214,7 @@ export const DockFaceSep = () => <span className="dock-sep block h-7 w-px shrink
 export function DockFaceWallpaper({ scene, thumb }: { scene: SceneId; thumb?: string }) {
   return (
     <span className="edit-btn wpk-btn flex h-11 w-12 shrink-0 items-center justify-center self-center rounded-[12px]" aria-hidden>
-      <span className="wpk-btn-thumb block h-[22px] w-8 rounded-[6px]" style={thumb ? { backgroundImage: `url("${thumb}")` } : { background: wallpaperCss(SCENE_BY_ID[scene], "swatch") }} />
+      <span className="wpk-btn-thumb block h-[22px] w-8 rounded-[6px]" style={wallTileStyle(scene, thumb, 32, 22)} />
     </span>
   );
 }
@@ -342,7 +341,7 @@ export const DockFace = memo(function DockFace(props: FaceProps) {
       {hasTray && <DockFaceSep />}
       <DockFaceWallpaper scene={scene} thumb={props.thumb} />
       {props.edit ?? <DockFaceEdit phone={phone} />}
-      {!phone && <span className="td-showdesk h-9 w-2 shrink-0 self-center rounded-full" aria-hidden />}
+      {!phone && <span className="td-showdesk relative h-11 w-3 shrink-0 self-center" aria-hidden />}
     </>
   );
 
@@ -354,7 +353,7 @@ export const DockFace = memo(function DockFace(props: FaceProps) {
     <div
       className={`kdock is-wide kd-face relative flex items-center ${mini ? "w-max" : "w-full justify-between"} ${still ? "pointer-events-none" : ""} ${className}`}
       style={{ height: m.bar, paddingBlock: m.pad, paddingLeft: 11, paddingRight: 9, gap: mini ? 12 : undefined, ...fitted, ...vars }}
-      data-leg-ink={ink}
+      data-tone={toneForInk(ink)}
       data-glass={glass}
       inert={still || undefined}
       aria-hidden={still || undefined}
@@ -398,12 +397,35 @@ export const DockFace = memo(function DockFace(props: FaceProps) {
   return <DockPicture.Provider value>{placed}</DockPicture.Provider>;
 });
 
+/** Scales a picture to `fill` of its box's width (at most `max`); layout widths only, so it never loops. */
+function useFitScale(fill: number, max: number) {
+  const box = useRef<HTMLDivElement>(null);
+  const face = useRef<HTMLDivElement>(null);
+  const [k, setK] = useState(0);
+  useLayoutEffect(() => {
+    const b = box.current;
+    const f = face.current;
+    if (!b || !f) return;
+    // Layout widths: the scale (a transform) never changes them, so this never loops.
+    const read = () => {
+      const w = f.offsetWidth;
+      if (w) setK(Math.min(max, (b.clientWidth * fill) / w));
+    };
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(b);
+    ro.observe(f);
+    return () => ro.disconnect();
+  }, [fill, max]);
+  return { box, face, k };
+}
+
 /**
  * A small dock (Four kinds of glass, Set up): the face in its mini shape at 1x, scaled
  * down as one picture to `fill` of its box's width (at most `max`), so rims, type and
  * gaps shrink together. It shows the parts of the current dock: Start and the Scene's
- * first apps with their run dots, the Focus timer's ring, the calendar's date tile, the
- * bell and the Clock with its day bar.
+ * first apps with their run dots, the Focus timer's ring, the calendar's glyph, the
+ * bell and the Clock.
  */
 export function DockMini({
   scene,
@@ -424,34 +446,52 @@ export function DockMini({
   fill?: number;
   max?: number;
 }) {
-  const box = useRef<HTMLDivElement>(null);
-  const face = useRef<HTMLDivElement>(null);
-  const [k, setK] = useState(0);
-  useLayoutEffect(() => {
-    const b = box.current;
-    const f = face.current;
-    if (!b || !f) return;
-    // Layout widths: the scale (a transform) never changes them, so this never loops.
-    const read = () => {
-      const w = f.offsetWidth;
-      if (w) setK(Math.min(max, (b.clientWidth * fill) / w));
-    };
-    read();
-    const ro = new ResizeObserver(read);
-    ro.observe(b);
-    ro.observe(f);
-    return () => ro.disconnect();
-  }, [fill, max]);
   const items = useMemo<DockItem[]>(() => {
     const own = defaultLayout(scene)
       .items.filter((i): i is Extract<DockItem, { k: "app" }> => i.k === "app" && i.id !== "pinwall")
       .slice(0, apps);
     return [...own, ...widgets.map((id) => ({ k: "widget" as const, id }))];
   }, [scene, apps, widgets]);
+  return <DockStill scene={scene} tone={toneForInk(ink)} glass={glass} items={items} tray={tray} fill={fill} max={max} />;
+}
+
+/**
+ * Round 25d: the site's one dock as a still picture, for any section or thumbnail that shows
+ * a dock (the Four kinds of glass thumbnails included): the hero's tiles (one component per
+ * tile type), never redrawn. Props: the Scene, the dock's own `tone` (the surface tone of its
+ * glass: "light" glass takes dark ink, "dark" glass light ink), the dock `size` (S, M, L), and
+ * its `items` (apps and widgets; the Scene's default dock when left out). The tray parts, the
+ * glass finish, Search and Wallpaper/Edit are optional. Scaled as one picture to `fill` of its
+ * box (at most `max`); inert, hidden from assistive tech, no flyouts, no hover.
+ */
+export function DockStill({
+  scene,
+  tone,
+  size = "M",
+  items,
+  glass,
+  tray = MINI_TRAY,
+  search = false,
+  system = false,
+  fill = 0.86,
+  max = 0.6,
+}: {
+  scene: SceneId;
+  tone: "light" | "dark";
+  size?: DockSize;
+  items?: DockItem[];
+  glass?: GlassStyle;
+  tray?: MiniTrayPart[];
+  search?: boolean;
+  system?: boolean;
+  fill?: number;
+  max?: number;
+}) {
+  const { box, face, k } = useFitScale(fill, max);
   return (
-    <div ref={box} className="relative w-full" style={{ height: Math.round(DOCK_SIZES.M.bar * k) }}>
+    <div ref={box} className="relative w-full" style={{ height: Math.round(DOCK_SIZES[size].bar * k) }}>
       <div ref={face} className="absolute bottom-0 left-1/2 w-max" style={{ transform: `translateX(-50%) scale(${k})`, transformOrigin: "50% 100%", visibility: k ? undefined : "hidden" }}>
-        <DockFace scene={scene} ink={ink} glass={glass} shape="mini" width={0} items={items} search={false} tray={tray} />
+        <DockFace scene={scene} ink={tone === "light" ? "dark" : "light"} glass={glass} size={size} shape="mini" width={0} items={items} search={search} tray={tray} system={system} />
       </div>
     </div>
   );

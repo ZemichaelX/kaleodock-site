@@ -1,0 +1,13 @@
+Round 25d (C), port 3423, final build. Shared machine (5 agents), swiftshader WebGL: fps and long-task
+totals are not comparable run to run; forced style/layout is the gate.
+
+PORTS=3423 RUNS=2 GL=1 node docs/review/round-17/r17d/switch4x.js
+3423 run1: fps 2.4, frames>33ms 77, long tasks 94 (max 1541), forced>5ms 0 (worst 0, total 0), frame style+layout worst 835 total 4001
+3423 run2: fps 3.6, frames>33ms 99, long tasks 108 (max 823), forced>5ms 0 (worst 0, total 0), frame style+layout worst 342 total 2036
+
+Q="&checkout=1"
+3423 run1: fps 2.2, frames>33ms 84, long tasks 95 (max 907), forced>5ms 0 (worst 0, total 0), frame style+layout worst 337 total 3537
+3423 run2: fps 1.9, frames>33ms 156, long tasks 129 (max 56056), forced>5ms 0 (worst 0, total 0), frame style+layout worst 676 total 6833
+
+docs/review/round-24b/docks/scripts/rerender.js, 1440x900 (same bail-outs as round 24b's after/rerender.txt):
+compare: kept; styles, setup, scenes, try: re-rendered (as in 24b).

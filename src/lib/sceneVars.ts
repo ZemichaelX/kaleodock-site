@@ -2,40 +2,34 @@ import type { CSSProperties } from "react";
 import type { Scene } from "./scenes";
 import { wallLift } from "./wallLuma";
 import { whenIdle } from "./idle";
-import { sceneWallSrc, setLegibilityWall } from "./heroLegibility";
-import { hasHeroPick } from "./customWallpaper";
+import { sceneWallSrc, setLegibilityWall, wallKey } from "./heroLegibility";
+import { heroPickFor } from "./customWallpaper";
 import { whenWallHalf } from "./wallInk";
+import { engine } from "./glass/engine";
 
-// Round 18: in their own module, so the root layout's first-paint script (heroBoot.ts) uses the same values.
-export { inkTokens } from "./inkTokens";
-import { INK } from "./inkTokens";
+import { tintVars } from "./tint";
+import { accentVars } from "./accent";
+import { toneForInk, writeTones } from "./tone";
 
 /**
- * The page-wide Scene tokens: accent, inks, light direction and page colour, as
+ * The page-wide Scene tokens: accent, light direction and page colour, as
  * CSS custom properties on the one root element (.experience). Everything that
  * follows the Scene's colours reads them, so a Scene switch is one style write,
  * not a React re-render of every section.
+ *
+ * Round 25 (docs/tone.md): no ink here. The root's tone (data-tone, lib/tone.ts) gives the
+ * page its ink from src/app/tone.css; the Scene adds only its page ink's tint.
  */
-export function sceneVars(scene: Scene, ink: "dark" | "light"): Record<string, string | number> {
-  const i = INK[ink];
-  const pageInk = INK[scene.ink];
+export function sceneVars(scene: Scene): Record<string, string | number> {
   return {
-    "--accent": scene.accent,
-    "--accent-ink": scene.accentInk,
-    // Round 22: accent/chip, the fill for small chips that carry accent/on text.
-    "--kd-accent-chip": scene.accentChip,
-    "--kd-accent-on": scene.accentInk,
-    "--ink": i.ink,
-    "--ink-rgb": i.rgb,
-    // Round 12: desk glass lifts what is behind it under dark text, deepens it under light text.
-    "--dg-bright": ink === "light" ? 0.8 : 1.35,
+    // Round 25c: the page's accent, one token path (lib/accent.ts): every page control reads it.
+    ...accentVars(scene),
     "--lx": scene.light[0],
     "--ly": scene.light[1],
     "--hlx": `${Math.round(50 - scene.light[0] * 50)}%`,
     "--hly": `${Math.round(50 - scene.light[1] * 50)}%`,
     "--page": scene.page,
-    "--page-ink": scene.pageInk,
-    "--page-ink-rgb": pageInk.rgb,
+    ...tintVars(scene),
     // Round 15: the desk glass's lift for this wallpaper, here (written with the other
     // tokens, in their parked frame) rather than by React on the hero, where it
     // restyled the whole hero inside the Scene's commit.
@@ -55,7 +49,7 @@ let raf = 0;
  * colour crossfades through .page-fade (opacity only). React writes the same
  * values when its own, deferred render lands.
  */
-export function applySceneToRoot(scene: Scene, ink: "dark" | "light", { wall = false }: { wall?: boolean } = {}) {
+export function applySceneToRoot(scene: Scene, { wall = false }: { wall?: boolean } = {}) {
   if (typeof document === "undefined") return;
   cancelAnimationFrame(raf);
   watchSections();
@@ -66,7 +60,9 @@ export function applySceneToRoot(scene: Scene, ink: "dark" | "light", { wall = f
   // written once that wallpaper is painted more than half (wallInk.ts), in one restyle: the
   // text's tone follows the wallpaper on screen, never the switch frame. A change of glass
   // style (no new wallpaper) writes them in the second frame, as before.
-  raf = requestAnimationFrame(() => (raf = requestAnimationFrame(() => (wall ? whenWallHalf(scene.id, apply) : apply()))));
+  // The switch's own moment: the CSS wallpaper layer that fades in from here is this switch's.
+  const since = performance.now();
+  raf = requestAnimationFrame(() => (raf = requestAnimationFrame(() => (wall ? whenWallHalf(scene.id, apply, since) : apply()))));
   function apply() {
     // Round 17c: writes only. Which sections to park comes from the observers'
     // flags (watchSections), never from a layout read here: a read after these
@@ -87,16 +83,39 @@ export function applySceneToRoot(scene: Scene, ink: "dark" | "light", { wall = f
     // Round 18: the hero's Scene-dependent attributes land with the tokens (one style recalc),
     // from the precomputed lookup (no reads). Only for the Scene's own wallpaper; a pick keeps
     // its path through HeroCustomWall.
-    if (html.hasAttribute("data-wall-dock") && !hasHeroPick(scene.id)) {
+    // Round 25 (docs/tone.md): the one writer, at the moment the new wallpaper is more than half
+    // painted: the page's tone, and for the Scene's own wallpaper the hero's (behind the Island,
+    // behind the dock), then each measured element's (setLegibilityWall). A pick's go through
+    // HeroCustomWall at its own half-painted moment.
+    // Round 25b: a Scene that lands on a pick (the Desktop's night pair on a dark system, a
+    // decoded visitor's pick) writes the pick's tones here too, in this frame: left to
+    // HeroCustomWall's commit, they came two frames after the wallpaper, light ink on the night.
+    const hero = html.hasAttribute("data-wall-dock");
+    const pick = hero ? heroPickFor(scene.id) : null;
+    if (hero && pick) {
+      writeTones({ page: toneForInk(scene.ink), desk: pick.topTone ?? pick.tone ?? toneForInk(scene.ink), dock: pick.tone ?? scene.wallTone });
+      setLegibilityWall(pick.wall ? wallKey(pick.wall) : pick.thumb || pick.src, null);
+      const veil = pick.veil ?? "near";
+      if (html.dataset.wallVeil !== veil) html.dataset.wallVeil = veil;
+    } else if (hero) {
+      writeTones({ page: toneForInk(scene.ink), desk: toneForInk(scene.ink), dock: scene.wallTone });
       setLegibilityWall(sceneWallSrc(scene), null);
-      if (html.dataset.wallTone !== scene.wallTone) html.dataset.wallTone = scene.wallTone;
       const veil = scene.wallVeil ?? "near";
       if (html.dataset.wallVeil !== veil) html.dataset.wallVeil = veil;
+    } else writeTones({ page: toneForInk(scene.ink) });
+    // Round 25b: the WebGL glass's tint for the desktop (the Island, the tray, the widgets) in the
+    // same frame as the tones, as HeroCustomWall sets it later from its commit: left to that, the
+    // first frames of Focus after the night pair drew Focus's glass in the night's dark tint
+    // under the new dark ink.
+    if (hero) {
+      const top = pick ? (pick.topTone ?? pick.tone) : null;
+      const topVeil = (pick ? pick.topVeil : scene.topVeil) ?? "near";
+      engine.setDeskTint(top ? (top === "dark" ? "light" : "dark") : null, topVeil);
+      const desk = document.querySelector<HTMLElement>("#top .desktop");
+      if (desk && desk.dataset.wallTopVeil !== topVeil) desk.dataset.wallTopVeil = topVeil;
     }
-    const v = sceneVars(scene, ink);
+    const v = sceneVars(scene);
     for (const k in v) root.style.setProperty(k, String(v[k]));
-    root.dataset.ink = ink;
-    root.dataset.pageTone = scene.ink === "dark" ? "light" : "dark";
     unparkLater();
   }
 }

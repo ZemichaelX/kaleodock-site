@@ -26,7 +26,7 @@ const scenesTs = fs.readFileSync(path.join(ROOT, "src/lib/scenes.ts"), "utf8");
 const SCENE_WALL = Object.fromEntries([...scenesTs.matchAll(/id: "([a-z]+)",[\s\S]*?image: "([a-z0-9-]+)"/g)].map((m) => [m[1], m[2]]));
 
 /** Viewport each crop was made for (CSS px), and the grid it gets. */
-const CROP = { "1440": [1440, 900], "1366": [1366, 768], "1920": [1920, 1080], "2560": [2560, 1080], "4k": [1920, 1080], "390": [390, 1000] };
+const CROP = { "1440": [1440, 900], "1280": [1280, 1280], "1366": [1366, 768], "1536": [1536, 832], "1920": [1920, 1080], "2560": [2560, 1080], "4k": [1920, 1080], "390": [390, 1000] };
 const gridOf = (crop) => {
   const [w, h] = CROP[crop];
   const cell = crop === "390" ? 24 : crop === "4k" ? 32 : 32;
@@ -87,11 +87,12 @@ ${fine.join("\n")}
 `,
 );
 
-// The 16 x 9 map per Scene at 1536 x 864 (16:9): the Desktop's 1366 crop, the Scenes' 1440 crop cut to 16:9.
+// The 16 x 9 map per Scene at 1536 x 864 (16:9), from the crop the hero shows there: since round 32b
+// the short desktop crop (1536 x 832) cut to 16:9; before it, the Desktop's 1366 or the Scenes' 1440.
 const coarse = [];
 for (const [scene, wall] of Object.entries(SCENE_WALL)) {
   const w = WALLS[wall];
-  const crop = w.hero["1366"] ? "1366" : "1440";
+  const crop = w.hero["1536"] ? "1536" : w.hero["1366"] ? "1366" : "1440";
   const widths = w.heroJpg?.[crop] ?? w.hero[crop];
   const g = await grid(path.join(ROOT, "public", w.dir, `hero-${crop}-${widths[widths.length - 1]}.jpg`), 16, 9, 16 / 9);
   coarse.push(`  ${scene}: [${Array.from(g, (L) => Math.round(L * 100)).join(", ")}],`);

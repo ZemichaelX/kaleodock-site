@@ -2,12 +2,11 @@
 
 import { ArrowDownload16Regular, CheckmarkCircle16Regular, Copy16Regular, Key16Regular, Mail16Regular } from "@fluentui/react-icons";
 import { useEffect, useRef, useState } from "react";
-import { BuyButton } from "@/components/BuyButton";
-import { RefundNote } from "@/components/RefundNote";
+import { TrialActions } from "@/components/TrialActions";
 import { HeroPicture } from "@/components/sections/wallpapers/HeroSceneWall";
 import { DOWNLOAD_URL } from "@/lib/checkout";
 import { INSTALLER_URL } from "@/lib/launch";
-import { SUPPORT_EMAIL, SUPPORT_MAILTO, installerFileName } from "@/lib/site";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO, INSTALLER_FILE } from "@/lib/site";
 import { wallBlur, wallColor } from "@/lib/wallImages";
 import { ThanksDock } from "./ThanksDock";
 
@@ -110,7 +109,7 @@ export function Thanks({ txn }: { txn: string }) {
                 <p className="thx-lead">The installer is on its way to your Downloads folder. Open it when it finishes, then enter your key.</p>
               </div>
               <div className="thx-again">
-                <a href={INSTALLER_URL} download={installerFileName(INSTALLER_URL)} className="lw-site-btn thx-btn t-button">
+                <a href={INSTALLER_URL} download={INSTALLER_FILE} className="lw-site-btn thx-btn t-button">
                   <ArrowDownload16Regular aria-hidden />
                   Download again
                 </a>
@@ -131,12 +130,8 @@ export function Thanks({ txn }: { txn: string }) {
               </h1>
               <p className="thx-lead">After checkout, this page starts the download and shows your license key. The email you get from us has both too.</p>
             </div>
-            <div className="thx-again">
-              <BuyButton theme="light" className="btn-primary thx-btn t-button">
-                Get the app
-              </BuyButton>
-              <RefundNote className="thx-ink-2" />
-            </div>
+            {/* Round 31: the two ways in (Trial actions), as everywhere else after launch. */}
+            <TrialActions layout="auto" theme="light" className="thx-ta" />
             <p className="t-small thx-ink-2">
               Bought it and lost the email? Write to{" "}
               <a href={SUPPORT_MAILTO} className="thx-mail">
@@ -210,8 +205,8 @@ function KeyCard({ k }: { k: Key }) {
   );
 }
 
-/** While the installer is unsigned: the two clicks through Windows SmartScreen, drawn as the dialog looks. */
-function SmartScreen() {
+/** While the installer is unsigned: the two clicks through Windows SmartScreen, drawn as the dialog looks (/thanks and /download). */
+export function SmartScreen() {
   return (
     <aside className="gc-surface thx-card thx-smart" aria-labelledby="thx-smart-title">
       <h2 id="thx-smart-title" className="thx-smart-title">
@@ -246,7 +241,7 @@ function SmartScreen() {
           <div className="thx-ss" aria-hidden>
             <p className="thx-ss-title">Windows protected your PC</p>
             <p className="thx-ss-meta">
-              App: {installerFileName(INSTALLER_URL)}
+              App: {INSTALLER_FILE}
               <br />
               Publisher: Unknown publisher
             </p>

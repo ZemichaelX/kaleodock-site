@@ -4,6 +4,8 @@ import { PageShell } from "@/components/PageShell";
 import { WallpaperBrowser } from "@/components/sections/wallpapers/WallpaperBrowser";
 import { WallpaperProvider } from "@/components/sections/wallpapers/WallpaperProvider";
 import { readGallery } from "@/lib/wallpaperGallery.server";
+import { appIconMap } from "@/lib/appIcons.server";
+import { IconSetProvider } from "@/lib/state";
 import { CATEGORIES, visible } from "@/lib/wallpapers";
 
 const TITLE = "Wallpapers | Kaleo Dock";
@@ -39,7 +41,10 @@ export default function WallpapersPage() {
   return (
     <PageShell>
       <WallpaperProvider gallery={gallery} decode={false}>
-        <WallpaperBrowser />
+        {/* Round 25: the header's dock (DockFace) shows the real app logos. */}
+        <IconSetProvider icons={appIconMap()}>
+          <WallpaperBrowser />
+        </IconSetProvider>
       </WallpaperProvider>
     </PageShell>
   );

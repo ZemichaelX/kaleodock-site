@@ -1,0 +1,44 @@
+
+# Run A: LOOPS_WIDGET_REQUEST_EMAIL_ID set
+PASS  a valid request: 200 { ok: true }  ({"ok":true})
+PASS  answers are never cached  (no-store)
+PASS  the row is stored with all four answers
+PASS  the row has an id and created_at
+PASS  Loops was called once, to support@kaleodock.com  (support@kaleodock.com)
+PASS  with the widget request template and the server's key
+PASS  the answers are its dataVariables  (["requestId","widget","service","why","replyTo"])
+PASS  one email per request (idempotency key is the row id)  (widget-request-8efcb515-7f27-4b62-a537-ad74e72fee7c)
+PASS  only the widget answer: 200, optional fields stored as null
+PASS  empty optional answers read as Not given in the email
+PASS  honeypot filled: the same 200 { ok: true }  ({"ok":true})
+PASS  honeypot: no row stored
+PASS  honeypot: no Loops call
+PASS  no widget answer: 400 invalid_request, fields.widget = required  ({"ok":false,"error":"invalid_request","fields":{"widget":"required"}})
+PASS  a bad email: 400, fields.email = invalid  ({"ok":false,"error":"invalid_request","fields":{"email":"invalid"}})
+PASS  a widget answer over 500 characters: 400, too_long
+PASS  service over 120 and why over 1000: 400, both too_long
+PASS  not JSON: 400 invalid_request
+PASS  a body over 16 KB: 400
+PASS  nothing invalid was stored or emailed
+PASS  one caller: 5 requests, then 429  (200,200,200,200,200,429,429)
+PASS  another caller is not limited
+PASS  the 429 says rate_limited  ({"ok":false,"error":"rate_limited"})
+PASS  refused requests stored nothing
+PASS  Loops answers 500: the request still gets 200  ({"ok":true})
+PASS  Loops answers 500: the row is stored
+PASS  Loops answers 500: Loops was called
+PASS  the failure is logged without the answers
+PASS  no email address or answer is in the server log
+
+# Run B: LOOPS_WIDGET_REQUEST_EMAIL_ID unset
+PASS  Loops off: 200 { ok: true }
+PASS  Loops off: the row is stored
+PASS  Loops off: no Loops call
+PASS  Loops off: nothing logged  (✓ Running next.config.ts took 39ms)
+
+# Run C: the database refuses
+PASS  no database: 500 { ok: false, error: unavailable }  ({"ok":false,"error":"unavailable"})
+PASS  no database: no Loops call
+PASS  logged as store failed, without the answers
+
+36 of 36 checks pass

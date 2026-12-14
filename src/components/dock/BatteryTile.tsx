@@ -2,30 +2,7 @@
 
 import { motion, useMotionValue, useSpring, useTransform, animate } from "framer-motion";
 import { forwardRef, useEffect, useId, useRef, type PointerEvent as ReactPointerEvent } from "react";
-import {
-  Battery020Regular,
-  Battery1020Regular,
-  Battery120Regular,
-  Battery220Regular,
-  Battery320Regular,
-  Battery420Regular,
-  Battery520Regular,
-  Battery620Regular,
-  Battery720Regular,
-  Battery820Regular,
-  Battery920Regular,
-  BatteryCharge020Regular,
-  BatteryCharge1020Regular,
-  BatteryCharge120Regular,
-  BatteryCharge220Regular,
-  BatteryCharge320Regular,
-  BatteryCharge420Regular,
-  BatteryCharge520Regular,
-  BatteryCharge620Regular,
-  BatteryCharge720Regular,
-  BatteryCharge820Regular,
-  BatteryCharge920Regular,
-} from "@fluentui/react-icons";
+import { SysGlyph, batteryName } from "@/components/SysGlyph";
 import type { BatteryStyle } from "@/lib/dockSetup";
 
 /**
@@ -49,15 +26,15 @@ import type { BatteryStyle } from "@/lib/dockSetup";
  *   frames' ghost trail is an illustration only.
  * - Ring and Dots: the same colours, never slosh.
  * - Round 16 review (owner): collapsed to icon-only, the Liquid battery is the same
- *   neutral icon tile as Wi-Fi and Sound: the Windows battery glyph (Fluent, one
- *   step per 10%) in the tile's ink, no liquid and no accent, so it never reads as
- *   "selected". Low and critical colour the glyph (amber, red); charging shows the
- *   charging glyph. The liquid, its lens, the charging wave and the slosh belong to
+ *   neutral icon tile as Wi-Fi and Sound: the battery glyph (round 32: Kaleo's own,
+ *   Tray weight, one step per 10%) in the tile's ink, no liquid and no accent, so it
+ *   never reads as "selected". At 20 and 10 its fill takes amber and red; charging
+ *   shows the charging glyph. The liquid, its lens, the charging wave and the slosh belong to
  *   the full tile (Figma Dock tile/Battery, Style=Liquid, Layout=Full).
  * Only transform and opacity move.
  */
 
-export type BatteryLook = { level: number; charging: boolean; style: BatteryStyle; layout: "full" | "icon"; reduced: boolean };
+export type BatteryLook = { level: number; charging: boolean; style: BatteryStyle; layout: "full" | "icon"; reduced: boolean; saver?: boolean };
 
 const STOPS: [number, number][] = [
   [8, 0.85],
@@ -92,14 +69,13 @@ function wave(w: number, amp: number, h: number) {
   return { fill: `${d} V${h} H0 Z`, top: d };
 }
 
-const LEVEL_GLYPHS = [Battery020Regular, Battery120Regular, Battery220Regular, Battery320Regular, Battery420Regular, Battery520Regular, Battery620Regular, Battery720Regular, Battery820Regular, Battery920Regular, Battery1020Regular];
-const CHARGE_GLYPHS = [BatteryCharge020Regular, BatteryCharge120Regular, BatteryCharge220Regular, BatteryCharge320Regular, BatteryCharge420Regular, BatteryCharge520Regular, BatteryCharge620Regular, BatteryCharge720Regular, BatteryCharge820Regular, BatteryCharge920Regular, BatteryCharge1020Regular];
-
-/** The icon tile's glyph: the Windows battery at the nearest 10%, 20px like Wi-Fi and Sound. */
-function LevelGlyph({ level, charging }: { level: number; charging: boolean }) {
-  const step = Math.max(0, Math.min(10, Math.round(level / 10)));
-  const Glyph = (charging ? CHARGE_GLYPHS : LEVEL_GLYPHS)[step];
-  return <Glyph className="td-bat-glyph" style={{ width: 20, height: 20 }} aria-hidden />;
+/**
+ * The icon tile's glyph (round 32: Kaleo's Tray weight battery, design/system-glyphs): the fill
+ * by level to the nearest 10, the 20 and 10 fills in level/low and level/critical (.td-bat-glyph),
+ * charging-<level> while charging, saver while Battery saver is on. 20px like Wi-Fi and Sound.
+ */
+function LevelGlyph({ level, charging, saver }: { level: number; charging: boolean; saver: boolean }) {
+  return <SysGlyph set="tray20" name={batteryName(level, charging, saver)} className="td-bat-glyph" />;
 }
 
 /** Figma Tray icon/Charging/16 (the bolt), at 12. */
@@ -173,7 +149,7 @@ export function BatteryFace({ look, angle, slide }: { look: BatteryLook; angle?:
   const still = useSpring(zero);
   const num = `${level}%`;
   // Collapsed: the neutral icon tile (no liquid, no lens).
-  if (style === "liquid" && layout === "icon") return <LevelGlyph level={level} charging={charging} />;
+  if (style === "liquid" && layout === "icon") return <LevelGlyph level={level} charging={charging} saver={!!look.saver} />;
   if (style === "liquid")
     return (
       <>
@@ -188,7 +164,7 @@ export function BatteryFace({ look, angle, slide }: { look: BatteryLook; angle?:
     );
   if (style === "ring")
     return layout === "full" ? (
-      <span className="flex items-center gap-2 px-4">
+      <span className="flex items-center gap-2 px-3">
         <Ring level={level} charging={charging} />
         <span className="td-num">{num}</span>
       </span>
@@ -196,7 +172,7 @@ export function BatteryFace({ look, angle, slide }: { look: BatteryLook; angle?:
       <Ring level={level} charging={charging} />
     );
   return layout === "full" ? (
-    <span className="flex items-center gap-1.5 px-4">
+    <span className="flex items-center gap-1.5 px-3">
       {charging && <Bolt />}
       <Dots level={level} />
       <span className="td-num">{num}</span>
@@ -304,12 +280,12 @@ export const BatteryTile = forwardRef<HTMLButtonElement, TileProps>(function Bat
       ref={ref}
       type="button"
       data-tile="battery"
-      data-tone={tone}
+      data-level={tone}
       aria-label={label}
       aria-haspopup="dialog"
       aria-expanded={expanded}
       aria-controls={controls}
-      className={`td-tile td-bat gc-surface relative flex shrink-0 items-center justify-center rounded-[20px] is-${style} ${layout === "full" ? (style === "liquid" ? "w-[100px]" : "") : "w-10"} h-10 touch-none select-none`}
+      className={`td-tile td-bat relative flex shrink-0 items-center justify-center rounded-[20px] is-${style} ${layout === "full" ? `gc-surface ${style === "liquid" ? "w-[100px]" : ""}` : "is-bare w-10"} h-10 touch-none select-none`}
       style={{ x, y, scale: lift, zIndex: z }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}

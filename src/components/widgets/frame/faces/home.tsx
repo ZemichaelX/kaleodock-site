@@ -68,7 +68,7 @@ function TwoButtons({ a, b, accent }: { a: [ReactNode, string]; b: [ReactNode, s
   );
 }
 
-const accentIcon = (I: typeof Lightbulb16Regular) => <I className="wf-check" style={{ color: "var(--wf-mark)" }} />;
+const accentIcon = (I: typeof Lightbulb16Regular) => <I className="wf-check" style={{ color: "var(--wf-accent-text)" }} />;
 
 /* ---------- Lights (287:29858) ---------- */
 

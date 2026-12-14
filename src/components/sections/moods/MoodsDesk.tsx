@@ -8,11 +8,13 @@
  * pill and the L widget. Round 24b: the dock is the hero's (dock/DockFace), so the
  * phone desk shows the hero's phone dock.
  *
- * Its own chunk (MoodsSection loads it as the section comes near). The desk is
- * drawn at its design size (1280 wide, 358 on phones) and scaled down only on
- * narrower frames; wider frames lay it out at real size, anchored like a desktop
- * (the widgets on the right, the Island centred, the dock across). All glass is CSS: the
- * WebGL panes belong to the hero.
+ * Its own chunk (MoodsSection loads it as the section comes near). Round 25: the frame
+ * is always at the desk's aspect (16:9, 358:520 on phones), sized in CSS to the stage's
+ * room (moods.css). The desk is drawn at the frame's size from its design width up (1024,
+ * 358 on phones), anchored like a desktop (the widgets on the right, the Island centred,
+ * the dock along the bottom edge), and narrower frames draw it at the design width and
+ * scale it down by transform, so the dock is always inside the frame. All glass is CSS:
+ * the WebGL panes belong to the hero.
  */
 
 import { AnimatePresence, motion } from "framer-motion";
@@ -55,9 +57,10 @@ function useBox(minW: number) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => {
-      const fw = el.clientWidth;
-      const fh = el.clientHeight;
+    // The frame's size from the observer's own entry: no layout read, on a Scene switch or ever.
+    const ro = new ResizeObserver(([e]) => {
+      const fw = Math.round(e.contentRect.width);
+      const fh = Math.round(e.contentRect.height);
       if (!fw || !fh) return;
       const w = Math.max(fw, minW);
       const scale = fw / w;

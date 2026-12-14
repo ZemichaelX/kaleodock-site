@@ -1,0 +1,10 @@
+1366x768: stage 692 (viewport - nav 692), selector 12px below nav, chips, desk 1074x604, dock bottom 732 (36px inside), no overlaps
+   Scenes, widgets-to-dock gap in px: Focus ok (83), Game ok (83), Stream ok (83), Chill ok (83), Night ok (83), Code ok (83), Create ok (83)
+1440x900: stage 824 (viewport - nav 824), selector 12px below nav, thumbnails, desk 1147x645, dock bottom 864 (36px inside), no overlaps
+   Scenes, widgets-to-dock gap in px: Focus ok (118), Game ok (122), Stream ok (124), Chill ok (124), Night ok (124), Code ok (124), Create ok (124)
+1536x816: stage 740 (viewport - nav 740), selector 12px below nav, chips, desk 1159x652, dock bottom 780 (36px inside), no overlaps
+   Scenes, widgets-to-dock gap in px: Focus ok (131), Game ok (131), Stream ok (131), Chill ok (131), Night ok (121), Code ok (131), Create ok (131)
+1920x1080: stage 1004 (viewport - nav 1004), selector 12px below nav, thumbnails, desk 1431x805, dock bottom 1044 (36px inside), no overlaps
+   Scenes, widgets-to-dock gap in px: Focus ok (277), Game ok (282), Stream ok (284), Chill ok (284), Night ok (284), Code ok (284), Create ok (284)
+390x844: stage 693 (viewport - nav 776, width-limited desk), selector 12px below nav, thumbnails (scrolls), desk 358x520, dock bottom 725 (119px inside), no overlaps
+   Scenes, widgets-to-dock gap in px: Focus ok (18), Game ok (18), Stream ok (18), Chill ok (18), Night ok (10), Code ok (18), Create ok (18)

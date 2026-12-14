@@ -1,0 +1,4 @@
+3415 run1: fps 4, frames>33ms 101, long tasks 116 (max 462), forced>5ms 0 (worst 0, total 0), frame style+layout worst 237 total 2777
+3415 run2: fps 1.7, frames>33ms 63, long tasks 87 (max 1403), forced>5ms 0 (worst 0, total 0), frame style+layout worst 563 total 5180
+3415 run3: fps 5.1, frames>33ms 125, long tasks 122 (max 813), forced>5ms 1 (worst 50, total 50), frame style+layout worst 607 total 4465
+      50ms user-callback|TimerHandler:setInterval|3xyd-v7qtukva.js:92478

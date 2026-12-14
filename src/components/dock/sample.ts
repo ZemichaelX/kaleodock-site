@@ -99,9 +99,8 @@ export function windowsOf(app: AppId, scene: SceneId, name: string): Win[] {
 }
 
 /** Badges, progress and attention on the Desktop Scene's dock (Figma 464:27671, 466:28317). */
-export const APP_STATE: Partial<Record<AppId, { badge?: number; progress?: number; attention?: boolean }>> = {
-  discord: { badge: 3 },
-  figma: { progress: 0.42 },
+/** Round 25d (owner): no app badges and no progress bars on dock icons in v1; the bell keeps its count. */
+export const APP_STATE: Partial<Record<AppId, { attention?: boolean }>> = {
   vscode: { attention: true },
 };
 
@@ -120,7 +119,7 @@ export const RECENT: Partial<Record<AppId, string[]>> = {
 export const TODAY = [
   { id: "e1", title: "Call with Alex Morgan", where: "Google Meet", when: "10:30", color: "accent" },
   { id: "e2", title: "Design review", where: "Studio room", when: "14:00", color: "accent" },
-  { id: "e3", title: "Cloudnest 2 TB renews", where: "$9.99, card ending 4417", when: "All day", color: "ink" },
+  { id: "e3", title: "Cloudnest 2 TB renews", where: "$4.99, card ending 4417", when: "All day", color: "ink" },
 ] as const;
 /** Days in December with something on (the dots under the dates). */
 export const BUSY_DAYS = [5, 9, 14, 18, 24];
@@ -133,7 +132,7 @@ export const WORLD_CLOCKS = [
 ];
 
 export const WIFI_NETWORKS = [
-  { id: "home", name: "Home", note: "Connected", bars: 3 },
+  { id: "home", name: "Home", note: "Connected", bars: 4 },
   { id: "studio", name: "Studio 5G", note: "Secured", bars: 3 },
   { id: "guest", name: "Fieldnote Guest", note: "Open, weak signal", bars: 1 },
-];
+] as const;

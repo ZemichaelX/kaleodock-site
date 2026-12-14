@@ -1,5 +1,6 @@
 "use client";
 
+import { POPOVER_GAP } from "@/lib/trayHeight";
 import { AnimatePresence, motion } from "framer-motion";
 import { useRef, type CSSProperties, type Dispatch, type ReactNode } from "react";
 import { BatteryTileGroup } from "@/components/dock/SystemTiles";
@@ -40,7 +41,7 @@ import { TourTray, widgetName } from "./TourTray";
 
 const RISE = { type: "spring" as const, stiffness: 340, damping: 30, mass: 0.9 };
 const DOCK_BOTTOM = 18;
-const ABOVE = 12;
+const ABOVE = POPOVER_GAP;
 /** Figma's phone dock sits 7px in from the desk's sides (the hero's rules otherwise). */
 const PHONE_INSET = 7;
 /** The tour's battery tile on a phone, with its separator, in the dock's tray group. */
@@ -53,7 +54,7 @@ const asTour = (id: WidgetId): TourWidget => (id === "nowplaying" ? "music" : id
 const POPS: Partial<Record<TourWidget, () => React.ReactNode>> = { weather: () => <WeatherWidget />, clock: () => <ClockWidget /> };
 
 /** Round 17: the Scene's own wallpaper, its 192 x 120 swatch (the dock's Wallpaper button). */
-const thumbOf = (id: Exclude<SceneId, "desktop">) => swatchSrc(SCENE_BY_ID[id].image!, wallFormat());
+const thumbOf = (id: SceneId) => swatchSrc(SCENE_BY_ID[id].image!, wallFormat());
 
 /** A widget in the dock: the hero's chip (DockFaceChip); the song, the timer and the chips that open a widget are buttons. */
 function DockWidget({ w, s, dispatch, chip, slim, scene, size, reduced, index }: { w: TourWidget; s: TourState; dispatch: Dispatch<TourAction>; chip: ReactNode; slim: boolean; scene: SceneId; size: (typeof DOCK_SIZES)["M"]; reduced: boolean; index: number }) {
@@ -139,10 +140,12 @@ function ControlCenter({ s, dispatch, reduced, style, className = "" }: { s: Tou
   );
 }
 
-export function TourStage({ box, s, dispatch, reduced, walls, wall }: { box: Box; s: TourState; dispatch: Dispatch<TourAction>; reduced: boolean; walls: WallSources; wall: Exclude<SceneId, "desktop"> }) {
+export function TourStage({ box, s, dispatch, reduced, walls }: { box: Box; s: TourState; dispatch: Dispatch<TourAction>; reduced: boolean; walls: WallSources }) {
   const phone = box.size === "sm";
   // With no Scene on, the desk wears the chapter's wallpaper (Code, or Night), and its tone and accent.
-  const look: Exclude<SceneId, "desktop"> = s.scene === "desktop" ? wall : s.scene;
+  // Round 32 (owner): every Scene shows its own wallpaper on this desk, the Desktop too (Four
+  // petals, its tone and accent), not the chapter's (Code cubes in the Scenes chapter).
+  const look: SceneId = s.scene;
   const tone = toneOf(look);
   const own: AppId[] = s.scene === "desktop" || s.scene === "code" || s.scene === "night" ? TOUR_APPS : SCENE_APPS[s.scene].slice(0, 5);
   const base = phone ? (own === TOUR_APPS ? PHONE_APPS : own.slice(0, PHONE_APPS.length)) : own;
@@ -156,7 +159,7 @@ export function TourStage({ box, s, dispatch, reduced, walls, wall }: { box: Box
   const fit = fitFull({ items, width: box.w, m, scene: s.scene, inset, trayExtra, keep: true });
   const above = DOCK_BOTTOM + Math.round(m.bar * fit.scale) + ABOVE;
   const ink = s.glass === "solid" || tone === "dark" ? "light" : "dark";
-  const thumb = (id: SceneId) => thumbOf(id === "desktop" ? wall : id);
+  const thumb = (id: SceneId) => thumbOf(id);
 
   return (
     <DeskLayer box={box} style={{ ...toneVars(look, tone) }}>
@@ -174,7 +177,7 @@ export function TourStage({ box, s, dispatch, reduced, walls, wall }: { box: Box
           </TourIsland>
         </div>
 
-        <TourTray s={s} dispatch={dispatch} apps={apps} width={phone ? box.w - 16 : Math.min(1074, box.w - 32)} phone={phone} reduced={reduced} bottom={above} thumb={thumb} />
+        <TourTray s={s} dispatch={dispatch} apps={apps} width={phone ? box.w - 16 : Math.min(1074, box.w - 32)} phone={phone} reduced={reduced} bottom={above} thumb={thumb} look={look} />
 
         <CCStateOverride.Provider value={s.ccs}>
           <DockFace

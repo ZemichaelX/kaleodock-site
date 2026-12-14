@@ -2,6 +2,7 @@
 
 import { memo, useEffect, useState } from "react";
 import { asStyle, sceneVars } from "@/lib/sceneVars";
+import { toneForInk } from "@/lib/tone";
 import { setScrolled } from "@/lib/scrolled";
 import { TopNav } from "@/components/TopNav";
 import { rasterizeWallpapers } from "@/lib/wallpaperRaster";
@@ -23,9 +24,10 @@ import type { SceneId } from "@/lib/scenes";
 import { SceneProvider, useMedia, useScene } from "@/lib/state";
 
 // Below the fold: each heavy section is its own chunk, loaded on the first input and
-// mounted as it comes near (DeferredSection.tsx). Heights: phones, then md up.
-const BeforeAfter = deferred("compare", () => import("@/components/sections/BeforeAfter").then((m) => m.BeforeAfter), { id: "compare", height: [600, 1050] });
-const TourSection = deferred<{ wallpapers: Partial<Record<SceneId, string>>; gallery: Gallery }>("try", () => import("@/components/sections/Tour").then((m) => m.TourSection), { id: "try", height: [970, 1280] });
+// mounted as it comes near (DeferredSection.tsx). Heights: phones, then md up (round 25:
+// measured; Before and after and Try it follow the screen's height, as the sections do).
+const BeforeAfter = deferred("compare", () => import("@/components/sections/BeforeAfter").then((m) => m.BeforeAfter), { id: "compare", height: [846, "calc(100svh + 278px)"] });
+const TourSection = deferred<{ wallpapers: Partial<Record<SceneId, string>>; gallery: Gallery }>("try", () => import("@/components/sections/Tour").then((m) => m.TourSection), { id: "try", height: [968, "calc(100svh + 378px)"] });
 const EverydaySection = deferred("everyday", () => import("@/components/sections/Everyday").then((m) => m.EverydaySection), { id: "everyday", height: [1280, 1315] });
 // Round 16: "More than a taskbar." (Figma 478:30104), after Useful every day.
 const MoreThanTaskbarSection = deferred("more", () => import("@/components/sections/moreThanTaskbar/MoreThanTaskbar").then((m) => m.MoreThanTaskbarSection), { id: "more", height: [3130, 1234] });
@@ -37,7 +39,7 @@ const SetupSection = deferred("setup", () => import("@/components/sections/MoreS
 const scrollToSection = (el: Element) => scrollToSettled(el);
 
 function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, string>>; gallery: Gallery }) {
-  const { scene, ink, style, reduced } = useScene();
+  const { scene, style, reduced } = useScene();
   const narrow = useMedia("(max-width: 767px)");
   useDeferredSections(scrollToSection);
 
@@ -91,10 +93,11 @@ function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, st
    * update. Round 14: when React wrote them too, its commit could land before
    * that frame and restyle the whole page inside the commit task (a long task).
    */
+  // Round 25 (docs/tone.md): the root declares the page's tone (data-tone, the "page" group);
+  // lib/tone.ts changes it with the Scene. Its ink comes from src/app/tone.css.
   const [root] = useState(() => ({
-    vars: asStyle(sceneVars(scene, ink)),
-    ink,
-    tone: scene.ink === "dark" ? "light" : "dark",
+    vars: asStyle(sceneVars(scene)),
+    tone: toneForInk(scene.ink),
     page: scene.page,
     id: scene.id,
   }));
@@ -107,8 +110,8 @@ function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, st
     <div
       className="experience min-h-screen bg-[var(--page)] text-[var(--page-ink)]"
       style={root.vars}
-      data-ink={root.ink}
-      data-page-tone={root.tone}
+      data-tone={root.tone}
+      data-tone-group="page"
       data-style={style}
       data-reduced={reduced ? "" : undefined}
     >
@@ -121,8 +124,8 @@ function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, st
       {/* Round 24: "Make Windows yours.", as on every page. */}
       <ClosingBand />
       <SiteFooter />
-      <TopNav home />
-      <BackToTop />
+      <TopNav home tone={root.tone} />
+      <BackToTop tone={root.tone} />
       <DragLayer />
       <SmoothScroll />
     </div>

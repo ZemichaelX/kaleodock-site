@@ -1,0 +1,147 @@
+/*
+ * Round 25: "Seven moods. One key." as one stage (MoodsSection.tsx).
+ *
+ * The heading and the footer line sit outside it. The stage is the Scene selector on top
+ * and the desk below, one viewport tall minus the fixed nav, so with its top on the nav's
+ * bottom edge the whole desk, dock included, is on screen. Every size here is CSS (no
+ * layout reads in script): the desk's frame takes the height the selector leaves, at the
+ * desk's own aspect (16:9; the phone desk's 358:520), and is never wider than the column.
+ * The desk inside lays itself out at the frame's size and scales by transform below its
+ * design width (MoodsDesk.tsx). From lg up the selector takes the desk's width, so the
+ * stage reads as one block.
+ *
+ * Short screens (below 824px of viewport height): the thumbnails become compact chips.
+ * At 824 the thumbnails (88px) leave the desk 1026px wide, just over the 1024 it is drawn
+ * at; any shorter and they would push it into scaling down, so the chips give that 82px
+ * back to the desk instead.
+ */
+.md-stage {
+  /* The fixed nav's bottom edge: 16 + 52 on phones, 16 + 60 from md up (TopNav, DOCK_TOP). */
+  --md-nav: 68px;
+  --md-pad-t: 12px;
+  --md-pad-b: 16px;
+  --md-gap: 16px;
+  /* The thumbnails: 88 to 120 tall with the screen (Figma 105 at 900 to 1000). */
+  --md-thumb-h: clamp(88px, 11vh, 120px);
+  /* The selector: thumbnail, 10, the 22px name, and 4 for the focus ring under it. */
+  --md-sel-h: calc(var(--md-thumb-h) + 36px);
+  --md-ar-w: 358;
+  --md-ar-h: 520;
+  /* The desk's height when the screen's height is what limits it; 200px at the least. */
+  --md-fit-h: max(200px, calc(100svh - var(--md-nav) - var(--md-pad-t) - var(--md-sel-h) - var(--md-gap) - var(--md-pad-b)));
+  --md-fit-w: min(100%, calc(var(--md-fit-h) * var(--md-ar-w) / var(--md-ar-h)));
+  /*
+   * The stage's height: one viewport below the nav wherever the screen's height limits
+   * the desk (every landscape screen). Where its width does (phones and portrait tablets),
+   * the desk's height at the column's width (the site container: .site-wrap.is-bleed), so
+   * a tall screen gets no empty band under the desk. 100vw counts a classic scrollbar:
+   * then at most 10px to spare.
+   */
+  --md-col: min(100vw - 2 * var(--site-pad), var(--site-max));
+  --md-desk-h: min(var(--md-fit-h), var(--md-col) * var(--md-ar-h) / var(--md-ar-w));
+  display: flex;
+  flex-direction: column;
+  height: calc(var(--md-pad-t) + var(--md-sel-h) + var(--md-gap) + var(--md-desk-h) + var(--md-pad-b));
+  padding-block: var(--md-pad-t) var(--md-pad-b);
+}
+@media (min-width: 640px) {
+  .md-stage { --md-ar-w: 16; --md-ar-h: 9; }
+}
+@media (min-width: 768px) {
+  .md-stage { --md-nav: 76px; }
+}
+
+.md-stage .md-cards-row {
+  flex: none;
+}
+.md-stage .md-cards {
+  height: var(--md-sel-h);
+}
+.md-stage .md-card-img {
+  height: var(--md-thumb-h);
+  aspect-ratio: auto;
+}
+.md-stage .md-card-key { display: none; }
+@media (min-width: 1024px) {
+  .md-stage .md-cards {
+    width: var(--md-fit-w);
+    margin-inline: auto;
+  }
+}
+
+/* The desk: the room under the selector, the frame at the desk's aspect inside it. */
+.md-stage .md-desk-area {
+  flex: 1 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  margin-top: var(--md-gap);
+}
+.md-stage .md-frame {
+  width: var(--md-fit-w);
+  aspect-ratio: var(--md-ar-w) / var(--md-ar-h);
+}
+
+/* Short screens: compact chips, a small thumbnail with the name and its key. */
+@media (max-height: 823px) {
+  .md-stage { --md-sel-h: 44px; }
+  .md-stage .md-cards { gap: 8px; }
+  .md-stage .md-cards li { width: auto; }
+  .md-stage .md-card {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 4px 8px 4px 4px;
+    border-radius: 12px;
+    background: rgb(244 241 234 / 0.06);
+    box-shadow: inset 0 0 0 1px rgb(244 241 234 / 0.1);
+    transition: background-color 0.2s ease;
+  }
+  .md-stage .md-card:hover { background: rgb(244 241 234 / 0.1); }
+  .md-stage .md-card.is-on { background: rgb(244 241 234 / 0.14); }
+  .md-stage .md-card-img {
+    flex: none;
+    width: 36px;
+    height: 32px;
+    border-radius: 9px;
+  }
+  .md-stage .md-card.is-on .md-card-img::after { box-shadow: inset 0 0 0 2px var(--card-accent); }
+  .md-stage .md-card-kbd { display: none; }
+  .md-stage .md-card-name {
+    min-width: 0;
+    font-size: 15px;
+    line-height: 20px;
+    white-space: nowrap;
+  }
+  .md-stage .md-card-key {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    margin-left: auto;
+    padding-inline: 5px;
+    border-radius: 6px;
+    color: #e2ded6;
+    background: #17191d;
+    box-shadow: inset 0 0 0 1px rgb(251 250 247 / 0.14), inset 0 1px 0.5px rgb(251 250 247 / 0.3);
+  }
+  .md-stage .md-card:focus-visible { outline: 2px solid #f4f1ea; outline-offset: -2px; }
+  .md-stage .md-card:focus-visible .md-card-img { outline: none; }
+}
+/*
+ * Seven chips across a desk under 1040px wide (about 140px a chip) leave no room for the
+ * key; its label still says it.
+ */
+@media (max-height: 823px) and (min-width: 1024px) {
+  .md-stage .md-cards { container-type: inline-size; }
+  @container (max-width: 1039px) {
+    .md-stage .md-card-key { display: none; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md-stage .md-card { transition: none; }
+}

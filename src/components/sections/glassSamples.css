@@ -1,0 +1,137 @@
+/* ---------- Round 25c (owner): no scaled-down screens in thumbnails ----------
+   Four kinds of glass (Figma 144:4775 at 1440, 146:6158 at 390) and Set up in a minute's
+   Scene desk (144:5018, 146:6373): the Island's Focus pill and a dock drawn at their real size,
+   in 36 px tiles (28 on phones), not a desktop shrunk by a transform. */
+
+/* The Focus pill: Text/Title (14/18 semibold) from md up, Text/Label (12/16 medium) on phones. */
+.lw-sample-pill {
+  position: absolute;
+  left: 12px;
+  top: 34px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px 6px 8px;
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+/* The dock: the Start mark and the apps, each in its tile. */
+.lw-sample-dock {
+  position: absolute;
+  left: 12px;
+  top: 87px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 12px;
+}
+.lw-sample-tile {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+}
+@media (min-width: 768px) {
+  .lw-sample-pill {
+    left: calc(50% - 71px);
+    top: 64px;
+    transform: translateX(-50%);
+    gap: 8px;
+    padding: 8px 14px 8px 10px;
+    border-radius: 16px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 18px;
+    letter-spacing: -0.005em;
+  }
+  .lw-sample-dock {
+    left: calc(50% - 33px);
+    top: auto;
+    bottom: 20px;
+    transform: translateX(-50%);
+    gap: 4px;
+    padding: 6px;
+    border-radius: 16px;
+  }
+  .lw-sample-tile {
+    width: 36px;
+    height: 36px;
+  }
+}
+/* Set up in a minute: the dock centred 12 px above the desk's bottom edge, 36 px tiles at every size. */
+.lw-setup-dock {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  padding: 7px;
+  border-radius: 16px;
+}
+.lw-setup-dock .lw-sample-tile {
+  width: 36px;
+  height: 36px;
+}
+
+/* The four finishes, as each one is, whatever finish the page is in (the samples ignore the page's
+   own Prism, Frost and Solid rules: id-level selectors, as the recipe in globals.css uses).
+   Clear: the thinnest fill and almost no frost, so the sculpture shows sharp through it, bent at
+   the rim. Prism: the same clear glass with a rim and an inner glow in the Scene's accent.
+   Frost: a heavy frost and a milky fill that turn the sculpture into soft colour. Solid: opaque. */
+:is(#gc-, .lw-glass-card, .lw-setup-desk) :is(#gc-, .lw-glass.is-clear, .lw-glass.is-prism, .lw-glass.is-frost) {
+  --gc-fill: rgb(from var(--ink) calc(251 - 237 * clamp(0, (r - 40) / 180, 1)) calc(250 - 234 * clamp(0, (r - 40) / 180, 1)) calc(247 - 227 * clamp(0, (r - 40) / 180, 1)) / calc(var(--gc-al) + (var(--gc-ad) - var(--gc-al)) * clamp(0, (r - 40) / 180, 1)));
+  --gc-rim-top: rgb(from var(--ink) 251 250 247 / calc(0.55 - 0.33 * clamp(0, (r - 40) / 180, 1)));
+  --gc-rim-side: rgb(from var(--ink) 251 250 247 / calc(0.55 - 0.45 * clamp(0, (r - 40) / 180, 1)));
+  --gc-rim-bottom: rgb(from var(--ink) 251 250 247 / calc(0.55 - 0.52 * clamp(0, (r - 40) / 180, 1)));
+  --gc-hi: rgb(from var(--ink) 251 250 247 / calc(0.75 + -0.45 * clamp(0, (r - 40) / 180, 1)));
+  --gc-shade: rgb(from var(--ink) calc(22 - 22 * clamp(0, (r - 40) / 180, 1)) calc(24 - 24 * clamp(0, (r - 40) / 180, 1)) calc(27 - 27 * clamp(0, (r - 40) / 180, 1)) / calc(0.08 + 0.2 * clamp(0, (r - 40) / 180, 1)));
+  --gc-drop: rgb(from var(--ink) calc(22 - 22 * clamp(0, (r - 40) / 180, 1)) calc(24 - 24 * clamp(0, (r - 40) / 180, 1)) calc(27 - 27 * clamp(0, (r - 40) / 180, 1)) / calc(0.12 + 0.16 * clamp(0, (r - 40) / 180, 1)));
+  background: var(--gc-fill);
+  box-shadow: var(--gc-rim), 0 12px 32px var(--gc-drop);
+  -webkit-backdrop-filter: blur(var(--gc-frost)) saturate(1.5);
+  backdrop-filter: blur(var(--gc-frost)) saturate(1.5);
+}
+:is(#gc-, .lw-glass-card, .lw-setup-desk) :is(#gc-, .lw-glass.is-clear) {
+  --gc-al: 0.1;
+  --gc-ad: 0.2;
+  --gc-frost: 0.75px;
+}
+:is(#gc-, .lw-glass-card) :is(#gc-, .lw-glass.is-prism) {
+  --gc-al: 0.18;
+  --gc-ad: 0.26;
+  --gc-frost: 1.5px;
+  --gc-rim-top: color-mix(in srgb, var(--accent) 85%, rgb(251 250 247));
+  --gc-rim-side: color-mix(in srgb, var(--accent) 75%, rgb(251 250 247 / 0.6));
+  --gc-rim-bottom: color-mix(in srgb, var(--accent) 85%, rgb(251 250 247 / 0.4));
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 70%, transparent),
+    inset -6px -8px 14px var(--mark-glow),
+    var(--gc-rim),
+    0 12px 28px var(--gc-drop);
+}
+:is(#gc-, .lw-glass-card) :is(#gc-, .lw-glass.is-frost) {
+  --gc-al: 0.46;
+  --gc-ad: 0.52;
+  --gc-frost: 14px;
+}
+:is(#gc-, .lw-glass-card) :is(#gc-, .lw-glass.is-solid) {
+  --gc-fill: rgb(14 16 20 / 0.92);
+  --gc-rim-top: rgb(251 250 247 / 0.22);
+  --gc-rim-side: rgb(251 250 247 / 0.1);
+  --gc-rim-bottom: rgb(251 250 247 / 0.03);
+  --gc-hi: rgb(251 250 247 / 0.22);
+  --gc-shade: rgb(0 0 0 / 0.32);
+  --gc-drop: rgb(0 0 0 / 0.3);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* Round 25c (owner: where text needs help, glass/guard): the Focus pill is the samples' one piece of
+   text, over the sculpture by design, so it takes its tone's guard (Clear's 20% under light ink read
+   3.06:1 on Create's green ribbon at 390, Dark). The dock row under it keeps each finish as it is. */
+:is(#gc-, .lw-glass-card) :is(#gc-, .lw-sample-pill.is-clear, .lw-sample-pill.is-prism, .lw-sample-pill.is-frost) {
+  --gc-fill: var(--glass-guard);
+}

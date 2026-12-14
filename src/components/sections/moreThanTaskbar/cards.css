@@ -1,0 +1,403 @@
+/* Round 25: the "More than a taskbar" cards in motion (art.tsx, loop.ts).
+   loop.ts writes each picture well's step as data-mtt-step; these rules move the
+   pieces from there. Only transform and opacity change (the Search query and the
+   tray count are text, swapped with `content`, not animated). Durations and
+   curves follow the motion spec (Figma 392:21289): toasts in 280 ms on the spring
+   and out 180 ms, Scene switch 520 ms, the shared --mo-spring elsewhere.
+   A well with no step yet shows its rest state; under reduced motion a well
+   carries its still step and nothing here transitions. */
+
+/* ---------- The pointer (Control Center, Tray, Window previews) ---------- */
+.mtt-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 16px;
+  height: 22px;
+  opacity: 0;
+  transform-origin: 0 0;
+  transition:
+    transform 520ms cubic-bezier(0.3, 0.7, 0.3, 1),
+    opacity 200ms ease;
+}
+/* Only on a card that is playing (loop.ts sets data-mtt-run): a waiting card shows no pointer, and
+   a hidden one needs no layer of its own over the glass. The tray's still (mid-drag) keeps it. */
+.mtt-art:not([data-mtt-run], [data-mtt="tray"][data-mtt-step="3"]) .mtt-cursor {
+  visibility: hidden;
+}
+.mtt-cursor > svg {
+  display: block;
+  overflow: visible;
+}
+
+/* ---------- Scenes: each Scene's wallpaper fades in over the one before; the lake comes back on top ---------- */
+.mtt-sw,
+.mtt-sw-lake {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+/* Step k shows layers 1 to k, the newest on top, so nothing behind it shows through mid-fade. */
+.mtt-art[data-mtt-step="1"] .mtt-sw[data-i="1"],
+.mtt-art[data-mtt-step="2"] .mtt-sw:is([data-i="1"], [data-i="2"]),
+.mtt-art[data-mtt-step="3"] .mtt-sw:is([data-i="1"], [data-i="2"], [data-i="3"]),
+.mtt-art[data-mtt-step="4"] .mtt-sw:not([data-i="5"], [data-i="6"], [data-i="7"]),
+.mtt-art[data-mtt-step="5"] .mtt-sw:not([data-i="6"], [data-i="7"]),
+.mtt-art[data-mtt-step="6"] .mtt-sw:not([data-i="7"]),
+.mtt-art[data-mtt-step="7"] .mtt-sw {
+  opacity: 1;
+}
+/* Focus comes in from the desktop: it is already under the lake, which fades away. */
+.mtt-art[data-mtt-step="1"] .mtt-sw[data-i="1"] {
+  transition: none;
+}
+/* Back to the desktop: the lake fades in on top, then the Scenes under it clear at once. */
+.mtt-art[data-mtt-step="0"] .mtt-sw-lake {
+  opacity: 1;
+}
+.mtt-art[data-mtt-step="0"] .mtt-sw {
+  transition: opacity 0s linear 540ms;
+}
+
+/* The pill's tone follows the wallpaper: the dark and light pills crossfade (opacity on the
+   glass itself, so its frost stays: an ancestor's opacity would cut the backdrop off). */
+.mtt-keys-tone .kg {
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.mtt-keys-tone[data-on] .kg {
+  opacity: 1;
+}
+/* Off for two steps running: not painted at all (no transition on visibility, which would tick on the main thread). */
+.mtt-keys-tone[data-gone] {
+  visibility: hidden;
+}
+
+/* The name chip: the one on rises 4 px and fades in, the one before leaves upward. */
+.mtt-keys-chip {
+  opacity: 0;
+  transform: translateY(4px);
+}
+.mtt-art:not([data-mtt-step]) .mtt-keys-chip[data-i="0"],
+.mtt-art[data-mtt-step="0"] .mtt-keys-chip[data-i="0"],
+.mtt-art[data-mtt-step="1"] .mtt-keys-chip[data-i="1"],
+.mtt-art[data-mtt-step="2"] .mtt-keys-chip[data-i="2"],
+.mtt-art[data-mtt-step="3"] .mtt-keys-chip[data-i="3"],
+.mtt-art[data-mtt-step="4"] .mtt-keys-chip[data-i="4"],
+.mtt-art[data-mtt-step="5"] .mtt-keys-chip[data-i="5"],
+.mtt-art[data-mtt-step="6"] .mtt-keys-chip[data-i="6"],
+.mtt-art[data-mtt-step="7"] .mtt-keys-chip[data-i="7"] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 180ms ease,
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.mtt-art[data-mtt-step="0"] .mtt-keys-chip[data-i="7"],
+.mtt-art[data-mtt-step="1"] .mtt-keys-chip[data-i="0"],
+.mtt-art[data-mtt-step="2"] .mtt-keys-chip[data-i="1"],
+.mtt-art[data-mtt-step="3"] .mtt-keys-chip[data-i="2"],
+.mtt-art[data-mtt-step="4"] .mtt-keys-chip[data-i="3"],
+.mtt-art[data-mtt-step="5"] .mtt-keys-chip[data-i="4"],
+.mtt-art[data-mtt-step="6"] .mtt-keys-chip[data-i="5"],
+.mtt-art[data-mtt-step="7"] .mtt-keys-chip[data-i="6"] {
+  transform: translateY(-4px);
+  transition:
+    opacity 140ms ease,
+    transform 180ms ease;
+}
+
+/* The brighter well under the current key: it slides key to key (34 px apart), fades out on the desktop. */
+.mtt-keys-well {
+  background: var(--kt-well-strong);
+  opacity: 0;
+  transition:
+    opacity 160ms ease,
+    transform 0s linear 200ms;
+}
+.mtt-art[data-mtt-step="1"] .mtt-keys-well,
+.mtt-art[data-mtt-step="2"] .mtt-keys-well,
+.mtt-art[data-mtt-step="3"] .mtt-keys-well,
+.mtt-art[data-mtt-step="4"] .mtt-keys-well,
+.mtt-art[data-mtt-step="5"] .mtt-keys-well,
+.mtt-art[data-mtt-step="6"] .mtt-keys-well,
+.mtt-art[data-mtt-step="7"] .mtt-keys-well {
+  opacity: 1;
+  transition:
+    opacity 160ms ease,
+    transform 420ms var(--mo-spring);
+}
+.mtt-art[data-mtt-step="2"] .mtt-keys-well { transform: translateX(34px); }
+.mtt-art[data-mtt-step="3"] .mtt-keys-well { transform: translateX(68px); }
+.mtt-art[data-mtt-step="4"] .mtt-keys-well { transform: translateX(102px); }
+.mtt-art[data-mtt-step="5"] .mtt-keys-well { transform: translateX(136px); }
+.mtt-art[data-mtt-step="6"] .mtt-keys-well { transform: translateX(170px); }
+.mtt-art[data-mtt-step="7"] .mtt-keys-well { transform: translateX(204px); }
+
+/* ---------- Search: the results for "fig" (its rest), cleared, then f, fi, fig and the results rise again ---------- */
+.mtt-q::before {
+  content: "fig";
+}
+.mtt-art[data-mtt-step="1"] .mtt-q::before { content: ""; }
+.mtt-art[data-mtt-step="2"] .mtt-q::before { content: "f"; }
+.mtt-art[data-mtt-step="3"] .mtt-q::before { content: "fi"; }
+.mtt-q {
+  white-space: pre;
+}
+.mtt-caret {
+  margin-left: 2px;
+}
+.mtt-ph {
+  color: var(--ink-2);
+  opacity: 0;
+}
+.mtt-art[data-mtt-step="1"] .mtt-ph {
+  opacity: 1;
+}
+/* The results (opacity sits on the glass itself, so its frost fades with it). */
+.mtt-art[data-mtt-step="0"] .mtt-pop {
+  transition:
+    opacity 200ms ease,
+    transform 280ms var(--mo-spring);
+}
+.mtt-art:is([data-mtt-step="1"], [data-mtt-step="2"], [data-mtt-step="3"], [data-mtt-step="4"]) .mtt-pop {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 140ms ease,
+    transform 0s linear 140ms;
+}
+/* Once faded (the steps after the one it fades in), hidden outright, so it is neither painted nor
+   blurred. Never a transition on visibility: that would tick on the main thread. */
+.mtt-art:is([data-mtt-step="2"], [data-mtt-step="3"], [data-mtt-step="4"]) .mtt-pop {
+  visibility: hidden;
+}
+
+/* ---------- Control Center: the pointer rests on the tile that switches next ----------
+   Round 25c: the whole tile is the toggle. On, the accent fill fades in over the well and the
+   tile's text takes the accent's own ink (no switch inside). */
+.mtt-tile {
+  background: var(--kt-well);
+}
+.mtt-tile-on {
+  background: var(--kd-accent-chip);
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+.mtt-tile[data-on] .mtt-tile-on {
+  opacity: 1;
+}
+.mtt-tile[data-on] > span:last-child {
+  color: var(--kd-accent-on);
+}
+.mtt-tile[data-on] .mtt-tile-state {
+  color: var(--kd-accent-on);
+}
+/* Steps 0 and 3: Do not disturb is next; 1 and 4: Night light; 2 and 5: Bluetooth. */
+.mtt-art[data-mtt="control"] .mtt-cursor {
+  transform: translate(74px, 104px) scale(0.7);
+}
+.mtt-art[data-mtt="control"][data-mtt-step] .mtt-cursor {
+  opacity: 1;
+}
+.mtt-art[data-mtt="control"]:is([data-mtt-step="1"], [data-mtt-step="4"]) .mtt-cursor {
+  transform: translate(184px, 104px) scale(0.7);
+}
+.mtt-art[data-mtt="control"]:is([data-mtt-step="2"], [data-mtt-step="5"]) .mtt-cursor {
+  transform: translate(184px, 44px) scale(0.7);
+}
+
+/* ---------- Tray: Slack is picked up, dragged down to the dock and pinned ---------- */
+.mtt-count::before {
+  content: "8";
+}
+.mtt-art[data-mtt-step="4"] .mtt-count::before {
+  content: "7";
+}
+.mtt-slot {
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+.mtt-art:is([data-mtt-step="2"], [data-mtt-step="3"], [data-mtt-step="4"]) .mtt-slot {
+  opacity: 1;
+}
+.mtt-ghost {
+  background: var(--kt-well);
+  transition:
+    transform 160ms ease,
+    opacity 200ms ease;
+}
+.mtt-ghost-lift {
+  box-shadow: 0 6px 14px rgb(14 16 20 / 0.28);
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+.mtt-art:is([data-mtt-step="2"], [data-mtt-step="3"]) .mtt-ghost-lift {
+  opacity: 1;
+}
+.mtt-art[data-mtt-step="2"] .mtt-ghost {
+  transform: scale(1.1);
+}
+.mtt-art[data-mtt-step="3"] .mtt-ghost {
+  transform: translate(-28px, 118px) scale(1.1);
+  transition: transform 700ms cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+.mtt-art[data-mtt-step="4"] .mtt-ghost {
+  opacity: 0;
+  transform: translate(-28px, 118px) scale(0.85);
+}
+/* Back in the slot for the next round: it jumps home while hidden and fades in. */
+.mtt-art[data-mtt-step="0"] .mtt-ghost {
+  transition: opacity 300ms ease 60ms;
+}
+.mtt-art[data-mtt="tray"] .mtt-cursor {
+  transform: translate(232px, 150px) scale(0.7);
+  transition: opacity 200ms ease;
+}
+.mtt-art[data-mtt="tray"]:is([data-mtt-step="1"], [data-mtt-step="2"]) .mtt-cursor {
+  opacity: 1;
+  transform: translate(200px, 82px) scale(0.7);
+  transition:
+    transform 520ms cubic-bezier(0.3, 0.7, 0.3, 1),
+    opacity 200ms ease;
+}
+.mtt-art[data-mtt="tray"]:is([data-mtt-step="3"], [data-mtt-step="4"]) .mtt-cursor {
+  opacity: 1;
+  transform: translate(173px, 194px) scale(0.7);
+  transition:
+    transform 700ms cubic-bezier(0.3, 0.7, 0.4, 1),
+    opacity 200ms ease;
+}
+.mtt-art[data-mtt="tray"][data-mtt-step="4"] .mtt-cursor {
+  opacity: 0;
+}
+.mtt-tray-say {
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+.mtt-art:is(:not([data-mtt-step]), [data-mtt-step="0"], [data-mtt-step="1"]) .mtt-tray-say[data-say="rest"],
+.mtt-art:is([data-mtt-step="2"], [data-mtt-step="3"]) .mtt-tray-say[data-say="drag"],
+.mtt-art[data-mtt-step="4"] .mtt-tray-say[data-say="done"] {
+  opacity: 1;
+}
+
+/* ---------- Notifications: a toast rises 14 px and fades in, its countdown runs, it sinks 8 px and fades ---------- */
+.mtt-toast-time {
+  transform-origin: 0 50%;
+}
+.mtt-toast[data-toast="b"] {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px);
+}
+.mtt-art[data-mtt-step="0"] .mtt-toast[data-toast="a"],
+.mtt-art[data-mtt-step="2"] .mtt-toast[data-toast="b"] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 280ms ease,
+    transform 280ms var(--mo-spring);
+}
+.mtt-art[data-mtt-step="0"] .mtt-toast[data-toast="a"] .mtt-toast-time,
+.mtt-art[data-mtt-step="2"] .mtt-toast[data-toast="b"] .mtt-toast-time {
+  transform: scaleX(0);
+  transition: transform 3800ms linear;
+}
+.mtt-art[data-mtt-step="1"] .mtt-toast[data-toast="a"],
+.mtt-art[data-mtt-step="3"] .mtt-toast[data-toast="b"] {
+  opacity: 0;
+  visibility: visible;
+  transform: translateY(8px);
+  transition:
+    opacity 180ms cubic-bezier(0.4, 0, 1, 1),
+    transform 180ms cubic-bezier(0.4, 0, 1, 1);
+}
+.mtt-art:is([data-mtt-step="2"], [data-mtt-step="3"]) .mtt-toast[data-toast="a"],
+.mtt-art[data-mtt-step="0"] .mtt-toast[data-toast="b"] {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px);
+}
+.mtt-art[data-mtt-step="still"] .mtt-toast[data-toast="a"] .mtt-toast-time {
+  transform: scaleX(0.6);
+}
+
+/* ---------- Window previews: the hover well and its close button go window to window (77 px apart) ---------- */
+.mtt-hover {
+  transform: translateX(77px);
+  transition: transform 300ms var(--mo-spring);
+}
+.mtt-art[data-mtt-step="1"] .mtt-hover { transform: translateX(154px); }
+.mtt-art[data-mtt-step="3"] .mtt-hover { transform: none; }
+.mtt-win-x {
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.mtt-art:is(:not([data-mtt-step]), [data-mtt-step="0"], [data-mtt-step="2"]) [data-win="1"] .mtt-win-x,
+.mtt-art[data-mtt-step="1"] [data-win="2"] .mtt-win-x,
+.mtt-art[data-mtt-step="3"] [data-win="0"] .mtt-win-x {
+  opacity: 1;
+}
+.mtt-art[data-mtt="previews"] .mtt-cursor {
+  transform: translate(131px, 78px) scale(0.7);
+}
+.mtt-art[data-mtt="previews"][data-mtt-step] .mtt-cursor {
+  opacity: 1;
+}
+.mtt-art[data-mtt="previews"][data-mtt-step="1"] .mtt-cursor { transform: translate(208px, 78px) scale(0.7); }
+.mtt-art[data-mtt="previews"][data-mtt-step="3"] .mtt-cursor { transform: translate(54px, 78px) scale(0.7); }
+
+/* ---------- Every screen: the main screen's dock hides (slides 24 px down and fades, 200 ms) and comes back ---------- */
+.mtt-screen-wash {
+  background: linear-gradient(180deg, #9db4cf 0%, #c9d3dc 58%, #8e9cab 100%);
+}
+.mtt-stand {
+  background: #17171c;
+  border-radius: 0 0 3px 3px;
+}
+.mtt-dock-bar {
+  background: var(--kt-well-strong);
+  box-shadow: inset 0 0 0 1px rgb(251 250 247 / 0.7);
+}
+.mtt-dock-tile {
+  background: rgb(var(--ink-rgb) / 0.42);
+}
+.mtt-autohide {
+  transition:
+    transform 200ms ease,
+    opacity 200ms ease;
+}
+.mtt-art[data-mtt-step="1"] .mtt-autohide {
+  opacity: 0;
+  transform: translateY(24px);
+}
+.mtt-hot {
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.mtt-art[data-mtt-step="1"] .mtt-hot {
+  opacity: 1;
+}
+.mtt-say {
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+.mtt-art:is(:not([data-mtt-step]), [data-mtt-step="0"]) .mtt-say[data-say="0"],
+.mtt-art[data-mtt-step="1"] .mtt-say[data-say="1"] {
+  opacity: 1;
+}
+
+/* ---------- Reduced motion: the still step, with nothing in between ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .mtt-art :is(.mtt-cursor, .mtt-keys, .mtt-sw, .mtt-sw-lake, .mtt-keys-chip, .mtt-keys-well, .mtt-pop, .mtt-slot, .mtt-ghost, .mtt-ghost-lift, .mtt-tray-say, .mtt-toast, .mtt-toast-time, .mtt-hover, .mtt-win-x, .mtt-tile-on, .mtt-autohide, .mtt-hot, .mtt-say) {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+.experience[data-reduced] .mtt-art :is(.mtt-cursor, .mtt-keys, .mtt-sw, .mtt-sw-lake, .mtt-keys-chip, .mtt-keys-well, .mtt-pop, .mtt-slot, .mtt-ghost, .mtt-ghost-lift, .mtt-tray-say, .mtt-toast, .mtt-toast-time, .mtt-hover, .mtt-win-x, .mtt-tile-on, .mtt-autohide, .mtt-hot, .mtt-say) {
+  transition: none !important;
+  animation: none !important;
+}

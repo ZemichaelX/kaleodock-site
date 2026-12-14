@@ -26,12 +26,11 @@ export function HeroAudit({ tone }: { tone?: string }) {
     "data-size": size,
     "data-tone": t,
     "data-migrated": "",
-    "data-leg-ink": t === "light" ? "dark" : "light",
   });
   return (
     <main className="min-h-screen bg-[#ece8de] p-6 text-[#16181b]" data-audit-ready="">
       <h1 className="mb-4 font-display text-[18px] font-medium">Hero desk cards: 4 cards, {4 * tones.length} variants</h1>
-      <div className="experience flex flex-wrap gap-4" data-style="clear" data-ink="dark" style={{ "--ink": "#16181b", "--ink-rgb": "22 24 27" } as CSSProperties}>
+      <div className="experience flex flex-wrap gap-4" data-style="clear" data-tone="light">
         {tones.map((t) => (
           <div
             key={t}

@@ -18,7 +18,7 @@ import {
 import type { ComponentType, SVGProps } from "react";
 import { useId } from "react";
 import type { AppId } from "@/lib/scenes";
-import { useScene, useSceneFlags } from "@/lib/state";
+import { useIconSet, useScene } from "@/lib/state";
 
 /** Start: four rounded panes in the scene accent. */
 export function StartGlyph({ size = 26 }: { size?: number }) {
@@ -101,7 +101,7 @@ export function AppIcon({ app, size = 44, onDark }: { app: AppId; size?: number;
  * does not re-render it.
  */
 export function AppIconOn({ app, size = 44, dark }: { app: AppId; size?: number; dark: boolean }) {
-  const { icons } = useSceneFlags();
+  const icons = useIconSet();
   return <AppLogo app={app} size={size} icons={icons} dark={dark} />;
 }
 

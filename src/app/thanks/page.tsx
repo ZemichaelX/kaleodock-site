@@ -4,6 +4,8 @@ import { LAUNCHED } from "@/lib/launch";
 import { IS_PRODUCTION } from "@/lib/paddle";
 import { ThanksBeforeLaunch } from "./BeforeLaunch";
 import { Thanks } from "./Thanks";
+import { appIconMap } from "@/lib/appIcons.server";
+import { IconSetProvider } from "@/lib/state";
 
 export const metadata: Metadata = {
   title: "Thanks | Kaleo Dock",
@@ -23,7 +25,10 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
   const txn = typeof q === "string" && /^txn_[a-z0-9]{26}$/.test(q) ? q : "";
   return (
     <PageShell flush band={false} page="thanks">
-      <Thanks txn={txn} />
+      {/* Round 25: the dock at the bottom (DockFace) shows the real app logos. */}
+      <IconSetProvider icons={appIconMap()}>
+        <Thanks txn={txn} />
+      </IconSetProvider>
     </PageShell>
   );
 }

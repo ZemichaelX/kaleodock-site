@@ -1,6 +1,7 @@
 import { deskSrc, thumbSrc } from "@/lib/wallImages";
 import type { CSSProperties } from "react";
 import { SCENE_BY_ID, type SceneId } from "@/lib/scenes";
+import { chipPairs } from "@/lib/accent";
 
 export type MoodId = Exclude<SceneId, "desktop">;
 
@@ -44,8 +45,12 @@ export function moodVars(id: MoodId): CSSProperties {
     // The shared pieces (the Island's waveform and lead) read --accent.
     "--accent": t.mark,
     // Round 22 accent/chip: the Scene's chip on a light desk; on a dark desk chips wear the mark.
-    "--kd-accent-chip": t.tone === "dark" ? t.mark : SCENE_BY_ID[id].accentChip,
-    "--kd-accent-on": t.tone === "dark" ? "#16181B" : SCENE_BY_ID[id].accentInk,
+    "--kd-accent-chip": t.tone === "dark" ? t.mark : SCENE_BY_ID[id].chipLight,
+    "--kd-accent-on": t.tone === "dark" ? "#16181B" : SCENE_BY_ID[id].onChip,
+    // Round 25c: both tones' pairs, for the tone tokens inside the desk (tone.css).
+    ...chipPairs(SCENE_BY_ID[id], t.tone === "dark" ? { chip: t.mark, on: "#16181B" } : undefined),
+    // Round 25c: the desk's own accent/hi, so its selected pieces (accent/tile on the dark tone) stay its Scene's.
+    "--kd-accent-hi": t.mark,
   } as CSSProperties;
 }
 

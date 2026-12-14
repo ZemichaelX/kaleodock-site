@@ -66,6 +66,22 @@ export function SceneHold({ live, children }: { live: boolean; children: ReactNo
 }
 
 /** Everything but the Scene: stable across Scene switches. */
+/**
+ * Round 25: the icon set alone, for dock pictures on pages without a SceneProvider
+ * (/wallpapers, /thanks). The page reads the map on the server (appIcons.server.ts).
+ */
+const IconSetCtx = createContext<Record<string, string> | null>(null);
+export function IconSetProvider({ icons, children }: { icons: Record<string, string>; children: ReactNode }) {
+  return <IconSetCtx.Provider value={icons}>{children}</IconSetCtx.Provider>;
+}
+const NO_ICONS: Record<string, string> = {};
+/** The icon set: the page's SceneProvider's, else an IconSetProvider's, else none (neutral tiles). */
+export function useIconSet(): Record<string, string> {
+  const flags = useContext(FlagsCtx);
+  const own = useContext(IconSetCtx);
+  return flags?.icons ?? own ?? NO_ICONS;
+}
+
 export function useSceneFlags() {
   const c = useContext(FlagsCtx);
   if (!c) throw new Error("useSceneFlags outside provider");
@@ -232,7 +248,7 @@ export function SceneProvider({
     setActiveId(id);
     switchListeners.forEach((fn) => fn(id, autoSwitching));
     const next = SCENE_BY_ID[id];
-    applySceneToRoot(next, inkFor(next, styleRef.current), { wall: true });
+    applySceneToRoot(next, { wall: true });
     // The glass crossfade starts with the page's tokens, in the frame after the
     // one that shows the click.
     requestAnimationFrame(() => requestAnimationFrame(() => activeId === id && engine.setScene(id)));
@@ -257,7 +273,7 @@ export function SceneProvider({
     engine.setStyle(s);
     // The glass style can change the ink: the root's tokens follow (React only writes them once, at mount).
     const sc = SCENE_BY_ID[activeId];
-    applySceneToRoot(sc, inkFor(sc, s));
+    applySceneToRoot(sc);
   }, []);
 
   // Alt + 1 to SCENE_COUNT. e.code keeps it working with Option on a Mac keyboard.
@@ -305,8 +321,16 @@ export function SceneProvider({
     };
     const events = ["pointerdown", "keydown", "touchstart", "wheel"] as const;
     for (const t of events) window.addEventListener(t, onInput, { passive: true, capture: true });
+    // Round 25 (owner, cold load in a background tab): the loop's clock starts when the page is
+    // first seen. A tab opened in the background ran its wait while hidden and switched the Scene
+    // right as it came to the front, over the first frames; now the first Scene gets its full turn.
+    const onShow = () => {
+      if (!document.hidden) schedule(DEMO_INTERVAL);
+    };
+    document.addEventListener("visibilitychange", onShow);
     schedule(DEMO_INTERVAL);
     return () => {
+      document.removeEventListener("visibilitychange", onShow);
       for (const t of events) window.removeEventListener(t, onInput, { capture: true });
       if (timer !== undefined) window.clearTimeout(timer);
     };

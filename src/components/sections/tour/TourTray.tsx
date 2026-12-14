@@ -74,8 +74,8 @@ function Tile({ on, label, demo, onClick, wide = false, children }: { on: boolea
       className={`tt-tile relative flex h-[72px] shrink-0 flex-col items-center justify-center gap-1.5 rounded-[12px] px-1 pb-2 pt-2.5 ${wide ? "w-[92px]" : "w-[72px]"} ${on ? "is-on" : ""}`}
     >
       {children}
-      <span className={`t-caption w-full truncate text-center ${on ? "font-semibold text-[var(--ink)]" : "text-[var(--ink-2)]"}`}>{label}</span>
-      {on && <span className="absolute right-[7px] top-[7px] h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden />}
+      <span className={`t-caption w-full truncate text-center ${on ? "font-semibold text-[var(--kd-accent-on)]" : "text-[var(--ink-2)]"}`}>{label}</span>
+      {on && <span className="absolute right-[7px] top-[7px] h-1.5 w-1.5 rounded-full bg-[var(--kd-accent-on)]" aria-hidden />}
     </button>
   );
 }
@@ -101,6 +101,7 @@ export function TourTray({
   reduced,
   bottom,
   thumb,
+  look,
 }: {
   s: TourState;
   dispatch: Dispatch<TourAction>;
@@ -110,6 +111,8 @@ export function TourTray({
   reduced: boolean;
   bottom: number;
   thumb: (id: SceneId) => string;
+  /** The Scene whose wall is under the sheet (round 30b: the guard where its patches are mixed). */
+  look: SceneId;
 }) {
   const appTiles = (
     <div className={phone ? "grid grid-cols-4 gap-1.5" : "flex flex-wrap gap-1.5"}>
@@ -145,7 +148,8 @@ export function TourTray({
             data-demo="tray"
             role="dialog"
             aria-label="Build your dock"
-            className="kg pointer-events-auto flex flex-col gap-4 rounded-[20px] p-5"
+            data-scene={look}
+            className="kg tt-sheet pointer-events-auto flex flex-col gap-4 rounded-[20px] p-5"
             style={{ width, originY: 1 }}
             initial={reduced ? false : { opacity: 0, y: 24, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}

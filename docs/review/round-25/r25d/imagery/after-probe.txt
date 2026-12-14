@@ -1,0 +1,35 @@
+widgets-hero 1366x768: /wallpapers/scenes/code/hero-1440-1440.avif subject 598,721 to 1205,1416 (in box), 0% on screen; UI over it: 0 elements, worst 0.0%
+try-code 1366x768: /wallpapers/scenes/game/wall-1280.avif subject 728,17 to 1153,509 (in box), 100% on screen; UI over it: 0 elements, worst 0.0%
+hero-focus 1366x768: /wallpapers/scenes/focus/hero-1440-1440.avif subject 847,427 to 1270,691 (in box), 100% on screen; UI over it: 2 elements, worst 2.8%
+    Dock                         2266 px2 (2.8% of it)
+    kdock-glass absolute inset-0 2266 px2 (2.8% of it)
+wallpapers 1366x768: /wallpapers/desktop/four-petals-light/wall-1920.avif subject 644,356 to 996,657 (in box), 100% on screen; UI over it: 1 elements, worst 7.2%
+    Four petalsIn use on your de 1427 px2 (7.2% of it)
+everyday-focus 1366x768: /wallpapers/scenes/focus/desk-1280.avif subject 549,566 to 831,760 (in box), 100% on screen; UI over it: 1 elements, worst 1.4%
+    Control Center               1724 px2 (1.4% of it)
+widgets-hero 1440x900: /wallpapers/scenes/code/hero-1440-1440.avif subject 631,721 to 1270,1454 (in box), 0% on screen; UI over it: 0 elements, worst 0.0%
+try-code 1440x900: /wallpapers/scenes/night/desk-1920.avif subject -591,32 to -38,688 (in box), 0% on screen; UI over it: 0 elements, worst 0.0%
+hero-focus 1440x900: /wallpapers/scenes/focus/hero-1440-1440.avif subject 893,495 to 1339,774 (in box), 100% on screen; UI over it: 0 elements, worst 0.0%
+wallpapers 1440x900: /wallpapers/desktop/four-petals-light/wall-1920.avif subject 679,354 to 1049,672 (in box), 100% on screen; UI over it: 1 elements, worst 2.2%
+    Four petalsIn use on your de 439 px2 (2.2% of it)
+everyday-focus 1440x900: /wallpapers/scenes/focus/desk-1280.avif subject 592,566 to 875,760 (in box), 100% on screen; UI over it: 0 elements, worst 0.0%
+widgets-hero 1536x816: /wallpapers/scenes/code/hero-1440-1920.avif subject 785,530 to 1227,1037 (in box), 34% on screen; UI over it: 1 elements, worst 0.2%
+    Widget groups                64 px2 (0.2% of it)
+try-code 1536x816: /wallpapers/scenes/night/desk-1920.avif subject -631,-27 to -41,673 (in box), 0% on screen; UI over it: 0 elements, worst 0.0%
+hero-focus 1536x816: /wallpapers/scenes/focus/hero-1440-1920.avif subject 952,456 to 1428,754 (in box), 100% on screen; UI over it: 2 elements, worst 10.2%
+    Dock                         9333 px2 (10.2% of it)
+    kdock-glass absolute inset-0 9333 px2 (10.2% of it)
+wallpapers 1536x816: /wallpapers/desktop/four-petals-light/wall-1920.avif subject 783,426 to 1137,729 (in box), 100% on screen; UI over it: 1 elements, worst 1.1%
+    Four petalsIn use on your de 222 px2 (1.1% of it)
+everyday-focus 1536x816: /wallpapers/scenes/focus/desk-1280.avif subject 649,566 to 932,760 (in box), 100% on screen; UI over it: 0 elements, worst 0.0%
+widgets-hero 1920x1080: /wallpapers/scenes/code/hero-1920-3840.avif subject 892,537 to 1389,1050 (in box), 32% on screen; UI over it: 0 elements, worst 0.0%
+try-code 1920x1080: /wallpapers/scenes/night/desk-1920.avif subject -739,40 to -48,860 (in box), 0% on screen; UI over it: 0 elements, worst 0.0%
+hero-focus 1920x1080: no subject box for /wallpapers/scenes/focus/hero-1920-3840.avif?v=6213ba33
+wallpapers 1920x1080: /wallpapers/desktop/four-petals-light/wall-1920.avif subject 979,352 to 1421,730 (in box), 100% on screen; UI over it: 0 elements, worst 0.0%
+everyday-focus 1920x1080: /wallpapers/scenes/focus/desk-1280.avif subject 927,566 to 1209,760 (in box), 100% on screen; UI over it: 1 elements, worst 2.1%
+    Control Center               2599 px2 (2.1% of it)
+widgets-hero 390x844: /wallpapers/scenes/code/hero-390-390.avif subject 195,655 to 367,855 (in box), 0% on screen; UI over it: 0 elements, worst 0.0%
+try-code 390x844: no subject box for /wallpapers/scenes/game/deskphone-716.avif?v=584b0136
+hero-focus 390x844: /wallpapers/scenes/focus/hero-390-390.avif subject 199,715 to 390,895 (in box), 100% on screen; UI over it: 0 elements, worst 0.0%
+wallpapers 390x844: /wallpapers/desktop/four-petals-light/wall-1920.avif subject 421,336 to 680,558 (in box), 0% on screen; UI over it: 0 elements, worst 0.0%
+everyday-focus 390x844: no subject box for /wallpapers/scenes/focus/deskphone-716.avif?v=6213ba33

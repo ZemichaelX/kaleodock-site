@@ -2,16 +2,16 @@
 
 import { ArrowRight16Regular, Checkmark16Regular } from "@fluentui/react-icons";
 import Link from "next/link";
-import { useId, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useId, useMemo, useState, type ReactNode } from "react";
 import { SECTION_LIGHT, SectionHeader } from "@/components/sections/SectionHeader";
 import { useGallery } from "@/components/sections/wallpapers/WallpaperProvider";
 import { ownWall, pickWallpaper, requestPickerOpen, resetWallpaper, useScenePick, useSystemDark, wallpaperSrc, warmWallpaper } from "@/lib/customWallpaper";
 import { thumbSrc, type WallId } from "@/lib/wallImages";
 import { ThumbImg } from "@/components/sections/wallpapers/ThumbImg";
 import { SCENE_BY_ID, wallpaperCss, type Scene, type SceneId } from "@/lib/scenes";
-import { sectionAccentVars } from "@/lib/sectionWalls";
 import { useScene, useSceneFlags } from "@/lib/state";
 import { CATEGORIES, GENERIC_CATEGORIES, findWallpaper, visible, type Gallery, type Wallpaper, type WallpaperCategory } from "@/lib/wallpapers";
+import { SEL } from "@/components/ui/Selected";
 
 /**
  * Try on a wallpaper (round 14, Figma 125:996 / 128:1523): a teaser for
@@ -114,7 +114,7 @@ function Tile({
       >
         {children}
         {on && (
-          <span className="lw-wp-badge t-label absolute left-[9.5px] top-[9.5px] flex items-center gap-1.5 rounded-[8px] py-1 pl-2 pr-2.5 max-md:hidden">
+          <span className={`lw-wp-badge ${SEL} t-label absolute left-[9.5px] top-[9.5px] flex items-center gap-1.5 rounded-[8px] py-1 pl-2 pr-2.5 max-md:hidden`}>
             <Checkmark16Regular aria-hidden />
             In use
           </span>
@@ -165,7 +165,6 @@ export function WallpapersSection() {
   const base = useId();
   const where = scene.id === "desktop" ? "your desktop" : `the ${scene.name} Scene`;
   const more = NUMBER[kinds.count] ?? String(kinds.count);
-  const vars = useMemo(() => sectionAccentVars(scene, "wallpapers", "light"), [scene]);
 
   const go = (id: string) => {
     // A user choice for this Scene: also holds the phones-only Scene loop for a while.
@@ -175,7 +174,7 @@ export function WallpapersSection() {
   };
 
   return (
-    <section id="wallpapers" aria-labelledby={`${base}-title`} className={`${SECTION_LIGHT} lw`} style={vars as CSSProperties}>
+    <section id="wallpapers" aria-labelledby={`${base}-title`} className={`${SECTION_LIGHT} lw`} data-tone="light">
       <SectionHeader
         id={`${base}-title`}
         className="!mb-8 md:!mb-12"

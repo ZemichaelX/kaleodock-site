@@ -1,7 +1,10 @@
 "use client";
 
-import { Apps16Regular, CheckmarkCircle16Regular, ChevronLeft16Regular, ChevronRight16Regular, Hourglass16Regular, Search16Regular, Table16Regular } from "@fluentui/react-icons";
+import { ScrollRow } from "@/components/kit/ScrollRow";
+import { Apps16Regular, CheckmarkCircle16Regular, Hourglass16Regular, Search16Regular, Table16Regular } from "@fluentui/react-icons";
 import { HeroPicture } from "@/components/sections/wallpapers/HeroSceneWall";
+import { subjectVars } from "@/lib/wallCrop";
+import "@/components/sections/wallpapers/wallCrop.css";
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { scrollToY } from "@/lib/smoothScroll";
 import {
@@ -24,6 +27,12 @@ import {
 import { Desk, deskId } from "./Desk";
 import { WidgetFace } from "./WidgetFace";
 import { SAMPLE_LINE, WidgetSheet } from "./WidgetSheet";
+import { RequestBand, RequestNoResults, WidgetRequestDialog } from "./WidgetRequest";
+import { WIDGET_REQUEST_HASH } from "@/lib/widgetRequest";
+import { SEL_GROUP } from "@/components/ui/Selected";
+
+/** Round 25c: the cubes' box in each of Code's hero crops (wallCrop.ts), for the header's re-crop. */
+const HERO_SUBJECT = subjectVars("code", ["hero390", "hero1440", "hero1920"]);
 
 type Status = "all" | "launch" | "soon";
 type Group = "All" | WidgetGroup;
@@ -61,52 +70,18 @@ function Island() {
   );
 }
 
-/** A tab strip that scrolls inside its bar, with a fade and a chevron where more tabs wait. */
+/** A tab strip that scrolls inside its bar: the site's one scroller (ScrollRow), whole tabs, a fade and a chevron where more wait. */
 function ScrollStrip({ children, active, label, className = "" }: { children: ReactNode; active: string | null; label: string; className?: string }) {
-  const strip = useRef<HTMLDivElement>(null);
-  const [edge, setEdge] = useState({ start: true, end: false });
-  const read = useCallback(() => {
-    const s = strip.current;
-    if (!s) return;
-    setEdge({ start: s.scrollLeft < 4, end: s.scrollLeft + s.clientWidth > s.scrollWidth - 4 });
-  }, []);
-  useEffect(() => {
-    read();
-    const s = strip.current;
-    if (!s) return;
-    const ro = new ResizeObserver(read);
-    ro.observe(s);
-    return () => ro.disconnect();
-  }, [read]);
-  // Keep the active tab in view, inside the strip only (never scrolls the page).
-  useEffect(() => {
-    const s = strip.current;
-    const b = active ? s?.querySelector<HTMLElement>(`[data-key="${CSS.escape(active)}"]`) : null;
-    if (!s || !b) return;
-    const left = b.offsetLeft - 40;
-    const right = b.offsetLeft + b.offsetWidth + 48 - s.clientWidth;
-    if (s.scrollLeft > left) s.scrollTo({ left, behavior: "smooth" });
-    else if (s.scrollLeft < right) s.scrollTo({ left: right, behavior: "smooth" });
-  }, [active]);
-  const by = (d: number) => strip.current?.scrollBy({ left: d * Math.max(160, (strip.current?.clientWidth ?? 300) * 0.6), behavior: "smooth" });
   return (
-    <div className={`wpg-strip ${className}`} data-start={edge.start || undefined} data-end={edge.end || undefined}>
-      <div ref={strip} className="wpg-strip-scroll" onScroll={read} role="list" aria-label={label}>
-        {children}
-      </div>
-      <button type="button" className="wpg-strip-btn is-prev" onClick={() => by(-1)} aria-label="Earlier categories" tabIndex={-1}>
-        <ChevronLeft16Regular aria-hidden />
-      </button>
-      <button type="button" className="wpg-strip-btn is-next" onClick={() => by(1)} aria-label="More categories" tabIndex={-1}>
-        <ChevronRight16Regular aria-hidden />
-      </button>
-    </div>
+    <ScrollRow className={className} rowClassName="wpg-strip-scroll" rowProps={{ role: "list" }} label={label} items="categories" active={active}>
+      {children}
+    </ScrollRow>
   );
 }
 
 function Seg<T extends string>({ value, onChange, opts, label, className = "" }: { value: T; onChange: (v: T) => void; opts: [T, string, number?][]; label: string; className?: string }) {
   return (
-    <div role="radiogroup" aria-label={label} className={`wpg-seg ${className}`}>
+    <div role="radiogroup" aria-label={label} className={`wpg-seg ${SEL_GROUP} ${className}`}>
       {opts.map(([k, l, n]) => (
         <button
           key={k}
@@ -153,6 +128,9 @@ export function WidgetsPage() {
   const search = useRef<HTMLInputElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const results = useRef<HTMLDivElement>(null);
+  // Request a widget (round 25): the band, the No results card, or #request-a-widget open it.
+  const [request, setRequest] = useState<{ prefill: string } | null>(null);
+  const requestFrom = useRef<HTMLElement | null>(null);
 
   // What the search and the group leave; status counts read this.
   const pool = useMemo(() => WIDGET_CATALOG.filter((w) => (group === "All" || w.group === group) && widgetMatches(w, words)), [group, words]);
@@ -241,15 +219,37 @@ export function WidgetsPage() {
     [byCat, jumpCat],
   );
 
+  const openRequest = useCallback((el: HTMLElement | null, prefill = "") => {
+    requestFrom.current = el;
+    setRequest({ prefill });
+  }, []);
+  const closeRequest = useCallback(() => {
+    setRequest(null);
+    // Drop the hash, so the same link opens the form again.
+    if (window.location.hash === `#${WIDGET_REQUEST_HASH}`) history.replaceState(history.state, "", window.location.pathname + window.location.search);
+  }, []);
+  // The deep link: /widgets#request-a-widget opens the form, on load and on a hash change.
+  useEffect(() => {
+    const read = () => {
+      if (window.location.hash === `#${WIDGET_REQUEST_HASH}`) openRequest(null);
+    };
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, [openRequest]);
+
   const groupTabs: [Group, number][] = [["All", CATALOG_TOTAL], ...WIDGET_GROUPS.map((g) => [g, GROUP_COUNT[g]] as [Group, number])];
   const q = query.trim();
   const countLine = !filtered && size === "any" ? `All ${CATALOG_TOTAL} shown. More load as you scroll.` : `${shown.length} of ${CATALOG_TOTAL} shown${q ? `, matching “${q}”` : ""}. More load as you scroll.`;
 
   return (
     <div className="wpg">
-      <header className="wpg-hero" data-nav-tone="dark">
-        {/* Round 17: Code's own wallpaper (Glass cubes), its hero crops, preloaded. */}
-        <HeroPicture id="code" className="wpg-hero-img absolute inset-0 h-full w-full" />
+      <header className="wpg-hero" data-tone="dark">
+        {/* Round 17: Code's own wallpaper (Glass cubes), its hero crops, preloaded. Round 25c: cropped
+            per viewport so the cubes sit clear of the copy, the widgets and the groups (wallCrop.css). */}
+        <div className="wcrop wpg-hero-wall absolute inset-0 -z-[2]" aria-hidden>
+          <HeroPicture id="code" crop="hero" style={HERO_SUBJECT} className="wpg-hero-img wcrop-img" />
+        </div>
         <span className="wpg-hero-shade" aria-hidden />
         <Island />
         <div className="wpg-hero-inner">
@@ -300,7 +300,7 @@ export function WidgetsPage() {
             ))}
           </div>
           <div className="wpg-hero-foot">
-            <div className="wpg-groups" role="radiogroup" aria-label="Widget groups">
+            <ScrollRow className="wpg-groups-row" rowClassName={`wpg-groups ${SEL_GROUP}`} rowProps={{ role: "radiogroup" }} label="Widget groups" items="groups" active={group}>
               {groupTabs.map(([g, n]) => (
                 <button
                   key={g}
@@ -317,13 +317,13 @@ export function WidgetsPage() {
                   <span className="t-label tabular-nums">{n}</span>
                 </button>
               ))}
-            </div>
+            </ScrollRow>
             <p className="wpg-hint t-label">Scroll to browse, or jump to a category</p>
           </div>
         </div>
       </header>
 
-      <div ref={bar} className="wpg-bar">
+      <div ref={bar} className="wpg-bar" data-tone="light">
         <ScrollStrip active={active} label="Jump to a category" className="wpg-cats">
           {cats.map((c) => (
             <button key={c} type="button" role="listitem" data-key={c} aria-current={active === c ? "true" : undefined} onClick={() => jumpCat(c)} className="t-small font-medium">
@@ -361,31 +361,17 @@ export function WidgetsPage() {
         <p className="sr-only" aria-live="polite">
           {filtered ? (shown.length ? `${shown.length} widgets shown` : "No widgets match") : ""}
         </p>
-        {shown.length === 0 && (
-          <div className="wpg-empty">
-            <p className="t-h3">No widgets match{q ? ` “${q}”` : ""}</p>
-            <p className="t-body text-[var(--kd-ink-secondary)]">Try a shorter word, a service like GitHub, or what it does, like forecast, crypto or timer.</p>
-            <button
-              type="button"
-              className="wpg-action t-small font-semibold"
-              onClick={() => {
-                setQuery("");
-                setGroup("All");
-                setStatus("all");
-              }}
-            >
-              Show every widget
-            </button>
-          </div>
-        )}
+        {shown.length === 0 && <RequestNoResults query={q} onOpen={(el) => openRequest(el, q)} />}
         {cats.map((c, i) => (
           <Desk key={c} category={c} items={byCat.get(c)!} size={size === "any" ? null : size} eager={i === 0} filtered={filtered} onOpen={onOpen} />
         ))}
+        {shown.length > 0 && <RequestBand onOpen={(el) => openRequest(el)} />}
         <div className="wpg-foot t-caption">
           <span>{SAMPLE_LINE}</span>
           <span>{countLine}</span>
         </div>
       </div>
+      <WidgetRequestDialog open={!!request} prefill={request?.prefill ?? ""} onClose={closeRequest} returnTo={requestFrom} />
       <WidgetSheet w={open?.w ?? null} size={open?.size} onClose={onClose} returnTo={returnTo} onMore={onMore} onSwitch={onSwitch} />
     </div>
   );

@@ -593,7 +593,8 @@ function NowPlaying({ size }: V) {
 /* ====================================================================== */
 /* Focus timer (63:945)                                                    */
 /* ====================================================================== */
-// Figma sets the ring value at Display/S 18; the spec's ring style is 26 on S and M, 36 on L.
+// Round 25: as Figma, the time in the ring is Display/S 18 at every size (RingValue time, the
+// rules' "a time like 18:24 drops to Display/S 18") and the ring is 88 at S and M, 120 at L.
 
 function Rounds() {
   return (
@@ -612,7 +613,7 @@ function FocusTimer({ size }: V) {
       <WidgetFrame size="S" icon={icon} title="Focus">
         <Stack align="center">
           <Ring p={0.26} d={96} stroke={6}>
-            <RingValue>18:24</RingValue>
+            <RingValue time>18:24</RingValue>
             <Text kind="caption">of 25 min</Text>
           </Ring>
         </Stack>
@@ -623,7 +624,7 @@ function FocusTimer({ size }: V) {
       <WidgetFrame size="M" icon={icon} title="Focus">
         <Row gap={16}>
           <Ring p={0.26} d={96} stroke={6}>
-            <RingValue>18:24</RingValue>
+            <RingValue time>18:24</RingValue>
             <Text kind="caption">of 25 min</Text>
           </Ring>
           <Stack gap={8}>
@@ -650,7 +651,7 @@ function FocusTimer({ size }: V) {
       </Row>
       <Stack align="center">
         <Ring p={0.26} d={144} stroke={10}>
-          <RingValue>18:24</RingValue>
+          <RingValue time>18:24</RingValue>
           <Text>of 25 min</Text>
         </Ring>
       </Stack>

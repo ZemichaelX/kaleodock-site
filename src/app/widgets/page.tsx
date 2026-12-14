@@ -21,7 +21,7 @@ export const metadata: Metadata = {
  */
 export default function Widgets() {
   return (
-    <PageShell>
+    <PageShell navTone="dark">
       <WidgetsPage />
     </PageShell>
   );

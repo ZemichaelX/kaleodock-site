@@ -1,10 +1,12 @@
 "use client";
 
 import { DrinkCoffee16Regular, Edit16Regular, Hourglass16Regular } from "@fluentui/react-icons";
-import { useState } from "react";
-import { Ring, fmt } from "@/components/hero/widgets";
+import { useState, type ReactNode } from "react";
+import { fmt } from "@/components/hero/widgets";
 import { Switch } from "@/components/motion";
-import { KCard, KHead } from "@/components/sections/teaser/kit";
+import { KCard } from "@/components/sections/teaser/kit";
+import { Ring } from "@/components/widgets/frame/parts";
+import { Hero, HeroPhrase, HostProvider, RingValue, Row, Stack, Text, WidgetFrame } from "@/components/widgets/frame/WidgetFrame";
 import { useTick } from "@/lib/state";
 
 /**
@@ -12,9 +14,22 @@ import { useTick } from "@/lib/state";
  * a named timer, keep awake and a quick note. Each one works: the timer runs
  * while it is on screen (a click pauses it), keep awake's switch holds the
  * screen on, and the note takes typing.
+ *
+ * Round 25 (widget sizing): drawn on the shared WidgetFrame, as the catalogue's
+ * Timer, Keep awake and Quick note S faces (the Figma components): the 16 inset,
+ * the header, the gaps and the type. They drew their own before (padding 12, Keep
+ * awake's "1:40" at Display/XL 48, the timer's time at 18 in a 96 ring).
  */
 
-const g16 = { width: 16, height: 16 };
+/** The kit's glass at S, the frame inside it. */
+function Card({ label, name, children }: { label: string; name: string; children: ReactNode }) {
+  return (
+    <KCard size="S" label={label} style={{ padding: 0 }}>
+      <HostProvider value={{ name, soon: false, live: true }}>{children}</HostProvider>
+    </KCard>
+  );
+}
+
 const PASTA = 20 * 60;
 
 /** Timer, S: "Pasta", 12:30 of 20:00 on a ring. Counts down while on screen; the ring pauses and resumes it. */
@@ -26,18 +41,18 @@ export function PastaTimer() {
   const left = run.on && run.from !== null ? Math.max(0, run.left - (tick - run.from)) : run.left;
   const toggle = () => setRun(run.on ? { from: null, left, on: false } : { from: tick, left: left === 0 ? PASTA : left, on: true });
   return (
-    <KCard size="S" label="Timer, Pasta" className="justify-between">
-      <KHead icon={<Hourglass16Regular style={g16} />} title="Pasta" />
-      <button type="button" onClick={toggle} aria-label={`${run.on ? "Pause" : "Resume"} the Pasta timer, ${fmt(left)} left`} className="relative mx-auto grid h-24 w-24 place-items-center rounded-full">
-        <span className="absolute inset-0 grid place-items-center" aria-hidden>
-          <Ring progress={1 - left / PASTA} size={96} stroke={6} track="var(--kt-track)" />
-        </span>
-        <span className="relative flex flex-col items-center" aria-hidden>
-          <span className="t-d-s t-trim tabular-nums text-[var(--ink)]">{left === 0 ? "Done" : fmt(left)}</span>
-          <span className="t-caption mt-1.5 text-[var(--ink-2)]">{run.on || left === 0 ? "of 20:00" : "Paused"}</span>
-        </span>
-      </button>
-    </KCard>
+    <Card label="Timer, Pasta" name="Timer">
+      <WidgetFrame size="S" icon={<Hourglass16Regular />} title="Pasta">
+        <Stack align="center">
+          <button type="button" onClick={toggle} aria-label={`${run.on ? "Pause" : "Resume"} the Pasta timer, ${fmt(left)} left`} className="rounded-full">
+            <Ring p={1 - left / PASTA} d={88} stroke={6}>
+              <RingValue>{left === 0 ? "Done" : fmt(left)}</RingValue>
+              <Text kind="caption">{run.on || left === 0 ? "of 20:00" : "Paused"}</Text>
+            </Ring>
+          </button>
+        </Stack>
+      </WidgetFrame>
+    </Card>
   );
 }
 
@@ -45,45 +60,50 @@ export function PastaTimer() {
 export function KeepAwake() {
   const [screen, setScreen] = useState(true);
   return (
-    <KCard size="S" label="Keep awake" className="justify-between">
-      <KHead icon={<DrinkCoffee16Regular style={g16} />} title="Keep awake" />
-      <div className="flex flex-col">
-        <span className="t-d-xl t-trim !font-medium tabular-nums text-[var(--ink)]">1:40</span>
-        <span className="t-label mt-1 text-[var(--ink-2)]">left, until 23:07</span>
-      </div>
-      <span className="flex w-full items-center justify-between">
-        <span className="t-label text-[var(--ink)]" id="kt-screen-on">
-          Screen on
-        </span>
-        <Switch checked={screen} onChange={setScreen} label="Keep the screen on" />
-      </span>
-    </KCard>
+    <Card label="Keep awake" name="Keep awake">
+      <WidgetFrame
+        size="S"
+        icon={<DrinkCoffee16Regular />}
+        title="Keep awake"
+        footer={
+          <Row between grow>
+            <Text tone="primary">Screen on</Text>
+            <Switch checked={screen} onChange={setScreen} label="Keep the screen on" />
+          </Row>
+        }
+      >
+        <Stack gap={4}>
+          <Hero>1:40</Hero>
+          <Text>left, until 23:07</Text>
+        </Stack>
+      </WidgetFrame>
+    </Card>
   );
 }
 
-/** Quick note, S: the note in Display S, editable in place. */
+/** Quick note, S: the note as the phrase hero (Display/S 18), editable in place. */
 export function QuickNote() {
   const [text, setText] = useState("Buy filters, ask about the 3rd PC");
   const [edited, setEdited] = useState(false);
   return (
-    <KCard size="S" label="Quick note" className="justify-between gap-2">
-      <span className="flex w-full items-center justify-between">
-        <span className="t-label text-[var(--accent-text)]">Note</span>
-        <Edit16Regular style={g16} className="text-[var(--ink)]" aria-hidden />
-      </span>
-      <textarea
-        value={text}
-        maxLength={60}
-        rows={3}
-        spellCheck={false}
-        aria-label="Note"
-        onChange={(e) => {
-          setText(e.target.value);
-          setEdited(true);
-        }}
-        className="knote t-d-s min-h-0 w-full flex-1 resize-none bg-transparent text-[var(--ink)] outline-none"
-      />
-      <span className="t-caption text-[var(--ink-2)]">{edited ? "Edited just now" : "Edited 9:40"}</span>
-    </KCard>
+    <Card label="Quick note" name="Quick note">
+      <WidgetFrame size="S" icon={<Edit16Regular />} title={<Text tone="accent">Note</Text>} footer={<Text kind="caption">{edited ? "Edited just now" : "Edited 9:40"}</Text>}>
+        <HeroPhrase>
+          <textarea
+            value={text}
+            maxLength={60}
+            rows={3}
+            spellCheck={false}
+            aria-label="Note"
+            onChange={(e) => {
+              setText(e.target.value);
+              setEdited(true);
+            }}
+            className="knote block h-full w-full resize-none bg-transparent p-0 text-inherit outline-none"
+            style={{ font: "inherit", letterSpacing: "inherit", lineHeight: "inherit" }}
+          />
+        </HeroPhrase>
+      </WidgetFrame>
+    </Card>
   );
 }

@@ -6,7 +6,7 @@ import { onPickerRequest, setWallpaperPickerOpen, takePickerRequest, useHeroPick
 import { scrollToY } from "@/lib/smoothScroll";
 import { getActiveSceneId } from "@/lib/state";
 import { useEditingLate } from "@/lib/editMode";
-import { wallpaperCss } from "@/lib/scenes";
+import { wallTileStyle } from "@/lib/wallFocal";
 import { useScene } from "@/lib/state";
 import { WallpaperPicker, placePicker, type PickerPos } from "./WallpaperPicker";
 
@@ -118,11 +118,11 @@ export function WallpaperButton({ vertical, marginBottom }: { vertical: boolean;
         className={`edit-btn wpk-btn flex shrink-0 items-center justify-center rounded-[12px] ${vertical ? "h-10 w-10 self-center" : "h-11 w-12 self-center"} ${open ? "is-on" : ""}`}
         style={vertical ? undefined : { marginBottom }}
       >
-        {/* A tiny copy of the wallpaper on screen; keyed so a new one fades in (opacity only). */}
+        {/* The wallpaper on screen, cropped on its subject (round 25, wallFocal.ts); keyed so a new one fades in (opacity only). */}
         <span
           key={thumbKey}
           className={`wpk-btn-thumb block rounded-[6px] ${thumbKey === firstThumb ? "" : "is-new"} ${vertical ? "h-[18px] w-[24px]" : "h-[22px] w-8"}`}
-          style={pick ? { backgroundImage: `url("${pick.thumb}")` } : { background: wallpaperCss(scene, "swatch") }}
+          style={vertical ? wallTileStyle(scene.id, pick?.thumb, 24, 18) : wallTileStyle(scene.id, pick?.thumb, 32, 22)}
           aria-hidden
         />
       </button>

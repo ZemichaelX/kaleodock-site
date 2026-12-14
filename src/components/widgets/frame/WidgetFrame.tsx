@@ -90,12 +90,20 @@ export const TILE: Record<WidgetSize, { w: number; h: number }> = { S: { w: 164,
 export const HERO_PX = {
   value: { S: 36, M: 36, L: 48 },
   ring: { S: 26, M: 26, L: 36 },
+  /** Round 25: a time in a ring that Figma sets at Display/S 18 at every size (Focus timer). */
+  ringTime: { S: 18, M: 18, L: 18 },
   phrase: { S: 18, M: 18, L: 26 },
   clock: { S: 64, M: 64, L: 64 },
   calc: { S: 48, M: 48, L: 48 },
   specimen: { S: 36, M: 48, L: 48 },
 } as const satisfies Record<string, Record<WidgetSize, number>>;
 export type HeroKind = keyof typeof HERO_PX;
+/**
+ * Round 25: the painted size of a widget's ring, gauge or dial (widget-layout-rules.md,
+ * "Rings, gauges and dials: 88 at S and M, 120 at L, in every widget"; Figma draws each
+ * in an 88 or 120 frame). Ring (./parts) snaps a hero ring to it.
+ */
+export const RING_PX: Record<WidgetSize, number> = { S: 88, M: 88, L: 120 };
 
 /** The written exceptions (widget-layout-rules.md, "Written exceptions"). */
 export type Exception = "clock" | "calculator" | "specimen" | "chartRow";
@@ -184,13 +192,14 @@ export function WidgetFrame({ size, icon, title, chip, footer, gap, exception, c
   const host = useHost();
   if (aside && size !== "M") warn(`${host.name}: aside is for M only`);
   const right = host.soon ? <SoonChip size={size} /> : chip;
+  const titleText = useLiveText(title);
   const style = { "--wf-head-gap": `${HEAD_GAP[size]}px`, "--wf-gap": `${gap ?? BODY_GAP[size]}px` } as CSSProperties;
   const header = (
     <span className="wf-head" data-wf-slot="header">
       <span className="wf-head-icon" aria-hidden>
         {icon}
       </span>
-      <span className="wf-head-title wf-label">{title}</span>
+      <span className="wf-head-title wf-label">{titleText}</span>
       {right && <span className="wf-head-chip">{right}</span>}
     </span>
   );
@@ -426,12 +435,18 @@ export function Hero({
   );
 }
 
-/** A value inside a ring: S and M 26, L 36 (a 36 value breaks the ring at S and M). */
-export function RingValue({ children }: { children?: ReactNode }) {
+/**
+ * A value inside a ring: S and M 26, L 36 (a 36 value breaks the ring at S and M).
+ * `time` (round 25): a clock time that Figma sets at Display/S 18 in the ring at every
+ * size (the Focus timer's "18:24"; the rules: "a time like 18:24 that doesn't fit drops
+ * to Display/S 18").
+ */
+export function RingValue({ children, time }: { children?: ReactNode; time?: boolean }) {
   const { size } = useFrame();
   const text = useLiveText(children);
+  const kind: HeroKind = time ? "ringTime" : "ring";
   return (
-    <span className={`${heroClass("ring", size)} wf-text wf-nowrap`} data-wf-hero="ring" data-tone="primary">
+    <span className={`${heroClass(kind, size)} wf-text wf-nowrap`} data-wf-hero={kind} data-tone="primary">
       {text}
     </span>
   );
@@ -440,9 +455,10 @@ export function RingValue({ children }: { children?: ReactNode }) {
 /** A phrase as hero (three or more words, or two lines): S and M Display/S 18, L Display/M 26. */
 export function HeroPhrase({ children, tone = "primary" }: { children?: ReactNode; tone?: Tone }) {
   const { size } = useFrame();
+  const text = useLiveText(children);
   return (
     <span className={`${heroClass("phrase", size)} wf-text wf-wrap`} data-wf-hero="phrase" data-tone={tone}>
-      {children}
+      {text}
     </span>
   );
 }
@@ -451,9 +467,10 @@ function ExceptionHero({ kind, need, children }: { kind: HeroKind; need: Excepti
   const { size, exception } = useFrame();
   const { name } = useHost();
   if (exception !== need) warn(`${name}: <${kind}> needs exception="${need}"`);
+  const text = useLiveText(children);
   return (
     <span className={`${heroClass(kind, size)} wf-text wf-nowrap`} data-wf-hero={kind} data-tone="primary">
-      {children}
+      {text}
     </span>
   );
 }

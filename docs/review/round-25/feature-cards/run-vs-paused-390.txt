@@ -1,0 +1,6 @@
+[A 1] 390x844 @2, CPU 4x, 20.1s: fps 9.5, frames>33ms 153, long tasks 123 (max 449 ms), LoAF 56 (max 204 ms, blocking 2434 ms), forced>5ms 0, worst frame style+layout 141 ms
+[B 1] 390x844 @2, CPU 4x, 20.1s: fps 18, frames>33ms 258, long tasks 131 (max 327 ms), LoAF 47 (max 298 ms, blocking 1850 ms), forced>5ms 0, worst frame style+layout 121 ms
+[A 2] 390x844 @2, CPU 4x, 20.1s: fps 10.8, frames>33ms 181, long tasks 110 (max 539 ms), LoAF 50 (max 362 ms, blocking 2580 ms), forced>5ms 0, worst frame style+layout 104 ms
+[B 2] 390x844 @2, CPU 4x, 20.1s: fps 15.1, frames>33ms 204, long tasks 125 (max 350 ms), LoAF 64 (max 353 ms, blocking 2462 ms), forced>5ms 1, worst frame style+layout 87 ms
+[A 3] 390x844 @2, CPU 4x, 20.1s: fps 10.1, frames>33ms 167, long tasks 116 (max 446 ms), LoAF 48 (max 282 ms, blocking 2441 ms), forced>5ms 0, worst frame style+layout 97 ms
+[B 3] 390x844 @2, CPU 4x, 20.1s: fps 15.6, frames>33ms 233, long tasks 136 (max 497 ms), LoAF 52 (max 305 ms, blocking 1922 ms), forced>5ms 0, worst frame style+layout 100 ms

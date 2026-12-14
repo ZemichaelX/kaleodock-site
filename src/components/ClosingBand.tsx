@@ -1,10 +1,8 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { BuyButton } from "@/components/BuyButton";
-import { RefundNote } from "@/components/RefundNote";
+import { TrialActions } from "@/components/TrialActions";
 import { LaunchSignup } from "@/components/LaunchSignup";
-import { PriceChip } from "@/components/PriceChip";
 import { useLaunched, useSignupOpen } from "@/lib/useLaunched";
 import { usePrice } from "@/components/PriceProvider";
 import { BLUR } from "@/lib/paintedBlur";
@@ -18,7 +16,7 @@ import { BLUR } from "@/lib/paintedBlur";
  * same LaunchSignup as the hero and Pricing, source "footer", so the nav's "Get the
  * launch email" button finds it off the home page). Without a Loops URL the form
  * can't show, so the band stays out and only the footer remains. After launch (Figma
- * 283:47123): the Refund note beside Get the app.
+ * 283:47123): the Refund note beside Get the app. Round 31: Download free and Buy (Trial actions).
  *
  * Phones get the tall crop of the painting with 150 px of sky on top, so the
  * glass ball shows above the words.
@@ -35,7 +33,7 @@ export function ClosingBand({ className = "" }: { className?: string }) {
   const PRICE_LINE = usePrice().line;
   if (!LAUNCHED && !signupOpen) return null;
   return (
-    <section aria-labelledby="closing-band-title" className={`cband-wrap ${className}`} data-capture-hide>
+    <section aria-labelledby="closing-band-title" className={`cband-wrap ${className}`} data-band="dark" data-capture-hide>
       <div className="cband" style={art}>
         {/* Decorative: the art directed WebP exports, over their blur placeholders (the band's background). */}
         <picture className="cband-art">
@@ -62,10 +60,8 @@ export function ClosingBand({ className = "" }: { className?: string }) {
 
         {LAUNCHED ? (
           <div className="cband-actions">
-            <RefundNote className="cband-refund" />
-            <BuyButton theme="dark" className="cband-btn cband-btn-buy t-button">
-              Get the app <PriceChip className="cband-chip" />
-            </BuyButton>
+            {/* Round 31 (Figma Trial actions "Row", "Stack" on phones): Download free and Buy. */}
+            <TrialActions layout="auto" theme="dark" className="cband-refund" />
           </div>
         ) : (
           <LaunchSignup source="footer" surface="footer" className="cband-form" />

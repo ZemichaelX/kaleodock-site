@@ -2,17 +2,17 @@
 
 import { measureSoon } from "@/lib/heroLegibility";
 import { Add12Regular, ArrowCounterclockwise16Regular, Checkmark16Regular, Copy16Regular } from "@fluentui/react-icons";
-import { motion } from "framer-motion";
 import { memo, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AppIcon } from "@/components/icons";
 import { WIDGET_NAMES, WidgetTile } from "@/components/widgets/Widgets";
 import { MAX_WIDGETS_IN_DOCK, TRAY_APPS, TRAY_WIDGETS, applyDecoded, decodeSetup, dock, encodeSetup, getSetup, layoutOf, useSetup, type BatteryStyle, type DockItem, type DockShape, type DockSize, type Edge } from "@/lib/dockSetup";
 import { beginDrag, edit, useEditing, zones } from "@/lib/editMode";
 import { ALL_SCENES, APP_LABELS, GLASS_STYLES, wallpaperCss, type SceneId } from "@/lib/scenes";
-import { getActiveSceneId, useMedia, useScene, useSceneFlags } from "@/lib/state";
+import { getActiveSceneId, useMedia, useScene } from "@/lib/state";
 import { DOCK_BOTTOM, DOCK_TOP, TRAY_GAP } from "@/lib/trayHeight";
 import { whenIdle } from "@/lib/idle";
 import { applyDrop, itemName } from "./drop";
+import { SEL_INK, SelectedPill } from "@/components/ui/Selected";
 
 /* ---------- Small controls ---------- */
 
@@ -43,11 +43,13 @@ function Segmented<T extends string>({
             title={o.title}
             aria-label={o.title}
             onClick={() => onChange(o.id)}
-            className={`relative flex h-7 min-w-[34px] items-center justify-center rounded-[8px] px-2 text-[12px] font-semibold transition-colors ${
-              value === o.id ? "text-[var(--kd-accent-on)]" : "text-[var(--tray-ink)] hover:bg-[var(--tray-chip)]"
+            className={`relative flex h-7 min-w-[34px] items-center justify-center rounded-[8px] px-2 text-[12px] font-semibold ${
+              value === o.id ? SEL_INK : "text-[var(--tray-ink)] hover:bg-[var(--tray-chip)]"
             }`}
           >
-            {value === o.id && <motion.span layoutId={`${id}-on`} layoutDependency={value} className="absolute inset-0 rounded-[8px] bg-[var(--kd-accent-chip)]" transition={{ type: "spring", stiffness: 480, damping: 36 }} />}
+            {/* Round 25b: the pill sits under its option at once (sliding, it left the option's light ink on bare glass as the tray opened). */}
+            {/* Round 25c: the site's one selected style (ui/Selected.tsx). */}
+            {value === o.id && <SelectedPill radius={8} />}
             <span className="relative flex items-center">{o.label}</span>
           </button>
         ))}
@@ -234,8 +236,8 @@ const TrayTile = memo(function TrayTile({ item, inDock, touch, children, label }
       }}
     >
       <span className="tray-glyph">{children}</span>
-      <span className="line-clamp-2 max-w-full px-0.5 text-center text-[11.5px] font-medium leading-[13px] text-[var(--tray-ink-2)]">{label}</span>
-      {/* In the dock: a thin accent ring and a small dot. Not in it: a quiet "+" on hover. */}
+      <span className={`line-clamp-2 max-w-full px-0.5 text-center text-[11.5px] leading-[13px] ${inDock ? "font-semibold text-[var(--kd-on-tile)]" : "font-medium text-[var(--tray-ink-2)]"}`}>{label}</span>
+      {/* In the dock: the one selected style (solid accent tile) and a small dot. Not in it: a quiet "+" on hover. */}
       {inDock ? <span className="tray-dot absolute right-2 top-2 h-1.5 w-1.5 rounded-full" aria-hidden /> : <Add12Regular className="tray-plus absolute right-1.5 top-1.5" aria-hidden />}
     </button>
   );
@@ -391,8 +393,11 @@ const TrayPanel = memo(function TrayPanel({ open, side, sideInset, top, wide }: 
   const { scene, setScene, style, setStyle } = useScene();
   const setup = useSetup();
   const touch = useMedia("(max-width: 767px)");
-  const bottom = side ? `${DOCK_BOTTOM}px` : top ? "auto" : `calc(var(--kdock-h, 56px) + ${DOCK_BOTTOM + TRAY_GAP}px)`;
-  const topAt = top && !side ? `calc(var(--kdock-h, 56px) + ${DOCK_TOP + TRAY_GAP}px)` : undefined;
+  // Round 25c: on the dock's edit-mode height (Dock.tsx --kdock-edit-h), not its live one: the dock
+  // takes its edit size a frame after the tray opens, and the tray must not resize once visible.
+  const dockH = "var(--kdock-edit-h, var(--kdock-h, 56px))";
+  const bottom = side ? `${DOCK_BOTTOM}px` : top ? "auto" : `calc(${dockH} + ${DOCK_BOTTOM + TRAY_GAP}px)`;
+  const topAt = top && !side ? `calc(${dockH} + ${DOCK_TOP + TRAY_GAP}px)` : undefined;
   const place = side
     ? { left: side === "left" ? sideInset : 12, right: side === "right" ? sideInset : 12, maxWidth: 1040 }
     : { left: 0, right: 0, width: touch ? `max(var(--kdock-w, ${PHONE_MIN}px), min(100% - 24px, ${PHONE_MIN}px))` : wide ? "calc(100% - 64px)" : "var(--kdock-w, 640px)" };
@@ -458,7 +463,7 @@ const TrayPanel = memo(function TrayPanel({ open, side, sideInset, top, wide }: 
         label="Style"
         value={style}
         onChange={setStyle}
-        options={GLASS_STYLES.map((g) => ({ id: g.id, label: g.id === "solid" ? "Solid" : g.label }))}
+        options={GLASS_STYLES.map((g) => ({ id: g.id, label: g.label }))}
       />
       <div className="flex flex-col gap-2">
         <span className="text-[12px] font-medium text-[var(--tray-ink-2)]">Scene</span>
@@ -545,20 +550,87 @@ const TrayPanel = memo(function TrayPanel({ open, side, sideInset, top, wide }: 
 });
 
 /** The panel's content, scrolling inside it when the room is short; a fade marks an edge with more. */
+const TRAY_FADE = 12; // globals.css --tray-fade
+
+/**
+ * Round 25c (owner): the fade never lies over text where the panel rests. The edge with more
+ * would fall wherever the room ends, maybe through a row of labels (light labels on solid
+ * selected tiles read 1.5:1 under a fade). So, at rest, the content may start up to its top
+ * padding higher (`shift`: only padding scrolls away, no fade at the top for it) and the scroller
+ * may end a little higher (`trim`, panel padding below it), the least of both that leaves no text
+ * in the bottom band; at the end, the content gets the extra room (`pad`) that leaves none in the
+ * top band. Measured after layout (ResizeObserver) in content coordinates; reads no layout of
+ * its own, and the values it wrote are taken back out before it measures again.
+ */
+type Fit = { trim: number; pad: number; shift: number };
+const NO_FIT: Fit = { trim: 0, pad: 0, shift: 0 };
+function fadeFit(box: HTMLElement, prev: Fit, padTop: number): Fit {
+  const r = box.getBoundingClientRect();
+  // The panel may be scaled (it opens from 0.985): rects are scaled, the box's sizes are not.
+  const k = box.offsetHeight ? r.height / box.offsetHeight : 1;
+  const at = (y: number) => (y - r.top) / k - box.clientTop + box.scrollTop;
+  const texts: [number, number][] = [];
+  const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    if (!n.nodeValue || !n.nodeValue.trim()) continue;
+    range.selectNodeContents(n);
+    const b = range.getBoundingClientRect();
+    if (b.height >= 4 && b.width >= 2) texts.push([at(b.top), at(b.bottom)]);
+  }
+  const clear = (lo: number, hi: number) => !texts.some(([t, bt]) => bt > lo && t < hi);
+  const full = box.scrollHeight - prev.pad;
+  const room = box.clientHeight + prev.trim;
+  if (full <= room + 2) return NO_FIT;
+  let best: Fit | null = null;
+  let cost = Infinity;
+  for (let trim = 0; trim <= 48; trim++) {
+    if (trim * 2 >= cost) break;
+    for (let shift = 0; shift <= padTop; shift++) {
+      const edge = shift + room - trim;
+      if (trim * 2 + shift < cost && clear(edge - TRAY_FADE, edge)) {
+        cost = trim * 2 + shift;
+        best = { trim, shift, pad: 0 };
+      }
+    }
+  }
+  const fit = best ?? { trim: 0, shift: 0, pad: 0 };
+  const top = full - (room - fit.trim);
+  for (let pad = 0; pad <= 48; pad++) {
+    if (clear(top + pad, top + pad + TRAY_FADE)) return { ...fit, pad };
+  }
+  return fit;
+}
+
 function TrayScroll({ children }: { children: ReactNode }) {
   const el = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState({ up: false, down: false });
+  const fit = useRef<Fit>(NO_FIT);
   useEffect(() => {
     const box = el.current;
     if (!box) return;
+    const padTop = parseFloat(getComputedStyle(box).paddingTop) || 0;
     const read = () => {
-      const up = box.scrollTop > 2;
+      // Only the top padding scrolled away hides nothing: no fade for it.
+      const up = box.scrollTop > padTop + 1;
       const down = box.scrollTop + box.clientHeight < box.scrollHeight - 2;
       setMore((m) => (m.up === up && m.down === down ? m : { up, down }));
     };
-    read();
+    const size = () => {
+      const prev = fit.current;
+      const f = fadeFit(box, prev, padTop);
+      if (f.trim !== prev.trim || f.pad !== prev.pad) {
+        box.style.marginBottom = f.trim ? `${f.trim}px` : "";
+        box.style.setProperty("--tray-end-pad", `${f.pad}px`);
+      }
+      // At rest (nothing scrolled past the padding yet): start where the bottom band is clear.
+      if (f.shift !== prev.shift && box.scrollTop <= padTop) box.scrollTop = f.shift;
+      fit.current = f;
+      read();
+    };
+    size();
     box.addEventListener("scroll", read, { passive: true });
-    const ro = new ResizeObserver(read);
+    const ro = new ResizeObserver(size);
     ro.observe(box);
     if (box.firstElementChild) ro.observe(box.firstElementChild);
     return () => {
@@ -568,7 +640,7 @@ function TrayScroll({ children }: { children: ReactNode }) {
   }, []);
   return (
     <div ref={el} data-lenis-prevent className="tray-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 md:p-5" data-more-up={more.up || undefined} data-more-down={more.down || undefined}>
-      <div>{children}</div>
+      <div style={{ paddingBottom: "var(--tray-end-pad, 0px)" }}>{children}</div>
     </div>
   );
 }

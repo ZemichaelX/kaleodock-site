@@ -1,0 +1,8 @@
+== pre-launch, WebGL (swiftshader), 4x CPU
+3411 run1: fps 6.3, frames>33ms 149, long tasks 152 (max 369), forced>5ms 0 (worst 0, total 0), frame style+layout worst 215 total 2371
+3411 run2: fps 5.8, frames>33ms 138, long tasks 143 (max 397), forced>5ms 0 (worst 0, total 0), frame style+layout worst 191 total 2644
+3411 run3: fps 6.7, frames>33ms 164, long tasks 167 (max 267), forced>5ms 0 (worst 3, total 3), frame style+layout worst 34 total 353
+== launched (?checkout=1), WebGL, 4x CPU
+3411 run1: fps 6.4, frames>33ms 161, long tasks 165 (max 1156), forced>5ms 0 (worst 0, total 0), frame style+layout worst 264 total 2299
+3411 run2: fps 7.4, frames>33ms 174, long tasks 174 (max 269), forced>5ms 0 (worst 0, total 0), frame style+layout worst 147 total 1747
+3411 run3: fps 7.3, frames>33ms 170, long tasks 171 (max 280), forced>5ms 0 (worst 0, total 0), frame style+layout worst 136 total 1773

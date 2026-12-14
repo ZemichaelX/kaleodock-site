@@ -1,0 +1,4 @@
+3417 run1: fps 4.4, frames>33ms 116, long tasks 126 (max 843), forced>5ms 1 (worst 25, total 25), frame style+layout worst 457 total 4323
+      25ms user-callback|IdleRequestCallback|2cikr440zmkc7.js:59028
+3417 run2: fps 4.8, frames>33ms 131, long tasks 129 (max 1267), forced>5ms 0 (worst 0, total 0), frame style+layout worst 927 total 4808
+3417 run3: fps 3.1, frames>33ms 143, long tasks 123 (max 588), forced>5ms 0 (worst 0, total 0), frame style+layout worst 433 total 4546

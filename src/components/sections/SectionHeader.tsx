@@ -30,7 +30,8 @@ export function SectionHeader({ title, sub, id, className = "", aside }: { title
  * on it: one left edge and one right edge for the whole page. The widget
  * wall is the only thing that runs edge to edge (WidgetsSection.tsx).
  */
-export const SECTION_Y = "scroll-mt-6 py-16 md:py-[120px]";
+/** Round 25c (owner): one section gap, 120px between sections (64px on phones): half of it on each side. */
+export const SECTION_Y = "scroll-mt-6 py-8 md:py-[60px]";
 export const SECTION = `site-wrap is-bleed ${SECTION_Y}`;
 /** Round 14 (Figma): sections alternate a dark page (page/base #101114) and a light one (#f2f0eb). */
 export const SECTION_DARK = `${SECTION} sec-dark`;

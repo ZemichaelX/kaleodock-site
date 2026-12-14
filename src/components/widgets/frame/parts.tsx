@@ -13,7 +13,7 @@ import { ArrowDown12Regular, ArrowUp12Regular, CheckboxChecked16Regular, Checkbo
 import type { CSSProperties, ReactNode } from "react";
 import { useDetail, useLiveText } from "../detail/context";
 import { bar, LiveCheck, LivePrimary, LiveProgress, LiveRing, LiveSegmented, LiveSlider, LiveToggle } from "../detail/live";
-import { useFrame, type Gap, type Tone } from "./WidgetFrame";
+import { RING_PX, useFrame, type Gap, type Tone } from "./WidgetFrame";
 
 /*
  * Round 16, detail view: inside <DetailProvider> (../detail/context.tsx) Toggle,
@@ -330,8 +330,29 @@ export function Spark({ pts, w = 40, h = 16, tone = "accent" }: { pts: number[];
  * A ring: the share `p` in the accent over the track, round caps, the value
  * centred in it (a RingValue or a small label).
  */
-export function Ring({ p, d, stroke, tone = "accent", children }: { p: number; d: number; stroke: number; tone?: Tone; children?: ReactNode }) {
+export function Ring({
+  p,
+  d: asked,
+  stroke,
+  tone = "accent",
+  several,
+  children,
+}: {
+  p: number;
+  d: number;
+  stroke: number;
+  tone?: Tone;
+  /** One of several small rings in one tile (the written exception: Headphone battery, Device batteries): keeps `d`. */
+  several?: boolean;
+  children?: ReactNode;
+}) {
   const live = useDetail();
+  // Round 25 (widget sizing): a widget's ring is 88 at S and M and 120 at L, painted size,
+  // as Figma draws it (an 88 or 120 frame). Faces asked for 96, 128 or 144, which drew the
+  // ring and its value bigger than the component; any ring of 80 or more is the widget's
+  // ring and takes the frame's size. Smaller rings (a row of device batteries) keep theirs.
+  const { size } = useFrame();
+  const d = asked >= 80 && !several ? RING_PX[size] : asked;
   const r = (d - stroke) / 2;
   const c = 2 * Math.PI * r;
   const ring = (q: number) => (

@@ -1,0 +1,421 @@
+1366x768 / y=0 nav=light clear under=section#top.hero-stage.relative(measured) ok fill=oklab(0.985029 -0.000058651 0.00412476 / 0.1)
+1366x768 / y=985 nav=light clear under=section#top.hero-stage.relative(measured) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 / y=1971 nav=dark clear under=section#scenes.relative.site-wrap(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+1366x768 / y=2956 nav=light clear under=section#compare.site-wrap.is-bleed(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 / y=3941 nav=dark clear under=section#try.site-wrap.is-bleed(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+1366x768 / y=4927 nav=light clear under=section#everyday.site-wrap.is-bleed(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 / y=5912 nav=light clear under=section#more.site-wrap.is-bleed(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 / y=6898 nav=light clear under=section#more.site-wrap.is-bleed(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 / y=7883 nav=dark clear under=section#widgets.site-wrap.is-bleed(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+1366x768 / y=8868 nav=light clear under=section#wallpapers.site-wrap.is-bleed(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 / y=9854 nav=dark clear under=section#styles.site-wrap.is-bleed(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+1366x768 / y=10839 nav=light clear under=section#light.site-wrap.is-bleed(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 / y=11824 nav=dark clear under=section#setup.site-wrap.is-bleed(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+1366x768 / y=12810 nav=light clear under=section#pricing.site-wrap.is-bleed(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 / y=13795 nav=light clear under=section#faq.site-wrap.is-bleed(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /widgets y=0 nav=dark under=header.wpg-hero(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+1366x768 /widgets y=1290 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /widgets y=2579 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /widgets y=3869 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /widgets y=5158 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /widgets y=6448 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /widgets y=7737 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /widgets y=9027 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /widgets y=10316 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /widgets y=11606 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /widgets y=12895 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /widgets y=14185 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /widgets y=15474 nav=dark under=div.wpg-desk(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+1366x768 /widgets y=16764 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /widgets y=18053 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /wallpapers y=0 nav=light under=header.wph(measured) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /wallpapers y=673 nav=light under=header.wph(measured) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /wallpapers y=1346 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /wallpapers y=2019 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /wallpapers y=2692 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /wallpapers y=3365 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /wallpapers y=4038 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /wallpapers y=4711 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /wallpapers y=5383 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /wallpapers y=6056 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /wallpapers y=6729 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /wallpapers y=7402 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /wallpapers y=8075 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /wallpapers y=8748 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /wallpapers y=9421 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /docs y=0 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /docs y=102 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /docs y=205 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /docs y=307 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /docs y=410 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /docs y=512 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /docs y=615 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /docs y=717 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /docs y=819 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /docs y=922 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /docs y=1024 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /docs y=1127 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /docs y=1229 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /docs y=1332 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /docs y=1434 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /changelog y=0 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /changelog y=71 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /changelog y=142 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /changelog y=213 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /changelog y=284 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /changelog y=355 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /changelog y=426 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /changelog y=498 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /changelog y=569 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /changelog y=640 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /changelog y=711 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /changelog y=782 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /changelog y=853 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /changelog y=924 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /changelog y=995 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /roadmap y=0 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /roadmap y=90 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /roadmap y=179 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /roadmap y=269 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /roadmap y=359 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /roadmap y=449 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /roadmap y=538 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /roadmap y=628 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /roadmap y=718 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /roadmap y=807 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /roadmap y=897 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /roadmap y=987 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /roadmap y=1077 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /roadmap y=1166 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /roadmap y=1256 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /terms y=0 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /terms y=244 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /terms y=489 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /terms y=733 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /terms y=978 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /terms y=1222 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /terms y=1467 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /terms y=1711 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /terms y=1955 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /terms y=2200 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /terms y=2444 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /terms y=2689 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /terms y=2933 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /terms y=3178 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1366x768 /terms y=3422 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 / y=0 nav=light clear under=section#top.hero-stage.relative(measured) ok fill=oklab(0.985029 -0.000058651 0.00412476 / 0.1)
+1536x816 / y=996 nav=light clear under=section#top.hero-stage.relative(measured) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 / y=1992 nav=dark clear under=section#scenes.relative.site-wrap(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+1536x816 / y=2988 nav=light clear under=section#compare.site-wrap.is-bleed(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 / y=3983 nav=dark clear under=section#try.site-wrap.is-bleed(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+1536x816 / y=4979 nav=light clear under=section#everyday.site-wrap.is-bleed(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 / y=5975 nav=light clear under=section#everyday.site-wrap.is-bleed(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 / y=6971 nav=light clear under=section#more.site-wrap.is-bleed(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 / y=7967 nav=dark clear under=section#widgets.site-wrap.is-bleed(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+1536x816 / y=8963 nav=light clear under=section#wallpapers.site-wrap.is-bleed(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 / y=9959 nav=dark clear under=section#styles.site-wrap.is-bleed(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+1536x816 / y=10954 nav=light clear under=section#light.site-wrap.is-bleed(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 / y=11950 nav=dark clear under=section#setup.site-wrap.is-bleed(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+1536x816 / y=12946 nav=light clear under=section#pricing.site-wrap.is-bleed(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 / y=13942 nav=light clear under=section#faq.site-wrap.is-bleed(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /widgets y=0 nav=dark under=header.wpg-hero(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+1536x816 /widgets y=1285 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /widgets y=2569 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /widgets y=3854 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /widgets y=5138 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /widgets y=6423 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /widgets y=7707 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /widgets y=8992 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /widgets y=10277 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /widgets y=11561 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /widgets y=12846 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /widgets y=14130 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /widgets y=15415 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /widgets y=16699 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /widgets y=17984 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /wallpapers y=0 nav=light under=header.wph(measured) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /wallpapers y=722 nav=light under=header.wph(measured) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /wallpapers y=1444 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /wallpapers y=2166 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /wallpapers y=2888 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /wallpapers y=3610 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /wallpapers y=4332 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /wallpapers y=5055 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /wallpapers y=5777 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /wallpapers y=6499 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /wallpapers y=7221 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /wallpapers y=7943 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /wallpapers y=8665 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /wallpapers y=9387 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /wallpapers y=10109 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /docs y=0 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /docs y=100 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /docs y=199 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /docs y=299 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /docs y=398 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /docs y=498 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /docs y=597 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /docs y=697 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /docs y=797 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /docs y=896 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /docs y=996 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /docs y=1095 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /docs y=1195 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /docs y=1294 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /docs y=1394 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /changelog y=0 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /changelog y=68 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /changelog y=136 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /changelog y=205 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /changelog y=273 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /changelog y=341 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /changelog y=409 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /changelog y=478 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /changelog y=546 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /changelog y=614 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /changelog y=682 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /changelog y=750 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /changelog y=819 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /changelog y=887 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /changelog y=955 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /roadmap y=0 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /roadmap y=85 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /roadmap y=170 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /roadmap y=255 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /roadmap y=340 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /roadmap y=425 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /roadmap y=510 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /roadmap y=596 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /roadmap y=681 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /roadmap y=766 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /roadmap y=851 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /roadmap y=936 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /roadmap y=1021 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /roadmap y=1106 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /roadmap y=1191 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /terms y=0 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /terms y=242 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /terms y=484 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /terms y=726 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /terms y=967 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /terms y=1209 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /terms y=1451 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /terms y=1693 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /terms y=1935 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /terms y=2177 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /terms y=2419 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /terms y=2660 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /terms y=2902 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /terms y=3144 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1536x816 /terms y=3386 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 / y=0 nav=light clear under=section#top.hero-stage.relative(measured) ok fill=oklab(0.985029 -0.000058651 0.00412476 / 0.1)
+1920x1080 / y=1062 nav=light clear under=section#top.hero-stage.relative(measured) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 / y=2124 nav=dark clear under=section#scenes.relative.site-wrap(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+1920x1080 / y=3186 nav=light clear under=section#compare.site-wrap.is-bleed(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 / y=4247 nav=light clear under=section#compare.site-wrap.is-bleed(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 / y=5309 nav=dark clear under=section#try.site-wrap.is-bleed(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+1920x1080 / y=6371 nav=light clear under=section#everyday.site-wrap.is-bleed(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 / y=7433 nav=light clear under=section#more.site-wrap.is-bleed(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 / y=8495 nav=dark clear under=section#widgets.site-wrap.is-bleed(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+1920x1080 / y=9557 nav=dark clear under=section#widgets.site-wrap.is-bleed(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+1920x1080 / y=10619 nav=light clear under=section#wallpapers.site-wrap.is-bleed(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 / y=11680 nav=light clear under=section#light.site-wrap.is-bleed(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 / y=12742 nav=dark clear under=section#setup.site-wrap.is-bleed(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+1920x1080 / y=13804 nav=light clear under=section#pricing.site-wrap.is-bleed(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 / y=14866 nav=light clear under=section#faq.site-wrap.is-bleed(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /widgets y=0 nav=dark under=header.wpg-hero(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+1920x1080 /widgets y=1266 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /widgets y=2531 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /widgets y=3797 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /widgets y=5063 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /widgets y=6329 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /widgets y=7594 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /widgets y=8860 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /widgets y=10126 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /widgets y=11391 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /widgets y=12657 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /widgets y=13923 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /widgets y=15189 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /widgets y=16454 nav=dark under=div.wpg-desk(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+1920x1080 /widgets y=17720 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /wallpapers y=0 nav=light under=header.wph(measured) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /wallpapers y=779 nav=light under=header.wph(measured) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /wallpapers y=1557 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /wallpapers y=2336 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /wallpapers y=3114 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /wallpapers y=3893 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /wallpapers y=4671 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /wallpapers y=5450 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /wallpapers y=6229 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /wallpapers y=7007 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /wallpapers y=7786 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /wallpapers y=8564 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /wallpapers y=9343 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /wallpapers y=10121 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /wallpapers y=10900 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /docs y=0 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /docs y=81 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /docs y=162 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /docs y=243 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /docs y=325 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /docs y=406 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /docs y=487 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /docs y=568 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /docs y=649 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /docs y=730 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /docs y=811 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /docs y=893 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /docs y=974 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /docs y=1055 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /docs y=1136 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /changelog y=0 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /changelog y=50 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /changelog y=100 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /changelog y=149 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /changelog y=199 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /changelog y=249 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /changelog y=299 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /changelog y=349 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /changelog y=398 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /changelog y=448 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /changelog y=498 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /changelog y=548 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /changelog y=597 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /changelog y=647 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /changelog y=697 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /roadmap y=0 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /roadmap y=66 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /roadmap y=132 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /roadmap y=199 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /roadmap y=265 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /roadmap y=331 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /roadmap y=397 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /roadmap y=464 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /roadmap y=530 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /roadmap y=596 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /roadmap y=662 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /roadmap y=728 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /roadmap y=795 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /roadmap y=861 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /roadmap y=927 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /terms y=0 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /terms y=223 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /terms y=447 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /terms y=670 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /terms y=894 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /terms y=1117 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /terms y=1341 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /terms y=1564 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /terms y=1787 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /terms y=2011 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /terms y=2234 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /terms y=2458 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /terms y=2681 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /terms y=2905 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+1920x1080 /terms y=3128 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 / y=0 nav=light clear under=section#top.relative.h-[100svh](measured) ok fill=oklab(0.985029 -0.000058651 0.00412476 / 0.1)
+390x844 / y=1086 nav=dark clear under=section#scenes.relative.site-wrap(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+390x844 / y=2172 nav=light clear under=section#compare.site-wrap.is-bleed(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 / y=3258 nav=dark clear under=section#try.site-wrap.is-bleed(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+390x844 / y=4344 nav=light clear under=section#everyday.site-wrap.is-bleed(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 / y=5430 nav=light clear under=section#more.site-wrap.is-bleed(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 / y=6516 nav=light clear under=section#more.site-wrap.is-bleed(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 / y=7602 nav=light clear under=section#more.site-wrap.is-bleed(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 / y=8687 nav=dark clear under=section#widgets.site-wrap.is-bleed(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+390x844 / y=9773 nav=light clear under=section#wallpapers.site-wrap.is-bleed(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 / y=10859 nav=dark clear under=section#styles.site-wrap.is-bleed(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+390x844 / y=11945 nav=dark clear under=section#setup.site-wrap.is-bleed(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+390x844 / y=13031 nav=light clear under=section#pricing.site-wrap.is-bleed(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 / y=14117 nav=light clear under=section#faq.site-wrap.is-bleed(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 / y=15203 nav=dark clear under=section.cband-wrap(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+390x844 /widgets y=0 nav=dark under=header.wpg-hero(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+390x844 /widgets y=2903 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /widgets y=5806 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /widgets y=8709 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /widgets y=11612 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /widgets y=14515 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /widgets y=17418 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /widgets y=20321 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /widgets y=23224 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /widgets y=26127 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /widgets y=29030 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /widgets y=31933 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /widgets y=34836 nav=dark under=div.wpg-desk(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+390x844 /widgets y=37739 nav=light under=div.wpg-desk(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /widgets y=40642 nav=dark under=section.cband-wrap(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+390x844 /wallpapers y=0 nav=light under=header.wph(measured) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /wallpapers y=654 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /wallpapers y=1307 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /wallpapers y=1961 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /wallpapers y=2615 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /wallpapers y=3268 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /wallpapers y=3922 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /wallpapers y=4576 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /wallpapers y=5229 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /wallpapers y=5883 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /wallpapers y=6536 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /wallpapers y=7190 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /wallpapers y=7844 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /wallpapers y=8497 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /wallpapers y=9151 nav=dark under=section.cband-wrap(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+390x844 /docs y=0 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /docs y=158 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /docs y=316 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /docs y=474 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /docs y=633 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /docs y=791 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /docs y=949 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /docs y=1107 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /docs y=1265 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /docs y=1423 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /docs y=1581 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /docs y=1740 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /docs y=1898 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /docs y=2056 nav=dark under=section.cband-wrap(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+390x844 /docs y=2214 nav=dark under=section.cband-wrap(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+390x844 /changelog y=0 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /changelog y=106 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /changelog y=211 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /changelog y=317 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /changelog y=423 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /changelog y=528 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /changelog y=634 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /changelog y=740 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /changelog y=845 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /changelog y=951 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /changelog y=1056 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /changelog y=1162 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /changelog y=1268 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /changelog y=1373 nav=dark under=section.cband-wrap(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+390x844 /changelog y=1479 nav=dark under=section.cband-wrap(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+390x844 /roadmap y=0 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /roadmap y=162 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /roadmap y=324 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /roadmap y=485 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /roadmap y=647 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /roadmap y=809 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /roadmap y=971 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /roadmap y=1133 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /roadmap y=1294 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /roadmap y=1456 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /roadmap y=1618 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /roadmap y=1780 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /roadmap y=1941 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /roadmap y=2103 nav=dark under=section.cband-wrap(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+390x844 /roadmap y=2265 nav=dark under=section.cband-wrap(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+390x844 /terms y=0 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /terms y=321 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /terms y=641 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /terms y=962 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /terms y=1282 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /terms y=1603 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /terms y=1923 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /terms y=2244 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /terms y=2565 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /terms y=2885 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /terms y=3206 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /terms y=3526 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /terms y=3847 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /terms y=4167 nav=light under=(page)(light) ok fill=linear-gradient(rgba(251, 250, 247, 0.62), rgba(251, 250, 247, 0.62)), none
+390x844 /terms y=4488 nav=dark under=section.cband-wrap(dark) ok fill=linear-gradient(rgba(14, 16, 20, 0.55), rgba(14, 16, 20, 0.55)), none
+mismatches: 0

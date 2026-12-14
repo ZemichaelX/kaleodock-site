@@ -1,0 +1,9 @@
+
+== pick: 240 samples, 24 under threshold
+  hero title     worst  1.04:1 (min 1.03, need 3) at gl light-to-dark +66ms "Windows finally feels li"
+  hero sub       worst  1.19:1 (min 1.18, need 4.5) at gl light-to-dark +66ms "A dock, a live Island an"
+  hero pills     worst  1.01:1 (min 1, need 4.5) at gl light-to-dark +66ms "One paymentOne payment, "
+  nav logo       worst  1.05:1 (min 1.05, need 4.5) at gl light-to-dark +66ms "Kaleo Dock"
+  nav links      worst  1.05:1 (min 1.05, need 4.5) at gl light-to-dark +66ms "Widgets"
+
+44s

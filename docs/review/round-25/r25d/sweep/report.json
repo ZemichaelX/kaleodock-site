@@ -1,0 +1,1900 @@
+[
+ {
+  "route": "/",
+  "size": "1366x768",
+  "theme": "light",
+  "steps": 22,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "p.sr-only \"Your desktop scene\"",
+   "span.sr-only \"18:21\"",
+   "span.sr-only \"Call with Alex Morgan, N\"",
+   "span.sr-only \"64\"",
+   "span.sr-only \"New York\"",
+   "span.sr-only \"18:20\"",
+   "span.sr-only \"18:24\"",
+   "span.sr-only \"About 5 h 10 min left\"",
+   "span.sr-only \"Step 1:\"",
+   "span.sr-only \"Step 2:\"",
+   "span.sr-only \"Step 3:\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/widgets",
+  "size": "1366x768",
+  "theme": "light",
+  "steps": 28,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search widgets\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/wallpapers",
+  "size": "1366x768",
+  "theme": "light",
+  "steps": 15,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs",
+  "size": "1366x768",
+  "theme": "light",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/install",
+  "size": "1366x768",
+  "theme": "light",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/license-key",
+  "size": "1366x768",
+  "theme": "light",
+  "steps": 5,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/scenes",
+  "size": "1366x768",
+  "theme": "light",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/keyboard-shortcuts",
+  "size": "1366x768",
+  "theme": "light",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/hide-the-dock",
+  "size": "1366x768",
+  "theme": "light",
+  "steps": 3,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/bring-back-the-taskbar",
+  "size": "1366x768",
+  "theme": "light",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/move-to-a-new-pc",
+  "size": "1366x768",
+  "theme": "light",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/privacy",
+  "size": "1366x768",
+  "theme": "light",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/changelog",
+  "size": "1366x768",
+  "theme": "light",
+  "steps": 3,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/roadmap",
+  "size": "1366x768",
+  "theme": "light",
+  "steps": 3,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/thanks",
+  "size": "1366x768",
+  "theme": "light",
+  "steps": 2,
+  "sideways": false,
+  "cut": [],
+  "clipped": [],
+  "navOverlap": 0
+ },
+ {
+  "route": "/privacy",
+  "size": "1366x768",
+  "theme": "light",
+  "steps": 6,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/terms",
+  "size": "1366x768",
+  "theme": "light",
+  "steps": 6,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/refund",
+  "size": "1366x768",
+  "theme": "light",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/",
+  "size": "1536x816",
+  "theme": "light",
+  "steps": 20,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "p.sr-only \"Your desktop scene\"",
+   "span.sr-only \"18:21\"",
+   "span.sr-only \"64\"",
+   "span.sr-only \"New York\"",
+   "span.sr-only \"18:20\"",
+   "span.sr-only \"18:24\"",
+   "span.sr-only \"About 5 h 10 min left\"",
+   "span.sr-only \"Step 1:\"",
+   "span.sr-only \"Step 2:\"",
+   "span.sr-only \"Step 3:\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/widgets",
+  "size": "1536x816",
+  "theme": "light",
+  "steps": 26,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search widgets\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/wallpapers",
+  "size": "1536x816",
+  "theme": "light",
+  "steps": 15,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs",
+  "size": "1536x816",
+  "theme": "light",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/install",
+  "size": "1536x816",
+  "theme": "light",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/license-key",
+  "size": "1536x816",
+  "theme": "light",
+  "steps": 5,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/scenes",
+  "size": "1536x816",
+  "theme": "light",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/keyboard-shortcuts",
+  "size": "1536x816",
+  "theme": "light",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/hide-the-dock",
+  "size": "1536x816",
+  "theme": "light",
+  "steps": 3,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/bring-back-the-taskbar",
+  "size": "1536x816",
+  "theme": "light",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/move-to-a-new-pc",
+  "size": "1536x816",
+  "theme": "light",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/privacy",
+  "size": "1536x816",
+  "theme": "light",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/changelog",
+  "size": "1536x816",
+  "theme": "light",
+  "steps": 3,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/roadmap",
+  "size": "1536x816",
+  "theme": "light",
+  "steps": 3,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/thanks",
+  "size": "1536x816",
+  "theme": "light",
+  "steps": 2,
+  "sideways": false,
+  "cut": [],
+  "clipped": [],
+  "navOverlap": 0
+ },
+ {
+  "route": "/privacy",
+  "size": "1536x816",
+  "theme": "light",
+  "steps": 6,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/terms",
+  "size": "1536x816",
+  "theme": "light",
+  "steps": 6,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/refund",
+  "size": "1536x816",
+  "theme": "light",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/",
+  "size": "1920x1080",
+  "theme": "light",
+  "steps": 16,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "p.sr-only \"Your desktop scene\"",
+   "span.sr-only \"18:22\"",
+   "span.sr-only \"64\"",
+   "span.sr-only \"New York\"",
+   "span.sr-only \"17\"",
+   "span.sr-only \"18:20\"",
+   "span.sr-only \"13\"",
+   "span.sr-only \"18:24\"",
+   "span.sr-only \"About 5 h 10 min left\"",
+   "span.sr-only \"Step 1:\"",
+   "span.sr-only \"Step 2:\"",
+   "span.sr-only \"Step 3:\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/widgets",
+  "size": "1920x1080",
+  "theme": "light",
+  "steps": 19,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search widgets\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/wallpapers",
+  "size": "1920x1080",
+  "theme": "light",
+  "steps": 12,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs",
+  "size": "1920x1080",
+  "theme": "light",
+  "steps": 3,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/install",
+  "size": "1920x1080",
+  "theme": "light",
+  "steps": 3,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/license-key",
+  "size": "1920x1080",
+  "theme": "light",
+  "steps": 3,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/scenes",
+  "size": "1920x1080",
+  "theme": "light",
+  "steps": 3,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/keyboard-shortcuts",
+  "size": "1920x1080",
+  "theme": "light",
+  "steps": 3,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/hide-the-dock",
+  "size": "1920x1080",
+  "theme": "light",
+  "steps": 2,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/bring-back-the-taskbar",
+  "size": "1920x1080",
+  "theme": "light",
+  "steps": 3,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/move-to-a-new-pc",
+  "size": "1920x1080",
+  "theme": "light",
+  "steps": 3,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/privacy",
+  "size": "1920x1080",
+  "theme": "light",
+  "steps": 3,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/changelog",
+  "size": "1920x1080",
+  "theme": "light",
+  "steps": 2,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/roadmap",
+  "size": "1920x1080",
+  "theme": "light",
+  "steps": 2,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/thanks",
+  "size": "1920x1080",
+  "theme": "light",
+  "steps": 2,
+  "sideways": false,
+  "cut": [],
+  "clipped": [],
+  "navOverlap": 0
+ },
+ {
+  "route": "/privacy",
+  "size": "1920x1080",
+  "theme": "light",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/terms",
+  "size": "1920x1080",
+  "theme": "light",
+  "steps": 5,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/refund",
+  "size": "1920x1080",
+  "theme": "light",
+  "steps": 3,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/",
+  "size": "390x844",
+  "theme": "light",
+  "steps": 21,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "p.sr-only \"Your desktop scene\"",
+   "span.sr-only \"About 5 h 10 min left\"",
+   "span.sr-only \"Step 1:\"",
+   "span.sr-only \"Step 2:\"",
+   "span.sr-only \"Step 3:\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\"",
+   "p.ls-msg mt-1 text-[12.5px] lead \"One email when it’s out,\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/widgets",
+  "size": "390x844",
+  "theme": "light",
+  "steps": 41,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search widgets\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/wallpapers",
+  "size": "390x844",
+  "theme": "light",
+  "steps": 13,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\"",
+   "p.ls-msg mt-1 text-[12.5px] lead \"One email when it’s out,\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs",
+  "size": "390x844",
+  "theme": "light",
+  "steps": 5,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\"",
+   "p.ls-msg mt-1 text-[12.5px] lead \"One email when it’s out,\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/install",
+  "size": "390x844",
+  "theme": "light",
+  "steps": 5,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\"",
+   "p.ls-msg mt-1 text-[12.5px] lead \"One email when it’s out,\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/license-key",
+  "size": "390x844",
+  "theme": "light",
+  "steps": 6,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\"",
+   "p.ls-msg mt-1 text-[12.5px] lead \"One email when it’s out,\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/scenes",
+  "size": "390x844",
+  "theme": "light",
+  "steps": 5,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\"",
+   "p.ls-msg mt-1 text-[12.5px] lead \"One email when it’s out,\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/keyboard-shortcuts",
+  "size": "390x844",
+  "theme": "light",
+  "steps": 5,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\"",
+   "p.ls-msg mt-1 text-[12.5px] lead \"One email when it’s out,\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/hide-the-dock",
+  "size": "390x844",
+  "theme": "light",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\"",
+   "p.ls-msg mt-1 text-[12.5px] lead \"One email when it’s out,\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/bring-back-the-taskbar",
+  "size": "390x844",
+  "theme": "light",
+  "steps": 5,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\"",
+   "p.ls-msg mt-1 text-[12.5px] lead \"One email when it’s out,\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/move-to-a-new-pc",
+  "size": "390x844",
+  "theme": "light",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\"",
+   "p.ls-msg mt-1 text-[12.5px] lead \"One email when it’s out,\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/privacy",
+  "size": "390x844",
+  "theme": "light",
+  "steps": 5,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\"",
+   "p.ls-msg mt-1 text-[12.5px] lead \"One email when it’s out,\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/changelog",
+  "size": "390x844",
+  "theme": "light",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\"",
+   "p.ls-msg mt-1 text-[12.5px] lead \"One email when it’s out,\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/roadmap",
+  "size": "390x844",
+  "theme": "light",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\"",
+   "p.ls-msg mt-1 text-[12.5px] lead \"One email when it’s out,\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/thanks",
+  "size": "390x844",
+  "theme": "light",
+  "steps": 2,
+  "sideways": false,
+  "cut": [],
+  "clipped": [],
+  "navOverlap": 0
+ },
+ {
+  "route": "/privacy",
+  "size": "390x844",
+  "theme": "light",
+  "steps": 7,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\"",
+   "p.ls-msg mt-1 text-[12.5px] lead \"One email when it’s out,\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/terms",
+  "size": "390x844",
+  "theme": "light",
+  "steps": 7,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\"",
+   "p.ls-msg mt-1 text-[12.5px] lead \"One email when it’s out,\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/refund",
+  "size": "390x844",
+  "theme": "light",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\"",
+   "p.ls-msg mt-1 text-[12.5px] lead \"One email when it’s out,\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/",
+  "size": "1366x768",
+  "theme": "dark",
+  "steps": 22,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "p.sr-only \"Your desktop scene\"",
+   "span.sr-only \"18:21\"",
+   "span.sr-only \"Call with Alex Morgan, N\"",
+   "span.sr-only \"64\"",
+   "span.sr-only \"New York\"",
+   "span.sr-only \"18:20\"",
+   "span.sr-only \"18:24\"",
+   "span.sr-only \"About 5 h 10 min left\"",
+   "span.sr-only \"Step 1:\"",
+   "span.sr-only \"Step 2:\"",
+   "span.sr-only \"Step 3:\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/widgets",
+  "size": "1366x768",
+  "theme": "dark",
+  "steps": 28,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search widgets\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/wallpapers",
+  "size": "1366x768",
+  "theme": "dark",
+  "steps": 15,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs",
+  "size": "1366x768",
+  "theme": "dark",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/install",
+  "size": "1366x768",
+  "theme": "dark",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/license-key",
+  "size": "1366x768",
+  "theme": "dark",
+  "steps": 5,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/scenes",
+  "size": "1366x768",
+  "theme": "dark",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/keyboard-shortcuts",
+  "size": "1366x768",
+  "theme": "dark",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/hide-the-dock",
+  "size": "1366x768",
+  "theme": "dark",
+  "steps": 3,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/bring-back-the-taskbar",
+  "size": "1366x768",
+  "theme": "dark",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/move-to-a-new-pc",
+  "size": "1366x768",
+  "theme": "dark",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/privacy",
+  "size": "1366x768",
+  "theme": "dark",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/changelog",
+  "size": "1366x768",
+  "theme": "dark",
+  "steps": 3,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/roadmap",
+  "size": "1366x768",
+  "theme": "dark",
+  "steps": 3,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/thanks",
+  "size": "1366x768",
+  "theme": "dark",
+  "steps": 2,
+  "sideways": false,
+  "cut": [],
+  "clipped": [],
+  "navOverlap": 0
+ },
+ {
+  "route": "/privacy",
+  "size": "1366x768",
+  "theme": "dark",
+  "steps": 6,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/terms",
+  "size": "1366x768",
+  "theme": "dark",
+  "steps": 6,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/refund",
+  "size": "1366x768",
+  "theme": "dark",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/",
+  "size": "1536x816",
+  "theme": "dark",
+  "steps": 20,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "p.sr-only \"Your desktop scene\"",
+   "span.sr-only \"18:21\"",
+   "span.sr-only \"64\"",
+   "span.sr-only \"New York\"",
+   "span.sr-only \"18:20\"",
+   "span.sr-only \"18:24\"",
+   "span.sr-only \"About 5 h 10 min left\"",
+   "span.sr-only \"Step 1:\"",
+   "span.sr-only \"Step 2:\"",
+   "span.sr-only \"Step 3:\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/widgets",
+  "size": "1536x816",
+  "theme": "dark",
+  "steps": 26,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search widgets\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/wallpapers",
+  "size": "1536x816",
+  "theme": "dark",
+  "steps": 15,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs",
+  "size": "1536x816",
+  "theme": "dark",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/install",
+  "size": "1536x816",
+  "theme": "dark",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/license-key",
+  "size": "1536x816",
+  "theme": "dark",
+  "steps": 5,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/scenes",
+  "size": "1536x816",
+  "theme": "dark",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/keyboard-shortcuts",
+  "size": "1536x816",
+  "theme": "dark",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/hide-the-dock",
+  "size": "1536x816",
+  "theme": "dark",
+  "steps": 3,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/bring-back-the-taskbar",
+  "size": "1536x816",
+  "theme": "dark",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/move-to-a-new-pc",
+  "size": "1536x816",
+  "theme": "dark",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/privacy",
+  "size": "1536x816",
+  "theme": "dark",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/changelog",
+  "size": "1536x816",
+  "theme": "dark",
+  "steps": 3,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/roadmap",
+  "size": "1536x816",
+  "theme": "dark",
+  "steps": 3,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/thanks",
+  "size": "1536x816",
+  "theme": "dark",
+  "steps": 2,
+  "sideways": false,
+  "cut": [],
+  "clipped": [],
+  "navOverlap": 0
+ },
+ {
+  "route": "/privacy",
+  "size": "1536x816",
+  "theme": "dark",
+  "steps": 6,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/terms",
+  "size": "1536x816",
+  "theme": "dark",
+  "steps": 6,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/refund",
+  "size": "1536x816",
+  "theme": "dark",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/",
+  "size": "1920x1080",
+  "theme": "dark",
+  "steps": 16,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "p.sr-only \"Your desktop scene\"",
+   "span.sr-only \"18:21\"",
+   "span.sr-only \"64\"",
+   "span.sr-only \"New York\"",
+   "span.sr-only \"29\"",
+   "span.sr-only \"18:20\"",
+   "span.sr-only \"13\"",
+   "span.sr-only \"18:24\"",
+   "span.sr-only \"About 5 h 10 min left\"",
+   "span.sr-only \"Step 1:\"",
+   "span.sr-only \"Step 2:\"",
+   "span.sr-only \"Step 3:\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/widgets",
+  "size": "1920x1080",
+  "theme": "dark",
+  "steps": 19,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search widgets\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/wallpapers",
+  "size": "1920x1080",
+  "theme": "dark",
+  "steps": 12,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs",
+  "size": "1920x1080",
+  "theme": "dark",
+  "steps": 3,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/install",
+  "size": "1920x1080",
+  "theme": "dark",
+  "steps": 3,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/license-key",
+  "size": "1920x1080",
+  "theme": "dark",
+  "steps": 3,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/scenes",
+  "size": "1920x1080",
+  "theme": "dark",
+  "steps": 3,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/keyboard-shortcuts",
+  "size": "1920x1080",
+  "theme": "dark",
+  "steps": 3,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/hide-the-dock",
+  "size": "1920x1080",
+  "theme": "dark",
+  "steps": 2,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/bring-back-the-taskbar",
+  "size": "1920x1080",
+  "theme": "dark",
+  "steps": 3,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/move-to-a-new-pc",
+  "size": "1920x1080",
+  "theme": "dark",
+  "steps": 3,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/privacy",
+  "size": "1920x1080",
+  "theme": "dark",
+  "steps": 3,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/changelog",
+  "size": "1920x1080",
+  "theme": "dark",
+  "steps": 2,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/roadmap",
+  "size": "1920x1080",
+  "theme": "dark",
+  "steps": 2,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/thanks",
+  "size": "1920x1080",
+  "theme": "dark",
+  "steps": 2,
+  "sideways": false,
+  "cut": [],
+  "clipped": [],
+  "navOverlap": 0
+ },
+ {
+  "route": "/privacy",
+  "size": "1920x1080",
+  "theme": "dark",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/terms",
+  "size": "1920x1080",
+  "theme": "dark",
+  "steps": 5,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/refund",
+  "size": "1920x1080",
+  "theme": "dark",
+  "steps": 3,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/",
+  "size": "390x844",
+  "theme": "dark",
+  "steps": 21,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "p.sr-only \"Your desktop scene\"",
+   "span.sr-only \"About 5 h 10 min left\"",
+   "span.sr-only \"Step 1:\"",
+   "span.sr-only \"Step 2:\"",
+   "span.sr-only \"Step 3:\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\"",
+   "p.ls-msg mt-1 text-[12.5px] lead \"One email when it’s out,\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/widgets",
+  "size": "390x844",
+  "theme": "dark",
+  "steps": 41,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search widgets\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/wallpapers",
+  "size": "390x844",
+  "theme": "dark",
+  "steps": 13,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\"",
+   "p.ls-msg mt-1 text-[12.5px] lead \"One email when it’s out,\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs",
+  "size": "390x844",
+  "theme": "dark",
+  "steps": 5,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\"",
+   "p.ls-msg mt-1 text-[12.5px] lead \"One email when it’s out,\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/install",
+  "size": "390x844",
+  "theme": "dark",
+  "steps": 5,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\"",
+   "p.ls-msg mt-1 text-[12.5px] lead \"One email when it’s out,\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/license-key",
+  "size": "390x844",
+  "theme": "dark",
+  "steps": 6,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\"",
+   "p.ls-msg mt-1 text-[12.5px] lead \"One email when it’s out,\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/scenes",
+  "size": "390x844",
+  "theme": "dark",
+  "steps": 5,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\"",
+   "p.ls-msg mt-1 text-[12.5px] lead \"One email when it’s out,\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/keyboard-shortcuts",
+  "size": "390x844",
+  "theme": "dark",
+  "steps": 5,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\"",
+   "p.ls-msg mt-1 text-[12.5px] lead \"One email when it’s out,\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/hide-the-dock",
+  "size": "390x844",
+  "theme": "dark",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\"",
+   "p.ls-msg mt-1 text-[12.5px] lead \"One email when it’s out,\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/bring-back-the-taskbar",
+  "size": "390x844",
+  "theme": "dark",
+  "steps": 5,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\"",
+   "p.ls-msg mt-1 text-[12.5px] lead \"One email when it’s out,\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/move-to-a-new-pc",
+  "size": "390x844",
+  "theme": "dark",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\"",
+   "p.ls-msg mt-1 text-[12.5px] lead \"One email when it’s out,\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/docs/privacy",
+  "size": "390x844",
+  "theme": "dark",
+  "steps": 5,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "span.sr-only \"Search the docs\"",
+   "label.ls-label block text-[13.5px] f \"Get the launch email\"",
+   "p.ls-msg mt-1 text-[12.5px] lead \"One email when it’s out,\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/changelog",
+  "size": "390x844",
+  "theme": "dark",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\"",
+   "p.ls-msg mt-1 text-[12.5px] lead \"One email when it’s out,\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/roadmap",
+  "size": "390x844",
+  "theme": "dark",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\"",
+   "p.ls-msg mt-1 text-[12.5px] lead \"One email when it’s out,\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/thanks",
+  "size": "390x844",
+  "theme": "dark",
+  "steps": 2,
+  "sideways": false,
+  "cut": [],
+  "clipped": [],
+  "navOverlap": 0
+ },
+ {
+  "route": "/privacy",
+  "size": "390x844",
+  "theme": "dark",
+  "steps": 7,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\"",
+   "p.ls-msg mt-1 text-[12.5px] lead \"One email when it’s out,\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/terms",
+  "size": "390x844",
+  "theme": "dark",
+  "steps": 7,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\"",
+   "p.ls-msg mt-1 text-[12.5px] lead \"One email when it’s out,\""
+  ],
+  "navOverlap": 0
+ },
+ {
+  "route": "/refund",
+  "size": "390x844",
+  "theme": "dark",
+  "steps": 4,
+  "sideways": false,
+  "cut": [],
+  "clipped": [
+   "label.ls-label block text-[13.5px] f \"Get the launch email\"",
+   "p.ls-msg mt-1 text-[12.5px] lead \"One email when it’s out,\""
+  ],
+  "navOverlap": 0
+ }
+]

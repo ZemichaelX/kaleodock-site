@@ -1,0 +1,9 @@
+3419 run1: fps 2.3, frames>33ms 139, long tasks 123 (max 34101), forced>5ms 1 (worst 7, total 7), frame style+layout worst 396 total 2503
+      7ms user-callback|IdleRequestCallback|2cikr440zmkc7.js:59028
+3419 run2: fps 3, frames>33ms 129, long tasks 125 (max 19818), forced>5ms 1 (worst 37, total 37), frame style+layout worst 273 total 2822
+      37ms user-callback|IdleRequestCallback|2cikr440zmkc7.js:59028
+3419 run3: fps 4.4, frames>33ms 115, long tasks 122 (max 430), forced>5ms 0 (worst 0, total 0), frame style+layout worst 238 total 2488
+3419 run1: fps 3.3, frames>33ms 104, long tasks 113 (max 1676), forced>5ms 1 (worst 14, total 14), frame style+layout worst 1380 total 6462
+      14ms event-listener|MessagePort.onmessage|2olo2e9e-_esu.js:225801
+3419 run2: fps 3.4, frames>33ms 97, long tasks 134 (max 1229), forced>5ms 0 (worst 0, total 0), frame style+layout worst 947 total 4919
+3419 run3: fps 4, frames>33ms 109, long tasks 118 (max 1062), forced>5ms 0 (worst 0, total 0), frame style+layout worst 908 total 5836

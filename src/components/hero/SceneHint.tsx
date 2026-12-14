@@ -157,7 +157,10 @@ export function SceneHint({ place, narrow }: { place: { bottom: number; right?: 
     };
   }, [visible, narrow, place?.right, step]);
 
-  // Clear glass on the desktop layer while it shows, fading with it (CSS glass without WebGL).
+  // Round 25c (owner): our glass, as every hero pane: a WebGL pane on the desktop layer, fading
+  // with the toast (CSS glass without WebGL). It keeps its CSS glass until WebGL first draws it
+  // (engine data-gl-pending). A floating surface (data-floating), so it takes the guard, as the
+  // dock's toast does (tone.css).
   useEffect(() => {
     if (!toast) return;
     return engine.register(toast, "desktop", { shadow: 0, fade: toast });
@@ -199,6 +202,7 @@ export function SceneHint({ place, narrow }: { place: { bottom: number; right?: 
         ref={setRef}
         role="status"
         aria-live="polite"
+        data-floating
         className="scene-hint glass absolute z-[15] flex h-11 items-center gap-2 rounded-[16px] pl-3.5 pr-1.5"
         style={{ ...style, "--sh-accent": accent } as CSSProperties}
         initial={reduced ? { opacity: 0 } : { opacity: 0, y: 14 }}

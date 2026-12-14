@@ -1,0 +1,5 @@
+scripts/contrast/run.mjs on build 0884992 (port 3425), no exclusions changed:
+- page / 1536x816 light launched: 64 frames, 3493 measured, 0 failing
+- page /widgets 390x844 dark, prelaunch and launched: 187 + 184 frames, 7831 + 7745 measured, 0 failing
+- page /docs/hide-the-dock 1536x816 light, prelaunch and launched: 21 + 22 frames, 857 + 940 measured, 0 failing (report: contrast-docs/)
+- page /wallpapers 390x844 dark: 0 failing, 0 overflow (report: contrast-wallpapers/)

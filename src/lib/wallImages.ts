@@ -27,7 +27,7 @@ export type { WallId };
  * 768 wide, 1440 from 768 to 1599, 1920 from 1600. Four petals keeps the bands above.
  */
 
-export type HeroCrop = "1440" | "390" | "1366" | "1920" | "2560" | "4k";
+export type HeroCrop = "1440" | "390" | "1280" | "1366" | "1536" | "1920" | "2560" | "4k";
 export type WallFormat = "avif" | "webp";
 
 const A16 = "(min-aspect-ratio: 17/10)";
@@ -42,9 +42,22 @@ type Band = {
   sizes: string;
 };
 
+/**
+ * Round 32 (Design): the short desktop crop, 1536 x 832 (24:13), for 1280 to 1599 wide at 17:10 and
+ * wider, where the 1440 crop (16:10) loses its top and bottom and the piece lands under the dock.
+ */
+const SHORT: Band = {
+  crop: "1536",
+  media: "(min-width: 1280px) and (max-width: 1599px) and (min-aspect-ratio: 17/10)",
+  only: "(min-width: 1280px) and (max-width: 1599px) and (min-aspect-ratio: 17/10)",
+  sizes: "(max-aspect-ratio: 24/13) 185vh, 100vw",
+};
+
 const BANDS: Band[] = [
   { crop: "390", media: "(max-width: 767px)", only: "(max-width: 767px)", sizes: "100vw" },
   { crop: "2560", media: "(min-aspect-ratio: 2/1)", only: "(min-width: 768px) and (min-aspect-ratio: 2/1)", sizes: "100vw" },
+  /** Round 32 (Design): short desktops, 1280 to 1599 wide at 17:10 and wider (1536x816 and 1536x864 at 125%, 1366x768, 1280x720). */
+  SHORT,
   {
     crop: "4k",
     media: `${A16} and (min-width: 2400px), ${A16} and (min-width: 1600px) and (min-resolution: 1.5dppx)`,
@@ -54,15 +67,15 @@ const BANDS: Band[] = [
   {
     crop: "1920",
     media: `${A16} and (min-width: 1600px), ${A16} and (min-resolution: 1.2dppx)`,
-    only: `(min-width: 1600px) and (max-width: 2399px) and (max-resolution: 1.49dppx) and ${A16X}, (min-width: 768px) and (max-width: 1599px) and (min-resolution: 1.2dppx) and ${A16X}`,
+    only: `(min-width: 1600px) and (max-width: 2399px) and (max-resolution: 1.49dppx) and ${A16X}, (min-width: 768px) and (max-width: 1279px) and (min-resolution: 1.2dppx) and ${A16X}`,
     sizes: "100vw",
   },
-  { crop: "1366", media: A16, only: `(min-width: 768px) and (max-width: 1599px) and (max-resolution: 1.19dppx) and ${A16X}`, sizes: "100vw" },
+  { crop: "1366", media: A16, only: `(min-width: 768px) and (max-width: 1279px) and (max-resolution: 1.19dppx) and ${A16X}`, sizes: "100vw" },
   { crop: "1440", only: "(min-width: 768px) and (max-aspect-ratio: 1699/1000)", sizes: "(max-aspect-ratio: 8/5) 160vh, 100vw" },
 ];
 
 /** Width / height of each crop, for "cover". */
-const CROP_ASPECT: Record<HeroCrop, number> = { "1440": 1.6, "390": 0.39, "1366": 1366 / 768, "1920": 16 / 9, "2560": 2560 / 1080, "4k": 16 / 9 };
+const CROP_ASPECT: Record<HeroCrop, number> = { "1440": 1.6, "1536": 24 / 13, "390": 0.39, "1280": 1, "1366": 1366 / 768, "1920": 16 / 9, "2560": 2560 / 1080, "4k": 16 / 9 };
 
 const files = (id: WallId): WallFiles => WALL_FILES[id];
 /** One of a wallpaper's files: "<dir>/<name>.<fmt>?v=<version>" (cached for a year, next.config.ts). */
@@ -81,11 +94,31 @@ const BANDS_R23: Band[] = [
   { crop: "1440", only: "(min-width: 768px) and (max-width: 1599px)", sizes: "(max-aspect-ratio: 8/5) 160vh, 100vw" },
 ];
 
+/**
+ * Round 30b (Design): a fourth crop for the tablet band, square so one file covers portrait
+ * and landscape tablets (only Focus has it): 390 below 768, 1280 from 768 to 1279, 1920 from
+ * 1600, 1440 from 1280 to 1599 (the default).
+ */
+const BANDS_R30B: Band[] = [
+  BANDS_R23[0],
+  { crop: "1280", media: "(min-width: 768px) and (max-width: 1279px)", only: "(min-width: 768px) and (max-width: 1279px)", sizes: "(max-aspect-ratio: 1/1) 100vh, 100vw" },
+  BANDS_R23[1],
+  { ...BANDS_R23[2], only: "(min-width: 1280px) and (max-width: 1599px)" },
+];
+
+/** Round 32: the 1440 crop's exclusive range once the short crop takes 17:10 and wider from 1280 to 1599. */
+const ONLY_1440_WITH_SHORT = "(min-width: 768px) and (max-width: 1279px), (min-width: 1280px) and (max-width: 1599px) and (max-aspect-ratio: 1699/1000)";
+const BANDS_R32: Band[] = [BANDS_R23[0], BANDS_R23[1], SHORT, { ...BANDS_R23[2], only: ONLY_1440_WITH_SHORT }];
+const BANDS_R32_FOCUS: Band[] = [BANDS_R30B[0], BANDS_R30B[1], BANDS_R30B[2], SHORT, { ...BANDS_R30B[3], only: "(min-width: 1280px) and (max-width: 1599px) and (max-aspect-ratio: 1699/1000)" }];
+
 /** The bands a wallpaper has crops for, in order. The last one is the default (no media). */
 function bandsOf(id: WallId): Band[] {
   const hero = files(id).hero;
   const crops = Object.keys(hero).sort().join(",");
   if (crops === "1440,1920,390") return BANDS_R23;
+  if (crops === "1280,1440,1920,390") return BANDS_R30B;
+  if (crops === "1440,1536,1920,390") return BANDS_R32;
+  if (crops === "1280,1440,1536,1920,390") return BANDS_R32_FOCUS;
   const own = BANDS.filter((b) => hero[b.crop]);
   // Its own exclusive media: only the 1440 + 390 pair needs a simpler split than the full list.
   if (own.length === 2 && own[0].crop === "390") return [own[0], { ...own[1], media: undefined, only: "(min-width: 768px)" }];
@@ -272,12 +305,16 @@ export function useSrc(id: WallId, use: WallUse, width: number, fmt: WallFormat 
  * viewport, capped at the site container). Picked in script like the hero, so what is
  * decoded ahead is exactly what shows.
  */
-export function deskSrc(id: WallId, frame = 0.95, fmt: WallFormat = wallFormat()): string {
+export function deskSrc(id: WallId, frame = 0.95, fmt: WallFormat = wallFormat(), full = false, tour = false): string {
   const f = files(id);
   const dpr = window.devicePixelRatio || 1;
   if (mq("(max-width: 639px)").matches && f.deskPhone) return url(id, `deskphone-${widthFor(f.deskPhone, window.innerWidth * dpr)}`, fmt);
-  const widths = f.desk ?? f.wall;
-  return url(id, `${f.desk ? "desk" : "wall"}-${widthFor(widths, Math.min(window.innerWidth * frame, 1376) * dpr)}`, fmt);
+  // Round 30 (Design): the Try it desk's own crop, solved against its UI, from 640 wide.
+  if (tour && f.tour) return url(id, `tour-${widthFor(f.tour, Math.min(window.innerWidth * frame, 1376) * dpr)}`, fmt);
+  // Round 25c: `full`, the wallpaper's own 16:9 framing (the gallery size) in place of the desk crop.
+  const desk = f.desk && !full;
+  const widths = desk ? f.desk! : f.wall;
+  return url(id, `${desk ? "desk" : "wall"}-${widthFor(widths, Math.min(window.innerWidth * frame, 1376) * dpr)}`, fmt);
 }
 
 /** The 480 x 300 thumbnail (tiles, cards) or the 192 x 120 swatch. */

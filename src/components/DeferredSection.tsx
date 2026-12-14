@@ -64,18 +64,16 @@ export async function mountAllSections() {
     everything = true;
     subscribers.forEach((fn) => fn());
   }
-  // Wait for the layout to settle: the page's height unchanged for three frames
-  // (sections lay out their own insides after mounting), at most 2s.
+  // Round 25: wait until React has actually put every section in (no placeholder left).
+  // The old test (the page's height unchanged for three frames) passed while React was
+  // still rendering them on a slow CPU, so an anchor aimed at a page that then grew by
+  // 170px (the Pricing link landing short). Then the fonts. At most 4s; whatever still
+  // moves after that, the anchor landing (scrollToAnchor) follows.
   const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
-  let last = -1;
-  let same = 0;
   const t0 = performance.now();
-  while (same < 3 && performance.now() - t0 < 2000) {
-    await frame();
-    const h = document.documentElement.scrollHeight;
-    same = h === last ? same + 1 : 0;
-    last = h;
-  }
+  while (document.querySelector("[data-deferred]") && performance.now() - t0 < 4000) await frame();
+  if (document.fonts?.status !== "loaded") await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1000))]);
+  await frame();
 }
 
 /** True once mountAllSections has run, or when nothing is deferred (server render: false). */
@@ -88,7 +86,7 @@ const getMoved = () => moved;
  * carries it until the section mounts); `height` its usual height in px on
  * phones and from md up, which the placeholder reserves.
  */
-export function deferred<P extends object = Record<string, never>>(key: string, loader: () => Promise<ComponentType<P>>, { id, height }: { id: string; height: [number, number] }): ComponentType<P> {
+export function deferred<P extends object = Record<string, never>>(key: string, loader: () => Promise<ComponentType<P>>, { id, height }: { id: string; height: [number, number | string] }): ComponentType<P> {
   loaders.set(key, loader);
   function Deferred(props: P) {
     const all = useSyncExternalStore(subscribe, getAll, getAllServer);
@@ -121,7 +119,7 @@ export function deferred<P extends object = Record<string, never>>(key: string, 
     // the static-components lint can't see that).
     const Ready = C ?? (want ? loaded.get(key) : undefined);
     if (Ready) return createElement(Ready, props);
-    return <div ref={box} id={id} data-deferred={key} className="deferred-section" style={{ "--ph-m": `${height[0]}px`, "--ph-d": `${height[1]}px` } as CSSProperties} aria-hidden />;
+    return <div ref={box} id={id} data-deferred={key} className="deferred-section" style={{ "--ph-m": `${height[0]}px`, "--ph-d": typeof height[1] === "number" ? `${height[1]}px` : height[1] } as CSSProperties} aria-hidden />;
   }
   Deferred.displayName = `Deferred(${key})`;
   return Deferred;
@@ -151,10 +149,10 @@ export function useDeferredSections(scrollTo: (el: Element) => void) {
       if (!a || a.target === "_blank" || a.hasAttribute("data-own-click")) return;
       const url = new URL(a.href, location.href);
       if (url.origin !== location.origin || url.pathname !== location.pathname || !url.hash || url.hash === "#") return;
-      if (everything) return; // Everything is real already: the usual handling (Lenis) is right.
       e.preventDefault();
       e.stopPropagation();
       const id = decodeURIComponent(url.hash.slice(1));
+      // Round 25: every in-page link lands through the same path, mounted or not.
       void mountAllSections().then(() => {
         const el = document.getElementById(id);
         if (el) scrollTo(el);

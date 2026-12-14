@@ -35,6 +35,10 @@ function Inner({ sceneId, part, cat, phone, unit }: { sceneId: SceneId; part: st
       "--accent-ink": scene.accentInk,
       "--kd-accent-chip": scene.accentChip,
       "--kd-accent-on": scene.accentInk,
+      "--kd-accent-chip-l": scene.chipLight,
+      "--kd-accent-on-l": scene.onChip,
+      "--kd-accent-chip-d": scene.accentChip,
+      "--kd-accent-on-d": scene.accentInk,
       "--ink": i.ink,
       "--ink-rgb": i.rgb,
       "--light-angle": scene.lightAngle,
@@ -52,8 +56,7 @@ function Inner({ sceneId, part, cat, phone, unit }: { sceneId: SceneId; part: st
     <div
       className="experience min-h-screen bg-[var(--page)] p-6 text-[var(--page-ink)]"
       style={vars}
-      data-ink={ink}
-      data-page-tone={scene.ink === "dark" ? "light" : "dark"}
+      data-tone={scene.ink === "dark" ? "light" : "dark"}
       data-style={style}
       data-reduced={reduced ? "" : undefined}
       data-sheet-ready={scene.id === sceneId ? "" : undefined}

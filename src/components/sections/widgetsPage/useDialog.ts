@@ -25,7 +25,7 @@ export function useDialog(open: boolean, onClose: () => void, panel: RefObject<H
         return;
       }
       if (e.key !== "Tab" || !panel.current) return;
-      const list = [...panel.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input, [tabindex]:not([tabindex="-1"])')].filter((el) => el.offsetParent !== null);
+      const list = [...panel.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]):not([tabindex="-1"]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter((el) => el.offsetParent !== null);
       if (!list.length) return;
       const i = list.indexOf(document.activeElement as HTMLElement);
       if (e.shiftKey && (i <= 0 || i === -1)) {

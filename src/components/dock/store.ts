@@ -86,7 +86,7 @@ export const notes = {
 
 /* ---------- The toast ---------- */
 
-export type ToastState = { phase: "idle" | "shown" | "gone"; hover: boolean; ink?: string; lift?: number };
+export type ToastState = { phase: "idle" | "shown" | "gone"; hover: boolean; /** The dock's tone when it showed (round 25: the toast is its own surface in that tone). */ tone?: string; lift?: number };
 export const toastStore = createStore<ToastState>({ phase: "idle", hover: false });
 
 /* ---------- Review switches (like ?island=): hold a tile on one state ---------- */

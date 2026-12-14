@@ -86,6 +86,21 @@ export type Scene = {
    * accent shifted so accentInk clears 5.6:1 on it. CSS: var(--kd-accent-chip).
    */
   accentChip: string;
+  /**
+   * Round 25c (owner, Figma "Kaleo - Scene" accent/chip 587:40200 and accent/on-chip 820:249): the
+   * chip on a Light surface and the text on it. On a Dark surface the chip stays accentChip under
+   * accentInk. CSS: tone.css picks the pair per tone (--kd-accent-chip, --kd-accent-on).
+   */
+  chipLight: string;
+  onChip: string;
+  /**
+   * Round 25c accent/hi (Figma Scenes collection): the accent lifted for a dark surface, where
+   * accent/tile (the selected style) is this colour under dark ink. CSS: var(--kd-accent-hi).
+   */
+  accentHi: string;
+  /** Figma accent/text-on-light and accent/text-on-dark: the accent as text on each tone. */
+  accentText: string;
+  accentTextDark: string;
   /** Text colour on clear glass over this wallpaper. */
   ink: "dark" | "light";
   /**
@@ -147,11 +162,16 @@ export const SCENES: Scene[] = [
     accent: "#1F7A6B",
     accentInk: "#F4F1EA",
     accentChip: "#1B6A5D",
+    chipLight: "#1B6A5D",
+    onChip: "#F4F1EA",
+    accentHi: "#7FD8C6",
+    accentText: "#0F4A41",
+    accentTextDark: "#7FD8C6",
     ink: "dark",
     wallTone: "light",
-    wallColor: "#D8D3C3",
+    wallColor: "#D9D1C3",
     wallVeil: "far",
-    topVeil: "far",
+    topVeil: "mid",
     page: "#ECE8DE",
     pageInk: "#1B2220",
     light: [0.18, 1],
@@ -200,6 +220,11 @@ export const SCENES: Scene[] = [
     accent: "#FF5A36",
     accentInk: "#1A0B08",
     accentChip: "#FF5A36",
+    chipLight: "#C0381A",
+    onChip: "#F4F1EA",
+    accentHi: "#FF9B82",
+    accentText: "#9E2E15",
+    accentTextDark: "#FF9B82",
     ink: "light",
     wallTone: "dark",
     wallColor: "#740B06",
@@ -263,6 +288,11 @@ export const SCENES: Scene[] = [
     accent: "#C6F24E",
     accentInk: "#0F1A0B",
     accentChip: "#9CC72F",
+    chipLight: "#4F6D0E",
+    onChip: "#F4F1EA",
+    accentHi: "#C6F24E",
+    accentText: "#3F5610",
+    accentTextDark: "#C6F24E",
     ink: "light",
     wallTone: "dark",
     wallColor: "#175B37",
@@ -326,6 +356,11 @@ export const SCENES: Scene[] = [
     accent: "#D8542F",
     accentInk: "#1A0B08",
     accentChip: "#DE6E4F",
+    chipLight: "#DE6E4F",
+    onChip: "#1C1210",
+    accentHi: "#F5B39A",
+    accentText: "#742610",
+    accentTextDark: "#F5B39A",
     ink: "dark",
     wallTone: "light",
     wallColor: "#F8C295",
@@ -379,6 +414,11 @@ export const SCENES: Scene[] = [
     accent: "#F2B45A",
     accentInk: "#1A1206",
     accentChip: "#F2B45A",
+    chipLight: "#8A5A10",
+    onChip: "#F4F1EA",
+    accentHi: "#FFD99A",
+    accentText: "#6E470C",
+    accentTextDark: "#FFD99A",
     ink: "light",
     wallTone: "dark",
     wallColor: "#1D1C22",
@@ -432,6 +472,11 @@ export const SCENES: Scene[] = [
     accent: "#8B7CF6",
     accentInk: "#0E0B1F",
     accentChip: "#8D7EF6",
+    chipLight: "#8D7EF6",
+    onChip: "#14102E",
+    accentHi: "#CFC8FF",
+    accentText: "#4A39B8",
+    accentTextDark: "#CFC8FF",
     ink: "light",
     wallTone: "dark",
     wallColor: "#2C3489",
@@ -495,6 +540,11 @@ export const SCENES: Scene[] = [
     accent: "#E8558B",
     accentInk: "#1F0A12",
     accentChip: "#EA6093",
+    chipLight: "#B8336A",
+    onChip: "#F4F1EA",
+    accentHi: "#FFC2D8",
+    accentText: "#7A1D3F",
+    accentTextDark: "#FFC2D8",
     ink: "dark",
     wallTone: "light",
     wallColor: "#F0C2BE",
@@ -570,6 +620,11 @@ export const DESKTOP: Scene = {
   accent: "#2D62C9",
   accentInk: "#F4F1EA",
   accentChip: "#2A5BBA",
+  chipLight: "#2A5BBA",
+  onChip: "#F4F1EA",
+  accentHi: "#9DBDFF",
+  accentText: "#1D4BA8",
+  accentTextDark: "#B4CCFF",
   ink: "dark",
   wallTone: "light",
   wallColor: "#DCCDB1",
@@ -632,7 +687,7 @@ export const GLASS_STYLES: { id: GlassStyle; label: string }[] = [
   { id: "clear", label: "Clear" },
   { id: "prism", label: "Prism" },
   { id: "frost", label: "Frost" },
-  { id: "solid", label: "Solid dark" },
+  { id: "solid", label: "Solid" },
 ];
 
 export const APP_LABELS: Record<AppId, string> = {

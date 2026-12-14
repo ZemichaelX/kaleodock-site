@@ -1,0 +1,153 @@
+{
+ "bare": [
+  [
+   "overflow",
+   "rgba(0, 0, 0, 0)",
+   "no-shadow",
+   "0"
+  ],
+  [
+   "bell",
+   "rgba(0, 0, 0, 0)",
+   "no-shadow",
+   "0"
+  ],
+  [
+   "battery",
+   "rgba(0, 0, 0, 0)",
+   "no-shadow",
+   "0"
+  ],
+  [
+   "wifi",
+   "rgba(0, 0, 0, 0)",
+   "no-shadow",
+   "0"
+  ],
+  [
+   "sound",
+   "rgba(0, 0, 0, 0)",
+   "no-shadow",
+   "0"
+  ],
+  [
+   "overflow",
+   "rgba(0, 0, 0, 0)",
+   "no-shadow",
+   "0"
+  ],
+  [
+   "bell",
+   "rgba(0, 0, 0, 0)",
+   "no-shadow",
+   "0"
+  ],
+  [
+   "battery",
+   "rgba(0, 0, 0, 0)",
+   "no-shadow",
+   "0"
+  ],
+  [
+   "wifi",
+   "rgba(0, 0, 0, 0)",
+   "no-shadow",
+   "0"
+  ],
+  [
+   "sound",
+   "rgba(0, 0, 0, 0)",
+   "no-shadow",
+   "0"
+  ]
+ ],
+ "numerals": [
+  "\"Funnel Display\" 400 17px/22px tabular-nums",
+  "\"Funnel Display\" 400 17px/22px tabular-nums",
+  "\"Funnel Display\" 400 17px/22px tabular-nums",
+  "\"Funnel Display\" 400 17px/22px tabular-nums",
+  "\"Funnel Display\" 400 17px/22px tabular-nums",
+  "\"Funnel Display\" 400 17px/22px tabular-nums",
+  "\"Funnel Display\" 400 17px/22px tabular-nums",
+  "\"Funnel Display\" 400 17px/22px tabular-nums",
+  "\"Funnel Display\" 400 17px/22px tabular-nums",
+  "\"Funnel Display\" 400 17px/22px tabular-nums",
+  "\"Funnel Display\" 400 17px/22px tabular-nums"
+ ],
+ "tone": [],
+ "marks": 0,
+ "tiles": [
+  [
+   "clock",
+   127,
+   "40px",
+   "12px",
+   "9px",
+   "baseline"
+  ],
+  [
+   "chip",
+   40,
+   "12px",
+   "8px",
+   "20x20"
+  ],
+  [
+   "chip",
+   40,
+   "12px",
+   "8px",
+   "20x20"
+  ],
+  [
+   "chip",
+   40,
+   "12px",
+   "8px",
+   "20x20"
+  ],
+  [
+   "chip",
+   40,
+   "12px",
+   "8px",
+   "20x20"
+  ],
+  [
+   "chip",
+   40,
+   "12px",
+   "8px",
+   "20x20"
+  ],
+  [
+   "chip",
+   40,
+   "12px",
+   "8px",
+   "-"
+  ],
+  [
+   "glyph",
+   20
+  ],
+  [
+   "glyph",
+   20
+  ],
+  [
+   "glyph",
+   20
+  ],
+  [
+   "glyph",
+   20
+  ],
+  [
+   "glyph",
+   20
+  ]
+ ]
+}
+bell hover backing color(srgb 0.972549 0.964706 0.945098)
+overflow open backing, ink [ 'rgb(42, 91, 186)', 'rgb(244, 241, 234)' ]

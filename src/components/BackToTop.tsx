@@ -3,6 +3,7 @@
 import { ArrowUp20Regular } from "@fluentui/react-icons";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { onLenisScroll, scrollToY } from "@/lib/smoothScroll";
+import type { Tone } from "@/lib/tone";
 
 /**
  * Back to top (round 10): a round glass button in the page's right-hand margin.
@@ -21,9 +22,46 @@ import { onLenisScroll, scrollToY } from "@/lib/smoothScroll";
  *   full-width buttons) and comes back when the way is clear.
  * - Smooth scroll (instant with reduced motion, see scrollToY); a real button,
  *   so Tab, Enter and Space work.
+ * - Round 25 (owner): it never sits over a card either (a box with its own fill, border, shadow,
+ *   blur or picture that is narrower than the screen: a section's own full-width background is
+ *   not one), probed the same way, and it is hidden while the closing call to action is on
+ *   screen (an IntersectionObserver on the closing band).
+ * - Round 25 (owner, docs/tone.md): its own glass surface, in the page's tone (data-tone, the
+ *   "page" group: lib/tone.ts changes it with the Scene), with the protection fill of that tone,
+ *   so its arrow reads over a dark or a light section alike.
  */
-export function BackToTop() {
+/** Which elements are cards, per element; cleared when the window resizes (widths change). */
+let cardCache = new WeakMap<Element, boolean>();
+
+/** A card: a box that draws something of its own and is narrower than the screen. */
+function isCard(el: Element) {
+  const hit = cardCache.get(el);
+  if (hit !== undefined) return hit;
+  let card = false;
+  if (el !== document.documentElement && el !== document.body && el.getBoundingClientRect().width <= window.innerWidth - 4) {
+    const s = getComputedStyle(el);
+    const alpha = (c: string) => {
+      const m = c.match(/[\d.]+/g);
+      return !m ? 0 : m.length > 3 ? +m[3] : 1;
+    };
+    card =
+      s.position !== "fixed" &&
+      (/^(IMG|CANVAS|VIDEO|PICTURE)$/.test(el.tagName) ||
+        alpha(s.backgroundColor) > 0.04 ||
+        s.backgroundImage !== "none" ||
+        s.boxShadow !== "none" ||
+        (s.backdropFilter && s.backdropFilter !== "none") ||
+        parseFloat(s.borderTopWidth) > 0 ||
+        parseFloat(s.borderLeftWidth) > 0);
+  }
+  cardCache.set(el, card);
+  return card;
+}
+
+export function BackToTop({ tone = "light" }: { /** Its tone in the server HTML: the page's. */ tone?: Tone }) {
   const [shown, setShown] = useState(false);
+  // Hidden while the closing call to action (ClosingBand) is on screen.
+  const [atEnd, setAtEnd] = useState(false);
   const [lift, setLift] = useState(0);
   const btn = useRef<HTMLButtonElement>(null);
 
@@ -40,6 +78,14 @@ export function BackToTop() {
       io.disconnect();
       mark.remove();
     };
+  }, []);
+
+  useEffect(() => {
+    const band = document.querySelector(".cband-wrap");
+    if (!band) return;
+    const io = new IntersectionObserver(([e]) => setAtEnd(e.isIntersecting));
+    io.observe(band);
+    return () => io.disconnect();
   }, []);
 
   // A layout effect: the first probe runs before the button is first painted, so
@@ -69,7 +115,7 @@ export function BackToTop() {
       const rad = (r.width / 2) * 0.94;
       const pts = [[cx, cy] as const, ...Array.from({ length: 8 }, (_, k) => [cx + Math.cos((k * Math.PI) / 4) * rad, cy + Math.sin((k * Math.PI) / 4) * rad] as const)];
       const hit = pts.some(([x, y]) =>
-        document.elementsFromPoint(x, y).some((el) => el !== b && !b.contains(el) && el.closest(INTERACTIVE) && !el.closest("[data-back-to-top]")),
+        document.elementsFromPoint(x, y).some((el) => el !== b && !b.contains(el) && !el.closest("[data-back-to-top]") && (el.closest(INTERACTIVE) || isCard(el))),
       );
       // Straight on the element, in this frame: no React render, no fade, so it is
       // never over a control even for a frame.
@@ -100,16 +146,20 @@ export function BackToTop() {
       update();
     });
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    const onResize = () => {
+      cardCache = new WeakMap();
+      onScroll();
+    };
+    window.addEventListener("resize", onResize);
     return () => {
       io.disconnect();
       offLenis();
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("resize", onResize);
       cancelAnimationFrame(raf);
     };
   }, [shown]);
-  const on = shown;
+  const on = shown && !atEnd;
 
   return (
     <button
@@ -117,6 +167,9 @@ export function BackToTop() {
       ref={btn}
       type="button"
       data-back-to-top
+      data-tone={tone}
+      data-tone-group="page"
+      suppressHydrationWarning
       aria-label="Back to top"
       title="Back to top"
       tabIndex={on ? 0 : -1}

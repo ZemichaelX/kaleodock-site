@@ -17,13 +17,13 @@ export default function PrivacyPage() {
     <LegalPage
       page="privacy"
       title="Privacy"
-      updated="9 December 2026"
+      updated="14 December 2026"
       intro={
         <>
           <p>The short version:</p>
           <ul>
             <li>Kaleo Dock has no account and no telemetry. It doesn&rsquo;t track what you do on your PC.</li>
-            <li>The app only connects to the internet to check your license, and for widgets you turn on.</li>
+            <li>The app only connects to the internet to check your license, to download extra wallpapers you pick, and for widgets you turn on.</li>
             <li>When you buy, Paddle handles your payment. We get what we need to send your license key and help you.</li>
             <li>We don&rsquo;t sell your data or use it for ads.</li>
           </ul>
@@ -40,7 +40,7 @@ export default function PrivacyPage() {
         Kaleo Dock doesn&rsquo;t need an account, and it has no telemetry, analytics or ads. Your settings, Scenes and layouts are stored on your PC. Your license key is checked
         with only the key and an anonymous device ID.
       </p>
-      <p>The app connects to the internet in two cases only:</p>
+      <p>The app connects to the internet in three cases only:</p>
       <ul className="is-compact">
         <li>
           <strong>License check.</strong> Kaleo Dock checks your license key with our license server. That request sends only your license key and an anonymous device
@@ -52,6 +52,10 @@ export default function PrivacyPage() {
               only a hash of it.
             </>
           )}
+        </li>
+        <li>
+          <strong>Extra wallpapers.</strong> The first time you pick a wallpaper that isn&rsquo;t on your PC yet, the app downloads it from GitHub Releases
+          (ZemichaelX/kaleodock-releases). Nothing about you is sent beyond a normal download request.
         </li>
         <li>
           <strong>Widgets you turn on.</strong> A widget that shows outside information connects to that information&rsquo;s service. For example, a weather widget asks a

@@ -127,8 +127,12 @@ function questions(priceLine: string, amount: string): QA[] {
   },
   { q: "Which versions of Windows does it run on?", a: "Windows 10 and Windows 11." },
   {
+    q: "Can I move or hide the dock?",
+    a: "Yes. Put it on any screen edge, in one of three sizes. It can also hide itself, always or only when a window is in the way, and slides back when you reach for it.",
+  },
+  {
     q: "What does it send over the internet?",
-    a: "No telemetry. The app only checks your license, sending your license key and an anonymous device ID, and widgets you turn on talk to their own service, such as weather.",
+    a: "No telemetry. The app checks your license, sending your license key and an anonymous device ID. It downloads extra wallpapers from GitHub the first time you pick one, with nothing about you beyond a normal download request. Widgets you turn on talk to their own service, such as weather.",
   },
   { q: "Can I design my own themes?", a: "Theme Studio is coming later. So is importing setup codes from the Build your dock playground on this page." },
   ];

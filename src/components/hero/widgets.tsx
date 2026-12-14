@@ -214,8 +214,8 @@ export function useWeatherReading() {
    Widths are fixed at what the content hugs for the sample values (Figma), so the dock's
    collapse rules (Dock.tsx, DockFace.tsx) work from them without measuring, and a value that
    ticks never shifts its neighbours (tabular figures keep its width).
-   Calendar and Now playing have a compact form for tight docks: the glyph alone, and the
-   cover with play or pause. */
+   Now playing has a compact form for tight docks: the cover with play or pause. The Calendar
+   has none: on a tight dock it is the first tile to go (round 32). */
 
 /**
  * Chip widths in px at 1x: the content's own width for the sample values, plus the 12px
@@ -238,8 +238,8 @@ export const WIDGET_WIDTH: Record<WidgetId, number> = {
   livetimer: 136,
   viewers: 95,
 };
-/** Compact chips: the calendar glyph and the date ("Sat 5", round 32); the cover and pause. */
-export const WIDGET_COMPACT: Partial<Record<WidgetId, number>> = { calendar: 92, nowplaying: 68 };
+/** Compact chips: Now playing's cover and pause. */
+export const WIDGET_COMPACT: Partial<Record<WidgetId, number>> = { nowplaying: 68 };
 
 /** The tile's row: 12px in on both sides, 8px between the parts. */
 export const TILE_ROW = "flex h-full w-full min-w-0 items-center gap-2 px-3 text-left";
@@ -344,26 +344,16 @@ function DockPomodoro() {
 }
 
 /**
- * Figma Calendar: the calendar glyph, then what's on and until when. Compact (a full dock, Game,
- * Stream and Code at 1536): the glyph and the date ("Sat 5"), never the glyph alone (round 32,
- * owner: Figma's tile anatomy); what's on stays its accessible name and title.
+ * Figma Calendar: the calendar glyph, then what's on and until when. Always the next event:
+ * the clock tile already shows the date, so on a dock too tight for it the Calendar goes
+ * first instead of shrinking (round 32, owner; Dock.tsx fitBottom, DockFace.tsx fitFull).
  */
-function DockCalendar({ compact }: { compact: boolean }) {
+function DockCalendar() {
   // Round 24: the sample moment until the clock runs (server and hydration), like the tray's
   // clock, so the chip paints whole from the first frame; the live value is the same minute.
   const now = useMinuteLive() ?? SAMPLE_START;
   const e = nextEvent(now);
   const glyph = <Calendar20Regular className="shrink-0 text-[var(--ink)]" style={g20} aria-hidden />;
-  if (compact)
-    return (
-      <div className={TILE_ROW} title={`${e.title}, ${e.when}`}>
-        {glyph}
-        <span className={`${val} whitespace-nowrap tabular-nums`} aria-hidden>
-          {now.toLocaleDateString("en-GB", { weekday: "short", day: "numeric" })}
-        </span>
-        <span className="sr-only">{`${e.title}, ${e.when}`}</span>
-      </div>
-    );
   return (
     <div className={TILE_ROW}>
       {glyph}
@@ -540,7 +530,7 @@ export function Widget({ id, scene, compact = false }: { id: WidgetId; scene: Sc
     case "pomodoro":
       return <DockPomodoro />;
     case "calendar":
-      return <DockCalendar compact={compact} />;
+      return <DockCalendar />;
     case "weather":
       return <DockWeather />;
     case "system":

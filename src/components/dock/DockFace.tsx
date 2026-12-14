@@ -11,6 +11,7 @@ import { useReducedMotion } from "@/lib/state";
 import { DOCK_BOTTOM } from "@/lib/trayHeight";
 import { AppMarks, appState, runningApps } from "./AppExtras";
 import { ClockTile, WifiTile } from "./SystemTiles";
+import { collapseDock } from "./collapse";
 import { SystemTray, trayLength, type TrayPlan } from "./SystemTray";
 import { PART_W, TrayBell } from "./TrayParts";
 import { DockPicture } from "./store";
@@ -74,15 +75,13 @@ export type DockFit = {
 
 /**
  * The hero's collapse rules for the full bottom dock (Dock.tsx, fitBottom), for a desk
- * `width` px wide: the tray's tiles go icon-only first, then the 1920-only widgets,
- * apps after the fifth, the fifth widget, the Calendar and Now playing labels, apps
- * after the fourth, then widgets and apps from the end. Room left gives back the
- * language and privacy, then the full tiles. `trayExtra` is room the caller's own tray
- * parts take (the tour's battery on phones), in 1x px.
+ * `width` px wide: the order is in collapse.ts (round 32: the Calendar goes first and
+ * whole; from 1280 the apps and the language outrank the other widgets). `trayExtra` is
+ * room the caller's own tray parts take (the tour's battery on phones), in 1x px.
  *
  * `keep` (the tour, where the visitor adds apps and widgets in Edit): nothing drops, as
- * every item stays in the hero's dock while it is edited; the tiles and labels still
- * collapse first, and a dock still wider than the desk is scaled down to fit (`scale`).
+ * every item stays in the hero's dock while it is edited; the tiles and Now playing's label
+ * still collapse first, and a dock still wider than the desk is scaled down to fit (`scale`).
  */
 export function fitFull({
   items,
@@ -113,37 +112,36 @@ export function fitFull({
   const plan0: TrayPlan = { tiles: "icon", extras: false, privacy, clock: wide ? "full" : "compact" };
   const trayGroupW = (p: TrayPlan) => (phone ? 48 + GAP + 40 : trayLength(p, battery) + GAP + 1 + GAP + 48 + GAP + (wide ? EDIT_WIDE : 40) + GAP + PART_W.showDesktop) * m.zoom + trayExtra;
   const apps = items.filter((i): i is Extract<DockItem, { k: "app" }> => i.k === "app").map((i) => i.id);
-  const ws = phone ? [] : items.filter((i): i is Extract<DockItem, { k: "widget" }> => i.k === "widget").slice(0, MAX_WIDGETS_IN_DOCK);
-  let a = keep ? apps.length : phone ? Math.min(3, apps.length) : Math.min(8, apps.length);
-  let n = ws.length;
-  const slim = new Set<string>();
+  const all = phone ? [] : items.filter((i): i is Extract<DockItem, { k: "widget" }> => i.k === "widget").slice(0, MAX_WIDGETS_IN_DOCK);
   const appsW = (k: number) => (phone ? 1 : 2) * m.icon + k * m.icon + (phone ? k : k + 1) * GAP;
-  const rowW = (k: number) => (k ? ws.slice(0, k).reduce((t, w) => t + chipWidth(w.id, slim.has(w.id)) * m.zoom, 0) + 6 * (k - 1) : 0);
-  // Separators sit in the middle of the group gaps; each gap needs 16px.
-  const need = (p: TrayPlan) => appsW(a) + rowW(n) + trayGroupW(p) + (n ? 2 * 16 + 2 : 16 + 1);
-  const fits = (p: TrayPlan = plan0) => need(p) <= inner;
+  const chipW = (id: string, slim: boolean) => chipWidth(id as WidgetId, slim) * m.zoom;
+  const needOf = (a: number, ws: typeof all, slim: Set<string>, p: TrayPlan) =>
+    appsW(a) + (ws.length ? ws.reduce((t, w) => t + chipW(w.id, slim.has(w.id)), 0) + 6 * (ws.length - 1) : 0) + trayGroupW(p) + (ws.length ? 2 * 16 + 2 : 16 + 1);
+  let a: number;
+  let ws = all;
+  let slim = new Set<string>();
   let plan = plan0;
+  let scale = 1;
   if (keep) {
-    if (!phone) for (const id of ["calendar", "nowplaying"]) if (!fits() && ws.some((w) => w.id === id)) slim.add(id);
+    // Nothing drops: Now playing goes compact, the tray gives back what fits, and a dock
+    // still wider than the desk is scaled down. The Calendar keeps its event (round 32).
+    a = apps.length;
+    if (!phone && needOf(a, ws, slim, plan0) > inner && ws.some((w) => w.id === "nowplaying")) slim = new Set(["nowplaying"]);
     const extras = { ...plan0, extras: true };
-    if (!phone && fits(extras)) plan = extras;
+    if (!phone && needOf(a, ws, slim, extras) <= inner) plan = extras;
     const full: TrayPlan = { ...plan, tiles: "full" };
-    if (!phone && fits(full)) plan = full;
+    if (!phone && needOf(a, ws, slim, full) <= inner) plan = full;
+    scale = Math.min(1, inner / needOf(a, ws, slim, plan));
   } else if (!phone) {
-    while (!fits() && n > 5) n--;
-    if (!fits()) a = Math.min(a, 5);
-    if (!fits() && n > 4) n = 4;
-    for (const id of ["calendar", "nowplaying"]) if (!fits() && ws.slice(0, n).some((w) => w.id === id)) slim.add(id);
-    if (!fits()) a = Math.min(a, 4);
-    while (!fits() && n > 0) n--;
-    while (!fits() && a > 1) a--;
-    const extras = { ...plan0, extras: true };
-    if (fits(extras)) plan = extras;
-    const full: TrayPlan = { ...plan, tiles: "full" };
-    if (fits(full)) plan = full;
+    const r = collapseDock({ apps: apps.length, widgets: all, appsW, chipW, trayW: trayGroupW, inner, plan0, wide, fullTiles: "full" });
+    a = r.a;
+    ws = r.list.slice(0, r.n);
+    slim = r.slim;
+    plan = r.plan;
   } else {
     // The hero's phone dock always fits; a caller's extra tray part may not.
-    while (!fits() && a > 1) a--;
+    a = Math.min(3, apps.length);
+    while (needOf(a, ws, slim, plan0) > inner && a > 1) a--;
   }
   let shown = apps.slice(0, a);
   // Phones (Figma 127:1080): the Desktop Scene's dock leads with Chrome, Spotify and Discord.
@@ -152,8 +150,7 @@ export function fitFull({
     const rank = (x: AppId) => (first.includes(x) ? first.indexOf(x) : first.length);
     shown = [...apps].sort((x, y) => rank(x) - rank(y)).slice(0, a);
   }
-  const scale = keep ? Math.min(1, inner / need(plan)) : 1;
-  return { phone, wide, quick, inset, apps: shown, widgets: ws.slice(0, n).map((w) => ({ id: w.id, slim: slim.has(w.id) })), plan, scale };
+  return { phone, wide, quick, inset, apps: shown, widgets: ws.map((w) => ({ id: w.id, slim: slim.has(w.id) })), plan, scale };
 }
 
 /* ---------- The parts, as the hero draws them ---------- */

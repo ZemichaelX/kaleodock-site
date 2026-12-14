@@ -22,7 +22,7 @@
 
 import type { ReactNode } from "react";
 import { fmt, useMusic, usePomodoro } from "@/components/hero/widgets";
-import { TrayNotifications } from "@/components/trayIcons";
+import { SysGlyph } from "@/components/SysGlyph";
 import { SampleText } from "@/components/widgets/detail/context";
 import { FrameFace } from "@/components/widgets/frame/FrameFace";
 import { TILE, type WidgetSize } from "@/components/widgets/frame/WidgetFrame";
@@ -128,7 +128,7 @@ export const ClipboardL = () => <Card size="L" name="Clipboard history" />;
 export function AlertPill({ children, accent }: { children: ReactNode; accent: string }) {
   return (
     <span className="md-glass md-tone-dark flex items-center gap-2 rounded-[14px] py-2 pl-2.5 pr-3.5">
-      <TrayNotifications className="shrink-0" style={{ width: 16, height: 16, color: accent }} />
+      <SysGlyph set="reg16" name="bell-default" className="shrink-0" style={{ color: accent }} />
       <span className="md-title md-ink whitespace-nowrap">{children}</span>
     </span>
   );

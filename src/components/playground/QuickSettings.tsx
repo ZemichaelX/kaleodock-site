@@ -5,7 +5,7 @@ import { measureSoon } from "@/lib/heroLegibility";
 import { useMinuteLive } from "@/lib/state";
 
 import { Airplane20Regular, WeatherMoon16Filled, WifiOff20Regular } from "@fluentui/react-icons";
-import { TrayBattery, TrayVolume, TrayWifi } from "@/components/trayIcons";
+import { TrayBattery, TrayWifi } from "@/components/trayIcons";
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { BatterySaverGlyph, IconSwap } from "@/components/motion";
 import { Panel, volumeGlyph, volumePreset } from "@/components/sections/control/Panel";
@@ -173,7 +173,7 @@ export function QuickSettings({ vertical, edge, marginBottom, lift, clock = fals
         </span>
         <span className="grid h-4 w-4 place-items-center" aria-hidden>
           <IconSwap k={vol.key} preset={volumePreset(vol.key)} size={16}>
-            {vol.key === "mute" || vol.key === "phones" ? <vol.Icon style={GLYPH} /> : <TrayVolume />}
+            <vol.Icon />
           </IconSwap>
         </span>
         <span className="relative grid h-4 w-4 place-items-center" aria-hidden>

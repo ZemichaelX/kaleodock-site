@@ -1,11 +1,11 @@
 "use client";
 
-import { AlertSnooze20Regular, BrightnessHigh16Regular, Dismiss12Regular, DocumentText16Regular, Globe16Regular, Search16Regular, Speaker216Regular, WeatherMoon20Regular } from "@fluentui/react-icons";
+import { BrightnessHigh16Regular, Dismiss12Regular, DocumentText16Regular, Globe16Regular, Search16Regular } from "@fluentui/react-icons";
 import { memo, type ComponentType, type CSSProperties, type ReactNode } from "react";
 import { StartGlyph } from "@/components/icons";
 import { IslandShell } from "@/components/kit/IslandShell";
 import type { CCState } from "@/components/sections/control/model";
-import { TrayBluetooth, TrayWifi } from "@/components/trayIcons";
+import { SysGlyph, type SysName } from "@/components/SysGlyph";
 import { MomentApp, MomentCharging, MomentDnd, MomentMusic, MomentTimer } from "@/components/sections/teaser/island";
 import { darkMark, toneClass, toneOf, type Tone } from "@/components/sections/teaser/tone";
 import { SCENES, SCENE_BY_ID, wallpaperCss } from "@/lib/scenes";
@@ -222,12 +222,19 @@ const CC_STATES: Pick<CCState, "wifi" | "bt" | "dnd" | "night">[] = [
 ];
 export const CC_LOOP: Loop = { durs: [2000, 1400, 1400, 1600, 1200, 1200], still: "0", react: true };
 
+/** Round 32: the Control Center's system glyphs are Kaleo's own, Regular weight (design/system-glyphs). */
+const reg16 = (name: SysName<"reg16">) =>
+  function Reg16({ className }: { className?: string }) {
+    return <SysGlyph set="reg16" name={name} className={className} />;
+  };
+
 const TILES: { key: "wifi" | "bt" | "dnd" | "night"; name: string; Icon: ComponentType<{ className?: string }>; on: string; off: string }[] = [
-  { key: "wifi", name: "Wi-Fi", Icon: TrayWifi, on: "Home", off: "Off" },
-  { key: "bt", name: "Bluetooth", Icon: TrayBluetooth, on: "On", off: "Off" },
-  { key: "dnd", name: "Do not disturb", Icon: AlertSnooze20Regular, on: "On", off: "Off" },
-  { key: "night", name: "Night light", Icon: WeatherMoon20Regular, on: "On", off: "Off" },
+  { key: "wifi", name: "Wi-Fi", Icon: reg16("wi-fi-4"), on: "Home", off: "Off" },
+  { key: "bt", name: "Bluetooth", Icon: reg16("bluetooth-on"), on: "On", off: "Off" },
+  { key: "dnd", name: "Do not disturb", Icon: reg16("bell-off"), on: "On", off: "Off" },
+  { key: "night", name: "Night light", Icon: reg16("night-light-default"), on: "On", off: "Off" },
 ];
+const Speaker = reg16("speaker-2");
 
 function Bar({ Icon, value }: { Icon: ComponentType<{ className?: string }>; value: number }) {
   return (
@@ -261,7 +268,7 @@ export const ControlArt = memo(function ControlArt({ step, reduced }: { step: nu
               </div>
             ))}
           </div>
-          <Bar Icon={Speaker216Regular} value={64} />
+          <Bar Icon={Speaker} value={64} />
           <Bar Icon={BrightnessHigh16Regular} value={90} />
         </div>
       </Piece>

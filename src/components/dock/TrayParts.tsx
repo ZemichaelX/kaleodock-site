@@ -1,6 +1,7 @@
 "use client";
 
-import { AlertOff16Regular, AlertOff20Regular, Alert16Regular, Alert20Regular, Calendar16Regular, Camera20Regular, Checkmark16Regular, ChevronLeft16Regular, ChevronRight16Regular, ChevronUp20Regular, Dismiss16Regular, Mic20Regular, ShieldCheckmark16Regular } from "@fluentui/react-icons";
+import { Calendar16Regular, Camera20Regular, Checkmark16Regular, ChevronLeft16Regular, ChevronRight16Regular, ChevronUp20Regular, Dismiss16Regular, ShieldCheckmark16Regular } from "@fluentui/react-icons";
+import { SysGlyph } from "@/components/SysGlyph";
 import { useRef, useState } from "react";
 import { AppIcon } from "@/components/icons";
 import { dispatchCC, useCCState } from "@/components/sections/control/store";
@@ -92,7 +93,7 @@ export function TrayPrivacy({ edge, reduced }: { edge: Edge; reduced: boolean })
         </span>
         <span className="flex h-5 w-[30px] items-center justify-between" aria-hidden>
           <span className="h-1.5 w-1.5 rounded-full" style={{ background: PRIVACY[1].color }} />
-          <Mic20Regular style={{ width: 20, height: 20 }} />
+          <SysGlyph set="tray20" name="mic-on" />
         </span>
       </button>
       <Flyout id="privacy" anchor={btn} edge={edge} align="center" label="In use now" reduced={reduced} width={256} className="rounded-[16px] p-4">
@@ -198,13 +199,15 @@ export function TrayBell({ edge, reduced, count = true }: { edge: Edge; reduced:
       >
         {/* Round 25d: with the count showing, the bell is cut away under it (3.5px clear round
             the badge), so the badge never sits on the glyph's strokes (Figma 463:27308). */}
-        {dnd ? <AlertOff20Regular aria-hidden style={{ width: 20, height: 20 }} /> : <Alert20Regular aria-hidden className={n.unread > 0 && count ? "td-bell-cut" : undefined} style={{ width: 20, height: 20 }} />}
+        {/* Round 32: Kaleo's Tray weight bell; under the dot badge, the bell with its notch (badge-slot). */}
+        <SysGlyph set="tray20" name={dnd ? "bell-off" : n.unread > 0 && !count ? "bell-badge-slot" : "bell-default"} className={!dnd && n.unread > 0 && count ? "td-bell-cut" : undefined} />
         {n.unread > 0 && !dnd && count && (
           <span className="td-badge absolute left-[26px] top-0 grid h-4 min-w-4 place-items-center rounded-[8px] px-1" aria-hidden key={n.unread}>
             {n.unread > 99 ? "99+" : n.unread}
           </span>
         )}
-        {n.unread > 0 && !dnd && !count && <span className="td-badge absolute left-7 top-1.5 h-2 w-2 rounded-full" aria-hidden />}
+        {/* The dot sits in the bell's notch: radius 3, centred at (15.5, 4.5) of the 20px glyph. */}
+        {n.unread > 0 && !dnd && !count && <span className="td-badge absolute left-[22.5px] top-[11.5px] h-1.5 w-1.5 rounded-full" aria-hidden />}
       </button>
       <Flyout id="notes" anchor={btn} edge={edge} align="dock-end" label="Notifications" reduced={reduced} width={380} className="rounded-[24px] p-4">
         <NotificationList />
@@ -235,13 +238,13 @@ function NotificationList() {
       </div>
       {cc.dnd && (
         <div className="td-well flex items-center gap-2 rounded-[12px] p-3 text-[12px] font-medium leading-4 text-[var(--ink-2)]">
-          <AlertOff16Regular aria-hidden style={{ width: 16, height: 16 }} className="shrink-0" />
+          <SysGlyph set="reg16" name="bell-off" className="shrink-0" />
           Quiet until 08:00. New ones wait here without a toast.
         </div>
       )}
       {n.groups.length === 0 ? (
         <div className="flex flex-col items-center gap-2 px-4 py-8 text-center">
-          <Alert16Regular aria-hidden style={{ width: 16, height: 16 }} />
+          <SysGlyph set="reg16" name="bell-default" />
           <span className="t-title text-[var(--ink)]">All caught up</span>
           <span className="text-[12px] font-medium leading-4 text-[var(--ink-2)]">New notifications land here.</span>
         </div>

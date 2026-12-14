@@ -7470,15 +7470,13 @@ html[data-glass="webgl"] :is(#gc-, .glass):where(:not([data-gl-pending])) {
   }
 }
 /* ---------- Round 15: home fixes ---------- */
-/* Control Center's Wi-Fi tile wears the tray icon (sections/control/Panel.tsx) and keeps
-   WifiGlyph's fill from the dot out (.mo-wifi above). The tray icon draws its outer arc
-   first and the dot last, so the order (--i, 0 = the dot) runs the other way here. */
+/* Control Center's Wi-Fi tile (sections/control/Panel.tsx, round 32: Kaleo's Regular glyph,
+   one path per arc) keeps WifiGlyph's fill from the dot out (.mo-wifi above). The glyph draws
+   its outer arc first and the dot last, so the order (--i, 0 = the dot) runs the other way here. */
 .tray-wifi path:nth-child(1) { --i: 3; }
 .tray-wifi path:nth-child(2) { --i: 2; }
 .tray-wifi path:nth-child(3) { --i: 1; }
 .tray-wifi path:nth-child(4) { --i: 0; }
-/* The tray's volume icon at a low volume: the inner wave only (Panel.tsx TrayVolumeLow). */
-.tray-vol[data-waves="1"] path:nth-child(3) { display: none; }
 /* Round 15: tabular figures everywhere (owner: every clock, timer, countdown, price and
    stat). Figma can't set it, so it is set once for the whole site: digits keep one
    width, so a ticking value never shifts what is next to it. */
@@ -8791,30 +8789,6 @@ html[data-glass="webgl"] .isl.isl-site {
   }
 }
 
-/* Wi-Fi: connecting sweeps the arcs inner to outer (1.2 s loop, 150 ms apart). */
-.td-signal.is-sweep .td-arc {
-  opacity: 0.35;
-  animation: td-arc 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-.td-signal.is-sweep .a1 {
-  animation-delay: 0.15s;
-}
-.td-signal.is-sweep .a2 {
-  animation-delay: 0.3s;
-}
-.td-signal.is-sweep .a3 {
-  animation-delay: 0.45s;
-}
-@keyframes td-arc {
-  0%,
-  100% {
-    opacity: 0.35;
-  }
-  30% {
-    opacity: 1;
-  }
-}
-
 /* Sound: the output glyph, the slider (fill scaleX, knob translateX), the meter. */
 .td-glyph-btn {
   color: var(--ink);
@@ -9272,14 +9246,11 @@ html[data-glass="webgl"] .isl.isl-site {
 }
 
 /* ---------- Reduced motion: no loops, no slides; opacity only ---------- */
-[data-reduced] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .td-mm, .td-swap, .td-bubble),
+[data-reduced] :is(.td-wave, .td-meter span, .td-attn, .td-mm, .td-swap, .td-bubble),
 [data-reduced] .td-liquid,
 [data-reduced] :is(.td-now, .td-night) {
   animation: none !important;
   transition: none !important;
-}
-[data-reduced] .td-signal.is-sweep .td-arc {
-  opacity: 0.6;
 }
 [data-reduced] .td-card {
   transform: translate(-50%, 0);
@@ -9292,12 +9263,12 @@ html[data-glass="webgl"] .isl.isl-site {
   transform: translateX(-50%);
 }
 @media (prefers-reduced-motion: reduce) {
-  :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .td-mm, .td-swap) {
+  :is(.td-wave, .td-meter span, .td-attn, .td-mm, .td-swap) {
     animation: none !important;
   }
 }
 /* Off screen: the loops wait (Experience marks the hero section). */
-section[data-off] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .td-count-bar) {
+section[data-off] :is(.td-wave, .td-meter span, .td-attn, .td-count-bar) {
   animation-play-state: paused !important;
 }
 /* The battery tile while it is dragged: no hover card. */
@@ -9356,14 +9327,12 @@ section[data-off] :is(.td-wave, .td-meter span, .td-signal .td-arc, .td-attn, .t
   --td-low-ink: #f4b454;
   --td-crit-ink: #ff8a73;
 }
+/* Round 32: the battery glyph in the tile's ink; only its level fill at 20 and 10 takes
+   level/low and level/critical (design/system-glyphs README, "Layers and colours"). */
 .td-bat-glyph {
   color: var(--ink);
-}
-.td-bat[data-level="low"] .td-bat-glyph {
-  color: var(--td-low-ink);
-}
-.td-bat[data-level="crit"] .td-bat-glyph {
-  color: var(--td-crit-ink);
+  --sg-warn: var(--td-low-ink);
+  --sg-crit: var(--td-crit-ink);
 }
 
 /* A dock split by the wallpaper (heroLegibility.ts, splitDock): each part carries its own

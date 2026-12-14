@@ -132,7 +132,7 @@ export const WORLD_CLOCKS = [
 ];
 
 export const WIFI_NETWORKS = [
-  { id: "home", name: "Home", note: "Connected", bars: 3 },
+  { id: "home", name: "Home", note: "Connected", bars: 4 },
   { id: "studio", name: "Studio 5G", note: "Secured", bars: 3 },
   { id: "guest", name: "Fieldnote Guest", note: "Open, weak signal", bars: 1 },
-];
+] as const;

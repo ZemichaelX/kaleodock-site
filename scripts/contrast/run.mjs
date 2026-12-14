@@ -14,7 +14,7 @@
  *
  * Usage:
  *   node scripts/contrast/run.mjs [--base=http://localhost:3416 | --serve[=port]]
- *     [--route=/,/widgets] [--size=390x844,1440x900] [--theme=light|dark]
+ *     [--route=/,/widgets] [--size=390x844,1440x900,1366x768] [--theme=light|dark]
  *     [--launched | --prelaunch] [--kind=page,scenes,hero] [--nogl]
  *     [--shard=3/40] [--out=dir] [--list] [--no-fail] [--quick] [--frames] [--eval=<js>]
  *   One shard locally:
@@ -54,6 +54,8 @@ const flag = (k) => {
 const list = (k) => (typeof flag(k) === "string" ? flag(k).split(",").map((s) => s.trim()).filter(Boolean) : null);
 
 export const SIZES = ["1440x900", "1536x816", "1920x1080", "390x844"];
+/** Sizes run only when --size names them (not in CI's shards): 1366 x 768, the common small laptop. */
+export const EXTRA_SIZES = ["1366x768"];
 export const THEMES = ["light", "dark"];
 const LAUNCH = flag("launched") ? [true] : flag("prelaunch") ? [false] : [false, true];
 const QUICK = !!flag("quick");
@@ -87,12 +89,12 @@ const SCENE_KEYS = [
  * switches) and "hero" (wallpaper picks, the picker, the Edit overlay, the dock's menus).
  * Weights are rough minutes on a CI runner, for packing jobs into shards.
  */
-export function allJobs(routes = discoverRoutes(ROOT)) {
+export function allJobs(routes = discoverRoutes(ROOT), sizes = SIZES) {
   const jobs = [];
   // Measured (round 25, local runs scaled to a runner): minutes per job.
   const heavy = { "/": 2.5, "/widgets": 2.4, "/wallpapers": 0.7 };
   for (const route of routes)
-    for (const size of SIZES)
+    for (const size of sizes)
       for (const theme of THEMES)
         for (const launched of [false, true]) {
           const phone = size === "390x844";
@@ -123,9 +125,9 @@ export function shardOf(jobs, n) {
 }
 
 function selectJobs() {
-  let jobs = allJobs();
-  const routes = list("route");
   const sizes = list("size");
+  let jobs = allJobs(discoverRoutes(ROOT), [...SIZES, ...EXTRA_SIZES.filter((s) => sizes?.includes(s))]);
+  const routes = list("route");
   const theme = list("theme");
   const kinds = list("kind");
   if (routes) jobs = jobs.filter((j) => routes.includes(j.route));

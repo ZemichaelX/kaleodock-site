@@ -8,7 +8,7 @@
  *              rAF timestamp leave out frozen time, so a "50 ms later" frame is 50 ms of the
  *              page's own time, not of the runner's).
  *   collect()  lists every visible text element and control icon in the viewport, with its
- *              line boxes (clipped by the viewport and overflow ancestors, occluded parts
+ *              line boxes (clipped by the viewport, overflow ancestors and clip-path insets, occluded parts
  *              dropped), computed ink, opacity chain and required ratio.
  *   hideInk()  makes all text and the collected icons transparent (for the background shot).
  *   showInk()  undoes it. Transitions our style change starts are finished at once, so
@@ -406,6 +406,19 @@
             r.t = Math.max(r.t, q.top);
             r.b = Math.min(r.b, q.bottom);
           }
+        }
+        // A clip-path inset (the Before and after halves while the divider moves): what lies
+        // outside it isn't painted, like overflow, so only the part inside is measured.
+        const inset = /^inset\(([^)]*)\)/.exec(s.clipPath || "");
+        if (inset) {
+          const q = e.getBoundingClientRect();
+          const v = inset[1].split(/\s+round\s+/)[0].trim().split(/\s+/);
+          const [t, rt, bt, l] = [v[0], v[1] ?? v[0], v[2] ?? v[0], v[3] ?? v[1] ?? v[0]];
+          const len = (x, size) => (x.endsWith("%") ? (parseFloat(x) / 100) * size : parseFloat(x) || 0);
+          r.l = Math.max(r.l, q.left + len(l, q.width));
+          r.r = Math.min(r.r, q.right - len(rt, q.width));
+          r.t = Math.max(r.t, q.top + len(t, q.height));
+          r.b = Math.min(r.b, q.bottom - len(bt, q.height));
         }
         if (s.position === "fixed") break;
       }

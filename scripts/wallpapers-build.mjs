@@ -29,6 +29,7 @@
  * Widths per use (never wider than the crop itself):
  *   hero 1440 (2880 x 1800): 768 1280 1440 1920 2560 2880
  *   hero 1280 (2560 x 2560): 768 1024 1280 1920 2560   (round 30b: Focus, 768 to 1279 wide)
+ *   hero 1536 (3072 x 1664): 1280 1536 1920 2560 3072  (round 32: short desktops, 1280 to 1599 wide at 17:10 and wider)
  *   hero 390 (780 x 2000):   390 780
  *   hero 1366 (1366 x 768):  1280 1366
  *   hero 1920 (1920 x 1080): 1440 1920
@@ -68,6 +69,7 @@ const SCENES = ["focus", "game", "stream", "chill", "night", "code", "create"];
 const LADDER = {
   "hero-1440": [768, 1280, 1440, 1920, 2560, 2880],
   "hero-1280": [768, 1024, 1280, 1920, 2560],
+  "hero-1536": [1280, 1536, 1920, 2560, 3072],
   "hero-390": [390, 780],
   "hero-1366": [1280, 1366],
   "hero-1920": [1440, 1920],
@@ -202,8 +204,8 @@ export type WallFiles = {
   dir: string;
   /** A version from the files' bytes, added to every URL (?v=): the files are cached for a year. */
   v: string;
-  /** Hero crops by viewport ("1440", "390", "1280", "1366", "1920", "2560", "4k"): widths. */
-  hero: Partial<Record<"1440" | "390" | "1280" | "1366" | "1920" | "2560" | "4k", number[]>>;
+  /** Hero crops by viewport ("1440", "390", "1280", "1366", "1536", "1920", "2560", "4k"): widths. */
+  hero: Partial<Record<"1440" | "390" | "1280" | "1366" | "1536" | "1920" | "2560" | "4k", number[]>>;
   /** Round 23: the JPEG fallback's widths where they differ from the AVIF's (scripts/wallpapers-r23.mjs). */
   heroJpg?: Partial<Record<"1440" | "390" | "1920", number[]>>;
   desk?: number[];

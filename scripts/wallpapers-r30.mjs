@@ -16,6 +16,11 @@
  *   strip-<w>       all seven, new: Set up step 3 (300 600)
  *   deskphone-<w>   Stream and Night replaced (358 716); Violet nebula new (358 716 1074)
  *
+ * Round 32b (design/wallpapers-round-32b): the short desktop hero, 1536 x 832, for 1280 to 1599
+ * wide at 17:10 and wider, for the seven Scenes and the Four petals pair (desktop/<name>/):
+ *
+ *   hero-1536-<w>   new (1280 1536 1920 2560 3072)
+ *
  * Then it merges those widths into src/lib/wallFiles.ts (every other field is kept), with a new
  * version (?v=) from the folder's bytes and, for Focus, the colour and placeholder from the new
  * hero 1440. Afterwards run scripts/wallpaper-tone.mjs and scripts/wallpaper-luma-fine.mjs.
@@ -28,7 +33,7 @@ import sharp from "sharp";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PACK = path.join(ROOT, "design/wallpapers-round-30");
-const OUT = path.join(ROOT, "public/wallpapers/scenes");
+const OUT = path.join(ROOT, "public/wallpapers");
 const FILES_TS = path.join(ROOT, "src/lib/wallFiles.ts");
 const FORCE = process.argv.includes("--force");
 
@@ -41,6 +46,8 @@ const PIECE = { focus: "Focus - 01 - Sage stones", game: "Game - 01 - Red blades
 const SCENES = Object.keys(PIECE);
 const r30 = (dir, name) => path.join(PACK, "round-30", dir, `${name}.jpg`);
 const r30b = (dir, name) => path.join(PACK, "round-30b", dir, `${name}.jpg`);
+const r32b = (name) => path.join(ROOT, "design/wallpapers-round-32b", "hero short", `${name} - hero short.jpg`);
+const SHORT = [1280, 1536, 1920, 2560, 3072];
 
 /** [wallpaper id, folder, use, source, widths, hero?] */
 const JOBS = [
@@ -51,6 +58,9 @@ const JOBS = [
   ...SCENES.map((s) => [s, s, "strip", r30("set up strip", `${PIECE[s]} - set up strip`), [300, 600]]),
   ...["stream", "night"].map((s) => [s, s, "deskphone", r30b("desk phone", `${PIECE[s]} - desk phone`), [358, 716]]),
   ["code-violet-nebula", "code-violet-nebula", "deskphone", r30("desk phone", "Code - 04 - Violet nebula - desk phone"), [358, 716, 1074]],
+  ...SCENES.map((s) => [s, s, "hero-1536", r32b(PIECE[s]), SHORT, true]),
+  ["four-petals-light", "../desktop/four-petals-light", "hero-1536", r32b("Desktop - 01 - Four petals"), SHORT, true],
+  ["four-petals-dark", "../desktop/four-petals-dark", "hero-1536", r32b("Desktop - 02 - Four petals at night"), SHORT, true],
 ];
 
 const fresh = (out, src) => !FORCE && fs.existsSync(out) && fs.statSync(out).mtimeMs >= fs.statSync(src).mtimeMs;
@@ -84,7 +94,7 @@ for (const [id, dir, use, src, widths, hero] of JOBS) {
   if (!fs.existsSync(src)) throw new Error(`missing ${path.relative(ROOT, src)}`);
   const { width } = await sharp(src).metadata();
   const ws = widths.filter((w) => w <= width);
-  const out = path.join(OUT, dir);
+  const out = path.join(OUT, "scenes", dir);
   for (const w of ws) await encode(src, path.join(out, `${use}-${w}`), w, hero);
   const e = entry(id);
   if (use.startsWith("hero-")) {

@@ -8287,6 +8287,33 @@ html[data-glass="webgl"] .isl.isl-site {
 .wf-roundcheck { display: grid; flex-shrink: 0; place-items: center; width: 18px; height: 18px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--wf-ink-3); }
 .wf-roundcheck.is-on { background: var(--wf-mark); box-shadow: none; color: var(--wf-on-mark); }
 .wf-roundcheck > svg { width: 12px; height: 12px; }
+/* File shelf (2026-12-16, Figma 930:41220). A file's tile and the S stack's cards sit on
+   page/raised in the card's own tone, picked from its --ink as Solid is (#F8F6F1 under dark
+   ink, #181A1F under light ink), with a 1 px line/divider rim. */
+.wf-file {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border: 1px solid var(--wf-line);
+  border-radius: 8px;
+  background: rgb(from var(--wf-ink) calc(248 - 224 * clamp(0, (r - 40) / 180, 1)) calc(246 - 220 * clamp(0, (r - 40) / 180, 1)) calc(241 - 210 * clamp(0, (r - 40) / 180, 1))) center / cover no-repeat;
+  color: var(--wf-ink-2);
+}
+.wf-file > svg { width: 16px; height: 16px; }
+.wf-file.is-card { position: absolute; width: 36px; height: 50px; box-shadow: 0 1px 4px var(--wf-drop); }
+.wf-file.is-more { color: var(--wf-ink); }
+.wf-files { position: relative; display: block; flex-shrink: 0; width: 56px; height: 64px; }
+.wf-shelf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; }
+.wf-dropzone { display: flex; flex: 1 1 0; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 0; padding: 0 12px; border: 1px dashed var(--wf-line); border-radius: 12px; color: var(--wf-ink-2); text-align: center; }
+.wf-dropzone > svg { width: 20px; height: 20px; flex-shrink: 0; }
+.wf-dropzone.is-row { flex-direction: row; gap: 8px; }
+.wf-dropzone.is-over { border: 0; background: var(--wf-mark); color: var(--wf-on-mark); gap: 8px; }
+.wf-dropzone.is-over .wf-text { color: var(--wf-on-mark); }
+.wf-droppill { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; background: #fbfaf7; color: #16181b; white-space: nowrap; }
 
 /* ---------- Round 16: detail view ----------
    The widget detail (WidgetSheet.tsx; Figma Widgets - Detail 1440 449:24557, 449:24826,
@@ -8587,6 +8614,14 @@ html[data-glass="webgl"] .isl.isl-site {
 .wf-row:has(> .wdv-check:hover) { background: var(--wf-well); box-shadow: 0 0 0 4px var(--wf-well); }
 .wf-row:has(> .wdv-check[data-on]) > .wf-text { color: var(--wf-ink-2); text-decoration: line-through; }
 .wf-row:has(> .wdv-check[data-was]:not([data-on])) > .wf-text { color: var(--wf-ink); text-decoration: none; }
+/* File shelf: on L each row shows its X on hover or focus (always on touch screens), over a well. */
+.wdv-shelf-row { position: relative; border-radius: 8px; }
+.wdv-shelf-row:is(:hover, :focus-within) { background: var(--wf-well); box-shadow: 0 0 0 4px var(--wf-well); }
+.wdv-shelf-x { display: grid; flex-shrink: 0; place-items: center; width: 24px; height: 24px; border-radius: 999px; color: var(--wf-ink-2); cursor: pointer; opacity: 0; }
+.wdv-shelf-x > svg { width: 16px; height: 16px; }
+.wdv-shelf-x:hover { background: var(--wf-well-strong); color: var(--wf-ink); }
+.wdv-shelf-row:is(:hover, :focus-within) .wdv-shelf-x { opacity: 1; }
+@media (hover: none) { .wdv-shelf-x { opacity: 1; } }
 /* The countdown's ring: hover shows Pause in it; paused, it dims and the time holds. */
 .wdv-ring { border-radius: 999px; cursor: pointer; }
 .wdv-ring > svg { transition: opacity 0.2s ease; }

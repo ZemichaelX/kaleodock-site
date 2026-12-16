@@ -4,7 +4,7 @@
  * Productivity on the WidgetFrame (round 16, faces B). Figma Widgets page,
  * section Productivity (238:9347), "X - variants" frames, Size S, M, L in Clear
  * Light and Dark. Focus timer (Hero set) is drawn by faces A in ./hero.tsx, Gmail
- * (round 18) in ./round18.tsx. Where a Figma variant breaks the strict spec, the spec wins and
+ * (round 18) in ./round18.tsx. Voice memo (2026-12-16) is from Figma 937:43850. Where a Figma variant breaks the strict spec, the spec wins and
  * the face keeps Figma's content; each case is noted at the face.
  */
 
@@ -28,7 +28,9 @@ import {
   History16Regular,
   Image16Regular,
   Mail16Regular,
+  Mic16Regular,
   NotePin16Regular,
+  Play16Filled,
   Pin16Regular,
   Search16Regular,
   Table16Regular,
@@ -897,6 +899,72 @@ function WindowLayouts({ size }: V) {
   );
 }
 
+/* ---------- Voice memo (937:43850): coming soon ---------- */
+// Quick voice notes without opening an app, saved in a folder on this PC. The frame shows
+// Coming soon in the header, as on every coming-soon face. Playback uses the Filled glyph.
+
+const MEMOS: [name: string, meta: string][] = [
+  ["Call notes", "0:48, 21:05"],
+  ["Gift ideas", "1:12, 18:40"],
+  ["Standup prep", "0:40, 09:12"],
+];
+
+function VoiceMemo({ size }: V) {
+  const icon = <Mic16Regular />;
+  const rows = (n: number) => MEMOS.slice(0, n).map(([name, meta]) => <FileRow key={name} icon={Play16Filled} name={name} sub={meta} />);
+  if (size === "S")
+    return (
+      <WidgetFrame
+        size="S"
+        icon={icon}
+        title="Voice memo"
+        footer={
+          <Button accent icon={<Mic16Regular />}>
+            Record
+          </Button>
+        }
+      >
+        <Stack gap={4}>
+          <Hero>3</Hero>
+          <Text>memos today</Text>
+        </Stack>
+      </WidgetFrame>
+    );
+  if (size === "M")
+    return (
+      <WidgetFrame size="M" icon={icon} title="Voice memo">
+        <Row gap={16}>
+          <Stack gap={8} align="center">
+            <IconButton size={40} accent>
+              <Mic16Regular />
+            </IconButton>
+            <Text>Record</Text>
+          </Stack>
+          <Stack gap={8} grow>
+            {rows(2)}
+          </Stack>
+        </Row>
+      </WidgetFrame>
+    );
+  return (
+    <WidgetFrame
+      size="L"
+      icon={icon}
+      title="Voice memo"
+      footer={
+        <Row between grow>
+          <Text>2 min 40 s today</Text>
+          <Button accent icon={<Mic16Regular />}>
+            Record
+          </Button>
+        </Row>
+      }
+    >
+      {rows(3)}
+    </WidgetFrame>
+  );
+}
+
 /* ---------- The category ---------- */
 
 export const PRODUCTIVITY: Record<string, Face> = {
@@ -912,4 +980,5 @@ export const PRODUCTIVITY: Record<string, Face> = {
   Snippets: { icon: Braces16Regular, View: Snippets },
   "Unread mail": { icon: Mail16Regular, View: UnreadMail },
   "Window layouts": { icon: BoardSplit16Regular, View: WindowLayouts },
+  "Voice memo": { icon: Mic16Regular, View: VoiceMemo },
 };

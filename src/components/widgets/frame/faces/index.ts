@@ -1,7 +1,7 @@
 /**
  * Every catalogue widget drawn on the WidgetFrame, by catalogue name. The /widgets
- * cards, the detail sheet and /dev/widget-audit use these faces, and all 224
- * catalogue widgets are here (the spacing test fails any that is not). A new
+ * cards, the detail sheet and /dev/widget-audit use these faces, and every
+ * catalogue widget is here (the spacing test fails any that is not). A new
  * widget gets a face in its category file (one Record<string, Face> per
  * category, as ./utilities.tsx does).
  */

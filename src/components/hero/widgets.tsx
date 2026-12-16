@@ -232,7 +232,7 @@ export const WIDGET_WIDTH: Record<WidgetId, number> = {
   github: 104,
   todos: 88,
   network: 117,
-  clock: 127,
+  clock: 119,
   fps: 110,
   gputemp: 122,
   livetimer: 136,
@@ -289,22 +289,32 @@ export function NowPlayingFace({ track, title, artist, playing, compact }: { tra
 }
 
 /**
- * Figma Dock tile/Clock (425:22900): the time in Display/Dock, the date in Text/Label ink 2,
- * on one baseline. No day bar. Compact: the time alone. The same face for the tray's Clock
- * and the Clock widget, in every dock. The minute digits come in from 4px below.
+ * Figma Dock tile/Clock "A3b" (425:22900): the time in Display/S 18, cut to its cap height; a
+ * hairline; the date in Text/Caps on two lines, the day in ink 2 over the day and month in ink.
+ * The date block is 20 tall, centred on the time's cap height as in Figma (.td-clock-date).
+ * Compact: the time alone. The same face for the tray's Clock and the Clock widget, in every
+ * dock. The minute digits come in from 4px below.
  */
 export function ClockFace({ now, compact = false, reduced = false }: { now: Date | null; compact?: boolean; reduced?: boolean }) {
   const p = clockParts(now);
   const [hh, mm] = p.time.split(":");
   return (
     <>
-      <span className="t-dock">
+      <span className="td-clock-time">
         {hh}:
         <span className="td-mm" key={mm} data-reduced={reduced ? "" : undefined}>
           {mm}
         </span>
       </span>
-      {!compact && <span className="t-label whitespace-nowrap text-[var(--ink-2)]">{p.short}</span>}
+      {!compact && (
+        <>
+          <span className="td-clock-rule" aria-hidden />
+          <span className="td-clock-date">
+            <span className="t-caps text-[var(--ink-2)]">{p.day}</span>
+            <span className="t-caps text-[var(--ink)]">{p.dayMonth}</span>
+          </span>
+        </>
+      )}
     </>
   );
 }
@@ -459,7 +469,7 @@ function DockClock() {
   const now = useMinuteLive();
   const reduced = useReducedMotion();
   return (
-    <div className="flex h-full w-full min-w-0 items-baseline gap-2 px-3 pt-[9px]">
+    <div className="flex h-full w-full min-w-0 items-center justify-center gap-2">
       <ClockFace now={now} reduced={reduced} />
     </div>
   );

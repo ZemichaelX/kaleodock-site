@@ -636,13 +636,21 @@ async function jobTour(rec, base) {
     });
   await centre();
   await rec.settle(1500, 500, 8000);
-  // The section mounts when it nears the viewport: wait for the desk (30 s of the page's time;
-  // a slow runner took longer than the settle above), and a check that cannot run is an error.
-  for (let i = 0; i < 60 && !(await page.evaluate(() => !!document.querySelector("#try [data-xfade-wall]"))); i++) {
+  // The section mounts after a first input (DeferredSection: scroll, wheel, key...) once it is
+  // near, and its code arrives over the network in real time, not on the page's clock. So: a
+  // real wheel input, then wait up to 30 s of both clocks (CI's runners took longer than the
+  // settle above). A check that cannot run is an error, never a pass with nothing measured.
+  const mounted = () => page.evaluate(() => !!document.querySelector("#try [data-xfade-wall]"));
+  const vp = page.viewportSize() ?? { width: 800, height: 600 };
+  await page.mouse.move(vp.width / 2, vp.height / 2).catch(() => {});
+  await page.mouse.wheel(0, 1).catch(() => {});
+  await page.mouse.move(1, vp.height / 2).catch(() => {});
+  for (let i = 0; i < 60 && !(await mounted()); i++) {
     await centre();
     await rec.runFor(500);
+    await page.waitForTimeout(500);
   }
-  if (!(await page.evaluate(() => !!document.querySelector("#try [data-xfade-wall]")))) throw new Error("tour: the Try it desk (#try [data-xfade-wall]) did not mount in 30 s");
+  if (!(await mounted())) throw new Error("tour: the Try it desk (#try [data-xfade-wall]) did not mount in 30 s");
   await centre();
   await rec.settle();
   const paused = await page.evaluate(() => {

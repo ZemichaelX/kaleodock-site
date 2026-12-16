@@ -10024,6 +10024,14 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill):not(.kd-face) > [data-g="
   --gc-shade: rgb(from var(--ink) calc(22 - 22 * clamp(0, (r - 40) / 180, 1)) calc(24 - 24 * clamp(0, (r - 40) / 180, 1)) calc(27 - 27 * clamp(0, (r - 40) / 180, 1)) / calc(0.08 + 0.2 * clamp(0, (r - 40) / 180, 1)));
   --gc-drop: rgb(from var(--ink) calc(22 - 22 * clamp(0, (r - 40) / 180, 1)) calc(24 - 24 * clamp(0, (r - 40) / 180, 1)) calc(27 - 27 * clamp(0, (r - 40) / 180, 1)) / calc(0.12 + 0.16 * clamp(0, (r - 40) / 180, 1)));
 }
+/* The dock's floating panels (its notification toast and tray flyouts) open over any part of any
+   wallpaper and keep the tone they opened with through a Scene switch, so they take the guard
+   (tone.css). The face's own glass above outranks that rule by its id-weighted :is(), which left
+   the toast on the dock's thin glass: its light text at 4.3:1 over Focus's stone. Same weight,
+   later, so the guard holds inside a face too. */
+.experience .kd-face[data-glass]:not([data-glass="solid"]) :is(#gc-, .td-toast, .td-pop) {
+  --gc-fill: var(--glass-guard);
+}
 .experience .kd-face[data-glass]:not([data-glass="solid"]) :is(#gc-, .kdock-glass, .td-tile.gc-surface) {
   -webkit-backdrop-filter: blur(var(--gc-frost));
   backdrop-filter: blur(var(--gc-frost));

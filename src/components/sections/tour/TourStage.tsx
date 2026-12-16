@@ -145,15 +145,17 @@ function ControlCenter({ s, dispatch, reduced, style, className = "" }: { s: Tou
    The desk's wallpaper crossfades for 0.7 s (deskKit Wallpaper), and the picture behind the dock
    and the keys is a dissolve of the two: a mixed patch. While it runs they take the stronger
    protection of the two wallpapers: the guard (glass/guard, the one protection system) if their
-   tones differ or either one needs it where the dock sits. The guard comes first, in the tone
-   shown; the tone changes only once it is in place: to Light during the dissolve if either side
-   is light (the Light guard holds dark ink over dark content too; the Dark guard does not hold
-   over light), and to the new Scene's tone once its wallpaper is whole. The guard leaves last,
+   tones differ or either one needs it where the dock sits. The guard and the dissolve's tone land
+   in the same commit as the key: Light if either side is light (the Light guard holds dark ink
+   over dark content too; the Dark guard does not hold over light), so no frame shows a tone
+   without its guard, and none waits on a timer while the compositor runs the fade (a 60 ms step
+   landed late on a busy page, the Dark guard still on over a lightening desk: 3.82:1). The new
+   Scene's tone comes once its wallpaper is whole (0.7 s and a margin). The guard leaves last,
    and stays where the new wallpaper needs it at rest (the Desktop's petals under the dock, which
    has no tour crop of its own). What each wallpaper needs at rest is read from its file
    (deskLegibility.ts) once it settles; unknown counts as needing it. */
 const GUARD_MS = 60;
-const XF_MS = 720;
+const XF_MS = 800;
 type Protection = { tone: Tone; guard: boolean };
 
 function useDeskProtection(scene: SceneId, root: RefObject<HTMLDivElement | null>, reduced: boolean, solid: boolean, size: string): Protection {
@@ -212,11 +214,9 @@ function useDeskProtection(scene: SceneId, root: RefObject<HTMLDivElement | null
       return;
     }
     busy.current = true;
-    const start = shown.current.guard ? shown.current.tone : tA;
-    const mid: Tone = start === "light" || tA === "light" || tB === "light" ? "light" : "dark";
-    setP({ tone: start, guard: true });
+    const mid: Tone = (shown.current.guard && shown.current.tone === "light") || tA === "light" || tB === "light" ? "light" : "dark";
+    setP({ tone: mid, guard: true });
     const timers = [
-      window.setTimeout(() => setP({ tone: mid, guard: true }), GUARD_MS),
       window.setTimeout(() => setP({ tone: tB, guard: true }), XF_MS),
       window.setTimeout(() => {
         busy.current = false;

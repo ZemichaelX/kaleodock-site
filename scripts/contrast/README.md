@@ -218,3 +218,10 @@ variable `TONE_LINT_BLOCKING` to `1` (Settings, Secrets and variables, Actions,
 Variables) and the job runs without `--report`, failing on any problem. To also enforce
 it in every local `npm run lint`, change `TONE_LINT`'s default in `eslint.config.mjs`
 from `"off"` to `"error"`.
+
+The 0.2 rule (owner, decisions.md): an element whose every failing measurement in a job is
+under 0.2 below its ratio, all in one frame, and that frame mid-animation (a state with
+"@<time>" or "@<share>%") is reported, not failed: `report.reported`, a "REPORTED" log line and
+a "Reported, not failed" table in the summary. A second frame, a settled frame or a bigger miss
+still fails. The Try it tour job waits up to 30 s of page time for the lazily mounted desk and
+errors if it never appears, so it cannot pass by measuring nothing.

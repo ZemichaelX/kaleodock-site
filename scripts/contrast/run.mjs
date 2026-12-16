@@ -636,6 +636,13 @@ async function jobTour(rec, base) {
     });
   await centre();
   await rec.settle(1500, 500, 8000);
+  // The section mounts when it nears the viewport: wait for the desk (30 s of the page's time;
+  // a slow runner took longer than the settle above), and a check that cannot run is an error.
+  for (let i = 0; i < 60 && !(await page.evaluate(() => !!document.querySelector("#try [data-xfade-wall]"))); i++) {
+    await centre();
+    await rec.runFor(500);
+  }
+  if (!(await page.evaluate(() => !!document.querySelector("#try [data-xfade-wall]")))) throw new Error("tour: the Try it desk (#try [data-xfade-wall]) did not mount in 30 s");
   await centre();
   await rec.settle();
   const paused = await page.evaluate(() => {
@@ -654,10 +661,6 @@ async function jobTour(rec, base) {
       const top = kids.find((k) => getComputedStyle(k).zIndex === "1") ?? kids[kids.length - 1];
       return parseFloat(getComputedStyle(top).opacity);
     });
-  if ((await share()) < 0) {
-    rec.notes.push("tour: the Try it desk (#try [data-xfade-wall]) is not on the page");
-    return;
-  }
   let from = null;
   for (const [key, name] of TOUR_STEPS) {
     await page.evaluate(() => window.__kdc.thaw());
@@ -708,7 +711,7 @@ async function main() {
   await freshAnalyzer();
   const crashed = (e) => /Target crashed|has been closed|Target closed|Page crashed/i.test(String(e));
 
-  const report = { meta: { base, startedAt: new Date().toISOString(), cpu: CPU, step: STEP, span: SPAN, quick: QUICK, args }, jobs: [], failures: [], overflow: [] };
+  const report = { meta: { base, startedAt: new Date().toISOString(), cpu: CPU, step: STEP, span: SPAN, quick: QUICK, args }, jobs: [], failures: [], reported: [], overflow: [] };
   const t0 = Date.now();
   for (const [n, job] of jobs.entries()) {
     const tj = Date.now();
@@ -737,6 +740,26 @@ async function main() {
       if (attempt === 0) console.log(`  ${job.id}: a page crashed (${error.split("\n")[0]}); running it again`);
     }
     const ms = Date.now() - tj;
+    // The owner's 0.2 rule (decisions.md, 2026-12-16): a miss of under 0.2 in a single frame of
+    // an animation ("... @<time or %>") is reported, not failed. Per element in this job: every
+    // failing measurement within 0.2 of its ratio, all from one frame, and that frame mid-move.
+    // Anything at rest, two frames or more, or 0.2 short or worse still fails.
+    {
+      const by = new Map();
+      for (const f of rec.failures) {
+        const k = f.sel + "|" + f.text;
+        (by.get(k) ?? by.set(k, []).get(k)).push(f);
+      }
+      const near = new Set();
+      for (const fs of by.values())
+        if (new Set(fs.map((f) => f.frame)).size === 1 && fs.every((f) => /@\d/.test(f.state ?? "") && f.ratio >= f.required - 0.2)) for (const f of fs) near.add(f);
+      if (near.size) {
+        report.reported.push(...rec.failures.filter((f) => near.has(f)));
+        rec.failures = rec.failures.filter((f) => !near.has(f));
+        for (const f of near) if (f === [...near].find((g) => g.sel === f.sel && g.text === f.text))
+          console.log(`    REPORTED ${f.ratio.toFixed(2)} < ${f.required} (one frame, under 0.2) ${f.sel.slice(0, 70)} "${String(f.text).slice(0, 30)}" | ${f.state} | frame ${f.frame}`);
+      }
+    }
     if (overflow) report.overflow.push({ route: job.route, size: job.size, theme: job.theme, launched: job.launched, ...overflow });
     report.failures.push(...rec.failures);
     report.jobs.push({ id: job.id, ...job, frames: rec.frame, measured: rec.measured, failures: rec.failures.length, excluded: rec.excluded, unstableFrames: rec.unstable, notes: rec.notes, states: rec.states, timing: rec.timing, pageErrors: errors.slice(0, 5), error, ms });

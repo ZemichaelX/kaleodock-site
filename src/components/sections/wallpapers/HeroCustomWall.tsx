@@ -138,6 +138,9 @@ export function HeroCustomWall() {
     // The layer whose fade decides: the pick fading in, or the last pick fading out.
     const key = shownUser ? shownUser.src : (late.pick?.src ?? "");
     const t0 = performance.now();
+    // Round 25d: the canvas does not show itself for the first time until this ink is written:
+    // it would put the pick on screen whole while the ink still follows this layer's fade.
+    const letReveal = engine.holdReveal();
     let raf = 0;
     let anim: Animation | null = null;
     // Unknown until a second frame: strict (half, no crossfade) until frames prove smooth.
@@ -152,12 +155,16 @@ export function HeroCustomWall() {
       if (el) anim ??= el.getAnimations().at(-1) ?? null;
       // Fading out (back to the Scene's own), the new wallpaper's share is the fade's progress too.
       const m = el ? inkMoment(layerFade(el, anim), dt) : null;
-      if (m) go();
-      else if (performance.now() - t0 > FADE_MS * 3) go();
-      else raf = requestAnimationFrame(tick);
+      if (m || performance.now() - t0 > FADE_MS * 3) {
+        go();
+        letReveal();
+      } else raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      letReveal();
+    };
   }, [scene.id, shownUser, late, glWall, night, scene]);
   // A visitor's pick still decoding sits over the Scene's own: on a dark system, the night pair.
   const livePick = inkUser ?? night;

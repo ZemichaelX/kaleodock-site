@@ -34,6 +34,8 @@ export const RELEASES: Release[] = [
       "The Island above the dock: now playing, timers, charging, app launched and Do Not Disturb.",
       `${cap(SCENE_COUNT_WORD)} Scenes, ${SCENES[0].name} to ${SCENES[SCENES.length - 1].name}, each one key away with Alt+1 to Alt+${SCENE_COUNT}.`,
       `${CATALOG_LAUNCH} widgets at launch, in the dock or on the desktop, in S, M or L.`,
+      // 2026-12-16: the File shelf, a widget at launch (it is in the count above too).
+      "A File shelf widget: drop files on it, then drag them into any app later. It keeps links on this PC, never copies.",
       `${cap(WORDS[glass.length] ?? String(glass.length))} glass styles: ${list(glass)}.`,
       "A wallpaper library for every Scene, or a folder of your own on rotation.",
       "Control Center from the dock: Wi-Fi, Bluetooth, volume, brightness, Do Not Disturb and more.",

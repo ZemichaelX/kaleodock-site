@@ -18,6 +18,9 @@
  *   Text, Hero, RingValue, Small, Chip
  *               a sample string the behaviour names (the timer's "12:30") shows its
  *               live value instead
+ *   useDetailState
+ *               a face's own sample state (the File shelf's list), kept while the
+ *               view switches size and dropped when it closes
  *
  * Everything is sample data in React state: nothing touches the PC, nothing goes to
  * the network or to storage, and the provider is keyed by widget, so closing the
@@ -98,6 +101,12 @@ export const BEHAVIOURS: Record<string, Behaviour> = {
     hint: "Drag a slider, or use the arrow keys: 2% a press, Page keys 10%. Your PC does not change.",
     tap: "Drag a slider. Your PC does not change.",
   },
+  // 2026-12-16: the face takes real drops in the detail view (faces/utilities.tsx, FileShelf).
+  // Only each file's name, size and type are read, into React state; never its contents.
+  "File shelf": {
+    hint: "Drop files from your desktop onto it. Nothing is uploaded: the names stay in this page and go when you close it. On L, X removes a file and Clear all empties it.",
+    tap: "On Large, tap a file's X or Clear all. Nothing is uploaded or kept.",
+  },
   Battery: {
     slosh: true,
     hint: "Pick the widget up and drag it. The liquid lags and settles when you let go.",
@@ -123,9 +132,12 @@ export type DetailApi = {
   setValue: (k: string, v: number) => void;
   /** The battery liquid's tilt in degrees, on a spring (stiffness 260, damping 14). Null where nothing sloshes. */
   tilt: MotionValue<number> | null;
+  /** A face's own sample state by key (useDetailState), kept across sizes. */
+  store: Record<string, unknown>;
+  setStore: (k: string, v: (prev: unknown) => unknown) => void;
 };
 
-const OFF: DetailApi = { on: false, reduced: false, run: null, text: () => undefined, values: {}, setValue: () => {}, tilt: null };
+const OFF: DetailApi = { on: false, reduced: false, run: null, text: () => undefined, values: {}, setValue: () => {}, tilt: null, store: {}, setStore: () => {} };
 
 export const DetailInteractive = createContext<DetailApi>(OFF);
 /** The detail view's state for a part or a face. `on` is false outside the detail view. */
@@ -135,6 +147,28 @@ export const useDetail = () => useContext(DetailInteractive);
 export function useBound(key: string | undefined, initial: number) {
   const d = useDetail();
   return key && d.on && key in d.values ? d.values[key] : initial;
+}
+
+/**
+ * A face's own state in the detail view (2026-12-16, the File shelf's list): kept in the
+ * provider, so it lasts while the view switches size and goes when the view closes or
+ * switches widget. Outside the detail view it is plain local state.
+ */
+export function useDetailState<T>(key: string, initial: T): [T, (next: T | ((prev: T) => T)) => void] {
+  const d = useDetail();
+  const [local, setLocal] = useState(initial);
+  const { on, store, setStore } = d;
+  const set = useCallback(
+    (next: T | ((prev: T) => T)) => {
+      if (!on) return setLocal(next);
+      setStore(key, (prev) => (typeof next === "function" ? (next as (p: T) => T)(prev === undefined ? initial : (prev as T)) : next));
+    },
+    // `initial` is the face's constant sample.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [on, key, setStore],
+  );
+  if (!on) return [local, set];
+  return [key in store ? (store[key] as T) : initial, set];
 }
 
 /**
@@ -167,6 +201,7 @@ export function DetailProvider({ name, reduced, children }: { name: string; redu
   const spec = b?.run;
   const [run, setRun] = useState<RunState | null>(() => (spec ? { value: spec.from, running: true, total: spec.total } : null));
   const [values, setValues] = useState<Record<string, number>>({});
+  const [store, setStoreMap] = useState<Record<string, unknown>>({});
   const tilt = useMotionSpring(0, { stiffness: SLOSH.stiffness, damping: SLOSH.damping });
 
   // The clock: real elapsed time, so a slow tick never drifts. Only while running.
@@ -231,6 +266,7 @@ export function DetailProvider({ name, reduced, children }: { name: string; redu
     [spec],
   );
   const setValue = useCallback((k: string, v: number) => setValues((m) => (m[k] === v ? m : { ...m, [k]: v })), []);
+  const setStore = useCallback((k: string, v: (prev: unknown) => unknown) => setStoreMap((m) => ({ ...m, [k]: v(m[k]) })), []);
 
   const map = useMemo(() => (run && b?.text ? b.text(run) : null), [run, b]);
   const api = useMemo<DetailApi>(
@@ -242,8 +278,10 @@ export function DetailProvider({ name, reduced, children }: { name: string; redu
       values,
       setValue,
       tilt: b?.slosh && !reduced ? tilt : null,
+      store,
+      setStore,
     }),
-    [reduced, run, spec, toggle, seek, map, values, setValue, b, tilt],
+    [reduced, run, spec, toggle, seek, map, values, setValue, b, tilt, store, setStore],
   );
   return <DetailInteractive.Provider value={api}>{children}</DetailInteractive.Provider>;
 }

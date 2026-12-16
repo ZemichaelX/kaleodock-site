@@ -4,7 +4,8 @@
  * Utilities on the WidgetFrame: the reference migration (round 16). Figma Widgets
  * page, section Utilities (238:6), "X - variants" frames, Size S, M, L in Clear
  * Light and Dark; Clipboard history and Quick note from the Hero set (66:2326,
- * 66:2680). Screenshots and Commands (round 18) are in ./round18.tsx.
+ * 66:2680). Screenshots and Commands (round 18) are in ./round18.tsx. File shelf
+ * (2026-12-16) is from Figma 930:41220 and its states 933:41421 and 933:42457.
  *
  * Where a Figma variant breaks the strict spec (an M body 8 under a 16 px header,
  * a ring value at 18, a body that would overflow once the L header gap is 16), the
@@ -33,7 +34,9 @@ import {
   Copy16Regular,
   Delete16Regular,
   Desktop16Regular,
+  Dismiss16Regular,
   Document16Regular,
+  DocumentPdf16Regular,
   DrinkCoffee16Regular,
   Edit16Regular,
   Emoji16Regular,
@@ -41,6 +44,7 @@ import {
   Flag16Regular,
   Flag20Regular,
   FolderOpen16Regular,
+  FolderZip16Regular,
   HardDrive16Regular,
   Headphones16Regular,
   Hourglass16Regular,
@@ -55,12 +59,14 @@ import {
   Search16Regular,
   Timer12Regular,
   Timer16Regular,
+  TrayItemAdd20Regular,
   Wifi120Regular,
 } from "@fluentui/react-icons";
-import type { ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { useDetailState } from "../../detail/context";
 import { thumbSrc } from "@/lib/wallImages";
 import { Emoji, EMOJI_ORDER } from "../emoji";
-import { Area, Bars, Button, Check, Chip, Dot, IconButton, Meter, Qr, Ring, Segmented, SplitMeter, Swatch, Thumb, Tile, Toggle, Well } from "../parts";
+import { Area, Bars, Button, Check, Chip, Dot, IconButton, Meter, Qr, Ring, Segmented, SplitMeter, Swatch, Thumb, Tile, Toggle, useDetail, Well } from "../parts";
 import { CalcResult, Code, Grow, Hero, HeroPhrase, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
 
 type V = { size: WidgetSize };
@@ -1512,6 +1518,271 @@ function QuickNote({ size }: V) {
   );
 }
 
+/* ---------- File shelf (930:41220): at launch from 2026-12-16 ---------- */
+// Drag files onto it from anywhere, drag them out into any app later. It keeps links, never
+// copies, on this PC only; a moved or deleted file shows as missing in the app. In the detail
+// view it takes real drops: only each dropped file's name, size and type are read, into React
+// state (useDetailState), never its contents, and nothing leaves the page. Remove (L) and
+// Clear all work there too. The dock tile and the flyout (930:41289, 932:41930) have no place
+// on the site yet.
+
+type ShelfKind = "pdf" | "image" | "zip" | "file";
+type ShelfFile = { name: string; kind: ShelfKind; type: string; bytes: number; from?: string; thumb?: string };
+
+const SHELF: ShelfFile[] = [
+  { name: "Pitch deck v3.pdf", kind: "pdf", type: "PDF", bytes: 4_800_000, from: "Downloads" },
+  { name: "hero-shot.png", kind: "image", type: "PNG", bytes: 1_200_000, from: "Desktop", thumb: thumbSrc("create") },
+  { name: "Lease draft.pdf", kind: "pdf", type: "PDF", bytes: 312_000, from: "Documents" },
+  { name: "Q4 invoices.zip", kind: "zip", type: "ZIP", bytes: 18_600_000, from: "Downloads" },
+];
+/** The S stack, back to front as Figma draws it: the zip, a PDF, the image. */
+const SHELF_STACK = [SHELF[3], SHELF[0], SHELF[1]];
+const SHELF_GLYPH = { pdf: DocumentPdf16Regular, zip: FolderZip16Regular, image: Image16Regular, file: Document16Regular } as const;
+
+/** "312 KB", "4.8 MB": decimal units, as the sample sizes are. */
+function shelfSize(n: number) {
+  if (n < 1000) return `${n} B`;
+  if (n < 999_500) return `${Math.round(n / 1000)} KB`;
+  if (n < 999_950_000) return `${(n / 1e6).toFixed(1)} MB`;
+  return `${(n / 1e9).toFixed(1)} GB`;
+}
+const shelfCount = (n: number) => `${n} file${n === 1 ? "" : "s"}`;
+const shelfBytes = (list: ShelfFile[]) => list.reduce((t, f) => t + f.bytes, 0);
+
+/** A dropped file as the shelf lists it: its name, size and type, nothing else. */
+function shelfFromDrop(f: File): ShelfFile {
+  const ext = /\.([a-z0-9]{1,6})$/i.exec(f.name)?.[1]?.toUpperCase();
+  const kind: ShelfKind = f.type.startsWith("image/") ? "image" : ext === "PDF" ? "pdf" : ext && ["ZIP", "7Z", "RAR"].includes(ext) ? "zip" : "file";
+  return { name: f.name, kind, type: ext ?? "File", bytes: f.size };
+}
+
+/** A file's 32 px tile (or, with `card`, one of the S stack's 36 x 50 cards): its glyph, or the image's thumbnail. */
+function ShelfTile({ f, card, style }: { f: ShelfFile; card?: boolean; style?: CSSProperties }) {
+  const I = SHELF_GLYPH[f.kind];
+  return (
+    <span className={`wf-file ${card ? "is-card" : ""}`} style={f.thumb ? { backgroundImage: `url(${f.thumb})`, ...style } : style} aria-hidden>
+      {!f.thumb && <I />}
+    </span>
+  );
+}
+
+/** Three cards, each 10 right and 7 up from the one behind it. The sample keeps Figma's order; otherwise the newest is in front. */
+function ShelfStack({ list }: { list: ShelfFile[] }) {
+  const cards = list.length === SHELF.length && list.every((f, i) => f === SHELF[i]) ? SHELF_STACK : list.slice(-3);
+  return (
+    <span className="wf-files" aria-hidden>
+      {cards.map((f, i) => (
+        <ShelfTile key={`${i}-${f.name}`} f={f} card style={{ left: i * 10, top: (cards.length - 1 - i) * 7 + (3 - cards.length) * 7 }} />
+      ))}
+    </span>
+  );
+}
+
+/** The rest of a long list, as one row: "9 more" over its size. */
+function ShelfMore({ n, bytes, words }: { n: number; bytes: number; words: string }) {
+  return (
+    <Row gap={8}>
+      <span className="wf-file is-more wf-label" aria-hidden>
+        +{n}
+      </span>
+      <Stack gap={0} grow>
+        <Text kind="title" tone="primary" truncate>
+          {words}
+        </Text>
+        <Text kind="caption">{shelfSize(bytes)}</Text>
+      </Stack>
+    </Row>
+  );
+}
+
+const pressKey = (e: KeyboardEvent, go: () => void) => {
+  if (e.key === " " || e.key === "Enter") {
+    e.preventDefault();
+    e.stopPropagation();
+    go();
+  }
+};
+
+/**
+ * The shelf's list and drop state. Outside the detail view, the sample. Inside it, the
+ * widget is a drop target for files: while files are dragged over it shows how many, and
+ * a drop adds their names, sizes and types. A drop that misses the widget is held off, so
+ * the browser doesn't open the file in place of the page.
+ */
+function useShelf() {
+  const { on } = useDetail();
+  const [list, setList] = useDetailState<ShelfFile[]>("file-shelf", SHELF);
+  const [over, setOver] = useState(0);
+  const mark = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = mark.current?.closest<HTMLElement>(".wf");
+    if (!on || !el) return;
+    const hasFiles = (e: DragEvent) => !!e.dataTransfer && Array.from(e.dataTransfer.types).includes("Files");
+    const onOver = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      e.dataTransfer!.dropEffect = "copy";
+      setOver(Math.max(1, Array.from(e.dataTransfer!.items).filter((i) => i.kind === "file").length));
+    };
+    const onLeave = (e: DragEvent) => {
+      if (!el.contains(e.relatedTarget as Node | null)) setOver(0);
+    };
+    const onDrop = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      setOver(0);
+      const add = Array.from(e.dataTransfer!.files, shelfFromDrop);
+      if (add.length) setList((l) => [...l, ...add]);
+    };
+    const guard = (e: DragEvent) => {
+      if (!hasFiles(e) || el.contains(e.target as Node | null)) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = "none";
+    };
+    el.addEventListener("dragenter", onOver);
+    el.addEventListener("dragover", onOver);
+    el.addEventListener("dragleave", onLeave);
+    el.addEventListener("drop", onDrop);
+    window.addEventListener("dragover", guard);
+    window.addEventListener("drop", guard);
+    return () => {
+      el.removeEventListener("dragenter", onOver);
+      el.removeEventListener("dragover", onOver);
+      el.removeEventListener("dragleave", onLeave);
+      el.removeEventListener("drop", onDrop);
+      window.removeEventListener("dragover", guard);
+      window.removeEventListener("drop", guard);
+    };
+  }, [on, setList]);
+  return {
+    on,
+    list,
+    over,
+    remove: (i: number) => setList((l) => l.filter((_, j) => j !== i)),
+    clear: () => setList([]),
+    /** A hidden marker in the body, so the hook finds its frame. Only in the detail view. */
+    marker: on ? <span ref={mark} hidden /> : null,
+  };
+}
+
+function ShelfFace({ size }: V) {
+  const icon = <TrayItemAdd20Regular />;
+  const { on, list, over, remove, clear, marker } = useShelf();
+  const n = list.length;
+  const empty = (
+    <span className="wf-dropzone">
+      <TrayItemAdd20Regular aria-hidden />
+      <Text>Drop files here</Text>
+    </span>
+  );
+  const dropping = (
+    <span className="wf-dropzone is-over">
+      <span className="wf-droppill wf-label">{shelfCount(over)}</span>
+      <Text kind="title" wrap>
+        {`Drop to add ${shelfCount(over)}`}
+      </Text>
+    </span>
+  );
+  const state = over ? dropping : n === 0 ? empty : null;
+
+  if (size === "S")
+    return (
+      <WidgetFrame size="S" icon={icon} title="File shelf">
+        {marker}
+        {state ?? (
+          <Row gap={16}>
+            <ShelfStack list={list} />
+            <Stack gap={4}>
+              <Hero>{String(n)}</Hero>
+              <Text>{n === 1 ? "file" : "files"}</Text>
+            </Stack>
+          </Row>
+        )}
+      </WidgetFrame>
+    );
+
+  if (size === "M") {
+    const shown = n > 4 ? list.slice(0, 3) : list;
+    return (
+      <WidgetFrame size="M" icon={icon} title="File shelf" chip={n > 0 ? <Chip dot={false}>{shelfCount(n)}</Chip> : undefined}>
+        {marker}
+        {state ?? (
+          <span className="wf-shelf-grid">
+            {shown.map((f, i) => (
+              <Row key={`${i}-${f.name}`} gap={8}>
+                <ShelfTile f={f} />
+                <Stack gap={0} grow>
+                  <Text kind="title" tone="primary" truncate>
+                    {f.name}
+                  </Text>
+                  <Text kind="caption">{shelfSize(f.bytes)}</Text>
+                </Stack>
+              </Row>
+            ))}
+            {n > 4 && <ShelfMore n={n - 3} bytes={shelfBytes(list.slice(3))} words={`${n - 3} more`} />}
+          </span>
+        )}
+      </WidgetFrame>
+    );
+  }
+
+  const shown = n > 4 ? list.slice(0, 4) : list;
+  const clearAll = on ? (
+    <span className="wf-btn wf-title wdv-ctl wdv-press" role="button" tabIndex={0} onClick={clear} onKeyDown={(e) => pressKey(e, clear)}>
+      Clear all
+    </span>
+  ) : (
+    <Button>Clear all</Button>
+  );
+  return (
+    <WidgetFrame
+      size="L"
+      icon={icon}
+      title="File shelf"
+      footer={
+        n > 0 ? (
+          <Row between grow>
+            <Text>{`${shelfSize(shelfBytes(list))} in ${shelfCount(n)}`}</Text>
+            {clearAll}
+          </Row>
+        ) : undefined
+      }
+    >
+      {marker}
+      {state ?? (
+        <>
+          {shown.map((f, i) => (
+            <Row key={`${i}-${f.name}`} gap={8} className={on ? "wdv-shelf-row" : ""}>
+              <ShelfTile f={f} />
+              <Stack gap={0} grow>
+                <Text kind="title" tone="primary" truncate>
+                  {f.name}
+                </Text>
+                <Text kind="caption" truncate>
+                  {[f.type, shelfSize(f.bytes), f.from].filter(Boolean).join(", ")}
+                </Text>
+              </Stack>
+              {on && (
+                <span className="wdv-shelf-x wdv-ctl" role="button" tabIndex={0} aria-label={`Remove ${f.name}`} onClick={() => remove(i)} onKeyDown={(e) => pressKey(e, () => remove(i))}>
+                  <Dismiss16Regular aria-hidden />
+                </span>
+              )}
+            </Row>
+          ))}
+          {n > 4 ? (
+            <ShelfMore n={n - 4} bytes={shelfBytes(list.slice(4))} words={`${n - 4} more files`} />
+          ) : (
+            <span className="wf-dropzone is-row">
+              <TrayItemAdd20Regular aria-hidden />
+              <Text>Drop more files here</Text>
+            </span>
+          )}
+        </>
+      )}
+    </WidgetFrame>
+  );
+}
+
 /* ---------- The category ---------- */
 
 export const UTILITIES: Record<string, Face> = {
@@ -1531,6 +1802,7 @@ export const UTILITIES: Record<string, Face> = {
   "Headphone battery": { icon: Headphones16Regular, View: Headphones },
   "Photo frame": { icon: ImageMultiple16Regular, View: Photo },
   Downloads: { icon: ArrowDownload16Regular, View: Downloads },
+  "File shelf": { icon: TrayItemAdd20Regular, View: ShelfFace },
   Emoji: { icon: Emoji16Regular, View: EmojiFace },
   "QR code": { icon: ScanDash16Regular, View: QrFace },
 };

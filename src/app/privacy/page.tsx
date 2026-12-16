@@ -54,8 +54,8 @@ export default function PrivacyPage() {
           )}
         </li>
         <li>
-          <strong>Extra wallpapers.</strong> The first time you pick a wallpaper that isn&rsquo;t on your PC yet, the app downloads it from GitHub Releases
-          (ZemichaelX/kaleodock-releases). Nothing about you is sent beyond a normal download request.
+          <strong>Extra wallpapers.</strong> The first time you pick one of the extra wallpapers, the app downloads it from GitHub Releases
+          (ZemichaelX/kaleodock-releases). GitHub sees what any download shows it, like your IP address. We get nothing.
         </li>
         <li>
           <strong>Widgets you turn on.</strong> A widget that shows outside information connects to that information&rsquo;s service. For example, a weather widget asks a

@@ -132,7 +132,7 @@ function questions(priceLine: string, amount: string): QA[] {
   },
   {
     q: "What does it send over the internet?",
-    a: "No telemetry. The app checks your license, sending your license key and an anonymous device ID. It downloads extra wallpapers from GitHub the first time you pick one, with nothing about you beyond a normal download request. Widgets you turn on talk to their own service, such as weather.",
+    a: "No telemetry. The app checks your license, sending your license key and an anonymous device ID. The first time you pick one of the extra wallpapers, the app downloads it from GitHub Releases. GitHub sees what any download shows it, like your IP address. We get nothing. Widgets you turn on talk to their own service, such as weather.",
   },
   { q: "Can I design my own themes?", a: "Theme Studio is coming later. So is importing setup codes from the Build your dock playground on this page." },
   ];

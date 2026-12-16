@@ -4070,6 +4070,9 @@ html[data-capture] body {
   .t-text { font-size: 13px; line-height: 18px; }
   .t-label { font-size: 12px; line-height: 16px; font-weight: 500; }
   .t-caption { font-size: 11px; line-height: 14px; font-weight: 500; }
+  /* Text/Caps (Figma, Clock A3b): Funnel Sans SemiBold 11/14, 6% tracking (0.66px), in capitals.
+     The dock Clock's date and the Clock flyout's day and date. */
+  .t-caps { font-family: var(--font-sans); font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
   .t-d-xl,
 .t-d-s { font-family: var(--font-display); font-weight: 600; font-variant-numeric: tabular-nums; }
   .t-d-xl { font-size: 48px; line-height: 48px; letter-spacing: -0.02em; }
@@ -8766,11 +8769,12 @@ html[data-glass="webgl"] .isl.isl-site {
 [data-tile="sound"]:not(.w-10) {
   width: 126px;
 }
+/* Clock A3b (Figma 425:22900): the time, a hairline and the date hug 118.42; Compact, 68.62. */
 [data-tile="clock"].h-10 {
-  width: 127px;
+  width: 118.42px;
 }
 [data-tile="clock"].h-10.is-compact {
-  width: 67px;
+  width: 68.62px;
 }
 .td-bat.is-ring:not(.w-10) {
   width: 92px;
@@ -8922,7 +8926,112 @@ html[data-glass="webgl"] .isl.isl-site {
   }
 }
 
-/* Clock: big time, small date, the day line; the minute digits come in from 4px below. */
+/* ---------- Clock A3b (Figma Dock tile/Clock 425:22900) ----------
+   Bare at rest (no glass, no rim); hover shows the tone's well (fill/well: Light #fbfaf76b,
+   Dark #f4f1ea14, --gc-well); open (its flyout showing) is page/raised (Light #f8f6f1, Dark
+   #181a1f, from the tile's own ink as .td-tile.is-bare) with a 2px ring in the Scene's accent
+   tile (tone.css --kd-tile). The ring is drawn inside the fill, so the tile never changes size
+   (Figma: the padding gives up the ring's 2px). */
+.td-clock {
+  --td-raised: rgb(from var(--ink) calc(248 - 224 * clamp(0, (r - 40) / 180, 1)) calc(246 - 220 * clamp(0, (r - 40) / 180, 1)) calc(241 - 210 * clamp(0, (r - 40) / 180, 1)));
+  background: none;
+  box-shadow: none;
+}
+.td-clock::after {
+  background: var(--gc-well, var(--kd-fill-well));
+}
+.td-clock[aria-expanded="true"]::after {
+  background: var(--td-raised);
+  box-shadow: inset 0 0 0 2px var(--kd-tile);
+}
+/* The time: Display/S 18 (Funnel Display SemiBold 18/22, -0.18px), cut to its cap height and
+   baseline, so the tile centres the capitals (Figma: 12 tall, 14 from the top). */
+.td-clock-time {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: -0.18px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ink);
+  text-box: trim-both cap alphabetic;
+}
+/* The hairline between the time and the date: 1 x 12, the ink at 22%. */
+.td-clock-rule {
+  flex: none;
+  width: 1px;
+  height: 12px;
+  border-radius: 0.5px;
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+/* The date: Text/Caps on two lines, 11px apart, in a 20px block centred on the time's capitals
+   (Figma: the lines at -2.79 and 8.21 in the block). */
+.td-clock-date {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  height: 20px;
+}
+.td-clock-date > :first-child {
+  margin-top: -2.7875px;
+}
+.td-clock-date > :last-child {
+  margin-top: -3px;
+}
+/* The Clock flyout's header (Figma 882:43448): the time in Funnel Display Medium 36/38,
+   -0.72px, cut to its cap height; a 1 x 24 hairline; the day (ink) over the date (ink 2) in
+   Text/Caps, its capitals from the time's cap line down to its baseline; 12 between the parts. */
+.td-fly-clock {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.td-fly-time {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 36px;
+  line-height: 38px;
+  font-weight: 500;
+  letter-spacing: -0.72px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ink);
+  text-box: trim-both cap alphabetic;
+}
+.td-fly-rule {
+  flex: none;
+  width: 1px;
+  height: 24px;
+  border-radius: 0.5px;
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+.td-fly-date {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  height: 24px;
+}
+.td-fly-date > :first-child {
+  margin-top: -3.575px;
+}
+.td-fly-date > :last-child {
+  margin-top: 2.575px;
+}
+/* Browsers without text-box trim: the same cut as negative margins, from Funnel Display's
+   metrics as Chromium lays them out (cap height 0.675em; in the 22px line the baseline sits 17
+   down and the cap line 4.84; in the 38px line, 32 and 7.70). */
+@supports not (text-box: trim-both cap alphabetic) {
+  .td-clock-time {
+    margin-block: -4.84px -5px;
+  }
+  .td-fly-time {
+    margin-block: -7.7px -6px;
+  }
+}
+
+/* Clock (side docks): big time, small date, the day line; the minute digits come in from 4px below. */
 .td-time {
   font-family: var(--font-display);
   font-size: 18px;
@@ -10048,7 +10157,8 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill):not(.kd-face) > [data-g="
    and Sound collapsed to icons) are 20px Fluent glyphs with no backing at rest; hover shows
    the page/raised backing of the tile's own tone (Figma 819:76869 and 819:76873), and the
    overflow and the language take the accent tile while their menu is open (462:27203,
-   462:27428). Full tiles (Battery, Wi-Fi, Sound, the Clock) keep the rim and Glass Clear. */
+   462:27428). Full tiles (Battery, Wi-Fi, Sound) keep the rim and Glass Clear; the Clock (A3b) is
+   bare at rest (.td-clock). */
 .td-tile.is-bare {
   /* page/raised for the tile's tone, from its own ink (dark ink: #f8f6f1; light ink: #181a1f). */
   --td-hover: rgb(from var(--ink) calc(248 - 224 * clamp(0, (r - 40) / 180, 1)) calc(246 - 220 * clamp(0, (r - 40) / 180, 1)) calc(241 - 210 * clamp(0, (r - 40) / 180, 1)));

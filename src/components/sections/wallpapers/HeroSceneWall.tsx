@@ -124,8 +124,12 @@ function Layer({ scene, className = "", first = false }: { scene: Scene; classNa
   if (first) {
     // The placeholder under the first paint follows the pair too (globals.css, .wall-pair).
     const style = pair ? ({ ...bg, "--pair-bg": `url("${wallBlur(pair)}") center / cover no-repeat, ${wallColor(pair)}` } as CSSProperties) : bg;
+    // Round 34: the first paint's layer fades in too when its Scene comes back (Focus, then
+    // Desktop again): without the ref its fade never started or registered, so the ink, which
+    // follows that fade (lib/wallInk.ts), stayed on Focus's dark text over the night pair until
+    // the safety net, about 12 s later.
     return (
-      <div className={`absolute inset-0 ${pair ? "wall-pair" : ""} ${className}`} style={style} aria-hidden>
+      <div ref={box} className={`absolute inset-0 ${pair ? "wall-pair" : ""} ${className}`} style={style} aria-hidden>
         <HeroPicture id={id} dark={pair} className={IMG} />
       </div>
     );

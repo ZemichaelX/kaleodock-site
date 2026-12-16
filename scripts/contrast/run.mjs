@@ -71,6 +71,10 @@ const CROSSFADE = [0.25, 0.75];
 
 const SCENE_KEYS = [
   ["1", "Focus"],
+  // Round 34: straight back to the Scene painted first, then on. That return used the first
+  // paint's layer, whose fade never started, and the ink waited about 12 s (HeroSceneWall).
+  ["0", "Desktop"],
+  ["1", "Focus"],
   ["2", "Game"],
   ["3", "Stream"],
   ["4", "Chill"],

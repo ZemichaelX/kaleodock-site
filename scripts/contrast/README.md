@@ -99,6 +99,14 @@ anti-aliased edge. Small text in a small fill otherwise reached past the fill's 
 7.5 px "3" in an 11 px badge, the dock drawn smaller while editing at 1366: 3.26:1 on the rim
 and the glass beyond it; 7.12:1 on its own fill).
 
+Round 33: when that fill is fully opaque and the text is at full opacity, the ratio is the ink
+against the fill's colour, not its pixels (the report's bg is the fill). The fill moves with the
+text, so on screen the pair never changes; but while a panel is still moving on the compositor
+(the Edit tray's open spring) the box read in the page and the pixels in the screenshot can be a
+frame apart, and the band took in the glass beside the chip: the Edit tray's Calendar chip "Sat"
+(#F4F1EA on #2A5BBA, 5.59:1) read 4.39 in the opening frames, three runs in a row. A fill under
+full alpha, or text that is fading, keeps the pixel reading.
+
 Decorative pictures (`aria-hidden` dock pictures, widget art) ARE measured: their text is
 visible, and it is exactly what the tone system has to get right.
 

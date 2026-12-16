@@ -765,7 +765,7 @@ async function main() {
         report.reported.push(...rec.failures.filter((f) => near.has(f)));
         rec.failures = rec.failures.filter((f) => !near.has(f));
         for (const f of near) if (f === [...near].find((g) => g.sel === f.sel && g.text === f.text))
-          console.log(`    REPORTED ${f.ratio.toFixed(2)} < ${f.required} (one frame, under 0.2) ${f.sel.slice(0, 70)} "${String(f.text).slice(0, 30)}" | ${f.state} | frame ${f.frame}`);
+          console.log(`    REPORTED ${f.ratio.toFixed(2)} < ${f.required} (one frame, under 0.2) ${f.sel.slice(0, 70)} "${String(f.text).slice(0, 30)}" | ${f.state} | frame ${f.frame} | ink ${f.ink} bg ${f.bg}`);
       }
     }
     if (overflow) report.overflow.push({ route: job.route, size: job.size, theme: job.theme, launched: job.launched, ...overflow });

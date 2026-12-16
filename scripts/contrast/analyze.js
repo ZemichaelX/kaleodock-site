@@ -166,7 +166,19 @@ window.__kdcAnalyze = async ({ s1, s2, items, crops }) => {
       }
     }
     const pxRatio = pct(rPx, 0.1);
-    const calcRatio = rCalc.length ? pct(rCalc, 0.1) : null;
+    let calcRatio = rCalc.length ? pct(rCalc, 0.1) : null;
+    // Round 33: text on a fully opaque fill of its own, drawn at full opacity, is judged against
+    // that fill's colour, not its pixels. The fill moves with the text, so on screen the pair is
+    // fixed; but in a frame where the panel is still moving on the compositor (the Edit tray's
+    // open spring), the box read in the page and the pixels in the screenshot can be a frame
+    // apart, and the band 1 px inside the box took in the glass beside the chip (the Calendar
+    // chip's "Sat", 5.59:1 on screen, read 4.39). A fill below full alpha, or text that is
+    // fading, keeps the pixel reading: then what shows through is real.
+    const solid = it.backing?.fill && it.backing.fill[3] >= 0.999 && a >= 0.999 && it.ink && !it.pixelInk;
+    if (solid) {
+      const f = it.backing.fill;
+      calcRatio = cr(LF(it.ink[0], it.ink[1], it.ink[2]), LF(f[0], f[1], f[2]));
+    }
     const ratio = calcRatio ?? pxRatio;
     // The background pixel at the 10th percentile (for the report's hex).
     const src = rCalc.length ? rCalc : rPx;
@@ -186,7 +198,7 @@ window.__kdcAnalyze = async ({ s1, s2, items, crops }) => {
       ratio: Math.round(ratio * 100) / 100,
       pxRatio: Math.round(pxRatio * 100) / 100,
       ink: inkHex,
-      bg: hex(B.d[bgAt], B.d[bgAt + 1], B.d[bgAt + 2]),
+      bg: solid ? hex(Math.round(it.backing.fill[0]), Math.round(it.backing.fill[1]), Math.round(it.backing.fill[2])) : hex(B.d[bgAt], B.d[bgAt + 1], B.d[bgAt + 2]),
       bgMedian: Math.round(bgMed * 1000) / 1000,
     };
     if (ratio < it.required && cropsLeft > 0) {

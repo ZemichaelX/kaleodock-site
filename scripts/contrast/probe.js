@@ -438,7 +438,7 @@
           const q = e.getBoundingClientRect();
           const k2 = e.offsetWidth ? q.width / e.offsetWidth : 1;
           const r = (parseFloat(s.borderTopLeftRadius) || 0) * k2;
-          return { x: q.left, y: q.top, w: q.width, h: q.height, r: Math.min(r, q.width / 2, q.height / 2) };
+          return { x: q.left, y: q.top, w: q.width, h: q.height, r: Math.min(r, q.width / 2, q.height / 2), fill: c };
         }
         if (c && c[3] > 0.02) return null;
       }

@@ -22,7 +22,8 @@ export function Art({ d, pal, r }: { d: number; pal: readonly [string, string, s
   const id = useId().replace(/:/g, "");
   const [sun, hill, band] = pal;
   return (
-    <svg width={d} height={d} viewBox="0 0 64 64" style={{ display: "block", flexShrink: 0 }} aria-hidden>
+    // wf-art: artwork, not a glyph (the contrast check leaves art out, like an image: scripts/contrast/README.md).
+    <svg className="wf-art" width={d} height={d} viewBox="0 0 64 64" style={{ display: "block", flexShrink: 0 }} aria-hidden>
       <defs>
         <linearGradient id={`${id}g`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor={band} />

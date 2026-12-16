@@ -3484,8 +3484,7 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
   transition:
     opacity 0.25s ease,
     visibility 0s linear 0.25s,
-    transform 0.2s ease,
-    background-color 0.2s ease;
+    transform 0.2s ease;
 }
 .back-to-top.is-shown {
   opacity: 1;
@@ -3494,8 +3493,7 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
   transition:
     opacity 0.25s ease,
     visibility 0s,
-    transform 0.2s ease,
-    background-color 0.2s ease;
+    transform 0.2s ease;
 }
 .back-to-top:hover {
   background: color-mix(in srgb, var(--page) 82%, transparent);
@@ -6920,7 +6918,7 @@ section[data-off] .lw-bar-fill {
   background: #17191d;
   box-shadow: inset 0 0 0 1px rgb(251 250 247 / 0.14), inset 0 1px 0.5px rgb(251 250 247 / 0.3), 0 10px 12px rgb(0 0 0 / 0.34);
 }
-.md-card-name { color: #f4f1ea; transition: color 0.3s ease; }
+.md-card-name { color: #f4f1ea; }
 .md-card.is-on .md-card-name { color: var(--card-accent); }
 .md-card:focus-visible { outline: none; }
 .md-card:focus-visible .md-card-img { outline: 2px solid #f4f1ea; outline-offset: 3px; }
@@ -7090,7 +7088,7 @@ button.kround.is-primary:hover { filter: brightness(1.06); background: var(--acc
 .kseg { background: rgb(var(--page-ink-rgb) / 0.08); }
 .kseg-btn {
   color: var(--page-ink-2);
-  transition: background 0.15s, color 0.15s;
+  transition: background 0.15s;
 }
 .kseg-btn:hover { color: var(--page-ink); }
 /* .kseg-btn.is-on: the one selected style (ui/Selected.tsx, round 25c). */
@@ -7160,7 +7158,7 @@ button.kround.is-primary:hover { filter: brightness(1.06); background: var(--acc
 .tt-tabs::-webkit-scrollbar { display: none; }
 .tt-tab {
   color: #f4f1ea;
-  transition: color 0.2s, background 0.15s;
+  transition: background 0.15s;
 }
 .tt-tab:not(.is-on):hover { background: rgb(244 241 234 / 0.08); }
 .tt-tab.is-on:hover { background: transparent; }
@@ -7180,12 +7178,15 @@ button.kround.is-primary:hover { filter: brightness(1.06); background: var(--acc
 .tt-edit {
   color: var(--ink);
   background: var(--kt-well);
-  transition: background 0.15s, color 0.15s;
+  transition: background 0.15s;
 }
 .tt-edit:hover { background: var(--kt-well-strong); }
 .tt-edit.is-on { color: var(--accent-ink); background: var(--accent); }
 button.tt-chip:hover { --kt-glass: var(--kt-well-strong); }
-.tt-key { color: var(--ink); transition: background 0.15s, color 0.15s; }
+/* Round 32 (owner): ink never fades on its own. A tone change swaps the ink and the surface under
+   it in the same frame; an ink fading over 150 ms while its surface had already changed read
+   1.8:1 mid Code to Desktop (the keys, the tabs, the Edit button and the segments below). */
+.tt-key { color: var(--ink); transition: background 0.15s; }
 .tt-key:not(.is-on):hover { background: var(--kt-well); }
 .tt-key.is-cur { background: var(--kt-well-strong); }
 .tt-key.is-on { color: var(--accent-ink); }
@@ -7206,7 +7207,7 @@ button.tt-chip:hover { --kt-glass: var(--kt-well-strong); }
   color: var(--kd-accent-on);
 }
 .tt-tile.is-on:hover { background: var(--kd-accent-chip); filter: brightness(1.06); }
-.tt-seg { color: var(--ink); transition: background 0.15s, color 0.15s; }
+.tt-seg { color: var(--ink); transition: background 0.15s; }
 .tt-seg:not(.is-on):not(:disabled):hover { background: var(--kt-well); }
 .tt-seg.is-on { color: var(--kd-accent-on); background: var(--kd-accent-chip); }
 .tt-seg:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -9911,6 +9912,13 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill):not(.kd-face) > [data-g="
   --gc-rim-top: rgb(251 250 247 / 0.22);
   --gc-rim-side: rgb(251 250 247 / 0.1);
   --gc-rim-bottom: rgb(251 250 247 / 0.03);
+}
+/* Round 32 (owner): the Try it desk's dock and Scene keys on the guard (glass/guard, in their own
+   tone), while the wallpaper behind them dissolves from one Scene to the next and where a
+   wallpaper puts a mixed patch under them at rest (tour/TourStage.tsx, useDeskProtection). */
+.experience .kd-face.is-guarded[data-glass]:not([data-glass="solid"]) :is(#gc-, .kdock-glass, .gc-surface),
+.experience .is-guarded[data-desk-keys] :is(#gc-, .kg) {
+  --gc-fill: var(--glass-guard);
 }
 /* Its own ink on a Solid page too: a drawn dock with its own glass keeps its own tone (tone.css leaves it out of Solid). */
 /* The tour's cover over the tray (its quick settings): a soft well on hover and while open. */

@@ -233,6 +233,10 @@
 :is(#tone-, .md-w).md-tone-light {
   --gc-fill: rgb(251 250 247 / 0.42);
 }
+/* Round 32: a desk widget over a mixed patch of its wallpaper (MoodsDesk, useWidgetGuard) takes the guard. */
+:is(#tone-, .md-w)[data-tone-mix] {
+  --gc-fill: var(--glass-guard);
+}
 /* Round 25c (owner): the nav's fill is its own tone's, never a blend: Dark is the near-black
    guard at 55%, Light the off-white guard at 62% (--glass-guard: a mode of the glass's top fill,
    so in place of it, not over it). Its tone comes from what is under it (lib/navBand.ts),

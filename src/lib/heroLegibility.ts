@@ -44,7 +44,7 @@ const DARK_FLOOR = 0.215;
 const LIGHT_CEIL = 0.183;
 
 /** A luminance grid; aspect 0 means it already covers the desktop box (measured on the page). */
-type Grid = { lum: Float32Array; w: number; h: number; aspect: number };
+export type Grid = { lum: Float32Array; w: number; h: number; aspect: number };
 const grids = new Map<string, Promise<Grid | null>>();
 
 const lin = (v: number) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -89,7 +89,7 @@ let lumaModule: Promise<Record<string, LumaGrid>> | null = null;
 let lumaLoaded: Record<string, LumaGrid> | null = null;
 const lumaGrids = () => (lumaModule ??= import("./wallLumaFine").then((m) => (lumaLoaded = m.WALL_LUMA_FINE)));
 
-function decodeGrid(g: LumaGrid): Grid {
+export function decodeGrid(g: LumaGrid): Grid {
   const bin = atob(g.d);
   const lum = new Float32Array(bin.length);
   for (let i = 0; i < bin.length; i++) lum[i] = (bin.charCodeAt(i) / 255) ** 2;
@@ -110,7 +110,7 @@ export function sceneWallSrc(scene: Scene): string {
  * Classifies a box (in the desktop's own 0..1 coordinates) over a grid drawn
  * "cover" into a desktop of the given aspect.
  */
-function classify(g: Grid, deskAspect: number, x0: number, y0: number, x1: number, y1: number): Leg {
+export function classify(g: Grid, deskAspect: number, x0: number, y0: number, x1: number, y1: number): Leg {
   // Cover: the image fills the desktop, cropped on its long side, centred.
   let sx = 1;
   let sy = 1;

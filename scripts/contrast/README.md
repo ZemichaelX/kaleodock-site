@@ -225,3 +225,11 @@ under 0.2 below its ratio, all in one frame, and that frame mid-animation (a sta
 a "Reported, not failed" table in the summary. A second frame, a settled frame or a bigger miss
 still fails. The Try it tour job waits up to 30 s of page time for the lazily mounted desk and
 errors if it never appears, so it cannot pass by measuring nothing.
+
+Round 33 (owner): the reported items never go quiet. CI's contrast-report job runs
+`reported.mjs` on the merged report: it lists every "reported, not failed" element (worst
+frame, ratio, element, and where it showed) in the run's summary and in one PR comment that
+each run updates (it starts with `<!-- contrast-reported -->`), and keeps the list as the
+`contrast-reported` artifact. It downloads the two earlier runs on the branch that left a list
+(a cancelled run is skipped, not counted as clean); an element (same page, element and text,
+any size, theme or frame) reported in 3 runs in a row fails the check.

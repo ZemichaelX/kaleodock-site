@@ -117,6 +117,11 @@ function questions(priceLine: string, amount: string): QA[] {
   // Round 25 (owner): the 7-day trial is back.
   { q: "Is there a free trial?", a: `Yes, 7 days with every feature, no card needed. After that, buy once for ${amount}.` },
   { q: "How many PCs can I use it on?", a: "One license works on up to 3\u00a0PCs." },
+  // Round 33 (owner): three answers, facts from decisions.md (license window, install, v1 scope).
+  {
+    q: "How do I move my license to a new PC?",
+    a: "One license covers 3\u00a0PCs. On the old PC, go to Settings > License > Release this PC to free its spot. Uninstalling frees it too when you're online. If the old PC is gone, email support@kaleodock.com and we'll free it.",
+  },
   { q: "Do I get updates?", a: "Yes. A license includes all future updates, major versions too." },
   { q: "Will it slow down my games?", a: "It uses under 1% CPU when idle and steps aside when a game goes fullscreen." },
   { q: "Can I get a refund?", a: "Yes. Ask within 14 days of buying and you get a full refund, no reason needed. After that, requests are looked at case by case." },
@@ -126,6 +131,11 @@ function questions(priceLine: string, amount: string): QA[] {
     a: `A saved setup for one kind of work or play. Switching Scenes changes the wallpaper, dock layout, widgets, accent colour and Do Not Disturb at once. Use Alt + 1 to ${SCENE_COUNT}, or let it switch by app or time of day.`,
   },
   { q: "Which versions of Windows does it run on?", a: "Windows 10 and Windows 11." },
+  { q: "Does it work with more than one monitor?", a: "The dock runs on your main screen in v1. Docks on every screen come in a free update." },
+  {
+    q: "What does the app need access to?",
+    a: "No admin rights. It installs for your user only. It never changes Windows permanently, and quitting brings the Windows taskbar straight back. Notifications only if you allow access, and your calendar only through an iCal link you paste.",
+  },
   {
     q: "Can I move or hide the dock?",
     a: "Yes. Put it on any screen edge, in one of three sizes. It can also hide itself, always or only when a window is in the way, and slides back when you reach for it.",

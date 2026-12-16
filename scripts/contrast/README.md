@@ -6,7 +6,8 @@ Round 25. Three checks run on every PR (`.github/workflows/site-checks.yml`).
 
 What it visits: every route the app has (`routes.mjs` reads `src/app/**/page.tsx` and
 expands `/docs/[guide]` from `src/content/docs/*.mdx`; `/dev/*` is skipped), at 1440x900,
-1536x816, 1920x1080 and 390x844, in Light and Dark system themes, before launch and after
+1536x816, 1920x1080, 1366x768 (round 32: the most common laptop screen) and 390x844, in Light
+and Dark system themes, before launch and after
 (`?checkout=1`, which `CHECKOUT_SWITCH_ALLOWED` honours on every non-production build,
 CI included). CPU 4x slower and the cache off (CDP), from a fresh browser context per job.
 Pages load with `?glassdebug&glassguard=off`, so the WebGL glass runs on the software GPU
@@ -24,6 +25,13 @@ Jobs (one fresh context each):
   dark-to-light pick (the lightest and darkest thumbnails in the picker, by their pixels),
   each with frames for 800 ms; the Edit overlay opening and closing; the Control Center,
   Calendar and Notifications flyouts and the phone menu open and closing.
+- `tour`, home, before launch (round 32): the Try it desk's Scene crossfades on every pair its
+  autoplay plays (Code to Game, Game to Night, Night to the Desktop, the Desktop to Code, and
+  the chapter loop's Code to the Desktop). The autoplay is paused first and the keys pressed,
+  and each crossfade is frozen where the new wallpaper paints 25%, 50% and 75% of the desk
+  (the incoming layer's opacity, `[data-xfade-wall]`), then settled. A failure there is
+  counted: the Try it desk has no crossfade window, its dock and keys hold their ratio through
+  it (tour/TourStage.tsx, useDeskProtection).
 
 How a frame is measured (`probe.js` in the page, `analyze.js` in a separate page):
 
@@ -32,7 +40,8 @@ How a frame is measured (`probe.js` in the page, `analyze.js` in a separate page
    freeze lands in a task right after a rendered frame (round 25b, see below).
 2. Collect every visible text element (an element with its own text, its line boxes from a
    Range, clipped by the viewport and overflow ancestors, with parts covered by another
-   element dropped by hit testing) and every glyph icon (an inline `svg`, 6 to 48 px,
+   element dropped by hit testing; round 32: and by a `clip-path: inset()` on an ancestor,
+   as Before and after's halves have while the divider moves) and every glyph icon (an inline `svg`, 6 to 48 px,
    inside a control). Text fields count with their value or placeholder.
 3. Screenshot. Then make all text and the collected icons transparent and screenshot
    again: the background. Text goes transparent through `-webkit-text-fill-color` (not
@@ -77,11 +86,18 @@ Not measured, and why (counted in every job's `excluded`):
   WhatsApp, Stripe, the inline twin of the dock's `<img>` app logos), and two kinds of
   full-colour pictures that are images, not glyphs: the Fluent Emoji in the Emoji widget
   (`svg.wf-emoji`), the weather illustrations (`svg.weather-glyph`) and the widgets' key
-  art (`svg.wf-art`, a game's cover). Other multi-colour
+  art (`svg.wf-art`, a game's cover, a track's album art). Other multi-colour
   svg icons inside controls are measured, by their most extreme pixels. The "Kaleo Dock"
   wordmark is text and is measured.
 - Generated text (`::before`/`::after` content) is not separately measured (its pixels
   fall inside its element's box only when the element has text of its own).
+
+Round 32: text on an opaque fill of its own (a badge, a chip, a pill: the text itself or up to
+two parents up, alpha 90% or more, no image; `backingOf` in probe.js) is judged against that
+fill: the 3 px band round its glyphs is cut to the fill's rounded box, 1 px in from its
+anti-aliased edge. Small text in a small fill otherwise reached past the fill's rim (the bell's
+7.5 px "3" in an 11 px badge, the dock drawn smaller while editing at 1366: 3.26:1 on the rim
+and the glass beyond it; 7.12:1 on its own fill).
 
 Decorative pictures (`aria-hidden` dock pictures, widget art) ARE measured: their text is
 visible, and it is exactly what the tone system has to get right.

@@ -5,7 +5,7 @@
 #   rebuild lands; set the repository variable TONE_LINT_BLOCKING to 1 to make it blocking.
 # - build: one `next build` (not `npm run build`, which runs the DB migrations), shared
 #   with the shards as an artifact.
-# - contrast: every route at 1440x900, 1536x816, 1920x1080 and 390x844, Light and Dark,
+# - contrast: every route at 1440x900, 1536x816, 1920x1080, 1366x768 and 390x844, Light and Dark,
 #   before and after launch, CPU 4x, cache off: first paint, scroll steps, the 8 Scene
 #   switches, wallpaper picks, the Edit overlay, the picker and the menus. Fails below
 #   4.5:1 (3:1 display text and icons) and on sideways scroll at 390. The jobs are
@@ -74,6 +74,8 @@ jobs:
     # Round 25b: 20 shards of about 45 minutes each hit the old 40 minute limit (9 of 20 were
     # cancelled). 40 shards are about 25 minutes of jobs each (the longest single job, the
     # Scene switches at 1920x1080, is about 22), plus setup; 60 leaves room for a slow runner.
+    # Round 32: 1366x768 on every route and the Try it crossfade jobs add about 23% of work
+    # (434 jobs): about 31 minutes per shard.
     timeout-minutes: 60
     strategy:
       fail-fast: false

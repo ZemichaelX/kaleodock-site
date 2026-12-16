@@ -3,7 +3,7 @@
  * Contrast and overflow check (round 25 guard rails). See scripts/contrast/README.md.
  *
  * Every route (read from the app, scripts/contrast/routes.mjs) at 1440x900, 1536x816,
- * 1920x1080 and 390x844, in Light and Dark system themes, before and after launch
+ * 1920x1080, 1366x768 and 390x844, in Light and Dark system themes, before and after launch
  * (?checkout=1), with the CPU 4x slower and the cache off. It records frames from first
  * paint, while scrolling each whole page in steps, during all 8 Scene switches, during
  * light-to-dark and dark-to-light wallpaper picks, and with the Edit overlay, the
@@ -53,9 +53,8 @@ const flag = (k) => {
 };
 const list = (k) => (typeof flag(k) === "string" ? flag(k).split(",").map((s) => s.trim()).filter(Boolean) : null);
 
-export const SIZES = ["1440x900", "1536x816", "1920x1080", "390x844"];
-/** Sizes run only when --size names them (not in CI's shards): 1366 x 768, the common small laptop. */
-export const EXTRA_SIZES = ["1366x768"];
+// Round 32 (owner): 1366 x 768, the most common laptop screen, is one of the sizes on every route.
+export const SIZES = ["1440x900", "1536x816", "1920x1080", "1366x768", "390x844"];
 export const THEMES = ["light", "dark"];
 const LAUNCH = flag("launched") ? [true] : flag("prelaunch") ? [false] : [false, true];
 const QUICK = !!flag("quick");
@@ -89,12 +88,12 @@ const SCENE_KEYS = [
  * switches) and "hero" (wallpaper picks, the picker, the Edit overlay, the dock's menus).
  * Weights are rough minutes on a CI runner, for packing jobs into shards.
  */
-export function allJobs(routes = discoverRoutes(ROOT), sizes = SIZES) {
+export function allJobs(routes = discoverRoutes(ROOT)) {
   const jobs = [];
   // Measured (round 25, local runs scaled to a runner): minutes per job.
   const heavy = { "/": 2.5, "/widgets": 2.4, "/wallpapers": 0.7 };
   for (const route of routes)
-    for (const size of sizes)
+    for (const size of SIZES)
       for (const theme of THEMES)
         for (const launched of [false, true]) {
           const phone = size === "390x844";
@@ -104,6 +103,8 @@ export function allJobs(routes = discoverRoutes(ROOT), sizes = SIZES) {
           if (route === "/") {
             jobs.push({ route, size, theme, launched, kind: "scenes", w: (phone ? 2.2 : 4.5) * sizeW });
             jobs.push({ route, size, theme, launched, kind: "hero", w: (phone ? 2 : 3.5) * sizeW });
+            // Round 32: the Try it desk's Scene crossfades, frozen at 25, 50 and 75% (jobTour).
+            if (!launched) jobs.push({ route, size, theme, launched, kind: "tour", w: phone ? 1.2 : 1.8 });
             // The CSS glass path (?nogl=1, what a browser without WebGL gets): the Scene switches.
             if (!launched && (size === "1440x900" || phone)) jobs.push({ route, size, theme, launched, kind: "scenes", nogl: true, w: phone ? 1.6 : 3.5 });
           }
@@ -125,9 +126,9 @@ export function shardOf(jobs, n) {
 }
 
 function selectJobs() {
-  const sizes = list("size");
-  let jobs = allJobs(discoverRoutes(ROOT), [...SIZES, ...EXTRA_SIZES.filter((s) => sizes?.includes(s))]);
+  let jobs = allJobs();
   const routes = list("route");
+  const sizes = list("size");
   const theme = list("theme");
   const kinds = list("kind");
   if (routes) jobs = jobs.filter((j) => routes.includes(j.route));
@@ -608,6 +609,72 @@ async function jobHero(rec, base) {
   }
 }
 
+/**
+ * Round 32 (owner): the Try it desk's Scene crossfade, on every pair its autoplay plays
+ * (Code, Game, Night, the Desktop and back to Code, and the chapter loop's Code to the
+ * Desktop), frozen where the new wallpaper paints 25, 50 and 75% of the picture, then
+ * settled. The autoplay is paused first, so the frames come from the keys alone and land on
+ * the same moments on every run: what failed by luck on a scroll frame fails here every time.
+ */
+const TOUR_STEPS = [
+  ["6", "Code"],
+  ["2", "Game"],
+  ["5", "Night"],
+  ["0", "Desktop"],
+  ["6", "Code"],
+  ["0", "Desktop"],
+];
+async function jobTour(rec, base) {
+  await loadQuietly(rec, base);
+  const page = rec.page;
+  // The desk in the middle of the viewport (the section mounts when it comes near).
+  const centre = () =>
+    page.evaluate(() => {
+      const w = document.querySelector("#try [data-xfade-wall]") ?? document.querySelector("#try");
+      const r = w.getBoundingClientRect();
+      return window.__kdc.scrollTo(Math.max(0, window.scrollY + r.top + r.height / 2 - innerHeight / 2));
+    });
+  await centre();
+  await rec.settle(1500, 500, 8000);
+  await centre();
+  await rec.settle();
+  const paused = await page.evaluate(() => {
+    const b = document.querySelector('#try [aria-label="Pause the tour"]');
+    if (b) b.click();
+    return !!b;
+  });
+  if (!paused) rec.notes.push("tour: no Pause the tour button; the autoplay may move the desk between frames");
+  await rec.settle();
+  const share = () =>
+    page.evaluate(() => {
+      const w = document.querySelector("#try [data-xfade-wall]");
+      if (!w) return -1;
+      const kids = [...w.children];
+      if (kids.length < 2) return 1;
+      const top = kids.find((k) => getComputedStyle(k).zIndex === "1") ?? kids[kids.length - 1];
+      return parseFloat(getComputedStyle(top).opacity);
+    });
+  if ((await share()) < 0) {
+    rec.notes.push("tour: the Try it desk (#try [data-xfade-wall]) is not on the page");
+    return;
+  }
+  let from = null;
+  for (const [key, name] of TOUR_STEPS) {
+    await page.evaluate(() => window.__kdc.thaw());
+    await page.keyboard.press(`Alt+Digit${key}`);
+    await rec.runFor(0);
+    if (from) {
+      for (const at of [0.25, 0.5, 0.75]) {
+        for (let i = 0; i < 300 && (await share()) < at; i++) await rec.runFor(8);
+        await rec.sample(`tour ${from} to ${name} @${Math.round(at * 100)}%`);
+      }
+    }
+    await rec.settle(900, 300, 4000);
+    if (from) await rec.sample(`tour ${from} to ${name} @settled`);
+    from = name;
+  }
+}
+
 // ---- main -----------------------------------------------------------------------------
 async function main() {
   const jobs = selectJobs();
@@ -659,6 +726,7 @@ async function main() {
         if (job.kind === "page") overflow = await jobPage(rec, base);
         else if (job.kind === "scenes") await jobScenes(rec, base);
         else if (job.kind === "hero") await jobHero(rec, base);
+        else if (job.kind === "tour") await jobTour(rec, base);
         else if (job.kind === "overflow") overflow = await jobOverflow(rec, base);
       } catch (e) {
         error = String(e && e.stack ? e.stack : e).slice(0, 800);

@@ -6,7 +6,8 @@
  *
  *   painted  whether any pixel of its boxes changed between the shots (if not, the text is
  *            not on screen: covered, masked or transparent, and is skipped)
- *   ratio    the contrast the check judges by: the 10th percentile worst background pixel within 3 px of its glyphs.
+ *   ratio    the contrast the check judges by: the 10th percentile worst background pixel within 3 px of its glyphs
+ *            (inside the text's own opaque fill when it has one: probe.js, backing).
  *            Normally the ink is the computed colour composited (with its opacity chain)
  *            over each background pixel, which is what the glyph's core really paints and
  *            does not suffer from anti-aliasing. For text under a blend mode or filter, for
@@ -104,6 +105,31 @@ window.__kdcAnalyze = async ({ s1, s2, items, crops }) => {
             nearIdx.push(j);
           }
         }
+    }
+    // Round 32: text on an opaque fill of its own (probe.js, backing) is judged against that fill:
+    // the band's pixels outside its rounded box, 1 px in from the anti-aliased edge, are left out.
+    if (it.backing) {
+      const k = it.backing;
+      const x0 = k.x + 1;
+      const y0 = k.y + 1;
+      const x1 = k.x + k.w - 1;
+      const y1 = k.y + k.h - 1;
+      const r = Math.max(0, k.r - 1);
+      const inside = (j) => {
+        const px = (j % W) + 0.5;
+        const py = Math.floor(j / W) + 0.5;
+        if (px < x0 || px > x1 || py < y0 || py > y1) return false;
+        const cx = px < x0 + r ? x0 + r : px > x1 - r ? x1 - r : px;
+        const cy = py < y0 + r ? y0 + r : py > y1 - r ? y1 - r : py;
+        return (px - cx) ** 2 + (py - cy) ** 2 <= r * r;
+      };
+      let kept = 0;
+      for (const j of nearIdx) if (inside(j)) kept++;
+      if (kept >= 3) {
+        let w = 0;
+        for (let q = 0; q < nearIdx.length; q++) if (inside(nearIdx[q])) nearIdx[w++] = nearIdx[q];
+        nearIdx.length = w;
+      }
     }
     const step = Math.max(1, Math.floor(nearIdx.length / 20000));
     const bgL = [];

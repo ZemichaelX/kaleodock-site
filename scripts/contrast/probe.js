@@ -424,6 +424,26 @@
       }
       return r;
     };
+    // Round 32: the opaque fill the text sits on (a badge, a chip, a pill: itself or up to two
+    // parents up), as a rounded box. The analyzer judges the text against that fill only: the
+    // band round small glyphs reaches its anti-aliased rim and what lies past it (a 7.5 px "3"
+    // in an 11 px badge, the dock drawn smaller while editing), which is not the text's ground.
+    // A translucent fill or an image on the way stops the search: then what shows through counts.
+    const backingOf = (el) => {
+      for (let e = el, k = 0; e && k < 3; e = e.parentElement, k++) {
+        const s = cs(e);
+        if (s.backgroundImage && s.backgroundImage !== "none") return null;
+        const c = parseColor(s.backgroundColor);
+        if (c && c[3] >= 0.9) {
+          const q = e.getBoundingClientRect();
+          const k2 = e.offsetWidth ? q.width / e.offsetWidth : 1;
+          const r = (parseFloat(s.borderTopLeftRadius) || 0) * k2;
+          return { x: q.left, y: q.top, w: q.width, h: q.height, r: Math.min(r, q.width / 2, q.height / 2) };
+        }
+        if (c && c[3] > 0.02) return null;
+      }
+      return null;
+    };
     const cut = (q, c) => {
       const l = Math.max(q.left, c.l);
       const t = Math.max(q.top, c.t);
@@ -645,6 +665,7 @@
         overHero: overHero(el),
         fading: fading || undefined,
         inactive: inactive(el) || undefined,
+        backing: backingOf(el) || undefined,
         ...st,
         required: st.display ? 3 : 4.5,
       });

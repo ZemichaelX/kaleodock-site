@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { preload } from "react-dom";
 import type { Scene } from "@/lib/scenes";
-import { useScene } from "@/lib/state";
+import { useIsActiveScene, useScene } from "@/lib/state";
 import { avifFailed, clientHeroSrc, isAvif, toFallback, heroFallback, heroPreloads, heroPreloadsPaired, heroSources, heroSourcesPaired, noteHeroShown, pairOf, subscribeViewport, wallBlur, wallColor, type WallId } from "@/lib/wallImages";
 import { NIGHT_DESKTOP_WALL, ownWall, useSystemDark } from "@/lib/customWallpaper";
 import { fadingLayers } from "@/lib/wallInk";
@@ -30,7 +30,13 @@ export function HeroSceneWall() {
   // Round 24b: a change of tone (light to dark or back) fades in 250 ms instead of 300.
   const dark = useSystemDark();
   const [s, setS] = useState({ cur: scene, layers: [{ scene, anim: false, quick: false }], first: scene.id as string | null });
-  if (s.cur !== scene) {
+  // Round 25d: only the Scene switched to last is painted. React's state commits a switch late
+  // (a transition, after the switch frame), so it can land on a Scene already left: the phones'
+  // loop moved on, a key came right after it. Its layer faded in whole while the ink, which
+  // follows the latest switch only (lib/wallInk.ts), stayed on the Scene before (Night's light
+  // ink on Create's pale wallpaper, 1.4:1). The layers wait for the Scene that is current.
+  const current = useIsActiveScene(scene.id);
+  if (s.cur !== scene && current) {
     const quick = toneOf(s.cur, dark) !== toneOf(scene, dark);
     const layers = [{ scene: s.cur, anim: false, quick: false }, { scene, anim: true, quick }];
     setS({ cur: scene, layers, first: s.first && layers.some((l) => l.scene.id === s.first) ? s.first : null });

@@ -3,18 +3,18 @@ import type { TrayPlan } from "./SystemTray";
 /**
  * The full bottom dock's collapse rules when it is tight (not phones, not while editing),
  * shared by the hero (playground/Dock.tsx, fitBottom) and every other dock
- * (DockFace.tsx, fitFull). In this order, while the dock is too wide:
+ * (DockFace.tsx, fitFull). Round 34 (owner): the real dock never scrolls its apps, so widgets
+ * give way first and every app stays in view. In this order, while the dock is too wide:
  *
  *   1. widgets after the fifth (the 1920-only ones) go, from the end;
  *   2. the Calendar goes, whole (round 32, owner: it shows the next event or nothing; the
  *      clock already shows the date). Its place is not given to another widget;
- *   3. apps after the fifth go to the strip's scroll;
- *   4. the fifth widget goes;
- *   5. Now playing drops its label (cover and pause);
- *   6. from 1280 wide (`wide`), the other widgets go from the end, so the apps and the
- *      tray's language and privacy stay (round 32: at 1366 x 768 every Scene keeps all its
- *      apps and the language tile);
- *   7. then the language and privacy, apps after the fourth, widgets, apps.
+ *   3. Now playing drops its label (cover and pause);
+ *   4. the other widgets go, from the end. From 1280 wide (`wide`) the tray's language and
+ *      privacy rank above them (round 32: at 1366 x 768 every Scene keeps the language tile);
+ *      below 1280 they go before the widgets;
+ *   5. only then, when even no widgets and the smallest tray leave no room, apps leave the view
+ *      from the end.
  *
  * Room left gives back the language and privacy, then the full tiles. The Clock never goes.
  */
@@ -63,17 +63,11 @@ export function collapseDock<T extends { id: string }>({
     list = list.filter((w) => w.id !== "calendar");
     n--;
   }
-  if (!fits(target)) a = Math.min(a, 5);
-  if (!fits(target) && n > 4) n = 4;
   if (!fits(target) && list.slice(0, n).some((w) => w.id === "nowplaying")) slim.add("nowplaying");
-  if (wide) {
-    // Widgets give way to the language and privacy, unless even no widgets leave no room.
-    const kept = n;
-    while (!fits(target) && n > 0) n--;
-    if (!fits(target)) n = kept;
-  }
-  if (!fits(plan0)) a = Math.min(a, 4);
+  // From 1280 the widgets give way to the language and privacy; below it, after them.
+  while (!fits(target) && n > 0) n--;
   while (!fits(plan0) && n > 0) n--;
+  // The last resort: no widgets and the smallest tray, and the apps still don't fit.
   while (!fits(plan0) && a > 1) a--;
 
   let plan = plan0;

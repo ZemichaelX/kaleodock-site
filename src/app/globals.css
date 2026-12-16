@@ -10280,9 +10280,10 @@ html[data-glass="css"] .experience:not([data-style="solid"]) #top .desktop :is(#
   opacity: 0;
 }
 
-/* Round 34: the dock's glass takes the same mid-crossfade fill, on its ::after (its ::before is
-   the rim). It sits under the dock's content (the glass is a layer of its own behind it). */
-html[data-glass="css"] .experience:not([data-style="solid"]) #top .desktop .kdock-glass::after {
+/* Round 34: the dock's glass takes the same mid-crossfade fill, on CSS glass and WebGL alike (it
+   is CSS glass in both), on its ::after (its ::before is the rim). It sits under the dock's
+   content (the glass is a layer of its own behind it). */
+.experience:not([data-style="solid"]) #top .desktop .kdock-glass::after {
   content: "";
   position: absolute;
   inset: 0;

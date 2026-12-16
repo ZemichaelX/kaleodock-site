@@ -30,11 +30,14 @@ function bezier([x1, y1, x2, y2]: Ease) {
 
 export function cssCrossfadeFill(ms: number, ease: Ease) {
   if (typeof document === "undefined" || ms <= 0) return;
-  if (document.documentElement.dataset.glass !== "css") return;
-  const panes = document.querySelectorAll<HTMLElement>("#top .desktop .glass:not([data-tone-mix])");
-  // Round 34: the dock's glass too (its ::after: the ::before is its rim). It was left out, so on
-  // CSS glass the dock was the one surface with no more fill mid-crossfade than at rest: the
-  // language tile's "ENG" (bare, on the dock's glass) read 3.95:1 at Code to Create, 200 ms.
+  // The desk panes only on CSS glass (on WebGL the engine draws their fill).
+  const css = document.documentElement.dataset.glass === "css";
+  const panes = css ? document.querySelectorAll<HTMLElement>("#top .desktop .glass:not([data-tone-mix])") : [];
+  // Round 34: the dock's glass too, on CSS glass and on WebGL alike (it is CSS glass in both: the
+  // engine never draws it), on its ::after (its ::before is the rim). It was left out, so the
+  // dock was the one surface with no more fill mid-crossfade than at rest: the language tile's
+  // "ENG" (bare, on the dock's glass) read 3.95:1 at Code to Create, 200 ms, on CSS glass and
+  // 4.32:1 at 100 ms on WebGL. The engine's crossfade runs on the same clock (250 or 300 ms).
   const docks = [...document.querySelectorAll<HTMLElement>("#top .desktop .kdock-glass")].filter((d) => !d.closest("[data-tone-mix]"));
   if (!panes.length && !docks.length) return;
   const s = bezier(ease);

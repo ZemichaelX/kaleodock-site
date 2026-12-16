@@ -10280,6 +10280,18 @@ html[data-glass="css"] .experience:not([data-style="solid"]) #top .desktop :is(#
   opacity: 0;
 }
 
+/* Round 34: the dock's glass takes the same mid-crossfade fill, on its ::after (its ::before is
+   the rim). It sits under the dock's content (the glass is a layer of its own behind it). */
+html[data-glass="css"] .experience:not([data-style="solid"]) #top .desktop .kdock-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: rgb(var(--clear-rgb));
+  opacity: 0;
+}
+
 /* ---------- Round 30b (Design): Try it, the Edit sheet is a panel ----------
    Like Start search, Alt+Tab, Settings and License: glass/blur-panel (24) and, from 640 wide where
    the wall under it has mixed 48 px patches (Focus, Stream and Code's tour crops: 9, 8 and 2 of 154

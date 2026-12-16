@@ -32,7 +32,11 @@ export function cssCrossfadeFill(ms: number, ease: Ease) {
   if (typeof document === "undefined" || ms <= 0) return;
   if (document.documentElement.dataset.glass !== "css") return;
   const panes = document.querySelectorAll<HTMLElement>("#top .desktop .glass:not([data-tone-mix])");
-  if (!panes.length) return;
+  // Round 34: the dock's glass too (its ::after: the ::before is its rim). It was left out, so on
+  // CSS glass the dock was the one surface with no more fill mid-crossfade than at rest: the
+  // language tile's "ENG" (bare, on the dock's glass) read 3.95:1 at Code to Create, 200 ms.
+  const docks = [...document.querySelectorAll<HTMLElement>("#top .desktop .kdock-glass")].filter((d) => !d.closest("[data-tone-mix]"));
+  if (!panes.length && !docks.length) return;
   const s = bezier(ease);
   const frames: Keyframe[] = [];
   for (let i = 0; i <= 12; i++) {
@@ -40,4 +44,5 @@ export function cssCrossfadeFill(ms: number, ease: Ease) {
     frames.push({ opacity: 1.2 * share * (1 - share), offset: i / 12 });
   }
   for (const p of panes) p.animate(frames, { duration: ms, easing: "linear", pseudoElement: "::before" });
+  for (const d of docks) d.animate(frames, { duration: ms, easing: "linear", pseudoElement: "::after" });
 }

@@ -1526,8 +1526,15 @@ class Engine {
           // wallpapers at once (mixed content): clear glass takes up to 30% more of its tone base,
           // most at the half, none at the ends (4 s (1 - s) of the share). The ink, held on the
           // old wallpaper's tone until the half, read 4.3:1 a quarter of the way in on a slow machine.
-          const xf = p.tint === null && !mixed && this.mix > 0 && this.mix < 1 ? 1.2 * xs * (1 - xs) : 0;
-          const amount = p.layer === "desktop" && !mixed ? Math.min(0.9, base + veil + xf) : base;
+          // Round 34 (owner: find why the Scenes hint sits on too little protection there): the
+          // guard took no part in this. A guarded pane (a floating surface, a mixed patch) kept its
+          // 55% while the two wallpapers mixed under it, so the floating Scenes hint, guarded by
+          // definition, was the one pane with less protection mid-switch than at rest relative to
+          // what was behind it: Game's red turning into Stream's bright teal under the hint's
+          // light ink read 4.44:1 at 100 and 150 ms, every CI run at 1440. The guard takes the same
+          // share now (up to 30% more of its tone base at the half, none at the ends).
+          const xf = p.tint === null && this.mix > 0 && this.mix < 1 ? 1.2 * xs * (1 - xs) : 0;
+          const amount = p.layer === "desktop" ? Math.min(0.9, base + (mixed ? 0 : veil) + xf) : base;
           params.set([radius, visual, paneDark || p.tint !== null ? amount : -amount, p.shadow], n * 4);
           alphas[n] = alpha;
           this.paintedPanes.add(p);

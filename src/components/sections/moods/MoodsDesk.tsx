@@ -163,7 +163,7 @@ function DeskContent({ id, phone }: { id: MoodId; phone: boolean }) {
  * (deskLegibility.ts) as the Scene is picked, before its widgets fade in (they start 120 ms
  * later, at opacity 0), so the protection is there first; again when the desk changes size.
  */
-function useWidgetGuard(ref: { current: HTMLDivElement | null }, id: MoodId, size: string) {
+function useWidgetGuard(ref: { current: HTMLDivElement | null }, id: MoodId, size: string, settled: number) {
   useEffect(() => {
     let off = false;
     const run = async () => {
@@ -192,13 +192,16 @@ function useWidgetGuard(ref: { current: HTMLDivElement | null }, id: MoodId, siz
       window.clearTimeout(t0);
       window.clearTimeout(t);
     };
-  }, [ref, id, size]);
+  }, [ref, id, size, settled]);
 }
 
 export function MoodsDesk({ id, phone, reduced }: { id: MoodId; phone: boolean; reduced: boolean }) {
   const [ref, box] = useBox(phone ? PHONE_W : DESK_MIN);
   const dockId = useDeferredValue(id);
-  useWidgetGuard(ref, id, box ? `${box.w}x${box.h}x${box.scale}` : "");
+  // Once more when the widgets' entrance has really ended (the 700 ms read above can land
+  // before it on a busy main thread).
+  const [settled, setSettled] = useState(0);
+  useWidgetGuard(ref, id, box ? `${box.w}x${box.h}x${box.scale}` : "", settled);
 
   // The other Scenes' wallpapers decode in idle time, so a switch never waits on one.
   useEffect(() => preloadWalls(MOOD_IDS.map(moodWall)), []);
@@ -221,6 +224,7 @@ export function MoodsDesk({ id, phone, reduced }: { id: MoodId; phone: boolean; 
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0, transition: { duration: reduced ? 0 : 0.45, delay: reduced ? 0 : 0.12, ease: EASE } }}
               exit={{ opacity: 0, transition: { duration: reduced ? 0 : 0.2 } }}
+              onAnimationComplete={() => setSettled((n) => n + 1)}
             >
               <DeskContent id={id} phone={phone} />
             </motion.div>

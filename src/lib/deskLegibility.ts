@@ -51,6 +51,16 @@ export async function legUnder(img: HTMLImageElement, boxes: DOMRect[]): Promise
     g = decodeGrid(all[key]);
     decoded.set(key, g);
   }
+  // A cover image maps into the file by its natural size, which it doesn't know until it has
+  // loaded: read before that and the boxes land on the wrong patch (on a slow device the desk's
+  // widgets could go unguarded). Wait for it.
+  if (!img.naturalWidth && getComputedStyle(img).objectFit === "cover") {
+    try {
+      await img.decode();
+    } catch {
+      return null;
+    }
+  }
   const d = drawn(img);
   if (!d.w || !d.h) return null;
   let ink: Leg["ink"] | null = null;

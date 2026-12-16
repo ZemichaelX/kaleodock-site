@@ -1334,6 +1334,15 @@ export const CATEGORY_COUNT = Object.fromEntries(
   CATALOG_CATEGORIES.map((c) => [c, countOf(WIDGET_CATALOG.filter((w) => w.category === c))]),
 ) as Record<WidgetCategory, ReturnType<typeof countOf>>;
 
+/**
+ * Round 34 (owner): Figma is the source of truth for a category's count. The data has 21
+ * Utilities widgets (18 at launch); Figma has 20 (15). Until the owner has compared the two
+ * lists, the Utilities desk shows Figma's count. Remove the entry once the data matches.
+ */
+export const FIGMA_CATEGORY_COUNT: Partial<Record<WidgetCategory, { total: number; launch: number }>> = {
+  Utilities: { total: 20, launch: 15 },
+};
+
 /** "36 widgets, 9 at launch", "6 widgets, all coming soon", "12 widgets, all at launch". */
 export function categoryPill(c: { total: number; launch: number }) {
   const n = `${c.total} widget${c.total === 1 ? "" : "s"}`;

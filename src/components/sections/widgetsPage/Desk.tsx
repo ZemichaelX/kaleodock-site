@@ -2,7 +2,7 @@
 
 import { Apps16Regular } from "@fluentui/react-icons";
 import { memo, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { categoryPill, CATALOG_CATEGORIES, CATEGORY_BLURB, WIDGET_CATALOG, type CatalogSize, type CatalogWidget, type WidgetCategory } from "@/lib/widgetCatalog";
+import { categoryPill, CATALOG_CATEGORIES, FIGMA_CATEGORY_COUNT, CATEGORY_BLURB, WIDGET_CATALOG, type CatalogSize, type CatalogWidget, type WidgetCategory } from "@/lib/widgetCatalog";
 import { CELL, COLUMNS, GAP, gridArea, gridHeight, packClosed, packDense, type Columns, type DeskLayout } from "./deskLayout";
 import { DESK_PLAN, DESK_WALL, wallImage, wallThumbImage, type DeskCard } from "./desks";
 import { WidgetTile } from "./WidgetFace";
@@ -170,7 +170,7 @@ export const Desk = memo(function Desk({
           </h2>
           <span className="wpg-soft t-label">
             <Apps16Regular aria-hidden />
-            {categoryPill({ total: items.length, launch })}
+            {categoryPill(!filtered && FIGMA_CATEGORY_COUNT[category] ? FIGMA_CATEGORY_COUNT[category] : { total: items.length, launch })}
           </span>
         </div>
         {!filtered && <p className="wpg-blurb">{CATEGORY_BLURB[category]}</p>}

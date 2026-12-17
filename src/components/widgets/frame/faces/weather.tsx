@@ -12,25 +12,31 @@
 
 import { CalendarLtr16Regular } from "@fluentui/react-icons";
 import { KitAlertTriangle16 } from "@/components/icons/kitset/KitAlertTriangle16";
+import { KitAlertTriangle20 } from "@/components/icons/kitset/KitAlertTriangle20";
 import { KitBell16 } from "@/components/icons/kitset/KitBell16";
 import { KitCheckCircle16 } from "@/components/icons/kitset/KitCheckCircle16";
 import { KitClock16 } from "@/components/icons/kitset/KitClock16";
+import { KitClock20 } from "@/components/icons/kitset/KitClock20";
 import { KitCloud20 } from "@/components/icons/kitset/KitCloud20";
 import { KitCloudDrizzle20 } from "@/components/icons/kitset/KitCloudDrizzle20";
 import { KitCloudFog20 } from "@/components/icons/kitset/KitCloudFog20";
 import { KitCloudMoon20 } from "@/components/icons/kitset/KitCloudMoon20";
+import { KitCloudRain16 } from "@/components/icons/kitset/KitCloudRain16";
 import { KitCloudRain20 } from "@/components/icons/kitset/KitCloudRain20";
 import { KitCloudSun20 } from "@/components/icons/kitset/KitCloudSun20";
 import { KitCloudSunRain20 } from "@/components/icons/kitset/KitCloudSunRain20";
 import { KitDrop16 } from "@/components/icons/kitset/KitDrop16";
 import { KitGauge16 } from "@/components/icons/kitset/KitGauge16";
 import { KitLeaf16 } from "@/components/icons/kitset/KitLeaf16";
+import { KitLeaf20 } from "@/components/icons/kitset/KitLeaf20";
 import { KitMapPin16 } from "@/components/icons/kitset/KitMapPin16";
 import { KitMoon16 } from "@/components/icons/kitset/KitMoon16";
 import { KitPlaySolid16 } from "@/components/icons/kitset/KitPlaySolid16";
 import { KitSun16 } from "@/components/icons/kitset/KitSun16";
 import { KitSun20 } from "@/components/icons/kitset/KitSun20";
 import { KitWater16 } from "@/components/icons/kitset/KitWater16";
+import { KitWater20 } from "@/components/icons/kitset/KitWater20";
+import { KitWind16 } from "@/components/icons/kitset/KitWind16";
 import { KitWind20 } from "@/components/icons/kitset/KitWind20";
 import type { ComponentType, CSSProperties } from "react";
 import { Area, Bars, Chip, Dot, IconButton, Ring, Tile, Well } from "../parts";
@@ -456,7 +462,7 @@ function Wind({ size }: V) {
   );
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={<KitWind20 />} title="Wind" footer={<Text>NW, gusts 15 mph</Text>}>
+      <WidgetFrame size="S" icon={<KitWind16 />} title="Wind" footer={<Text>NW, gusts 15 mph</Text>}>
         <Row between>
           {speed}
           <Compass d={48} />
@@ -479,7 +485,7 @@ function Wind({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={<KitWind20 />} title="Wind, New York" chip={<Chip icon={<KitWind20 />}>Gentle breeze</Chip>}>
+    <WidgetFrame size="L" icon={<KitWind16 />} title="Wind, New York" chip={<Chip icon={<KitWind16 />}>Gentle breeze</Chip>}>
       <Row gap={16}>
         <Compass d={120} letters />
         <Stack gap={8}>
@@ -520,7 +526,7 @@ function RadarMap({ w, h, grow }: { w?: number; h?: number; grow?: boolean }) {
 }
 
 function RainRadar({ size }: V) {
-  const icon = <KitCloudRain20 />;
+  const icon = <KitCloudRain16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Rain radar" footer={<Text>Light rain from 23:00</Text>}>
@@ -552,7 +558,7 @@ function RainRadar({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Rain radar, New York" chip={<Chip icon={<KitCloudRain20 />}>Light rain</Chip>} footer={<Text>Light rain from 23:00, heaviest around 03:00</Text>}>
+    <WidgetFrame size="L" icon={icon} title="Rain radar, New York" chip={<Chip icon={<KitCloudRain16 />}>Light rain</Chip>} footer={<Text>Light rain from 23:00, heaviest around 03:00</Text>}>
       <RadarMap h={164} />
       <Row gap={12}>
         <IconButton>
@@ -769,13 +775,13 @@ function Tides({ size }: V) {
 /* ---------- The category ---------- */
 
 export const WEATHER: Record<string, Face> = {
-  "Hourly forecast": { icon: KitClock16, View: Hourly },
+  "Hourly forecast": { icon: KitClock16, icon20: KitClock20, View: Hourly },
   "5-day forecast": { icon: CalendarLtr16Regular, View: FiveDay },
-  "Air quality": { icon: KitLeaf16, View: AirQuality },
-  "UV index": { icon: KitSun16, View: UvIndex },
-  Wind: { icon: KitWind20, View: Wind },
-  "Rain radar": { icon: KitCloudRain20, View: RainRadar },
-  Pollen: { icon: KitLeaf16, View: Pollen },
-  "Weather alerts": { icon: KitAlertTriangle16, View: WeatherAlerts },
-  Tides: { icon: KitWater16, View: Tides },
+  "Air quality": { icon: KitLeaf16, icon20: KitLeaf20, View: AirQuality },
+  "UV index": { icon: KitSun16, icon20: KitSun20, View: UvIndex },
+  Wind: { icon: KitWind16, icon20: KitWind20, View: Wind },
+  "Rain radar": { icon: KitCloudRain16, icon20: KitCloudRain20, View: RainRadar },
+  Pollen: { icon: KitLeaf16, icon20: KitLeaf20, View: Pollen },
+  "Weather alerts": { icon: KitAlertTriangle16, icon20: KitAlertTriangle20, View: WeatherAlerts },
+  Tides: { icon: KitWater16, icon20: KitWater20, View: Tides },
 };

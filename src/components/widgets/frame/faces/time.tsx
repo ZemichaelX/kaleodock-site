@@ -16,11 +16,18 @@
 import { CalendarLtr16Regular } from "@fluentui/react-icons";
 import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
 import { KitAlarm16 } from "@/components/icons/kitset/KitAlarm16";
+import { KitAlarm20 } from "@/components/icons/kitset/KitAlarm20";
+import { KitCalendarWeek16 } from "@/components/icons/kitset/KitCalendarWeek16";
 import { KitCalendarWeek20 } from "@/components/icons/kitset/KitCalendarWeek20";
 import { KitClock16 } from "@/components/icons/kitset/KitClock16";
+import { KitClock20 } from "@/components/icons/kitset/KitClock20";
 import { KitGlobeClock16 } from "@/components/icons/kitset/KitGlobeClock16";
+import { KitGlobeClock20 } from "@/components/icons/kitset/KitGlobeClock20";
 import { KitHourglass16 } from "@/components/icons/kitset/KitHourglass16";
+import { KitHourglass20 } from "@/components/icons/kitset/KitHourglass20";
 import { KitMoon16 } from "@/components/icons/kitset/KitMoon16";
+import { KitMoon20 } from "@/components/icons/kitset/KitMoon20";
+import { KitSunrise16 } from "@/components/icons/kitset/KitSunrise16";
 import { KitSunrise20 } from "@/components/icons/kitset/KitSunrise20";
 import { KitTimer16 } from "@/components/icons/kitset/KitTimer16";
 import type { ReactNode } from "react";
@@ -356,7 +363,7 @@ function SunEnd({ t, k }: { t: string; k: string }) {
 }
 
 function Sunrise({ size }: V) {
-  const icon = <KitSunrise20 />;
+  const icon = <KitSunrise16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Sunrise" footer={<Text>In 9h 38m</Text>}>
@@ -410,7 +417,7 @@ function Sunrise({ size }: V) {
 const YEAR = <Track h={10} box={18} segs={[[0, 0.92, "var(--wf-mark)"]]} marks={[[0.92, "var(--wf-ink)"]]} />;
 
 function WeekNumber({ size }: V) {
-  const icon = <KitCalendarWeek20 />;
+  const icon = <KitCalendarWeek16 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -618,12 +625,12 @@ function DayProgress({ size }: V) {
 /* ---------- The category ---------- */
 
 export const TIME: Record<string, Face> = {
-  "Analog clock": { icon: KitClock16, View: AnalogClock },
-  "World clock": { icon: KitGlobeClock16, View: WorldClock },
+  "Analog clock": { icon: KitClock16, icon20: KitClock20, View: AnalogClock },
+  "World clock": { icon: KitGlobeClock16, icon20: KitGlobeClock20, View: WorldClock },
   Date: { icon: CalendarLtr16Regular, View: DateFace },
-  Alarm: { icon: KitAlarm16, View: Alarm },
-  "Sunrise and sunset": { icon: KitSunrise20, View: Sunrise },
-  "Week number": { icon: KitCalendarWeek20, View: WeekNumber },
-  "Moon phase": { icon: KitMoon16, View: MoonPhase },
-  "Day progress": { icon: KitHourglass16, View: DayProgress },
+  Alarm: { icon: KitAlarm16, icon20: KitAlarm20, View: Alarm },
+  "Sunrise and sunset": { icon: KitSunrise16, icon20: KitSunrise20, View: Sunrise },
+  "Week number": { icon: KitCalendarWeek16, icon20: KitCalendarWeek20, View: WeekNumber },
+  "Moon phase": { icon: KitMoon16, icon20: KitMoon20, View: MoonPhase },
+  "Day progress": { icon: KitHourglass16, icon20: KitHourglass20, View: DayProgress },
 };

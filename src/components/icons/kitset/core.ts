@@ -15,7 +15,7 @@ export const drawingFor = (px: number): 16 | 20 | 24 => (px <= 17 ? 16 : px <= 2
  * One drawing (made for `box`) at `at` px unless the call site sets a size or a width. Strokes
  * never scale (non-scaling-stroke); fills scale with the box.
  */
-export function draw(shapes: Shape[], box: 16 | 20 | 24, at: number, { size, style, className, primaryFill, ...rest }: KitProps): ReturnType<typeof createElement> {
+export function draw(shapes: Shape[], box: 16 | 20 | 24, at: number, { size, style, className, primaryFill, ...rest }: KitProps, name?: string): ReturnType<typeof createElement> {
   const w = typeof style?.width === "number" ? style.width : undefined;
   const px = size ?? w ?? at;
   // primaryFill (a gradient, the desktop's colour icons): the paint itself, in place of currentColor.
@@ -33,7 +33,7 @@ export function draw(shapes: Shape[], box: 16 | 20 | 24, at: number, { size, sty
   const css: CSSProperties = { color: "var(--kd-icon-color, currentColor)", flexShrink: 0, ...style };
   return createElement(
     "svg",
-    { width: px, height: px, viewBox: `0 0 ${box} ${box}`, fill: "none", "aria-hidden": true, focusable: false, ...rest, className: className ? `kit ${className}` : "kit", style: css },
+    { width: px, height: px, viewBox: `0 0 ${box} ${box}`, fill: "none", "aria-hidden": true, focusable: false, "data-kit": name, ...rest, className: className ? `kit ${className}` : "kit", style: css },
     kids,
   );
 }

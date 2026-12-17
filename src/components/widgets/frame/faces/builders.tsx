@@ -23,6 +23,7 @@ import { KitBranch16 } from "@/components/icons/kitset/KitBranch16";
 import { KitBug16 } from "@/components/icons/kitset/KitBug16";
 import { KitCart16 } from "@/components/icons/kitset/KitCart16";
 import { KitCash16 } from "@/components/icons/kitset/KitCash16";
+import { KitCash20 } from "@/components/icons/kitset/KitCash20";
 import { KitChats16 } from "@/components/icons/kitset/KitChats16";
 import { KitCheckCircle16 } from "@/components/icons/kitset/KitCheckCircle16";
 import { KitCloseCircle16 } from "@/components/icons/kitset/KitCloseCircle16";
@@ -30,6 +31,7 @@ import { KitCode16 } from "@/components/icons/kitset/KitCode16";
 import { KitContrast16 } from "@/components/icons/kitset/KitContrast16";
 import { KitCopy16 } from "@/components/icons/kitset/KitCopy16";
 import { KitGlobe16 } from "@/components/icons/kitset/KitGlobe16";
+import { KitGlobe20 } from "@/components/icons/kitset/KitGlobe20";
 import { KitLink16 } from "@/components/icons/kitset/KitLink16";
 import { KitMonitor16 } from "@/components/icons/kitset/KitMonitor16";
 import { KitPlaySolid16 } from "@/components/icons/kitset/KitPlaySolid16";
@@ -37,6 +39,7 @@ import { KitPullRequest16 } from "@/components/icons/kitset/KitPullRequest16";
 import { KitRefresh16 } from "@/components/icons/kitset/KitRefresh16";
 import { KitRocket16 } from "@/components/icons/kitset/KitRocket16";
 import { KitServer16 } from "@/components/icons/kitset/KitServer16";
+import { KitServer20 } from "@/components/icons/kitset/KitServer20";
 import { KitSparkle16 } from "@/components/icons/kitset/KitSparkle16";
 import { KitStar16 } from "@/components/icons/kitset/KitStar16";
 import { KitTimer16 } from "@/components/icons/kitset/KitTimer16";
@@ -2056,7 +2059,7 @@ function LeetCodeStreak({ size }: V) {
 /* ---------- The category ---------- */
 
 export const BUILDERS: Record<string, Face> = {
-  "Dev servers": { icon: KitServer16, View: DevServers },
+  "Dev servers": { icon: KitServer16, icon20: KitServer20, View: DevServers },
   "Vercel deploys": { icon: Vercel, View: VercelDeploys },
   "Docker containers": { icon: Docker, View: DockerContainers },
   "GitHub PRs": { icon: GitHub, View: GitHubPRs },
@@ -2065,7 +2068,7 @@ export const BUILDERS: Record<string, Face> = {
   "Netlify deploys": { icon: Netlify, View: NetlifyDeploys },
   "Codex usage": { icon: Codex, View: CodexUsage },
   "Grok Build": { icon: Cursor, View: GrokBuild },
-  "API spend": { icon: KitCash16, View: ApiSpend },
+  "API spend": { icon: KitCash16, icon20: KitCash20, View: ApiSpend },
   "Jira tickets": { icon: Jira, View: JiraTickets },
   "Linear issues": { icon: Linear, View: LinearIssues },
   "Slack unread": { icon: Slack, View: SlackUnread },
@@ -2074,8 +2077,8 @@ export const BUILDERS: Record<string, Face> = {
   "Live users": { icon: Plausible, View: LiveUsers },
   "Product Hunt rank": { icon: PH, View: ProductHunt },
   "Sentry errors": { icon: Sentry, View: SentryErrors },
-  "Uptime status": { icon: KitGlobe16, View: Uptime },
-  "Total revenue": { icon: KitCash16, View: TotalRevenue },
+  "Uptime status": { icon: KitGlobe16, icon20: KitGlobe20, View: Uptime },
+  "Total revenue": { icon: KitCash16, icon20: KitCash20, View: TotalRevenue },
   "Shopify orders": { icon: Shopify, View: ShopifyOrders },
   "Site visitors": { icon: Plausible, View: SiteVisitors },
   "Search Console": { icon: SearchConsole, View: SearchConsoleFace },

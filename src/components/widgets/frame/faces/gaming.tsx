@@ -9,23 +9,33 @@
  */
 
 import { KitChartBar16 } from "@/components/icons/kitset/KitChartBar16";
+import { KitChartBar20 } from "@/components/icons/kitset/KitChartBar20";
 import { KitChartLine16 } from "@/components/icons/kitset/KitChartLine16";
+import { KitChartLine20 } from "@/components/icons/kitset/KitChartLine20";
 import { KitCopy16 } from "@/components/icons/kitset/KitCopy16";
 import { KitDownload16 } from "@/components/icons/kitset/KitDownload16";
+import { KitDownload20 } from "@/components/icons/kitset/KitDownload20";
 import { KitFolderOpen16 } from "@/components/icons/kitset/KitFolderOpen16";
 import { KitGamepad16 } from "@/components/icons/kitset/KitGamepad16";
+import { KitGamepad20 } from "@/components/icons/kitset/KitGamepad20";
 import { KitGauge16 } from "@/components/icons/kitset/KitGauge16";
+import { KitGauge20 } from "@/components/icons/kitset/KitGauge20";
 import { KitGlobe16 } from "@/components/icons/kitset/KitGlobe16";
+import { KitGlobe20 } from "@/components/icons/kitset/KitGlobe20";
 import { KitPause16 } from "@/components/icons/kitset/KitPause16";
 import { KitPlaySolid16 } from "@/components/icons/kitset/KitPlaySolid16";
 import { KitRecord16 } from "@/components/icons/kitset/KitRecord16";
 import { KitScan16 } from "@/components/icons/kitset/KitScan16";
+import { KitScan20 } from "@/components/icons/kitset/KitScan20";
 import { KitTemperature16 } from "@/components/icons/kitset/KitTemperature16";
-import { KitTimer12 } from "@/components/icons/kitset/KitTimer12";
+import { KitTemperature20 } from "@/components/icons/kitset/KitTemperature20";
 import { KitTimer16 } from "@/components/icons/kitset/KitTimer16";
+import { KitTimer20 } from "@/components/icons/kitset/KitTimer20";
 import { KitUsers16 } from "@/components/icons/kitset/KitUsers16";
+import { KitUsers20 } from "@/components/icons/kitset/KitUsers20";
 import { KitVideo16 } from "@/components/icons/kitset/KitVideo16";
-import { KitWifi20 } from "@/components/icons/kitset/KitWifi20";
+import { KitVideo20 } from "@/components/icons/kitset/KitVideo20";
+import { KitWifi16 } from "@/components/icons/kitset/KitWifi16";
 import type { ReactNode } from "react";
 import { Area, Avatar, Bars, Button, Chip, Dot, IconButton, KeyCap, Meter, Ring, Well } from "../parts";
 import { Grow, Hero, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
@@ -267,7 +277,7 @@ function FrameTime({ size }: V) {
 /* ---------- Session timer (247:20878) ---------- */
 
 function SessionTimer({ size }: V) {
-  const chip = <Chip icon={<KitTimer12 />}>Break at 22:10</Chip>;
+  const chip = <Chip icon={<KitTimer16 />}>Break at 22:10</Chip>;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={<KitTimer16 />} title="Session" footer={<Text wrap>Skyward Drift, since 20:10</Text>}>
@@ -361,7 +371,7 @@ function Latency({ size }: V) {
       chip={chip}
       footer={
         <Row gap={4}>
-          <KitWifi20 className="wf-check" />
+          <KitWifi16 className="wf-check" />
           <Text>Studio 5G</Text>
         </Row>
       }
@@ -802,16 +812,16 @@ function ClipRecorder({ size }: V) {
 /* ---------- The category ---------- */
 
 export const GAMING: Record<string, Face> = {
-  "FPS counter": { icon: KitGauge16, View: FpsCounter },
-  "1% lows": { icon: KitChartBar16, View: Lows },
-  "GPU temperature": { icon: KitTemperature16, View: GpuTemperature },
-  "Frame time graph": { icon: KitChartLine16, View: FrameTime },
-  "Session timer": { icon: KitTimer16, View: SessionTimer },
-  Latency: { icon: KitGlobe16, View: Latency },
-  "Game library": { icon: KitGamepad16, View: GameLibrary },
-  "Controller battery": { icon: KitGamepad16, View: ControllerBattery },
-  "Download queue": { icon: KitDownload16, View: DownloadQueue },
-  Screenshot: { icon: KitScan16, View: ScreenshotFace },
-  "Friends online": { icon: KitUsers16, View: FriendsOnline },
-  "Clip recorder": { icon: KitVideo16, View: ClipRecorder },
+  "FPS counter": { icon: KitGauge16, icon20: KitGauge20, View: FpsCounter },
+  "1% lows": { icon: KitChartBar16, icon20: KitChartBar20, View: Lows },
+  "GPU temperature": { icon: KitTemperature16, icon20: KitTemperature20, View: GpuTemperature },
+  "Frame time graph": { icon: KitChartLine16, icon20: KitChartLine20, View: FrameTime },
+  "Session timer": { icon: KitTimer16, icon20: KitTimer20, View: SessionTimer },
+  Latency: { icon: KitGlobe16, icon20: KitGlobe20, View: Latency },
+  "Game library": { icon: KitGamepad16, icon20: KitGamepad20, View: GameLibrary },
+  "Controller battery": { icon: KitGamepad16, icon20: KitGamepad20, View: ControllerBattery },
+  "Download queue": { icon: KitDownload16, icon20: KitDownload20, View: DownloadQueue },
+  Screenshot: { icon: KitScan16, icon20: KitScan20, View: ScreenshotFace },
+  "Friends online": { icon: KitUsers16, icon20: KitUsers20, View: FriendsOnline },
+  "Clip recorder": { icon: KitVideo16, icon20: KitVideo20, View: ClipRecorder },
 };

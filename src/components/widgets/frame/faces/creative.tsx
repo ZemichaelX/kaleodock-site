@@ -15,20 +15,26 @@
 
 import { Pen16Regular } from "@fluentui/react-icons";
 import { KitArrowLeftRight16 } from "@/components/icons/kitset/KitArrowLeftRight16";
+import { KitArrowLeftRight20 } from "@/components/icons/kitset/KitArrowLeftRight20";
 import { KitCopy16 } from "@/components/icons/kitset/KitCopy16";
 import { KitExchange16 } from "@/components/icons/kitset/KitExchange16";
 import { KitEye16 } from "@/components/icons/kitset/KitEye16";
+import { KitEye20 } from "@/components/icons/kitset/KitEye20";
 import { KitFilePdf20 } from "@/components/icons/kitset/KitFilePdf20";
 import { KitFolderOpen16 } from "@/components/icons/kitset/KitFolderOpen16";
 import { KitHistory16 } from "@/components/icons/kitset/KitHistory16";
 import { KitImage16 } from "@/components/icons/kitset/KitImage16";
 import { KitImage20 } from "@/components/icons/kitset/KitImage20";
 import { KitPalette16 } from "@/components/icons/kitset/KitPalette16";
+import { KitPalette20 } from "@/components/icons/kitset/KitPalette20";
 import { KitPin16 } from "@/components/icons/kitset/KitPin16";
 import { KitRecord16 } from "@/components/icons/kitset/KitRecord16";
+import { KitRecord20 } from "@/components/icons/kitset/KitRecord20";
 import { KitTimer16 } from "@/components/icons/kitset/KitTimer16";
 import { KitUpload16 } from "@/components/icons/kitset/KitUpload16";
+import { KitUpload20 } from "@/components/icons/kitset/KitUpload20";
 import { KitVideo16 } from "@/components/icons/kitset/KitVideo16";
+import { KitVideo20 } from "@/components/icons/kitset/KitVideo20";
 import { useId, type ReactNode } from "react";
 import { Area, Button, Chip, IconButton, KeyCap, Meter, Thumb, Well } from "../parts";
 import { Grow, Hero, HeroPhrase, Row, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
@@ -550,13 +556,13 @@ function ScreenRecorder({ size }: V) {
 }
 
 export const CREATIVE: Record<string, Face> = {
-  Palette: { icon: KitPalette16, View: Palette },
-  "Export progress": { icon: KitUpload16, View: ExportProgress },
-  "Reference image": { icon: KitImage16, View: ReferenceImage },
-  Ruler: { icon: KitArrowLeftRight16, View: Ruler },
-  "Contrast checker": { icon: KitEye16, View: Contrast },
-  "Render queue": { icon: KitVideo16, View: RenderQueue },
+  Palette: { icon: KitPalette16, icon20: KitPalette20, View: Palette },
+  "Export progress": { icon: KitUpload16, icon20: KitUpload20, View: ExportProgress },
+  "Reference image": { icon: KitImage16, icon20: KitImage20, View: ReferenceImage },
+  Ruler: { icon: KitArrowLeftRight16, icon20: KitArrowLeftRight20, View: Ruler },
+  "Contrast checker": { icon: KitEye16, icon20: KitEye20, View: Contrast },
+  "Render queue": { icon: KitVideo16, icon20: KitVideo20, View: RenderQueue },
   "Font preview": { icon: Pen16Regular, View: FontPreview },
   "Pen pressure": { icon: Pen16Regular, View: PenPressure },
-  "Screen recorder": { icon: KitRecord16, View: ScreenRecorder },
+  "Screen recorder": { icon: KitRecord16, icon20: KitRecord20, View: ScreenRecorder },
 };

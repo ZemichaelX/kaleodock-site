@@ -15,18 +15,25 @@
  */
 
 import { KitBell16 } from "@/components/icons/kitset/KitBell16";
+import { KitBell20 } from "@/components/icons/kitset/KitBell20";
 import { KitBellOff16 } from "@/components/icons/kitset/KitBellOff16";
 import { KitBookOpen16 } from "@/components/icons/kitset/KitBookOpen16";
+import { KitBookOpen20 } from "@/components/icons/kitset/KitBookOpen20";
 import { KitBookmark16 } from "@/components/icons/kitset/KitBookmark16";
+import { KitBookmark20 } from "@/components/icons/kitset/KitBookmark20";
 import { KitCalendarToday16 } from "@/components/icons/kitset/KitCalendarToday16";
+import { KitCalendarToday20 } from "@/components/icons/kitset/KitCalendarToday20";
 import { KitCheck16 } from "@/components/icons/kitset/KitCheck16";
 import { KitCopy16 } from "@/components/icons/kitset/KitCopy16";
 import { KitFootball16 } from "@/components/icons/kitset/KitFootball16";
+import { KitFootball20 } from "@/components/icons/kitset/KitFootball20";
 import { KitNews16 } from "@/components/icons/kitset/KitNews16";
+import { KitNews20 } from "@/components/icons/kitset/KitNews20";
 import { KitQuote16 } from "@/components/icons/kitset/KitQuote16";
 import { KitQuote20 } from "@/components/icons/kitset/KitQuote20";
 import { KitRefresh16 } from "@/components/icons/kitset/KitRefresh16";
 import { KitRss16 } from "@/components/icons/kitset/KitRss16";
+import { KitRss20 } from "@/components/icons/kitset/KitRss20";
 import { KitVolumeHigh16 } from "@/components/icons/kitset/KitVolumeHigh16";
 import { Avatar, Button, Chip, Dot, Segmented, Well } from "../parts";
 import { Grow, Hero, HeroPhrase, Row, Small, Specimen, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
@@ -567,12 +574,12 @@ function SportsScores({ size }: V) {
 }
 
 export const NEWS: Record<string, Face> = {
-  Headlines: { icon: KitNews16, View: Headlines },
-  "RSS feed": { icon: KitRss16, View: RssFeed },
-  "Read later": { icon: KitBookmark16, View: ReadLater },
-  "Quote of the day": { icon: KitQuote16, View: QuoteOfTheDay },
-  "Word of the day": { icon: KitBookOpen16, View: WordOfTheDay },
-  "On this day": { icon: KitCalendarToday16, View: OnThisDay },
-  Notifications: { icon: KitBell16, View: Notifications },
-  "Sports scores": { icon: KitFootball16, View: SportsScores },
+  Headlines: { icon: KitNews16, icon20: KitNews20, View: Headlines },
+  "RSS feed": { icon: KitRss16, icon20: KitRss20, View: RssFeed },
+  "Read later": { icon: KitBookmark16, icon20: KitBookmark20, View: ReadLater },
+  "Quote of the day": { icon: KitQuote16, icon20: KitQuote20, View: QuoteOfTheDay },
+  "Word of the day": { icon: KitBookOpen16, icon20: KitBookOpen20, View: WordOfTheDay },
+  "On this day": { icon: KitCalendarToday16, icon20: KitCalendarToday20, View: OnThisDay },
+  Notifications: { icon: KitBell16, icon20: KitBell20, View: Notifications },
+  "Sports scores": { icon: KitFootball16, icon20: KitFootball20, View: SportsScores },
 };

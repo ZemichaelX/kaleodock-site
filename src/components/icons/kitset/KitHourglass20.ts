@@ -4,4 +4,4 @@ import { draw, type KitIcon, type Shape } from "./core";
 export const D: Shape[] = [[1,"M5.208 2.292L5.208 4.733C5.208 5.042 5.317 5.333 5.525 5.567L8.75 9.167L8.75 10.833L5.525 14.433C5.317 14.667 5.208 14.958 5.208 15.267L5.208 17.708M14.792 2.292L14.792 4.733C14.792 5.042 14.683 5.333 14.475 5.567L11.25 9.167L11.25 10.833L14.475 14.433C14.683 14.667 14.792 14.958 14.792 15.267L14.792 17.708M3.542 2.292L16.458 2.292M3.542 17.708L16.458 17.708",1.5,0,0]];
 
 /** Kitset hourglass, line, the 20 px drawing. */
-export const KitHourglass20: KitIcon = (p) => draw(D, 20, 20, p);
+export const KitHourglass20: KitIcon = (p) => draw(D, 20, 20, p, "KitHourglass20");

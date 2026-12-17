@@ -1,5 +1,7 @@
 "use client";
 
+import { KitSearch20 } from "@/components/icons/kitset/KitSearch20";
+import { KitSearch16 } from "@/components/icons/kitset/KitSearch16";
 import { KitEdit16 } from "@/components/icons/kitset/KitEdit16";
 import { KitSearch24 } from "@/components/icons/kitset/KitSearch24";
 import { memo, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -241,7 +243,7 @@ function FixedFace({ m, kind }: { m: Metrics; kind: "start" | "search" }) {
       {kind === "start" ? (
         <StartGlyph size={Math.round((m.icon * 26) / 44)} />
       ) : (
-        <KitSearch24 style={{ width: Math.round((m.icon * 20) / 44), height: Math.round((m.icon * 20) / 44), color: "var(--ink)" }} />
+        <SearchGlyph px={Math.round((m.icon * 20) / 44)} />
       )}
     </span>
   );
@@ -499,3 +501,9 @@ export function DockStill({
 }
 const MINI_WIDGETS: WidgetId[] = ["pomodoro", "calendar"];
 const MINI_TRAY: MiniTrayPart[] = ["bell", "clock"];
+
+/** Search at the dock's size: the Kitset drawing made for its box (16, 20 or 24), never scaled. */
+function SearchGlyph({ px }: { px: number }) {
+  const G = px <= 17 ? KitSearch16 : px <= 21 ? KitSearch20 : KitSearch24;
+  return <G style={{ width: px, height: px, color: "var(--ink)" }} />;
+}

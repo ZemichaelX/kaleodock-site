@@ -511,7 +511,7 @@ function SheetBody({
               {more.map((m) => (
                 <li key={m.name}>
                   <button type="button" onClick={() => onSwitch?.(m)} disabled={!onSwitch}>
-                    <FrameIcon name={m.name} className="h-5 w-5 shrink-0" />
+                    <FrameIcon name={m.name} size={20} className="h-5 w-5 shrink-0" />
                     <span className="min-w-0 flex-1 truncate">{m.name}</span>
                     <span className={`wpg-status t-caption font-semibold ${m.launch ? "is-launch" : ""}`}>{m.launch ? "At launch" : "Soon"}</span>
                     <KitArrowRight16 aria-hidden />

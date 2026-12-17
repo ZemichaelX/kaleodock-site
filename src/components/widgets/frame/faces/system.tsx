@@ -10,43 +10,65 @@
 
 import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
 import { KitBatteryFull16 } from "@/components/icons/kitset/KitBatteryFull16";
+import { KitBatterySaver16 } from "@/components/icons/kitset/KitBatterySaver16";
 import { KitBatterySaver20 } from "@/components/icons/kitset/KitBatterySaver20";
 import { KitBellOff16 } from "@/components/icons/kitset/KitBellOff16";
+import { KitBellOff20 } from "@/components/icons/kitset/KitBellOff20";
 import { KitBluetooth16 } from "@/components/icons/kitset/KitBluetooth16";
+import { KitBluetooth20 } from "@/components/icons/kitset/KitBluetooth20";
 import { KitCameraOff16 } from "@/components/icons/kitset/KitCameraOff16";
 import { KitChartBar16 } from "@/components/icons/kitset/KitChartBar16";
+import { KitChartBar20 } from "@/components/icons/kitset/KitChartBar20";
 import { KitCheck16 } from "@/components/icons/kitset/KitCheck16";
 import { KitCpu16 } from "@/components/icons/kitset/KitCpu16";
+import { KitCpu20 } from "@/components/icons/kitset/KitCpu20";
 import { KitDevices16 } from "@/components/icons/kitset/KitDevices16";
+import { KitDevices20 } from "@/components/icons/kitset/KitDevices20";
 import { KitFile16 } from "@/components/icons/kitset/KitFile16";
 import { KitGamepad16 } from "@/components/icons/kitset/KitGamepad16";
 import { KitGauge16 } from "@/components/icons/kitset/KitGauge16";
+import { KitGauge20 } from "@/components/icons/kitset/KitGauge20";
 import { KitHardDrive16 } from "@/components/icons/kitset/KitHardDrive16";
+import { KitHardDrive20 } from "@/components/icons/kitset/KitHardDrive20";
 import { KitHeadphones16 } from "@/components/icons/kitset/KitHeadphones16";
 import { KitHistory16 } from "@/components/icons/kitset/KitHistory16";
+import { KitHistory20 } from "@/components/icons/kitset/KitHistory20";
 import { KitImage16 } from "@/components/icons/kitset/KitImage16";
 import { KitKeyboard16 } from "@/components/icons/kitset/KitKeyboard16";
+import { KitKeyboard20 } from "@/components/icons/kitset/KitKeyboard20";
 import { KitLaptop16 } from "@/components/icons/kitset/KitLaptop16";
 import { KitLightning16 } from "@/components/icons/kitset/KitLightning16";
+import { KitLightning20 } from "@/components/icons/kitset/KitLightning20";
 import { KitLock16 } from "@/components/icons/kitset/KitLock16";
 import { KitMemory16 } from "@/components/icons/kitset/KitMemory16";
+import { KitMemory20 } from "@/components/icons/kitset/KitMemory20";
 import { KitMicrophone16 } from "@/components/icons/kitset/KitMicrophone16";
+import { KitMicrophone20 } from "@/components/icons/kitset/KitMicrophone20";
 import { KitMicrophoneOff16 } from "@/components/icons/kitset/KitMicrophoneOff16";
 import { KitMicrophoneOff20 } from "@/components/icons/kitset/KitMicrophoneOff20";
 import { KitMonitor16 } from "@/components/icons/kitset/KitMonitor16";
 import { KitMoon16 } from "@/components/icons/kitset/KitMoon16";
+import { KitMoon20 } from "@/components/icons/kitset/KitMoon20";
 import { KitPlane16 } from "@/components/icons/kitset/KitPlane16";
+import { KitPlane20 } from "@/components/icons/kitset/KitPlane20";
 import { KitShieldCheck16 } from "@/components/icons/kitset/KitShieldCheck16";
 import { KitSun16 } from "@/components/icons/kitset/KitSun16";
-import { KitSunLow20 } from "@/components/icons/kitset/KitSunLow20";
+import { KitSun20 } from "@/components/icons/kitset/KitSun20";
+import { KitSunLow16 } from "@/components/icons/kitset/KitSunLow16";
 import { KitSync16 } from "@/components/icons/kitset/KitSync16";
+import { KitSync20 } from "@/components/icons/kitset/KitSync20";
 import { KitTemperature16 } from "@/components/icons/kitset/KitTemperature16";
-import { KitTimer12 } from "@/components/icons/kitset/KitTimer12";
+import { KitTemperature20 } from "@/components/icons/kitset/KitTemperature20";
+import { KitTimer16 } from "@/components/icons/kitset/KitTimer16";
 import { KitToggle16 } from "@/components/icons/kitset/KitToggle16";
+import { KitToggle20 } from "@/components/icons/kitset/KitToggle20";
 import { KitTranslate16 } from "@/components/icons/kitset/KitTranslate16";
 import { KitTrash16 } from "@/components/icons/kitset/KitTrash16";
+import { KitTrash20 } from "@/components/icons/kitset/KitTrash20";
 import { KitVideo16 } from "@/components/icons/kitset/KitVideo16";
+import { KitVideo20 } from "@/components/icons/kitset/KitVideo20";
 import { KitVolumeHigh16 } from "@/components/icons/kitset/KitVolumeHigh16";
+import { KitWifi16 } from "@/components/icons/kitset/KitWifi16";
 import { KitWifi20 } from "@/components/icons/kitset/KitWifi20";
 import type { ComponentType, CSSProperties, ReactNode } from "react";
 import { Area, Bars, Button, Chip, Dot, IconButton, KeyCap,  Meter, Ring, Segmented, Slider, Toggle, Well } from "../parts";
@@ -344,7 +366,7 @@ const NETWORKS: [string, string, number, boolean][] = [
 ];
 
 function WiFi({ size }: V) {
-  const icon = <KitWifi20 />;
+  const icon = <KitWifi16 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -498,7 +520,7 @@ function Brightness({ size }: V) {
         chip={<Text>Built-in display</Text>}
         footer={
           <Row gap={12} grow>
-            <KitSunLow20 className="wf-check" />
+            <KitSunLow16 className="wf-check" />
             <Grow>
               <Slider p={0.7} label="Brightness" />
             </Grow>
@@ -834,7 +856,7 @@ function WindowsUpdates({ size }: V) {
         icon={icon}
         title="Updates"
         footer={
-          <Chip tone="accent" icon={<KitTimer12 />}>
+          <Chip tone="accent" icon={<KitTimer16 />}>
             Tonight 23:30
           </Chip>
         }
@@ -940,13 +962,14 @@ function TopApps({ size }: V) {
 /* ---------- Quick settings (322:34191) ---------- */
 // Figma's M has no header; on the frame it keeps one, and the tiles are 42 tall (Figma 62).
 
-const QUICK: [Icon, string, string, boolean][] = [
-  [KitWifi20, "Wi-Fi", "Studio 5G", true],
-  [KitBluetooth16, "Bluetooth", "2 connected", true],
-  [KitMoon16, "Night light", "Until 07:00", true],
-  [KitBellOff16, "Do not disturb", "Until 22:00", true],
-  [KitPlane16, "Airplane mode", "Off", false],
-  [KitBatterySaver20, "Battery saver", "Off", false],
+// Round 35: each toggle's 16 px drawing (the M and L tiles' 16 px glyph) and its 20 (the S keys).
+const QUICK: [Icon, string, string, boolean, Icon][] = [
+  [KitWifi16, "Wi-Fi", "Studio 5G", true, KitWifi20],
+  [KitBluetooth16, "Bluetooth", "2 connected", true, KitBluetooth20],
+  [KitMoon16, "Night light", "Until 07:00", true, KitMoon20],
+  [KitBellOff16, "Do not disturb", "Until 22:00", true, KitBellOff20],
+  [KitPlane16, "Airplane mode", "Off", false, KitPlane20],
+  [KitBatterySaver16, "Battery saver", "Off", false, KitBatterySaver20],
 ];
 
 function QuickTile({ icon: I, name, state, on, pad }: { icon: Icon; name: string; state?: string; on: boolean; pad: 4 | 8 }) {
@@ -975,7 +998,7 @@ function QuickSettings({ size }: V) {
       <WidgetFrame size="S" icon={icon} title="Toggles">
         {[0, 2].map((r) => (
           <Row key={r} gap={8}>
-            {[QUICK[r], QUICK[r === 0 ? 1 : 4]].map(([I, n, , on]) => (
+            {[QUICK[r], QUICK[r === 0 ? 1 : 4]].map(([, n, , on, I]) => (
               <span key={n} style={{ display: "grid", placeItems: "center", flex: "1 1 0", height: 44, borderRadius: 12, background: on ? "var(--wf-mark)" : "var(--wf-well)" }} aria-label={n}>
                 <I className="wf-check" style={{ width: 20, height: 20, color: on ? "var(--wf-on-mark)" : "var(--wf-ink)" }} />
               </span>
@@ -1475,24 +1498,24 @@ function CameraAndMic({ size }: V) {
 /* ---------- The category ---------- */
 
 export const SYSTEM: Record<string, Face> = {
-  GPU: { icon: KitCpu16, View: Gpu },
-  Memory: { icon: KitMemory16, View: Memory },
-  Temperatures: { icon: KitTemperature16, View: Temperatures },
-  "Wi-Fi": { icon: KitWifi20, View: WiFi },
-  Bluetooth: { icon: KitBluetooth16, View: BluetoothFace },
-  Brightness: { icon: KitSun16, View: Brightness },
-  "Night light": { icon: KitMoon16, View: NightLight },
-  "Recycle Bin": { icon: KitTrash16, View: RecycleBin },
-  Uptime: { icon: KitHistory16, View: Uptime },
-  "Fan speed": { icon: KitGauge16, View: FanSpeed },
-  "Windows updates": { icon: KitSync16, View: WindowsUpdates },
-  "Top apps": { icon: KitChartBar16, View: TopApps },
-  "Quick settings": { icon: KitToggle16, View: QuickSettings },
-  Microphone: { icon: KitMicrophone16, View: Microphone },
-  "Device batteries": { icon: KitDevices16, View: DeviceBatteries },
-  "Disk activity": { icon: KitHardDrive16, View: DiskActivity },
-  "Power mode": { icon: KitLightning16, View: PowerMode },
-  "Keyboard layout": { icon: KitKeyboard16, View: KeyboardLayout },
-  "Camera and mic": { icon: KitVideo16, View: CameraAndMic },
+  GPU: { icon: KitCpu16, icon20: KitCpu20, View: Gpu },
+  Memory: { icon: KitMemory16, icon20: KitMemory20, View: Memory },
+  Temperatures: { icon: KitTemperature16, icon20: KitTemperature20, View: Temperatures },
+  "Wi-Fi": { icon: KitWifi16, icon20: KitWifi20, View: WiFi },
+  Bluetooth: { icon: KitBluetooth16, icon20: KitBluetooth20, View: BluetoothFace },
+  Brightness: { icon: KitSun16, icon20: KitSun20, View: Brightness },
+  "Night light": { icon: KitMoon16, icon20: KitMoon20, View: NightLight },
+  "Recycle Bin": { icon: KitTrash16, icon20: KitTrash20, View: RecycleBin },
+  Uptime: { icon: KitHistory16, icon20: KitHistory20, View: Uptime },
+  "Fan speed": { icon: KitGauge16, icon20: KitGauge20, View: FanSpeed },
+  "Windows updates": { icon: KitSync16, icon20: KitSync20, View: WindowsUpdates },
+  "Top apps": { icon: KitChartBar16, icon20: KitChartBar20, View: TopApps },
+  "Quick settings": { icon: KitToggle16, icon20: KitToggle20, View: QuickSettings },
+  Microphone: { icon: KitMicrophone16, icon20: KitMicrophone20, View: Microphone },
+  "Device batteries": { icon: KitDevices16, icon20: KitDevices20, View: DeviceBatteries },
+  "Disk activity": { icon: KitHardDrive16, icon20: KitHardDrive20, View: DiskActivity },
+  "Power mode": { icon: KitLightning16, icon20: KitLightning20, View: PowerMode },
+  "Keyboard layout": { icon: KitKeyboard16, icon20: KitKeyboard20, View: KeyboardLayout },
+  "Camera and mic": { icon: KitVideo16, icon20: KitVideo20, View: CameraAndMic },
 };
 

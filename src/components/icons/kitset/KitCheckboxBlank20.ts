@@ -4,4 +4,4 @@ import { draw, type KitIcon, type Shape } from "./core";
 export const D: Shape[] = [[1,"M2.708 6.25C2.708 3.917 3.917 2.708 6.25 2.708L13.75 2.708C16.083 2.708 17.292 3.917 17.292 6.25L17.292 13.75C17.292 16.083 16.083 17.292 13.75 17.292L6.25 17.292C3.917 17.292 2.708 16.083 2.708 13.75L2.708 6.25Z",1.5,0,0]];
 
 /** Kitset checkbox-blank, line, the 20 px drawing. */
-export const KitCheckboxBlank20: KitIcon = (p) => draw(D, 20, 20, p);
+export const KitCheckboxBlank20: KitIcon = (p) => draw(D, 20, 20, p, "KitCheckboxBlank20");

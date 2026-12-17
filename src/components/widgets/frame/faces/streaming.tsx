@@ -11,21 +11,28 @@
 import { CalendarLtr16Regular } from "@fluentui/react-icons";
 import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
 import { KitAlertTriangle16 } from "@/components/icons/kitset/KitAlertTriangle16";
+import { KitAlertTriangle20 } from "@/components/icons/kitset/KitAlertTriangle20";
 import { KitArrowUp16 } from "@/components/icons/kitset/KitArrowUp16";
 import { KitBroadcast16 } from "@/components/icons/kitset/KitBroadcast16";
 import { KitChats16 } from "@/components/icons/kitset/KitChats16";
 import { KitClose16 } from "@/components/icons/kitset/KitClose16";
 import { KitEdit16 } from "@/components/icons/kitset/KitEdit16";
 import { KitEye16 } from "@/components/icons/kitset/KitEye16";
+import { KitEye20 } from "@/components/icons/kitset/KitEye20";
 import { KitHistory16 } from "@/components/icons/kitset/KitHistory16";
 import { KitKeyboard16 } from "@/components/icons/kitset/KitKeyboard16";
 import { KitMicrophone16 } from "@/components/icons/kitset/KitMicrophone16";
+import { KitMicrophone20 } from "@/components/icons/kitset/KitMicrophone20";
 import { KitPause16 } from "@/components/icons/kitset/KitPause16";
 import { KitRecord16 } from "@/components/icons/kitset/KitRecord16";
+import { KitRecord20 } from "@/components/icons/kitset/KitRecord20";
 import { KitTarget16 } from "@/components/icons/kitset/KitTarget16";
+import { KitTarget20 } from "@/components/icons/kitset/KitTarget20";
 import { KitTrendUp16 } from "@/components/icons/kitset/KitTrendUp16";
 import { KitUpload16 } from "@/components/icons/kitset/KitUpload16";
+import { KitUpload20 } from "@/components/icons/kitset/KitUpload20";
 import { KitVideo16 } from "@/components/icons/kitset/KitVideo16";
+import { KitVideo20 } from "@/components/icons/kitset/KitVideo20";
 import { BrandLogo } from "@/components/sections/catalog/BrandLogo";
 import { Area, Avatar, Bars, Button, Chip, Dot, IconButton, KeyCap, Meter, Ring, Toggle, Well } from "../parts";
 import { Grow, Hero, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
@@ -673,13 +680,13 @@ function GoalTracker({ size }: V) {
 
 export const STREAMING: Record<string, Face> = {
   "Live timer": { icon: TwitchIcon, View: LiveTimer },
-  "Viewer count": { icon: KitEye16, View: ViewerCount },
-  Bitrate: { icon: KitUpload16, View: Bitrate },
-  "Dropped frames": { icon: KitAlertTriangle16, View: DroppedFrames },
-  "Mic level": { icon: KitMicrophone16, View: MicLevel },
+  "Viewer count": { icon: KitEye16, icon20: KitEye20, View: ViewerCount },
+  Bitrate: { icon: KitUpload16, icon20: KitUpload20, View: Bitrate },
+  "Dropped frames": { icon: KitAlertTriangle16, icon20: KitAlertTriangle20, View: DroppedFrames },
+  "Mic level": { icon: KitMicrophone16, icon20: KitMicrophone20, View: MicLevel },
   "Stream schedule": { icon: CalendarLtr16Regular, View: StreamSchedule },
-  Recording: { icon: KitRecord16, View: Recording },
+  Recording: { icon: KitRecord16, icon20: KitRecord20, View: Recording },
   Chat: { icon: TwitchIcon, View: Chat },
-  "Scene switcher": { icon: KitVideo16, View: SceneSwitcher },
-  "Goal tracker": { icon: KitTarget16, View: GoalTracker },
+  "Scene switcher": { icon: KitVideo16, icon20: KitVideo20, View: SceneSwitcher },
+  "Goal tracker": { icon: KitTarget16, icon20: KitTarget20, View: GoalTracker },
 };

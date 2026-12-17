@@ -14,18 +14,23 @@
 import { CalendarLtr16Regular } from "@fluentui/react-icons";
 import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
 import { KitBulb16 } from "@/components/icons/kitset/KitBulb16";
-import { KitCheck12 } from "@/components/icons/kitset/KitCheck12";
+import { KitBulb20 } from "@/components/icons/kitset/KitBulb20";
+import { KitCheck16 } from "@/components/icons/kitset/KitCheck16";
 import { KitCheckCircle16 } from "@/components/icons/kitset/KitCheckCircle16";
 import { KitDoor16 } from "@/components/icons/kitset/KitDoor16";
+import { KitDoor20 } from "@/components/icons/kitset/KitDoor20";
 import { KitFire16 } from "@/components/icons/kitset/KitFire16";
 import { KitHome16 } from "@/components/icons/kitset/KitHome16";
+import { KitHome20 } from "@/components/icons/kitset/KitHome20";
 import { KitLightning16 } from "@/components/icons/kitset/KitLightning16";
 import { KitMicrophone16 } from "@/components/icons/kitset/KitMicrophone16";
 import { KitMinus16 } from "@/components/icons/kitset/KitMinus16";
 import { KitMoon16 } from "@/components/icons/kitset/KitMoon16";
 import { KitPlay16 } from "@/components/icons/kitset/KitPlay16";
 import { KitPlugConnect16 } from "@/components/icons/kitset/KitPlugConnect16";
+import { KitPlugConnect20 } from "@/components/icons/kitset/KitPlugConnect20";
 import { KitTemperature16 } from "@/components/icons/kitset/KitTemperature16";
+import { KitTemperature20 } from "@/components/icons/kitset/KitTemperature20";
 import { KitVideo16 } from "@/components/icons/kitset/KitVideo16";
 import { useId, type ReactNode } from "react";
 import { Area, Button, Chip, IconButton, Meter, Ring, Toggle, Well } from "../parts";
@@ -475,7 +480,7 @@ function ScenesAtHome({ size }: V) {
             </Text>
           </Stack>
           {i === 0 ? (
-            <Chip tone="accent" icon={<KitCheck12 />}>
+            <Chip tone="accent" icon={<KitCheck16 />}>
               On
             </Chip>
           ) : (
@@ -490,10 +495,10 @@ function ScenesAtHome({ size }: V) {
 }
 
 export const HOME: Record<string, Face> = {
-  Lights: { icon: KitBulb16, View: Lights },
-  Thermostat: { icon: KitTemperature16, View: Thermostat },
-  Doorbell: { icon: KitDoor16, View: Doorbell },
-  "Room temperature": { icon: KitHome16, View: RoomTemperature },
-  Plugs: { icon: KitPlugConnect16, View: Plugs },
-  "Scenes at home": { icon: KitHome16, View: ScenesAtHome },
+  Lights: { icon: KitBulb16, icon20: KitBulb20, View: Lights },
+  Thermostat: { icon: KitTemperature16, icon20: KitTemperature20, View: Thermostat },
+  Doorbell: { icon: KitDoor16, icon20: KitDoor20, View: Doorbell },
+  "Room temperature": { icon: KitHome16, icon20: KitHome20, View: RoomTemperature },
+  Plugs: { icon: KitPlugConnect16, icon20: KitPlugConnect20, View: Plugs },
+  "Scenes at home": { icon: KitHome16, icon20: KitHome20, View: ScenesAtHome },
 };

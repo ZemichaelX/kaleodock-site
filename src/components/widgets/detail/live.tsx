@@ -9,6 +9,8 @@
 
 import { motion, useMotionValue, useTransform } from "framer-motion";
 import { KitPauseSolid16 } from "@/components/icons/kitset/KitPauseSolid16";
+import { KitStopSolid16 } from "@/components/icons/kitset/KitStopSolid16";
+import { KitStopSolid20 } from "@/components/icons/kitset/KitStopSolid20";
 import { useCallback, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { PlayPause } from "@/components/motion";
 import { SLOSH, useDetail } from "./context";
@@ -181,6 +183,12 @@ export function LivePrimary({ size, children }: { size: 32 | 40; children?: Reac
   const d = useDetail();
   const run = d.run;
   if (!run) return <PressOnly size={size}>{children}</PressOnly>;
+  if (run.record)
+    return (
+      <span className="wf-ibtn wdv-ctl wdv-press" data-size={size} data-accent="" role="button" aria-label={run.running ? "Stop recording" : "Record"} aria-pressed={run.running} tabIndex={0} onClick={run.toggle} onKeyDown={(e) => pressKey(e, run.toggle)}>
+        {run.running ? size === 40 ? <KitStopSolid20 /> : <KitStopSolid16 /> : children}
+      </span>
+    );
   const label = run.running ? (run.kind === "track" ? "Pause the sample track" : "Pause") : run.kind === "track" ? "Play the sample track" : "Start";
   return (
     <span className="wf-ibtn wdv-ctl wdv-press" data-size={size} data-accent="" role="button" aria-label={label} aria-pressed={!run.running} tabIndex={0} onClick={run.toggle} onKeyDown={(e) => pressKey(e, run.toggle)}>

@@ -43,6 +43,10 @@ export type RunSpec = {
   total?: number;
   /** Ticks in tenths (a stopwatch). */
   tenths?: boolean;
+  /** Round 35: starts stopped (a recorder waits for its button). */
+  idle?: boolean;
+  /** Round 35: a recorder's button: the face's own glyph at rest, Stop while it counts. */
+  record?: boolean;
 };
 
 export type RunState = { value: number; running: boolean; total?: number };
@@ -110,7 +114,7 @@ export const BEHAVIOURS: Record<string, Behaviour> = {
   // Round 35: coming soon (Figma 937:43850). Record counts up under the button; no microphone,
   // nothing is recorded or kept.
   "Voice memo": {
-    run: { kind: "up", from: 0 },
+    run: { kind: "up", from: 0, idle: true, record: true },
     text: ({ value, running }): Record<string, string> => (running || value > 0 ? { Record: mss(value) } : {}),
     hint: "On Medium, press record: the time counts up under the button, and pressing again stops it. Nothing is recorded: the microphone stays off.",
     tap: "On Medium, tap record to start and stop. Nothing is recorded.",
@@ -124,7 +128,7 @@ export const BEHAVIOURS: Record<string, Behaviour> = {
 
 /* ---------- Context ---------- */
 
-export type Run = RunState & { kind: RunSpec["kind"]; toggle: () => void; seek: (s: number) => void };
+export type Run = RunState & { kind: RunSpec["kind"]; record?: boolean; toggle: () => void; seek: (s: number) => void };
 
 export type DetailApi = {
   /** True inside the detail view: parts are controls. False everywhere else. */
@@ -207,7 +211,7 @@ export const SLOSH = { stiffness: 260, damping: 14, max: 18 } as const;
 export function DetailProvider({ name, reduced, children }: { name: string; reduced: boolean; children: ReactNode }) {
   const b = BEHAVIOURS[name];
   const spec = b?.run;
-  const [run, setRun] = useState<RunState | null>(() => (spec ? { value: spec.from, running: true, total: spec.total } : null));
+  const [run, setRun] = useState<RunState | null>(() => (spec ? { value: spec.from, running: !spec.idle, total: spec.total } : null));
   const [values, setValues] = useState<Record<string, number>>({});
   const [store, setStoreMap] = useState<Record<string, unknown>>({});
   const tilt = useMotionSpring(0, { stiffness: SLOSH.stiffness, damping: SLOSH.damping });
@@ -281,7 +285,7 @@ export function DetailProvider({ name, reduced, children }: { name: string; redu
     () => ({
       on: true,
       reduced,
-      run: run && spec ? { ...run, kind: spec.kind, toggle, seek } : null,
+      run: run && spec ? { ...run, kind: spec.kind, record: spec.record, toggle, seek } : null,
       text: (s) => map?.[s],
       values,
       setValue,

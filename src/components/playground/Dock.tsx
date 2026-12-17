@@ -1,6 +1,8 @@
 "use client";
 
 import { ChevronDown12Filled } from "@fluentui/react-icons";
+import { KitSearch20 } from "@/components/icons/kitset/KitSearch20";
+import { KitSearch16 } from "@/components/icons/kitset/KitSearch16";
 import { KitCheck16 } from "@/components/icons/kitset/KitCheck16";
 import { KitChevronLeft12 } from "@/components/icons/kitset/KitChevronLeft12";
 import { KitChevronRight12 } from "@/components/icons/kitset/KitChevronRight12";
@@ -1509,7 +1511,7 @@ export const Dock = memo(function Dock() {
   );
   const searchIcon = (
     <FixedIcon label="Search" m={m} dm={dm} edge={edge} still={still} btnRef={searchBtn} expanded={!vertical ? searching : undefined} onClick={vertical || editing ? undefined : () => setSearching((v) => !v)}>
-      <KitSearch24 style={{ width: Math.round((m.max * 20) / 44), height: Math.round((m.max * 20) / 44), color: "var(--ink)" }} />
+      <SearchGlyph px={Math.round((m.max * 20) / 44)} />
     </FixedIcon>
   );
 
@@ -1806,4 +1808,10 @@ function FixedIcon({
       </Magnify>
     </div>
   );
+}
+
+/** Search at the dock's size: the Kitset drawing made for its box (16, 20 or 24), never scaled. */
+function SearchGlyph({ px }: { px: number }) {
+  const G = px <= 17 ? KitSearch16 : px <= 21 ? KitSearch20 : KitSearch24;
+  return <G style={{ width: px, height: px, color: "var(--ink)" }} />;
 }

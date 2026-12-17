@@ -27,14 +27,18 @@ import { CalendarLtr16Regular } from "@fluentui/react-icons";
 import { KitAlarm16 } from "@/components/icons/kitset/KitAlarm16";
 import { KitBatteryFull16 } from "@/components/icons/kitset/KitBatteryFull16";
 import { KitClock16 } from "@/components/icons/kitset/KitClock16";
+import { KitClock20 } from "@/components/icons/kitset/KitClock20";
 import { KitCloud20 } from "@/components/icons/kitset/KitCloud20";
 import { KitCloudDrizzle20 } from "@/components/icons/kitset/KitCloudDrizzle20";
+import { KitCloudMoon16 } from "@/components/icons/kitset/KitCloudMoon16";
 import { KitCloudMoon20 } from "@/components/icons/kitset/KitCloudMoon20";
 import { KitCloudSun20 } from "@/components/icons/kitset/KitCloudSun20";
 import { KitCloudSunRain20 } from "@/components/icons/kitset/KitCloudSunRain20";
 import { KitCpu16 } from "@/components/icons/kitset/KitCpu16";
+import { KitCpu20 } from "@/components/icons/kitset/KitCpu20";
 import { KitDrop16 } from "@/components/icons/kitset/KitDrop16";
 import { KitLightning16 } from "@/components/icons/kitset/KitLightning16";
+import { KitLightning20 } from "@/components/icons/kitset/KitLightning20";
 import { KitMapPin16 } from "@/components/icons/kitset/KitMapPin16";
 import { KitMonitor16 } from "@/components/icons/kitset/KitMonitor16";
 import { KitNextSolid16 } from "@/components/icons/kitset/KitNextSolid16";
@@ -43,6 +47,7 @@ import { KitPauseSolid20 } from "@/components/icons/kitset/KitPauseSolid20";
 import { KitPreviousSolid16 } from "@/components/icons/kitset/KitPreviousSolid16";
 import { KitSun16 } from "@/components/icons/kitset/KitSun16";
 import { KitTarget16 } from "@/components/icons/kitset/KitTarget16";
+import { KitTarget20 } from "@/components/icons/kitset/KitTarget20";
 import { KitTemperature16 } from "@/components/icons/kitset/KitTemperature16";
 import { KitTrophy16 } from "@/components/icons/kitset/KitTrophy16";
 import { KitVideo16 } from "@/components/icons/kitset/KitVideo16";
@@ -412,7 +417,7 @@ function HourCols({ hours, gap }: { hours: typeof HOURS; gap: Gap }) {
 function Weather({ size }: V) {
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={<KitCloudMoon20 />} title="New York">
+      <WidgetFrame size="S" icon={<KitCloudMoon16 />} title="New York">
         <Stack gap={4}>
           <Hero>64°</Hero>
           <Text>Partly cloudy</Text>
@@ -1051,13 +1056,13 @@ function ClaudeCode({ size }: V) {
 /* ====================================================================== */
 
 export const HERO_SET: Record<string, Face> = {
-  Clock: { icon: KitClock16, View: Clock },
-  Weather: { icon: KitCloudMoon20, View: Weather },
+  Clock: { icon: KitClock16, icon20: KitClock20, View: Clock },
+  Weather: { icon: KitCloudMoon16, icon20: KitCloudMoon20, View: Weather },
   "Now playing": { icon: Spotify, View: NowPlaying },
-  "Focus timer": { icon: KitTarget16, View: FocusTimer },
+  "Focus timer": { icon: KitTarget16, icon20: KitTarget20, View: FocusTimer },
   "Calendar - Today": { icon: CalendarLtr16Regular, View: CalendarToday },
-  CPU: { icon: KitCpu16, View: Cpu },
-  Battery: { icon: KitLightning16, View: Battery },
+  CPU: { icon: KitCpu16, icon20: KitCpu20, View: Cpu },
+  Battery: { icon: KitLightning16, icon20: KitLightning20, View: Battery },
   "GitHub streak": { icon: GitHub, View: GitHubStreak },
   "Claude Code usage": { icon: Claude, View: ClaudeCode },
 };

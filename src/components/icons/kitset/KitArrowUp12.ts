@@ -3,4 +3,4 @@ import { draw, type KitIcon } from "./core";
 import { D } from "./KitArrowUp16";
 
 /** Kitset arrow-up, line, the 16 px drawing at 12. */
-export const KitArrowUp12: KitIcon = (p) => draw(D, 16, 12, p);
+export const KitArrowUp12: KitIcon = (p) => draw(D, 16, 12, p, "KitArrowUp12");

@@ -2,7 +2,7 @@
 
 import { KitAlarm16 } from "@/components/icons/kitset/KitAlarm16";
 import { KitClock16 } from "@/components/icons/kitset/KitClock16";
-import { KitCloudMoon20 } from "@/components/icons/kitset/KitCloudMoon20";
+import { KitCloudMoon16 } from "@/components/icons/kitset/KitCloudMoon16";
 import { KitTarget16 } from "@/components/icons/kitset/KitTarget16";
 import { memo, useRef, type ReactNode } from "react";
 import { useGlass } from "@/components/glass";
@@ -188,7 +188,7 @@ function WeatherCard({ tile }: { tile?: TileAttrs }) {
   const u = useTempUnit();
   return (
     <Card size="S" name="Weather" tile={tile}>
-      <WidgetFrame size="S" icon={<KitCloudMoon20 />} title="New York">
+      <WidgetFrame size="S" icon={<KitCloudMoon16 />} title="New York">
         <Stack gap={4}>
           <Hero>{w ? temp(w.temp, u) : "64"}°</Hero>
           <Text tone="primary">{w ? w.label : "Partly cloudy"}</Text>

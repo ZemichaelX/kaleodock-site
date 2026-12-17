@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { DocIconName } from "@/lib/docs";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/site";
-import { KitArrowRight16, KitChevronRight16, DocIcon, KitMail16 } from "./icons";
+import { KitArrowRight16, KitChevronRight16, DocIcon, KitMail20 } from "./icons";
 
 /* Round 25: the Docs' cards (Figma "Guide card" 660:55955, "Docs prev next" 660:56019) and the
    two ways to reach us under a page (Figma 661:57892 on the landing, 661:56364 in a guide). */
@@ -61,7 +61,7 @@ export function StillStuck() {
   return (
     <aside className="lgl-write" aria-label="Still stuck">
       <span className="lgl-write-icon" aria-hidden>
-        <KitMail16 className="doc-mail-20" />
+        <KitMail20 className="doc-mail-20" />
       </span>
       <div className="lgl-write-text">
         <p className="lgl-write-label">Still stuck?</p>
@@ -83,7 +83,7 @@ export function AskCard({ title, children, action, icon = false }: { title: stri
     <aside className={`doc-ask ${icon ? "has-icon" : ""}`} aria-label={title}>
       {icon && (
         <span className="lgl-write-icon doc-ask-icon" aria-hidden>
-          <KitMail16 className="doc-mail-20" />
+          <KitMail20 className="doc-mail-20" />
         </span>
       )}
       <div className="doc-ask-text">

@@ -4,4 +4,4 @@ import { draw, type KitIcon, type Shape } from "./core";
 export const D: Shape[] = [[1,"M4 6.167L4.007 6.167M6.667 6.167L6.673 6.167M9.333 6.167L9.34 6.167M12 6.167L12.007 6.167M5.333 8.167L5.34 8.167M8 8.167L8.007 8.167M10.667 8.167L10.673 8.167M5.333 10.167L10.667 10.167M1.5 6C1.5 4.46 2.293 3.667 3.833 3.667L12.167 3.667C13.707 3.667 14.5 4.46 14.5 6L14.5 10C14.5 11.54 13.707 12.333 12.167 12.333L3.833 12.333C2.293 12.333 1.5 11.54 1.5 10L1.5 6Z",1.25,0,0]];
 
 /** Kitset keyboard, line, the 16 px drawing. */
-export const KitKeyboard16: KitIcon = (p) => draw(D, 16, 16, p);
+export const KitKeyboard16: KitIcon = (p) => draw(D, 16, 16, p, "KitKeyboard16");

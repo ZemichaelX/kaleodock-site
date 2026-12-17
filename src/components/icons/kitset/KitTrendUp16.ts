@@ -4,4 +4,4 @@ import { draw, type KitIcon, type Shape } from "./core";
 export const D: Shape[] = [[1,"M1.833 11.833L4.46 9.207C4.647 9.02 4.9 8.913 5.167 8.913C5.433 8.913 5.687 9.02 5.873 9.207L6.793 10.127C6.98 10.313 7.233 10.42 7.5 10.42C7.767 10.42 8.02 10.313 8.207 10.127L13.873 4.46",1.25,0,0],[1,"M10.167 4.167L13.167 4.167C13.433 4.167 13.687 4.273 13.873 4.46C14.06 4.647 14.167 4.9 14.167 5.167L14.167 8.167",1.25,0,0]];
 
 /** Kitset trend-up, line, the 16 px drawing. */
-export const KitTrendUp16: KitIcon = (p) => draw(D, 16, 16, p);
+export const KitTrendUp16: KitIcon = (p) => draw(D, 16, 16, p, "KitTrendUp16");

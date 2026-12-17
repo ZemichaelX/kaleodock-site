@@ -3,4 +3,4 @@ import { draw, type KitIcon } from "./core";
 import { D } from "./KitCheckCircle24";
 
 /** Kitset check-circle, line, the 24 px drawing at 32. */
-export const KitCheckCircle32: KitIcon = (p) => draw(D, 24, 32, p);
+export const KitCheckCircle32: KitIcon = (p) => draw(D, 24, 32, p, "KitCheckCircle32");

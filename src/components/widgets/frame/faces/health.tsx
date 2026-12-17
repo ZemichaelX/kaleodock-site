@@ -14,18 +14,25 @@
 import { CalendarLtr16Regular } from "@fluentui/react-icons";
 import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
 import { KitBed16 } from "@/components/icons/kitset/KitBed16";
+import { KitBed20 } from "@/components/icons/kitset/KitBed20";
 import { KitClock16 } from "@/components/icons/kitset/KitClock16";
 import { KitCoffee16 } from "@/components/icons/kitset/KitCoffee16";
+import { KitCoffee20 } from "@/components/icons/kitset/KitCoffee20";
 import { KitEye16 } from "@/components/icons/kitset/KitEye16";
+import { KitEye20 } from "@/components/icons/kitset/KitEye20";
 import { KitLeaf16 } from "@/components/icons/kitset/KitLeaf16";
+import { KitLeaf20 } from "@/components/icons/kitset/KitLeaf20";
 import { KitMapPin16 } from "@/components/icons/kitset/KitMapPin16";
 import { KitMoon16 } from "@/components/icons/kitset/KitMoon16";
 import { KitNext16 } from "@/components/icons/kitset/KitNext16";
 import { KitPersonStanding16 } from "@/components/icons/kitset/KitPersonStanding16";
+import { KitPersonStanding20 } from "@/components/icons/kitset/KitPersonStanding20";
 import { KitPlay16 } from "@/components/icons/kitset/KitPlay16";
 import { KitTimer16 } from "@/components/icons/kitset/KitTimer16";
 import { KitWalk16 } from "@/components/icons/kitset/KitWalk16";
+import { KitWalk20 } from "@/components/icons/kitset/KitWalk20";
 import { KitWater16 } from "@/components/icons/kitset/KitWater16";
+import { KitWater20 } from "@/components/icons/kitset/KitWater20";
 import type { ReactNode } from "react";
 import { Bars, Button, Chip, Meter, Ring, Segmented } from "../parts";
 import { Grow, Hero, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
@@ -517,11 +524,11 @@ function Sleep({ size }: V) {
 }
 
 export const HEALTH: Record<string, Face> = {
-  "Break reminder": { icon: KitCoffee16, View: BreakReminder },
-  Water: { icon: KitWater16, View: Water },
-  "Stand up": { icon: KitPersonStanding16, View: StandUp },
-  Breathing: { icon: KitLeaf16, View: Breathing },
-  "Eye rest": { icon: KitEye16, View: EyeRest },
-  Steps: { icon: KitWalk16, View: Steps },
-  Sleep: { icon: KitBed16, View: Sleep },
+  "Break reminder": { icon: KitCoffee16, icon20: KitCoffee20, View: BreakReminder },
+  Water: { icon: KitWater16, icon20: KitWater20, View: Water },
+  "Stand up": { icon: KitPersonStanding16, icon20: KitPersonStanding20, View: StandUp },
+  Breathing: { icon: KitLeaf16, icon20: KitLeaf20, View: Breathing },
+  "Eye rest": { icon: KitEye16, icon20: KitEye20, View: EyeRest },
+  Steps: { icon: KitWalk16, icon20: KitWalk20, View: Steps },
+  Sleep: { icon: KitBed16, icon20: KitBed20, View: Sleep },
 };

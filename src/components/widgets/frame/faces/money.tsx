@@ -12,12 +12,17 @@
 import { CalendarLtr16Regular } from "@fluentui/react-icons";
 import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
 import { KitChartPie16 } from "@/components/icons/kitset/KitChartPie16";
+import { KitChartPie20 } from "@/components/icons/kitset/KitChartPie20";
 import { KitCheck16 } from "@/components/icons/kitset/KitCheck16";
 import { KitClock16 } from "@/components/icons/kitset/KitClock16";
 import { KitCurrencyExchange16 } from "@/components/icons/kitset/KitCurrencyExchange16";
+import { KitCurrencyExchange20 } from "@/components/icons/kitset/KitCurrencyExchange20";
 import { KitPiggyBank16 } from "@/components/icons/kitset/KitPiggyBank16";
+import { KitPiggyBank20 } from "@/components/icons/kitset/KitPiggyBank20";
 import { KitReceipt16 } from "@/components/icons/kitset/KitReceipt16";
+import { KitReceipt20 } from "@/components/icons/kitset/KitReceipt20";
 import { KitSync16 } from "@/components/icons/kitset/KitSync16";
+import { KitSync20 } from "@/components/icons/kitset/KitSync20";
 import { Area, Button, Chip, Meter, Ring, Well } from "../parts";
 import { Grow, Hero, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type Tone, type WidgetSize } from "../WidgetFrame";
 
@@ -390,9 +395,9 @@ function SavingsGoal({ size }: V) {
 }
 
 export const MONEY: Record<string, Face> = {
-  "Exchange rates": { icon: KitCurrencyExchange16, View: ExchangeRates },
-  Budget: { icon: KitChartPie16, View: Budget },
-  Subscriptions: { icon: KitSync16, View: Subscriptions },
-  "Bills due": { icon: KitReceipt16, View: BillsDue },
-  "Savings goal": { icon: KitPiggyBank16, View: SavingsGoal },
+  "Exchange rates": { icon: KitCurrencyExchange16, icon20: KitCurrencyExchange20, View: ExchangeRates },
+  Budget: { icon: KitChartPie16, icon20: KitChartPie20, View: Budget },
+  Subscriptions: { icon: KitSync16, icon20: KitSync20, View: Subscriptions },
+  "Bills due": { icon: KitReceipt16, icon20: KitReceipt20, View: BillsDue },
+  "Savings goal": { icon: KitPiggyBank16, icon20: KitPiggyBank20, View: SavingsGoal },
 };

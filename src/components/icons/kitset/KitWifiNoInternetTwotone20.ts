@@ -4,4 +4,4 @@ import { draw, type KitIcon, type Shape } from "./core";
 export const D: Shape[] = [[0.5,"M1.9 7.317C3.633 5.583 5.883 4.45 8.308 4.083C10.733 3.725 13.217 4.15 15.383 5.3",1.5,0,0],[0.5,"M4.55 9.967C5.717 8.8 7.225 8.042 8.858 7.792C10.492 7.55 12.158 7.833 13.617 8.608",1.5,0,0],[0.5,"M7.2 12.617C7.567 12.25 8 11.958 8.483 11.758C8.967 11.558 9.483 11.458 10 11.458C10.517 11.458 11.033 11.558 11.517 11.758C11.992 11.958 12.433 12.25 12.8 12.617",1.5,0,0],[0.5,"M10 15.417L10.008 15.417",3,0,0],[1,"M16.875 9.792L16.875 12.5",1.5,0,0],[1,"M16.875 16.042L16.883 16.042",3,0,0]];
 
 /** Kitset wifi-no-internet, twotone, the 20 px drawing. */
-export const KitWifiNoInternetTwotone20: KitIcon = (p) => draw(D, 20, 20, p);
+export const KitWifiNoInternetTwotone20: KitIcon = (p) => draw(D, 20, 20, p, "KitWifiNoInternetTwotone20");

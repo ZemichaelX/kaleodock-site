@@ -132,7 +132,10 @@ export const CODE_WIDGETS = [
  * card, in the detail sheet) and the view, which returns a <WidgetFrame> per size.
  */
 export type Face = {
+  /** The header icon, the 16 px drawing (Kitset). */
   icon: ComponentType<{ className?: string }>;
+  /** The same icon's 20 px drawing, for 20 px rows (the detail view's "More like this"). */
+  icon20?: ComponentType<{ className?: string }>;
   View: ComponentType<{ size: WidgetSize }>;
 };
 

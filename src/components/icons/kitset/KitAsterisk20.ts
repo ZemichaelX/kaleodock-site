@@ -4,4 +4,4 @@ import { draw, type KitIcon, type Shape } from "./core";
 export const D: Shape[] = [[1,"M10 2.917L10 17.083M16.133 6.458L3.867 13.542M16.133 13.542L3.867 6.458",1.5,0,0]];
 
 /** Kitset asterisk, line, the 20 px drawing. */
-export const KitAsterisk20: KitIcon = (p) => draw(D, 20, 20, p);
+export const KitAsterisk20: KitIcon = (p) => draw(D, 20, 20, p, "KitAsterisk20");

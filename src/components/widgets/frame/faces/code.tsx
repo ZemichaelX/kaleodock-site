@@ -15,21 +15,30 @@
 
 import { WindowConsole20Regular } from "@fluentui/react-icons";
 import { KitAsterisk16 } from "@/components/icons/kitset/KitAsterisk16";
+import { KitAsterisk20 } from "@/components/icons/kitset/KitAsterisk20";
 import { KitBraces16 } from "@/components/icons/kitset/KitBraces16";
+import { KitBraces20 } from "@/components/icons/kitset/KitBraces20";
 import { KitBranch16 } from "@/components/icons/kitset/KitBranch16";
-import { KitCheck12 } from "@/components/icons/kitset/KitCheck12";
+import { KitBranch20 } from "@/components/icons/kitset/KitBranch20";
+import { KitCheck16 } from "@/components/icons/kitset/KitCheck16";
 import { KitCheckCircle16 } from "@/components/icons/kitset/KitCheckCircle16";
+import { KitCheckCircle20 } from "@/components/icons/kitset/KitCheckCircle20";
 import { KitClose16 } from "@/components/icons/kitset/KitClose16";
 import { KitCopy16 } from "@/components/icons/kitset/KitCopy16";
 import { KitExchange16 } from "@/components/icons/kitset/KitExchange16";
+import { KitExchange20 } from "@/components/icons/kitset/KitExchange20";
 import { KitEyedropper16 } from "@/components/icons/kitset/KitEyedropper16";
 import { KitFile16 } from "@/components/icons/kitset/KitFile16";
 import { KitGlobe16 } from "@/components/icons/kitset/KitGlobe16";
 import { KitHistory16 } from "@/components/icons/kitset/KitHistory16";
 import { KitKey16 } from "@/components/icons/kitset/KitKey16";
+import { KitKey20 } from "@/components/icons/kitset/KitKey20";
 import { KitPalette16 } from "@/components/icons/kitset/KitPalette16";
+import { KitPalette20 } from "@/components/icons/kitset/KitPalette20";
 import { KitPlugConnect16 } from "@/components/icons/kitset/KitPlugConnect16";
+import { KitPlugConnect20 } from "@/components/icons/kitset/KitPlugConnect20";
 import { KitPullRequest16 } from "@/components/icons/kitset/KitPullRequest16";
+import { KitPullRequest20 } from "@/components/icons/kitset/KitPullRequest20";
 import { KitRefresh16 } from "@/components/icons/kitset/KitRefresh16";
 import { KitShieldCheck16 } from "@/components/icons/kitset/KitShieldCheck16";
 import type { ReactNode } from "react";
@@ -304,7 +313,7 @@ function JsonFormatter({ size }: V) {
       <WidgetFrame size="S" icon={icon} title="JSON" code>
         <span className="wf-well is-center" style={{ width: 64, height: 64, borderRadius: 999 }}>
           <Row gap={4}>
-            <KitCheck12 className="wf-check" style={{ width: 12, height: 12, color: "var(--wf-up)" }} />
+            <KitCheck16 className="wf-check" style={{ width: 12, height: 12, color: "var(--wf-up)" }} />
             <Text tone="up">Valid</Text>
           </Row>
         </span>
@@ -511,7 +520,7 @@ const ID = "f5150555-c978-47f4-a733-e325d311b44c";
 
 function Uuid({ size }: V) {
   const icon = <KitKey16 />;
-  const copied = <Chip tone="success" icon={<KitCheck12 />}>Copied 21:24</Chip>;
+  const copied = <Chip tone="success" icon={<KitCheck16 />}>Copied 21:24</Chip>;
   const buttons = (
     <Row gap={8}>
       <Button accent icon={<KitCopy16 />}>
@@ -761,14 +770,14 @@ function RegexTester({ size }: V) {
 }
 
 export const CODE: Record<string, Face> = {
-  "Git branch": { icon: KitBranch16, View: GitBranch },
-  "Build status": { icon: KitCheckCircle16, View: BuildStatus },
-  "Port monitor": { icon: KitPlugConnect16, View: PortMonitor },
-  "JSON formatter": { icon: KitBraces16, View: JsonFormatter },
-  "Colour codes": { icon: KitPalette16, View: ColourCodes },
-  Base64: { icon: KitExchange16, View: Base64 },
-  UUID: { icon: KitKey16, View: Uuid },
-  "Pull requests": { icon: KitPullRequest16, View: PullRequests },
+  "Git branch": { icon: KitBranch16, icon20: KitBranch20, View: GitBranch },
+  "Build status": { icon: KitCheckCircle16, icon20: KitCheckCircle20, View: BuildStatus },
+  "Port monitor": { icon: KitPlugConnect16, icon20: KitPlugConnect20, View: PortMonitor },
+  "JSON formatter": { icon: KitBraces16, icon20: KitBraces20, View: JsonFormatter },
+  "Colour codes": { icon: KitPalette16, icon20: KitPalette20, View: ColourCodes },
+  Base64: { icon: KitExchange16, icon20: KitExchange20, View: Base64 },
+  UUID: { icon: KitKey16, icon20: KitKey20, View: Uuid },
+  "Pull requests": { icon: KitPullRequest16, icon20: KitPullRequest20, View: PullRequests },
   Terminal: { icon: WindowConsole20Regular, View: Terminal },
-  "Regex tester": { icon: KitAsterisk16, View: RegexTester },
+  "Regex tester": { icon: KitAsterisk16, icon20: KitAsterisk20, View: RegexTester },
 };

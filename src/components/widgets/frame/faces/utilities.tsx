@@ -16,21 +16,30 @@
 import { CalendarLtr12Regular, ClipboardTextLtr16Regular } from "@fluentui/react-icons";
 import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
 import { KitBatteryFull16 } from "@/components/icons/kitset/KitBatteryFull16";
+import { KitBatteryFull20 } from "@/components/icons/kitset/KitBatteryFull20";
 import { KitBluetooth16 } from "@/components/icons/kitset/KitBluetooth16";
 import { KitCalculator16 } from "@/components/icons/kitset/KitCalculator16";
+import { KitCalculator20 } from "@/components/icons/kitset/KitCalculator20";
 import { KitCheck12 } from "@/components/icons/kitset/KitCheck12";
 import { KitCheck16 } from "@/components/icons/kitset/KitCheck16";
 import { KitCheckbox16 } from "@/components/icons/kitset/KitCheckbox16";
+import { KitCheckbox20 } from "@/components/icons/kitset/KitCheckbox20";
 import { KitChevronLeft16 } from "@/components/icons/kitset/KitChevronLeft16";
 import { KitChevronRight16 } from "@/components/icons/kitset/KitChevronRight16";
 import { KitClose16 } from "@/components/icons/kitset/KitClose16";
 import { KitCoffee16 } from "@/components/icons/kitset/KitCoffee16";
+import { KitCoffee20 } from "@/components/icons/kitset/KitCoffee20";
 import { KitCopy16 } from "@/components/icons/kitset/KitCopy16";
 import { KitDownload16 } from "@/components/icons/kitset/KitDownload16";
+import { KitDownload20 } from "@/components/icons/kitset/KitDownload20";
 import { KitEdit16 } from "@/components/icons/kitset/KitEdit16";
+import { KitEdit20 } from "@/components/icons/kitset/KitEdit20";
 import { KitExchange16 } from "@/components/icons/kitset/KitExchange16";
+import { KitExchange20 } from "@/components/icons/kitset/KitExchange20";
 import { KitEyedropper16 } from "@/components/icons/kitset/KitEyedropper16";
+import { KitEyedropper20 } from "@/components/icons/kitset/KitEyedropper20";
 import { KitFaceSmile16 } from "@/components/icons/kitset/KitFaceSmile16";
+import { KitFaceSmile20 } from "@/components/icons/kitset/KitFaceSmile20";
 import { KitFile16 } from "@/components/icons/kitset/KitFile16";
 import { KitFileText16 } from "@/components/icons/kitset/KitFileText16";
 import { KitFileZip16 } from "@/components/icons/kitset/KitFileZip16";
@@ -38,13 +47,19 @@ import { KitFlag16 } from "@/components/icons/kitset/KitFlag16";
 import { KitFlag20 } from "@/components/icons/kitset/KitFlag20";
 import { KitFolderOpen16 } from "@/components/icons/kitset/KitFolderOpen16";
 import { KitHardDrive16 } from "@/components/icons/kitset/KitHardDrive16";
+import { KitHardDrive20 } from "@/components/icons/kitset/KitHardDrive20";
 import { KitHeadphones16 } from "@/components/icons/kitset/KitHeadphones16";
+import { KitHeadphones20 } from "@/components/icons/kitset/KitHeadphones20";
 import { KitHourglass16 } from "@/components/icons/kitset/KitHourglass16";
+import { KitHourglass20 } from "@/components/icons/kitset/KitHourglass20";
 import { KitImage16 } from "@/components/icons/kitset/KitImage16";
+import { KitImage20 } from "@/components/icons/kitset/KitImage20";
 import { KitImages16 } from "@/components/icons/kitset/KitImages16";
+import { KitImages20 } from "@/components/icons/kitset/KitImages20";
 import { KitLaptop16 } from "@/components/icons/kitset/KitLaptop16";
-import { KitLink16 } from "@/components/icons/kitset/KitLink16";
+import { KitLink20 } from "@/components/icons/kitset/KitLink20";
 import { KitMonitor16 } from "@/components/icons/kitset/KitMonitor16";
+import { KitMonitor20 } from "@/components/icons/kitset/KitMonitor20";
 import { KitPackage16 } from "@/components/icons/kitset/KitPackage16";
 import { KitPauseSolid16 } from "@/components/icons/kitset/KitPauseSolid16";
 import { KitPauseSolid20 } from "@/components/icons/kitset/KitPauseSolid20";
@@ -52,12 +67,15 @@ import { KitPin16 } from "@/components/icons/kitset/KitPin16";
 import { KitRotateLeft16 } from "@/components/icons/kitset/KitRotateLeft16";
 import { KitRotateLeft20 } from "@/components/icons/kitset/KitRotateLeft20";
 import { KitScan16 } from "@/components/icons/kitset/KitScan16";
+import { KitScan20 } from "@/components/icons/kitset/KitScan20";
 import { KitSearch16 } from "@/components/icons/kitset/KitSearch16";
-import { KitTimer12 } from "@/components/icons/kitset/KitTimer12";
 import { KitTimer16 } from "@/components/icons/kitset/KitTimer16";
+import { KitTimer20 } from "@/components/icons/kitset/KitTimer20";
 import { KitTrash16 } from "@/components/icons/kitset/KitTrash16";
+import { KitTrayAdd16 } from "@/components/icons/kitset/KitTrayAdd16";
 import { KitTrayAdd20 } from "@/components/icons/kitset/KitTrayAdd20";
 import { KitUpload16 } from "@/components/icons/kitset/KitUpload16";
+import { KitWifi16 } from "@/components/icons/kitset/KitWifi16";
 import { KitWifi20 } from "@/components/icons/kitset/KitWifi20";
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { useDetailState } from "../../detail/context";
@@ -270,7 +288,7 @@ function Timer({ size }: V) {
         <Row gap={4}>
           <Text>Quick start</Text>
           {["5 min", "10 min", "25 min"].map((t) => (
-            <Chip key={t} icon={<KitTimer12 />}>
+            <Chip key={t} icon={<KitTimer16 />}>
               {t}
             </Chip>
           ))}
@@ -778,7 +796,7 @@ const NET = [0.3, 0.42, 0.18, 0.7, 0.62, 0.92, 0.78, 0.55, 0.9, 0.66, 0.84, 0.8]
 const NET_UP = [0.12, 0.3, 0.1, 0.5, 0.4, 0.62, 0.5, 0.38, 0.7, 0.42, 0.56, 0.5];
 
 function Network({ size }: V) {
-  const icon = <KitWifi20 />;
+  const icon = <KitWifi16 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -1367,7 +1385,7 @@ const CLIPS: Clip[] = [
 
 function ClipRow({ c, compact }: { c: Clip; compact?: boolean }) {
   const [kind, text, when, pinned] = c;
-  const glyph = kind === "link" ? <KitLink16 /> : kind === "image" ? <KitImage16 /> : kind === "colour" ? <Dot d={8} color="#1F7A6B" /> : <ClipboardTextLtr16Regular />;
+  const glyph = kind === "link" ? <KitLink20 /> : kind === "image" ? <KitImage20 /> : kind === "colour" ? <Dot d={8} color="#1F7A6B" /> : <ClipboardTextLtr16Regular />;
   return (
     <Row gap={12}>
       <Tile h={compact ? 30 : 32} w={compact ? 30 : 32} grow={false} strong>
@@ -1663,7 +1681,7 @@ function useShelf() {
 }
 
 function ShelfFace({ size }: V) {
-  const icon = <KitTrayAdd20 />;
+  const icon = <KitTrayAdd16 />;
   const { on, list, over, remove, clear, marker } = useShelf();
   const n = list.length;
   const empty = (
@@ -1784,23 +1802,23 @@ function ShelfFace({ size }: V) {
 
 export const UTILITIES: Record<string, Face> = {
   "Clipboard history": { icon: ClipboardTextLtr16Regular, View: Clipboard },
-  "Screen time": { icon: KitMonitor16, View: ScreenTime },
-  "Keep awake": { icon: KitCoffee16, View: KeepAwake },
-  Timer: { icon: KitHourglass16, View: Timer },
-  Stopwatch: { icon: KitTimer16, View: Stopwatch },
-  "To-dos": { icon: KitCheckbox16, View: Todos },
-  "Quick note": { icon: KitEdit16, View: QuickNote },
-  Calculator: { icon: KitCalculator16, View: Calculator },
-  "Unit converter": { icon: KitExchange16, View: Unit },
-  "Disk space": { icon: KitHardDrive16, View: Disk },
-  "Colour picker": { icon: KitEyedropper16, View: Picker },
-  "Battery health": { icon: KitBatteryFull16, View: BatteryHealth },
-  "Network speed": { icon: KitWifi20, View: Network },
-  "Headphone battery": { icon: KitHeadphones16, View: Headphones },
-  "Photo frame": { icon: KitImages16, View: Photo },
-  Downloads: { icon: KitDownload16, View: Downloads },
-  "File shelf": { icon: KitTrayAdd20, View: ShelfFace },
-  Emoji: { icon: KitFaceSmile16, View: EmojiFace },
-  "QR code": { icon: KitScan16, View: QrFace },
+  "Screen time": { icon: KitMonitor16, icon20: KitMonitor20, View: ScreenTime },
+  "Keep awake": { icon: KitCoffee16, icon20: KitCoffee20, View: KeepAwake },
+  Timer: { icon: KitHourglass16, icon20: KitHourglass20, View: Timer },
+  Stopwatch: { icon: KitTimer16, icon20: KitTimer20, View: Stopwatch },
+  "To-dos": { icon: KitCheckbox16, icon20: KitCheckbox20, View: Todos },
+  "Quick note": { icon: KitEdit16, icon20: KitEdit20, View: QuickNote },
+  Calculator: { icon: KitCalculator16, icon20: KitCalculator20, View: Calculator },
+  "Unit converter": { icon: KitExchange16, icon20: KitExchange20, View: Unit },
+  "Disk space": { icon: KitHardDrive16, icon20: KitHardDrive20, View: Disk },
+  "Colour picker": { icon: KitEyedropper16, icon20: KitEyedropper20, View: Picker },
+  "Battery health": { icon: KitBatteryFull16, icon20: KitBatteryFull20, View: BatteryHealth },
+  "Network speed": { icon: KitWifi16, icon20: KitWifi20, View: Network },
+  "Headphone battery": { icon: KitHeadphones16, icon20: KitHeadphones20, View: Headphones },
+  "Photo frame": { icon: KitImages16, icon20: KitImages20, View: Photo },
+  Downloads: { icon: KitDownload16, icon20: KitDownload20, View: Downloads },
+  "File shelf": { icon: KitTrayAdd16, icon20: KitTrayAdd20, View: ShelfFace },
+  Emoji: { icon: KitFaceSmile16, icon20: KitFaceSmile20, View: EmojiFace },
+  "QR code": { icon: KitScan16, icon20: KitScan20, View: QrFace },
 };
 

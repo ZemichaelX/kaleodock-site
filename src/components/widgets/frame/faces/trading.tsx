@@ -15,13 +15,18 @@
 
 import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
 import { KitBell16 } from "@/components/icons/kitset/KitBell16";
+import { KitBell20 } from "@/components/icons/kitset/KitBell20";
 import { KitChartBar16 } from "@/components/icons/kitset/KitChartBar16";
-import { KitCheck12 } from "@/components/icons/kitset/KitCheck12";
+import { KitChartBar20 } from "@/components/icons/kitset/KitChartBar20";
+import { KitCheck16 } from "@/components/icons/kitset/KitCheck16";
 import { KitClock16 } from "@/components/icons/kitset/KitClock16";
 import { KitCurrencyExchange16 } from "@/components/icons/kitset/KitCurrencyExchange16";
+import { KitCurrencyExchange20 } from "@/components/icons/kitset/KitCurrencyExchange20";
 import { KitGlobeClock16 } from "@/components/icons/kitset/KitGlobeClock16";
+import { KitGlobeClock20 } from "@/components/icons/kitset/KitGlobeClock20";
 import { KitTimer16 } from "@/components/icons/kitset/KitTimer16";
 import { KitTrendUp16 } from "@/components/icons/kitset/KitTrendUp16";
+import { KitTrendUp20 } from "@/components/icons/kitset/KitTrendUp20";
 import { BrandLogo } from "@/components/sections/catalog/BrandLogo";
 import type { Brand } from "@/lib/widgetCatalog";
 import { Area, Button, Chip, Meter, Segmented, Spark, Toggle, Well } from "../parts";
@@ -190,7 +195,7 @@ function PriceAlert({ size }: V) {
             Today at 14:12
           </Text>
         </Stack>
-        <Chip tone="success" icon={<KitCheck12 />}>
+        <Chip tone="success" icon={<KitCheck16 />}>
           Triggered
         </Chip>
       </Well>
@@ -546,11 +551,11 @@ function Mt5Positions({ size }: V) {
 
 export const TRADING: Record<string, Face> = {
   "Crypto price": { icon: BtcIcon, View: CryptoPrice },
-  "Price alert": { icon: KitBell16, View: PriceAlert },
-  "Crypto watchlist": { icon: KitTrendUp16, View: CryptoWatchlist },
-  "Forex pairs": { icon: KitCurrencyExchange16, View: ForexPairs },
-  "Stock ticker": { icon: KitTrendUp16, View: StockTicker },
-  "Market hours": { icon: KitGlobeClock16, View: MarketHours },
-  "MT5 positions": { icon: KitChartBar16, View: Mt5Positions },
+  "Price alert": { icon: KitBell16, icon20: KitBell20, View: PriceAlert },
+  "Crypto watchlist": { icon: KitTrendUp16, icon20: KitTrendUp20, View: CryptoWatchlist },
+  "Forex pairs": { icon: KitCurrencyExchange16, icon20: KitCurrencyExchange20, View: ForexPairs },
+  "Stock ticker": { icon: KitTrendUp16, icon20: KitTrendUp20, View: StockTicker },
+  "Market hours": { icon: KitGlobeClock16, icon20: KitGlobeClock20, View: MarketHours },
+  "MT5 positions": { icon: KitChartBar16, icon20: KitChartBar20, View: Mt5Positions },
 };
 

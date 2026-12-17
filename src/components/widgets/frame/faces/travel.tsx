@@ -11,12 +11,16 @@
  */
 
 import { CalendarLtr16Regular, VehicleBus16Regular } from "@fluentui/react-icons";
-import { KitCheck12 } from "@/components/icons/kitset/KitCheck12";
+import { KitCheck16 } from "@/components/icons/kitset/KitCheck16";
 import { KitClock16 } from "@/components/icons/kitset/KitClock16";
 import { KitGlobeClock16 } from "@/components/icons/kitset/KitGlobeClock16";
+import { KitGlobeClock20 } from "@/components/icons/kitset/KitGlobeClock20";
 import { KitPlane16 } from "@/components/icons/kitset/KitPlane16";
+import { KitPlane20 } from "@/components/icons/kitset/KitPlane20";
 import { KitSuitcase16 } from "@/components/icons/kitset/KitSuitcase16";
+import { KitSuitcase20 } from "@/components/icons/kitset/KitSuitcase20";
 import { KitTrain16 } from "@/components/icons/kitset/KitTrain16";
+import { KitTrain20 } from "@/components/icons/kitset/KitTrain20";
 import { Check, Chip, Meter, Well } from "../parts";
 import { Grow, Hero, Row, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
 
@@ -366,7 +370,7 @@ function PackingList({ size }: V) {
       size="L"
       icon={icon}
       title="Packing list, Lisbon"
-      chip={<Chip icon={<KitCheck12 />}>9 of 14</Chip>}
+      chip={<Chip icon={<KitCheck16 />}>9 of 14</Chip>}
       footer={<Text kind="caption" tone="primary">+ 8 more, 6 of them packed</Text>}
     >
       <Meter p={9 / 14} />
@@ -446,10 +450,10 @@ function Transit({ size }: V) {
 }
 
 export const TRAVEL: Record<string, Face> = {
-  "Time zones": { icon: KitGlobeClock16, View: TimeZones },
-  "Trip countdown": { icon: KitSuitcase16, View: TripCountdown },
-  Flight: { icon: KitPlane16, View: Flight },
-  Commute: { icon: KitTrain16, View: Commute },
-  "Packing list": { icon: KitSuitcase16, View: PackingList },
+  "Time zones": { icon: KitGlobeClock16, icon20: KitGlobeClock20, View: TimeZones },
+  "Trip countdown": { icon: KitSuitcase16, icon20: KitSuitcase20, View: TripCountdown },
+  Flight: { icon: KitPlane16, icon20: KitPlane20, View: Flight },
+  Commute: { icon: KitTrain16, icon20: KitTrain20, View: Commute },
+  "Packing list": { icon: KitSuitcase16, icon20: KitSuitcase20, View: PackingList },
   Transit: { icon: VehicleBus16Regular, View: Transit },
 };

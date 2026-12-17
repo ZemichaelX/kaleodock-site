@@ -13,6 +13,7 @@
 import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
 import { KitAlarm20 } from "@/components/icons/kitset/KitAlarm20";
 import { KitApps16 } from "@/components/icons/kitset/KitApps16";
+import { KitApps20 } from "@/components/icons/kitset/KitApps20";
 import { KitChats16 } from "@/components/icons/kitset/KitChats16";
 import { KitCheck16 } from "@/components/icons/kitset/KitCheck16";
 import { KitCopy20 } from "@/components/icons/kitset/KitCopy20";
@@ -23,6 +24,7 @@ import { KitMicrophoneOff20 } from "@/components/icons/kitset/KitMicrophoneOff20
 import { KitMonitor16 } from "@/components/icons/kitset/KitMonitor16";
 import { KitMoon20 } from "@/components/icons/kitset/KitMoon20";
 import { KitScan16 } from "@/components/icons/kitset/KitScan16";
+import { KitScan20 } from "@/components/icons/kitset/KitScan20";
 import { KitSearch16 } from "@/components/icons/kitset/KitSearch16";
 import { KitSync20 } from "@/components/icons/kitset/KitSync20";
 import { KitTarget20 } from "@/components/icons/kitset/KitTarget20";
@@ -733,6 +735,6 @@ export const ROUND18: Record<string, Face> = {
   WhatsApp: { icon: asIcon(WhatsAppMark), View: WhatsApp },
   OpenCode: { icon: asIcon(OpenCodeMark), View: OpenCode },
   GLM: { icon: asIcon(GlmMark), View: Glm },
-  Screenshots: { icon: KitScan16, View: Screenshots },
-  Commands: { icon: KitApps16, View: Commands },
+  Screenshots: { icon: KitScan16, icon20: KitScan20, View: Screenshots },
+  Commands: { icon: KitApps16, icon20: KitApps20, View: Commands },
 };

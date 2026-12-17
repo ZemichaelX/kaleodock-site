@@ -13,20 +13,24 @@
  */
 
 import { CalendarLtr12Regular } from "@fluentui/react-icons";
-import { KitHeadphones12 } from "@/components/icons/kitset/KitHeadphones12";
 import { KitHeadphones16 } from "@/components/icons/kitset/KitHeadphones16";
+import { KitHeadphones20 } from "@/components/icons/kitset/KitHeadphones20";
 import { KitHourglass16 } from "@/components/icons/kitset/KitHourglass16";
+import { KitHourglass20 } from "@/components/icons/kitset/KitHourglass20";
 import { KitMonitor16 } from "@/components/icons/kitset/KitMonitor16";
 import { KitMoon16 } from "@/components/icons/kitset/KitMoon16";
 import { KitNext16 } from "@/components/icons/kitset/KitNext16";
 import { KitNextSolid16 } from "@/components/icons/kitset/KitNextSolid16";
 import { KitPalette16 } from "@/components/icons/kitset/KitPalette16";
+import { KitPalette20 } from "@/components/icons/kitset/KitPalette20";
 import { KitPauseSolid16 } from "@/components/icons/kitset/KitPauseSolid16";
 import { KitPauseSolid20 } from "@/components/icons/kitset/KitPauseSolid20";
 import { KitPreviousSolid16 } from "@/components/icons/kitset/KitPreviousSolid16";
 import { KitRotateLeft16 } from "@/components/icons/kitset/KitRotateLeft16";
-import { KitTimer12 } from "@/components/icons/kitset/KitTimer12";
+import { KitRotateLeft20 } from "@/components/icons/kitset/KitRotateLeft20";
+import { KitTimer16 } from "@/components/icons/kitset/KitTimer16";
 import { KitVolumeHigh16 } from "@/components/icons/kitset/KitVolumeHigh16";
+import { KitVolumeHigh20 } from "@/components/icons/kitset/KitVolumeHigh20";
 import { Chip, IconButton, Meter, Progress as Track, Ring, Slider, Toggle, useBound, Well } from "../parts";
 import { Grow, Hero, HeroPhrase, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
 import { ART, AppIcon, Art, Radio, SpotifyIcon } from "./kit-b";
@@ -223,7 +227,7 @@ function Volume({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Volume mixer" chip={<Chip icon={<KitHeadphones12 />}>Aura Buds Pro</Chip>}>
+    <WidgetFrame size="L" icon={icon} title="Volume mixer" chip={<Chip icon={<KitHeadphones16 />}>Aura Buds Pro</Chip>}>
       <Row gap={12}>
         <Hero>{pc(v)}</Hero>
         <Grow>{slider}</Grow>
@@ -280,7 +284,7 @@ function AudioOutput({ size }: V) {
       icon={<KitHeadphones16 />}
       title="Sound output"
       chip={
-        <Chip tone="accent" icon={<KitHeadphones12 />}>
+        <Chip tone="accent" icon={<KitHeadphones16 />}>
           Aura Buds Pro
         </Chip>
       }
@@ -481,10 +485,10 @@ function SleepTimer({ size }: V) {
               <Text>Fades out over the last minute</Text>
             </Stack>
             <Row gap={4}>
-              <Chip tone="accent" icon={<KitTimer12 />}>
+              <Chip tone="accent" icon={<KitTimer16 />}>
                 30 min
               </Chip>
-              <Chip icon={<KitTimer12 />}>1 h</Chip>
+              <Chip icon={<KitTimer16 />}>1 h</Chip>
             </Row>
           </Stack>
         </Row>
@@ -499,12 +503,12 @@ function SleepTimer({ size }: V) {
         </Ring>
       </Stack>
       <Row gap={4}>
-        <Chip icon={<KitTimer12 />}>15 min</Chip>
-        <Chip tone="accent" icon={<KitTimer12 />}>
+        <Chip icon={<KitTimer16 />}>15 min</Chip>
+        <Chip tone="accent" icon={<KitTimer16 />}>
           30 min
         </Chip>
-        <Chip icon={<KitTimer12 />}>1 h</Chip>
-        <Chip icon={<KitTimer12 />}>Track end</Chip>
+        <Chip icon={<KitTimer16 />}>1 h</Chip>
+        <Chip icon={<KitTimer16 />}>Track end</Chip>
       </Row>
       <Well row pad={12} gap={8}>
         <Grow>
@@ -587,7 +591,7 @@ function MiniPlayer({ size }: V) {
             <Small>Low Tide Study</Small>
             <Text>Mara Ilse</Text>
           </Stack>
-          <Chip dot={false} icon={<KitHeadphones12 />}>
+          <Chip dot={false} icon={<KitHeadphones16 />}>
             Late focus
           </Chip>
         </Stack>
@@ -751,12 +755,12 @@ function Equaliser({ size }: V) {
 
 export const MUSIC: Record<string, Face> = {
   "Up next": { icon: SpotifyIcon, View: UpNext },
-  Volume: { icon: KitVolumeHigh16, View: Volume },
-  "Audio output": { icon: KitHeadphones16, View: AudioOutput },
-  "Recently played": { icon: KitRotateLeft16, View: RecentlyPlayed },
+  Volume: { icon: KitVolumeHigh16, icon20: KitVolumeHigh20, View: Volume },
+  "Audio output": { icon: KitHeadphones16, icon20: KitHeadphones20, View: AudioOutput },
+  "Recently played": { icon: KitRotateLeft16, icon20: KitRotateLeft20, View: RecentlyPlayed },
   Waveform: { icon: SpotifyIcon, View: Waveform },
-  "Sleep timer": { icon: KitHourglass16, View: SleepTimer },
+  "Sleep timer": { icon: KitHourglass16, icon20: KitHourglass20, View: SleepTimer },
   "Mini player": { icon: SpotifyIcon, View: MiniPlayer },
   Lyrics: { icon: SpotifyIcon, View: Lyrics },
-  Equaliser: { icon: KitPalette16, View: Equaliser },
+  Equaliser: { icon: KitPalette16, icon20: KitPalette20, View: Equaliser },
 };

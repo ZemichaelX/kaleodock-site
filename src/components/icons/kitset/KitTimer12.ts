@@ -3,4 +3,4 @@ import { draw, type KitIcon } from "./core";
 import { D } from "./KitTimer16";
 
 /** Kitset timer, line, the 16 px drawing at 12. */
-export const KitTimer12: KitIcon = (p) => draw(D, 16, 12, p);
+export const KitTimer12: KitIcon = (p) => draw(D, 16, 12, p, "KitTimer12");

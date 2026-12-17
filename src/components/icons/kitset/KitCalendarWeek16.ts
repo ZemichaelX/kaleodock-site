@@ -4,4 +4,4 @@ import { draw, type KitIcon, type Shape } from "./core";
 export const D: Shape[] = [[1,"M5.333 1.5L5.333 4M10.667 1.5L10.667 4M2.167 6.5L13.833 6.5M2 6.833C2 4.193 3.36 2.833 6 2.833L10 2.833C12.64 2.833 14 4.193 14 6.833L14 10.5C14 13.14 12.64 14.5 10 14.5L6 14.5C3.36 14.5 2 13.14 2 10.5L2 6.833Z",1.25,0,0],[1,"M4.333 10.413C4.333 9.7 4.7 9.333 5.413 9.333L10.587 9.333C11.3 9.333 11.667 9.7 11.667 10.413C11.667 11.133 11.3 11.5 10.587 11.5L5.413 11.5C4.7 11.5 4.333 11.133 4.333 10.413Z",1.25,0,0]];
 
 /** Kitset calendar-week, line, the 16 px drawing. */
-export const KitCalendarWeek16: KitIcon = (p) => draw(D, 16, 16, p);
+export const KitCalendarWeek16: KitIcon = (p) => draw(D, 16, 16, p, "KitCalendarWeek16");

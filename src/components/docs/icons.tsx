@@ -15,6 +15,7 @@ export { KitBulb16 } from "@/components/icons/kitset/KitBulb16";
 export { KitChats16 } from "@/components/icons/kitset/KitChats16";
 export { KitChevronRight16 } from "@/components/icons/kitset/KitChevronRight16";
 export { KitMail16 } from "@/components/icons/kitset/KitMail16";
+export { KitMail20 } from "@/components/icons/kitset/KitMail20";
 export { KitSearch16 } from "@/components/icons/kitset/KitSearch16";
 import type { DocIconName } from "@/lib/docs";
 

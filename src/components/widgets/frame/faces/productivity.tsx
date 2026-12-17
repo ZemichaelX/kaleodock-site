@@ -12,29 +12,42 @@ import { CalendarLtr12Regular, CalendarLtr16Regular, Folder16Regular } from "@fl
 import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
 import { KitAlarm16 } from "@/components/icons/kitset/KitAlarm16";
 import { KitApps16 } from "@/components/icons/kitset/KitApps16";
+import { KitApps20 } from "@/components/icons/kitset/KitApps20";
 import { KitBellOff16 } from "@/components/icons/kitset/KitBellOff16";
+import { KitBellOff20 } from "@/components/icons/kitset/KitBellOff20";
 import { KitBraces16 } from "@/components/icons/kitset/KitBraces16";
+import { KitBraces20 } from "@/components/icons/kitset/KitBraces20";
 import { KitCheckbox16 } from "@/components/icons/kitset/KitCheckbox16";
+import { KitCheckbox20 } from "@/components/icons/kitset/KitCheckbox20";
 import { KitCode16 } from "@/components/icons/kitset/KitCode16";
 import { KitCopy16 } from "@/components/icons/kitset/KitCopy16";
 import { KitCurrencyExchange16 } from "@/components/icons/kitset/KitCurrencyExchange16";
+import { KitCurrencyExchange20 } from "@/components/icons/kitset/KitCurrencyExchange20";
 import { KitExchange16 } from "@/components/icons/kitset/KitExchange16";
 import { KitFile16 } from "@/components/icons/kitset/KitFile16";
 import { KitFire16 } from "@/components/icons/kitset/KitFire16";
 import { KitHistory16 } from "@/components/icons/kitset/KitHistory16";
+import { KitHistory20 } from "@/components/icons/kitset/KitHistory20";
 import { KitImage16 } from "@/components/icons/kitset/KitImage16";
 import { KitLayoutColumns16 } from "@/components/icons/kitset/KitLayoutColumns16";
+import { KitLayoutColumns20 } from "@/components/icons/kitset/KitLayoutColumns20";
 import { KitMail16 } from "@/components/icons/kitset/KitMail16";
+import { KitMail20 } from "@/components/icons/kitset/KitMail20";
 import { KitMicrophone16 } from "@/components/icons/kitset/KitMicrophone16";
+import { KitMicrophone20 } from "@/components/icons/kitset/KitMicrophone20";
 import { KitNote16 } from "@/components/icons/kitset/KitNote16";
+import { KitNote20 } from "@/components/icons/kitset/KitNote20";
 import { KitPin16 } from "@/components/icons/kitset/KitPin16";
+import { KitPin20 } from "@/components/icons/kitset/KitPin20";
 import { KitPlaySolid16 } from "@/components/icons/kitset/KitPlaySolid16";
 import { KitRestorePoint16 } from "@/components/icons/kitset/KitRestorePoint16";
 import { KitSearch16 } from "@/components/icons/kitset/KitSearch16";
+import { KitSearch20 } from "@/components/icons/kitset/KitSearch20";
 import { KitSync16 } from "@/components/icons/kitset/KitSync16";
 import { KitTable16 } from "@/components/icons/kitset/KitTable16";
-import { KitTimer12 } from "@/components/icons/kitset/KitTimer12";
+import { KitTimer16 } from "@/components/icons/kitset/KitTimer16";
 import { KitVideo16 } from "@/components/icons/kitset/KitVideo16";
+import { KitWordCount16 } from "@/components/icons/kitset/KitWordCount16";
 import { KitWordCount20 } from "@/components/icons/kitset/KitWordCount20";
 import type { ComponentType, CSSProperties, ReactNode } from "react";
 import { Area, Bars, Button, Chip, Dot, IconButton, KeyCap, Ring, Segmented, Tile, Toggle, Well } from "../parts";
@@ -229,11 +242,11 @@ function RecentFiles({ size }: V) {
 function DndChips() {
   return (
     <Row gap={4}>
-      <Chip icon={<KitTimer12 />}>30 min</Chip>
-      <Chip tone="accent" icon={<KitTimer12 />}>
+      <Chip icon={<KitTimer16 />}>30 min</Chip>
+      <Chip tone="accent" icon={<KitTimer16 />}>
         Until 22:00
       </Chip>
-      <Chip icon={<KitTimer12 />}>Until morning</Chip>
+      <Chip icon={<KitTimer16 />}>Until morning</Chip>
     </Row>
   );
 }
@@ -615,7 +628,7 @@ function HabitTracker({ size }: V) {
 /* ---------- Word count goal (213:3092) ---------- */
 
 function WordCountGoal({ size }: V) {
-  const icon = <KitWordCount20 />;
+  const icon = <KitWordCount16 />;
   const info = (
     <Stack gap={8}>
       <Stack gap={4}>
@@ -932,7 +945,7 @@ function VoiceMemo({ size }: V) {
         <Row gap={16}>
           <Stack gap={8} align="center">
             <IconButton size={40} accent>
-              <KitMicrophone16 />
+              <KitMicrophone20 />
             </IconButton>
             <Text>Record</Text>
           </Stack>
@@ -964,17 +977,17 @@ function VoiceMemo({ size }: V) {
 /* ---------- The category ---------- */
 
 export const PRODUCTIVITY: Record<string, Face> = {
-  "Sticky note": { icon: KitNote16, View: StickyNote },
-  "Pinned files": { icon: KitPin16, View: PinnedFiles },
-  "Recent files": { icon: KitHistory16, View: RecentFiles },
-  "Do Not Disturb": { icon: KitBellOff16, View: DoNotDisturb },
-  "Quick launcher": { icon: KitApps16, View: QuickLauncher },
-  "Currency converter": { icon: KitCurrencyExchange16, View: CurrencyConverter },
-  Search: { icon: KitSearch16, View: SearchFace },
-  "Habit tracker": { icon: KitCheckbox16, View: HabitTracker },
-  "Word count goal": { icon: KitWordCount20, View: WordCountGoal },
-  Snippets: { icon: KitBraces16, View: Snippets },
-  "Unread mail": { icon: KitMail16, View: UnreadMail },
-  "Window layouts": { icon: KitLayoutColumns16, View: WindowLayouts },
-  "Voice memo": { icon: KitMicrophone16, View: VoiceMemo },
+  "Sticky note": { icon: KitNote16, icon20: KitNote20, View: StickyNote },
+  "Pinned files": { icon: KitPin16, icon20: KitPin20, View: PinnedFiles },
+  "Recent files": { icon: KitHistory16, icon20: KitHistory20, View: RecentFiles },
+  "Do Not Disturb": { icon: KitBellOff16, icon20: KitBellOff20, View: DoNotDisturb },
+  "Quick launcher": { icon: KitApps16, icon20: KitApps20, View: QuickLauncher },
+  "Currency converter": { icon: KitCurrencyExchange16, icon20: KitCurrencyExchange20, View: CurrencyConverter },
+  Search: { icon: KitSearch16, icon20: KitSearch20, View: SearchFace },
+  "Habit tracker": { icon: KitCheckbox16, icon20: KitCheckbox20, View: HabitTracker },
+  "Word count goal": { icon: KitWordCount16, icon20: KitWordCount20, View: WordCountGoal },
+  Snippets: { icon: KitBraces16, icon20: KitBraces20, View: Snippets },
+  "Unread mail": { icon: KitMail16, icon20: KitMail20, View: UnreadMail },
+  "Window layouts": { icon: KitLayoutColumns16, icon20: KitLayoutColumns20, View: WindowLayouts },
+  "Voice memo": { icon: KitMicrophone16, icon20: KitMicrophone20, View: VoiceMemo },
 };

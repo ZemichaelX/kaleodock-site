@@ -10,12 +10,15 @@
 
 import { CalendarLtr12Regular, CalendarLtr16Regular } from "@fluentui/react-icons";
 import { KitCalendarClock16 } from "@/components/icons/kitset/KitCalendarClock16";
-import { KitGlobe12 } from "@/components/icons/kitset/KitGlobe12";
+import { KitCalendarClock20 } from "@/components/icons/kitset/KitCalendarClock20";
+import { KitGlobe16 } from "@/components/icons/kitset/KitGlobe16";
 import { KitHistory16 } from "@/components/icons/kitset/KitHistory16";
 import { KitTarget16 } from "@/components/icons/kitset/KitTarget16";
-import { KitTimer12 } from "@/components/icons/kitset/KitTimer12";
+import { KitTarget20 } from "@/components/icons/kitset/KitTarget20";
 import { KitTimer16 } from "@/components/icons/kitset/KitTimer16";
+import { KitTimer20 } from "@/components/icons/kitset/KitTimer20";
 import { KitVideo16 } from "@/components/icons/kitset/KitVideo16";
+import { KitVideo20 } from "@/components/icons/kitset/KitVideo20";
 import type { ReactNode } from "react";
 import { Avatar, Bars, Button, Chip, Dot, Meter, Ring, Toggle, Well } from "../parts";
 import { Grow, Hero, HeroPhrase, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
@@ -44,7 +47,7 @@ function Event({ title, time, muted, w = 4, right, big = true }: { title: string
 function NextEvent({ size }: V) {
   const icon = <KitCalendarClock16 />;
   const chip = (
-    <Chip tone="accent" icon={<KitTimer12 />}>
+    <Chip tone="accent" icon={<KitTimer16 />}>
       In 48 min
     </Chip>
   );
@@ -440,7 +443,7 @@ function Holidays({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Holidays" chip={<Chip dot={false} icon={<KitGlobe12 />}>United States</Chip>} gap={8} footer={<Text>Region from your Windows settings</Text>}>
+    <WidgetFrame size="L" icon={icon} title="Holidays" chip={<Chip dot={false} icon={<KitGlobe16 />}>United States</Chip>} gap={8} footer={<Text>Region from your Windows settings</Text>}>
       {HOLIDAYS.map(([m, d, n, when, left]) => (
         <Row key={n} gap={12}>
           <Well pad={8} gap={0} center style={{ width: 48, height: 48 }}>
@@ -724,14 +727,14 @@ function FocusBlocks({ size }: V) {
 /* ---------- The category ---------- */
 
 export const CALENDAR: Record<string, Face> = {
-  "Next event": { icon: KitCalendarClock16, View: NextEvent },
+  "Next event": { icon: KitCalendarClock16, icon20: KitCalendarClock20, View: NextEvent },
   Month: { icon: CalendarLtr16Regular, View: Month },
-  "Join meeting": { icon: KitVideo16, View: JoinMeeting },
+  "Join meeting": { icon: KitVideo16, icon20: KitVideo20, View: JoinMeeting },
   "Week agenda": { icon: CalendarLtr16Regular, View: WeekAgenda },
   Holidays: { icon: CalendarLtr16Regular, View: Holidays },
-  "Time until": { icon: KitTimer16, View: TimeUntil },
+  "Time until": { icon: KitTimer16, icon20: KitTimer20, View: TimeUntil },
   Birthdays: { icon: CalendarLtr16Regular, View: Birthdays },
-  "Countdown to event": { icon: KitCalendarClock16, View: Countdown },
-  "Focus blocks": { icon: KitTarget16, View: FocusBlocks },
+  "Countdown to event": { icon: KitCalendarClock16, icon20: KitCalendarClock20, View: Countdown },
+  "Focus blocks": { icon: KitTarget16, icon20: KitTarget20, View: FocusBlocks },
 };
 

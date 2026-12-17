@@ -5,7 +5,7 @@ import { KitCalculator16 } from "@/components/icons/kitset/KitCalculator16";
 import { KitCheckCircle16 } from "@/components/icons/kitset/KitCheckCircle16";
 import { KitCheckbox16 } from "@/components/icons/kitset/KitCheckbox16";
 import { KitClock16 } from "@/components/icons/kitset/KitClock16";
-import { KitCloudMoon20 } from "@/components/icons/kitset/KitCloudMoon20";
+import { KitCloudMoon16 } from "@/components/icons/kitset/KitCloudMoon16";
 import { KitLink16 } from "@/components/icons/kitset/KitLink16";
 import { KitNextSolid16 } from "@/components/icons/kitset/KitNextSolid16";
 import { KitPauseSolid16 } from "@/components/icons/kitset/KitPauseSolid16";
@@ -256,7 +256,7 @@ export function ClockWidget() {
 export function WeatherWidget() {
   return (
     <Card size="S" label="Weather in New York" name="Weather">
-      <WidgetFrame size="S" icon={<KitCloudMoon20 />} title="New York">
+      <WidgetFrame size="S" icon={<KitCloudMoon16 />} title="New York">
         <Stack gap={4}>
           <Hero>64°</Hero>
           <Stack gap={0}>

@@ -4,4 +4,4 @@ import { draw, type KitIcon, type Shape } from "./core";
 export const D: Shape[] = [[1,"M2.75 2.75L2.75 17C2.75 19.83 4.17 21.25 7 21.25L21.25 21.25",1.5,0,0],[1,"M7.25 15.5L10.29 11.51C10.41 11.35 10.57 11.21 10.75 11.11C10.93 11.01 11.12 10.95 11.33 10.93C11.53 10.91 11.73 10.93 11.93 10.99C12.12 11.05 12.3 11.15 12.46 11.28L13.61 12.27C13.76 12.4 13.93 12.5 14.12 12.56C14.31 12.62 14.51 12.65 14.7 12.63C14.9 12.62 15.09 12.56 15.27 12.47C15.44 12.38 15.6 12.26 15.73 12.11L20.75 6.25",1.5,0,0]];
 
 /** Kitset chart-line, line, the 24 px drawing. */
-export const KitChartLine24: KitIcon = (p) => draw(D, 24, 24, p);
+export const KitChartLine24: KitIcon = (p) => draw(D, 24, 24, p, "KitChartLine24");

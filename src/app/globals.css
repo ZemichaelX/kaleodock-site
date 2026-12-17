@@ -10280,17 +10280,25 @@ html[data-glass="css"] .experience:not([data-style="solid"]) #top .desktop :is(#
   opacity: 0;
 }
 
-/* Round 34: the dock's glass takes the same mid-crossfade fill, on CSS glass and WebGL alike (it
-   is CSS glass in both), on its ::after (its ::before is the rim). It sits under the dock's
-   content (the glass is a layer of its own behind it). */
-.experience:not([data-style="solid"]) #top .desktop .kdock-glass::after {
+/* Round 34: the dock takes the same mid-crossfade fill, on CSS glass and WebGL alike (its glass is
+   CSS glass in both). Round 34b: on the dock itself (.kdock::after, z-index -1: above its glass
+   layer at -10, under its content; .kdock isolates), at the strength --kd-xf, animated on the dock
+   (lib/glass/cssXfade.ts). It sat on the glass's ::after, which is the glass's rim (the rim rule
+   masks it to a 1px ring): the fill never showed, and the dock lost its rim. */
+@property --kd-xf {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.experience:not([data-style="solid"]) #top .desktop .kdock::after {
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: inherit;
+  z-index: -1;
+  border-radius: 24px;
   pointer-events: none;
   background: rgb(var(--clear-rgb));
-  opacity: 0;
+  opacity: var(--kd-xf);
 }
 
 /* ---------- Round 30b (Design): Try it, the Edit sheet is a panel ----------

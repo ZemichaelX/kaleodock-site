@@ -33,12 +33,14 @@ export function cssCrossfadeFill(ms: number, ease: Ease) {
   // The desk panes only on CSS glass (on WebGL the engine draws their fill).
   const css = document.documentElement.dataset.glass === "css";
   const panes = css ? document.querySelectorAll<HTMLElement>("#top .desktop .glass:not([data-tone-mix])") : [];
-  // Round 34: the dock's glass too, on CSS glass and on WebGL alike (it is CSS glass in both: the
-  // engine never draws it), on its ::after (its ::before is the rim). It was left out, so the
+  // Round 34: the dock too, on CSS glass and on WebGL alike (its glass is CSS glass in both: the
+  // engine never draws it). It was left out, so the
   // dock was the one surface with no more fill mid-crossfade than at rest: the language tile's
   // "ENG" (bare, on the dock's glass) read 3.95:1 at Code to Create, 200 ms, on CSS glass and
   // 4.32:1 at 100 ms on WebGL. The engine's crossfade runs on the same clock (250 or 300 ms).
-  const docks = [...document.querySelectorAll<HTMLElement>("#top .desktop .kdock-glass")].filter((d) => !d.closest("[data-tone-mix]"));
+  // Round 34b: on the dock itself (.kdock::after, globals.css), as --kd-xf. It was on the glass's
+  // ::after, which is the glass's rim, masked to a 1px ring: the fill never showed.
+  const docks = [...document.querySelectorAll<HTMLElement>("#top .desktop .kdock")].filter((d) => !d.closest("[data-tone-mix]") && d.querySelector(".kdock-glass"));
   if (!panes.length && !docks.length) return;
   const s = bezier(ease);
   const frames: Keyframe[] = [];
@@ -47,5 +49,6 @@ export function cssCrossfadeFill(ms: number, ease: Ease) {
     frames.push({ opacity: 1.2 * share * (1 - share), offset: i / 12 });
   }
   for (const p of panes) p.animate(frames, { duration: ms, easing: "linear", pseudoElement: "::before" });
-  for (const d of docks) d.animate(frames, { duration: ms, easing: "linear", pseudoElement: "::after" });
+  const dockFrames = frames.map((f) => ({ "--kd-xf": f.opacity, offset: f.offset }) as Keyframe);
+  for (const d of docks) d.animate(dockFrames, { duration: ms, easing: "linear" });
 }

@@ -1,11 +1,19 @@
-# Kaleo Dock - Kitset handoff (round 40)
+# Kaleo Dock - Kitset handoff (round 42)
 
 From Figma z9CWaJptH31WsgsGn3m8hi (Kitset section 980:2887) and the Kitset library l22S10rZlGrcU3TljN8u59.
 
 ## What's in here
-- `svg/` - 2,043 SVGs: 227 icons x 3 styles (line, solid, twotone) x 3 sizes (16, 20, 24). Everything from round 39 plus 38 new icons for the site.
-- `mapping.json` - 234 Fluent names (184 from round 39 + 50 new). Each new entry has `site_name` (the name the site uses), `site_sizes` (which file to draw at each size the site uses, and the stroke-width to set below 16 or at 18) and `round: 40`.
+- `svg/` - 2,070 SVGs: 230 icons x 3 styles (line, solid, twotone) x 3 sizes (16, 20, 24).
+- `mapping.json` - 234 Fluent names. Site entries have `site_name`, `site_sizes` and `round` (40, or 42 for the three below). No entry is a placeholder.
 - `clock-tile.tokens.json` - unchanged from round 39.
+
+## Changed in round 42
+- Redrawn after the library's keyline pass (same file names, replace the old files): bed, chats, cloud-sun, cloud-sun-rain, cloud-sun-snow, copy, devices, image, note, scan, sunrise, wind. copy is back to its approved drawing.
+- New, replacing the round 40 stand-ins:
+  - FPS 120 -> `fps` (was gauge)
+  - PinOff -> `pin-off` (was pin)
+  - TemperatureDegreeCelsius -> `temperature-celsius` (was temperature)
+- Everything else is unchanged from round 40.
 
 ## File names
 `kitset-<name>-<style>-<size>.svg`, for example `kitset-arrow-left-line-16.svg`.
@@ -21,8 +29,7 @@ From Figma z9CWaJptH31WsgsGn3m8hi (Kitset section 980:2887) and the Kitset libra
 - Scaling without this drops the stroke to 0.94 px at 12, which reads grey next to 11 to 13 px text.
 - Dense glyphs crowd below 14 with either stroke: ListBar at 12, CalendarLtr at 12, Grid at 14. Draw those at 16 where the layout allows.
 
-## New in round 40 (the 50 site icons)
-`*` = stand-in until the right icon is drawn in the Kitset library (see `placeholders` in mapping.json).
+## Site icons added in round 40
 
 | Site name | Kitset | Sizes the site draws: file to use |
 |---|---|---|
@@ -48,7 +55,7 @@ From Figma z9CWaJptH31WsgsGn3m8hi (Kitset section 980:2887) and the Kitset libra
 | ErrorCircle | alert-circle | 13: 16 (stroke-width 1.538) |
 | Filter | filter | 12: 16 (stroke-width 1.667) |
 | Folder | folder | 16: 16, 24: 24 |
-| FPS 120 | gauge * | 20: 20 |
+| FPS 120 | fps | 20: 20 |
 | Frame | frame | 16: 16 |
 | Grid | grid | 14: 16 (stroke-width 1.429), 20: 20, 24: 24 |
 | Heart filled | heart (solid) | 14: 16 (stroke-width 1.429) |
@@ -59,7 +66,7 @@ From Figma z9CWaJptH31WsgsGn3m8hi (Kitset section 980:2887) and the Kitset libra
 | MusicNote2 filled | music (solid) | 24: 24 |
 | Notebook filled | notebook (solid) | 24: 24 |
 | Pen | edit | 16: 16 |
-| PinOff | pin * | 16: 16 |
+| PinOff | pin-off | 16: 16 |
 | PuzzlePiece | puzzle | 20: 20 |
 | QuestionCircle | help | 18: 20 (stroke-width 1.667) |
 | Rename | text-cursor | 20: 20 |
@@ -69,7 +76,7 @@ From Figma z9CWaJptH31WsgsGn3m8hi (Kitset section 980:2887) and the Kitset libra
 | SplitVertical | sidebar-left | 14: 16 (stroke-width 1.429) |
 | Square | checkbox-blank | 16: 16 |
 | TaskListSquareLtr | list-check | 16: 16 |
-| TemperatureDegreeCelsius | temperature * | 16: 16 |
+| TemperatureDegreeCelsius | temperature-celsius | 16: 16 |
 | TextFont | font | 16: 16 |
 | TextT | text | 16: 16 |
 | VehicleBus | bus | 16: 16 |
@@ -77,7 +84,3 @@ From Figma z9CWaJptH31WsgsGn3m8hi (Kitset section 980:2887) and the Kitset libra
 | WeatherThunderstorm | cloud-lightning | 20: 20 |
 | WindowConsole | terminal | 20: 20 |
 
-Missing from Kitset, stand-ins in use:
-- FPS 120 -> wants `fps`, uses gauge.
-- PinOff -> wants `pin-off`, uses pin.
-- TemperatureDegreeCelsius -> wants `temperature-celsius`, uses temperature.

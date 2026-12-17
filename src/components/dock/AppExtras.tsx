@@ -1,6 +1,7 @@
 "use client";
 
 import { KitPin16 } from "@/components/icons/kitset/KitPin16";
+import { KitPinOff16 } from "@/components/icons/kitset/KitPinOff16";
 import { KitClose16 } from "@/components/icons/kitset/KitClose16";
 import { KitFile16 } from "@/components/icons/kitset/KitFile16";
 import { KitMonitor16 } from "@/components/icons/kitset/KitMonitor16";
@@ -240,7 +241,7 @@ export function AppFlyouts({ edge, reduced, scene }: { edge: Edge; reduced: bool
               }}
               className="td-row flex items-center gap-3 rounded-[10px] px-3 py-2 text-left text-[12.5px] font-medium leading-4 text-[var(--ink)]"
             >
-              {pinned ? <KitPin16 aria-hidden style={{ width: 16, height: 16 }} /> : <KitPin16 aria-hidden style={{ width: 16, height: 16 }} />}
+              {pinned ? <KitPinOff16 aria-hidden style={{ width: 16, height: 16 }} /> : <KitPin16 aria-hidden style={{ width: 16, height: 16 }} />}
               {pinned ? "Unpin from dock" : "Pin to dock"}
             </button>
             {running && (

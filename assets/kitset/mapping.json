@@ -1,6 +1,6 @@
 {
   "name": "Kaleo Dock - Fluent to Kitset mapping",
-  "round": 40,
+  "round": 42,
   "date": "2026-12-17",
   "source": {
     "figma_file": "z9CWaJptH31WsgsGn3m8hi",
@@ -1280,24 +1280,22 @@
       "placeholder": false
     },
     "Fps 120": {
-      "kitset": "gauge",
+      "kitset": "fps",
       "style": "line",
       "files": {
-        "16": "svg/kitset-gauge-line-16.svg",
-        "20": "svg/kitset-gauge-line-20.svg",
-        "24": "svg/kitset-gauge-line-24.svg"
+        "16": "svg/kitset-fps-line-16.svg",
+        "20": "svg/kitset-fps-line-20.svg",
+        "24": "svg/kitset-fps-line-24.svg"
       },
-      "placeholder": true,
-      "intended": "fps",
-      "where": "Site, PR #26",
+      "placeholder": false,
       "site_name": "FPS 120",
       "site_sizes": {
         "20": {
           "file": "20"
         }
       },
-      "round": 40,
-      "note": "Stand-in until fps is drawn in the Kitset library."
+      "round": 42,
+      "note": "Drawn in the Kitset library in round 42; replaces the round 40 stand-in."
     },
     "Frame": {
       "kitset": "frame",
@@ -1930,24 +1928,22 @@
       "placeholder": false
     },
     "Pin off": {
-      "kitset": "pin",
+      "kitset": "pin-off",
       "style": "line",
       "files": {
-        "16": "svg/kitset-pin-line-16.svg",
-        "20": "svg/kitset-pin-line-20.svg",
-        "24": "svg/kitset-pin-line-24.svg"
+        "16": "svg/kitset-pin-off-line-16.svg",
+        "20": "svg/kitset-pin-off-line-20.svg",
+        "24": "svg/kitset-pin-off-line-24.svg"
       },
-      "placeholder": true,
-      "intended": "pin-off",
-      "where": "Site, PR #26",
+      "placeholder": false,
       "site_name": "PinOff",
       "site_sizes": {
         "16": {
           "file": "16"
         }
       },
-      "round": 40,
-      "note": "Stand-in until pin-off is drawn in the Kitset library."
+      "round": 42,
+      "note": "Drawn in the Kitset library in round 42; replaces the round 40 stand-in."
     },
     "Play": {
       "kitset": "play",
@@ -2395,24 +2391,22 @@
       "placeholder": false
     },
     "Temperature degree celsius": {
-      "kitset": "temperature",
+      "kitset": "temperature-celsius",
       "style": "line",
       "files": {
-        "16": "svg/kitset-temperature-line-16.svg",
-        "20": "svg/kitset-temperature-line-20.svg",
-        "24": "svg/kitset-temperature-line-24.svg"
+        "16": "svg/kitset-temperature-celsius-line-16.svg",
+        "20": "svg/kitset-temperature-celsius-line-20.svg",
+        "24": "svg/kitset-temperature-celsius-line-24.svg"
       },
-      "placeholder": true,
-      "intended": "temperature-celsius",
-      "where": "Site, PR #26",
+      "placeholder": false,
       "site_name": "TemperatureDegreeCelsius",
       "site_sizes": {
         "16": {
           "file": "16"
         }
       },
-      "round": 40,
-      "note": "Stand-in until temperature-celsius is drawn in the Kitset library."
+      "round": 42,
+      "note": "Drawn in the Kitset library in round 42; replaces the round 40 stand-in."
     },
     "Text T": {
       "kitset": "text",
@@ -3131,24 +3125,5 @@
       }
     }
   },
-  "placeholders": [
-    {
-      "intended": "fps",
-      "where": "Site, PR #26",
-      "fluent": "Fps 120",
-      "stand_in": "gauge"
-    },
-    {
-      "intended": "pin-off",
-      "where": "Site, PR #26",
-      "fluent": "Pin off",
-      "stand_in": "pin"
-    },
-    {
-      "intended": "temperature-celsius",
-      "where": "Site, PR #26",
-      "fluent": "Temperature degree celsius",
-      "stand_in": "temperature"
-    }
-  ]
+  "placeholders": []
 }

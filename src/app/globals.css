@@ -8149,6 +8149,8 @@ html[data-glass="webgl"] .isl.isl-site {
    stays 16 tall and the 22 tall pill hangs 3 px above and below, so the body keeps its room. */
 .wf-head-chip:has(> [data-wf-soon]) { height: 16px; }
 .wf-head-chip > [data-wf-soon] { align-self: center; }
+/* On S the pill is the hourglass alone: the header gap (4) is room enough, so the title keeps 4 px more. */
+.wf-head-chip:has(> [data-wf-soon].is-icon) { padding-left: 0; }
 .wf-body {
   display: flex;
   flex: 1 1 0;

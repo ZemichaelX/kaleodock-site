@@ -193,7 +193,8 @@ export const SCENES: Scene[] = [
       [0.72, 0.08, 0.9, 1.3],
       [0.15, 0.11, 0.6, 0.18],
     ],
-    apps: ["chrome", "vscode", "notion", "obsidian", "spotify"],
+    // Round 42: each Scene's dock is Figma's Scenes desk (142:5808), apps and tiles in its order.
+    apps: ["chrome", "vscode", "notion", "spotify"],
     open: ["notion", "spotify"],
     widgets: ["pomodoro", "calendar"],
     windows: [
@@ -216,7 +217,7 @@ export const SCENES: Scene[] = [
     id: "game",
     name: "Game",
     key: 2,
-    line: "FPS and GPU temp in the dock. It steps aside in fullscreen.",
+    line: "GPU temp in the dock. It steps aside in fullscreen.",
     accent: "#FF5A36",
     accentInk: "#1A0B08",
     accentChip: "#FF5A36",
@@ -251,9 +252,9 @@ export const SCENES: Scene[] = [
       [1.05, 0.55, 0.8, 4.1],
       [0.13, 0.09, 0.7, 0.55],
     ],
-    apps: ["steam", "epic", "xbox", "discord", "spotify"],
+    apps: ["steam", "discord", "spotify"],
     open: ["steam", "discord"],
-    widgets: ["fps", "gputemp", "nowplaying"],
+    widgets: ["gputemp", "nowplaying"],
     windows: [
       {
         id: "library",
@@ -284,7 +285,7 @@ export const SCENES: Scene[] = [
     id: "stream",
     name: "Stream",
     key: 3,
-    line: "Live timer and viewers in the dock. Alerts stay off your screen.",
+    line: "CPU and the clock in the dock. Alerts stay off your screen.",
     accent: "#C6F24E",
     accentInk: "#0F1A0B",
     accentChip: "#9CC72F",
@@ -319,9 +320,9 @@ export const SCENES: Scene[] = [
       [0.5, -0.05, 1.1, 2.4],
       [0.12, 0.08, 0.9, 0.5],
     ],
-    apps: ["obs", "twitch", "youtube", "discord", "chrome"],
-    open: ["obs", "twitch"],
-    widgets: ["livetimer", "viewers"],
+    apps: ["obs", "discord", "chrome"],
+    open: ["obs", "discord"],
+    widgets: ["system", "clock"],
     windows: [
       {
         id: "studio",
@@ -387,7 +388,7 @@ export const SCENES: Scene[] = [
       [1.1, 0.25, 0.9, 5.2],
       [0.16, 0.1, 0.55, 0.3],
     ],
-    apps: ["spotify", "netflix", "ytmusic", "chrome", "figma"],
+    apps: ["spotify", "chrome", "figma"],
     open: ["spotify"],
     widgets: ["nowplaying", "weather"],
     windows: [
@@ -445,9 +446,9 @@ export const SCENES: Scene[] = [
       [0.62, 1.15, 0.8, 0.7],
       [0.15, 0.08, 0.45, 0.6],
     ],
-    apps: ["firefox", "obsidian", "notion", "spotify", "netflix"],
+    apps: ["notion", "spotify"],
     open: [],
-    widgets: ["weather", "nowplaying"],
+    widgets: ["clock", "weather"],
     windows: [
       {
         id: "reader",
@@ -503,9 +504,9 @@ export const SCENES: Scene[] = [
       [0.28, 0.2, 0.9, 0.55],
       [0.12, 0.08, 0.35, 0.55],
     ],
-    apps: ["vscode", "terminal", "chrome", "notion", "spotify"],
-    open: ["vscode", "terminal"],
-    widgets: ["system", "nowplaying"],
+    apps: ["vscode", "chrome", "notion", "spotify"],
+    open: ["vscode"],
+    widgets: ["system", "clock"],
     windows: [
       {
         id: "editor",
@@ -571,8 +572,8 @@ export const SCENES: Scene[] = [
       [0.78, 0.12, 1.1, 1.6],
       [0.18, 0.14, 0.6, 0.15],
     ],
-    apps: ["figma", "pinwall", "chrome", "spotify", "notion"],
-    open: ["figma", "pinwall"],
+    apps: ["figma", "chrome", "spotify", "notion"],
+    open: ["figma"],
     widgets: ["nowplaying", "pomodoro"],
     windows: [
       {

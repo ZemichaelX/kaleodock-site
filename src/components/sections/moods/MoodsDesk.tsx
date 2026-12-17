@@ -22,6 +22,8 @@ import { memo, useDeferredValue, useEffect, useRef, useState, type ReactNode } f
 import { IslandBig } from "@/components/hero/Island";
 import { IslandShell } from "@/components/kit/IslandShell";
 import { DockFace } from "@/components/dock/DockFace";
+import { SCENE_BY_ID } from "@/lib/scenes";
+import type { DockItem } from "@/lib/dockSetup";
 import { preloadWalls } from "@/components/sections/showcase/deskKit";
 import { MOOD_IDS, MOOD_PILL, MOOD_TONE, moodTone, moodVars, moodWall, moodWallId, type MoodId } from "./tone";
 import { DeskWallImg } from "@/components/sections/wallpapers/DeskWallImg";
@@ -114,8 +116,19 @@ function DeskIsland({ id, reduced }: { id: MoodId; reduced: boolean }) {
  * desk's (useDeferredValue), so the switch's work comes in two shorter tasks.
  */
 const DeskDock = memo(function DeskDock({ id, width }: { id: MoodId; width: number }) {
-  return <DockFace scene={id} width={width} ink={MOOD_TONE[id].tone === "light" ? "dark" : "light"} style={moodVars(id)} />;
+  return <DockFace scene={id} items={DESK_DOCK[id]} width={width} ink={MOOD_TONE[id].tone === "light" ? "dark" : "light"} style={moodVars(id)} />;
 });
+
+/**
+ * Round 42 (owner): the desk's dock is Figma's Scenes desk (142:5808): the Scene's own apps
+ * and its two tiles, in that order, not the hero's wider default dock. Phones keep what fits.
+ */
+const DESK_DOCK = Object.fromEntries(
+  MOOD_IDS.map((id) => {
+    const s = SCENE_BY_ID[id];
+    return [id, [...s.apps.map((a) => ({ k: "app" as const, id: a })), ...s.widgets.map((w) => ({ k: "widget" as const, id: w }))] as DockItem[]];
+  }),
+) as Record<MoodId, DockItem[]>;
 
 /** Everything on one Scene's desk but the wallpaper and the Island. */
 function DeskContent({ id, phone }: { id: MoodId; phone: boolean }) {

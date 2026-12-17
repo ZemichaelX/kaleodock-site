@@ -43,7 +43,7 @@ export const PRESETS = {
   glide: { from: { opacity: 0, x: -14 }, to: { opacity: 0, x: 14 } },
   /** Rotates in a quarter turn: the Do not disturb moon. */
   rotate: { from: { opacity: 0, rotate: -100, scale: 0.6 }, to: { opacity: 0, rotate: 40, scale: 0.8 } },
-  /** Turns an eighth while it fades: the sun for Night light, brightness. */
+  /** Turns an eighth while it fades: the sun for Warm screen, brightness. */
   spin: { from: { opacity: 0, rotate: -45, scale: 0.8 }, to: { opacity: 0, rotate: 45, scale: 0.8 } },
   /** Grows from its base: the Battery saver leaf. */
   grow: { from: { opacity: 0, scale: 0.2 }, to: { opacity: 0, scale: 0.6 }, origin: "50% 90%" },

@@ -9,7 +9,8 @@ export const meta = {
 - No account and no telemetry.
 - The license check sends only your key and an anonymous device ID.
 - Extra wallpapers download from GitHub the first time you pick one. GitHub sees your IP address, as with any download.
-- Widgets you turn on talk to their own service, straight from your PC.
+- Widgets you turn on talk to their own service, straight from your PC. Weather sends only your approximate location, to MET Norway.
+- Notifications are read on your PC only, and never sent anywhere.
 </Plain>
 
 Kaleo Dock doesn’t track what you do on your PC. It connects to the internet in three cases only.
@@ -19,6 +20,10 @@ Kaleo Dock doesn’t track what you do on your PC. It connects to the internet i
 Your settings, Scenes and layouts are stored on your PC. There’s no account, and no telemetry, analytics or ads.
 
 Screen time is tracked on your PC only and never sent anywhere.
+
+- **Notifications.** The bell lists your Windows notifications. They’re read on your PC only, only with Windows’ notification access on, and never sent anywhere.
+- **Calendar.** Reads your calendar link, and whether the mic or camera is on, on this PC.
+- **Do Not Disturb.** Kaleo Dock changes Windows’ Do Not Disturb only while a Scene asks for it, and your setting is restored when Kaleo Dock quits.
 
 ## The license check
 
@@ -30,7 +35,9 @@ The first time you pick one of the extra wallpapers, Kaleo Dock downloads it fro
 
 ## Widgets you turn on
 
-A widget that shows outside information asks that information’s service for it. A weather widget, for example, asks a weather service for the forecast for the place you choose.
+A widget that shows outside information asks that information’s service for it.
+
+Weather is one. To get the forecast, the app sends your approximate location to MET Norway (api.met.no). Nothing else.
 
 These requests go from your PC straight to that service, which may see your IP address. They don’t pass through us. Widgets you leave off don’t connect to anything.
 

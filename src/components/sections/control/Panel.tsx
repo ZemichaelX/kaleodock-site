@@ -82,7 +82,7 @@ const TILES: { key: ToggleKey; label: string; off: Glyph; sub?: string }[] = [
   { key: "airplane", label: "Airplane mode", off: reg20("airplane-mode-default") },
   // Do not disturb uses the bell with its slash, on and off (system-glyphs README).
   { key: "dnd", label: "Do not disturb", off: reg20("bell-off") },
-  { key: "night", label: "Night light", off: reg20("night-light-default") },
+  { key: "night", label: "Warm screen", off: reg20("night-light-default") },
   { key: "saver", label: "Battery saver", off: reg20("battery-saver") },
 ];
 

@@ -151,7 +151,7 @@ export const DESK_PLAN: Partial<Record<WidgetCategory, { six?: DeskCard[]; two?:
       ["Bluetooth", "S"],
       ["Brightness", "S"],
       ["Temperatures", "M"],
-      ["Night light", "S"],
+      ["Warm screen", "S"],
       ["Recycle Bin", "S"],
       ["Uptime", "S"],
       ["Fan speed", "S"],

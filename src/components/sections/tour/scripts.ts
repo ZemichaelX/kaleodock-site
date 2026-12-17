@@ -48,8 +48,8 @@ export const CHAPTER_SCRIPTS: Record<ChapterId, Step[]> = {
     (api) => api.wait(400),
     (api) => api.click("status", { beat: 1100, label: "open Control Center" }),
     (api) => api.click(ccTile("Do not disturb"), { beat: 1100, label: "Do not disturb" }),
-    (api) => api.click(ccTile("Night light"), { beat: 1600, label: "Night light" }),
-    (api) => api.click(ccTile("Night light"), { beat: 800, label: "Night light off" }),
+    (api) => api.click(ccTile("Warm screen"), { beat: 1600, label: "Warm screen" }),
+    (api) => api.click(ccTile("Warm screen"), { beat: 800, label: "Warm screen off" }),
     (api) => api.click("status", { beat: 1000, label: "close Control Center" }),
   ],
 };

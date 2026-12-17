@@ -20,8 +20,8 @@ export { KitSearch16 } from "@/components/icons/kitset/KitSearch16";
 import type { DocIconName } from "@/lib/docs";
 
 /**
- * Round 25: the Docs' icons (Figma "Guide card", "Docs nav item"), Kitset since round 35
- * (ChevronDown waits for Design's pick). The server pages import them from here.
+ * Round 25: the Docs' icons (Figma "Guide card", "Docs nav item"), Kitset since round 35.
+ The server pages import them from here.
  */
 const ICONS = {
   download: KitDownload16,
@@ -41,4 +41,4 @@ export function DocIcon({ name, className }: { name: DocIconName; className?: st
   return <Icon aria-hidden className={className} />;
 }
 
-export { ChevronDown16Regular } from "@fluentui/react-icons";
+export { KitChevronDown16 } from "@/components/icons/kitset/KitChevronDown16";

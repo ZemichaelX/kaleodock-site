@@ -12,7 +12,6 @@
     "check": "next build && node scripts/widget-spacing.mjs --serve --slack=0,0.02em"
   },
   "dependencies": {
-    "@fluentui/react-icons": "^2.0.347",
     "@mdx-js/loader": "^3.1.1",
     "@mdx-js/react": "^3.1.1",
     "@next/mdx": "^16.4.6",

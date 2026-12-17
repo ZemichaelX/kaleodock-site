@@ -13,7 +13,8 @@
  * Sample data only: the sample moment is Sat 5 Dec 2026, 21:27.
  */
 
-import { CalendarLtr12Regular, ClipboardTextLtr16Regular } from "@fluentui/react-icons";
+import { KitCalendar12 } from "@/components/icons/kitset/KitCalendar12";
+import { KitClipboardList16 } from "@/components/icons/kitset/KitClipboardList16";
 import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
 import { KitBatteryFull16 } from "@/components/icons/kitset/KitBatteryFull16";
 import { KitBatteryFull20 } from "@/components/icons/kitset/KitBatteryFull20";
@@ -499,7 +500,7 @@ function Todos({ size }: V) {
               </Text>
             </Row>
             {due && (
-              <Chip tone={due === "Today" ? "accent" : "neutral"} icon={<CalendarLtr12Regular />}>
+              <Chip tone={due === "Today" ? "accent" : "neutral"} icon={<KitCalendar12 />}>
                 {due}
               </Chip>
             )}
@@ -1385,7 +1386,7 @@ const CLIPS: Clip[] = [
 
 function ClipRow({ c, compact }: { c: Clip; compact?: boolean }) {
   const [kind, text, when, pinned] = c;
-  const glyph = kind === "link" ? <KitLink20 /> : kind === "image" ? <KitImage20 /> : kind === "colour" ? <Dot d={8} color="#1F7A6B" /> : <ClipboardTextLtr16Regular />;
+  const glyph = kind === "link" ? <KitLink20 /> : kind === "image" ? <KitImage20 /> : kind === "colour" ? <Dot d={8} color="#1F7A6B" /> : <KitClipboardList16 />;
   return (
     <Row gap={12}>
       <Tile h={compact ? 30 : 32} w={compact ? 30 : 32} grow={false} strong>
@@ -1403,7 +1404,7 @@ function ClipRow({ c, compact }: { c: Clip; compact?: boolean }) {
 }
 
 function Clipboard({ size }: V) {
-  const icon = <ClipboardTextLtr16Regular />;
+  const icon = <KitClipboardList16 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -1801,7 +1802,7 @@ function ShelfFace({ size }: V) {
 /* ---------- The category ---------- */
 
 export const UTILITIES: Record<string, Face> = {
-  "Clipboard history": { icon: ClipboardTextLtr16Regular, View: Clipboard },
+  "Clipboard history": { icon: KitClipboardList16, View: Clipboard },
   "Screen time": { icon: KitMonitor16, icon20: KitMonitor20, View: ScreenTime },
   "Keep awake": { icon: KitCoffee16, icon20: KitCoffee20, View: KeepAwake },
   Timer: { icon: KitHourglass16, icon20: KitHourglass20, View: Timer },

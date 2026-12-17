@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown16Regular } from "@fluentui/react-icons";
+import { KitChevronDown16 } from "@/components/icons/kitset/KitChevronDown16";
 import { useEffect, useState } from "react";
 
 export type TocItem = { id: string; text: string };
@@ -57,7 +57,7 @@ export function LegalToc({ items }: { items: TocItem[] }) {
           <span className="lgl-toc-fold-title">
             On this page <span className="lgl-toc-fold-count">{items.length} sections</span>
           </span>
-          <ChevronDown16Regular className="lgl-toc-chevron" aria-hidden />
+          <KitChevronDown16 className="lgl-toc-chevron" aria-hidden />
         </summary>
         {list}
       </details>

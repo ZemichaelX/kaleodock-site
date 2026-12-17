@@ -1,6 +1,13 @@
 "use client";
 
-import { Board24Filled, Chat24Filled, DesignIdeas24Filled, Folder24Filled, Grid24Filled, MusicNote224Filled, Notebook24Filled, WindowConsole20Filled } from "@fluentui/react-icons";
+import { KitChatSolid24 } from "@/components/icons/kitset/KitChatSolid24";
+import { KitFolder24 } from "@/components/icons/kitset/KitFolder24";
+import { KitGrid24 } from "@/components/icons/kitset/KitGrid24";
+import { KitKanbanSolid24 } from "@/components/icons/kitset/KitKanbanSolid24";
+import { KitMagicWandSolid24 } from "@/components/icons/kitset/KitMagicWandSolid24";
+import { KitMusicSolid24 } from "@/components/icons/kitset/KitMusicSolid24";
+import { KitNotebookSolid24 } from "@/components/icons/kitset/KitNotebookSolid24";
+import { KitTerminal20 } from "@/components/icons/kitset/KitTerminal20";
 import { KitBookOpen24 } from "@/components/icons/kitset/KitBookOpen24";
 import { KitCode24 } from "@/components/icons/kitset/KitCode24";
 import { KitGamepad24 } from "@/components/icons/kitset/KitGamepad24";
@@ -34,7 +41,7 @@ export function StartGlyph({ size = 26 }: { size?: number }) {
   );
 }
 
-/** File Explorer: a folder with a warm gradient (Fluent's until Design picks a Kitset one). */
+/** File Explorer: Kitset's folder with a warm gradient. */
 export function ExplorerGlyph({ size = 30 }: { size?: number }) {
   const id = useId().replace(/:/g, "");
   return (
@@ -47,7 +54,7 @@ export function ExplorerGlyph({ size = 30 }: { size?: number }) {
           </linearGradient>
         </defs>
       </svg>
-      <Folder24Filled primaryFill={`url(#${id})`} style={{ width: size, height: size }} />
+      <KitFolder24 primaryFill={`url(#${id})`} style={{ width: size, height: size }} />
     </span>
   );
 }
@@ -64,17 +71,17 @@ const PLACEHOLDERS: Partial<Record<AppId, Placeholder>> = {
   folio: { glyph: KitBookOpen24, from: "#E9C98E", to: "#B9833F", fg: "#FFF7EA" },
   chrome: { glyph: KitGlobe24, from: "#F6D26A", to: "#E0553F", fg: "#FFF8EC" },
   vscode: { glyph: KitCode24, from: "#45A6EA", to: "#1D5DAE", fg: "#F2F8FD" },
-  spotify: { glyph: MusicNote224Filled, from: "#3FD574", to: "#15853F", fg: "#F1FBF4" },
-  discord: { glyph: Chat24Filled, from: "#6E7BEA", to: "#5664D8", fg: "#F4F5FE" },
+  spotify: { glyph: KitMusicSolid24, from: "#3FD574", to: "#15853F", fg: "#F1FBF4" },
+  discord: { glyph: KitChatSolid24, from: "#6E7BEA", to: "#5664D8", fg: "#F4F5FE" },
   steam: { glyph: KitGamepad24, from: "#2E4664", to: "#141F2E", fg: "#DDE8F4" },
   obs: { glyph: KitRecordSolid24, from: "#3B3B42", to: "#1C1C21", fg: "#F0EFF2" },
-  notion: { glyph: Notebook24Filled, from: "#F7F4EE", to: "#D8D2C6", fg: "#24221F" },
-  figma: { glyph: DesignIdeas24Filled, from: "#F47B57", to: "#D9452F", fg: "#FFF4EF" },
-  terminal: { glyph: WindowConsole20Filled, from: "#3A3F4B", to: "#16181F", fg: "#E9EEF5" },
+  notion: { glyph: KitNotebookSolid24, from: "#F7F4EE", to: "#D8D2C6", fg: "#24221F" },
+  figma: { glyph: KitMagicWandSolid24, from: "#F47B57", to: "#D9452F", fg: "#FFF4EF" },
+  terminal: { glyph: KitTerminal20, from: "#3A3F4B", to: "#16181F", fg: "#E9EEF5" },
   // Round 15: a deeper orange, so the off-white glyph holds 3:1 on the tile.
-  pinwall: { glyph: Board24Filled, from: "#D9782B", to: "#B4501E", fg: "#FFF8EE" },
+  pinwall: { glyph: KitKanbanSolid24, from: "#D9782B", to: "#B4501E", fg: "#FFF8EE" },
 };
-const GENERIC: Placeholder = { glyph: Grid24Filled, from: "#9AA3B2", to: "#5E6778", fg: "#F4F1EA" };
+const GENERIC: Placeholder = { glyph: KitGrid24, from: "#9AA3B2", to: "#5E6778", fg: "#F4F1EA" };
 
 /**
  * App icon: the real logo from /public/icons (from svgl.app). On dark

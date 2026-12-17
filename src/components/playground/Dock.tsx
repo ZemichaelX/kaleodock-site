@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown12Filled } from "@fluentui/react-icons";
+import { KitChevronDown12 } from "@/components/icons/kitset/KitChevronDown12";
 import { KitSearch20 } from "@/components/icons/kitset/KitSearch20";
 import { KitSearch16 } from "@/components/icons/kitset/KitSearch16";
 import { KitCheck16 } from "@/components/icons/kitset/KitCheck16";
@@ -1033,7 +1033,7 @@ function AppArea({ dm, bar, m, edge, scrolls, len, dragApp, ids, settled, reduce
     s.scrollBy({ [vertical ? "top" : "left"]: step, behavior: reduced ? "auto" : "smooth" });
   };
   const Back = vertical ? KitChevronUp12 : KitChevronLeft12;
-  const Fwd = vertical ? ChevronDown12Filled : KitChevronRight12;
+  const Fwd = vertical ? KitChevronDown12 : KitChevronRight12;
 
   return (
     <motion.div

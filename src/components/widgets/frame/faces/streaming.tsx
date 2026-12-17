@@ -8,7 +8,7 @@
  * Figma's content; each case is noted at the face.
  */
 
-import { CalendarLtr16Regular } from "@fluentui/react-icons";
+import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
 import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
 import { KitAlertTriangle16 } from "@/components/icons/kitset/KitAlertTriangle16";
 import { KitAlertTriangle20 } from "@/components/icons/kitset/KitAlertTriangle20";
@@ -359,11 +359,11 @@ function StreamSchedule({ size }: V) {
     return (
       <WidgetFrame
         size="S"
-        icon={<CalendarLtr16Regular />}
+        icon={<KitCalendar16 />}
         title="Next stream"
         footer={
           <Row gap={4}>
-            <CalendarLtr16Regular className="wf-check" />
+            <KitCalendar16 className="wf-check" />
             <Text kind="caption">In 20h 33m</Text>
           </Row>
         }
@@ -376,7 +376,7 @@ function StreamSchedule({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={<CalendarLtr16Regular />} title="Schedule, next 7 days" footer={<Text>Then Thu 10 Dec, Skyward Drift, part 2</Text>}>
+      <WidgetFrame size="M" icon={<KitCalendar16 />} title="Schedule, next 7 days" footer={<Text>Then Thu 10 Dec, Skyward Drift, part 2</Text>}>
         {STREAMS.slice(0, 2).map(([d, n, a]) => (
           <StreamRow key={d} day={d} name={n} at={a} />
         ))}
@@ -394,7 +394,7 @@ function StreamSchedule({ size }: V) {
       }
       footer={
         <Row gap={4}>
-          <CalendarLtr16Regular className="wf-check" />
+          <KitCalendar16 className="wf-check" />
           <Text kind="caption">3 streams in the next 7 days</Text>
         </Row>
       }
@@ -684,7 +684,7 @@ export const STREAMING: Record<string, Face> = {
   Bitrate: { icon: KitUpload16, icon20: KitUpload20, View: Bitrate },
   "Dropped frames": { icon: KitAlertTriangle16, icon20: KitAlertTriangle20, View: DroppedFrames },
   "Mic level": { icon: KitMicrophone16, icon20: KitMicrophone20, View: MicLevel },
-  "Stream schedule": { icon: CalendarLtr16Regular, View: StreamSchedule },
+  "Stream schedule": { icon: KitCalendar16, View: StreamSchedule },
   Recording: { icon: KitRecord16, icon20: KitRecord20, View: Recording },
   Chat: { icon: TwitchIcon, View: Chat },
   "Scene switcher": { icon: KitVideo16, icon20: KitVideo20, View: SceneSwitcher },

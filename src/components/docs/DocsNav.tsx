@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { GuideSummary } from "@/lib/docs";
-import { ChevronDown16Regular, DocIcon } from "./icons";
+import { KitChevronDown16, DocIcon } from "./icons";
 
 /**
  * Round 25: the guide's table of contents (Figma "Docs nav item" 660:55969, 661:57470 at 1440,
@@ -75,7 +75,7 @@ export function DocsNav({ guides, current }: { guides: NavGuide[]; current: stri
           <span className="doc-nav-fold-title">
             Guide <span className="doc-nav-fold-name">{open?.title}</span>
           </span>
-          <ChevronDown16Regular className="doc-nav-chevron" aria-hidden />
+          <KitChevronDown16 className="doc-nav-chevron" aria-hidden />
         </summary>
         {list(true)}
       </details>

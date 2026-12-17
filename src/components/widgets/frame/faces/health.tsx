@@ -11,7 +11,7 @@
  * Sample moment: Sat 5 Dec 2026, 21:27.
  */
 
-import { CalendarLtr16Regular } from "@fluentui/react-icons";
+import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
 import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
 import { KitBed16 } from "@/components/icons/kitset/KitBed16";
 import { KitBed20 } from "@/components/icons/kitset/KitBed20";
@@ -442,7 +442,7 @@ function Steps({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Steps" chip={<Chip icon={<CalendarLtr16Regular />}>Last 7 days</Chip>}>
+    <WidgetFrame size="L" icon={icon} title="Steps" chip={<Chip icon={<KitCalendar16 />}>Last 7 days</Chip>}>
       <Row gap={24}>
         <RingStat p={0.78} v="6,240" cap="of 8,000" />
         <Stats

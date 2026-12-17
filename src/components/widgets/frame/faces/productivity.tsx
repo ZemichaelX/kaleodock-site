@@ -8,7 +8,9 @@
  * the face keeps Figma's content; each case is noted at the face.
  */
 
-import { CalendarLtr12Regular, CalendarLtr16Regular, Folder16Regular } from "@fluentui/react-icons";
+import { KitCalendar12 } from "@/components/icons/kitset/KitCalendar12";
+import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
+import { KitFolder16 } from "@/components/icons/kitset/KitFolder16";
 import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
 import { KitAlarm16 } from "@/components/icons/kitset/KitAlarm16";
 import { KitApps16 } from "@/components/icons/kitset/KitApps16";
@@ -143,7 +145,7 @@ function StickyNote({ size }: V) {
 const PINNED: [Icon, string, string, string][] = [
   [KitFile16, "Release notes.docx", "Release notes", "Documents, Edited 21:05"],
   [KitTable16, "Budget 2027.xlsx", "Budget 2027", "Documents, Edited 18:30"],
-  [Folder16Regular, "Brand photos", "Brand photos", "Pictures, 42 items"],
+  [KitFolder16, "Brand photos", "Brand photos", "Pictures, 42 items"],
   [KitFile16, "Pitch deck.pdf", "Pitch deck", "Desktop, Edited Thu"],
   [KitImage16, "Moodboard v2.png", "Moodboard v2", "Downloads, Edited 20:48"],
 ];
@@ -197,7 +199,7 @@ const RECENT: [Icon, string, string, string][] = [
   [KitImage16, "Moodboard v2.png", "Photos", "20:48"],
   [KitTable16, "Budget 2027.xlsx", "Excel", "18:30"],
   [KitFile16, "Lease renewal.pdf", "Edge", "16:10"],
-  [Folder16Regular, "Brand photos", "Explorer", "15:42"],
+  [KitFolder16, "Brand photos", "Explorer", "15:42"],
 ];
 
 function RecentFiles({ size }: V) {
@@ -229,7 +231,7 @@ function RecentFiles({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Recent files" chip={<Chip dot={false} icon={<CalendarLtr12Regular />}>Today</Chip>} gap={8} footer={<Text>Only files from your user folders</Text>}>
+    <WidgetFrame size="L" icon={icon} title="Recent files" chip={<Chip dot={false} icon={<KitCalendar12 />}>Today</Chip>} gap={8} footer={<Text>Only files from your user folders</Text>}>
       {RECENT.map(([I, n, app, t]) => (
         <FileRow key={n} icon={I} name={n} sub={`${app}, ${t}`} />
       ))}
@@ -306,7 +308,7 @@ function DoNotDisturb({ size }: V) {
         {(
           [
             [KitAlarm16, "Alarms"],
-            [CalendarLtr16Regular, "Calendar reminders"],
+            [KitCalendar16, "Calendar reminders"],
             [KitVideo16, "Calls from your contacts"],
           ] as const
         ).map(([I, k]) => (
@@ -603,7 +605,7 @@ function HabitTracker({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Habits" chip={<Chip dot={false} icon={<CalendarLtr12Regular />}>This week</Chip>} footer={<Text kind="caption">Today is ringed. Tick it from the dock tile.</Text>}>
+    <WidgetFrame size="L" icon={icon} title="Habits" chip={<Chip dot={false} icon={<KitCalendar12 />}>This week</Chip>} footer={<Text kind="caption">Today is ringed. Tick it from the dock tile.</Text>}>
       <Stack gap={8}>
         {HABITS.map(([n, w, k]) => (
           <Well key={n} row pad={12} padY={8} gap={8}>

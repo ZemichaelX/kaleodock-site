@@ -13,7 +13,7 @@
  * 21:27, New York. Static, so nothing moves.
  */
 
-import { CalendarLtr16Regular } from "@fluentui/react-icons";
+import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
 import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
 import { KitAlarm16 } from "@/components/icons/kitset/KitAlarm16";
 import { KitAlarm20 } from "@/components/icons/kitset/KitAlarm20";
@@ -169,8 +169,8 @@ function Cell({ h, children }: { h: number; children: ReactNode }) {
 }
 
 function DateFace({ size }: V) {
-  const icon = <CalendarLtr16Regular />;
-  const week = <Chip icon={<CalendarLtr16Regular />}>Week 49</Chip>;
+  const icon = <KitCalendar16 />;
+  const week = <Chip icon={<KitCalendar16 />}>Week 49</Chip>;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Saturday" exception="clock" footer={<Text>December, week 49</Text>}>
@@ -461,7 +461,7 @@ function WeekNumber({ size }: V) {
       size="L"
       icon={icon}
       title="Week"
-      chip={<Chip icon={<CalendarLtr16Regular />}>2026</Chip>}
+      chip={<Chip icon={<KitCalendar16 />}>2026</Chip>}
       footer={
         <Row between grow>
           <Text>4 weeks left</Text>
@@ -627,7 +627,7 @@ function DayProgress({ size }: V) {
 export const TIME: Record<string, Face> = {
   "Analog clock": { icon: KitClock16, icon20: KitClock20, View: AnalogClock },
   "World clock": { icon: KitGlobeClock16, icon20: KitGlobeClock20, View: WorldClock },
-  Date: { icon: CalendarLtr16Regular, View: DateFace },
+  Date: { icon: KitCalendar16, View: DateFace },
   Alarm: { icon: KitAlarm16, icon20: KitAlarm20, View: Alarm },
   "Sunrise and sunset": { icon: KitSunrise16, icon20: KitSunrise20, View: Sunrise },
   "Week number": { icon: KitCalendarWeek16, icon20: KitCalendarWeek20, View: WeekNumber },

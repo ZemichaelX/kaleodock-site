@@ -16,7 +16,8 @@
  * integration labels only.
  */
 
-import { CalendarLtr16Regular, Circle16Regular } from "@fluentui/react-icons";
+import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
+import { KitCircle16 } from "@/components/icons/kitset/KitCircle16";
 import { KitAlertTriangle16 } from "@/components/icons/kitset/KitAlertTriangle16";
 import { KitArrowUp16 } from "@/components/icons/kitset/KitArrowUp16";
 import { KitBranch16 } from "@/components/icons/kitset/KitBranch16";
@@ -918,7 +919,7 @@ function LinearIssues({ size }: V) {
       </Row>
       <Stack gap={8}>
         <Item lead={<Glyph icon={KitContrast16} tone="warn" />} t="Sync conflicts on reconnect" sub="FN-88" />
-        <Item lead={<Glyph icon={Circle16Regular} />} t="Tag picker search" sub="FN-91" />
+        <Item lead={<Glyph icon={KitCircle16} />} t="Tag picker search" sub="FN-91" />
         <Item lead={<Glyph icon={KitCheckCircle16} tone="accent" />} t="Battery saver toggle" sub="FN-84" />
       </Stack>
     </WidgetFrame>
@@ -1748,7 +1749,7 @@ function TotalRevenue({ size }: V) {
       icon={icon}
       title="Total revenue"
       chip={<Segmented items={["Today", "Month"]} />}
-      footer={<Note icon={CalendarLtr16Regular}>December so far $6,912, from 3 stores</Note>}
+      footer={<Note icon={KitCalendar16}>December so far $6,912, from 3 stores</Note>}
     >
       <Row between>
         <Hero>$1,284.50</Hero>

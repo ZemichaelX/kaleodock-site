@@ -1,6 +1,6 @@
 "use client";
 
-import { DocumentText16Regular } from "@fluentui/react-icons";
+import { KitFileText16 } from "@/components/icons/kitset/KitFileText16";
 import { KitClose12 } from "@/components/icons/kitset/KitClose12";
 import { KitGlobe16 } from "@/components/icons/kitset/KitGlobe16";
 import { KitSearch16 } from "@/components/icons/kitset/KitSearch16";
@@ -172,7 +172,7 @@ export const SEARCH_LOOP: Loop = { durs: [3400, 1500, 170, 170, 380], still: "0"
 const RESULTS: { icon: ReactNode; name: string; hint: string; on?: boolean }[] = [
   // eslint-disable-next-line @next/next/no-img-element -- the app's real logo, a static SVG
   { icon: <img src="/icons/figma.svg" alt="" width={16} height={16} className="h-4 w-4 object-contain" />, name: "Figma", hint: "App", on: true },
-  { icon: <DocumentText16Regular className="h-4 w-4" />, name: "fieldnote-brand.fig", hint: "File" },
+  { icon: <KitFileText16 className="h-4 w-4" />, name: "fieldnote-brand.fig", hint: "File" },
   { icon: <KitGlobe16 className="h-4 w-4" />, name: "Search the web", hint: "Web" },
 ];
 

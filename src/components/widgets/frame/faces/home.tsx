@@ -11,7 +11,7 @@
  * Sample moment: Sat 5 Dec 2026, 21:27.
  */
 
-import { CalendarLtr16Regular } from "@fluentui/react-icons";
+import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
 import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
 import { KitBulb16 } from "@/components/icons/kitset/KitBulb16";
 import { KitBulb20 } from "@/components/icons/kitset/KitBulb20";
@@ -324,7 +324,7 @@ function RoomTemperature({ size }: V) {
       size="L"
       icon={icon}
       title="Office"
-      chip={<Chip icon={<CalendarLtr16Regular />}>Today</Chip>}
+      chip={<Chip icon={<KitCalendar16 />}>Today</Chip>}
       footer={
         <Stack gap={4} grow>
           {[

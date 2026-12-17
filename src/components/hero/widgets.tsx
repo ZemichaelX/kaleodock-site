@@ -1,6 +1,7 @@
 "use client";
 
-import { WeatherSnow20Regular, WeatherThunderstorm20Regular } from "@fluentui/react-icons";
+import { KitCloudLightning20 } from "@/components/icons/kitset/KitCloudLightning20";
+import { KitCloudSnow20 } from "@/components/icons/kitset/KitCloudSnow20";
 import { KitCalendar20 } from "@/components/icons/kitset/KitCalendar20";
 import { KitCheckbox20 } from "@/components/icons/kitset/KitCheckbox20";
 import { KitCloud20 } from "@/components/icons/kitset/KitCloud20";
@@ -338,8 +339,8 @@ function SkyGlyph({ sky, isDay }: { sky: string; isDay: boolean }) {
               : sky === "rain"
                 ? KitCloudRain20
                 : sky === "snow"
-                  ? WeatherSnow20Regular
-                  : WeatherThunderstorm20Regular;
+                  ? KitCloudSnow20
+                  : KitCloudLightning20;
   return <G className="shrink-0 text-[var(--ink)]" style={g20} aria-hidden />;
 }
 

@@ -10,7 +10,8 @@
  * line names are made up. Sample moment: Sat 5 Dec 2026, 21:27, New York.
  */
 
-import { CalendarLtr16Regular, VehicleBus16Regular } from "@fluentui/react-icons";
+import { KitBus16 } from "@/components/icons/kitset/KitBus16";
+import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
 import { KitCheck16 } from "@/components/icons/kitset/KitCheck16";
 import { KitClock16 } from "@/components/icons/kitset/KitClock16";
 import { KitGlobeClock16 } from "@/components/icons/kitset/KitGlobeClock16";
@@ -142,7 +143,7 @@ const LEFT: [string, string][] = [
 
 function TripCountdown({ size }: V) {
   const icon = <KitSuitcase16 />;
-  const date = <Chip icon={<CalendarLtr16Regular />}>Sat 19 Dec</Chip>;
+  const date = <Chip icon={<KitCalendar16 />}>Sat 19 Dec</Chip>;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Lisbon" footer={<Text tone="primary">Sat 19 Dec, 18:40</Text>}>
@@ -359,7 +360,7 @@ function PackingList({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={icon} title="Lisbon, 9 of 14 packed" chip={<Chip icon={<CalendarLtr16Regular />}>13 days</Chip>}>
+      <WidgetFrame size="M" icon={icon} title="Lisbon, 9 of 14 packed" chip={<Chip icon={<KitCalendar16 />}>13 days</Chip>}>
         {PACK.slice(2, 5).map(([n, on]) => (
           <PackRow key={n} item={n} on={on} />
         ))}
@@ -403,7 +404,7 @@ const DEPARTURES: [string, string, string, string][] = [
 ];
 
 function Transit({ size }: V) {
-  const icon = <VehicleBus16Regular />;
+  const icon = <KitBus16 />;
   const live = <Chip>Live</Chip>;
   if (size === "S")
     return (
@@ -455,5 +456,5 @@ export const TRAVEL: Record<string, Face> = {
   Flight: { icon: KitPlane16, icon20: KitPlane20, View: Flight },
   Commute: { icon: KitTrain16, icon20: KitTrain20, View: Commute },
   "Packing list": { icon: KitSuitcase16, icon20: KitSuitcase20, View: PackingList },
-  Transit: { icon: VehicleBus16Regular, View: Transit },
+  Transit: { icon: KitBus16, View: Transit },
 };

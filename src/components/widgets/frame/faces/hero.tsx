@@ -23,7 +23,7 @@
  * Sample moment: Sat 5 Dec 2026, 21:27, New York.
  */
 
-import { CalendarLtr16Regular } from "@fluentui/react-icons";
+import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
 import { KitAlarm16 } from "@/components/icons/kitset/KitAlarm16";
 import { KitBatteryFull16 } from "@/components/icons/kitset/KitBatteryFull16";
 import { KitClock16 } from "@/components/icons/kitset/KitClock16";
@@ -701,7 +701,7 @@ function NowPill({ children }: { children: ReactNode }) {
 }
 
 function CalendarToday({ size }: V) {
-  const icon = <CalendarLtr16Regular />;
+  const icon = <KitCalendar16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Saturday">
@@ -748,7 +748,7 @@ function CalendarToday({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Saturday 5 December" chip={<Chip icon={<CalendarLtr16Regular />}>3 events</Chip>}>
+    <WidgetFrame size="L" icon={icon} title="Saturday 5 December" chip={<Chip icon={<KitCalendar16 />}>3 events</Chip>}>
       <Stack gap={8}>
         {EVENTS.map((e) => (
           <Row key={e.t} gap={8}>
@@ -953,7 +953,7 @@ function GitHubStreak({ size }: V) {
       size="L"
       icon={<GitHub />}
       title="mara-builds"
-      chip={<Chip icon={<CalendarLtr16Regular />}>Last 24 weeks</Chip>}
+      chip={<Chip icon={<KitCalendar16 />}>Last 24 weeks</Chip>}
       footer={
         <Row between grow>
           <Text kind="caption">Contributions</Text>
@@ -1060,7 +1060,7 @@ export const HERO_SET: Record<string, Face> = {
   Weather: { icon: KitCloudMoon16, icon20: KitCloudMoon20, View: Weather },
   "Now playing": { icon: Spotify, View: NowPlaying },
   "Focus timer": { icon: KitTarget16, icon20: KitTarget20, View: FocusTimer },
-  "Calendar - Today": { icon: CalendarLtr16Regular, View: CalendarToday },
+  "Calendar - Today": { icon: KitCalendar16, View: CalendarToday },
   CPU: { icon: KitCpu16, icon20: KitCpu20, View: Cpu },
   Battery: { icon: KitLightning16, icon20: KitLightning20, View: Battery },
   "GitHub streak": { icon: GitHub, View: GitHubStreak },

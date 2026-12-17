@@ -13,7 +13,7 @@
  * Sat 5 Dec 2026, 21:27.
  */
 
-import { Pen16Regular } from "@fluentui/react-icons";
+import { KitEdit16 } from "@/components/icons/kitset/KitEdit16";
 import { KitArrowLeftRight16 } from "@/components/icons/kitset/KitArrowLeftRight16";
 import { KitArrowLeftRight20 } from "@/components/icons/kitset/KitArrowLeftRight20";
 import { KitCopy16 } from "@/components/icons/kitset/KitCopy16";
@@ -423,7 +423,7 @@ function RenderQueue({ size }: V) {
 /* ---------- Font preview (261:28432) ---------- */
 
 function FontPreview({ size }: V) {
-  const icon = <Pen16Regular />;
+  const icon = <KitEdit16 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -474,7 +474,7 @@ function FontPreview({ size }: V) {
 const PRESSURE = [0.05, 0.22, 0.46, 0.68, 0.78, 0.76, 0.62, 0.4, 0.26, 0.36, 0.62, 0.86, 0.82, 0.62];
 
 function PenPressure({ size }: V) {
-  const icon = <Pen16Regular />;
+  const icon = <KitEdit16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Pen" footer={<Meter p={0.62} />}>
@@ -562,7 +562,7 @@ export const CREATIVE: Record<string, Face> = {
   Ruler: { icon: KitArrowLeftRight16, icon20: KitArrowLeftRight20, View: Ruler },
   "Contrast checker": { icon: KitEye16, icon20: KitEye20, View: Contrast },
   "Render queue": { icon: KitVideo16, icon20: KitVideo20, View: RenderQueue },
-  "Font preview": { icon: Pen16Regular, View: FontPreview },
-  "Pen pressure": { icon: Pen16Regular, View: PenPressure },
+  "Font preview": { icon: KitEdit16, View: FontPreview },
+  "Pen pressure": { icon: KitEdit16, View: PenPressure },
   "Screen recorder": { icon: KitRecord16, icon20: KitRecord20, View: ScreenRecorder },
 };

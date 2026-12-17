@@ -721,7 +721,7 @@
       els.push(el);
       items.push({ kind: "text", sel: shortSel(el) + (ph ? "::placeholder" : ""), text: (el.value || el.placeholder).slice(0, 60), boxes: [b], masks: masksFor(el, [b]), ink, opacity: Math.round(o * 1000) / 1000, pixelInk: false, overHero: overHero(el), fading: fading || undefined, inactive: inactive(el) || undefined, ...st, required: st.display ? 3 : 4.5 });
     }
-    // Icons: glyph icons (inline svg; the Fluent system icons are inline svg) inside a
+    // Icons: glyph icons (inline svg; the Kitset icons are inline svg) inside a
     // control, 6 to 48 px. Images are not glyphs: they are the apps' own logos (the dock's
     // app icons, brand marks, exempt like any logotype) and wallpaper thumbnails.
     const icons = [...document.querySelectorAll("svg")].filter((e) => {
@@ -738,7 +738,7 @@
       const b = cut(q, clip(el));
       if (!b) continue;
       if (!visibleAt(el, b)) continue;
-      // A one-colour icon (a Fluent icon: every shape filled or stroked with currentColor) has
+      // A one-colour icon (a Kitset icon: every shape filled or stroked with currentColor) has
       // a computed ink. A multi-colour one (a logo mark, a coloured glyph) is judged by its
       // most extreme glyph pixels instead (ink stays null).
       let ink = null;

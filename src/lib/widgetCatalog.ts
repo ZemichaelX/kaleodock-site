@@ -1340,7 +1340,8 @@ export const CATEGORY_COUNT = Object.fromEntries(
  * lists, the Utilities desk shows Figma's count. Remove the entry once the data matches.
  */
 export const FIGMA_CATEGORY_COUNT: Partial<Record<WidgetCategory, { total: number; launch: number }>> = {
-  Utilities: { total: 20, launch: 15 },
+  // Round 35b (owner): Utilities is 22, 18 at launch, as the data says (Downloads, Screenshots and
+  // Commands at launch, in Utilities): no override left.
 };
 
 /** "36 widgets, 9 at launch", "6 widgets, all coming soon", "12 widgets, all at launch". */

@@ -1,6 +1,7 @@
 "use client";
 
-import { CellularData120Regular, Folder24Filled } from "@fluentui/react-icons";
+import { KitFolder24 } from "@/components/icons/kitset/KitFolder24";
+import { KitSignal20 } from "@/components/icons/kitset/KitSignal20";
 import { KitEye16 } from "@/components/icons/kitset/KitEye16";
 import { KitHeadphones16 } from "@/components/icons/kitset/KitHeadphones16";
 import { KitMicrophone16 } from "@/components/icons/kitset/KitMicrophone16";
@@ -107,7 +108,7 @@ export function AppWindow({
           draggable={draggable}
           onPointerDown={(e) => draggable && controls.start(e)}
           title={spec.id === "explorer" ? "Documents" : "The quiet desk"}
-          icon={spec.id === "explorer" ? <GradientIcon icon={Folder24Filled} from="#FFD97A" to="#F0A92A" size={16} /> : <BrowserTabIcon />}
+          icon={spec.id === "explorer" ? <GradientIcon icon={KitFolder24} from="#FFD97A" to="#F0A92A" size={16} /> : <BrowserTabIcon />}
         />
       ) : (
         <header
@@ -180,7 +181,7 @@ export function PartyApp() {
         {/* Voice connected and the user panel */}
         <div className="shrink-0 border-t border-[#1F2023] px-2.5 py-1.5" style={{ background: "#232428" }}>
           <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-[#23A55A]">
-            <CellularData120Regular style={{ width: 13, height: 13 }} /> Voice Connected
+            <KitSignal20 style={{ width: 13, height: 13 }} /> Voice Connected
             <span className="ml-auto text-[10.5px] font-normal tabular-nums text-[#949BA4]">{ms} ms</span>
           </div>
           <div className="truncate text-[11px] text-[#949BA4]">Saltline run / Saltline Squad</div>

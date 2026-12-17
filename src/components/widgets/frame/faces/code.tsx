@@ -13,7 +13,7 @@
  * fieldnote-web; the sample moment is Sat 5 Dec 2026, 21:27.
  */
 
-import { WindowConsole20Regular } from "@fluentui/react-icons";
+import { KitTerminal20 } from "@/components/icons/kitset/KitTerminal20";
 import { KitAsterisk16 } from "@/components/icons/kitset/KitAsterisk16";
 import { KitAsterisk20 } from "@/components/icons/kitset/KitAsterisk20";
 import { KitBraces16 } from "@/components/icons/kitset/KitBraces16";
@@ -646,7 +646,7 @@ function PullRequests({ size }: V) {
 /* ---------- Terminal (272:28991) ---------- */
 
 function Terminal({ size }: V) {
-  const icon = <WindowConsole20Regular />;
+  const icon = <KitTerminal20 />;
   const tests: Seg[] = ["Tests  ", ["128 passed", "up"], " (128)"];
   if (size === "S")
     return (
@@ -778,6 +778,6 @@ export const CODE: Record<string, Face> = {
   Base64: { icon: KitExchange16, icon20: KitExchange20, View: Base64 },
   UUID: { icon: KitKey16, icon20: KitKey20, View: Uuid },
   "Pull requests": { icon: KitPullRequest16, icon20: KitPullRequest20, View: PullRequests },
-  Terminal: { icon: WindowConsole20Regular, View: Terminal },
+  Terminal: { icon: KitTerminal20, View: Terminal },
   "Regex tester": { icon: KitAsterisk16, icon20: KitAsterisk20, View: RegexTester },
 };

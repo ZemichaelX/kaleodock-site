@@ -1,6 +1,10 @@
 "use client";
 
-import { ArrowSortDownLines16Regular, CalendarToday16Regular, Fps12020Regular, TaskListSquareLtr16Regular, TemperatureDegreeCelsius16Regular } from "@fluentui/react-icons";
+import { KitCalendarToday16 } from "@/components/icons/kitset/KitCalendarToday16";
+import { KitGauge20 } from "@/components/icons/kitset/KitGauge20";
+import { KitListCheck16 } from "@/components/icons/kitset/KitListCheck16";
+import { KitSortDescending16 } from "@/components/icons/kitset/KitSortDescending16";
+import { KitTemperature16 } from "@/components/icons/kitset/KitTemperature16";
 import { KitBroadcast16 } from "@/components/icons/kitset/KitBroadcast16";
 import { KitClock16 } from "@/components/icons/kitset/KitClock16";
 import { KitCloudSun16 } from "@/components/icons/kitset/KitCloudSun16";
@@ -69,16 +73,16 @@ const TITLE_ICON: Record<WidgetId, ReactNode> = {
   clock: <KitClock16 aria-hidden />,
   weather: <KitCloudSun16 aria-hidden />,
   nowplaying: <BrandLogo brand="Spotify" />,
-  calendar: <CalendarToday16Regular aria-hidden />,
+  calendar: <KitCalendarToday16 aria-hidden />,
   system: <KitCpu16 aria-hidden />,
   pomodoro: <KitTarget16 aria-hidden />,
-  fps: <Fps12020Regular aria-hidden />,
-  gputemp: <TemperatureDegreeCelsius16Regular aria-hidden />,
+  fps: <KitGauge20 aria-hidden />,
+  gputemp: <KitTemperature16 aria-hidden />,
   livetimer: <KitBroadcast16 aria-hidden />,
   viewers: <KitEye16 aria-hidden />,
   github: <BrandLogo brand="GitHub" />,
-  todos: <TaskListSquareLtr16Regular aria-hidden />,
-  network: <ArrowSortDownLines16Regular aria-hidden />,
+  todos: <KitListCheck16 aria-hidden />,
+  network: <KitSortDescending16 aria-hidden />,
 };
 
 export const WIDGET_ORDER: WidgetId[] = ["clock", "weather", "nowplaying", "calendar", "system", "pomodoro"];
@@ -1148,7 +1152,7 @@ export function WidgetTile({ id, size = 40, still = false }: { id: WidgetId; siz
     case "gputemp":
       return (
         <span className={`${base} content-center gap-0.5`} style={box}>
-          <TemperatureDegreeCelsius16Regular style={{ width: Math.round(size * 0.34), height: Math.round(size * 0.34) }} aria-hidden />
+          <KitTemperature16 style={{ width: Math.round(size * 0.34), height: Math.round(size * 0.34) }} aria-hidden />
           <span className={`${NUM} text-[11px] leading-none`}>{fps(tick).gpu}°</span>
         </span>
       );

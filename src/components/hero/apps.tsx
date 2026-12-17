@@ -1,6 +1,21 @@
 "use client";
 
-import { ArrowLeft16Regular, ArrowShuffle16Regular, ChevronDown12Regular, Comment16Regular, Filter16Regular, Grid16Regular, Heart16Filled, Info16Regular, ListBar16Regular, LockOpen12Regular, MoreHorizontal16Regular, Share16Regular, SpeakerMute16Regular, Square16Regular, TextFont16Regular, TextT16Regular } from "@fluentui/react-icons";
+import { KitArrowLeft16 } from "@/components/icons/kitset/KitArrowLeft16";
+import { KitCheckboxBlank16 } from "@/components/icons/kitset/KitCheckboxBlank16";
+import { KitChevronDown12 } from "@/components/icons/kitset/KitChevronDown12";
+import { KitComment16 } from "@/components/icons/kitset/KitComment16";
+import { KitFilter16 } from "@/components/icons/kitset/KitFilter16";
+import { KitFont16 } from "@/components/icons/kitset/KitFont16";
+import { KitGrid16 } from "@/components/icons/kitset/KitGrid16";
+import { KitHeartSolid16 } from "@/components/icons/kitset/KitHeartSolid16";
+import { KitInfo16 } from "@/components/icons/kitset/KitInfo16";
+import { KitList16 } from "@/components/icons/kitset/KitList16";
+import { KitLockOpen12 } from "@/components/icons/kitset/KitLockOpen12";
+import { KitMoreHorizontal16 } from "@/components/icons/kitset/KitMoreHorizontal16";
+import { KitShare16 } from "@/components/icons/kitset/KitShare16";
+import { KitShuffle16 } from "@/components/icons/kitset/KitShuffle16";
+import { KitText16 } from "@/components/icons/kitset/KitText16";
+import { KitVolumeOff16 } from "@/components/icons/kitset/KitVolumeOff16";
 import { KitAdd12 } from "@/components/icons/kitset/KitAdd12";
 import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
 import { KitArrowDown12 } from "@/components/icons/kitset/KitArrowDown12";
@@ -47,7 +62,7 @@ import { Art, paintBanner, paintCover, paintGameFrame, paintWebcam, type Cover }
 export function CaptionButtons({ className = "" }: { className?: string }) {
   return (
     <span className={`ml-auto flex h-8 shrink-0 self-start ${className}`} aria-hidden>
-      {[KitMinus16, Square16Regular, KitClose16].map((I, i) => (
+      {[KitMinus16, KitCheckboxBlank16, KitClose16].map((I, i) => (
         <span key={i} className={`caption-btn grid h-8 w-[46px] place-items-center ${i === 2 ? "is-close" : ""}`}>
           <I style={{ width: i === 1 ? 12 : 14, height: i === 1 ? 12 : 14 }} />
         </span>
@@ -92,8 +107,8 @@ export function ObsTitle() {
 export function SpotifyTitle() {
   return (
     <span className="flex min-w-0 flex-1 items-center gap-2 pl-2.5 text-[#B3B3B3]">
-      <MoreHorizontal16Regular />
-      <ArrowLeft16Regular className="hidden @min-[480px]/win:block" />
+      <KitMoreHorizontal16 />
+      <KitArrowLeft16 className="hidden @min-[480px]/win:block" />
       <KitArrowRight16 className="hidden text-[#6A6A6A] @min-[480px]/win:block" />
       <span className="mx-auto flex min-w-0 items-center gap-2">
         <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#1F1F1F] text-[#F4F4F2]">
@@ -129,7 +144,7 @@ export function FolioTitle() {
 export function NotionTitle() {
   return (
     <span className="flex min-w-0 flex-1 items-center gap-1.5 pl-2.5 text-[12px] text-[#5F5E5B]">
-      <ArrowLeft16Regular className="shrink-0" />
+      <KitArrowLeft16 className="shrink-0" />
       <KitArrowRight16 className="shrink-0 text-[#B4B4B0]" />
       <span className="ml-1 truncate">Thesis</span>
       <span className="text-[#B4B4B0]">/</span>
@@ -137,9 +152,9 @@ export function NotionTitle() {
       <span className="ml-auto hidden shrink-0 items-center gap-3 pr-2 @min-[520px]/win:flex">
         <span className="text-[#9B9A97]">Edited 4m ago</span>
         <span>Share</span>
-        <Comment16Regular />
+        <KitComment16 />
         <KitStar16 />
-        <MoreHorizontal16Regular />
+        <KitMoreHorizontal16 />
       </span>
     </span>
   );
@@ -233,7 +248,7 @@ export function SteamApp() {
       {/* Top nav */}
       <nav className="flex h-9 shrink-0 items-center gap-4 border-b px-3" style={{ background: STEAM.nav, borderColor: STEAM.line }}>
         <span className="flex gap-1.5" style={{ color: STEAM.ink3 }}>
-          <ArrowLeft16Regular style={{ width: 14, height: 14 }} />
+          <KitArrowLeft16 style={{ width: 14, height: 14 }} />
           <KitArrowRight16 style={{ width: 14, height: 14 }} />
         </span>
         {["STORE", "LIBRARY", "COMMUNITY"].map((t) => (
@@ -257,12 +272,12 @@ export function SteamApp() {
           <div className="flex items-center gap-2 px-2.5 pb-1.5 pt-2" style={{ color: STEAM.ink2 }}>
             <KitHome16 style={{ width: 14, height: 14 }} />
             <span className="text-[12px] font-medium">Home</span>
-            <Grid16Regular style={{ width: 14, height: 14 }} className="ml-auto" />
+            <KitGrid16 style={{ width: 16, height: 16 }} className="ml-auto" />
           </div>
           <div className="mx-2 flex h-6 items-center gap-1.5 rounded-[2px] bg-[#2A2F38] px-2 text-[11px]" style={{ color: STEAM.ink3 }}>
             <KitSearch16 style={{ width: 12, height: 12 }} />
             Search
-            <Filter16Regular style={{ width: 12, height: 12 }} className="ml-auto" />
+            <KitFilter16 style={{ width: 12, height: 12 }} className="ml-auto" />
           </div>
           <button
             type="button"
@@ -270,7 +285,7 @@ export function SteamApp() {
             className="mt-2 flex items-center gap-1 px-2.5 py-1 text-left text-[11px] font-semibold uppercase tracking-[0.04em]"
             style={{ color: STEAM.ink2 }}
           >
-            {open ? <ChevronDown12Regular /> : <KitChevronRight12 />}
+            {open ? <KitChevronDown12 /> : <KitChevronRight12 />}
             All games <span style={{ color: STEAM.ink3 }}>(24)</span>
           </button>
           <div className="relative min-h-0 flex-1 overflow-hidden">
@@ -327,7 +342,7 @@ export function SteamApp() {
             </div>
             <span className="ml-auto flex gap-2.5" style={{ color: STEAM.ink3 }}>
               <KitSettings16 />
-              <Info16Regular />
+              <KitInfo16 />
               <KitStar16 />
             </span>
           </div>
@@ -463,7 +478,7 @@ export function ObsApp() {
   const sources: { n: string; icon: ReactNode; on: boolean; lock: boolean }[] = [
     { n: "Webcam", icon: <KitVideo16 />, on: true, lock: true },
     { n: "Alerts", icon: <KitMonitor16 />, on: true, lock: false },
-    { n: "Lower third", icon: <TextT16Regular />, on: false, lock: false },
+    { n: "Lower third", icon: <KitText16 />, on: false, lock: false },
     { n: "Saltline (Game)", icon: <KitGamepad16 />, on: true, lock: true },
     { n: "Frame overlay", icon: <KitImage16 />, on: true, lock: true },
   ];
@@ -518,7 +533,7 @@ export function ObsApp() {
                 {x.n}
               </span>
               <KitEye16 style={{ width: 12, height: 12, color: x.on ? OBS.ink2 : OBS.ink3, opacity: x.on ? 1 : 0.5 }} />
-              {x.lock ? <KitLock12 style={{ color: OBS.ink2 }} /> : <LockOpen12Regular style={{ color: OBS.ink3 }} />}
+              {x.lock ? <KitLock12 style={{ color: OBS.ink2 }} /> : <KitLockOpen12 style={{ color: OBS.ink3 }} />}
             </div>
           ))}
         </Dock>
@@ -551,7 +566,7 @@ export function ObsApp() {
         <Dock title="Scene Transitions" className="hidden @min-[640px]/app:flex">
           <div className="space-y-1.5 p-2">
             <div className="flex h-[20px] items-center justify-between border px-1.5" style={{ borderColor: OBS.line, background: "#212026" }}>
-              Fade <ChevronDown12Regular style={{ color: OBS.ink2 }} />
+              Fade <KitChevronDown12 style={{ color: OBS.ink2 }} />
             </div>
             <div className="flex items-center justify-between">
               <span style={{ color: OBS.ink2 }}>Duration</span>
@@ -670,7 +685,7 @@ export function SpotifyApp() {
           <div className="mt-2 flex items-center justify-between px-3 text-[11px]" style={{ color: SP.ink2 }}>
             <KitSearch16 style={{ width: 13, height: 13 }} />
             <span className="flex items-center gap-1">
-              Recents <ListBar16Regular style={{ width: 12, height: 12 }} />
+              Recents <KitList16 style={{ width: 16, height: 16 }} />
             </span>
           </div>
           <div className="relative mt-1 min-h-0 flex-1 overflow-hidden px-1">
@@ -709,11 +724,11 @@ export function SpotifyApp() {
             <button type="button" onClick={music.toggle} aria-label={m.playing ? "Pause" : "Play"} className="grid h-8 w-8 place-items-center rounded-full text-[#0B0B0B]" style={{ background: SP.green }}>
               {m.playing ? <KitPauseSolid16 /> : <KitPlaySolid16 />}
             </button>
-            <ArrowShuffle16Regular style={{ color: SP.ink2 }} />
+            <KitShuffle16 style={{ color: SP.ink2 }} />
             <KitDownload16 style={{ color: SP.ink2 }} />
-            <MoreHorizontal16Regular style={{ color: SP.ink2 }} />
+            <KitMoreHorizontal16 style={{ color: SP.ink2 }} />
             <span className="ml-auto flex items-center gap-1 text-[11px]" style={{ color: SP.ink2 }}>
-              List <ListBar16Regular style={{ width: 12, height: 12 }} />
+              List <KitList16 style={{ width: 16, height: 16 }} />
             </span>
           </div>
           {/* Track table */}
@@ -776,7 +791,7 @@ export function SpotifyApp() {
         </span>
         <span className="flex min-w-0 flex-col items-center gap-1">
           <span className="flex items-center gap-4" style={{ color: SP.ink2 }}>
-            <ArrowShuffle16Regular style={{ color: SP.green }} />
+            <KitShuffle16 style={{ color: SP.green }} />
             <button type="button" aria-label="Previous track" onClick={() => music.skip(-1)}>
               <KitPreviousSolid16 />
             </button>
@@ -797,9 +812,9 @@ export function SpotifyApp() {
           </span>
         </span>
         <span className="hidden items-center justify-end gap-2.5 @min-[560px]/app:flex" style={{ color: SP.ink2 }}>
-          <Heart16Filled style={{ width: 14, height: 14, color: SP.green }} />
-          <ListBar16Regular style={{ width: 14, height: 14 }} />
-          {m.playing ? <KitVolumeHigh16 style={{ width: 14, height: 14 }} /> : <SpeakerMute16Regular style={{ width: 14, height: 14 }} />}
+          <KitHeartSolid16 style={{ width: 14, height: 14, color: SP.green }} />
+          <KitList16 style={{ width: 14, height: 14 }} />
+          {m.playing ? <KitVolumeHigh16 style={{ width: 14, height: 14 }} /> : <KitVolumeOff16 style={{ width: 14, height: 14 }} />}
           <span className="h-[3px] w-[72px] overflow-hidden rounded-[2px] bg-[#4D4D4D]">
             <span className="block h-full w-[64%] rounded-[2px] bg-[#F4F4F2]" />
           </span>
@@ -860,8 +875,8 @@ export function FolioApp() {
         <span className="ml-auto flex items-center gap-3">
           <KitSearch16 />
           <KitBookmark16 />
-          <Share16Regular className="hidden @min-[480px]/app:block" />
-          <MoreHorizontal16Regular />
+          <KitShare16 className="hidden @min-[480px]/app:block" />
+          <KitMoreHorizontal16 />
         </span>
       </div>
       <div className="flex min-h-0 flex-1">
@@ -939,7 +954,7 @@ export function FolioApp() {
         </span>
         <span className="hidden @min-[460px]/app:inline">12 min left in chapter</span>
         <span className="flex items-center gap-2.5 pl-1">
-          <TextFont16Regular />
+          <KitFont16 />
           <KitMoon16 style={{ color: FO.amber }} />
         </span>
       </footer>
@@ -971,7 +986,7 @@ export function NotionApp() {
         <div className="flex items-center gap-2 px-3 py-2.5">
           <span className="grid h-5 w-5 place-items-center rounded-[4px] bg-[#1F7A6B] text-[11px] font-semibold text-[#F4F1EA]">I</span>
           <span className="truncate text-[12.5px] font-medium">Ines&rsquo;s Notion</span>
-          <ChevronDown12Regular style={{ color: NO.ink3 }} />
+          <KitChevronDown12 style={{ color: NO.ink3 }} />
         </div>
         {[
           [<KitSearch16 key="s" />, "Search"],

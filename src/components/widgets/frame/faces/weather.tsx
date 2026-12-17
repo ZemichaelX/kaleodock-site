@@ -10,7 +10,7 @@
  * 21:27, New York. Maps and charts are drawn stand-ins, never real data.
  */
 
-import { CalendarLtr16Regular } from "@fluentui/react-icons";
+import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
 import { KitAlertTriangle16 } from "@/components/icons/kitset/KitAlertTriangle16";
 import { KitAlertTriangle20 } from "@/components/icons/kitset/KitAlertTriangle20";
 import { KitBell16 } from "@/components/icons/kitset/KitBell16";
@@ -166,7 +166,7 @@ const DAYS: Day[] = [
 function FiveDay({ size }: V) {
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={<CalendarLtr16Regular />} title="Next days" footer={<Note icon={KitDrop16}>Rain Tuesday, 60%</Note>}>
+      <WidgetFrame size="S" icon={<KitCalendar16 />} title="Next days" footer={<Note icon={KitDrop16}>Rain Tuesday, 60%</Note>}>
         <Stack gap={4}>
           {DAYS.slice(0, 3).map(([d, I, hi, lo]) => (
             <Row key={d} between>
@@ -198,7 +198,7 @@ function FiveDay({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={<KitMapPin16 />} title="New York" chip={<Chip icon={<CalendarLtr16Regular />}>Five days</Chip>} footer={<Text>Coldest on Wednesday, low of 43°</Text>}>
+    <WidgetFrame size="L" icon={<KitMapPin16 />} title="New York" chip={<Chip icon={<KitCalendar16 />}>Five days</Chip>} footer={<Text>Coldest on Wednesday, low of 43°</Text>}>
       <Stack gap={4}>
         {DAYS.map(([d, I, hi, lo, rain, a, b]) => (
           <Row key={d} gap={8} padY={8}>
@@ -776,7 +776,7 @@ function Tides({ size }: V) {
 
 export const WEATHER: Record<string, Face> = {
   "Hourly forecast": { icon: KitClock16, icon20: KitClock20, View: Hourly },
-  "5-day forecast": { icon: CalendarLtr16Regular, View: FiveDay },
+  "5-day forecast": { icon: KitCalendar16, View: FiveDay },
   "Air quality": { icon: KitLeaf16, icon20: KitLeaf20, View: AirQuality },
   "UV index": { icon: KitSun16, icon20: KitSun20, View: UvIndex },
   Wind: { icon: KitWind16, icon20: KitWind20, View: Wind },

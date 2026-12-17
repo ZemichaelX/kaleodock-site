@@ -116,7 +116,7 @@ function DeskIsland({ id, reduced }: { id: MoodId; reduced: boolean }) {
  * desk's (useDeferredValue), so the switch's work comes in two shorter tasks.
  */
 const DeskDock = memo(function DeskDock({ id, width }: { id: MoodId; width: number }) {
-  return <DockFace scene={id} items={DESK_DOCK[id]} width={width} ink={MOOD_TONE[id].tone === "light" ? "dark" : "light"} style={moodVars(id)} />;
+  return <DockFace scene={id} items={DESK_DOCK[id]} phoneTiles={1} width={width} ink={MOOD_TONE[id].tone === "light" ? "dark" : "light"} style={moodVars(id)} />;
 });
 
 /**

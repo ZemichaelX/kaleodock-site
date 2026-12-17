@@ -8,7 +8,14 @@
  * wins and the face keeps Figma's content; each case is noted at the face.
  */
 
-import { CalendarClock16Regular, CalendarLtr12Regular, CalendarLtr16Regular, Globe12Regular, Timer12Regular, History16Regular, TargetArrow16Regular, Timer16Regular, Video16Regular } from "@fluentui/react-icons";
+import { CalendarLtr12Regular, CalendarLtr16Regular } from "@fluentui/react-icons";
+import { KitCalendarClock16 } from "@/components/icons/kitset/KitCalendarClock16";
+import { KitGlobe12 } from "@/components/icons/kitset/KitGlobe12";
+import { KitHistory16 } from "@/components/icons/kitset/KitHistory16";
+import { KitTarget16 } from "@/components/icons/kitset/KitTarget16";
+import { KitTimer12 } from "@/components/icons/kitset/KitTimer12";
+import { KitTimer16 } from "@/components/icons/kitset/KitTimer16";
+import { KitVideo16 } from "@/components/icons/kitset/KitVideo16";
 import type { ReactNode } from "react";
 import { Avatar, Bars, Button, Chip, Dot, Meter, Ring, Toggle, Well } from "../parts";
 import { Grow, Hero, HeroPhrase, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
@@ -35,9 +42,9 @@ function Event({ title, time, muted, w = 4, right, big = true }: { title: string
 /* ---------- Next event (196:423) ---------- */
 
 function NextEvent({ size }: V) {
-  const icon = <CalendarClock16Regular />;
+  const icon = <KitCalendarClock16 />;
   const chip = (
-    <Chip tone="accent" icon={<Timer12Regular />}>
+    <Chip tone="accent" icon={<KitTimer12 />}>
       In 48 min
     </Chip>
   );
@@ -186,11 +193,11 @@ function Month({ size }: V) {
 /* ---------- Join meeting (196:4818) ---------- */
 
 function JoinMeeting({ size }: V) {
-  const icon = <Video16Regular />;
+  const icon = <KitVideo16 />;
   const chip = <Chip tone="accent">Live</Chip>;
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={icon} title="Meeting" chip={chip} footer={<Button accent full icon={<Video16Regular />}>Join</Button>}>
+      <WidgetFrame size="S" icon={icon} title="Meeting" chip={chip} footer={<Button accent full icon={<KitVideo16 />}>Join</Button>}>
         <Stack gap={0}>
           <Text kind="title" tone="primary" wrap>
             Call with Alex Morgan
@@ -215,7 +222,7 @@ function JoinMeeting({ size }: V) {
               </Row>
               <Text>Alex Morgan, Sarah Chen</Text>
             </Row>
-            <Button accent icon={<Video16Regular />}>
+            <Button accent icon={<KitVideo16 />}>
               Join
             </Button>
           </Row>
@@ -236,7 +243,7 @@ function JoinMeeting({ size }: V) {
       footer={
         <Row gap={8} grow>
           <Grow>
-            <Button accent full icon={<Video16Regular />}>
+            <Button accent full icon={<KitVideo16 />}>
               Join with video
             </Button>
           </Grow>
@@ -433,7 +440,7 @@ function Holidays({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Holidays" chip={<Chip dot={false} icon={<Globe12Regular />}>United States</Chip>} gap={8} footer={<Text>Region from your Windows settings</Text>}>
+    <WidgetFrame size="L" icon={icon} title="Holidays" chip={<Chip dot={false} icon={<KitGlobe12 />}>United States</Chip>} gap={8} footer={<Text>Region from your Windows settings</Text>}>
       {HOLIDAYS.map(([m, d, n, when, left]) => (
         <Row key={n} gap={12}>
           <Well pad={8} gap={0} center style={{ width: 48, height: 48 }}>
@@ -479,7 +486,7 @@ function Units() {
 }
 
 function TimeUntil({ size }: V) {
-  const icon = <Timer16Regular />;
+  const icon = <KitTimer16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Time until" footer={<Text>Release day, Fri 09:00</Text>}>
@@ -496,7 +503,7 @@ function TimeUntil({ size }: V) {
         chip={<Text>Fri 11 Dec, 09:00</Text>}
         footer={
           <Row gap={4}>
-            <History16Regular className="wf-check" />
+            <KitHistory16 className="wf-check" />
             <Text kind="caption">Counting since 22 Nov, 70% of the wait done</Text>
           </Row>
         }
@@ -607,7 +614,7 @@ function Birthdays({ size }: V) {
 /* ---------- Countdown to event (199:1964) ---------- */
 
 function Countdown({ size }: V) {
-  const icon = <CalendarClock16Regular />;
+  const icon = <KitCalendarClock16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Trip">
@@ -676,7 +683,7 @@ function DayStrip() {
 }
 
 function FocusBlocks({ size }: V) {
-  const icon = <TargetArrow16Regular />;
+  const icon = <KitTarget16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Focus blocks">
@@ -717,14 +724,14 @@ function FocusBlocks({ size }: V) {
 /* ---------- The category ---------- */
 
 export const CALENDAR: Record<string, Face> = {
-  "Next event": { icon: CalendarClock16Regular, View: NextEvent },
+  "Next event": { icon: KitCalendarClock16, View: NextEvent },
   Month: { icon: CalendarLtr16Regular, View: Month },
-  "Join meeting": { icon: Video16Regular, View: JoinMeeting },
+  "Join meeting": { icon: KitVideo16, View: JoinMeeting },
   "Week agenda": { icon: CalendarLtr16Regular, View: WeekAgenda },
   Holidays: { icon: CalendarLtr16Regular, View: Holidays },
-  "Time until": { icon: Timer16Regular, View: TimeUntil },
+  "Time until": { icon: KitTimer16, View: TimeUntil },
   Birthdays: { icon: CalendarLtr16Regular, View: Birthdays },
-  "Countdown to event": { icon: CalendarClock16Regular, View: Countdown },
-  "Focus blocks": { icon: TargetArrow16Regular, View: FocusBlocks },
+  "Countdown to event": { icon: KitCalendarClock16, View: Countdown },
+  "Focus blocks": { icon: KitTarget16, View: FocusBlocks },
 };
 

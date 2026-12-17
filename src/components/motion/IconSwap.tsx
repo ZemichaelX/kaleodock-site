@@ -13,7 +13,7 @@ const resolve = (p: PresetName | Preset): Preset => (typeof p === "string" ? PRE
  * animates on first render.
  *
  *   <IconSwap k={muted ? "off" : "on"} preset="pop" size={16}>
- *     {muted ? <SpeakerMute16Regular /> : <Speaker216Regular />}
+ *     {muted ? <KitVolumeOff16 /> : <KitVolumeHigh16 />}
  *   </IconSwap>
  */
 export function IconSwap({
@@ -62,7 +62,7 @@ export function IconSwap({
  * from the preset's `from` and leaves toward its `to`, so Airplane mode can
  * glide in from the left and out to the right. Nothing animates on mount.
  *
- *   <StateGlyph on={s.airplane} preset="glide"><Airplane20Filled /></StateGlyph>
+ *   <StateGlyph on={s.airplane} preset="glide"><KitPlane20 /></StateGlyph>
  */
 export function StateGlyph({
   on,

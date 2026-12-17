@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp20Regular } from "@fluentui/react-icons";
+import { KitArrowUp20 } from "@/components/icons/kitset/KitArrowUp20";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { onLenisScroll, scrollToY } from "@/lib/smoothScroll";
 import type { Tone } from "@/lib/tone";
@@ -182,7 +182,7 @@ export function BackToTop({ tone = "light" }: { /** Its tone in the server HTML:
       className={`back-to-top grid place-items-center rounded-full ${on ? "is-shown" : ""}`}
       style={{ transform: `translateY(${-lift}px)` }}
     >
-      <ArrowUp20Regular aria-hidden />
+      <KitArrowUp20 aria-hidden />
     </button>
   );
 }

@@ -13,27 +13,25 @@
  * fieldnote-web; the sample moment is Sat 5 Dec 2026, 21:27.
  */
 
-import {
-  ArrowClockwise16Regular,
-  ArrowSwap16Regular,
-  Branch16Regular,
-  BranchRequest16Regular,
-  Braces16Regular,
-  Checkmark12Regular,
-  CheckmarkCircle16Regular,
-  Color16Regular,
-  Copy16Regular,
-  Dismiss16Regular,
-  Document16Regular,
-  Eyedropper16Regular,
-  Globe16Regular,
-  History16Regular,
-  Key16Regular,
-  PlugConnected16Regular,
-  ShieldCheckmark16Regular,
-  TextAsterisk16Regular,
-  WindowConsole20Regular,
-} from "@fluentui/react-icons";
+import { WindowConsole20Regular } from "@fluentui/react-icons";
+import { KitAsterisk16 } from "@/components/icons/kitset/KitAsterisk16";
+import { KitBraces16 } from "@/components/icons/kitset/KitBraces16";
+import { KitBranch16 } from "@/components/icons/kitset/KitBranch16";
+import { KitCheck12 } from "@/components/icons/kitset/KitCheck12";
+import { KitCheckCircle16 } from "@/components/icons/kitset/KitCheckCircle16";
+import { KitClose16 } from "@/components/icons/kitset/KitClose16";
+import { KitCopy16 } from "@/components/icons/kitset/KitCopy16";
+import { KitExchange16 } from "@/components/icons/kitset/KitExchange16";
+import { KitEyedropper16 } from "@/components/icons/kitset/KitEyedropper16";
+import { KitFile16 } from "@/components/icons/kitset/KitFile16";
+import { KitGlobe16 } from "@/components/icons/kitset/KitGlobe16";
+import { KitHistory16 } from "@/components/icons/kitset/KitHistory16";
+import { KitKey16 } from "@/components/icons/kitset/KitKey16";
+import { KitPalette16 } from "@/components/icons/kitset/KitPalette16";
+import { KitPlugConnect16 } from "@/components/icons/kitset/KitPlugConnect16";
+import { KitPullRequest16 } from "@/components/icons/kitset/KitPullRequest16";
+import { KitRefresh16 } from "@/components/icons/kitset/KitRefresh16";
+import { KitShieldCheck16 } from "@/components/icons/kitset/KitShieldCheck16";
 import type { ReactNode } from "react";
 import { Bars, Button, Chip, IconButton, KeyCap, Segmented, Well } from "../parts";
 import { Code, Grow, Hero, Row, Small, Stack, Text, WidgetFrame, type Face, type Tone, type WidgetSize } from "../WidgetFrame";
@@ -72,7 +70,7 @@ function Match({ children }: { children: ReactNode }) {
 /* ---------- Git branch (268:27002) ---------- */
 
 function GitBranch({ size }: V) {
-  const icon = <Branch16Regular />;
+  const icon = <KitBranch16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Branch" code footer={<Text tone="primary">fieldnote-web</Text>}>
@@ -84,7 +82,7 @@ function GitBranch({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={icon} title="fieldnote-web" code chip={<Chip icon={<Document16Regular />}>3 changed</Chip>}>
+      <WidgetFrame size="M" icon={icon} title="fieldnote-web" code chip={<Chip icon={<KitFile16 />}>3 changed</Chip>}>
         <Hero>feat/search</Hero>
         <Row gap={8} align="stretch">
           {[
@@ -113,7 +111,7 @@ function GitBranch({ size }: V) {
       code
       chip={
         <IconButton>
-          <Copy16Regular />
+          <KitCopy16 />
         </IconButton>
       }
     >
@@ -152,7 +150,7 @@ function History10() {
 }
 
 function BuildStatus({ size }: V) {
-  const icon = <CheckmarkCircle16Regular />;
+  const icon = <KitCheckCircle16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Build" code footer={<Text tone="primary">Build 212, 1m 48s</Text>}>
@@ -191,7 +189,7 @@ function BuildStatus({ size }: V) {
       chip={<Chip tone="success">Passing</Chip>}
       footer={
         <Row gap={4}>
-          <History16Regular className="wf-check" />
+          <KitHistory16 className="wf-check" />
           <Text tone="primary">Last failure: build 205, Thursday</Text>
         </Row>
       }
@@ -208,7 +206,7 @@ function BuildStatus({ size }: V) {
           ["Tests, 128 passed", "46s"],
         ].map(([k, v]) => (
           <Row key={k} gap={8}>
-            <CheckmarkCircle16Regular className="wf-check" style={{ color: "var(--wf-up)" }} />
+            <KitCheckCircle16 className="wf-check" style={{ color: "var(--wf-up)" }} />
             <Grow>
               <Text tone="primary">{k}</Text>
             </Grow>
@@ -237,7 +235,7 @@ const PORTS: [string, string, string][] = [
 ];
 
 function PortMonitor({ size }: V) {
-  const icon = <PlugConnected16Regular />;
+  const icon = <KitPlugConnect16 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -284,7 +282,7 @@ function PortMonitor({ size }: V) {
               <Text kind="caption">{pid}</Text>
             </Stack>
             <IconButton>
-              <Dismiss16Regular />
+              <KitClose16 />
             </IconButton>
           </Row>
         ))}
@@ -300,13 +298,13 @@ const KEY = (k: string): Seg => [`"${k}"`, "accent"];
 const STR = (v: string): Seg => [`"${v}"`, "up"];
 
 function JsonFormatter({ size }: V) {
-  const icon = <Braces16Regular />;
+  const icon = <KitBraces16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="JSON" code>
         <span className="wf-well is-center" style={{ width: 64, height: 64, borderRadius: 999 }}>
           <Row gap={4}>
-            <Checkmark12Regular className="wf-check" style={{ width: 12, height: 12, color: "var(--wf-up)" }} />
+            <KitCheck12 className="wf-check" style={{ width: 12, height: 12, color: "var(--wf-up)" }} />
             <Text tone="up">Valid</Text>
           </Row>
         </span>
@@ -339,7 +337,7 @@ function JsonFormatter({ size }: V) {
       footer={
         <Row between grow>
           <Text tone="primary">6 keys, 139 B, from clipboard</Text>
-          <Button accent icon={<Copy16Regular />}>
+          <Button accent icon={<KitCopy16 />}>
             Copy
           </Button>
         </Row>
@@ -382,7 +380,7 @@ function CodeRows({ big }: { big?: boolean }) {
           <Grow>
             <Code size="l">{v}</Code>
           </Grow>
-          <Copy16Regular className="wf-check" />
+          <KitCopy16 className="wf-check" />
         </Row>
       ))}
     </Stack>
@@ -390,7 +388,7 @@ function CodeRows({ big }: { big?: boolean }) {
 }
 
 function ColourCodes({ size }: V) {
-  const icon = <Color16Regular />;
+  const icon = <KitPalette16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Colour codes" code>
@@ -405,7 +403,7 @@ function ColourCodes({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={icon} title="Colour codes" code chip={<Chip icon={<Eyedropper16Regular />}>Picked 21:25</Chip>}>
+      <WidgetFrame size="M" icon={icon} title="Colour codes" code chip={<Chip icon={<KitEyedropper16 />}>Picked 21:25</Chip>}>
         <Row gap={16} align="stretch" grow>
           <span style={{ height: "100%", aspectRatio: "1", flexShrink: 0 }} className="wf-box">
             <Block />
@@ -422,7 +420,7 @@ function ColourCodes({ size }: V) {
       icon={icon}
       title="Colour codes"
       code
-      chip={<Button icon={<Eyedropper16Regular />}>Pick</Button>}
+      chip={<Button icon={<KitEyedropper16 />}>Pick</Button>}
       footer={
         <Row between grow>
           <Text tone="primary">On #F4EFE6: 3.9:1, large text only</Text>
@@ -446,12 +444,12 @@ const B64 = "ZmllbGRub3RlOnByZXZpZXc=";
 const PLAIN = "fieldnote:preview";
 
 function Base64({ size }: V) {
-  const icon = <ArrowSwap16Regular />;
+  const icon = <KitExchange16 />;
   const seg = <Segmented items={["Encode", "Decode"]} on={1} />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Base64" code>
-        <Chip icon={<ArrowSwap16Regular />}>Decoded</Chip>
+        <Chip icon={<KitExchange16 />}>Decoded</Chip>
         <Stack gap={0}>
           <Code size="m">{PLAIN}</Code>
           <Text>From clipboard</Text>
@@ -479,7 +477,7 @@ function Base64({ size }: V) {
       footer={
         <Row between grow>
           <Text tone="primary">17 characters, UTF-8</Text>
-          <Button accent icon={<Copy16Regular />}>
+          <Button accent icon={<KitCopy16 />}>
             Copy
           </Button>
         </Row>
@@ -498,7 +496,7 @@ function Base64({ size }: V) {
         </Well>
       </Stack>
       <Row gap={4}>
-        <ShieldCheckmark16Regular className="wf-check" />
+        <KitShieldCheck16 className="wf-check" />
         <Text kind="caption" tone="primary">
           Encodes as you type. Nothing leaves this PC
         </Text>
@@ -512,14 +510,14 @@ function Base64({ size }: V) {
 const ID = "f5150555-c978-47f4-a733-e325d311b44c";
 
 function Uuid({ size }: V) {
-  const icon = <Key16Regular />;
-  const copied = <Chip tone="success" icon={<Checkmark12Regular />}>Copied 21:24</Chip>;
+  const icon = <KitKey16 />;
+  const copied = <Chip tone="success" icon={<KitCheck12 />}>Copied 21:24</Chip>;
   const buttons = (
     <Row gap={8}>
-      <Button accent icon={<Copy16Regular />}>
+      <Button accent icon={<KitCopy16 />}>
         Copy
       </Button>
-      <Button icon={<ArrowClockwise16Regular />}>New</Button>
+      <Button icon={<KitRefresh16 />}>New</Button>
     </Row>
   );
   if (size === "S")
@@ -532,10 +530,10 @@ function Uuid({ size }: V) {
         footer={
           <Row gap={8}>
             <IconButton>
-              <Copy16Regular />
+              <KitCopy16 />
             </IconButton>
             <IconButton>
-              <ArrowClockwise16Regular />
+              <KitRefresh16 />
             </IconButton>
           </Row>
         }
@@ -569,7 +567,7 @@ function Uuid({ size }: V) {
             <Grow>
               <Code size="m">{u}</Code>
             </Grow>
-            <Copy16Regular className="wf-check" />
+            <KitCopy16 className="wf-check" />
           </Row>
         ))}
       </Stack>
@@ -586,7 +584,7 @@ const PRS: [string, string, string, Tone, "success" | "warning" | "neutral", str
 ];
 
 function PullRequests({ size }: V) {
-  const icon = <BranchRequest16Regular />;
+  const icon = <KitPullRequest16 />;
   const review = <Chip tone="warning">1 to review</Chip>;
   if (size === "S")
     return (
@@ -611,7 +609,7 @@ function PullRequests({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="fieldnote-web, 3 open" code chip={review} footer={<Button full icon={<Globe16Regular />}>Open in browser</Button>}>
+    <WidgetFrame size="L" icon={icon} title="fieldnote-web, 3 open" code chip={review} footer={<Button full icon={<KitGlobe16 />}>Open in browser</Button>}>
       {PRS.map(([n, t, s, , chip, meta]) => (
         <Row key={n} gap={8} align="start">
           <Stack gap={0} grow>
@@ -629,7 +627,7 @@ function PullRequests({ size }: V) {
         </Row>
       ))}
       <Row gap={4}>
-        <CheckmarkCircle16Regular className="wf-check" />
+        <KitCheckCircle16 className="wf-check" />
         <Text tone="primary">Checks on #88: 2 passing, 1 running</Text>
       </Row>
     </WidgetFrame>
@@ -705,7 +703,7 @@ function TestLine() {
 }
 
 function RegexTester({ size }: V) {
-  const icon = <TextAsterisk16Regular />;
+  const icon = <KitAsterisk16 />;
   const three = <Chip tone="success">3 matches</Chip>;
   if (size === "S")
     return (
@@ -763,14 +761,14 @@ function RegexTester({ size }: V) {
 }
 
 export const CODE: Record<string, Face> = {
-  "Git branch": { icon: Branch16Regular, View: GitBranch },
-  "Build status": { icon: CheckmarkCircle16Regular, View: BuildStatus },
-  "Port monitor": { icon: PlugConnected16Regular, View: PortMonitor },
-  "JSON formatter": { icon: Braces16Regular, View: JsonFormatter },
-  "Colour codes": { icon: Color16Regular, View: ColourCodes },
-  Base64: { icon: ArrowSwap16Regular, View: Base64 },
-  UUID: { icon: Key16Regular, View: Uuid },
-  "Pull requests": { icon: BranchRequest16Regular, View: PullRequests },
+  "Git branch": { icon: KitBranch16, View: GitBranch },
+  "Build status": { icon: KitCheckCircle16, View: BuildStatus },
+  "Port monitor": { icon: KitPlugConnect16, View: PortMonitor },
+  "JSON formatter": { icon: KitBraces16, View: JsonFormatter },
+  "Colour codes": { icon: KitPalette16, View: ColourCodes },
+  Base64: { icon: KitExchange16, View: Base64 },
+  UUID: { icon: KitKey16, View: Uuid },
+  "Pull requests": { icon: KitPullRequest16, View: PullRequests },
   Terminal: { icon: WindowConsole20Regular, View: Terminal },
-  "Regex tester": { icon: TextAsterisk16Regular, View: RegexTester },
+  "Regex tester": { icon: KitAsterisk16, View: RegexTester },
 };

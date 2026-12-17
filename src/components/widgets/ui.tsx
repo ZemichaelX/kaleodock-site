@@ -8,7 +8,7 @@
  * owns every widget's layout and spacing; the old frame, Tag, LiveTag, Meter
  * and StatCell that lived here are gone.
  *
- * Controls: icon buttons on a 32px hit area with 16px Fluent glyphs, and a
+ * Controls: icon buttons on a 32px hit area with 16px Kitset glyphs, and a
  * segmented control with equal segments and a sliding pill, 28 or 32px tall.
  */
 
@@ -131,7 +131,7 @@ export function IconButton({
   );
 }
 
-/** Fluent glyphs inside controls are drawn at one size. */
+/** Glyphs inside controls are drawn at one size. */
 export const GLYPH: CSSProperties = { width: 16, height: 16 };
 
 export type Segment<V extends string> = { value: V; label: string; icon?: ReactNode; aria?: string };

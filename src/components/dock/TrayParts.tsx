@@ -1,6 +1,13 @@
 "use client";
 
-import { Calendar16Regular, Camera20Regular, Checkmark16Regular, ChevronLeft16Regular, ChevronRight16Regular, ChevronUp20Regular, Dismiss16Regular, ShieldCheckmark16Regular } from "@fluentui/react-icons";
+import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
+import { KitCamera20 } from "@/components/icons/kitset/KitCamera20";
+import { KitCheck16 } from "@/components/icons/kitset/KitCheck16";
+import { KitChevronLeft16 } from "@/components/icons/kitset/KitChevronLeft16";
+import { KitChevronRight16 } from "@/components/icons/kitset/KitChevronRight16";
+import { KitChevronUp20 } from "@/components/icons/kitset/KitChevronUp20";
+import { KitClose16 } from "@/components/icons/kitset/KitClose16";
+import { KitShieldCheck16 } from "@/components/icons/kitset/KitShieldCheck16";
 import { SysGlyph } from "@/components/SysGlyph";
 import { useRef, useState } from "react";
 import { AppIcon } from "@/components/icons";
@@ -42,7 +49,7 @@ export function TrayOverflow({ edge, reduced }: { edge: Edge; reduced: boolean }
         onClick={(e) => toggleFlyout("hidden", e)}
         className={`td-tile is-bare is-accent grid h-10 w-10 shrink-0 place-items-center rounded-[20px] ${open ? "is-on" : ""}`}
       >
-        <ChevronUp20Regular aria-hidden className="td-chev" style={{ width: 20, height: 20, transform: up ? "rotate(180deg)" : undefined }} />
+        <KitChevronUp20 aria-hidden className="td-chev" style={{ width: 20, height: 20, transform: up ? "rotate(180deg)" : undefined }} />
       </button>
       <Flyout id="hidden" anchor={btn} edge={edge} align="center" label="Hidden icons" reduced={reduced} width={216} className="rounded-[20px] p-4">
         <div className="flex flex-col gap-3">
@@ -89,7 +96,7 @@ export function TrayPrivacy({ edge, reduced }: { edge: Edge; reduced: boolean })
       >
         <span className="flex h-5 w-[30px] items-center justify-between" aria-hidden>
           <span className="h-1.5 w-1.5 rounded-full" style={{ background: PRIVACY[0].color }} />
-          <Camera20Regular style={{ width: 20, height: 20 }} />
+          <KitCamera20 style={{ width: 20, height: 20 }} />
         </span>
         <span className="flex h-5 w-[30px] items-center justify-between" aria-hidden>
           <span className="h-1.5 w-1.5 rounded-full" style={{ background: PRIVACY[1].color }} />
@@ -161,7 +168,7 @@ export function TrayLanguage({ edge, reduced }: { edge: Edge; reduced: boolean }
                 <span className="t-title text-[var(--ink)]">{l.name}</span>
                 <span className="t-caption text-[var(--ink-2)]">{l.layout}</span>
               </span>
-              {l.id === lang && <Checkmark16Regular aria-hidden style={{ width: 16, height: 16 }} />}
+              {l.id === lang && <KitCheck16 aria-hidden style={{ width: 16, height: 16 }} />}
             </button>
           ))}
           <button type="button" role="menuitem" className="td-link self-start px-1 pt-2 text-left">
@@ -218,7 +225,7 @@ export function TrayBell({ edge, reduced, count = true }: { edge: Edge; reduced:
 
 function NoteMark({ mark }: { mark: (typeof notesStore.initial)["groups"][number]["mark"] }) {
   if ("logo" in mark) return <Logo src={mark.logo} mono={mark.mono} />;
-  return mark.glyph === "calendar" ? <Calendar16Regular aria-hidden style={{ width: 16, height: 16 }} /> : <ShieldCheckmark16Regular aria-hidden style={{ width: 16, height: 16 }} />;
+  return mark.glyph === "calendar" ? <KitCalendar16 aria-hidden style={{ width: 16, height: 16 }} /> : <KitShieldCheck16 aria-hidden style={{ width: 16, height: 16 }} />;
 }
 
 function NotificationList() {
@@ -257,7 +264,7 @@ function NotificationList() {
               {g.items.length > 1 && <span className="t-caption text-[var(--ink-2)]">{g.items.length}</span>}
               <span className="flex-1" />
               <button type="button" aria-label={`Clear ${g.app}`} onClick={() => notes.clearGroup(g.id)} className="td-x grid h-6 w-6 place-items-center rounded-full">
-                <Dismiss16Regular aria-hidden style={{ width: 16, height: 16 }} />
+                <KitClose16 aria-hidden style={{ width: 16, height: 16 }} />
               </button>
             </div>
             {g.items.map((it) => (
@@ -326,10 +333,10 @@ export function CalendarBody() {
         </div>
         <div className="flex gap-2">
           <button type="button" aria-label="Previous month" data-fly-first onClick={() => setMonth((m) => m - 1)} className="td-well grid h-7 w-7 place-items-center rounded-full">
-            <ChevronLeft16Regular aria-hidden style={{ width: 14, height: 14 }} />
+            <KitChevronLeft16 aria-hidden style={{ width: 14, height: 14 }} />
           </button>
           <button type="button" aria-label="Next month" onClick={() => setMonth((m) => m + 1)} className="td-well grid h-7 w-7 place-items-center rounded-full">
-            <ChevronRight16Regular aria-hidden style={{ width: 14, height: 14 }} />
+            <KitChevronRight16 aria-hidden style={{ width: 14, height: 14 }} />
           </button>
         </div>
       </div>

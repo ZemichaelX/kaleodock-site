@@ -1,35 +1,38 @@
 "use client";
 
-import {
-  ArrowDownload16Regular,
-  CircleHalfFill16Regular,
-  EyeOff16Regular,
-  Flag16Regular,
-  History16Regular,
-  Key16Regular,
-  Keyboard16Regular,
-  Laptop16Regular,
-  ShieldCheckmark16Regular,
-  WindowWrench16Regular,
-} from "@fluentui/react-icons";
+import { KitContrast16 } from "@/components/icons/kitset/KitContrast16";
+import { KitDownload16 } from "@/components/icons/kitset/KitDownload16";
+import { KitEyeOff16 } from "@/components/icons/kitset/KitEyeOff16";
+import { KitFlag16 } from "@/components/icons/kitset/KitFlag16";
+import { KitHistory16 } from "@/components/icons/kitset/KitHistory16";
+import { KitKey16 } from "@/components/icons/kitset/KitKey16";
+import { KitKeyboard16 } from "@/components/icons/kitset/KitKeyboard16";
+import { KitLaptop16 } from "@/components/icons/kitset/KitLaptop16";
+import { KitRestorePoint16 } from "@/components/icons/kitset/KitRestorePoint16";
+import { KitShieldCheck16 } from "@/components/icons/kitset/KitShieldCheck16";
+export { KitArrowRight16 } from "@/components/icons/kitset/KitArrowRight16";
+export { KitBulb16 } from "@/components/icons/kitset/KitBulb16";
+export { KitChats16 } from "@/components/icons/kitset/KitChats16";
+export { KitChevronRight16 } from "@/components/icons/kitset/KitChevronRight16";
+export { KitMail16 } from "@/components/icons/kitset/KitMail16";
+export { KitSearch16 } from "@/components/icons/kitset/KitSearch16";
 import type { DocIconName } from "@/lib/docs";
 
 /**
- * Round 25: the Docs' Fluent UI System Icons (Figma "Guide card", "Docs nav item"). The icons
- * style themselves with hooks, so they render from this client module; the server pages
- * import them from here.
+ * Round 25: the Docs' icons (Figma "Guide card", "Docs nav item"), Kitset since round 35
+ * (ChevronDown waits for Design's pick). The server pages import them from here.
  */
 const ICONS = {
-  download: ArrowDownload16Regular,
-  key: Key16Regular,
-  laptop: Laptop16Regular,
-  scenes: CircleHalfFill16Regular,
-  keyboard: Keyboard16Regular,
-  taskbar: WindowWrench16Regular,
-  shield: ShieldCheckmark16Regular,
-  history: History16Regular,
-  flag: Flag16Regular,
-  eyeOff: EyeOff16Regular,
+  download: KitDownload16,
+  key: KitKey16,
+  laptop: KitLaptop16,
+  scenes: KitContrast16,
+  keyboard: KitKeyboard16,
+  taskbar: KitRestorePoint16,
+  shield: KitShieldCheck16,
+  history: KitHistory16,
+  flag: KitFlag16,
+  eyeOff: KitEyeOff16,
 } satisfies Record<DocIconName, unknown>;
 
 export function DocIcon({ name, className }: { name: DocIconName; className?: string }) {
@@ -37,12 +40,4 @@ export function DocIcon({ name, className }: { name: DocIconName; className?: st
   return <Icon aria-hidden className={className} />;
 }
 
-export {
-  ArrowRight16Regular,
-  ChatMultiple16Regular,
-  ChevronDown16Regular,
-  ChevronRight16Regular,
-  Lightbulb16Regular,
-  Mail16Regular,
-  Search16Regular,
-} from "@fluentui/react-icons";
+export { ChevronDown16Regular } from "@fluentui/react-icons";

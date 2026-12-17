@@ -4,7 +4,7 @@ Figma: "Kaleo Dock" file, page "Hero v5".
 - "Hero v5 - Concept A - the site is the desktop": Hero v5 A - Focus / Game / Stream / Chill / Night (1440 x 900).
 - "Hero v5 - Concept A - scroll": Hero v5 A - Scroll - minimise (first frame of the scroll transition).
 - "Hero v5 - Concept B - giant type, real dock": Hero v5 B - Focus.
-- "QA - 2x edges v5", plus "Icons - Fluent color".
+- "QA - 2x edges v5", plus "Icons - Fluent color". (Round 35: the site's icons are Kitset now; the Fluent colour icons named below are the Figma file's, from before.)
 
 ## Concept A structure (build notes)
 - Full-bleed wallpaper. No website nav and no headline band.

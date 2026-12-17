@@ -1,6 +1,12 @@
 "use client";
 
-import { Eye16Filled, Headphones16Regular, Mic16Filled, MicOff16Regular, Settings16Regular, Speaker216Filled, CellularData120Regular } from "@fluentui/react-icons";
+import { CellularData120Regular, Folder24Filled } from "@fluentui/react-icons";
+import { KitEye16 } from "@/components/icons/kitset/KitEye16";
+import { KitHeadphones16 } from "@/components/icons/kitset/KitHeadphones16";
+import { KitMicrophone16 } from "@/components/icons/kitset/KitMicrophone16";
+import { KitMicrophoneOff16 } from "@/components/icons/kitset/KitMicrophoneOff16";
+import { KitSettings16 } from "@/components/icons/kitset/KitSettings16";
+import { KitVolumeHigh16 } from "@/components/icons/kitset/KitVolumeHigh16";
 import { motion, useDragControls } from "framer-motion";
 import { type ReactNode, type RefObject } from "react";
 import { AppIcon } from "@/components/icons";
@@ -12,7 +18,6 @@ import { BrowserApp, BrowserTabIcon, ExplorerApp, GradientIcon, TabBar } from ".
 import { Painted, paintCover } from "./art";
 import { FigmaApp, FigmaTitle, PinwallApp, PinwallTitle, TerminalApp, TerminalTitle, VsCodeApp, VsCodeTitle } from "./apps2";
 import { AVATAR_COVERS, CaptionButtons, FolioApp, FolioTitle, NotionApp, NotionTitle, ObsApp, ObsTitle, SpotifyApp, SpotifyTitle, SteamApp, SteamTitle } from "./apps";
-import { Folder24Filled } from "@fluentui/react-icons";
 
 type Theme = "light" | "dark" | "sepia";
 
@@ -158,7 +163,7 @@ export function PartyApp() {
           ))}
           <div className="px-1 pb-1 pt-2 text-[10.5px] font-semibold uppercase tracking-[0.02em] text-[#949BA4]">Voice channels</div>
           <div className="flex h-6 items-center gap-1.5 rounded-[4px] bg-[#404249] px-2 text-[#F2F3F5]">
-            <Speaker216Filled style={{ width: 13, height: 13 }} /> Saltline run
+            <KitVolumeHigh16 style={{ width: 13, height: 13 }} /> Saltline run
           </div>
           {VOICE.map((v) => (
             <div key={v.n} className="flex h-6 items-center gap-2 pl-7 pr-2">
@@ -168,7 +173,7 @@ export function PartyApp() {
               <span className="truncate" style={{ color: v.talking ? "#F2F3F5" : "#B5BAC1" }}>
                 {v.n}
               </span>
-              {v.muted && <MicOff16Regular style={{ width: 13, height: 13 }} className="ml-auto text-[#949BA4]" />}
+              {v.muted && <KitMicrophoneOff16 style={{ width: 13, height: 13 }} className="ml-auto text-[#949BA4]" />}
             </div>
           ))}
         </div>
@@ -188,9 +193,9 @@ export function PartyApp() {
               <span className="block truncate text-[10.5px] text-[#949BA4]">In Saltline</span>
             </span>
             <span className="ml-auto flex gap-1.5 text-[#B5BAC1]">
-              <Mic16Filled style={{ width: 14, height: 14 }} />
-              <Headphones16Regular style={{ width: 14, height: 14 }} />
-              <Settings16Regular style={{ width: 14, height: 14 }} />
+              <KitMicrophone16 style={{ width: 14, height: 14 }} />
+              <KitHeadphones16 style={{ width: 14, height: 14 }} />
+              <KitSettings16 style={{ width: 14, height: 14 }} />
             </span>
           </div>
         </div>
@@ -234,7 +239,7 @@ export function ChatApp() {
       <div className="flex h-8 shrink-0 items-center justify-between border-b border-[#2F2F35] px-3 text-[11px] font-semibold uppercase tracking-[0.04em] text-[#ADADB8]">
         <span>Stream chat</span>
         <span className="flex items-center gap-1 font-normal normal-case tabular-nums tracking-normal">
-          <Eye16Filled style={{ width: 12, height: 12, color: "#EB0400" }} /> {s.viewers.toLocaleString("en-US")}
+          <KitEye16 style={{ width: 12, height: 12, color: "#EB0400" }} /> {s.viewers.toLocaleString("en-US")}
         </span>
       </div>
       <div className="mx-2 mt-2 shrink-0 rounded-[4px] border border-[#2F2F35] bg-[#1F1F23] px-2.5 py-1.5 text-[11.5px] leading-[16px]">

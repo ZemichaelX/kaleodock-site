@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { DocIconName } from "@/lib/docs";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/site";
-import { ArrowRight16Regular, ChevronRight16Regular, DocIcon, Mail16Regular } from "./icons";
+import { KitArrowRight16, KitChevronRight16, DocIcon, KitMail16 } from "./icons";
 
 /* Round 25: the Docs' cards (Figma "Guide card" 660:55955, "Docs prev next" 660:56019) and the
    two ways to reach us under a page (Figma 661:57892 on the landing, 661:56364 in a guide). */
@@ -23,10 +23,10 @@ export function GuideCard({ href, icon, title, description, size = "S" }: { href
       </span>
       {size === "L" ? (
         <span className="doc-card-more">
-          Read the guide <ArrowRight16Regular aria-hidden />
+          Read the guide <KitArrowRight16 aria-hidden />
         </span>
       ) : (
-        <ChevronRight16Regular aria-hidden className="doc-card-chevron" />
+        <KitChevronRight16 aria-hidden className="doc-card-chevron" />
       )}
     </Link>
   );
@@ -39,7 +39,7 @@ export function PrevNext({ prev, next }: { prev: Step; next: Step }) {
   return (
     <nav aria-label="More guides" className="doc-pn">
       <Link href={prev.href} className="doc-pn-card is-prev">
-        <ArrowRight16Regular aria-hidden className="doc-pn-arrow" />
+        <KitArrowRight16 aria-hidden className="doc-pn-arrow" />
         <span className="doc-pn-text">
           <span className="doc-pn-dir">Previous</span>
           <span className="doc-pn-title">{prev.title}</span>
@@ -50,7 +50,7 @@ export function PrevNext({ prev, next }: { prev: Step; next: Step }) {
           <span className="doc-pn-dir">Next</span>
           <span className="doc-pn-title">{next.title}</span>
         </span>
-        <ArrowRight16Regular aria-hidden className="doc-pn-arrow" />
+        <KitArrowRight16 aria-hidden className="doc-pn-arrow" />
       </Link>
     </nav>
   );
@@ -61,7 +61,7 @@ export function StillStuck() {
   return (
     <aside className="lgl-write" aria-label="Still stuck">
       <span className="lgl-write-icon" aria-hidden>
-        <Mail16Regular className="doc-mail-20" />
+        <KitMail16 className="doc-mail-20" />
       </span>
       <div className="lgl-write-text">
         <p className="lgl-write-label">Still stuck?</p>
@@ -83,7 +83,7 @@ export function AskCard({ title, children, action, icon = false }: { title: stri
     <aside className={`doc-ask ${icon ? "has-icon" : ""}`} aria-label={title}>
       {icon && (
         <span className="lgl-write-icon doc-ask-icon" aria-hidden>
-          <Mail16Regular className="doc-mail-20" />
+          <KitMail16 className="doc-mail-20" />
         </span>
       )}
       <div className="doc-ask-text">

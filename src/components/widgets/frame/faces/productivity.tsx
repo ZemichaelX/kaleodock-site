@@ -8,38 +8,34 @@
  * the face keeps Figma's content; each case is noted at the face.
  */
 
-import {
-  Add16Regular,
-  Apps16Regular,
-  ArrowSwap16Regular,
-  ArrowSync16Regular,
-  BoardSplit16Regular,
-  Braces16Regular,
-  CalendarLtr12Regular,
-  CalendarLtr16Regular,
-  CheckboxChecked16Regular,
-  ClockAlarm16Regular,
-  Code16Regular,
-  Copy16Regular,
-  CurrencyDollarEuro16Regular,
-  Document16Regular,
-  Fire16Regular,
-  Folder16Regular,
-  History16Regular,
-  Image16Regular,
-  Mail16Regular,
-  Mic16Regular,
-  NotePin16Regular,
-  Play16Filled,
-  Pin16Regular,
-  Search16Regular,
-  Table16Regular,
-  TextWordCount20Regular,
-  Timer12Regular,
-  Video16Regular,
-  WindowWrench16Regular,
-  AlertOff16Regular,
-} from "@fluentui/react-icons";
+import { CalendarLtr12Regular, CalendarLtr16Regular, Folder16Regular } from "@fluentui/react-icons";
+import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
+import { KitAlarm16 } from "@/components/icons/kitset/KitAlarm16";
+import { KitApps16 } from "@/components/icons/kitset/KitApps16";
+import { KitBellOff16 } from "@/components/icons/kitset/KitBellOff16";
+import { KitBraces16 } from "@/components/icons/kitset/KitBraces16";
+import { KitCheckbox16 } from "@/components/icons/kitset/KitCheckbox16";
+import { KitCode16 } from "@/components/icons/kitset/KitCode16";
+import { KitCopy16 } from "@/components/icons/kitset/KitCopy16";
+import { KitCurrencyExchange16 } from "@/components/icons/kitset/KitCurrencyExchange16";
+import { KitExchange16 } from "@/components/icons/kitset/KitExchange16";
+import { KitFile16 } from "@/components/icons/kitset/KitFile16";
+import { KitFire16 } from "@/components/icons/kitset/KitFire16";
+import { KitHistory16 } from "@/components/icons/kitset/KitHistory16";
+import { KitImage16 } from "@/components/icons/kitset/KitImage16";
+import { KitLayoutColumns16 } from "@/components/icons/kitset/KitLayoutColumns16";
+import { KitMail16 } from "@/components/icons/kitset/KitMail16";
+import { KitMicrophone16 } from "@/components/icons/kitset/KitMicrophone16";
+import { KitNote16 } from "@/components/icons/kitset/KitNote16";
+import { KitPin16 } from "@/components/icons/kitset/KitPin16";
+import { KitPlaySolid16 } from "@/components/icons/kitset/KitPlaySolid16";
+import { KitRestorePoint16 } from "@/components/icons/kitset/KitRestorePoint16";
+import { KitSearch16 } from "@/components/icons/kitset/KitSearch16";
+import { KitSync16 } from "@/components/icons/kitset/KitSync16";
+import { KitTable16 } from "@/components/icons/kitset/KitTable16";
+import { KitTimer12 } from "@/components/icons/kitset/KitTimer12";
+import { KitVideo16 } from "@/components/icons/kitset/KitVideo16";
+import { KitWordCount20 } from "@/components/icons/kitset/KitWordCount20";
 import type { ComponentType, CSSProperties, ReactNode } from "react";
 import { Area, Bars, Button, Chip, Dot, IconButton, KeyCap, Ring, Segmented, Tile, Toggle, Well } from "../parts";
 import { Code, Hero, HeroPhrase, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
@@ -95,7 +91,7 @@ function Note({ text, when, accent }: { text: string; when: string; accent: bool
 }
 
 function StickyNote({ size }: V) {
-  const icon = <NotePin16Regular />;
+  const icon = <KitNote16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Sticky note">
@@ -116,7 +112,7 @@ function StickyNote({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Sticky notes" chip={<Chip dot={false} icon={<NotePin16Regular />}>4 notes</Chip>} gap={8} footer={<Button full icon={<Add16Regular />}>New sticky note</Button>}>
+    <WidgetFrame size="L" icon={icon} title="Sticky notes" chip={<Chip dot={false} icon={<KitNote16 />}>4 notes</Chip>} gap={8} footer={<Button full icon={<KitAdd16 />}>New sticky note</Button>}>
       {[0, 2].map((r) => (
         <Row key={r} gap={8} align="stretch" grow>
           {NOTES.slice(r, r + 2).map(([t, w, a]) => (
@@ -132,11 +128,11 @@ function StickyNote({ size }: V) {
 // S and M: the pinned wells are 32 tall (Figma 36, 10 px padding), on the gap scale.
 
 const PINNED: [Icon, string, string, string][] = [
-  [Document16Regular, "Release notes.docx", "Release notes", "Documents, Edited 21:05"],
-  [Table16Regular, "Budget 2027.xlsx", "Budget 2027", "Documents, Edited 18:30"],
+  [KitFile16, "Release notes.docx", "Release notes", "Documents, Edited 21:05"],
+  [KitTable16, "Budget 2027.xlsx", "Budget 2027", "Documents, Edited 18:30"],
   [Folder16Regular, "Brand photos", "Brand photos", "Pictures, 42 items"],
-  [Document16Regular, "Pitch deck.pdf", "Pitch deck", "Desktop, Edited Thu"],
-  [Image16Regular, "Moodboard v2.png", "Moodboard v2", "Downloads, Edited 20:48"],
+  [KitFile16, "Pitch deck.pdf", "Pitch deck", "Desktop, Edited Thu"],
+  [KitImage16, "Moodboard v2.png", "Moodboard v2", "Downloads, Edited 20:48"],
 ];
 
 function PinWell({ icon: I, name }: { icon: Icon; name: string }) {
@@ -151,7 +147,7 @@ function PinWell({ icon: I, name }: { icon: Icon; name: string }) {
 }
 
 function PinnedFiles({ size }: V) {
-  const icon = <Pin16Regular />;
+  const icon = <KitPin16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Pinned">
@@ -173,9 +169,9 @@ function PinnedFiles({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Pinned files" chip={<Chip dot={false} icon={<Pin16Regular />}>5 pinned</Chip>} gap={8} footer={<Text>Drag a file onto the widget to pin it</Text>}>
+    <WidgetFrame size="L" icon={icon} title="Pinned files" chip={<Chip dot={false} icon={<KitPin16 />}>5 pinned</Chip>} gap={8} footer={<Text>Drag a file onto the widget to pin it</Text>}>
       {PINNED.map(([I, n, , sub]) => (
-        <FileRow key={n} icon={I} name={n} sub={sub} right={<Pin16Regular className="wf-check" />} />
+        <FileRow key={n} icon={I} name={n} sub={sub} right={<KitPin16 className="wf-check" />} />
       ))}
     </WidgetFrame>
   );
@@ -184,19 +180,19 @@ function PinnedFiles({ size }: V) {
 /* ---------- Recent files (212:1663) ---------- */
 
 const RECENT: [Icon, string, string, string][] = [
-  [Document16Regular, "Release notes draft.docx", "Word", "21:05"],
-  [Image16Regular, "Moodboard v2.png", "Photos", "20:48"],
-  [Table16Regular, "Budget 2027.xlsx", "Excel", "18:30"],
-  [Document16Regular, "Lease renewal.pdf", "Edge", "16:10"],
+  [KitFile16, "Release notes draft.docx", "Word", "21:05"],
+  [KitImage16, "Moodboard v2.png", "Photos", "20:48"],
+  [KitTable16, "Budget 2027.xlsx", "Excel", "18:30"],
+  [KitFile16, "Lease renewal.pdf", "Edge", "16:10"],
   [Folder16Regular, "Brand photos", "Explorer", "15:42"],
 ];
 
 function RecentFiles({ size }: V) {
-  const icon = <History16Regular />;
+  const icon = <KitHistory16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Recent">
-        <FileTile icon={Document16Regular} />
+        <FileTile icon={KitFile16} />
         <Stack gap={0}>
           <Text kind="title" tone="primary" wrap>
             Release notes draft
@@ -233,17 +229,17 @@ function RecentFiles({ size }: V) {
 function DndChips() {
   return (
     <Row gap={4}>
-      <Chip icon={<Timer12Regular />}>30 min</Chip>
-      <Chip tone="accent" icon={<Timer12Regular />}>
+      <Chip icon={<KitTimer12 />}>30 min</Chip>
+      <Chip tone="accent" icon={<KitTimer12 />}>
         Until 22:00
       </Chip>
-      <Chip icon={<Timer12Regular />}>Until morning</Chip>
+      <Chip icon={<KitTimer12 />}>Until morning</Chip>
     </Row>
   );
 }
 
 function DoNotDisturb({ size }: V) {
-  const icon = <AlertOff16Regular />;
+  const icon = <KitBellOff16 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -296,9 +292,9 @@ function DoNotDisturb({ size }: V) {
         <Text>Still allowed</Text>
         {(
           [
-            [ClockAlarm16Regular, "Alarms"],
+            [KitAlarm16, "Alarms"],
             [CalendarLtr16Regular, "Calendar reminders"],
-            [Video16Regular, "Calls from your contacts"],
+            [KitVideo16, "Calls from your contacts"],
           ] as const
         ).map(([I, k]) => (
           <Row key={k} gap={4}>
@@ -325,7 +321,7 @@ const LAUNCH: [string, string][] = [
 ];
 
 function QuickLauncher({ size }: V) {
-  const icon = <Apps16Regular />;
+  const icon = <KitApps16 />;
   const keys = <KeyCap>Alt + Space</KeyCap>;
   if (size === "S")
     return (
@@ -356,9 +352,9 @@ function QuickLauncher({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Quick launcher" chip={keys} footer={<Button full icon={<Add16Regular />}>Add an app</Button>}>
+    <WidgetFrame size="L" icon={icon} title="Quick launcher" chip={keys} footer={<Button full icon={<KitAdd16 />}>Add an app</Button>}>
       <Well row pad={12} padY={8} gap={8}>
-        <Search16Regular className="wf-check" />
+        <KitSearch16 className="wf-check" />
         <Text>Type to open an app or file</Text>
       </Well>
       <Stack gap={8}>
@@ -405,7 +401,7 @@ function Money({ code, name, v, big }: { code: string; name: string; v: string; 
 }
 
 function CurrencyConverter({ size }: V) {
-  const icon = <CurrencyDollarEuro16Regular />;
+  const icon = <KitCurrencyExchange16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Convert" footer={<Text kind="caption">1 USD = 0.864 EUR</Text>}>
@@ -421,14 +417,14 @@ function CurrencyConverter({ size }: V) {
         <Row gap={8}>
           <Money code="USD" name="US dollar" v="100" big />
           <IconButton>
-            <ArrowSwap16Regular />
+            <KitExchange16 />
           </IconButton>
           <Money code="EUR" name="Euro" v="86.40" big />
         </Row>
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Currency converter" chip={<Chip dot={false} icon={<ArrowSync16Regular />}>Rates at 21:00</Chip>}>
+    <WidgetFrame size="L" icon={icon} title="Currency converter" chip={<Chip dot={false} icon={<KitSync16 />}>Rates at 21:00</Chip>}>
       <Stack gap={4}>
         <Money code="USD" name="US dollar" v="100.00" />
         <Money code="EUR" name="Euro" v="86.40" />
@@ -454,19 +450,19 @@ function CurrencyConverter({ size }: V) {
 function SearchField({ text, typed }: { text: string; typed?: boolean }) {
   return (
     <Well row pad={12} padY={8} gap={8}>
-      <Search16Regular className="wf-check" />
+      <KitSearch16 className="wf-check" />
       <Text tone={typed ? "primary" : "secondary"}>{text}</Text>
     </Well>
   );
 }
 
 function SearchFace({ size }: V) {
-  const icon = <Search16Regular />;
+  const icon = <KitSearch16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Search" footer={<KeyCap>Alt + Space</KeyCap>}>
         <Well row pad={12} gap={8} grow>
-          <Search16Regular className="wf-check" />
+          <KitSearch16 className="wf-check" />
           <Text>Search</Text>
         </Well>
       </WidgetFrame>
@@ -485,7 +481,7 @@ function SearchFace({ size }: V) {
           ).map(([q, k]) => (
             <Row key={q} between>
               <Row gap={4}>
-                <History16Regular className="wf-check" />
+                <KitHistory16 className="wf-check" />
                 <Text tone="primary">{q}</Text>
               </Row>
               <Text kind="caption">{k}</Text>
@@ -530,15 +526,15 @@ function SearchFace({ size }: V) {
       <Stack gap={8}>
         <Stack gap={4}>
           <Text kind="caption">Files</Text>
-          {result(Document16Regular, "Release notes draft.docx", "Documents", true)}
+          {result(KitFile16, "Release notes draft.docx", "Documents", true)}
         </Stack>
         <Stack gap={4}>
           <Text kind="caption">Apps</Text>
-          {result(Code16Regular, "Release notes in VS Code", "Recent project")}
+          {result(KitCode16, "Release notes in VS Code", "Recent project")}
         </Stack>
         <Stack gap={4}>
           <Text kind="caption">Settings</Text>
-          {result(WindowWrench16Regular, "Restore points", "System")}
+          {result(KitRestorePoint16, "Restore points", "System")}
         </Stack>
       </Stack>
     </WidgetFrame>
@@ -572,7 +568,7 @@ const HABITS: [string, boolean[], string][] = [
 ];
 
 function HabitTracker({ size }: V) {
-  const icon = <CheckboxChecked16Regular />;
+  const icon = <KitCheckbox16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Habits" footer={<Week done={HABITS[0][1]} />}>
@@ -609,7 +605,7 @@ function HabitTracker({ size }: V) {
         ))}
       </Stack>
       <Row gap={4}>
-        <Fire16Regular className="wf-check" />
+        <KitFire16 className="wf-check" />
         <Text kind="caption">Best streak: Read 20 min, 12 days</Text>
       </Row>
     </WidgetFrame>
@@ -619,7 +615,7 @@ function HabitTracker({ size }: V) {
 /* ---------- Word count goal (213:3092) ---------- */
 
 function WordCountGoal({ size }: V) {
-  const icon = <TextWordCount20Regular />;
+  const icon = <KitWordCount20 />;
   const info = (
     <Stack gap={8}>
       <Stack gap={4}>
@@ -680,10 +676,10 @@ const SNIPPETS: [string, string][] = [
 ];
 
 function Snippets({ size }: V) {
-  const icon = <Braces16Regular />;
+  const icon = <KitBraces16 />;
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={icon} title="Snippets" code footer={<Button icon={<Copy16Regular />}>Copy</Button>}>
+      <WidgetFrame size="S" icon={icon} title="Snippets" code footer={<Button icon={<KitCopy16 />}>Copy</Button>}>
         <Stack gap={4}>
           <Text kind="title" tone="primary" wrap>
             Out of office reply
@@ -702,13 +698,13 @@ function Snippets({ size }: V) {
         {SNIPPETS.map(([n]) => (
           <Row key={n} between>
             <Text tone="primary">{n}</Text>
-            <Copy16Regular className="wf-check" />
+            <KitCopy16 className="wf-check" />
           </Row>
         ))}
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Snippets" code chip={<Chip>3 saved</Chip>} footer={<Button full icon={<Add16Regular />}>New snippet</Button>}>
+    <WidgetFrame size="L" icon={icon} title="Snippets" code chip={<Chip>3 saved</Chip>} footer={<Button full icon={<KitAdd16 />}>New snippet</Button>}>
       <Stack gap={8}>
         {SNIPPETS.map(([n, t]) => (
           <Well key={n} row pad={12} padY={8} gap={8}>
@@ -721,7 +717,7 @@ function Snippets({ size }: V) {
               </Text>
             </Stack>
             <IconButton>
-              <Copy16Regular />
+              <KitCopy16 />
             </IconButton>
           </Well>
         ))}
@@ -756,7 +752,7 @@ function MailRow({ from, at, subject }: { from: string; at: string; subject: str
 }
 
 function UnreadMail({ size }: V) {
-  const icon = <Mail16Regular />;
+  const icon = <KitMail16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Mail" footer={<Text kind="caption" wrap>Newest from Lena Fischer, 21:23</Text>}>
@@ -773,7 +769,7 @@ function UnreadMail({ size }: V) {
         gap={4}
         footer={
           <Row gap={4}>
-            <Mail16Regular className="wf-check" />
+            <KitMail16 className="wf-check" />
             <Text kind="caption">10 more, 4 of them in Work</Text>
           </Row>
         }
@@ -828,7 +824,7 @@ const LAYOUTS: [LayoutKind, string][] = [
 ];
 
 function WindowLayouts({ size }: V) {
-  const icon = <BoardSplit16Regular />;
+  const icon = <KitLayoutColumns16 />;
   const chip = <Chip dot={false}>Win + Z</Chip>;
   if (size === "S")
     return (
@@ -851,7 +847,7 @@ function WindowLayouts({ size }: V) {
         chip={chip}
         footer={
           <Row gap={4}>
-            <History16Regular className="wf-check" />
+            <KitHistory16 className="wf-check" />
             <Text kind="caption">Last used: Main + side, Notion and Chrome</Text>
           </Row>
         }
@@ -899,7 +895,7 @@ function WindowLayouts({ size }: V) {
   );
 }
 
-/* ---------- Voice memo (937:43850): coming soon ---------- */
+/* ---------- Voice memo (937:43850): coming soon, in Utilities (round 35; its face stays here) ---------- */
 // Quick voice notes without opening an app, saved in a folder on this PC. The frame shows
 // Coming soon in the header, as on every coming-soon face. Playback uses the Filled glyph.
 
@@ -910,8 +906,8 @@ const MEMOS: [name: string, meta: string][] = [
 ];
 
 function VoiceMemo({ size }: V) {
-  const icon = <Mic16Regular />;
-  const rows = (n: number) => MEMOS.slice(0, n).map(([name, meta]) => <FileRow key={name} icon={Play16Filled} name={name} sub={meta} />);
+  const icon = <KitMicrophone16 />;
+  const rows = (n: number) => MEMOS.slice(0, n).map(([name, meta]) => <FileRow key={name} icon={KitPlaySolid16} name={name} sub={meta} />);
   if (size === "S")
     return (
       <WidgetFrame
@@ -919,7 +915,7 @@ function VoiceMemo({ size }: V) {
         icon={icon}
         title="Voice memo"
         footer={
-          <Button accent icon={<Mic16Regular />}>
+          <Button accent icon={<KitMicrophone16 />}>
             Record
           </Button>
         }
@@ -936,7 +932,7 @@ function VoiceMemo({ size }: V) {
         <Row gap={16}>
           <Stack gap={8} align="center">
             <IconButton size={40} accent>
-              <Mic16Regular />
+              <KitMicrophone16 />
             </IconButton>
             <Text>Record</Text>
           </Stack>
@@ -954,7 +950,7 @@ function VoiceMemo({ size }: V) {
       footer={
         <Row between grow>
           <Text>2 min 40 s today</Text>
-          <Button accent icon={<Mic16Regular />}>
+          <Button accent icon={<KitMicrophone16 />}>
             Record
           </Button>
         </Row>
@@ -968,17 +964,17 @@ function VoiceMemo({ size }: V) {
 /* ---------- The category ---------- */
 
 export const PRODUCTIVITY: Record<string, Face> = {
-  "Sticky note": { icon: NotePin16Regular, View: StickyNote },
-  "Pinned files": { icon: Pin16Regular, View: PinnedFiles },
-  "Recent files": { icon: History16Regular, View: RecentFiles },
-  "Do Not Disturb": { icon: AlertOff16Regular, View: DoNotDisturb },
-  "Quick launcher": { icon: Apps16Regular, View: QuickLauncher },
-  "Currency converter": { icon: CurrencyDollarEuro16Regular, View: CurrencyConverter },
-  Search: { icon: Search16Regular, View: SearchFace },
-  "Habit tracker": { icon: CheckboxChecked16Regular, View: HabitTracker },
-  "Word count goal": { icon: TextWordCount20Regular, View: WordCountGoal },
-  Snippets: { icon: Braces16Regular, View: Snippets },
-  "Unread mail": { icon: Mail16Regular, View: UnreadMail },
-  "Window layouts": { icon: BoardSplit16Regular, View: WindowLayouts },
-  "Voice memo": { icon: Mic16Regular, View: VoiceMemo },
+  "Sticky note": { icon: KitNote16, View: StickyNote },
+  "Pinned files": { icon: KitPin16, View: PinnedFiles },
+  "Recent files": { icon: KitHistory16, View: RecentFiles },
+  "Do Not Disturb": { icon: KitBellOff16, View: DoNotDisturb },
+  "Quick launcher": { icon: KitApps16, View: QuickLauncher },
+  "Currency converter": { icon: KitCurrencyExchange16, View: CurrencyConverter },
+  Search: { icon: KitSearch16, View: SearchFace },
+  "Habit tracker": { icon: KitCheckbox16, View: HabitTracker },
+  "Word count goal": { icon: KitWordCount20, View: WordCountGoal },
+  Snippets: { icon: KitBraces16, View: Snippets },
+  "Unread mail": { icon: KitMail16, View: UnreadMail },
+  "Window layouts": { icon: KitLayoutColumns16, View: WindowLayouts },
+  "Voice memo": { icon: KitMicrophone16, View: VoiceMemo },
 };

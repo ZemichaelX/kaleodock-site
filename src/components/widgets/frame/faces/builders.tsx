@@ -16,34 +16,31 @@
  * integration labels only.
  */
 
-import {
-  ArrowClockwise16Regular,
-  ArrowUp16Regular,
-  Branch16Regular,
-  BranchRequest16Regular,
-  Bug16Regular,
-  CalendarLtr16Regular,
-  Cart16Regular,
-  ChatMultiple16Regular,
-  CheckmarkCircle16Regular,
-  Circle16Regular,
-  CircleHalfFill16Regular,
-  Code16Regular,
-  Copy16Regular,
-  Desktop16Regular,
-  DismissCircle16Regular,
-  Globe16Regular,
-  Link16Regular,
-  Money16Regular,
-  Play16Filled,
-  Rocket16Regular,
-  Server16Regular,
-  Sparkle16Regular,
-  Star16Regular,
-  Timer16Regular,
-  Video16Regular,
-  Warning16Regular,
-} from "@fluentui/react-icons";
+import { CalendarLtr16Regular, Circle16Regular } from "@fluentui/react-icons";
+import { KitAlertTriangle16 } from "@/components/icons/kitset/KitAlertTriangle16";
+import { KitArrowUp16 } from "@/components/icons/kitset/KitArrowUp16";
+import { KitBranch16 } from "@/components/icons/kitset/KitBranch16";
+import { KitBug16 } from "@/components/icons/kitset/KitBug16";
+import { KitCart16 } from "@/components/icons/kitset/KitCart16";
+import { KitCash16 } from "@/components/icons/kitset/KitCash16";
+import { KitChats16 } from "@/components/icons/kitset/KitChats16";
+import { KitCheckCircle16 } from "@/components/icons/kitset/KitCheckCircle16";
+import { KitCloseCircle16 } from "@/components/icons/kitset/KitCloseCircle16";
+import { KitCode16 } from "@/components/icons/kitset/KitCode16";
+import { KitContrast16 } from "@/components/icons/kitset/KitContrast16";
+import { KitCopy16 } from "@/components/icons/kitset/KitCopy16";
+import { KitGlobe16 } from "@/components/icons/kitset/KitGlobe16";
+import { KitLink16 } from "@/components/icons/kitset/KitLink16";
+import { KitMonitor16 } from "@/components/icons/kitset/KitMonitor16";
+import { KitPlaySolid16 } from "@/components/icons/kitset/KitPlaySolid16";
+import { KitPullRequest16 } from "@/components/icons/kitset/KitPullRequest16";
+import { KitRefresh16 } from "@/components/icons/kitset/KitRefresh16";
+import { KitRocket16 } from "@/components/icons/kitset/KitRocket16";
+import { KitServer16 } from "@/components/icons/kitset/KitServer16";
+import { KitSparkle16 } from "@/components/icons/kitset/KitSparkle16";
+import { KitStar16 } from "@/components/icons/kitset/KitStar16";
+import { KitTimer16 } from "@/components/icons/kitset/KitTimer16";
+import { KitVideo16 } from "@/components/icons/kitset/KitVideo16";
 import type { ComponentType, ReactNode } from "react";
 import { BrandLogo } from "@/components/sections/catalog/BrandLogo";
 import { LemonSqueezyMark, PaddleMark } from "../logos";
@@ -113,7 +110,7 @@ function Port({ port, cmd }: { port: string; cmd: string }) {
 }
 
 function DevServers({ size }: V) {
-  const icon = <Server16Regular />;
+  const icon = <KitServer16 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -139,7 +136,7 @@ function DevServers({ size }: V) {
       code
       t={<Port port={port} cmd={cmd} />}
       sub={withSub ? sub : undefined}
-      right={<IconButton>{on ? <Link16Regular /> : <Play16Filled />}</IconButton>}
+      right={<IconButton>{on ? <KitLink16 /> : <KitPlaySolid16 />}</IconButton>}
     />
   );
   if (size === "M")
@@ -160,7 +157,7 @@ function DevServers({ size }: V) {
           <Text kind="caption">Ports 3000 to 9000</Text>
           <Row gap={8}>
             <IconButton>
-              <ArrowClockwise16Regular />
+              <KitRefresh16 />
             </IconButton>
             <Button>Stop all</Button>
           </Row>
@@ -185,7 +182,7 @@ function VercelDeploys({ size }: V) {
   const icon = <Vercel />;
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={icon} title="fieldnote-site" footer={<Chip icon={<Rocket16Regular />}>Production</Chip>}>
+      <WidgetFrame size="S" icon={icon} title="fieldnote-site" footer={<Chip icon={<KitRocket16 />}>Production</Chip>}>
         <Stack gap={4}>
           <Row gap={4}>
             <Dot d={8} tone={S_UP} />
@@ -205,7 +202,7 @@ function VercelDeploys({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="fieldnote-site" chip={<Chip icon={<Rocket16Regular />}>Production</Chip>}>
+    <WidgetFrame size="L" icon={icon} title="fieldnote-site" chip={<Chip icon={<KitRocket16 />}>Production</Chip>}>
       <Well pad={12} gap={8}>
         <Row between>
           <Chip tone="success">Ready</Chip>
@@ -216,7 +213,7 @@ function VercelDeploys({ size }: V) {
           <Text>main, 41 s build, by mara-builds</Text>
         </Stack>
         <Row gap={8}>
-          <Button accent icon={<Globe16Regular />}>
+          <Button accent icon={<KitGlobe16 />}>
             Visit
           </Button>
           <Button>Logs</Button>
@@ -331,7 +328,7 @@ const PRS: [string, string, string, "pass" | "run" | "fail"][] = [
   ["Retry failed webhooks", "#131, fieldnote-site", "2", "pass"],
   ["Dark mode timing", "#128, fieldnote-api", "0", "pass"],
 ];
-const Check = ({ s }: { s: "pass" | "run" | "fail" }) => (s === "pass" ? <Glyph icon={CheckmarkCircle16Regular} tone="up" /> : s === "fail" ? <Glyph icon={DismissCircle16Regular} tone="down" /> : <Spinner />);
+const Check = ({ s }: { s: "pass" | "run" | "fail" }) => (s === "pass" ? <Glyph icon={KitCheckCircle16} tone="up" /> : s === "fail" ? <Glyph icon={KitCloseCircle16} tone="down" /> : <Spinner />);
 
 function GitHubPRs({ size }: V) {
   if (size === "S")
@@ -345,7 +342,7 @@ function GitHubPRs({ size }: V) {
       <WidgetFrame size="M" icon={<GitHub />} title="Pull requests" chip={<Chip tone="accent">2 to review</Chip>} footer={<Text kind="caption">1 more: Fix filter chip spacing</Text>}>
         <Stack gap={4}>
           {PRS.slice(0, 2).map(([t, sub, , s]) => (
-            <Item key={t} lead={<Glyph icon={BranchRequest16Regular} />} t={t} sub={sub} right={<Check s={s} />} />
+            <Item key={t} lead={<Glyph icon={KitPullRequest16} />} t={t} sub={sub} right={<Check s={s} />} />
           ))}
         </Stack>
       </WidgetFrame>
@@ -356,13 +353,13 @@ function GitHubPRs({ size }: V) {
         {PRS.map(([t, sub, c, s]) => (
           <Item
             key={t}
-            lead={<Glyph icon={BranchRequest16Regular} />}
+            lead={<Glyph icon={KitPullRequest16} />}
             t={t}
             sub={sub}
             right={
               <Row gap={8}>
                 <Row gap={4}>
-                  <Glyph icon={ChatMultiple16Regular} />
+                  <Glyph icon={KitChats16} />
                   <Text>{c}</Text>
                 </Row>
                 <Check s={s} />
@@ -386,7 +383,7 @@ function GitHubCI({ size }: V) {
       <WidgetFrame size="S" icon={<GitHub />} title="CI, main" footer={<Bars v={RUNS.slice(0, 10)} h={24} radius={999} tones={runTone(6)} grow={false} />}>
         <Stack gap={4}>
           <Row gap={8}>
-            <Glyph icon={CheckmarkCircle16Regular} tone="up" />
+            <Glyph icon={KitCheckCircle16} tone="up" />
             <Small>Passing</Small>
           </Row>
           <Text>Run 418, 3 min ago</Text>
@@ -395,7 +392,7 @@ function GitHubCI({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={<GitHub />} title="fieldnote-site, main" chip={<Chip tone="success">Passing</Chip>} footer={<Note icon={Branch16Regular}>Run 418 on main, started 3 min ago</Note>}>
+      <WidgetFrame size="M" icon={<GitHub />} title="fieldnote-site, main" chip={<Chip tone="success">Passing</Chip>} footer={<Note icon={KitBranch16}>Run 418 on main, started 3 min ago</Note>}>
         <Stack gap={4}>
           {(
             [
@@ -405,7 +402,7 @@ function GitHubCI({ size }: V) {
             ] as const
           ).map(([k, v, ok]) => (
             <Row key={k} gap={8}>
-              {ok ? <Glyph icon={CheckmarkCircle16Regular} tone="up" /> : <Spinner />}
+              {ok ? <Glyph icon={KitCheckCircle16} tone="up" /> : <Spinner />}
               <Grow>
                 <Text kind="title" tone="primary">
                   {k}
@@ -434,7 +431,7 @@ function GitHubCI({ size }: V) {
         ).map(([k, p, v]) => (
           <Row key={k} gap={8}>
             <Row gap={4} style={{ width: 119 }}>
-              <Glyph icon={CheckmarkCircle16Regular} tone="up" />
+              <Glyph icon={KitCheckCircle16} tone="up" />
               <Text>{k}</Text>
             </Row>
             <Grow>
@@ -499,7 +496,7 @@ function GitHubStars({ size }: V) {
           ] as const
         ).map(([r, n, w]) => (
           <Row key={r} gap={8}>
-            <Glyph icon={Star16Regular} />
+            <Glyph icon={KitStar16} />
             <Grow>
               <Text kind="title" tone="primary">
                 {r}
@@ -532,7 +529,7 @@ function NetlifyDeploys({ size }: V) {
   const icon = <Netlify />;
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={icon} title="fieldnote-docs" footer={<Chip icon={<Branch16Regular />}>main</Chip>}>
+      <WidgetFrame size="S" icon={icon} title="fieldnote-docs" footer={<Chip icon={<KitBranch16 />}>main</Chip>}>
         <Stack gap={4}>
           <Row gap={8}>
             <Dot d={8} tone="up" />
@@ -555,7 +552,7 @@ function NetlifyDeploys({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="fieldnote-docs" chip={chip} footer={<Note icon={Globe16Regular}>Live site: deploy 47, since 21:23</Note>}>
+    <WidgetFrame size="L" icon={icon} title="fieldnote-docs" chip={chip} footer={<Note icon={KitGlobe16}>Live site: deploy 47, since 21:23</Note>}>
       <Well pad={12} gap={8}>
         <Stack gap={4}>
           <Small>Deploy 48: Add guide pages</Small>
@@ -613,7 +610,7 @@ function CodexUsage({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Codex" chip={<Chip icon={<Desktop16Regular />}>This PC</Chip>} footer={<Note icon={Timer16Regular}>Weekly limit resets Mon 09:00</Note>}>
+    <WidgetFrame size="L" icon={icon} title="Codex" chip={<Chip icon={<KitMonitor16 />}>This PC</Chip>} footer={<Note icon={KitTimer16}>Weekly limit resets Mon 09:00</Note>}>
       <Hero unit="of weekly limit" unitKind="label">
         48%
       </Hero>
@@ -643,7 +640,7 @@ function AgentSteps() {
   );
   return (
     <Row gap={8}>
-      {step(<Glyph icon={CheckmarkCircle16Regular} tone="up" />, "Plan")}
+      {step(<Glyph icon={KitCheckCircle16} tone="up" />, "Plan")}
       {step(<Spinner />, "Edit")}
       {step(<Dot d={8} tone="track" />, "Test")}
       {step(<Dot d={8} tone="track" />, "Review")}
@@ -726,7 +723,7 @@ const OpenAI = brand("OpenAI");
 const SPEND: [Icon, string, string, string][] = [
   [Anthropic, "Anthropic", "$52.10", "var(--wf-mark)"],
   [OpenAI, "OpenAI", "$24.60", "var(--wf-ink-2)"],
-  [Code16Regular, "Other", "$7.50", "var(--wf-well-strong)"],
+  [KitCode16, "Other", "$7.50", "var(--wf-well-strong)"],
 ];
 const DAYS = [17, 28, 33, 23, 46, 50, 26, 20, 40, 45, 32, 22, 16, 30, 36, 56, 43, 26, 18, 34, 27, 24, 23, 28].map((x) => x / 56);
 
@@ -750,7 +747,7 @@ function SpendRows({ swatch }: { swatch?: boolean }) {
 }
 
 function ApiSpend({ size }: V) {
-  const icon = <Money16Regular />;
+  const icon = <KitCash16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="API spend" footer={<Meter p={0.56} />}>
@@ -777,7 +774,7 @@ function ApiSpend({ size }: V) {
     <WidgetFrame size="L" icon={icon} title="API spend" chip={<Segmented items={["Month", "Week"]} />}>
       <Row between>
         <Hero>$84.20</Hero>
-        <Chip icon={<Money16Regular />}>Budget $150</Chip>
+        <Chip icon={<KitCash16 />}>Budget $150</Chip>
       </Row>
       <Stack gap={4}>
         <Bars v={DAYS} h={56} gap={4} radius={2} />
@@ -917,9 +914,9 @@ function LinearIssues({ size }: V) {
         </Stack>
       </Row>
       <Stack gap={8}>
-        <Item lead={<Glyph icon={CircleHalfFill16Regular} tone="warn" />} t="Sync conflicts on reconnect" sub="FN-88" />
+        <Item lead={<Glyph icon={KitContrast16} tone="warn" />} t="Sync conflicts on reconnect" sub="FN-88" />
         <Item lead={<Glyph icon={Circle16Regular} />} t="Tag picker search" sub="FN-91" />
-        <Item lead={<Glyph icon={CheckmarkCircle16Regular} tone="accent" />} t="Battery saver toggle" sub="FN-84" />
+        <Item lead={<Glyph icon={KitCheckCircle16} tone="accent" />} t="Battery saver toggle" sub="FN-84" />
       </Stack>
     </WidgetFrame>
   );
@@ -949,8 +946,8 @@ function SlackUnread({ size }: V) {
         <Stack gap={8}>
           {(
             [
-              [<Glyph key="i" icon={ChatMultiple16Regular} />, "#launch", "@2", "5"],
-              [<Glyph key="i" icon={ChatMultiple16Regular} />, "#design", null, "4"],
+              [<Glyph key="i" icon={KitChats16} />, "#launch", "@2", "5"],
+              [<Glyph key="i" icon={KitChats16} />, "#design", null, "4"],
               [<Avatar key="i" i="AM" d={20} />, "Alex Morgan", "@1", "3"],
             ] as const
           ).map(([lead, n, at, c]) => (
@@ -1030,7 +1027,7 @@ function NextMeeting({ size }: V) {
         </Stack>
       </WidgetFrame>
     );
-  const chip = <Chip tone="accent" icon={<Timer16Regular />}>in 18 min</Chip>;
+  const chip = <Chip tone="accent" icon={<KitTimer16 />}>in 18 min</Chip>;
   if (size === "M")
     return (
       <WidgetFrame
@@ -1045,7 +1042,7 @@ function NextMeeting({ size }: V) {
                 <Avatar key={i} i={i} />
               ))}
             </Row>
-            <Button accent icon={<Video16Regular />}>
+            <Button accent icon={<KitVideo16 />}>
               Join
             </Button>
           </Row>
@@ -1065,10 +1062,10 @@ function NextMeeting({ size }: V) {
       chip={chip}
       footer={
         <Row gap={8}>
-          <Button accent icon={<Video16Regular />}>
+          <Button accent icon={<KitVideo16 />}>
             Join
           </Button>
-          <Button icon={<Copy16Regular />}>Copy link</Button>
+          <Button icon={<KitCopy16 />}>Copy link</Button>
         </Row>
       }
     >
@@ -1312,7 +1309,7 @@ function ProductHunt({ size }: V) {
               </Text>
             </Grow>
             <Row gap={4}>
-              <Glyph icon={ArrowUp16Regular} />
+              <Glyph icon={KitArrowUp16} />
               <Text kind="title" tone="primary">
                 {v}
               </Text>
@@ -1320,7 +1317,7 @@ function ProductHunt({ size }: V) {
           </Row>
         ))}
       </Stack>
-      <Note icon={ArrowUp16Regular}>Paperlane is 36 upvotes behind #2</Note>
+      <Note icon={KitArrowUp16}>Paperlane is 36 upvotes behind #2</Note>
     </WidgetFrame>
   );
 }
@@ -1339,7 +1336,7 @@ function Issue({ i }: { i: (typeof ISSUES)[number] }) {
   const [t, sub, n, pts] = i;
   return (
     <Item
-      lead={<Glyph icon={Bug16Regular} />}
+      lead={<Glyph icon={KitBug16} />}
       t={t}
       sub={sub}
       right={
@@ -1426,7 +1423,7 @@ function Site({ n, v, warn }: { n: string; v: string; warn?: number }) {
 }
 
 function Uptime({ size }: V) {
-  const icon = <Globe16Regular />;
+  const icon = <KitGlobe16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Uptime" footer={<UpBars h={16} />}>
@@ -1546,7 +1543,7 @@ const CopilotMark = brand("GitHub Copilot");
 
 const AI_FACES: Record<string, Face> = {
   "AI limits": ai({
-    icon: Sparkle16Regular,
+    icon: KitSparkle16,
     title: "AI limits",
     s: { v: "62", foot: "Claude Code, resets 23:19" },
     chip: "Highest 62%",
@@ -1711,7 +1708,7 @@ const STORES: [ReactNode, string, number, string][] = [
 const REV_DAY = [8, 4, 3, 3, 3, 3, 6, 12, 19, 29, 37, 43, 39, 45, 52, 41, 35, 50, 58, 64, 54, 45].map((x) => x / 64);
 
 function TotalRevenue({ size }: V) {
-  const icon = <Money16Regular />;
+  const icon = <KitCash16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Revenue" footer={<Text kind="caption">Today, from 3 stores</Text>}>
@@ -1792,7 +1789,7 @@ function ShopifyOrders({ size }: V) {
           </Text>
         </Row>
         <Well row pad={12} padY={8} gap={8}>
-          <Glyph icon={Cart16Regular} />
+          <Glyph icon={KitCart16} />
           <Stack gap={0} grow>
             <Text tone="primary">Linen tote, #1048</Text>
             <Text kind="caption">$64.00, 4 min ago</Text>
@@ -1802,7 +1799,7 @@ function ShopifyOrders({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Shopify orders" chip={<Chip>Today</Chip>} footer={<Note icon={Cart16Regular}>3 to send before Monday&apos;s 12:00 pickup</Note>}>
+    <WidgetFrame size="L" icon={icon} title="Shopify orders" chip={<Chip>Today</Chip>} footer={<Note icon={KitCart16}>3 to send before Monday&apos;s 12:00 pickup</Note>}>
       <StatWells
         pad={8}
         items={[
@@ -1984,7 +1981,7 @@ function SupabaseUsage({ size }: V) {
   const chip = <Chip>fernhill-shop</Chip>;
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={icon} title="Supabase" chip={chip} footer={<Note icon={Warning16Regular}>Database 82% full. Usage resets 14 Dec</Note>}>
+      <WidgetFrame size="M" icon={icon} title="Supabase" chip={chip} footer={<Note icon={KitAlertTriangle16}>Database 82% full. Usage resets 14 Dec</Note>}>
         <PlanRows />
       </WidgetFrame>
     );
@@ -2059,7 +2056,7 @@ function LeetCodeStreak({ size }: V) {
 /* ---------- The category ---------- */
 
 export const BUILDERS: Record<string, Face> = {
-  "Dev servers": { icon: Server16Regular, View: DevServers },
+  "Dev servers": { icon: KitServer16, View: DevServers },
   "Vercel deploys": { icon: Vercel, View: VercelDeploys },
   "Docker containers": { icon: Docker, View: DockerContainers },
   "GitHub PRs": { icon: GitHub, View: GitHubPRs },
@@ -2068,7 +2065,7 @@ export const BUILDERS: Record<string, Face> = {
   "Netlify deploys": { icon: Netlify, View: NetlifyDeploys },
   "Codex usage": { icon: Codex, View: CodexUsage },
   "Grok Build": { icon: Cursor, View: GrokBuild },
-  "API spend": { icon: Money16Regular, View: ApiSpend },
+  "API spend": { icon: KitCash16, View: ApiSpend },
   "Jira tickets": { icon: Jira, View: JiraTickets },
   "Linear issues": { icon: Linear, View: LinearIssues },
   "Slack unread": { icon: Slack, View: SlackUnread },
@@ -2077,8 +2074,8 @@ export const BUILDERS: Record<string, Face> = {
   "Live users": { icon: Plausible, View: LiveUsers },
   "Product Hunt rank": { icon: PH, View: ProductHunt },
   "Sentry errors": { icon: Sentry, View: SentryErrors },
-  "Uptime status": { icon: Globe16Regular, View: Uptime },
-  "Total revenue": { icon: Money16Regular, View: TotalRevenue },
+  "Uptime status": { icon: KitGlobe16, View: Uptime },
+  "Total revenue": { icon: KitCash16, View: TotalRevenue },
   "Shopify orders": { icon: Shopify, View: ShopifyOrders },
   "Site visitors": { icon: Plausible, View: SiteVisitors },
   "Search Console": { icon: SearchConsole, View: SearchConsoleFace },

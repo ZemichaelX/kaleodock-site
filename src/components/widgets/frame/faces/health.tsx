@@ -11,23 +11,21 @@
  * Sample moment: Sat 5 Dec 2026, 21:27.
  */
 
-import {
-  Add16Regular,
-  Bed16Regular,
-  CalendarLtr16Regular,
-  Clock16Regular,
-  DrinkCoffee16Regular,
-  Eye16Regular,
-  LeafTwo16Regular,
-  Location16Regular,
-  Next16Regular,
-  PersonStanding16Regular,
-  PersonWalking16Regular,
-  Play16Regular,
-  Timer16Regular,
-  Water16Regular,
-  WeatherMoon16Regular,
-} from "@fluentui/react-icons";
+import { CalendarLtr16Regular } from "@fluentui/react-icons";
+import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
+import { KitBed16 } from "@/components/icons/kitset/KitBed16";
+import { KitClock16 } from "@/components/icons/kitset/KitClock16";
+import { KitCoffee16 } from "@/components/icons/kitset/KitCoffee16";
+import { KitEye16 } from "@/components/icons/kitset/KitEye16";
+import { KitLeaf16 } from "@/components/icons/kitset/KitLeaf16";
+import { KitMapPin16 } from "@/components/icons/kitset/KitMapPin16";
+import { KitMoon16 } from "@/components/icons/kitset/KitMoon16";
+import { KitNext16 } from "@/components/icons/kitset/KitNext16";
+import { KitPersonStanding16 } from "@/components/icons/kitset/KitPersonStanding16";
+import { KitPlay16 } from "@/components/icons/kitset/KitPlay16";
+import { KitTimer16 } from "@/components/icons/kitset/KitTimer16";
+import { KitWalk16 } from "@/components/icons/kitset/KitWalk16";
+import { KitWater16 } from "@/components/icons/kitset/KitWater16";
 import type { ReactNode } from "react";
 import { Bars, Button, Chip, Meter, Ring, Segmented } from "../parts";
 import { Grow, Hero, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
@@ -88,8 +86,8 @@ function Segments({ on, n, h = 12 }: { on: number; n: number; h?: number }) {
 /* ---------- Break reminder (274:28811) ---------- */
 
 function BreakReminder({ size }: V) {
-  const icon = <DrinkCoffee16Regular />;
-  const every = <Chip icon={<Timer16Regular />}>Every 50 min</Chip>;
+  const icon = <KitCoffee16 />;
+  const every = <Chip icon={<KitTimer16 />}>Every 50 min</Chip>;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Break" footer={<Text tone="primary">Next break at 22:10</Text>}>
@@ -116,7 +114,7 @@ function BreakReminder({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Break reminder" chip={every} footer={<TwoButtons a={[<DrinkCoffee16Regular key="a" />, "Take it now"]} b={[<Timer16Regular key="b" />, "Snooze 10 min"]} />}>
+    <WidgetFrame size="L" icon={icon} title="Break reminder" chip={every} footer={<TwoButtons a={[<KitCoffee16 key="a" />, "Take it now"]} b={[<KitTimer16 key="b" />, "Snooze 10 min"]} />}>
       <Row gap={24}>
         <RingStat p={7 / 50} v="43" cap="min to break" />
         <Stats
@@ -135,8 +133,8 @@ function BreakReminder({ size }: V) {
 /* ---------- Water (274:29482) ---------- */
 
 function Water({ size }: V) {
-  const icon = <Water16Regular />;
-  const last = <Chip icon={<Clock16Regular />}>Last glass 20:45</Chip>;
+  const icon = <KitWater16 />;
+  const last = <Chip icon={<KitClock16 />}>Last glass 20:45</Chip>;
   if (size === "S")
     return (
       <WidgetFrame
@@ -158,7 +156,7 @@ function Water({ size }: V) {
       <WidgetFrame size="M" icon={icon} title="Water" chip={last} exception="chartRow">
         <Row between align="end">
           <Hero unit="of 2 L">1.25</Hero>
-          <Button accent icon={<Add16Regular />}>
+          <Button accent icon={<KitAdd16 />}>
             Add a glass
           </Button>
         </Row>
@@ -177,7 +175,7 @@ function Water({ size }: V) {
       title="Water"
       chip={last}
       footer={
-        <Button full accent icon={<Add16Regular />}>
+        <Button full accent icon={<KitAdd16 />}>
           Add a glass
         </Button>
       }
@@ -200,7 +198,7 @@ function Water({ size }: V) {
 /* ---------- Stand up (274:30187) ---------- */
 
 function StandUp({ size }: V) {
-  const icon = <PersonStanding16Regular />;
+  const icon = <KitPersonStanding16 />;
   const sitting = <Chip tone="warning">Sitting 27 min</Chip>;
   if (size === "S")
     return (
@@ -239,7 +237,7 @@ function StandUp({ size }: V) {
       title="Stand up"
       chip={sitting}
       footer={
-        <Button full icon={<Timer16Regular />}>
+        <Button full icon={<KitTimer16 />}>
           Snooze 15 min
         </Button>
       }
@@ -295,7 +293,7 @@ function Breath({ d }: { d: number }) {
 const Segmented3 = () => <Segmented items={["1 min", "3 min", "5 min"]} />;
 
 function Breathing({ size }: V) {
-  const icon = <LeafTwo16Regular />;
+  const icon = <KitLeaf16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Breathe">
@@ -316,7 +314,7 @@ function Breathing({ size }: V) {
                 In for 4 seconds, out for 6. Six slow breaths.
               </Text>
             </Stack>
-            <Button accent icon={<Play16Regular />}>
+            <Button accent icon={<KitPlay16 />}>
               Start
             </Button>
           </Stack>
@@ -332,7 +330,7 @@ function Breathing({ size }: V) {
       footer={
         <Row between grow>
           <Text tone="primary">Today: 2 sessions, 4 min</Text>
-          <Button accent icon={<Play16Regular />}>
+          <Button accent icon={<KitPlay16 />}>
             Start
           </Button>
         </Row>
@@ -353,8 +351,8 @@ function Breathing({ size }: V) {
 /* ---------- Eye rest (274:31130) ---------- */
 
 function EyeRest({ size }: V) {
-  const icon = <Eye16Regular />;
-  const rule = <Chip icon={<Eye16Regular />}>20-20-20</Chip>;
+  const icon = <KitEye16 />;
+  const rule = <Chip icon={<KitEye16 />}>20-20-20</Chip>;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Eye rest" footer={<Text tone="primary">Next rest at 21:39</Text>}>
@@ -381,7 +379,7 @@ function EyeRest({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Eye rest" chip={rule} footer={<TwoButtons a={[<Eye16Regular key="a" />, "Rest now"]} b={[<Next16Regular key="b" />, "Skip"]} />}>
+    <WidgetFrame size="L" icon={icon} title="Eye rest" chip={rule} footer={<TwoButtons a={[<KitEye16 key="a" />, "Rest now"]} b={[<KitNext16 key="b" />, "Skip"]} />}>
       <Row gap={24}>
         <RingStat p={0.6} v="12" cap="min to rest" />
         <Stats
@@ -403,7 +401,7 @@ const WEEK_STEPS = [0.56, 0.62, 0.46, 0.7, 0.58, 0.38, 0.6];
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 function Steps({ size }: V) {
-  const icon = <PersonWalking16Regular />;
+  const icon = <KitWalk16 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -422,7 +420,7 @@ function Steps({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={icon} title="Steps" chip={<Chip icon={<Location16Regular />}>2.9 mi</Chip>} exception="chartRow">
+      <WidgetFrame size="M" icon={icon} title="Steps" chip={<Chip icon={<KitMapPin16 />}>2.9 mi</Chip>} exception="chartRow">
         <Row gap={16} align="end">
           <Grow>
             <Hero unit="of 8,000" unitKind="label">
@@ -458,8 +456,8 @@ function Steps({ size }: V) {
 const NIGHTS = [0.74, 0.8, 0.66, 0.76, 0.7, 0.86, 0.82];
 
 function Sleep({ size }: V) {
-  const icon = <Bed16Regular />;
-  const bed = <Chip icon={<WeatherMoon16Regular />}>Bedtime 23:30</Chip>;
+  const icon = <KitBed16 />;
+  const bed = <Chip icon={<KitMoon16 />}>Bedtime 23:30</Chip>;
   if (size === "S")
     return (
       <WidgetFrame
@@ -519,11 +517,11 @@ function Sleep({ size }: V) {
 }
 
 export const HEALTH: Record<string, Face> = {
-  "Break reminder": { icon: DrinkCoffee16Regular, View: BreakReminder },
-  Water: { icon: Water16Regular, View: Water },
-  "Stand up": { icon: PersonStanding16Regular, View: StandUp },
-  Breathing: { icon: LeafTwo16Regular, View: Breathing },
-  "Eye rest": { icon: Eye16Regular, View: EyeRest },
-  Steps: { icon: PersonWalking16Regular, View: Steps },
-  Sleep: { icon: Bed16Regular, View: Sleep },
+  "Break reminder": { icon: KitCoffee16, View: BreakReminder },
+  Water: { icon: KitWater16, View: Water },
+  "Stand up": { icon: KitPersonStanding16, View: StandUp },
+  Breathing: { icon: KitLeaf16, View: Breathing },
+  "Eye rest": { icon: KitEye16, View: EyeRest },
+  Steps: { icon: KitWalk16, View: Steps },
+  Sleep: { icon: KitBed16, View: Sleep },
 };

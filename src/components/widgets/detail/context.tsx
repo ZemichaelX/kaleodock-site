@@ -107,6 +107,14 @@ export const BEHAVIOURS: Record<string, Behaviour> = {
     hint: "Drop files from your desktop onto it. Nothing is uploaded: the names stay in this page and go when you close it. On L, X removes a file and Clear all empties it.",
     tap: "On Large, tap a file's X or Clear all. Nothing is uploaded or kept.",
   },
+  // Round 35: coming soon (Figma 937:43850). Record counts up under the button; no microphone,
+  // nothing is recorded or kept.
+  "Voice memo": {
+    run: { kind: "up", from: 0 },
+    text: ({ value, running }): Record<string, string> => (running || value > 0 ? { Record: mss(value) } : {}),
+    hint: "On Medium, press record: the time counts up under the button, and pressing again stops it. Nothing is recorded: the microphone stays off.",
+    tap: "On Medium, tap record to start and stop. Nothing is recorded.",
+  },
   Battery: {
     slosh: true,
     hint: "Pick the widget up and drag it. The liquid lags and settles when you let go.",

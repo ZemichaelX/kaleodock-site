@@ -1,6 +1,6 @@
 "use client";
 
-import { Edit16Regular } from "@fluentui/react-icons";
+import { KitEdit16 } from "@/components/icons/kitset/KitEdit16";
 import { useRef } from "react";
 import { dispatchCC, useCCState } from "@/components/sections/control/store";
 import { edit } from "@/lib/editMode";
@@ -138,7 +138,7 @@ function TrayMenu() {
         }}
         className={`${row} justify-start`}
       >
-        <Edit16Regular aria-hidden style={{ width: 16, height: 16 }} />
+        <KitEdit16 aria-hidden style={{ width: 16, height: 16 }} />
         <span className="text-[13px] font-semibold leading-4 text-[var(--ink)]">Edit the dock</span>
       </button>
     </div>

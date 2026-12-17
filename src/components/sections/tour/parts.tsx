@@ -1,6 +1,8 @@
 "use client";
 
-import { Checkmark16Regular, Edit16Regular, Subtract12Filled } from "@fluentui/react-icons";
+import { KitCheck16 } from "@/components/icons/kitset/KitCheck16";
+import { KitEdit16 } from "@/components/icons/kitset/KitEdit16";
+import { KitMinus12 } from "@/components/icons/kitset/KitMinus12";
 import { AnimatePresence, motion, useAnimationControls } from "framer-motion";
 import type { Dispatch, ReactNode } from "react";
 import { NowPlayingFace, TILE_ROW, TimerFace, fmt, usePomodoro } from "@/components/hero/widgets";
@@ -217,7 +219,7 @@ export function DockApp({
 export function RemoveBadge({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <button type="button" aria-label={`Remove ${label}`} onClick={onClick} className="remove-badge absolute -left-1 -top-1 z-20 grid place-items-center rounded-full">
-      <Subtract12Filled style={{ width: 9, height: 9 }} />
+      <KitMinus12 style={{ width: 9, height: 9 }} />
     </button>
   );
 }
@@ -271,7 +273,7 @@ export function EditButton({ on, onClick, phone }: { on: boolean; onClick: () =>
       className={`edit-btn dock-edit flex h-9 shrink-0 items-center justify-center gap-1.5 self-center rounded-[12px] leading-none ${phone ? "w-10" : "t-title pl-3 pr-3.5"} ${on ? "is-on" : ""}`}
       style={phone ? undefined : { width: 73 }}
     >
-      {on ? <Checkmark16Regular style={{ width: 16, height: 16 }} /> : <Edit16Regular style={{ width: 16, height: 16 }} />}
+      {on ? <KitCheck16 style={{ width: 16, height: 16 }} /> : <KitEdit16 style={{ width: 16, height: 16 }} />}
       {!phone && <span>{on ? "Done" : "Edit"}</span>}
     </button>
   );

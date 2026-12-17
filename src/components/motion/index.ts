@@ -54,15 +54,11 @@
  * StateGlyph: an always-mounted glyph that shows or hides with `on` by
  * preset (enter from `from`, leave toward `to`), with an optional delay for
  * sequences.
- *   <StateGlyph on={s.airplane} preset="glide"><Airplane20Filled /></StateGlyph>
+ *   <StateGlyph on={s.airplane} preset="glide"><KitPlane20 /></StateGlyph>
  *
  * Pulse: a ring that swells and fades once each time `on` turns true.
- *   <span className="relative grid place-items-center"><Bluetooth20Filled /><Pulse on={connected} /></span>
+ *   <span className="relative grid place-items-center"><KitBluetooth20 /><Pulse on={connected} /></span>
  *
- * WifiGlyph and BatterySaverGlyph: Fluent glyphs split into parts. Wi-Fi bars
- * fill one by one from the dot out; the Battery saver leaf grows from its
- * stem. `appear` animates them on mount (use it inside IconSwap).
- *   <WifiGlyph on={online} variant="regular" />
  */
 export { Switch, SwitchMark } from "./Switch";
 export { PillGroup, SlidingPill, type PillOption } from "./SlidingPill";
@@ -72,5 +68,4 @@ export { CheckDraw } from "./CheckDraw";
 export { ValueBubble, useValueBubble } from "./ValueBubble";
 export { IconSwap, StateGlyph } from "./IconSwap";
 export { Pulse } from "./Pulse";
-export { WifiGlyph, BatterySaverGlyph } from "./glyphs";
 export { SPRING, SPRING_FAST, INSTANT, STEP, PRESETS, useInstant, useSpring, type Preset, type PresetName } from "./tokens";

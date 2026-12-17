@@ -1,6 +1,10 @@
 "use client";
 
-import { BrightnessHigh16Regular, Dismiss12Regular, DocumentText16Regular, Globe16Regular, Search16Regular } from "@fluentui/react-icons";
+import { DocumentText16Regular } from "@fluentui/react-icons";
+import { KitClose12 } from "@/components/icons/kitset/KitClose12";
+import { KitGlobe16 } from "@/components/icons/kitset/KitGlobe16";
+import { KitSearch16 } from "@/components/icons/kitset/KitSearch16";
+import { KitSun16 } from "@/components/icons/kitset/KitSun16";
 import { memo, type ComponentType, type CSSProperties, type ReactNode } from "react";
 import { StartGlyph } from "@/components/icons";
 import { IslandShell } from "@/components/kit/IslandShell";
@@ -169,7 +173,7 @@ const RESULTS: { icon: ReactNode; name: string; hint: string; on?: boolean }[] =
   // eslint-disable-next-line @next/next/no-img-element -- the app's real logo, a static SVG
   { icon: <img src="/icons/figma.svg" alt="" width={16} height={16} className="h-4 w-4 object-contain" />, name: "Figma", hint: "App", on: true },
   { icon: <DocumentText16Regular className="h-4 w-4" />, name: "fieldnote-brand.fig", hint: "File" },
-  { icon: <Globe16Regular className="h-4 w-4" />, name: "Search the web", hint: "Web" },
+  { icon: <KitGlobe16 className="h-4 w-4" />, name: "Search the web", hint: "Web" },
 ];
 
 export const SearchArt = memo(function SearchArt() {
@@ -192,7 +196,7 @@ export const SearchArt = memo(function SearchArt() {
         <div className="kg flex h-11 items-center gap-2 rounded-[16px] pl-2.5 pr-2">
           <StartGlyph size={18} />
           <span className="h-5 w-px bg-[var(--ink-4)]" />
-          <Search16Regular className="h-4 w-4 shrink-0" />
+          <KitSearch16 className="h-4 w-4 shrink-0" />
           {/* The query is drawn by cards.css per step (f, fi, fig), the caret after it; "Search" while empty. */}
           <span className="relative flex flex-1 items-center">
             <span className="mtt-field mtt-q" />
@@ -269,7 +273,7 @@ export const ControlArt = memo(function ControlArt({ step, reduced }: { step: nu
             ))}
           </div>
           <Bar Icon={Speaker} value={64} />
-          <Bar Icon={BrightnessHigh16Regular} value={90} />
+          <Bar Icon={KitSun16} value={90} />
         </div>
       </Piece>
       {!reduced && <Pointer />}
@@ -406,7 +410,7 @@ export const PreviewsArt = memo(function PreviewsArt({ reduced }: { reduced: boo
                 <img src="/icons/chrome.svg" alt="" width={12} height={12} className="h-3 w-3 shrink-0" />
                 <span className="mtt-caption min-w-0 flex-1 truncate text-[var(--ink)]">{w.title}</span>
                 <span className="mtt-win-x grid h-3.5 w-3.5 shrink-0 place-items-center rounded-full bg-[var(--kt-well-strong)]">
-                  <Dismiss12Regular className="h-2.5 w-2.5" />
+                  <KitClose12 className="h-2.5 w-2.5" />
                 </span>
               </div>
               <div className="mtt-thumb relative h-[54px] w-[64px] overflow-hidden rounded-[6px]">

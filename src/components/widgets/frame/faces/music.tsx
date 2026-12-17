@@ -12,23 +12,21 @@
  * gap loses a line once the header gap is 12 (S, M) or 16 (L).
  */
 
-import {
-  ArrowCounterclockwise16Regular,
-  CalendarLtr12Regular,
-  Color16Regular,
-  Desktop16Regular,
-  Headphones12Regular,
-  Headphones16Regular,
-  Hourglass16Regular,
-  Next16Filled,
-  Next16Regular,
-  Pause16Filled,
-  Pause20Filled,
-  Previous16Filled,
-  Speaker216Regular,
-  Timer12Regular,
-  WeatherMoon16Regular,
-} from "@fluentui/react-icons";
+import { CalendarLtr12Regular } from "@fluentui/react-icons";
+import { KitHeadphones12 } from "@/components/icons/kitset/KitHeadphones12";
+import { KitHeadphones16 } from "@/components/icons/kitset/KitHeadphones16";
+import { KitHourglass16 } from "@/components/icons/kitset/KitHourglass16";
+import { KitMonitor16 } from "@/components/icons/kitset/KitMonitor16";
+import { KitMoon16 } from "@/components/icons/kitset/KitMoon16";
+import { KitNext16 } from "@/components/icons/kitset/KitNext16";
+import { KitNextSolid16 } from "@/components/icons/kitset/KitNextSolid16";
+import { KitPalette16 } from "@/components/icons/kitset/KitPalette16";
+import { KitPauseSolid16 } from "@/components/icons/kitset/KitPauseSolid16";
+import { KitPauseSolid20 } from "@/components/icons/kitset/KitPauseSolid20";
+import { KitPreviousSolid16 } from "@/components/icons/kitset/KitPreviousSolid16";
+import { KitRotateLeft16 } from "@/components/icons/kitset/KitRotateLeft16";
+import { KitTimer12 } from "@/components/icons/kitset/KitTimer12";
+import { KitVolumeHigh16 } from "@/components/icons/kitset/KitVolumeHigh16";
 import { Chip, IconButton, Meter, Progress as Track, Ring, Slider, Toggle, useBound, Well } from "../parts";
 import { Grow, Hero, HeroPhrase, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
 import { ART, AppIcon, Art, Radio, SpotifyIcon } from "./kit-b";
@@ -41,13 +39,13 @@ function Controls({ big = true }: { big?: boolean }) {
   return (
     <Row gap={8}>
       <IconButton>
-        <Previous16Filled />
+        <KitPreviousSolid16 />
       </IconButton>
       <IconButton size={big ? 40 : 32} accent>
-        {big ? <Pause20Filled /> : <Pause16Filled />}
+        {big ? <KitPauseSolid20 /> : <KitPauseSolid16 />}
       </IconButton>
       <IconButton>
-        <Next16Filled />
+        <KitNextSolid16 />
       </IconButton>
     </Row>
   );
@@ -172,7 +170,7 @@ function MixerRow({ name, app, p }: { name: string; app: string | null; p: numbe
   return (
     <Well row pad={12} padY={8} gap={8}>
       <Row gap={8} style={{ width: 118, flexShrink: 0 }}>
-        {app ? <AppIcon app={app} /> : <Speaker216Regular className="wf-check" />}
+        {app ? <AppIcon app={app} /> : <KitVolumeHigh16 className="wf-check" />}
         <Text tone="primary">{name}</Text>
       </Row>
       <Grow>
@@ -186,7 +184,7 @@ function MixerRow({ name, app, p }: { name: string; app: string | null; p: numbe
 }
 
 function Volume({ size }: V) {
-  const icon = <Speaker216Regular />;
+  const icon = <KitVolumeHigh16 />;
   const v = useBound("master", 0.64);
   const slider = <Slider p={0.64} bind="master" label="Volume" />;
   if (size === "S")
@@ -215,7 +213,7 @@ function Volume({ size }: V) {
         footer={
           <Row gap={12} grow>
             <IconButton>
-              <Speaker216Regular />
+              <KitVolumeHigh16 />
             </IconButton>
             <Grow>{slider}</Grow>
           </Row>
@@ -225,7 +223,7 @@ function Volume({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Volume mixer" chip={<Chip icon={<Headphones12Regular />}>Aura Buds Pro</Chip>}>
+    <WidgetFrame size="L" icon={icon} title="Volume mixer" chip={<Chip icon={<KitHeadphones12 />}>Aura Buds Pro</Chip>}>
       <Row gap={12}>
         <Hero>{pc(v)}</Hero>
         <Grow>{slider}</Grow>
@@ -242,17 +240,17 @@ function Volume({ size }: V) {
 /* ---------- Audio output (192:2401) ---------- */
 // L: Figma's rows are 50 tall (9 px padding); on the gap scale they are 48 (8).
 
-const OUTPUTS: [typeof Headphones16Regular, string, string, string][] = [
-  [Headphones16Regular, "Aura Buds Pro", "Bluetooth, 66%", "Bluetooth, 66%"],
-  [Speaker216Regular, "Speakers", "Built-in", "Built-in"],
-  [Desktop16Regular, "Monitor", "HDMI", "HDMI"],
-  [Headphones16Regular, "Studio headphones", "USB", "USB"],
+const OUTPUTS: [typeof KitHeadphones16, string, string, string][] = [
+  [KitHeadphones16, "Aura Buds Pro", "Bluetooth, 66%", "Bluetooth, 66%"],
+  [KitVolumeHigh16, "Speakers", "Built-in", "Built-in"],
+  [KitMonitor16, "Monitor", "HDMI", "HDMI"],
+  [KitHeadphones16, "Studio headphones", "USB", "USB"],
 ];
 
 function AudioOutput({ size }: V) {
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={<Headphones16Regular />} title="Output" footer={<Chip>4 outputs</Chip>}>
+      <WidgetFrame size="S" icon={<KitHeadphones16 />} title="Output" footer={<Chip>4 outputs</Chip>}>
         <Stack gap={4}>
           <HeroPhrase>Aura Buds Pro</HeroPhrase>
           <Text wrap>Bluetooth, 66%</Text>
@@ -261,7 +259,7 @@ function AudioOutput({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={<Headphones16Regular />} title="Sound output" chip={<Text>3 of 4</Text>}>
+      <WidgetFrame size="M" icon={<KitHeadphones16 />} title="Sound output" chip={<Text>3 of 4</Text>}>
         {OUTPUTS.slice(0, 3).map(([I, n, m], i) => (
           <Row key={n} gap={8}>
             <I className="wf-check" style={i === 0 ? { color: "var(--wf-mark)" } : undefined} />
@@ -279,17 +277,17 @@ function AudioOutput({ size }: V) {
   return (
     <WidgetFrame
       size="L"
-      icon={<Headphones16Regular />}
+      icon={<KitHeadphones16 />}
       title="Sound output"
       chip={
-        <Chip tone="accent" icon={<Headphones12Regular />}>
+        <Chip tone="accent" icon={<KitHeadphones12 />}>
           Aura Buds Pro
         </Chip>
       }
       gap={4}
       footer={
         <Row gap={12} grow>
-          <Speaker216Regular className="wf-check" />
+          <KitVolumeHigh16 className="wf-check" />
           <Grow>
             <Slider p={0.64} label="Volume" />
           </Grow>
@@ -326,7 +324,7 @@ const PLAYED: [Pal, string, string, string][] = [
 ];
 
 function RecentlyPlayed({ size }: V) {
-  const icon = <ArrowCounterclockwise16Regular />;
+  const icon = <KitRotateLeft16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Recently played">
@@ -420,7 +418,7 @@ function Waveform({ size }: V) {
       chip={<Text>Mara Ilse</Text>}
       footer={
         <Row gap={4}>
-          <Speaker216Regular className="wf-check" />
+          <KitVolumeHigh16 className="wf-check" />
           <Text kind="caption">92 BPM, bass-heavy mix</Text>
         </Row>
       }
@@ -458,7 +456,7 @@ function Waveform({ size }: V) {
 function SleepTimer({ size }: V) {
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={<Hourglass16Regular />} title="Sleep timer">
+      <WidgetFrame size="S" icon={<KitHourglass16 />} title="Sleep timer">
         <Stack align="center">
           <Ring p={0.8} d={88} stroke={7}>
             <RingValue>24</RingValue>
@@ -469,7 +467,7 @@ function SleepTimer({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={<WeatherMoon16Regular />} title="Sleep timer">
+      <WidgetFrame size="M" icon={<KitMoon16 />} title="Sleep timer">
         <Row gap={16}>
           <Ring p={0.8} d={88} stroke={7}>
             <RingValue>24</RingValue>
@@ -483,17 +481,17 @@ function SleepTimer({ size }: V) {
               <Text>Fades out over the last minute</Text>
             </Stack>
             <Row gap={4}>
-              <Chip tone="accent" icon={<Timer12Regular />}>
+              <Chip tone="accent" icon={<KitTimer12 />}>
                 30 min
               </Chip>
-              <Chip icon={<Timer12Regular />}>1 h</Chip>
+              <Chip icon={<KitTimer12 />}>1 h</Chip>
             </Row>
           </Stack>
         </Row>
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={<Hourglass16Regular />} title="Sleep timer" chip={<Chip tone="accent">On</Chip>}>
+    <WidgetFrame size="L" icon={<KitHourglass16 />} title="Sleep timer" chip={<Chip tone="accent">On</Chip>}>
       <Stack align="center">
         <Ring p={0.8} d={128} stroke={10}>
           <RingValue>24</RingValue>
@@ -501,12 +499,12 @@ function SleepTimer({ size }: V) {
         </Ring>
       </Stack>
       <Row gap={4}>
-        <Chip icon={<Timer12Regular />}>15 min</Chip>
-        <Chip tone="accent" icon={<Timer12Regular />}>
+        <Chip icon={<KitTimer12 />}>15 min</Chip>
+        <Chip tone="accent" icon={<KitTimer12 />}>
           30 min
         </Chip>
-        <Chip icon={<Timer12Regular />}>1 h</Chip>
-        <Chip icon={<Timer12Regular />}>Track end</Chip>
+        <Chip icon={<KitTimer12 />}>1 h</Chip>
+        <Chip icon={<KitTimer12 />}>Track end</Chip>
       </Row>
       <Well row pad={12} gap={8}>
         <Grow>
@@ -549,7 +547,7 @@ function MiniPlayer({ size }: V) {
         title="Spotify"
         footer={
           <Row gap={4}>
-            <Next16Regular className="wf-check" />
+            <KitNext16 className="wf-check" />
             <Text kind="caption">Up next: Overpass</Text>
           </Row>
         }
@@ -574,7 +572,7 @@ function MiniPlayer({ size }: V) {
       title="Spotify"
       footer={
         <Row gap={12} grow>
-          <Speaker216Regular className="wf-check" />
+          <KitVolumeHigh16 className="wf-check" />
           <Grow>
             <Slider p={0.64} label="Volume" />
           </Grow>
@@ -589,7 +587,7 @@ function MiniPlayer({ size }: V) {
             <Small>Low Tide Study</Small>
             <Text>Mara Ilse</Text>
           </Stack>
-          <Chip dot={false} icon={<Headphones12Regular />}>
+          <Chip dot={false} icon={<KitHeadphones12 />}>
             Late focus
           </Chip>
         </Stack>
@@ -701,7 +699,7 @@ function BandLabels() {
 }
 
 function Equaliser({ size }: V) {
-  const icon = <Color16Regular />;
+  const icon = <KitPalette16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Equaliser">
@@ -730,14 +728,14 @@ function Equaliser({ size }: V) {
       }
     >
       <Row gap={4}>
-        <Chip dot={false} icon={<Speaker216Regular />}>
+        <Chip dot={false} icon={<KitVolumeHigh16 />}>
           Flat
         </Chip>
         <Chip tone="accent">Warm</Chip>
-        <Chip dot={false} icon={<Speaker216Regular />}>
+        <Chip dot={false} icon={<KitVolumeHigh16 />}>
           Bass
         </Chip>
-        <Chip dot={false} icon={<Speaker216Regular />}>
+        <Chip dot={false} icon={<KitVolumeHigh16 />}>
           Voice
         </Chip>
       </Row>
@@ -753,12 +751,12 @@ function Equaliser({ size }: V) {
 
 export const MUSIC: Record<string, Face> = {
   "Up next": { icon: SpotifyIcon, View: UpNext },
-  Volume: { icon: Speaker216Regular, View: Volume },
-  "Audio output": { icon: Headphones16Regular, View: AudioOutput },
-  "Recently played": { icon: ArrowCounterclockwise16Regular, View: RecentlyPlayed },
+  Volume: { icon: KitVolumeHigh16, View: Volume },
+  "Audio output": { icon: KitHeadphones16, View: AudioOutput },
+  "Recently played": { icon: KitRotateLeft16, View: RecentlyPlayed },
   Waveform: { icon: SpotifyIcon, View: Waveform },
-  "Sleep timer": { icon: Hourglass16Regular, View: SleepTimer },
+  "Sleep timer": { icon: KitHourglass16, View: SleepTimer },
   "Mini player": { icon: SpotifyIcon, View: MiniPlayer },
   Lyrics: { icon: SpotifyIcon, View: Lyrics },
-  Equaliser: { icon: Color16Regular, View: Equaliser },
+  Equaliser: { icon: KitPalette16, View: Equaliser },
 };

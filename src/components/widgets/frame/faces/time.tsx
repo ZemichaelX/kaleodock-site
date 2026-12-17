@@ -13,18 +13,16 @@
  * 21:27, New York. Static, so nothing moves.
  */
 
-import {
-  Add16Regular,
-  CalendarLtr16Regular,
-  CalendarWeekNumbers20Regular,
-  Clock16Regular,
-  ClockAlarm16Regular,
-  GlobeClock16Regular,
-  Hourglass16Regular,
-  Timer16Regular,
-  WeatherMoon16Regular,
-  WeatherSunnyHigh20Regular,
-} from "@fluentui/react-icons";
+import { CalendarLtr16Regular } from "@fluentui/react-icons";
+import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
+import { KitAlarm16 } from "@/components/icons/kitset/KitAlarm16";
+import { KitCalendarWeek20 } from "@/components/icons/kitset/KitCalendarWeek20";
+import { KitClock16 } from "@/components/icons/kitset/KitClock16";
+import { KitGlobeClock16 } from "@/components/icons/kitset/KitGlobeClock16";
+import { KitHourglass16 } from "@/components/icons/kitset/KitHourglass16";
+import { KitMoon16 } from "@/components/icons/kitset/KitMoon16";
+import { KitSunrise20 } from "@/components/icons/kitset/KitSunrise20";
+import { KitTimer16 } from "@/components/icons/kitset/KitTimer16";
 import type { ReactNode } from "react";
 import { Bars, Button, Chip, Meter, Ring, Tile, Toggle, Well } from "../parts";
 import { ClockHero, Grow, Hero, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
@@ -39,7 +37,7 @@ type V = { size: WidgetSize };
 // which only a ring or phrase hero may use).
 
 function AnalogClock({ size }: V) {
-  const icon = <Clock16Regular />;
+  const icon = <KitClock16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="New York" exception="clock">
@@ -61,7 +59,7 @@ function AnalogClock({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="New York" chip={<Chip icon={<ClockAlarm16Regular />}>Alarm 07:00</Chip>} exception="clock">
+    <WidgetFrame size="L" icon={icon} title="New York" chip={<Chip icon={<KitAlarm16 />}>Alarm 07:00</Chip>} exception="clock">
       <Stack align="center">
         <Dial d={216} />
       </Stack>
@@ -85,7 +83,7 @@ const CITIES: City[] = [
 ];
 
 function WorldClock({ size }: V) {
-  const icon = <GlobeClock16Regular />;
+  const icon = <KitGlobeClock16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="World clock" exception="clock" footer={<Text kind="caption">Here: New York 21:27</Text>}>
@@ -245,7 +243,7 @@ function DateFace({ size }: V) {
 const DAYS = ["M", "T", "W", "T", "F", "S", "S"];
 
 function Alarm({ size }: V) {
-  const icon = <ClockAlarm16Regular />;
+  const icon = <KitAlarm16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Alarm" chip={<Toggle />} footer={<Text>Tomorrow, in 9h 33m</Text>}>
@@ -285,10 +283,10 @@ function Alarm({ size }: V) {
       size="L"
       icon={icon}
       title="Alarms"
-      chip={<Chip icon={<Timer16Regular />}>Next in 9h 33m</Chip>}
+      chip={<Chip icon={<KitTimer16 />}>Next in 9h 33m</Chip>}
       gap={8}
       footer={
-        <Button full icon={<Add16Regular />}>
+        <Button full icon={<KitAdd16 />}>
           Add alarm
         </Button>
       }
@@ -358,7 +356,7 @@ function SunEnd({ t, k }: { t: string; k: string }) {
 }
 
 function Sunrise({ size }: V) {
-  const icon = <WeatherSunnyHigh20Regular />;
+  const icon = <KitSunrise20 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Sunrise" footer={<Text>In 9h 38m</Text>}>
@@ -412,7 +410,7 @@ function Sunrise({ size }: V) {
 const YEAR = <Track h={10} box={18} segs={[[0, 0.92, "var(--wf-mark)"]]} marks={[[0.92, "var(--wf-ink)"]]} />;
 
 function WeekNumber({ size }: V) {
-  const icon = <CalendarWeekNumbers20Regular />;
+  const icon = <KitCalendarWeek20 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -503,7 +501,7 @@ function Moon({ d, lit = 0.1 }: { d: number; lit?: number }) {
 }
 
 function MoonPhase({ size }: V) {
-  const icon = <WeatherMoon16Regular />;
+  const icon = <KitMoon16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Moon" footer={<Text>Waning crescent</Text>}>
@@ -568,7 +566,7 @@ const PROGRESS: [string, number, string][] = [
 const HOURS = Array.from({ length: 24 }, () => 1);
 
 function DayProgress({ size }: V) {
-  const icon = <Hourglass16Regular />;
+  const icon = <KitHourglass16 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -620,12 +618,12 @@ function DayProgress({ size }: V) {
 /* ---------- The category ---------- */
 
 export const TIME: Record<string, Face> = {
-  "Analog clock": { icon: Clock16Regular, View: AnalogClock },
-  "World clock": { icon: GlobeClock16Regular, View: WorldClock },
+  "Analog clock": { icon: KitClock16, View: AnalogClock },
+  "World clock": { icon: KitGlobeClock16, View: WorldClock },
   Date: { icon: CalendarLtr16Regular, View: DateFace },
-  Alarm: { icon: ClockAlarm16Regular, View: Alarm },
-  "Sunrise and sunset": { icon: WeatherSunnyHigh20Regular, View: Sunrise },
-  "Week number": { icon: CalendarWeekNumbers20Regular, View: WeekNumber },
-  "Moon phase": { icon: WeatherMoon16Regular, View: MoonPhase },
-  "Day progress": { icon: Hourglass16Regular, View: DayProgress },
+  Alarm: { icon: KitAlarm16, View: Alarm },
+  "Sunrise and sunset": { icon: KitSunrise20, View: Sunrise },
+  "Week number": { icon: KitCalendarWeek20, View: WeekNumber },
+  "Moon phase": { icon: KitMoon16, View: MoonPhase },
+  "Day progress": { icon: KitHourglass16, View: DayProgress },
 };

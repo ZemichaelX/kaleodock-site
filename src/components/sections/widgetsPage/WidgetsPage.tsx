@@ -1,7 +1,11 @@
 "use client";
 
 import { ScrollRow } from "@/components/kit/ScrollRow";
-import { Apps16Regular, CheckmarkCircle16Regular, Hourglass16Regular, Search16Regular, Table16Regular } from "@fluentui/react-icons";
+import { KitApps16 } from "@/components/icons/kitset/KitApps16";
+import { KitCheckCircle16 } from "@/components/icons/kitset/KitCheckCircle16";
+import { KitHourglass16 } from "@/components/icons/kitset/KitHourglass16";
+import { KitSearch16 } from "@/components/icons/kitset/KitSearch16";
+import { KitTable16 } from "@/components/icons/kitset/KitTable16";
 import { HeroPicture } from "@/components/sections/wallpapers/HeroSceneWall";
 import { subjectVars } from "@/lib/wallCrop";
 import "@/components/sections/wallpapers/wallCrop.css";
@@ -265,15 +269,15 @@ export function WidgetsPage() {
               </span>
             </p>
             <div className="flex flex-wrap gap-1.5 md:gap-2">
-              <GlassPill icon={<Apps16Regular aria-hidden />}>{CATALOG_TOTAL} widgets</GlassPill>
+              <GlassPill icon={<KitApps16 aria-hidden />}>{CATALOG_TOTAL} widgets</GlassPill>
               <span className="hidden md:contents">
-                <GlassPill icon={<Table16Regular aria-hidden />}>{CATALOG_CATEGORIES.length} categories</GlassPill>
+                <GlassPill icon={<KitTable16 aria-hidden />}>{CATALOG_CATEGORIES.length} categories</GlassPill>
               </span>
-              <GlassPill icon={<CheckmarkCircle16Regular aria-hidden />}>{CATALOG_LAUNCH} at launch</GlassPill>
-              <GlassPill icon={<Hourglass16Regular aria-hidden />}>{CATALOG_SOON} coming soon</GlassPill>
+              <GlassPill icon={<KitCheckCircle16 aria-hidden />}>{CATALOG_LAUNCH} at launch</GlassPill>
+              <GlassPill icon={<KitHourglass16 aria-hidden />}>{CATALOG_SOON} coming soon</GlassPill>
             </div>
             <label className="wpg-search">
-              <Search16Regular aria-hidden />
+              <KitSearch16 aria-hidden />
               <span className="sr-only">Search widgets</span>
               <input
                 ref={search}

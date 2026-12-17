@@ -1,7 +1,7 @@
 "use client";
 
 import { measureSoon } from "@/lib/heroLegibility";
-import { Dismiss12Regular } from "@fluentui/react-icons";
+import { KitClose12 } from "@/components/icons/kitset/KitClose12";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useCapture } from "@/lib/capture";
@@ -228,7 +228,7 @@ export function SceneHint({ place, narrow }: { place: { bottom: number; right?: 
           aria-label="Close the Scenes hint"
           className="sh-close grid h-7 w-7 shrink-0 place-items-center rounded-full"
         >
-          <Dismiss12Regular aria-hidden />
+          <KitClose12 aria-hidden />
         </button>
       </motion.div>
     );

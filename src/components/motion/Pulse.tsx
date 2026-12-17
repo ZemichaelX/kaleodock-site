@@ -8,7 +8,7 @@ import { useState } from "react";
  * glyph's `relative` slot; it inherits the text colour.
  *
  *   <span className="relative grid place-items-center">
- *     <Bluetooth20Filled />
+ *     <KitBluetooth20 />
  *     <Pulse on={s.bt} size={28} />
  *   </span>
  */

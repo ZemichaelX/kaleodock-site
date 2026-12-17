@@ -1,7 +1,10 @@
 "use client";
 
 import { measureSoon } from "@/lib/heroLegibility";
-import { Add12Regular, ArrowCounterclockwise16Regular, Checkmark16Regular, Copy16Regular } from "@fluentui/react-icons";
+import { KitAdd12 } from "@/components/icons/kitset/KitAdd12";
+import { KitCheck16 } from "@/components/icons/kitset/KitCheck16";
+import { KitCopy16 } from "@/components/icons/kitset/KitCopy16";
+import { KitRotateLeft16 } from "@/components/icons/kitset/KitRotateLeft16";
 import { memo, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AppIcon } from "@/components/icons";
 import { WIDGET_NAMES, WidgetTile } from "@/components/widgets/Widgets";
@@ -238,7 +241,7 @@ const TrayTile = memo(function TrayTile({ item, inDock, touch, children, label }
       <span className="tray-glyph">{children}</span>
       <span className={`line-clamp-2 max-w-full px-0.5 text-center text-[11.5px] leading-[13px] ${inDock ? "font-semibold text-[var(--kd-on-tile)]" : "font-medium text-[var(--tray-ink-2)]"}`}>{label}</span>
       {/* In the dock: the one selected style (solid accent tile) and a small dot. Not in it: a quiet "+" on hover. */}
-      {inDock ? <span className="tray-dot absolute right-2 top-2 h-1.5 w-1.5 rounded-full" aria-hidden /> : <Add12Regular className="tray-plus absolute right-1.5 top-1.5" aria-hidden />}
+      {inDock ? <span className="tray-dot absolute right-2 top-2 h-1.5 w-1.5 rounded-full" aria-hidden /> : <KitAdd12 className="tray-plus absolute right-1.5 top-1.5" aria-hidden />}
     </button>
   );
 });
@@ -295,7 +298,7 @@ function SetupCode() {
           {code}
         </output>
         <button type="button" onClick={copy} aria-label="Copy setup code" className="tray-btn flex h-9 shrink-0 items-center gap-1.5 rounded-[12px] px-3 text-[12.5px] font-semibold">
-          {copied ? <Checkmark16Regular style={{ width: 15, height: 15 }} /> : <Copy16Regular style={{ width: 15, height: 15 }} />}
+          {copied ? <KitCheck16 style={{ width: 15, height: 15 }} /> : <KitCopy16 style={{ width: 15, height: 15 }} />}
           {copied ? "Copied" : "Copy code"}
         </button>
       </div>
@@ -528,7 +531,7 @@ const TrayPanel = memo(function TrayPanel({ open, side, sideInset, top, wide }: 
             }}
             className="tray-btn flex h-9 items-center gap-1.5 rounded-[12px] px-3 text-[12.5px] font-semibold"
           >
-            <ArrowCounterclockwise16Regular style={{ width: 15, height: 15 }} />
+            <KitRotateLeft16 style={{ width: 15, height: 15 }} />
             <span className="@max-[440px]:sr-only">Reset</span>
           </button>
           <button type="button" onClick={done} className="btn-primary h-9 rounded-[12px] px-4 text-[13px] font-semibold">

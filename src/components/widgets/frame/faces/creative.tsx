@@ -8,29 +8,27 @@
  * leaves out; Reference image L keeps one icon button on the right (Figma two);
  * Contrast checker L lists its four pairs from the top instead of pinning the
  * last one to the bottom; stat wells pad 12 all round. Export progress names the
- * file type with a Fluent glyph where Figma shows the Figma logo (no mark in
+ * file type with a glyph where Figma shows the Figma logo (no mark in
  * public/logos). Sample data: the Fieldnote brand; the sample moment is
  * Sat 5 Dec 2026, 21:27.
  */
 
-import {
-  ArrowBidirectionalLeftRight16Regular,
-  ArrowSwap16Regular,
-  ArrowUpload16Regular,
-  Color16Regular,
-  Copy16Regular,
-  DocumentPdf20Regular,
-  Eye16Regular,
-  FolderOpen16Regular,
-  History16Regular,
-  Image16Regular,
-  Image20Regular,
-  Pen16Regular,
-  Pin16Regular,
-  Record16Regular,
-  Timer16Regular,
-  VideoClip16Regular,
-} from "@fluentui/react-icons";
+import { Pen16Regular } from "@fluentui/react-icons";
+import { KitArrowLeftRight16 } from "@/components/icons/kitset/KitArrowLeftRight16";
+import { KitCopy16 } from "@/components/icons/kitset/KitCopy16";
+import { KitExchange16 } from "@/components/icons/kitset/KitExchange16";
+import { KitEye16 } from "@/components/icons/kitset/KitEye16";
+import { KitFilePdf20 } from "@/components/icons/kitset/KitFilePdf20";
+import { KitFolderOpen16 } from "@/components/icons/kitset/KitFolderOpen16";
+import { KitHistory16 } from "@/components/icons/kitset/KitHistory16";
+import { KitImage16 } from "@/components/icons/kitset/KitImage16";
+import { KitImage20 } from "@/components/icons/kitset/KitImage20";
+import { KitPalette16 } from "@/components/icons/kitset/KitPalette16";
+import { KitPin16 } from "@/components/icons/kitset/KitPin16";
+import { KitRecord16 } from "@/components/icons/kitset/KitRecord16";
+import { KitTimer16 } from "@/components/icons/kitset/KitTimer16";
+import { KitUpload16 } from "@/components/icons/kitset/KitUpload16";
+import { KitVideo16 } from "@/components/icons/kitset/KitVideo16";
 import { useId, type ReactNode } from "react";
 import { Area, Button, Chip, IconButton, KeyCap, Meter, Thumb, Well } from "../parts";
 import { Grow, Hero, HeroPhrase, Row, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
@@ -53,7 +51,7 @@ function Chip2({ c, w, h, r = 8, share }: { c: string; w?: number; h: number; r?
 }
 
 function Palette({ size }: V) {
-  const icon = <Color16Regular />;
+  const icon = <KitPalette16 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -87,7 +85,7 @@ function Palette({ size }: V) {
       size="L"
       icon={icon}
       title="Fieldnote brand"
-      chip={<Button icon={<Copy16Regular />}>Copy all</Button>}
+      chip={<Button icon={<KitCopy16 />}>Copy all</Button>}
       footer={
         <Text kind="caption" wrap>
           Ink on Paper 10.0:1 AAA. Rust on Paper 3.9:1, large text only
@@ -104,7 +102,7 @@ function Palette({ size }: V) {
             </Text>
             <Text kind="caption">{c}</Text>
           </Stack>
-          <Copy16Regular className="wf-check" />
+          <KitCopy16 className="wf-check" />
         </Row>
       ))}
     </WidgetFrame>
@@ -133,11 +131,11 @@ function JobRow({ j, compact }: { j: Job; compact?: boolean }) {
   );
 }
 
-const pdf = <DocumentPdf20Regular className="wf-check" style={{ width: 20, height: 20 }} />;
-const img = <Image20Regular className="wf-check" style={{ width: 20, height: 20 }} />;
+const pdf = <KitFilePdf20 className="wf-check" style={{ width: 20, height: 20 }} />;
+const img = <KitImage20 className="wf-check" style={{ width: 20, height: 20 }} />;
 
 function ExportProgress({ size }: V) {
-  const icon = <ArrowUpload16Regular />;
+  const icon = <KitUpload16 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -163,7 +161,7 @@ function ExportProgress({ size }: V) {
         chip={<Text>About 40s</Text>}
         footer={
           <Row gap={4}>
-            <History16Regular className="wf-check" />
+            <KitHistory16 className="wf-check" />
             <Text>Started 21:26, 3 exports today</Text>
           </Row>
         }
@@ -172,7 +170,7 @@ function ExportProgress({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Exports" chip={<Chip>3 today</Chip>} footer={<Button full icon={<FolderOpen16Regular />}>Open folder</Button>}>
+    <WidgetFrame size="L" icon={icon} title="Exports" chip={<Chip>3 today</Chip>} footer={<Button full icon={<KitFolderOpen16 />}>Open folder</Button>}>
       <JobRow j={{ icon: pdf, name: "Pitch deck.pdf", right: "64%", p: 0.64, meta: "Page 16 of 25, about 40s" }} compact />
       <JobRow j={{ icon: img, name: "Icons, 48 SVG", right: "Done", done: true, p: 1, meta: "Done 20:52" }} compact />
       <JobRow j={{ icon: img, name: "Moodboard v2.png", right: "Done", done: true, p: 1, meta: "Done 20:48" }} compact />
@@ -185,7 +183,7 @@ function ExportProgress({ size }: V) {
 const REF = "/painted/nature/03-thumb.webp";
 
 function ReferenceImage({ size }: V) {
-  const icon = <Image16Regular />;
+  const icon = <KitImage16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Reference">
@@ -217,7 +215,7 @@ function ReferenceImage({ size }: V) {
       title="Reference, on top"
       chip={
         <IconButton>
-          <Pin16Regular />
+          <KitPin16 />
         </IconButton>
       }
       footer={
@@ -256,7 +254,7 @@ function Ticks() {
 }
 
 function Ruler({ size }: V) {
-  const icon = <ArrowBidirectionalLeftRight16Regular />;
+  const icon = <KitArrowLeftRight16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Ruler" footer={<Ticks />}>
@@ -312,7 +310,7 @@ function Sample({ children, w }: { children: ReactNode; w?: number }) {
 }
 
 function Contrast({ size }: V) {
-  const icon = <Eye16Regular />;
+  const icon = <KitEye16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Contrast" footer={<Chip tone="success">AAA</Chip>}>
@@ -342,7 +340,7 @@ function Contrast({ size }: V) {
     ["Sage on Ink", "#C2562A", "5.0:1", false],
   ];
   return (
-    <WidgetFrame size="L" icon={icon} title="Contrast" chip={<Button icon={<ArrowSwap16Regular />}>Swap</Button>}>
+    <WidgetFrame size="L" icon={icon} title="Contrast" chip={<Button icon={<KitExchange16 />}>Swap</Button>}>
       <Sample>Ink on Paper</Sample>
       <Stack gap={8}>
         {pairs.map(([k, c, v, aaa]) => (
@@ -381,7 +379,7 @@ function RenderRow({ r }: { r: Render }) {
 }
 
 function RenderQueue({ size }: V) {
-  const icon = <VideoClip16Regular />;
+  const icon = <KitVideo16 />;
   const first = { name: "Desk tour, 1080p", right: "38%", p: 0.38, meta: "About 6 min left" };
   if (size === "S")
     return (
@@ -404,7 +402,7 @@ function RenderQueue({ size }: V) {
       gap={16}
       footer={
         <Row gap={4}>
-          <Timer16Regular className="wf-check" />
+          <KitTimer16 className="wf-check" />
           <Text tone="primary">All 3 done around 22:05</Text>
         </Row>
       }
@@ -508,7 +506,7 @@ function PenPressure({ size }: V) {
 const SHOT = "/painted/nature/01-thumb.webp";
 
 function ScreenRecorder({ size }: V) {
-  const icon = <Record16Regular />;
+  const icon = <KitRecord16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Record" footer={<KeyCap>Win + Alt + R</KeyCap>}>
@@ -523,7 +521,7 @@ function ScreenRecorder({ size }: V) {
           <Thumb src={SHOT} square radius={12} />
           <Stack gap={8} grow>
             <Text tone="primary">Whole screen, with mic</Text>
-            <Button accent icon={<Record16Regular />}>
+            <Button accent icon={<KitRecord16 />}>
               Record
             </Button>
           </Stack>
@@ -537,7 +535,7 @@ function ScreenRecorder({ size }: V) {
       title="Screen recorder"
       chip={<KeyCap>Win + Alt + R</KeyCap>}
       footer={
-        <Button full accent icon={<Record16Regular />}>
+        <Button full accent icon={<KitRecord16 />}>
           Start recording
         </Button>
       }
@@ -552,13 +550,13 @@ function ScreenRecorder({ size }: V) {
 }
 
 export const CREATIVE: Record<string, Face> = {
-  Palette: { icon: Color16Regular, View: Palette },
-  "Export progress": { icon: ArrowUpload16Regular, View: ExportProgress },
-  "Reference image": { icon: Image16Regular, View: ReferenceImage },
-  Ruler: { icon: ArrowBidirectionalLeftRight16Regular, View: Ruler },
-  "Contrast checker": { icon: Eye16Regular, View: Contrast },
-  "Render queue": { icon: VideoClip16Regular, View: RenderQueue },
+  Palette: { icon: KitPalette16, View: Palette },
+  "Export progress": { icon: KitUpload16, View: ExportProgress },
+  "Reference image": { icon: KitImage16, View: ReferenceImage },
+  Ruler: { icon: KitArrowLeftRight16, View: Ruler },
+  "Contrast checker": { icon: KitEye16, View: Contrast },
+  "Render queue": { icon: KitVideo16, View: RenderQueue },
   "Font preview": { icon: Pen16Regular, View: FontPreview },
   "Pen pressure": { icon: Pen16Regular, View: PenPressure },
-  "Screen recorder": { icon: Record16Regular, View: ScreenRecorder },
+  "Screen recorder": { icon: KitRecord16, View: ScreenRecorder },
 };

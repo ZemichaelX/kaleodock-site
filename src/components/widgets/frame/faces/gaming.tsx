@@ -8,27 +8,24 @@
  * noted at the face.
  */
 
-import {
-  ArrowDownload16Regular,
-  Copy16Regular,
-  DataHistogram16Regular,
-  DataLine16Regular,
-  FolderOpen16Regular,
-  Games16Regular,
-  Gauge16Regular,
-  Globe16Regular,
-  Pause16Regular,
-  People16Regular,
-  Play16Filled,
-  Record16Regular,
-  Screenshot16Regular,
-  Temperature16Regular,
-  Timer12Regular,
-  Timer16Regular,
-  VideoClip16Regular,
-  Wifi120Regular,
-  XboxController16Regular,
-} from "@fluentui/react-icons";
+import { KitChartBar16 } from "@/components/icons/kitset/KitChartBar16";
+import { KitChartLine16 } from "@/components/icons/kitset/KitChartLine16";
+import { KitCopy16 } from "@/components/icons/kitset/KitCopy16";
+import { KitDownload16 } from "@/components/icons/kitset/KitDownload16";
+import { KitFolderOpen16 } from "@/components/icons/kitset/KitFolderOpen16";
+import { KitGamepad16 } from "@/components/icons/kitset/KitGamepad16";
+import { KitGauge16 } from "@/components/icons/kitset/KitGauge16";
+import { KitGlobe16 } from "@/components/icons/kitset/KitGlobe16";
+import { KitPause16 } from "@/components/icons/kitset/KitPause16";
+import { KitPlaySolid16 } from "@/components/icons/kitset/KitPlaySolid16";
+import { KitRecord16 } from "@/components/icons/kitset/KitRecord16";
+import { KitScan16 } from "@/components/icons/kitset/KitScan16";
+import { KitTemperature16 } from "@/components/icons/kitset/KitTemperature16";
+import { KitTimer12 } from "@/components/icons/kitset/KitTimer12";
+import { KitTimer16 } from "@/components/icons/kitset/KitTimer16";
+import { KitUsers16 } from "@/components/icons/kitset/KitUsers16";
+import { KitVideo16 } from "@/components/icons/kitset/KitVideo16";
+import { KitWifi20 } from "@/components/icons/kitset/KitWifi20";
 import type { ReactNode } from "react";
 import { Area, Avatar, Bars, Button, Chip, Dot, IconButton, KeyCap, Meter, Ring, Well } from "../parts";
 import { Grow, Hero, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
@@ -81,7 +78,7 @@ function RingSide({ p, v, sub, children }: { p: number; v: string; sub: string; 
 /* ---------- FPS counter (247:18889) ---------- */
 
 function FpsCounter({ size }: V) {
-  const icon = <Gauge16Regular />;
+  const icon = <KitGauge16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="FPS">
@@ -109,7 +106,7 @@ function FpsCounter({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="FPS, Skyward Drift" chip={<Chip dot={false} icon={<Gauge16Regular />}>Capped at 144</Chip>}>
+    <WidgetFrame size="L" icon={icon} title="FPS, Skyward Drift" chip={<Chip dot={false} icon={<KitGauge16 />}>Capped at 144</Chip>}>
       <Hero unit="fps">142</Hero>
       <Area pts={FPS} h={72} />
       <Stats
@@ -126,7 +123,7 @@ function FpsCounter({ size }: V) {
 /* ---------- 1% lows (247:19449) ---------- */
 
 function Lows({ size }: V) {
-  const icon = <DataHistogram16Regular />;
+  const icon = <KitChartBar16 />;
   const chip = <Chip tone="success">Smooth</Chip>;
   if (size === "S")
     return (
@@ -143,7 +140,7 @@ function Lows({ size }: V) {
         chip={chip}
         footer={
           <Row gap={4}>
-            <Games16Regular className="wf-check" />
+            <KitGamepad16 className="wf-check" />
             <Text kind="caption">Skyward Drift, no big drops in 5 min</Text>
           </Row>
         }
@@ -177,7 +174,7 @@ function Lows({ size }: V) {
 /* ---------- GPU temperature (247:19991) ---------- */
 
 function GpuTemperature({ size }: V) {
-  const icon = <Temperature16Regular />;
+  const icon = <KitTemperature16 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -228,7 +225,7 @@ function GpuTemperature({ size }: V) {
 /* ---------- Frame time graph (247:20415) ---------- */
 
 function FrameTime({ size }: V) {
-  const icon = <DataLine16Regular />;
+  const icon = <KitChartLine16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Frame time" footer={<Chip tone="success">Steady</Chip>}>
@@ -270,16 +267,16 @@ function FrameTime({ size }: V) {
 /* ---------- Session timer (247:20878) ---------- */
 
 function SessionTimer({ size }: V) {
-  const chip = <Chip icon={<Timer12Regular />}>Break at 22:10</Chip>;
+  const chip = <Chip icon={<KitTimer12 />}>Break at 22:10</Chip>;
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={<Timer16Regular />} title="Session" footer={<Text wrap>Skyward Drift, since 20:10</Text>}>
+      <WidgetFrame size="S" icon={<KitTimer16 />} title="Session" footer={<Text wrap>Skyward Drift, since 20:10</Text>}>
         <Hero>1:17</Hero>
       </WidgetFrame>
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={<Games16Regular />} title="Session">
+      <WidgetFrame size="M" icon={<KitGamepad16 />} title="Session">
         <RingSide p={0.64} v="1:17" sub="of 2h">
           <Stack gap={4}>
             <Text kind="title" tone="primary">
@@ -292,7 +289,7 @@ function SessionTimer({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={<Timer16Regular />} title="Session" chip={chip}>
+    <WidgetFrame size="L" icon={<KitTimer16 />} title="Session" chip={chip}>
       <Stack gap={4}>
         <Hero>1h 17m</Hero>
         <Text>Skyward Drift, since 20:10</Text>
@@ -316,7 +313,7 @@ function SessionTimer({ size }: V) {
 const PING = [0.4, 0.5, 0.36, 0.44, 0.7, 0.5, 0.3, 0.42, 0.5, 0.38, 0.46, 0.4];
 
 function Latency({ size }: V) {
-  const icon = <Globe16Regular />;
+  const icon = <KitGlobe16 />;
   const chip = <Chip tone="success">Good</Chip>;
   if (size === "S")
     return (
@@ -364,7 +361,7 @@ function Latency({ size }: V) {
       chip={chip}
       footer={
         <Row gap={4}>
-          <Wifi120Regular className="wf-check" />
+          <KitWifi20 className="wf-check" />
           <Text>Studio 5G</Text>
         </Row>
       }
@@ -394,7 +391,7 @@ const GAMES: [keyof typeof SCENE, string, string][] = [
 ];
 
 function GameLibrary({ size }: V) {
-  const icon = <Games16Regular />;
+  const icon = <KitGamepad16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Continue">
@@ -433,7 +430,7 @@ function GameLibrary({ size }: V) {
           <Text>Playing now, 1h 17m today</Text>
         </Stack>
         <IconButton accent>
-          <Play16Filled />
+          <KitPlaySolid16 />
         </IconButton>
       </Row>
       <Stack gap={8}>
@@ -454,7 +451,7 @@ function GameLibrary({ size }: V) {
 /* ---------- Controller battery (248:20096) ---------- */
 
 function ControllerBattery({ size }: V) {
-  const icon = <XboxController16Regular />;
+  const icon = <KitGamepad16 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -544,7 +541,7 @@ function Job({ art, name, tag, p, meta, d = 44 }: { art: keyof typeof SCENE; nam
 }
 
 function DownloadQueue({ size }: V) {
-  const icon = <ArrowDownload16Regular />;
+  const icon = <KitDownload16 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -573,13 +570,13 @@ function DownloadQueue({ size }: V) {
       icon={icon}
       title="Download queue"
       chip={
-        <Chip dot={false} icon={<ArrowDownload16Regular />}>
+        <Chip dot={false} icon={<KitDownload16 />}>
           48 MB/s
         </Chip>
       }
       gap={16}
       footer={
-        <Button full icon={<Pause16Regular />}>
+        <Button full icon={<KitPause16 />}>
           Pause all
         </Button>
       }
@@ -594,7 +591,7 @@ function DownloadQueue({ size }: V) {
 /* ---------- Screenshot (248:21340) ---------- */
 
 function ScreenshotFace({ size }: V) {
-  const icon = <Screenshot16Regular />;
+  const icon = <KitScan16 />;
   const keys = <KeyCap>Win + Alt + PrtScn</KeyCap>;
   if (size === "S")
     return (
@@ -651,10 +648,10 @@ function ScreenshotFace({ size }: V) {
         </Stack>
         <Row gap={4}>
           <IconButton>
-            <Copy16Regular />
+            <KitCopy16 />
           </IconButton>
           <IconButton>
-            <FolderOpen16Regular />
+            <KitFolderOpen16 />
           </IconButton>
         </Row>
       </Row>
@@ -699,7 +696,7 @@ function Friend({ i, n, s, tone, compact }: { i: string; n: string; s: string; t
 }
 
 function FriendsOnline({ size }: V) {
-  const icon = <People16Regular />;
+  const icon = <KitUsers16 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -733,7 +730,7 @@ function FriendsOnline({ size }: V) {
       chip={<Chip>5 of 23</Chip>}
       footer={
         <Row gap={4}>
-          <Games16Regular className="wf-check" />
+          <KitGamepad16 className="wf-check" />
           <Text kind="caption">2 playing now, 18 offline</Text>
         </Row>
       }
@@ -748,7 +745,7 @@ function FriendsOnline({ size }: V) {
 /* ---------- Clip recorder (248:21672) ---------- */
 
 function ClipRecorder({ size }: V) {
-  const icon = <VideoClip16Regular />;
+  const icon = <KitVideo16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Clips" footer={<KeyCap>Win + Alt + G</KeyCap>}>
@@ -767,7 +764,7 @@ function ClipRecorder({ size }: V) {
               </Text>
               <Text>Recording in the background</Text>
             </Stack>
-            <Button accent icon={<Record16Regular />}>
+            <Button accent icon={<KitRecord16 />}>
               Save clip
             </Button>
           </Stack>
@@ -781,7 +778,7 @@ function ClipRecorder({ size }: V) {
       title="Clips"
       chip={<Chip tone="error">Buffer on</Chip>}
       footer={
-        <Button accent full icon={<Record16Regular />}>
+        <Button accent full icon={<KitRecord16 />}>
           Save last 30 s
         </Button>
       }
@@ -795,7 +792,7 @@ function ClipRecorder({ size }: V) {
           <Text kind="caption">Saved 21:02, 1080p 60</Text>
         </Stack>
         <IconButton>
-          <FolderOpen16Regular />
+          <KitFolderOpen16 />
         </IconButton>
       </Row>
     </WidgetFrame>
@@ -805,16 +802,16 @@ function ClipRecorder({ size }: V) {
 /* ---------- The category ---------- */
 
 export const GAMING: Record<string, Face> = {
-  "FPS counter": { icon: Gauge16Regular, View: FpsCounter },
-  "1% lows": { icon: DataHistogram16Regular, View: Lows },
-  "GPU temperature": { icon: Temperature16Regular, View: GpuTemperature },
-  "Frame time graph": { icon: DataLine16Regular, View: FrameTime },
-  "Session timer": { icon: Timer16Regular, View: SessionTimer },
-  Latency: { icon: Globe16Regular, View: Latency },
-  "Game library": { icon: Games16Regular, View: GameLibrary },
-  "Controller battery": { icon: XboxController16Regular, View: ControllerBattery },
-  "Download queue": { icon: ArrowDownload16Regular, View: DownloadQueue },
-  Screenshot: { icon: Screenshot16Regular, View: ScreenshotFace },
-  "Friends online": { icon: People16Regular, View: FriendsOnline },
-  "Clip recorder": { icon: VideoClip16Regular, View: ClipRecorder },
+  "FPS counter": { icon: KitGauge16, View: FpsCounter },
+  "1% lows": { icon: KitChartBar16, View: Lows },
+  "GPU temperature": { icon: KitTemperature16, View: GpuTemperature },
+  "Frame time graph": { icon: KitChartLine16, View: FrameTime },
+  "Session timer": { icon: KitTimer16, View: SessionTimer },
+  Latency: { icon: KitGlobe16, View: Latency },
+  "Game library": { icon: KitGamepad16, View: GameLibrary },
+  "Controller battery": { icon: KitGamepad16, View: ControllerBattery },
+  "Download queue": { icon: KitDownload16, View: DownloadQueue },
+  Screenshot: { icon: KitScan16, View: ScreenshotFace },
+  "Friends online": { icon: KitUsers16, View: FriendsOnline },
+  "Clip recorder": { icon: KitVideo16, View: ClipRecorder },
 };

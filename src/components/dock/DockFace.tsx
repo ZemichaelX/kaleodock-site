@@ -1,6 +1,7 @@
 "use client";
 
-import { Edit16Regular, Search24Regular } from "@fluentui/react-icons";
+import { KitEdit16 } from "@/components/icons/kitset/KitEdit16";
+import { KitSearch24 } from "@/components/icons/kitset/KitSearch24";
 import { memo, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { AppIconOn, StartGlyph } from "@/components/icons";
 import { WIDGET_COMPACT, WIDGET_WIDTH, Widget } from "@/components/hero/widgets";
@@ -227,7 +228,7 @@ export function DockFaceEdit({ phone }: { phone: boolean }) {
       style={phone ? undefined : { width: EDIT_WIDE }}
       aria-hidden
     >
-      <Edit16Regular style={{ width: 16, height: 16 }} />
+      <KitEdit16 style={{ width: 16, height: 16 }} />
       {!phone && <span>Edit</span>}
     </span>
   );
@@ -240,7 +241,7 @@ function FixedFace({ m, kind }: { m: Metrics; kind: "start" | "search" }) {
       {kind === "start" ? (
         <StartGlyph size={Math.round((m.icon * 26) / 44)} />
       ) : (
-        <Search24Regular style={{ width: Math.round((m.icon * 20) / 44), height: Math.round((m.icon * 20) / 44), color: "var(--ink)" }} />
+        <KitSearch24 style={{ width: Math.round((m.icon * 20) / 44), height: Math.round((m.icon * 20) / 44), color: "var(--ink)" }} />
       )}
     </span>
   );

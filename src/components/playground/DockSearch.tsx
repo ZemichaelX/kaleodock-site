@@ -1,6 +1,8 @@
 "use client";
 
-import { Note24Regular, Search24Regular } from "@fluentui/react-icons";
+import { KitNote24 } from "@/components/icons/kitset/KitNote24";
+import { KitSearch20 } from "@/components/icons/kitset/KitSearch20";
+import { KitSearch24 } from "@/components/icons/kitset/KitSearch24";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { AppIcon } from "@/components/icons";
@@ -181,7 +183,7 @@ export function DockSearch({
                         className={`dock-search-row flex items-center gap-2.5 rounded-[14px] px-2.5 py-2 text-left ${on ? "is-on" : ""}`}
                       >
                         <span className="grid h-6 w-6 shrink-0 place-items-center text-[var(--ink)]">
-                          {r.kind === "app" ? <AppIcon app={r.id} size={24} /> : r.kind === "file" ? <Note24Regular /> : <Search24Regular />}
+                          {r.kind === "app" ? <AppIcon app={r.id} size={24} /> : r.kind === "file" ? <KitNote24 /> : <KitSearch24 />}
                         </span>
                         <span className="min-w-0 flex-1 truncate text-[14px] font-medium leading-[18px] text-[var(--ink)]">{r.name}</span>
                         <span className="shrink-0 whitespace-nowrap text-[12px] leading-4 text-[var(--ink-2)]">
@@ -197,7 +199,7 @@ export function DockSearch({
           </motion.div>
           {/* The field: on the dock's own glass, in the dock's ink. */}
           <label className="dock-search-field relative flex h-11 items-center gap-2 rounded-b-[14px] pl-3 pr-1.5">
-            <Search24Regular className="shrink-0 text-[var(--ink)]" style={{ width: 18, height: 18 }} aria-hidden />
+            <KitSearch20 className="shrink-0 text-[var(--ink)]" style={{ width: 18, height: 18 }} aria-hidden />
             <input
               ref={input}
               value={q}

@@ -8,7 +8,7 @@
  */
 
 import { motion, useMotionValue, useTransform } from "framer-motion";
-import { Pause16Filled } from "@fluentui/react-icons";
+import { KitPauseSolid16 } from "@/components/icons/kitset/KitPauseSolid16";
 import { useCallback, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { PlayPause } from "@/components/motion";
 import { SLOSH, useDetail } from "./context";
@@ -222,7 +222,7 @@ export function LiveRing({ d: dia, children, ring }: { d: number; children?: Rea
       {children && <span className="wf-ring-in wdv-ring-in">{children}</span>}
       {run.running && (
         <span className="wdv-ring-pause wf-label" aria-hidden>
-          <Pause16Filled />
+          <KitPauseSolid16 />
           Pause
         </span>
       )}

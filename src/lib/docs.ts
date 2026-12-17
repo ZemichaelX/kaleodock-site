@@ -4,7 +4,7 @@
  * page's groups, and the one slug rule that gives headings their ids.
  */
 
-/** Fluent UI System Icons the guides use (Figma "Docs nav item" and "Guide card"). */
+/** The Kitset icons the guides use (Figma "Docs nav item" and "Guide card"). */
 export type DocIconName = "download" | "key" | "laptop" | "scenes" | "keyboard" | "taskbar" | "shield" | "history" | "flag" | "eyeOff";
 
 export type GuideGroup = "setup" | "everyday" | "dock" | "safety";

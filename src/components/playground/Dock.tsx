@@ -1,15 +1,13 @@
 "use client";
 
-import {
-  Checkmark16Regular,
-  ChevronDown12Filled,
-  ChevronLeft12Filled,
-  ChevronRight12Filled,
-  ChevronUp12Filled,
-  Edit16Regular,
-  Search24Regular,
-  Subtract12Filled,
-} from "@fluentui/react-icons";
+import { ChevronDown12Filled } from "@fluentui/react-icons";
+import { KitCheck16 } from "@/components/icons/kitset/KitCheck16";
+import { KitChevronLeft12 } from "@/components/icons/kitset/KitChevronLeft12";
+import { KitChevronRight12 } from "@/components/icons/kitset/KitChevronRight12";
+import { KitChevronUp12 } from "@/components/icons/kitset/KitChevronUp12";
+import { KitEdit16 } from "@/components/icons/kitset/KitEdit16";
+import { KitMinus12 } from "@/components/icons/kitset/KitMinus12";
+import { KitSearch24 } from "@/components/icons/kitset/KitSearch24";
 import { AnimatePresence, motion, motionValue, useAnimationControls, useMotionValue, useSpring, useTransform, type MotionValue } from "framer-motion";
 import {
   memo,
@@ -477,7 +475,7 @@ function RemoveBadge({ onRemove, touch, chip }: { onRemove: () => void; touch: b
       className={`remove-badge absolute z-20 grid place-items-center rounded-full ${touch ? "is-touch" : ""}`}
       style={{ top: at, left: chip ? at + 2 : at }}
     >
-      <Subtract12Filled style={{ width: 9, height: 9 }} />
+      <KitMinus12 style={{ width: 9, height: 9 }} />
     </button>
   );
 }
@@ -694,7 +692,7 @@ function EditButton({ wide, vertical }: { wide: boolean; vertical: boolean; m?: 
     >
       {/* Round 24b (owner): Done is the word alone (its checkmark was cut off at this width); the
           narrow and side docks keep the checkmark, whole. */}
-      {editing ? (!wide || vertical) && <Checkmark16Regular style={{ width: 16, height: 16 }} /> : <Edit16Regular style={{ width: 16, height: 16 }} />}
+      {editing ? (!wide || vertical) && <KitCheck16 style={{ width: 16, height: 16 }} /> : <KitEdit16 style={{ width: 16, height: 16 }} />}
       {wide && !vertical && <span>{editing ? "Done" : "Edit"}</span>}
     </button>
   );
@@ -1032,8 +1030,8 @@ function AppArea({ dm, bar, m, edge, scrolls, len, dragApp, ids, settled, reduce
     const step = Math.max(pitch, Math.floor((len - pitch) / pitch) * pitch) * dir;
     s.scrollBy({ [vertical ? "top" : "left"]: step, behavior: reduced ? "auto" : "smooth" });
   };
-  const Back = vertical ? ChevronUp12Filled : ChevronLeft12Filled;
-  const Fwd = vertical ? ChevronDown12Filled : ChevronRight12Filled;
+  const Back = vertical ? KitChevronUp12 : KitChevronLeft12;
+  const Fwd = vertical ? ChevronDown12Filled : KitChevronRight12;
 
   return (
     <motion.div
@@ -1511,7 +1509,7 @@ export const Dock = memo(function Dock() {
   );
   const searchIcon = (
     <FixedIcon label="Search" m={m} dm={dm} edge={edge} still={still} btnRef={searchBtn} expanded={!vertical ? searching : undefined} onClick={vertical || editing ? undefined : () => setSearching((v) => !v)}>
-      <Search24Regular style={{ width: Math.round((m.max * 20) / 44), height: Math.round((m.max * 20) / 44), color: "var(--ink)" }} />
+      <KitSearch24 style={{ width: Math.round((m.max * 20) / 44), height: Math.round((m.max * 20) / 44), color: "var(--ink)" }} />
     </FixedIcon>
   );
 

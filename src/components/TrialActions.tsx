@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownload16Regular } from "@fluentui/react-icons";
+import { KitDownload16 } from "@/components/icons/kitset/KitDownload16";
 import Link from "next/link";
 import { BuyButton } from "@/components/BuyButton";
 import { RefundNote } from "@/components/RefundNote";
@@ -36,7 +36,7 @@ export function TrialActions({
     <div className={`ta ${className}`} data-layout={layout}>
       <div className="ta-col">
         <Link href="/download" className="btn-primary t-button ta-btn">
-          <ArrowDownload16Regular aria-hidden />
+          <KitDownload16 aria-hidden />
           Download free
         </Link>
         <p className="refund-note ta-cap t-small">{TRIAL_LINE}</p>
@@ -69,7 +69,7 @@ export function NavTrialActions({ buy = true, download = true }: { buy?: boolean
       )}
       {download && (
         <Link href="/download" className="btn-primary t-button ta-btn is-s">
-          <ArrowDownload16Regular aria-hidden />
+          <KitDownload16 aria-hidden />
           Download free
         </Link>
       )}

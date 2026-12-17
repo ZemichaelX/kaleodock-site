@@ -3,7 +3,7 @@ import Link from "next/link";
 import { REQUEST_WIDGET_HREF, ROADMAP, type RoadmapItem } from "@/content/roadmap";
 import { AskCard } from "@/components/docs/DocsParts";
 import { DocsPage } from "@/components/docs/DocsPage";
-import { ChatMultiple16Regular, Lightbulb16Regular } from "@/components/docs/icons";
+import { KitChats16, KitBulb16 } from "@/components/docs/icons";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO, socialMeta } from "@/lib/site";
 
 const TITLE = "Roadmap | Kaleo Dock";
@@ -43,7 +43,7 @@ export default function RoadmapPage() {
         title="Missing something?"
         action={
           <Link href={REQUEST_WIDGET_HREF} className="ksite-btn t-button doc-ask-btn">
-            <Lightbulb16Regular aria-hidden />
+            <KitBulb16 aria-hidden />
             Request a widget
           </Link>
         }
@@ -63,12 +63,12 @@ function Item({ it }: { it: RoadmapItem }) {
       <span className="rm-rule" aria-hidden />
       {it.link === "request" ? (
         <Link href={REQUEST_WIDGET_HREF} className="rm-link">
-          <Lightbulb16Regular aria-hidden />
+          <KitBulb16 aria-hidden />
           Request a widget
         </Link>
       ) : (
         <a href={SUPPORT_MAILTO} className="rm-link">
-          <ChatMultiple16Regular aria-hidden />
+          <KitChats16 aria-hidden />
           Send feedback
         </a>
       )}

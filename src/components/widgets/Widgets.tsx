@@ -1,22 +1,16 @@
 "use client";
 
-import {
-  ArrowClockwise16Regular,
-  ArrowSortDownLines16Regular,
-  TaskListSquareLtr16Regular,
-  CalendarToday16Regular,
-  Clock16Regular,
-  DeveloperBoard16Regular,
-  Eye16Regular,
-  Fps12020Regular,
-  Live16Regular,
-  Next16Filled,
-  Play16Filled,
-  Previous16Filled,
-  TargetArrow16Regular,
-  TemperatureDegreeCelsius16Regular,
-  WeatherPartlyCloudyDay16Regular,
-} from "@fluentui/react-icons";
+import { ArrowSortDownLines16Regular, CalendarToday16Regular, Fps12020Regular, TaskListSquareLtr16Regular, TemperatureDegreeCelsius16Regular } from "@fluentui/react-icons";
+import { KitBroadcast16 } from "@/components/icons/kitset/KitBroadcast16";
+import { KitClock16 } from "@/components/icons/kitset/KitClock16";
+import { KitCloudSun16 } from "@/components/icons/kitset/KitCloudSun16";
+import { KitCpu16 } from "@/components/icons/kitset/KitCpu16";
+import { KitEye16 } from "@/components/icons/kitset/KitEye16";
+import { KitNextSolid16 } from "@/components/icons/kitset/KitNextSolid16";
+import { KitPlaySolid16 } from "@/components/icons/kitset/KitPlaySolid16";
+import { KitPreviousSolid16 } from "@/components/icons/kitset/KitPreviousSolid16";
+import { KitRefresh16 } from "@/components/icons/kitset/KitRefresh16";
+import { KitTarget16 } from "@/components/icons/kitset/KitTarget16";
 import { PlayPause, RollingNumber } from "@/components/motion";
 import type { CSSProperties, ReactNode } from "react";
 import { AGENDA, AlbumArt, Ring as SweepRing, Waveform, fmt, minutesOf, nextEvent, useMusic, usePomodoro } from "@/components/hero/widgets";
@@ -72,16 +66,16 @@ export const WIDGET_NAMES: Record<WidgetId, string> = {
  * pulled every catalogue preview into the page's first scripts.
  */
 const TITLE_ICON: Record<WidgetId, ReactNode> = {
-  clock: <Clock16Regular aria-hidden />,
-  weather: <WeatherPartlyCloudyDay16Regular aria-hidden />,
+  clock: <KitClock16 aria-hidden />,
+  weather: <KitCloudSun16 aria-hidden />,
   nowplaying: <BrandLogo brand="Spotify" />,
   calendar: <CalendarToday16Regular aria-hidden />,
-  system: <DeveloperBoard16Regular aria-hidden />,
-  pomodoro: <TargetArrow16Regular aria-hidden />,
+  system: <KitCpu16 aria-hidden />,
+  pomodoro: <KitTarget16 aria-hidden />,
   fps: <Fps12020Regular aria-hidden />,
   gputemp: <TemperatureDegreeCelsius16Regular aria-hidden />,
-  livetimer: <Live16Regular aria-hidden />,
-  viewers: <Eye16Regular aria-hidden />,
+  livetimer: <KitBroadcast16 aria-hidden />,
+  viewers: <KitEye16 aria-hidden />,
   github: <BrandLogo brand="GitHub" />,
   todos: <TaskListSquareLtr16Regular aria-hidden />,
   network: <ArrowSortDownLines16Regular aria-hidden />,
@@ -472,13 +466,13 @@ function Transport({ playing, title }: { playing: boolean; title: string }) {
   return (
     <Row gap={4}>
       <IconButton label="Previous track" onClick={() => music.skip(-1)}>
-        <Previous16Filled style={GLYPH} />
+        <KitPreviousSolid16 style={GLYPH} />
       </IconButton>
       <IconButton label={playing ? `Pause ${title}` : `Play ${title}`} onClick={music.toggle} variant="accent">
         <PlayPause playing={playing} />
       </IconButton>
       <IconButton label="Next track" onClick={() => music.skip(1)}>
-        <Next16Filled style={GLYPH} />
+        <KitNextSolid16 style={GLYPH} />
       </IconButton>
     </Row>
   );
@@ -829,7 +823,7 @@ function FocusWidget({ size }: { size: WSize }) {
         <PlayPause playing={p.running} />
       </IconButton>
       <IconButton label="Reset focus timer" onClick={pomodoro.reset} variant="tint">
-        <ArrowClockwise16Regular style={GLYPH} />
+        <KitRefresh16 style={GLYPH} />
       </IconButton>
     </Row>
   );
@@ -1116,7 +1110,7 @@ export function WidgetTile({ id, size = 40, still = false }: { id: WidgetId; siz
           <AlbumArt track={m.index} size={size} radius={12} />
           {!m.playing && !still && (
             <span className="absolute inset-0 grid place-items-center bg-[rgb(14_16_19/0.45)] text-[var(--ink)]" data-tone="dark">
-              <Play16Filled style={{ width: 14, height: 14 }} />
+              <KitPlaySolid16 style={{ width: 14, height: 14 }} />
             </span>
           )}
         </Press>
@@ -1170,7 +1164,7 @@ export function WidgetTile({ id, size = 40, still = false }: { id: WidgetId; siz
     case "viewers":
       return (
         <span className={`${base} content-center gap-0.5`} style={box}>
-          <Eye16Regular style={{ width: Math.round(size * 0.34), height: Math.round(size * 0.34) }} aria-hidden />
+          <KitEye16 style={{ width: Math.round(size * 0.34), height: Math.round(size * 0.34) }} aria-hidden />
           <span className={`${NUM} text-[11px] leading-none`}>{(stream(tick).viewers / 1000).toFixed(1)}k</span>
         </span>
       );

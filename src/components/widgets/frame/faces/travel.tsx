@@ -10,16 +10,13 @@
  * line names are made up. Sample moment: Sat 5 Dec 2026, 21:27, New York.
  */
 
-import {
-  Airplane16Regular,
-  CalendarLtr16Regular,
-  Checkmark12Regular,
-  Clock16Regular,
-  GlobeClock16Regular,
-  Luggage16Regular,
-  VehicleBus16Regular,
-  VehicleSubway16Regular,
-} from "@fluentui/react-icons";
+import { CalendarLtr16Regular, VehicleBus16Regular } from "@fluentui/react-icons";
+import { KitCheck12 } from "@/components/icons/kitset/KitCheck12";
+import { KitClock16 } from "@/components/icons/kitset/KitClock16";
+import { KitGlobeClock16 } from "@/components/icons/kitset/KitGlobeClock16";
+import { KitPlane16 } from "@/components/icons/kitset/KitPlane16";
+import { KitSuitcase16 } from "@/components/icons/kitset/KitSuitcase16";
+import { KitTrain16 } from "@/components/icons/kitset/KitTrain16";
 import { Check, Chip, Meter, Well } from "../parts";
 import { Grow, Hero, Row, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
 
@@ -39,7 +36,7 @@ function Wells({ rows, hero }: { rows: [string, string][]; hero?: boolean }) {
   );
 }
 
-const glyph = (I: typeof Airplane16Regular) => <I className="wf-check" />;
+const glyph = (I: typeof KitPlane16) => <I className="wf-check" />;
 
 /* ---------- Time zones (303:33611) ---------- */
 
@@ -74,7 +71,7 @@ const ZONES: [string, string, number, string, string][] = [
 ];
 
 function TimeZones({ size }: V) {
-  const icon = <GlobeClock16Regular />;
+  const icon = <KitGlobeClock16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Lisbon" footer={<Text tone="primary">Sun, 5h ahead</Text>}>
@@ -83,7 +80,7 @@ function TimeZones({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={icon} title="Time zones" chip={<Chip icon={<Clock16Regular />}>Good to call 09:00</Chip>}>
+      <WidgetFrame size="M" icon={icon} title="Time zones" chip={<Chip icon={<KitClock16 />}>Good to call 09:00</Chip>}>
         {ZONES.map(([n, , o, t]) => (
           <Row key={n} gap={8}>
             <span style={{ width: 64 }}>
@@ -98,7 +95,7 @@ function TimeZones({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Time zones" chip={<Chip icon={<Clock16Regular />}>Now, 21:27</Chip>} footer={<Text kind="caption" tone="primary">Shaded hours are 09:00 to 18:00 local.</Text>}>
+    <WidgetFrame size="L" icon={icon} title="Time zones" chip={<Chip icon={<KitClock16 />}>Now, 21:27</Chip>} footer={<Text kind="caption" tone="primary">Shaded hours are 09:00 to 18:00 local.</Text>}>
       {ZONES.map(([n, note, o, , full]) => (
         <Stack key={n} gap={4}>
           <Row gap={8} align="baseline">
@@ -140,7 +137,7 @@ const LEFT: [string, string][] = [
 ];
 
 function TripCountdown({ size }: V) {
-  const icon = <Luggage16Regular />;
+  const icon = <KitSuitcase16 />;
   const date = <Chip icon={<CalendarLtr16Regular />}>Sat 19 Dec</Chip>;
   if (size === "S")
     return (
@@ -157,7 +154,7 @@ function TripCountdown({ size }: V) {
         chip={date}
         footer={
           <Row gap={4}>
-            {glyph(Airplane16Regular)}
+            {glyph(KitPlane16)}
             <Text tone="primary">Flight 18:40 from JFK, packed 9 of 14</Text>
           </Row>
         }
@@ -173,7 +170,7 @@ function TripCountdown({ size }: V) {
       chip={date}
       footer={
         <Row gap={4}>
-          {glyph(Airplane16Regular)}
+          {glyph(KitPlane16)}
           <Text kind="caption" tone="primary">
             Aurelia Air AU 214, seat 23A
           </Text>
@@ -199,7 +196,7 @@ function TripCountdown({ size }: V) {
 /* ---------- Flight (303:34345) ---------- */
 
 function Flight({ size }: V) {
-  const icon = <Airplane16Regular />;
+  const icon = <KitPlane16 />;
   const onTime = <Chip tone="success">On time</Chip>;
   if (size === "S")
     return (
@@ -219,7 +216,7 @@ function Flight({ size }: V) {
       <Grow>
         {size === "M" && (
           <Stack gap={4} align="center">
-            {glyph(Airplane16Regular)}
+            {glyph(KitPlane16)}
             <Text kind="caption" tone="primary">
               6h 55m
             </Text>
@@ -275,7 +272,7 @@ function Legs() {
 }
 
 function Commute({ size }: V) {
-  const icon = <VehicleSubway16Regular />;
+  const icon = <KitTrain16 />;
   const usual = <Chip tone="success">Usual</Chip>;
   if (size === "S")
     return (
@@ -317,7 +314,7 @@ function Commute({ size }: V) {
         ]}
       />
       <Row gap={4}>
-        {glyph(VehicleSubway16Regular)}
+        {glyph(KitTrain16)}
         <Text kind="caption" tone="primary">
           Subway every 6 min around 08:00
         </Text>
@@ -349,7 +346,7 @@ function PackRow({ item, on }: { item: string; on: boolean }) {
 }
 
 function PackingList({ size }: V) {
-  const icon = <Luggage16Regular />;
+  const icon = <KitSuitcase16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Packing" footer={<Meter p={9 / 14} />}>
@@ -369,7 +366,7 @@ function PackingList({ size }: V) {
       size="L"
       icon={icon}
       title="Packing list, Lisbon"
-      chip={<Chip icon={<Checkmark12Regular />}>9 of 14</Chip>}
+      chip={<Chip icon={<KitCheck12 />}>9 of 14</Chip>}
       footer={<Text kind="caption" tone="primary">+ 8 more, 6 of them packed</Text>}
     >
       <Meter p={9 / 14} />
@@ -449,10 +446,10 @@ function Transit({ size }: V) {
 }
 
 export const TRAVEL: Record<string, Face> = {
-  "Time zones": { icon: GlobeClock16Regular, View: TimeZones },
-  "Trip countdown": { icon: Luggage16Regular, View: TripCountdown },
-  Flight: { icon: Airplane16Regular, View: Flight },
-  Commute: { icon: VehicleSubway16Regular, View: Commute },
-  "Packing list": { icon: Luggage16Regular, View: PackingList },
+  "Time zones": { icon: KitGlobeClock16, View: TimeZones },
+  "Trip countdown": { icon: KitSuitcase16, View: TripCountdown },
+  Flight: { icon: KitPlane16, View: Flight },
+  Commute: { icon: KitTrain16, View: Commute },
+  "Packing list": { icon: KitSuitcase16, View: PackingList },
   Transit: { icon: VehicleBus16Regular, View: Transit },
 };

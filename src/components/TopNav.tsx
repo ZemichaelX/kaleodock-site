@@ -1,6 +1,8 @@
 "use client";
 
-import { Dismiss20Regular, Mail16Regular, Navigation20Regular } from "@fluentui/react-icons";
+import { KitClose20 } from "@/components/icons/kitset/KitClose20";
+import { KitLocationArrow20 } from "@/components/icons/kitset/KitLocationArrow20";
+import { KitMail16 } from "@/components/icons/kitset/KitMail16";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -127,7 +129,7 @@ export function TopNav({ home = false, tone = "light" }: { home?: boolean; /** T
           <NavTrialActions download={path !== "/download"} />
         ) : (
           <LaunchButton
-            icon={<span className="max-md:hidden" aria-hidden><Mail16Regular className="block" /></span>}
+            icon={<span className="max-md:hidden" aria-hidden><KitMail16 className="block" /></span>}
             className="btn-primary t-button ml-auto inline-flex h-10 shrink-0 items-center gap-2 justify-self-end rounded-[12px] px-2.5 max-md:text-[14px] max-[359px]:hidden lg:ml-0 md:h-11 md:rounded-[11px] md:px-3.5"
           />
         )}
@@ -138,7 +140,7 @@ export function TopNav({ home = false, tone = "light" }: { home?: boolean; /** T
           onClick={() => setOpen((o) => !o)}
           className="topnav-menu ml-1 grid h-10 w-10 shrink-0 place-items-center rounded-full text-[var(--ink)] lg:hidden"
         >
-          {open ? <Dismiss20Regular /> : <Navigation20Regular />}
+          {open ? <KitClose20 /> : <KitLocationArrow20 />}
         </button>
         {/* Round 18b: the parser's end of the nav. Until it is parsed the nav's contents stay
             hidden (globals.css), so a frame painted mid-parse never shows half a logo. */}

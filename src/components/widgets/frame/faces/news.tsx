@@ -14,21 +14,20 @@
  * teams and people are made up. Sample moment: Sat 5 Dec 2026, 21:27.
  */
 
-import {
-  AlertOff16Regular,
-  Alert16Regular,
-  ArrowClockwise16Regular,
-  BookOpen16Regular,
-  Bookmark16Regular,
-  CalendarStar16Regular,
-  Checkmark16Regular,
-  Copy16Regular,
-  News16Regular,
-  Rss16Regular,
-  Speaker216Regular,
-  SportSoccer16Regular,
-  TextQuote16Regular,
-} from "@fluentui/react-icons";
+import { KitBell16 } from "@/components/icons/kitset/KitBell16";
+import { KitBellOff16 } from "@/components/icons/kitset/KitBellOff16";
+import { KitBookOpen16 } from "@/components/icons/kitset/KitBookOpen16";
+import { KitBookmark16 } from "@/components/icons/kitset/KitBookmark16";
+import { KitCalendarToday16 } from "@/components/icons/kitset/KitCalendarToday16";
+import { KitCheck16 } from "@/components/icons/kitset/KitCheck16";
+import { KitCopy16 } from "@/components/icons/kitset/KitCopy16";
+import { KitFootball16 } from "@/components/icons/kitset/KitFootball16";
+import { KitNews16 } from "@/components/icons/kitset/KitNews16";
+import { KitQuote16 } from "@/components/icons/kitset/KitQuote16";
+import { KitQuote20 } from "@/components/icons/kitset/KitQuote20";
+import { KitRefresh16 } from "@/components/icons/kitset/KitRefresh16";
+import { KitRss16 } from "@/components/icons/kitset/KitRss16";
+import { KitVolumeHigh16 } from "@/components/icons/kitset/KitVolumeHigh16";
 import { Avatar, Button, Chip, Dot, Segmented, Well } from "../parts";
 import { Grow, Hero, HeroPhrase, Row, Small, Specimen, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
 
@@ -63,7 +62,7 @@ const STORIES: [string, string][] = [
 ];
 
 function Headlines({ size }: V) {
-  const icon = <News16Regular />;
+  const icon = <KitNews16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Top story" footer={<Text kind="caption" tone="primary">Harbor Post, 12 min</Text>}>
@@ -100,7 +99,7 @@ const POSTS: [string, string, string][] = [
 ];
 
 function RssFeed({ size }: V) {
-  const icon = <Rss16Regular />;
+  const icon = <KitRss16 />;
   const fresh = (
     <Chip tone="accent" dot={false}>
       14 new
@@ -130,7 +129,7 @@ function RssFeed({ size }: V) {
       footer={
         <Row between grow>
           <Text tone="primary">9 feeds</Text>
-          <Button icon={<Checkmark16Regular />}>Mark all read</Button>
+          <Button icon={<KitCheck16 />}>Mark all read</Button>
         </Row>
       }
     >
@@ -152,7 +151,7 @@ const SAVED: [string, string, string][] = [
 ];
 
 function ReadLater({ size }: V) {
-  const icon = <Bookmark16Regular />;
+  const icon = <KitBookmark16 />;
   const saved = <Chip dot={false}>6 saved</Chip>;
   if (size === "S")
     return (
@@ -203,10 +202,10 @@ function ReadLater({ size }: V) {
 /* ---------- Quote of the day (332:35750) ---------- */
 
 const QUOTE = "While we are postponing, life speeds by.";
-const mark = <TextQuote16Regular className="wf-check" style={{ width: 20, height: 20, color: "var(--wf-mark)" }} />;
+const mark = <KitQuote20 className="wf-check" style={{ width: 20, height: 20, color: "var(--wf-mark)" }} />;
 
 function QuoteOfTheDay({ size }: V) {
-  const icon = <TextQuote16Regular />;
+  const icon = <KitQuote16 />;
   const date = <Chip dot={false}>Sat 5 Dec</Chip>;
   if (size === "S")
     return (
@@ -231,8 +230,8 @@ function QuoteOfTheDay({ size }: V) {
         <Row between grow>
           <Text tone="primary">Tomorrow&apos;s comes at 06:00</Text>
           <Row gap={16}>
-            <Copy16Regular className="wf-check" />
-            <ArrowClockwise16Regular className="wf-check" />
+            <KitCopy16 className="wf-check" />
+            <KitRefresh16 className="wf-check" />
           </Row>
         </Row>
       }
@@ -252,7 +251,7 @@ function QuoteOfTheDay({ size }: V) {
 /* ---------- Word of the day (332:36239) ---------- */
 
 function WordOfTheDay({ size }: V) {
-  const icon = <BookOpen16Regular />;
+  const icon = <KitBookOpen16 />;
   const noun = <Chip dot={false}>noun</Chip>;
   if (size === "S")
     return (
@@ -293,7 +292,7 @@ function WordOfTheDay({ size }: V) {
           <Text kind="caption" tone="primary">
             From French sillage, the wake of a boat
           </Text>
-          <Speaker216Regular className="wf-check" />
+          <KitVolumeHigh16 className="wf-check" />
         </Row>
       }
     >
@@ -344,7 +343,7 @@ function Year({ y, t }: { y: string; t: string }) {
 }
 
 function OnThisDay({ size }: V) {
-  const icon = <CalendarStar16Regular />;
+  const icon = <KitCalendarToday16 />;
   const date = <Chip dot={false}>5 December</Chip>;
   if (size === "S")
     return (
@@ -419,7 +418,7 @@ function Note({ n, compact }: { n: (typeof NOTES)[number]; compact?: boolean }) 
 }
 
 function Notifications({ size }: V) {
-  const icon = <Alert16Regular />;
+  const icon = <KitBell16 />;
   const fresh = (
     <Chip tone="accent" dot={false}>
       7 new
@@ -469,7 +468,7 @@ function Notifications({ size }: V) {
         ))}
       </Stack>
       <Row gap={4}>
-        <AlertOff16Regular className="wf-check" />
+        <KitBellOff16 className="wf-check" />
         <Text kind="caption" tone="primary">
           Do Not Disturb holds alerts until 22:00
         </Text>
@@ -490,7 +489,7 @@ function Badge({ i, home, d = 28 }: { i: string; home?: boolean; d?: 24 | 28 }) 
 }
 
 function SportsScores({ size }: V) {
-  const icon = <SportSoccer16Regular />;
+  const icon = <KitFootball16 />;
   const live = <Chip tone="error">Live, 67&apos;</Chip>;
   const teams: [string, string, string, string, boolean][] = [
     ["H", "HAR", "Harbor City", "2", true],
@@ -568,12 +567,12 @@ function SportsScores({ size }: V) {
 }
 
 export const NEWS: Record<string, Face> = {
-  Headlines: { icon: News16Regular, View: Headlines },
-  "RSS feed": { icon: Rss16Regular, View: RssFeed },
-  "Read later": { icon: Bookmark16Regular, View: ReadLater },
-  "Quote of the day": { icon: TextQuote16Regular, View: QuoteOfTheDay },
-  "Word of the day": { icon: BookOpen16Regular, View: WordOfTheDay },
-  "On this day": { icon: CalendarStar16Regular, View: OnThisDay },
-  Notifications: { icon: Alert16Regular, View: Notifications },
-  "Sports scores": { icon: SportSoccer16Regular, View: SportsScores },
+  Headlines: { icon: KitNews16, View: Headlines },
+  "RSS feed": { icon: KitRss16, View: RssFeed },
+  "Read later": { icon: KitBookmark16, View: ReadLater },
+  "Quote of the day": { icon: KitQuote16, View: QuoteOfTheDay },
+  "Word of the day": { icon: KitBookOpen16, View: WordOfTheDay },
+  "On this day": { icon: KitCalendarToday16, View: OnThisDay },
+  Notifications: { icon: KitBell16, View: Notifications },
+  "Sports scores": { icon: KitFootball16, View: SportsScores },
 };

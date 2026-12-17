@@ -1,44 +1,162 @@
 /**
- * Round 32: Kaleo's own system glyphs (design/system-glyphs, Figma "System glyph" 910:3603),
- * drawn inline in currentColor from scripts/system-glyphs.mjs.
+ * The system glyphs (tray, Control Center, the Island, flyouts), drawn with Kitset (round 35,
+ * assets/kitset/mapping.json "tray_states"). Round 32's own set (Figma 910:3603) is retired;
+ * the names stay, so every caller keeps its state logic.
  *
- * - Tray weight (`set="tray20"`): the dock's tray tiles only, every dock on the site.
- * - Regular weight (`reg20`, `reg16`): Control Center, the Island, flyouts.
- * - Widgets, menus and the Windows 11 taskbar keep Fluent UI System Icons.
- *
- * Layers: ink in currentColor; dim (unused Wi-Fi segments and speaker waves) at 35% of it;
- * warn and crit (battery 20 and 10) in --sg-warn and --sg-crit, which default to the state
- * tokens (the dock's battery tile sets them to its level inks).
+ * - Sets: `tray20` (the dock's tray tiles) and `reg20` at 20 px, `reg16` at 16 px. Kitset has one
+ *   weight per box (1.5 at 20, 1.25 at 16), so tray20 and reg20 draw the same.
+ * - Live levels (Wi-Fi bars, volume) are twotone, always in ink: the part not reached is the
+ *   light layer at 50%. A full level is line (wifi, volume-high).
+ * - Battery is line at every level, the bar width the charge. At 20% and 10% the glyph takes
+ *   --sg-warn and --sg-crit (the state tokens; the dock's battery tile sets them to its level inks).
  */
 import type { CSSProperties, SVGProps } from "react";
-import { SYS_GLYPHS, type SysLayer } from "./sysGlyphData";
+import { KitBattery20 } from "@/components/icons/kitset/KitBattery20";
+import { KitBatteryCharging20 } from "@/components/icons/kitset/KitBatteryCharging20";
+import { KitBatteryFull20 } from "@/components/icons/kitset/KitBatteryFull20";
+import { KitBatteryHalf20 } from "@/components/icons/kitset/KitBatteryHalf20";
+import { KitBatteryHigh20 } from "@/components/icons/kitset/KitBatteryHigh20";
+import { KitBatteryLow20 } from "@/components/icons/kitset/KitBatteryLow20";
+import { KitBatteryQuarter20 } from "@/components/icons/kitset/KitBatteryQuarter20";
+import { KitBatterySaver20 } from "@/components/icons/kitset/KitBatterySaver20";
+import { KitBell16 } from "@/components/icons/kitset/KitBell16";
+import { KitBell20 } from "@/components/icons/kitset/KitBell20";
+import { KitBellDot20 } from "@/components/icons/kitset/KitBellDot20";
+import { KitBellOff16 } from "@/components/icons/kitset/KitBellOff16";
+import { KitBellOff20 } from "@/components/icons/kitset/KitBellOff20";
+import { KitBluetooth16 } from "@/components/icons/kitset/KitBluetooth16";
+import { KitBluetooth20 } from "@/components/icons/kitset/KitBluetooth20";
+import { KitBluetoothOff16 } from "@/components/icons/kitset/KitBluetoothOff16";
+import { KitBluetoothOff20 } from "@/components/icons/kitset/KitBluetoothOff20";
+import { KitHeadphones16 } from "@/components/icons/kitset/KitHeadphones16";
+import { KitHeadphones20 } from "@/components/icons/kitset/KitHeadphones20";
+import { KitMicrophone16 } from "@/components/icons/kitset/KitMicrophone16";
+import { KitMicrophone20 } from "@/components/icons/kitset/KitMicrophone20";
+import { KitMicrophoneOff16 } from "@/components/icons/kitset/KitMicrophoneOff16";
+import { KitMoonStar16 } from "@/components/icons/kitset/KitMoonStar16";
+import { KitMoonStar20 } from "@/components/icons/kitset/KitMoonStar20";
+import { KitPlane20 } from "@/components/icons/kitset/KitPlane20";
+import { KitVolumeHigh16 } from "@/components/icons/kitset/KitVolumeHigh16";
+import { KitVolumeHigh20 } from "@/components/icons/kitset/KitVolumeHigh20";
+import { KitVolumeLowTwotone16 } from "@/components/icons/kitset/KitVolumeLowTwotone16";
+import { KitVolumeLowTwotone20 } from "@/components/icons/kitset/KitVolumeLowTwotone20";
+import { KitVolumeMediumTwotone16 } from "@/components/icons/kitset/KitVolumeMediumTwotone16";
+import { KitVolumeMediumTwotone20 } from "@/components/icons/kitset/KitVolumeMediumTwotone20";
+import { KitVolumeNoneTwotone16 } from "@/components/icons/kitset/KitVolumeNoneTwotone16";
+import { KitVolumeNoneTwotone20 } from "@/components/icons/kitset/KitVolumeNoneTwotone20";
+import { KitVolumeOff16 } from "@/components/icons/kitset/KitVolumeOff16";
+import { KitVolumeOff20 } from "@/components/icons/kitset/KitVolumeOff20";
+import { KitWifi16 } from "@/components/icons/kitset/KitWifi16";
+import { KitWifi1Twotone20 } from "@/components/icons/kitset/KitWifi1Twotone20";
+import { KitWifi20 } from "@/components/icons/kitset/KitWifi20";
+import { KitWifi2Twotone20 } from "@/components/icons/kitset/KitWifi2Twotone20";
+import { KitWifi3Twotone20 } from "@/components/icons/kitset/KitWifi3Twotone20";
+import { KitWifiNoInternetTwotone20 } from "@/components/icons/kitset/KitWifiNoInternetTwotone20";
+import { KitWifiOff16 } from "@/components/icons/kitset/KitWifiOff16";
+import { KitWifiOff20 } from "@/components/icons/kitset/KitWifiOff20";
+import type { KitIcon } from "@/components/icons/kitset/core";
 
-type Sets = typeof SYS_GLYPHS;
+type Entry = KitIcon | [KitIcon, "warn" | "crit"];
+
+const WIFI = {
+  "wi-fi-0": KitWifiNoInternetTwotone20,
+  "wi-fi-1": KitWifi1Twotone20,
+  "wi-fi-2": KitWifi2Twotone20,
+  "wi-fi-3": KitWifi3Twotone20,
+  "wi-fi-4": KitWifi20,
+  "wi-fi-off": KitWifiOff20,
+} satisfies Record<string, Entry>;
+
+const SOUND = {
+  "speaker-0": KitVolumeNoneTwotone20,
+  "speaker-low": KitVolumeLowTwotone20,
+  "speaker-1": KitVolumeMediumTwotone20,
+  "speaker-2": KitVolumeHigh20,
+  "speaker-mute": KitVolumeOff20,
+  "headphones-default": KitHeadphones20,
+} satisfies Record<string, Entry>;
+
+const SOUND16 = {
+  "speaker-0": KitVolumeNoneTwotone16,
+  "speaker-low": KitVolumeLowTwotone16,
+  "speaker-1": KitVolumeMediumTwotone16,
+  "speaker-2": KitVolumeHigh16,
+  "speaker-mute": KitVolumeOff16,
+  "headphones-default": KitHeadphones16,
+} satisfies Record<string, Entry>;
+
+const BELL = { "bell-default": KitBell20, "bell-off": KitBellOff20, "bell-badge-slot": KitBellDot20 } satisfies Record<string, Entry>;
+
+const BATTERY = {
+  "battery-0": KitBattery20,
+  "battery-10-critical": [KitBatteryLow20, "crit"],
+  "battery-20-low": [KitBatteryLow20, "warn"],
+  "battery-30": KitBatteryQuarter20,
+  "battery-40": KitBatteryHalf20,
+  "battery-50": KitBatteryHalf20,
+  "battery-60": KitBatteryHigh20,
+  "battery-70": KitBatteryHigh20,
+  "battery-80": KitBatteryHigh20,
+  "battery-90": KitBatteryFull20,
+  "battery-100": KitBatteryFull20,
+  "battery-charging-0": KitBatteryCharging20,
+  "battery-charging-10": KitBatteryCharging20,
+  "battery-charging-20": KitBatteryCharging20,
+  "battery-charging-30": KitBatteryCharging20,
+  "battery-charging-40": KitBatteryCharging20,
+  "battery-charging-50": KitBatteryCharging20,
+  "battery-charging-60": KitBatteryCharging20,
+  "battery-charging-70": KitBatteryCharging20,
+  "battery-charging-80": KitBatteryCharging20,
+  "battery-charging-90": KitBatteryCharging20,
+  "battery-charging-100": KitBatteryCharging20,
+  "battery-saver": KitBatterySaver20,
+} satisfies Record<string, Entry>;
+
+const SETS = {
+  tray20: { ...BATTERY, ...WIFI, ...SOUND, ...BELL, "mic-on": KitMicrophone20 },
+  reg20: {
+    ...WIFI,
+    ...SOUND,
+    "bluetooth-on": KitBluetooth20,
+    "bluetooth-off": KitBluetoothOff20,
+    "airplane-mode-default": KitPlane20,
+    "night-light-default": KitMoonStar20,
+    "battery-saver": KitBatterySaver20,
+    "battery-80": KitBatteryHigh20,
+    "battery-charging-80": KitBatteryCharging20,
+    "bell-default": KitBell20,
+    "bell-off": KitBellOff20,
+  },
+  reg16: {
+    ...SOUND16,
+    "mic-on": KitMicrophone16,
+    "mic-off": KitMicrophoneOff16,
+    "bell-default": KitBell16,
+    "bell-off": KitBellOff16,
+    "wi-fi-4": KitWifi16,
+    "wi-fi-off": KitWifiOff16,
+    "bluetooth-on": KitBluetooth16,
+    "bluetooth-off": KitBluetoothOff16,
+    "night-light-default": KitMoonStar16,
+  },
+} satisfies Record<string, Record<string, Entry>>;
+
+type Sets = typeof SETS;
 export type SysSet = keyof Sets;
 export type SysName<S extends SysSet> = keyof Sets[S] & string;
 
-const FILL: Record<SysLayer, string> = {
-  i: "currentColor",
-  d: "currentColor",
-  w: "var(--sg-warn, var(--kd-state-warn, #6A4208))",
-  c: "var(--sg-crit, var(--kd-state-down, #9A2B18))",
-};
+type Props<S extends SysSet> = Omit<SVGProps<SVGSVGElement>, "name" | "ref"> & { set: S; name: SysName<S>; style?: CSSProperties };
 
-type Props<S extends SysSet> = Omit<SVGProps<SVGSVGElement>, "name"> & { set: S; name: SysName<S>; style?: CSSProperties };
+const STATE = { warn: "var(--sg-warn, var(--kd-state-warn, #6A4208))", crit: "var(--sg-crit, var(--kd-state-down, #9A2B18))" };
 
-export function SysGlyph<S extends SysSet>({ set, name, ...rest }: Props<S>) {
-  const size = set === "reg16" ? 16 : 20;
-  const parts = (SYS_GLYPHS[set] as Record<string, readonly (readonly [SysLayer, string])[]>)[name];
-  return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} fill="none" aria-hidden focusable="false" {...rest}>
-      {parts.map(([layer, d], i) => (
-        <path key={i} d={d} fill={FILL[layer]} fillOpacity={layer === "d" ? 0.35 : undefined} data-l={layer === "d" ? "dim" : undefined} />
-      ))}
-    </svg>
-  );
+export function SysGlyph<S extends SysSet>({ set, name, style, ...rest }: Props<S>) {
+  const entry = (SETS[set] as Record<string, Entry>)[name];
+  const [Icon, state] = Array.isArray(entry) ? entry : [entry, undefined];
+  return <Icon style={state ? { ...style, color: STATE[state] } : style} {...rest} />;
 }
 
-/* ---------- Picking the state (README "Picking the state at runtime") ---------- */
+/* ---------- Picking the state ---------- */
 
 /** Battery: the nearest 10; 20 is low, 10 critical; while charging, charging-<level>; saver wins. */
 export function batteryName(level: number, charging: boolean, saver = false): SysName<"tray20"> {
@@ -48,14 +166,14 @@ export function batteryName(level: number, charging: boolean, saver = false): Sy
   return (step === 20 ? "battery-20-low" : step === 10 ? "battery-10-critical" : `battery-${step}`) as SysName<"tray20">;
 }
 
-/** Speaker: mute, headphones, then 0 at 0%, 1 from 1 to 49%, 2 from 50%. */
-export function speakerName(volume: number, muted: boolean, phones: boolean): "speaker-mute" | "headphones-default" | "speaker-0" | "speaker-1" | "speaker-2" {
+/** Speaker (Kitset tray states): mute, headphones, then none at 0%, low to 33%, medium to 66%, high above. */
+export function speakerName(volume: number, muted: boolean, phones: boolean): "speaker-mute" | "headphones-default" | "speaker-0" | "speaker-low" | "speaker-1" | "speaker-2" {
   if (muted) return "speaker-mute";
   if (phones) return "headphones-default";
-  return volume <= 0 ? "speaker-0" : volume < 50 ? "speaker-1" : "speaker-2";
+  return volume <= 0 ? "speaker-0" : volume < 34 ? "speaker-low" : volume <= 66 ? "speaker-1" : "speaker-2";
 }
 
-/** Wi-Fi bars from a state: strong 4, weak 2, connecting 1, off. */
+/** Wi-Fi bars from a state: strong full, weak 2, connecting 1, off. */
 export function wifiName(state: "strong" | "weak" | "connecting" | "off"): "wi-fi-4" | "wi-fi-2" | "wi-fi-1" | "wi-fi-off" {
   return state === "off" ? "wi-fi-off" : state === "connecting" ? "wi-fi-1" : state === "weak" ? "wi-fi-2" : "wi-fi-4";
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Apps16Regular } from "@fluentui/react-icons";
+import { KitApps16 } from "@/components/icons/kitset/KitApps16";
 import { memo, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { categoryPill, CATALOG_CATEGORIES, FIGMA_CATEGORY_COUNT, CATEGORY_BLURB, WIDGET_CATALOG, type CatalogSize, type CatalogWidget, type WidgetCategory } from "@/lib/widgetCatalog";
 import { CELL, COLUMNS, GAP, gridArea, gridHeight, packClosed, packDense, type Columns, type DeskLayout } from "./deskLayout";
@@ -169,7 +169,7 @@ export const Desk = memo(function Desk({
             {category}
           </h2>
           <span className="wpg-soft t-label">
-            <Apps16Regular aria-hidden />
+            <KitApps16 aria-hidden />
             {categoryPill(!filtered && FIGMA_CATEGORY_COUNT[category] ? FIGMA_CATEGORY_COUNT[category] : { total: items.length, launch })}
           </span>
         </div>

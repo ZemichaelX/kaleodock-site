@@ -1,17 +1,15 @@
 "use client";
 
-import {
-  Add16Regular,
-  ArrowClockwise16Regular,
-  ArrowUpload16Regular,
-  CheckmarkCircle32Regular,
-  CloudOff16Regular,
-  Dismiss20Regular,
-  DismissCircle16Regular,
-  Lightbulb16Regular,
-  Mail16Regular,
-  Search16Regular,
-} from "@fluentui/react-icons";
+import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
+import { KitBulb16 } from "@/components/icons/kitset/KitBulb16";
+import { KitCheckCircle32 } from "@/components/icons/kitset/KitCheckCircle32";
+import { KitClose20 } from "@/components/icons/kitset/KitClose20";
+import { KitCloseCircle16 } from "@/components/icons/kitset/KitCloseCircle16";
+import { KitCloudOff16 } from "@/components/icons/kitset/KitCloudOff16";
+import { KitMail16 } from "@/components/icons/kitset/KitMail16";
+import { KitRefresh16 } from "@/components/icons/kitset/KitRefresh16";
+import { KitSearch16 } from "@/components/icons/kitset/KitSearch16";
+import { KitUpload16 } from "@/components/icons/kitset/KitUpload16";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
@@ -46,7 +44,7 @@ const ERROR_TEXT: Record<WidgetRequestField, Record<string, string>> = {
 function RequestButton({ onOpen, full = false }: { onOpen: (el: HTMLElement) => void; full?: boolean }) {
   return (
     <button type="button" className={`wrq-site-btn ${full ? "is-full" : ""}`} onClick={(e) => onOpen(e.currentTarget)} aria-haspopup="dialog">
-      <Lightbulb16Regular aria-hidden />
+      <KitBulb16 aria-hidden />
       Request a widget
     </button>
   );
@@ -57,7 +55,7 @@ export function RequestBand({ onOpen }: { onOpen: (el: HTMLElement) => void }) {
   return (
     <section id={WIDGET_REQUEST_HASH} className="wrq-band" aria-labelledby="wrq-band-title">
       <span className="wrq-badge" aria-hidden>
-        <Lightbulb16Regular />
+        <KitBulb16 />
       </span>
       <div className="wrq-band-copy">
         <h2 id="wrq-band-title" className="wrq-band-title">
@@ -77,7 +75,7 @@ export function RequestNoResults({ query, onOpen }: { query: string; onOpen: (el
   return (
     <div className="wrq-none">
       <span className="wrq-badge is-search" aria-hidden>
-        <Search16Regular />
+        <KitSearch16 />
       </span>
       <p className="wrq-none-title">No widgets match{query ? ` “${query}”` : ""}</p>
       <p className="wrq-none-line">Try a shorter word, or a category like Health or Travel.</p>
@@ -138,7 +136,7 @@ function Notice({ tone, icon, title, line, children }: { tone: "down" | "warn"; 
 function EmailInstead() {
   return (
     <a href={SUPPORT_MAILTO} className="wrq-btn is-well">
-      <Mail16Regular aria-hidden />
+      <KitMail16 aria-hidden />
       Email {SUPPORT_EMAIL} instead
     </a>
   );
@@ -233,7 +231,7 @@ function RequestForm({ draft, setDraft, wide, onDone }: { draft: Draft; setDraft
     return (
       <div className="wrq-form">
         <div className="wrq-head is-sent" role="status">
-          <CheckmarkCircle32Regular className="wrq-sent-icon" aria-hidden />
+          <KitCheckCircle32 className="wrq-sent-icon" aria-hidden />
           <h2 id="wrq-title" className="wrq-sent-title">
             Request sent. Thanks.
           </h2>
@@ -255,7 +253,7 @@ function RequestForm({ draft, setDraft, wide, onDone }: { draft: Draft; setDraft
               requestAnimationFrame(() => document.getElementById(ids.widget)?.focus());
             }}
           >
-            <Add16Regular aria-hidden />
+            <KitAdd16 aria-hidden />
             Request another
           </button>
         </div>
@@ -275,16 +273,16 @@ function RequestForm({ draft, setDraft, wide, onDone }: { draft: Draft; setDraft
         <p className="wrq-sub">Tell us what you’d like on your desk. Three short answers is plenty.</p>
       </div>
       {phase === "failed" && (
-        <Notice tone="down" icon={<DismissCircle16Regular />} title="Couldn’t send your request." line="What you wrote is still here.">
+        <Notice tone="down" icon={<KitCloseCircle16 />} title="Couldn’t send your request." line="What you wrote is still here.">
           <button type="button" className="wrq-btn is-accent" onClick={() => void send()}>
-            <ArrowClockwise16Regular aria-hidden />
+            <KitRefresh16 aria-hidden />
             Retry
           </button>
           <EmailInstead />
         </Notice>
       )}
       {phase === "offline" && (
-        <Notice tone="warn" icon={<CloudOff16Regular />} title="You’re offline." line="What you wrote stays here. Send it once you’re back online, or email us.">
+        <Notice tone="warn" icon={<KitCloudOff16 />} title="You’re offline." line="What you wrote stays here. Send it once you’re back online, or email us.">
           <EmailInstead />
         </Notice>
       )}
@@ -360,7 +358,7 @@ function RequestForm({ draft, setDraft, wide, onDone }: { draft: Draft; setDraft
       <div className={`wrq-foot ${wide ? "" : "is-stacked"}`}>
         <p className="wrq-note">Sends what you write here, only when you press Send.</p>
         <button type="submit" className={`wrq-btn is-accent ${wide ? "" : "is-full"}`} disabled={!canSend} aria-disabled={!canSend || undefined}>
-          <ArrowUpload16Regular aria-hidden />
+          <KitUpload16 aria-hidden />
           {busy ? "Sending…" : "Send request"}
         </button>
       </div>
@@ -408,7 +406,7 @@ export function WidgetRequestDialog({ open, prefill, onClose, returnTo }: { open
   const out = reduced ? { duration: 0 } : { duration: 0.16, ease: [0.4, 0, 1, 1] as const };
   const close = (
     <button type="button" className="wrq-x" onClick={onClose} aria-label="Close" data-autofocus={wide ? undefined : true}>
-      <Dismiss20Regular aria-hidden />
+      <KitClose20 aria-hidden />
     </button>
   );
   return createPortal(

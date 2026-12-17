@@ -2,7 +2,9 @@
 
 import { POPOVER_GAP } from "@/lib/trayHeight";
 import { measureSoon } from "@/lib/heroLegibility";
-import { ArrowCounterclockwise16Regular, ArrowRight16Regular, Checkmark12Filled } from "@fluentui/react-icons";
+import { KitArrowRight16 } from "@/components/icons/kitset/KitArrowRight16";
+import { KitCheck12 } from "@/components/icons/kitset/KitCheck12";
+import { KitRotateLeft16 } from "@/components/icons/kitset/KitRotateLeft16";
 import { ScrollRow } from "@/components/kit/ScrollRow";
 import { motion, useIsPresent, useMotionValue } from "framer-motion";
 import Link from "next/link";
@@ -199,7 +201,7 @@ export function WallpaperPicker({
         </div>
         {pick && (
           <button type="button" onClick={() => resetWallpaper(scene.id)} className="wpk-reset flex h-8 shrink-0 items-center gap-1.5 rounded-[8px] px-2.5 text-[12.5px] font-semibold">
-            <ArrowCounterclockwise16Regular aria-hidden style={{ width: 14, height: 14 }} />
+            <KitRotateLeft16 aria-hidden style={{ width: 14, height: 14 }} />
             {scene.id === "desktop" ? "Use the default" : "Use the Scene’s own"}
           </button>
         )}
@@ -236,7 +238,7 @@ export function WallpaperPicker({
           className="wpk-all inline-flex h-7 items-center gap-1 rounded-[8px] px-2 text-[12.5px] font-semibold text-[var(--wpk-ink-2)] hover:text-[var(--ink)]"
         >
           See all wallpapers
-          <ArrowRight16Regular aria-hidden style={{ width: 14, height: 14 }} />
+          <KitArrowRight16 aria-hidden style={{ width: 14, height: 14 }} />
         </Link>
       </div>
     </>
@@ -354,7 +356,7 @@ function Grid({ id, items, cols, scene, current }: { id: string; items: Wallpape
               )}
               {on && (
                 <span className="wpk-check absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full" aria-hidden>
-                  <Checkmark12Filled style={{ width: 11, height: 11 }} />
+                  <KitCheck12 style={{ width: 11, height: 11 }} />
                 </span>
               )}
             </button>

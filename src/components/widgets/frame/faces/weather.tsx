@@ -10,31 +10,28 @@
  * 21:27, New York. Maps and charts are drawn stand-ins, never real data.
  */
 
-import {
-  Alert16Regular,
-  CalendarLtr16Regular,
-  CheckmarkCircle16Regular,
-  Clock16Regular,
-  Drop16Regular,
-  LeafOne16Regular,
-  LeafTwo16Regular,
-  Location16Regular,
-  Play16Filled,
-  TopSpeed16Regular,
-  Warning16Regular,
-  Water16Regular,
-  WeatherCloudy20Regular,
-  WeatherDrizzle20Regular,
-  WeatherFog20Regular,
-  WeatherMoon16Regular,
-  WeatherPartlyCloudyDay20Regular,
-  WeatherPartlyCloudyNight20Regular,
-  WeatherRain20Regular,
-  WeatherRainShowersDay20Regular,
-  WeatherSqualls20Regular,
-  WeatherSunny16Regular,
-  WeatherSunny20Regular,
-} from "@fluentui/react-icons";
+import { CalendarLtr16Regular } from "@fluentui/react-icons";
+import { KitAlertTriangle16 } from "@/components/icons/kitset/KitAlertTriangle16";
+import { KitBell16 } from "@/components/icons/kitset/KitBell16";
+import { KitCheckCircle16 } from "@/components/icons/kitset/KitCheckCircle16";
+import { KitClock16 } from "@/components/icons/kitset/KitClock16";
+import { KitCloud20 } from "@/components/icons/kitset/KitCloud20";
+import { KitCloudDrizzle20 } from "@/components/icons/kitset/KitCloudDrizzle20";
+import { KitCloudFog20 } from "@/components/icons/kitset/KitCloudFog20";
+import { KitCloudMoon20 } from "@/components/icons/kitset/KitCloudMoon20";
+import { KitCloudRain20 } from "@/components/icons/kitset/KitCloudRain20";
+import { KitCloudSun20 } from "@/components/icons/kitset/KitCloudSun20";
+import { KitCloudSunRain20 } from "@/components/icons/kitset/KitCloudSunRain20";
+import { KitDrop16 } from "@/components/icons/kitset/KitDrop16";
+import { KitGauge16 } from "@/components/icons/kitset/KitGauge16";
+import { KitLeaf16 } from "@/components/icons/kitset/KitLeaf16";
+import { KitMapPin16 } from "@/components/icons/kitset/KitMapPin16";
+import { KitMoon16 } from "@/components/icons/kitset/KitMoon16";
+import { KitPlaySolid16 } from "@/components/icons/kitset/KitPlaySolid16";
+import { KitSun16 } from "@/components/icons/kitset/KitSun16";
+import { KitSun20 } from "@/components/icons/kitset/KitSun20";
+import { KitWater16 } from "@/components/icons/kitset/KitWater16";
+import { KitWind20 } from "@/components/icons/kitset/KitWind20";
 import type { ComponentType, CSSProperties } from "react";
 import { Area, Bars, Chip, Dot, IconButton, Ring, Tile, Well } from "../parts";
 import { Grow, Hero, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
@@ -43,8 +40,8 @@ import { Axis, Glyph, Note, Range, Segs, StatWells, Track, Wx } from "./hero";
 type V = { size: WidgetSize };
 type Ic = ComponentType<{ className?: string; style?: CSSProperties }>;
 
-const NIGHT = WeatherPartlyCloudyNight20Regular;
-const DRIZZLE = WeatherDrizzle20Regular;
+const NIGHT = KitCloudMoon20;
+const DRIZZLE = KitCloudDrizzle20;
 
 /** A forecast column: caption, glyph, Title value, and an optional caption under it. */
 function Col({ top, icon, v, sub, flip }: { top: string; icon: Ic; v: string; sub?: string; flip?: boolean }) {
@@ -76,7 +73,7 @@ function Col({ top, icon, v, sub, flip }: { top: string; icon: Ic; v: string; su
 function Hourly({ size }: V) {
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={<Clock16Regular />} title="Next 3 hours" footer={<Note icon={Drop16Regular}>Drizzle from 02:00</Note>}>
+      <WidgetFrame size="S" icon={<KitClock16 />} title="Next 3 hours" footer={<Note icon={KitDrop16}>Drizzle from 02:00</Note>}>
         <Stack gap={4}>
           {(
             [
@@ -100,7 +97,7 @@ function Hourly({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={<Location16Regular />} title="New York" chip={<Text>Drizzle from 02:00</Text>}>
+      <WidgetFrame size="M" icon={<KitMapPin16 />} title="New York" chip={<Text>Drizzle from 02:00</Text>}>
         <Row gap={0}>
           {(
             [
@@ -118,7 +115,7 @@ function Hourly({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={<Location16Regular />} title="New York" chip={<Chip icon={<WeatherMoon16Regular />}>Overnight</Chip>}>
+    <WidgetFrame size="L" icon={<KitMapPin16 />} title="New York" chip={<Chip icon={<KitMoon16 />}>Overnight</Chip>}>
       <Area pts={[0.86, 0.72, 0.6, 0.48, 0.4, 0.34, 0.3, 0.28, 0.32, 0.4, 0.52, 0.62]} h={96} />
       <Row gap={0}>
         {(
@@ -128,7 +125,7 @@ function Hourly({ size }: V) {
             ["02:00", DRIZZLE, "56°"],
             ["04:00", DRIZZLE, "55°"],
             ["06:00", NIGHT, "54°"],
-            ["08:00", WeatherPartlyCloudyDay20Regular, "57°"],
+            ["08:00", KitCloudSun20, "57°"],
           ] as const
         ).map(([t, I, v]) => (
           <Col key={t} top={t} icon={I} v={v} flip />
@@ -136,7 +133,7 @@ function Hourly({ size }: V) {
       </Row>
       <Stack gap={4}>
         <Row between>
-          <Note icon={Drop16Regular} kind="label">
+          <Note icon={KitDrop16} kind="label">
             Rain chance
           </Note>
           <Text>Peaks at 60% around 03:00</Text>
@@ -153,17 +150,17 @@ function Hourly({ size }: V) {
 
 type Day = [d: string, icon: Ic, hi: string, lo: string, rain: string, a: number, b: number];
 const DAYS: Day[] = [
-  ["Today", WeatherPartlyCloudyDay20Regular, "68°", "55°", "20%", 0.4, 0.92],
-  ["Sun", WeatherPartlyCloudyDay20Regular, "66°", "52°", "60%", 0.3, 0.86],
-  ["Mon", WeatherCloudy20Regular, "58°", "49°", "20%", 0.2, 0.56],
-  ["Tue", WeatherRainShowersDay20Regular, "54°", "45°", "60%", 0.08, 0.44],
-  ["Wed", WeatherSunny20Regular, "51°", "43°", "", 0, 0.32],
+  ["Today", KitCloudSun20, "68°", "55°", "20%", 0.4, 0.92],
+  ["Sun", KitCloudSun20, "66°", "52°", "60%", 0.3, 0.86],
+  ["Mon", KitCloud20, "58°", "49°", "20%", 0.2, 0.56],
+  ["Tue", KitCloudSunRain20, "54°", "45°", "60%", 0.08, 0.44],
+  ["Wed", KitSun20, "51°", "43°", "", 0, 0.32],
 ];
 
 function FiveDay({ size }: V) {
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={<CalendarLtr16Regular />} title="Next days" footer={<Note icon={Drop16Regular}>Rain Tuesday, 60%</Note>}>
+      <WidgetFrame size="S" icon={<CalendarLtr16Regular />} title="Next days" footer={<Note icon={KitDrop16}>Rain Tuesday, 60%</Note>}>
         <Stack gap={4}>
           {DAYS.slice(0, 3).map(([d, I, hi, lo]) => (
             <Row key={d} between>
@@ -186,7 +183,7 @@ function FiveDay({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={<Location16Regular />} title="New York" chip={<Text>Drizzle tonight, rain Tuesday</Text>}>
+      <WidgetFrame size="M" icon={<KitMapPin16 />} title="New York" chip={<Text>Drizzle tonight, rain Tuesday</Text>}>
         <Row gap={0}>
           {DAYS.map(([d, I, hi, lo]) => (
             <Col key={d} top={d} icon={I} v={hi} sub={lo} />
@@ -195,7 +192,7 @@ function FiveDay({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={<Location16Regular />} title="New York" chip={<Chip icon={<CalendarLtr16Regular />}>Five days</Chip>} footer={<Text>Coldest on Wednesday, low of 43°</Text>}>
+    <WidgetFrame size="L" icon={<KitMapPin16 />} title="New York" chip={<Chip icon={<CalendarLtr16Regular />}>Five days</Chip>} footer={<Text>Coldest on Wednesday, low of 43°</Text>}>
       <Stack gap={4}>
         {DAYS.map(([d, I, hi, lo, rain, a, b]) => (
           <Row key={d} gap={8} padY={8}>
@@ -208,7 +205,7 @@ function FiveDay({ size }: V) {
             <Row gap={4} style={{ width: 48 }}>
               {rain && (
                 <>
-                  <Glyph icon={Drop16Regular} />
+                  <Glyph icon={KitDrop16} />
                   <Text kind="caption">{rain}</Text>
                 </>
               )}
@@ -251,7 +248,7 @@ const UV_BANDS: [number, number][] = [
 function AirQuality({ size }: V) {
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={<LeafOne16Regular />} title="Air quality" footer={<Text kind="caption">Mostly PM2.5, 9 µg/m³</Text>}>
+      <WidgetFrame size="S" icon={<KitLeaf16 />} title="Air quality" footer={<Text kind="caption">Mostly PM2.5, 9 µg/m³</Text>}>
         <Row gap={8}>
           <Hero>42</Hero>
           <Chip tone="success">Good</Chip>
@@ -261,7 +258,7 @@ function AirQuality({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={<LeafTwo16Regular />} title="Air quality">
+      <WidgetFrame size="M" icon={<KitLeaf16 />} title="Air quality">
         <Row gap={16}>
           <Ring p={0.14} d={88} stroke={6}>
             <RingValue>42</RingValue>
@@ -293,7 +290,7 @@ function AirQuality({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={<LeafOne16Regular />} title="Air quality, New York" chip={<Chip tone="success">Good</Chip>} footer={<Text>Updated 21:00 from the nearest monitor</Text>}>
+    <WidgetFrame size="L" icon={<KitLeaf16 />} title="Air quality, New York" chip={<Chip tone="success">Good</Chip>} footer={<Text>Updated 21:00 from the nearest monitor</Text>}>
       <Row gap={12} align="end">
         <Hero>42</Hero>
         <Stack gap={0}>
@@ -339,7 +336,7 @@ function AirQuality({ size }: V) {
 const UV = [3, 22, 22, 44, 44, 44, 22, 3, 3].map((x) => x / 44);
 
 function UvIndex({ size }: V) {
-  const icon = <WeatherSunny16Regular />;
+  const icon = <KitSun16 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -386,7 +383,7 @@ function UvIndex({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="UV index, New York" chip={<Chip tone="success">Low</Chip>} footer={<Note icon={WeatherSunny16Regular}>Stays low all day tomorrow, peak 2</Note>}>
+    <WidgetFrame size="L" icon={icon} title="UV index, New York" chip={<Chip tone="success">Low</Chip>} footer={<Note icon={KitSun16}>Stays low all day tomorrow, peak 2</Note>}>
       <Row gap={12} align="end">
         <Hero>0</Hero>
         <Stack gap={0}>
@@ -459,7 +456,7 @@ function Wind({ size }: V) {
   );
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={<WeatherSqualls20Regular />} title="Wind" footer={<Text>NW, gusts 15 mph</Text>}>
+      <WidgetFrame size="S" icon={<KitWind20 />} title="Wind" footer={<Text>NW, gusts 15 mph</Text>}>
         <Row between>
           {speed}
           <Compass d={48} />
@@ -468,7 +465,7 @@ function Wind({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={<TopSpeed16Regular />} title="Wind">
+      <WidgetFrame size="M" icon={<KitGauge16 />} title="Wind">
         <Row gap={16}>
           <Compass d={96} letters />
           <Stack gap={8}>
@@ -482,7 +479,7 @@ function Wind({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={<WeatherSqualls20Regular />} title="Wind, New York" chip={<Chip icon={<WeatherSqualls20Regular />}>Gentle breeze</Chip>}>
+    <WidgetFrame size="L" icon={<KitWind20 />} title="Wind, New York" chip={<Chip icon={<KitWind20 />}>Gentle breeze</Chip>}>
       <Row gap={16}>
         <Compass d={120} letters />
         <Stack gap={8}>
@@ -523,7 +520,7 @@ function RadarMap({ w, h, grow }: { w?: number; h?: number; grow?: boolean }) {
 }
 
 function RainRadar({ size }: V) {
-  const icon = <WeatherRain20Regular />;
+  const icon = <KitCloudRain20 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Rain radar" footer={<Text>Light rain from 23:00</Text>}>
@@ -555,11 +552,11 @@ function RainRadar({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Rain radar, New York" chip={<Chip icon={<WeatherRain20Regular />}>Light rain</Chip>} footer={<Text>Light rain from 23:00, heaviest around 03:00</Text>}>
+    <WidgetFrame size="L" icon={icon} title="Rain radar, New York" chip={<Chip icon={<KitCloudRain20 />}>Light rain</Chip>} footer={<Text>Light rain from 23:00, heaviest around 03:00</Text>}>
       <RadarMap h={164} />
       <Row gap={12}>
         <IconButton>
-          <Play16Filled />
+          <KitPlaySolid16 />
         </IconButton>
         <Stack gap={4} grow>
           <Track h={4} box={12} dots={[[0, "var(--wf-mark)", 12]]} />
@@ -573,14 +570,14 @@ function RainRadar({ size }: V) {
 /* ---------- Pollen (177:8039) ---------- */
 
 const POLLEN: [string, Ic, string, number][] = [
-  ["Tree", LeafOne16Regular, "Low", 1],
-  ["Grass", LeafTwo16Regular, "Low", 1],
-  ["Weed", LeafTwo16Regular, "None", 0],
+  ["Tree", KitLeaf16, "Low", 1],
+  ["Grass", KitLeaf16, "Low", 1],
+  ["Weed", KitLeaf16, "None", 0],
 ];
 const level = (on: number) => (i: number) => (i < on ? "var(--wf-up)" : undefined);
 
 function Pollen({ size }: V) {
-  const icon = <LeafTwo16Regular />;
+  const icon = <KitLeaf16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Pollen">
@@ -665,10 +662,10 @@ function Pollen({ size }: V) {
 // Weather Service" beside "Issued at 20:45" in it); the face keeps the one in the card.
 
 function WeatherAlerts({ size }: V) {
-  const icon = <Warning16Regular />;
+  const icon = <KitAlertTriangle16 />;
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={icon} title="Alert" footer={<Chip icon={<Warning16Regular />}>Advisory</Chip>}>
+      <WidgetFrame size="S" icon={icon} title="Alert" footer={<Chip icon={<KitAlertTriangle16 />}>Advisory</Chip>}>
         <Stack gap={4}>
           <Hero>Fog</Hero>
           <Text>Dense until 10:00</Text>
@@ -677,20 +674,20 @@ function WeatherAlerts({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={icon} title="Weather alert" footer={<Note icon={Clock16Regular} kind="label">01:00 to 10:00 Sunday</Note>}>
+      <WidgetFrame size="M" icon={icon} title="Weather alert" footer={<Note icon={KitClock16} kind="label">01:00 to 10:00 Sunday</Note>}>
         <Row gap={12}>
-          <Wx icon={WeatherFog20Regular} />
+          <Wx icon={KitCloudFog20} />
           <Hero>Dense fog</Hero>
         </Row>
         <Text wrap>Visibility may drop below a quarter mile overnight.</Text>
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Weather alerts, New York" chip={<Chip>1 active</Chip>} footer={<Note icon={CheckmarkCircle16Regular} kind="label">No other alerts for New York</Note>}>
+    <WidgetFrame size="L" icon={icon} title="Weather alerts, New York" chip={<Chip>1 active</Chip>} footer={<Note icon={KitCheckCircle16} kind="label">No other alerts for New York</Note>}>
       <Well pad={16} gap={12}>
         <Row gap={12}>
           <Tile h={40} w={40} radius={8} strong grow={false}>
-            <WeatherFog20Regular />
+            <KitCloudFog20 />
           </Tile>
           <Stack gap={0}>
             <Text kind="title" tone="primary">
@@ -702,7 +699,7 @@ function WeatherAlerts({ size }: V) {
         <Text kind="body" tone="primary" wrap>
           Fog may cut visibility to under a quarter mile overnight. Leave extra time if you drive early on Sunday.
         </Text>
-        <Note icon={Alert16Regular}>Issued at 20:45 by the local weather service</Note>
+        <Note icon={KitBell16}>Issued at 20:45 by the local weather service</Note>
       </Well>
     </WidgetFrame>
   );
@@ -727,7 +724,7 @@ function TideChart({ h, now = 0.52 }: { h?: number; now?: number }) {
 }
 
 function Tides({ size }: V) {
-  const icon = <Water16Regular />;
+  const icon = <KitWater16 />;
   const place = <Chip>The Battery, NY</Chip>;
   if (size === "S")
     return (
@@ -772,13 +769,13 @@ function Tides({ size }: V) {
 /* ---------- The category ---------- */
 
 export const WEATHER: Record<string, Face> = {
-  "Hourly forecast": { icon: Clock16Regular, View: Hourly },
+  "Hourly forecast": { icon: KitClock16, View: Hourly },
   "5-day forecast": { icon: CalendarLtr16Regular, View: FiveDay },
-  "Air quality": { icon: LeafOne16Regular, View: AirQuality },
-  "UV index": { icon: WeatherSunny16Regular, View: UvIndex },
-  Wind: { icon: WeatherSqualls20Regular, View: Wind },
-  "Rain radar": { icon: WeatherRain20Regular, View: RainRadar },
-  Pollen: { icon: LeafTwo16Regular, View: Pollen },
-  "Weather alerts": { icon: Warning16Regular, View: WeatherAlerts },
-  Tides: { icon: Water16Regular, View: Tides },
+  "Air quality": { icon: KitLeaf16, View: AirQuality },
+  "UV index": { icon: KitSun16, View: UvIndex },
+  Wind: { icon: KitWind20, View: Wind },
+  "Rain radar": { icon: KitCloudRain20, View: RainRadar },
+  Pollen: { icon: KitLeaf16, View: Pollen },
+  "Weather alerts": { icon: KitAlertTriangle16, View: WeatherAlerts },
+  Tides: { icon: KitWater16, View: Tides },
 };

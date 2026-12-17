@@ -1,6 +1,9 @@
 "use client";
 
-import { ArrowCounterclockwise16Regular, CheckmarkCircle16Regular, Desktop16Regular, Money16Regular } from "@fluentui/react-icons";
+import { KitCash16 } from "@/components/icons/kitset/KitCash16";
+import { KitCheckCircle16 } from "@/components/icons/kitset/KitCheckCircle16";
+import { KitMonitor16 } from "@/components/icons/kitset/KitMonitor16";
+import { KitRotateLeft16 } from "@/components/icons/kitset/KitRotateLeft16";
 import { motion } from "framer-motion";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { TrialActions } from "@/components/TrialActions";
@@ -22,10 +25,10 @@ const EASE = [0.2, 0.8, 0.2, 1] as const;
  * its pill goes. Round 31 (owner): the 7-day free trial last, before and after launch.
  */
 const PILLS = [
-  { Icon: Money16Regular, text: "One payment, lifetime", short: "One payment" },
-  { Icon: ArrowCounterclockwise16Regular, text: "14-day refund", prelaunch: true },
-  { Icon: Desktop16Regular, text: "Windows 10 and 11" },
-  { Icon: CheckmarkCircle16Regular, text: TRIAL_CHIP },
+  { Icon: KitCash16, text: "One payment, lifetime", short: "One payment" },
+  { Icon: KitRotateLeft16, text: "14-day refund", prelaunch: true },
+  { Icon: KitMonitor16, text: "Windows 10 and 11" },
+  { Icon: KitCheckCircle16, text: TRIAL_CHIP },
 ];
 
 /**

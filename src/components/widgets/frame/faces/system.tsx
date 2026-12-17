@@ -8,49 +8,46 @@
  * content; each case is noted at the face.
  */
 
-import {
-  Add16Regular,
-  AlertOff16Regular,
-  Airplane16Regular,
-  ArrowSyncCircle16Regular,
-  Battery1016Regular,
-  BatterySaver20Regular,
-  Bluetooth16Regular,
-  BrightnessHigh16Regular,
-  CameraOff16Regular,
-  Checkmark16Regular,
-  DataBarVertical16Regular,
-  Delete16Regular,
-  Desktop16Regular,
-  DeveloperBoard16Regular,
-  Document16Regular,
-  Flash16Regular,
-  HardDrive16Regular,
-  Headphones16Regular,
-  History16Regular,
-  Image16Regular,
-  Keyboard16Regular,
-  Laptop16Regular,
-  LocalLanguage16Regular,
-  LockClosed16Regular,
-  Mic16Regular,
-  MicOff16Regular,
-  MicOff20Regular,
-  PhoneLaptop16Regular,
-  Ram16Regular,
-  ShieldCheckmark16Regular,
-  ShieldTask16Regular,
-  Speaker216Regular,
-  Temperature16Regular,
-  Timer12Regular,
-  ToggleMultiple16Regular,
-  TopSpeed16Regular,
-  Video16Regular,
-  WeatherMoon16Regular,
-  WeatherSunnyLow20Regular,
-  Wifi120Regular,
-  XboxController16Regular,
-} from "@fluentui/react-icons";
+import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
+import { KitBatteryFull16 } from "@/components/icons/kitset/KitBatteryFull16";
+import { KitBatterySaver20 } from "@/components/icons/kitset/KitBatterySaver20";
+import { KitBellOff16 } from "@/components/icons/kitset/KitBellOff16";
+import { KitBluetooth16 } from "@/components/icons/kitset/KitBluetooth16";
+import { KitCameraOff16 } from "@/components/icons/kitset/KitCameraOff16";
+import { KitChartBar16 } from "@/components/icons/kitset/KitChartBar16";
+import { KitCheck16 } from "@/components/icons/kitset/KitCheck16";
+import { KitCpu16 } from "@/components/icons/kitset/KitCpu16";
+import { KitDevices16 } from "@/components/icons/kitset/KitDevices16";
+import { KitFile16 } from "@/components/icons/kitset/KitFile16";
+import { KitGamepad16 } from "@/components/icons/kitset/KitGamepad16";
+import { KitGauge16 } from "@/components/icons/kitset/KitGauge16";
+import { KitHardDrive16 } from "@/components/icons/kitset/KitHardDrive16";
+import { KitHeadphones16 } from "@/components/icons/kitset/KitHeadphones16";
+import { KitHistory16 } from "@/components/icons/kitset/KitHistory16";
+import { KitImage16 } from "@/components/icons/kitset/KitImage16";
+import { KitKeyboard16 } from "@/components/icons/kitset/KitKeyboard16";
+import { KitLaptop16 } from "@/components/icons/kitset/KitLaptop16";
+import { KitLightning16 } from "@/components/icons/kitset/KitLightning16";
+import { KitLock16 } from "@/components/icons/kitset/KitLock16";
+import { KitMemory16 } from "@/components/icons/kitset/KitMemory16";
+import { KitMicrophone16 } from "@/components/icons/kitset/KitMicrophone16";
+import { KitMicrophoneOff16 } from "@/components/icons/kitset/KitMicrophoneOff16";
+import { KitMicrophoneOff20 } from "@/components/icons/kitset/KitMicrophoneOff20";
+import { KitMonitor16 } from "@/components/icons/kitset/KitMonitor16";
+import { KitMoon16 } from "@/components/icons/kitset/KitMoon16";
+import { KitPlane16 } from "@/components/icons/kitset/KitPlane16";
+import { KitShieldCheck16 } from "@/components/icons/kitset/KitShieldCheck16";
+import { KitSun16 } from "@/components/icons/kitset/KitSun16";
+import { KitSunLow20 } from "@/components/icons/kitset/KitSunLow20";
+import { KitSync16 } from "@/components/icons/kitset/KitSync16";
+import { KitTemperature16 } from "@/components/icons/kitset/KitTemperature16";
+import { KitTimer12 } from "@/components/icons/kitset/KitTimer12";
+import { KitToggle16 } from "@/components/icons/kitset/KitToggle16";
+import { KitTranslate16 } from "@/components/icons/kitset/KitTranslate16";
+import { KitTrash16 } from "@/components/icons/kitset/KitTrash16";
+import { KitVideo16 } from "@/components/icons/kitset/KitVideo16";
+import { KitVolumeHigh16 } from "@/components/icons/kitset/KitVolumeHigh16";
+import { KitWifi20 } from "@/components/icons/kitset/KitWifi20";
 import type { ComponentType, CSSProperties, ReactNode } from "react";
 import { Area, Bars, Button, Chip, Dot, IconButton, KeyCap,  Meter, Ring, Segmented, Slider, Toggle, Well } from "../parts";
 import { Grow, Hero, HeroPhrase, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type Tone, type WidgetSize } from "../WidgetFrame";
@@ -153,7 +150,7 @@ function MemLegend() {
 const GPU_PTS = [0.3, 0.38, 0.34, 0.5, 0.44, 0.62, 0.48, 0.4, 0.66, 0.52, 0.44, 0.38];
 
 function Gpu({ size }: V) {
-  const icon = <DeveloperBoard16Regular />;
+  const icon = <KitCpu16 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -231,7 +228,7 @@ function Gpu({ size }: V) {
 /* ---------- Memory (210:1432) ---------- */
 
 function Memory({ size }: V) {
-  const icon = <Ram16Regular />;
+  const icon = <KitMemory16 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -297,7 +294,7 @@ const TEMPS: [string, string, number][] = [
 ];
 
 function Temperatures({ size }: V) {
-  const icon = <Temperature16Regular />;
+  const icon = <KitTemperature16 />;
   const rows = TEMPS.map(([k, v, p]) => <MeterRow key={k} k={k} v={v} p={p} tone="up" />);
   if (size === "S")
     return (
@@ -347,7 +344,7 @@ const NETWORKS: [string, string, number, boolean][] = [
 ];
 
 function WiFi({ size }: V) {
-  const icon = <Wifi120Regular />;
+  const icon = <KitWifi20 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -407,7 +404,7 @@ function WiFi({ size }: V) {
             </Text>
             <Text kind="caption">{m}</Text>
           </Stack>
-          {i === 0 ? <Chip tone="accent">Connected</Chip> : lock ? <LockClosed16Regular className="wf-check" /> : null}
+          {i === 0 ? <Chip tone="accent">Connected</Chip> : lock ? <KitLock16 className="wf-check" /> : null}
         </Well>
       ))}
     </WidgetFrame>
@@ -417,13 +414,13 @@ function WiFi({ size }: V) {
 /* ---------- Bluetooth (210:3430) ---------- */
 
 const DEVICES: [Icon, string, string, boolean][] = [
-  [Headphones16Regular, "Aura Buds Pro", "Connected, 66%", true],
-  [Keyboard16Regular, "Desk keyboard", "Connected, 80%", true],
-  [Speaker216Regular, "Travel speaker", "Paired", false],
+  [KitHeadphones16, "Aura Buds Pro", "Connected, 66%", true],
+  [KitKeyboard16, "Desk keyboard", "Connected, 80%", true],
+  [KitVolumeHigh16, "Travel speaker", "Paired", false],
 ];
 
 function BluetoothFace({ size }: V) {
-  const icon = <Bluetooth16Regular />;
+  const icon = <KitBluetooth16 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -433,7 +430,7 @@ function BluetoothFace({ size }: V) {
         chip={<Toggle />}
         footer={
           <Row gap={4}>
-            <Battery1016Regular className="wf-check" />
+            <KitBatteryFull16 className="wf-check" />
             <Text kind="caption">Buds at 66%</Text>
           </Row>
         }
@@ -462,7 +459,7 @@ function BluetoothFace({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Bluetooth" chip={<Toggle />} footer={<Button full icon={<Add16Regular />}>Add a device</Button>}>
+    <WidgetFrame size="L" icon={icon} title="Bluetooth" chip={<Toggle />} footer={<Button full icon={<KitAdd16 />}>Add a device</Button>}>
       <Stack gap={4}>
         {DEVICES.map(([I, n, m, on]) => (
           <Well key={n} row pad={12} padY={8} gap={12}>
@@ -485,7 +482,7 @@ function BluetoothFace({ size }: V) {
 /* ---------- Brightness (211:1365) ---------- */
 
 function Brightness({ size }: V) {
-  const icon = <BrightnessHigh16Regular />;
+  const icon = <KitSun16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Brightness" footer={<Slider p={0.7} label="Brightness" />}>
@@ -501,11 +498,11 @@ function Brightness({ size }: V) {
         chip={<Text>Built-in display</Text>}
         footer={
           <Row gap={12} grow>
-            <WeatherSunnyLow20Regular className="wf-check" />
+            <KitSunLow20 className="wf-check" />
             <Grow>
               <Slider p={0.7} label="Brightness" />
             </Grow>
-            <BrightnessHigh16Regular className="wf-check" />
+            <KitSun16 className="wf-check" />
           </Row>
         }
       >
@@ -518,7 +515,7 @@ function Brightness({ size }: V) {
       icon={icon}
       title="Brightness"
       chip={
-        <Chip dot={false} icon={<Desktop16Regular />}>
+        <Chip dot={false} icon={<KitMonitor16 />}>
           2 displays
         </Chip>
       }
@@ -534,8 +531,8 @@ function Brightness({ size }: V) {
       <Stack gap={8}>
         {(
           [
-            [Laptop16Regular, "Built-in display", 0.7],
-            [Desktop16Regular, "Monitor, HDMI", 0.55],
+            [KitLaptop16, "Built-in display", 0.7],
+            [KitMonitor16, "Monitor, HDMI", 0.55],
           ] as const
         ).map(([I, n, p]) => (
           <Well key={n} pad={12} gap={8}>
@@ -551,7 +548,7 @@ function Brightness({ size }: V) {
         ))}
       </Stack>
       <Row gap={4}>
-        <WeatherMoon16Regular className="wf-check" />
+        <KitMoon16 className="wf-check" />
         <Text kind="caption">Night light on until 07:00</Text>
       </Row>
     </WidgetFrame>
@@ -571,7 +568,7 @@ function Warmth({ p }: { p: number }) {
 }
 
 function NightLight({ size }: V) {
-  const icon = <WeatherMoon16Regular />;
+  const icon = <KitMoon16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Night light" chip={<Toggle />} footer={<Warmth p={0.27} />}>
@@ -650,7 +647,7 @@ function BinButtons() {
         <Button full>Open</Button>
       </Grow>
       <Grow>
-        <Button full icon={<Delete16Regular />}>
+        <Button full icon={<KitTrash16 />}>
           Empty bin
         </Button>
       </Grow>
@@ -659,7 +656,7 @@ function BinButtons() {
 }
 
 function RecycleBin({ size }: V) {
-  const icon = <Delete16Regular />;
+  const icon = <KitTrash16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Recycle Bin" footer={<Text>38 items</Text>}>
@@ -684,9 +681,9 @@ function RecycleBin({ size }: V) {
       <Stack gap={4}>
         {(
           [
-            [Document16Regular, "old-export.zip", "1.8 GB", "Today"],
-            [Video16Regular, "Screen recording 2.mp4", "960 MB", "Yesterday"],
-            [Image16Regular, "Moodboard v1.png", "12 MB", "3 Dec"],
+            [KitFile16, "old-export.zip", "1.8 GB", "Today"],
+            [KitVideo16, "Screen recording 2.mp4", "960 MB", "Yesterday"],
+            [KitImage16, "Moodboard v1.png", "12 MB", "3 Dec"],
           ] as const
         ).map(([I, n, s, d]) => (
           <Well key={n} row pad={12} padY={8} gap={8}>
@@ -718,9 +715,9 @@ function KV({ k, v }: { k: string; v: string }) {
 }
 
 function Uptime({ size }: V) {
-  const icon = <History16Regular />;
+  const icon = <KitHistory16 />;
   const chip = (
-    <Chip dot={false} icon={<ArrowSyncCircle16Regular />}>
+    <Chip dot={false} icon={<KitSync16 />}>
       Restart pending
     </Chip>
   );
@@ -781,7 +778,7 @@ const FANS: [string, string, number][] = [
 ];
 
 function FanSpeed({ size }: V) {
-  const icon = <TopSpeed16Regular />;
+  const icon = <KitGauge16 />;
   const rows = FANS.map(([k, v, p]) => <MeterRow key={k} k={k} v={v} p={p} kw={64} vw={64} vKind="label" />);
   if (size === "S")
     return (
@@ -791,7 +788,7 @@ function FanSpeed({ size }: V) {
         title="Fans"
         footer={
           <Row gap={4}>
-            <Temperature16Regular className="wf-check" />
+            <KitTemperature16 className="wf-check" />
             <Text kind="caption">CPU 52°, GPU 61°</Text>
           </Row>
         }
@@ -829,7 +826,7 @@ function UpdateButtons() {
 }
 
 function WindowsUpdates({ size }: V) {
-  const icon = <ArrowSyncCircle16Regular />;
+  const icon = <KitSync16 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -837,7 +834,7 @@ function WindowsUpdates({ size }: V) {
         icon={icon}
         title="Updates"
         footer={
-          <Chip tone="accent" icon={<Timer12Regular />}>
+          <Chip tone="accent" icon={<KitTimer12 />}>
             Tonight 23:30
           </Chip>
         }
@@ -863,7 +860,7 @@ function WindowsUpdates({ size }: V) {
       icon={icon}
       title="Windows Update"
       chip={
-        <Chip dot={false} icon={<ArrowSyncCircle16Regular />}>
+        <Chip dot={false} icon={<KitSync16 />}>
           Checked 2 h ago
         </Chip>
       }
@@ -872,9 +869,9 @@ function WindowsUpdates({ size }: V) {
       <Stack gap={4}>
         {(
           [
-            [ShieldTask16Regular, "December security update", "Ready, restart to finish"],
-            [ShieldCheckmark16Regular, "Defender protection update", "Installed today"],
-            [Desktop16Regular, "Optional display driver", "Available"],
+            [KitShieldCheck16, "December security update", "Ready, restart to finish"],
+            [KitShieldCheck16, "Defender protection update", "Installed today"],
+            [KitMonitor16, "Optional display driver", "Available"],
           ] as const
         ).map(([I, n, m]) => (
           <Well key={n} row pad={12} padY={8} gap={8}>
@@ -906,7 +903,7 @@ const TOP: [string, string, number, string, string][] = [
 ];
 
 function TopApps({ size }: V) {
-  const icon = <DataBarVertical16Regular />;
+  const icon = <KitChartBar16 />;
   const tabs = <Segmented items={["CPU", "Memory"]} />;
   if (size === "S")
     return (
@@ -944,12 +941,12 @@ function TopApps({ size }: V) {
 // Figma's M has no header; on the frame it keeps one, and the tiles are 42 tall (Figma 62).
 
 const QUICK: [Icon, string, string, boolean][] = [
-  [Wifi120Regular, "Wi-Fi", "Studio 5G", true],
-  [Bluetooth16Regular, "Bluetooth", "2 connected", true],
-  [WeatherMoon16Regular, "Night light", "Until 07:00", true],
-  [AlertOff16Regular, "Do not disturb", "Until 22:00", true],
-  [Airplane16Regular, "Airplane mode", "Off", false],
-  [BatterySaver20Regular, "Battery saver", "Off", false],
+  [KitWifi20, "Wi-Fi", "Studio 5G", true],
+  [KitBluetooth16, "Bluetooth", "2 connected", true],
+  [KitMoon16, "Night light", "Until 07:00", true],
+  [KitBellOff16, "Do not disturb", "Until 22:00", true],
+  [KitPlane16, "Airplane mode", "Off", false],
+  [KitBatterySaver20, "Battery saver", "Off", false],
 ];
 
 function QuickTile({ icon: I, name, state, on, pad }: { icon: Icon; name: string; state?: string; on: boolean; pad: 4 | 8 }) {
@@ -972,7 +969,7 @@ function QuickTile({ icon: I, name, state, on, pad }: { icon: Icon; name: string
 }
 
 function QuickSettings({ size }: V) {
-  const icon = <ToggleMultiple16Regular />;
+  const icon = <KitToggle16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Toggles">
@@ -1013,8 +1010,8 @@ function QuickSettings({ size }: V) {
       <Stack gap={12}>
         {(
           [
-            [Speaker216Regular, "Aura Buds Pro", 0.64],
-            [BrightnessHigh16Regular, "Built-in display", 0.7],
+            [KitVolumeHigh16, "Aura Buds Pro", 0.64],
+            [KitSun16, "Built-in display", 0.7],
           ] as const
         ).map(([I, n, p]) => (
           <Row key={n} gap={8}>
@@ -1038,7 +1035,7 @@ function QuickSettings({ size }: V) {
 function MutedButton() {
   return (
     <IconButton size={40} accent>
-      <MicOff20Regular />
+      <KitMicrophoneOff20 />
     </IconButton>
   );
 }
@@ -1046,7 +1043,7 @@ function MutedButton() {
 function Microphone({ size }: V) {
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={<MicOff16Regular />} title="Mic" footer={<Text kind="caption">No app can hear you</Text>}>
+      <WidgetFrame size="S" icon={<KitMicrophoneOff16 />} title="Mic" footer={<Text kind="caption">No app can hear you</Text>}>
         <Row gap={8}>
           <MutedButton />
           <Small>Muted</Small>
@@ -1068,7 +1065,7 @@ function Microphone({ size }: V) {
     return (
       <WidgetFrame
         size="M"
-        icon={<Mic16Regular />}
+        icon={<KitMicrophone16 />}
         title="Microphone"
         chip={<Chip tone="down">Muted</Chip>}
         footer={
@@ -1085,7 +1082,7 @@ function Microphone({ size }: V) {
   return (
     <WidgetFrame
       size="L"
-      icon={<Mic16Regular />}
+      icon={<KitMicrophone16 />}
       title="Microphone"
       chip={<Chip tone="down">Muted</Chip>}
       footer={
@@ -1114,7 +1111,7 @@ function Microphone({ size }: V) {
                 <Text tone="primary">{n}</Text>
                 <Text kind="caption">{m}</Text>
               </Stack>
-              {on && <Checkmark16Regular className="wf-check is-on" />}
+              {on && <KitCheck16 className="wf-check is-on" />}
             </>
           );
           return on ? (
@@ -1135,15 +1132,15 @@ function Microphone({ size }: V) {
 /* ---------- Device batteries (322:34745) ---------- */
 
 const BATTS: [Icon, string, string, number, string][] = [
-  [Laptop16Regular, "Laptop", "Laptop", 0.82, "This PC, on battery"],
-  [Headphones16Regular, "Aura Buds Pro", "Buds", 0.66, "Bluetooth"],
-  [Keyboard16Regular, "Desk keyboard", "Keyboard", 0.8, "Bluetooth"],
-  [XboxController16Regular, "Wireless controller", "Controller", 0.72, "Bluetooth"],
-  [XboxController16Regular, "Racing wheel", "Wheel", 0.34, "USB receiver"],
+  [KitLaptop16, "Laptop", "Laptop", 0.82, "This PC, on battery"],
+  [KitHeadphones16, "Aura Buds Pro", "Buds", 0.66, "Bluetooth"],
+  [KitKeyboard16, "Desk keyboard", "Keyboard", 0.8, "Bluetooth"],
+  [KitGamepad16, "Wireless controller", "Controller", 0.72, "Bluetooth"],
+  [KitGamepad16, "Racing wheel", "Wheel", 0.34, "USB receiver"],
 ];
 
 function DeviceBatteries({ size }: V) {
-  const icon = <PhoneLaptop16Regular />;
+  const icon = <KitDevices16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Batteries" footer={<Text kind="caption">Lowest: buds, 66%</Text>}>
@@ -1225,7 +1222,7 @@ function DiskRates() {
 }
 
 function DiskActivity({ size }: V) {
-  const icon = <HardDrive16Regular />;
+  const icon = <KitHardDrive16 />;
   const chip = <Chip dot={false}>C:, 37% busy</Chip>;
   if (size === "S")
     return (
@@ -1247,7 +1244,7 @@ function DiskActivity({ size }: V) {
       chip={chip}
       footer={
         <Row gap={4}>
-          <HardDrive16Regular className="wf-check" />
+          <KitHardDrive16 className="wf-check" />
           <Text kind="caption">C: 79% full, 212 GB free</Text>
         </Row>
       }
@@ -1278,7 +1275,7 @@ function DiskActivity({ size }: V) {
 /* ---------- Power mode (323:34317) ---------- */
 
 function PowerMode({ size }: V) {
-  const icon = <Flash16Regular />;
+  const icon = <KitLightning16 />;
   const chip = <Chip dot={false}>On battery, 82%</Chip>;
   const tabs = <Segmented items={["Efficiency", "Balanced", "Performance"]} on={1} full />;
   if (size === "S")
@@ -1326,7 +1323,7 @@ function Layouts() {
             <Grow>
               <Text tone="primary">{n}</Text>
             </Grow>
-            {on && <Checkmark16Regular className="wf-check is-on" />}
+            {on && <KitCheck16 className="wf-check is-on" />}
           </>
         );
         return on ? (
@@ -1347,20 +1344,20 @@ function KeyboardLayout({ size }: V) {
   const chip = <Chip dot={false}>Win + Space</Chip>;
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={<Keyboard16Regular />} title="Keyboard" footer={<Text kind="caption">Win + Space to switch</Text>}>
+      <WidgetFrame size="S" icon={<KitKeyboard16 />} title="Keyboard" footer={<Text kind="caption">Win + Space to switch</Text>}>
         <Hero unit="US">ENG</Hero>
       </WidgetFrame>
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={<LocalLanguage16Regular />} title="Keyboard layout" chip={chip}>
+      <WidgetFrame size="M" icon={<KitTranslate16 />} title="Keyboard layout" chip={chip}>
         <Layouts />
       </WidgetFrame>
     );
   return (
     <WidgetFrame
       size="L"
-      icon={<LocalLanguage16Regular />}
+      icon={<KitTranslate16 />}
       title="Keyboard layout"
       chip={chip}
       footer={
@@ -1373,7 +1370,7 @@ function KeyboardLayout({ size }: V) {
       <Hero unit="English (US)">ENG</Hero>
       <Layouts />
       <Row gap={4}>
-        <History16Regular className="wf-check" />
+        <KitHistory16 className="wf-check" />
         <Text kind="caption">Last switched at 20:14</Text>
       </Row>
     </WidgetFrame>
@@ -1387,7 +1384,7 @@ function CamMicWells() {
     <Row gap={8}>
       <Well pad={12} padY={8} gap={4} grow>
         <Row gap={4}>
-          <CameraOff16Regular className="wf-check" />
+          <KitCameraOff16 className="wf-check" />
           <Text>Camera</Text>
         </Row>
         <Small>Off</Small>
@@ -1395,7 +1392,7 @@ function CamMicWells() {
       </Well>
       <Well pad={12} padY={8} gap={4} grow>
         <Row gap={4}>
-          <Mic16Regular className="wf-check" />
+          <KitMicrophone16 className="wf-check" />
           <Text>Microphone</Text>
         </Row>
         <Small tone="warn">Open</Small>
@@ -1410,20 +1407,20 @@ function CamMicWells() {
 }
 
 function CameraAndMic({ size }: V) {
-  const icon = <Video16Regular />;
+  const icon = <KitVideo16 />;
   const chip = <Chip tone="warning">Mic open</Chip>;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Camera" footer={<Text kind="caption">Used by Discord, OBS</Text>}>
         <Stack gap={4}>
           <Row gap={8}>
-            <CameraOff16Regular className="wf-check" />
+            <KitCameraOff16 className="wf-check" />
             <Text kind="title" tone="primary">
               Camera off
             </Text>
           </Row>
           <Row gap={8}>
-            <Mic16Regular className="wf-check" style={{ color: "var(--wf-warn)" }} />
+            <KitMicrophone16 className="wf-check" style={{ color: "var(--wf-warn)" }} />
             <Text kind="title" tone="warn">
               Mic open
             </Text>
@@ -1445,7 +1442,7 @@ function CameraAndMic({ size }: V) {
       chip={chip}
       footer={
         <Row gap={4}>
-          <ShieldCheckmark16Regular className="wf-check" />
+          <KitShieldCheck16 className="wf-check" />
           <Text kind="caption">6 apps may use the camera, 9 the mic</Text>
         </Row>
       }
@@ -1478,24 +1475,24 @@ function CameraAndMic({ size }: V) {
 /* ---------- The category ---------- */
 
 export const SYSTEM: Record<string, Face> = {
-  GPU: { icon: DeveloperBoard16Regular, View: Gpu },
-  Memory: { icon: Ram16Regular, View: Memory },
-  Temperatures: { icon: Temperature16Regular, View: Temperatures },
-  "Wi-Fi": { icon: Wifi120Regular, View: WiFi },
-  Bluetooth: { icon: Bluetooth16Regular, View: BluetoothFace },
-  Brightness: { icon: BrightnessHigh16Regular, View: Brightness },
-  "Night light": { icon: WeatherMoon16Regular, View: NightLight },
-  "Recycle Bin": { icon: Delete16Regular, View: RecycleBin },
-  Uptime: { icon: History16Regular, View: Uptime },
-  "Fan speed": { icon: TopSpeed16Regular, View: FanSpeed },
-  "Windows updates": { icon: ArrowSyncCircle16Regular, View: WindowsUpdates },
-  "Top apps": { icon: DataBarVertical16Regular, View: TopApps },
-  "Quick settings": { icon: ToggleMultiple16Regular, View: QuickSettings },
-  Microphone: { icon: Mic16Regular, View: Microphone },
-  "Device batteries": { icon: PhoneLaptop16Regular, View: DeviceBatteries },
-  "Disk activity": { icon: HardDrive16Regular, View: DiskActivity },
-  "Power mode": { icon: Flash16Regular, View: PowerMode },
-  "Keyboard layout": { icon: Keyboard16Regular, View: KeyboardLayout },
-  "Camera and mic": { icon: Video16Regular, View: CameraAndMic },
+  GPU: { icon: KitCpu16, View: Gpu },
+  Memory: { icon: KitMemory16, View: Memory },
+  Temperatures: { icon: KitTemperature16, View: Temperatures },
+  "Wi-Fi": { icon: KitWifi20, View: WiFi },
+  Bluetooth: { icon: KitBluetooth16, View: BluetoothFace },
+  Brightness: { icon: KitSun16, View: Brightness },
+  "Night light": { icon: KitMoon16, View: NightLight },
+  "Recycle Bin": { icon: KitTrash16, View: RecycleBin },
+  Uptime: { icon: KitHistory16, View: Uptime },
+  "Fan speed": { icon: KitGauge16, View: FanSpeed },
+  "Windows updates": { icon: KitSync16, View: WindowsUpdates },
+  "Top apps": { icon: KitChartBar16, View: TopApps },
+  "Quick settings": { icon: KitToggle16, View: QuickSettings },
+  Microphone: { icon: KitMicrophone16, View: Microphone },
+  "Device batteries": { icon: KitDevices16, View: DeviceBatteries },
+  "Disk activity": { icon: KitHardDrive16, View: DiskActivity },
+  "Power mode": { icon: KitLightning16, View: PowerMode },
+  "Keyboard layout": { icon: KitKeyboard16, View: KeyboardLayout },
+  "Camera and mic": { icon: KitVideo16, View: CameraAndMic },
 };
 

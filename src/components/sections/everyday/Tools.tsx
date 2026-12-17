@@ -1,6 +1,8 @@
 "use client";
 
-import { DrinkCoffee16Regular, Edit16Regular, Hourglass16Regular } from "@fluentui/react-icons";
+import { KitCoffee16 } from "@/components/icons/kitset/KitCoffee16";
+import { KitEdit16 } from "@/components/icons/kitset/KitEdit16";
+import { KitHourglass16 } from "@/components/icons/kitset/KitHourglass16";
 import { useState, type ReactNode } from "react";
 import { fmt } from "@/components/hero/widgets";
 import { Switch } from "@/components/motion";
@@ -42,7 +44,7 @@ export function PastaTimer() {
   const toggle = () => setRun(run.on ? { from: null, left, on: false } : { from: tick, left: left === 0 ? PASTA : left, on: true });
   return (
     <Card label="Timer, Pasta" name="Timer">
-      <WidgetFrame size="S" icon={<Hourglass16Regular />} title="Pasta">
+      <WidgetFrame size="S" icon={<KitHourglass16 />} title="Pasta">
         <Stack align="center">
           <button type="button" onClick={toggle} aria-label={`${run.on ? "Pause" : "Resume"} the Pasta timer, ${fmt(left)} left`} className="rounded-full">
             <Ring p={1 - left / PASTA} d={88} stroke={6}>
@@ -63,7 +65,7 @@ export function KeepAwake() {
     <Card label="Keep awake" name="Keep awake">
       <WidgetFrame
         size="S"
-        icon={<DrinkCoffee16Regular />}
+        icon={<KitCoffee16 />}
         title="Keep awake"
         footer={
           <Row between grow>
@@ -87,7 +89,7 @@ export function QuickNote() {
   const [edited, setEdited] = useState(false);
   return (
     <Card label="Quick note" name="Quick note">
-      <WidgetFrame size="S" icon={<Edit16Regular />} title={<Text tone="accent">Note</Text>} footer={<Text kind="caption">{edited ? "Edited just now" : "Edited 9:40"}</Text>}>
+      <WidgetFrame size="S" icon={<KitEdit16 />} title={<Text tone="accent">Note</Text>} footer={<Text kind="caption">{edited ? "Edited just now" : "Edited 9:40"}</Text>}>
         <HeroPhrase>
           <textarea
             value={text}

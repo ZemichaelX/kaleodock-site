@@ -1,6 +1,6 @@
 "use client";
 
-import { Dismiss16Regular } from "@fluentui/react-icons";
+import { KitClose16 } from "@/components/icons/kitset/KitClose16";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { useCCState } from "@/components/sections/control/store";
@@ -171,7 +171,7 @@ export function DockToast({ place, reduced, from }: { place: CSSProperties; redu
               <span className="td-toast-body text-[12px] font-medium leading-4 text-[var(--ink-2)]">{DEMO_TOAST.body}</span>
             </span>
             <button type="button" aria-label="Dismiss" onClick={leave} className="td-x td-toast-x grid h-6 w-6 shrink-0 place-items-center rounded-full">
-              <Dismiss16Regular aria-hidden style={{ width: 16, height: 16 }} />
+              <KitClose16 aria-hidden style={{ width: 16, height: 16 }} />
             </button>
           </div>
           <div className="flex gap-2">

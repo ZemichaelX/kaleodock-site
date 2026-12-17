@@ -10,7 +10,7 @@ import type { AppId, SceneId } from "@/lib/scenes";
 export type NoteGroup = {
   id: string;
   app: string;
-  /** A logo in public/logos/, or a Fluent glyph name drawn by the list. */
+  /** A logo in public/logos/, or a Kitset glyph name drawn by the list. */
   mark: { logo: string; mono?: boolean } | { glyph: "calendar" | "shield" };
   items: { id: string; title: string; body: string; when: string }[];
 };

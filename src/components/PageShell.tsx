@@ -1,3 +1,4 @@
+import { KitMail20 } from "@/components/icons/kitset/KitMail20";
 import Link from "next/link";
 import { Children, cloneElement, isValidElement, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { BackToTop } from "@/components/BackToTop";
@@ -189,10 +190,8 @@ export function LegalPage({
               {sections}
               <aside className="lgl-write" aria-label="Write to us">
                 <span className="lgl-write-icon" aria-hidden>
-                  {/* Fluent UI System Icons, Mail Regular (the Figma Icon/Mail/16 at 20 px); inline, as this is a server component. */}
-                  <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden>
-                    <path d="M2 6.04V11c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v1.04ZM4 4h8a1 1 0 0 1 1 1v.74L8 8.44 3 5.74V5a1 1 0 0 1 1-1Zm-1 2.88 4.76 2.56a.5.5 0 0 0 .48 0L13 6.88V11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6.88Z" />
-                  </svg>
+                  {/* Kitset mail, line, at 20 (round 35). */}
+                  <KitMail20 />
                 </span>
                 <div className="lgl-write-text">
                   <p className="lgl-write-label">Write to us</p>

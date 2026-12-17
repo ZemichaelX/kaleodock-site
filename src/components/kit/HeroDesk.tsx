@@ -1,6 +1,9 @@
 "use client";
 
-import { Clock16Regular, ClockAlarm16Regular, TargetArrow16Regular, WeatherPartlyCloudyNight20Regular } from "@fluentui/react-icons";
+import { KitAlarm16 } from "@/components/icons/kitset/KitAlarm16";
+import { KitClock16 } from "@/components/icons/kitset/KitClock16";
+import { KitCloudMoon20 } from "@/components/icons/kitset/KitCloudMoon20";
+import { KitTarget16 } from "@/components/icons/kitset/KitTarget16";
 import { memo, useRef, type ReactNode } from "react";
 import { useGlass } from "@/components/glass";
 import { usePomodoro, useWeatherReading } from "@/components/hero/widgets";
@@ -142,11 +145,11 @@ function ClockCard({ size, tile }: { size: "S" | "M"; tile?: TileAttrs }) {
       <Card size="S" name="Clock" tile={tile}>
         <WidgetFrame
           size="S"
-          icon={<Clock16Regular />}
+          icon={<KitClock16 />}
           title={t.short}
           footer={
             <Row gap={4} align="start">
-              <ClockAlarm16Regular className="wf-check" aria-hidden />
+              <KitAlarm16 className="wf-check" aria-hidden />
               <Text kind="caption" wrap>
                 Alarm 07:00 tomorrow
               </Text>
@@ -164,9 +167,9 @@ function ClockCard({ size, tile }: { size: "S" | "M"; tile?: TileAttrs }) {
     <Card size="M" name="Clock" tile={tile}>
       <WidgetFrame
         size="M"
-        icon={<Clock16Regular />}
+        icon={<KitClock16 />}
         title={t.date}
-        chip={<Chip icon={<ClockAlarm16Regular />}>Alarm 07:00</Chip>}
+        chip={<Chip icon={<KitAlarm16 />}>Alarm 07:00</Chip>}
         exception="clock"
         footer={<Daylight mins={t.mins} />}
       >
@@ -185,7 +188,7 @@ function WeatherCard({ tile }: { tile?: TileAttrs }) {
   const u = useTempUnit();
   return (
     <Card size="S" name="Weather" tile={tile}>
-      <WidgetFrame size="S" icon={<WeatherPartlyCloudyNight20Regular />} title="New York">
+      <WidgetFrame size="S" icon={<KitCloudMoon20 />} title="New York">
         <Stack gap={4}>
           <Hero>{w ? temp(w.temp, u) : "64"}°</Hero>
           <Text tone="primary">{w ? w.label : "Partly cloudy"}</Text>
@@ -203,7 +206,7 @@ function FocusCard({ tile }: { tile?: TileAttrs }) {
   const done = Math.min(1, Math.max(0, p.progress));
   return (
     <Card size="S" name="Focus timer" tile={tile}>
-      <WidgetFrame size="S" icon={<TargetArrow16Regular />} title="Focus">
+      <WidgetFrame size="S" icon={<KitTarget16 />} title="Focus">
         <Stack align="center">
           <span role="img" aria-label={`Focus timer, ${p.label} left of 25 minutes`}>
             <Ring p={done} d={88} stroke={8}>

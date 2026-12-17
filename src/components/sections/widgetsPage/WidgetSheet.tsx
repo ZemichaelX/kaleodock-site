@@ -1,6 +1,12 @@
 "use client";
 
-import { Add16Regular, ArrowRight16Regular, Desktop16Regular, Dismiss16Regular, Link16Regular, WeatherMoon16Regular, WeatherSunny16Regular } from "@fluentui/react-icons";
+import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
+import { KitArrowRight16 } from "@/components/icons/kitset/KitArrowRight16";
+import { KitClose16 } from "@/components/icons/kitset/KitClose16";
+import { KitLink16 } from "@/components/icons/kitset/KitLink16";
+import { KitMonitor16 } from "@/components/icons/kitset/KitMonitor16";
+import { KitMoon16 } from "@/components/icons/kitset/KitMoon16";
+import { KitSun16 } from "@/components/icons/kitset/KitSun16";
 import { AnimatePresence, motion, useMotionValue, animate } from "framer-motion";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode, type RefObject } from "react";
@@ -61,7 +67,7 @@ const TONE_OPTS = (labels: boolean): [Tone, ReactNode, string?][] => [
   [
     "light",
     <>
-      <WeatherSunny16Regular aria-hidden />
+      <KitSun16 aria-hidden />
       {labels && "Light"}
     </>,
     labels ? undefined : "Light",
@@ -69,7 +75,7 @@ const TONE_OPTS = (labels: boolean): [Tone, ReactNode, string?][] => [
   [
     "dark",
     <>
-      <WeatherMoon16Regular aria-hidden />
+      <KitMoon16 aria-hidden />
       {labels && "Dark"}
     </>,
     labels ? undefined : "Dark",
@@ -306,13 +312,13 @@ function Facts({ w }: { w: CatalogWidget }) {
     <dl className="wpg-facts wdv-facts">
       <div>
         <dt>
-          <Desktop16Regular aria-hidden /> Where it lives
+          <KitMonitor16 aria-hidden /> Where it lives
         </dt>
         <dd>{w.lives === "desktop" ? "On the desktop" : w.lives === "dock" ? "In the dock" : "In the dock or on the desktop"}</dd>
       </div>
       <div>
         <dt>
-          <Link16Regular aria-hidden /> What it needs
+          <KitLink16 aria-hidden /> What it needs
         </dt>
         <dd>{w.needs ?? "Nothing to sign in to"}</dd>
       </div>
@@ -344,7 +350,7 @@ function Actions({ w, onClose, onMore }: { w: CatalogWidget; onClose: () => void
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       {w.launch && w.family ? (
         <Link href={addHref(w.family)} className="wpg-action is-accent t-small font-semibold" aria-label={`Add ${w.name} to the dock on the home page`}>
-          <Add16Regular aria-hidden /> Add to dock
+          <KitAdd16 aria-hidden /> Add to dock
         </Link>
       ) : (
         <span className="wdv-note t-small font-semibold">{w.launch ? "In the app at launch" : "Coming soon"}</span>
@@ -357,7 +363,7 @@ function Actions({ w, onClose, onMore }: { w: CatalogWidget; onClose: () => void
           onMore(w);
         }}
       >
-        More {w.category.toLowerCase()} widgets <ArrowRight16Regular aria-hidden />
+        More {w.category.toLowerCase()} widgets <KitArrowRight16 aria-hidden />
       </button>
     </div>
   );
@@ -440,7 +446,7 @@ function SheetBody({
           reduced={reduced}
           corner={
             <button type="button" onClick={onClose} data-autofocus aria-label="Close" className="wdv-x is-glass">
-              <Dismiss16Regular aria-hidden />
+              <KitClose16 aria-hidden />
             </button>
           }
           controls={<Seg<Tone> value={tone} onChange={setTone} opts={TONE_OPTS(false)} label="Tone" className="is-glass is-tone" />}
@@ -484,7 +490,7 @@ function SheetBody({
         <div className="flex items-center gap-2">
           {head}
           <button type="button" onClick={onClose} data-autofocus aria-label="Close" className="wdv-x ml-auto">
-            <Dismiss16Regular aria-hidden />
+            <KitClose16 aria-hidden />
           </button>
         </div>
         {title}
@@ -508,7 +514,7 @@ function SheetBody({
                     <FrameIcon name={m.name} className="h-5 w-5 shrink-0" />
                     <span className="min-w-0 flex-1 truncate">{m.name}</span>
                     <span className={`wpg-status t-caption font-semibold ${m.launch ? "is-launch" : ""}`}>{m.launch ? "At launch" : "Soon"}</span>
-                    <ArrowRight16Regular aria-hidden />
+                    <KitArrowRight16 aria-hidden />
                   </button>
                 </li>
               ))}

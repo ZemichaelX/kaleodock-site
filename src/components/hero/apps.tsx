@@ -1,55 +1,38 @@
 "use client";
 
-import {
-  Add12Regular,
-  Add16Regular,
-  ArrowDown12Regular,
-  ArrowDownload16Regular,
-  ArrowLeft16Regular,
-  ArrowRepeatAll16Regular,
-  ArrowRight16Regular,
-  ArrowShuffle16Regular,
-  ArrowUp12Regular,
-  Bookmark16Regular,
-  ChatMultiple16Regular,
-  CheckmarkCircle16Filled,
-  ChevronDown12Regular,
-  ChevronRight12Regular,
-  Clock16Regular,
-  Comment16Regular,
-  Dismiss16Regular,
-  Eye16Regular,
-  Filter16Regular,
-  Grid16Regular,
-  Heart16Filled,
-  Home16Regular,
-  Info16Regular,
-  LockClosed12Regular,
-  LockOpen12Regular,
-  MoreHorizontal16Regular,
-  Navigation16Regular,
-  Next16Filled,
-  Pause16Filled,
-  Play16Filled,
-  Previous16Filled,
-  Search16Regular,
-  Settings16Regular,
-  Share16Regular,
-  Speaker216Regular,
-  SpeakerMute16Regular,
-  Square16Regular,
-  Star16Regular,
-  Subtract16Regular,
-  TextFont16Regular,
-  WeatherMoon16Regular,
-  Mic16Regular,
-  Desktop16Regular,
-  Video16Regular,
-  Image16Regular,
-  TextT16Regular,
-  ListBar16Regular,
-  Games16Regular,
-} from "@fluentui/react-icons";
+import { ArrowLeft16Regular, ArrowShuffle16Regular, ChevronDown12Regular, Comment16Regular, Filter16Regular, Grid16Regular, Heart16Filled, Info16Regular, ListBar16Regular, LockOpen12Regular, MoreHorizontal16Regular, Share16Regular, SpeakerMute16Regular, Square16Regular, TextFont16Regular, TextT16Regular } from "@fluentui/react-icons";
+import { KitAdd12 } from "@/components/icons/kitset/KitAdd12";
+import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
+import { KitArrowDown12 } from "@/components/icons/kitset/KitArrowDown12";
+import { KitArrowRight16 } from "@/components/icons/kitset/KitArrowRight16";
+import { KitArrowUp12 } from "@/components/icons/kitset/KitArrowUp12";
+import { KitBookmark16 } from "@/components/icons/kitset/KitBookmark16";
+import { KitChats16 } from "@/components/icons/kitset/KitChats16";
+import { KitCheckCircle16 } from "@/components/icons/kitset/KitCheckCircle16";
+import { KitChevronRight12 } from "@/components/icons/kitset/KitChevronRight12";
+import { KitClock16 } from "@/components/icons/kitset/KitClock16";
+import { KitClose16 } from "@/components/icons/kitset/KitClose16";
+import { KitDownload16 } from "@/components/icons/kitset/KitDownload16";
+import { KitEye16 } from "@/components/icons/kitset/KitEye16";
+import { KitGamepad16 } from "@/components/icons/kitset/KitGamepad16";
+import { KitHome16 } from "@/components/icons/kitset/KitHome16";
+import { KitImage16 } from "@/components/icons/kitset/KitImage16";
+import { KitLocationArrow16 } from "@/components/icons/kitset/KitLocationArrow16";
+import { KitLock12 } from "@/components/icons/kitset/KitLock12";
+import { KitMicrophone16 } from "@/components/icons/kitset/KitMicrophone16";
+import { KitMinus16 } from "@/components/icons/kitset/KitMinus16";
+import { KitMonitor16 } from "@/components/icons/kitset/KitMonitor16";
+import { KitMoon16 } from "@/components/icons/kitset/KitMoon16";
+import { KitNextSolid16 } from "@/components/icons/kitset/KitNextSolid16";
+import { KitPauseSolid16 } from "@/components/icons/kitset/KitPauseSolid16";
+import { KitPlaySolid16 } from "@/components/icons/kitset/KitPlaySolid16";
+import { KitPreviousSolid16 } from "@/components/icons/kitset/KitPreviousSolid16";
+import { KitRepeat16 } from "@/components/icons/kitset/KitRepeat16";
+import { KitSearch16 } from "@/components/icons/kitset/KitSearch16";
+import { KitSettings16 } from "@/components/icons/kitset/KitSettings16";
+import { KitStar16 } from "@/components/icons/kitset/KitStar16";
+import { KitVideo16 } from "@/components/icons/kitset/KitVideo16";
+import { KitVolumeHigh16 } from "@/components/icons/kitset/KitVolumeHigh16";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { AppIcon } from "@/components/icons";
 import { fmt, stream } from "@/lib/live";
@@ -60,11 +43,11 @@ import { Art, paintBanner, paintCover, paintGameFrame, paintWebcam, type Cover }
 
 /* ---------- Windows 11 title bar parts ---------- */
 
-/** Minimise, maximise, close: 46 x 32, Fluent glyphs, red close on hover. */
+/** Minimise, maximise, close: 46 x 32, red close on hover. */
 export function CaptionButtons({ className = "" }: { className?: string }) {
   return (
     <span className={`ml-auto flex h-8 shrink-0 self-start ${className}`} aria-hidden>
-      {[Subtract16Regular, Square16Regular, Dismiss16Regular].map((I, i) => (
+      {[KitMinus16, Square16Regular, KitClose16].map((I, i) => (
         <span key={i} className={`caption-btn grid h-8 w-[46px] place-items-center ${i === 2 ? "is-close" : ""}`}>
           <I style={{ width: i === 1 ? 12 : 14, height: i === 1 ? 12 : 14 }} />
         </span>
@@ -111,13 +94,13 @@ export function SpotifyTitle() {
     <span className="flex min-w-0 flex-1 items-center gap-2 pl-2.5 text-[#B3B3B3]">
       <MoreHorizontal16Regular />
       <ArrowLeft16Regular className="hidden @min-[480px]/win:block" />
-      <ArrowRight16Regular className="hidden text-[#6A6A6A] @min-[480px]/win:block" />
+      <KitArrowRight16 className="hidden text-[#6A6A6A] @min-[480px]/win:block" />
       <span className="mx-auto flex min-w-0 items-center gap-2">
         <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#1F1F1F] text-[#F4F4F2]">
-          <Home16Regular style={{ width: 14, height: 14 }} />
+          <KitHome16 style={{ width: 14, height: 14 }} />
         </span>
         <span className="flex h-6 min-w-0 items-center gap-1.5 rounded-[12px] bg-[#1F1F1F] px-2.5 text-[11.5px] text-[#9A9A9A] @min-[480px]/win:w-[220px]">
-          <Search16Regular style={{ width: 13, height: 13 }} className="shrink-0" />
+          <KitSearch16 style={{ width: 13, height: 13 }} className="shrink-0" />
           <span className="truncate">What do you want to play?</span>
         </span>
       </span>
@@ -132,13 +115,13 @@ export function FolioTitle() {
       <span className="flex h-[26px] min-w-0 max-w-[230px] items-center gap-2 rounded-t-[8px] bg-[#241C15] px-2.5 text-[#E9DCC2]">
         <span className="h-3.5 w-2.5 shrink-0 rounded-[1px] bg-[linear-gradient(160deg,#6E2F24,#3A1712)] shadow-[inset_-1px_0_0_rgb(255_220_180/0.25)]" />
         <span className="truncate">The Harbour Ledger</span>
-        <Dismiss16Regular style={{ width: 11, height: 11 }} className="ml-1 shrink-0 text-[#9C8C74]" />
+        <KitClose16 style={{ width: 11, height: 11 }} className="ml-1 shrink-0 text-[#9C8C74]" />
       </span>
       <span className="hidden h-[26px] min-w-0 max-w-[160px] items-center gap-2 rounded-t-[8px] px-2.5 text-[#9C8C74] @min-[520px]/win:flex">
         <span className="h-3.5 w-2.5 shrink-0 rounded-[1px] bg-[linear-gradient(160deg,#2E4A5E,#16232D)]" />
         <span className="truncate">Small Weather</span>
       </span>
-      <Add16Regular style={{ width: 14, height: 14 }} className="mb-1.5 ml-1 text-[#9C8C74]" />
+      <KitAdd16 style={{ width: 14, height: 14 }} className="mb-1.5 ml-1 text-[#9C8C74]" />
     </span>
   );
 }
@@ -147,7 +130,7 @@ export function NotionTitle() {
   return (
     <span className="flex min-w-0 flex-1 items-center gap-1.5 pl-2.5 text-[12px] text-[#5F5E5B]">
       <ArrowLeft16Regular className="shrink-0" />
-      <ArrowRight16Regular className="shrink-0 text-[#B4B4B0]" />
+      <KitArrowRight16 className="shrink-0 text-[#B4B4B0]" />
       <span className="ml-1 truncate">Thesis</span>
       <span className="text-[#B4B4B0]">/</span>
       <span className="truncate text-[#37352F]">Chapter 3: Methods</span>
@@ -155,7 +138,7 @@ export function NotionTitle() {
         <span className="text-[#9B9A97]">Edited 4m ago</span>
         <span>Share</span>
         <Comment16Regular />
-        <Star16Regular />
+        <KitStar16 />
         <MoreHorizontal16Regular />
       </span>
     </span>
@@ -251,7 +234,7 @@ export function SteamApp() {
       <nav className="flex h-9 shrink-0 items-center gap-4 border-b px-3" style={{ background: STEAM.nav, borderColor: STEAM.line }}>
         <span className="flex gap-1.5" style={{ color: STEAM.ink3 }}>
           <ArrowLeft16Regular style={{ width: 14, height: 14 }} />
-          <ArrowRight16Regular style={{ width: 14, height: 14 }} />
+          <KitArrowRight16 style={{ width: 14, height: 14 }} />
         </span>
         {["STORE", "LIBRARY", "COMMUNITY"].map((t) => (
           <span key={t} className="text-[12.5px] font-semibold tracking-[0.02em]" style={{ color: t === "LIBRARY" ? STEAM.blue : STEAM.ink2 }}>
@@ -272,12 +255,12 @@ export function SteamApp() {
         {/* Left: library list */}
         <aside className="relative hidden w-[188px] shrink-0 flex-col border-r @min-[480px]/app:flex" style={{ background: STEAM.panel, borderColor: STEAM.line }}>
           <div className="flex items-center gap-2 px-2.5 pb-1.5 pt-2" style={{ color: STEAM.ink2 }}>
-            <Home16Regular style={{ width: 14, height: 14 }} />
+            <KitHome16 style={{ width: 14, height: 14 }} />
             <span className="text-[12px] font-medium">Home</span>
             <Grid16Regular style={{ width: 14, height: 14 }} className="ml-auto" />
           </div>
           <div className="mx-2 flex h-6 items-center gap-1.5 rounded-[2px] bg-[#2A2F38] px-2 text-[11px]" style={{ color: STEAM.ink3 }}>
-            <Search16Regular style={{ width: 12, height: 12 }} />
+            <KitSearch16 style={{ width: 12, height: 12 }} />
             Search
             <Filter16Regular style={{ width: 12, height: 12 }} className="ml-auto" />
           </div>
@@ -287,7 +270,7 @@ export function SteamApp() {
             className="mt-2 flex items-center gap-1 px-2.5 py-1 text-left text-[11px] font-semibold uppercase tracking-[0.04em]"
             style={{ color: STEAM.ink2 }}
           >
-            {open ? <ChevronDown12Regular /> : <ChevronRight12Regular />}
+            {open ? <ChevronDown12Regular /> : <KitChevronRight12 />}
             All games <span style={{ color: STEAM.ink3 }}>(24)</span>
           </button>
           <div className="relative min-h-0 flex-1 overflow-hidden">
@@ -305,7 +288,7 @@ export function SteamApp() {
                 >
                   <GameIcon c={x.c} i={i} />
                   <span className="truncate">{x.n}</span>
-                  {x.note && <ArrowDownload16Regular style={{ width: 12, height: 12, color: STEAM.blue }} className="ml-auto shrink-0" />}
+                  {x.note && <KitDownload16 style={{ width: 12, height: 12, color: STEAM.blue }} className="ml-auto shrink-0" />}
                 </button>
                 ))}
             <Scrollbar top="44%" size="34%" />
@@ -327,7 +310,7 @@ export function SteamApp() {
           {/* Play row */}
           <div className="flex items-center gap-4 border-b px-4 py-2.5" style={{ background: "#20252E", borderColor: STEAM.line }}>
             <span className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[2px] bg-[linear-gradient(90deg,#6EC23B,#3E9A2E)] px-4 text-[13px] font-semibold text-[#F4FBEF] shadow-[0_1px_0_rgb(255_255_255/0.2)_inset]">
-              <Play16Filled /> PLAY
+              <KitPlaySolid16 /> PLAY
             </span>
             <Stat k="LAST PLAYED" v="Yesterday" />
             <Stat k="PLAY TIME" v="42.6 hours" className="hidden @min-[460px]/app:block" />
@@ -343,9 +326,9 @@ export function SteamApp() {
               </div>
             </div>
             <span className="ml-auto flex gap-2.5" style={{ color: STEAM.ink3 }}>
-              <Settings16Regular />
+              <KitSettings16 />
               <Info16Regular />
-              <Star16Regular />
+              <KitStar16 />
             </span>
           </div>
           {/* Friends who play, recent activity */}
@@ -396,14 +379,14 @@ export function SteamApp() {
       {/* Bottom bar */}
       <footer className="flex h-7 shrink-0 items-center gap-3 border-t px-3 text-[11px]" style={{ background: STEAM.nav, borderColor: STEAM.line, color: STEAM.ink2 }}>
         <span className="hidden items-center gap-1 whitespace-nowrap @min-[460px]/app:flex">
-          <Add12Regular /> Add a Game
+          <KitAdd12 /> Add a Game
         </span>
         <span className="flex items-center gap-1.5 whitespace-nowrap @min-[460px]/app:mx-auto">
-          <ArrowDownload16Regular style={{ width: 13, height: 13 }} />
+          <KitDownload16 style={{ width: 13, height: 13 }} />
           Downloads <span className="hidden @min-[560px]/app:inline" style={{ color: STEAM.ink3 }}>· 1 of 2 items complete</span>
         </span>
         <span className="ml-auto flex items-center gap-1.5 whitespace-nowrap">
-          Friends &amp; Chat <ChatMultiple16Regular style={{ width: 14, height: 14 }} />
+          Friends &amp; Chat <KitChats16 style={{ width: 14, height: 14 }} />
         </span>
       </footer>
     </div>
@@ -445,12 +428,12 @@ function Dock({ title, children, foot, className = "" }: { title: string; childr
 
 const DockTools = () => (
   <>
-    <Add12Regular />
+    <KitAdd12 />
     <span className="text-[13px] leading-none">−</span>
-    <Settings16Regular style={{ width: 12, height: 12 }} />
+    <KitSettings16 style={{ width: 12, height: 12 }} />
     <span className="ml-auto flex gap-1.5">
-      <ArrowUp12Regular />
-      <ArrowDown12Regular />
+      <KitArrowUp12 />
+      <KitArrowDown12 />
     </span>
   </>
 );
@@ -478,11 +461,11 @@ export function ObsApp() {
   const [scene, setScene] = useState(1);
   const scenes = ["Starting Soon", "Gameplay", "Just Chatting", "BRB"];
   const sources: { n: string; icon: ReactNode; on: boolean; lock: boolean }[] = [
-    { n: "Webcam", icon: <Video16Regular />, on: true, lock: true },
-    { n: "Alerts", icon: <Desktop16Regular />, on: true, lock: false },
+    { n: "Webcam", icon: <KitVideo16 />, on: true, lock: true },
+    { n: "Alerts", icon: <KitMonitor16 />, on: true, lock: false },
     { n: "Lower third", icon: <TextT16Regular />, on: false, lock: false },
-    { n: "Saltline (Game)", icon: <Games16Regular />, on: true, lock: true },
-    { n: "Frame overlay", icon: <Image16Regular />, on: true, lock: true },
+    { n: "Saltline (Game)", icon: <KitGamepad16 />, on: true, lock: true },
+    { n: "Frame overlay", icon: <KitImage16 />, on: true, lock: true },
   ];
   const live = s.live;
   return (
@@ -534,16 +517,16 @@ export function ObsApp() {
               <span className="min-w-0 flex-1 truncate" style={{ color: x.on ? OBS.ink : OBS.ink3 }}>
                 {x.n}
               </span>
-              <Eye16Regular style={{ width: 12, height: 12, color: x.on ? OBS.ink2 : OBS.ink3, opacity: x.on ? 1 : 0.5 }} />
-              {x.lock ? <LockClosed12Regular style={{ color: OBS.ink2 }} /> : <LockOpen12Regular style={{ color: OBS.ink3 }} />}
+              <KitEye16 style={{ width: 12, height: 12, color: x.on ? OBS.ink2 : OBS.ink3, opacity: x.on ? 1 : 0.5 }} />
+              {x.lock ? <KitLock12 style={{ color: OBS.ink2 }} /> : <LockOpen12Regular style={{ color: OBS.ink3 }} />}
             </div>
           ))}
         </Dock>
         <Dock title="Audio Mixer">
           <div className="space-y-1 px-2 pt-1">
             {[
-              { n: "Mic/Aux", db: "-12.4 dB", level: 0.62, vol: 0.78, icon: <Mic16Regular style={{ width: 12, height: 12 }} /> },
-              { n: "Desktop Audio", db: "-18.0 dB", level: 0.45, vol: 0.6, icon: <Speaker216Regular style={{ width: 12, height: 12 }} /> },
+              { n: "Mic/Aux", db: "-12.4 dB", level: 0.62, vol: 0.78, icon: <KitMicrophone16 style={{ width: 12, height: 12 }} /> },
+              { n: "Desktop Audio", db: "-18.0 dB", level: 0.45, vol: 0.6, icon: <KitVolumeHigh16 style={{ width: 12, height: 12 }} /> },
             ].map((c, i) => (
               <div key={c.n}>
                 <div className="flex items-center justify-between text-[11px]">
@@ -559,7 +542,7 @@ export function ObsApp() {
                     <span className="absolute top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#D8D7DE]" style={{ left: `${c.vol * 100}%` }} />
                   </span>
                   {c.icon}
-                  <Settings16Regular style={{ width: 12, height: 12 }} />
+                  <KitSettings16 style={{ width: 12, height: 12 }} />
                 </div>
               </div>
             ))}
@@ -675,7 +658,7 @@ export function SpotifyApp() {
         {/* Your Library */}
         <aside className="relative hidden w-[200px] shrink-0 flex-col overflow-hidden rounded-[8px] @min-[520px]/app:flex" style={{ background: SP.panel }}>
           <div className="flex items-center gap-2 px-3 pb-2 pt-3 font-semibold" style={{ color: SP.ink }}>
-            Your Library <Add16Regular className="ml-auto" style={{ color: SP.ink2 }} />
+            Your Library <KitAdd16 className="ml-auto" style={{ color: SP.ink2 }} />
           </div>
           <div className="flex gap-1.5 px-3 text-[11px]">
             {["Playlists", "Albums", "Artists"].map((c, i) => (
@@ -685,7 +668,7 @@ export function SpotifyApp() {
             ))}
           </div>
           <div className="mt-2 flex items-center justify-between px-3 text-[11px]" style={{ color: SP.ink2 }}>
-            <Search16Regular style={{ width: 13, height: 13 }} />
+            <KitSearch16 style={{ width: 13, height: 13 }} />
             <span className="flex items-center gap-1">
               Recents <ListBar16Regular style={{ width: 12, height: 12 }} />
             </span>
@@ -724,10 +707,10 @@ export function SpotifyApp() {
           </div>
           <div className="flex items-center gap-4 px-4 pb-1.5">
             <button type="button" onClick={music.toggle} aria-label={m.playing ? "Pause" : "Play"} className="grid h-8 w-8 place-items-center rounded-full text-[#0B0B0B]" style={{ background: SP.green }}>
-              {m.playing ? <Pause16Filled /> : <Play16Filled />}
+              {m.playing ? <KitPauseSolid16 /> : <KitPlaySolid16 />}
             </button>
             <ArrowShuffle16Regular style={{ color: SP.ink2 }} />
-            <ArrowDownload16Regular style={{ color: SP.ink2 }} />
+            <KitDownload16 style={{ color: SP.ink2 }} />
             <MoreHorizontal16Regular style={{ color: SP.ink2 }} />
             <span className="ml-auto flex items-center gap-1 text-[11px]" style={{ color: SP.ink2 }}>
               List <ListBar16Regular style={{ width: 12, height: 12 }} />
@@ -738,7 +721,7 @@ export function SpotifyApp() {
             <span className="text-right">#</span>
             <span>Title</span>
             <span className="hidden @min-[560px]/app:block">Album</span>
-            <Clock16Regular style={{ width: 13, height: 13 }} className="justify-self-end" />
+            <KitClock16 style={{ width: 13, height: 13 }} className="justify-self-end" />
           </div>
           <div className="relative px-2 pt-1">
             {PLAYLIST.map((p, i) => {
@@ -789,21 +772,21 @@ export function SpotifyApp() {
               {t.artist}
             </span>
           </span>
-          <CheckmarkCircle16Filled className="shrink-0" style={{ color: SP.green }} />
+          <KitCheckCircle16 className="shrink-0" style={{ color: SP.green }} />
         </span>
         <span className="flex min-w-0 flex-col items-center gap-1">
           <span className="flex items-center gap-4" style={{ color: SP.ink2 }}>
             <ArrowShuffle16Regular style={{ color: SP.green }} />
             <button type="button" aria-label="Previous track" onClick={() => music.skip(-1)}>
-              <Previous16Filled />
+              <KitPreviousSolid16 />
             </button>
             <button type="button" aria-label={m.playing ? "Pause" : "Play"} onClick={music.toggle} className="grid h-7 w-7 place-items-center rounded-full text-[#0B0B0B]" style={{ background: SP.ink }}>
-              {m.playing ? <Pause16Filled /> : <Play16Filled />}
+              {m.playing ? <KitPauseSolid16 /> : <KitPlaySolid16 />}
             </button>
             <button type="button" aria-label="Next track" onClick={() => music.skip(1)}>
-              <Next16Filled />
+              <KitNextSolid16 />
             </button>
-            <ArrowRepeatAll16Regular />
+            <KitRepeat16 />
           </span>
           <span className="flex w-full items-center gap-2 text-[10.5px] tabular-nums" style={{ color: SP.ink2 }}>
             <span>{mss(m.pos)}</span>
@@ -816,7 +799,7 @@ export function SpotifyApp() {
         <span className="hidden items-center justify-end gap-2.5 @min-[560px]/app:flex" style={{ color: SP.ink2 }}>
           <Heart16Filled style={{ width: 14, height: 14, color: SP.green }} />
           <ListBar16Regular style={{ width: 14, height: 14 }} />
-          {m.playing ? <Speaker216Regular style={{ width: 14, height: 14 }} /> : <SpeakerMute16Regular style={{ width: 14, height: 14 }} />}
+          {m.playing ? <KitVolumeHigh16 style={{ width: 14, height: 14 }} /> : <SpeakerMute16Regular style={{ width: 14, height: 14 }} />}
           <span className="h-[3px] w-[72px] overflow-hidden rounded-[2px] bg-[#4D4D4D]">
             <span className="block h-full w-[64%] rounded-[2px] bg-[#F4F4F2]" />
           </span>
@@ -872,11 +855,11 @@ export function FolioApp() {
     <div className="@container/app flex h-full flex-col text-[12px]" style={{ background: FO.bg, color: FO.ink }}>
       {/* Command bar */}
       <div className="flex h-8 shrink-0 items-center gap-3 border-b px-3" style={{ borderColor: FO.line, color: FO.ink2 }}>
-        <Navigation16Regular />
+        <KitLocationArrow16 />
         <span className="text-[12px]">Contents</span>
         <span className="ml-auto flex items-center gap-3">
-          <Search16Regular />
-          <Bookmark16Regular />
+          <KitSearch16 />
+          <KitBookmark16 />
           <Share16Regular className="hidden @min-[480px]/app:block" />
           <MoreHorizontal16Regular />
         </span>
@@ -957,7 +940,7 @@ export function FolioApp() {
         <span className="hidden @min-[460px]/app:inline">12 min left in chapter</span>
         <span className="flex items-center gap-2.5 pl-1">
           <TextFont16Regular />
-          <WeatherMoon16Regular style={{ color: FO.amber }} />
+          <KitMoon16 style={{ color: FO.amber }} />
         </span>
       </footer>
     </div>
@@ -991,9 +974,9 @@ export function NotionApp() {
           <ChevronDown12Regular style={{ color: NO.ink3 }} />
         </div>
         {[
-          [<Search16Regular key="s" />, "Search"],
-          [<Home16Regular key="h" />, "Home"],
-          [<ChatMultiple16Regular key="i" />, "Inbox"],
+          [<KitSearch16 key="s" />, "Search"],
+          [<KitHome16 key="h" />, "Home"],
+          [<KitChats16 key="i" />, "Inbox"],
         ].map(([icon, label]) => (
           <div key={label as string} className="flex items-center gap-2 px-3 py-[3px]" style={{ color: NO.ink2 }}>
             <span className="[&>svg]:h-3.5 [&>svg]:w-3.5">{icon}</span>
@@ -1005,12 +988,12 @@ export function NotionApp() {
         </div>
         {pageTree.map(([n, depth, on]) => (
           <div key={n} className="flex items-center gap-1.5 py-[3px] pr-2" style={{ paddingLeft: 12 + depth * 14, background: on ? NO.hover : undefined, color: on ? NO.ink : NO.ink2 }}>
-            <ChevronRight12Regular style={{ color: NO.ink3 }} />
+            <KitChevronRight12 style={{ color: NO.ink3 }} />
             <span className="truncate">{n}</span>
           </div>
         ))}
         <div className="mt-auto flex items-center gap-2 border-t px-3 py-2 text-[11.5px]" style={{ borderColor: NO.line, color: NO.ink3 }}>
-          <Add16Regular style={{ width: 13, height: 13 }} /> New page
+          <KitAdd16 style={{ width: 13, height: 13 }} /> New page
         </div>
       </aside>
       <main className="relative min-w-0 flex-1 overflow-hidden">

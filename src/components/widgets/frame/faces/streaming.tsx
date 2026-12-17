@@ -8,26 +8,24 @@
  * Figma's content; each case is noted at the face.
  */
 
-import {
-  Add16Regular,
-  ArrowTrending16Regular,
-  ArrowUp16Regular,
-  ArrowUpload16Regular,
-  CalendarLtr16Regular,
-  ChatMultiple16Regular,
-  Dismiss16Regular,
-  Edit16Regular,
-  Eye16Regular,
-  History16Regular,
-  Keyboard16Regular,
-  Live16Regular,
-  Mic16Regular,
-  Pause16Regular,
-  Record16Regular,
-  TargetArrow16Regular,
-  VideoClip16Regular,
-  Warning16Regular,
-} from "@fluentui/react-icons";
+import { CalendarLtr16Regular } from "@fluentui/react-icons";
+import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
+import { KitAlertTriangle16 } from "@/components/icons/kitset/KitAlertTriangle16";
+import { KitArrowUp16 } from "@/components/icons/kitset/KitArrowUp16";
+import { KitBroadcast16 } from "@/components/icons/kitset/KitBroadcast16";
+import { KitChats16 } from "@/components/icons/kitset/KitChats16";
+import { KitClose16 } from "@/components/icons/kitset/KitClose16";
+import { KitEdit16 } from "@/components/icons/kitset/KitEdit16";
+import { KitEye16 } from "@/components/icons/kitset/KitEye16";
+import { KitHistory16 } from "@/components/icons/kitset/KitHistory16";
+import { KitKeyboard16 } from "@/components/icons/kitset/KitKeyboard16";
+import { KitMicrophone16 } from "@/components/icons/kitset/KitMicrophone16";
+import { KitPause16 } from "@/components/icons/kitset/KitPause16";
+import { KitRecord16 } from "@/components/icons/kitset/KitRecord16";
+import { KitTarget16 } from "@/components/icons/kitset/KitTarget16";
+import { KitTrendUp16 } from "@/components/icons/kitset/KitTrendUp16";
+import { KitUpload16 } from "@/components/icons/kitset/KitUpload16";
+import { KitVideo16 } from "@/components/icons/kitset/KitVideo16";
 import { BrandLogo } from "@/components/sections/catalog/BrandLogo";
 import { Area, Avatar, Bars, Button, Chip, Dot, IconButton, KeyCap, Meter, Ring, Toggle, Well } from "../parts";
 import { Grow, Hero, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
@@ -91,7 +89,7 @@ function LiveTimer({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Twitch" chip={LIVE} footer={<Button full icon={<Dismiss16Regular />}>End stream</Button>}>
+    <WidgetFrame size="L" icon={icon} title="Twitch" chip={LIVE} footer={<Button full icon={<KitClose16 />}>End stream</Button>}>
       <Stack gap={4}>
         <Hero>1:24:08</Hero>
         <Text>Skyward Drift, first run</Text>
@@ -105,7 +103,7 @@ function LiveTimer({ size }: V) {
         ]}
       />
       <Row gap={4}>
-        <History16Regular className="wf-check" />
+        <KitHistory16 className="wf-check" />
         <Text kind="caption">Started 20:03. Longest stream 3h 12m</Text>
       </Row>
     </WidgetFrame>
@@ -115,7 +113,7 @@ function LiveTimer({ size }: V) {
 /* ---------- Viewer count (251:20567) ---------- */
 
 function ViewerCount({ size }: V) {
-  const icon = <Eye16Regular />;
+  const icon = <KitEye16 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -124,7 +122,7 @@ function ViewerCount({ size }: V) {
         title="Viewers"
         footer={
           <Row gap={4}>
-            <ArrowUp16Regular className="wf-check" style={{ color: "var(--wf-up)" }} />
+            <KitArrowUp16 className="wf-check" style={{ color: "var(--wf-up)" }} />
             <Text tone="up">186 in 10 min</Text>
           </Row>
         }
@@ -151,7 +149,7 @@ function ViewerCount({ size }: V) {
       chip={<Chip tone="up">186 in 10 min</Chip>}
       footer={
         <Row gap={4}>
-          <ArrowTrending16Regular className="wf-check" />
+          <KitTrendUp16 className="wf-check" />
           <Text kind="caption">Peak 1,262 at 21:05</Text>
         </Row>
       }
@@ -181,7 +179,7 @@ function ViewerCount({ size }: V) {
 /* ---------- Bitrate (251:21055) ---------- */
 
 function Bitrate({ size }: V) {
-  const icon = <ArrowUpload16Regular />;
+  const icon = <KitUpload16 />;
   const chip = <Chip tone="success">Stable</Chip>;
   if (size === "S")
     return (
@@ -230,7 +228,7 @@ function Bitrate({ size }: V) {
 const DROPS = [3, 3, 8, 3, 3, 3, 26, 3, 3, 3, 3, 3, 56, 14, 3, 3, 3, 3, 3, 3, 8, 3, 3, 3, 3, 3, 3, 3, 3, 3];
 
 function DroppedFrames({ size }: V) {
-  const icon = <Warning16Regular />;
+  const icon = <KitAlertTriangle16 />;
   const chip = <Chip tone="success">Healthy</Chip>;
   const stats = (
     <Stats
@@ -256,7 +254,7 @@ function DroppedFrames({ size }: V) {
         chip={chip}
         footer={
           <Row gap={4}>
-            <Live16Regular className="wf-check" />
+            <KitBroadcast16 className="wf-check" />
             <Text kind="caption">0.01% dropped at 5,820 kbps</Text>
           </Row>
         }
@@ -300,7 +298,7 @@ function Level({ k, v, p }: { k: string; v?: string; p: number }) {
 }
 
 function MicLevel({ size }: V) {
-  const icon = <Mic16Regular />;
+  const icon = <KitMicrophone16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Mic" footer={<Grow><Meter p={0.66} h={12} /></Grow>}>
@@ -384,7 +382,7 @@ function StreamSchedule({ size }: V) {
       title="Stream schedule"
       chip={
         <IconButton>
-          <Edit16Regular />
+          <KitEdit16 />
         </IconButton>
       }
       footer={
@@ -415,7 +413,7 @@ function StreamSchedule({ size }: V) {
 /* ---------- Recording (251:25543) ---------- */
 
 function Recording({ size }: V) {
-  const icon = <Record16Regular />;
+  const icon = <KitRecord16 />;
   const chip = <Chip tone="error">Rec</Chip>;
   if (size === "S")
     return (
@@ -438,12 +436,12 @@ function Recording({ size }: V) {
       footer={
         <Row gap={8} grow>
           <Grow>
-            <Button full icon={<Pause16Regular />}>
+            <Button full icon={<KitPause16 />}>
               Pause
             </Button>
           </Grow>
           <Grow>
-            <Button accent full icon={<Record16Regular />}>
+            <Button accent full icon={<KitRecord16 />}>
               Stop
             </Button>
           </Grow>
@@ -479,7 +477,7 @@ const CHAT: [string, string, string][] = [
 function Chat({ size }: V) {
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={<ChatMultiple16Regular />} title="Chat" footer={<Text wrap>Daniel Park: what settings for the glass?</Text>}>
+      <WidgetFrame size="S" icon={<KitChats16 />} title="Chat" footer={<Text wrap>Daniel Park: what settings for the glass?</Text>}>
         <Hero unit="/min">42</Hero>
       </WidgetFrame>
     );
@@ -505,7 +503,7 @@ function Chat({ size }: V) {
       icon={<TwitchIcon />}
       title="Chat"
       chip={
-        <Chip dot={false} icon={<ChatMultiple16Regular />}>
+        <Chip dot={false} icon={<KitChats16 />}>
           42 a minute
         </Chip>
       }
@@ -533,7 +531,7 @@ function Chat({ size }: V) {
 const SCENES = ["Starting soon", "Gameplay", "Just chatting", "Be right back"];
 
 function SceneSwitcher({ size }: V) {
-  const icon = <VideoClip16Regular />;
+  const icon = <KitVideo16 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -576,13 +574,13 @@ function SceneSwitcher({ size }: V) {
       icon={icon}
       title="OBS scenes"
       chip={
-        <Chip tone="accent" icon={<VideoClip16Regular />}>
+        <Chip tone="accent" icon={<KitVideo16 />}>
           Gameplay live
         </Chip>
       }
       footer={
         <Row gap={4}>
-          <Keyboard16Regular className="wf-check" />
+          <KitKeyboard16 className="wf-check" />
           <Text kind="caption">F1 to F4 switch scenes</Text>
         </Row>
       }
@@ -622,7 +620,7 @@ function Goal({ name, v, p, sub }: { name: string; v: string; p: number; sub: st
 }
 
 function GoalTracker({ size }: V) {
-  const icon = <TargetArrow16Regular />;
+  const icon = <KitTarget16 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -660,11 +658,11 @@ function GoalTracker({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Goals, this stream" chip={<Chip>2 goals</Chip>} footer={<Button full icon={<Add16Regular />}>New goal</Button>}>
+    <WidgetFrame size="L" icon={icon} title="Goals, this stream" chip={<Chip>2 goals</Chip>} footer={<Button full icon={<KitAdd16 />}>New goal</Button>}>
       <Goal name="New followers" v="38 of 50" p={0.76} sub="12 to go" />
       <Goal name="Watch time" v="1:24 of 3:00" p={0.47} sub="Ends 23:03" />
       <Row gap={4}>
-        <History16Regular className="wf-check" />
+        <KitHistory16 className="wf-check" />
         <Text kind="caption">Last stream: 41 new followers</Text>
       </Row>
     </WidgetFrame>
@@ -675,13 +673,13 @@ function GoalTracker({ size }: V) {
 
 export const STREAMING: Record<string, Face> = {
   "Live timer": { icon: TwitchIcon, View: LiveTimer },
-  "Viewer count": { icon: Eye16Regular, View: ViewerCount },
-  Bitrate: { icon: ArrowUpload16Regular, View: Bitrate },
-  "Dropped frames": { icon: Warning16Regular, View: DroppedFrames },
-  "Mic level": { icon: Mic16Regular, View: MicLevel },
+  "Viewer count": { icon: KitEye16, View: ViewerCount },
+  Bitrate: { icon: KitUpload16, View: Bitrate },
+  "Dropped frames": { icon: KitAlertTriangle16, View: DroppedFrames },
+  "Mic level": { icon: KitMicrophone16, View: MicLevel },
   "Stream schedule": { icon: CalendarLtr16Regular, View: StreamSchedule },
-  Recording: { icon: Record16Regular, View: Recording },
+  Recording: { icon: KitRecord16, View: Recording },
   Chat: { icon: TwitchIcon, View: Chat },
-  "Scene switcher": { icon: VideoClip16Regular, View: SceneSwitcher },
-  "Goal tracker": { icon: TargetArrow16Regular, View: GoalTracker },
+  "Scene switcher": { icon: KitVideo16, View: SceneSwitcher },
+  "Goal tracker": { icon: KitTarget16, View: GoalTracker },
 };

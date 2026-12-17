@@ -1,4 +1,4 @@
-import { ArrowCounterclockwise16Regular } from "@fluentui/react-icons";
+import { KitRotateLeft16 } from "@/components/icons/kitset/KitRotateLeft16";
 
 /**
  * Round 24 (Figma "Refund note", 637:46766): shown next to every Get the app button.
@@ -8,7 +8,7 @@ import { ArrowCounterclockwise16Regular } from "@fluentui/react-icons";
 export function RefundNote({ size = "L", className = "" }: { size?: "L" | "S"; className?: string }) {
   return (
     <p className={`refund-note t-small inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap ${className}`}>
-      <ArrowCounterclockwise16Regular className="shrink-0" aria-hidden />
+      <KitRotateLeft16 className="shrink-0" aria-hidden />
       {size === "S" ? "14-day refund" : "14-day refund, no reason needed"}
     </p>
   );

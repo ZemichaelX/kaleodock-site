@@ -9,17 +9,15 @@
  * Cloudnest, Paperlane Pro). Sample moment: Sat 5 Dec 2026, 21:27.
  */
 
-import {
-  Add16Regular,
-  ArrowSync16Regular,
-  CalendarLtr16Regular,
-  Checkmark16Regular,
-  Clock16Regular,
-  CurrencyDollarEuro16Regular,
-  DataPie16Regular,
-  Receipt16Regular,
-  Savings16Regular,
-} from "@fluentui/react-icons";
+import { CalendarLtr16Regular } from "@fluentui/react-icons";
+import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
+import { KitChartPie16 } from "@/components/icons/kitset/KitChartPie16";
+import { KitCheck16 } from "@/components/icons/kitset/KitCheck16";
+import { KitClock16 } from "@/components/icons/kitset/KitClock16";
+import { KitCurrencyExchange16 } from "@/components/icons/kitset/KitCurrencyExchange16";
+import { KitPiggyBank16 } from "@/components/icons/kitset/KitPiggyBank16";
+import { KitReceipt16 } from "@/components/icons/kitset/KitReceipt16";
+import { KitSync16 } from "@/components/icons/kitset/KitSync16";
 import { Area, Button, Chip, Meter, Ring, Well } from "../parts";
 import { Grow, Hero, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type Tone, type WidgetSize } from "../WidgetFrame";
 
@@ -51,8 +49,8 @@ const RATES: [string, string, string, "up" | "down"][] = [
 const EUR_30 = [0.3, 0.45, 0.6, 0.38, 0.18, 0.62, 0.74, 0.66, 0.5, 0.6, 0.86, 0.78, 0.96];
 
 function ExchangeRates({ size }: V) {
-  const icon = <CurrencyDollarEuro16Regular />;
-  const close = <Chip icon={<Clock16Regular />}>Friday close</Chip>;
+  const icon = <KitCurrencyExchange16 />;
+  const close = <Chip icon={<KitClock16 />}>Friday close</Chip>;
   if (size === "S")
     return (
       <WidgetFrame
@@ -145,7 +143,7 @@ function SpendBar() {
 }
 
 function Budget({ size }: V) {
-  const icon = <DataPie16Regular />;
+  const icon = <KitChartPie16 />;
   const left = <Chip icon={<CalendarLtr16Regular />}>26 days left</Chip>;
   if (size === "S")
     return (
@@ -202,7 +200,7 @@ const SUBS: [string, string, string][] = [
 ];
 
 function Subscriptions({ size }: V) {
-  const icon = <ArrowSync16Regular />;
+  const icon = <KitSync16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Subscriptions" footer={<Text tone="primary">a month, 5 active</Text>}>
@@ -264,7 +262,7 @@ const BILLS: [string, string, string, string][] = [
 ];
 
 function BillsDue({ size }: V) {
-  const icon = <Receipt16Regular />;
+  const icon = <KitReceipt16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Next bill">
@@ -302,7 +300,7 @@ function BillsDue({ size }: V) {
       title="Bills due"
       chip={<Chip icon={<CalendarLtr16Regular />}>Next 9 days</Chip>}
       footer={
-        <Button full icon={<Checkmark16Regular />}>
+        <Button full icon={<KitCheck16 />}>
           Mark Electricity paid
         </Button>
       }
@@ -331,7 +329,7 @@ function BillsDue({ size }: V) {
 /* ---------- Savings goal (289:31486) ---------- */
 
 function SavingsGoal({ size }: V) {
-  const icon = <Savings16Regular />;
+  const icon = <KitPiggyBank16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Trip">
@@ -366,7 +364,7 @@ function SavingsGoal({ size }: V) {
       title="Holiday trip"
       chip={<Chip icon={<CalendarLtr16Regular />}>Sat 19 Dec</Chip>}
       footer={
-        <Button full accent icon={<Add16Regular />}>
+        <Button full accent icon={<KitAdd16 />}>
           Add to savings
         </Button>
       }
@@ -392,9 +390,9 @@ function SavingsGoal({ size }: V) {
 }
 
 export const MONEY: Record<string, Face> = {
-  "Exchange rates": { icon: CurrencyDollarEuro16Regular, View: ExchangeRates },
-  Budget: { icon: DataPie16Regular, View: Budget },
-  Subscriptions: { icon: ArrowSync16Regular, View: Subscriptions },
-  "Bills due": { icon: Receipt16Regular, View: BillsDue },
-  "Savings goal": { icon: Savings16Regular, View: SavingsGoal },
+  "Exchange rates": { icon: KitCurrencyExchange16, View: ExchangeRates },
+  Budget: { icon: KitChartPie16, View: Budget },
+  Subscriptions: { icon: KitSync16, View: Subscriptions },
+  "Bills due": { icon: KitReceipt16, View: BillsDue },
+  "Savings goal": { icon: KitPiggyBank16, View: SavingsGoal },
 };

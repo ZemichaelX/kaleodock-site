@@ -4,10 +4,14 @@ import { POPOVER_GAP } from "@/lib/trayHeight";
 import { measureSoon } from "@/lib/heroLegibility";
 import { useMinuteLive } from "@/lib/state";
 
-import { Airplane20Regular, WeatherMoon16Filled, WifiOff20Regular } from "@fluentui/react-icons";
-import { TrayBattery, TrayWifi } from "@/components/trayIcons";
+import { KitBatteryHigh16 } from "@/components/icons/kitset/KitBatteryHigh16";
+import { KitBatterySaver16 } from "@/components/icons/kitset/KitBatterySaver16";
+import { KitMoon16 } from "@/components/icons/kitset/KitMoon16";
+import { KitPlane20 } from "@/components/icons/kitset/KitPlane20";
+import { KitWifi16 } from "@/components/icons/kitset/KitWifi16";
+import { KitWifiOff20 } from "@/components/icons/kitset/KitWifiOff20";
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { BatterySaverGlyph, IconSwap } from "@/components/motion";
+import { IconSwap } from "@/components/motion";
 import { Panel, volumeGlyph, volumePreset } from "@/components/sections/control/Panel";
 import { INITIAL, dimness, summary, warmth } from "@/components/sections/control/model";
 import { dispatchCC, useCCState } from "@/components/sections/control/store";
@@ -165,10 +169,10 @@ export function QuickSettings({ vertical, edge, marginBottom, lift, clock = fals
         className={`edit-btn qs-btn relative flex items-center rounded-[12px] ${vertical ? "w-10 flex-col justify-center gap-1.5 py-2" : "h-8 justify-start gap-2.5 px-1.5"} ${open ? "is-on" : ""}`}
         style={vertical ? { height: QS_LEN } : { width: QS_LEN + (clock ? QS_CLOCK : 0) }}
       >
-        {/* Round 15: the tray glyphs drawn in Figma (16px grid, 1.5 stroke); the rarer states keep Fluent glyphs. */}
+        {/* Round 35: Kitset's tray states (assets/kitset/mapping.json): Wi-Fi, Off, Airplane mode, battery, Saver. */}
         <span className="grid h-4 w-4 place-items-center" aria-hidden>
           <IconSwap k={s.airplane ? "air" : s.wifi ? "on" : "off"} preset={s.airplane ? "glide" : "fade"} size={16}>
-            {s.airplane ? <Airplane20Regular style={GLYPH} /> : s.wifi ? <TrayWifi /> : <WifiOff20Regular style={GLYPH} />}
+            {s.airplane ? <KitPlane20 style={GLYPH} /> : s.wifi ? <KitWifi16 /> : <KitWifiOff20 style={GLYPH} />}
           </IconSwap>
         </span>
         <span className="grid h-4 w-4 place-items-center" aria-hidden>
@@ -178,13 +182,13 @@ export function QuickSettings({ vertical, edge, marginBottom, lift, clock = fals
         </span>
         <span className="relative grid h-4 w-4 place-items-center" aria-hidden>
           <IconSwap k={s.saver ? "saver" : "bat"} size={16}>
-            {s.saver ? <BatterySaverGlyph on variant="regular" size={16} appear /> : <TrayBattery />}
+            {s.saver ? <KitBatterySaver16 /> : <KitBatteryHigh16 />}
           </IconSwap>
         </span>
         {clock && !vertical && <StatusClock />}
         {/* Do not disturb: a small moon on the button's corner, so the button never changes size. */}
         <span className={`qs-dnd absolute grid h-4 w-4 place-items-center rounded-full ${s.dnd ? "is-on" : ""}`} aria-hidden>
-          <WeatherMoon16Filled style={{ width: 10, height: 10 }} />
+          <KitMoon16 style={{ width: 10, height: 10 }} />
         </span>
       </button>
 

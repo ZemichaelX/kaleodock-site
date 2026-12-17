@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { SearchDoc } from "@/lib/docs";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/site";
-import { Search16Regular } from "./icons";
+import { KitSearch16 } from "./icons";
 
 /**
  * Round 25: Docs search (Figma 660:55994, Default and Results). It searches the index the
@@ -121,7 +121,7 @@ export function DocsSearch({ index, className = "" }: { index: SearchDoc[]; clas
       }}
     >
       <label className="doc-search-field">
-        <Search16Regular aria-hidden className="doc-search-icon" />
+        <KitSearch16 aria-hidden className="doc-search-icon" />
         <span className="sr-only">Search the docs</span>
         <input
           ref={input}

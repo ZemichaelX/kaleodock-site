@@ -1,6 +1,7 @@
 "use client";
 
-import { Pause16Regular, Play16Regular } from "@fluentui/react-icons";
+import { KitPause16 } from "@/components/icons/kitset/KitPause16";
+import { KitPlay16 } from "@/components/icons/kitset/KitPlay16";
 import { ScrollRow } from "@/components/kit/ScrollRow";
 import { AnimatePresence, motion } from "framer-motion";
 import { Activity, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type RefObject } from "react";
@@ -197,7 +198,7 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
             aria-label={showsPause ? "Pause the tour" : "Play the tour"}
             className="tt-play grid h-[34px] w-[34px] shrink-0 place-items-center rounded-[10px] md:h-10 md:w-10"
           >
-            {showsPause ? <Pause16Regular style={{ width: 16, height: 16 }} /> : <Play16Regular style={{ width: 16, height: 16 }} />}
+            {showsPause ? <KitPause16 style={{ width: 16, height: 16 }} /> : <KitPlay16 style={{ width: 16, height: 16 }} />}
           </button>
         )}
       </div>

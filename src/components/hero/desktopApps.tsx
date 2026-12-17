@@ -31,8 +31,24 @@ import { KitVideo24 } from "@/components/icons/kitset/KitVideo24";
 import { useId, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
 import { FanAppIcon } from "@/components/brand/Fan";
 import { AppIcon } from "@/components/icons";
-import { CaptionButtons } from "./apps";
 import { Painted, paintCover } from "./art";
+import { KitMinus16 } from "@/components/icons/kitset/KitMinus16";
+import { KitCheckboxBlank16 } from "@/components/icons/kitset/KitCheckboxBlank16";
+import { KitClose16 } from "@/components/icons/kitset/KitClose16";
+
+/** Minimise, maximise, close: 46 x 32, red close on hover (Windows 11 title bar). */
+function CaptionButtons({ className = "" }: { className?: string }) {
+  return (
+    <span className={`ml-auto flex h-8 shrink-0 self-start ${className}`} aria-hidden>
+      {[KitMinus16, KitCheckboxBlank16, KitClose16].map((I, i) => (
+        <span key={i} className={`caption-btn grid h-8 w-[46px] place-items-center ${i === 2 ? "is-close" : ""}`}>
+          <I style={{ width: i === 1 ? 12 : 14, height: i === 1 ? 12 : 14 }} />
+        </span>
+      ))}
+    </span>
+  );
+}
+
 
 type Glyph = ComponentType<SVGProps<SVGSVGElement> & { primaryFill?: string }>;
 

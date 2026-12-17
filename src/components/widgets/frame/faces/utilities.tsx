@@ -1038,68 +1038,50 @@ function BatteryHealth({ size }: V) {
 }
 
 /* ---------- Headphone battery (106:3947) ---------- */
-// The three small rings show their value as text, not as the hero (Figma: Title 14 on M, Display/S 18 on L).
+// One ring per device shows its level as text, not as the hero (Figma: Title 14 on M, Display/S 18 on L).
 
-const BUDS: [string, number][] = [
-  ["Left", 0.68],
-  ["Right", 0.64],
-  ["Case", 0.4],
-];
+const BUDS_LEVEL = 0.66;
 
 function Headphones({ size }: V) {
+  // Round 42 (Figma 106:3950): one level per device, no left, right and case, no Noise cancelling switch.
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={<KitHeadphones16 />} title="Aura Buds Pro" footer={<Text tone="primary">Case 40%</Text>}>
+      <WidgetFrame size="S" icon={<KitHeadphones16 />} title="Aura Buds Pro" footer={<Text tone="primary">Connected</Text>}>
         <Stack gap={4}>
           <Hero>66%</Hero>
           <Text>About 4h left</Text>
         </Stack>
       </WidgetFrame>
     );
-  const rings = (d: 64 | 80) => (
-    <Row between padX={size === "M" ? 12 : 8}>
-      {BUDS.map(([k, p]) => (
-        <Stack key={k} gap={4} align="center">
-          <Ring p={p} d={d} stroke={d === 64 ? 6 : 7} tone={p < 0.5 ? "warn" : "accent"} several>
-            {d === 64 ? (
-              <Text kind="title" tone="primary">
-                {Math.round(p * 100)}%
-              </Text>
-            ) : (
-              <Small>{Math.round(p * 100)}%</Small>
-            )}
-          </Ring>
-          <Text>{k}</Text>
-        </Stack>
-      ))}
+  const level = (d: 64 | 80) => (
+    <Row gap={16} padX={size === "M" ? 12 : 8}>
+      <Ring p={BUDS_LEVEL} d={d} stroke={d === 64 ? 6 : 7} tone="accent">
+        {d === 64 ? (
+          <Text kind="title" tone="primary">
+            66%
+          </Text>
+        ) : (
+          <Small>66%</Small>
+        )}
+      </Ring>
+      <Stack gap={4} grow>
+        <Text>Battery</Text>
+        <Text kind="body" tone="primary">
+          About 4h of listening left
+        </Text>
+      </Stack>
     </Row>
   );
   if (size === "M")
     return (
       <WidgetFrame size="M" icon={<KitBluetooth16 />} title="Aura Buds Pro" chip={<Chip tone="success">Connected</Chip>}>
-        {rings(64)}
+        {level(64)}
       </WidgetFrame>
     );
   return (
-    <WidgetFrame
-      size="L"
-      icon={<KitBluetooth16 />}
-      title="Headphones"
-      chip={<Chip tone="success">Connected</Chip>}
-      footer={
-        <Row between grow>
-          <Text kind="body" tone="primary">
-            Noise cancelling
-          </Text>
-          <Toggle />
-        </Row>
-      }
-    >
-      <Stack gap={4}>
-        <Small>Aura Buds Pro</Small>
-        <Text>About 4h of listening left</Text>
-      </Stack>
-      {rings(80)}
+    <WidgetFrame size="L" icon={<KitBluetooth16 />} title="Headphones" chip={<Chip tone="success">Connected</Chip>}>
+      <Small>Aura Buds Pro</Small>
+      {level(80)}
       <Well row pad={12} gap={8}>
         <KitHeadphones16 className="wf-check" />
         <Stack gap={0} grow>

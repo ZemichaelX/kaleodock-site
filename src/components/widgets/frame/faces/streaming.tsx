@@ -140,7 +140,7 @@ function ViewerCount({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={icon} title="Viewers" chip={<Text>Peak 1,380</Text>} footer={<Between a="Twitch 1,120" b="YouTube 84" />}>
+      <WidgetFrame size="M" icon={icon} title="Viewers" chip={<Text>Peak 1,262</Text>} footer={<Between a="On Twitch" b="186 in 10 min" />}>
         <Row gap={16}>
           <Hero>1,204</Hero>
           <Grow>
@@ -167,8 +167,8 @@ function ViewerCount({ size }: V) {
       <Stack gap={8}>
         {(
           [
-            ["Twitch", "1,120"],
-            ["YouTube", "84"],
+            // Round 42 (Figma 251:20182): Twitch only.
+            ["Twitch", "1,204"],
           ] as const
         ).map(([b, v]) => (
           <Row key={b} between>

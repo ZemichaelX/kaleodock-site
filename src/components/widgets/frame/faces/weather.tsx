@@ -199,7 +199,7 @@ function FiveDay({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={<KitMapPin16 />} title="New York" chip={<Chip icon={<KitCalendar16 />}>Five days</Chip>} footer={<Text>Coldest on Wednesday, low of 43°</Text>}>
+    <WidgetFrame size="L" icon={<KitMapPin16 />} title="New York" chip={<Chip icon={<KitCalendar16 />}>Five days</Chip>} footer={<Row between grow><Text>Coldest on Wednesday, 43°</Text><Text kind="caption">Weather: MET Norway</Text></Row>}>
       <Stack gap={4}>
         {DAYS.map(([d, I, hi, lo, rain, a, b]) => (
           <Row key={d} gap={8} padY={8}>

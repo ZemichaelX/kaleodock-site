@@ -8,9 +8,6 @@
  * the face keeps Figma's content; each case is noted at the face.
  */
 
-import { KitCalendar12 } from "@/components/icons/kitset/KitCalendar12";
-import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
-import { KitFolder16 } from "@/components/icons/kitset/KitFolder16";
 import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
 import { KitAlarm16 } from "@/components/icons/kitset/KitAlarm16";
 import { KitApps16 } from "@/components/icons/kitset/KitApps16";
@@ -19,6 +16,7 @@ import { KitBellOff16 } from "@/components/icons/kitset/KitBellOff16";
 import { KitBellOff20 } from "@/components/icons/kitset/KitBellOff20";
 import { KitBraces16 } from "@/components/icons/kitset/KitBraces16";
 import { KitBraces20 } from "@/components/icons/kitset/KitBraces20";
+import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
 import { KitCheckbox16 } from "@/components/icons/kitset/KitCheckbox16";
 import { KitCheckbox20 } from "@/components/icons/kitset/KitCheckbox20";
 import { KitCode16 } from "@/components/icons/kitset/KitCode16";
@@ -28,6 +26,7 @@ import { KitCurrencyExchange20 } from "@/components/icons/kitset/KitCurrencyExch
 import { KitExchange16 } from "@/components/icons/kitset/KitExchange16";
 import { KitFile16 } from "@/components/icons/kitset/KitFile16";
 import { KitFire16 } from "@/components/icons/kitset/KitFire16";
+import { KitFolder16 } from "@/components/icons/kitset/KitFolder16";
 import { KitHistory16 } from "@/components/icons/kitset/KitHistory16";
 import { KitHistory20 } from "@/components/icons/kitset/KitHistory20";
 import { KitImage16 } from "@/components/icons/kitset/KitImage16";
@@ -231,7 +230,7 @@ function RecentFiles({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Recent files" chip={<Chip dot={false} icon={<KitCalendar12 />}>Today</Chip>} gap={8} footer={<Text>Only files from your user folders</Text>}>
+    <WidgetFrame size="L" icon={icon} title="Recent files" chip={<Chip dot={false} icon={<KitCalendar16 />}>Today</Chip>} gap={8} footer={<Text>Only files from your user folders</Text>}>
       {RECENT.map(([I, n, app, t]) => (
         <FileRow key={n} icon={I} name={n} sub={`${app}, ${t}`} />
       ))}
@@ -605,7 +604,7 @@ function HabitTracker({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Habits" chip={<Chip dot={false} icon={<KitCalendar12 />}>This week</Chip>} footer={<Text kind="caption">Today is ringed. Tick it from the dock tile.</Text>}>
+    <WidgetFrame size="L" icon={icon} title="Habits" chip={<Chip dot={false} icon={<KitCalendar16 />}>This week</Chip>} footer={<Text kind="caption">Today is ringed. Tick it from the dock tile.</Text>}>
       <Stack gap={8}>
         {HABITS.map(([n, w, k]) => (
           <Well key={n} row pad={12} padY={8} gap={8}>

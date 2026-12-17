@@ -3,7 +3,7 @@
 import { LaunchSignup } from "@/components/LaunchSignup";
 import { useLaunched } from "@/lib/useLaunched";
 import { usePrice } from "@/components/PriceProvider";
-import { KitHelp16 } from "@/components/icons/kitset/KitHelp16";
+import { KitHelp20 } from "@/components/icons/kitset/KitHelp20";
 import { KitAdd20 } from "@/components/icons/kitset/KitAdd20";
 import { KitCheck12 } from "@/components/icons/kitset/KitCheck12";
 import { KitLightning16 } from "@/components/icons/kitset/KitLightning16";
@@ -195,7 +195,7 @@ function Stuck({ className = "" }: { className?: string }) {
   return (
     <p className={`t-body flex items-center gap-2.5 text-[var(--page-ink-2)] max-md:text-[14px] max-md:leading-5 ${className}`}>
       <span className="shrink-0 max-md:hidden" aria-hidden>
-        <KitHelp16 className="block h-[18px] w-[18px]" />
+        <KitHelp20 className="block h-[18px] w-[18px]" />
       </span>
       <span>
         Still stuck?{" "}

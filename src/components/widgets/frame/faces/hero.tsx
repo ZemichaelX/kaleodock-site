@@ -23,9 +23,10 @@
  * Sample moment: Sat 5 Dec 2026, 21:27, New York.
  */
 
-import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
 import { KitAlarm16 } from "@/components/icons/kitset/KitAlarm16";
 import { KitBatteryFull16 } from "@/components/icons/kitset/KitBatteryFull16";
+import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
+import { KitCalendar20 } from "@/components/icons/kitset/KitCalendar20";
 import { KitClock16 } from "@/components/icons/kitset/KitClock16";
 import { KitClock20 } from "@/components/icons/kitset/KitClock20";
 import { KitCloud20 } from "@/components/icons/kitset/KitCloud20";
@@ -1060,7 +1061,7 @@ export const HERO_SET: Record<string, Face> = {
   Weather: { icon: KitCloudMoon16, icon20: KitCloudMoon20, View: Weather },
   "Now playing": { icon: Spotify, View: NowPlaying },
   "Focus timer": { icon: KitTarget16, icon20: KitTarget20, View: FocusTimer },
-  "Calendar - Today": { icon: KitCalendar16, View: CalendarToday },
+  "Calendar - Today": { icon: KitCalendar16, icon20: KitCalendar20, View: CalendarToday },
   CPU: { icon: KitCpu16, icon20: KitCpu20, View: Cpu },
   Battery: { icon: KitLightning16, icon20: KitLightning20, View: Battery },
   "GitHub streak": { icon: GitHub, View: GitHubStreak },

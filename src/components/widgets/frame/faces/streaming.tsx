@@ -8,12 +8,13 @@
  * Figma's content; each case is noted at the face.
  */
 
-import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
 import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
 import { KitAlertTriangle16 } from "@/components/icons/kitset/KitAlertTriangle16";
 import { KitAlertTriangle20 } from "@/components/icons/kitset/KitAlertTriangle20";
 import { KitArrowUp16 } from "@/components/icons/kitset/KitArrowUp16";
 import { KitBroadcast16 } from "@/components/icons/kitset/KitBroadcast16";
+import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
+import { KitCalendar20 } from "@/components/icons/kitset/KitCalendar20";
 import { KitChats16 } from "@/components/icons/kitset/KitChats16";
 import { KitClose16 } from "@/components/icons/kitset/KitClose16";
 import { KitEdit16 } from "@/components/icons/kitset/KitEdit16";
@@ -684,7 +685,7 @@ export const STREAMING: Record<string, Face> = {
   Bitrate: { icon: KitUpload16, icon20: KitUpload20, View: Bitrate },
   "Dropped frames": { icon: KitAlertTriangle16, icon20: KitAlertTriangle20, View: DroppedFrames },
   "Mic level": { icon: KitMicrophone16, icon20: KitMicrophone20, View: MicLevel },
-  "Stream schedule": { icon: KitCalendar16, View: StreamSchedule },
+  "Stream schedule": { icon: KitCalendar16, icon20: KitCalendar20, View: StreamSchedule },
   Recording: { icon: KitRecord16, icon20: KitRecord20, View: Recording },
   Chat: { icon: TwitchIcon, View: Chat },
   "Scene switcher": { icon: KitVideo16, icon20: KitVideo20, View: SceneSwitcher },

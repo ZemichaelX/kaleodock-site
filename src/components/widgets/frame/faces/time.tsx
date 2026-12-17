@@ -13,10 +13,11 @@
  * 21:27, New York. Static, so nothing moves.
  */
 
-import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
 import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
 import { KitAlarm16 } from "@/components/icons/kitset/KitAlarm16";
 import { KitAlarm20 } from "@/components/icons/kitset/KitAlarm20";
+import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
+import { KitCalendar20 } from "@/components/icons/kitset/KitCalendar20";
 import { KitCalendarWeek16 } from "@/components/icons/kitset/KitCalendarWeek16";
 import { KitCalendarWeek20 } from "@/components/icons/kitset/KitCalendarWeek20";
 import { KitClock16 } from "@/components/icons/kitset/KitClock16";
@@ -627,7 +628,7 @@ function DayProgress({ size }: V) {
 export const TIME: Record<string, Face> = {
   "Analog clock": { icon: KitClock16, icon20: KitClock20, View: AnalogClock },
   "World clock": { icon: KitGlobeClock16, icon20: KitGlobeClock20, View: WorldClock },
-  Date: { icon: KitCalendar16, View: DateFace },
+  Date: { icon: KitCalendar16, icon20: KitCalendar20, View: DateFace },
   Alarm: { icon: KitAlarm16, icon20: KitAlarm20, View: Alarm },
   "Sunrise and sunset": { icon: KitSunrise16, icon20: KitSunrise20, View: Sunrise },
   "Week number": { icon: KitCalendarWeek16, icon20: KitCalendarWeek20, View: WeekNumber },

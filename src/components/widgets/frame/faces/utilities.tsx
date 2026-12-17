@@ -13,20 +13,21 @@
  * Sample data only: the sample moment is Sat 5 Dec 2026, 21:27.
  */
 
-import { KitCalendar12 } from "@/components/icons/kitset/KitCalendar12";
-import { KitClipboardList16 } from "@/components/icons/kitset/KitClipboardList16";
 import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
 import { KitBatteryFull16 } from "@/components/icons/kitset/KitBatteryFull16";
 import { KitBatteryFull20 } from "@/components/icons/kitset/KitBatteryFull20";
 import { KitBluetooth16 } from "@/components/icons/kitset/KitBluetooth16";
 import { KitCalculator16 } from "@/components/icons/kitset/KitCalculator16";
 import { KitCalculator20 } from "@/components/icons/kitset/KitCalculator20";
+import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
 import { KitCheck12 } from "@/components/icons/kitset/KitCheck12";
 import { KitCheck16 } from "@/components/icons/kitset/KitCheck16";
 import { KitCheckbox16 } from "@/components/icons/kitset/KitCheckbox16";
 import { KitCheckbox20 } from "@/components/icons/kitset/KitCheckbox20";
 import { KitChevronLeft16 } from "@/components/icons/kitset/KitChevronLeft16";
 import { KitChevronRight16 } from "@/components/icons/kitset/KitChevronRight16";
+import { KitClipboardList16 } from "@/components/icons/kitset/KitClipboardList16";
+import { KitClipboardList20 } from "@/components/icons/kitset/KitClipboardList20";
 import { KitClose16 } from "@/components/icons/kitset/KitClose16";
 import { KitCoffee16 } from "@/components/icons/kitset/KitCoffee16";
 import { KitCoffee20 } from "@/components/icons/kitset/KitCoffee20";
@@ -500,7 +501,7 @@ function Todos({ size }: V) {
               </Text>
             </Row>
             {due && (
-              <Chip tone={due === "Today" ? "accent" : "neutral"} icon={<KitCalendar12 />}>
+              <Chip tone={due === "Today" ? "accent" : "neutral"} icon={<KitCalendar16 />}>
                 {due}
               </Chip>
             )}
@@ -1386,7 +1387,7 @@ const CLIPS: Clip[] = [
 
 function ClipRow({ c, compact }: { c: Clip; compact?: boolean }) {
   const [kind, text, when, pinned] = c;
-  const glyph = kind === "link" ? <KitLink20 /> : kind === "image" ? <KitImage20 /> : kind === "colour" ? <Dot d={8} color="#1F7A6B" /> : <KitClipboardList16 />;
+  const glyph = kind === "link" ? <KitLink20 /> : kind === "image" ? <KitImage20 /> : kind === "colour" ? <Dot d={8} color="#1F7A6B" /> : <KitClipboardList20 />;
   return (
     <Row gap={12}>
       <Tile h={compact ? 30 : 32} w={compact ? 30 : 32} grow={false} strong>
@@ -1802,7 +1803,7 @@ function ShelfFace({ size }: V) {
 /* ---------- The category ---------- */
 
 export const UTILITIES: Record<string, Face> = {
-  "Clipboard history": { icon: KitClipboardList16, View: Clipboard },
+  "Clipboard history": { icon: KitClipboardList16, icon20: KitClipboardList20, View: Clipboard },
   "Screen time": { icon: KitMonitor16, icon20: KitMonitor20, View: ScreenTime },
   "Keep awake": { icon: KitCoffee16, icon20: KitCoffee20, View: KeepAwake },
   Timer: { icon: KitHourglass16, icon20: KitHourglass20, View: Timer },

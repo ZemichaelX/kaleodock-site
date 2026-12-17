@@ -10,10 +10,11 @@
  * 21:27, New York. Maps and charts are drawn stand-ins, never real data.
  */
 
-import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
 import { KitAlertTriangle16 } from "@/components/icons/kitset/KitAlertTriangle16";
 import { KitAlertTriangle20 } from "@/components/icons/kitset/KitAlertTriangle20";
 import { KitBell16 } from "@/components/icons/kitset/KitBell16";
+import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
+import { KitCalendar20 } from "@/components/icons/kitset/KitCalendar20";
 import { KitCheckCircle16 } from "@/components/icons/kitset/KitCheckCircle16";
 import { KitClock16 } from "@/components/icons/kitset/KitClock16";
 import { KitClock20 } from "@/components/icons/kitset/KitClock20";
@@ -776,7 +777,7 @@ function Tides({ size }: V) {
 
 export const WEATHER: Record<string, Face> = {
   "Hourly forecast": { icon: KitClock16, icon20: KitClock20, View: Hourly },
-  "5-day forecast": { icon: KitCalendar16, View: FiveDay },
+  "5-day forecast": { icon: KitCalendar16, icon20: KitCalendar20, View: FiveDay },
   "Air quality": { icon: KitLeaf16, icon20: KitLeaf20, View: AirQuality },
   "UV index": { icon: KitSun16, icon20: KitSun20, View: UvIndex },
   Wind: { icon: KitWind16, icon20: KitWind20, View: Wind },

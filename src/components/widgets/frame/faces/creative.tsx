@@ -13,14 +13,15 @@
  * Sat 5 Dec 2026, 21:27.
  */
 
-import { KitEdit16 } from "@/components/icons/kitset/KitEdit16";
 import { KitArrowLeftRight16 } from "@/components/icons/kitset/KitArrowLeftRight16";
 import { KitArrowLeftRight20 } from "@/components/icons/kitset/KitArrowLeftRight20";
 import { KitCopy16 } from "@/components/icons/kitset/KitCopy16";
+import { KitEdit16 } from "@/components/icons/kitset/KitEdit16";
+import { KitEdit20 } from "@/components/icons/kitset/KitEdit20";
 import { KitExchange16 } from "@/components/icons/kitset/KitExchange16";
 import { KitEye16 } from "@/components/icons/kitset/KitEye16";
 import { KitEye20 } from "@/components/icons/kitset/KitEye20";
-import { KitFilePdf20 } from "@/components/icons/kitset/KitFilePdf20";
+import { KitFilePdf16 } from "@/components/icons/kitset/KitFilePdf16";
 import { KitFolderOpen16 } from "@/components/icons/kitset/KitFolderOpen16";
 import { KitHistory16 } from "@/components/icons/kitset/KitHistory16";
 import { KitImage16 } from "@/components/icons/kitset/KitImage16";
@@ -137,8 +138,8 @@ function JobRow({ j, compact }: { j: Job; compact?: boolean }) {
   );
 }
 
-const pdf = <KitFilePdf20 className="wf-check" style={{ width: 20, height: 20 }} />;
-const img = <KitImage20 className="wf-check" style={{ width: 20, height: 20 }} />;
+const pdf = <KitFilePdf16 className="wf-check" style={{ width: 20, height: 20 }} />;
+const img = <KitImage16 className="wf-check" style={{ width: 20, height: 20 }} />;
 
 function ExportProgress({ size }: V) {
   const icon = <KitUpload16 />;
@@ -562,7 +563,7 @@ export const CREATIVE: Record<string, Face> = {
   Ruler: { icon: KitArrowLeftRight16, icon20: KitArrowLeftRight20, View: Ruler },
   "Contrast checker": { icon: KitEye16, icon20: KitEye20, View: Contrast },
   "Render queue": { icon: KitVideo16, icon20: KitVideo20, View: RenderQueue },
-  "Font preview": { icon: KitEdit16, View: FontPreview },
-  "Pen pressure": { icon: KitEdit16, View: PenPressure },
+  "Font preview": { icon: KitEdit16, icon20: KitEdit20, View: FontPreview },
+  "Pen pressure": { icon: KitEdit16, icon20: KitEdit20, View: PenPressure },
   "Screen recorder": { icon: KitRecord16, icon20: KitRecord20, View: ScreenRecorder },
 };

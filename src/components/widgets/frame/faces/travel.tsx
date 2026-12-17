@@ -11,6 +11,7 @@
  */
 
 import { KitBus16 } from "@/components/icons/kitset/KitBus16";
+import { KitBus20 } from "@/components/icons/kitset/KitBus20";
 import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
 import { KitCheck16 } from "@/components/icons/kitset/KitCheck16";
 import { KitClock16 } from "@/components/icons/kitset/KitClock16";
@@ -456,5 +457,5 @@ export const TRAVEL: Record<string, Face> = {
   Flight: { icon: KitPlane16, icon20: KitPlane20, View: Flight },
   Commute: { icon: KitTrain16, icon20: KitTrain20, View: Commute },
   "Packing list": { icon: KitSuitcase16, icon20: KitSuitcase20, View: PackingList },
-  Transit: { icon: KitBus16, View: Transit },
+  Transit: { icon: KitBus16, icon20: KitBus20, View: Transit },
 };

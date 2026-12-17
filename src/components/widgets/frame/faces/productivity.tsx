@@ -489,7 +489,7 @@ function SearchFace({ size }: V) {
           {(
             [
               ["release notes", "File"],
-              ["night light", "Setting"],
+              ["warm screen", "Setting"],
               ["budget 2027", "File"],
             ] as const
           ).map(([q, k]) => (

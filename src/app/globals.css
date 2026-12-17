@@ -1311,7 +1311,7 @@ html.lenis {
       0 0 0 4px var(--accent);
   }
 
-  /* Night light and brightness: overlays that only change opacity. */
+  /* Warm screen and brightness: overlays that only change opacity. */
   .cc-overlay {
     transition: opacity 0.14s linear;
   }

@@ -1624,7 +1624,7 @@ export const Dock = memo(function Dock() {
           </div>
         </div>
         {extras}
-        {/* Night light and brightness from quick settings act on the whole hero desktop. */}
+        {/* Warm screen and brightness from quick settings act on the whole hero desktop. */}
         <QuickSettingsOverlay />
       </div>
     );
@@ -1696,7 +1696,7 @@ export const Dock = memo(function Dock() {
         </div>
       </div>
       {extras}
-      {/* Night light and brightness from quick settings act on the whole hero desktop. */}
+      {/* Warm screen and brightness from quick settings act on the whole hero desktop. */}
       <QuickSettingsOverlay />
     </div>
   );

@@ -17,7 +17,7 @@ export default function PrivacyPage() {
     <LegalPage
       page="privacy"
       title="Privacy"
-      updated="14 December 2026"
+      updated="17 December 2026"
       intro={
         <>
           <p>The short version:</p>
@@ -58,9 +58,22 @@ export default function PrivacyPage() {
           (ZemichaelX/kaleodock-releases). GitHub sees what any download shows it, like your IP address. We get nothing.
         </li>
         <li>
-          <strong>Widgets you turn on.</strong> A widget that shows outside information connects to that information&rsquo;s service. For example, a weather widget asks a
-          weather service for the forecast for the place you choose. These requests go from your PC straight to that service, which may see your IP address. They don&rsquo;t pass
-          through us. Widgets you leave off don&rsquo;t connect to anything.
+          <strong>Widgets you turn on.</strong> A widget that shows outside information connects to that information&rsquo;s service. These requests go from your PC straight
+          to that service, which may see your IP address. They don&rsquo;t pass through us. For weather, the app sends your approximate location to MET Norway (api.met.no) to
+          get the forecast. Nothing else. Widgets you leave off don&rsquo;t connect to anything.
+        </li>
+      </ul>
+      <p>Some features work on your PC only:</p>
+      <ul className="is-compact">
+        <li>
+          <strong>Notifications.</strong> The bell lists your Windows notifications. They&rsquo;re read on your PC only, only with Windows&rsquo; notification access on, and never
+          sent anywhere.
+        </li>
+        <li>
+          <strong>Calendar.</strong> Reads your calendar link, and whether the mic or camera is on, on this PC.
+        </li>
+        <li>
+          <strong>Do Not Disturb.</strong> Kaleo Dock changes Windows&rsquo; Do Not Disturb only while a Scene asks for it, and your setting is restored when Kaleo Dock quits.
         </li>
       </ul>
 

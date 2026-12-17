@@ -178,22 +178,22 @@ export function DockToast({ place, reduced, from }: { place: CSSProperties; redu
             <button
               type="button"
               onClick={() => {
+                toastStore.set({ phase: "gone", hover: false });
+              }}
+              className="td-well td-btn flex-1 rounded-[10px] px-3 py-2 text-[12px] font-medium leading-4 text-[var(--ink)]"
+            >
+              Restart
+            </button>
+            <button
+              type="button"
+              onClick={() => {
                 leave();
                 openFlyout("notes", false);
                 notes.seen();
               }}
               className="td-well td-btn flex-1 rounded-[10px] px-3 py-2 text-[12px] font-medium leading-4 text-[var(--ink)]"
             >
-              Reply
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                toastStore.set({ phase: "gone", hover: false });
-              }}
-              className="td-well td-btn flex-1 rounded-[10px] px-3 py-2 text-[12px] font-medium leading-4 text-[var(--ink)]"
-            >
-              Mark as read
+              Show in list
             </button>
           </div>
           {!hold && (

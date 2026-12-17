@@ -39,15 +39,19 @@ export const NOTE_GROUPS: NoteGroup[] = [
   },
 ];
 
-/** The one toast the hero shows (Figma 463:27394). It joins the Slack group when it lands. */
+/**
+ * The one toast the hero shows (Figma 463:27394). 2026-12-17 (owner): toasts from the dock are
+ * Kaleo's own (Timer done, Focus started, File shelf), never another app's message; the bell's
+ * list may show other apps. It lands in its own Kaleo Dock group.
+ */
 export const DEMO_TOAST = {
-  id: "s0",
-  group: "slack",
-  app: "Slack",
-  logo: "/logos/slack.svg",
-  title: "Maya in #launch",
-  body: "Pricing page copy is in. Can you check the refund line before 22:30 so we can ship it with the build?",
-  short: "Can you check the refund line before 22:30?",
+  id: "k0",
+  group: "kaleo",
+  app: "Kaleo Dock",
+  logo: "/brand/kaleo-app-icon.svg",
+  title: "Timer done",
+  body: "Tea, 4 min. Started at 21:23.",
+  short: "Tea, 4 min.",
 };
 
 /** Hidden tray icons (Figma 462:27334): apps that run in the background. */

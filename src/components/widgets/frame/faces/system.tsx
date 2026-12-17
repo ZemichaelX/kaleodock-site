@@ -8,6 +8,7 @@
  * content; each case is noted at the face.
  */
 
+import { KitExternalLink16 } from "@/components/icons/kitset/KitExternalLink16";
 import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
 import { KitBatteryFull16 } from "@/components/icons/kitset/KitBatteryFull16";
 import { KitBatterySaver16 } from "@/components/icons/kitset/KitBatterySaver16";
@@ -583,10 +584,12 @@ function Brightness({ size }: V) {
 
 /** The link to Windows' Night light settings: the small secondary text, underlined (a picture, not a real link). */
 function NightLightSettingsLink() {
+  // Figma 211:1435: caption text and the open-in-settings glyph, 4 apart.
   return (
-    <Text kind="caption" className="underline underline-offset-2">
-      Windows Night light settings
-    </Text>
+    <Row gap={4}>
+      <Text kind="caption">Windows Night light settings</Text>
+      <KitExternalLink16 className="wf-check" aria-label="Opens Windows settings" />
+    </Row>
   );
 }
 
@@ -619,18 +622,21 @@ function WarmScreen({ size }: V) {
         title="Warm screen"
         chip={<Toggle />}
         footer={
-          <Stack gap={4} grow>
-            <Warmth p={0.4} />
-            <Row between>
-              <Text kind="caption">Strength 40%</Text>
-              <NightLightSettingsLink />
-            </Row>
+          <Stack gap={8} grow>
+            <Stack gap={4}>
+              <Warmth p={0.4} />
+              <Row between>
+                <Text kind="caption">Strength 40%</Text>
+                <Text kind="caption">21:00 to 07:00</Text>
+              </Row>
+            </Stack>
+            <NightLightSettingsLink />
           </Stack>
         }
       >
         <Row gap={8} align="baseline">
           <Hero>On</Hero>
-          <Text kind="title">Warmer screen until 07:00</Text>
+          <Text kind="title">Warmer until 07:00</Text>
         </Row>
       </WidgetFrame>
     );
@@ -638,7 +644,7 @@ function WarmScreen({ size }: V) {
     <WidgetFrame size="L" icon={icon} title="Warm screen" chip={<Toggle />} footer={<NightLightSettingsLink />}>
       <Stack gap={4}>
         <Hero>On</Hero>
-        <Text kind="title">Warmer screen until 07:00</Text>
+        <Text kind="title">Warmer until 07:00</Text>
       </Stack>
       <Stack gap={4}>
         <Warmth p={0.4} />

@@ -8148,6 +8148,7 @@ html[data-glass="webgl"] .isl.isl-site {
 /* Round 42 (Figma, e.g. Up next 200:7186): the Coming soon pill doesn't grow the header. It
    stays 16 tall and the 22 tall pill hangs 3 px above and below, so the body keeps its room. */
 .wf-head-chip:has(> [data-wf-soon]) { height: 16px; }
+.wf-head-chip > [data-wf-soon] { align-self: center; }
 .wf-body {
   display: flex;
   flex: 1 1 0;

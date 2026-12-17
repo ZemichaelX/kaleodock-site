@@ -258,8 +258,10 @@ export function TimerFace({ label, progress }: { label: string; progress: number
   return (
     <>
       {/* Round 25b: a track that holds 3:1 on its own (at 18% it was all a timer that has just
-          started shows: 1.6:1 to 2.6:1). Figma's 1.5px stroke, butt ends. */}
-      <Ring progress={progress} size={20} stroke={1.75} smooth={false} track="rgb(var(--ink-rgb) / 0.5)" cap="butt" />
+          started shows: 1.6:1 to 2.6:1). Figma's 1.5px stroke, butt ends. Round 34b: 60%, as
+          the 1.75px stroke never covers a pixel whole: at 50% it read 2.98:1 on Desktop's light
+          dock and 2.95:1 on Chill's in CI (a session a few seconds in). */}
+      <Ring progress={progress} size={20} stroke={1.75} smooth={false} track="rgb(var(--ink-rgb) / 0.6)" cap="butt" />
       <span className={val}>
         <RollingNumber value={label} dir="down" />
       </span>

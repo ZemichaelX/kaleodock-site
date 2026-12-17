@@ -1,0 +1,66 @@
+# Temporary (round 35, owner): the phone-width dark-mode Try it tour job, 20 times, on the code
+# of PR #26's head (e81c838). This branch adds only this file; it is deleted after the run.
+name: Tour repeat
+
+on:
+  push:
+    branches: ["claude/tour-repeat-*"]
+
+permissions:
+  contents: read
+
+env:
+  NEXT_PUBLIC_LOOPS_FORM_URL: https://app.loops.so/api/newsletter-form/ci-placeholder
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx next build
+      - run: tar -czf next-build.tgz --exclude=.next/cache .next
+      - uses: actions/upload-artifact@v4
+        with:
+          name: next-build
+          path: next-build.tgz
+          retention-days: 1
+
+  tour:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        run: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Playwright and Chromium
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: next-build
+      - run: tar -xzf next-build.tgz
+      - name: Tour, 390x844, dark, pre-launch (run ${{ matrix.run }} of 20)
+        run: node scripts/contrast/run.mjs --serve=3416 --route=/ --kind=tour --size=390x844 --theme=dark --prelaunch --frames --out=tour-report
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tour-run-${{ matrix.run }}
+          path: tour-report
+          if-no-files-found: ignore

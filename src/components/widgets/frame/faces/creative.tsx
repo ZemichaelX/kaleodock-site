@@ -21,7 +21,7 @@ import { KitEdit20 } from "@/components/icons/kitset/KitEdit20";
 import { KitExchange16 } from "@/components/icons/kitset/KitExchange16";
 import { KitEye16 } from "@/components/icons/kitset/KitEye16";
 import { KitEye20 } from "@/components/icons/kitset/KitEye20";
-import { KitFilePdf16 } from "@/components/icons/kitset/KitFilePdf16";
+import { KitFilePdf20 } from "@/components/icons/kitset/KitFilePdf20";
 import { KitFolderOpen16 } from "@/components/icons/kitset/KitFolderOpen16";
 import { KitHistory16 } from "@/components/icons/kitset/KitHistory16";
 import { KitImage16 } from "@/components/icons/kitset/KitImage16";
@@ -138,8 +138,8 @@ function JobRow({ j, compact }: { j: Job; compact?: boolean }) {
   );
 }
 
-const pdf = <KitFilePdf16 className="wf-check" style={{ width: 20, height: 20 }} />;
-const img = <KitImage16 className="wf-check" style={{ width: 20, height: 20 }} />;
+const pdf = <KitFilePdf20 className="wf-check" style={{ width: 20, height: 20 }} />;
+const img = <KitImage20 className="wf-check" style={{ width: 20, height: 20 }} />;
 
 function ExportProgress({ size }: V) {
   const icon = <KitUpload16 />;

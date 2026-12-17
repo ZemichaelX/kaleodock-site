@@ -209,7 +209,7 @@ function ReadLater({ size }: V) {
 /* ---------- Quote of the day (332:35750) ---------- */
 
 const QUOTE = "While we are postponing, life speeds by.";
-const mark = <KitQuote16 className="wf-check" style={{ width: 20, height: 20, color: "var(--wf-mark)" }} />;
+const mark = <KitQuote20 className="wf-check" style={{ width: 20, height: 20, color: "var(--wf-mark)" }} />;
 
 function QuoteOfTheDay({ size }: V) {
   const icon = <KitQuote16 />;

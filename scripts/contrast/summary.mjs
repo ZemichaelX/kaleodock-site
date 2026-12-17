@@ -127,6 +127,24 @@ export function renderSummary(reports, { top = 50 } = {}) {
     L.push("");
   }
 
+  const reported = reports.flatMap((r) => r.reported ?? []);
+  if (reported.length) {
+    L.push("## Reported, not failed (the 0.2 rule)");
+    L.push("");
+    L.push("A miss of under 0.2 in a single frame of an animation. These do not fail the check; a second frame, a settled frame or a bigger miss does.");
+    L.push("");
+    L.push("| Route | Size | Theme | Launch | Element | Text | Ratio | State |");
+    L.push("|---|---|---|---|---|---|---:|---|");
+    const seen = new Set();
+    for (const f of reported.sort((a, b) => a.ratio - b.ratio)) {
+      const k = [f.route, f.size, f.theme, f.launched, f.sel, f.text].join("|");
+      if (seen.has(k)) continue;
+      seen.add(k);
+      L.push(`| ${f.route} | ${f.size} | ${f.theme} | ${launchName(f.launched)} | \`${esc(String(f.sel).slice(0, 70))}\` | ${esc(String(f.text).slice(0, 30))} | ${r2(f.ratio)} / ${f.required} | ${esc(f.state)} |`);
+    }
+    L.push("");
+  }
+
   const errs = jobs.filter((j) => j.error);
   const notes = jobs.filter((j) => j.notes?.length || j.unstableFrames);
   if (errs.length || notes.length) {
@@ -172,7 +190,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const md = renderSummary(reports, { top: Number(opt("top")) || 50 });
   if (out) {
     writeFileSync(join(out, "summary.md"), md);
-    writeFileSync(join(out, "report.json"), JSON.stringify({ meta: { merged: files.length }, jobs: reports.flatMap((r) => r.jobs), failures: reports.flatMap((r) => r.failures), overflow: reports.flatMap((r) => r.overflow) }));
+    writeFileSync(join(out, "report.json"), JSON.stringify({ meta: { merged: files.length }, jobs: reports.flatMap((r) => r.jobs), failures: reports.flatMap((r) => r.failures), reported: reports.flatMap((r) => r.reported ?? []), overflow: reports.flatMap((r) => r.overflow) }));
   }
   console.log(md);
   const bad = reports.some((r) => r.failures.length || r.overflow.length || r.jobs.some((j) => j.error));

@@ -25,6 +25,7 @@ import { DockFace } from "@/components/dock/DockFace";
 import { preloadWalls } from "@/components/sections/showcase/deskKit";
 import { MOOD_IDS, MOOD_PILL, MOOD_TONE, moodTone, moodVars, moodWall, moodWallId, type MoodId } from "./tone";
 import { DeskWallImg } from "@/components/sections/wallpapers/DeskWallImg";
+import { legUnder } from "@/lib/deskLegibility";
 import * as W from "./widgets";
 
 /** Each Scene's four widgets: M, S, S (left column) and L (right). */
@@ -154,9 +155,53 @@ function DeskContent({ id, phone }: { id: MoodId; phone: boolean }) {
   );
 }
 
+/**
+ * Round 32 (owner): one protection system on the Scene desks too. A widget whose patch of this
+ * Scene's wallpaper is mixed (part light, part dark), or of the other tone, takes the guard
+ * (data-tone-mix, as on the hero): at 1366 x 768 the Game desk puts a blade's glow behind the
+ * Battery widget's title (4.03:1 on clear glass). Read from the file the desk shows
+ * (deskLegibility.ts) as the Scene is picked, before its widgets fade in (they start 120 ms
+ * later, at opacity 0), so the protection is there first; again when the desk changes size.
+ */
+function useWidgetGuard(ref: { current: HTMLDivElement | null }, id: MoodId, size: string, settled: number) {
+  useEffect(() => {
+    let off = false;
+    const run = async () => {
+      const el = ref.current;
+      const img = el ? [...el.querySelectorAll("img")].find((i) => (i.currentSrc || i.src).includes(`/${moodWallId(id)}/`)) : null;
+      if (!el || !img) return;
+      const ink = MOOD_TONE[id].tone === "dark" ? "light" : "dark";
+      for (const w of el.querySelectorAll<HTMLElement>(".md-w")) {
+        const leg = await legUnder(img, [w.getBoundingClientRect()]);
+        if (off) return;
+        if (leg && (leg.mixed || leg.ink !== ink)) w.setAttribute("data-tone-mix", "");
+        else w.removeAttribute("data-tone-mix");
+      }
+    };
+    // After the frame that paints the Scene's widgets (still at opacity 0): a task after it, so
+    // the read finds a clean layout and forces none (round 17d); once more when their entrance
+    // has placed them (they rise 10 px).
+    let t0 = 0;
+    const raf = requestAnimationFrame(() => {
+      t0 = window.setTimeout(() => void run(), 0);
+    });
+    const t = window.setTimeout(() => void run(), 700);
+    return () => {
+      off = true;
+      cancelAnimationFrame(raf);
+      window.clearTimeout(t0);
+      window.clearTimeout(t);
+    };
+  }, [ref, id, size, settled]);
+}
+
 export function MoodsDesk({ id, phone, reduced }: { id: MoodId; phone: boolean; reduced: boolean }) {
   const [ref, box] = useBox(phone ? PHONE_W : DESK_MIN);
   const dockId = useDeferredValue(id);
+  // Once more when the widgets' entrance has really ended (the 700 ms read above can land
+  // before it on a busy main thread).
+  const [settled, setSettled] = useState(0);
+  useWidgetGuard(ref, id, box ? `${box.w}x${box.h}x${box.scale}` : "", settled);
 
   // The other Scenes' wallpapers decode in idle time, so a switch never waits on one.
   useEffect(() => preloadWalls(MOOD_IDS.map(moodWall)), []);
@@ -179,6 +224,7 @@ export function MoodsDesk({ id, phone, reduced }: { id: MoodId; phone: boolean; 
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0, transition: { duration: reduced ? 0 : 0.45, delay: reduced ? 0 : 0.12, ease: EASE } }}
               exit={{ opacity: 0, transition: { duration: reduced ? 0 : 0.2 } }}
+              onAnimationComplete={() => setSettled((n) => n + 1)}
             >
               <DeskContent id={id} phone={phone} />
             </motion.div>

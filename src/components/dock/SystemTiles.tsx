@@ -22,7 +22,10 @@ import { DockPicture, flyouts, useBatteryFlags, useFlyoutOpen, useTileFlags } fr
  * collapses; Compact on phones and side docks).
  * Round 25d (Figma 818:77074, one anatomy): full tiles 12px in, 8px between parts,
  * 20px glyphs; icon-only tiles are the bare glyph (no backing at rest, page/raised
- * on hover); the Clock is the time in Display/Dock and the date in ink 2, no day bar.
+ * on hover).
+ * Clock A3b (Figma 425:22900): the time in Display/S 18, a hairline and the date in Text/Caps
+ * on two lines; bare at rest, the well on hover, page/raised with the accent tile's ring while
+ * its flyout is open (.td-clock in globals.css).
  * Hover (or keyboard focus) shows a small card 8px above the tile, in the same
  * glass (Figma 431:24357). Values: the hero desk's one battery (82%, about
  * 5h 10m left, as the Control Center), the Control Center's Wi-Fi and volume.
@@ -39,8 +42,8 @@ export const TILE_W = {
   batteryDots: { full: 108, icon: 40 },
   wifi: { full: 126, icon: 40 },
   sound: { full: 126, icon: 40 },
-  /** Round 25d (Figma 425:22900): the time and the date on one line, no day bar; Compact is the time alone. */
-  clock: { full: 127, icon: 67 },
+  /** Figma Dock tile/Clock A3b (425:22900): the time, a hairline and the two-line date (118.42); Compact is the time alone (68.62). */
+  clock: { full: 119, icon: 69 },
 } as const;
 
 /** A tile's hover card: above the tile on a bottom dock, below on a top one, beside on a side one. */
@@ -392,7 +395,7 @@ export function ClockTile({ layout, edge, reduced, vertical }: { layout: "full" 
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={(e) => toggleFlyout("calendar", e)}
-        className={`td-tile gc-surface flex shrink-0 rounded-[20px] ${vertical ? "h-11 w-11 flex-col items-center justify-center gap-0.5 rounded-[14px]" : `h-10 items-baseline gap-2 px-3 pt-[9px] ${layout === "compact" ? "is-compact" : ""}`}`}
+        className={`td-tile td-clock flex shrink-0 rounded-[20px] ${vertical ? "h-11 w-11 flex-col items-center justify-center gap-0.5 rounded-[14px]" : `h-10 items-center justify-center gap-2 ${layout === "compact" ? "is-compact" : ""}`}`}
       >
         {vertical ? (
           <>
@@ -400,7 +403,7 @@ export function ClockTile({ layout, edge, reduced, vertical }: { layout: "full" 
             <span className="whitespace-nowrap text-[10px] leading-3 text-[var(--ink-2)]">{p.short.split(" ").slice(0, 2).join(" ")}</span>
           </>
         ) : (
-          /* Round 25d: the Clock's one face (Figma 425:22900), shared with the Clock widget: no day bar. */
+          /* The Clock's one face (Figma 425:22900, A3b), shared with the Clock widget. */
           <ClockFace now={now} compact={layout === "compact"} reduced={reduced} />
         )}
       </button>

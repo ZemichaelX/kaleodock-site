@@ -44,7 +44,7 @@ const DARK_FLOOR = 0.215;
 const LIGHT_CEIL = 0.183;
 
 /** A luminance grid; aspect 0 means it already covers the desktop box (measured on the page). */
-type Grid = { lum: Float32Array; w: number; h: number; aspect: number };
+export type Grid = { lum: Float32Array; w: number; h: number; aspect: number };
 const grids = new Map<string, Promise<Grid | null>>();
 
 const lin = (v: number) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -89,7 +89,7 @@ let lumaModule: Promise<Record<string, LumaGrid>> | null = null;
 let lumaLoaded: Record<string, LumaGrid> | null = null;
 const lumaGrids = () => (lumaModule ??= import("./wallLumaFine").then((m) => (lumaLoaded = m.WALL_LUMA_FINE)));
 
-function decodeGrid(g: LumaGrid): Grid {
+export function decodeGrid(g: LumaGrid): Grid {
   const bin = atob(g.d);
   const lum = new Float32Array(bin.length);
   for (let i = 0; i < bin.length; i++) lum[i] = (bin.charCodeAt(i) / 255) ** 2;
@@ -110,7 +110,7 @@ export function sceneWallSrc(scene: Scene): string {
  * Classifies a box (in the desktop's own 0..1 coordinates) over a grid drawn
  * "cover" into a desktop of the given aspect.
  */
-function classify(g: Grid, deskAspect: number, x0: number, y0: number, x1: number, y1: number): Leg {
+export function classify(g: Grid, deskAspect: number, x0: number, y0: number, x1: number, y1: number): Leg {
   // Cover: the image fills the desktop, cropped on its long side, centred.
   let sx = 1;
   let sy = 1;
@@ -201,6 +201,8 @@ export function prepareLegibility(walls: { src: string; fallback: Grid | null }[
 /** Measures again once the page is settled (after a wallpaper, layout or panel change; never during a switch). */
 export function measureSoon() {
   if (typeof window === "undefined") return;
+  // A surface that just mounted joins the snapshot now, so a switch before the settle covers it.
+  joinNew();
   if (queued) window.clearTimeout(queued);
   const wait = Math.max(30, lastSwitch + QUIET - now());
   queued = window.setTimeout(() => {
@@ -277,12 +279,53 @@ function boxesOf(els: Element[]): Promise<Map<Element, DOMRectReadOnly>> {
   });
 }
 
-async function snapshot(): Promise<Snap | null> {
-  const desk = document.querySelector<HTMLElement>("#top .desktop");
-  if (!desk) return null;
+/** The surfaces that pick their own ink, as they are in the page now (a query, no layout reads). */
+function targetEls(): HTMLElement[] {
   const els: HTMLElement[] = [];
   // Panels can render outside the hero (the picker is portalled to the page root).
   for (const sel of TARGETS) document.querySelectorAll<HTMLElement>(PANELS.includes(sel) ? sel : `#top ${sel}`).forEach((el) => els.push(el));
+  return els;
+}
+
+/**
+ * Round 34: a surface that mounts while a switch's quiet time holds the settle pass back (the
+ * toast rising just before a Scene key) was in no snapshot, so the next switch wrote every
+ * other surface's ink and left it on the tone it mounted with: dark glass and light ink over
+ * Focus's light wallpaper, 4.38:1 at 1366. It joins the snapshot now. Its box comes from the
+ * same IntersectionObserver pass as a snapshot's, so nothing forces layout, and the current
+ * wallpaper's answer for it is plain arithmetic on the grid. The settle pass refines it later.
+ */
+let joining = false;
+function joinNew() {
+  const s0 = snap;
+  if (joining || !s0) return;
+  const desk = document.querySelector<HTMLElement>("#top .desktop");
+  if (!desk) return;
+  const have = new Set<Element>(s0.items.map((x) => x.el));
+  const fresh = targetEls().filter((el) => !have.has(el));
+  if (!fresh.length) return;
+  joining = true;
+  void boxesOf([desk, ...fresh]).then((box) => {
+    joining = false;
+    const s = snap;
+    const d = box.get(desk);
+    if (!s || !d || d.width < 10 || d.height < 10 || !desk.isConnected) return;
+    const known = new Set<Element>(s.items.map((x) => x.el));
+    const add = fresh
+      .map((el) => ({ el, r: box.get(el) }))
+      .filter((x): x is { el: HTMLElement; r: DOMRectReadOnly } => !!x.r && x.r.width >= 2 && x.r.height >= 2 && x.el.isConnected && !known.has(x.el))
+      .map((x) => ({ el: x.el, b: [(x.r.left - d.left) / d.width, (x.r.top - d.top) / d.height, (x.r.right - d.left) / d.width, (x.r.bottom - d.top) / d.height] as Box }));
+    if (!add.length) return;
+    snap = { ...s, id: ++snapId, items: [...s.items.filter((x) => x.el.isConnected), ...add] };
+    if (apply()) engine.kick(200);
+    idle(precompute);
+  });
+}
+
+async function snapshot(): Promise<Snap | null> {
+  const desk = document.querySelector<HTMLElement>("#top .desktop");
+  if (!desk) return null;
+  const els = targetEls();
   const navEl = document.querySelector<HTMLElement>(".topnav");
   // Round 16: a wide dock's three parts (the apps, the widgets, the tray) are read on their own.
   const dockEls = [...document.querySelectorAll<HTMLElement>("#top .kdock.is-wide")].map((el) => {
@@ -408,9 +451,9 @@ function write(s: Snap, r: Result): boolean {
 }
 
 /** A switch: the lookup's result for the wallpaper now shown, written at once. No reads. */
-function apply() {
+function apply(): boolean {
   const want = current;
-  if (!want || !snap) return;
+  if (!want || !snap) return false;
   let r = table.get(want.src);
   if (!r || r.snap !== snap.id) {
     // Not worked out ahead (a pick, or the layout changed since): arithmetic on the grid we
@@ -424,14 +467,13 @@ function apply() {
       // work that knows it had not run, and clear glass held 4.3:1 over Chill's sun).
       const desk = toneOf("desk");
       const leg: Leg | null = desk ? { ink: desk === "dark" ? "light" : "dark", mixed: true } : null;
-      write(snap, { snap: snap.id, items: snap.items.map(() => leg), docks: snap.docks.map(() => ({ split: null })), nav: null });
-      return;
+      return write(snap, { snap: snap.id, items: snap.items.map(() => leg), docks: snap.docks.map(() => ({ split: null })), nav: null });
     }
     r = resultFor(g, snap, want.src);
     table.set(want.src, r);
   }
   // The WebGL panes read these attributes in the frame the switch already draws.
-  write(snap, r);
+  return write(snap, r);
 }
 
 /** The settled pass: one snapshot, this wallpaper's result written, the rest worked out at idle. */

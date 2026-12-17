@@ -274,9 +274,32 @@ class Engine {
    * Round 25b: whether the desktop's canvas is what the hero shows. It stays hidden until it
    * first draws a wallpaper it has (a pick or a Scene's own image still loading keeps it hidden),
    * and then the CSS layers under it are what is on screen. An attribute read, no style.
+   * Round 25d: whatever the glass mode. A canvas that has shown itself keeps drawing the
+   * wallpaper when the glass falls back to CSS (a weak machine, a slow stretch), so it is still
+   * the picture the ink has to follow; only the safety net (fail) takes it off the page.
    */
   get desktopShowing() {
-    return this.effective === "webgl" && this.surfaces.some((s) => s.layer === "desktop" && s.canvas.dataset.drawn === "1");
+    return !this.failed && this.surfaces.some((s) => s.layer === "desktop" && s.canvas.dataset.drawn === "1");
+  }
+  /**
+   * Round 25d: while a wallpaper change's ink is still on its way (lib/wallInk.ts, HeroCustomWall),
+   * a canvas that has not shown itself yet stays hidden. Its first paint swaps the picture on the
+   * hero from the CSS layers to the canvas (the end of a crossfade it ran unseen), so it may only
+   * come once the ink matches what it paints. Shown in the middle of a switch, it put Game on
+   * screen under Focus's dark ink (1.0:1) until the CSS layer the ink was following caught up.
+   */
+  private revealHolds = 0;
+  /** Holds the first showing of the canvases; returns the release (idempotent). */
+  holdReveal() {
+    this.revealHolds++;
+    let held = true;
+    return () => {
+      if (!held) return;
+      held = false;
+      this.revealHolds--;
+      // The canvas shows itself in its next paint (the engine may be asleep).
+      if (!this.revealHolds) this.kick(200);
+    };
   }
   /** The Scene whose own wallpaper is still waiting for its texture (it keeps the last one on screen). */
   get waitingFor() {
@@ -1503,8 +1526,15 @@ class Engine {
           // wallpapers at once (mixed content): clear glass takes up to 30% more of its tone base,
           // most at the half, none at the ends (4 s (1 - s) of the share). The ink, held on the
           // old wallpaper's tone until the half, read 4.3:1 a quarter of the way in on a slow machine.
-          const xf = p.tint === null && !mixed && this.mix > 0 && this.mix < 1 ? 1.2 * xs * (1 - xs) : 0;
-          const amount = p.layer === "desktop" && !mixed ? Math.min(0.9, base + veil + xf) : base;
+          // Round 34 (owner: find why the Scenes hint sits on too little protection there): the
+          // guard took no part in this. A guarded pane (a floating surface, a mixed patch) kept its
+          // 55% while the two wallpapers mixed under it, so the floating Scenes hint, guarded by
+          // definition, was the one pane with less protection mid-switch than at rest relative to
+          // what was behind it: Game's red turning into Stream's bright teal under the hint's
+          // light ink read 4.44:1 at 100 and 150 ms, every CI run at 1440. The guard takes the same
+          // share now (up to 30% more of its tone base at the half, none at the ends).
+          const xf = p.tint === null && this.mix > 0 && this.mix < 1 ? 1.2 * xs * (1 - xs) : 0;
+          const amount = p.layer === "desktop" ? Math.min(0.9, base + (mixed ? 0 : veil) + xf) : base;
           params.set([radius, visual, paneDark || p.tint !== null ? amount : -amount, p.shadow], n * 4);
           alphas[n] = alpha;
           this.paintedPanes.add(p);
@@ -1529,11 +1559,13 @@ class Engine {
       // (ownWaiting): a canvas never shown yet would show the old wallpaper (the night pair) over
       // the CSS layers that have already moved on to the new one, ink and all.
       const waitPending = s.layer === "desktop" && !!this.ownWaiting && this.ownWaiting === this.sceneB;
-      if (warm || ((pickPending || ownPending || waitPending) && !canvas.dataset.drawn)) continue;
+      // Round 25d: nor while a wallpaper change's ink is on its way (holdReveal): the ink follows
+      // the CSS layers until then, and the canvas shows itself once it matches them.
+      if (warm || ((pickPending || ownPending || waitPending || this.revealHolds > 0) && !canvas.dataset.drawn)) continue;
       // Round 25b: the desktop's canvas shows itself for the first time mid-crossfade (its
       // wallpaper's texture arrived during it): the CSS layers under it have already shown this
-      // wallpaper, and the ink went with them, so it shows the end of its crossfade, not a step
-      // back to the last wallpaper (dark night under Focus's new ink).
+      // wallpaper, and the ink went with them (round 25d: always, holdReveal), so it shows the
+      // end of its crossfade, not a step back to the last wallpaper (dark night under Focus's new ink).
       if (!canvas.dataset.drawn && s.layer === "desktop" && this.mix < 1) {
         this.mix = 1;
         canvas.dataset.drawn = "1";

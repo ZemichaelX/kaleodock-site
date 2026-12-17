@@ -2,14 +2,15 @@
 
 import { POPOVER_GAP } from "@/lib/trayHeight";
 import { AnimatePresence, motion } from "framer-motion";
-import { useRef, type CSSProperties, type Dispatch, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type Dispatch, type ReactNode, type RefObject } from "react";
 import { BatteryTileGroup } from "@/components/dock/SystemTiles";
 import { DockFace, DockFaceChip, fitFull } from "@/components/dock/DockFace";
 import { Panel } from "@/components/sections/control/Panel";
 import { dimness, warmth } from "@/components/sections/control/model";
 import { CCStateOverride } from "@/components/sections/control/store";
 import { DeskLayer, SCENE_APPS, Wallpaper, type Box, type WallSources } from "@/components/sections/showcase/deskKit";
-import { toneClass, toneOf, toneVars } from "@/components/sections/teaser/tone";
+import { toneClass, toneOf, toneVars, type Tone } from "@/components/sections/teaser/tone";
+import { legUnder } from "@/lib/deskLegibility";
 import { ClockWidget, WeatherWidget } from "@/components/sections/teaser/widgets";
 import { DOCK_SIZES, type DockItem } from "@/lib/dockSetup";
 import { APP_LABELS, SCENE_BY_ID, type AppId, type SceneId, type WidgetId } from "@/lib/scenes";
@@ -140,6 +141,94 @@ function ControlCenter({ s, dispatch, reduced, style, className = "" }: { s: Tou
   );
 }
 
+/* ---------- Round 32 (owner): the dock and keys' protection through a Scene change ----------
+   The desk's wallpaper crossfades for 0.7 s (deskKit Wallpaper), and the picture behind the dock
+   and the keys is a dissolve of the two: a mixed patch. While it runs they take the stronger
+   protection of the two wallpapers: the guard (glass/guard, the one protection system) if their
+   tones differ or either one needs it where the dock sits. The guard and the dissolve's tone land
+   in the same commit as the key: Light if either side is light (the Light guard holds dark ink
+   over dark content too; the Dark guard does not hold over light), so no frame shows a tone
+   without its guard, and none waits on a timer while the compositor runs the fade (a 60 ms step
+   landed late on a busy page, the Dark guard still on over a lightening desk: 3.82:1). The new
+   Scene's tone comes once its wallpaper is whole (0.7 s and a margin). The guard leaves last,
+   and stays where the new wallpaper needs it at rest (the Desktop's petals under the dock, which
+   has no tour crop of its own). What each wallpaper needs at rest is read from its file
+   (deskLegibility.ts) once it settles; unknown counts as needing it. */
+const GUARD_MS = 60;
+const XF_MS = 800;
+type Protection = { tone: Tone; guard: boolean };
+
+function useDeskProtection(scene: SceneId, root: RefObject<HTMLDivElement | null>, reduced: boolean, solid: boolean, size: string): Protection {
+  const [p, setP] = useState<Protection>(() => ({ tone: toneOf(scene), guard: false }));
+  const shown = useRef(p);
+  useEffect(() => {
+    shown.current = p;
+  }, [p]);
+  const need = useRef<Partial<Record<SceneId, boolean>>>({});
+  const prev = useRef(scene);
+  const busy = useRef(false);
+
+  // A new size is a new crop: read again.
+  useEffect(() => {
+    need.current = {};
+  }, [size]);
+
+  // At rest: what the Scene's wallpaper needs under the dock and keys.
+  useEffect(() => {
+    let off = false;
+    const read = async () => {
+      const el = root.current;
+      const layers = el?.querySelectorAll("[data-xfade-wall] > *");
+      const img = layers?.length === 1 ? layers[0].querySelector("img") : null;
+      if (!el || !img) return;
+      if (!img.complete) await img.decode().catch(() => {});
+      const boxes = [...el.querySelectorAll(".kd-face, [data-desk-keys]")].map((b) => b.getBoundingClientRect());
+      const leg = await legUnder(img, boxes);
+      if (off || !leg || prev.current !== scene) return;
+      const n = leg.mixed || leg.ink !== (toneOf(scene) === "dark" ? "light" : "dark");
+      need.current[scene] = n;
+      if (!busy.current) setP((cur) => (cur.guard === n && cur.tone === toneOf(scene) ? cur : { tone: toneOf(scene), guard: n && !solid }));
+    };
+    const t = window.setTimeout(read, (reduced ? 0 : XF_MS) + 120);
+    return () => {
+      off = true;
+      window.clearTimeout(t);
+    };
+  }, [scene, size, reduced, solid, root]);
+
+  // A Scene change: protection first, the tone after it, the protection last.
+  useEffect(() => {
+    const from = prev.current;
+    prev.current = scene;
+    if (from === scene) return;
+    const tB = toneOf(scene);
+    const nB = need.current[scene];
+    if (reduced || solid) {
+      busy.current = false;
+      setP({ tone: tB, guard: !solid && (nB ?? false) });
+      return;
+    }
+    const tA = toneOf(from);
+    if (tA === tB && !(need.current[from] ?? false) && nB === false && !shown.current.guard) {
+      setP({ tone: tB, guard: false });
+      return;
+    }
+    busy.current = true;
+    const mid: Tone = (shown.current.guard && shown.current.tone === "light") || tA === "light" || tB === "light" ? "light" : "dark";
+    setP({ tone: mid, guard: true });
+    const timers = [
+      window.setTimeout(() => setP({ tone: tB, guard: true }), XF_MS),
+      window.setTimeout(() => {
+        busy.current = false;
+        setP({ tone: tB, guard: need.current[scene] ?? true });
+      }, XF_MS + GUARD_MS),
+    ];
+    return () => timers.forEach((t) => window.clearTimeout(t));
+  }, [scene, reduced, solid]);
+
+  return solid ? { tone: toneOf(scene), guard: false } : p;
+}
+
 export function TourStage({ box, s, dispatch, reduced, walls }: { box: Box; s: TourState; dispatch: Dispatch<TourAction>; reduced: boolean; walls: WallSources }) {
   const phone = box.size === "sm";
   // With no Scene on, the desk wears the chapter's wallpaper (Code, or Night), and its tone and accent.
@@ -158,12 +247,14 @@ export function TourStage({ box, s, dispatch, reduced, walls }: { box: Box; s: T
   // The same fit the face makes, for where the keys and Control Center sit.
   const fit = fitFull({ items, width: box.w, m, scene: s.scene, inset, trayExtra, keep: true });
   const above = DOCK_BOTTOM + Math.round(m.bar * fit.scale) + ABOVE;
-  const ink = s.glass === "solid" || tone === "dark" ? "light" : "dark";
+  const deskRef = useRef<HTMLDivElement>(null);
+  const prot = useDeskProtection(look, deskRef, reduced, s.glass === "solid", `${box.w}x${box.h}`);
+  const ink = s.glass === "solid" || prot.tone === "dark" ? "light" : "dark";
   const thumb = (id: SceneId) => thumbOf(id);
 
   return (
     <DeskLayer box={box} style={{ ...toneVars(look, tone) }}>
-      <div className={`${toneClass(tone)} absolute inset-0`} data-glass={s.glass}>
+      <div ref={deskRef} className={`${toneClass(tone)} absolute inset-0`} data-glass={s.glass}>
         {/* The desktop itself: a click on the wallpaper closes what's open, as on Windows. */}
         <div className="absolute inset-0" onPointerDown={() => dispatch({ type: "closeAll" })}>
           <Wallpaper scene={look} srcs={walls} reduced={reduced} />
@@ -192,8 +283,8 @@ export function TourStage({ box, s, dispatch, reduced, walls }: { box: Box; s: T
             trayExtra={trayExtra}
             keep
             still={false}
-            className="z-30"
-            style={toneVars(look, tone)}
+            className={`z-30 ${prot.guard ? "is-guarded" : ""}`}
+            style={toneVars(look, prot.tone)}
             thumb={thumbOf(look)}
             renderApp={(a, i, face) => (
               <DockApp
@@ -224,8 +315,9 @@ export function TourStage({ box, s, dispatch, reduced, walls }: { box: Box; s: T
           {s.keys && (
             <motion.div
               key="keys"
-              className={`absolute z-30 ${phone ? "inset-x-0 flex justify-center" : ""}`}
-              style={phone ? { bottom: above } : { bottom: above + 2, left: fit.inset }}
+              data-desk-keys
+              className={`absolute z-30 ${toneClass(prot.tone)} ${prot.guard ? "is-guarded" : ""} ${phone ? "inset-x-0 flex justify-center" : ""}`}
+              style={{ ...toneVars(look, prot.tone), ...(phone ? { bottom: above } : { bottom: above + 2, left: fit.inset }) }}
               initial={reduced ? false : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 6, transition: { duration: reduced ? 0 : 0.18 } }}

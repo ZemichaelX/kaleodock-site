@@ -5,7 +5,7 @@
 #   rebuild lands; set the repository variable TONE_LINT_BLOCKING to 1 to make it blocking.
 # - build: one `next build` (not `npm run build`, which runs the DB migrations), shared
 #   with the shards as an artifact.
-# - contrast: every route at 1440x900, 1536x816, 1920x1080 and 390x844, Light and Dark,
+# - contrast: every route at 1440x900, 1536x816, 1920x1080, 1366x768 and 390x844, Light and Dark,
 #   before and after launch, CPU 4x, cache off: first paint, scroll steps, the 8 Scene
 #   switches, wallpaper picks, the Edit overlay, the picker and the menus. Fails below
 #   4.5:1 (3:1 display text and icons) and on sideways scroll at 390. The jobs are
@@ -74,6 +74,8 @@ jobs:
     # Round 25b: 20 shards of about 45 minutes each hit the old 40 minute limit (9 of 20 were
     # cancelled). 40 shards are about 25 minutes of jobs each (the longest single job, the
     # Scene switches at 1920x1080, is about 22), plus setup; 60 leaves room for a slow runner.
+    # Round 32: 1366x768 on every route and the Try it crossfade jobs add about 23% of work
+    # (434 jobs): about 31 minutes per shard.
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -137,6 +139,11 @@ jobs:
     if: always() && needs.contrast.result != 'skipped'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Round 33: reads earlier runs' "reported" lists and keeps one PR comment up to date.
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -150,6 +157,37 @@ jobs:
         run: |
           node scripts/contrast/summary.mjs shards --out=contrast-report > /dev/null || echo "FAILED=1" >> "$GITHUB_ENV"
           head -c 900000 contrast-report/summary.md >> "$GITHUB_STEP_SUMMARY"
+      # Round 33 (owner): the 0.2 rule never goes quiet. Every run lists what it reported, not
+      # failed (frame, ratio, element) in this summary and in one PR comment, updated each run;
+      # the same element reported in 3 runs in a row fails (scripts/contrast/reported.mjs).
+      - name: Reported, not failed (the 0.2 rule)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_REF: ${{ github.head_ref }}
+          PR: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          mkdir -p prev
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/site-checks.yml/runs?branch=$HEAD_REF&event=pull_request&per_page=20" \
+            --jq ".workflow_runs[] | select(.id != $GITHUB_RUN_ID) | .id" > prev/runs.txt || true
+          n=0
+          for id in $(cat prev/runs.txt); do
+            if gh run download "$id" -R "$GITHUB_REPOSITORY" -n contrast-reported -D "prev/$id" > /dev/null 2>&1; then echo "$id" >> prev/order.txt; n=$((n + 1)); fi
+            if [ "$n" -ge 2 ]; then break; fi
+          done
+          node scripts/contrast/reported.mjs contrast-report prev > reported.md || echo "STREAK=1" >> "$GITHUB_ENV"
+          cat reported.md >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$PR" ]; then
+            cid=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" --paginate --jq '.[] | select(.body | startswith("<!-- contrast-reported -->")) | .id' | head -n 1)
+            if [ -n "$cid" ]; then gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$cid" -F body=@reported.md > /dev/null
+            else gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@reported.md > /dev/null; fi
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: contrast-reported
+          path: contrast-report/reported.json
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
           name: contrast-report
@@ -157,4 +195,5 @@ jobs:
       - name: Result
         run: |
           if [ "${FAILED:-0}" = "1" ]; then echo "Contrast or overflow failures: see the summary and the contrast-report artifact."; exit 1; fi
+          if [ "${STREAK:-0}" = "1" ]; then echo "An element was reported (the 0.2 rule) in 3 runs in a row: see the PR comment."; exit 1; fi
           if [ "${{ needs.contrast.result }}" != "success" ]; then echo "A contrast shard failed or did not finish: see its log."; exit 1; fi

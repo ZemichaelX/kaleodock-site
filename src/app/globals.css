@@ -3484,8 +3484,7 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
   transition:
     opacity 0.25s ease,
     visibility 0s linear 0.25s,
-    transform 0.2s ease,
-    background-color 0.2s ease;
+    transform 0.2s ease;
 }
 .back-to-top.is-shown {
   opacity: 1;
@@ -3494,8 +3493,7 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
   transition:
     opacity 0.25s ease,
     visibility 0s,
-    transform 0.2s ease,
-    background-color 0.2s ease;
+    transform 0.2s ease;
 }
 .back-to-top:hover {
   background: color-mix(in srgb, var(--page) 82%, transparent);
@@ -4072,6 +4070,9 @@ html[data-capture] body {
   .t-text { font-size: 13px; line-height: 18px; }
   .t-label { font-size: 12px; line-height: 16px; font-weight: 500; }
   .t-caption { font-size: 11px; line-height: 14px; font-weight: 500; }
+  /* Text/Caps (Figma, Clock A3b): Funnel Sans SemiBold 11/14, 6% tracking (0.66px), in capitals.
+     The dock Clock's date and the Clock flyout's day and date. */
+  .t-caps { font-family: var(--font-sans); font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
   .t-d-xl,
 .t-d-s { font-family: var(--font-display); font-weight: 600; font-variant-numeric: tabular-nums; }
   .t-d-xl { font-size: 48px; line-height: 48px; letter-spacing: -0.02em; }
@@ -6920,7 +6921,7 @@ section[data-off] .lw-bar-fill {
   background: #17191d;
   box-shadow: inset 0 0 0 1px rgb(251 250 247 / 0.14), inset 0 1px 0.5px rgb(251 250 247 / 0.3), 0 10px 12px rgb(0 0 0 / 0.34);
 }
-.md-card-name { color: #f4f1ea; transition: color 0.3s ease; }
+.md-card-name { color: #f4f1ea; }
 .md-card.is-on .md-card-name { color: var(--card-accent); }
 .md-card:focus-visible { outline: none; }
 .md-card:focus-visible .md-card-img { outline: 2px solid #f4f1ea; outline-offset: 3px; }
@@ -7090,7 +7091,7 @@ button.kround.is-primary:hover { filter: brightness(1.06); background: var(--acc
 .kseg { background: rgb(var(--page-ink-rgb) / 0.08); }
 .kseg-btn {
   color: var(--page-ink-2);
-  transition: background 0.15s, color 0.15s;
+  transition: background 0.15s;
 }
 .kseg-btn:hover { color: var(--page-ink); }
 /* .kseg-btn.is-on: the one selected style (ui/Selected.tsx, round 25c). */
@@ -7160,7 +7161,7 @@ button.kround.is-primary:hover { filter: brightness(1.06); background: var(--acc
 .tt-tabs::-webkit-scrollbar { display: none; }
 .tt-tab {
   color: #f4f1ea;
-  transition: color 0.2s, background 0.15s;
+  transition: background 0.15s;
 }
 .tt-tab:not(.is-on):hover { background: rgb(244 241 234 / 0.08); }
 .tt-tab.is-on:hover { background: transparent; }
@@ -7180,12 +7181,15 @@ button.kround.is-primary:hover { filter: brightness(1.06); background: var(--acc
 .tt-edit {
   color: var(--ink);
   background: var(--kt-well);
-  transition: background 0.15s, color 0.15s;
+  transition: background 0.15s;
 }
 .tt-edit:hover { background: var(--kt-well-strong); }
 .tt-edit.is-on { color: var(--accent-ink); background: var(--accent); }
 button.tt-chip:hover { --kt-glass: var(--kt-well-strong); }
-.tt-key { color: var(--ink); transition: background 0.15s, color 0.15s; }
+/* Round 32 (owner): ink never fades on its own. A tone change swaps the ink and the surface under
+   it in the same frame; an ink fading over 150 ms while its surface had already changed read
+   1.8:1 mid Code to Desktop (the keys, the tabs, the Edit button and the segments below). */
+.tt-key { color: var(--ink); transition: background 0.15s; }
 .tt-key:not(.is-on):hover { background: var(--kt-well); }
 .tt-key.is-cur { background: var(--kt-well-strong); }
 .tt-key.is-on { color: var(--accent-ink); }
@@ -7206,7 +7210,7 @@ button.tt-chip:hover { --kt-glass: var(--kt-well-strong); }
   color: var(--kd-accent-on);
 }
 .tt-tile.is-on:hover { background: var(--kd-accent-chip); filter: brightness(1.06); }
-.tt-seg { color: var(--ink); transition: background 0.15s, color 0.15s; }
+.tt-seg { color: var(--ink); transition: background 0.15s; }
 .tt-seg:not(.is-on):not(:disabled):hover { background: var(--kt-well); }
 .tt-seg.is-on { color: var(--kd-accent-on); background: var(--kd-accent-chip); }
 .tt-seg:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -8287,6 +8291,33 @@ html[data-glass="webgl"] .isl.isl-site {
 .wf-roundcheck { display: grid; flex-shrink: 0; place-items: center; width: 18px; height: 18px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px var(--wf-ink-3); }
 .wf-roundcheck.is-on { background: var(--wf-mark); box-shadow: none; color: var(--wf-on-mark); }
 .wf-roundcheck > svg { width: 12px; height: 12px; }
+/* File shelf (2026-12-16, Figma 930:41220). A file's tile and the S stack's cards sit on
+   page/raised in the card's own tone, picked from its --ink as Solid is (#F8F6F1 under dark
+   ink, #181A1F under light ink), with a 1 px line/divider rim. */
+.wf-file {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  overflow: hidden;
+  border: 1px solid var(--wf-line);
+  border-radius: 8px;
+  background: rgb(from var(--wf-ink) calc(248 - 224 * clamp(0, (r - 40) / 180, 1)) calc(246 - 220 * clamp(0, (r - 40) / 180, 1)) calc(241 - 210 * clamp(0, (r - 40) / 180, 1))) center / cover no-repeat;
+  color: var(--wf-ink-2);
+}
+.wf-file > svg { width: 16px; height: 16px; }
+.wf-file.is-card { position: absolute; width: 36px; height: 50px; box-shadow: 0 1px 4px var(--wf-drop); }
+.wf-file.is-more { color: var(--wf-ink); }
+.wf-files { position: relative; display: block; flex-shrink: 0; width: 56px; height: 64px; }
+.wf-shelf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; }
+.wf-dropzone { display: flex; flex: 1 1 0; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 0; padding: 0 12px; border: 1px dashed var(--wf-line); border-radius: 12px; color: var(--wf-ink-2); text-align: center; }
+.wf-dropzone > svg { width: 20px; height: 20px; flex-shrink: 0; }
+.wf-dropzone.is-row { flex-direction: row; gap: 8px; }
+.wf-dropzone.is-over { border: 0; background: var(--wf-mark); color: var(--wf-on-mark); gap: 8px; }
+.wf-dropzone.is-over .wf-text { color: var(--wf-on-mark); }
+.wf-droppill { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; background: #fbfaf7; color: #16181b; white-space: nowrap; }
 
 /* ---------- Round 16: detail view ----------
    The widget detail (WidgetSheet.tsx; Figma Widgets - Detail 1440 449:24557, 449:24826,
@@ -8587,6 +8618,14 @@ html[data-glass="webgl"] .isl.isl-site {
 .wf-row:has(> .wdv-check:hover) { background: var(--wf-well); box-shadow: 0 0 0 4px var(--wf-well); }
 .wf-row:has(> .wdv-check[data-on]) > .wf-text { color: var(--wf-ink-2); text-decoration: line-through; }
 .wf-row:has(> .wdv-check[data-was]:not([data-on])) > .wf-text { color: var(--wf-ink); text-decoration: none; }
+/* File shelf: on L each row shows its X on hover or focus (always on touch screens), over a well. */
+.wdv-shelf-row { position: relative; border-radius: 8px; }
+.wdv-shelf-row:is(:hover, :focus-within) { background: var(--wf-well); box-shadow: 0 0 0 4px var(--wf-well); }
+.wdv-shelf-x { display: grid; flex-shrink: 0; place-items: center; width: 24px; height: 24px; border-radius: 999px; color: var(--wf-ink-2); cursor: pointer; opacity: 0; }
+.wdv-shelf-x > svg { width: 16px; height: 16px; }
+.wdv-shelf-x:hover { background: var(--wf-well-strong); color: var(--wf-ink); }
+.wdv-shelf-row:is(:hover, :focus-within) .wdv-shelf-x { opacity: 1; }
+@media (hover: none) { .wdv-shelf-x { opacity: 1; } }
 /* The countdown's ring: hover shows Pause in it; paused, it dims and the time holds. */
 .wdv-ring { border-radius: 999px; cursor: pointer; }
 .wdv-ring > svg { transition: opacity 0.2s ease; }
@@ -8730,11 +8769,12 @@ html[data-glass="webgl"] .isl.isl-site {
 [data-tile="sound"]:not(.w-10) {
   width: 126px;
 }
+/* Clock A3b (Figma 425:22900): the time, a hairline and the date hug 118.42; Compact, 68.62. */
 [data-tile="clock"].h-10 {
-  width: 127px;
+  width: 118.42px;
 }
 [data-tile="clock"].h-10.is-compact {
-  width: 67px;
+  width: 68.62px;
 }
 .td-bat.is-ring:not(.w-10) {
   width: 92px;
@@ -8886,7 +8926,112 @@ html[data-glass="webgl"] .isl.isl-site {
   }
 }
 
-/* Clock: big time, small date, the day line; the minute digits come in from 4px below. */
+/* ---------- Clock A3b (Figma Dock tile/Clock 425:22900) ----------
+   Bare at rest (no glass, no rim); hover shows the tone's well (fill/well: Light #fbfaf76b,
+   Dark #f4f1ea14, --gc-well); open (its flyout showing) is page/raised (Light #f8f6f1, Dark
+   #181a1f, from the tile's own ink as .td-tile.is-bare) with a 2px ring in the Scene's accent
+   tile (tone.css --kd-tile). The ring is drawn inside the fill, so the tile never changes size
+   (Figma: the padding gives up the ring's 2px). */
+.td-clock {
+  --td-raised: rgb(from var(--ink) calc(248 - 224 * clamp(0, (r - 40) / 180, 1)) calc(246 - 220 * clamp(0, (r - 40) / 180, 1)) calc(241 - 210 * clamp(0, (r - 40) / 180, 1)));
+  background: none;
+  box-shadow: none;
+}
+.td-clock::after {
+  background: var(--gc-well, var(--kd-fill-well));
+}
+.td-clock[aria-expanded="true"]::after {
+  background: var(--td-raised);
+  box-shadow: inset 0 0 0 2px var(--kd-tile);
+}
+/* The time: Display/S 18 (Funnel Display SemiBold 18/22, -0.18px), cut to its cap height and
+   baseline, so the tile centres the capitals (Figma: 12 tall, 14 from the top). */
+.td-clock-time {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 22px;
+  font-weight: 600;
+  letter-spacing: -0.18px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ink);
+  text-box: trim-both cap alphabetic;
+}
+/* The hairline between the time and the date: 1 x 12, the ink at 22%. */
+.td-clock-rule {
+  flex: none;
+  width: 1px;
+  height: 12px;
+  border-radius: 0.5px;
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+/* The date: Text/Caps on two lines, 11px apart, in a 20px block centred on the time's capitals
+   (Figma: the lines at -2.79 and 8.21 in the block). */
+.td-clock-date {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  height: 20px;
+}
+.td-clock-date > :first-child {
+  margin-top: -2.7875px;
+}
+.td-clock-date > :last-child {
+  margin-top: -3px;
+}
+/* The Clock flyout's header (Figma 882:43448): the time in Funnel Display Medium 36/38,
+   -0.72px, cut to its cap height; a 1 x 24 hairline; the day (ink) over the date (ink 2) in
+   Text/Caps, its capitals from the time's cap line down to its baseline; 12 between the parts. */
+.td-fly-clock {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.td-fly-time {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 36px;
+  line-height: 38px;
+  font-weight: 500;
+  letter-spacing: -0.72px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ink);
+  text-box: trim-both cap alphabetic;
+}
+.td-fly-rule {
+  flex: none;
+  width: 1px;
+  height: 24px;
+  border-radius: 0.5px;
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+.td-fly-date {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  height: 24px;
+}
+.td-fly-date > :first-child {
+  margin-top: -3.575px;
+}
+.td-fly-date > :last-child {
+  margin-top: 2.575px;
+}
+/* Browsers without text-box trim: the same cut as negative margins, from Funnel Display's
+   metrics as Chromium lays them out (cap height 0.675em; in the 22px line the baseline sits 17
+   down and the cap line 4.84; in the 38px line, 32 and 7.70). */
+@supports not (text-box: trim-both cap alphabetic) {
+  .td-clock-time {
+    margin-block: -4.84px -5px;
+  }
+  .td-fly-time {
+    margin-block: -7.7px -6px;
+  }
+}
+
+/* Clock (side docks): big time, small date, the day line; the minute digits come in from 4px below. */
 .td-time {
   font-family: var(--font-display);
   font-size: 18px;
@@ -9879,6 +10024,14 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill):not(.kd-face) > [data-g="
   --gc-shade: rgb(from var(--ink) calc(22 - 22 * clamp(0, (r - 40) / 180, 1)) calc(24 - 24 * clamp(0, (r - 40) / 180, 1)) calc(27 - 27 * clamp(0, (r - 40) / 180, 1)) / calc(0.08 + 0.2 * clamp(0, (r - 40) / 180, 1)));
   --gc-drop: rgb(from var(--ink) calc(22 - 22 * clamp(0, (r - 40) / 180, 1)) calc(24 - 24 * clamp(0, (r - 40) / 180, 1)) calc(27 - 27 * clamp(0, (r - 40) / 180, 1)) / calc(0.12 + 0.16 * clamp(0, (r - 40) / 180, 1)));
 }
+/* The dock's floating panels (its notification toast and tray flyouts) open over any part of any
+   wallpaper and keep the tone they opened with through a Scene switch, so they take the guard
+   (tone.css). The face's own glass above outranks that rule by its id-weighted :is(), which left
+   the toast on the dock's thin glass: its light text at 4.3:1 over Focus's stone. Same weight,
+   later, so the guard holds inside a face too. */
+.experience .kd-face[data-glass]:not([data-glass="solid"]) :is(#gc-, .td-toast, .td-pop) {
+  --gc-fill: var(--glass-guard);
+}
 .experience .kd-face[data-glass]:not([data-glass="solid"]) :is(#gc-, .kdock-glass, .td-tile.gc-surface) {
   -webkit-backdrop-filter: blur(var(--gc-frost));
   backdrop-filter: blur(var(--gc-frost));
@@ -9911,6 +10064,13 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill):not(.kd-face) > [data-g="
   --gc-rim-top: rgb(251 250 247 / 0.22);
   --gc-rim-side: rgb(251 250 247 / 0.1);
   --gc-rim-bottom: rgb(251 250 247 / 0.03);
+}
+/* Round 32 (owner): the Try it desk's dock and Scene keys on the guard (glass/guard, in their own
+   tone), while the wallpaper behind them dissolves from one Scene to the next and where a
+   wallpaper puts a mixed patch under them at rest (tour/TourStage.tsx, useDeskProtection). */
+.experience .kd-face.is-guarded[data-glass]:not([data-glass="solid"]) :is(#gc-, .kdock-glass, .gc-surface),
+.experience .is-guarded[data-desk-keys] :is(#gc-, .kg) {
+  --gc-fill: var(--glass-guard);
 }
 /* Its own ink on a Solid page too: a drawn dock with its own glass keeps its own tone (tone.css leaves it out of Solid). */
 /* The tour's cover over the tray (its quick settings): a soft well on hover and while open. */
@@ -10005,7 +10165,8 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill):not(.kd-face) > [data-g="
    and Sound collapsed to icons) are 20px Fluent glyphs with no backing at rest; hover shows
    the page/raised backing of the tile's own tone (Figma 819:76869 and 819:76873), and the
    overflow and the language take the accent tile while their menu is open (462:27203,
-   462:27428). Full tiles (Battery, Wi-Fi, Sound, the Clock) keep the rim and Glass Clear. */
+   462:27428). Full tiles (Battery, Wi-Fi, Sound) keep the rim and Glass Clear; the Clock (A3b) is
+   bare at rest (.td-clock). */
 .td-tile.is-bare {
   /* page/raised for the tile's tone, from its own ink (dark ink: #f8f6f1; light ink: #181a1f). */
   --td-hover: rgb(from var(--ink) calc(248 - 224 * clamp(0, (r - 40) / 180, 1)) calc(246 - 220 * clamp(0, (r - 40) / 180, 1)) calc(241 - 210 * clamp(0, (r - 40) / 180, 1)));
@@ -10117,6 +10278,27 @@ html[data-glass="css"] .experience:not([data-style="solid"]) #top .desktop :is(#
   -webkit-mask: none;
   mask: none;
   opacity: 0;
+}
+
+/* Round 34: the dock takes the same mid-crossfade fill, on CSS glass and WebGL alike (its glass is
+   CSS glass in both). Round 34b: on the dock itself (.kdock::after, z-index -1: above its glass
+   layer at -10, under its content; .kdock isolates), at the strength --kd-xf, animated on the dock
+   (lib/glass/cssXfade.ts). It sat on the glass's ::after, which is the glass's rim (the rim rule
+   masks it to a 1px ring): the fill never showed, and the dock lost its rim. */
+@property --kd-xf {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.experience:not([data-style="solid"]) #top .desktop .kdock::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 24px;
+  pointer-events: none;
+  background: rgb(var(--clear-rgb));
+  opacity: var(--kd-xf);
 }
 
 /* ---------- Round 30b (Design): Try it, the Edit sheet is a panel ----------

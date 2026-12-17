@@ -440,6 +440,12 @@ export function clockParts(d: Date | null) {
     short: `${WEEKDAYS[x.getDay()].slice(0, 3)} ${x.getDate()} ${MONTHS[x.getMonth()].slice(0, 3)}`,
     time: `${two(x.getHours())}:${two(x.getMinutes())}`,
     mins: x.getHours() * 60 + x.getMinutes(),
+    /** The dock Clock's two date lines ("Sat", "5 Dec"); Text/Caps sets them in capitals. */
+    day: WEEKDAYS[x.getDay()].slice(0, 3),
+    dayMonth: `${x.getDate()} ${MONTHS[x.getMonth()].slice(0, 3)}`,
+    /** The Clock flyout's header ("Saturday", "5 December 2026"). */
+    weekday: WEEKDAYS[x.getDay()],
+    dayMonthYear: `${x.getDate()} ${MONTHS[x.getMonth()]} ${x.getFullYear()}`,
   };
 }
 

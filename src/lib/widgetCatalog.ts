@@ -2,8 +2,10 @@
  * The widget catalogue shown on the site: the Figma Widgets library (2026-12-07,
  * plus the 13 added in round 18 on 2026-12-08), 19 categories. Every count in
  * copy is derived from this list (CATALOG_TOTAL, CATALOG_LAUNCH, CATALOG_SOON,
- * GROUP_COUNT, CATEGORY_COUNT), never typed by hand. On 2026-12-08 that is 224
- * widgets, 121 at launch, 103 coming soon (docs/claude/round18-notes.md).
+ * GROUP_COUNT, CATEGORY_COUNT), never typed by hand. On 2026-12-08 that was 224
+ * widgets, 121 at launch, 103 coming soon (docs/claude/round18-notes.md); on
+ * 2026-12-16 File shelf (at launch) and Voice memo (coming soon) made it 226, 122
+ * and 104.
  *
  * NEEDS THE OWNER'S SIGN-OFF BEFORE LAUNCH: every entry with launch: true is
  * a promise that the widget ships at launch. Names are generic on purpose,
@@ -276,6 +278,8 @@ const TAGS: Record<string, string> = {
   GLM: "ai, z.ai, balance, spend",
   Screenshots: "screenshot, capture, images, files",
   Commands: "actions, shortcuts, launcher, scripts",
+  "File shelf": "drag, drop, files, park, shelf",
+  "Voice memo": "voice, record, audio, notes, mic",
   "Claude Code usage": "ai, tokens, limits, usage",
   "Codex usage": "ai, limits, usage",
   "Grok Build": "ai, cursor, agent, usage",
@@ -475,6 +479,8 @@ const LINES: Record<string, string> = {
   GLM: "API balance, spend today and your plan.",
   Screenshots: "Your latest captures, one click to copy or open.",
   Commands: "One-click local actions you save, like Empty bin.",
+  "File shelf": "Park files here, then drag them into any app later.",
+  "Voice memo": "Quick voice notes, saved on your PC.",
   "Vercel deploys": "Your latest deploys and whether they went through.",
   "Docker containers": "Running containers, their ports and how hard they work.",
   "GitHub PRs": "Pull requests waiting on you, and yours waiting on others.",
@@ -930,6 +936,8 @@ const RAW: [WidgetCategory, Row[]][] = [
       ["Downloads", L, "M"],
       ["Screenshots", L, "M"],
       ["Commands", L, "M"],
+      // 2026-12-16 (Figma 930:41220): links to files kept on this PC, never copies.
+      ["File shelf", L, "M"],
       ["Photo frame", S, "M"],
       ["Emoji", S, "M"],
       ["QR code", S, "M"],
@@ -1037,6 +1045,8 @@ const RAW: [WidgetCategory, Row[]][] = [
       ["Unread mail", S, "M"],
       ["Gmail", S, "M"],
       ["Window layouts", S, "M"],
+      // 2026-12-16 (Figma 937:43850). Figma gives no category; Productivity's blurb covers notes.
+      ["Voice memo", S, "M"],
     ],
   ],
   [
@@ -1287,7 +1297,7 @@ export const CATALOG_LAUNCH = WIDGET_CATALOG.filter((w) => w.launch).length;
 export const CATALOG_TOTAL = WIDGET_CATALOG.length;
 export const CATALOG_SOON = CATALOG_TOTAL - CATALOG_LAUNCH;
 
-/** The one widget count line (round 25, owner): "121 widgets at launch, 224 designed", from the counts above. */
+/** The one widget count line (round 25, owner): "122 widgets at launch, 226 designed", from the counts above. */
 export const WIDGET_COUNT_LINE = `${CATALOG_LAUNCH} widgets at launch, ${CATALOG_TOTAL} designed`;
 
 /** One line per category, under its name on /widgets (Figma, Widgets page). */
@@ -1323,6 +1333,15 @@ export function countOf(list: CatalogWidget[]) {
 export const CATEGORY_COUNT = Object.fromEntries(
   CATALOG_CATEGORIES.map((c) => [c, countOf(WIDGET_CATALOG.filter((w) => w.category === c))]),
 ) as Record<WidgetCategory, ReturnType<typeof countOf>>;
+
+/**
+ * Round 34 (owner): Figma is the source of truth for a category's count. The data has 21
+ * Utilities widgets (18 at launch); Figma has 20 (15). Until the owner has compared the two
+ * lists, the Utilities desk shows Figma's count. Remove the entry once the data matches.
+ */
+export const FIGMA_CATEGORY_COUNT: Partial<Record<WidgetCategory, { total: number; launch: number }>> = {
+  Utilities: { total: 20, launch: 15 },
+};
 
 /** "36 widgets, 9 at launch", "6 widgets, all coming soon", "12 widgets, all at launch". */
 export function categoryPill(c: { total: number; launch: number }) {

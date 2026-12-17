@@ -6,7 +6,8 @@
  *
  *   painted  whether any pixel of its boxes changed between the shots (if not, the text is
  *            not on screen: covered, masked or transparent, and is skipped)
- *   ratio    the contrast the check judges by: the 10th percentile worst background pixel within 3 px of its glyphs.
+ *   ratio    the contrast the check judges by: the 10th percentile worst background pixel within 3 px of its glyphs
+ *            (inside the text's own opaque fill when it has one: probe.js, backing).
  *            Normally the ink is the computed colour composited (with its opacity chain)
  *            over each background pixel, which is what the glyph's core really paints and
  *            does not suffer from anti-aliasing. For text under a blend mode or filter, for
@@ -105,6 +106,31 @@ window.__kdcAnalyze = async ({ s1, s2, items, crops }) => {
           }
         }
     }
+    // Round 32: text on an opaque fill of its own (probe.js, backing) is judged against that fill:
+    // the band's pixels outside its rounded box, 1 px in from the anti-aliased edge, are left out.
+    if (it.backing) {
+      const k = it.backing;
+      const x0 = k.x + 1;
+      const y0 = k.y + 1;
+      const x1 = k.x + k.w - 1;
+      const y1 = k.y + k.h - 1;
+      const r = Math.max(0, k.r - 1);
+      const inside = (j) => {
+        const px = (j % W) + 0.5;
+        const py = Math.floor(j / W) + 0.5;
+        if (px < x0 || px > x1 || py < y0 || py > y1) return false;
+        const cx = px < x0 + r ? x0 + r : px > x1 - r ? x1 - r : px;
+        const cy = py < y0 + r ? y0 + r : py > y1 - r ? y1 - r : py;
+        return (px - cx) ** 2 + (py - cy) ** 2 <= r * r;
+      };
+      let kept = 0;
+      for (const j of nearIdx) if (inside(j)) kept++;
+      if (kept >= 3) {
+        let w = 0;
+        for (let q = 0; q < nearIdx.length; q++) if (inside(nearIdx[q])) nearIdx[w++] = nearIdx[q];
+        nearIdx.length = w;
+      }
+    }
     const step = Math.max(1, Math.floor(nearIdx.length / 20000));
     const bgL = [];
     const bgPx = [];
@@ -140,7 +166,19 @@ window.__kdcAnalyze = async ({ s1, s2, items, crops }) => {
       }
     }
     const pxRatio = pct(rPx, 0.1);
-    const calcRatio = rCalc.length ? pct(rCalc, 0.1) : null;
+    let calcRatio = rCalc.length ? pct(rCalc, 0.1) : null;
+    // Round 33: text on a fully opaque fill of its own, drawn at full opacity, is judged against
+    // that fill's colour, not its pixels. The fill moves with the text, so on screen the pair is
+    // fixed; but in a frame where the panel is still moving on the compositor (the Edit tray's
+    // open spring), the box read in the page and the pixels in the screenshot can be a frame
+    // apart, and the band 1 px inside the box took in the glass beside the chip (the Calendar
+    // chip's "Sat", 5.59:1 on screen, read 4.39). A fill below full alpha, or text that is
+    // fading, keeps the pixel reading: then what shows through is real.
+    const solid = it.backing?.fill && it.backing.fill[3] >= 0.999 && a >= 0.999 && it.ink && !it.pixelInk;
+    if (solid) {
+      const f = it.backing.fill;
+      calcRatio = cr(LF(it.ink[0], it.ink[1], it.ink[2]), LF(f[0], f[1], f[2]));
+    }
     const ratio = calcRatio ?? pxRatio;
     // The background pixel at the 10th percentile (for the report's hex).
     const src = rCalc.length ? rCalc : rPx;
@@ -160,7 +198,7 @@ window.__kdcAnalyze = async ({ s1, s2, items, crops }) => {
       ratio: Math.round(ratio * 100) / 100,
       pxRatio: Math.round(pxRatio * 100) / 100,
       ink: inkHex,
-      bg: hex(B.d[bgAt], B.d[bgAt + 1], B.d[bgAt + 2]),
+      bg: solid ? hex(Math.round(it.backing.fill[0]), Math.round(it.backing.fill[1]), Math.round(it.backing.fill[2])) : hex(B.d[bgAt], B.d[bgAt + 1], B.d[bgAt + 2]),
       bgMedian: Math.round(bgMed * 1000) / 1000,
     };
     if (ratio < it.required && cropsLeft > 0) {

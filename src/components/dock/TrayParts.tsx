@@ -291,7 +291,7 @@ function NotificationList() {
 
 const DOW = ["M", "T", "W", "T", "F", "S", "S"];
 
-/** Month on top, today below (the Clock tile opens it in its own flyout, SystemTiles.tsx). */
+/** The time and the date on top, then the month and today (the Clock tile opens it in its own flyout, SystemTiles.tsx). */
 export function CalendarBody() {
   const now = useMinuteLive();
   const p = clockParts(now);
@@ -306,9 +306,19 @@ export function CalendarBody() {
     d.setDate(start.getDate() + i);
     return d;
   });
-  const title = month === 0 ? p.date : base.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+  const title = base.toLocaleDateString("en-GB", { month: "long", year: "numeric" });
   return (
     <div className="flex flex-col">
+      {/* The header (Figma Clock flyout 882:43448): the time, a hairline, the day over the date. */}
+      <div className="td-fly-clock">
+        <span className="td-fly-time">{p.time}</span>
+        <span className="td-fly-rule" aria-hidden />
+        <span className="td-fly-date">
+          <span className="t-caps text-[var(--ink)]">{p.weekday}</span>
+          <span className="t-caps text-[var(--ink-2)]">{p.dayMonthYear}</span>
+        </span>
+      </div>
+      <div className="td-line my-[14px]" aria-hidden />
       <div className="flex items-start justify-between">
         <div className="flex flex-col">
           <span className="t-title text-[var(--ink)]">{title}</span>

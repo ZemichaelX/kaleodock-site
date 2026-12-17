@@ -435,10 +435,11 @@ export const PreviewsArt = memo(function PreviewsArt({ reduced }: { reduced: boo
   );
 });
 
-/* ---------- Every screen: a full dock on the main screen, a compact one on the other, and auto-hide ----------
-   Round 25c: two screens drawn simply (a wallpaper wash, a dock made of plain tiles), labels on
-   glass chips at 11 px. The main screen's dock slides away and back: auto-hide, with the 4 px edge
-   that brings it up again. Still under reduced motion (the dock shown). */
+/* ---------- Every screen: the dock on the main screen, and auto-hide ----------
+   Round 25c: the screen drawn simply (a wallpaper wash, a dock made of plain tiles), labels on
+   glass chips at 11 px. The dock slides away and back: auto-hide, with the 4 px edge that brings
+   it up again. Still under reduced motion (the dock shown). Round 34 (owner): v1 runs the dock on
+   the main screen only, so the second screen and its compact dock are gone. */
 
 /** The dock shown, then hidden (auto-hide), then back. */
 export const SCREENS_LOOP: Loop = { durs: [2600, 2000], still: "0" };
@@ -458,37 +459,26 @@ export function ScreensArt() {
     <>
       <Piece x={10} y={26} s={1} w={240} tone="light">
         <div className="relative h-[150px] w-[240px]">
-          {/* Main screen: 150 x 94, the full dock. */}
-          <div className="mtt-screen absolute left-0 top-0 h-[94px] w-[150px] overflow-hidden rounded-[8px]">
+          {/* The main screen: 150 x 94, the dock. */}
+          <div className="mtt-screen absolute left-[45px] top-0 h-[94px] w-[150px] overflow-hidden rounded-[8px]">
             <span className="mtt-screen-wash absolute inset-0" />
             <span className="mtt-dock-bar mtt-autohide absolute bottom-[6px] left-1/2 flex h-[18px] -translate-x-1/2 items-center gap-[3px] rounded-[7px] px-[4px]">
               <Tiles n={7} size={11} />
             </span>
             <span className="mtt-hot absolute inset-x-0 bottom-0 h-1 bg-[var(--accent)]" />
           </div>
-          <span className="mtt-stand absolute left-[65px] top-[94px] h-2 w-5" />
-          {/* Other screen: 80 x 50, the compact dock. */}
-          <div className="mtt-screen absolute left-[160px] top-[22px] h-[50px] w-[80px] overflow-hidden rounded-[6px]">
-            <span className="mtt-screen-wash absolute inset-0" />
-            <span className="mtt-dock-bar absolute bottom-[4px] left-1/2 flex h-[12px] -translate-x-1/2 items-center gap-[2px] rounded-[5px] px-[3px]">
-              <Tiles n={3} size={7} />
-            </span>
-          </div>
-          <span className="mtt-stand absolute left-[192px] top-[72px] h-2 w-4" />
+          <span className="mtt-stand absolute left-[110px] top-[94px] h-2 w-5" />
         </div>
       </Piece>
       <Piece x={10} y={134} s={1} w={240} tone="light">
-        <div className="flex items-start justify-between gap-2">
+        <div className="flex items-start justify-center gap-2">
           <span className="kg mtt-chip grid whitespace-nowrap rounded-[10px] px-2 py-1">
             <span className="mtt-caption mtt-say text-[var(--ink)] [grid-area:1/1]" data-say="0">
-              Main screen: full dock
+              Main screen: dock
             </span>
             <span className="mtt-caption mtt-say text-[var(--ink)] [grid-area:1/1]" data-say="1">
               Full screen: hidden
             </span>
-          </span>
-          <span className="kg mtt-chip shrink-0 rounded-[10px] px-2 py-1">
-            <span className="mtt-caption whitespace-nowrap text-[var(--ink)]">Others: compact</span>
           </span>
         </div>
       </Piece>

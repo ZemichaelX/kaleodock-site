@@ -3,7 +3,7 @@
  * Contrast and overflow check (round 25 guard rails). See scripts/contrast/README.md.
  *
  * Every route (read from the app, scripts/contrast/routes.mjs) at 1440x900, 1536x816,
- * 1920x1080 and 390x844, in Light and Dark system themes, before and after launch
+ * 1920x1080, 1366x768 and 390x844, in Light and Dark system themes, before and after launch
  * (?checkout=1), with the CPU 4x slower and the cache off. It records frames from first
  * paint, while scrolling each whole page in steps, during all 8 Scene switches, during
  * light-to-dark and dark-to-light wallpaper picks, and with the Edit overlay, the
@@ -14,7 +14,7 @@
  *
  * Usage:
  *   node scripts/contrast/run.mjs [--base=http://localhost:3416 | --serve[=port]]
- *     [--route=/,/widgets] [--size=390x844,1440x900] [--theme=light|dark]
+ *     [--route=/,/widgets] [--size=390x844,1440x900,1366x768] [--theme=light|dark]
  *     [--launched | --prelaunch] [--kind=page,scenes,hero] [--nogl]
  *     [--shard=3/40] [--out=dir] [--list] [--no-fail] [--quick] [--frames] [--eval=<js>]
  *   One shard locally:
@@ -53,7 +53,8 @@ const flag = (k) => {
 };
 const list = (k) => (typeof flag(k) === "string" ? flag(k).split(",").map((s) => s.trim()).filter(Boolean) : null);
 
-export const SIZES = ["1440x900", "1536x816", "1920x1080", "390x844"];
+// Round 32 (owner): 1366 x 768, the most common laptop screen, is one of the sizes on every route.
+export const SIZES = ["1440x900", "1536x816", "1920x1080", "1366x768", "390x844"];
 export const THEMES = ["light", "dark"];
 const LAUNCH = flag("launched") ? [true] : flag("prelaunch") ? [false] : [false, true];
 const QUICK = !!flag("quick");
@@ -69,6 +70,10 @@ const FRAMES = !!flag("frames");
 const CROSSFADE = [0.25, 0.75];
 
 const SCENE_KEYS = [
+  ["1", "Focus"],
+  // Round 34: straight back to the Scene painted first, then on. That return used the first
+  // paint's layer, whose fade never started, and the ink waited about 12 s (HeroSceneWall).
+  ["0", "Desktop"],
   ["1", "Focus"],
   ["2", "Game"],
   ["3", "Stream"],
@@ -102,6 +107,8 @@ export function allJobs(routes = discoverRoutes(ROOT)) {
           if (route === "/") {
             jobs.push({ route, size, theme, launched, kind: "scenes", w: (phone ? 2.2 : 4.5) * sizeW });
             jobs.push({ route, size, theme, launched, kind: "hero", w: (phone ? 2 : 3.5) * sizeW });
+            // Round 32: the Try it desk's Scene crossfades, frozen at 25, 50 and 75% (jobTour).
+            if (!launched) jobs.push({ route, size, theme, launched, kind: "tour", w: phone ? 1.2 : 1.8 });
             // The CSS glass path (?nogl=1, what a browser without WebGL gets): the Scene switches.
             if (!launched && (size === "1440x900" || phone)) jobs.push({ route, size, theme, launched, kind: "scenes", nogl: true, w: phone ? 1.6 : 3.5 });
           }
@@ -606,6 +613,83 @@ async function jobHero(rec, base) {
   }
 }
 
+/**
+ * Round 32 (owner): the Try it desk's Scene crossfade, on every pair its autoplay plays
+ * (Code, Game, Night, the Desktop and back to Code, and the chapter loop's Code to the
+ * Desktop), frozen where the new wallpaper paints 25, 50 and 75% of the picture, then
+ * settled. The autoplay is paused first, so the frames come from the keys alone and land on
+ * the same moments on every run: what failed by luck on a scroll frame fails here every time.
+ */
+const TOUR_STEPS = [
+  ["6", "Code"],
+  ["2", "Game"],
+  ["5", "Night"],
+  ["0", "Desktop"],
+  ["6", "Code"],
+  ["0", "Desktop"],
+];
+async function jobTour(rec, base) {
+  await loadQuietly(rec, base);
+  const page = rec.page;
+  // The desk in the middle of the viewport (the section mounts when it comes near).
+  const centre = () =>
+    page.evaluate(() => {
+      const w = document.querySelector("#try [data-xfade-wall]") ?? document.querySelector("#try");
+      const r = w.getBoundingClientRect();
+      return window.__kdc.scrollTo(Math.max(0, window.scrollY + r.top + r.height / 2 - innerHeight / 2));
+    });
+  await centre();
+  await rec.settle(1500, 500, 8000);
+  // The section mounts after a first input (DeferredSection: scroll, wheel, key...) once it is
+  // near, and its code arrives over the network in real time, not on the page's clock. So: a
+  // real wheel input, then wait up to 30 s of both clocks (CI's runners took longer than the
+  // settle above). A check that cannot run is an error, never a pass with nothing measured.
+  const mounted = () => page.evaluate(() => !!document.querySelector("#try [data-xfade-wall]"));
+  const vp = page.viewportSize() ?? { width: 800, height: 600 };
+  await page.mouse.move(vp.width / 2, vp.height / 2).catch(() => {});
+  await page.mouse.wheel(0, 1).catch(() => {});
+  await page.mouse.move(1, vp.height / 2).catch(() => {});
+  for (let i = 0; i < 60 && !(await mounted()); i++) {
+    await centre();
+    await rec.runFor(500);
+    await page.waitForTimeout(500);
+  }
+  if (!(await mounted())) throw new Error("tour: the Try it desk (#try [data-xfade-wall]) did not mount in 30 s");
+  await centre();
+  await rec.settle();
+  const paused = await page.evaluate(() => {
+    const b = document.querySelector('#try [aria-label="Pause the tour"]');
+    if (b) b.click();
+    return !!b;
+  });
+  if (!paused) rec.notes.push("tour: no Pause the tour button; the autoplay may move the desk between frames");
+  await rec.settle();
+  const share = () =>
+    page.evaluate(() => {
+      const w = document.querySelector("#try [data-xfade-wall]");
+      if (!w) return -1;
+      const kids = [...w.children];
+      if (kids.length < 2) return 1;
+      const top = kids.find((k) => getComputedStyle(k).zIndex === "1") ?? kids[kids.length - 1];
+      return parseFloat(getComputedStyle(top).opacity);
+    });
+  let from = null;
+  for (const [key, name] of TOUR_STEPS) {
+    await page.evaluate(() => window.__kdc.thaw());
+    await page.keyboard.press(`Alt+Digit${key}`);
+    await rec.runFor(0);
+    if (from) {
+      for (const at of [0.25, 0.5, 0.75]) {
+        for (let i = 0; i < 300 && (await share()) < at; i++) await rec.runFor(8);
+        await rec.sample(`tour ${from} to ${name} @${Math.round(at * 100)}%`);
+      }
+    }
+    await rec.settle(900, 300, 4000);
+    if (from) await rec.sample(`tour ${from} to ${name} @settled`);
+    from = name;
+  }
+}
+
 // ---- main -----------------------------------------------------------------------------
 async function main() {
   const jobs = selectJobs();
@@ -639,7 +723,7 @@ async function main() {
   await freshAnalyzer();
   const crashed = (e) => /Target crashed|has been closed|Target closed|Page crashed/i.test(String(e));
 
-  const report = { meta: { base, startedAt: new Date().toISOString(), cpu: CPU, step: STEP, span: SPAN, quick: QUICK, args }, jobs: [], failures: [], overflow: [] };
+  const report = { meta: { base, startedAt: new Date().toISOString(), cpu: CPU, step: STEP, span: SPAN, quick: QUICK, args }, jobs: [], failures: [], reported: [], overflow: [] };
   const t0 = Date.now();
   for (const [n, job] of jobs.entries()) {
     const tj = Date.now();
@@ -657,6 +741,7 @@ async function main() {
         if (job.kind === "page") overflow = await jobPage(rec, base);
         else if (job.kind === "scenes") await jobScenes(rec, base);
         else if (job.kind === "hero") await jobHero(rec, base);
+        else if (job.kind === "tour") await jobTour(rec, base);
         else if (job.kind === "overflow") overflow = await jobOverflow(rec, base);
       } catch (e) {
         error = String(e && e.stack ? e.stack : e).slice(0, 800);
@@ -667,6 +752,26 @@ async function main() {
       if (attempt === 0) console.log(`  ${job.id}: a page crashed (${error.split("\n")[0]}); running it again`);
     }
     const ms = Date.now() - tj;
+    // The owner's 0.2 rule (decisions.md, 2026-12-16): a miss of under 0.2 in a single frame of
+    // an animation ("... @<time or %>") is reported, not failed. Per element in this job: every
+    // failing measurement within 0.2 of its ratio, all from one frame, and that frame mid-move.
+    // Anything at rest, two frames or more, or 0.2 short or worse still fails.
+    {
+      const by = new Map();
+      for (const f of rec.failures) {
+        const k = f.sel + "|" + f.text;
+        (by.get(k) ?? by.set(k, []).get(k)).push(f);
+      }
+      const near = new Set();
+      for (const fs of by.values())
+        if (new Set(fs.map((f) => f.frame)).size === 1 && fs.every((f) => /@\d/.test(f.state ?? "") && f.ratio >= f.required - 0.2)) for (const f of fs) near.add(f);
+      if (near.size) {
+        report.reported.push(...rec.failures.filter((f) => near.has(f)));
+        rec.failures = rec.failures.filter((f) => !near.has(f));
+        for (const f of near) if (f === [...near].find((g) => g.sel === f.sel && g.text === f.text))
+          console.log(`    REPORTED ${f.ratio.toFixed(2)} < ${f.required} (one frame, under 0.2) ${f.sel.slice(0, 70)} "${String(f.text).slice(0, 30)}" | ${f.state} | frame ${f.frame} | ink ${f.ink} bg ${f.bg}`);
+      }
+    }
     if (overflow) report.overflow.push({ route: job.route, size: job.size, theme: job.theme, launched: job.launched, ...overflow });
     report.failures.push(...rec.failures);
     report.jobs.push({ id: job.id, ...job, frames: rec.frame, measured: rec.measured, failures: rec.failures.length, excluded: rec.excluded, unstableFrames: rec.unstable, notes: rec.notes, states: rec.states, timing: rec.timing, pageErrors: errors.slice(0, 5), error, ms });

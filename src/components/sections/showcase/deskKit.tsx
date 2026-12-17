@@ -187,7 +187,8 @@ export function Wallpaper({ scene, srcs, reduced }: { scene: SceneId; srcs: Wall
   const src = srcs[scene];
   // Its own stacking context, so the crossfading layers stay under everything on the desk.
   return (
-    <div className="absolute inset-0 isolate">
+    // data-xfade-wall: the contrast check reads the incoming layer's opacity here (scripts/contrast, "tour").
+    <div className="absolute inset-0 isolate" data-xfade-wall>
       <Fade k={scene} reduced={reduced} duration={0.7} className="absolute inset-0 block" style={{ background: wallpaperCss(SCENE_BY_ID[scene], "blur") }}>
         {src ? (
           // eslint-disable-next-line @next/next/no-img-element

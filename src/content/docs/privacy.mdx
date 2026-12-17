@@ -1,6 +1,6 @@
 export const meta = {
   title: "Privacy",
-  description: "What goes online: the license check and the widgets you turn on.",
+  description: "What goes online: the license check, extra wallpapers and the widgets you turn on.",
   icon: "shield",
   group: "safety",
 };
@@ -8,10 +8,11 @@ export const meta = {
 <Plain>
 - No account and no telemetry.
 - The license check sends only your key and an anonymous device ID.
+- Extra wallpapers download from GitHub the first time you pick one. GitHub sees your IP address, as with any download.
 - Widgets you turn on talk to their own service, straight from your PC.
 </Plain>
 
-Kaleo Dock doesn’t track what you do on your PC. It connects to the internet in two cases only.
+Kaleo Dock doesn’t track what you do on your PC. It connects to the internet in three cases only.
 
 ## What stays on your PC
 
@@ -22,6 +23,10 @@ Screen time is tracked on your PC only and never sent anywhere.
 ## The license check
 
 Kaleo Dock checks your license key with our license server. It sends only your key and an anonymous device ID, which lets one license work on up to 3 PCs. We use it only to confirm your license is valid.
+
+## Extra wallpapers
+
+The first time you pick one of the extra wallpapers, Kaleo Dock downloads it from GitHub Releases (ZemichaelX/kaleodock-releases). GitHub sees what any download shows it, like your IP address. We get nothing.
 
 ## Widgets you turn on
 

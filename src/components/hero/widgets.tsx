@@ -232,7 +232,7 @@ export const WIDGET_WIDTH: Record<WidgetId, number> = {
   github: 104,
   todos: 88,
   network: 117,
-  clock: 127,
+  clock: 119,
   fps: 110,
   gputemp: 122,
   livetimer: 136,
@@ -258,8 +258,10 @@ export function TimerFace({ label, progress }: { label: string; progress: number
   return (
     <>
       {/* Round 25b: a track that holds 3:1 on its own (at 18% it was all a timer that has just
-          started shows: 1.6:1 to 2.6:1). Figma's 1.5px stroke, butt ends. */}
-      <Ring progress={progress} size={20} stroke={1.75} smooth={false} track="rgb(var(--ink-rgb) / 0.5)" cap="butt" />
+          started shows: 1.6:1 to 2.6:1). Figma's 1.5px stroke, butt ends. Round 34b: 60%, as
+          the 1.75px stroke never covers a pixel whole: at 50% it read 2.98:1 on Desktop's light
+          dock and 2.95:1 on Chill's in CI (a session a few seconds in). */}
+      <Ring progress={progress} size={20} stroke={1.75} smooth={false} track="rgb(var(--ink-rgb) / 0.6)" cap="butt" />
       <span className={val}>
         <RollingNumber value={label} dir="down" />
       </span>
@@ -289,22 +291,32 @@ export function NowPlayingFace({ track, title, artist, playing, compact }: { tra
 }
 
 /**
- * Figma Dock tile/Clock (425:22900): the time in Display/Dock, the date in Text/Label ink 2,
- * on one baseline. No day bar. Compact: the time alone. The same face for the tray's Clock
- * and the Clock widget, in every dock. The minute digits come in from 4px below.
+ * Figma Dock tile/Clock "A3b" (425:22900): the time in Display/S 18, cut to its cap height; a
+ * hairline; the date in Text/Caps on two lines, the day in ink 2 over the day and month in ink.
+ * The date block is 20 tall, centred on the time's cap height as in Figma (.td-clock-date).
+ * Compact: the time alone. The same face for the tray's Clock and the Clock widget, in every
+ * dock. The minute digits come in from 4px below.
  */
 export function ClockFace({ now, compact = false, reduced = false }: { now: Date | null; compact?: boolean; reduced?: boolean }) {
   const p = clockParts(now);
   const [hh, mm] = p.time.split(":");
   return (
     <>
-      <span className="t-dock">
+      <span className="td-clock-time">
         {hh}:
         <span className="td-mm" key={mm} data-reduced={reduced ? "" : undefined}>
           {mm}
         </span>
       </span>
-      {!compact && <span className="t-label whitespace-nowrap text-[var(--ink-2)]">{p.short}</span>}
+      {!compact && (
+        <>
+          <span className="td-clock-rule" aria-hidden />
+          <span className="td-clock-date">
+            <span className="t-caps text-[var(--ink-2)]">{p.day}</span>
+            <span className="t-caps text-[var(--ink)]">{p.dayMonth}</span>
+          </span>
+        </>
+      )}
     </>
   );
 }
@@ -459,7 +471,7 @@ function DockClock() {
   const now = useMinuteLive();
   const reduced = useReducedMotion();
   return (
-    <div className="flex h-full w-full min-w-0 items-baseline gap-2 px-3 pt-[9px]">
+    <div className="flex h-full w-full min-w-0 items-center justify-center gap-2">
       <ClockFace now={now} reduced={reduced} />
     </div>
   );

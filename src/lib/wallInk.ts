@@ -18,6 +18,8 @@ import type { SceneId } from "./scenes";
  */
 let seq = 0;
 let painted: SceneId | null = null;
+/** Round 25d: the canvas's first showing, held while the latest switch's ink is on its way (engine.holdReveal). */
+let letReveal: (() => void) | null = null;
 const listeners = new Set<() => void>();
 
 /** The Scene whose wallpaper is painted more than half (null before the first switch: the Scene in state). */
@@ -83,6 +85,10 @@ function watchLayer(id: SceneId, since: number, fire: () => void, when: () => bo
  */
 export function whenWallHalf(id: SceneId, run: () => void, since = performance.now()) {
   const my = ++seq;
+  // Round 25d: until this ink is written, the canvas may not show itself for the first time (it
+  // would swap in a wallpaper the ink has not reached). One hold, the latest switch's.
+  letReveal?.();
+  letReveal = engine.holdReveal();
   let done = false;
   let viaEngine = false;
   const cancels: (() => void)[] = [];
@@ -99,6 +105,8 @@ export function whenWallHalf(id: SceneId, run: () => void, since = performance.n
       if (my !== seq) return;
       run();
       painted = id;
+      letReveal?.();
+      letReveal = null;
       listeners.forEach((fn) => fn());
     };
     // From the engine's own frame (whenPainted) the canvas paints right after; from anywhere
@@ -112,18 +120,20 @@ export function whenWallHalf(id: SceneId, run: () => void, since = performance.n
   // it has drawn; until then (the night pair or a Scene's image not on it yet) the CSS layers
   // under the hidden canvas are, and their fade decides (the canvas had faded Focus in, unseen,
   // and the ink went with it while the night pair was what the visitor saw).
-  if (engine.effective === "webgl") {
-    cancels.push(
-      engine.whenPainted(
-        () => engine.desktopShowing && engine.sceneB === id && engine.waitingFor !== id,
-        () => {
-          viaEngine = true;
-          fire();
-        },
-      ),
-    );
-    cancels.push(watchLayer(id, since, fire, () => !engine.desktopShowing));
-  } else cancels.push(watchLayer(id, since, fire));
+  // Round 25d: decided in each frame, by what that frame shows, never once at the switch: both
+  // watch, and each acts only while its picture is the one on screen. Chosen at the switch (the
+  // CSS layers, WebGL still warming up), the ink stayed on the CSS layer's clock after the canvas
+  // had shown the new wallpaper whole.
+  cancels.push(
+    engine.whenPainted(
+      () => engine.desktopShowing && engine.sceneB === id && engine.waitingFor !== id,
+      () => {
+        viaEngine = true;
+        fire();
+      },
+    ),
+  );
+  cancels.push(watchLayer(id, since, fire, () => !engine.desktopShowing));
   // A safety net: a canvas that stops drawing, a layer that never mounts. Not while the
   // canvas is still drawing the last wallpaper because this Scene's texture is on its way:
   // the ink waits for the wallpaper, however long that takes. Round 25b: nor while the canvas
@@ -142,7 +152,7 @@ export function whenWallHalf(id: SceneId, run: () => void, since = performance.n
   // still the last one, and so is the ink); a superseded switch never fires (seq).
   const net = (left: number) => {
     t = window.setTimeout(() => {
-      if (busy() && (left > 0 || engine.effective === "webgl")) net(Math.max(0, left - 1));
+      if (busy() && (left > 0 || engine.desktopShowing)) net(Math.max(0, left - 1));
       else fire();
     }, 2000);
   };

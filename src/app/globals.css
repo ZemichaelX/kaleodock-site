@@ -8145,6 +8145,9 @@ html[data-glass="webgl"] .isl.isl-site {
 .wf-head-icon > svg:not(.wf-logo) { width: 16px; height: 16px; }
 .wf-head-title { flex: 1 1 auto; min-width: 0; overflow: hidden; color: var(--wf-ink-2); white-space: nowrap; text-overflow: ellipsis; }
 .wf-head-chip { display: flex; flex-shrink: 0; align-items: center; margin-left: auto; padding-left: 4px; }
+/* Round 42 (Figma, e.g. Up next 200:7186): the Coming soon pill doesn't grow the header. It
+   stays 16 tall and the 22 tall pill hangs 3 px above and below, so the body keeps its room. */
+.wf-head-chip:has(> [data-wf-soon]) { height: 16px; }
 .wf-body {
   display: flex;
   flex: 1 1 0;

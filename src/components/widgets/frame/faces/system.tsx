@@ -607,11 +607,15 @@ function WarmScreen({ size }: V) {
   const icon = <KitMoon16 />;
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={icon} title="Warm screen" chip={<Toggle />} footer={<Warmth p={0.27} />}>
-        <Stack gap={4}>
-          <Hero>On</Hero>
-          <Text>Until 07:00</Text>
-        </Stack>
+      // Figma (Warm screen S): the switch sits beside "On", so the S title keeps its room.
+      <WidgetFrame size="S" icon={icon} title="Warm screen" footer={<Warmth p={0.27} />}>
+        <Row between align="start">
+          <Stack gap={4}>
+            <Hero>On</Hero>
+            <Text>Until 07:00</Text>
+          </Stack>
+          <Toggle />
+        </Row>
       </WidgetFrame>
     );
   if (size === "M")
@@ -622,7 +626,7 @@ function WarmScreen({ size }: V) {
         title="Warm screen"
         chip={<Toggle />}
         footer={
-          <Stack gap={8} grow>
+          <Stack gap={4} grow>
             <Stack gap={4}>
               <Warmth p={0.4} />
               <Row between>

@@ -111,7 +111,10 @@ export function SceneKeys({ s, dispatch, phone, reduced }: { s: TourState; dispa
               onClick={() => dispatch({ type: "scene", id: on ? "desktop" : k.id })}
               className={`tt-key t-label relative grid h-7 place-items-center rounded-[9px] px-[7px] ${on ? "is-on" : ""}`}
             >
-              {on && <motion.span layoutId="tt-key-pill-phone" layoutDependency={k.id} className="tt-key-pill absolute inset-0 rounded-[9px]" transition={reduced ? SNAP : SPRING} />}
+              {/* Round 42: the pill appears on its own key (a small scale-in at full opacity), never
+                  slides under the keys between: mid-slide, a key's light label sat on the light
+                  accent (390 dark, Game to Night @25%: "4" at 1.47:1). */}
+              {on && <motion.span key={k.id} className="tt-key-pill absolute inset-0 rounded-[9px]" initial={reduced ? false : { scale: 0.9 }} animate={{ scale: 1 }} transition={reduced ? SNAP : SPRING} />}
               <span className="relative whitespace-nowrap">{on ? `${k.key} ${k.name}` : k.key}</span>
             </button>
           );

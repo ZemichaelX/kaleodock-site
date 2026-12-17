@@ -39,7 +39,7 @@ export const RELEASES: Release[] = [
       `${cap(WORDS[glass.length] ?? String(glass.length))} glass styles: ${list(glass)}.`,
       "A wallpaper library for every Scene, or a folder of your own on rotation.",
       "Control Center from the dock: Wi-Fi, Bluetooth, volume, brightness, Do Not Disturb and more.",
-      "Smart moments: Focus when a meeting starts, pause music on a call, quiet hours and more.",
+      "Smart moments: Focus when a meeting starts, pause music when a call starts, and quiet hours.",
       "Window previews, app menus and an attention glow in the dock.",
       "Close Kaleo Dock and the Windows taskbar comes back.",
     ],

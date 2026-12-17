@@ -10,26 +10,26 @@
  * Brand names are integration labels only.
  */
 
-import {
-  Add16Regular,
-  Apps16Regular,
-  ArrowSync20Regular,
-  ChatMultiple16Regular,
-  Checkmark16Regular,
-  ClockAlarm20Regular,
-  Copy20Regular,
-  Delete20Regular,
-  Desktop16Regular,
-  FolderOpen16Regular,
-  LockClosed20Regular,
-  Mail16Regular,
-  MicOff20Regular,
-  Screenshot16Regular,
-  Search16Regular,
-  TargetArrow20Regular,
-  Timer16Regular,
-  WeatherMoon20Regular,
-} from "@fluentui/react-icons";
+import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
+import { KitAlarm20 } from "@/components/icons/kitset/KitAlarm20";
+import { KitApps16 } from "@/components/icons/kitset/KitApps16";
+import { KitApps20 } from "@/components/icons/kitset/KitApps20";
+import { KitChats16 } from "@/components/icons/kitset/KitChats16";
+import { KitCheck16 } from "@/components/icons/kitset/KitCheck16";
+import { KitCopy20 } from "@/components/icons/kitset/KitCopy20";
+import { KitFolderOpen16 } from "@/components/icons/kitset/KitFolderOpen16";
+import { KitLock20 } from "@/components/icons/kitset/KitLock20";
+import { KitMail16 } from "@/components/icons/kitset/KitMail16";
+import { KitMicrophoneOff20 } from "@/components/icons/kitset/KitMicrophoneOff20";
+import { KitMonitor16 } from "@/components/icons/kitset/KitMonitor16";
+import { KitMoon20 } from "@/components/icons/kitset/KitMoon20";
+import { KitScan16 } from "@/components/icons/kitset/KitScan16";
+import { KitScan20 } from "@/components/icons/kitset/KitScan20";
+import { KitSearch16 } from "@/components/icons/kitset/KitSearch16";
+import { KitSync20 } from "@/components/icons/kitset/KitSync20";
+import { KitTarget20 } from "@/components/icons/kitset/KitTarget20";
+import { KitTimer16 } from "@/components/icons/kitset/KitTimer16";
+import { KitTrash20 } from "@/components/icons/kitset/KitTrash20";
 import type { ComponentType } from "react";
 import { DodoMark, DubMark, GlmMark, GmailMark, GumroadMark, LemonSqueezyMark, OpenCodeMark, PaddleMark, PolarMark, ResendMark, WhatsAppMark } from "../logos";
 import { Area, Avatar, Bars, Button, Chip, Dot, KeyCap, Meter, Segmented, Spark, Tile, Well } from "../parts";
@@ -265,7 +265,7 @@ const SENDS = [0.1, 0.1, 0.4, 0.1, 0.1, 0.1, 0.1, 0.5, 0.1, 0.1, 0.4, 0.8, 0.1, 
 function MailRow({ m }: { m: (typeof MAILS)[number] }) {
   return (
     <Row gap={8}>
-      <Mail16Regular className="wf-check" />
+      <KitMail16 className="wf-check" />
       <Stack gap={0} grow>
         <Text kind="title" tone="primary" truncate>
           {m[0]}
@@ -412,7 +412,7 @@ function WhatsApp({ size }: V) {
         ).map(([n, at, count, person]) => (
           <Row key={n} gap={8}>
             <Row gap={4} grow>
-              {person ? <Avatar i="AM" d={20} /> : <ChatMultiple16Regular className="wf-check" />}
+              {person ? <Avatar i="AM" d={20} /> : <KitChats16 className="wf-check" />}
               <Text kind="title" tone="primary">
                 {n}
               </Text>
@@ -530,10 +530,10 @@ function OpenCode({ size }: V) {
       size="L"
       icon={icon}
       title="OpenCode"
-      chip={<Chip icon={<Desktop16Regular />}>This PC</Chip>}
+      chip={<Chip icon={<KitMonitor16 />}>This PC</Chip>}
       footer={
         <Row gap={4}>
-          <Timer16Regular className="wf-check" />
+          <KitTimer16 className="wf-check" />
           <Text kind="caption">This week $14.80, 31 sessions</Text>
         </Row>
       }
@@ -605,9 +605,9 @@ function Glm({ size }: V) {
 /* ---------- Screenshots (471:46263): at launch, local ---------- */
 
 function Screenshots({ size }: V) {
-  const icon = <Screenshot16Regular />;
+  const icon = <KitScan16 />;
   const chip = <Chip dot={false}>12 today</Chip>;
-  const latest = <ProgressWell icon={<Screenshot16Regular className="wf-check" />} name="Screenshot 21:14.png" right="12" meta="Saved to Pictures and copied" />;
+  const latest = <ProgressWell icon={<KitScan16 className="wf-check" />} name="Screenshot 21:14.png" right="12" meta="Saved to Pictures and copied" />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Screenshots" footer={<Text kind="caption">Just now, copied</Text>}>
@@ -625,7 +625,7 @@ function Screenshots({ size }: V) {
         chip={chip}
         footer={
           <Row gap={4}>
-            <Checkmark16Regular className="wf-check" />
+            <KitCheck16 className="wf-check" />
             <Text kind="caption">12 today, 18.4 MB</Text>
           </Row>
         }
@@ -642,7 +642,7 @@ function Screenshots({ size }: V) {
       footer={
         <Row between grow>
           <Text kind="caption">Screenshots folder, 1.2 GB</Text>
-          <Button icon={<FolderOpen16Regular />}>Open folder</Button>
+          <Button icon={<KitFolderOpen16 />}>Open folder</Button>
         </Row>
       }
     >
@@ -660,18 +660,18 @@ function Screenshots({ size }: V) {
 /* ---------- Commands (471:46440): at launch, local ---------- */
 
 const COMMANDS: [ComponentType<{ className?: string }>, string][] = [
-  [Delete20Regular, "Empty bin"],
-  [LockClosed20Regular, "Lock PC"],
-  [WeatherMoon20Regular, "Dark mode"],
-  [ArrowSync20Regular, "Explorer"],
-  [Copy20Regular, "Clipboard"],
-  [MicOff20Regular, "Mute mic"],
-  [ClockAlarm20Regular, "Sleep"],
-  [TargetArrow20Regular, "Focus 25"],
+  [KitTrash20, "Empty bin"],
+  [KitLock20, "Lock PC"],
+  [KitMoon20, "Dark mode"],
+  [KitSync20, "Explorer"],
+  [KitCopy20, "Clipboard"],
+  [KitMicrophoneOff20, "Mute mic"],
+  [KitAlarm20, "Sleep"],
+  [KitTarget20, "Focus 25"],
 ];
 
 function Commands({ size }: V) {
-  const icon = <Apps16Regular />;
+  const icon = <KitApps16 />;
   const key = <KeyCap>Ctrl + Alt + K</KeyCap>;
   const grid = (cols: number, rows: number, h: number, radius: 8 | 12) =>
     Array.from({ length: rows }, (_, r) => (
@@ -696,9 +696,9 @@ function Commands({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Commands" chip={key} footer={<Button icon={<Add16Regular />} full>Add command</Button>}>
+    <WidgetFrame size="L" icon={icon} title="Commands" chip={key} footer={<Button icon={<KitAdd16 />} full>Add command</Button>}>
       <Well row pad={12} padY={8} gap={8}>
-        <Search16Regular className="wf-check" />
+        <KitSearch16 className="wf-check" />
         <Text>Run a saved command</Text>
       </Well>
       <Stack gap={8}>
@@ -735,6 +735,6 @@ export const ROUND18: Record<string, Face> = {
   WhatsApp: { icon: asIcon(WhatsAppMark), View: WhatsApp },
   OpenCode: { icon: asIcon(OpenCodeMark), View: OpenCode },
   GLM: { icon: asIcon(GlmMark), View: Glm },
-  Screenshots: { icon: Screenshot16Regular, View: Screenshots },
-  Commands: { icon: Apps16Regular, View: Commands },
+  Screenshots: { icon: KitScan16, icon20: KitScan20, View: Screenshots },
+  Commands: { icon: KitApps16, icon20: KitApps20, View: Commands },
 };

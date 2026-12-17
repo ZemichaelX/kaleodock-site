@@ -1,20 +1,11 @@
 "use client";
 
-import {
-  Board24Filled,
-  WindowConsole20Filled,
-  Code24Filled,
-  DesignIdeas24Filled,
-  Folder24Filled,
-  Games24Filled,
-  Globe24Filled,
-  MusicNote224Filled,
-  Notebook24Filled,
-  Record24Filled,
-  Chat24Filled,
-  BookOpen24Filled,
-  Grid24Filled,
-} from "@fluentui/react-icons";
+import { Board24Filled, Chat24Filled, DesignIdeas24Filled, Folder24Filled, Grid24Filled, MusicNote224Filled, Notebook24Filled, WindowConsole20Filled } from "@fluentui/react-icons";
+import { KitBookOpen24 } from "@/components/icons/kitset/KitBookOpen24";
+import { KitCode24 } from "@/components/icons/kitset/KitCode24";
+import { KitGamepad24 } from "@/components/icons/kitset/KitGamepad24";
+import { KitGlobe24 } from "@/components/icons/kitset/KitGlobe24";
+import { KitRecordSolid24 } from "@/components/icons/kitset/KitRecordSolid24";
 import type { ComponentType, SVGProps } from "react";
 import { useId } from "react";
 import type { AppId } from "@/lib/scenes";
@@ -43,7 +34,7 @@ export function StartGlyph({ size = 26 }: { size?: number }) {
   );
 }
 
-/** File Explorer: a Fluent folder with a warm gradient. */
+/** File Explorer: a folder with a warm gradient (Fluent's until Design picks a Kitset one). */
 export function ExplorerGlyph({ size = 30 }: { size?: number }) {
   const id = useId().replace(/:/g, "");
   return (
@@ -70,13 +61,13 @@ type Placeholder = {
 
 /** Tiles for apps without a logo file (Folio is made up, so it never has one). */
 const PLACEHOLDERS: Partial<Record<AppId, Placeholder>> = {
-  folio: { glyph: BookOpen24Filled, from: "#E9C98E", to: "#B9833F", fg: "#FFF7EA" },
-  chrome: { glyph: Globe24Filled, from: "#F6D26A", to: "#E0553F", fg: "#FFF8EC" },
-  vscode: { glyph: Code24Filled, from: "#45A6EA", to: "#1D5DAE", fg: "#F2F8FD" },
+  folio: { glyph: KitBookOpen24, from: "#E9C98E", to: "#B9833F", fg: "#FFF7EA" },
+  chrome: { glyph: KitGlobe24, from: "#F6D26A", to: "#E0553F", fg: "#FFF8EC" },
+  vscode: { glyph: KitCode24, from: "#45A6EA", to: "#1D5DAE", fg: "#F2F8FD" },
   spotify: { glyph: MusicNote224Filled, from: "#3FD574", to: "#15853F", fg: "#F1FBF4" },
   discord: { glyph: Chat24Filled, from: "#6E7BEA", to: "#5664D8", fg: "#F4F5FE" },
-  steam: { glyph: Games24Filled, from: "#2E4664", to: "#141F2E", fg: "#DDE8F4" },
-  obs: { glyph: Record24Filled, from: "#3B3B42", to: "#1C1C21", fg: "#F0EFF2" },
+  steam: { glyph: KitGamepad24, from: "#2E4664", to: "#141F2E", fg: "#DDE8F4" },
+  obs: { glyph: KitRecordSolid24, from: "#3B3B42", to: "#1C1C21", fg: "#F0EFF2" },
   notion: { glyph: Notebook24Filled, from: "#F7F4EE", to: "#D8D2C6", fg: "#24221F" },
   figma: { glyph: DesignIdeas24Filled, from: "#F47B57", to: "#D9452F", fg: "#FFF4EF" },
   terminal: { glyph: WindowConsole20Filled, from: "#3A3F4B", to: "#16181F", fg: "#E9EEF5" },

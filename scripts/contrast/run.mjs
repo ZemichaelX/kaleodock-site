@@ -312,6 +312,20 @@ class Recorder {
       }
       this.failures.push(f);
     });
+    // Round 35: a failing frame logs what the desk's protection was in it (CI's artifacts are not
+    // always at hand): the keys' and dock's classes, the keys' glass fill, the wallpaper layers.
+    if (fails) {
+      const diag = await this.page
+        .evaluate(() => {
+          const keys = document.querySelector("[data-desk-keys]");
+          const kg = keys?.querySelector(".kg");
+          const face = document.querySelector("[data-tour-stage] .kd-face, .kd-face");
+          const walls = [...document.querySelectorAll("[data-xfade-wall] > *")].map((e) => Number(getComputedStyle(e).opacity).toFixed(2)).join("/");
+          return JSON.stringify({ keys: keys?.className.trim().replace(/\s+/g, " ").slice(0, 80), kgFill: kg ? getComputedStyle(kg).backgroundColor : null, kgOpacity: kg ? getComputedStyle(kg).opacity : null, face: face?.className.trim().replace(/\s+/g, " ").slice(0, 80), walls, scene: document.documentElement.dataset.scene, y: Math.round(scrollY) });
+        })
+        .catch((e) => String(e));
+      console.log(`    DIAG frame ${frame} ${state}: ${diag}`);
+    }
     // --frames: the whole first shot of every frame with a failure, for reading a crop in context.
     if (fails && FRAMES) {
       mkdirSync(join(OUT, "frames"), { recursive: true });

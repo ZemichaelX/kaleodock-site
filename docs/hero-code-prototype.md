@@ -30,7 +30,7 @@ Five Figma rounds (v1 to v5) couldn't show what sells the product: clean liquid 
 
 ## Assets
 - Wallpapers: 5 new abstract wallpapers, one per scene, 3840x2160 (soft 3D glass shapes, light blooms, flowing gradients, in the spirit of Windows 11's default wallpapers but original). Until the Designer chat delivers them, build rich animated gradient placeholders per scene in code. Compress to AVIF/WebP.
-- App icons: the owner supplies real PNG/SVG icons in /public/icons (chrome, vscode, spotify, discord, steam, obs, notion, figma). Use Microsoft Fluent UI System Icons (MIT) for Windows system items.
+- App icons: the owner supplies real PNG/SVG icons in /public/icons (chrome, vscode, spotify, discord, steam, obs, notion, figma). System glyphs use Kitset, the owner's icon set (round 35; see CLAUDE.md and assets/kitset).
 
 ## Quality bar
 - 60fps on a mid laptop; Lighthouse performance 90+ on desktop.

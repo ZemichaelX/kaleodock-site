@@ -23,32 +23,35 @@
  * Sample moment: Sat 5 Dec 2026, 21:27, New York.
  */
 
-import {
-  Battery1016Regular,
-  CalendarLtr16Regular,
-  Clock16Regular,
-  ClockAlarm16Regular,
-  Desktop16Regular,
-  DeveloperBoard16Regular,
-  Drop16Regular,
-  Flash16Regular,
-  Location16Regular,
-  Next16Filled,
-  Pause16Filled,
-  Pause20Filled,
-  Previous16Filled,
-  Speaker216Regular,
-  TargetArrow16Regular,
-  Temperature16Regular,
-  Trophy16Regular,
-  Video16Regular,
-  WeatherCloudy20Regular,
-  WeatherDrizzle20Regular,
-  WeatherPartlyCloudyDay20Regular,
-  WeatherPartlyCloudyNight20Regular,
-  WeatherRainShowersDay20Regular,
-  WeatherSunny16Regular,
-} from "@fluentui/react-icons";
+import { CalendarLtr16Regular } from "@fluentui/react-icons";
+import { KitAlarm16 } from "@/components/icons/kitset/KitAlarm16";
+import { KitBatteryFull16 } from "@/components/icons/kitset/KitBatteryFull16";
+import { KitClock16 } from "@/components/icons/kitset/KitClock16";
+import { KitClock20 } from "@/components/icons/kitset/KitClock20";
+import { KitCloud20 } from "@/components/icons/kitset/KitCloud20";
+import { KitCloudDrizzle20 } from "@/components/icons/kitset/KitCloudDrizzle20";
+import { KitCloudMoon16 } from "@/components/icons/kitset/KitCloudMoon16";
+import { KitCloudMoon20 } from "@/components/icons/kitset/KitCloudMoon20";
+import { KitCloudSun20 } from "@/components/icons/kitset/KitCloudSun20";
+import { KitCloudSunRain20 } from "@/components/icons/kitset/KitCloudSunRain20";
+import { KitCpu16 } from "@/components/icons/kitset/KitCpu16";
+import { KitCpu20 } from "@/components/icons/kitset/KitCpu20";
+import { KitDrop16 } from "@/components/icons/kitset/KitDrop16";
+import { KitLightning16 } from "@/components/icons/kitset/KitLightning16";
+import { KitLightning20 } from "@/components/icons/kitset/KitLightning20";
+import { KitMapPin16 } from "@/components/icons/kitset/KitMapPin16";
+import { KitMonitor16 } from "@/components/icons/kitset/KitMonitor16";
+import { KitNextSolid16 } from "@/components/icons/kitset/KitNextSolid16";
+import { KitPauseSolid16 } from "@/components/icons/kitset/KitPauseSolid16";
+import { KitPauseSolid20 } from "@/components/icons/kitset/KitPauseSolid20";
+import { KitPreviousSolid16 } from "@/components/icons/kitset/KitPreviousSolid16";
+import { KitSun16 } from "@/components/icons/kitset/KitSun16";
+import { KitTarget16 } from "@/components/icons/kitset/KitTarget16";
+import { KitTarget20 } from "@/components/icons/kitset/KitTarget20";
+import { KitTemperature16 } from "@/components/icons/kitset/KitTemperature16";
+import { KitTrophy16 } from "@/components/icons/kitset/KitTrophy16";
+import { KitVideo16 } from "@/components/icons/kitset/KitVideo16";
+import { KitVolumeHigh16 } from "@/components/icons/kitset/KitVolumeHigh16";
 import type { ComponentType, CSSProperties, ReactNode } from "react";
 import { BrandLogo } from "@/components/sections/catalog/BrandLogo";
 import type { Brand } from "@/lib/widgetCatalog";
@@ -69,7 +72,7 @@ export function brand(b: Brand, px: 16 | 20 | 28 = 16): ComponentType<{ classNam
   return I;
 }
 
-/** A Fluent glyph inline at 16 px in secondary ink, or in a tone (a status icon in a row). */
+/** A glyph inline at 16 px in secondary ink, or in a tone (a status icon in a row). */
 export function Glyph({ icon: I, tone }: { icon: ComponentType<{ className?: string; style?: CSSProperties }>; tone?: Tone }) {
   return <I className="wf-check" style={tone ? { color: toneColor(tone) } : undefined} />;
 }
@@ -322,19 +325,19 @@ function Daylight({ box }: { box: number }) {
 function Clock({ size }: V) {
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={<Clock16Regular />} title="Sat 5 Dec" footer={<Note icon={ClockAlarm16Regular} wrap>Alarm 07:00 tomorrow</Note>}>
+      <WidgetFrame size="S" icon={<KitClock16 />} title="Sat 5 Dec" footer={<Note icon={KitAlarm16} wrap>Alarm 07:00 tomorrow</Note>}>
         <Stack gap={4}>
           <Hero>21:27</Hero>
           <Text>New York</Text>
         </Stack>
       </WidgetFrame>
     );
-  const chip = <Chip icon={<ClockAlarm16Regular />}>Alarm 07:00</Chip>;
+  const chip = <Chip icon={<KitAlarm16 />}>Alarm 07:00</Chip>;
   if (size === "M")
     return (
       <WidgetFrame
         size="M"
-        icon={<Clock16Regular />}
+        icon={<KitClock16 />}
         title="Saturday 5 December"
         chip={chip}
         exception="clock"
@@ -352,7 +355,7 @@ function Clock({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={<Clock16Regular />} title="Saturday 5 December" chip={chip} exception="clock">
+    <WidgetFrame size="L" icon={<KitClock16 />} title="Saturday 5 December" chip={chip} exception="clock">
       <Row gap={8} align="end">
         <ClockHero>21:27</ClockHero>
         <Text>New York</Text>
@@ -385,14 +388,14 @@ function Clock({ size }: V) {
 /* Weather (62:894)                                                        */
 /* ====================================================================== */
 
-const NIGHT = WeatherPartlyCloudyNight20Regular;
+const NIGHT = KitCloudMoon20;
 const HOURS: [string, ComponentType<{ className?: string; style?: CSSProperties }>, string][] = [
   ["Now", NIGHT, "64°"],
   ["22:00", NIGHT, "62°"],
   ["23:00", NIGHT, "60°"],
   ["00:00", NIGHT, "59°"],
   ["01:00", NIGHT, "57°"],
-  ["02:00", WeatherDrizzle20Regular, "56°"],
+  ["02:00", KitCloudDrizzle20, "56°"],
 ];
 
 function HourCols({ hours, gap }: { hours: typeof HOURS; gap: Gap }) {
@@ -414,7 +417,7 @@ function HourCols({ hours, gap }: { hours: typeof HOURS; gap: Gap }) {
 function Weather({ size }: V) {
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={<WeatherPartlyCloudyNight20Regular />} title="New York">
+      <WidgetFrame size="S" icon={<KitCloudMoon16 />} title="New York">
         <Stack gap={4}>
           <Hero>64°</Hero>
           <Text>Partly cloudy</Text>
@@ -424,7 +427,7 @@ function Weather({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={<Location16Regular />} title="New York">
+      <WidgetFrame size="M" icon={<KitMapPin16 />} title="New York">
         <Row gap={12} align="stretch" grow>
           <Stack gap={4} justify="end" style={{ width: 84 }}>
             <Hero>64°</Hero>
@@ -437,25 +440,25 @@ function Weather({ size }: V) {
       </WidgetFrame>
     );
   const days: [string, ComponentType<{ className?: string; style?: CSSProperties }>, string, number, number, string][] = [
-    ["Sun", WeatherPartlyCloudyDay20Regular, "52°", 0.35, 0.8, "66°"],
-    ["Mon", WeatherCloudy20Regular, "49°", 0.25, 0.6, "58°"],
-    ["Tue", WeatherRainShowersDay20Regular, "45°", 0.1, 0.48, "54°"],
+    ["Sun", KitCloudSun20, "52°", 0.35, 0.8, "66°"],
+    ["Mon", KitCloud20, "49°", 0.25, 0.6, "58°"],
+    ["Tue", KitCloudSunRain20, "45°", 0.1, 0.48, "54°"],
   ];
   return (
-    <WidgetFrame size="L" icon={<Location16Regular />} title="New York" footer={<Note icon={Drop16Regular}>Drizzle 02:00 to 04:00, 60% at 03:00</Note>}>
+    <WidgetFrame size="L" icon={<KitMapPin16 />} title="New York" footer={<Note icon={KitDrop16}>Drizzle 02:00 to 04:00, 60% at 03:00</Note>}>
       <Row between align="start">
         <Stack gap={4}>
           <Hero>64°</Hero>
           <Text>Partly cloudy</Text>
         </Stack>
         <Stack gap={4}>
-          <Note icon={Temperature16Regular} kind="label">
+          <Note icon={KitTemperature16} kind="label">
             Feels 61°
           </Note>
-          <Note icon={WeatherSunny16Regular} kind="label">
+          <Note icon={KitSun16} kind="label">
             H 68°  L 55°
           </Note>
-          <Note icon={Drop16Regular} kind="label">
+          <Note icon={KitDrop16} kind="label">
             Rain 20%
           </Note>
         </Stack>
@@ -512,13 +515,13 @@ function Controls({ big }: { big?: boolean }) {
   return (
     <Row gap={big ? 12 : 8}>
       <IconButton>
-        <Previous16Filled />
+        <KitPreviousSolid16 />
       </IconButton>
       <IconButton size={40} accent>
-        <Pause20Filled />
+        <KitPauseSolid20 />
       </IconButton>
       <IconButton>
-        <Next16Filled />
+        <KitNextSolid16 />
       </IconButton>
     </Row>
   );
@@ -531,7 +534,7 @@ function NowPlaying({ size }: V) {
         <Row between>
           <AlbumArt d={32} />
           <IconButton accent>
-            <Pause16Filled />
+            <KitPauseSolid16 />
           </IconButton>
         </Row>
         <Stack gap={0}>
@@ -576,7 +579,7 @@ function NowPlaying({ size }: V) {
         <Axis items={["1:11", "3:34"]} />
       </Stack>
       <Row between>
-        <Glyph icon={Speaker216Regular} />
+        <Glyph icon={KitVolumeHigh16} />
         <Controls big />
         <Well row pad={8} padY={8} gap={8} radius={12}>
           <AlbumArt d={28} />
@@ -607,7 +610,7 @@ function Rounds() {
 }
 
 function FocusTimer({ size }: V) {
-  const icon = <TargetArrow16Regular />;
+  const icon = <KitTarget16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Focus">
@@ -634,9 +637,9 @@ function FocusTimer({ size }: V) {
             </Stack>
             <Rounds />
             <Row gap={8}>
-              <Button icon={<Pause16Filled />}>Pause</Button>
+              <Button icon={<KitPauseSolid16 />}>Pause</Button>
               <IconButton>
-                <Next16Filled />
+                <KitNextSolid16 />
               </IconButton>
             </Row>
           </Stack>
@@ -664,9 +667,9 @@ function FocusTimer({ size }: V) {
         </Stack>
         <Row gap={8}>
           <IconButton>
-            <Next16Filled />
+            <KitNextSolid16 />
           </IconButton>
-          <Button accent icon={<Pause16Filled />}>
+          <Button accent icon={<KitPauseSolid16 />}>
             Pause
           </Button>
         </Row>
@@ -759,7 +762,7 @@ function CalendarToday({ size }: V) {
                 <Text>{e.time}</Text>
               </Stack>
               {e.now && (
-                <Button accent icon={<Video16Regular />}>
+                <Button accent icon={<KitVideo16 />}>
                   Join
                 </Button>
               )}
@@ -788,7 +791,7 @@ function CpuRow({ k, v, p }: { k: string; v: string; p: number }) {
 }
 
 function Cpu({ size }: V) {
-  const icon = <DeveloperBoard16Regular />;
+  const icon = <KitCpu16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="CPU" chip={<Text>3.6 GHz</Text>} footer={<Area pts={LOAD} h={36} />}>
@@ -847,8 +850,8 @@ const CHARGE = [0.62, 0.52, 0.42, 0.33, 0.25, 0.2, 0.18, 0.4, 0.72, 0.86, 0.88, 
 // The liquid is the frame's Liquid (parts.tsx): still in a card, it sloshes when the
 // widget is dragged in the detail view. Now playing's bar is the frame's Progress.
 function Battery({ size }: V) {
-  const icon = <Flash16Regular />;
-  const chip = <Chip icon={<Battery1016Regular />}>On battery</Chip>;
+  const icon = <KitLightning16 />;
+  const chip = <Chip icon={<KitBatteryFull16 />}>On battery</Chip>;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Battery">
@@ -936,7 +939,7 @@ function GitHubStreak({ size }: V) {
               <Hero>23</Hero>
               <Text>day streak</Text>
             </Stack>
-            <Chip icon={<Trophy16Regular />}>Best 41 days</Chip>
+            <Chip icon={<KitTrophy16 />}>Best 41 days</Chip>
           </Stack>
           <Stack gap={4} grow>
             <Axis items={["Aug", "Sep", "Oct", "Nov", "Dec"]} />
@@ -1035,7 +1038,7 @@ function ClaudeCode({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={<Claude />} title="Claude Code" chip={<Chip icon={<Desktop16Regular />}>This PC</Chip>}>
+    <WidgetFrame size="L" icon={<Claude />} title="Claude Code" chip={<Chip icon={<KitMonitor16 />}>This PC</Chip>}>
       <Hero unit="tokens today" unitKind="label">
         1.4M
       </Hero>
@@ -1053,13 +1056,13 @@ function ClaudeCode({ size }: V) {
 /* ====================================================================== */
 
 export const HERO_SET: Record<string, Face> = {
-  Clock: { icon: Clock16Regular, View: Clock },
-  Weather: { icon: WeatherPartlyCloudyNight20Regular, View: Weather },
+  Clock: { icon: KitClock16, icon20: KitClock20, View: Clock },
+  Weather: { icon: KitCloudMoon16, icon20: KitCloudMoon20, View: Weather },
   "Now playing": { icon: Spotify, View: NowPlaying },
-  "Focus timer": { icon: TargetArrow16Regular, View: FocusTimer },
+  "Focus timer": { icon: KitTarget16, icon20: KitTarget20, View: FocusTimer },
   "Calendar - Today": { icon: CalendarLtr16Regular, View: CalendarToday },
-  CPU: { icon: DeveloperBoard16Regular, View: Cpu },
-  Battery: { icon: Flash16Regular, View: Battery },
+  CPU: { icon: KitCpu16, icon20: KitCpu20, View: Cpu },
+  Battery: { icon: KitLightning16, icon20: KitLightning20, View: Battery },
   "GitHub streak": { icon: GitHub, View: GitHubStreak },
   "Claude Code usage": { icon: Claude, View: ClaudeCode },
 };

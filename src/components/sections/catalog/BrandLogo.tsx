@@ -6,7 +6,7 @@ import type { Brand } from "@/lib/widgetCatalog";
  * MIT). One-colour marks are drawn as a mask in the page's ink, so they hold
  * on light and dark Scenes; coloured marks are shown as they are. TikTok's
  * mark is black and white with a colour offset, so it is drawn as a mask too.
- * MetaTrader 5 has no logo, so it falls back to a Fluent icon and its name in
+ * MetaTrader 5 has no logo, so it falls back to an icon and its name in
  * text. The marks added on 7 Dec 2026 (Jira, Twitch and the new Builders
  * services) are exported from the Figma file's Foundations logos.
  */

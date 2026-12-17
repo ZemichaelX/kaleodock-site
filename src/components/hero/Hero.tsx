@@ -2,7 +2,7 @@
 
 import { LiveScope } from "@/components/sections/catalog/LiveScope";
 import { SceneHint } from "@/components/hero/SceneHint";
-import { Drop16Regular } from "@fluentui/react-icons";
+import { KitDrop16 } from "@/components/icons/kitset/KitDrop16";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { GlassCanvas, useGlass } from "@/components/glass";
@@ -96,7 +96,7 @@ function GlassTray({ className = "", vertical = false, place }: { className?: st
           vertical ? "justify-center pb-0.5 pt-1.5" : "pl-2.5 pr-1.5"
         }`}
       >
-        <Drop16Regular style={{ width: 14, height: 14 }} aria-hidden />
+        <KitDrop16 style={{ width: 14, height: 14 }} aria-hidden />
         <span className={vertical ? "" : "min-[768px]:max-[1279px]:sr-only"}>Glass</span>
       </span>
       <span className={vertical ? "mx-2 my-1 h-px bg-[var(--ink-4)]" : "mx-1 h-4 w-px shrink-0 bg-[var(--ink-4)]"} aria-hidden />

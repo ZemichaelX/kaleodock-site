@@ -11,24 +11,27 @@
  * Sample moment: Sat 5 Dec 2026, 21:27.
  */
 
-import {
-  Add16Regular,
-  CalendarLtr16Regular,
-  Checkmark12Regular,
-  CheckmarkCircle16Regular,
-  Door16Regular,
-  Fire16Regular,
-  Flash16Regular,
-  Home16Regular,
-  Lightbulb16Regular,
-  Mic16Regular,
-  Play16Regular,
-  PlugConnected16Regular,
-  Subtract16Regular,
-  Temperature16Regular,
-  Video16Regular,
-  WeatherMoon16Regular,
-} from "@fluentui/react-icons";
+import { CalendarLtr16Regular } from "@fluentui/react-icons";
+import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
+import { KitBulb16 } from "@/components/icons/kitset/KitBulb16";
+import { KitBulb20 } from "@/components/icons/kitset/KitBulb20";
+import { KitCheck16 } from "@/components/icons/kitset/KitCheck16";
+import { KitCheckCircle16 } from "@/components/icons/kitset/KitCheckCircle16";
+import { KitDoor16 } from "@/components/icons/kitset/KitDoor16";
+import { KitDoor20 } from "@/components/icons/kitset/KitDoor20";
+import { KitFire16 } from "@/components/icons/kitset/KitFire16";
+import { KitHome16 } from "@/components/icons/kitset/KitHome16";
+import { KitHome20 } from "@/components/icons/kitset/KitHome20";
+import { KitLightning16 } from "@/components/icons/kitset/KitLightning16";
+import { KitMicrophone16 } from "@/components/icons/kitset/KitMicrophone16";
+import { KitMinus16 } from "@/components/icons/kitset/KitMinus16";
+import { KitMoon16 } from "@/components/icons/kitset/KitMoon16";
+import { KitPlay16 } from "@/components/icons/kitset/KitPlay16";
+import { KitPlugConnect16 } from "@/components/icons/kitset/KitPlugConnect16";
+import { KitPlugConnect20 } from "@/components/icons/kitset/KitPlugConnect20";
+import { KitTemperature16 } from "@/components/icons/kitset/KitTemperature16";
+import { KitTemperature20 } from "@/components/icons/kitset/KitTemperature20";
+import { KitVideo16 } from "@/components/icons/kitset/KitVideo16";
 import { useId, type ReactNode } from "react";
 import { Area, Button, Chip, IconButton, Meter, Ring, Toggle, Well } from "../parts";
 import { Grow, Hero, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
@@ -68,7 +71,7 @@ function TwoButtons({ a, b, accent }: { a: [ReactNode, string]; b: [ReactNode, s
   );
 }
 
-const accentIcon = (I: typeof Lightbulb16Regular) => <I className="wf-check" style={{ color: "var(--wf-accent-text)" }} />;
+const accentIcon = (I: typeof KitBulb16) => <I className="wf-check" style={{ color: "var(--wf-accent-text)" }} />;
 
 /* ---------- Lights (287:29858) ---------- */
 
@@ -82,7 +85,7 @@ const LIGHTS: [string, number][] = [
 ];
 
 function Lights({ size }: V) {
-  const icon = <Lightbulb16Regular />;
+  const icon = <KitBulb16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Lights" footer={<Text tone="primary">Living room at 60%</Text>}>
@@ -95,7 +98,7 @@ function Lights({ size }: V) {
         <Row gap={8} align="stretch">
           {LIGHTS.slice(0, 3).map(([n, p]) => (
             <Well key={n} pad={8} padY={12} gap={8} grow strong>
-              {accentIcon(Lightbulb16Regular)}
+              {accentIcon(KitBulb16)}
               <Stack gap={0}>
                 <Text kind="title" tone="primary">
                   {n}
@@ -114,11 +117,11 @@ function Lights({ size }: V) {
       size="L"
       icon={icon}
       title="Lights, 3 of 6 on"
-      chip={<Button icon={<Lightbulb16Regular />}>All off</Button>}
+      chip={<Button icon={<KitBulb16 />}>All off</Button>}
       gap={8}
       footer={
         <Row gap={4}>
-          <Home16Regular className="wf-check" />
+          <KitHome16 className="wf-check" />
           <Text kind="caption" tone="primary">
             Evening scene since 19:30
           </Text>
@@ -143,10 +146,10 @@ function Lights({ size }: V) {
 /* ---------- Thermostat (287:30044) ---------- */
 
 function Thermostat({ size }: V) {
-  const icon = <Temperature16Regular />;
+  const icon = <KitTemperature16 />;
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={icon} title="Thermostat" footer={<Chip tone="error" icon={<Fire16Regular />}>Heating to 68°</Chip>}>
+      <WidgetFrame size="S" icon={icon} title="Thermostat" footer={<Chip tone="error" icon={<KitFire16 />}>Heating to 68°</Chip>}>
         <Hero>67°</Hero>
       </WidgetFrame>
     );
@@ -169,10 +172,10 @@ function Thermostat({ size }: V) {
             </Stack>
             <Row gap={8}>
               <IconButton>
-                <Subtract16Regular />
+                <KitMinus16 />
               </IconButton>
               <IconButton>
-                <Add16Regular />
+                <KitAdd16 />
               </IconButton>
             </Row>
           </Stack>
@@ -184,8 +187,8 @@ function Thermostat({ size }: V) {
       size="L"
       icon={icon}
       title="Thermostat"
-      chip={<Chip tone="error" icon={<Fire16Regular />}>Heating</Chip>}
-      footer={<TwoButtons a={[<Subtract16Regular key="a" />, "Cooler"]} b={[<Add16Regular key="b" />, "Warmer"]} />}
+      chip={<Chip tone="error" icon={<KitFire16 />}>Heating</Chip>}
+      footer={<TwoButtons a={[<KitMinus16 key="a" />, "Cooler"]} b={[<KitAdd16 key="b" />, "Warmer"]} />}
     >
       <Row gap={24}>
         <Ring p={0.7} d={120} stroke={10}>
@@ -203,7 +206,7 @@ function Thermostat({ size }: V) {
         />
       </Row>
       <Row gap={4}>
-        <Fire16Regular className="wf-check" />
+        <KitFire16 className="wf-check" />
         <Text tone="primary">Heating ran 2h 10m today</Text>
       </Row>
     </WidgetFrame>
@@ -246,7 +249,7 @@ function DoorArt({ grow, square }: { grow?: boolean; square?: boolean }) {
 }
 
 function Doorbell({ size }: V) {
-  const icon = <Door16Regular />;
+  const icon = <KitDoor16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Doorbell" footer={<Text tone="primary">Last ring 19:42</Text>}>
@@ -276,7 +279,7 @@ function Doorbell({ size }: V) {
       icon={icon}
       title="Front door"
       chip={<Chip tone="success">Live</Chip>}
-      footer={<TwoButtons accent a={[<Mic16Regular key="a" />, "Talk"]} b={[<Video16Regular key="b" />, "Open camera"]} />}
+      footer={<TwoButtons accent a={[<KitMicrophone16 key="a" />, "Talk"]} b={[<KitVideo16 key="b" />, "Open camera"]} />}
     >
       <DoorArt grow />
       <Text tone="primary">Last ring 19:42, motion 20:58</Text>
@@ -289,7 +292,7 @@ function Doorbell({ size }: V) {
 const DAY_TEMP = [0.3, 0.2, 0.12, 0.3, 0.55, 0.7, 0.76, 0.82, 0.76, 0.7, 0.76, 0.76];
 
 function RoomTemperature({ size }: V) {
-  const icon = <Home16Regular />;
+  const icon = <KitHome16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Office" footer={<Text tone="primary">Humidity 41%</Text>}>
@@ -298,7 +301,7 @@ function RoomTemperature({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={icon} title="Rooms" chip={<Chip icon={<Temperature16Regular />}>3 sensors</Chip>}>
+      <WidgetFrame size="M" icon={icon} title="Rooms" chip={<Chip icon={<KitTemperature16 />}>3 sensors</Chip>}>
         <Row gap={8} align="stretch">
           {[
             ["Office", "69°", "41% humidity"],
@@ -365,7 +368,7 @@ const PLUGS: [string, string, boolean][] = [
 ];
 
 function Plugs({ size }: V) {
-  const icon = <PlugConnected16Regular />;
+  const icon = <KitPlugConnect16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Plugs" footer={<Text tone="primary">2 of 4 on</Text>}>
@@ -389,7 +392,7 @@ function Plugs({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Plugs" chip={<Chip icon={<Flash16Regular />}>1.2 kWh today</Chip>} footer={<Text kind="caption" tone="primary">Desk setup used the most today, 0.9 kWh</Text>}>
+    <WidgetFrame size="L" icon={icon} title="Plugs" chip={<Chip icon={<KitLightning16 />}>1.2 kWh today</Chip>} footer={<Text kind="caption" tone="primary">Desk setup used the most today, 0.9 kWh</Text>}>
       <Hero unit="W now">86</Hero>
       <Stack gap={12}>
         {PLUGS.map(([n, w, on]) => (
@@ -421,7 +424,7 @@ const SCENES: [string, string][] = [
 const ON = { background: "var(--wf-soft)" };
 
 function ScenesAtHome({ size }: V) {
-  const icon = <Home16Regular />;
+  const icon = <KitHome16 />;
   const chip = <Chip tone="accent">Evening</Chip>;
   if (size === "S")
     return (
@@ -447,7 +450,7 @@ function ScenesAtHome({ size }: V) {
         chip={chip}
         footer={
           <Row gap={4}>
-            <WeatherMoon16Regular className="wf-check" />
+            <KitMoon16 className="wf-check" />
             <Text tone="primary">Good night runs at 23:30</Text>
           </Row>
         }
@@ -455,7 +458,7 @@ function ScenesAtHome({ size }: V) {
         <Row gap={8} align="stretch">
           {SCENES.slice(0, 3).map(([n], i) => (
             <Well key={n} pad={8} padY={12} gap={8} grow strong style={i === 0 ? ON : undefined}>
-              {i === 0 ? accentIcon(CheckmarkCircle16Regular) : <Play16Regular className="wf-check" />}
+              {i === 0 ? accentIcon(KitCheckCircle16) : <KitPlay16 className="wf-check" />}
               <Text kind="title" tone="primary">
                 {n}
               </Text>
@@ -477,12 +480,12 @@ function ScenesAtHome({ size }: V) {
             </Text>
           </Stack>
           {i === 0 ? (
-            <Chip tone="accent" icon={<Checkmark12Regular />}>
+            <Chip tone="accent" icon={<KitCheck16 />}>
               On
             </Chip>
           ) : (
             <IconButton>
-              <Play16Regular />
+              <KitPlay16 />
             </IconButton>
           )}
         </Well>
@@ -492,10 +495,10 @@ function ScenesAtHome({ size }: V) {
 }
 
 export const HOME: Record<string, Face> = {
-  Lights: { icon: Lightbulb16Regular, View: Lights },
-  Thermostat: { icon: Temperature16Regular, View: Thermostat },
-  Doorbell: { icon: Door16Regular, View: Doorbell },
-  "Room temperature": { icon: Home16Regular, View: RoomTemperature },
-  Plugs: { icon: PlugConnected16Regular, View: Plugs },
-  "Scenes at home": { icon: Home16Regular, View: ScenesAtHome },
+  Lights: { icon: KitBulb16, icon20: KitBulb20, View: Lights },
+  Thermostat: { icon: KitTemperature16, icon20: KitTemperature20, View: Thermostat },
+  Doorbell: { icon: KitDoor16, icon20: KitDoor20, View: Doorbell },
+  "Room temperature": { icon: KitHome16, icon20: KitHome20, View: RoomTemperature },
+  Plugs: { icon: KitPlugConnect16, icon20: KitPlugConnect20, View: Plugs },
+  "Scenes at home": { icon: KitHome16, icon20: KitHome20, View: ScenesAtHome },
 };

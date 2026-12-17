@@ -12,7 +12,7 @@
  */
 
 import { accentVars } from "@/lib/accent";
-import { Search24Regular } from "@fluentui/react-icons";
+import { KitSearch20 } from "@/components/icons/kitset/KitSearch20";
 import { AnimatePresence, motion, motionValue, useAnimationControls, useMotionValue, useSpring, useTransform, type MotionValue } from "framer-motion";
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { AppIcon, StartGlyph } from "@/components/icons";
@@ -480,7 +480,7 @@ export function DockGlyph({ kind }: { kind: "start" | "search" }) {
           <StartGlyph size={28} />
         ) : (
           <span className="grid h-[38px] w-[38px] place-items-center rounded-[12px] bg-[var(--chip)]">
-            <Search24Regular style={{ width: 21, height: 21, color: "var(--ink)" }} />
+            <KitSearch20 style={{ width: 21, height: 21, color: "var(--ink)" }} />
           </span>
         )}
       </motion.span>

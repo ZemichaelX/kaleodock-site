@@ -9,7 +9,10 @@
  * the card on /widgets is a <button>.
  */
 
-import { ArrowDown12Regular, ArrowUp12Regular, CheckboxChecked16Regular, CheckboxUnchecked16Regular } from "@fluentui/react-icons";
+import { KitArrowDown12 } from "@/components/icons/kitset/KitArrowDown12";
+import { KitArrowUp12 } from "@/components/icons/kitset/KitArrowUp12";
+import { KitCheckbox16 } from "@/components/icons/kitset/KitCheckbox16";
+import { KitCheckboxBlank16 } from "@/components/icons/kitset/KitCheckboxBlank16";
 import type { CSSProperties, ReactNode } from "react";
 import { useDetail, useLiveText } from "../detail/context";
 import { bar, LiveCheck, LivePrimary, LiveProgress, LiveRing, LiveSegmented, LiveSlider, LiveToggle } from "../detail/live";
@@ -36,7 +39,7 @@ export type ChipTone = "neutral" | "accent" | "up" | "down" | "success" | "warni
  */
 export function Chip({ tone = "neutral", icon, dot = true, children }: { tone?: ChipTone; icon?: ReactNode; dot?: boolean; children?: ReactNode }) {
   const text = useLiveText(children);
-  const lead = icon ?? (tone === "up" ? <ArrowUp12Regular /> : tone === "down" ? <ArrowDown12Regular /> : dot ? <span className="wf-chip-dot" /> : null);
+  const lead = icon ?? (tone === "up" ? <KitArrowUp12 /> : tone === "down" ? <KitArrowDown12 /> : dot ? <span className="wf-chip-dot" /> : null);
   return (
     <span className="wf-chip wf-label" data-tone={tone}>
       {lead && (
@@ -108,7 +111,7 @@ export function KeyCap({ children }: { children?: ReactNode }) {
 
 /** A checkbox glyph, 16 px: checked in the accent, unchecked in secondary ink. In the detail view it ticks. */
 export function Check({ on }: { on?: boolean }) {
-  const glyph = (v?: boolean) => (v ? <CheckboxChecked16Regular className="wf-check is-on" aria-hidden /> : <CheckboxUnchecked16Regular className="wf-check" aria-hidden />);
+  const glyph = (v?: boolean) => (v ? <KitCheckbox16 className="wf-check is-on" aria-hidden /> : <KitCheckboxBlank16 className="wf-check" aria-hidden />);
   if (useDetail().on) return <LiveCheck on={!!on} glyph={glyph} />;
   return glyph(on);
 }

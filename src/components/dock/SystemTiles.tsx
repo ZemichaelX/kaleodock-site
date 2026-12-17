@@ -1,6 +1,6 @@
 "use client";
 
-import { Checkmark16Regular } from "@fluentui/react-icons";
+import { KitCheck16 } from "@/components/icons/kitset/KitCheck16";
 import { SysGlyph, speakerName, wifiName } from "@/components/SysGlyph";
 import { useContext, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { Panel } from "@/components/sections/control/Panel";
@@ -184,7 +184,7 @@ function WifiPanel() {
               <span className="text-[13px] font-semibold leading-4 text-[var(--ink)]">{n.name}</span>
               <span className="t-caption text-[var(--ink-2)]">{n.note}</span>
             </span>
-            {i === 0 && <Checkmark16Regular aria-hidden style={{ width: 16, height: 16 }} />}
+            {i === 0 && <KitCheck16 aria-hidden style={{ width: 16, height: 16 }} />}
           </button>
         ))}
       {!on && <p className="t-caption py-2 text-[var(--ink-2)]">Wi-Fi is off. Turn it on to see networks.</p>}

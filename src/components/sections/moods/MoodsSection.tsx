@@ -1,6 +1,7 @@
 "use client";
 
-import { Apps16Regular, Clock16Regular } from "@fluentui/react-icons";
+import { KitApps16 } from "@/components/icons/kitset/KitApps16";
+import { KitClock16 } from "@/components/icons/kitset/KitClock16";
 import { motion, motionValue, useTransform, type MotionValue } from "framer-motion";
 import { useEffect, useRef, useState, type ComponentType, type Ref } from "react";
 import { ScrollRow } from "@/components/kit/ScrollRow";
@@ -176,11 +177,11 @@ export function MoodsSection({ progress, sectionRef }: { progress?: MotionValue<
         </p>
         <span className="flex shrink-0 gap-2 whitespace-nowrap max-md:hidden">
           <span className="md-pill t-label flex items-center gap-1.5 rounded-full py-1.5 pl-2.5 pr-3">
-            <Apps16Regular style={{ width: 16, height: 16 }} aria-hidden />
+            <KitApps16 style={{ width: 16, height: 16 }} aria-hidden />
             Switches by app
           </span>
           <span className="md-pill t-label flex items-center gap-1.5 rounded-full py-1.5 pl-2.5 pr-3">
-            <Clock16Regular style={{ width: 16, height: 16 }} aria-hidden />
+            <KitClock16 style={{ width: 16, height: 16 }} aria-hidden />
             Switches by time
           </span>
         </span>

@@ -241,3 +241,5 @@ each run updates (it starts with `<!-- contrast-reported -->`), and keeps the li
 `contrast-reported` artifact. It downloads the two earlier runs on the branch that left a list
 (a cancelled run is skipped, not counted as clean); an element (same page, element and text,
 any size, theme or frame) reported in 3 runs in a row fails the check.
+
+Round 35: text clipped away on the element itself (Tailwind's `sr-only`: `clip-path: inset(50%)`; the legacy `clip: rect(...)` too, on it or an ancestor) is not measured. It paints nothing; with the Kitset swap, the dock weather chip's sr-only "New York" sat over a glyph the second shot hides, so its 1 px box changed between the shots and it read as text at 3.63:1.

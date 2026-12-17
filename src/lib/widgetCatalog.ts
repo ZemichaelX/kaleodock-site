@@ -941,6 +941,8 @@ const RAW: [WidgetCategory, Row[]][] = [
       ["Photo frame", S, "M"],
       ["Emoji", S, "M"],
       ["QR code", S, "M"],
+      // 2026-12-16 (Figma 937:43850), coming soon. Round 35 (owner): in Utilities, not Productivity.
+      ["Voice memo", S, "M"],
     ],
   ],
   [
@@ -1045,8 +1047,6 @@ const RAW: [WidgetCategory, Row[]][] = [
       ["Unread mail", S, "M"],
       ["Gmail", S, "M"],
       ["Window layouts", S, "M"],
-      // 2026-12-16 (Figma 937:43850). Figma gives no category; Productivity's blurb covers notes.
-      ["Voice memo", S, "M"],
     ],
   ],
   [

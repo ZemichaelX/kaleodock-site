@@ -1,6 +1,7 @@
 "use client";
 
-import { ChevronLeft16Regular, ChevronRight16Regular } from "@fluentui/react-icons";
+import { KitChevronLeft16 } from "@/components/icons/kitset/KitChevronLeft16";
+import { KitChevronRight16 } from "@/components/icons/kitset/KitChevronRight16";
 import { useEffect, useId, useLayoutEffect, useRef, type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
 import "./scrollRow.css";
 
@@ -186,10 +187,10 @@ export function ScrollRow({ children, label, items = "items", className = "", ro
         {children}
       </Row>
       <button type="button" className="srow-chev is-prev" aria-controls={id} aria-label={`Show earlier ${items}`} onClick={() => go(-1)}>
-        <ChevronLeft16Regular aria-hidden />
+        <KitChevronLeft16 aria-hidden />
       </button>
       <button type="button" className="srow-chev is-next" aria-controls={id} aria-label={`Show more ${items}`} onClick={() => go(1)}>
-        <ChevronRight16Regular aria-hidden />
+        <KitChevronRight16 aria-hidden />
       </button>
     </div>
   );

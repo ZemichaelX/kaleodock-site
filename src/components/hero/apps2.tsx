@@ -1,33 +1,19 @@
 "use client";
 
-import {
-  Add16Regular,
-  ArrowLeft16Regular,
-  ArrowRight16Regular,
-  ArrowSync16Regular,
-  Branch16Regular,
-  Bug16Regular,
-  ChevronDown12Regular,
-  ChevronRight12Regular,
-  Code16Regular,
-  Comment16Regular,
-  Cursor16Regular,
-  DocumentText16Regular,
-  ErrorCircle16Regular,
-  Eyedropper16Regular,
-  Frame16Regular,
-  Grid16Regular,
-  MoreHorizontal16Regular,
-  Pen16Regular,
-  Play16Regular,
-  PuzzlePiece16Regular,
-  Search16Regular,
-  Shapes16Regular,
-  SplitVertical16Regular,
-  Square16Regular,
-  TextT16Regular,
-  Warning16Regular,
-} from "@fluentui/react-icons";
+import { ArrowLeft16Regular, ChevronDown12Regular, Comment16Regular, Cursor16Regular, DocumentText16Regular, ErrorCircle16Regular, Frame16Regular, Grid16Regular, MoreHorizontal16Regular, Pen16Regular, PuzzlePiece16Regular, Shapes16Regular, SplitVertical16Regular, Square16Regular, TextT16Regular } from "@fluentui/react-icons";
+import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
+import { KitAlertTriangle16 } from "@/components/icons/kitset/KitAlertTriangle16";
+import { KitArrowRight16 } from "@/components/icons/kitset/KitArrowRight16";
+import { KitBranch16 } from "@/components/icons/kitset/KitBranch16";
+import { KitBranch20 } from "@/components/icons/kitset/KitBranch20";
+import { KitBug20 } from "@/components/icons/kitset/KitBug20";
+import { KitChevronRight12 } from "@/components/icons/kitset/KitChevronRight12";
+import { KitCode16 } from "@/components/icons/kitset/KitCode16";
+import { KitEyedropper16 } from "@/components/icons/kitset/KitEyedropper16";
+import { KitPlay16 } from "@/components/icons/kitset/KitPlay16";
+import { KitSearch16 } from "@/components/icons/kitset/KitSearch16";
+import { KitSearch20 } from "@/components/icons/kitset/KitSearch20";
+import { KitSync16 } from "@/components/icons/kitset/KitSync16";
 import { Fragment, useState, type ReactNode } from "react";
 import { AppIcon } from "@/components/icons";
 import { series } from "@/lib/live";
@@ -48,7 +34,7 @@ export function VsCodeTitle() {
         </span>
       ))}
       <span className="mx-auto flex h-[22px] min-w-0 items-center gap-1.5 rounded-[6px] border border-[#3C3C3C] bg-[#252526] px-2.5 text-[11.5px] text-[#9D9D9D] @min-[480px]/win:w-[210px]">
-        <Search16Regular style={{ width: 13, height: 13 }} className="shrink-0" />
+        <KitSearch16 style={{ width: 13, height: 13 }} className="shrink-0" />
         <span className="truncate">kaleo-site</span>
       </span>
     </span>
@@ -62,7 +48,7 @@ export function TerminalTitle() {
         <span className="grid h-3.5 w-3.5 shrink-0 place-items-center rounded-[2px] bg-[#2B5797] text-[8px] font-bold text-[#E9F0FA]">&gt;_</span>
         <span className="truncate">PowerShell</span>
       </span>
-      <Add16Regular style={{ width: 14, height: 14 }} className="mb-1.5 ml-1 text-[#9A9A9A]" />
+      <KitAdd16 style={{ width: 14, height: 14 }} className="mb-1.5 ml-1 text-[#9A9A9A]" />
       <ChevronDown12Regular className="mb-2 text-[#9A9A9A]" />
     </span>
   );
@@ -167,12 +153,12 @@ export function VsCodeApp() {
         {/* Activity bar */}
         <div className="flex w-[40px] shrink-0 flex-col items-center gap-3.5 pt-2.5" style={{ background: VS.side, color: VS.ink3 }}>
           <DocumentText16Regular style={{ width: 20, height: 20, color: VS.ink }} />
-          <Search16Regular style={{ width: 20, height: 20 }} />
+          <KitSearch20 style={{ width: 20, height: 20 }} />
           <span className="relative">
-            <Branch16Regular style={{ width: 20, height: 20 }} />
+            <KitBranch20 style={{ width: 20, height: 20 }} />
             <span className="absolute -bottom-1 -right-1.5 grid h-3.5 min-w-3.5 place-items-center rounded-full bg-[#0078D4] px-0.5 text-[8.5px] font-semibold text-[#F2F7FC]">3</span>
           </span>
-          <Bug16Regular style={{ width: 20, height: 20 }} />
+          <KitBug20 style={{ width: 20, height: 20 }} />
           <PuzzlePiece16Regular style={{ width: 20, height: 20 }} />
         </div>
         {/* Explorer */}
@@ -227,13 +213,13 @@ export function VsCodeApp() {
               </button>
             ))}
             <span className="ml-auto flex items-center gap-2.5 px-2" style={{ color: VS.ink2 }}>
-              <Play16Regular style={{ width: 14, height: 14 }} />
+              <KitPlay16 style={{ width: 14, height: 14 }} />
               <SplitVertical16Regular style={{ width: 14, height: 14 }} />
               <MoreHorizontal16Regular style={{ width: 14, height: 14 }} />
             </span>
           </div>
           <div className="flex h-[22px] shrink-0 items-center gap-1 px-3 text-[11.5px]" style={{ color: VS.ink2 }}>
-            src <ChevronRight12Regular /> components <ChevronRight12Regular /> hero <ChevronRight12Regular /> <span style={{ color: VS.ink }}>Island.tsx</span>
+            src <KitChevronRight12 /> components <KitChevronRight12 /> hero <KitChevronRight12 /> <span style={{ color: VS.ink }}>Island.tsx</span>
           </div>
           <div className="relative min-h-0 flex-1 overflow-hidden font-mono text-[12px] leading-[18px]">
             {CODE.map((l, i) => (
@@ -260,14 +246,14 @@ export function VsCodeApp() {
       {/* Status bar */}
       <footer className="flex h-[22px] shrink-0 items-center gap-3 px-2 text-[11px]" style={{ background: "#181818", color: VS.ink2, borderTop: `1px solid ${VS.line}` }}>
         <span className="flex h-full items-center bg-[#0078D4] px-2 text-[#F2F7FC]">
-          <Code16Regular style={{ width: 13, height: 13 }} />
+          <KitCode16 style={{ width: 13, height: 13 }} />
         </span>
         <span className="flex items-center gap-1">
-          <Branch16Regular style={{ width: 13, height: 13 }} /> feat/island-moments
+          <KitBranch16 style={{ width: 13, height: 13 }} /> feat/island-moments
         </span>
-        <ArrowSync16Regular style={{ width: 13, height: 13 }} />
+        <KitSync16 style={{ width: 13, height: 13 }} />
         <span className="flex items-center gap-1">
-          <ErrorCircle16Regular style={{ width: 13, height: 13 }} /> 0 <Warning16Regular style={{ width: 13, height: 13 }} /> 1
+          <ErrorCircle16Regular style={{ width: 13, height: 13 }} /> 0 <KitAlertTriangle16 style={{ width: 13, height: 13 }} /> 1
         </span>
         <span className="ml-auto hidden gap-3 @min-[520px]/app:flex">
           <span>Ln 43, Col 39</span>
@@ -368,7 +354,7 @@ export function FigmaApp() {
               <span key={c} className="h-5 w-5 rounded-full border-2 border-[#2C2C2C]" style={{ background: c }} />
             ))}
           </span>
-          <Play16Regular style={{ width: 15, height: 15 }} />
+          <KitPlay16 style={{ width: 15, height: 15 }} />
           <span className="rounded-[5px] px-2.5 py-1 text-[11.5px] font-semibold text-[#F4FAFF]" style={{ background: FG.blue }}>
             Share
           </span>
@@ -438,7 +424,7 @@ export function FigmaApp() {
               <span className="absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#F4F4F4] shadow-[0_0_0_1px_rgb(0_0_0/0.3)]" style={{ left: "64%", top: "12%" }} />
             </div>
             <div className="mt-2 flex items-center gap-2">
-              <Eyedropper16Regular style={{ width: 14, height: 14, color: FG.ink2 }} />
+              <KitEyedropper16 style={{ width: 14, height: 14, color: FG.ink2 }} />
               <div className="flex-1 space-y-1.5">
                 <div className="relative h-2.5 rounded-[2px]" style={{ background: "linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)" }}>
                   <span className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#F4F4F4]" style={{ left: "94%" }} />
@@ -500,7 +486,7 @@ export function FigmaApp() {
             <div key={k as string} className="border-b px-3 py-2" style={{ borderColor: FG.line }}>
               <div className="flex items-center justify-between font-semibold">
                 {k}
-                <Add16Regular style={{ width: 13, height: 13, color: FG.ink2 }} />
+                <KitAdd16 style={{ width: 13, height: 13, color: FG.ink2 }} />
               </div>
               <div className="mt-1.5 flex items-center gap-1.5 text-[11px]">{v}</div>
             </div>
@@ -530,9 +516,9 @@ export function PinwallApp() {
     <div className="@container/app flex h-full flex-col text-[11.5px]" style={{ background: "#F3EFEA", color: "#3B3430" }}>
       <div className="flex h-8 shrink-0 items-center gap-2.5 border-b border-[#E2DBD3] px-2.5 text-[#6E645D]">
         <ArrowLeft16Regular style={{ width: 14, height: 14 }} />
-        <ArrowRight16Regular style={{ width: 14, height: 14, opacity: 0.4 }} />
+        <KitArrowRight16 style={{ width: 14, height: 14, opacity: 0.4 }} />
         <span className="flex items-center gap-1 rounded-[5px] bg-[#E8E2DA] px-2 py-0.5">
-          <Add16Regular style={{ width: 12, height: 12 }} /> Add
+          <KitAdd16 style={{ width: 12, height: 12 }} /> Add
         </span>
         <Grid16Regular style={{ width: 14, height: 14 }} />
         <span className="ml-auto tabular-nums">64%</span>

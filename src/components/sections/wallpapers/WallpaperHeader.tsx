@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowCounterclockwise16Regular } from "@fluentui/react-icons";
+import { KitRotateLeft16 } from "@/components/icons/kitset/KitRotateLeft16";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type HTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
 import { usePageStill, useRefraction } from "@/components/glass/refraction";
 import { Waveform } from "@/components/hero/widgets";
@@ -171,7 +171,7 @@ export function WallpaperHeader({
             <span className="flex shrink-0 items-center gap-1.5">
               {inUse && !own && (
                 <button type="button" onClick={onReset} className="wph-btn is-ghost" title={target === "desktop" ? "Use the default wallpaper" : `Use ${scene.name}’s own wallpaper`}>
-                  <ArrowCounterclockwise16Regular aria-hidden />
+                  <KitRotateLeft16 aria-hidden />
                   <span className="max-[420px]:sr-only">{target === "desktop" ? "Use the default" : "Use its own"}</span>
                 </button>
               )}

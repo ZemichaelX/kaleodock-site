@@ -1,6 +1,6 @@
 "use client";
 
-import { Subtract12Filled } from "@fluentui/react-icons";
+import { KitMinus12 } from "@/components/icons/kitset/KitMinus12";
 import { AnimatePresence, motion, useTransform } from "framer-motion";
 import { useLayoutEffect, useRef, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { AppIcon } from "@/components/icons";
@@ -174,7 +174,7 @@ function OverlayWidget({ o, editing, hidden, sceneId, avoid }: { o: Overlay; edi
             onClick={remove}
             className="remove-badge absolute -left-2 -top-2 z-50 grid h-5 w-5 place-items-center rounded-full"
           >
-            <Subtract12Filled style={{ width: 11, height: 11 }} />
+            <KitMinus12 style={{ width: 11, height: 11 }} />
           </button>
           <span
             aria-hidden

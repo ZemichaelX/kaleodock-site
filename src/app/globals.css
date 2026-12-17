@@ -2059,7 +2059,7 @@ html.lenis {
    ========================================================================== */
 @layer components {
   /* The card: 12px padding on S, 16px on M and L, an 8px gap under the header. */
-  /* The header: a 16px icon (Fluent Regular, or the service's logo), 8px, the
+  /* The header: a 16px icon (Kitset line, or the service's logo), 8px, the
      title. One height and baseline on every card; titles never truncate. */
   /* S Coming soon: the chip sits on the foot padding, 8px under the body. */
 
@@ -2984,7 +2984,7 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] :where(#top
         scrollbar (dock strip, chip rows, live wallpaper row) stay hidden.
    2. Coming soon cards at full opacity, with a clear chip.
    3. No shadow, ring or badge cut off by a grid, a row or a scroll area.
-   4. Icons pair with their text: 16px Fluent Regular with 13 to 14px text.
+   4. Icons pair with their text: 16px Kitset line icons with 13 to 14px text.
    5. /widgets sits on the site container (PageShell's main is .site-wrap);
       its sticky chip bar bleeds to the screen edges (.wcat-bar).
    Overrides, not rewrites. Earlier rules this block changes:
@@ -3104,10 +3104,8 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] :where(#top
 
   /* ---------- 4. Icons paired with their text ---------- */
   /* Card titles at 13px semibold beside the 16px Regular glyph. */
-  /* The few glyphs Fluent draws only at 20px, shown at 16px: their 1px
-     strokes would be 0.8px, so they get a 0.2px outline to match the 16px set. */
   /* Service logos in a 16px icon box are drawn at 14px, the live area of a
-     Fluent glyph, and one-colour logos take the icon's secondary ink. */
+     16px glyph, and one-colour logos take the icon's secondary ink. */
 
   /* ---------- 5. The site container ---------- */
   /* The home wall runs edge to edge whatever its section's padding, and its
@@ -10162,7 +10160,7 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill):not(.kd-face) > [data-g="
 /* ---------- Round 25d: one dock tile anatomy (Figma 818:77074) ----------
    Every dock on the site draws its tiles from the same parts (dock/, hero/widgets.tsx).
    Tray glyphs (the overflow, the language, the bell, the privacy marks, and Battery, Wi-Fi
-   and Sound collapsed to icons) are 20px Fluent glyphs with no backing at rest; hover shows
+   and Sound collapsed to icons) are 20px glyphs with no backing at rest; hover shows
    the page/raised backing of the tile's own tone (Figma 819:76869 and 819:76873), and the
    overflow and the language take the accent tile while their menu is open (462:27203,
    462:27428). Full tiles (Battery, Wi-Fi, Sound) keep the rim and Glass Clear; the Clock (A3b) is
@@ -10403,7 +10401,7 @@ html[data-glass="css"] .experience:not([data-style="solid"]) #top .desktop :is(#
 
 /* ---------- Round 31: /download (Figma 687:63205 / 687:63422) ----------
    /thanks's desktop; the "After your 7 days" card in place of the key card: 22 by 24 in, 16
-   between rows, each line a Fluent 16 glyph and Site/Small, then Buy with the Refund note. */
+   between rows, each line a 16px glyph and Site/Small, then Buy with the Refund note. */
 .dl-after {
   display: flex;
   flex-direction: column;

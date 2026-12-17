@@ -1,6 +1,10 @@
 "use client";
 
-import { Desktop16Regular, Dismiss16Regular, Document16Regular, Pin16Regular, PinOff16Regular } from "@fluentui/react-icons";
+import { PinOff16Regular } from "@fluentui/react-icons";
+import { KitClose16 } from "@/components/icons/kitset/KitClose16";
+import { KitFile16 } from "@/components/icons/kitset/KitFile16";
+import { KitMonitor16 } from "@/components/icons/kitset/KitMonitor16";
+import { KitPin16 } from "@/components/icons/kitset/KitPin16";
 import { useSyncExternalStore, type MouseEvent as ReactMouseEvent, type RefObject } from "react";
 import { AppIcon } from "@/components/icons";
 import { dock, getSetup, layoutOf } from "@/lib/dockSetup";
@@ -186,7 +190,7 @@ export function AppFlyouts({ edge, reduced, scene }: { edge: Edge; reduced: bool
                 </span>
                 <Thumb kind={w.kind} />
                 <button type="button" aria-label={`Close ${w.title}`} onClick={closeApp} className="td-x td-wincard-x absolute right-2 top-1.5 grid h-6 w-6 place-items-center rounded-full">
-                  <Dismiss16Regular aria-hidden style={{ width: 14, height: 14 }} />
+                  <KitClose16 aria-hidden style={{ width: 14, height: 14 }} />
                 </button>
               </div>
             ))}
@@ -201,7 +205,7 @@ export function AppFlyouts({ edge, reduced, scene }: { edge: Edge; reduced: bool
                 <span className="t-caption px-3 pb-1 pt-2 text-[var(--ink-2)]">Recent</span>
                 {RECENT[app]!.map((f) => (
                   <button key={f} type="button" role="menuitem" onClick={() => flyouts.close()} className="td-row flex items-center gap-3 rounded-[10px] px-3 py-2 text-left text-[12.5px] font-medium leading-4 text-[var(--ink)]">
-                    <Document16Regular aria-hidden style={{ width: 16, height: 16 }} />
+                    <KitFile16 aria-hidden style={{ width: 16, height: 16 }} />
                     <span className="truncate">{f}</span>
                   </button>
                 ))}
@@ -217,7 +221,7 @@ export function AppFlyouts({ edge, reduced, scene }: { edge: Edge; reduced: bool
               }}
               className="td-row flex items-center gap-3 rounded-[10px] px-3 py-2 text-left text-[12.5px] font-medium leading-4 text-[var(--ink)]"
             >
-              <Desktop16Regular aria-hidden style={{ width: 16, height: 16 }} />
+              <KitMonitor16 aria-hidden style={{ width: 16, height: 16 }} />
               <span className="flex-1">New window</span>
               <span className="t-caption text-[var(--ink-2)]">Ctrl + N</span>
             </button>
@@ -237,14 +241,14 @@ export function AppFlyouts({ edge, reduced, scene }: { edge: Edge; reduced: bool
               }}
               className="td-row flex items-center gap-3 rounded-[10px] px-3 py-2 text-left text-[12.5px] font-medium leading-4 text-[var(--ink)]"
             >
-              {pinned ? <PinOff16Regular aria-hidden style={{ width: 16, height: 16 }} /> : <Pin16Regular aria-hidden style={{ width: 16, height: 16 }} />}
+              {pinned ? <PinOff16Regular aria-hidden style={{ width: 16, height: 16 }} /> : <KitPin16 aria-hidden style={{ width: 16, height: 16 }} />}
               {pinned ? "Unpin from dock" : "Pin to dock"}
             </button>
             {running && (
               <>
                 <span className="td-line mx-3 my-1.5" aria-hidden />
                 <button type="button" role="menuitem" onClick={closeApp} className="td-row flex items-center gap-3 rounded-[10px] px-3 py-2 text-left text-[12.5px] font-medium leading-4 text-[var(--ink)]">
-                  <Dismiss16Regular aria-hidden style={{ width: 16, height: 16 }} />
+                  <KitClose16 aria-hidden style={{ width: 16, height: 16 }} />
                   <span className="flex-1">{wins.length > 1 ? `Close all ${wins.length} windows` : "Close window"}</span>
                   {wins.length === 1 && <span className="t-caption text-[var(--ink-2)]">Alt + F4</span>}
                 </button>

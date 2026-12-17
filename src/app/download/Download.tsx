@@ -1,6 +1,11 @@
 "use client";
 
-import { ArrowDownload16Regular, Calendar16Regular, CheckmarkCircle16Regular, Desktop16Regular, Hourglass16Regular, Key16Regular } from "@fluentui/react-icons";
+import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
+import { KitCheckCircle16 } from "@/components/icons/kitset/KitCheckCircle16";
+import { KitDownload16 } from "@/components/icons/kitset/KitDownload16";
+import { KitHourglass16 } from "@/components/icons/kitset/KitHourglass16";
+import { KitKey16 } from "@/components/icons/kitset/KitKey16";
+import { KitMonitor16 } from "@/components/icons/kitset/KitMonitor16";
 import { useEffect } from "react";
 import { BuyButton } from "@/components/BuyButton";
 import { RefundNote } from "@/components/RefundNote";
@@ -57,7 +62,7 @@ export function Download() {
       <div className="thx-in site-wrap is-bleed">
         <div className="thx-main">
           <p className="site-pill thx-pill t-label">
-            <CheckmarkCircle16Regular aria-hidden />
+            <KitCheckCircle16 aria-hidden />
             Free for 7 days
           </p>
           <div className="thx-head">
@@ -69,7 +74,7 @@ export function Download() {
           </div>
           <div className="thx-again">
             <a href={INSTALLER_URL} download={INSTALLER_FILE} className="lw-site-btn thx-btn t-button">
-              <ArrowDownload16Regular aria-hidden />
+              <KitDownload16 aria-hidden />
               Download again
             </a>
             <p className="t-small thx-ink-2 thx-wide">Didn&rsquo;t start? This gets it again.</p>
@@ -77,21 +82,21 @@ export function Download() {
 
           <div className="gc-surface thx-card dl-after">
             <div className="thx-key-head">
-              <Hourglass16Regular aria-hidden />
+              <KitHourglass16 aria-hidden />
               <h2 className="thx-key-title">After your 7 days</h2>
               <p className="t-small thx-ink-2">Every feature until then</p>
             </div>
             <ul className="dl-days">
               <li>
-                <Calendar16Regular aria-hidden />
+                <KitCalendar16 aria-hidden />
                 Day 5: a quiet reminder in the dock shows the days left.
               </li>
               <li>
-                <Desktop16Regular aria-hidden />
+                <KitMonitor16 aria-hidden />
                 Day 7: the dock stops and your Windows taskbar comes straight back.
               </li>
               <li>
-                <Key16Regular aria-hidden />
+                <KitKey16 aria-hidden />
                 Buy a key any time to keep going. Nothing to reinstall.
               </li>
             </ul>

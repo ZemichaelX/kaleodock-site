@@ -1,6 +1,10 @@
 "use client";
 
-import { ArrowDownload16Regular, CheckmarkCircle16Regular, Copy16Regular, Key16Regular, Mail16Regular } from "@fluentui/react-icons";
+import { KitCheckCircle16 } from "@/components/icons/kitset/KitCheckCircle16";
+import { KitCopy16 } from "@/components/icons/kitset/KitCopy16";
+import { KitDownload16 } from "@/components/icons/kitset/KitDownload16";
+import { KitKey16 } from "@/components/icons/kitset/KitKey16";
+import { KitMail16 } from "@/components/icons/kitset/KitMail16";
 import { useEffect, useRef, useState } from "react";
 import { TrialActions } from "@/components/TrialActions";
 import { HeroPicture } from "@/components/sections/wallpapers/HeroSceneWall";
@@ -98,7 +102,7 @@ export function Thanks({ txn }: { txn: string }) {
           <>
             <div className="thx-main">
               <p className="site-pill thx-pill t-label">
-                <CheckmarkCircle16Regular aria-hidden />
+                <KitCheckCircle16 aria-hidden />
                 Payment received
               </p>
               <div className="thx-head">
@@ -110,7 +114,7 @@ export function Thanks({ txn }: { txn: string }) {
               </div>
               <div className="thx-again">
                 <a href={INSTALLER_URL} download={INSTALLER_FILE} className="lw-site-btn thx-btn t-button">
-                  <ArrowDownload16Regular aria-hidden />
+                  <KitDownload16 aria-hidden />
                   Download again
                 </a>
                 <p className="t-small thx-ink-2 thx-wide">Didn&rsquo;t start? This gets it again.</p>
@@ -166,7 +170,7 @@ function KeyCard({ k }: { k: Key }) {
   return (
     <div className="gc-surface thx-card thx-key">
       <div className="thx-key-head">
-        <Key16Regular aria-hidden />
+        <KitKey16 aria-hidden />
         <p className="thx-key-title">Your license key</p>
         <p className="t-small thx-ink-2">
           <span className="thx-phone">Up to 3 PCs</span>
@@ -180,7 +184,7 @@ function KeyCard({ k }: { k: Key }) {
               {k.state === "ready" ? k.key : <span className="thx-ink-2">Getting your key&hellip;</span>}
             </output>
             <button type="button" className="lw-site-btn thx-btn t-button" onClick={copy} disabled={k.state !== "ready"}>
-              <Copy16Regular aria-hidden />
+              <KitCopy16 aria-hidden />
               {copied ? (
                 "Copied"
               ) : (
@@ -191,13 +195,13 @@ function KeyCard({ k }: { k: Key }) {
             </button>
           </div>
           <p className="thx-note t-small thx-ink-2">
-            <Mail16Regular aria-hidden />
+            <KitMail16 aria-hidden />
             We&rsquo;ve also emailed you your key and the download link.
           </p>
         </>
       ) : (
         <p className="thx-note t-small thx-ink-2" role="status">
-          <Mail16Regular aria-hidden />
+          <KitMail16 aria-hidden />
           {k.state === "refunded" ? "This purchase was refunded, so its key no longer works." : "Your key is on its way by email."}
         </p>
       )}

@@ -12,7 +12,7 @@
  *
  *   <WidgetFrame
  *     size="S" | "M" | "L"          the tile: 164x164, 344x164, 344x344
- *     icon={<Desktop16Regular />}   16 to 20 px Fluent glyph, or a mark from ./logos
+ *     icon={<KitMonitor16 />}      16 to 20 px Kitset glyph, or a mark from ./logos
  *     title="Screen time"           Text/Label, ink secondary, one line
  *     chip={<Chip>Good</Chip>}      optional, at most one thing on the right:
  *                                   a Chip, Toggle, Segmented, IconButton or KeyCap
@@ -67,7 +67,8 @@
  * ---------------------------------------------------------------------------
  */
 
-import { Hourglass16Regular } from "@fluentui/react-icons";
+import { KitHourglass16 } from "@/components/icons/kitset/KitHourglass16";
+import { KitMonitor16 } from "@/components/icons/kitset/KitMonitor16";
 import { createContext, useContext, type ComponentType, type CSSProperties, type ReactNode } from "react";
 // Round 16, detail view: a sample string the widget's behaviour names shows its live value there (the timer's "12:30").
 import { useLiveText } from "../detail/context";
@@ -131,7 +132,10 @@ export const CODE_WIDGETS = [
  * card, in the detail sheet) and the view, which returns a <WidgetFrame> per size.
  */
 export type Face = {
+  /** The header icon, the 16 px drawing (Kitset). */
   icon: ComponentType<{ className?: string }>;
+  /** The same icon's 20 px drawing, for 20 px rows (the detail view's "More like this"). */
+  icon20?: ComponentType<{ className?: string }>;
   View: ComponentType<{ size: WidgetSize }>;
 };
 
@@ -177,12 +181,12 @@ export function SoonChip({ size }: { size: WidgetSize }) {
   if (size === "S")
     return (
       <span className="wf-chip wf-label is-icon" data-tone="neutral" data-wf-soon="" role="img" aria-label="Coming soon" title="Coming soon">
-        <Hourglass16Regular aria-hidden />
+        <KitHourglass16 aria-hidden />
       </span>
     );
   return (
     <span className="wf-chip wf-label" data-tone="neutral" data-wf-soon="">
-      <Hourglass16Regular aria-hidden />
+      <KitHourglass16 aria-hidden />
       Coming soon
     </span>
   );

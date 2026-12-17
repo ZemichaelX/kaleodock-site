@@ -1,7 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Checkmark12Filled, Image16Regular, WeatherMoon16Regular, WeatherSunny16Regular } from "@fluentui/react-icons";
+import { KitCheck12 } from "@/components/icons/kitset/KitCheck12";
+import { KitImage16 } from "@/components/icons/kitset/KitImage16";
+import { KitMoon16 } from "@/components/icons/kitset/KitMoon16";
+import { KitSun16 } from "@/components/icons/kitset/KitSun16";
 import { ScrollRow } from "@/components/kit/ScrollRow";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { WallpaperHeader, onTargetLower, type HeaderCounts } from "@/components/sections/wallpapers/WallpaperHeader";
@@ -314,7 +317,7 @@ function SetSection({
             {label}
           </h2>
           <span className="wpx-pill t-label">
-            <Image16Regular aria-hidden />
+            <KitImage16 aria-hidden />
             {shown}
           </span>
         </div>
@@ -350,7 +353,7 @@ const Tile = memo(function Tile({ w, on, target, onPick, sceneOf }: { w: Wallpap
         <ThumbImg src={w.thumb} avif={w.thumbAvif} alt={w.alt ?? ""} width={480} height={300} loading="lazy" decoding="async" className="wpx-img" />
         {on && (
           <span className={`wpx-badge ${SEL} t-label`}>
-            <Checkmark12Filled aria-hidden />
+            <KitCheck12 aria-hidden />
             In use
           </span>
         )}
@@ -365,7 +368,7 @@ const Tile = memo(function Tile({ w, on, target, onPick, sceneOf }: { w: Wallpap
         </p>
         {look && (
           <span className={`wpx-pill t-label ${w.pair ? "" : "max-md:hidden"}`}>
-            {look === "dark" ? <WeatherMoon16Regular aria-hidden /> : <WeatherSunny16Regular aria-hidden />}
+            {look === "dark" ? <KitMoon16 aria-hidden /> : <KitSun16 aria-hidden />}
             {toneLabel}
           </span>
         )}

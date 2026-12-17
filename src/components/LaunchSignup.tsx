@@ -1,6 +1,8 @@
 "use client";
 
-import { Checkmark16Filled, Mail16Regular, Money16Regular } from "@fluentui/react-icons";
+import { KitCash16 } from "@/components/icons/kitset/KitCash16";
+import { KitCheck16 } from "@/components/icons/kitset/KitCheck16";
+import { KitMail16 } from "@/components/icons/kitset/KitMail16";
 import { useId, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { mountAllSections } from "@/components/DeferredSection";
 import { LAUNCH_PRICE_TEXT, PRICE_LINE } from "@/lib/pricing";
@@ -153,7 +155,7 @@ export function LaunchSignup({
       {signedUp ? (
         <p className="ls-done mt-2 flex items-center gap-2.5 rounded-[12px] px-4 text-left text-[14.5px] font-semibold leading-[20px] max-md:py-3 md:h-12" role="status">
           <span className="ls-done-mark grid h-6 w-6 shrink-0 place-items-center rounded-full" aria-hidden>
-            <Checkmark16Filled style={{ width: 14, height: 14 }} />
+            <KitCheck16 style={{ width: 14, height: 14 }} />
           </span>
           {COPY.success}
         </p>
@@ -161,7 +163,7 @@ export function LaunchSignup({
         <>
           <div className="mt-3 flex gap-2 max-[359px]:flex-col">
             <span className="ls-field relative flex min-w-0 flex-1">
-            <Mail16Regular className="ls-field-icon pointer-events-none absolute left-4 top-1/2 -translate-y-1/2" aria-hidden />
+            <KitMail16 className="ls-field-icon pointer-events-none absolute left-4 top-1/2 -translate-y-1/2" aria-hidden />
             <input
               ref={input}
               id={`${id}-email`}
@@ -186,7 +188,7 @@ export function LaunchSignup({
           </div>
           {priceLine && (
             <p className="ls-price mt-[14px] flex items-start gap-2 border-t pt-[14px] text-[14px] leading-[20px]">
-              <Money16Regular className="mt-[2px] shrink-0" aria-hidden />
+              <KitCash16 className="mt-[2px] shrink-0" aria-hidden />
               {PRICE_LINE}
             </p>
           )}

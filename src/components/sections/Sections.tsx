@@ -3,7 +3,11 @@
 import { LaunchSignup } from "@/components/LaunchSignup";
 import { useLaunched } from "@/lib/useLaunched";
 import { usePrice } from "@/components/PriceProvider";
-import { Add20Regular, Checkmark12Filled, Flash16Regular, QuestionCircle16Regular, Subtract20Regular } from "@fluentui/react-icons";
+import { QuestionCircle16Regular } from "@fluentui/react-icons";
+import { KitAdd20 } from "@/components/icons/kitset/KitAdd20";
+import { KitCheck12 } from "@/components/icons/kitset/KitCheck12";
+import { KitLightning16 } from "@/components/icons/kitset/KitLightning16";
+import { KitMinus20 } from "@/components/icons/kitset/KitMinus20";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useId, useMemo, useState } from "react";
@@ -38,7 +42,7 @@ function Included({ items, className = "" }: { items: typeof INCLUDED; className
       {items.map(({ text }) => (
         <li key={text} className="flex items-center gap-2.5 text-[14px] leading-5 text-[var(--page-ink)] md:gap-3 md:text-[16px] md:leading-6">
           <span className="lw-check grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full md:h-5 md:w-5" aria-hidden>
-            <Checkmark12Filled style={{ width: 11, height: 11 }} />
+            <KitCheck12 style={{ width: 11, height: 11 }} />
           </span>
           {text}
         </li>
@@ -69,7 +73,7 @@ export function PricingSection() {
         <img src="/painted/backdrop/pricing.webp" alt="" width={1920} height={1200} loading="lazy" decoding="async" className="pointer-events-none absolute inset-0 h-full w-full object-cover" aria-hidden />
         <div className="lw-price-card relative flex w-full flex-col items-start gap-5 rounded-[20px] p-6 md:max-w-[520px] md:gap-6 md:rounded-[24px] md:p-9 xl:w-[520px] xl:shrink-0">
           <span className="lw-pill t-label inline-flex items-center gap-1.5 rounded-[8px] py-1 pl-2 pr-2.5">
-            <Flash16Regular aria-hidden />
+            <KitLightning16 aria-hidden />
             {price.chipLabel}
           </span>
           <p className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 md:gap-x-3">
@@ -151,7 +155,7 @@ function questions(priceLine: string, amount: string): QA[] {
 function Row({ item, open, onToggle }: { item: QA; open: boolean; onToggle: () => void }) {
   const { reduced } = useSceneFlags();
   const id = useId();
-  const Icon = open ? Subtract20Regular : Add20Regular;
+  const Icon = open ? KitMinus20 : KitAdd20;
   return (
     <div className="border-b border-[var(--page-line)]">
       <h3>

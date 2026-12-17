@@ -19,11 +19,12 @@ export function FrameFace({ name, size, soon = false, live = false }: { name: st
   );
 }
 
-/** The header icon a migrated face uses, for places outside the card (the sheet's title row). */
-export function FrameIcon({ name, className }: { name: string; className?: string }) {
+/** The header icon a migrated face uses, for places outside the card: the 16 px drawing, or the 20 for a 20 px row. */
+export function FrameIcon({ name, className, size = 16 }: { name: string; className?: string; size?: 16 | 20 }) {
   const f = FACES[name];
   if (!f) return null;
-  return <f.icon className={className} />;
+  const Icon = size === 20 && f.icon20 ? f.icon20 : f.icon;
+  return <Icon className={className} />;
 }
 
 export { hasFace } from "./faces";

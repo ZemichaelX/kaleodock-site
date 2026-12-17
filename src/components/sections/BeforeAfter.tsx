@@ -1,15 +1,15 @@
 "use client";
 
 import { DESK_FRAME, SECTION_LIGHT, SectionHeader } from "@/components/sections/SectionHeader";
-import {
-  ArrowBidirectionalLeftRight16Regular,
-  ChevronUp16Regular,
-  Search16Regular,
-} from "@fluentui/react-icons";
+import { KitArrowLeftRight20 } from "@/components/icons/kitset/KitArrowLeftRight20";
+import { KitBatteryHigh16 } from "@/components/icons/kitset/KitBatteryHigh16";
+import { KitChevronUp16 } from "@/components/icons/kitset/KitChevronUp16";
+import { KitSearch16 } from "@/components/icons/kitset/KitSearch16";
+import { KitVolumeHigh16 } from "@/components/icons/kitset/KitVolumeHigh16";
+import { KitWifi16 } from "@/components/icons/kitset/KitWifi16";
 import { animate, motion, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from "framer-motion";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { FanMark } from "@/components/brand/Fan";
-import { TrayBattery, TrayVolume, TrayWifi } from "@/components/trayIcons";
 import { Waveform, useMusic } from "@/components/hero/widgets";
 import { IslandBig } from "@/components/hero/Island";
 import { DesktopIcons } from "@/components/hero/desktopApps";
@@ -67,11 +67,11 @@ function Windows11Taskbar({ small }: { small: boolean }) {
         </span>
         {small ? (
           <span className="grid h-10 w-8 place-items-center">
-            <Search16Regular style={I16} />
+            <KitSearch16 style={I16} />
           </span>
         ) : (
           <span className="flex h-8 w-[170px] items-center gap-2 rounded-[16px] border border-[rgb(0_0_0/0.06)] bg-[rgb(250_250_252/0.7)] pl-3 pr-3.5">
-            <Search16Regular style={I16} />
+            <KitSearch16 style={I16} />
             <span className="text-[12px] font-medium leading-4 text-[#2A2E33]">Search</span>
           </span>
         )}
@@ -88,11 +88,11 @@ function Windows11Taskbar({ small }: { small: boolean }) {
       </div>
       {!small && (
         <div className="absolute right-3 flex items-center gap-2.5">
-          <ChevronUp16Regular style={I16} />
+          <KitChevronUp16 style={I16} />
           <span className="flex items-center gap-2 rounded-[6px] px-2 py-1.5">
-            <TrayWifi style={I16} />
-            <TrayVolume style={I16} />
-            <TrayBattery style={I16} />
+            <KitWifi16 style={I16} />
+            <KitVolumeHigh16 style={I16} />
+            <KitBatteryHigh16 style={I16} />
           </span>
           <span className="flex flex-col items-end text-[11px] font-medium leading-[14px] tracking-[0.01em] tabular-nums">
             <span>{now ? `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}` : "21:27"}</span>
@@ -370,7 +370,7 @@ export function BeforeAfter() {
         />
         <motion.div className="compare-divider pointer-events-none absolute inset-y-0 z-[4] w-0.5 -translate-x-1/2 bg-[rgb(248_246_241/0.9)]" style={{ left }} aria-hidden>
           <span className="ba-tag compare-handle md-glass md-tone-light absolute left-1/2 top-1/2 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full">
-            <ArrowBidirectionalLeftRight16Regular style={{ width: 18, height: 18 }} />
+            <KitArrowLeftRight20 style={{ width: 18, height: 18 }} />
           </span>
           {/* Until the first drag, a small hint under the handle. */}
           <span

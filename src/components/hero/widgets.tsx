@@ -1,26 +1,23 @@
 "use client";
 
-import {
-  ArrowDownload20Regular,
-  Calendar20Regular,
-  CheckboxChecked20Regular,
-  DeveloperBoard20Regular,
-  Eye20Regular,
-  Gauge20Regular,
-  Pause16Filled,
-  Play16Filled,
-  Temperature20Regular,
-  WeatherCloudy20Regular,
-  WeatherDrizzle20Regular,
-  WeatherFog20Regular,
-  WeatherMoon20Regular,
-  WeatherPartlyCloudyDay20Regular,
-  WeatherPartlyCloudyNight20Regular,
-  WeatherRain20Regular,
-  WeatherSnow20Regular,
-  WeatherSunny20Regular,
-  WeatherThunderstorm20Regular,
-} from "@fluentui/react-icons";
+import { WeatherSnow20Regular, WeatherThunderstorm20Regular } from "@fluentui/react-icons";
+import { KitCalendar20 } from "@/components/icons/kitset/KitCalendar20";
+import { KitCheckbox20 } from "@/components/icons/kitset/KitCheckbox20";
+import { KitCloud20 } from "@/components/icons/kitset/KitCloud20";
+import { KitCloudDrizzle20 } from "@/components/icons/kitset/KitCloudDrizzle20";
+import { KitCloudFog20 } from "@/components/icons/kitset/KitCloudFog20";
+import { KitCloudMoon20 } from "@/components/icons/kitset/KitCloudMoon20";
+import { KitCloudRain20 } from "@/components/icons/kitset/KitCloudRain20";
+import { KitCloudSun20 } from "@/components/icons/kitset/KitCloudSun20";
+import { KitCpu20 } from "@/components/icons/kitset/KitCpu20";
+import { KitDownload20 } from "@/components/icons/kitset/KitDownload20";
+import { KitEye20 } from "@/components/icons/kitset/KitEye20";
+import { KitGauge20 } from "@/components/icons/kitset/KitGauge20";
+import { KitMoon20 } from "@/components/icons/kitset/KitMoon20";
+import { KitPauseSolid16 } from "@/components/icons/kitset/KitPauseSolid16";
+import { KitPlaySolid16 } from "@/components/icons/kitset/KitPlaySolid16";
+import { KitSun20 } from "@/components/icons/kitset/KitSun20";
+import { KitTemperature20 } from "@/components/icons/kitset/KitTemperature20";
 import { RollingNumber } from "@/components/motion";
 import { useEffect } from "react";
 import { fmtHms, fps, series, sparkPath, stream } from "@/lib/live";
@@ -207,7 +204,7 @@ export function useWeatherReading() {
 
 /* ---------- Dock tiles: one anatomy (round 25d, Figma 818:77074) ----------
    Every tile in every dock (the hero's, and the docks drawn in the sections, which compose
-   these same parts) is a 40px pill: a 20px leading slot (a Fluent glyph, a 20px ring or a
+   these same parts) is a 40px pill: a 20px leading slot (a Kitset glyph, a 20px ring or a
    20px cover), the value in Display/Dock (Funnel Display Regular 17/22, tabular figures) with
    its unit in ink 2, and secondary text in Text/Label (12/16 Medium) ink 2; 12px side padding,
    8px between the parts. No badges and no progress bars (not in v1).
@@ -285,7 +282,7 @@ export function NowPlayingFace({ track, title, artist, playing, compact }: { tra
           <span className={sub}>{artist}</span>
         </span>
       )}
-      <span className="grid h-5 w-4 shrink-0 place-items-center text-[var(--ink)]">{playing ? <Pause16Filled style={{ width: 16, height: 16 }} /> : <Play16Filled style={{ width: 16, height: 16 }} />}</span>
+      <span className="grid h-5 w-4 shrink-0 place-items-center text-[var(--ink)]">{playing ? <KitPauseSolid16 style={{ width: 16, height: 16 }} /> : <KitPlaySolid16 style={{ width: 16, height: 16 }} />}</span>
     </>
   );
 }
@@ -321,25 +318,25 @@ export function ClockFace({ now, compact = false, reduced = false }: { now: Date
   );
 }
 
-/** Figma Weather glyphs (Fluent, Regular 20), by sky and day or night. */
+/** Weather glyphs at 20, by sky and day or night (Kitset; snow and thunderstorm wait for Design). */
 function SkyGlyph({ sky, isDay }: { sky: string; isDay: boolean }) {
   const G =
     sky === "clear"
       ? isDay
-        ? WeatherSunny20Regular
-        : WeatherMoon20Regular
+        ? KitSun20
+        : KitMoon20
       : sky === "partly"
         ? isDay
-          ? WeatherPartlyCloudyDay20Regular
-          : WeatherPartlyCloudyNight20Regular
+          ? KitCloudSun20
+          : KitCloudMoon20
         : sky === "cloudy"
-          ? WeatherCloudy20Regular
+          ? KitCloud20
           : sky === "fog"
-            ? WeatherFog20Regular
+            ? KitCloudFog20
             : sky === "drizzle"
-              ? WeatherDrizzle20Regular
+              ? KitCloudDrizzle20
               : sky === "rain"
-                ? WeatherRain20Regular
+                ? KitCloudRain20
                 : sky === "snow"
                   ? WeatherSnow20Regular
                   : WeatherThunderstorm20Regular;
@@ -365,7 +362,7 @@ function DockCalendar() {
   // clock, so the chip paints whole from the first frame; the live value is the same minute.
   const now = useMinuteLive() ?? SAMPLE_START;
   const e = nextEvent(now);
-  const glyph = <Calendar20Regular className="shrink-0 text-[var(--ink)]" style={g20} aria-hidden />;
+  const glyph = <KitCalendar20 className="shrink-0 text-[var(--ink)]" style={g20} aria-hidden />;
   return (
     <div className={TILE_ROW}>
       {glyph}
@@ -408,7 +405,7 @@ function DockSystem({ scene }: { scene: SceneId }) {
   const path = sparkPath(s, 32, 14);
   return (
     <div className={TILE_ROW} aria-label={`${gpu ? "GPU" : "CPU"} ${n}${gpu ? "°" : "%"}`}>
-      <DeveloperBoard20Regular className="shrink-0 text-[var(--ink)]" style={g20} aria-hidden />
+      <KitCpu20 className="shrink-0 text-[var(--ink)]" style={g20} aria-hidden />
       <span className="flex items-baseline">
         <span className={val}>
           <RollingNumber value={String(n)} />
@@ -444,7 +441,7 @@ function DockGithub() {
 function DockTodos() {
   return (
     <div className={TILE_ROW} aria-label="To-dos, 4 left">
-      <CheckboxChecked20Regular className="shrink-0 text-[var(--ink)]" style={g20} aria-hidden />
+      <KitCheckbox20 className="shrink-0 text-[var(--ink)]" style={g20} aria-hidden />
       <span className={val}>4</span>
       <span className={unitWord}>left</span>
     </div>
@@ -457,7 +454,7 @@ function DockNetwork() {
   const v = String(Math.round(s[s.length - 1] * 200));
   return (
     <div className={TILE_ROW} aria-label={`Network, ${v} Mb/s down`}>
-      <ArrowDownload20Regular className="shrink-0 text-[var(--ink)]" style={g20} aria-hidden />
+      <KitDownload20 className="shrink-0 text-[var(--ink)]" style={g20} aria-hidden />
       <span className={val}>
         <RollingNumber value={v} />
       </span>
@@ -484,7 +481,7 @@ function DockFps() {
   const f = fps(useTick());
   return (
     <div className={TILE_ROW} aria-label={`${f.fps} frames per second, 1% low ${f.low}`}>
-      <Gauge20Regular className="shrink-0 text-[var(--ink)]" style={g20} aria-hidden />
+      <KitGauge20 className="shrink-0 text-[var(--ink)]" style={g20} aria-hidden />
       <span className={val}>
         <RollingNumber value={String(f.fps)} />
       </span>
@@ -498,7 +495,7 @@ function DockGpuTemp() {
   const f = fps(useTick());
   return (
     <div className={TILE_ROW} aria-label={`GPU ${f.gpu}°C`}>
-      <Temperature20Regular className="shrink-0 text-[var(--ink)]" style={g20} aria-hidden />
+      <KitTemperature20 className="shrink-0 text-[var(--ink)]" style={g20} aria-hidden />
       <span className="flex items-baseline">
         <span className={val}>
           <RollingNumber value={String(f.gpu)} />
@@ -529,7 +526,7 @@ function DockViewers() {
   const s = stream(useTick());
   return (
     <div className={TILE_ROW} aria-label={`${s.viewers.toLocaleString("en-US")} viewers`}>
-      <Eye20Regular className="shrink-0 text-[var(--ink)]" style={g20} aria-hidden />
+      <KitEye20 className="shrink-0 text-[var(--ink)]" style={g20} aria-hidden />
       <span className={val}>
         <RollingNumber value={s.viewers.toLocaleString("en-US")} />
       </span>

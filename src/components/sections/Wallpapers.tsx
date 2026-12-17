@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowRight16Regular, Checkmark16Regular } from "@fluentui/react-icons";
+import { KitArrowRight16 } from "@/components/icons/kitset/KitArrowRight16";
+import { KitCheck16 } from "@/components/icons/kitset/KitCheck16";
 import Link from "next/link";
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { SECTION_LIGHT, SectionHeader } from "@/components/sections/SectionHeader";
@@ -115,7 +116,7 @@ function Tile({
         {children}
         {on && (
           <span className={`lw-wp-badge ${SEL} t-label absolute left-[9.5px] top-[9.5px] flex items-center gap-1.5 rounded-[8px] py-1 pl-2 pr-2.5 max-md:hidden`}>
-            <Checkmark16Regular aria-hidden />
+            <KitCheck16 aria-hidden />
             In use
           </span>
         )}
@@ -223,7 +224,7 @@ export function WallpapersSection() {
           href={scene.id === "desktop" ? "/wallpapers" : `/wallpapers?for=${scene.id}`}
           className="lw-site-btn t-button inline-flex h-[52px] items-center justify-center gap-2 rounded-[14px] px-5 max-md:w-full"
         >
-          <ArrowRight16Regular aria-hidden />
+          <KitArrowRight16 aria-hidden />
           See all wallpapers
         </Link>
         <p className="t-small max-w-[520px] text-[var(--page-ink-2)] max-md:hidden">

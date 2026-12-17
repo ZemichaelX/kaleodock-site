@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight16Regular } from "@fluentui/react-icons";
+import { KitArrowRight16 } from "@/components/icons/kitset/KitArrowRight16";
 import Link from "next/link";
 import { Suspense, useState, type CSSProperties, type ReactNode } from "react";
 import { SECTION_DARK, SectionHeader } from "@/components/sections/SectionHeader";
@@ -155,7 +155,7 @@ export function WidgetsSection() {
 
       <div className="mt-8 flex flex-col gap-8 md:mt-12 md:flex-row-reverse md:items-center md:justify-between">
         <Link href="/widgets" className="ksite-btn t-button group flex h-[52px] items-center justify-center gap-2 rounded-[14px] px-5 md:w-fit">
-          <ArrowRight16Regular aria-hidden className="kd-arrow shrink-0" style={{ width: 16, height: 16 }} />
+          <KitArrowRight16 aria-hidden className="kd-arrow shrink-0" style={{ width: 16, height: 16 }} />
           See all widgets
         </Link>
         <p className="t-small text-[var(--page-ink-2)]">Sample numbers. Not affiliated with these companies.</p>

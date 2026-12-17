@@ -13,55 +13,70 @@
  * Sample data only: the sample moment is Sat 5 Dec 2026, 21:27.
  */
 
-import {
-  Add16Regular,
-  ArrowCounterclockwise16Regular,
-  ArrowCounterclockwise20Regular,
-  ArrowDownload16Regular,
-  ArrowSwap16Regular,
-  ArrowUpload16Regular,
-  Battery1016Regular,
-  Bluetooth16Regular,
-  Box16Regular,
-  Calculator16Regular,
-  CalendarLtr12Regular,
-  Checkmark12Regular,
-  Checkmark16Regular,
-  CheckboxChecked16Regular,
-  ChevronLeft16Regular,
-  ChevronRight16Regular,
-  ClipboardTextLtr16Regular,
-  Copy16Regular,
-  Delete16Regular,
-  Desktop16Regular,
-  Dismiss16Regular,
-  Document16Regular,
-  DocumentPdf16Regular,
-  DrinkCoffee16Regular,
-  Edit16Regular,
-  Emoji16Regular,
-  Eyedropper16Regular,
-  Flag16Regular,
-  Flag20Regular,
-  FolderOpen16Regular,
-  FolderZip16Regular,
-  HardDrive16Regular,
-  Headphones16Regular,
-  Hourglass16Regular,
-  Image16Regular,
-  ImageMultiple16Regular,
-  Laptop16Regular,
-  Link16Regular,
-  Pause16Filled,
-  Pause20Filled,
-  Pin16Regular,
-  ScanDash16Regular,
-  Search16Regular,
-  Timer12Regular,
-  Timer16Regular,
-  TrayItemAdd20Regular,
-  Wifi120Regular,
-} from "@fluentui/react-icons";
+import { CalendarLtr12Regular, ClipboardTextLtr16Regular } from "@fluentui/react-icons";
+import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
+import { KitBatteryFull16 } from "@/components/icons/kitset/KitBatteryFull16";
+import { KitBatteryFull20 } from "@/components/icons/kitset/KitBatteryFull20";
+import { KitBluetooth16 } from "@/components/icons/kitset/KitBluetooth16";
+import { KitCalculator16 } from "@/components/icons/kitset/KitCalculator16";
+import { KitCalculator20 } from "@/components/icons/kitset/KitCalculator20";
+import { KitCheck12 } from "@/components/icons/kitset/KitCheck12";
+import { KitCheck16 } from "@/components/icons/kitset/KitCheck16";
+import { KitCheckbox16 } from "@/components/icons/kitset/KitCheckbox16";
+import { KitCheckbox20 } from "@/components/icons/kitset/KitCheckbox20";
+import { KitChevronLeft16 } from "@/components/icons/kitset/KitChevronLeft16";
+import { KitChevronRight16 } from "@/components/icons/kitset/KitChevronRight16";
+import { KitClose16 } from "@/components/icons/kitset/KitClose16";
+import { KitCoffee16 } from "@/components/icons/kitset/KitCoffee16";
+import { KitCoffee20 } from "@/components/icons/kitset/KitCoffee20";
+import { KitCopy16 } from "@/components/icons/kitset/KitCopy16";
+import { KitDownload16 } from "@/components/icons/kitset/KitDownload16";
+import { KitDownload20 } from "@/components/icons/kitset/KitDownload20";
+import { KitEdit16 } from "@/components/icons/kitset/KitEdit16";
+import { KitEdit20 } from "@/components/icons/kitset/KitEdit20";
+import { KitExchange16 } from "@/components/icons/kitset/KitExchange16";
+import { KitExchange20 } from "@/components/icons/kitset/KitExchange20";
+import { KitEyedropper16 } from "@/components/icons/kitset/KitEyedropper16";
+import { KitEyedropper20 } from "@/components/icons/kitset/KitEyedropper20";
+import { KitFaceSmile16 } from "@/components/icons/kitset/KitFaceSmile16";
+import { KitFaceSmile20 } from "@/components/icons/kitset/KitFaceSmile20";
+import { KitFile16 } from "@/components/icons/kitset/KitFile16";
+import { KitFileText16 } from "@/components/icons/kitset/KitFileText16";
+import { KitFileZip16 } from "@/components/icons/kitset/KitFileZip16";
+import { KitFlag16 } from "@/components/icons/kitset/KitFlag16";
+import { KitFlag20 } from "@/components/icons/kitset/KitFlag20";
+import { KitFolderOpen16 } from "@/components/icons/kitset/KitFolderOpen16";
+import { KitHardDrive16 } from "@/components/icons/kitset/KitHardDrive16";
+import { KitHardDrive20 } from "@/components/icons/kitset/KitHardDrive20";
+import { KitHeadphones16 } from "@/components/icons/kitset/KitHeadphones16";
+import { KitHeadphones20 } from "@/components/icons/kitset/KitHeadphones20";
+import { KitHourglass16 } from "@/components/icons/kitset/KitHourglass16";
+import { KitHourglass20 } from "@/components/icons/kitset/KitHourglass20";
+import { KitImage16 } from "@/components/icons/kitset/KitImage16";
+import { KitImage20 } from "@/components/icons/kitset/KitImage20";
+import { KitImages16 } from "@/components/icons/kitset/KitImages16";
+import { KitImages20 } from "@/components/icons/kitset/KitImages20";
+import { KitLaptop16 } from "@/components/icons/kitset/KitLaptop16";
+import { KitLink20 } from "@/components/icons/kitset/KitLink20";
+import { KitMonitor16 } from "@/components/icons/kitset/KitMonitor16";
+import { KitMonitor20 } from "@/components/icons/kitset/KitMonitor20";
+import { KitPackage16 } from "@/components/icons/kitset/KitPackage16";
+import { KitPauseSolid16 } from "@/components/icons/kitset/KitPauseSolid16";
+import { KitPauseSolid20 } from "@/components/icons/kitset/KitPauseSolid20";
+import { KitPin16 } from "@/components/icons/kitset/KitPin16";
+import { KitRotateLeft16 } from "@/components/icons/kitset/KitRotateLeft16";
+import { KitRotateLeft20 } from "@/components/icons/kitset/KitRotateLeft20";
+import { KitScan16 } from "@/components/icons/kitset/KitScan16";
+import { KitScan20 } from "@/components/icons/kitset/KitScan20";
+import { KitSearch16 } from "@/components/icons/kitset/KitSearch16";
+import { KitTimer16 } from "@/components/icons/kitset/KitTimer16";
+import { KitTimer20 } from "@/components/icons/kitset/KitTimer20";
+import { KitTrash16 } from "@/components/icons/kitset/KitTrash16";
+import { KitTrayAdd16 } from "@/components/icons/kitset/KitTrayAdd16";
+import { KitTrayAdd20 } from "@/components/icons/kitset/KitTrayAdd20";
+import { KitUpload16 } from "@/components/icons/kitset/KitUpload16";
+import { KitWifi16 } from "@/components/icons/kitset/KitWifi16";
+import { KitWifi20 } from "@/components/icons/kitset/KitWifi20";
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { useDetailState } from "../../detail/context";
 import { thumbSrc } from "@/lib/wallImages";
@@ -104,7 +119,7 @@ function AppRows() {
 }
 
 function ScreenTime({ size }: V) {
-  const icon = <Desktop16Regular />;
+  const icon = <KitMonitor16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Screen time" footer={<Chip>38 m under Fri</Chip>}>
@@ -153,7 +168,7 @@ function ScreenTime({ size }: V) {
 /* ---------- Keep awake (101:1217) ---------- */
 
 function KeepAwake({ size }: V) {
-  const icon = <DrinkCoffee16Regular />;
+  const icon = <KitCoffee16 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -223,7 +238,7 @@ function KeepAwake({ size }: V) {
 function Timer({ size }: V) {
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={<Hourglass16Regular />} title="Pasta">
+      <WidgetFrame size="S" icon={<KitHourglass16 />} title="Pasta">
         <Stack align="center">
           <Ring p={0.625} d={96} stroke={6}>
             <RingValue>12:30</RingValue>
@@ -234,7 +249,7 @@ function Timer({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={<Timer16Regular />} title="Timer">
+      <WidgetFrame size="M" icon={<KitTimer16 />} title="Timer">
         <Row gap={16}>
           <Ring p={0.625} d={96} stroke={6}>
             <RingValue>12:30</RingValue>
@@ -243,7 +258,7 @@ function Timer({ size }: V) {
           <Stack gap={8}>
             <Stack gap={0}>
               <Row gap={4}>
-                <Hourglass16Regular className="wf-check" />
+                <KitHourglass16 className="wf-check" />
                 <Text>Pasta</Text>
               </Row>
               <Text kind="title" tone="primary">
@@ -252,10 +267,10 @@ function Timer({ size }: V) {
             </Stack>
             <Row gap={8}>
               <IconButton size={40} accent>
-                <Pause20Filled />
+                <KitPauseSolid20 />
               </IconButton>
               <IconButton size={40}>
-                <ArrowCounterclockwise20Regular />
+                <KitRotateLeft20 />
               </IconButton>
               <Button>+1 min</Button>
             </Row>
@@ -266,14 +281,14 @@ function Timer({ size }: V) {
   return (
     <WidgetFrame
       size="L"
-      icon={<Hourglass16Regular />}
+      icon={<KitHourglass16 />}
       title="Timers"
       chip={<Chip tone="accent">2 running</Chip>}
       footer={
         <Row gap={4}>
           <Text>Quick start</Text>
           {["5 min", "10 min", "25 min"].map((t) => (
-            <Chip key={t} icon={<Timer12Regular />}>
+            <Chip key={t} icon={<KitTimer16 />}>
               {t}
             </Chip>
           ))}
@@ -291,10 +306,10 @@ function Timer({ size }: V) {
           </Text>
           <Row gap={8}>
             <IconButton size={40} accent>
-              <Pause20Filled />
+              <KitPauseSolid20 />
             </IconButton>
             <IconButton size={40}>
-              <ArrowCounterclockwise20Regular />
+              <KitRotateLeft20 />
             </IconButton>
           </Row>
           <Button>+1 min</Button>
@@ -302,7 +317,7 @@ function Timer({ size }: V) {
       </Row>
       <Well row pad={12} gap={8}>
         <Row gap={4} grow>
-          <Hourglass16Regular className="wf-check" />
+          <KitHourglass16 className="wf-check" />
           <Text kind="title" tone="primary">
             Laundry
           </Text>
@@ -321,7 +336,7 @@ function Timer({ size }: V) {
 /* ---------- Stopwatch (101:2349) ---------- */
 
 function Stopwatch({ size }: V) {
-  const icon = <Timer16Regular />;
+  const icon = <KitTimer16 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -331,10 +346,10 @@ function Stopwatch({ size }: V) {
         footer={
           <Row gap={8}>
             <IconButton accent>
-              <Pause16Filled />
+              <KitPauseSolid16 />
             </IconButton>
             <IconButton>
-              <Flag16Regular />
+              <KitFlag16 />
             </IconButton>
           </Row>
         }
@@ -365,10 +380,10 @@ function Stopwatch({ size }: V) {
           <Hero>03:41.6</Hero>
           <Row gap={8}>
             <IconButton size={40}>
-              <Flag20Regular />
+              <KitFlag20 />
             </IconButton>
             <IconButton size={40} accent>
-              <Pause20Filled />
+              <KitPauseSolid20 />
             </IconButton>
           </Row>
         </Row>
@@ -389,11 +404,11 @@ function Stopwatch({ size }: V) {
       footer={
         <Row between grow>
           <Row gap={8}>
-            <Button icon={<Flag16Regular />}>Lap</Button>
-            <Button icon={<ArrowCounterclockwise16Regular />}>Reset</Button>
+            <Button icon={<KitFlag16 />}>Lap</Button>
+            <Button icon={<KitRotateLeft16 />}>Reset</Button>
           </Row>
           <IconButton size={40} accent>
-            <Pause20Filled />
+            <KitPauseSolid20 />
           </IconButton>
         </Row>
       }
@@ -429,7 +444,7 @@ const TODOS: [string, boolean, string | null][] = [
 ];
 
 function Todos({ size }: V) {
-  const icon = <CheckboxChecked16Regular />;
+  const icon = <KitCheckbox16 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -492,7 +507,7 @@ function Todos({ size }: V) {
         ))}
       </Stack>
       <Well row pad={12} gap={8}>
-        <Add16Regular className="wf-check" />
+        <KitAdd16 className="wf-check" />
         <Text kind="body">Add a to-do</Text>
       </Well>
     </WidgetFrame>
@@ -529,7 +544,7 @@ function Keypad({ rows, h }: { rows: string[][]; h: number }) {
 }
 
 function Calculator({ size }: V) {
-  const icon = <Calculator16Regular />;
+  const icon = <KitCalculator16 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -540,7 +555,7 @@ function Calculator({ size }: V) {
         footer={
           <Row between grow>
             <Text kind="caption">Copied</Text>
-            <Copy16Regular className="wf-check" />
+            <KitCopy16 className="wf-check" />
           </Row>
         }
       >
@@ -605,7 +620,7 @@ function Calculator({ size }: V) {
 // L: two recent rows (Figma three): the spec's 16 under the header leaves room for two.
 
 function Unit({ size }: V) {
-  const icon = <ArrowSwap16Regular />;
+  const icon = <KitExchange16 />;
   const tabs = <Segmented items={["Length", "Weight", "Temp"]} />;
   if (size === "S")
     return (
@@ -626,7 +641,7 @@ function Unit({ size }: V) {
             <Hero>12</Hero>
           </Well>
           <IconButton>
-            <ArrowSwap16Regular />
+            <KitExchange16 />
           </IconButton>
           <Well pad={12} padY={8} gap={4} grow>
             <Text>Centimetres</Text>
@@ -644,7 +659,7 @@ function Unit({ size }: V) {
         </Well>
         <Stack align="center">
           <IconButton>
-            <ArrowSwap16Regular />
+            <KitExchange16 />
           </IconButton>
         </Stack>
         <Well pad={12} padY={8} gap={4}>
@@ -677,8 +692,8 @@ const PICKED = "#E0734A";
 const RECENT = ["#1F7A6B", "#F2B45A", "#3F5610", "#8B7CF6", "#E8558B", "#16181B"];
 
 function Picker({ size }: V) {
-  const icon = <Eyedropper16Regular />;
-  const copy = <Copy16Regular className="wf-check" />;
+  const icon = <KitEyedropper16 />;
+  const copy = <KitCopy16 className="wf-check" />;
   const line = (k: string, v: string, code?: boolean) => (
     <Row key={k} gap={8}>
       <span style={{ width: 48 }}>
@@ -722,7 +737,7 @@ function Picker({ size }: V) {
             <Row between>
               <Code size="xl">{PICKED}</Code>
               <IconButton accent>
-                <Eyedropper16Regular />
+                <KitEyedropper16 />
               </IconButton>
             </Row>
             <Stack gap={4}>
@@ -746,7 +761,7 @@ function Picker({ size }: V) {
       code
       chip={
         <IconButton accent>
-          <Eyedropper16Regular />
+          <KitEyedropper16 />
         </IconButton>
       }
     >
@@ -781,7 +796,7 @@ const NET = [0.3, 0.42, 0.18, 0.7, 0.62, 0.92, 0.78, 0.55, 0.9, 0.66, 0.84, 0.8]
 const NET_UP = [0.12, 0.3, 0.1, 0.5, 0.4, 0.62, 0.5, 0.38, 0.7, 0.42, 0.56, 0.5];
 
 function Network({ size }: V) {
-  const icon = <Wifi120Regular />;
+  const icon = <KitWifi16 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -790,7 +805,7 @@ function Network({ size }: V) {
         title="Network"
         footer={
           <Row gap={4}>
-            <ArrowUpload16Regular className="wf-check" />
+            <KitUpload16 className="wf-check" />
             <Text tone="primary">12.6 Mb/s up</Text>
           </Row>
         }
@@ -807,13 +822,13 @@ function Network({ size }: V) {
         <Row gap={16} align="end" grow>
           <Stack gap={4}>
             <Row gap={4} align="baseline">
-              <ArrowDownload16Regular className="wf-check" />
+              <KitDownload16 className="wf-check" />
               <Hero unit="Mb/s" unitKind="label">
                 84.2
               </Hero>
             </Row>
             <Row gap={4} align="baseline">
-              <ArrowUpload16Regular className="wf-check" />
+              <KitUpload16 className="wf-check" />
               <Text kind="title" tone="primary">
                 12.6
               </Text>
@@ -830,7 +845,7 @@ function Network({ size }: V) {
         </Row>
       </WidgetFrame>
     );
-  const well = (Icon: typeof ArrowDownload16Regular, k: string, v: string) => (
+  const well = (Icon: typeof KitDownload16, k: string, v: string) => (
     <Well pad={12} gap={4} grow>
       <Row gap={4}>
         <Icon className="wf-check" />
@@ -863,8 +878,8 @@ function Network({ size }: V) {
       }
     >
       <Row gap={8}>
-        {well(ArrowDownload16Regular, "Down", "84.2 Mb/s")}
-        {well(ArrowUpload16Regular, "Up", "12.6 Mb/s")}
+        {well(KitDownload16, "Down", "84.2 Mb/s")}
+        {well(KitUpload16, "Up", "12.6 Mb/s")}
       </Row>
       <Stack gap={4}>
         <Area pts={NET} second={NET_UP} h={72} />
@@ -882,7 +897,7 @@ function Network({ size }: V) {
 function Disk({ size }: V) {
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={<HardDrive16Regular />} title="Disk C:" footer={<Meter p={0.79} tone="warn" />}>
+      <WidgetFrame size="S" icon={<KitHardDrive16 />} title="Disk C:" footer={<Meter p={0.79} tone="warn" />}>
         <Stack gap={4}>
           <Hero>212 GB</Hero>
           <Text>free of 1 TB</Text>
@@ -891,7 +906,7 @@ function Disk({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={<Laptop16Regular />} title="This PC" chip={<Chip tone="warning">C: 79% full</Chip>} gap={12}>
+      <WidgetFrame size="M" icon={<KitLaptop16 />} title="This PC" chip={<Chip tone="warning">C: 79% full</Chip>} gap={12}>
         {(
           [
             ["C:", "212 GB free of 1 TB", 0.79, "warn"],
@@ -901,7 +916,7 @@ function Disk({ size }: V) {
           <Stack key={d} gap={4}>
             <Row between>
               <Row gap={4}>
-                <HardDrive16Regular className="wf-check" />
+                <KitHardDrive16 className="wf-check" />
                 <Text kind="title" tone="primary">
                   {d}
                 </Text>
@@ -923,13 +938,13 @@ function Disk({ size }: V) {
   return (
     <WidgetFrame
       size="L"
-      icon={<HardDrive16Regular />}
+      icon={<KitHardDrive16 />}
       title="Storage, C:"
       chip={<Chip tone="warning">79% full</Chip>}
       footer={
         <Row between grow>
           <Text>Recycle Bin holds 4.2 GB</Text>
-          <Button icon={<Delete16Regular />}>Clean up</Button>
+          <Button icon={<KitTrash16 />}>Clean up</Button>
         </Row>
       }
     >
@@ -957,7 +972,7 @@ function Disk({ size }: V) {
 /* ---------- Battery health (106:3249) ---------- */
 
 function BatteryHealth({ size }: V) {
-  const icon = <Battery1016Regular />;
+  const icon = <KitBatteryFull16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Battery health" footer={<Chip tone="success">Good</Chip>}>
@@ -1032,7 +1047,7 @@ const BUDS: [string, number][] = [
 function Headphones({ size }: V) {
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={<Headphones16Regular />} title="Aura Buds Pro" footer={<Text tone="primary">Case 40%</Text>}>
+      <WidgetFrame size="S" icon={<KitHeadphones16 />} title="Aura Buds Pro" footer={<Text tone="primary">Case 40%</Text>}>
         <Stack gap={4}>
           <Hero>66%</Hero>
           <Text>About 4h left</Text>
@@ -1059,14 +1074,14 @@ function Headphones({ size }: V) {
   );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={<Bluetooth16Regular />} title="Aura Buds Pro" chip={<Chip tone="success">Connected</Chip>}>
+      <WidgetFrame size="M" icon={<KitBluetooth16 />} title="Aura Buds Pro" chip={<Chip tone="success">Connected</Chip>}>
         {rings(64)}
       </WidgetFrame>
     );
   return (
     <WidgetFrame
       size="L"
-      icon={<Bluetooth16Regular />}
+      icon={<KitBluetooth16 />}
       title="Headphones"
       chip={<Chip tone="success">Connected</Chip>}
       footer={
@@ -1084,7 +1099,7 @@ function Headphones({ size }: V) {
       </Stack>
       {rings(80)}
       <Well row pad={12} gap={8}>
-        <Headphones16Regular className="wf-check" />
+        <KitHeadphones16 className="wf-check" />
         <Stack gap={0} grow>
           <Text kind="title" tone="primary">
             Studio headphones
@@ -1106,7 +1121,7 @@ const PHOTO = "/painted/cities/05.webp";
 const PHOTO_SMALL = "/painted/cities/05-thumb.webp";
 
 function Photo({ size }: V) {
-  const icon = <ImageMultiple16Regular />;
+  const icon = <KitImages16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Photo frame" footer={<Text kind="caption">Weekends, 12 of 48</Text>}>
@@ -1149,10 +1164,10 @@ function Photo({ size }: V) {
           </Stack>
           <Row gap={8}>
             <IconButton>
-              <ChevronLeft16Regular />
+              <KitChevronLeft16 />
             </IconButton>
             <IconButton>
-              <ChevronRight16Regular />
+              <KitChevronRight16 />
             </IconButton>
           </Row>
         </Row>
@@ -1168,7 +1183,7 @@ function Photo({ size }: V) {
 const SYMBOLS = ["→", "←", "✓", "×", "°", "€", "£", "©"];
 
 function EmojiFace({ size }: V) {
-  const icon = <Emoji16Regular />;
+  const icon = <KitFaceSmile16 />;
   const tiles = (list: readonly (typeof EMOJI_ORDER)[number][], h: number, e: 18 | 20) =>
     list.map((n) => (
       <Tile key={n} h={h}>
@@ -1184,7 +1199,7 @@ function EmojiFace({ size }: V) {
     );
   const search = (
     <Well row pad={12} padY={8} gap={8}>
-      <Search16Regular className="wf-check" />
+      <KitSearch16 className="wf-check" />
       <Text>Search emoji and symbols</Text>
     </Well>
   );
@@ -1235,7 +1250,7 @@ function EmojiFace({ size }: V) {
 /* ---------- Downloads (327:34921): at launch from round 18 ---------- */
 
 function DownloadRow({ name, meta, icon }: { name: string; meta: string; icon: "doc" | "img" | "shot" }) {
-  const I = icon === "img" ? Image16Regular : Document16Regular;
+  const I = icon === "img" ? KitImage16 : KitFile16;
   return (
     <Row gap={8}>
       <I className="wf-check" />
@@ -1268,9 +1283,9 @@ export function ProgressWell({ icon, name, right, meter, meta }: { icon: ReactNo
 export { DownloadRow };
 
 function Downloads({ size }: V) {
-  const icon = <ArrowDownload16Regular />;
+  const icon = <KitDownload16 />;
   const chip = <Chip dot={false}>1 in progress</Chip>;
-  const well = <ProgressWell icon={<Box16Regular className="wf-check" />} name="photos-from-saturday.zip" right="64%" meter={0.64} meta="119 of 186 MB, about 38 s left" />;
+  const well = <ProgressWell icon={<KitPackage16 className="wf-check" />} name="photos-from-saturday.zip" right="64%" meter={0.64} meta="119 of 186 MB, about 38 s left" />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Downloads" footer={<Text kind="caption">64%, about 38 s left</Text>} gap={4}>
@@ -1289,7 +1304,7 @@ function Downloads({ size }: V) {
         chip={chip}
         footer={
           <Row gap={4}>
-            <Checkmark16Regular className="wf-check" />
+            <KitCheck16 className="wf-check" />
             <Text kind="caption">3 finished today, 10.8 MB</Text>
           </Row>
         }
@@ -1306,7 +1321,7 @@ function Downloads({ size }: V) {
       footer={
         <Row between grow>
           <Text kind="caption">Downloads folder, 14.2 GB</Text>
-          <Button icon={<FolderOpen16Regular />}>Open folder</Button>
+          <Button icon={<KitFolderOpen16 />}>Open folder</Button>
         </Row>
       }
     >
@@ -1324,7 +1339,7 @@ function Downloads({ size }: V) {
 /* ---------- QR code (327:35074) ---------- */
 
 function QrFace({ size }: V) {
-  const icon = <ScanDash16Regular />;
+  const icon = <KitScan16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Wi-Fi QR">
@@ -1370,7 +1385,7 @@ const CLIPS: Clip[] = [
 
 function ClipRow({ c, compact }: { c: Clip; compact?: boolean }) {
   const [kind, text, when, pinned] = c;
-  const glyph = kind === "link" ? <Link16Regular /> : kind === "image" ? <Image16Regular /> : kind === "colour" ? <Dot d={8} color="#1F7A6B" /> : <ClipboardTextLtr16Regular />;
+  const glyph = kind === "link" ? <KitLink20 /> : kind === "image" ? <KitImage20 /> : kind === "colour" ? <Dot d={8} color="#1F7A6B" /> : <ClipboardTextLtr16Regular />;
   return (
     <Row gap={12}>
       <Tile h={compact ? 30 : 32} w={compact ? 30 : 32} grow={false} strong>
@@ -1382,7 +1397,7 @@ function ClipRow({ c, compact }: { c: Clip; compact?: boolean }) {
         </Text>
         <Text kind="caption">{when}</Text>
       </Stack>
-      {pinned && <Pin16Regular className="wf-check" />}
+      {pinned && <KitPin16 className="wf-check" />}
     </Row>
   );
 }
@@ -1399,7 +1414,7 @@ function Clipboard({ size }: V) {
           <Row between grow>
             <Chip>12 clips</Chip>
             <IconButton>
-              <Copy16Regular />
+              <KitCopy16 />
             </IconButton>
           </Row>
         }
@@ -1432,7 +1447,7 @@ function Clipboard({ size }: V) {
       }
     >
       <Well row pad={12} padY={8} gap={8}>
-        <Search16Regular className="wf-check" />
+        <KitSearch16 className="wf-check" />
         <Text>Search clips</Text>
       </Well>
       {CLIPS.map((c) => (
@@ -1449,13 +1464,13 @@ const NOTE = "Ask about filters for the 3rd PC";
 function RoundCheck({ on }: { on?: boolean }) {
   return (
     <span className={`wf-roundcheck ${on ? "is-on" : ""}`} aria-hidden>
-      {on && <Checkmark12Regular />}
+      {on && <KitCheck12 />}
     </span>
   );
 }
 
 function QuickNote({ size }: V) {
-  const icon = <Edit16Regular />;
+  const icon = <KitEdit16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title={<Text tone="accent">Note</Text>} footer={<Text kind="caption">Edited 9:40</Text>}>
@@ -1475,7 +1490,7 @@ function QuickNote({ size }: V) {
               Licence covers 3 PCs, check the laptop
             </Text>
             <IconButton>
-              <Add16Regular />
+              <KitAdd16 />
             </IconButton>
           </Row>
         }
@@ -1492,7 +1507,7 @@ function QuickNote({ size }: V) {
       footer={
         <Row between grow>
           <Text>3 items, 1 done</Text>
-          <Button icon={<Add16Regular />}>New note</Button>
+          <Button icon={<KitAdd16 />}>New note</Button>
         </Row>
       }
     >
@@ -1537,7 +1552,7 @@ const SHELF: ShelfFile[] = [
 ];
 /** The S stack, back to front as Figma draws it: the zip, a PDF, the image. */
 const SHELF_STACK = [SHELF[3], SHELF[0], SHELF[1]];
-const SHELF_GLYPH = { pdf: DocumentPdf16Regular, zip: FolderZip16Regular, image: Image16Regular, file: Document16Regular } as const;
+const SHELF_GLYPH = { pdf: KitFileText16, zip: KitFileZip16, image: KitImage16, file: KitFile16 } as const;
 
 /** "312 KB", "4.8 MB": decimal units, as the sample sizes are. */
 function shelfSize(n: number) {
@@ -1666,12 +1681,12 @@ function useShelf() {
 }
 
 function ShelfFace({ size }: V) {
-  const icon = <TrayItemAdd20Regular />;
+  const icon = <KitTrayAdd16 />;
   const { on, list, over, remove, clear, marker } = useShelf();
   const n = list.length;
   const empty = (
     <span className="wf-dropzone">
-      <TrayItemAdd20Regular aria-hidden />
+      <KitTrayAdd20 aria-hidden />
       <Text>Drop files here</Text>
     </span>
   );
@@ -1764,7 +1779,7 @@ function ShelfFace({ size }: V) {
               </Stack>
               {on && (
                 <span className="wdv-shelf-x wdv-ctl" role="button" tabIndex={0} aria-label={`Remove ${f.name}`} onClick={() => remove(i)} onKeyDown={(e) => pressKey(e, () => remove(i))}>
-                  <Dismiss16Regular aria-hidden />
+                  <KitClose16 aria-hidden />
                 </span>
               )}
             </Row>
@@ -1773,7 +1788,7 @@ function ShelfFace({ size }: V) {
             <ShelfMore n={n - 4} bytes={shelfBytes(list.slice(4))} words={`${n - 4} more files`} />
           ) : (
             <span className="wf-dropzone is-row">
-              <TrayItemAdd20Regular aria-hidden />
+              <KitTrayAdd20 aria-hidden />
               <Text>Drop more files here</Text>
             </span>
           )}
@@ -1787,23 +1802,23 @@ function ShelfFace({ size }: V) {
 
 export const UTILITIES: Record<string, Face> = {
   "Clipboard history": { icon: ClipboardTextLtr16Regular, View: Clipboard },
-  "Screen time": { icon: Desktop16Regular, View: ScreenTime },
-  "Keep awake": { icon: DrinkCoffee16Regular, View: KeepAwake },
-  Timer: { icon: Hourglass16Regular, View: Timer },
-  Stopwatch: { icon: Timer16Regular, View: Stopwatch },
-  "To-dos": { icon: CheckboxChecked16Regular, View: Todos },
-  "Quick note": { icon: Edit16Regular, View: QuickNote },
-  Calculator: { icon: Calculator16Regular, View: Calculator },
-  "Unit converter": { icon: ArrowSwap16Regular, View: Unit },
-  "Disk space": { icon: HardDrive16Regular, View: Disk },
-  "Colour picker": { icon: Eyedropper16Regular, View: Picker },
-  "Battery health": { icon: Battery1016Regular, View: BatteryHealth },
-  "Network speed": { icon: Wifi120Regular, View: Network },
-  "Headphone battery": { icon: Headphones16Regular, View: Headphones },
-  "Photo frame": { icon: ImageMultiple16Regular, View: Photo },
-  Downloads: { icon: ArrowDownload16Regular, View: Downloads },
-  "File shelf": { icon: TrayItemAdd20Regular, View: ShelfFace },
-  Emoji: { icon: Emoji16Regular, View: EmojiFace },
-  "QR code": { icon: ScanDash16Regular, View: QrFace },
+  "Screen time": { icon: KitMonitor16, icon20: KitMonitor20, View: ScreenTime },
+  "Keep awake": { icon: KitCoffee16, icon20: KitCoffee20, View: KeepAwake },
+  Timer: { icon: KitHourglass16, icon20: KitHourglass20, View: Timer },
+  Stopwatch: { icon: KitTimer16, icon20: KitTimer20, View: Stopwatch },
+  "To-dos": { icon: KitCheckbox16, icon20: KitCheckbox20, View: Todos },
+  "Quick note": { icon: KitEdit16, icon20: KitEdit20, View: QuickNote },
+  Calculator: { icon: KitCalculator16, icon20: KitCalculator20, View: Calculator },
+  "Unit converter": { icon: KitExchange16, icon20: KitExchange20, View: Unit },
+  "Disk space": { icon: KitHardDrive16, icon20: KitHardDrive20, View: Disk },
+  "Colour picker": { icon: KitEyedropper16, icon20: KitEyedropper20, View: Picker },
+  "Battery health": { icon: KitBatteryFull16, icon20: KitBatteryFull20, View: BatteryHealth },
+  "Network speed": { icon: KitWifi16, icon20: KitWifi20, View: Network },
+  "Headphone battery": { icon: KitHeadphones16, icon20: KitHeadphones20, View: Headphones },
+  "Photo frame": { icon: KitImages16, icon20: KitImages20, View: Photo },
+  Downloads: { icon: KitDownload16, icon20: KitDownload20, View: Downloads },
+  "File shelf": { icon: KitTrayAdd16, icon20: KitTrayAdd20, View: ShelfFace },
+  Emoji: { icon: KitFaceSmile16, icon20: KitFaceSmile20, View: EmojiFace },
+  "QR code": { icon: KitScan16, icon20: KitScan20, View: QrFace },
 };
 

@@ -1,20 +1,18 @@
 "use client";
 
-import {
-  Calculator16Regular,
-  CheckboxChecked16Regular,
-  CheckmarkCircle16Regular,
-  Clock16Regular,
-  ClockAlarm16Regular,
-  Link16Regular,
-  Next16Filled,
-  Pause16Filled,
-  Play16Filled,
-  Previous16Filled,
-  Server16Regular,
-  Trophy16Regular,
-  WeatherPartlyCloudyNight20Regular,
-} from "@fluentui/react-icons";
+import { KitAlarm16 } from "@/components/icons/kitset/KitAlarm16";
+import { KitCalculator16 } from "@/components/icons/kitset/KitCalculator16";
+import { KitCheckCircle16 } from "@/components/icons/kitset/KitCheckCircle16";
+import { KitCheckbox16 } from "@/components/icons/kitset/KitCheckbox16";
+import { KitClock16 } from "@/components/icons/kitset/KitClock16";
+import { KitCloudMoon16 } from "@/components/icons/kitset/KitCloudMoon16";
+import { KitLink16 } from "@/components/icons/kitset/KitLink16";
+import { KitNextSolid16 } from "@/components/icons/kitset/KitNextSolid16";
+import { KitPauseSolid16 } from "@/components/icons/kitset/KitPauseSolid16";
+import { KitPlaySolid16 } from "@/components/icons/kitset/KitPlaySolid16";
+import { KitPreviousSolid16 } from "@/components/icons/kitset/KitPreviousSolid16";
+import { KitServer16 } from "@/components/icons/kitset/KitServer16";
+import { KitTrophy16 } from "@/components/icons/kitset/KitTrophy16";
 import { useState, type ReactNode } from "react";
 import { FrameFace } from "@/components/widgets/frame/FrameFace";
 import { Bars, Check, Chip, Dot, IconButton, Meter, Thumb, Well } from "@/components/widgets/frame/parts";
@@ -128,7 +126,7 @@ export function StreakWidget() {
               <Hero>23</Hero>
               <Text>day streak</Text>
             </Stack>
-            <Chip icon={<Trophy16Regular />}>Best 41 days</Chip>
+            <Chip icon={<KitTrophy16 />}>Best 41 days</Chip>
           </Stack>
           <Stack gap={4} justify="end">
             <Row between>
@@ -155,7 +153,7 @@ export function DevServersWidget() {
   ];
   return (
     <Card size="M" label="Dev servers" name="Dev servers">
-      <WidgetFrame size="M" icon={<Server16Regular />} title="Dev servers" chip={<Chip tone="success">3 running</Chip>} code gap={4}>
+      <WidgetFrame size="M" icon={<KitServer16 />} title="Dev servers" chip={<Chip tone="success">3 running</Chip>} code gap={4}>
         {rows.map((r) => (
           <Row key={r.port} gap={12}>
             <Dot tone="up" d={8} />
@@ -166,7 +164,7 @@ export function DevServersWidget() {
               </Row>
             </Grow>
             <IconButton>
-              <Link16Regular />
+              <KitLink16 />
             </IconButton>
           </Row>
         ))}
@@ -208,7 +206,7 @@ export function CiWidget() {
         <Stack gap={8}>
           {steps.map((s) => (
             <Row key={s.name} gap={8}>
-              <CheckmarkCircle16Regular className="wf-check" style={{ color: "var(--wf-ink)" }} />
+              <KitCheckCircle16 className="wf-check" style={{ color: "var(--wf-ink)" }} />
               <span style={{ width: 52 }}>
                 <Text tone="primary">{s.name}</Text>
               </span>
@@ -234,11 +232,11 @@ export function ClockWidget() {
     <Card size="S" label="Clock" name="Clock">
       <WidgetFrame
         size="S"
-        icon={<Clock16Regular />}
+        icon={<KitClock16 />}
         title="Sat 5 Dec"
         footer={
           <Row gap={4}>
-            <ClockAlarm16Regular className="wf-check" />
+            <KitAlarm16 className="wf-check" />
             <Text kind="caption" wrap>
               Alarm 07:00 tomorrow
             </Text>
@@ -258,7 +256,7 @@ export function ClockWidget() {
 export function WeatherWidget() {
   return (
     <Card size="S" label="Weather in New York" name="Weather">
-      <WidgetFrame size="S" icon={<WeatherPartlyCloudyNight20Regular />} title="New York">
+      <WidgetFrame size="S" icon={<KitCloudMoon16 />} title="New York">
         <Stack gap={4}>
           <Hero>64°</Hero>
           <Stack gap={0}>
@@ -294,13 +292,13 @@ export function NowPlayingWidget() {
             </Stack>
             <Row gap={8} style={{ justifyContent: "center" }}>
               <KRound label="Previous song">
-                <Previous16Filled />
+                <KitPreviousSolid16 />
               </KRound>
               <KRound primary label={playing ? "Pause Low Tide Study" : "Play Low Tide Study"} onClick={() => setPlaying((p) => !p)}>
-                {playing ? <Pause16Filled /> : <Play16Filled />}
+                {playing ? <KitPauseSolid16 /> : <KitPlaySolid16 />}
               </KRound>
               <KRound label="Next song">
-                <Next16Filled />
+                <KitNextSolid16 />
               </KRound>
             </Row>
           </Stack>
@@ -384,7 +382,7 @@ export function CalculatorWidget() {
   );
   return (
     <Card size="M" label="Calculator" name="Calculator">
-      <WidgetFrame size="M" icon={<Calculator16Regular />} title="Calculator" exception="calculator" aside={keypad}>
+      <WidgetFrame size="M" icon={<KitCalculator16 />} title="Calculator" exception="calculator" aside={keypad}>
         <span aria-live="polite">
           <Stack gap={4}>
             <Text truncate>{s.line || " "}</Text>
@@ -421,7 +419,7 @@ export function TodosWidget() {
   const done = 2 + items.filter((i) => i.done).length;
   return (
     <Card size="M" label="To-dos" name="To-dos">
-      <WidgetFrame size="M" icon={<CheckboxChecked16Regular />} title="Today" chip={<Chip>{`${done} of 6 done`}</Chip>} gap={12}>
+      <WidgetFrame size="M" icon={<KitCheckbox16 />} title="Today" chip={<Chip>{`${done} of 6 done`}</Chip>} gap={12}>
         {items.map((it, n) => (
           <button
             key={it.t}

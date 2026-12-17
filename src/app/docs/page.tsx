@@ -3,7 +3,7 @@ import { LATEST_VERSION } from "@/content/changelog";
 import { AskCard, GuideCard } from "@/components/docs/DocsParts";
 import { DocsPage } from "@/components/docs/DocsPage";
 import { DocsSearch } from "@/components/docs/DocsSearch";
-import { Mail16Regular } from "@/components/docs/icons";
+import { KitMail16 } from "@/components/docs/icons";
 import { guideSummaries, searchIndex } from "@/lib/docs.server";
 import { GUIDE_GROUPS } from "@/lib/docs";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO, socialMeta } from "@/lib/site";
@@ -66,7 +66,7 @@ export default function DocsLanding() {
         title="Can’t find your answer?"
         action={
           <a href={SUPPORT_MAILTO} className="ksite-btn t-button doc-ask-btn">
-            <Mail16Regular aria-hidden />
+            <KitMail16 aria-hidden />
             Email support
           </a>
         }

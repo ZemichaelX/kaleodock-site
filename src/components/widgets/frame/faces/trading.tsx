@@ -9,21 +9,24 @@
  * Spec over Figma: list rows keep one gap (Figma's M lists drop the last row
  * lower); Crypto watchlist S gets the header title Figma leaves out; Market
  * hours L puts its sentence in the footer. MetaTrader 5 has no logo here, so MT5
- * positions uses a Fluent glyph. Sample prices and tickers only (FLDN, PPLN,
+ * positions uses a Kitset glyph. Sample prices and tickers only (FLDN, PPLN,
  * NWAV, KLMR are made up); real names are integration labels.
  */
 
-import {
-  Add16Regular,
-  Alert16Regular,
-  ArrowTrending16Regular,
-  Checkmark12Regular,
-  Clock16Regular,
-  CurrencyDollarEuro16Regular,
-  DataBarVertical16Regular,
-  GlobeClock16Regular,
-  Timer16Regular,
-} from "@fluentui/react-icons";
+import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
+import { KitBell16 } from "@/components/icons/kitset/KitBell16";
+import { KitBell20 } from "@/components/icons/kitset/KitBell20";
+import { KitChartBar16 } from "@/components/icons/kitset/KitChartBar16";
+import { KitChartBar20 } from "@/components/icons/kitset/KitChartBar20";
+import { KitCheck16 } from "@/components/icons/kitset/KitCheck16";
+import { KitClock16 } from "@/components/icons/kitset/KitClock16";
+import { KitCurrencyExchange16 } from "@/components/icons/kitset/KitCurrencyExchange16";
+import { KitCurrencyExchange20 } from "@/components/icons/kitset/KitCurrencyExchange20";
+import { KitGlobeClock16 } from "@/components/icons/kitset/KitGlobeClock16";
+import { KitGlobeClock20 } from "@/components/icons/kitset/KitGlobeClock20";
+import { KitTimer16 } from "@/components/icons/kitset/KitTimer16";
+import { KitTrendUp16 } from "@/components/icons/kitset/KitTrendUp16";
+import { KitTrendUp20 } from "@/components/icons/kitset/KitTrendUp20";
 import { BrandLogo } from "@/components/sections/catalog/BrandLogo";
 import type { Brand } from "@/lib/widgetCatalog";
 import { Area, Button, Chip, Meter, Segmented, Spark, Toggle, Well } from "../parts";
@@ -139,7 +142,7 @@ function PriceAlert({ size }: V) {
         <Hero>$100K</Hero>
       </WidgetFrame>
     );
-  const icon = <Alert16Regular />;
+  const icon = <KitBell16 />;
   if (size === "M")
     return (
       <WidgetFrame size="M" icon={icon} title="Price alerts" chip={<Chip>3 active</Chip>} footer={<Text kind="caption" tone="primary">SOL crossed $210 at 14:12</Text>}>
@@ -164,7 +167,7 @@ function PriceAlert({ size }: V) {
       size="L"
       icon={icon}
       title="Price alerts"
-      chip={<Button icon={<Add16Regular />}>Add alert</Button>}
+      chip={<Button icon={<KitAdd16 />}>Add alert</Button>}
       footer={<Text kind="caption" tone="primary">Alerts arrive as a Windows notification.</Text>}
     >
       <Stack gap={12}>
@@ -192,7 +195,7 @@ function PriceAlert({ size }: V) {
             Today at 14:12
           </Text>
         </Stack>
-        <Chip tone="success" icon={<Checkmark12Regular />}>
+        <Chip tone="success" icon={<KitCheck16 />}>
           Triggered
         </Chip>
       </Well>
@@ -242,7 +245,7 @@ function CryptoWatchlist({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={<ArrowTrending16Regular />} title="Watchlist">
+      <WidgetFrame size="M" icon={<KitTrendUp16 />} title="Watchlist">
         <CoinRow c={COINS[0]} />
         <CoinRow c={COINS[1]} />
       </WidgetFrame>
@@ -276,7 +279,7 @@ const PAIRS: [string, string, string, Tone][] = [
 ];
 
 function ForexPairs({ size }: V) {
-  const icon = <CurrencyDollarEuro16Regular />;
+  const icon = <KitCurrencyExchange16 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -295,7 +298,7 @@ function ForexPairs({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={icon} title="Forex" chip={<Chip icon={<Clock16Regular />}>Opens Sun 17:00</Chip>}>
+      <WidgetFrame size="M" icon={icon} title="Forex" chip={<Chip icon={<KitClock16 />}>Opens Sun 17:00</Chip>}>
         {PAIRS.slice(0, 3).map(([p, v, d, t]) => (
           <Row key={p} gap={8}>
             <span style={{ width: 62 }}>
@@ -337,7 +340,7 @@ const STOCKS: [string, string, string, string, Move][] = [
 const FLDN = [0.3, 0.4, 0.2, 0.56, 0.66, 0.5, 0.74, 0.92, 0.8, 0.86];
 
 function StockTicker({ size }: V) {
-  const icon = <ArrowTrending16Regular />;
+  const icon = <KitTrendUp16 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -356,7 +359,7 @@ function StockTicker({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={icon} title="Stocks" chip={<Chip icon={<Clock16Regular />}>Opens Mon 09:30</Chip>}>
+      <WidgetFrame size="M" icon={icon} title="Stocks" chip={<Chip icon={<KitClock16 />}>Opens Mon 09:30</Chip>}>
         {STOCKS.slice(0, 3).map(([t, n, p, d, m]) => (
           <Row key={t} gap={8}>
             <span style={{ width: 44 }}>
@@ -415,8 +418,8 @@ const MARKETS: [string, string, string | null][] = [
 ];
 
 function MarketHours({ size }: V) {
-  const icon = <GlobeClock16Regular />;
-  const ny = <Chip icon={<Clock16Regular />}>New York time</Chip>;
+  const icon = <KitGlobeClock16 />;
+  const ny = <Chip icon={<KitClock16 />}>New York time</Chip>;
   if (size === "S")
     return (
       <WidgetFrame
@@ -460,7 +463,7 @@ function MarketHours({ size }: V) {
               {t}
             </Text>
           </Stack>
-          {inn ? <Chip icon={<Timer16Regular />}>{inn}</Chip> : <Chip tone="success">Open</Chip>}
+          {inn ? <Chip icon={<KitTimer16 />}>{inn}</Chip> : <Chip tone="success">Open</Chip>}
         </Row>
       ))}
     </WidgetFrame>
@@ -476,7 +479,7 @@ const POSITIONS: [string, string, string, string, Move][] = [
 ];
 
 function Mt5Positions({ size }: V) {
-  const icon = <DataBarVertical16Regular />;
+  const icon = <KitChartBar16 />;
   const closed = <Chip>Market closed</Chip>;
   if (size === "S")
     return (
@@ -548,11 +551,11 @@ function Mt5Positions({ size }: V) {
 
 export const TRADING: Record<string, Face> = {
   "Crypto price": { icon: BtcIcon, View: CryptoPrice },
-  "Price alert": { icon: Alert16Regular, View: PriceAlert },
-  "Crypto watchlist": { icon: ArrowTrending16Regular, View: CryptoWatchlist },
-  "Forex pairs": { icon: CurrencyDollarEuro16Regular, View: ForexPairs },
-  "Stock ticker": { icon: ArrowTrending16Regular, View: StockTicker },
-  "Market hours": { icon: GlobeClock16Regular, View: MarketHours },
-  "MT5 positions": { icon: DataBarVertical16Regular, View: Mt5Positions },
+  "Price alert": { icon: KitBell16, icon20: KitBell20, View: PriceAlert },
+  "Crypto watchlist": { icon: KitTrendUp16, icon20: KitTrendUp20, View: CryptoWatchlist },
+  "Forex pairs": { icon: KitCurrencyExchange16, icon20: KitCurrencyExchange20, View: ForexPairs },
+  "Stock ticker": { icon: KitTrendUp16, icon20: KitTrendUp20, View: StockTicker },
+  "Market hours": { icon: KitGlobeClock16, icon20: KitGlobeClock20, View: MarketHours },
+  "MT5 positions": { icon: KitChartBar16, icon20: KitChartBar20, View: Mt5Positions },
 };
 

@@ -1,14 +1,12 @@
 "use client";
 
-import {
-  ArrowCounterclockwise16Regular,
-  Calendar16Regular,
-  Clock16Regular,
-  DeveloperBoard16Regular,
-  Play16Regular,
-  Timer16Regular,
-  WeatherPartlyCloudyDay16Regular,
-} from "@fluentui/react-icons";
+import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
+import { KitClock16 } from "@/components/icons/kitset/KitClock16";
+import { KitCloudSun16 } from "@/components/icons/kitset/KitCloudSun16";
+import { KitCpu16 } from "@/components/icons/kitset/KitCpu16";
+import { KitPlay16 } from "@/components/icons/kitset/KitPlay16";
+import { KitRotateLeft16 } from "@/components/icons/kitset/KitRotateLeft16";
+import { KitTimer16 } from "@/components/icons/kitset/KitTimer16";
 import { AnimatePresence, motion } from "framer-motion";
 import { useId, type Dispatch, type ReactNode } from "react";
 import { AppIcon } from "@/components/icons";
@@ -24,12 +22,12 @@ import { SNAP } from "./parts";
  */
 
 const W_GLYPH: Record<string, ReactNode> = {
-  clock: <Clock16Regular />,
-  weather: <WeatherPartlyCloudyDay16Regular />,
-  music: <Play16Regular />,
-  calendar: <Calendar16Regular />,
-  system: <DeveloperBoard16Regular />,
-  timer: <Timer16Regular />,
+  clock: <KitClock16 />,
+  weather: <KitCloudSun16 />,
+  music: <KitPlay16 />,
+  calendar: <KitCalendar16 />,
+  system: <KitCpu16 />,
+  timer: <KitTimer16 />,
 };
 const W_NAME: Record<string, string> = { clock: "Clock", weather: "Weather", music: "Now playing", calendar: "Today", system: "System", timer: "Focus timer" };
 export const widgetName = (w: TourWidget) => W_NAME[w] ?? w;
@@ -164,7 +162,7 @@ export function TourTray({
               <div className="flex shrink-0 items-center gap-2">
                 {!phone && (
                   <button type="button" onClick={() => dispatch({ type: "resetDock" })} className="tt-reset t-title flex h-9 items-center gap-1.5 rounded-[12px] px-3">
-                    <ArrowCounterclockwise16Regular style={{ width: 15, height: 15 }} aria-hidden />
+                    <KitRotateLeft16 style={{ width: 15, height: 15 }} aria-hidden />
                     Reset
                   </button>
                 )}

@@ -1,4 +1,6 @@
-import { Checkmark16Regular, Pause16Filled, Timer16Regular } from "@fluentui/react-icons";
+import { KitCheck20 } from "@/components/icons/kitset/KitCheck20";
+import { KitTimer20 } from "@/components/icons/kitset/KitTimer20";
+import { KitPauseSolid16 } from "@/components/icons/kitset/KitPauseSolid16";
 import { SysGlyph } from "@/components/SysGlyph";
 import type { CSSProperties, ReactNode } from "react";
 import { AppIcon } from "@/components/icons";
@@ -29,13 +31,13 @@ export const ISLAND_COPY = {
   dnd: { title: "Do Not Disturb", caption: "Until 22:00" },
 } as const;
 
-/** 20px glyphs for the leading circle (the 16px Fluent glyphs drawn at 20, as in Figma). */
+/** 20px glyphs for the leading circle (Kitset's 20 px drawings). */
 const G = { width: 20, height: 20 } as const;
-export const TimerGlyph = () => <Timer16Regular style={G} />;
+export const TimerGlyph = () => <KitTimer20 style={G} />;
 /** Round 32: the system states use Kaleo's Regular glyphs (charging at 82%, the nearest 10; do not disturb). */
 export const ChargeGlyph = () => <SysGlyph set="reg20" name="battery-charging-80" />;
 export const DndGlyph = () => <SysGlyph set="reg20" name="bell-off" />;
-export const DoneGlyph = () => <Checkmark16Regular style={G} />;
+export const DoneGlyph = () => <KitCheck20 style={G} />;
 
 /** The 32px leading circle: a glyph on the accent's soft tint, or (mark) on the accent itself. */
 export function MomentLead({ children, mark = false }: { children: ReactNode; mark?: boolean }) {
@@ -109,7 +111,7 @@ export function MomentMusic({
     <Row>
       <MomentArt art={art} />
       <MomentText title={title} caption={artist} sr={paused ? ", paused" : undefined} />
-      {paused ? <Pause16Filled style={{ width: 16, height: 16 }} className="shrink-0 text-[var(--ink)]" aria-hidden /> : <IslandWave />}
+      {paused ? <KitPauseSolid16 style={{ width: 16, height: 16 }} className="shrink-0 text-[var(--ink)]" aria-hidden /> : <IslandWave />}
     </Row>
   );
 }

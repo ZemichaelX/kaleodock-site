@@ -1,6 +1,7 @@
 "use client";
 
-import { BrightnessHigh16Regular, BrightnessLow16Regular } from "@fluentui/react-icons";
+import { BrightnessLow16Regular } from "@fluentui/react-icons";
+import { KitSun16 } from "@/components/icons/kitset/KitSun16";
 import { useState, type ComponentType, type CSSProperties, type Dispatch, type ReactNode, type Ref } from "react";
 import { IconSwap, PillGroup, Pulse, RollingNumber, StateGlyph, ValueBubble, useValueBubble, type Preset } from "@/components/motion";
 import { SysGlyph, speakerName, type SysName } from "@/components/SysGlyph";
@@ -298,7 +299,7 @@ export function Panel({ s, dispatch, firstRef }: { s: CCState; dispatch: Dispatc
           icon={
             <span className="grid h-8 w-8 shrink-0 place-items-center text-[var(--ink-2)]" aria-hidden>
               <IconSwap k={s.brightness < 50 ? "low" : "high"} preset="spin">
-                {s.brightness < 50 ? <BrightnessLow16Regular style={GLYPH} /> : <BrightnessHigh16Regular style={GLYPH} />}
+                {s.brightness < 50 ? <BrightnessLow16Regular style={GLYPH} /> : <KitSun16 style={GLYPH} />}
               </IconSwap>
             </span>
           }

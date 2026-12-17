@@ -4,7 +4,9 @@ import { SCENE_COUNT } from "@/lib/scenes";
 import { toneForInk } from "@/lib/tone";
 import { SECTION_DARK, SECTION_LIGHT, SectionHeader } from "@/components/sections/SectionHeader";
 import { type ReactNode } from "react";
-import { CheckmarkCircle16Regular, Mail16Regular, Timer16Regular } from "@fluentui/react-icons";
+import { KitCheckCircle16 } from "@/components/icons/kitset/KitCheckCircle16";
+import { KitMail16 } from "@/components/icons/kitset/KitMail16";
+import { KitTimer16 } from "@/components/icons/kitset/KitTimer16";
 import { FanMark } from "@/components/brand/Fan";
 import { LaunchButton } from "@/components/LaunchSignup";
 import { useLaunched, useSignupOpen } from "@/lib/useLaunched";
@@ -91,7 +93,7 @@ export function StylesSection() {
                     size, in this card's finish, not a scaled-down desktop. A glass sample sits over the
                     wallpaper's sculpture: what each finish does to it is the difference between them. */}
                 <span data-tone={g.id === "solid" ? "dark" : undefined} className={`lw-glass lw-sample-pill is-${g.id}`}>
-                  <Timer16Regular className="lw-glass-icon h-[14px] w-[14px] shrink-0 md:h-4 md:w-4" />
+                  <KitTimer16 className="lw-glass-icon h-[14px] w-[14px] shrink-0 md:h-4 md:w-4" />
                   <span className="whitespace-nowrap tabular-nums">
                     <FocusLeft />
                   </span>
@@ -245,7 +247,7 @@ function DownloadMock() {
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="truncate text-[13px] font-semibold leading-4 tracking-[-0.005em] text-[var(--page-ink)] md:text-[14px] md:leading-[18px]">{INSTALLER_FILE}</span>
           <span className="lw-caption flex items-center gap-1">
-            <CheckmarkCircle16Regular className="h-3.5 w-3.5" />
+            <KitCheckCircle16 className="h-3.5 w-3.5" />
             Done
           </span>
         </span>
@@ -407,7 +409,7 @@ export function SetupSection() {
               <TrialActions layout="auto" theme="dark" className="lw-refund" />
             </>
           ) : (
-            <LaunchButton target="hero" className="btn-primary t-button inline-flex h-[52px] items-center justify-center gap-2 rounded-[14px] px-[22px] max-md:w-full" icon={<Mail16Regular aria-hidden />} />
+            <LaunchButton target="hero" className="btn-primary t-button inline-flex h-[52px] items-center justify-center gap-2 rounded-[14px] px-[22px] max-md:w-full" icon={<KitMail16 aria-hidden />} />
           )}
         </div>
       )}

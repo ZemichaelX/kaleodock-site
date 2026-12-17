@@ -1,35 +1,24 @@
 "use client";
 
-import {
-  Add16Regular,
-  ArrowClockwise20Regular,
-  ArrowLeft20Regular,
-  ArrowRight20Regular,
-  ArrowSort20Regular,
-  ArrowUp20Regular,
-  ChevronRight12Regular,
-  ClipboardPaste20Regular,
-  Copy20Regular,
-  Cut20Regular,
-  Delete20Regular,
-  Desktop24Filled,
-  Dismiss12Regular,
-  Document24Filled,
-  Folder24Filled,
-  Globe16Regular,
-  Grid20Regular,
-  Home20Regular,
-  Image24Filled,
-  MoreHorizontal20Regular,
-  MusicNote224Filled,
-  Rename20Regular,
-  Search16Regular,
-  Share20Regular,
-  Star16Regular,
-  Video24Filled,
-  ArrowDownload24Filled,
-  Delete24Filled,
-} from "@fluentui/react-icons";
+import { ArrowLeft20Regular, ArrowSort20Regular, ClipboardPaste20Regular, Cut20Regular, Folder24Filled, Grid20Regular, MoreHorizontal20Regular, MusicNote224Filled, Rename20Regular, Share20Regular } from "@fluentui/react-icons";
+import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
+import { KitArrowRight20 } from "@/components/icons/kitset/KitArrowRight20";
+import { KitArrowUp20 } from "@/components/icons/kitset/KitArrowUp20";
+import { KitChevronRight12 } from "@/components/icons/kitset/KitChevronRight12";
+import { KitClose12 } from "@/components/icons/kitset/KitClose12";
+import { KitCopy20 } from "@/components/icons/kitset/KitCopy20";
+import { KitDownload24 } from "@/components/icons/kitset/KitDownload24";
+import { KitFile24 } from "@/components/icons/kitset/KitFile24";
+import { KitGlobe16 } from "@/components/icons/kitset/KitGlobe16";
+import { KitHome20 } from "@/components/icons/kitset/KitHome20";
+import { KitImage24 } from "@/components/icons/kitset/KitImage24";
+import { KitMonitor24 } from "@/components/icons/kitset/KitMonitor24";
+import { KitRefresh20 } from "@/components/icons/kitset/KitRefresh20";
+import { KitSearch16 } from "@/components/icons/kitset/KitSearch16";
+import { KitStar16 } from "@/components/icons/kitset/KitStar16";
+import { KitTrash20 } from "@/components/icons/kitset/KitTrash20";
+import { KitTrash24 } from "@/components/icons/kitset/KitTrash24";
+import { KitVideo24 } from "@/components/icons/kitset/KitVideo24";
 import { useId, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
 import { FanAppIcon } from "@/components/brand/Fan";
 import { AppIcon } from "@/components/icons";
@@ -38,7 +27,7 @@ import { Painted, paintCover } from "./art";
 
 type Glyph = ComponentType<SVGProps<SVGSVGElement> & { primaryFill?: string }>;
 
-/** A Fluent filled glyph with a two-stop gradient, like Windows' colour icons. */
+/** A glyph painted with a two-stop gradient, like Windows' colour icons. */
 export function GradientIcon({ icon: Icon, from, to, size = 20 }: { icon: Glyph; from: string; to: string; size?: number }) {
   const id = useId().replace(/:/g, "");
   return (
@@ -70,10 +59,10 @@ export function TabBar({ icon, title, onPointerDown, draggable }: { icon: ReactN
       <span className="flex h-8 min-w-0 max-w-[220px] items-center gap-2 rounded-t-[8px] bg-[var(--w-bg)] px-3 text-[12px] text-[var(--w-ink)]">
         {icon}
         <span className="truncate">{title}</span>
-        <Dismiss12Regular className="ml-2 shrink-0 text-[var(--w-ink-2)]" />
+        <KitClose12 className="ml-2 shrink-0 text-[var(--w-ink-2)]" />
       </span>
       <span className="mb-1.5 grid h-6 w-6 place-items-center rounded-[8px] text-[var(--w-ink-2)]">
-        <Add16Regular />
+        <KitAdd16 />
       </span>
       <CaptionButtons />
     </header>
@@ -83,24 +72,24 @@ export function TabBar({ icon, title, onPointerDown, draggable }: { icon: ReactN
 /* ---------- File Explorer ---------- */
 
 const NAV: { label: string; icon: ReactNode; active?: boolean; gap?: boolean }[] = [
-  { label: "Home", icon: <Home20Regular /> },
-  { label: "Gallery", icon: <GradientIcon icon={Image24Filled} from="#7CC5F2" to="#2E84D6" size={18} /> },
-  { label: "Desktop", icon: <GradientIcon icon={Desktop24Filled} from="#8FC4EE" to="#3577C4" size={18} />, gap: true },
-  { label: "Downloads", icon: <GradientIcon icon={ArrowDownload24Filled} from="#6DD3A8" to="#21946B" size={18} /> },
+  { label: "Home", icon: <KitHome20 /> },
+  { label: "Gallery", icon: <GradientIcon icon={KitImage24} from="#7CC5F2" to="#2E84D6" size={18} /> },
+  { label: "Desktop", icon: <GradientIcon icon={KitMonitor24} from="#8FC4EE" to="#3577C4" size={18} />, gap: true },
+  { label: "Downloads", icon: <GradientIcon icon={KitDownload24} from="#6DD3A8" to="#21946B" size={18} /> },
   { label: "Documents", icon: <GradientIcon {...FOLDER} size={18} />, active: true },
-  { label: "Pictures", icon: <GradientIcon icon={Image24Filled} from="#7CC5F2" to="#2E84D6" size={18} /> },
+  { label: "Pictures", icon: <GradientIcon icon={KitImage24} from="#7CC5F2" to="#2E84D6" size={18} /> },
   { label: "Music", icon: <GradientIcon icon={MusicNote224Filled} from="#F7A68A" to="#D9573A" size={18} /> },
-  { label: "Videos", icon: <GradientIcon icon={Video24Filled} from="#C89BE8" to="#8A5BC9" size={18} /> },
+  { label: "Videos", icon: <GradientIcon icon={KitVideo24} from="#C89BE8" to="#8A5BC9" size={18} /> },
 ];
 
 const FILES: { name: string; date: string; type: string; size: string; icon: ReactNode }[] = [
   { name: "Projects", date: "28/11/2026 18:04", type: "File folder", size: "", icon: <GradientIcon {...FOLDER} size={18} /> },
   { name: "Thesis", date: "30/11/2026 09:12", type: "File folder", size: "", icon: <GradientIcon {...FOLDER} size={18} /> },
   { name: "Receipts", date: "14/11/2026 12:40", type: "File folder", size: "", icon: <GradientIcon {...FOLDER} size={18} /> },
-  { name: "Chapter 3 draft.docx", date: "30/11/2026 08:51", type: "Word document", size: "84 KB", icon: <GradientIcon icon={Document24Filled} from="#7FB2F0" to="#2B65C4" size={18} /> },
-  { name: "Budget 2026.xlsx", date: "27/11/2026 21:16", type: "Excel worksheet", size: "31 KB", icon: <GradientIcon icon={Document24Filled} from="#6FCF97" to="#1E8A4E" size={18} /> },
-  { name: "Trip photos.zip", date: "22/11/2026 16:02", type: "Compressed folder", size: "412 MB", icon: <GradientIcon icon={Document24Filled} from="#F7D27A" to="#D99A1F" size={18} /> },
-  { name: "Notes.txt", date: "29/11/2026 23:30", type: "Text document", size: "2 KB", icon: <GradientIcon icon={Document24Filled} from="#D7DBE0" to="#9AA3AD" size={18} /> },
+  { name: "Chapter 3 draft.docx", date: "30/11/2026 08:51", type: "Word document", size: "84 KB", icon: <GradientIcon icon={KitFile24} from="#7FB2F0" to="#2B65C4" size={18} /> },
+  { name: "Budget 2026.xlsx", date: "27/11/2026 21:16", type: "Excel worksheet", size: "31 KB", icon: <GradientIcon icon={KitFile24} from="#6FCF97" to="#1E8A4E" size={18} /> },
+  { name: "Trip photos.zip", date: "22/11/2026 16:02", type: "Compressed folder", size: "412 MB", icon: <GradientIcon icon={KitFile24} from="#F7D27A" to="#D99A1F" size={18} /> },
+  { name: "Notes.txt", date: "29/11/2026 23:30", type: "Text document", size: "2 KB", icon: <GradientIcon icon={KitFile24} from="#D7DBE0" to="#9AA3AD" size={18} /> },
 ];
 
 export function ExplorerApp() {
@@ -114,31 +103,31 @@ export function ExplorerApp() {
           <ArrowLeft20Regular />
         </span>
         <span className={`${tool} opacity-40`}>
-          <ArrowRight20Regular />
+          <KitArrowRight20 />
         </span>
         <span className={tool}>
-          <ArrowUp20Regular />
+          <KitArrowUp20 />
         </span>
         <span className={tool}>
-          <ArrowClockwise20Regular />
+          <KitRefresh20 />
         </span>
         <span className="ml-1 flex h-8 min-w-0 flex-1 items-center gap-1.5 rounded-[8px] bg-[var(--w-chip)] px-2.5 text-[var(--w-ink)]">
           <GradientIcon {...FOLDER} size={16} />
           <span className="truncate text-[var(--w-ink-2)]">This PC</span>
-          <ChevronRight12Regular className="shrink-0 text-[var(--w-ink-3)]" />
+          <KitChevronRight12 className="shrink-0 text-[var(--w-ink-3)]" />
           <span className="truncate">Documents</span>
         </span>
         <span className="ml-1 hidden h-8 w-[30%] max-w-[220px] items-center gap-1.5 rounded-[8px] bg-[var(--w-chip)] px-2.5 text-[var(--w-ink-3)] md:flex">
-          <Search16Regular /> Search Documents
+          <KitSearch16 /> Search Documents
         </span>
       </div>
       {/* command bar */}
       <div className="flex h-11 shrink-0 items-center gap-0.5 border-b border-[var(--w-line)] px-2 text-[var(--w-ink-2)]">
         <span className="flex h-8 items-center gap-1.5 rounded-[8px] px-2.5 text-[var(--w-ink)] hover:bg-[var(--w-chip)]">
-          <Add16Regular /> New
+          <KitAdd16 /> New
         </span>
         <span className="mx-1 h-5 w-px bg-[var(--w-line)]" />
-        {[Cut20Regular, Copy20Regular, ClipboardPaste20Regular, Rename20Regular, Share20Regular, Delete20Regular].map((I, i) => (
+        {[Cut20Regular, KitCopy20, ClipboardPaste20Regular, Rename20Regular, Share20Regular, KitTrash20].map((I, i) => (
           <span key={i} className={tool}>
             <I />
           </span>
@@ -210,13 +199,13 @@ export function BrowserApp() {
     <div className="flex h-full flex-col">
       <div className="flex h-10 shrink-0 items-center gap-1 border-b border-[var(--w-line)] px-2 text-[var(--w-ink-2)]">
         <ArrowLeft20Regular className="shrink-0" />
-        <ArrowRight20Regular className="shrink-0 opacity-40" />
-        <ArrowClockwise20Regular className="shrink-0" />
+        <KitArrowRight20 className="shrink-0 opacity-40" />
+        <KitRefresh20 className="shrink-0" />
         <span className="ml-1 flex h-7 min-w-0 flex-1 items-center gap-1.5 rounded-[8px] bg-[var(--w-chip)] px-2.5 text-[12px]">
-          <Globe16Regular className="shrink-0" />
+          <KitGlobe16 className="shrink-0" />
           <span className="truncate text-[var(--w-ink)]">fieldnotes.blog/the-quiet-desk</span>
         </span>
-        <Star16Regular className="shrink-0" />
+        <KitStar16 className="shrink-0" />
       </div>
       {/* Bookmarks bar */}
       <div className="flex h-7 shrink-0 items-center gap-3 border-b border-[var(--w-line)] px-3 text-[11px] text-[var(--w-ink-2)]">
@@ -262,8 +251,8 @@ export function BrowserTabIcon() {
 /* ---------- Desktop icons, top left ---------- */
 
 const ICONS: { label: string; icon: ReactNode }[] = [
-  { label: "This PC", icon: <GradientIcon icon={Desktop24Filled} from="#9CCBF2" to="#2F72C4" size={36} /> },
-  { label: "Recycle Bin", icon: <GradientIcon icon={Delete24Filled} from="#E7ECF1" to="#A9B4BF" size={36} /> },
+  { label: "This PC", icon: <GradientIcon icon={KitMonitor24} from="#9CCBF2" to="#2F72C4" size={36} /> },
+  { label: "Recycle Bin", icon: <GradientIcon icon={KitTrash24} from="#E7ECF1" to="#A9B4BF" size={36} /> },
   { label: "Documents", icon: <GradientIcon {...FOLDER} size={36} /> },
   {
     label: "Kaleo Dock",

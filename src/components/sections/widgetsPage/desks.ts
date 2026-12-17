@@ -137,6 +137,7 @@ export const DESK_PLAN: Partial<Record<WidgetCategory, { six?: DeskCard[]; two?:
       ["File shelf", "M"],
       ["Emoji", "M"],
       ["QR code", "M"],
+      ["Voice memo", "M"],
     ],
   },
   System: {

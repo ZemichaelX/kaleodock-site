@@ -392,6 +392,35 @@
     const inactive = (el) => !!el.closest(":disabled, [aria-disabled='true']");
     const clip = (el) => {
       const r = { l: 0, t: 0, r: vw, b: vh };
+      // Round 35: the legacy clip property, on the element or above it (position absolute or
+      // fixed): rect(top, right, bottom, left). An sr-only label (clip: rect(0 0 0 0)) paints
+      // nothing, and was measured as "New York" in the dock's weather chip, over the glyph beside it.
+      for (let e = el; e && e !== document.documentElement && e !== document.body; e = e.parentElement) {
+        const s = cs(e);
+        const rc = /^rect\(([^)]*)\)/.exec(s.clip || "");
+        if (rc && /absolute|fixed/.test(s.position)) {
+          const q = e.getBoundingClientRect();
+          const v = rc[1].split(/[\s,]+/).filter(Boolean).map((x) => (x === "auto" ? NaN : parseFloat(x)));
+          r.t = Math.max(r.t, q.top + (Number.isNaN(v[0]) ? 0 : v[0]));
+          r.r = Math.min(r.r, Number.isNaN(v[1]) ? q.right : q.left + v[1]);
+          r.b = Math.min(r.b, Number.isNaN(v[2]) ? q.bottom : q.top + v[2]);
+          r.l = Math.max(r.l, q.left + (Number.isNaN(v[3]) ? 0 : v[3]));
+        }
+        // The element's own clip-path inset (Tailwind's sr-only: inset(50%) clips it to nothing);
+        // an ancestor's is handled with overflow below.
+        const own = e === el && /^inset\(([^)]*)\)/.exec(s.clipPath || "");
+        if (own) {
+          const q = e.getBoundingClientRect();
+          const v = own[1].split(/\s+round\s+/)[0].trim().split(/\s+/);
+          const [t, rt, bt, l] = [v[0], v[1] ?? v[0], v[2] ?? v[0], v[3] ?? v[1] ?? v[0]];
+          const len = (x, size) => (x.endsWith("%") ? (parseFloat(x) / 100) * size : parseFloat(x) || 0);
+          r.l = Math.max(r.l, q.left + len(l, q.width));
+          r.r = Math.min(r.r, q.right - len(rt, q.width));
+          r.t = Math.max(r.t, q.top + len(t, q.height));
+          r.b = Math.min(r.b, q.bottom - len(bt, q.height));
+        }
+        if (s.position === "fixed") break;
+      }
       for (let e = el.parentElement; e && e !== document.documentElement && e !== document.body; e = e.parentElement) {
         const s = cs(e);
         const x = s.overflowX !== "visible";

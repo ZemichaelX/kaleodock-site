@@ -170,8 +170,8 @@ export const DESK_PLAN: Partial<Record<WidgetCategory, { six?: DeskCard[]; two?:
     // Figma 390 draws TikTok at S beside a hole; it stays at M here, as at 1440.
     six: [
       ["YouTube channel counter", "L"],
-      // Round 18: WhatsApp takes the slot the YouTube M repeat filled, so the desk stays two rows.
-      ["WhatsApp", "M"],
+      // Round 43: WhatsApp is out of the catalogue; the YouTube M repeat keeps the desk two rows.
+      ["YouTube channel counter", "M"],
       ["YouTube channel counter", "S"],
       ["X followers", "S"],
       ["Instagram followers", "M"],

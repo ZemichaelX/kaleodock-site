@@ -4,7 +4,7 @@
  * Social on the WidgetFrame (round 16): YouTube channel counter, Instagram, X and
  * TikTok followers. Figma Widgets page, section Social (259:24783), the "X -
  * variants" frames (260:25149, 260:25358, 260:25537, 260:25716), Size S, M, L in
- * Clear Light and Dark. WhatsApp (round 18) is in ./round18.tsx.
+ * Clear Light and Dark.
  *
  * The four share one layout, as in Figma: S is the count and the week's change,
  * M adds the trend and two stats, L adds three stat wells and the latest post.

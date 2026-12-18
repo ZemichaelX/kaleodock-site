@@ -3,7 +3,7 @@
 /**
  * The thirteen widgets added in round 18 (Figma Widgets page, section "New
  * widgets - Round 18", 471:38441), on the WidgetFrame. Paddle, Polar, Gumroad,
- * Lemon Squeezy, Dodo Payments, Dub links, Resend, Gmail, WhatsApp, OpenCode and
+ * Lemon Squeezy, Dodo Payments, Dub links, Resend, Gmail, OpenCode and
  * GLM are coming soon; Screenshots and Commands are at launch and run locally.
  * Polar, Dub and GLM use monogram stand-ins (./logos). Builder sample data uses
  * the made-up project Fieldnote; the sample moment is Sat 5 Dec 2026, 21:27.
@@ -31,7 +31,7 @@ import { KitTarget20 } from "@/components/icons/kitset/KitTarget20";
 import { KitTimer16 } from "@/components/icons/kitset/KitTimer16";
 import { KitTrash20 } from "@/components/icons/kitset/KitTrash20";
 import type { ComponentType } from "react";
-import { DodoMark, DubMark, GlmMark, GmailMark, GumroadMark, LemonSqueezyMark, OpenCodeMark, PaddleMark, PolarMark, ResendMark, WhatsAppMark } from "../logos";
+import { DodoMark, DubMark, GlmMark, GmailMark, GumroadMark, LemonSqueezyMark, OpenCodeMark, PaddleMark, PolarMark, ResendMark } from "../logos";
 import { Area, Avatar, Bars, Button, Chip, Dot, KeyCap, Meter, Segmented, Spark, Tile, Well } from "../parts";
 import { Grow, Hero, Row, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
 import { DownloadRow, ProgressWell } from "./utilities";
@@ -388,82 +388,6 @@ function Gmail({ size }: V) {
   );
 }
 
-/* ---------- WhatsApp (471:44170) ---------- */
-
-function WhatsApp({ size }: V) {
-  const icon = <WhatsAppMark />;
-  if (size === "S")
-    return (
-      <WidgetFrame size="S" icon={icon} title="WhatsApp" footer={<Chip tone="accent">3 mentions</Chip>}>
-        <Hero unit="unread" unitKind="label">
-          12
-        </Hero>
-      </WidgetFrame>
-    );
-  if (size === "M")
-    return (
-      <WidgetFrame size="M" icon={icon} title="Chats" chip={<Text>12 unread</Text>}>
-        {(
-          [
-            ["Family", "@2", "5", false],
-            ["Studio team", null, "4", false],
-            ["Alex Morgan", "@1", "3", true],
-          ] as const
-        ).map(([n, at, count, person]) => (
-          <Row key={n} gap={8}>
-            <Row gap={4} grow>
-              {person ? <Avatar i="AM" d={20} /> : <KitChats16 className="wf-check" />}
-              <Text kind="title" tone="primary">
-                {n}
-              </Text>
-            </Row>
-            {at && <Chip tone="accent">{at}</Chip>}
-            <span style={{ width: 8, textAlign: "right" }}>
-              <Text>{count}</Text>
-            </span>
-          </Row>
-        ))}
-      </WidgetFrame>
-    );
-  return (
-    <WidgetFrame
-      size="L"
-      icon={icon}
-      title="Chats"
-      chip={<Segmented items={["Mentions", "All"]} />}
-      footer={
-        <Row between grow>
-          <Text kind="caption">3 chats, 9 more unread</Text>
-          <Button>Open WhatsApp</Button>
-        </Row>
-      }
-    >
-      {(
-        [
-          ["AM", "Alex Morgan", "21:20", "Dinner at ours on Sunday? Bring the kids."],
-          ["ST", "Studio team", "Hana, 21:02", "Prints are back from the lab, all 12 look great."],
-          ["FA", "Family", "Sam, 20:41", "Photo: the new tote in the window"],
-        ] as const
-      ).map(([i, n, meta, msg]) => (
-        <Row key={n} gap={8} align="start">
-          <Avatar i={i} />
-          <Stack gap={0} grow>
-            <Row gap={4} align="baseline">
-              <Text kind="title" tone="primary">
-                {n}
-              </Text>
-              <Text kind="caption">{meta}</Text>
-            </Row>
-            <Text kind="body" tone="primary" truncate>
-              {msg}
-            </Text>
-          </Stack>
-        </Row>
-      ))}
-    </WidgetFrame>
-  );
-}
-
 /* ---------- OpenCode (471:45107) ---------- */
 
 function OpenCode({ size }: V) {
@@ -732,7 +656,6 @@ export const ROUND18: Record<string, Face> = {
   "Dub links": { icon: asIcon(DubMark), View: Dub },
   Resend: { icon: asIcon(ResendMark), View: Resend },
   Gmail: { icon: asIcon(GmailMark), View: Gmail },
-  WhatsApp: { icon: asIcon(WhatsAppMark), View: WhatsApp },
   OpenCode: { icon: asIcon(OpenCodeMark), View: OpenCode },
   GLM: { icon: asIcon(GlmMark), View: Glm },
   Screenshots: { icon: KitScan16, icon20: KitScan20, View: Screenshots },

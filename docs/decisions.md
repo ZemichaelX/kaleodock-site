@@ -117,3 +117,11 @@
 - Do Not Disturb: Kaleo switches Windows' Do Not Disturb for a Scene and puts your own setting back when it quits.
 - Smart moments v1: Focus when a meeting starts, Pause music when a call starts, Quiet hours. Subscription renewals, Payouts and AI limit warnings are coming soon.
 - Privacy: weather sends your approximate location to MET Norway (api.met.no), nothing else; notifications are read on your PC only and never sent; the calendar line is "Reads your calendar link, and whether the mic or camera is on, on this PC."
+
+### Round 43: WhatsApp out, Scene lines, Design's copy
+- Catalogue (owner): WhatsApp is removed (no fair route for personal accounts). 225 widgets, 115 at launch, 110 coming soon. Every category pill comes from the data again (Builders 45/9, Productivity 14/8, Social 4 all coming soon); Figma is adding the other 10 to its desks.
+- Scene lines: Code "VS Code up front, PRs and CI on the desk, music in the Island." Create "Figma up front, a colour picker on the desk, a timer in the Island." The Try it docks lead with each Scene's own apps too (no Terminal, no Pinwall).
+- Design round 43 copy, used exactly: the Home and Try it Control Center lines; the Notifications card ("Timer and Focus toasts rise from the dock. The bell lists Windows notifications by app, with access on.") and its toast (Timer, "Tea is ready", "4 min, started at 16:20.", Start again, Dismiss). The hero's toast is the same Timer toast, started at 21:23 to match the hero clock.
+- The bell with notification access off says "Windows notifications show here once access is on." with "Open notification settings" (review state: ?notes=off). Without Windows' Do Not Disturb: "Windows Do Not Disturb isn't available. Kaleo stays quiet." (?dnd=fallback).
+- Control Center: Airplane mode opens Windows Settings (the tile says so, with the open glyph); Do not disturb and Warm screen toggle in place.
+- Sign-in code is out of v1. The "Faster than stock Windows" section is in Figma's Home only; the site never built it.

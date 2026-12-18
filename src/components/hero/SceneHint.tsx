@@ -5,7 +5,6 @@ import { KitClose12 } from "@/components/icons/kitset/KitClose12";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useCapture } from "@/lib/capture";
-import { engine } from "@/lib/glass/engine";
 import { SCENE_BY_ID, type SceneId } from "@/lib/scenes";
 import { onSceneSwitch, useMedia, useSceneFlags } from "@/lib/state";
 
@@ -71,11 +70,8 @@ export function SceneHint({ place, narrow }: { place: { bottom: number; right?: 
   const [dockRight, setDockRight] = useState<number | null>(null);
   const switches = useRef(0);
   const ref = useRef<HTMLDivElement>(null);
-  // The toast's element while it is on screen, its exit included (AnimatePresence keeps it until it has faded).
-  const [toast, setToast] = useState<HTMLDivElement | null>(null);
   const setRef = useCallback((n: HTMLDivElement | null) => {
     ref.current = n;
-    setToast(n);
   }, []);
 
   // Count the visitor's own switches from load, so a quick visitor skips ahead.
@@ -157,14 +153,11 @@ export function SceneHint({ place, narrow }: { place: { bottom: number; right?: 
     };
   }, [visible, narrow, place?.right, step]);
 
-  // Round 25c (owner): our glass, as every hero pane: a WebGL pane on the desktop layer, fading
-  // with the toast (CSS glass without WebGL). It keeps its CSS glass until WebGL first draws it
-  // (engine data-gl-pending). A floating surface (data-floating), so it takes the guard, as the
-  // dock's toast does (tone.css).
-  useEffect(() => {
-    if (!toast) return;
-    return engine.register(toast, "desktop", { shadow: 0, fade: toast });
-  }, [toast]);
+  // Round 43: the hint is CSS glass only (gc-surface: the guard fill and the backdrop blur), not a
+  // WebGL pane. As a WebGL pane its CSS fill went transparent once drawn, and on a frame where the
+  // pane wasn't drawn (CI, 1920 dark launched, the first Scene switch) "Press" sat on the bare
+  // wallpaper's gold petal at 2.83:1. A floating surface (data-floating), so it takes the guard
+  // (tone.css), as the dock's toast does.
 
   let node: ReactNode = null;
   if (visible && place) {
@@ -203,7 +196,7 @@ export function SceneHint({ place, narrow }: { place: { bottom: number; right?: 
         role="status"
         aria-live="polite"
         data-floating
-        className="scene-hint glass absolute z-[15] flex h-11 items-center gap-2 rounded-[16px] pl-3.5 pr-1.5"
+        className="scene-hint gc-surface absolute z-[15] flex h-11 items-center gap-2 rounded-[16px] pl-3.5 pr-1.5"
         style={{ ...style, "--sh-accent": accent } as CSSProperties}
         initial={reduced ? { opacity: 0 } : { opacity: 0, y: 14 }}
         animate={reduced ? IN_REDUCED : IN}

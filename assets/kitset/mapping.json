@@ -1,7 +1,7 @@
 {
   "name": "Kaleo Dock - Fluent to Kitset mapping",
-  "round": 42,
-  "date": "2026-12-17",
+  "round": 43,
+  "date": "2026-12-18",
   "source": {
     "figma_file": "z9CWaJptH31WsgsGn3m8hi",
     "kitset_section": "980:2887",
@@ -3096,14 +3096,15 @@
       }
     },
     "other": {
-      "Night light": {
-        "kitset": "moon-star",
+      "Warm screen": {
+        "kitset": "sunset",
         "style": "line",
         "files": {
-          "16": "svg/kitset-moon-star-line-16.svg",
-          "20": "svg/kitset-moon-star-line-20.svg",
-          "24": "svg/kitset-moon-star-line-24.svg"
-        }
+          "16": "svg/kitset-sunset-line-16.svg",
+          "20": "svg/kitset-sunset-line-20.svg",
+          "24": "svg/kitset-sunset-line-24.svg"
+        },
+        "note": "Kaleo's own warm screen tint (round 43). Replaces Night light (moon-star), which Kaleo no longer controls."
       },
       "Overflow": {
         "kitset": "chevron-up",
@@ -3125,5 +3126,31 @@
       }
     }
   },
+  "kaleo_controls": {
+    "Warm screen": {
+      "kitset": "sunset",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-sunset-line-16.svg",
+        "20": "svg/kitset-sunset-line-20.svg",
+        "24": "svg/kitset-sunset-line-24.svg"
+      },
+      "site_name": "Warm screen",
+      "round": 43,
+      "replaces": {
+        "name": "Night light",
+        "kitset": "moon-star"
+      },
+      "where": "Control Center tile, Quick settings tile, Warm screen widget (S, M, L, Dock), Brightness widget line",
+      "note": "Never call it Night light. Windows Night light only appears as the 'Windows Night light settings' link (external-link icon)."
+    }
+  },
+  "renamed": [
+    {
+      "from": "Night light",
+      "to": "Warm screen",
+      "round": 43
+    }
+  ],
   "placeholders": []
 }

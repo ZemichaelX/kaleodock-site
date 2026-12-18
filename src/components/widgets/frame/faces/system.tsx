@@ -8,6 +8,8 @@
  * content; each case is noted at the face.
  */
 
+import { KitSunset20 } from "@/components/icons/kitset/KitSunset20";
+import { KitSunset16 } from "@/components/icons/kitset/KitSunset16";
 import { KitExternalLink16 } from "@/components/icons/kitset/KitExternalLink16";
 import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
 import { KitBatteryFull16 } from "@/components/icons/kitset/KitBatteryFull16";
@@ -48,8 +50,6 @@ import { KitMicrophone20 } from "@/components/icons/kitset/KitMicrophone20";
 import { KitMicrophoneOff16 } from "@/components/icons/kitset/KitMicrophoneOff16";
 import { KitMicrophoneOff20 } from "@/components/icons/kitset/KitMicrophoneOff20";
 import { KitMonitor16 } from "@/components/icons/kitset/KitMonitor16";
-import { KitMoon16 } from "@/components/icons/kitset/KitMoon16";
-import { KitMoon20 } from "@/components/icons/kitset/KitMoon20";
 import { KitPlane16 } from "@/components/icons/kitset/KitPlane16";
 import { KitPlane20 } from "@/components/icons/kitset/KitPlane20";
 import { KitShieldCheck16 } from "@/components/icons/kitset/KitShieldCheck16";
@@ -571,7 +571,7 @@ function Brightness({ size }: V) {
         ))}
       </Stack>
       <Row gap={4}>
-        <KitMoon16 className="wf-check" />
+        <KitSunset16 className="wf-check" />
         <Text kind="caption">Warm screen on until 07:00</Text>
       </Row>
     </WidgetFrame>
@@ -604,7 +604,7 @@ function Warmth({ p }: { p: number }) {
 }
 
 function WarmScreen({ size }: V) {
-  const icon = <KitMoon16 />;
+  const icon = <KitSunset16 />;
   if (size === "S")
     return (
       // Figma (Warm screen S): the switch sits beside "On", so the S title keeps its room.
@@ -987,7 +987,7 @@ function TopApps({ size }: V) {
 const QUICK: [Icon, string, string, boolean, Icon][] = [
   [KitWifi16, "Wi-Fi", "Studio 5G", true, KitWifi20],
   [KitBluetooth16, "Bluetooth", "2 connected", true, KitBluetooth20],
-  [KitMoon16, "Warm screen", "Until 07:00", true, KitMoon20],
+  [KitSunset16, "Warm screen", "Until 07:00", true, KitSunset20],
   [KitBellOff16, "Do not disturb", "Until 22:00", true, KitBellOff20],
   [KitPlane16, "Airplane mode", "Off", false, KitPlane20],
   [KitBatterySaver16, "Battery saver", "Off", false, KitBatterySaver20],
@@ -1525,7 +1525,7 @@ export const SYSTEM: Record<string, Face> = {
   "Wi-Fi": { icon: KitWifi16, icon20: KitWifi20, View: WiFi },
   Bluetooth: { icon: KitBluetooth16, icon20: KitBluetooth20, View: BluetoothFace },
   Brightness: { icon: KitSun16, icon20: KitSun20, View: Brightness },
-  "Warm screen": { icon: KitMoon16, icon20: KitMoon20, View: WarmScreen },
+  "Warm screen": { icon: KitSunset16, icon20: KitSunset20, View: WarmScreen },
   "Recycle Bin": { icon: KitTrash16, icon20: KitTrash20, View: RecycleBin },
   Uptime: { icon: KitHistory16, icon20: KitHistory20, View: Uptime },
   "Fan speed": { icon: KitGauge16, icon20: KitGauge20, View: FanSpeed },

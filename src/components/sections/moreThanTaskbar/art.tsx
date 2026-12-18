@@ -236,7 +236,7 @@ const TILES: { key: "wifi" | "bt" | "dnd" | "night"; name: string; Icon: Compone
   { key: "wifi", name: "Wi-Fi", Icon: reg16("wi-fi-4"), on: "Home", off: "Off" },
   { key: "bt", name: "Bluetooth", Icon: reg16("bluetooth-on"), on: "On", off: "Off" },
   { key: "dnd", name: "Do not disturb", Icon: reg16("bell-off"), on: "On", off: "Off" },
-  { key: "night", name: "Warm screen", Icon: reg16("night-light-default"), on: "On", off: "Off" },
+  { key: "night", name: "Warm screen", Icon: reg16("warm-screen-default"), on: "On", off: "Off" },
 ];
 const Speaker = reg16("speaker-2");
 

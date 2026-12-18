@@ -124,4 +124,5 @@
 - Design round 43 copy, used exactly: the Home and Try it Control Center lines; the Notifications card ("Timer and Focus toasts rise from the dock. The bell lists Windows notifications by app, with access on.") and its toast (Timer, "Tea is ready", "4 min, started at 16:20.", Start again, Dismiss). The hero's toast is the same Timer toast, started at 21:23 to match the hero clock.
 - The bell with notification access off says "Windows notifications show here once access is on." with "Open notification settings" (review state: ?notes=off). Without Windows' Do Not Disturb: "Windows Do Not Disturb isn't available. Kaleo stays quiet." (?dnd=fallback).
 - Control Center: Airplane mode opens Windows Settings (the tile says so, with the open glyph); Do not disturb and Warm screen toggle in place.
+- Warm screen icon (Kitset round 43, design-handoff-r43): sunset, line, on the Control Center and Quick settings tiles, the Warm screen widget and the Brightness line; Night light's moon-star is gone.
 - Sign-in code is out of v1. The "Faster than stock Windows" section is in Figma's Home only; the site never built it.

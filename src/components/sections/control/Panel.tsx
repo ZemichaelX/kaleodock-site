@@ -67,7 +67,7 @@ const ON_GLYPH: Record<ToggleKey, (on: boolean, delay: number) => ReactNode> = {
   ),
   night: (on, d) => (
     <StateGlyph on={on} preset="spin" delay={d}>
-      <SysGlyph set="reg20" name="night-light-default" />
+      <SysGlyph set="reg20" name="warm-screen-default" />
     </StateGlyph>
   ),
   saver: (on, d) => (
@@ -84,7 +84,7 @@ const TILES: { key: ToggleKey; label: string; off: Glyph; sub?: string; opens?: 
   { key: "airplane", label: "Airplane mode", off: reg20("airplane-mode-default"), opens: "Settings" },
   // Do not disturb uses the bell with its slash, on and off (system-glyphs README).
   { key: "dnd", label: "Do not disturb", off: reg20("bell-off") },
-  { key: "night", label: "Warm screen", off: reg20("night-light-default") },
+  { key: "night", label: "Warm screen", off: reg20("warm-screen-default") },
   { key: "saver", label: "Battery saver", off: reg20("battery-saver") },
 ];
 

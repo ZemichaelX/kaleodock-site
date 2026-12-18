@@ -48,10 +48,11 @@ export const wallThumbImage = (src: string) =>
   src.startsWith("wall:") ? `image-set(url("${wallThumb(src, "avif")}") type("image/avif"), url("${wallThumb(src)}") type("image/webp"))` : `url(${wallThumb(src)})`;
 
 /**
- * A card on a desk: a catalogue widget at a size. A desk can show a widget
- * twice, at another size, or a widget from another category, where Figma
- * fills a desk that way (round 15: Money shows Bitcoin, Health shows Focus).
- * Those extra cards never change a category's count.
+ * A card on a desk: a catalogue widget at a size. Round 43 (owner): no widget
+ * appears twice on a desk; a desk closes its rows by resizing cards, never with
+ * filler. A desk can borrow a widget from another category where Figma does
+ * (round 15: Money shows Crypto price, Health shows Focus); borrowed cards never
+ * change a category's count.
  */
 export type DeskCard = [name: string, size: CatalogSize];
 
@@ -167,31 +168,37 @@ export const DESK_PLAN: Partial<Record<WidgetCategory, { six?: DeskCard[]; two?:
     ],
   },
   Social: {
-    // Figma 390 draws TikTok at S beside a hole; it stays at M here, as at 1440.
+    // Round 43 (owner): each widget once, no holes, no filler. 1440: two L, then two M stacked.
     six: [
       ["YouTube channel counter", "L"],
-      // Round 43: WhatsApp is out of the catalogue; the YouTube M repeat keeps the desk two rows.
-      ["YouTube channel counter", "M"],
-      ["YouTube channel counter", "S"],
-      ["X followers", "S"],
-      ["Instagram followers", "M"],
+      ["Instagram followers", "L"],
+      ["X followers", "M"],
       ["TikTok followers", "M"],
     ],
+    // 390: the L, Instagram's M, then X and TikTok side by side at S.
+    two: [
+      ["YouTube channel counter", "L"],
+      ["Instagram followers", "M"],
+      ["X followers", "S"],
+      ["TikTok followers", "S"],
+    ],
   },
+
   Creative: {
+    // Round 43 (owner): each widget once. Ruler and Contrast checker at M close three rows.
     six: [
       ["Palette", "L"],
       ["Export progress", "M"],
-      ["Ruler", "S"],
-      ["Contrast checker", "S"],
-      ["Reference image", "M"],
+      ["Ruler", "M"],
       ["Contrast checker", "M"],
+      ["Reference image", "M"],
       ["Render queue", "M"],
       ["Font preview", "M"],
       ["Pen pressure", "S"],
       ["Screen recorder", "S"],
     ],
   },
+
   Health: {
     six: [
       ["Break reminder", "M"],
@@ -215,37 +222,36 @@ export const DESK_PLAN: Partial<Record<WidgetCategory, { six?: DeskCard[]; two?:
     ],
   },
   Money: {
+    // Round 43 (owner): each widget once; Bills due at M closes the rows. Crypto price stays (round 15, Figma).
     six: [
       ["Exchange rates", "L"],
       ["Subscriptions", "M"],
-      ["Exchange rates", "S"],
-      ["Bills due", "S"],
+      ["Bills due", "M"],
       ["Budget", "M"],
       ["Savings goal", "S"],
       ["Crypto price", "S"],
     ],
     two: [
       ["Exchange rates", "L"],
-      ["Exchange rates", "S"],
-      ["Bills due", "S"],
+      ["Bills due", "M"],
       ["Budget", "M"],
       ["Subscriptions", "M"],
       ["Savings goal", "S"],
       ["Crypto price", "S"],
     ],
   },
+
   Trading: {
+    // Round 43 (owner): each widget once; Crypto watchlist at M closes 1440, Stock ticker at M closes 390.
     six: [
       ["Crypto price", "L"],
       ["Price alert", "M"],
-      ["Price alert", "S"],
-      ["Crypto watchlist", "S"],
+      ["Crypto watchlist", "M"],
       ["Forex pairs", "S"],
       ["Market hours", "S"],
       ["Stock ticker", "S"],
       ["MT5 positions", "S"],
     ],
-    // Figma 390 leaves Stock ticker out; here it closes the desk beside the BTC alert.
     two: [
       ["Crypto price", "L"],
       ["Price alert", "M"],
@@ -253,22 +259,21 @@ export const DESK_PLAN: Partial<Record<WidgetCategory, { six?: DeskCard[]; two?:
       ["Market hours", "S"],
       ["Forex pairs", "M"],
       ["MT5 positions", "M"],
-      ["Stock ticker", "S"],
-      ["Price alert", "S"],
+      ["Stock ticker", "M"],
     ],
   },
+
   Travel: {
+    // Round 43 (owner): each widget once; Flight at M closes 1440, Transit at M closes 390. Exchange rates stays (Figma).
     six: [
       ["Time zones", "L"],
       ["Trip countdown", "M"],
+      ["Flight", "M"],
       ["Exchange rates", "S"],
-      ["Time zones", "S"],
-      ["Flight", "S"],
       ["Packing list", "S"],
       ["Transit", "S"],
       ["Commute", "S"],
     ],
-    // Figma 390 leaves Transit out; here it closes the desk beside Lisbon.
     two: [
       ["Time zones", "L"],
       ["Trip countdown", "M"],
@@ -276,10 +281,10 @@ export const DESK_PLAN: Partial<Record<WidgetCategory, { six?: DeskCard[]; two?:
       ["Packing list", "S"],
       ["Flight", "M"],
       ["Commute", "M"],
-      ["Transit", "S"],
-      ["Time zones", "S"],
+      ["Transit", "M"],
     ],
   },
+
   News: {
     // 390: Quote and Sports at M.
     two: [

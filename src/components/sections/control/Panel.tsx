@@ -81,7 +81,7 @@ const TILES: { key: ToggleKey; label: string; off: Glyph; sub?: string; opens?: 
   { key: "wifi", label: "Wi-Fi", off: reg20("wi-fi-off"), sub: "Home" },
   { key: "bt", label: "Bluetooth", off: reg20("bluetooth-off") },
   // Round 43 (Design): Airplane mode opens Windows Settings; Do not disturb and Warm screen toggle in place.
-  { key: "airplane", label: "Airplane mode", off: reg20("airplane-mode-default"), opens: "Windows Settings" },
+  { key: "airplane", label: "Airplane mode", off: reg20("airplane-mode-default"), opens: "Settings" },
   // Do not disturb uses the bell with its slash, on and off (system-glyphs README).
   { key: "dnd", label: "Do not disturb", off: reg20("bell-off") },
   { key: "night", label: "Warm screen", off: reg20("night-light-default") },
@@ -125,7 +125,7 @@ function Tile({
       <button
         ref={tileRef}
         type="button"
-        aria-label={`${t.label}. Opens ${t.opens}`}
+        aria-label={`${t.label}. Opens Windows Settings`}
         className="cc-tile relative isolate flex h-[52px] min-w-0 items-center gap-2.5 rounded-[12px] px-3 text-left"
       >
         <span className="relative grid h-5 w-5 shrink-0 place-items-center" aria-hidden>

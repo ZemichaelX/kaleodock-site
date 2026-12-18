@@ -1,5 +1,6 @@
 "use client";
 
+import { KitExternalLink16 } from "@/components/icons/kitset/KitExternalLink16";
 import { KitSunLow16 } from "@/components/icons/kitset/KitSunLow16";
 import { KitSun16 } from "@/components/icons/kitset/KitSun16";
 import { useState, type ComponentType, type CSSProperties, type Dispatch, type ReactNode, type Ref } from "react";
@@ -76,10 +77,11 @@ const ON_GLYPH: Record<ToggleKey, (on: boolean, delay: number) => ReactNode> = {
   ),
 };
 
-const TILES: { key: ToggleKey; label: string; off: Glyph; sub?: string }[] = [
+const TILES: { key: ToggleKey; label: string; off: Glyph; sub?: string; opens?: string }[] = [
   { key: "wifi", label: "Wi-Fi", off: reg20("wi-fi-off"), sub: "Home" },
   { key: "bt", label: "Bluetooth", off: reg20("bluetooth-off") },
-  { key: "airplane", label: "Airplane mode", off: reg20("airplane-mode-default") },
+  // Round 43 (Design): Airplane mode opens Windows Settings; Do not disturb and Warm screen toggle in place.
+  { key: "airplane", label: "Airplane mode", off: reg20("airplane-mode-default"), opens: "Windows Settings" },
   // Do not disturb uses the bell with its slash, on and off (system-glyphs README).
   { key: "dnd", label: "Do not disturb", off: reg20("bell-off") },
   { key: "night", label: "Warm screen", off: reg20("night-light-default") },
@@ -118,6 +120,26 @@ function Tile({
   tileRef?: Ref<HTMLButtonElement>;
 }) {
   const Off = t.off;
+  if (t.opens)
+    return (
+      <button
+        ref={tileRef}
+        type="button"
+        aria-label={`${t.label}. Opens ${t.opens}`}
+        className="cc-tile relative isolate flex h-[52px] min-w-0 items-center gap-2.5 rounded-[12px] px-3 text-left"
+      >
+        <span className="relative grid h-5 w-5 shrink-0 place-items-center" aria-hidden>
+          <Off />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-[3px]" aria-hidden>
+          <span className={`block min-w-0 truncate ${T.label} font-semibold`}>{t.label}</span>
+          <span className={`cc-note flex min-w-0 items-center gap-1 ${T.cap}`}>
+            <span className="min-w-0 truncate">{t.opens}</span>
+            <KitExternalLink16 className="shrink-0" style={{ width: 12, height: 12 }} />
+          </span>
+        </span>
+      </button>
+    );
   return (
     <button
       ref={tileRef}

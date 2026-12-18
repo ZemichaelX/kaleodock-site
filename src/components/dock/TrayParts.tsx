@@ -9,7 +9,7 @@ import { KitChevronUp20 } from "@/components/icons/kitset/KitChevronUp20";
 import { KitClose16 } from "@/components/icons/kitset/KitClose16";
 import { KitShieldCheck16 } from "@/components/icons/kitset/KitShieldCheck16";
 import { SysGlyph } from "@/components/SysGlyph";
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { AppIcon } from "@/components/icons";
 import { dispatchCC, useCCState } from "@/components/sections/control/store";
 import { clockParts, useMinuteLive } from "@/lib/state";
@@ -228,9 +228,33 @@ function NoteMark({ mark }: { mark: (typeof notesStore.initial)["groups"][number
   return mark.glyph === "calendar" ? <KitCalendar16 aria-hidden style={{ width: 16, height: 16 }} /> : <KitShieldCheck16 aria-hidden style={{ width: 16, height: 16 }} />;
 }
 
+/**
+ * Round 43 (Design): review states, harmless and client-only. `?notes=off` shows the bell with
+ * Windows' notification access off; `?dnd=fallback` the note for a PC without Windows' Do Not Disturb.
+ */
+function subscribeUrl(cb: () => void) {
+  window.addEventListener("popstate", cb);
+  return () => window.removeEventListener("popstate", cb);
+}
+function useReviewParam(name: string, value: string) {
+  return useSyncExternalStore(
+    subscribeUrl,
+    () => {
+      try {
+        return new URLSearchParams(window.location.search).get(name) === value;
+      } catch {
+        return false;
+      }
+    },
+    () => false,
+  );
+}
+
 function NotificationList() {
   const n = useStore(notesStore);
   const cc = useCCState();
+  const accessOff = useReviewParam("notes", "off");
+  const dndFallback = useReviewParam("dnd", "fallback");
   return (
     <div className="flex max-h-[min(560px,calc(100svh-200px))] flex-col gap-3 overflow-y-auto overscroll-contain">
       <div className="flex items-center gap-2">
@@ -246,10 +270,18 @@ function NotificationList() {
       {cc.dnd && (
         <div className="td-well flex items-center gap-2 rounded-[12px] p-3 text-[12px] font-medium leading-4 text-[var(--ink-2)]">
           <SysGlyph set="reg16" name="bell-off" className="shrink-0" />
-          Quiet until 08:00. New ones wait here without a toast.
+          {dndFallback ? "Windows Do Not Disturb isn’t available. Kaleo stays quiet." : "Quiet until 08:00. New ones wait here without a toast."}
         </div>
       )}
-      {n.groups.length === 0 ? (
+      {accessOff ? (
+        <div className="flex flex-col items-center gap-3 px-4 py-8 text-center">
+          <SysGlyph set="reg16" name="bell-default" />
+          <span className="text-[12px] font-medium leading-4 text-[var(--ink-2)]">Windows notifications show here once access is on.</span>
+          <button type="button" className="td-well td-btn rounded-[10px] px-3 py-2 text-[12px] font-medium leading-4 text-[var(--ink)]">
+            Open notification settings
+          </button>
+        </div>
+      ) : n.groups.length === 0 ? (
         <div className="flex flex-col items-center gap-2 px-4 py-8 text-center">
           <SysGlyph set="reg16" name="bell-default" />
           <span className="t-title text-[var(--ink)]">All caught up</span>
@@ -280,11 +312,13 @@ function NotificationList() {
         ))
       )}
       <div className="flex items-center gap-2">
-        <button type="button" className="td-link text-left">
-          Notification settings
-        </button>
+        {!accessOff && (
+          <button type="button" className="td-link text-left">
+            Notification settings
+          </button>
+        )}
         <span className="flex-1" />
-        {n.groups.length > 0 && (
+        {!accessOff && n.groups.length > 0 && (
           <button type="button" onClick={notes.clearAll} className="td-well td-btn rounded-[10px] px-3 py-2 text-[12px] font-medium leading-4 text-[var(--ink)]">
             Clear all
           </button>

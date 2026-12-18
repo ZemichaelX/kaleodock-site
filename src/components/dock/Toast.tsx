@@ -6,7 +6,6 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import { useCCState } from "@/components/sections/control/store";
 import { measureSoon } from "@/lib/heroLegibility";
 import { useEditingLate } from "@/lib/editMode";
-import { openFlyout } from "./Flyout";
 import { DEMO_TOAST } from "./sample";
 import { flyoutStore, notes, tileFlags, toastStore, useStore } from "./store";
 
@@ -182,18 +181,14 @@ export function DockToast({ place, reduced, from }: { place: CSSProperties; redu
               }}
               className="td-well td-btn flex-1 rounded-[10px] px-3 py-2 text-[12px] font-medium leading-4 text-[var(--ink)]"
             >
-              Restart
+              Start again
             </button>
             <button
               type="button"
-              onClick={() => {
-                leave();
-                openFlyout("notes", false);
-                notes.seen();
-              }}
+              onClick={leave}
               className="td-well td-btn flex-1 rounded-[10px] px-3 py-2 text-[12px] font-medium leading-4 text-[var(--ink)]"
             >
-              Show in list
+              Dismiss
             </button>
           </div>
           {!hold && (

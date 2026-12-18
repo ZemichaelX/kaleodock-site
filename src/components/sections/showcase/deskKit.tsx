@@ -621,16 +621,20 @@ export const SCENE_WIDGETS: Record<SceneId, { dock: WidgetId[]; desk: [WidgetId,
   create: { dock: ["nowplaying", "clock"], desk: ["pomodoro", "weather"] },
 };
 
-/** Apps per Scene, in dock order. */
+/**
+ * Apps per Scene, in dock order. Round 43: each Scene's own apps are Figma's Scenes desk set
+ * (lib/scenes.ts), filled with everyday apps as the hero's default dock fills (dockSetup.ts),
+ * so Code has no Terminal and Create no Pinwall.
+ */
 export const SCENE_APPS: Record<SceneId, AppId[]> = {
   desktop: ["chrome", "vscode", "notion", "spotify", "discord", "steam", "figma"],
-  focus: ["chrome", "vscode", "notion", "obsidian", "spotify", "firefox", "figma"],
-  game: ["steam", "epic", "xbox", "discord", "spotify", "chrome", "obs"],
-  stream: ["obs", "twitch", "youtube", "discord", "chrome", "spotify", "steam"],
-  chill: ["spotify", "netflix", "ytmusic", "chrome", "figma", "youtube", "discord"],
-  night: ["firefox", "obsidian", "notion", "spotify", "netflix", "chrome", "discord"],
-  code: ["vscode", "terminal", "chrome", "notion", "spotify", "figma", "discord"],
-  create: ["figma", "pinwall", "chrome", "spotify", "notion", "discord", "obs"],
+  focus: ["chrome", "vscode", "notion", "spotify", "discord", "figma", "obsidian"],
+  game: ["steam", "discord", "spotify", "chrome", "vscode", "notion", "figma"],
+  stream: ["obs", "discord", "chrome", "vscode", "spotify", "notion", "figma"],
+  chill: ["spotify", "chrome", "figma", "vscode", "notion", "discord", "obsidian"],
+  night: ["notion", "spotify", "chrome", "vscode", "discord", "figma", "obsidian"],
+  code: ["vscode", "chrome", "notion", "spotify", "discord", "figma", "obsidian"],
+  create: ["figma", "chrome", "spotify", "notion", "vscode", "discord", "obsidian"],
 };
 
 /**

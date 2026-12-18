@@ -8,7 +8,7 @@ import { KitRotateLeft16 } from "@/components/icons/kitset/KitRotateLeft16";
 import { memo, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AppIcon } from "@/components/icons";
 import { WIDGET_NAMES, WidgetTile } from "@/components/widgets/Widgets";
-import { MAX_WIDGETS_IN_DOCK, TRAY_APPS, TRAY_WIDGETS, applyDecoded, decodeSetup, dock, encodeSetup, getSetup, layoutOf, useSetup, type BatteryStyle, type DockItem, type DockShape, type DockSize, type Edge } from "@/lib/dockSetup";
+import { MAX_WIDGETS_IN_DOCK, OFFERED_WIDGETS, TRAY_APPS, applyDecoded, decodeSetup, dock, encodeSetup, getSetup, layoutOf, useSetup, type BatteryStyle, type DockItem, type DockShape, type DockSize, type Edge } from "@/lib/dockSetup";
 import { beginDrag, edit, useEditing, zones } from "@/lib/editMode";
 import { ALL_SCENES, APP_LABELS, GLASS_STYLES, wallpaperCss, type SceneId } from "@/lib/scenes";
 import { getActiveSceneId, useMedia, useScene } from "@/lib/state";
@@ -356,7 +356,7 @@ const TrayGrids = memo(function TrayGrids({ sceneId, setup, touch }: { sceneId: 
       </div>
       <TrayLabel className="mt-5" title="Widgets" note={`Up to ${MAX_WIDGETS_IN_DOCK} in the dock, any number on the desktop`} />
       <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(86px,1fr))] gap-1.5">
-        {TRAY_WIDGETS.map((id) => (
+        {OFFERED_WIDGETS.map((id) => (
           <TrayTile key={id} item={{ k: "widget", id }} inDock={has("widget", id)} touch={touch} label={WIDGET_NAMES[id]}>
             <span className="pointer-events-none">
               <WidgetTile id={id} size={38} still />

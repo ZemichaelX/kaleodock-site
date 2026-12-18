@@ -52,6 +52,17 @@ export const TRAY_APPS: AppId[] = [
 ];
 // Round 13: Game's and Stream's dock widgets, appended so older setup codes still decode.
 export const TRAY_WIDGETS: WidgetId[] = ["clock", "weather", "nowplaying", "calendar", "system", "pomodoro", "fps", "gputemp", "livetimer", "viewers"];
+/**
+ * Round 42 (owner): no FPS tile anywhere (the FPS counter is coming soon). It stays in
+ * TRAY_WIDGETS so setup codes keep their indices, but the tray never offers it and a
+ * saved dock or a code drops it.
+ */
+export const RETIRED_WIDGETS: WidgetId[] = ["fps"];
+export const OFFERED_WIDGETS: WidgetId[] = TRAY_WIDGETS.filter((w) => !RETIRED_WIDGETS.includes(w));
+const live = (l: Layout): Layout => ({
+  items: l.items.filter((i) => !(i.k === "widget" && RETIRED_WIDGETS.includes(i.id))),
+  overlays: l.overlays.filter((o) => !RETIRED_WIDGETS.includes(o.id)),
+});
 
 /**
  * Round 15 (Figma 392:21335): M is the Figma dock: 44px slots with 26px icons,
@@ -181,7 +192,8 @@ export function getSetup(): Setup {
 }
 
 export function layoutOf(s: Setup, scene: SceneId): Layout {
-  return s.layouts[scene] ?? defaultLayout(scene);
+  const l = s.layouts[scene];
+  return l ? live(l) : defaultLayout(scene);
 }
 
 function withLayout(scene: SceneId, fn: (l: Layout) => Layout) {
@@ -316,7 +328,7 @@ export function decodeSetup(code: string): Decoded | null {
     if (!id || !size) return null;
     overlays.push({ uid: Math.random().toString(36).slice(2, 8), id, x, y, size });
   }
-  return { scene, style, edge, shape, size, layout: { items, overlays } };
+  return { scene, style, edge, shape, size, layout: live({ items, overlays }) };
 }
 
 /** Applies a decoded code. The caller switches scene and style. */

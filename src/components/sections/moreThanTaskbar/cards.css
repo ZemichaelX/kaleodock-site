@@ -195,7 +195,7 @@
 .mtt-tile[data-on] .mtt-tile-state {
   color: var(--kd-accent-on);
 }
-/* Steps 0 and 3: Do not disturb is next; 1 and 4: Night light; 2 and 5: Bluetooth. */
+/* Steps 0 and 3: Do not disturb is next; 1 and 4: Warm screen; 2 and 5: Bluetooth. */
 .mtt-art[data-mtt="control"] .mtt-cursor {
   transform: translate(74px, 104px) scale(0.7);
 }

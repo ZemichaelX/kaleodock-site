@@ -42,7 +42,7 @@ import "./cards.css";
  * shared clock in loop.ts, the motion in cards.css): the Scenes go round their
  * wallpapers and accents, the Island morphs through its states, Search types
  * "fig" and its results appear, the Control Center switches tiles, the tray
- * gives up Slack to the dock, toasts rise and leave, and the pointer hovers
+ * gives up Slack to the dock, Kaleo's toasts rise and leave, and the pointer hovers
  * window previews, and the main screen's dock auto-hides and comes back. Only
  * transform and opacity move. The cards take turns, one at a time and only on
  * screen (on phones the most visible one; from 768px the turn goes round the
@@ -151,7 +151,7 @@ export function MoreThanTaskbarSection() {
     },
     {
       title: "Notifications",
-      line: "Toasts rise from the dock, the list groups by app, Do not disturb in one switch.",
+      line: "Kaleo’s own toasts rise from the dock. The bell lists Windows’ notifications by app.",
       art: (
         <Art name="notes" loop={NOTE_LOOP}>
           <NotificationArt />

@@ -386,7 +386,7 @@ const TAGS: Record<string, string> = {
   "Wi-Fi": "wifi, network, internet",
   Bluetooth: "devices",
   Brightness: "screen, display",
-  "Night light": "blue light, display",
+  "Warm screen": "night light, blue light, warm, tint, display",
   "Recycle Bin": "trash, bin",
   "Windows updates": "update",
   "Focus timer": "pomodoro, timer",
@@ -557,7 +557,7 @@ const LINES: Record<string, string> = {
   "Wi-Fi": "Your network and signal, one click to switch.",
   Bluetooth: "Connected devices and a quick toggle.",
   Brightness: "Screen brightness on a slider.",
-  "Night light": "Warmer colours at night, on or off.",
+  "Warm screen": "A warm tint over the screen at night, on a schedule.",
   "Recycle Bin": "What's in the bin, and empty it.",
   Uptime: "How long since your PC last restarted.",
   "Windows updates": "Updates waiting to install.",
@@ -965,7 +965,7 @@ const RAW: [WidgetCategory, Row[]][] = [
       ["Weather", L, "M", "Now, feels like, and today's high and low."],
       ["Hourly forecast", L, "L", "The next six hours, hour by hour."],
       ["5-day forecast", L, "M", "Highs and lows for the week ahead."],
-      ["Air quality", L, "S"],
+      ["Air quality", S, "S"],
       ["UV index", L, "S"],
       ["Wind", L, "M"],
       ["Rain radar", S, "M"],
@@ -993,7 +993,7 @@ const RAW: [WidgetCategory, Row[]][] = [
     "Music",
     [
       ["Now playing", L, "L", "Art, track and controls for whatever plays."],
-      ["Up next", L, "M", "The next few tracks in the queue."],
+      ["Up next", S, "M", "The next few tracks in the queue."],
       ["Mini player", L, "M", "Play, skip and scrub in one slim strip."],
       ["Volume", L, "S"],
       ["Audio output", L, "S"],
@@ -1014,8 +1014,8 @@ const RAW: [WidgetCategory, Row[]][] = [
       ["Battery", L, "M"],
       ["Bluetooth", L, "S"],
       ["Brightness", L, "S"],
-      ["Temperatures", L, "M"],
-      ["Night light", L, "S"],
+      ["Temperatures", S, "M"],
+      ["Warm screen", L, "S"],
       ["Recycle Bin", L, "S"],
       ["Uptime", L, "S"],
       ["Fan speed", S, "S"],
@@ -1052,11 +1052,11 @@ const RAW: [WidgetCategory, Row[]][] = [
   [
     "Gaming",
     [
-      ["FPS counter", L, "L", "Frames per second, big enough to read mid-game."],
+      ["FPS counter", S, "L", "Frames per second, big enough to read mid-game."],
       ["GPU temperature", L, "M"],
       ["Latency", L, "S"],
-      ["1% lows", L, "S"],
-      ["Frame time graph", L, "M", "Spot the stutter before you feel it."],
+      ["1% lows", S, "S"],
+      ["Frame time graph", S, "M", "Spot the stutter before you feel it."],
       ["Session timer", L, "M"],
       ["Game library", L, "L", "Recent games, ready to launch."],
       ["Download queue", L, "M"],
@@ -1085,7 +1085,7 @@ const RAW: [WidgetCategory, Row[]][] = [
     // Follower counts (2026-12-03, owner): YouTube at launch, the rest coming soon.
     "Social",
     [
-      ["YouTube channel counter", L, "L", "Subscribers and this week's views, next to your apps."],
+      ["YouTube channel counter", S, "L", "Subscribers and this week's views, next to your apps."],
       ["Instagram followers", S, "M", "Followers and the week's change, at a glance."],
       ["X followers", S, "S"],
       ["TikTok followers", S, "M"],
@@ -1340,7 +1340,13 @@ export const CATEGORY_COUNT = Object.fromEntries(
  * lists, the Utilities desk shows Figma's count. Remove the entry once the data matches.
  */
 export const FIGMA_CATEGORY_COUNT: Partial<Record<WidgetCategory, { total: number; launch: number }>> = {
-  Utilities: { total: 20, launch: 15 },
+  // Round 42 (owner, final from Figma): the pills read as Figma's desks. The data has 11 coming-soon
+  // widgets those desks don't show (Builders: Paddle, Polar, Gumroad, Lemon Squeezy, Dodo Payments,
+  // Dub links, Resend, OpenCode, GLM; Productivity: Gmail; Social: WhatsApp), so these three pills
+  // are set here. Every other pill comes from the data.
+  Builders: { total: 36, launch: 9 },
+  Productivity: { total: 13, launch: 8 },
+  Social: { total: 4, launch: 0 },
 };
 
 /** "36 widgets, 9 at launch", "6 widgets, all coming soon", "12 widgets, all at launch". */

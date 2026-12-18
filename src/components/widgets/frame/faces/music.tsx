@@ -12,7 +12,7 @@
  * gap loses a line once the header gap is 12 (S, M) or 16 (L).
  */
 
-import { CalendarLtr12Regular } from "@fluentui/react-icons";
+import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
 import { KitHeadphones16 } from "@/components/icons/kitset/KitHeadphones16";
 import { KitHeadphones20 } from "@/components/icons/kitset/KitHeadphones20";
 import { KitHourglass16 } from "@/components/icons/kitset/KitHourglass16";
@@ -355,7 +355,7 @@ function RecentlyPlayed({ size }: V) {
       icon={icon}
       title="Recently played"
       chip={
-        <Chip dot={false} icon={<CalendarLtr12Regular />}>
+        <Chip dot={false} icon={<KitCalendar16 />}>
           Today
         </Chip>
       }

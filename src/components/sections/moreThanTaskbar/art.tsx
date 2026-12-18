@@ -1,6 +1,6 @@
 "use client";
 
-import { DocumentText16Regular } from "@fluentui/react-icons";
+import { KitFileText16 } from "@/components/icons/kitset/KitFileText16";
 import { KitClose12 } from "@/components/icons/kitset/KitClose12";
 import { KitGlobe16 } from "@/components/icons/kitset/KitGlobe16";
 import { KitSearch16 } from "@/components/icons/kitset/KitSearch16";
@@ -172,7 +172,7 @@ export const SEARCH_LOOP: Loop = { durs: [3400, 1500, 170, 170, 380], still: "0"
 const RESULTS: { icon: ReactNode; name: string; hint: string; on?: boolean }[] = [
   // eslint-disable-next-line @next/next/no-img-element -- the app's real logo, a static SVG
   { icon: <img src="/icons/figma.svg" alt="" width={16} height={16} className="h-4 w-4 object-contain" />, name: "Figma", hint: "App", on: true },
-  { icon: <DocumentText16Regular className="h-4 w-4" />, name: "fieldnote-brand.fig", hint: "File" },
+  { icon: <KitFileText16 className="h-4 w-4" />, name: "fieldnote-brand.fig", hint: "File" },
   { icon: <KitGlobe16 className="h-4 w-4" />, name: "Search the web", hint: "Web" },
 ];
 
@@ -213,9 +213,9 @@ export const SearchArt = memo(function SearchArt() {
 /* ---------- Control Center: four tiles switched one by one ----------
    Round 25c: a simplified panel at its real size. Each tile is the toggle (no switch inside):
    on, it fills with the accent; off, it is a plain well. Wi-Fi, Bluetooth, Do not disturb and
-   Night light, then the volume and brightness bars. */
+   Warm screen, then the volume and brightness bars. */
 
-/** Do not disturb on, Night light on, Bluetooth off, then each back. The pointer rests on the next tile first. */
+/** Do not disturb on, Warm screen on, Bluetooth off, then each back. The pointer rests on the next tile first. */
 const CC_STATES: Pick<CCState, "wifi" | "bt" | "dnd" | "night">[] = [
   { wifi: true, bt: true, dnd: false, night: false },
   { wifi: true, bt: true, dnd: true, night: false },
@@ -236,7 +236,7 @@ const TILES: { key: "wifi" | "bt" | "dnd" | "night"; name: string; Icon: Compone
   { key: "wifi", name: "Wi-Fi", Icon: reg16("wi-fi-4"), on: "Home", off: "Off" },
   { key: "bt", name: "Bluetooth", Icon: reg16("bluetooth-on"), on: "On", off: "Off" },
   { key: "dnd", name: "Do not disturb", Icon: reg16("bell-off"), on: "On", off: "Off" },
-  { key: "night", name: "Night light", Icon: reg16("night-light-default"), on: "On", off: "Off" },
+  { key: "night", name: "Warm screen", Icon: reg16("night-light-default"), on: "On", off: "Off" },
 ];
 const Speaker = reg16("speaker-2");
 
@@ -336,7 +336,10 @@ export const TrayArt = memo(function TrayArt() {
 
 /* ---------- Notifications (s = 0.6333): toasts rise from the dock and leave, one after the other ---------- */
 
-/** Slack in, its countdown runs, out; then Teams the same. Motion spec 392:21289 (toast in and out). */
+/**
+ * Timer done in, its countdown runs, out; then File shelf the same. Motion spec 392:21289 (toast in
+ * and out). 2026-12-17 (owner): toasts from the dock are Kaleo's own, never another app's message.
+ */
 export const NOTE_LOOP: Loop = { durs: [3800, 600, 3800, 600], still: "still" };
 
 function ToastCard({ id, logo, app, title, body, actions }: { id: string; logo: string; app: string; title: string; body: string; actions: [string, string] }) {
@@ -344,7 +347,7 @@ function ToastCard({ id, logo, app, title, body, actions }: { id: string; logo: 
     <div className="kg mtt-toast flex flex-col gap-3 self-end rounded-[20px] p-4 [grid-area:1/1]" data-toast={id}>
       <div className="flex items-start gap-3">
         <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[var(--kt-well)]">
-          {/* eslint-disable-next-line @next/next/no-img-element -- the service's logo, a static SVG */}
+          {/* eslint-disable-next-line @next/next/no-img-element -- the toast's app icon, a static SVG */}
           <img src={logo} alt="" width={20} height={20} className="h-5 w-5" />
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -371,12 +374,14 @@ function ToastCard({ id, logo, app, title, body, actions }: { id: string; logo: 
   );
 }
 
+const KALEO_ICON = "/brand/kaleo-app-icon.svg";
+
 export const NotificationArt = memo(function NotificationArt() {
   return (
     <Piece x={16} y={48} s={0.6333} w={360} tone="light">
       <div className="grid">
-        <ToastCard id="a" logo="/logos/slack.svg" app="Slack" title="Maya in #launch" body="Pricing page copy is in. Can you check the refund line before 18:00 so we can ship it with the build?" actions={["Reply", "Mark as read"]} />
-        <ToastCard id="b" logo="/logos/microsoft-teams.svg" app="Microsoft Teams" title="Theo Park" body="Can you share the dock screenshots before standup?" actions={["Reply", "Mark as read"]} />
+        <ToastCard id="a" logo={KALEO_ICON} app="Kaleo Dock" title="Timer done" body="Tea, 4 min. Started at 21:23." actions={["Restart", "Show in list"]} />
+        <ToastCard id="b" logo={KALEO_ICON} app="Kaleo Dock" title="File shelf" body="2 files waiting: release-notes.md and dock.png. Drag them into any app." actions={["Open shelf", "Clear"]} />
       </div>
     </Piece>
   );

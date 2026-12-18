@@ -1,6 +1,12 @@
 "use client";
 
-import { ArrowSortDownLines16Regular, CalendarToday16Regular, Fps12020Regular, TaskListSquareLtr16Regular, TemperatureDegreeCelsius16Regular } from "@fluentui/react-icons";
+import { KitCalendarToday16 } from "@/components/icons/kitset/KitCalendarToday16";
+import { KitListCheck16 } from "@/components/icons/kitset/KitListCheck16";
+import { KitSortDescending16 } from "@/components/icons/kitset/KitSortDescending16";
+import { KitFps20 } from "@/components/icons/kitset/KitFps20";
+import { KitTemperatureCelsius20 } from "@/components/icons/kitset/KitTemperatureCelsius20";
+import { KitTemperatureCelsius24 } from "@/components/icons/kitset/KitTemperatureCelsius24";
+import { KitTemperature16 } from "@/components/icons/kitset/KitTemperature16";
 import { KitBroadcast16 } from "@/components/icons/kitset/KitBroadcast16";
 import { KitClock16 } from "@/components/icons/kitset/KitClock16";
 import { KitCloudSun16 } from "@/components/icons/kitset/KitCloudSun16";
@@ -37,6 +43,13 @@ import { QUEUE, music, pomodoro } from "@/lib/widgetState";
  */
 
 export type WSize = "S" | "M" | "L";
+
+/** GPU temperature glyph: Kitset's temperature at 16, its temperature-celsius drawing from 20 up (round 42). */
+function GpuTempGlyph({ px }: { px: number }) {
+  const G = px <= 17 ? KitTemperature16 : px <= 21 ? KitTemperatureCelsius20 : KitTemperatureCelsius24;
+  return <G style={{ width: px, height: px }} aria-hidden />;
+}
+
 export const SIZE_PX: Record<WSize, { w: number; h: number }> = {
   S: { w: 176, h: 88 },
   M: { w: 352, h: 176 },
@@ -69,16 +82,16 @@ const TITLE_ICON: Record<WidgetId, ReactNode> = {
   clock: <KitClock16 aria-hidden />,
   weather: <KitCloudSun16 aria-hidden />,
   nowplaying: <BrandLogo brand="Spotify" />,
-  calendar: <CalendarToday16Regular aria-hidden />,
+  calendar: <KitCalendarToday16 aria-hidden />,
   system: <KitCpu16 aria-hidden />,
   pomodoro: <KitTarget16 aria-hidden />,
-  fps: <Fps12020Regular aria-hidden />,
-  gputemp: <TemperatureDegreeCelsius16Regular aria-hidden />,
+  fps: <KitFps20 aria-hidden />,
+  gputemp: <KitTemperature16 aria-hidden />,
   livetimer: <KitBroadcast16 aria-hidden />,
   viewers: <KitEye16 aria-hidden />,
   github: <BrandLogo brand="GitHub" />,
-  todos: <TaskListSquareLtr16Regular aria-hidden />,
-  network: <ArrowSortDownLines16Regular aria-hidden />,
+  todos: <KitListCheck16 aria-hidden />,
+  network: <KitSortDescending16 aria-hidden />,
 };
 
 export const WIDGET_ORDER: WidgetId[] = ["clock", "weather", "nowplaying", "calendar", "system", "pomodoro"];
@@ -1148,7 +1161,7 @@ export function WidgetTile({ id, size = 40, still = false }: { id: WidgetId; siz
     case "gputemp":
       return (
         <span className={`${base} content-center gap-0.5`} style={box}>
-          <TemperatureDegreeCelsius16Regular style={{ width: Math.round(size * 0.34), height: Math.round(size * 0.34) }} aria-hidden />
+          <GpuTempGlyph px={Math.round(size * 0.34)} />
           <span className={`${NUM} text-[11px] leading-none`}>{fps(tick).gpu}°</span>
         </span>
       );

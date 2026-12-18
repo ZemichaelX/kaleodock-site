@@ -8,7 +8,8 @@
  * wins and the face keeps Figma's content; each case is noted at the face.
  */
 
-import { CalendarLtr12Regular, CalendarLtr16Regular } from "@fluentui/react-icons";
+import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
+import { KitCalendar20 } from "@/components/icons/kitset/KitCalendar20";
 import { KitCalendarClock16 } from "@/components/icons/kitset/KitCalendarClock16";
 import { KitCalendarClock20 } from "@/components/icons/kitset/KitCalendarClock20";
 import { KitGlobe16 } from "@/components/icons/kitset/KitGlobe16";
@@ -146,7 +147,7 @@ function Grid({ size }: V) {
 }
 
 function Month({ size }: V) {
-  const icon = <CalendarLtr16Regular />;
+  const icon = <KitCalendar16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="December 2026">
@@ -182,7 +183,7 @@ function Month({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="December 2026" chip={<Chip dot={false} icon={<CalendarLtr12Regular />}>14 events</Chip>}>
+    <WidgetFrame size="L" icon={icon} title="December 2026" chip={<Chip dot={false} icon={<KitCalendar16 />}>14 events</Chip>}>
       <Grid size="L" />
       <Stack gap={4}>
         <Text>Today</Text>
@@ -321,7 +322,7 @@ function Item({ when, what, accent, wrap }: { when: string; what: string; accent
 }
 
 function WeekAgenda({ size }: V) {
-  const icon = <CalendarLtr16Regular />;
+  const icon = <KitCalendar16 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -371,11 +372,11 @@ function WeekAgenda({ size }: V) {
       size="L"
       icon={icon}
       title="Week agenda"
-      chip={<Chip dot={false} icon={<CalendarLtr12Regular />}>5 to 11 Dec</Chip>}
+      chip={<Chip dot={false} icon={<KitCalendar16 />}>5 to 11 Dec</Chip>}
       gap={4}
       footer={
         <Row gap={4}>
-          <CalendarLtr16Regular className="wf-check" />
+          <KitCalendar16 className="wf-check" />
           <Text kind="caption">8 events this week, 3 for work</Text>
         </Row>
       }
@@ -411,7 +412,7 @@ const HOLIDAYS: [string, string, string, string, string][] = [
 ];
 
 function Holidays({ size }: V) {
-  const icon = <CalendarLtr16Regular />;
+  const icon = <KitCalendar16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Next holiday" footer={<Text kind="caption">Then New Year&apos;s, 1 Jan</Text>}>
@@ -515,7 +516,7 @@ function TimeUntil({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Time until" chip={<Chip tone="accent" icon={<CalendarLtr12Regular />}>Release day</Chip>} footer={<Text kind="caption">Counted in your time zone, New York</Text>}>
+    <WidgetFrame size="L" icon={icon} title="Time until" chip={<Chip tone="accent" icon={<KitCalendar16 />}>Release day</Chip>} footer={<Text kind="caption">Counted in your time zone, New York</Text>}>
       <Units />
       <Stack gap={4}>
         <Meter p={0.7} />
@@ -553,7 +554,7 @@ const BIRTHDAYS: [string, string, string, string][] = [
 ];
 
 function Birthdays({ size }: V) {
-  const icon = <CalendarLtr16Regular />;
+  const icon = <KitCalendar16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Birthdays">
@@ -588,7 +589,7 @@ function Birthdays({ size }: V) {
       size="L"
       icon={icon}
       title="Birthdays"
-      chip={<Chip dot={false} icon={<CalendarLtr12Regular />}>Next 30 days</Chip>}
+      chip={<Chip dot={false} icon={<KitCalendar16 />}>Next 30 days</Chip>}
       footer={
         <Row between grow>
           <Text kind="title" tone="primary">
@@ -651,7 +652,7 @@ function Countdown({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Countdown" chip={<Chip dot={false} icon={<CalendarLtr12Regular />}>From calendar</Chip>} footer={<Text>Linked to the event on your calendar</Text>}>
+    <WidgetFrame size="L" icon={icon} title="Countdown" chip={<Chip dot={false} icon={<KitCalendar16 />}>From calendar</Chip>} footer={<Text>Linked to the event on your calendar</Text>}>
       <Row gap={16}>
         <Ring p={0.66} d={120} stroke={9}>
           <RingValue>13</RingValue>
@@ -728,12 +729,12 @@ function FocusBlocks({ size }: V) {
 
 export const CALENDAR: Record<string, Face> = {
   "Next event": { icon: KitCalendarClock16, icon20: KitCalendarClock20, View: NextEvent },
-  Month: { icon: CalendarLtr16Regular, View: Month },
+  Month: { icon: KitCalendar16, icon20: KitCalendar20, View: Month },
   "Join meeting": { icon: KitVideo16, icon20: KitVideo20, View: JoinMeeting },
-  "Week agenda": { icon: CalendarLtr16Regular, View: WeekAgenda },
-  Holidays: { icon: CalendarLtr16Regular, View: Holidays },
+  "Week agenda": { icon: KitCalendar16, icon20: KitCalendar20, View: WeekAgenda },
+  Holidays: { icon: KitCalendar16, icon20: KitCalendar20, View: Holidays },
   "Time until": { icon: KitTimer16, icon20: KitTimer20, View: TimeUntil },
-  Birthdays: { icon: CalendarLtr16Regular, View: Birthdays },
+  Birthdays: { icon: KitCalendar16, icon20: KitCalendar20, View: Birthdays },
   "Countdown to event": { icon: KitCalendarClock16, icon20: KitCalendarClock20, View: Countdown },
   "Focus blocks": { icon: KitTarget16, icon20: KitTarget20, View: FocusBlocks },
 };

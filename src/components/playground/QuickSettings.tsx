@@ -44,7 +44,7 @@ const useQuickSettings = useCCState;
 const GLYPH = { width: 16, height: 16 };
 
 /**
- * Night light warms the hero desktop and lowering the brightness darkens it,
+ * Warm screen warms the hero desktop and lowering the brightness darkens it,
  * as plain overlays (opacity only), as in the Control Center section. The hero
  * shows as it is at the starting brightness: only going below it dims.
  */

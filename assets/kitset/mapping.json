@@ -1,7 +1,7 @@
 {
   "name": "Kaleo Dock - Fluent to Kitset mapping",
-  "round": 39,
-  "date": "2026-12-16",
+  "round": 42,
+  "date": "2026-12-17",
   "source": {
     "figma_file": "z9CWaJptH31WsgsGn3m8hi",
     "kitset_section": "980:2887",
@@ -25,6 +25,7 @@
       }
     },
     "dots": "Dots are round-cap strokes drawn at 2x the line stroke (2.5 at 16, 3 at 20 and 24).",
+    "small_sizes": "Below 16 (12, 13, 14) use the 16 file and keep the stroke at 1.25 on screen: set stroke-width to 1.25*16/size in the file (12: 1.667, 13: 1.538, 14: 1.429) and double it for dots. At 18 use the 20 file and keep 1.5 on screen (stroke-width 1.667). Dense glyphs (list, calendar, grid) crowd below 14; draw them at 16 where the layout allows.",
     "colour": "All paths use currentColor. Set color to icon/color (var(--kd-icon-color), follows ink/primary). Open tiles use page/raised with an accent/tile ring, so the glyph stays in icon/color there too. Twotone level icons (Wi-Fi, volume) are always ink, never accent. Keep existing state tokens (state/up, state/down, state/warn, accent/*) where the design uses them."
   },
   "fluent": {
@@ -128,6 +129,31 @@
       },
       "placeholder": false
     },
+    "Arrow left": {
+      "kitset": "arrow-left",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-arrow-left-line-16.svg",
+        "20": "svg/kitset-arrow-left-line-20.svg",
+        "24": "svg/kitset-arrow-left-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "ArrowLeft",
+      "site_sizes": {
+        "14": {
+          "file": "16",
+          "stroke_width_in_file": 1.429,
+          "stroke_on_screen": 1.25
+        },
+        "16": {
+          "file": "16"
+        },
+        "20": {
+          "file": "20"
+        }
+      },
+      "round": 40
+    },
     "Arrow repeat all": {
       "kitset": "repeat",
       "style": "line",
@@ -147,6 +173,57 @@
         "24": "svg/kitset-arrow-right-line-24.svg"
       },
       "placeholder": false
+    },
+    "Arrow shuffle": {
+      "kitset": "shuffle",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-shuffle-line-16.svg",
+        "20": "svg/kitset-shuffle-line-20.svg",
+        "24": "svg/kitset-shuffle-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "ArrowShuffle",
+      "site_sizes": {
+        "16": {
+          "file": "16"
+        }
+      },
+      "round": 40
+    },
+    "Arrow sort": {
+      "kitset": "arrow-up-down",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-arrow-up-down-line-16.svg",
+        "20": "svg/kitset-arrow-up-down-line-20.svg",
+        "24": "svg/kitset-arrow-up-down-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "ArrowSort",
+      "site_sizes": {
+        "20": {
+          "file": "20"
+        }
+      },
+      "round": 40
+    },
+    "Arrow sort down lines": {
+      "kitset": "sort-descending",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-sort-descending-line-16.svg",
+        "20": "svg/kitset-sort-descending-line-20.svg",
+        "24": "svg/kitset-sort-descending-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "ArrowSortDownLines",
+      "site_sizes": {
+        "16": {
+          "file": "16"
+        }
+      },
+      "round": 40
     },
     "Arrow swap": {
       "kitset": "exchange",
@@ -258,6 +335,24 @@
       },
       "placeholder": false
     },
+    "Board filled": {
+      "kitset": "kanban",
+      "style": "solid",
+      "files": {
+        "16": "svg/kitset-kanban-solid-16.svg",
+        "20": "svg/kitset-kanban-solid-20.svg",
+        "24": "svg/kitset-kanban-solid-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "Board filled",
+      "site_sizes": {
+        "24": {
+          "file": "24"
+        }
+      },
+      "round": 40,
+      "note": "App icon placeholder."
+    },
     "Board split": {
       "kitset": "layout-columns",
       "style": "line",
@@ -338,6 +433,23 @@
       },
       "placeholder": false
     },
+    "Brightness low": {
+      "kitset": "sun-low",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-sun-low-line-16.svg",
+        "20": "svg/kitset-sun-low-line-20.svg",
+        "24": "svg/kitset-sun-low-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "BrightnessLow",
+      "site_sizes": {
+        "16": {
+          "file": "16"
+        }
+      },
+      "round": 40
+    },
     "Bug": {
       "kitset": "bug",
       "style": "line",
@@ -378,6 +490,29 @@
       },
       "placeholder": false
     },
+    "Calendar ltr": {
+      "kitset": "calendar",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-calendar-line-16.svg",
+        "20": "svg/kitset-calendar-line-20.svg",
+        "24": "svg/kitset-calendar-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "CalendarLtr",
+      "site_sizes": {
+        "12": {
+          "file": "16",
+          "stroke_width_in_file": 1.667,
+          "stroke_on_screen": 1.25
+        },
+        "16": {
+          "file": "16"
+        }
+      },
+      "round": 40,
+      "note": "Same glyph as Calendar."
+    },
     "Calendar star": {
       "kitset": "calendar-today",
       "style": "line",
@@ -387,6 +522,23 @@
         "24": "svg/kitset-calendar-today-line-24.svg"
       },
       "placeholder": false
+    },
+    "Calendar today": {
+      "kitset": "calendar-today",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-calendar-today-line-16.svg",
+        "20": "svg/kitset-calendar-today-line-20.svg",
+        "24": "svg/kitset-calendar-today-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "CalendarToday",
+      "site_sizes": {
+        "16": {
+          "file": "16"
+        }
+      },
+      "round": 40
     },
     "Calendar week numbers": {
       "kitset": "calendar-week",
@@ -427,6 +579,43 @@
         "24": "svg/kitset-cart-line-24.svg"
       },
       "placeholder": false
+    },
+    "Cellular data 1": {
+      "kitset": "signal",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-signal-line-16.svg",
+        "20": "svg/kitset-signal-line-20.svg",
+        "24": "svg/kitset-signal-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "CellularData1",
+      "site_sizes": {
+        "13": {
+          "file": "16",
+          "stroke_width_in_file": 1.538,
+          "stroke_on_screen": 1.25
+        }
+      },
+      "round": 40
+    },
+    "Chat filled": {
+      "kitset": "chat",
+      "style": "solid",
+      "files": {
+        "16": "svg/kitset-chat-solid-16.svg",
+        "20": "svg/kitset-chat-solid-20.svg",
+        "24": "svg/kitset-chat-solid-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "Chat filled",
+      "site_sizes": {
+        "24": {
+          "file": "24"
+        }
+      },
+      "round": 40,
+      "note": "App icon placeholder."
     },
     "Chat multiple": {
       "kitset": "chats",
@@ -478,6 +667,28 @@
       },
       "placeholder": false
     },
+    "Chevron down": {
+      "kitset": "chevron-down",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-chevron-down-line-16.svg",
+        "20": "svg/kitset-chevron-down-line-20.svg",
+        "24": "svg/kitset-chevron-down-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "ChevronDown",
+      "site_sizes": {
+        "12": {
+          "file": "16",
+          "stroke_width_in_file": 1.667,
+          "stroke_on_screen": 1.25
+        },
+        "16": {
+          "file": "16"
+        }
+      },
+      "round": 40
+    },
     "Chevron left": {
       "kitset": "chevron-left",
       "style": "line",
@@ -508,6 +719,23 @@
       },
       "placeholder": false
     },
+    "Circle": {
+      "kitset": "circle",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-circle-line-16.svg",
+        "20": "svg/kitset-circle-line-20.svg",
+        "24": "svg/kitset-circle-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "Circle",
+      "site_sizes": {
+        "16": {
+          "file": "16"
+        }
+      },
+      "round": 40
+    },
     "Circle half fill": {
       "kitset": "contrast",
       "style": "line",
@@ -518,6 +746,24 @@
       },
       "placeholder": false
     },
+    "Clipboard paste": {
+      "kitset": "clipboard",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-clipboard-line-16.svg",
+        "20": "svg/kitset-clipboard-line-20.svg",
+        "24": "svg/kitset-clipboard-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "ClipboardPaste",
+      "site_sizes": {
+        "20": {
+          "file": "20"
+        }
+      },
+      "round": 40,
+      "note": "Kitset tags clipboard as paste."
+    },
     "Clipboard text": {
       "kitset": "clipboard-list",
       "style": "line",
@@ -527,6 +773,23 @@
         "24": "svg/kitset-clipboard-list-line-24.svg"
       },
       "placeholder": false
+    },
+    "Clipboard text ltr": {
+      "kitset": "clipboard-list",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-clipboard-list-line-16.svg",
+        "20": "svg/kitset-clipboard-list-line-20.svg",
+        "24": "svg/kitset-clipboard-list-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "ClipboardTextLtr",
+      "site_sizes": {
+        "16": {
+          "file": "16"
+        }
+      },
+      "round": 40
     },
     "Clock": {
       "kitset": "clock",
@@ -588,6 +851,23 @@
       },
       "placeholder": false
     },
+    "Comment": {
+      "kitset": "comment",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-comment-line-16.svg",
+        "20": "svg/kitset-comment-line-20.svg",
+        "24": "svg/kitset-comment-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "Comment",
+      "site_sizes": {
+        "16": {
+          "file": "16"
+        }
+      },
+      "round": 40
+    },
     "Copy": {
       "kitset": "copy",
       "style": "line",
@@ -607,6 +887,40 @@
         "24": "svg/kitset-currency-exchange-line-24.svg"
       },
       "placeholder": false
+    },
+    "Cursor": {
+      "kitset": "cursor",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-cursor-line-16.svg",
+        "20": "svg/kitset-cursor-line-20.svg",
+        "24": "svg/kitset-cursor-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "Cursor",
+      "site_sizes": {
+        "16": {
+          "file": "16"
+        }
+      },
+      "round": 40
+    },
+    "Cut": {
+      "kitset": "scissors",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-scissors-line-16.svg",
+        "20": "svg/kitset-scissors-line-20.svg",
+        "24": "svg/kitset-scissors-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "Cut",
+      "site_sizes": {
+        "20": {
+          "file": "20"
+        }
+      },
+      "round": 40
     },
     "Data bar vertical": {
       "kitset": "chart-bar",
@@ -657,6 +971,24 @@
         "24": "svg/kitset-trash-line-24.svg"
       },
       "placeholder": false
+    },
+    "Design ideas filled": {
+      "kitset": "magic-wand",
+      "style": "solid",
+      "files": {
+        "16": "svg/kitset-magic-wand-solid-16.svg",
+        "20": "svg/kitset-magic-wand-solid-20.svg",
+        "24": "svg/kitset-magic-wand-solid-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "DesignIdeas filled",
+      "site_sizes": {
+        "24": {
+          "file": "24"
+        }
+      },
+      "round": 40,
+      "note": "App icon placeholder."
     },
     "Desktop": {
       "kitset": "monitor",
@@ -739,6 +1071,26 @@
       "placeholder": false,
       "note": "file-pdf is for 20 px and up (its PDF letters blur at 16). At 16 use file-text. The File shelf rows are 16 px, so they show file-text for now."
     },
+    "Document text": {
+      "kitset": "file-text",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-file-text-line-16.svg",
+        "20": "svg/kitset-file-text-line-20.svg",
+        "24": "svg/kitset-file-text-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "DocumentText",
+      "site_sizes": {
+        "16": {
+          "file": "16"
+        },
+        "20": {
+          "file": "20"
+        }
+      },
+      "round": 40
+    },
     "Door": {
       "kitset": "door",
       "style": "line",
@@ -789,6 +1141,25 @@
       },
       "placeholder": false
     },
+    "Error circle": {
+      "kitset": "alert-circle",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-alert-circle-line-16.svg",
+        "20": "svg/kitset-alert-circle-line-20.svg",
+        "24": "svg/kitset-alert-circle-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "ErrorCircle",
+      "site_sizes": {
+        "13": {
+          "file": "16",
+          "stroke_width_in_file": 1.538,
+          "stroke_on_screen": 1.25
+        }
+      },
+      "round": 40
+    },
     "Eye": {
       "kitset": "eye",
       "style": "line",
@@ -818,6 +1189,25 @@
         "24": "svg/kitset-eyedropper-line-24.svg"
       },
       "placeholder": false
+    },
+    "Filter": {
+      "kitset": "filter",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-filter-line-16.svg",
+        "20": "svg/kitset-filter-line-20.svg",
+        "24": "svg/kitset-filter-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "Filter",
+      "site_sizes": {
+        "12": {
+          "file": "16",
+          "stroke_width_in_file": 1.667,
+          "stroke_on_screen": 1.25
+        }
+      },
+      "round": 40
     },
     "Fire": {
       "kitset": "fire",
@@ -849,6 +1239,26 @@
       },
       "placeholder": false
     },
+    "Folder": {
+      "kitset": "folder",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-folder-line-16.svg",
+        "20": "svg/kitset-folder-line-20.svg",
+        "24": "svg/kitset-folder-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "Folder",
+      "site_sizes": {
+        "16": {
+          "file": "16"
+        },
+        "24": {
+          "file": "24"
+        }
+      },
+      "round": 40
+    },
     "Folder open": {
       "kitset": "folder-open",
       "style": "line",
@@ -868,6 +1278,41 @@
         "24": "svg/kitset-file-zip-line-24.svg"
       },
       "placeholder": false
+    },
+    "Fps 120": {
+      "kitset": "fps",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-fps-line-16.svg",
+        "20": "svg/kitset-fps-line-20.svg",
+        "24": "svg/kitset-fps-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "FPS 120",
+      "site_sizes": {
+        "20": {
+          "file": "20"
+        }
+      },
+      "round": 42,
+      "note": "Drawn in the Kitset library in round 42; replaces the round 40 stand-in."
+    },
+    "Frame": {
+      "kitset": "frame",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-frame-line-16.svg",
+        "20": "svg/kitset-frame-line-20.svg",
+        "24": "svg/kitset-frame-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "Frame",
+      "site_sizes": {
+        "16": {
+          "file": "16"
+        }
+      },
+      "round": 40
     },
     "Games": {
       "kitset": "gamepad",
@@ -909,6 +1354,31 @@
       },
       "placeholder": false
     },
+    "Grid": {
+      "kitset": "grid",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-grid-line-16.svg",
+        "20": "svg/kitset-grid-line-20.svg",
+        "24": "svg/kitset-grid-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "Grid",
+      "site_sizes": {
+        "14": {
+          "file": "16",
+          "stroke_width_in_file": 1.429,
+          "stroke_on_screen": 1.25
+        },
+        "20": {
+          "file": "20"
+        },
+        "24": {
+          "file": "24"
+        }
+      },
+      "round": 40
+    },
     "Hard drive": {
       "kitset": "hard-drive",
       "style": "line",
@@ -928,6 +1398,25 @@
         "24": "svg/kitset-headphones-line-24.svg"
       },
       "placeholder": false
+    },
+    "Heart filled": {
+      "kitset": "heart",
+      "style": "solid",
+      "files": {
+        "16": "svg/kitset-heart-solid-16.svg",
+        "20": "svg/kitset-heart-solid-20.svg",
+        "24": "svg/kitset-heart-solid-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "Heart filled",
+      "site_sizes": {
+        "14": {
+          "file": "16",
+          "stroke_width_in_file": 1.429,
+          "stroke_on_screen": 1.25
+        }
+      },
+      "round": 40
     },
     "History": {
       "kitset": "history",
@@ -978,6 +1467,23 @@
         "24": "svg/kitset-images-line-24.svg"
       },
       "placeholder": false
+    },
+    "Info": {
+      "kitset": "info",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-info-line-16.svg",
+        "20": "svg/kitset-info-line-20.svg",
+        "24": "svg/kitset-info-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "Info",
+      "site_sizes": {
+        "16": {
+          "file": "16"
+        }
+      },
+      "round": 40
     },
     "Key": {
       "kitset": "key",
@@ -1049,6 +1555,30 @@
       },
       "placeholder": false
     },
+    "List bar": {
+      "kitset": "list",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-list-line-16.svg",
+        "20": "svg/kitset-list-line-20.svg",
+        "24": "svg/kitset-list-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "ListBar",
+      "site_sizes": {
+        "12": {
+          "file": "16",
+          "stroke_width_in_file": 1.667,
+          "stroke_on_screen": 1.25
+        },
+        "14": {
+          "file": "16",
+          "stroke_width_in_file": 1.429,
+          "stroke_on_screen": 1.25
+        }
+      },
+      "round": 40
+    },
     "Live": {
       "kitset": "broadcast",
       "style": "line",
@@ -1088,6 +1618,25 @@
         "24": "svg/kitset-lock-line-24.svg"
       },
       "placeholder": false
+    },
+    "Lock open": {
+      "kitset": "lock-open",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-lock-open-line-16.svg",
+        "20": "svg/kitset-lock-open-line-20.svg",
+        "24": "svg/kitset-lock-open-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "LockOpen",
+      "site_sizes": {
+        "12": {
+          "file": "16",
+          "stroke_width_in_file": 1.667,
+          "stroke_on_screen": 1.25
+        }
+      },
+      "round": 40
     },
     "Luggage": {
       "kitset": "suitcase",
@@ -1149,6 +1698,49 @@
       },
       "placeholder": false
     },
+    "More horizontal": {
+      "kitset": "more-horizontal",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-more-horizontal-line-16.svg",
+        "20": "svg/kitset-more-horizontal-line-20.svg",
+        "24": "svg/kitset-more-horizontal-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "MoreHorizontal",
+      "site_sizes": {
+        "14": {
+          "file": "16",
+          "stroke_width_in_file": 1.429,
+          "stroke_on_screen": 1.25
+        },
+        "16": {
+          "file": "16"
+        },
+        "20": {
+          "file": "20"
+        }
+      },
+      "round": 40
+    },
+    "Music note 2 filled": {
+      "kitset": "music",
+      "style": "solid",
+      "files": {
+        "16": "svg/kitset-music-solid-16.svg",
+        "20": "svg/kitset-music-solid-20.svg",
+        "24": "svg/kitset-music-solid-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "MusicNote2 filled",
+      "site_sizes": {
+        "24": {
+          "file": "24"
+        }
+      },
+      "round": 40,
+      "note": "App icon placeholder."
+    },
     "Navigation": {
       "kitset": "location-arrow",
       "style": "line",
@@ -1209,6 +1801,24 @@
       },
       "placeholder": false
     },
+    "Notebook filled": {
+      "kitset": "notebook",
+      "style": "solid",
+      "files": {
+        "16": "svg/kitset-notebook-solid-16.svg",
+        "20": "svg/kitset-notebook-solid-20.svg",
+        "24": "svg/kitset-notebook-solid-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "Notebook filled",
+      "site_sizes": {
+        "24": {
+          "file": "24"
+        }
+      },
+      "round": 40,
+      "note": "App icon placeholder."
+    },
     "Open": {
       "kitset": "external-link",
       "style": "line",
@@ -1248,6 +1858,24 @@
         "24": "svg/kitset-pause-solid-24.svg"
       },
       "placeholder": false
+    },
+    "Pen": {
+      "kitset": "edit",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-edit-line-16.svg",
+        "20": "svg/kitset-edit-line-20.svg",
+        "24": "svg/kitset-edit-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "Pen",
+      "site_sizes": {
+        "16": {
+          "file": "16"
+        }
+      },
+      "round": 40,
+      "note": "Kitset has no ballpoint pen; edit (pencil) is the writing tool."
     },
     "People": {
       "kitset": "users",
@@ -1299,6 +1927,24 @@
       },
       "placeholder": false
     },
+    "Pin off": {
+      "kitset": "pin-off",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-pin-off-line-16.svg",
+        "20": "svg/kitset-pin-off-line-20.svg",
+        "24": "svg/kitset-pin-off-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "PinOff",
+      "site_sizes": {
+        "16": {
+          "file": "16"
+        }
+      },
+      "round": 42,
+      "note": "Drawn in the Kitset library in round 42; replaces the round 40 stand-in."
+    },
     "Play": {
       "kitset": "play",
       "style": "line",
@@ -1338,6 +1984,42 @@
         "24": "svg/kitset-previous-solid-24.svg"
       },
       "placeholder": false
+    },
+    "Puzzle piece": {
+      "kitset": "puzzle",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-puzzle-line-16.svg",
+        "20": "svg/kitset-puzzle-line-20.svg",
+        "24": "svg/kitset-puzzle-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "PuzzlePiece",
+      "site_sizes": {
+        "20": {
+          "file": "20"
+        }
+      },
+      "round": 40
+    },
+    "Question circle": {
+      "kitset": "help",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-help-line-16.svg",
+        "20": "svg/kitset-help-line-20.svg",
+        "24": "svg/kitset-help-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "QuestionCircle",
+      "site_sizes": {
+        "18": {
+          "file": "20",
+          "stroke_width_in_file": 1.667,
+          "stroke_on_screen": 1.5
+        }
+      },
+      "round": 40
     },
     "Ram": {
       "kitset": "memory",
@@ -1388,6 +2070,24 @@
         "24": "svg/kitset-record-solid-24.svg"
       },
       "placeholder": false
+    },
+    "Rename": {
+      "kitset": "text-cursor",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-text-cursor-line-16.svg",
+        "20": "svg/kitset-text-cursor-line-20.svg",
+        "24": "svg/kitset-text-cursor-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "Rename",
+      "site_sizes": {
+        "20": {
+          "file": "20"
+        }
+      },
+      "round": 40,
+      "note": "I-beam text cursor."
     },
     "Rocket": {
       "kitset": "rocket",
@@ -1469,6 +2169,43 @@
       },
       "placeholder": false
     },
+    "Shapes": {
+      "kitset": "shapes",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-shapes-line-16.svg",
+        "20": "svg/kitset-shapes-line-20.svg",
+        "24": "svg/kitset-shapes-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "Shapes",
+      "site_sizes": {
+        "16": {
+          "file": "16"
+        }
+      },
+      "round": 40
+    },
+    "Share": {
+      "kitset": "share",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-share-line-16.svg",
+        "20": "svg/kitset-share-line-20.svg",
+        "24": "svg/kitset-share-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "Share",
+      "site_sizes": {
+        "16": {
+          "file": "16"
+        },
+        "20": {
+          "file": "20"
+        }
+      },
+      "round": 40
+    },
     "Shield checkmark": {
       "kitset": "shield-check",
       "style": "line",
@@ -1509,6 +2246,45 @@
       },
       "placeholder": false
     },
+    "Speaker mute": {
+      "kitset": "volume-off",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-volume-off-line-16.svg",
+        "20": "svg/kitset-volume-off-line-20.svg",
+        "24": "svg/kitset-volume-off-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "SpeakerMute",
+      "site_sizes": {
+        "14": {
+          "file": "16",
+          "stroke_width_in_file": 1.429,
+          "stroke_on_screen": 1.25
+        }
+      },
+      "round": 40
+    },
+    "Split vertical": {
+      "kitset": "sidebar-left",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-sidebar-left-line-16.svg",
+        "20": "svg/kitset-sidebar-left-line-20.svg",
+        "24": "svg/kitset-sidebar-left-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "SplitVertical",
+      "site_sizes": {
+        "14": {
+          "file": "16",
+          "stroke_width_in_file": 1.429,
+          "stroke_on_screen": 1.25
+        }
+      },
+      "round": 40,
+      "note": "Kitset has no two equal panes; sidebar-left is the closest."
+    },
     "Sport soccer": {
       "kitset": "football",
       "style": "line",
@@ -1518,6 +2294,24 @@
         "24": "svg/kitset-football-line-24.svg"
       },
       "placeholder": false
+    },
+    "Square": {
+      "kitset": "checkbox-blank",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-checkbox-blank-line-16.svg",
+        "20": "svg/kitset-checkbox-blank-line-20.svg",
+        "24": "svg/kitset-checkbox-blank-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "Square",
+      "site_sizes": {
+        "16": {
+          "file": "16"
+        }
+      },
+      "round": 40,
+      "note": "Rounded square, same as Maximize."
     },
     "Star": {
       "kitset": "star",
@@ -1569,6 +2363,23 @@
       },
       "placeholder": false
     },
+    "Task list square ltr": {
+      "kitset": "list-check",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-list-check-line-16.svg",
+        "20": "svg/kitset-list-check-line-20.svg",
+        "24": "svg/kitset-list-check-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "TaskListSquareLtr",
+      "site_sizes": {
+        "16": {
+          "file": "16"
+        }
+      },
+      "round": 40
+    },
     "Temperature": {
       "kitset": "temperature",
       "style": "line",
@@ -1579,6 +2390,41 @@
       },
       "placeholder": false
     },
+    "Temperature degree celsius": {
+      "kitset": "temperature-celsius",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-temperature-celsius-line-16.svg",
+        "20": "svg/kitset-temperature-celsius-line-20.svg",
+        "24": "svg/kitset-temperature-celsius-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "TemperatureDegreeCelsius",
+      "site_sizes": {
+        "16": {
+          "file": "16"
+        }
+      },
+      "round": 42,
+      "note": "Drawn in the Kitset library in round 42; replaces the round 40 stand-in."
+    },
+    "Text T": {
+      "kitset": "text",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-text-line-16.svg",
+        "20": "svg/kitset-text-line-20.svg",
+        "24": "svg/kitset-text-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "TextT",
+      "site_sizes": {
+        "16": {
+          "file": "16"
+        }
+      },
+      "round": 40
+    },
     "Text asterisk": {
       "kitset": "asterisk",
       "style": "line",
@@ -1588,6 +2434,23 @@
         "24": "svg/kitset-asterisk-line-24.svg"
       },
       "placeholder": false
+    },
+    "Text font": {
+      "kitset": "font",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-font-line-16.svg",
+        "20": "svg/kitset-font-line-20.svg",
+        "24": "svg/kitset-font-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "TextFont",
+      "site_sizes": {
+        "16": {
+          "file": "16"
+        }
+      },
+      "round": 40
     },
     "Text quote": {
       "kitset": "quote",
@@ -1658,6 +2521,23 @@
         "24": "svg/kitset-trophy-line-24.svg"
       },
       "placeholder": false
+    },
+    "Vehicle bus": {
+      "kitset": "bus",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-bus-line-16.svg",
+        "20": "svg/kitset-bus-line-20.svg",
+        "24": "svg/kitset-bus-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "VehicleBus",
+      "site_sizes": {
+        "16": {
+          "file": "16"
+        }
+      },
+      "round": 40
     },
     "Vehicle subway": {
       "kitset": "train",
@@ -1799,6 +2679,23 @@
       },
       "placeholder": false
     },
+    "Weather snow": {
+      "kitset": "cloud-snow",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-cloud-snow-line-16.svg",
+        "20": "svg/kitset-cloud-snow-line-20.svg",
+        "24": "svg/kitset-cloud-snow-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "WeatherSnow",
+      "site_sizes": {
+        "20": {
+          "file": "20"
+        }
+      },
+      "round": 40
+    },
     "Weather squalls": {
       "kitset": "wind",
       "style": "line",
@@ -1839,6 +2736,23 @@
       },
       "placeholder": false
     },
+    "Weather thunderstorm": {
+      "kitset": "cloud-lightning",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-cloud-lightning-line-16.svg",
+        "20": "svg/kitset-cloud-lightning-line-20.svg",
+        "24": "svg/kitset-cloud-lightning-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "WeatherThunderstorm",
+      "site_sizes": {
+        "20": {
+          "file": "20"
+        }
+      },
+      "round": 40
+    },
     "Wifi 1": {
       "kitset": "wifi",
       "style": "line",
@@ -1848,6 +2762,23 @@
         "24": "svg/kitset-wifi-line-24.svg"
       },
       "placeholder": false
+    },
+    "Window console": {
+      "kitset": "terminal",
+      "style": "line",
+      "files": {
+        "16": "svg/kitset-terminal-line-16.svg",
+        "20": "svg/kitset-terminal-line-20.svg",
+        "24": "svg/kitset-terminal-line-24.svg"
+      },
+      "placeholder": false,
+      "site_name": "WindowConsole",
+      "site_sizes": {
+        "20": {
+          "file": "20"
+        }
+      },
+      "round": 40
     },
     "Window wrench": {
       "kitset": "restore-point",

@@ -9,7 +9,7 @@
  * Cloudnest, Paperlane Pro). Sample moment: Sat 5 Dec 2026, 21:27.
  */
 
-import { CalendarLtr16Regular } from "@fluentui/react-icons";
+import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
 import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
 import { KitChartPie16 } from "@/components/icons/kitset/KitChartPie16";
 import { KitChartPie20 } from "@/components/icons/kitset/KitChartPie20";
@@ -149,7 +149,7 @@ function SpendBar() {
 
 function Budget({ size }: V) {
   const icon = <KitChartPie16 />;
-  const left = <Chip icon={<CalendarLtr16Regular />}>26 days left</Chip>;
+  const left = <Chip icon={<KitCalendar16 />}>26 days left</Chip>;
   if (size === "S")
     return (
       <WidgetFrame
@@ -280,7 +280,7 @@ function BillsDue({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={icon} title="Bills due" chip={<Chip icon={<CalendarLtr16Regular />}>$179.20 in 9 days</Chip>}>
+      <WidgetFrame size="M" icon={icon} title="Bills due" chip={<Chip icon={<KitCalendar16 />}>$179.20 in 9 days</Chip>}>
         {BILLS.map(([n, v, d]) => (
           <Row key={n} gap={8} align="baseline">
             <Text kind="title" tone="primary">
@@ -303,7 +303,7 @@ function BillsDue({ size }: V) {
       size="L"
       icon={icon}
       title="Bills due"
-      chip={<Chip icon={<CalendarLtr16Regular />}>Next 9 days</Chip>}
+      chip={<Chip icon={<KitCalendar16 />}>Next 9 days</Chip>}
       footer={
         <Button full icon={<KitCheck16 />}>
           Mark Electricity paid
@@ -349,7 +349,7 @@ function SavingsGoal({ size }: V) {
         size="M"
         icon={icon}
         title="Holiday trip, Sat 19 Dec"
-        chip={<Chip icon={<CalendarLtr16Regular />}>13 days</Chip>}
+        chip={<Chip icon={<KitCalendar16 />}>13 days</Chip>}
         footer={
           <Stack gap={8} grow>
             <Meter p={0.83} />
@@ -367,7 +367,7 @@ function SavingsGoal({ size }: V) {
       size="L"
       icon={icon}
       title="Holiday trip"
-      chip={<Chip icon={<CalendarLtr16Regular />}>Sat 19 Dec</Chip>}
+      chip={<Chip icon={<KitCalendar16 />}>Sat 19 Dec</Chip>}
       footer={
         <Button full accent icon={<KitAdd16 />}>
           Add to savings

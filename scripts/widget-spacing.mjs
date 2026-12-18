@@ -192,7 +192,9 @@ function measure() {
     const all = [...frame.querySelectorAll("*")].filter((el) => !(el instanceof SVGElement && !(el instanceof SVGSVGElement)) && visible(el));
     const edgeOff = (b) => Math.min(b.left - T.left, T.right - b.right, b.top - T.top, T.bottom - b.bottom);
     for (const el of all) {
-      const d = edgeOff(el.getBoundingClientRect());
+      const r = el.getBoundingClientRect();
+      // Round 42 (Figma): the Coming soon pill hangs 3 px above the 16 px header, so 13 from the top.
+      const d = el.closest("[data-wf-soon]") ? Math.min(r.left - T.left, T.right - r.right, r.top - T.top + 3, T.bottom - r.bottom) : edgeOff(r);
       if (d < INSET - EPS) fail("inset", `${label(el)} is ${r1(d)} from the edge`);
     }
     const walker = document.createTreeWalker(frame, NodeFilter.SHOW_TEXT);
@@ -256,7 +258,9 @@ function measure() {
         if (el instanceof SVGElement && !(el instanceof SVGSVGElement)) continue;
         if (!visible(el)) continue;
         const b = el.getBoundingClientRect();
-        if (b.left < S.left - 1 || b.right > S.right + 1 || b.top < S.top - 1 || b.bottom > S.bottom + 1) {
+        // Round 42 (Figma): the Coming soon pill (22 tall) hangs 3 px above and below the 16 px header.
+        const hang = slot === head && el.closest("[data-wf-soon]") ? 3 : 0;
+        if (b.left < S.left - 1 || b.right > S.right + 1 || b.top < S.top - 1 - hang || b.bottom > S.bottom + 1 + hang) {
           fail("overflow", `${label(el)} runs outside the ${slot.dataset.wfSlot} (${r1(b.top - S.top)}, ${r1(S.bottom - b.bottom)} top/bottom)`);
           break;
         }

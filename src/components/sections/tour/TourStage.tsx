@@ -339,7 +339,7 @@ export function TourStage({ box, s, dispatch, reduced, walls }: { box: Box; s: T
           </div>
         )}
 
-        {/* Night light and brightness act on the whole screen, as plain overlays. */}
+        {/* Warm screen and brightness act on the whole screen, as plain overlays. */}
         <span className="pointer-events-none absolute inset-0 z-50 block bg-[#FF9440] transition-opacity duration-300" style={{ opacity: warmth(s.ccs) }} aria-hidden />
         <span className="pointer-events-none absolute inset-0 z-50 block bg-[#08090B] transition-opacity duration-300" style={{ opacity: dimness(s.ccs) }} aria-hidden />
       </div>

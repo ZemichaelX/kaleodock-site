@@ -8,12 +8,13 @@
  * Figma's content; each case is noted at the face.
  */
 
-import { CalendarLtr16Regular } from "@fluentui/react-icons";
 import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
 import { KitAlertTriangle16 } from "@/components/icons/kitset/KitAlertTriangle16";
 import { KitAlertTriangle20 } from "@/components/icons/kitset/KitAlertTriangle20";
 import { KitArrowUp16 } from "@/components/icons/kitset/KitArrowUp16";
 import { KitBroadcast16 } from "@/components/icons/kitset/KitBroadcast16";
+import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
+import { KitCalendar20 } from "@/components/icons/kitset/KitCalendar20";
 import { KitChats16 } from "@/components/icons/kitset/KitChats16";
 import { KitClose16 } from "@/components/icons/kitset/KitClose16";
 import { KitEdit16 } from "@/components/icons/kitset/KitEdit16";
@@ -139,7 +140,7 @@ function ViewerCount({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={icon} title="Viewers" chip={<Text>Peak 1,380</Text>} footer={<Between a="Twitch 1,120" b="YouTube 84" />}>
+      <WidgetFrame size="M" icon={icon} title="Viewers" chip={<Text>Peak 1,262</Text>} footer={<Between a="On Twitch" b="186 in 10 min" />}>
         <Row gap={16}>
           <Hero>1,204</Hero>
           <Grow>
@@ -166,8 +167,8 @@ function ViewerCount({ size }: V) {
       <Stack gap={8}>
         {(
           [
-            ["Twitch", "1,120"],
-            ["YouTube", "84"],
+            // Round 42 (Figma 251:20182): Twitch only.
+            ["Twitch", "1,204"],
           ] as const
         ).map(([b, v]) => (
           <Row key={b} between>
@@ -359,11 +360,11 @@ function StreamSchedule({ size }: V) {
     return (
       <WidgetFrame
         size="S"
-        icon={<CalendarLtr16Regular />}
+        icon={<KitCalendar16 />}
         title="Next stream"
         footer={
           <Row gap={4}>
-            <CalendarLtr16Regular className="wf-check" />
+            <KitCalendar16 className="wf-check" />
             <Text kind="caption">In 20h 33m</Text>
           </Row>
         }
@@ -376,7 +377,7 @@ function StreamSchedule({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={<CalendarLtr16Regular />} title="Schedule, next 7 days" footer={<Text>Then Thu 10 Dec, Skyward Drift, part 2</Text>}>
+      <WidgetFrame size="M" icon={<KitCalendar16 />} title="Schedule, next 7 days" footer={<Text>Then Thu 10 Dec, Skyward Drift, part 2</Text>}>
         {STREAMS.slice(0, 2).map(([d, n, a]) => (
           <StreamRow key={d} day={d} name={n} at={a} />
         ))}
@@ -394,7 +395,7 @@ function StreamSchedule({ size }: V) {
       }
       footer={
         <Row gap={4}>
-          <CalendarLtr16Regular className="wf-check" />
+          <KitCalendar16 className="wf-check" />
           <Text kind="caption">3 streams in the next 7 days</Text>
         </Row>
       }
@@ -684,7 +685,7 @@ export const STREAMING: Record<string, Face> = {
   Bitrate: { icon: KitUpload16, icon20: KitUpload20, View: Bitrate },
   "Dropped frames": { icon: KitAlertTriangle16, icon20: KitAlertTriangle20, View: DroppedFrames },
   "Mic level": { icon: KitMicrophone16, icon20: KitMicrophone20, View: MicLevel },
-  "Stream schedule": { icon: CalendarLtr16Regular, View: StreamSchedule },
+  "Stream schedule": { icon: KitCalendar16, icon20: KitCalendar20, View: StreamSchedule },
   Recording: { icon: KitRecord16, icon20: KitRecord20, View: Recording },
   Chat: { icon: TwitchIcon, View: Chat },
   "Scene switcher": { icon: KitVideo16, icon20: KitVideo20, View: SceneSwitcher },

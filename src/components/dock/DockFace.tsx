@@ -95,6 +95,7 @@ export function fitFull({
   inset: insetIn,
   trayExtra = 0,
   keep = false,
+  phoneTiles = 0,
 }: {
   items: DockItem[];
   width: number;
@@ -104,6 +105,8 @@ export function fitFull({
   inset?: number;
   trayExtra?: number;
   keep?: boolean;
+  /** Phones: keep this many of the dock's tiles (the Scenes desk, Figma 142:5808 Device=Phone). */
+  phoneTiles?: number;
 }): DockFit {
   const phone = width < 640;
   const wide = width >= 1280;
@@ -115,7 +118,8 @@ export function fitFull({
   const plan0: TrayPlan = { tiles: "icon", extras: false, privacy, clock: wide ? "full" : "compact" };
   const trayGroupW = (p: TrayPlan) => (phone ? 48 + GAP + 40 : trayLength(p, battery) + GAP + 1 + GAP + 48 + GAP + (wide ? EDIT_WIDE : 40) + GAP + PART_W.showDesktop) * m.zoom + trayExtra;
   const apps = items.filter((i): i is Extract<DockItem, { k: "app" }> => i.k === "app").map((i) => i.id);
-  const all = phone ? [] : items.filter((i): i is Extract<DockItem, { k: "widget" }> => i.k === "widget").slice(0, MAX_WIDGETS_IN_DOCK);
+  const tiles = items.filter((i): i is Extract<DockItem, { k: "widget" }> => i.k === "widget");
+  const all = phone ? tiles.slice(0, phoneTiles) : tiles.slice(0, MAX_WIDGETS_IN_DOCK);
   const appsW = (k: number) => (phone ? 1 : 2) * m.icon + k * m.icon + (phone ? k : k + 1) * GAP;
   const chipW = (id: string, slim: boolean) => chipWidth(id as WidgetId, slim) * m.zoom;
   const needOf = (a: number, ws: typeof all, slim: Set<string>, p: TrayPlan) =>
@@ -141,6 +145,12 @@ export function fitFull({
     ws = r.list.slice(0, r.n);
     slim = r.slim;
     plan = r.plan;
+  } else if (ws.length) {
+    // The Scenes desk on a phone (Figma): two apps and the Scene's first tile, Now playing
+    // compact, scaled down if the row is still wider than the desk.
+    a = Math.min(2, apps.length);
+    slim = new Set(["nowplaying"]);
+    scale = Math.min(1, inner / needOf(a, ws, slim, plan0));
   } else {
     // The hero's phone dock always fits; a caller's extra tray part may not.
     a = Math.min(3, apps.length);
@@ -283,6 +293,8 @@ type FaceProps = {
   trayExtra?: number;
   /** Full shape: every item stays, scaled down to fit if need be (fitFull, keep). */
   keep?: boolean;
+  /** Phones: tiles to keep (fitFull). */
+  phoneTiles?: number;
   edit?: ReactNode;
   thumb?: string;
   className?: string;
@@ -299,7 +311,7 @@ export const DockFace = memo(function DockFace(props: FaceProps) {
   const mini = shape === "mini";
   const fit = mini
     ? null
-    : fitFull({ items, width, m, scene, inset: props.inset, trayExtra: props.trayExtra, keep: props.keep });
+    : fitFull({ items, width, m, scene, inset: props.inset, trayExtra: props.trayExtra, keep: props.keep, phoneTiles: props.phoneTiles });
   const phone = fit?.phone ?? false;
   const apps = fit ? fit.apps : items.filter((i): i is Extract<DockItem, { k: "app" }> => i.k === "app").map((i) => i.id);
   const widgets = fit ? fit.widgets : items.filter((i): i is Extract<DockItem, { k: "widget" }> => i.k === "widget").map((i) => ({ id: i.id, slim: i.id === "calendar" }));

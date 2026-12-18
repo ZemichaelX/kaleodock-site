@@ -1,6 +1,15 @@
 "use client";
 
-import { ArrowLeft20Regular, ArrowSort20Regular, ClipboardPaste20Regular, Cut20Regular, Folder24Filled, Grid20Regular, MoreHorizontal20Regular, MusicNote224Filled, Rename20Regular, Share20Regular } from "@fluentui/react-icons";
+import { KitArrowLeft20 } from "@/components/icons/kitset/KitArrowLeft20";
+import { KitArrowUpDown20 } from "@/components/icons/kitset/KitArrowUpDown20";
+import { KitClipboard20 } from "@/components/icons/kitset/KitClipboard20";
+import { KitFolder24 } from "@/components/icons/kitset/KitFolder24";
+import { KitGrid20 } from "@/components/icons/kitset/KitGrid20";
+import { KitMoreHorizontal20 } from "@/components/icons/kitset/KitMoreHorizontal20";
+import { KitMusicSolid24 } from "@/components/icons/kitset/KitMusicSolid24";
+import { KitScissors20 } from "@/components/icons/kitset/KitScissors20";
+import { KitShare20 } from "@/components/icons/kitset/KitShare20";
+import { KitTextCursor20 } from "@/components/icons/kitset/KitTextCursor20";
 import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
 import { KitArrowRight20 } from "@/components/icons/kitset/KitArrowRight20";
 import { KitArrowUp20 } from "@/components/icons/kitset/KitArrowUp20";
@@ -22,8 +31,24 @@ import { KitVideo24 } from "@/components/icons/kitset/KitVideo24";
 import { useId, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
 import { FanAppIcon } from "@/components/brand/Fan";
 import { AppIcon } from "@/components/icons";
-import { CaptionButtons } from "./apps";
 import { Painted, paintCover } from "./art";
+import { KitMinus16 } from "@/components/icons/kitset/KitMinus16";
+import { KitCheckboxBlank16 } from "@/components/icons/kitset/KitCheckboxBlank16";
+import { KitClose16 } from "@/components/icons/kitset/KitClose16";
+
+/** Minimise, maximise, close: 46 x 32, red close on hover (Windows 11 title bar). */
+function CaptionButtons({ className = "" }: { className?: string }) {
+  return (
+    <span className={`ml-auto flex h-8 shrink-0 self-start ${className}`} aria-hidden>
+      {[KitMinus16, KitCheckboxBlank16, KitClose16].map((I, i) => (
+        <span key={i} className={`caption-btn grid h-8 w-[46px] place-items-center ${i === 2 ? "is-close" : ""}`}>
+          <I style={{ width: i === 1 ? 12 : 14, height: i === 1 ? 12 : 14 }} />
+        </span>
+      ))}
+    </span>
+  );
+}
+
 
 type Glyph = ComponentType<SVGProps<SVGSVGElement> & { primaryFill?: string }>;
 
@@ -45,7 +70,7 @@ export function GradientIcon({ icon: Icon, from, to, size = 20 }: { icon: Glyph;
   );
 }
 
-const FOLDER = { icon: Folder24Filled, from: "#FFD97A", to: "#F0A92A" };
+const FOLDER = { icon: KitFolder24, from: "#FFD97A", to: "#F0A92A" };
 
 /* ---------- Title bar with a tab, as in Explorer and browsers ---------- */
 
@@ -78,7 +103,7 @@ const NAV: { label: string; icon: ReactNode; active?: boolean; gap?: boolean }[]
   { label: "Downloads", icon: <GradientIcon icon={KitDownload24} from="#6DD3A8" to="#21946B" size={18} /> },
   { label: "Documents", icon: <GradientIcon {...FOLDER} size={18} />, active: true },
   { label: "Pictures", icon: <GradientIcon icon={KitImage24} from="#7CC5F2" to="#2E84D6" size={18} /> },
-  { label: "Music", icon: <GradientIcon icon={MusicNote224Filled} from="#F7A68A" to="#D9573A" size={18} /> },
+  { label: "Music", icon: <GradientIcon icon={KitMusicSolid24} from="#F7A68A" to="#D9573A" size={18} /> },
   { label: "Videos", icon: <GradientIcon icon={KitVideo24} from="#C89BE8" to="#8A5BC9" size={18} /> },
 ];
 
@@ -100,7 +125,7 @@ export function ExplorerApp() {
       {/* address row */}
       <div className="flex h-11 shrink-0 items-center gap-1 border-b border-[var(--w-line)] px-2">
         <span className={tool}>
-          <ArrowLeft20Regular />
+          <KitArrowLeft20 />
         </span>
         <span className={`${tool} opacity-40`}>
           <KitArrowRight20 />
@@ -127,20 +152,20 @@ export function ExplorerApp() {
           <KitAdd16 /> New
         </span>
         <span className="mx-1 h-5 w-px bg-[var(--w-line)]" />
-        {[Cut20Regular, KitCopy20, ClipboardPaste20Regular, Rename20Regular, Share20Regular, KitTrash20].map((I, i) => (
+        {[KitScissors20, KitCopy20, KitClipboard20, KitTextCursor20, KitShare20, KitTrash20].map((I, i) => (
           <span key={i} className={tool}>
             <I />
           </span>
         ))}
         <span className="mx-1 h-5 w-px bg-[var(--w-line)]" />
         <span className="hidden h-8 items-center gap-1.5 rounded-[8px] px-2.5 hover:bg-[var(--w-chip)] lg:flex">
-          <ArrowSort20Regular /> Sort
+          <KitArrowUpDown20 /> Sort
         </span>
         <span className="hidden h-8 items-center gap-1.5 rounded-[8px] px-2.5 hover:bg-[var(--w-chip)] lg:flex">
-          <Grid20Regular /> View
+          <KitGrid20 /> View
         </span>
         <span className={tool}>
-          <MoreHorizontal20Regular />
+          <KitMoreHorizontal20 />
         </span>
       </div>
       <div className="flex min-h-0 flex-1">
@@ -198,7 +223,7 @@ export function BrowserApp() {
   return (
     <div className="flex h-full flex-col">
       <div className="flex h-10 shrink-0 items-center gap-1 border-b border-[var(--w-line)] px-2 text-[var(--w-ink-2)]">
-        <ArrowLeft20Regular className="shrink-0" />
+        <KitArrowLeft20 className="shrink-0" />
         <KitArrowRight20 className="shrink-0 opacity-40" />
         <KitRefresh20 className="shrink-0" />
         <span className="ml-1 flex h-7 min-w-0 flex-1 items-center gap-1.5 rounded-[8px] bg-[var(--w-chip)] px-2.5 text-[12px]">

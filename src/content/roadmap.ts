@@ -31,6 +31,14 @@ export const ROADMAP: RoadmapGroup[] = [
         description: "Moving wallpapers that pause when a window is maximised, a game runs, or you’re on battery.",
         link: "feedback",
       },
+      // 2026-12-17 (owner): v1's Smart moments are Focus when a meeting starts, Pause music when a
+      // call starts and Quiet hours; these three come later.
+      {
+        area: "App",
+        title: "More Smart moments",
+        description: "Heads-ups for subscription renewals, payouts and AI limits.",
+        link: "feedback",
+      },
     ],
   },
   {

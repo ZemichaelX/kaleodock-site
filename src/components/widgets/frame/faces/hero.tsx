@@ -23,9 +23,10 @@
  * Sample moment: Sat 5 Dec 2026, 21:27, New York.
  */
 
-import { CalendarLtr16Regular } from "@fluentui/react-icons";
 import { KitAlarm16 } from "@/components/icons/kitset/KitAlarm16";
 import { KitBatteryFull16 } from "@/components/icons/kitset/KitBatteryFull16";
+import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
+import { KitCalendar20 } from "@/components/icons/kitset/KitCalendar20";
 import { KitClock16 } from "@/components/icons/kitset/KitClock16";
 import { KitClock20 } from "@/components/icons/kitset/KitClock20";
 import { KitCloud20 } from "@/components/icons/kitset/KitCloud20";
@@ -445,7 +446,20 @@ function Weather({ size }: V) {
     ["Tue", KitCloudSunRain20, "45°", 0.1, 0.48, "54°"],
   ];
   return (
-    <WidgetFrame size="L" icon={<KitMapPin16 />} title="New York" footer={<Note icon={KitDrop16}>Drizzle 02:00 to 04:00, 60% at 03:00</Note>}>
+    <WidgetFrame
+      size="L"
+      icon={<KitMapPin16 />}
+      title="New York"
+      footer={
+        // Round 42 (Figma 62:105): the source credit, small, bottom right, under the rain note.
+        <Stack gap={4} grow>
+          <Note icon={KitDrop16}>Drizzle 02:00 to 04:00, 60% at 03:00</Note>
+          <Stack align="end">
+            <Text kind="caption">Weather: MET Norway</Text>
+          </Stack>
+        </Stack>
+      }
+    >
       <Row between align="start">
         <Stack gap={4}>
           <Hero>64°</Hero>
@@ -581,13 +595,8 @@ function NowPlaying({ size }: V) {
       <Row between>
         <Glyph icon={KitVolumeHigh16} />
         <Controls big />
-        <Well row pad={8} padY={8} gap={8} radius={12}>
-          <AlbumArt d={28} />
-          <Stack gap={0}>
-            <Text kind="caption">Up next</Text>
-            <Text tone="primary">Overpass</Text>
-          </Stack>
-        </Well>
+        {/* Round 42 (Figma 62:1001): no Up next track; a 16 px slot keeps the controls centred. */}
+        <span style={{ width: 16, height: 16 }} aria-hidden />
       </Row>
     </WidgetFrame>
   );
@@ -701,7 +710,7 @@ function NowPill({ children }: { children: ReactNode }) {
 }
 
 function CalendarToday({ size }: V) {
-  const icon = <CalendarLtr16Regular />;
+  const icon = <KitCalendar16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Saturday">
@@ -748,7 +757,7 @@ function CalendarToday({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Saturday 5 December" chip={<Chip icon={<CalendarLtr16Regular />}>3 events</Chip>}>
+    <WidgetFrame size="L" icon={icon} title="Saturday 5 December" chip={<Chip icon={<KitCalendar16 />}>3 events</Chip>}>
       <Stack gap={8}>
         {EVENTS.map((e) => (
           <Row key={e.t} gap={8}>
@@ -809,7 +818,8 @@ function Cpu({ size }: V) {
           <Stack gap={8} grow>
             <CpuRow k="Memory" v="9.8 of 16 GB" p={0.61} />
             <CpuRow k="GPU" v="33%" p={0.33} />
-            <CpuRow k="CPU temp" v="52°C" p={0.52} />
+            {/* Round 42 (Figma 64:692): the top app, not the temperature. */}
+            <CpuRow k="Top app" v="Chrome 9%" p={0.09} />
           </Stack>
         </Row>
       </WidgetFrame>
@@ -818,7 +828,7 @@ function Cpu({ size }: V) {
     <WidgetFrame size="L" icon={icon} title="CPU" chip={<Text>8 cores, 3.6 GHz</Text>} footer={<Grow><CpuRow k="GPU" v="33%" p={0.33} /></Grow>}>
       <Row between>
         <Hero>24%</Hero>
-        <Chip>52°C</Chip>
+        <Chip>Top: Chrome 9%</Chip>
       </Row>
       <Area pts={LOAD} h={52} />
       <Stack gap={4}>
@@ -953,7 +963,7 @@ function GitHubStreak({ size }: V) {
       size="L"
       icon={<GitHub />}
       title="mara-builds"
-      chip={<Chip icon={<CalendarLtr16Regular />}>Last 24 weeks</Chip>}
+      chip={<Chip icon={<KitCalendar16 />}>Last 24 weeks</Chip>}
       footer={
         <Row between grow>
           <Text kind="caption">Contributions</Text>
@@ -1060,7 +1070,7 @@ export const HERO_SET: Record<string, Face> = {
   Weather: { icon: KitCloudMoon16, icon20: KitCloudMoon20, View: Weather },
   "Now playing": { icon: Spotify, View: NowPlaying },
   "Focus timer": { icon: KitTarget16, icon20: KitTarget20, View: FocusTimer },
-  "Calendar - Today": { icon: CalendarLtr16Regular, View: CalendarToday },
+  "Calendar - Today": { icon: KitCalendar16, icon20: KitCalendar20, View: CalendarToday },
   CPU: { icon: KitCpu16, icon20: KitCpu20, View: Cpu },
   Battery: { icon: KitLightning16, icon20: KitLightning20, View: Battery },
   "GitHub streak": { icon: GitHub, View: GitHubStreak },

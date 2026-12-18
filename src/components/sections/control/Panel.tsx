@@ -1,6 +1,6 @@
 "use client";
 
-import { BrightnessLow16Regular } from "@fluentui/react-icons";
+import { KitSunLow16 } from "@/components/icons/kitset/KitSunLow16";
 import { KitSun16 } from "@/components/icons/kitset/KitSun16";
 import { useState, type ComponentType, type CSSProperties, type Dispatch, type ReactNode, type Ref } from "react";
 import { IconSwap, PillGroup, Pulse, RollingNumber, StateGlyph, ValueBubble, useValueBubble, type Preset } from "@/components/motion";
@@ -82,7 +82,7 @@ const TILES: { key: ToggleKey; label: string; off: Glyph; sub?: string }[] = [
   { key: "airplane", label: "Airplane mode", off: reg20("airplane-mode-default") },
   // Do not disturb uses the bell with its slash, on and off (system-glyphs README).
   { key: "dnd", label: "Do not disturb", off: reg20("bell-off") },
-  { key: "night", label: "Night light", off: reg20("night-light-default") },
+  { key: "night", label: "Warm screen", off: reg20("night-light-default") },
   { key: "saver", label: "Battery saver", off: reg20("battery-saver") },
 ];
 
@@ -299,7 +299,7 @@ export function Panel({ s, dispatch, firstRef }: { s: CCState; dispatch: Dispatc
           icon={
             <span className="grid h-8 w-8 shrink-0 place-items-center text-[var(--ink-2)]" aria-hidden>
               <IconSwap k={s.brightness < 50 ? "low" : "high"} preset="spin">
-                {s.brightness < 50 ? <BrightnessLow16Regular style={GLYPH} /> : <KitSun16 style={GLYPH} />}
+                {s.brightness < 50 ? <KitSunLow16 style={GLYPH} /> : <KitSun16 style={GLYPH} />}
               </IconSwap>
             </span>
           }

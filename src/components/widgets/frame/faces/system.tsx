@@ -8,6 +8,7 @@
  * content; each case is noted at the face.
  */
 
+import { KitExternalLink16 } from "@/components/icons/kitset/KitExternalLink16";
 import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
 import { KitBatteryFull16 } from "@/components/icons/kitset/KitBatteryFull16";
 import { KitBatterySaver16 } from "@/components/icons/kitset/KitBatterySaver16";
@@ -571,13 +572,26 @@ function Brightness({ size }: V) {
       </Stack>
       <Row gap={4}>
         <KitMoon16 className="wf-check" />
-        <Text kind="caption">Night light on until 07:00</Text>
+        <Text kind="caption">Warm screen on until 07:00</Text>
       </Row>
     </WidgetFrame>
   );
 }
 
-/* ---------- Night light (211:1890) ---------- */
+/* ---------- Warm screen (211:1890) ---------- */
+// 2026-12-17 (owner): Kaleo can't switch Windows' Night light. Its own feature is a warm tint over
+// the screen, "Warm screen"; M and L carry a small link to Windows' own Night light settings.
+
+/** The link to Windows' Night light settings: the small secondary text, underlined (a picture, not a real link). */
+function NightLightSettingsLink() {
+  // Figma 211:1435: caption text and the open-in-settings glyph, 4 apart.
+  return (
+    <Row gap={4}>
+      <Text kind="caption">Windows Night light settings</Text>
+      <KitExternalLink16 className="wf-check" aria-label="Opens Windows settings" />
+    </Row>
+  );
+}
 
 /** The warmth slider: a cool-to-warm gradient track, 8 tall, with the knob at the strength. */
 function Warmth({ p }: { p: number }) {
@@ -589,15 +603,19 @@ function Warmth({ p }: { p: number }) {
   );
 }
 
-function NightLight({ size }: V) {
+function WarmScreen({ size }: V) {
   const icon = <KitMoon16 />;
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={icon} title="Night light" chip={<Toggle />} footer={<Warmth p={0.27} />}>
-        <Stack gap={4}>
-          <Hero>On</Hero>
-          <Text>Until 07:00</Text>
-        </Stack>
+      // Figma (Warm screen S): the switch sits beside "On", so the S title keeps its room.
+      <WidgetFrame size="S" icon={icon} title="Warm screen" footer={<Warmth p={0.27} />}>
+        <Row between align="start">
+          <Stack gap={4}>
+            <Hero>On</Hero>
+            <Text>Until 07:00</Text>
+          </Stack>
+          <Toggle />
+        </Row>
       </WidgetFrame>
     );
   if (size === "M")
@@ -605,29 +623,32 @@ function NightLight({ size }: V) {
       <WidgetFrame
         size="M"
         icon={icon}
-        title="Night light"
+        title="Warm screen"
         chip={<Toggle />}
         footer={
           <Stack gap={4} grow>
-            <Warmth p={0.4} />
-            <Row between>
-              <Text kind="caption">Strength 40%</Text>
-              <Text kind="caption">21:00 to 07:00</Text>
-            </Row>
+            <Stack gap={4}>
+              <Warmth p={0.4} />
+              <Row between>
+                <Text kind="caption">Strength 40%</Text>
+                <Text kind="caption">21:00 to 07:00</Text>
+              </Row>
+            </Stack>
+            <NightLightSettingsLink />
           </Stack>
         }
       >
         <Row gap={8} align="baseline">
           <Hero>On</Hero>
-          <Text kind="title">Warmer screen until 07:00</Text>
+          <Text kind="title">Warmer until 07:00</Text>
         </Row>
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Night light" chip={<Toggle />}>
+    <WidgetFrame size="L" icon={icon} title="Warm screen" chip={<Toggle />} footer={<NightLightSettingsLink />}>
       <Stack gap={4}>
         <Hero>On</Hero>
-        <Text kind="title">Warmer screen until 07:00</Text>
+        <Text kind="title">Warmer until 07:00</Text>
       </Stack>
       <Stack gap={4}>
         <Warmth p={0.4} />
@@ -966,7 +987,7 @@ function TopApps({ size }: V) {
 const QUICK: [Icon, string, string, boolean, Icon][] = [
   [KitWifi16, "Wi-Fi", "Studio 5G", true, KitWifi20],
   [KitBluetooth16, "Bluetooth", "2 connected", true, KitBluetooth20],
-  [KitMoon16, "Night light", "Until 07:00", true, KitMoon20],
+  [KitMoon16, "Warm screen", "Until 07:00", true, KitMoon20],
   [KitBellOff16, "Do not disturb", "Until 22:00", true, KitBellOff20],
   [KitPlane16, "Airplane mode", "Off", false, KitPlane20],
   [KitBatterySaver16, "Battery saver", "Off", false, KitBatterySaver20],
@@ -1504,7 +1525,7 @@ export const SYSTEM: Record<string, Face> = {
   "Wi-Fi": { icon: KitWifi16, icon20: KitWifi20, View: WiFi },
   Bluetooth: { icon: KitBluetooth16, icon20: KitBluetooth20, View: BluetoothFace },
   Brightness: { icon: KitSun16, icon20: KitSun20, View: Brightness },
-  "Night light": { icon: KitMoon16, icon20: KitMoon20, View: NightLight },
+  "Warm screen": { icon: KitMoon16, icon20: KitMoon20, View: WarmScreen },
   "Recycle Bin": { icon: KitTrash16, icon20: KitTrash20, View: RecycleBin },
   Uptime: { icon: KitHistory16, icon20: KitHistory20, View: Uptime },
   "Fan speed": { icon: KitGauge16, icon20: KitGauge20, View: FanSpeed },

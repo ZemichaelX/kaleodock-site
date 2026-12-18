@@ -206,7 +206,7 @@ export const CHAPTERS: Chapter[] = [
     id: "control",
     title: "Control Center",
     short: "Control Center",
-    caption: "Click the status icons in the dock for Control Center: Wi-Fi, Bluetooth, sound, brightness, Do not disturb and Night light.",
+    caption: "Click the status icons in the dock for Control Center: Wi-Fi, Bluetooth, sound, brightness, Do not disturb and Warm screen.",
     start: BASE,
     still: { ...BASE, cc: true },
     wall: SECTION_WALL.island,

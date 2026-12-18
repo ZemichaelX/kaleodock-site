@@ -63,7 +63,7 @@ export function reduce(s: CCState, a: CCAction): CCState {
   }
 }
 
-/** Night light warms the screen; low brightness darkens it. Both are plain overlays. */
+/** Warm screen tints the screen warm; low brightness darkens it. Both are plain overlays. */
 export const warmth = (s: CCState) => (s.night ? 0.16 : 0);
 export const dimness = (s: CCState) => ((100 - s.brightness) / (100 - MIN_BRIGHTNESS)) * 0.55;
 

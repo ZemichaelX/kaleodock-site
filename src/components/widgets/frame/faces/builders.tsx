@@ -1105,7 +1105,8 @@ function NextMeeting({ size }: V) {
 
 /* ---------- Stripe revenue (85:3582) ---------- */
 // M uses the chart-row exception (number and bars on the chart baseline). S: the title
-// is "Revenue" (Figma: "Revenue today", too wide beside the Coming soon chip).
+// is the brand, "Stripe", as on M (round 44, owner: a revenue card is told apart by its
+// name, not only its logo; Figma's "Revenue today" is too wide beside the Coming soon chip).
 
 const Stripe = brand("Stripe");
 const WEEK = [58, 66, 54, 78, 74, 63, 88].map((x) => x / 88);
@@ -1114,7 +1115,7 @@ function StripeRevenue({ size }: V) {
   const icon = <Stripe />;
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={icon} title="Revenue" footer={<Text>23 sales, 1 refund</Text>}>
+      <WidgetFrame size="S" icon={icon} title="Stripe" footer={<Text>23 sales, 1 refund</Text>}>
         <Stack gap={4}>
           <Hero>$1,248</Hero>
           <Chip tone="up">18% vs Friday</Chip>
@@ -1715,7 +1716,7 @@ function TotalRevenue({ size }: V) {
   const icon = <KitCash16 />;
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={icon} title="Revenue" footer={<Text kind="caption">Today, from 3 stores</Text>}>
+      <WidgetFrame size="S" icon={icon} title="Total revenue" footer={<Text kind="caption">Today, from 3 stores</Text>}>
         <Stack gap={8}>
           <Hero>$1,284</Hero>
           <Chip tone="up">12%</Chip>
@@ -1909,7 +1910,7 @@ function SearchConsoleFace({ size }: V) {
           </Row>
         }
       >
-        <Hero>2,431</Hero>
+        <Hero>2,184</Hero>
       </WidgetFrame>
     );
   const chip = <Chip>28 days</Chip>;
@@ -1919,7 +1920,7 @@ function SearchConsoleFace({ size }: V) {
         <StatWells
           pad={8}
           items={[
-            ["Clicks", "2,431"],
+            ["Clicks", "2,184"],
             ["Shown", "88.2K"],
             ["Position", "14.3"],
           ]}
@@ -1929,14 +1930,14 @@ function SearchConsoleFace({ size }: V) {
   return (
     <WidgetFrame size="L" icon={icon} title="Search Console" chip={chip} footer={foot}>
       <Row between>
-        <Hero unit="clicks">2,431</Hero>
+        <Hero unit="clicks">2,184</Hero>
         <Chip tone="up">9%</Chip>
       </Row>
       <Area pts={CLICKS} h={44} />
       <TopList
         title="Top searches"
         rows={[
-          ["how to wash linen", "412"],
+          ["how to wash linen", "397"],
           ["linen tote bag", "268"],
           ["waxed canvas apron care", "151"],
         ]}

@@ -141,8 +141,9 @@ function StickyNote({ size }: V) {
 /* ---------- Pinned files (212:1040) ---------- */
 // S and M: the pinned wells are 32 tall (Figma 36, 10 px padding), on the gap scale.
 
+// Round 44 (owner): Pinned and Recent files share no file, so the two cards never look the same.
 const PINNED: [Icon, string, string, string][] = [
-  [KitFile16, "Release notes.docx", "Release notes", "Documents, Edited 21:05"],
+  [KitFile16, "Style guide.docx", "Style guide", "Documents, Edited Wed"],
   [KitTable16, "Budget 2027.xlsx", "Budget 2027", "Documents, Edited 18:30"],
   [KitFolder16, "Brand photos", "Brand photos", "Pictures, 42 items"],
   [KitFile16, "Pitch deck.pdf", "Pitch deck", "Desktop, Edited Thu"],
@@ -195,10 +196,10 @@ function PinnedFiles({ size }: V) {
 
 const RECENT: [Icon, string, string, string][] = [
   [KitFile16, "Release notes draft.docx", "Word", "21:05"],
-  [KitImage16, "Moodboard v2.png", "Photos", "20:48"],
-  [KitTable16, "Budget 2027.xlsx", "Excel", "18:30"],
+  [KitImage16, "Kitchen plan v3.png", "Photos", "20:48"],
+  [KitTable16, "Q4 expenses.xlsx", "Excel", "18:30"],
   [KitFile16, "Lease renewal.pdf", "Edge", "16:10"],
-  [KitFolder16, "Brand photos", "Explorer", "15:42"],
+  [KitFolder16, "Holiday photos", "Explorer", "15:42"],
 ];
 
 function RecentFiles({ size }: V) {

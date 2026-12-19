@@ -150,7 +150,7 @@ function RssFeed({ size }: V) {
 /* ---------- Read later (331:36762) ---------- */
 
 const SAVED: [string, string, string][] = [
-  ["A field guide to variable fonts", "Notes on Type", "12 min"],
+  ["How serif headlines came back", "Notes on Type", "12 min"],
   ["How tides are predicted", "The Meridian", "9 min"],
   ["The case for smaller kitchens", "Northline", "7 min"],
   ["A desk from one sheet of plywood", "Home Quarters", "11 min"],

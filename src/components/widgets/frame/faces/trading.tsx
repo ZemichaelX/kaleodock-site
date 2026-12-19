@@ -8,8 +8,8 @@
  *
  * Spec over Figma: list rows keep one gap (Figma's M lists drop the last row
  * lower); Crypto watchlist S gets the header title Figma leaves out, and
- * (round 44, owner: no two cards on a desk with the same content) its S and L
- * lead with Ethereum, so they never repeat Crypto price's Bitcoin; Market
+ * (round 44, owner: no two cards on a desk with the same content) its S, M and
+ * L lead with Ethereum (M lists Ethereum and Solana), so they never repeat Crypto price's Bitcoin; Market
  * hours L puts its sentence in the footer. MetaTrader 5 has no logo here, so MT5
  * positions uses a Kitset glyph. Sample prices and tickers only (FLDN, PPLN,
  * NWAV, KLMR are made up); real names are integration labels.
@@ -249,8 +249,8 @@ function CryptoWatchlist({ size }: V) {
   if (size === "M")
     return (
       <WidgetFrame size="M" icon={<KitTrendUp16 />} title="Watchlist">
-        <CoinRow c={COINS[0]} />
         <CoinRow c={COINS[1]} />
+        <CoinRow c={COINS[2]} />
       </WidgetFrame>
     );
   return (

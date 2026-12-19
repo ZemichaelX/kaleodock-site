@@ -13,12 +13,12 @@ import { KitCloudSun20 } from "@/components/icons/kitset/KitCloudSun20";
 import { KitCpu20 } from "@/components/icons/kitset/KitCpu20";
 import { KitDownload20 } from "@/components/icons/kitset/KitDownload20";
 import { KitEye20 } from "@/components/icons/kitset/KitEye20";
-import { KitGauge20 } from "@/components/icons/kitset/KitGauge20";
+import { KitFps20 } from "@/components/icons/kitset/KitFps20";
 import { KitMoon20 } from "@/components/icons/kitset/KitMoon20";
 import { KitPauseSolid16 } from "@/components/icons/kitset/KitPauseSolid16";
 import { KitPlaySolid16 } from "@/components/icons/kitset/KitPlaySolid16";
 import { KitSun20 } from "@/components/icons/kitset/KitSun20";
-import { KitTemperature20 } from "@/components/icons/kitset/KitTemperature20";
+import { KitTemperatureCelsius20 } from "@/components/icons/kitset/KitTemperatureCelsius20";
 import { RollingNumber } from "@/components/motion";
 import { useEffect } from "react";
 import { fmtHms, fps, series, sparkPath, stream } from "@/lib/live";
@@ -482,7 +482,7 @@ function DockFps() {
   const f = fps(useTick());
   return (
     <div className={TILE_ROW} aria-label={`${f.fps} frames per second, 1% low ${f.low}`}>
-      <KitGauge20 className="shrink-0 text-[var(--ink)]" style={g20} aria-hidden />
+      <KitFps20 className="shrink-0 text-[var(--ink)]" style={g20} aria-hidden />
       <span className={val}>
         <RollingNumber value={String(f.fps)} />
       </span>
@@ -496,7 +496,7 @@ function DockGpuTemp() {
   const f = fps(useTick());
   return (
     <div className={TILE_ROW} aria-label={`GPU ${f.gpu}°C`}>
-      <KitTemperature20 className="shrink-0 text-[var(--ink)]" style={g20} aria-hidden />
+      <KitTemperatureCelsius20 className="shrink-0 text-[var(--ink)]" style={g20} aria-hidden />
       <span className="flex items-baseline">
         <span className={val}>
           <RollingNumber value={String(f.gpu)} />

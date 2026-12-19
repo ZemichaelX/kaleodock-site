@@ -3,10 +3,10 @@
 import { KitCalendarToday16 } from "@/components/icons/kitset/KitCalendarToday16";
 import { KitListCheck16 } from "@/components/icons/kitset/KitListCheck16";
 import { KitSortDescending16 } from "@/components/icons/kitset/KitSortDescending16";
-import { KitFps20 } from "@/components/icons/kitset/KitFps20";
+import { KitFps16 } from "@/components/icons/kitset/KitFps16";
 import { KitTemperatureCelsius20 } from "@/components/icons/kitset/KitTemperatureCelsius20";
 import { KitTemperatureCelsius24 } from "@/components/icons/kitset/KitTemperatureCelsius24";
-import { KitTemperature16 } from "@/components/icons/kitset/KitTemperature16";
+import { KitTemperatureCelsius16 } from "@/components/icons/kitset/KitTemperatureCelsius16";
 import { KitBroadcast16 } from "@/components/icons/kitset/KitBroadcast16";
 import { KitClock16 } from "@/components/icons/kitset/KitClock16";
 import { KitCloudSun16 } from "@/components/icons/kitset/KitCloudSun16";
@@ -44,9 +44,9 @@ import { QUEUE, music, pomodoro } from "@/lib/widgetState";
 
 export type WSize = "S" | "M" | "L";
 
-/** GPU temperature glyph: Kitset's temperature at 16, its temperature-celsius drawing from 20 up (round 42). */
+/** GPU temperature glyph: Kitset's temperature-celsius, its own 16 px drawing at 16 and the standard drawing from 20 up (round 44). */
 function GpuTempGlyph({ px }: { px: number }) {
-  const G = px <= 17 ? KitTemperature16 : px <= 21 ? KitTemperatureCelsius20 : KitTemperatureCelsius24;
+  const G = px <= 17 ? KitTemperatureCelsius16 : px <= 21 ? KitTemperatureCelsius20 : KitTemperatureCelsius24;
   return <G style={{ width: px, height: px }} aria-hidden />;
 }
 
@@ -85,8 +85,8 @@ const TITLE_ICON: Record<WidgetId, ReactNode> = {
   calendar: <KitCalendarToday16 aria-hidden />,
   system: <KitCpu16 aria-hidden />,
   pomodoro: <KitTarget16 aria-hidden />,
-  fps: <KitFps20 aria-hidden />,
-  gputemp: <KitTemperature16 aria-hidden />,
+  fps: <KitFps16 aria-hidden />,
+  gputemp: <KitTemperatureCelsius16 aria-hidden />,
   livetimer: <KitBroadcast16 aria-hidden />,
   viewers: <KitEye16 aria-hidden />,
   github: <BrandLogo brand="GitHub" />,

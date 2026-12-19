@@ -339,7 +339,15 @@ class Engine {
     this.prePaint.push(fn);
     this.kick(200);
     // Never held for long: a canvas that does not draw again (sized out, stalled) lets it through.
-    window.setTimeout(() => this.flushPrePaint(), 250);
+    // Round 44: not while the canvas on screen is mid-crossfade (the loop draws until its painted
+    // frame is the clock's): the tone lands with the paint that shows the wallpaper, not on a timer
+    // that can run ahead of it. Bounded: about 2 s at most.
+    let tries = 0;
+    const let_ = () => {
+      if (this.prePaint.length && tries++ < 8 && this.desktopShowing && this.deskVisible && this.drawnMix > 0 && this.drawnMix < 1) return void window.setTimeout(let_, 250);
+      this.flushPrePaint();
+    };
+    window.setTimeout(let_, 250);
   }
   private flushPrePaint() {
     if (this.prePaint.length) for (const fn of this.prePaint.splice(0)) fn();

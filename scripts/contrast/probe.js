@@ -800,9 +800,9 @@
     // Round 44: what the canvas last painted (drawnMix, drawnShare), not the engine's clock (mix),
     // and whenever the canvas is the picture on screen, whatever the glass mode: a canvas that has
     // shown itself keeps drawing the wallpaper when the glass falls back to CSS on a slow machine,
-    // and the CSS layers under it are not what is seen. (Reading mix in WebGL mode only, a slow CI
-    // runner's half-faded canvas read as "no crossfade": the engine had fallen back to CSS and the
-    // clock had already reached 1.)
+    // and the CSS layers under it are not what is seen. (Reading the clock, a CI frame whose canvas
+    // still showed both wallpapers half and half read as "no crossfade": the clock had reached 1
+    // and the canvas had not painted that frame. The text's tone changes in the paint too.)
     if (g && g.desktopShowing) {
       const m = g.drawnMix ?? g.mix;
       return m > 0 && m < 1 ? Math.round((g.drawnShare ?? g.share) * 1000) / 1000 : null;

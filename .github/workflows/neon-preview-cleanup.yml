@@ -1,0 +1,138 @@
+# Neon preview branch cleanup (round 44; see docs/decisions.md).
+#
+# Every Vercel preview gets its own Neon database branch, "preview/<git branch>", and Neon deletes
+# it only when that Vercel deployment is deleted. Merged and closed PRs left theirs behind until
+# the free plan's 10 branches were full and previews failed. This deletes a PR's branch when the PR
+# closes, merged or not.
+#
+# NEON_API_KEY is the owner's personal key: it is not limited to this project. So this workflow
+# only ever deletes one branch, by id, after checking that it is exactly "preview/<head branch>" in
+# project hidden-resonance-33272149 and is neither the default branch nor protected. It never
+# touches main. A branch that is already gone passes. A missing secret fails, saying so.
+#
+# - pull_request closed: the PR's own branch.
+# - workflow_dispatch: a head branch by name (the same checks; a name that matches nothing passes).
+# - pull_request touching this file: a self-test against a name that can't exist, so a change here
+#   proves the lookup and the guards with the real key without deleting anything.
+name: Neon preview cleanup
+
+on:
+  pull_request:
+    types: [closed, opened, synchronize, reopened]
+  workflow_dispatch:
+    inputs:
+      head_branch:
+        description: "Git head branch whose Neon branch (preview/<head_branch>) to delete"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: neon-preview-cleanup-${{ github.event.pull_request.number || inputs.head_branch }}
+  cancel-in-progress: false
+
+env:
+  NEON_PROJECT_ID: hidden-resonance-33272149
+  NEON_API: https://console.neon.tech/api/v2
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Only when this workflow changed (self-test runs)
+        id: scope
+        if: github.event_name == 'pull_request' && github.event.action != 'closed'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          files=$(gh api "repos/$REPO/pulls/$PR/files?per_page=100" --jq '.[].filename')
+          if grep -qx '.github/workflows/neon-preview-cleanup.yml' <<<"$files"; then
+            echo "run=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "This PR doesn't change the cleanup workflow: nothing to do until it closes."
+            echo "run=0" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Pick the branch
+        id: pick
+        if: steps.scope.outputs.run != '0'
+        env:
+          EVENT: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          PR_HEAD: ${{ github.event.pull_request.head.ref }}
+          INPUT_HEAD: ${{ inputs.head_branch }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT" = "workflow_dispatch" ]; then head="$INPUT_HEAD"
+          elif [ "$ACTION" = "closed" ]; then head="$PR_HEAD"
+          else head="kd-selftest-does-not-exist-$RUN_ID"; echo "Self-test: a name that can't exist."
+          fi
+          # A plain Git branch name only: no spaces, no "..", no leading dash or slash.
+          if ! [[ "$head" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]{0,200}$ ]] || [[ "$head" == *..* ]]; then
+            echo "::error::Refusing: '$head' is not a plain branch name."; exit 1
+          fi
+          name="preview/$head"
+          case "$name" in
+            main|master|production|preview/main|preview/master) echo "::error::Refusing to touch '$name'."; exit 1 ;;
+          esac
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "Neon branch to delete, if it exists: $name (project $NEON_PROJECT_ID)"
+
+      - name: Check the API key
+        if: steps.scope.outputs.run != '0'
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+        run: |
+          if [ -z "$NEON_API_KEY" ]; then
+            echo "::error::The NEON_API_KEY repository secret is missing (or not available to this run, e.g. a PR from a fork). Add it under Settings > Secrets and variables > Actions. Nothing was deleted."
+            exit 1
+          fi
+
+      - name: Find it in Neon
+        id: find
+        if: steps.scope.outputs.run != '0'
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          NAME: ${{ steps.pick.outputs.name }}
+        run: |
+          set -euo pipefail
+          code=$(curl -sS -o branches.json -w '%{http_code}' -G "$NEON_API/projects/$NEON_PROJECT_ID/branches" \
+            --data-urlencode "search=$NAME" -H "Authorization: Bearer $NEON_API_KEY" -H "Accept: application/json")
+          if [ "$code" != "200" ]; then
+            echo "::error::Neon's API answered $code for project $NEON_PROJECT_ID. Nothing was deleted."; exit 1
+          fi
+          # Exact name only (search also matches longer names).
+          jq --arg n "$NAME" '[.branches[] | select(.name == $n)]' branches.json > match.json
+          count=$(jq 'length' match.json)
+          if [ "$count" = "0" ]; then
+            echo "No Neon branch named '$NAME': already gone. Nothing to delete."
+            echo "id=" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if [ "$count" != "1" ]; then echo "::error::$count branches named '$NAME'. Nothing was deleted."; exit 1; fi
+          id=$(jq -r '.[0].id' match.json)
+          if [ "$(jq -r '.[0].default // false' match.json)" = "true" ] || [ "$(jq -r '.[0].primary // false' match.json)" = "true" ]; then
+            echo "::error::'$NAME' ($id) is the project's default branch. Refusing."; exit 1
+          fi
+          if [ "$(jq -r '.[0].protected // false' match.json)" = "true" ]; then
+            echo "::error::'$NAME' ($id) is protected. Refusing."; exit 1
+          fi
+          if ! [[ "$id" =~ ^br-[a-z0-9-]+$ ]]; then echo "::error::Unexpected branch id '$id'. Refusing."; exit 1; fi
+          echo "Found '$NAME': $id"
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
+      - name: Delete it
+        if: steps.scope.outputs.run != '0' && steps.find.outputs.id != ''
+        # neondatabase/delete-branch-action v3.2.1, pinned by commit.
+        uses: neondatabase/delete-branch-action@4468d825d5a88ef4012f1705a82f02ec3072f776
+        with:
+          project_id: ${{ env.NEON_PROJECT_ID }}
+          branch: ${{ steps.find.outputs.id }}
+          api_key: ${{ secrets.NEON_API_KEY }}

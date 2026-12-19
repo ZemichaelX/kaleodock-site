@@ -43,26 +43,34 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Only when this workflow changed (self-test runs)
+      # Always runs and always sets run=0 or 1. (A skipped step's output is null, and GitHub compares
+      # null with '0' as numbers: a check on "!= '0'" was false and skipped every step on a manual run.)
+      - name: Decide whether to run
         id: scope
-        if: github.event_name == 'pull_request' && github.event.action != 'closed'
         env:
           GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
           PR: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          files=$(gh api "repos/$REPO/pulls/$PR/files?per_page=100" --jq '.[].filename')
-          if grep -qx '.github/workflows/neon-preview-cleanup.yml' <<<"$files"; then
-            echo "run=1" >> "$GITHUB_OUTPUT"
+          if [ "$EVENT" = "pull_request" ] && [ "$ACTION" != "closed" ]; then
+            files=$(gh api "repos/$REPO/pulls/$PR/files?per_page=100" --jq '.[].filename')
+            if grep -qx '.github/workflows/neon-preview-cleanup.yml' <<<"$files"; then
+              echo "This PR changes the cleanup workflow: self-test."
+              echo "run=1" >> "$GITHUB_OUTPUT"
+            else
+              echo "This PR doesn't change the cleanup workflow: nothing to do until it closes."
+              echo "run=0" >> "$GITHUB_OUTPUT"
+            fi
           else
-            echo "This PR doesn't change the cleanup workflow: nothing to do until it closes."
-            echo "run=0" >> "$GITHUB_OUTPUT"
+            echo "run=1" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Pick the branch
         id: pick
-        if: steps.scope.outputs.run != '0'
+        if: steps.scope.outputs.run == '1'
         env:
           EVENT: ${{ github.event_name }}
           ACTION: ${{ github.event.action }}
@@ -87,7 +95,7 @@ jobs:
           echo "Neon branch to delete, if it exists: $name (project $NEON_PROJECT_ID)"
 
       - name: Check the API key
-        if: steps.scope.outputs.run != '0'
+        if: steps.scope.outputs.run == '1'
         env:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
         run: |
@@ -98,7 +106,7 @@ jobs:
 
       - name: Find it in Neon
         id: find
-        if: steps.scope.outputs.run != '0'
+        if: steps.scope.outputs.run == '1'
         env:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
           NAME: ${{ steps.pick.outputs.name }}
@@ -129,7 +137,7 @@ jobs:
           echo "id=$id" >> "$GITHUB_OUTPUT"
 
       - name: Delete it
-        if: steps.scope.outputs.run != '0' && steps.find.outputs.id != ''
+        if: steps.scope.outputs.run == '1' && steps.find.outputs.id != ''
         # neondatabase/delete-branch-action v3.2.1, pinned by commit.
         uses: neondatabase/delete-branch-action@4468d825d5a88ef4012f1705a82f02ec3072f776
         with:

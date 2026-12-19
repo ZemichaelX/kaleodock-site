@@ -7,7 +7,9 @@
  * green, down red), as in Figma, through Area's and Spark's `tone`.
  *
  * Spec over Figma: list rows keep one gap (Figma's M lists drop the last row
- * lower); Crypto watchlist S gets the header title Figma leaves out; Market
+ * lower); Crypto watchlist S gets the header title Figma leaves out, and
+ * (round 44, owner: no two cards on a desk with the same content) its S and L
+ * lead with Ethereum, so they never repeat Crypto price's Bitcoin; Market
  * hours L puts its sentence in the footer. MetaTrader 5 has no logo here, so MT5
  * positions uses a Kitset glyph. Sample prices and tickers only (FLDN, PPLN,
  * NWAV, KLMR are made up); real names are integration labels.
@@ -42,6 +44,7 @@ const brandIcon = (b: Brand) => {
   return I;
 };
 const BtcIcon = brandIcon("Bitcoin");
+const EthIcon = brandIcon("Ethereum");
 
 const BTC = [0.3, 0.36, 0.22, 0.34, 0.5, 0.46, 0.64, 0.76, 0.7, 0.84, 0.96, 0.9, 0.8];
 
@@ -239,8 +242,8 @@ function CoinRow({ c }: { c: Coin }) {
 function CryptoWatchlist({ size }: V) {
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={<BtcIcon className="h-4 w-4" />} title="BTC" chip={<Chip tone="up">2.4%</Chip>} footer={<Area pts={COINS[0][6]} h={28} tone="up" />}>
-        <Hero>$97.4k</Hero>
+      <WidgetFrame size="S" icon={<EthIcon className="h-4 w-4" />} title="Ethereum" chip={<Chip tone="up">1.1%</Chip>} footer={<Area pts={COINS[1][6]} h={28} tone="up" />}>
+        <Hero>$3,612</Hero>
       </WidgetFrame>
     );
   if (size === "M")
@@ -251,15 +254,15 @@ function CryptoWatchlist({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={<BtcIcon className="h-4 w-4" />} title="Watchlist" chip={<Segmented items={["1D", "1W", "1M"]} />}>
+    <WidgetFrame size="L" icon={<KitTrendUp16 />} title="Watchlist" chip={<Segmented items={["1D", "1W", "1M"]} />}>
       <Row gap={8}>
-        {logo("Bitcoin", 28)}
-        <Hero>$97,420</Hero>
-        <Chip tone="up">2.4%</Chip>
+        {logo("Ethereum", 28)}
+        <Hero>$3,612</Hero>
+        <Chip tone="up">1.1%</Chip>
       </Row>
-      <Area pts={BTC} h={72} tone="up" />
+      <Area pts={COINS[1][6]} h={72} tone="up" />
       <Stack gap={12}>
-        <CoinRow c={COINS[1]} />
+        <CoinRow c={COINS[0]} />
         <CoinRow c={COINS[2]} />
       </Stack>
     </WidgetFrame>

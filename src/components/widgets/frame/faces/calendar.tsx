@@ -97,6 +97,8 @@ function NextEvent({ size }: V) {
 /* ---------- Month (196:3266) ---------- */
 // S: Figma's grid rows are 18; with the 12 header gap they are 16. M: the "Coming up"
 // label goes (three events fit under the header, not four lines).
+// Round 44 (owner: no two cards on a desk with the same content): M and L list later in the
+// month, so they repeat neither Week agenda's week nor Calendar - Today's evening.
 
 const WEEKS = [
   [30, 1, 2, 3, 4, 5, 6],
@@ -164,9 +166,9 @@ function Month({ size }: V) {
           <Stack gap={4} grow>
             {(
               [
-                ["Sun 6", "Brunch with Sarah Chen"],
-                ["Tue 8", "Design review"],
-                ["Fri 11", "Release day"],
+                ["Mon 14", "Quarterly planning"],
+                ["Thu 17", "Team dinner"],
+                ["Tue 22", "Year-end review"],
               ] as const
             ).map(([d, t], i) => (
               <Stack key={d} gap={0}>
@@ -186,9 +188,9 @@ function Month({ size }: V) {
     <WidgetFrame size="L" icon={icon} title="December 2026" chip={<Chip dot={false} icon={<KitCalendar16 />}>14 events</Chip>}>
       <Grid size="L" />
       <Stack gap={4}>
-        <Text>Today</Text>
-        <Event title="Call with Alex Morgan" time="Now, until 22:00" />
-        <Event title="Write release notes" time="22:15 to 23:00" />
+        <Text>Later this month</Text>
+        <Event title="Quarterly planning" time="Mon 14, 10:00 to 12:00" />
+        <Event title="Team dinner" time="Thu 17, 19:30" />
       </Stack>
     </WidgetFrame>
   );

@@ -58,8 +58,8 @@ import { KitSun20 } from "@/components/icons/kitset/KitSun20";
 import { KitSunLow16 } from "@/components/icons/kitset/KitSunLow16";
 import { KitSync16 } from "@/components/icons/kitset/KitSync16";
 import { KitSync20 } from "@/components/icons/kitset/KitSync20";
-import { KitTemperature16 } from "@/components/icons/kitset/KitTemperature16";
-import { KitTemperature20 } from "@/components/icons/kitset/KitTemperature20";
+import { KitTemperatureCelsius16 } from "@/components/icons/kitset/KitTemperatureCelsius16";
+import { KitTemperatureCelsius20 } from "@/components/icons/kitset/KitTemperatureCelsius20";
 import { KitTimer16 } from "@/components/icons/kitset/KitTimer16";
 import { KitToggle16 } from "@/components/icons/kitset/KitToggle16";
 import { KitToggle20 } from "@/components/icons/kitset/KitToggle20";
@@ -317,7 +317,7 @@ const TEMPS: [string, string, number][] = [
 ];
 
 function Temperatures({ size }: V) {
-  const icon = <KitTemperature16 />;
+  const icon = <KitTemperatureCelsius16 />;
   const rows = TEMPS.map(([k, v, p]) => <MeterRow key={k} k={k} v={v} p={p} tone="up" />);
   if (size === "S")
     return (
@@ -831,7 +831,7 @@ function FanSpeed({ size }: V) {
         title="Fans"
         footer={
           <Row gap={4}>
-            <KitTemperature16 className="wf-check" />
+            <KitTemperatureCelsius16 className="wf-check" />
             <Text kind="caption">CPU 52°, GPU 61°</Text>
           </Row>
         }
@@ -1521,7 +1521,7 @@ function CameraAndMic({ size }: V) {
 export const SYSTEM: Record<string, Face> = {
   GPU: { icon: KitCpu16, icon20: KitCpu20, View: Gpu },
   Memory: { icon: KitMemory16, icon20: KitMemory20, View: Memory },
-  Temperatures: { icon: KitTemperature16, icon20: KitTemperature20, View: Temperatures },
+  Temperatures: { icon: KitTemperatureCelsius16, icon20: KitTemperatureCelsius20, View: Temperatures },
   "Wi-Fi": { icon: KitWifi16, icon20: KitWifi20, View: WiFi },
   Bluetooth: { icon: KitBluetooth16, icon20: KitBluetooth20, View: BluetoothFace },
   Brightness: { icon: KitSun16, icon20: KitSun20, View: Brightness },

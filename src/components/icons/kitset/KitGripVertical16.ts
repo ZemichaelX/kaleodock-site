@@ -2,6 +2,7 @@
 import { draw, type KitIcon, type Shape } from "./core";
 
 export const D: Shape[] = [[1,"M5.833 3.5L5.84 3.5M10.167 3.5L10.173 3.5M5.833 8L5.84 8M10.167 8L10.173 8M5.833 12.5L5.84 12.5M10.167 12.5L10.173 12.5",2.5,0,0]];
+export const G = 16;
 
 /** Kitset grip-vertical, line, the 16 px drawing. */
 export const KitGripVertical16: KitIcon = (p) => draw(D, 16, 16, p, "KitGripVertical16");

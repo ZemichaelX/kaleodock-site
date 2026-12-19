@@ -2,6 +2,7 @@
 import { draw, type KitIcon, type Shape } from "./core";
 
 export const D: Shape[] = [[1,"M2.708 5.208L10.625 5.208",1.5,0,0],[1,"M2.708 10L8.125 10",1.5,0,0],[1,"M2.708 14.792L7.292 14.792",1.5,0,0],[1,"M12.917 8.542L12.292 16.875",1.5,0,0],[1,"M16.25 8.542L15.625 16.875",1.5,0,0],[1,"M11.042 11.042L17.5 11.042",1.5,0,0],[1,"M10.625 14.375L17.083 14.375",1.5,0,0]];
+export const G = 20;
 
 /** Kitset word-count, line, the 20 px drawing. */
 export const KitWordCount20: KitIcon = (p) => draw(D, 20, 20, p, "KitWordCount20");

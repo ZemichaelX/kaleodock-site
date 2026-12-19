@@ -1,7 +1,7 @@
 {
   "name": "Kaleo Dock - Fluent to Kitset mapping",
-  "round": 43,
-  "date": "2026-12-18",
+  "round": 44,
+  "date": "2026-12-19",
   "source": {
     "figma_file": "z9CWaJptH31WsgsGn3m8hi",
     "kitset_section": "980:2887",
@@ -3152,5 +3152,17 @@
       "round": 43
     }
   ],
-  "placeholders": []
+  "placeholders": [],
+  "round44": {
+    "source": "design-handoff-r44 (design-handoff/kitset-r44)",
+    "added": {
+      "fps": "New drawing: frame-rate readout box with 60.",
+      "temperature-celsius": "New drawing. The 16 px files are their own drawing on a 16 grid with a 1.25 px stroke; 20 and 24 px use the 24 grid drawing."
+    },
+    "replaced": {
+      "pin-off": "Replaces the old off-centre pin-off. Same name and file name; the old files are gone."
+    },
+    "removed": [],
+    "files": "fps and pin-off at every size, and temperature-celsius at 20 and 24, are the 24 grid drawing (viewBox 0 0 24 24, 1.5 px master stroke); scripts/kitset/build.mjs draws them in the box at 1.25 px (16) or 1.5 px (20, 24). Duotone files are in the handoff but not used by the site."
+  }
 }

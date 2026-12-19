@@ -1295,25 +1295,26 @@ export const CATALOG_SOON = CATALOG_TOTAL - CATALOG_LAUNCH;
 /** The one widget count line (round 25, owner): "122 widgets at launch, 226 designed", from the counts above. */
 export const WIDGET_COUNT_LINE = `${CATALOG_LAUNCH} widgets at launch, ${CATALOG_TOTAL} designed`;
 
-/** One line per category, under its name on /widgets (Figma, Widgets page). */
+/** One line per category, under its name on /widgets (Figma, Widgets page). Round 44 (owner): each leads with
+ * what works at launch; coming-soon widgets only as "on the way" (a desk with none at launch says so first). */
 export const CATEGORY_BLURB: Record<WidgetCategory, string> = {
-  Builders: "For vibe coders, developers and founders: AI coding limits, repos, deploys, local servers and the numbers behind a launch.",
+  Builders: "For vibe coders, developers and founders: Claude Code limits, repos, CI, deploys and local servers, with revenue and launch numbers on the way.",
   Utilities: "The small tools you reach for all day: timers, your clipboard, notes and sums, and how your PC is holding up.",
   Time: "Clocks for here and elsewhere, the date and week, alarms and how much daylight is left.",
-  Weather: "The hour ahead, the week ahead and the air outside, for the city you pick.",
+  Weather: "The hour ahead, the week ahead, UV and wind, for the city you pick.",
   Calendar: "The next event, the week ahead, the month and the call to join, from the calendars you already use.",
-  Music: "What is playing, what plays next and where the sound goes, with Spotify or any app that plays through Windows.",
-  System: "Wi-Fi, Bluetooth, the screen and what your PC is working on, with the switches you reach for most.",
+  Music: "What is playing, what you played and where the sound goes, with Spotify or any app that plays through Windows.",
+  System: "Wi-Fi, Bluetooth, brightness and what your PC is working on: CPU, memory, GPU and battery.",
   Productivity: "Notes, files, focus and one box to open anything, so the work stays on the desk and not in menus.",
-  Gaming: "Frame rate, temperatures, ping and your library, in the dock and on the desktop while you play.",
+  Gaming: "GPU temperature, ping, how long you've played, your library and downloads, in the dock and on the desktop while you play.",
   Streaming: "How long you have been live, who is watching and whether the stream is healthy, without opening OBS.",
-  Social: "Your channel and follower counts, with the week's change, without opening the app.",
+  Social: "On the way: your channel and follower counts, with the week's change, without opening the app.",
   Creative: "Palettes, references, exports and quick checks that sit next to your canvas.",
   Code: "Branches, builds, ports and small dev tools that sit next to your editor.",
   Health: "Small nudges to take a break, drink water, stand up and rest your eyes.",
-  Home: "Lights, heating, the front door and plugs, a glance from the desk.",
+  Home: "On the way: lights, heating, the front door and plugs, a glance from the desk.",
   Money: "Exchange rates today, with budgets, bills and savings on the way.",
-  Trading: "Prices, alerts and positions, so you can stop refreshing the chart.",
+  Trading: "Crypto prices, a watchlist and price alerts, with stocks, forex and positions on the way.",
   Travel: "Time zones and the days to your next trip, with flights and commutes on the way.",
   News: "Top stories, the feeds you follow and what you saved to read, plus a word, a quote and a date in history.",
 };

@@ -242,7 +242,7 @@ function CoinRow({ c }: { c: Coin }) {
 function CryptoWatchlist({ size }: V) {
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={<EthIcon className="h-4 w-4" />} title="Ethereum" chip={<Chip tone="up">1.1%</Chip>} footer={<Area pts={COINS[1][6]} h={28} tone="up" />}>
+      <WidgetFrame size="S" icon={<EthIcon className="h-4 w-4" />} title="ETH" chip={<Chip tone="up">1.1%</Chip>} footer={<Area pts={COINS[1][6]} h={28} tone="up" />}>
         <Hero>$3,612</Hero>
       </WidgetFrame>
     );

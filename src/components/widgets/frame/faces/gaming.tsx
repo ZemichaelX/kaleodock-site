@@ -119,11 +119,12 @@ function FpsCounter({ size }: V) {
     <WidgetFrame size="L" icon={icon} title="FPS, Skyward Drift" chip={<Chip dot={false} icon={<KitGauge16 />}>Capped at 144</Chip>}>
       <Hero unit="fps">142</Hero>
       <Area pts={FPS} h={72} />
+      {/* Round 44 (owner): the lows are the 1% lows card's; this one shows peak and resolution. */}
       <Stats
         items={[
           ["Average", "138"],
-          ["1% low", "98"],
-          ["0.1% low", "71"],
+          ["Peak", "144"],
+          ["Resolution", "1440p"],
         ]}
       />
     </WidgetFrame>

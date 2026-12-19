@@ -236,7 +236,7 @@ const TILES: { key: "wifi" | "bt" | "dnd" | "night"; name: string; Icon: Compone
   { key: "wifi", name: "Wi-Fi", Icon: reg16("wi-fi-4"), on: "Home", off: "Off" },
   { key: "bt", name: "Bluetooth", Icon: reg16("bluetooth-on"), on: "On", off: "Off" },
   { key: "dnd", name: "Do not disturb", Icon: reg16("bell-off"), on: "On", off: "Off" },
-  { key: "night", name: "Warm screen", Icon: reg16("night-light-default"), on: "On", off: "Off" },
+  { key: "night", name: "Warm screen", Icon: reg16("warm-screen-default"), on: "On", off: "Off" },
 ];
 const Speaker = reg16("speaker-2");
 
@@ -337,10 +337,10 @@ export const TrayArt = memo(function TrayArt() {
 /* ---------- Notifications (s = 0.6333): toasts rise from the dock and leave, one after the other ---------- */
 
 /**
- * Timer done in, its countdown runs, out; then File shelf the same. Motion spec 392:21289 (toast in
- * and out). 2026-12-17 (owner): toasts from the dock are Kaleo's own, never another app's message.
+ * The Timer toast in, its countdown runs, out, a pause. Motion spec 392:21289 (toast in and out).
+ * Round 43 (Design): one toast, Timer's "Tea is ready"; toasts from the dock are Kaleo's own.
  */
-export const NOTE_LOOP: Loop = { durs: [3800, 600, 3800, 600], still: "still" };
+export const NOTE_LOOP: Loop = { durs: [3800, 600, 1000, 200], still: "still" };
 
 function ToastCard({ id, logo, app, title, body, actions }: { id: string; logo: string; app: string; title: string; body: string; actions: [string, string] }) {
   return (
@@ -380,8 +380,7 @@ export const NotificationArt = memo(function NotificationArt() {
   return (
     <Piece x={16} y={48} s={0.6333} w={360} tone="light">
       <div className="grid">
-        <ToastCard id="a" logo={KALEO_ICON} app="Kaleo Dock" title="Timer done" body="Tea, 4 min. Started at 21:23." actions={["Restart", "Show in list"]} />
-        <ToastCard id="b" logo={KALEO_ICON} app="Kaleo Dock" title="File shelf" body="2 files waiting: release-notes.md and dock.png. Drag them into any app." actions={["Open shelf", "Clear"]} />
+        <ToastCard id="a" logo={KALEO_ICON} app="Timer" title="Tea is ready" body="4 min, started at 16:20." actions={["Start again", "Dismiss"]} />
       </div>
     </Piece>
   );

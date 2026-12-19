@@ -399,6 +399,54 @@ for (const { category: c, url } of pages) {
     if (tag) await tag.evaluate((el) => el.remove());
   }
 }
+/*
+ * Round 44 (owner): no holes on any desk, short last rows included. The Widgets page's
+ * desks at their three column counts (1440: 6, 1024: 4, 390: 2): every cell of each desk's
+ * rectangle, its last row included, is under a card, and no widget shows twice on a desk.
+ */
+const deskFails = [];
+let desksChecked = 0;
+if (!flag("cat") && !flag("names") && !heroOnly) {
+  for (const width of [1440, 1024, 390]) {
+    const dp = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+    await dp.goto(`${base}/widgets`, { waitUntil: "load" });
+    await dp.evaluate(() => document.fonts.ready);
+    await dp.waitForTimeout(600);
+    // Desks mount their cards as they come near (only the first is eager): bring each into view first.
+    for (const id of await dp.$$eval("section[data-category]", (ss) => ss.map((x) => x.id))) {
+      await dp.locator(`#${id}`).scrollIntoViewIfNeeded();
+      await dp.waitForFunction((i) => document.getElementById(i)?.querySelector("[data-widget]"), id, { timeout: 10_000 }).catch(() => {});
+    }
+    await dp.waitForTimeout(400);
+    const desks = await dp.evaluate(() => {
+      const CELL = 164, GAP = 16, STEP = CELL + GAP;
+      return [...document.querySelectorAll("section[data-category]")].map((sec) => {
+        const cards = [...sec.querySelectorAll("[data-widget]")].filter((e) => e.getBoundingClientRect().width > 0 && !e.parentElement.closest("[data-widget]"));
+        const rs = cards.map((e) => e.getBoundingClientRect());
+        if (!rs.length) return { category: sec.dataset.category, cards: 0, cols: 0, rows: 0, holes: 0, dups: [] };
+        const left = Math.min(...rs.map((r) => r.left));
+        const top = Math.min(...rs.map((r) => r.top));
+        // Cards are drawn at the cell scale of their grid: read the step from the narrowest card.
+        const unit = Math.min(...rs.map((r) => r.width));
+        const scale = unit / CELL;
+        const step = STEP * scale;
+        const placed = rs.map((r) => ({ c: Math.round((r.left - left) / step), r: Math.round((r.top - top) / step), w: Math.round((r.width + GAP * scale) / step), h: Math.round((r.height + GAP * scale) / step) }));
+        const cols = Math.max(...placed.map((p) => p.c + p.w));
+        const rows = Math.max(...placed.map((p) => p.r + p.h));
+        const taken = new Set();
+        for (const p of placed) for (let dr = 0; dr < p.h; dr++) for (let dc = 0; dc < p.w; dc++) taken.add(`${p.r + dr},${p.c + dc}`);
+        const names = cards.map((e) => e.dataset.widget);
+        return { category: sec.dataset.category, cards: cards.length, cols, rows, holes: cols * rows - taken.size, dups: names.filter((n, i) => names.indexOf(n) !== i) };
+      });
+    });
+    await dp.close();
+    for (const d of desks) {
+      desksChecked++;
+      if (d.holes) deskFails.push(`${d.category} at ${width}: ${d.holes} empty cell${d.holes === 1 ? "" : "s"} in ${d.cols} x ${d.rows}`);
+      if (d.dups.length) deskFails.push(`${d.category} at ${width}: shows ${[...new Set(d.dups)].join(", ")} twice`);
+    }
+  }
+}
 await browser.close();
 
 const MAX = Number(process.env.WIDGET_SPACING_MAX_LINES || 400);
@@ -441,6 +489,13 @@ for (const p of passes) {
   }
   if (lines > MAX) console.log(`  ... ${lines - MAX} more in ${out}`);
   console.log(`Report: ${out}`);
+}
+if (desksChecked) {
+  const line = `Desks: ${desksChecked} desks checked at 1440, 1024 and 390, ${deskFails.length} failed.`;
+  summary.push(line);
+  console.log(line);
+  for (const f of deskFails) console.log(`  [desk] ${f}`);
+  if (deskFails.length) anyFailed = true;
 }
 if (!fontsOk) console.log("Note: Funnel fonts were not all loaded when measured.");
 // Every pass's counts once more at the end, so the last lines of a CI log show them all.

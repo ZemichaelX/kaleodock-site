@@ -47,11 +47,12 @@ export const NOTE_GROUPS: NoteGroup[] = [
 export const DEMO_TOAST = {
   id: "k0",
   group: "kaleo",
-  app: "Kaleo Dock",
+  // Round 43 (Design): Timer's toast, "Tea is ready" (the start time follows the hero's 21:27 clock).
+  app: "Timer",
   logo: "/brand/kaleo-app-icon.svg",
-  title: "Timer done",
-  body: "Tea, 4 min. Started at 21:23.",
-  short: "Tea, 4 min.",
+  title: "Tea is ready",
+  body: "4 min, started at 21:23.",
+  short: "Tea is ready",
 };
 
 /** Hidden tray icons (Figma 462:27334): apps that run in the background. */

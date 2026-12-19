@@ -151,7 +151,7 @@ export function MoreThanTaskbarSection() {
     },
     {
       title: "Notifications",
-      line: "Kaleo’s own toasts rise from the dock. The bell lists Windows’ notifications by app.",
+      line: "Timer and Focus toasts rise from the dock. The bell lists Windows notifications by app, with access on.",
       art: (
         <Art name="notes" loop={NOTE_LOOP}>
           <NotificationArt />

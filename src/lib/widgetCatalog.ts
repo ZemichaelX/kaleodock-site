@@ -5,7 +5,8 @@
  * GROUP_COUNT, CATEGORY_COUNT), never typed by hand. On 2026-12-08 that was 224
  * widgets, 121 at launch, 103 coming soon (docs/claude/round18-notes.md); on
  * 2026-12-16 File shelf (at launch) and Voice memo (coming soon) made it 226, 122
- * and 104.
+ * and 104; round 42 moved seven to coming soon (115 at launch) and round 43
+ * removed WhatsApp: 225 widgets, 115 at launch, 110 coming soon.
  *
  * NEEDS THE OWNER'S SIGN-OFF BEFORE LAUNCH: every entry with launch: true is
  * a promise that the widget ships at launch. Names are generic on purpose,
@@ -168,7 +169,6 @@ export type Brand =
   | "Dub"
   | "Resend"
   | "Gmail"
-  | "WhatsApp"
   | "OpenCode"
   | "GLM";
 
@@ -232,7 +232,6 @@ const BRANDS: Record<string, Brand[]> = {
   "Dub links": ["Dub"],
   Resend: ["Resend"],
   Gmail: ["Gmail"],
-  WhatsApp: ["WhatsApp"],
   OpenCode: ["OpenCode"],
   GLM: ["GLM"],
 };
@@ -273,7 +272,6 @@ const TAGS: Record<string, string> = {
   "Dub links": "links, clicks, short links, analytics",
   Resend: "email, delivery, opens",
   Gmail: "email, inbox, mail, unread",
-  WhatsApp: "chat, messages, unread",
   OpenCode: "ai, agent, spend, sessions",
   GLM: "ai, z.ai, balance, spend",
   Screenshots: "screenshot, capture, images, files",
@@ -474,7 +472,6 @@ const LINES: Record<string, string> = {
   "Dub links": "Clicks on your short links today and the top links.",
   Resend: "Emails sent in the last day, delivered and opened.",
   Gmail: "Unread count and the newest mail.",
-  WhatsApp: "Unread chats and the newest messages.",
   OpenCode: "Spend and sessions from your local OpenCode logs.",
   GLM: "API balance, spend today and your plan.",
   Screenshots: "Your latest captures, one click to copy or open.",
@@ -658,7 +655,6 @@ const NEEDS: Record<string, string> = {
   "Dub links": "A Dub API key",
   Resend: "A Resend API key",
   Gmail: "A Gmail sign-in, read only",
-  WhatsApp: "WhatsApp for Windows on this PC",
   OpenCode: "OpenCode on this PC",
   GLM: "A Z.ai API key",
   "Claude Code usage": "Claude Code on this PC",
@@ -1089,7 +1085,6 @@ const RAW: [WidgetCategory, Row[]][] = [
       ["Instagram followers", S, "M", "Followers and the week's change, at a glance."],
       ["X followers", S, "S"],
       ["TikTok followers", S, "M"],
-      ["WhatsApp", S, "M"],
     ],
   ],
   [
@@ -1340,13 +1335,8 @@ export const CATEGORY_COUNT = Object.fromEntries(
  * lists, the Utilities desk shows Figma's count. Remove the entry once the data matches.
  */
 export const FIGMA_CATEGORY_COUNT: Partial<Record<WidgetCategory, { total: number; launch: number }>> = {
-  // Round 42 (owner, final from Figma): the pills read as Figma's desks. The data has 11 coming-soon
-  // widgets those desks don't show (Builders: Paddle, Polar, Gumroad, Lemon Squeezy, Dodo Payments,
-  // Dub links, Resend, OpenCode, GLM; Productivity: Gmail; Social: WhatsApp), so these three pills
-  // are set here. Every other pill comes from the data.
-  Builders: { total: 36, launch: 9 },
-  Productivity: { total: 13, launch: 8 },
-  Social: { total: 4, launch: 0 },
+  // Round 43 (owner): every pill comes from the data. WhatsApp is gone (no fair route for personal
+  // accounts) and Figma is adding the other 10 to its desks, so no override is left.
 };
 
 /** "36 widgets, 9 at launch", "6 widgets, all coming soon", "12 widgets, all at launch". */

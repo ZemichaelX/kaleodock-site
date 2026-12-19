@@ -426,13 +426,13 @@ function Recording({ size }: V) {
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Recording" chip={<Dot d={8} tone="down" />} footer={<Text>9.6 GB so far</Text>}>
-        <Hero>1:24:08</Hero>
+        <Hero>1:18:52</Hero>
       </WidgetFrame>
     );
   if (size === "M")
     return (
       <WidgetFrame size="M" icon={icon} title="Recording" chip={chip} footer={<Between a="9.6 GB, 1080p 60" b="212 GB free" />}>
-        <Hero>1:24:08</Hero>
+        <Hero>1:18:52</Hero>
       </WidgetFrame>
     );
   return (
@@ -456,7 +456,7 @@ function Recording({ size }: V) {
         </Row>
       }
     >
-      <Hero>1:24:08</Hero>
+      <Hero>1:18:52</Hero>
       <Stack gap={4}>
         <Text>Disk C, 212 GB free, about 22h left</Text>
         <Meter p={0.79} />

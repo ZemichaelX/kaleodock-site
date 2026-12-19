@@ -4,7 +4,7 @@
  * Social on the WidgetFrame (round 16): YouTube channel counter, Instagram, X and
  * TikTok followers. Figma Widgets page, section Social (259:24783), the "X -
  * variants" frames (260:25149, 260:25358, 260:25537, 260:25716), Size S, M, L in
- * Clear Light and Dark. WhatsApp (round 18) is in ./round18.tsx.
+ * Clear Light and Dark.
  *
  * The four share one layout, as in Figma: S is the count and the week's change,
  * M adds the trend and two stats, L adds three stat wells and the latest post.
@@ -170,7 +170,7 @@ export const SOCIAL: Record<string, Face> = {
       ["Replies", "310"],
       ["Posts", "12"],
     ],
-    post: { title: "Desk lamp build, part 2", meta: "4.1K views, 6h ago", src: "/painted/nature/04-thumb.webp" },
+    post: { title: "Desk lamp build, part 2", meta: "4.1K views, 6h ago", src: "/painted/nature/02-thumb.webp" },
     trend: [0.1, 0.18, 0.26, 0.34, 0.42, 0.5, 0.58, 0.66, 0.74, 0.74, 0.74, 0.94],
   }),
   /* TikTok followers (260:25716) */
@@ -188,7 +188,7 @@ export const SOCIAL: Record<string, Face> = {
       ["Likes", "18K"],
       ["Videos", "5"],
     ],
-    post: { title: "Three keyboards in fifteen seconds", meta: "62K views, 3 days ago", src: "/painted/nature/01-thumb.webp" },
+    post: { title: "Three keyboards in fifteen seconds", meta: "62K views, 3 days ago", src: "/painted/nature/05-thumb.webp" },
     trend: [0.1, 0.22, 0.34, 0.44, 0.52, 0.6, 0.66, 0.72, 0.8, 0.86, 0.9, 0.94],
   }),
 };

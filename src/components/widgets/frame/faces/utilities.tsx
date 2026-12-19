@@ -1246,7 +1246,8 @@ function DownloadRow({ name, meta, icon }: { name: string; meta: string; icon: "
   );
 }
 
-export function ProgressWell({ icon, name, right, meter, meta }: { icon: ReactNode; name: string; right: string; meter?: number; meta: string }) {
+/** `right` is optional: without it the name takes the row (Screenshots, round 44: its count is in the chip). */
+export function ProgressWell({ icon, name, right, meter, meta }: { icon: ReactNode; name: string; right?: string; meter?: number; meta: string }) {
   return (
     <Well row pad={12} padY={12} gap={8}>
       {icon}
@@ -1255,7 +1256,7 @@ export function ProgressWell({ icon, name, right, meter, meta }: { icon: ReactNo
           <Text tone="primary" truncate>
             {name}
           </Text>
-          <Text>{right}</Text>
+          {right && <Text>{right}</Text>}
         </Row>
         {meter !== undefined && <Meter p={meter} h={5} />}
         <Text kind="caption">{meta}</Text>

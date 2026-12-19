@@ -321,7 +321,10 @@ class Recorder {
           const kg = keys?.querySelector(".kg");
           const face = document.querySelector("[data-tour-stage] .kd-face, .kd-face");
           const walls = [...document.querySelectorAll("[data-xfade-wall] > *")].map((e) => Number(getComputedStyle(e).opacity).toFixed(2)).join("/");
-          return JSON.stringify({ keys: keys?.className.trim().replace(/\s+/g, " ").slice(0, 80), kgFill: kg ? getComputedStyle(kg).backgroundColor : null, kgOpacity: kg ? getComputedStyle(kg).opacity : null, face: face?.className.trim().replace(/\s+/g, " ").slice(0, 80), walls, scene: document.documentElement.dataset.scene, y: Math.round(scrollY) });
+          const g = window.__kdGlass;
+          const eng = g ? { mode: g.effective, showing: g.desktopShowing, mix: Math.round(g.mix * 1000) / 1000, drawnMix: Math.round((g.drawnMix ?? -1) * 1000) / 1000, drawnShare: Math.round((g.drawnShare ?? -1) * 1000) / 1000 } : null;
+          const css = [...document.querySelectorAll("#top .wall-in, #top .hero-custom-wall")].map((e) => Number(getComputedStyle(e).opacity).toFixed(2)).join("/");
+          return JSON.stringify({ keys: keys?.className.trim().replace(/\s+/g, " ").slice(0, 80), kgFill: kg ? getComputedStyle(kg).backgroundColor : null, kgOpacity: kg ? getComputedStyle(kg).opacity : null, face: face?.className.trim().replace(/\s+/g, " ").slice(0, 80), walls, css, eng, tone: document.querySelector("#top [data-tone]")?.getAttribute("data-tone"), scene: document.documentElement.dataset.scene, y: Math.round(scrollY) });
         })
         .catch((e) => String(e));
       console.log(`    DIAG frame ${frame} ${state}: ${diag}`);

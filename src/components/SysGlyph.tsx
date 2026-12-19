@@ -11,6 +11,8 @@
  *   --sg-warn and --sg-crit (the state tokens; the dock's battery tile sets them to its level inks).
  */
 import type { CSSProperties, SVGProps } from "react";
+import { KitSunset20 } from "@/components/icons/kitset/KitSunset20";
+import { KitSunset16 } from "@/components/icons/kitset/KitSunset16";
 import { KitBattery20 } from "@/components/icons/kitset/KitBattery20";
 import { KitBatteryCharging20 } from "@/components/icons/kitset/KitBatteryCharging20";
 import { KitBatteryFull20 } from "@/components/icons/kitset/KitBatteryFull20";
@@ -121,7 +123,8 @@ const SETS = {
     "bluetooth-on": KitBluetooth20,
     "bluetooth-off": KitBluetoothOff20,
     "airplane-mode-default": KitPlane20,
-    "night-light-default": KitMoonStar20,
+    // Round 43 (Kitset tray_states.other): Warm screen is sunset; Night light (moon-star) is gone.
+    "warm-screen-default": KitSunset20,
     "battery-saver": KitBatterySaver20,
     "battery-80": KitBatteryHigh20,
     "battery-charging-80": KitBatteryCharging20,
@@ -138,7 +141,7 @@ const SETS = {
     "wi-fi-off": KitWifiOff16,
     "bluetooth-on": KitBluetooth16,
     "bluetooth-off": KitBluetoothOff16,
-    "night-light-default": KitMoonStar16,
+    "warm-screen-default": KitSunset16,
   },
 } satisfies Record<string, Record<string, Entry>>;
 

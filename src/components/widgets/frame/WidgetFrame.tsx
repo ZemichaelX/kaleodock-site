@@ -170,6 +170,14 @@ export type FrameProps = {
   code?: boolean;
   aside?: ReactNode;
   surface?: "host" | "glass";
+  /**
+   * Where a coming-soon card's Coming soon chip sits. "head" (the default) is the
+   * header's right end. "foot" (S only, with a footer) puts it at the footer's right
+   * end instead, so a brand name too long to share the S header with the chip keeps
+   * the header's full width (round 44, owner: never shorten the name; the footer
+   * line is shortened to make room). Ignored on M and L.
+   */
+  soon?: "head" | "foot";
   children?: ReactNode;
 };
 
@@ -192,10 +200,21 @@ export function SoonChip({ size }: { size: WidgetSize }) {
   );
 }
 
-export function WidgetFrame({ size, icon, title, chip, footer, gap, exception, code = false, aside, surface = "host", children }: FrameProps) {
+export function WidgetFrame({ size, icon, title, chip, footer, gap, exception, code = false, aside, surface = "host", soon = "head", children }: FrameProps) {
   const host = useHost();
   if (aside && size !== "M") warn(`${host.name}: aside is for M only`);
-  const right = host.soon ? <SoonChip size={size} /> : chip;
+  const soonInFoot = host.soon && size === "S" && soon === "foot" && footer != null;
+  const right = host.soon && !soonInFoot ? <SoonChip size={size} /> : chip;
+  const foot = footer && (
+    <span className="wf-foot" data-wf-slot="footer">
+      {footer}
+      {soonInFoot && (
+        <span style={{ display: "flex", flexShrink: 0, marginLeft: "auto" }}>
+          <SoonChip size="S" />
+        </span>
+      )}
+    </span>
+  );
   const titleText = useLiveText(title);
   const style = { "--wf-head-gap": `${HEAD_GAP[size]}px`, "--wf-gap": `${gap ?? BODY_GAP[size]}px` } as CSSProperties;
   const header = (
@@ -228,11 +247,7 @@ export function WidgetFrame({ size, icon, title, chip, footer, gap, exception, c
             <span className="wf-main">
               {header}
               {body}
-              {footer && (
-                <span className="wf-foot" data-wf-slot="footer">
-                  {footer}
-                </span>
-              )}
+              {foot}
             </span>
             <span className="wf-aside" data-wf-slot="aside">
               {aside}
@@ -242,11 +257,7 @@ export function WidgetFrame({ size, icon, title, chip, footer, gap, exception, c
           <>
             {header}
             {body}
-            {footer && (
-              <span className="wf-foot" data-wf-slot="footer">
-                {footer}
-              </span>
-            )}
+            {foot}
           </>
         )}
       </span>

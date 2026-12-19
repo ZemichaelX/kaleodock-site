@@ -3,7 +3,7 @@
 /**
  * The thirteen widgets added in round 18 (Figma Widgets page, section "New
  * widgets - Round 18", 471:38441), on the WidgetFrame. Paddle, Polar, Gumroad,
- * Lemon Squeezy, Dodo Payments, Dub links, Resend, Gmail, WhatsApp, OpenCode and
+ * Lemon Squeezy, Dodo Payments, Dub links, Resend, Gmail, OpenCode and
  * GLM are coming soon; Screenshots and Commands are at launch and run locally.
  * Polar, Dub and GLM use monogram stand-ins (./logos). Builder sample data uses
  * the made-up project Fieldnote; the sample moment is Sat 5 Dec 2026, 21:27.
@@ -31,7 +31,7 @@ import { KitTarget20 } from "@/components/icons/kitset/KitTarget20";
 import { KitTimer16 } from "@/components/icons/kitset/KitTimer16";
 import { KitTrash20 } from "@/components/icons/kitset/KitTrash20";
 import type { ComponentType } from "react";
-import { DodoMark, DubMark, GlmMark, GmailMark, GumroadMark, LemonSqueezyMark, OpenCodeMark, PaddleMark, PolarMark, ResendMark, WhatsAppMark } from "../logos";
+import { DodoMark, DubMark, GlmMark, GmailMark, GumroadMark, LemonSqueezyMark, OpenCodeMark, PaddleMark, PolarMark, ResendMark } from "../logos";
 import { Area, Avatar, Bars, Button, Chip, Dot, KeyCap, Meter, Segmented, Spark, Tile, Well } from "../parts";
 import { Grow, Hero, Row, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
 import { DownloadRow, ProgressWell } from "./utilities";
@@ -47,27 +47,41 @@ const asIcon = (M: Mark) => {
 
 /* ---------- Payments: Paddle, Polar, Gumroad, Lemon Squeezy, Dodo Payments ---------- */
 
+// Round 44 (owner): no two cards on a desk with the same content, so each store has its
+// own week, trend, change on Friday and sales (Stripe revenue keeps the original set).
 type Pay = {
   mark: Mark;
   name: string;
   revenue: string;
   line: string;
+  /**
+   * The S title is the store's name, never shortened (round 44, owner). Where it is too
+   * long to share the S header with the Coming soon chip (Funnel Sans 12/500: Lemon Squeezy
+   * 86.1 px, Dodo Payments 85.1 px, in the 86 px a 164 px card leaves), the chip moves to the
+   * footer and `line` is the short one.
+   */
+  soonInFoot?: boolean;
+  /** Today against Friday, e.g. "9%". */
+  delta: string;
+  /** Revenue by day, Sunday to Saturday (today), in any unit. */
+  week: number[];
+  trend: number[];
   stats: [string, string][];
-  sales: [string, string][];
+  /** What sold, when, for how much. */
+  sales: [string, string, string][];
 };
 
-const WEEK = [58, 66, 54, 78, 74, 63, 88].map((x) => x / 88);
-const TREND = [0.1, 0.16, 0.2, 0.3, 0.34, 0.45, 0.5, 0.58, 0.66, 0.72, 0.8, 0.88];
+const norm = (v: number[]) => v.map((x) => x / Math.max(...v));
 
 function payment(p: Pay): Face {
   const View = ({ size }: V) => {
     const icon = <p.mark />;
     if (size === "S")
       return (
-        <WidgetFrame size="S" icon={icon} title="Revenue" footer={<Text>{p.line}</Text>}>
+        <WidgetFrame size="S" icon={icon} title={p.name} soon={p.soonInFoot ? "foot" : "head"} footer={<Text>{p.line}</Text>}>
           <Stack gap={4}>
             <Hero>{p.revenue}</Hero>
-            <Chip tone="up">18% vs Friday</Chip>
+            <Chip tone="up">{p.delta} vs Friday</Chip>
           </Stack>
         </WidgetFrame>
       );
@@ -78,10 +92,10 @@ function payment(p: Pay): Face {
             <Stack gap={8} justify="end" style={{ width: 120 }}>
               <Text kind="caption">Revenue today</Text>
               <Hero>{p.revenue}</Hero>
-              <Chip tone="up">18%</Chip>
+              <Chip tone="up">{p.delta}</Chip>
             </Stack>
             <Grow>
-              <Bars v={WEEK} labels={["S", "M", "T", "W", "T", "F", "S"]} grow />
+              <Bars v={norm(p.week)} labels={["S", "M", "T", "W", "T", "F", "S"]} grow />
             </Grow>
           </Row>
         </WidgetFrame>
@@ -94,7 +108,7 @@ function payment(p: Pay): Face {
         chip={<Segmented items={["Today", "Month"]} />}
         footer={
           <Stack gap={4} grow>
-            {p.sales.map(([what, amount], i) => (
+            {p.sales.map(([what, ago, amount]) => (
               <Row key={what} gap={8}>
                 <Dot tone="up" />
                 <Grow>
@@ -102,7 +116,7 @@ function payment(p: Pay): Face {
                     {what}
                   </Text>
                 </Grow>
-                <Text kind="caption">{i ? "9 min ago" : "2 min ago"}</Text>
+                <Text kind="caption">{ago}</Text>
                 <Text kind="title" tone="primary">
                   {amount}
                 </Text>
@@ -113,9 +127,9 @@ function payment(p: Pay): Face {
       >
         <Row between>
           <Hero>{p.revenue}</Hero>
-          <Chip tone="up">18% vs Friday</Chip>
+          <Chip tone="up">{p.delta} vs Friday</Chip>
         </Row>
-        <Area pts={TREND} h={60} />
+        <Area pts={p.trend} h={60} />
         <Row gap={8}>
           {p.stats.map(([k, v]) => (
             <Well key={k} pad={12} gap={4} grow>
@@ -135,14 +149,17 @@ const PADDLE = payment({
   name: "Paddle",
   revenue: "$486",
   line: "9 sales, no refunds",
+  delta: "9%",
+  week: [40, 52, 47, 61, 58, 70, 76],
+  trend: [0.12, 0.2, 0.18, 0.3, 0.38, 0.36, 0.48, 0.56, 0.62, 0.7, 0.76, 0.84],
   stats: [
     ["Sales", "9"],
     ["Refunds", "0"],
     ["Month", "$6.9k"],
   ],
   sales: [
-    ["Fieldnote Pro, yearly", "$54.00"],
-    ["Team plan, 2 seats", "$108.00"],
+    ["Desktop license, 3 PCs", "4 min ago", "$54.00"],
+    ["Pro upgrade, yearly", "17 min ago", "$108.00"],
   ],
 });
 const POLAR = payment({
@@ -150,14 +167,17 @@ const POLAR = payment({
   name: "Polar",
   revenue: "$312",
   line: "6 orders, 2 new",
+  delta: "24%",
+  week: [30, 44, 38, 41, 52, 42, 52],
+  trend: [0.06, 0.1, 0.18, 0.22, 0.28, 0.4, 0.44, 0.5, 0.62, 0.7, 0.74, 0.9],
   stats: [
     ["Orders", "6"],
     ["Subscribers", "+2"],
     ["Month", "$4.1k"],
   ],
   sales: [
-    ["Fieldnote Pro, monthly", "$9.00"],
-    ["Icon pack", "$24.00"],
+    ["Fieldnote Pro, monthly", "1 min ago", "$9.00"],
+    ["Icon pack", "22 min ago", "$24.00"],
   ],
 });
 const GUMROAD = payment({
@@ -165,44 +185,55 @@ const GUMROAD = payment({
   name: "Gumroad",
   revenue: "$214",
   line: "11 sales, 340 views",
+  delta: "6%",
+  week: [62, 48, 55, 70, 51, 66, 70],
+  trend: [0.2, 0.26, 0.24, 0.32, 0.3, 0.42, 0.46, 0.44, 0.58, 0.64, 0.7, 0.78],
   stats: [
     ["Sales", "11"],
     ["Views", "340"],
     ["Month", "$3.2k"],
   ],
   sales: [
-    ["Linen pattern pack", "$18.00"],
-    ["Field notes zine", "$12.00"],
+    ["Linen pattern pack", "6 min ago", "$18.00"],
+    ["Field notes zine", "31 min ago", "$12.00"],
   ],
 });
 const LEMON = payment({
   mark: LemonSqueezyMark,
   name: "Lemon Squeezy",
-  revenue: "$398",
-  line: "7 orders, 1 refund",
+  revenue: "$372",
+  line: "7 orders today",
+  soonInFoot: true,
+  delta: "4%",
+  week: [44, 58, 63, 49, 60, 72, 75],
+  trend: [0.16, 0.14, 0.24, 0.3, 0.28, 0.4, 0.5, 0.54, 0.6, 0.66, 0.74, 0.8],
   stats: [
     ["Orders", "7"],
     ["Refunds", "1"],
     ["Month", "$5.6k"],
   ],
   sales: [
-    ["Fieldnote Pro, yearly", "$59.00"],
-    ["Team plan, 3 seats", "$39.00"],
+    ["Writing template kit", "3 min ago", "$59.00"],
+    ["Starter plan, yearly", "12 min ago", "$39.00"],
   ],
 });
 const DODO = payment({
   mark: DodoMark,
   name: "Dodo Payments",
   revenue: "$264",
-  line: "5 sales, 3 countries",
+  line: "5 sales today",
+  soonInFoot: true,
+  delta: "31%",
+  week: [20, 34, 28, 39, 31, 29, 38],
+  trend: [0.08, 0.12, 0.1, 0.2, 0.26, 0.34, 0.38, 0.52, 0.58, 0.68, 0.8, 0.92],
   stats: [
     ["Payments", "5"],
     ["Countries", "3"],
     ["Month", "$2.8k"],
   ],
   sales: [
-    ["Fieldnote Pro, yearly", "$49.00"],
-    ["Team plan, 2 seats", "$99.00"],
+    ["Student plan, yearly", "8 min ago", "$49.00"],
+    ["Agency license", "26 min ago", "$99.00"],
   ],
 });
 
@@ -224,7 +255,7 @@ function Dub({ size }: V) {
       <WidgetFrame size="M" icon={icon} title="Dub links" chip={chip}>
         <Row between align="end">
           <Hero unit="clicks today">318</Hero>
-          <Chip tone="up">8%</Chip>
+          <Chip tone="up">11%</Chip>
         </Row>
         <Area pts={[0.3, 0.26, 0.22, 0.2, 0.22, 0.3, 0.46, 0.56, 0.6, 0.62, 0.56, 0.6, 0.64, 0.58, 0.66, 0.7, 0.68, 0.6]} />
       </WidgetFrame>
@@ -233,7 +264,7 @@ function Dub({ size }: V) {
     <WidgetFrame size="L" icon={icon} title="Dub links" chip={chip}>
       <Row between>
         <Hero unit="clicks today">318</Hero>
-        <Chip tone="up">8% vs last Sat</Chip>
+        <Chip tone="up">11% vs last Sat</Chip>
       </Row>
       <Bars v={CLICKS} h={64} radius={3} />
       <Stack gap={4}>
@@ -325,12 +356,13 @@ function Resend({ size }: V) {
 
 /* ---------- Gmail (471:43969) ---------- */
 
+// Round 44 (owner): Gmail's own sample mail, so it never repeats Unread mail on the Productivity desk.
 const INBOX: [string, string, string][] = [
-  ["Lena Fischer", "November invoice", "21:23"],
-  ["Daniel Okoye", "Photos from Saturday", "20:58"],
-  ["Priya Raman", "Lunch on Tuesday?", "19:40"],
-  ["Parcel desk", "Your parcel is out for delivery", "17:12"],
-  ["Tomás Ortega", "Notes from the design review", "16:05"],
+  ["Ana Costa", "Re: Kitchen quote", "21:10"],
+  ["Owen Whitaker", "Draft for Thursday's call", "20:31"],
+  ["Bookshop", "Your order has shipped", "18:47"],
+  ["Jonas Berg", "Slides for the offsite", "15:30"],
+  ["Rosa Lindgren", "Dinner plans this weekend", "13:12"],
 ];
 
 function MailItem({ m }: { m: [string, string, string] }) {
@@ -354,8 +386,8 @@ function Gmail({ size }: V) {
   const icon = <GmailMark />;
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={icon} title="Gmail" footer={<Text kind="caption" wrap>Newest from Lena Fischer, 21:23</Text>}>
-        <Hero unit="unread">12</Hero>
+      <WidgetFrame size="S" icon={icon} title="Gmail" footer={<Text kind="caption" wrap>Newest from Ana Costa, 21:10</Text>}>
+        <Hero unit="unread">7</Hero>
       </WidgetFrame>
     );
   if (size === "M")
@@ -364,11 +396,11 @@ function Gmail({ size }: V) {
         size="M"
         icon={icon}
         title="Gmail"
-        chip={<Chip>12 in 2 inboxes</Chip>}
+        chip={<Chip>7 in 2 inboxes</Chip>}
         footer={
           <Row gap={4}>
             <GmailMark />
-            <Text kind="caption">10 more, 4 of them in Work</Text>
+            <Text kind="caption">5 more, 3 of them in Work</Text>
           </Row>
         }
       >
@@ -377,89 +409,13 @@ function Gmail({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Gmail" chip={<Chip>12 unread</Chip>}>
-      <Segmented items={["All 12", "Work 4", "Personal 8"]} full />
+    <WidgetFrame size="L" icon={icon} title="Gmail" chip={<Chip>7 unread</Chip>}>
+      <Segmented items={["All 7", "Work 3", "Personal 4"]} full />
       <Stack gap={8}>
         {INBOX.map((m) => (
           <MailItem key={m[0]} m={m} />
         ))}
       </Stack>
-    </WidgetFrame>
-  );
-}
-
-/* ---------- WhatsApp (471:44170) ---------- */
-
-function WhatsApp({ size }: V) {
-  const icon = <WhatsAppMark />;
-  if (size === "S")
-    return (
-      <WidgetFrame size="S" icon={icon} title="WhatsApp" footer={<Chip tone="accent">3 mentions</Chip>}>
-        <Hero unit="unread" unitKind="label">
-          12
-        </Hero>
-      </WidgetFrame>
-    );
-  if (size === "M")
-    return (
-      <WidgetFrame size="M" icon={icon} title="Chats" chip={<Text>12 unread</Text>}>
-        {(
-          [
-            ["Family", "@2", "5", false],
-            ["Studio team", null, "4", false],
-            ["Alex Morgan", "@1", "3", true],
-          ] as const
-        ).map(([n, at, count, person]) => (
-          <Row key={n} gap={8}>
-            <Row gap={4} grow>
-              {person ? <Avatar i="AM" d={20} /> : <KitChats16 className="wf-check" />}
-              <Text kind="title" tone="primary">
-                {n}
-              </Text>
-            </Row>
-            {at && <Chip tone="accent">{at}</Chip>}
-            <span style={{ width: 8, textAlign: "right" }}>
-              <Text>{count}</Text>
-            </span>
-          </Row>
-        ))}
-      </WidgetFrame>
-    );
-  return (
-    <WidgetFrame
-      size="L"
-      icon={icon}
-      title="Chats"
-      chip={<Segmented items={["Mentions", "All"]} />}
-      footer={
-        <Row between grow>
-          <Text kind="caption">3 chats, 9 more unread</Text>
-          <Button>Open WhatsApp</Button>
-        </Row>
-      }
-    >
-      {(
-        [
-          ["AM", "Alex Morgan", "21:20", "Dinner at ours on Sunday? Bring the kids."],
-          ["ST", "Studio team", "Hana, 21:02", "Prints are back from the lab, all 12 look great."],
-          ["FA", "Family", "Sam, 20:41", "Photo: the new tote in the window"],
-        ] as const
-      ).map(([i, n, meta, msg]) => (
-        <Row key={n} gap={8} align="start">
-          <Avatar i={i} />
-          <Stack gap={0} grow>
-            <Row gap={4} align="baseline">
-              <Text kind="title" tone="primary">
-                {n}
-              </Text>
-              <Text kind="caption">{meta}</Text>
-            </Row>
-            <Text kind="body" tone="primary" truncate>
-              {msg}
-            </Text>
-          </Stack>
-        </Row>
-      ))}
     </WidgetFrame>
   );
 }
@@ -604,10 +560,11 @@ function Glm({ size }: V) {
 
 /* ---------- Screenshots (471:46263): at launch, local ---------- */
 
+// Round 44 (owner): the day's count shows once, in the chip; the row and the footer don't repeat it.
 function Screenshots({ size }: V) {
   const icon = <KitScan16 />;
   const chip = <Chip dot={false}>12 today</Chip>;
-  const latest = <ProgressWell icon={<KitScan16 className="wf-check" />} name="Screenshot 21:14.png" right="12" meta="Saved to Pictures and copied" />;
+  const latest = <ProgressWell icon={<KitScan16 className="wf-check" />} name="Screenshot 21:14.png" meta="Saved to Pictures and copied" />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Screenshots" footer={<Text kind="caption">Just now, copied</Text>}>
@@ -626,7 +583,7 @@ function Screenshots({ size }: V) {
         footer={
           <Row gap={4}>
             <KitCheck16 className="wf-check" />
-            <Text kind="caption">12 today, 18.4 MB</Text>
+            <Text kind="caption">18.4 MB today</Text>
           </Row>
         }
       >
@@ -732,7 +689,6 @@ export const ROUND18: Record<string, Face> = {
   "Dub links": { icon: asIcon(DubMark), View: Dub },
   Resend: { icon: asIcon(ResendMark), View: Resend },
   Gmail: { icon: asIcon(GmailMark), View: Gmail },
-  WhatsApp: { icon: asIcon(WhatsAppMark), View: WhatsApp },
   OpenCode: { icon: asIcon(OpenCodeMark), View: OpenCode },
   GLM: { icon: asIcon(GlmMark), View: Glm },
   Screenshots: { icon: KitScan16, icon20: KitScan20, View: Screenshots },

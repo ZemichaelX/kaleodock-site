@@ -797,7 +797,16 @@
     const g = window.__kdGlass;
     // The canvas when it is what the hero shows (desktopShowing; it stays hidden until it has
     // drawn), else the CSS layers under it.
-    if (g && g.effective === "webgl" && g.desktopShowing !== false) return g.mix > 0 && g.mix < 1 ? Math.round(g.share * 1000) / 1000 : null;
+    // Round 44: what the canvas last painted (drawnMix, drawnShare), not the engine's clock (mix),
+    // and whenever the canvas is the picture on screen, whatever the glass mode: a canvas that has
+    // shown itself keeps drawing the wallpaper when the glass falls back to CSS on a slow machine,
+    // and the CSS layers under it are not what is seen. (Reading mix in WebGL mode only, a slow CI
+    // runner's half-faded canvas read as "no crossfade": the engine had fallen back to CSS and the
+    // clock had already reached 1.)
+    if (g && g.desktopShowing) {
+      const m = g.drawnMix ?? g.mix;
+      return m > 0 && m < 1 ? Math.round((g.drawnShare ?? g.share) * 1000) / 1000 : null;
+    }
     for (const el of document.querySelectorAll("#top .wall-in, #top .hero-custom-wall")) {
       const o = +getComputedStyle(el).opacity;
       if (o > 0 && o < 1) return Math.round((el.classList.contains("is-out") ? 1 - o : o) * 1000) / 1000;

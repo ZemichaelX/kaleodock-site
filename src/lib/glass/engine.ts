@@ -260,6 +260,15 @@ class Engine {
   private halfWaiters = new Set<{ pred: () => boolean; cb: (late: boolean) => void }>();
   /** This crossfade changes the tone: the quick, symmetric curve. */
   private quick = false;
+  /**
+   * Round 44: the crossfade as the desktop canvas last painted it (mix, and the new wallpaper's
+   * share of that picture). `mix` runs on the clock from the frame loop; a frame whose draw came
+   * late on a busy machine left the canvas behind it, and the loop stopped at mix = 1 with a
+   * half-faded picture on screen. The loop now draws until the painted frame is the clock's, and
+   * the contrast check reads these (window.__kdGlass with ?glassdebug), not the clock.
+   */
+  drawnMix = 1;
+  drawnShare = 1;
   /** How much of the frame the new wallpaper paints now (0..1). */
   get share() {
     const t = Math.max(0, Math.min(1, this.mix));
@@ -1203,7 +1212,9 @@ class Engine {
   private frame = (now: number) => {
     this.raf = 0;
     const active = now < this.kickUntil;
-    const transitioning = this.mix < 1;
+    // Round 44: a crossfade runs until the canvas has painted its last frame, not until the clock
+    // says it ended (while the hero's canvas is the picture on screen).
+    const transitioning = this.mix < 1 || (this.drawnMix < 1 && this.desktopShowing && this.deskVisible && !document.hidden);
     const drifting = !this.reduced && !this.driftHeld && this.mode === "webgl" && this.deskVisible && !document.hidden;
 
     if (transitioning) {
@@ -1468,6 +1479,10 @@ class Engine {
       common(lw);
       gl.uniform1f(lw.uTime, this.timeAcc);
       gl.uniform1f(lw.uMix, mix);
+      if (s.layer === "desktop") {
+        this.drawnMix = this.mix;
+        this.drawnShare = mix;
+      }
       gl.uniform3fv(lw.uColA, ua.col);
       gl.uniform3fv(lw.uColB, ub.col);
       gl.uniform4fv(lw.uLayA, ua.lay);

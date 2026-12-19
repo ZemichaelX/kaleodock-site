@@ -62,8 +62,14 @@ export type DeskCard = [name: string, size: CatalogSize];
  * 1440 desk, `two` the 390 desk. Every catalogue widget of a category sits on
  * each of its desks at least once.
  */
-export const DESK_PLAN: Partial<Record<WidgetCategory, { six?: DeskCard[]; two?: DeskCard[] }>> = {
+export const DESK_PLAN: Partial<Record<WidgetCategory, { six?: DeskCard[]; two?: DeskCard[]; sixResize?: Partial<Record<string, CatalogSize>> }>> = {
+  Productivity: {
+    // Round 44 (owner): no holes, short last rows included. 1440: Sticky note at M closes the last row (Window layouts sat alone).
+    sixResize: { "Sticky note": "M" },
+  },
   Builders: {
+    // Round 44 (owner): no holes, short last rows included. 1440: Resend at S closes the last row.
+    sixResize: { Resend: "S" },
     // 390: the AI limit widgets step down to S, and the S cards pair up before Total revenue.
     two: [
       ["Claude Code usage", "M"],
@@ -111,10 +117,13 @@ export const DESK_PLAN: Partial<Record<WidgetCategory, { six?: DeskCard[]; two?:
       ["OpenCode", "S"],
       ["Dub links", "M"],
       ["Resend", "M"],
-      ["GLM", "S"],
+      // Round 44: GLM at M closes the last row (it sat alone at S).
+      ["GLM", "M"],
     ],
   },
   Utilities: {
+    // Round 44 (owner): no holes, short last rows included. 1440: To-dos at M closes the last row (Voice memo sat alone).
+    sixResize: { "To-dos": "M" },
     // 390: Headphones and Photo frame at S.
     two: [
       ["Clipboard history", "M"],

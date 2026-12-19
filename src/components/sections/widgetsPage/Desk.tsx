@@ -15,7 +15,7 @@ const BY_NAME = new Map(WIDGET_CATALOG.map((w) => [w.name, w]));
 for (const c of CATALOG_CATEGORIES) {
   const plan = DESK_PLAN[c];
   if (!plan) continue;
-  for (const [k, list] of Object.entries(plan) as [string, DeskCard[]][]) {
+  for (const [k, list] of Object.entries(plan).filter(([, v]) => Array.isArray(v)) as [string, DeskCard[]][]) {
     for (const [n] of list) if (!BY_NAME.has(n)) throw new Error(`Desk plan ${c}.${k} names ${n}, which isn't in the catalogue`);
     for (const w of WIDGET_CATALOG) if (w.category === c && !list.some(([n]) => n === w.name)) throw new Error(`Desk plan ${c}.${k} leaves out ${w.name}`);
   }
@@ -35,7 +35,7 @@ function planDesk(category: WidgetCategory, items: CatalogWidget[], size: Catalo
   const own: Slot[] = items.map((w) => ({ w, size: size ?? w.size }));
   const plan = plain ? undefined : DESK_PLAN[category];
   const resolve = (list: DeskCard[]) => list.map(([n, s]) => ({ w: BY_NAME.get(n)!, size: s }));
-  const six = plan?.six ? resolve(plan.six) : own;
+  const six = plan?.six ? resolve(plan.six) : plan?.sixResize ? own.map((s) => ({ ...s, size: size ? s.size : (plan.sixResize![s.w.name] ?? s.size) })) : own;
   const two = plan?.two ? resolve(plan.two) : six;
   const out = {} as Record<Columns, { slots: Slot[]; layout: DeskLayout }>;
   out[6] = { slots: six, layout: packDense(six, 6) };

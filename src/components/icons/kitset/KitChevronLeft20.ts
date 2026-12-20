@@ -2,6 +2,7 @@
 import { draw, type KitIcon, type Shape } from "./core";
 
 export const D: Shape[] = [[1,"M13.333 3.333L7.4 9.267C7.208 9.458 7.1 9.725 7.1 10C7.1 10.275 7.208 10.542 7.4 10.733L13.333 16.667",1.5,0,0]];
+export const G = 20;
 
 /** Kitset chevron-left, line, the 20 px drawing. */
 export const KitChevronLeft20: KitIcon = (p) => draw(D, 20, 20, p, "KitChevronLeft20");

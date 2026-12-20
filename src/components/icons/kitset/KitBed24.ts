@@ -2,6 +2,7 @@
 import { draw, type KitIcon, type Shape } from "./core";
 
 export const D: Shape[] = [[1,"M2.75 4L2.75 20M2.75 11.5L18.75 11.5C20.4 11.5 21.25 12.35 21.25 14C21.25 15.65 20.4 16.5 18.75 16.5L2.75 16.5M21.25 16.5L21.25 20M6.75 7C6.75 6.01 7.26 5.5 8.25 5.5L10.25 5.5C11.24 5.5 11.75 6.01 11.75 7C11.75 7.99 11.24 8.5 10.25 8.5L8.25 8.5C7.26 8.5 6.75 7.99 6.75 7Z",1.5,0,0]];
+export const G = 24;
 
 /** Kitset bed, line, the 24 px drawing. */
 export const KitBed24: KitIcon = (p) => draw(D, 24, 24, p, "KitBed24");

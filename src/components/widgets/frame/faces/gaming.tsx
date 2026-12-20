@@ -19,7 +19,6 @@ import { KitFolderOpen16 } from "@/components/icons/kitset/KitFolderOpen16";
 import { KitGamepad16 } from "@/components/icons/kitset/KitGamepad16";
 import { KitGamepad20 } from "@/components/icons/kitset/KitGamepad20";
 import { KitGauge16 } from "@/components/icons/kitset/KitGauge16";
-import { KitGauge20 } from "@/components/icons/kitset/KitGauge20";
 import { KitGlobe16 } from "@/components/icons/kitset/KitGlobe16";
 import { KitGlobe20 } from "@/components/icons/kitset/KitGlobe20";
 import { KitPause16 } from "@/components/icons/kitset/KitPause16";
@@ -27,8 +26,10 @@ import { KitPlaySolid16 } from "@/components/icons/kitset/KitPlaySolid16";
 import { KitRecord16 } from "@/components/icons/kitset/KitRecord16";
 import { KitScan16 } from "@/components/icons/kitset/KitScan16";
 import { KitScan20 } from "@/components/icons/kitset/KitScan20";
-import { KitTemperature16 } from "@/components/icons/kitset/KitTemperature16";
-import { KitTemperature20 } from "@/components/icons/kitset/KitTemperature20";
+import { KitTemperatureCelsius16 } from "@/components/icons/kitset/KitTemperatureCelsius16";
+import { KitTemperatureCelsius20 } from "@/components/icons/kitset/KitTemperatureCelsius20";
+import { KitFps16 } from "@/components/icons/kitset/KitFps16";
+import { KitFps20 } from "@/components/icons/kitset/KitFps20";
 import { KitTimer16 } from "@/components/icons/kitset/KitTimer16";
 import { KitTimer20 } from "@/components/icons/kitset/KitTimer20";
 import { KitUsers16 } from "@/components/icons/kitset/KitUsers16";
@@ -88,7 +89,7 @@ function RingSide({ p, v, sub, children }: { p: number; v: string; sub: string; 
 /* ---------- FPS counter (247:18889) ---------- */
 
 function FpsCounter({ size }: V) {
-  const icon = <KitGauge16 />;
+  const icon = <KitFps16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="FPS">
@@ -185,7 +186,7 @@ function Lows({ size }: V) {
 /* ---------- GPU temperature (247:19991) ---------- */
 
 function GpuTemperature({ size }: V) {
-  const icon = <KitTemperature16 />;
+  const icon = <KitTemperatureCelsius16 />;
   if (size === "S")
     return (
       <WidgetFrame
@@ -813,9 +814,9 @@ function ClipRecorder({ size }: V) {
 /* ---------- The category ---------- */
 
 export const GAMING: Record<string, Face> = {
-  "FPS counter": { icon: KitGauge16, icon20: KitGauge20, View: FpsCounter },
+  "FPS counter": { icon: KitFps16, icon20: KitFps20, View: FpsCounter },
   "1% lows": { icon: KitChartBar16, icon20: KitChartBar20, View: Lows },
-  "GPU temperature": { icon: KitTemperature16, icon20: KitTemperature20, View: GpuTemperature },
+  "GPU temperature": { icon: KitTemperatureCelsius16, icon20: KitTemperatureCelsius20, View: GpuTemperature },
   "Frame time graph": { icon: KitChartLine16, icon20: KitChartLine20, View: FrameTime },
   "Session timer": { icon: KitTimer16, icon20: KitTimer20, View: SessionTimer },
   Latency: { icon: KitGlobe16, icon20: KitGlobe20, View: Latency },

@@ -203,18 +203,26 @@ export function SceneHint({ place, narrow }: { place: { bottom: number; right?: 
         exit={reduced ? OUT_REDUCED : OUT}
       >
         <span className="sh-dot h-2 w-2 shrink-0 rounded-full" aria-hidden />
-        {/* A text change crossfades: the old line fades out in place while the new one fades in and rises 4px. */}
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.span
-            key={`${step}-${second}`}
-            className="t-text sh-ink flex items-center gap-1.5 whitespace-nowrap font-medium"
-            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 4 }}
-            animate={reduced ? TEXT_IN_REDUCED : TEXT_IN}
-            exit={reduced ? TEXT_OUT_REDUCED : TEXT_OUT}
-          >
-            {body}
-          </motion.span>
-        </AnimatePresence>
+        {/* A text change crossfades: the old line fades out in place while the new one fades in and rises 4px.
+            Round 44: both lines share one grid cell, so the glass stays as wide as the wider line until the old
+            one has gone, both lines end-aligned (the hint is anchored by its right edge, so the new line is where it
+            stays). Popped out of the layout (popLayout), the old line kept its place while the
+            right-anchored hint shrank to the new one: "Press" hung past the glass's left edge onto the bare
+            wallpaper for a frame (CI: 2.83:1 at the first switch, 1440 dark launched). */}
+        <span className="grid items-center justify-items-end">
+          <AnimatePresence initial={false}>
+            <motion.span
+              key={`${step}-${second}`}
+              style={{ gridArea: "1 / 1" }}
+              className="t-text sh-ink flex items-center gap-1.5 whitespace-nowrap font-medium"
+              initial={reduced ? { opacity: 0 } : { opacity: 0, y: 4 }}
+              animate={reduced ? TEXT_IN_REDUCED : TEXT_IN}
+              exit={reduced ? TEXT_OUT_REDUCED : TEXT_OUT}
+            >
+              {body}
+            </motion.span>
+          </AnimatePresence>
+        </span>
         <button
           type="button"
           onClick={() => setClosed(true)}

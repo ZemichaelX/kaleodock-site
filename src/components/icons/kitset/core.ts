@@ -15,7 +15,7 @@ export const drawingFor = (px: number): 16 | 20 | 24 => (px <= 17 ? 16 : px <= 2
  * One drawing (made for `box`) at `at` px unless the call site sets a size or a width. Strokes
  * never scale (non-scaling-stroke); fills scale with the box.
  */
-export function draw(shapes: Shape[], box: 16 | 20 | 24, at: number, { size, style, className, primaryFill, ...rest }: KitProps, name?: string): ReturnType<typeof createElement> {
+export function draw(shapes: Shape[], box: 16 | 20 | 24, at: number, { size, style, className, primaryFill, ...rest }: KitProps, name?: string, grid: number = box): ReturnType<typeof createElement> {
   const w = typeof style?.width === "number" ? style.width : undefined;
   const px = size ?? w ?? at;
   // primaryFill (a gradient, the desktop's colour icons): the paint itself, in place of currentColor.
@@ -30,11 +30,13 @@ export function draw(shapes: Shape[], box: 16 | 20 | 24, at: number, { size, sty
     });
     return o === 1 ? p : createElement("g", { key: i, opacity: o }, p);
   });
+  // A drawing on another grid (round 44: the 24 grid at 16 and 20) is fitted to the box; its strokes don't scale.
+  const body = grid === box ? kids : [createElement("g", { key: "g", transform: `scale(${box / grid})` }, kids)];
   const css: CSSProperties = { color: "var(--kd-icon-color, currentColor)", flexShrink: 0, ...style };
   return createElement(
     "svg",
     { width: px, height: px, viewBox: `0 0 ${box} ${box}`, fill: "none", "aria-hidden": true, focusable: false, "data-kit": name, ...rest, className: className ? `kit ${className}` : "kit", style: css },
-    kids,
+    body,
   );
 }
 

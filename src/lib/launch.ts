@@ -5,7 +5,7 @@
  * and leads to the signup form; the hero, pricing and footer show the form
  * itself. Set LAUNCHED to true at launch and every button opens the checkout.
  */
-export const LAUNCHED = true;
+export const LAUNCHED = false;
 
 /**
  * Loops form endpoint (public by design: it is the form's own post URL). Set

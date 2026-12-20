@@ -1,5 +1,28 @@
 import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
+import { LAUNCHED } from "./src/lib/launch";
+
+// Launch guard (launch-readiness check): a production build with LAUNCHED on stops here if
+// anything the checkout, the license or the download needs is missing, instead of shipping a
+// site whose Buy button takes money and sends nothing (a missing webhook secret answers every
+// Paddle event with 401, a missing download URL puts a dead link in every license email).
+// Names only: values are never printed. Previews and LAUNCHED off are not checked.
+if (process.env.VERCEL_ENV === "production" && LAUNCHED) {
+  const required = [
+    "NEXT_PUBLIC_DOWNLOAD_URL",
+    "DATABASE_URL",
+    "PADDLE_WEBHOOK_SECRET",
+    "PADDLE_API_KEY",
+    "LICENSE_KEY_SECRET",
+    "LICENSE_SIGNING_KEY",
+    "LOOPS_API_KEY",
+    "LOOPS_LICENSE_EMAIL_ID",
+  ];
+  const missing = required.filter((k) => !process.env[k]);
+  if (missing.length) {
+    throw new Error(`LAUNCHED is on, but this production build is missing: ${missing.join(", ")}. Set them in Vercel (Settings > Environment Variables, Production), or turn LAUNCHED off.`);
+  }
+}
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,

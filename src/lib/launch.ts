@@ -33,3 +33,10 @@ export const INSTALLER_URL = process.env.NEXT_PUBLIC_DOWNLOAD_URL || "https://ka
  * keeps today's wording until LAUNCHED is true.
  */
 export const SHOW_CHECKOUT_FLOW = LAUNCHED || CHECKOUT_SWITCH_ALLOWED;
+
+/**
+ * The legal pages are drafts until launch: "(draft)" in their titles, the Draft chip and noindex,
+ * out of the sitemap. At launch they are the terms in force, so they follow LAUNCHED (the owner
+ * signs off the final text before flipping it).
+ */
+export const LEGAL_DRAFT = !LAUNCHED;

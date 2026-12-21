@@ -76,6 +76,7 @@ function Card({ size, name, tile, children }: { size: "S" | "M"; name: string; t
   return (
     <section
       ref={ref}
+      role="group"
       aria-label={name}
       onPointerEnter={kick}
       onPointerLeave={kick}

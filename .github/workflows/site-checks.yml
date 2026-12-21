@@ -111,6 +111,38 @@ jobs:
           path: contrast-report
           if-no-files-found: ignore
 
+  # Overnight round (owner): accessibility (scripts/a11y/run.mjs). axe-core on every route
+  # (1440 light and dark, 390, and the launch pages after launch) fails on serious and critical
+  # issues; Tab must reach every control, each visibly focused and on screen; every dock tile and
+  # widget has a name; menus and dialogs take focus, keep it, close on Escape and give it back.
+  a11y:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Playwright and Chromium
+        run: |
+          npm install --no-save playwright@1 axe-core@4.14.1
+          npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: next-build
+      - run: tar -xzf next-build.tgz
+      - name: Accessibility on every page
+        run: node scripts/a11y/run.mjs --serve=3418 --json=a11y-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a11y-report
+          path: a11y-report.json
+          if-no-files-found: ignore
+
   # Round 32 (owner): the Try it desk shows each Scene's own wallpaper (scripts/check-tour-walls.mjs).
   tour-walls:
     needs: build

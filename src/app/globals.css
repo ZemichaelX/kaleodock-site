@@ -43,6 +43,14 @@ html {
   scroll-padding-top: var(--nav-bottom);
   -webkit-tap-highlight-color: transparent;
 }
+/* Overnight round (accessibility): reduced motion jumps instead of gliding, on Tab, anchors and
+   scripted scrolls. It sits here, unlayered like the rule above: the copy inside @layer
+   components below never applied, since an unlayered rule beats any layered one. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
 
 @media (min-width: 768px) {
   html {
@@ -10233,6 +10241,10 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill):not(.kd-face) > [data-g="
   opacity: 0;
   transition: opacity 0.16s ease;
 }
+/* Overnight round (accessibility): a 24px target (WCAG 2.5.8) that still takes 12px of the
+   taskbar: it reaches 12px past the taskbar's end, into the dock's own padding. */
+.td-showdesk:not(.is-side) { width: 24px; margin-right: -12px; }
+.td-showdesk.is-side { height: 24px; margin-bottom: -12px; }
 .td-showdesk.is-side::before {
   left: 10px;
   top: 0;
@@ -10482,3 +10494,7 @@ html[data-glass="css"] .experience:not([data-style="solid"]) #top .desktop :is(#
 .experience:not([data-style="solid"]) .hero-intro :is(#gc-, .site-pill):is([data-tone-mix], [data-tone-mix] *) {
   --gc-fill: var(--glass-guard);
 }
+
+/* Overnight round (accessibility): a Seven moods card that takes keyboard focus is always
+   fully drawn, whatever the scroll-linked fade-in has reached (phones fade them in on scroll). */
+.md-card-li:focus-within { opacity: 1 !important; transform: none !important; }

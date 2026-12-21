@@ -1,5 +1,6 @@
 "use client";
 
+import { Named } from "@/components/ui/Named";
 import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
 import { KitCamera20 } from "@/components/icons/kitset/KitCamera20";
 import { KitCheck16 } from "@/components/icons/kitset/KitCheck16";
@@ -135,7 +136,6 @@ export function TrayLanguage({ edge, reduced }: { edge: Edge; reduced: boolean }
         ref={btn}
         type="button"
         data-part="language"
-        aria-label={`Keyboard: ${cur.name}, ${cur.layout}`}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={(e) => toggleFlyout("language", e)}
@@ -144,8 +144,10 @@ export function TrayLanguage({ edge, reduced }: { edge: Edge; reduced: boolean }
         // Code's purple through the dock glass alone: both lines now take the primary ink.
         className={`td-tile is-bare is-accent flex h-10 w-12 shrink-0 flex-col items-center justify-center rounded-[20px] ${open ? "is-on" : ""}`}
       >
-        <span className="td-lang t-label text-[var(--ink)]">{cur.tile[0]}</span>
-        <span className="td-lang t-caption tracking-[0.01em] text-[var(--ink)]">{cur.tile[1]}</span>
+        <Named name={`Keyboard: ${cur.name}, ${cur.layout}`}>
+          <span className="td-lang t-label text-[var(--ink)]">{cur.tile[0]}</span>
+          <span className="td-lang t-caption tracking-[0.01em] text-[var(--ink)]">{cur.tile[1]}</span>
+        </Named>
       </button>
       <Flyout id="language" anchor={btn} edge={edge} align="center" role="menu" label="Keyboard" reduced={reduced} width={296} className="rounded-[20px] p-4">
         <div className="flex flex-col gap-1">

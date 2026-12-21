@@ -106,16 +106,16 @@ function Tile({
       <button
         type="button"
         aria-pressed={on}
-        aria-label={`${label}: use on ${where}`}
         onPointerEnter={onWarm}
         onFocus={onWarm}
         onClick={onPick}
         className="lw-wp-tile group relative block aspect-[308/193] w-full overflow-hidden rounded-[14px] md:rounded-[16px]"
         data-on={on || undefined}
       >
+        <span className="sr-only">{`${label}: use on ${where}`}</span>
         {children}
         {on && (
-          <span className={`lw-wp-badge ${SEL} t-label absolute left-[9.5px] top-[9.5px] flex items-center gap-1.5 rounded-[8px] py-1 pl-2 pr-2.5 max-md:hidden`}>
+          <span aria-hidden className={`lw-wp-badge ${SEL} t-label absolute left-[9.5px] top-[9.5px] flex items-center gap-1.5 rounded-[8px] py-1 pl-2 pr-2.5 max-md:hidden`}>
             <KitCheck16 aria-hidden />
             In use
           </span>

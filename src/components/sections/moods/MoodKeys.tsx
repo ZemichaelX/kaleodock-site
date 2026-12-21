@@ -28,11 +28,11 @@ export function MoodKeys({ shown }: { shown: MoodId }) {
               type="button"
               onClick={() => setScene(s.id)}
               aria-pressed={active === s.id}
-              aria-label={demo ? `${s.name} scene` : `${s.name} scene, Alt + ${s.key}`}
               title={s.name}
               className={`md-key t-title relative flex h-8 w-[30px] flex-col items-center justify-center gap-[3px] rounded-[9px] tabular-nums ${on ? `is-on ${SEL}` : ""}`}
             >
               <span className="leading-[18px]">{s.key}</span>
+              <span className="sr-only">{demo ? ` ${s.name} scene` : ` ${s.name} scene, Alt + ${s.key}`}</span>
               <span className="h-[5px] w-[5px] rounded-full" style={{ background: s.accent }} aria-hidden />
             </button>
           );

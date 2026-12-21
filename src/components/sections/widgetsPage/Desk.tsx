@@ -1,7 +1,7 @@
 "use client";
 
 import { KitApps16 } from "@/components/icons/kitset/KitApps16";
-import { memo, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { memo, startTransition, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { categoryPill, CATALOG_CATEGORIES, FIGMA_CATEGORY_COUNT, CATEGORY_BLURB, WIDGET_CATALOG, type CatalogSize, type CatalogWidget, type WidgetCategory } from "@/lib/widgetCatalog";
 import { CELL, COLUMNS, GAP, gridArea, gridHeight, packClosed, packDense, type Columns, type DeskLayout } from "./deskLayout";
 import { DESK_PLAN, DESK_WALL, wallImage, wallThumbImage, type DeskCard } from "./desks";
@@ -20,6 +20,9 @@ for (const c of CATALOG_CATEGORIES) {
     for (const w of WIDGET_CATALOG) if (w.category === c && !list.some(([n]) => n === w.name)) throw new Error(`Desk plan ${c}.${k} leaves out ${w.name}`);
   }
 }
+
+/** How many widgets a desk mounts per frame while it fills (see Desk). */
+const PER_FRAME = 4;
 
 /** A card on a desk: a widget at a size. */
 type Slot = { w: CatalogWidget; size: CatalogSize };
@@ -147,7 +150,8 @@ export const Desk = memo(function Desk({
     const el = ref.current;
     if (!el) return;
     // Mount within 1200px below the screen, or anywhere above it (a fast jump past a desk still mounts it).
-    const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && setNear(true), { rootMargin: "100000px 0px 1200px 0px" });
+    // A transition: mounting a desk's dozen widgets is split into short tasks scrolling can interrupt (overnight round).
+    const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && startTransition(() => setNear(true)), { rootMargin: "100000px 0px 1200px 0px" });
     io.observe(el);
     return () => io.disconnect();
   }, [near]);
@@ -160,9 +164,20 @@ export const Desk = memo(function Desk({
 
   const frost = useMemo(() => (near && cols ? frostMask(desks[cols].slots, desks[cols].layout) : null), [near, cols, desks]);
 
+  // Overnight round (performance): a desk's widgets mount a few per frame, not all in one
+  // (a dozen faces laid out at once was a 200 to 400 ms frame at 4x CPU while scrolling). The
+  // desk mounts 1200 px before it reaches the screen, so the cards are all in before they show.
+  // The first desk, and a desk that is already filled, show everything at once.
+  const [count, setCount] = useState(eager ? Infinity : 0);
+  useEffect(() => {
+    if (!near || count >= tiles.length) return;
+    const raf = requestAnimationFrame(() => startTransition(() => setCount((n) => n + PER_FRAME)));
+    return () => cancelAnimationFrame(raf);
+  }, [near, count, tiles.length]);
+
   const launch = items.filter((w) => w.launch).length;
   return (
-    <section ref={ref} id={deskId(category)} className="wpg-section" aria-labelledby={`${deskId(category)}-h`} data-category={category}>
+    <section ref={ref} id={deskId(category)} className="wpg-section" aria-labelledby={`${deskId(category)}-h`} data-category={category} data-filled={near && count >= tiles.length ? "" : undefined}>
       <header className="wpg-section-head">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <h2 id={`${deskId(category)}-h`} className="t-h3 text-[var(--kd-ink-primary)]">
@@ -178,7 +193,7 @@ export const Desk = memo(function Desk({
       <div className="wpg-desk" data-band="" data-tone={wall.dark ? "dark" : "light"} data-guard={wall.guard ? "" : undefined} style={vars}>
         {frost && <div className="wpg-frost" style={{ maskImage: frost.url, WebkitMaskImage: frost.url, maskSize: frost.size, WebkitMaskSize: frost.size } as CSSProperties} aria-hidden />}
         <div className="wpg-grid">
-          {near && tiles.map((t) => <WidgetTile key={t.k} w={t.slot.w} size={t.slot.size} area={t.vars as CSSProperties} onOpen={onOpen} />)}
+          {near && tiles.slice(0, count).map((t) => <WidgetTile key={t.k} w={t.slot.w} size={t.slot.size} area={t.vars as CSSProperties} onOpen={onOpen} />)}
         </div>
       </div>
     </section>

@@ -171,13 +171,12 @@ export type FrameProps = {
   aside?: ReactNode;
   surface?: "host" | "glass";
   /**
-   * Where a coming-soon card's Coming soon chip sits. "head" (the default) is the
-   * header's right end. "foot" (S only, with a footer) puts it at the footer's right
-   * end instead, so a brand name too long to share the S header with the chip keeps
-   * the header's full width (round 44, owner: never shorten the name; the footer
-   * line is shortened to make room). Ignored on M and L.
+   * A coming-soon S card's Coming soon chip always sits at the header's right end
+   * (overnight round, owner: never in the footer). "wrap" lets an S title too long to
+   * share the header with the chip take a second line, so the name is never shortened
+   * (round 44, owner). Ignored on M and L.
    */
-  soon?: "head" | "foot";
+  soon?: "head" | "wrap";
   children?: ReactNode;
 };
 
@@ -203,22 +202,17 @@ export function SoonChip({ size }: { size: WidgetSize }) {
 export function WidgetFrame({ size, icon, title, chip, footer, gap, exception, code = false, aside, surface = "host", soon = "head", children }: FrameProps) {
   const host = useHost();
   if (aside && size !== "M") warn(`${host.name}: aside is for M only`);
-  const soonInFoot = host.soon && size === "S" && soon === "foot" && footer != null;
-  const right = host.soon && !soonInFoot ? <SoonChip size={size} /> : chip;
+  const wrap = host.soon && size === "S" && soon === "wrap";
+  const right = host.soon ? <SoonChip size={size} /> : chip;
   const foot = footer && (
     <span className="wf-foot" data-wf-slot="footer">
       {footer}
-      {soonInFoot && (
-        <span style={{ display: "flex", flexShrink: 0, marginLeft: "auto" }}>
-          <SoonChip size="S" />
-        </span>
-      )}
     </span>
   );
   const titleText = useLiveText(title);
   const style = { "--wf-head-gap": `${HEAD_GAP[size]}px`, "--wf-gap": `${gap ?? BODY_GAP[size]}px` } as CSSProperties;
   const header = (
-    <span className="wf-head" data-wf-slot="header">
+    <span className="wf-head" data-wf-slot="header" data-wrap={wrap ? "" : undefined}>
       <span className="wf-head-icon" aria-hidden>
         {icon}
       </span>

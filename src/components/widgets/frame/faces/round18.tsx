@@ -57,10 +57,10 @@ type Pay = {
   /**
    * The S title is the store's name, never shortened (round 44, owner). Where it is too
    * long to share the S header with the Coming soon chip (Funnel Sans 12/500: Lemon Squeezy
-   * 86.1 px, Dodo Payments 85.1 px, in the 86 px a 164 px card leaves), the chip moves to the
-   * footer and `line` is the short one.
+   * 86.1 px, Dodo Payments 85.1 px, in the 84 px the chip leaves on a 164 px card), it takes
+   * a second line; the chip stays in the header (overnight round, owner).
    */
-  soonInFoot?: boolean;
+  titleWraps?: boolean;
   /** Today against Friday, e.g. "9%". */
   delta: string;
   /** Revenue by day, Sunday to Saturday (today), in any unit. */
@@ -78,7 +78,7 @@ function payment(p: Pay): Face {
     const icon = <p.mark />;
     if (size === "S")
       return (
-        <WidgetFrame size="S" icon={icon} title={p.name} soon={p.soonInFoot ? "foot" : "head"} footer={<Text>{p.line}</Text>}>
+        <WidgetFrame size="S" icon={icon} title={p.name} soon={p.titleWraps ? "wrap" : "head"} footer={<Text>{p.line}</Text>}>
           <Stack gap={4}>
             <Hero>{p.revenue}</Hero>
             <Chip tone="up">{p.delta} vs Friday</Chip>
@@ -203,7 +203,7 @@ const LEMON = payment({
   name: "Lemon Squeezy",
   revenue: "$372",
   line: "7 orders today",
-  soonInFoot: true,
+  titleWraps: true,
   delta: "4%",
   week: [44, 58, 63, 49, 60, 72, 75],
   trend: [0.16, 0.14, 0.24, 0.3, 0.28, 0.4, 0.5, 0.54, 0.6, 0.66, 0.74, 0.8],
@@ -222,7 +222,7 @@ const DODO = payment({
   name: "Dodo Payments",
   revenue: "$264",
   line: "5 sales today",
-  soonInFoot: true,
+  titleWraps: true,
   delta: "31%",
   week: [20, 34, 28, 39, 31, 29, 38],
   trend: [0.08, 0.12, 0.1, 0.2, 0.26, 0.34, 0.38, 0.52, 0.58, 0.68, 0.8, 0.92],

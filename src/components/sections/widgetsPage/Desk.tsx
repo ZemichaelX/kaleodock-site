@@ -31,13 +31,25 @@ const slotKey = (s: Slot) => `${s.w.name}|${s.size}`;
  * catalogue order; otherwise it shows Figma's desk (desks.ts), extra cards
  * included.
  */
-function planDesk(category: WidgetCategory, items: CatalogWidget[], size: CatalogSize | null, plain: boolean) {
+export function planDesk(category: WidgetCategory, items: CatalogWidget[], size: CatalogSize | null, plain: boolean) {
   const own: Slot[] = items.map((w) => ({ w, size: size ?? w.size }));
   const plan = plain ? undefined : DESK_PLAN[category];
   const resolve = (list: DeskCard[]) => list.map(([n, s]) => ({ w: BY_NAME.get(n)!, size: s }));
+  const out = {} as Record<Columns, { slots: Slot[]; layout: DeskLayout }>;
+  if (plain && !size) {
+    // A filtered desk (search, group or status) closes like Figma's desks: at every column count
+    // its cards are tiled without holes, each at its own size or its neighbour (S and M swap, L
+    // can drop to M), in catalogue order as far as the tiling allows. A desk too small to close
+    // (fewer cards than a row) packs in order and ends short.
+    const cards = own.map((s) => ({ size: s.size, alt: (s.size === "S" ? "M" : s.size === "M" ? "S" : "M") as CatalogSize }));
+    for (const c of COLUMNS) {
+      const res = packClosed(cards, c);
+      out[c] = { slots: own.map((s, i) => ({ w: s.w, size: res.sizes[i] ?? s.size })), layout: res.layout };
+    }
+    return out;
+  }
   const six = plan?.six ? resolve(plan.six) : plan?.sixResize ? own.map((s) => ({ ...s, size: size ? s.size : (plan.sixResize![s.w.name] ?? s.size) })) : own;
   const two = plan?.two ? resolve(plan.two) : six;
-  const out = {} as Record<Columns, { slots: Slot[]; layout: DeskLayout }>;
   out[6] = { slots: six, layout: packDense(six, 6) };
   out[2] = { slots: two, layout: packDense(two, 2) };
   // The 4-column desk has no Figma frame: close it without holes where the cards allow.

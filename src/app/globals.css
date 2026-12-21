@@ -8151,6 +8151,10 @@ html[data-glass="webgl"] .isl.isl-site {
 .wf-head-chip > [data-wf-soon] { align-self: center; }
 /* On S the pill is the hourglass alone: the header gap (4) is room enough, so the title keeps 4 px more. */
 .wf-head-chip:has(> [data-wf-soon].is-icon) { padding-left: 0; }
+/* A coming-soon S title too long to share the header with the hourglass takes a second line
+   (WidgetFrame soon="wrap"): the hourglass stays in the header, level with the first line. */
+.wf-head[data-wrap] { align-items: flex-start; }
+.wf-head[data-wrap] .wf-head-title { white-space: normal; overflow-wrap: anywhere; }
 /* Coming-soon S cards (owner, launch check): S shows only the hourglass, so the content itself reads as
    not live yet, the same way on every one: text drops to the secondary ink (still AA on every desk, the
    contrast check reads it) and the graphics lose their colour. No opacity: it would cut the text's

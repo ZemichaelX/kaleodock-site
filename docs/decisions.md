@@ -160,3 +160,8 @@
 - Scene lines match their hero desktops. Code's desk shows GitHub PRs and GitHub CI, Create's a Colour picker (in place of Weather, or of Weather and Focus timer; Clock M stays). A default dock keeps a Scene's own widgets when it narrows (Chill's weather at 1440). Lines changed: Focus "Pomodoro in the Island and the dock, music and weather beside it." Game "Steam and Discord up front, GPU temp in the dock, music in the Island." Night "Notion and Spotify up front, the Island quiet until 07:00." (Stream, Chill, Code and Create unchanged.)
 - Coming-soon S cards: the hourglass stays, named "Coming soon", and the content is dimmed the same way on every one (secondary ink, no colour in the graphics; no opacity, so it stays AA). The widget spacing check fails if the At launch filter leaves a coming-soon tile on any desk (1440 and 390).
 
+
+### Filtered desks, the S hourglass (overnight round, 2026-12-21)
+- A desk under a search, group or status filter closes like Figma's desks at 6, 4 and 2 columns: each card keeps its size or takes a neighbour (S and M swap, L can drop to M), in catalogue order as far as the tiling allows. With a size filter every card keeps that size, so the last row can end short. A desk too small to fill one row ends short.
+- A coming-soon S card's hourglass is always in the header. A name too long to share the header (Lemon Squeezy, Dodo Payments) takes a second line instead; names are never shortened.
+- The desk check in CI runs At launch, At launch with reduced motion, and Coming soon at 1440, 1024 and 390.

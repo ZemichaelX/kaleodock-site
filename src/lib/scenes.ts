@@ -158,7 +158,7 @@ export const SCENES: Scene[] = [
     id: "focus",
     name: "Focus",
     key: 1,
-    line: "Pomodoro in the Island and the dock, your next event beside it.",
+    line: "Pomodoro in the Island and the dock, music and weather beside it.",
     accent: "#1F7A6B",
     accentInk: "#F4F1EA",
     accentChip: "#1B6A5D",

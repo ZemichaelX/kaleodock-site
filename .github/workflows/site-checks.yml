@@ -111,6 +111,31 @@ jobs:
           path: contrast-report
           if-no-files-found: ignore
 
+  # Overnight round (owner): links and assets (scripts/links/run.mjs). Every page before and
+  # after launch at 1440 and 390: internal links and #anchors resolve, no request fails, every
+  # image has alt, no image is far larger than its box or a heavy PNG or JPEG.
+  links:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Playwright and Chromium
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: next-build
+      - run: tar -xzf next-build.tgz
+      - name: Links and assets on every page
+        run: node scripts/links/run.mjs --serve=3423
+
   # Round 32 (owner): the Try it desk shows each Scene's own wallpaper (scripts/check-tour-walls.mjs).
   tour-walls:
     needs: build

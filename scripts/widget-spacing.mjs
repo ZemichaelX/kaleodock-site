@@ -406,6 +406,7 @@ for (const { category: c, url } of pages) {
  */
 const deskFails = [];
 let desksChecked = 0;
+let launchFilterChecked = 0;
 if (!flag("cat") && !flag("names") && !heroOnly) {
   for (const width of [1440, 1024, 390]) {
     const dp = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
@@ -439,6 +440,27 @@ if (!flag("cat") && !flag("names") && !heroOnly) {
         return { category: sec.dataset.category, cards: cards.length, cols, rows, holes: cols * rows - taken.size, dups: names.filter((n, i) => names.indexOf(n) !== i) };
       });
     });
+    // Launch check (owner): with "At launch" on, no desk shows a coming-soon tile (1440 and 390).
+    if (width !== 1024) {
+      await dp.evaluate(() => window.scrollTo(0, 0));
+      await dp.getByRole("radiogroup", { name: "Launch status" }).getByRole("radio", { name: /At launch/ }).click();
+      await dp.waitForTimeout(600);
+      for (const id of await dp.$$eval("section[data-category]", (ss) => ss.map((x) => x.id))) {
+        await dp.locator(`#${id}`).scrollIntoViewIfNeeded();
+        await dp.waitForFunction((i) => document.getElementById(i)?.querySelector("[data-widget]"), id, { timeout: 10_000 }).catch(() => {});
+      }
+      await dp.waitForTimeout(400);
+      const soon = await dp.evaluate(() =>
+        [...document.querySelectorAll("section[data-category]")].flatMap((sec) =>
+          [...sec.querySelectorAll("[data-widget]")]
+            .filter((e) => e.getBoundingClientRect().width > 0 && !e.parentElement.closest("[data-widget]"))
+            .filter((e) => e.matches("[data-soon]") || e.querySelector("[data-soon]"))
+            .map((e) => `${sec.dataset.category}: ${e.dataset.widget}`),
+        ),
+      );
+      launchFilterChecked++;
+      for (const x of soon) deskFails.push(`At launch filter at ${width} still shows the coming-soon ${x}`);
+    }
     await dp.close();
     for (const d of desks) {
       desksChecked++;
@@ -491,7 +513,7 @@ for (const p of passes) {
   console.log(`Report: ${out}`);
 }
 if (desksChecked) {
-  const line = `Desks: ${desksChecked} desks checked at 1440, 1024 and 390, ${deskFails.length} failed.`;
+  const line = `Desks: ${desksChecked} desks checked at 1440, 1024 and 390, and the At launch filter at ${launchFilterChecked} widths, ${deskFails.length} failed.`;
   summary.push(line);
   console.log(line);
   for (const f of deskFails) console.log(`  [desk] ${f}`);

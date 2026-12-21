@@ -151,3 +151,6 @@
 - The price shown stays "$6.99 launch price. One payment." The move to $9.99 after the launch window is the owner switching PRICE_KIND to "regular" (src/lib/pricing.ts); the site then shows "$9.99, one payment." and the checkout charges the Regular price ID. No dates or later price are shown before that.
 - The 7-day trial is in Terms (its own section) and the Refund policy; Privacy now covers the launch-email list and widget requests, and says Paddle loads on click. "Release this PC" replaces "deactivate" in Terms and the license email. The Paddle API key needs Customers: Read and Transactions: Read (/thanks verifies the transaction).
 - Pages that fail to render show error.tsx (the 404's card, Try again) or, if the layout itself fails, global-error.tsx.
+
+### First start during the trial (owner, 2026-12-21)
+- The trial starts on first launch with no key, and the dock replaces the taskbar right away. "Enter license key" lives in Settings > License and in the notice before the trial ends. If the trial ends without a key, the Windows taskbar comes back and the dock asks for one. The Install and License key guides, /thanks and the license email say so.

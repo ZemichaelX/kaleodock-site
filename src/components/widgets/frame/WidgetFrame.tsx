@@ -240,6 +240,7 @@ export function WidgetFrame({ size, icon, title, chip, footer, gap, exception, c
         data-exception={exception}
         data-code={code ? "" : undefined}
         data-widget={host.name || undefined}
+        data-soon={host.soon ? "" : undefined}
         style={style}
       >
         {aside ? (

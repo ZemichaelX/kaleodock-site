@@ -1,4 +1,5 @@
-import { LAUNCH_PRICE_TEXT, PRICE_LINE } from "@/lib/pricing";
+import { LAUNCH_PRICE_TEXT } from "@/lib/pricing";
+import { currentPrice } from "@/lib/server/price";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/PageShell";
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default function TermsPage() {
+  const price = currentPrice();
   return (
     <LegalPage
       page="terms"
@@ -22,7 +24,7 @@ export default function TermsPage() {
       summary={
         <ul>
           <li>Try it free for 7 days first, with every feature and no card.</li>
-          <li>{PRICE_LINE} It buys a lifetime license for up to 3 PCs, with every future update.</li>
+          <li>{price.line} It buys a lifetime license for up to 3 PCs, with every future update.</li>
           <li>If you buy and change your mind, you get a full refund within 14 days.</li>
           <li>Paddle sells it for us and handles payment, tax and refunds.</li>
           <li>Your key is yours: don&rsquo;t share, resell or crack it.</li>
@@ -46,7 +48,7 @@ export default function TermsPage() {
 
       <h2>What you get</h2>
       <ul>
-        <li>A lifetime license for Kaleo Dock, for a one-time payment of the price shown at checkout (launch price {LAUNCH_PRICE_TEXT}). Tax is included in the price you see at checkout.</li>
+        <li>A lifetime license for Kaleo Dock, for a one-time payment of the price shown at checkout{price.kind === "launch" ? ` (launch price ${LAUNCH_PRICE_TEXT})` : ""}. Tax is included in the price you see at checkout.</li>
         <li>No subscription and no renewals.</li>
         <li>One license per purchase. Each license works on up to 3 PCs.</li>
         <li>All future updates, including new major versions.</li>

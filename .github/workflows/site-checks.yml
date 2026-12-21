@@ -111,6 +111,31 @@ jobs:
           path: contrast-report
           if-no-files-found: ignore
 
+  # Overnight round (owner): the copy rules on every page, before and after launch, and in the
+  # docs and the license email (scripts/lint/copy-lint.mjs): no banned words, em dashes,
+  # exclamation marks, emoji, "Liquid Glass" or "iOS", and no later price before launch.
+  copy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Playwright and Chromium
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: next-build
+      - run: tar -xzf next-build.tgz
+      - name: Copy rules on every page
+        run: node scripts/lint/copy-lint.mjs --serve=3419
+
   # Round 32 (owner): the Try it desk shows each Scene's own wallpaper (scripts/check-tour-walls.mjs).
   tour-walls:
     needs: build

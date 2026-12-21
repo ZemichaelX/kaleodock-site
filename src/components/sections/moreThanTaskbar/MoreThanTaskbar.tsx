@@ -180,7 +180,7 @@ export function MoreThanTaskbarSection() {
 
   return (
     <section id="more" aria-labelledby="more-title" className={`${SECTION_LIGHT} mtt`} data-tone="light">
-      <SectionHeader id="more-title" className="mtt-head" title="More than a taskbar." sub="Everything the Windows taskbar does, then the parts it never had. All of it in one dock." />
+      <SectionHeader id="more-title" className="mtt-head" title="More than a taskbar." sub="What you use the taskbar for, then the parts it never had. All of it in one dock." />
       {/* Round 25c: the cards' pictures are drawn Scenes, so their accent stays on them (the grid), not the section. */}
       <ul className="mtt-grid" style={vars}>
         {cards.map((c) => (

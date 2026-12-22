@@ -4,13 +4,15 @@ import { KitAlarm16 } from "@/components/icons/kitset/KitAlarm16";
 import { KitClock16 } from "@/components/icons/kitset/KitClock16";
 import { KitCloudMoon16 } from "@/components/icons/kitset/KitCloudMoon16";
 import { KitTarget16 } from "@/components/icons/kitset/KitTarget16";
+import dynamic from "next/dynamic";
 import { memo, useRef, type ReactNode } from "react";
+import type { SceneId } from "@/lib/scenes";
 import { useGlass } from "@/components/glass";
 import { usePomodoro, useWeatherReading } from "@/components/hero/widgets";
 import { Chip, Ring } from "@/components/widgets/frame/parts";
 import { ClockHero, Hero, HostProvider, RingValue, Row, Stack, TILE, Text, WidgetFrame } from "@/components/widgets/frame/WidgetFrame";
 import { engine } from "@/lib/glass/engine";
-import { clockParts, useMinuteLive } from "@/lib/state";
+import { clockParts, useLaggedScene, useMinuteLive } from "@/lib/state";
 import { temp, useTempUnit } from "@/lib/weather";
 
 /**
@@ -68,7 +70,7 @@ export type TileAttrs = Record<`data-${string}`, string | undefined>;
  * The card: the glass tile the frame sits in. `name` is the widget's name (the
  * frame's data-widget and the section's label).
  */
-function Card({ size, name, tile, children }: { size: "S" | "M"; name: string; tile?: TileAttrs; children: ReactNode }) {
+export function Card({ size, name, tile, children }: { size: "S" | "M"; name: string; tile?: TileAttrs; children: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
   useGlass(ref, "desktop", { shadow: 0 });
   // The lift moves the card 2px: keep the WebGL glass drawing while it eases.
@@ -230,15 +232,26 @@ export const ClockWidget = memo(ClockCard);
 export const WeatherWidget = memo(WeatherCard);
 export const FocusWidget = memo(FocusCard);
 
-/** The desk at 1440: Clock M over Weather S and Focus S, right-aligned, 16 apart. */
+/**
+ * Launch check (owner: Scene lines match their desktops): the Scenes whose line names a widget on
+ * the desk show it in the two S places under the clock. Code: "PRs and CI on the desk" (GitHub PRs,
+ * GitHub CI); Create: "a colour picker on the desk" (Colour picker, with the Focus timer the Island
+ * shares). Their faces are the catalogue's, loaded when one of these Scenes is first picked.
+ */
+const SCENE_DESK: Partial<Record<SceneId, string[]>> = { code: ["GitHub PRs", "GitHub CI"], create: ["Colour picker"] };
+const SceneCards = dynamic(() => import("./HeroSceneCards"), { ssr: false });
+
+/** The desk at 1440: Clock M over two S (Weather and Focus, or the Scene's own), right-aligned, 16 apart. */
 export const HeroDeskWidgets = memo(function HeroDeskWidgets() {
+  const scene = useLaggedScene(2);
+  const own = SCENE_DESK[scene.id];
   return (
     <div className="grid gap-4" style={{ gridTemplateColumns: `${KIT_S}px ${KIT_S}px` }}>
       <div className="col-span-2">
         <ClockWidget size="M" />
       </div>
-      <WeatherWidget />
-      <FocusWidget />
+      {own ? <SceneCards names={own} /> : <WeatherWidget />}
+      {(!own || own.length < 2) && <FocusWidget />}
     </div>
   );
 });

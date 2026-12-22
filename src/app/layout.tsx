@@ -32,6 +32,11 @@ const mono = JetBrains_Mono({
   preload: false,
 });
 
+// Launch check (owner): the price changes on its own 14 days after LAUNCH_AT. Every page is
+// regenerated at most every 30 minutes, so no page (or its description and share image) is still
+// served at the launch price an hour after the switch; on screen, PriceProvider switches at once.
+export const revalidate = 1800;
+
 const TITLE = "Kaleo Dock: Windows finally feels like yours";
 // Absolute URLs (OG and Twitter images, canonical links) resolve against the live domain.
 export function generateMetadata(): Metadata {

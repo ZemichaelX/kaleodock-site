@@ -7981,7 +7981,7 @@ html[data-glass="webgl"] .isl.isl-site {
 .experience[data-style="solid"] .mtt .mtt-mono { filter: invert(0.92); }
 .mtt-toast-time { background: var(--ink-3); opacity: 0.8; }
 .mtt-thumb { background: var(--kd-page-raised); }
-/* Every screen: the spec sheet on paper, as in the Figma frame (no glass, fixed inks). */
+/* Out of the way (was Every screen): the spec sheet on paper, as in the Figma frame (no glass, fixed inks). */
 .mtt-sheet {
   background: #f8f6f1;
   color: #2a2e33;
@@ -8159,6 +8159,17 @@ html[data-glass="webgl"] .isl.isl-site {
 .wf-head-chip > [data-wf-soon] { align-self: center; }
 /* On S the pill is the hourglass alone: the header gap (4) is room enough, so the title keeps 4 px more. */
 .wf-head-chip:has(> [data-wf-soon].is-icon) { padding-left: 0; }
+/* A coming-soon S title too long to share the header with the hourglass takes a second line
+   (WidgetFrame soon="wrap"): the hourglass stays in the header, level with the first line. */
+.wf-head[data-wrap] { align-items: flex-start; }
+.wf-head[data-wrap] .wf-head-title { white-space: normal; overflow-wrap: anywhere; }
+/* Coming-soon S cards (owner, launch check): the content itself reads as not live yet, the same way on
+   every one: the body's text drops to the secondary ink (still AA on every desk, the contrast check
+   reads it) and its graphics lose their colour. No opacity: it would cut the text's contrast. The
+   footer row is the Coming soon chip in words (owner, after the overnight round; WidgetFrame), at
+   full ink, as on M and L. */
+.wf[data-soon][data-size="S"] .wf-body { --wf-ink: var(--wf-ink-2); color: var(--wf-ink-2); filter: grayscale(1); }
+.wf-foot[data-soon-foot] > .contents > [data-wf-soon] { margin-right: auto; }
 .wf-body {
   display: flex;
   flex: 1 1 0;

@@ -132,7 +132,7 @@ function questions(priceLine: string, amount: string): QA[] {
   { q: "Do I need an account?", a: "No. There's no account to create." },
   {
     q: "What is a Scene?",
-    a: `A saved setup for one kind of work or play. Switching Scenes changes the wallpaper, dock layout, widgets, accent colour and Do Not Disturb at once. When Kaleo Dock quits, your own Do Not Disturb setting comes back. Use Alt + 1 to ${SCENE_COUNT}, or let it switch by app or time of day.`,
+    a: `A saved setup for one kind of work or play. Switching Scenes changes the wallpaper, dock layout, widgets, accent colour and Do not disturb at once. When Kaleo Dock quits, your own Do not disturb setting comes back. Use Alt + 1 to ${SCENE_COUNT}, or let it switch by app or time of day.`,
   },
   { q: "Which versions of Windows does it run on?", a: "Windows 10 and Windows 11." },
   { q: "Does it work with more than one monitor?", a: "The dock runs on your main screen in v1. Docks on every screen come in a free update." },

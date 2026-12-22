@@ -197,7 +197,7 @@ export function TrayBell({ edge, reduced, count = true }: { edge: Edge; reduced:
         ref={btn}
         type="button"
         data-part="bell"
-        aria-label={`Notifications${n.unread ? `, ${n.unread} new` : ""}${dnd ? ", do not disturb is on" : ""}`}
+        aria-label={`Notifications${n.unread ? `, ${n.unread} new` : ""}${dnd ? ", Do not disturb is on" : ""}`}
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={(e) => {
@@ -232,7 +232,7 @@ function NoteMark({ mark }: { mark: (typeof notesStore.initial)["groups"][number
 
 /**
  * Round 43 (Design): review states, harmless and client-only. `?notes=off` shows the bell with
- * Windows' notification access off; `?dnd=fallback` the note for a PC without Windows' Do Not Disturb.
+ * Windows' notification access off; `?dnd=fallback` the note for a PC without Windows' Do not disturb.
  */
 function subscribeUrl(cb: () => void) {
   window.addEventListener("popstate", cb);
@@ -272,7 +272,7 @@ function NotificationList() {
       {cc.dnd && (
         <div className="td-well flex items-center gap-2 rounded-[12px] p-3 text-[12px] font-medium leading-4 text-[var(--ink-2)]">
           <SysGlyph set="reg16" name="bell-off" className="shrink-0" />
-          {dndFallback ? "Windows Do Not Disturb isn’t available. Kaleo stays quiet." : "Quiet until 08:00. New ones wait here without a toast."}
+          {dndFallback ? "Windows Do not disturb isn’t available. Kaleo stays quiet." : "Quiet until 08:00. New ones wait here without a toast."}
         </div>
       )}
       {accessOff ? (

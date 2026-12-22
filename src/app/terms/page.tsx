@@ -1,16 +1,16 @@
-import { LAUNCH_PRICE_TEXT, PRICE_LINE } from "@/lib/pricing";
+import { LaunchPriceNote, PriceLineText } from "@/components/PriceText";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/PageShell";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO, socialMeta } from "@/lib/site";
-import { SHOW_CHECKOUT_FLOW } from "@/lib/launch";
+import { SHOW_CHECKOUT_FLOW, LEGAL_DRAFT } from "@/lib/launch";
 
 export const metadata: Metadata = {
-  title: "Terms (draft) | Kaleo Dock",
+  title: `Terms${LEGAL_DRAFT ? " (draft)" : ""} | Kaleo Dock`,
   description: "The terms for buying and using Kaleo Dock.",
-  robots: { index: false, follow: true },
+  robots: { index: !LEGAL_DRAFT, follow: true },
   alternates: { canonical: "/terms" },
-  ...socialMeta("/terms", "Terms (draft) | Kaleo Dock", "The terms for buying and using Kaleo Dock."),
+  ...socialMeta("/terms", `Terms${LEGAL_DRAFT ? " (draft)" : ""} | Kaleo Dock`, "The terms for buying and using Kaleo Dock."),
 };
 
 export default function TermsPage() {
@@ -18,10 +18,13 @@ export default function TermsPage() {
     <LegalPage
       page="terms"
       title="Terms"
-      updated="9 December 2026"
+      updated="20 December 2026"
       summary={
         <ul>
-          <li>{PRICE_LINE} It buys a lifetime license for up to 3 PCs, with every future update.</li>
+          <li>Try it free for 7 days first, with every feature and no card.</li>
+          <li>
+            <PriceLineText /> It buys a lifetime license for up to 3 PCs, with every future update.
+          </li>
           <li>If you buy and change your mind, you get a full refund within 14 days.</li>
           <li>Paddle sells it for us and handles payment, tax and refunds.</li>
           <li>Your key is yours: don&rsquo;t share, resell or crack it.</li>
@@ -45,11 +48,18 @@ export default function TermsPage() {
 
       <h2>What you get</h2>
       <ul>
-        <li>A lifetime license for Kaleo Dock, for a one-time payment of the price shown at checkout (launch price {LAUNCH_PRICE_TEXT}). Tax is included in the price you see at checkout.</li>
+        <li>A lifetime license for Kaleo Dock, for a one-time payment of the price shown at checkout
+          <LaunchPriceNote />. Tax is included in the price you see at checkout.</li>
         <li>No subscription and no renewals.</li>
         <li>One license per purchase. Each license works on up to 3 PCs.</li>
         <li>All future updates, including new major versions.</li>
       </ul>
+
+      <h2>Free trial</h2>
+      <p>
+        You can try Kaleo Dock free for 7 days before you buy, with every feature and no card. On day 7 the dock stops and your Windows taskbar comes straight back. Buy a key any
+        time to keep going: there&rsquo;s nothing to reinstall.
+      </p>
 
       <h2>Refunds</h2>
       <p>
@@ -69,7 +79,7 @@ export default function TermsPage() {
             publicly. Kaleo Dock checks the key with our license server, as described in the <Link href="/privacy">privacy policy</Link>.
           </p>
           <p>
-            You can activate one key on up to 3 PCs at a time. To use it on another PC, deactivate it on one of them first in Kaleo Dock, or write to us and we&rsquo;ll free a slot.
+            You can activate one key on up to 3 PCs at a time. To use it on another PC, free a spot on one of them first (in Kaleo Dock, Settings &gt; License &gt; Release this PC), or write to us and we&rsquo;ll free one.
           </p>
         </>
       ) : (

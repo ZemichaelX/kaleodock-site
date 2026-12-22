@@ -343,7 +343,7 @@ function SceneMock() {
 }
 
 const STEPS = [
-  { n: 1, title: "Download", line: "It starts right after checkout, and the link comes by email too. No account to make.", Mock: DownloadMock },
+  { n: 1, title: "Download", line: "Free for 7 days, every feature, no card. No account to make.", Mock: DownloadMock },
   { n: 2, title: "Install", line: "About 30 seconds, and nothing in Windows changes.", Mock: InstallMock },
   { n: 3, title: "Pick a Scene", line: `Press Alt + 1 to ${SCENE_COUNT}, or let it switch by app or time.`, Mock: SceneMock },
 ];
@@ -359,7 +359,7 @@ export function SetupSection() {
   const cta = launched || signupOpen;
   return (
     <section id="setup" className={`${SECTION_DARK} lw`} data-tone="dark">
-      <SectionHeader className="!mb-8 md:!mb-14" title="Set up in a minute." sub="Download, install, pick a Scene: one short journey from checkout to your first Scene." />
+      <SectionHeader className="!mb-8 md:!mb-14" title="Set up in a minute." sub="Download, install, pick a Scene: one short journey from the download to your first Scene." />
       <div className="relative">
         {/* The nodes' row from lg up, with the line from the first node to the last. */}
         <div className="relative mb-4 grid grid-cols-3 gap-5 max-lg:hidden" aria-hidden>

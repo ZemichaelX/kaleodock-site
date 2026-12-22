@@ -29,6 +29,8 @@ export const SAMPLE_LINE = `Sample numbers. ${NOT_AFFILIATED}`;
 
 type Tone = "light" | "dark";
 type Glass = "clear" | "prism" | "frost" | "solid";
+/** Why the other glasses are off for Paused and Done (Design is drawing them). */
+const CLEAR_ONLY = "Paused and Done come in Clear for now.";
 const GLASSES: [Glass, string][] = [
   ["clear", "Clear"],
   ["prism", "Prism"],
@@ -44,19 +46,21 @@ const PHONE_STAGE: Record<CatalogSize, number> = { S: 272, M: 264, L: 424 };
  * A segmented switch as a radio group (arrow keys move and pick). `wide` stretches
  * the segments to the row (the phone sheet); `icons` puts a glyph before a label.
  */
-function Seg<T extends string>({ value, onChange, opts, label, className = "" }: { value: T; onChange: (v: T) => void; opts: [T, ReactNode, string?][]; label: string; className?: string }) {
+function Seg<T extends string>({ value, onChange, opts, label, className = "" }: { value: T; onChange: (v: T) => void; opts: [T, ReactNode, string?, string?][]; label: string; className?: string }) {
+  // The 4th item, a reason, turns an option off (its title says why); arrow keys skip it.
+  const on = opts.filter(([, , , off]) => !off);
   const key = (e: KeyboardEvent<HTMLButtonElement>) => {
     const d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
     if (!d) return;
     e.preventDefault();
-    const next = opts[(opts.findIndex(([k]) => k === value) + d + opts.length) % opts.length][0];
+    const next = on[(on.findIndex(([k]) => k === value) + d + on.length) % on.length][0];
     onChange(next);
     (e.currentTarget.parentElement?.querySelector(`[data-k="${next}"]`) as HTMLElement | null)?.focus();
   };
   return (
     <div role="radiogroup" aria-label={label} className={`wdv-seg ${SEL_GROUP} ${className}`}>
-      {opts.map(([k, l, aria]) => (
-        <button key={k} type="button" role="radio" aria-checked={value === k} aria-label={aria} tabIndex={value === k ? 0 : -1} data-k={k} onClick={() => onChange(k)} onKeyDown={key}>
+      {opts.map(([k, l, aria, off]) => (
+        <button key={k} type="button" role="radio" aria-checked={value === k} aria-label={aria} tabIndex={value === k ? 0 : -1} data-k={k} disabled={!!off} title={off} onClick={() => onChange(k)} onKeyDown={key}>
           {l}
         </button>
       ))}
@@ -182,6 +186,7 @@ function Stage({
   controls,
   corner,
   faceState,
+  note,
 }: {
   w: CatalogWidget;
   size: CatalogSize;
@@ -193,6 +198,8 @@ function Stage({
   corner: ReactNode;
   /** The state picked with the State switch, for widgets that have states (faceState.tsx). */
   faceState?: string;
+  /** A short line after the scale (why some glass options are off). */
+  note?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState(1);
@@ -228,6 +235,12 @@ function Stage({
       <p className="wdv-scale">
         {wide && <span className="wdv-scale-dot" aria-hidden />}
         {scale}
+        {note && (
+          <>
+            <span aria-hidden>·</span>
+            <span>{note}</span>
+          </>
+        )}
       </p>
       {corner}
       {controls}
@@ -401,6 +414,11 @@ function SheetBody({
   const states = faceStates(w.name, size);
   const [picked, setPicked] = useState<string | undefined>(undefined);
   const faceState = states.some((s) => s.id === picked) ? picked : states[0]?.id;
+  // Design has drawn Paused and Done in Clear only so far: those states show Clear, and the other
+  // glass options are off with the reason, until Prism, Frost and Solid are in (the pick is kept).
+  const clearOnly = !!states.find((s) => s.id === faceState)?.clearOnly;
+  const shownGlass: Glass = clearOnly ? "clear" : glass;
+  const glassOpts: [Glass, ReactNode, string?, string?][] = GLASSES.map(([k, l]) => [k, l, undefined, clearOnly && k !== "clear" ? CLEAR_ONLY : undefined]);
   const stateSeg = (full: boolean) =>
     states.length > 1 && <Seg<string> value={faceState!} onChange={setPicked} opts={states.map((s) => [s.id, s.label])} label={`${w.name} state`} className={full ? "is-full" : ""} />;
   const b = BEHAVIOURS[w.name];
@@ -455,10 +473,11 @@ function SheetBody({
           w={w}
           size={size}
           tone={tone}
-          glass={glass}
+          glass={shownGlass}
           wide={false}
           reduced={reduced}
           faceState={faceState}
+          note={clearOnly ? CLEAR_ONLY : undefined}
           corner={
             <button type="button" onClick={onClose} data-autofocus aria-label="Close" className="wdv-x is-glass">
               <KitClose16 aria-hidden />
@@ -474,7 +493,7 @@ function SheetBody({
         </div>
         <p className="wdv-line">{w.line}</p>
         <Seg<CatalogSize> value={size} onChange={setSize} opts={SIZE_OPTS(true)} label={`${w.name} size`} className="is-full" />
-        <Seg<Glass> value={glass} onChange={setGlass} opts={GLASSES} label="Glass" className="is-full" />
+        <Seg<Glass> value={shownGlass} onChange={setGlass} opts={glassOpts} label="Glass" className="is-full" />
         {stateSeg(true)}
         <p className="t-label text-[var(--kd-ink-secondary)]">{b?.tap ?? "Tap the widget to try it. Nothing here touches your PC."}</p>
         <Facts w={w} />
@@ -490,16 +509,17 @@ function SheetBody({
         w={w}
         size={size}
         tone={tone}
-        glass={glass}
+        glass={shownGlass}
         wide
         reduced={reduced}
         faceState={faceState}
+        note={clearOnly ? CLEAR_ONLY : undefined}
         corner={null}
         controls={
           <div className="wdv-bar is-glass">
             <Seg<CatalogSize> value={size} onChange={setSize} opts={SIZE_OPTS(false)} label={`${w.name} size`} />
             <Seg<Tone> value={tone} onChange={setTone} opts={TONE_OPTS(true)} label="Tone" />
-            <Seg<Glass> value={glass} onChange={setGlass} opts={GLASSES} label="Glass" />
+            <Seg<Glass> value={shownGlass} onChange={setGlass} opts={glassOpts} label="Glass" />
             {stateSeg(false)}
           </div>
         }

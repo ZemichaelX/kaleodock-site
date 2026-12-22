@@ -11,13 +11,19 @@ import { createContext, useContext } from "react";
  *     neutral chip, no dot, 0 MB/s), Done (Exported, Open folder).
  *   Live timer: Live, and Set up at L (the 40 px broadcast tile above "Set up OBS").
  */
-export type FaceStateOption = { id: string; label: string; sizes?: ("S" | "M" | "L")[] };
+export type FaceStateOption = {
+  id: string;
+  label: string;
+  sizes?: ("S" | "M" | "L")[];
+  /** Drawn in Clear glass only so far (Design is adding Prism, Frost and Solid): the detail view shows it in Clear. */
+  clearOnly?: boolean;
+};
 
 export const FACE_STATES: Record<string, FaceStateOption[]> = {
   "Export progress": [
     { id: "writing", label: "Writing" },
-    { id: "paused", label: "Paused" },
-    { id: "done", label: "Done" },
+    { id: "paused", label: "Paused", clearOnly: true },
+    { id: "done", label: "Done", clearOnly: true },
   ],
   "Live timer": [
     { id: "live", label: "Live" },

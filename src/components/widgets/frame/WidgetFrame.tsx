@@ -204,10 +204,23 @@ export function WidgetFrame({ size, icon, title, chip, footer, gap, exception, c
   if (aside && size !== "M") warn(`${host.name}: aside is for M only`);
   const wrap = host.soon && size === "S" && soon === "wrap";
   const right = host.soon ? <SoonChip size={size} /> : chip;
-  const foot = footer && (
-    <span className="wf-foot" data-wf-slot="footer">
-      {footer}
+  // Owner (after the overnight round): a coming-soon S card says so in words too. Its footer row
+  // is the Coming soon chip, in place of the footer it would have (a card with no footer gets the
+  // row), so a small card never reads as a working widget at phone size. The header hourglass stays
+  // the card's accessible "Coming soon"; the chip repeats it for the eye only.
+  const soonFoot = host.soon && size === "S";
+  const foot = soonFoot ? (
+    <span className="wf-foot" data-wf-slot="footer" data-soon-foot="">
+      <span aria-hidden className="contents">
+        <SoonChip size="M" />
+      </span>
     </span>
+  ) : (
+    footer && (
+      <span className="wf-foot" data-wf-slot="footer">
+        {footer}
+      </span>
+    )
   );
   const titleText = useLiveText(title);
   const style = { "--wf-head-gap": `${HEAD_GAP[size]}px`, "--wf-gap": `${gap ?? BODY_GAP[size]}px` } as CSSProperties;

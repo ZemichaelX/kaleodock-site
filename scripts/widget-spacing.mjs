@@ -408,7 +408,7 @@ for (const { category: c, url } of pages) {
  * soon" at every width, "At launch" with reduced motion on as well: no coming-soon tile under
  * At launch (no launch tile under Coming soon), no holes (a filtered desk too small to fill a
  * row may end short, so long as every card sits in its first row band), and every coming-soon
- * S card keeps its hourglass in the header, never in the footer.
+ * S card has its hourglass in the header and the Coming soon chip as its footer row.
  */
 const deskFails = [];
 let desksChecked = 0;
@@ -446,7 +446,7 @@ const measureDesks = (dp) =>
         (soonOf(e) ? base.soon : base.launch).push(e.dataset.widget);
         const wf = e.matches(".wf") ? e : e.querySelector(".wf");
         if (!wf || !wf.matches('[data-soon][data-size="S"]')) continue;
-        if (wf.querySelector(".wf-foot [data-wf-soon]")) base.footChip.push(e.dataset.widget);
+        if (!wf.querySelector(".wf-foot [data-wf-soon]")) base.footChip.push(e.dataset.widget);
         if (!wf.querySelector(".wf-head [data-wf-soon]")) base.noHeadChip.push(e.dataset.widget);
       }
       return { ...base, cards: cards.length, cols, rows, holes: cols * rows - taken.size, oneBand: placed.every((p) => p.r === 0), dups: names.filter((n, i) => names.indexOf(n) !== i) };
@@ -463,7 +463,7 @@ if (!flag("cat") && !flag("names") && !heroOnly) {
       desksChecked++;
       if (d.holes) deskFails.push(`${d.category} at ${width}: ${d.holes} empty cell${d.holes === 1 ? "" : "s"} in ${d.cols} x ${d.rows}`);
       if (d.dups.length) deskFails.push(`${d.category} at ${width}: shows ${[...new Set(d.dups)].join(", ")} twice`);
-      for (const n of d.footChip) deskFails.push(`${d.category} at ${width}: ${n} S has its hourglass in the footer`);
+      for (const n of d.footChip) deskFails.push(`${d.category} at ${width}: ${n} S has no Coming soon chip in its footer`);
       for (const n of d.noHeadChip) deskFails.push(`${d.category} at ${width}: ${n} S has no hourglass in the header`);
     }
     await dp.close();
@@ -482,7 +482,7 @@ if (!flag("cat") && !flag("names") && !heroOnly) {
         for (const n of wrong) deskFails.push(`${at}: ${d.category} still shows ${n} (${status === "At launch" ? "coming soon" : "at launch"})`);
         if (d.holes && !d.oneBand) deskFails.push(`${at}: ${d.category} has ${d.holes} empty cell${d.holes === 1 ? "" : "s"} in ${d.cols} x ${d.rows}`);
         if (d.dups.length) deskFails.push(`${at}: ${d.category} shows ${[...new Set(d.dups)].join(", ")} twice`);
-        for (const n of d.footChip) deskFails.push(`${at}: ${d.category}: ${n} S has its hourglass in the footer`);
+        for (const n of d.footChip) deskFails.push(`${at}: ${d.category}: ${n} S has no Coming soon chip in its footer`);
         for (const n of d.noHeadChip) deskFails.push(`${at}: ${d.category}: ${n} S has no hourglass in the header`);
       }
       filterPasses++;

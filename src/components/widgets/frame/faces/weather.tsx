@@ -41,7 +41,7 @@ import { KitWind16 } from "@/components/icons/kitset/KitWind16";
 import { KitWind20 } from "@/components/icons/kitset/KitWind20";
 import type { ComponentType, CSSProperties } from "react";
 import { Area, Bars, Chip, Dot, IconButton, Ring, Tile, Well } from "../parts";
-import { Grow, Hero, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
+import { Grow, Hero, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize, useHost } from "../WidgetFrame";
 import { Axis, Glyph, Note, Range, Segs, StatWells, Track, Wx } from "./hero";
 
 type V = { size: WidgetSize };
@@ -584,13 +584,14 @@ const POLLEN: [string, Ic, string, number][] = [
 const level = (on: number) => (i: number) => (i < on ? "var(--wf-up)" : undefined);
 
 function Pollen({ size }: V) {
+  const { soon } = useHost();
   const icon = <KitLeaf16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Pollen">
         <Hero>Low</Hero>
         <Stack gap={4}>
-          {POLLEN.map(([k, , , on]) => (
+          {(soon ? POLLEN.slice(0, 2) : POLLEN).map(([k, , , on]) => (
             <Row key={k} between>
               <Text kind="caption">{k}</Text>
               <Segs n={5} on={on} h={5} w={76} tones={level(on)} />

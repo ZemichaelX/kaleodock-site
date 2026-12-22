@@ -48,8 +48,8 @@ import { KitVideo16 } from "@/components/icons/kitset/KitVideo16";
 import type { ComponentType, ReactNode } from "react";
 import { BrandLogo } from "@/components/sections/catalog/BrandLogo";
 import { LemonSqueezyMark, PaddleMark } from "../logos";
-import { Area, Avatar, Bars, Button, Chip, Dot, IconButton, Meter, Ring, Segmented, SplitMeter, Well } from "../parts";
-import { Code, Grow, Hero, HeroPhrase, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type Tone, type WidgetSize } from "../WidgetFrame";
+import { Area, Avatar, Bars, Button, Chip, Dot, IconButton, Meter, Ring, Segmented, SplitMeter, Well, RingRow } from "../parts";
+import { Code, Grow, Hero, HeroPhrase, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type Tone, type WidgetSize, useHost } from "../WidgetFrame";
 import { Axis, brand, Contrib, Glyph, KV, MeterRow, Note, Segs, Spinner, StatWells, Trend } from "./hero";
 
 type V = { size: WidgetSize };
@@ -875,14 +875,19 @@ function JiraTickets({ size }: V) {
 const Linear = brand("Linear");
 
 function LinearIssues({ size }: V) {
+  const { soon } = useHost();
   const icon = <Linear />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Cycle 12" chip={<Text>4d left</Text>}>
-        <Ring p={0.64} d={88} stroke={6}>
-          <RingValue>64%</RingValue>
-          <Text kind="caption">done</Text>
-        </Ring>
+        {soon ? (
+          <RingRow p={0.64} value="64%" caption="done" />
+        ) : (
+          <Ring p={0.64} d={88} stroke={6}>
+            <RingValue>64%</RingValue>
+            <Text kind="caption">done</Text>
+          </Ring>
+        )}
       </WidgetFrame>
     );
   if (size === "M")

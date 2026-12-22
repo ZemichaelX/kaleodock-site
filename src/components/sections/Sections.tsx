@@ -146,7 +146,7 @@ function questions(priceLine: string, amount: string): QA[] {
   },
   {
     q: "What does it send over the internet?",
-    a: "No telemetry. The app checks your license, sending your license key and an anonymous device ID. The first time you pick one of the extra wallpapers, the app downloads it from GitHub Releases. GitHub sees what any download shows it, like your IP address. We get nothing. Widgets you turn on talk to their own service. Weather sends only your approximate location, to MET Norway (api.met.no).",
+    a: "No telemetry. The app checks your license, sending your license key and an anonymous device ID. It checks for updates at most once a day, sending nothing about you or your PC beyond what any download sends. You can turn that off in Settings. The first time you pick one of the extra wallpapers, the app downloads it from GitHub Releases. GitHub sees what any download shows it, like your IP address. We get nothing. Widgets you turn on talk to their own service. Weather sends only your approximate location, to MET Norway (api.met.no).",
   },
   { q: "Can I design my own themes?", a: "Theme Studio is coming later. So is importing setup codes from the Build your dock playground on this page." },
   ];

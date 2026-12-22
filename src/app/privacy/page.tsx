@@ -17,13 +17,13 @@ export default function PrivacyPage() {
     <LegalPage
       page="privacy"
       title="Privacy"
-      updated="20 December 2026"
+      updated="22 December 2026"
       intro={
         <>
           <p>The short version:</p>
           <ul>
             <li>Kaleo Dock has no account and no telemetry. It doesn&rsquo;t track what you do on your PC.</li>
-            <li>The app only connects to the internet to check your license, to download extra wallpapers you pick, and for widgets you turn on.</li>
+            <li>The app only connects to the internet to check your license, to check for updates, to download extra wallpapers you pick, and for widgets you turn on.</li>
             <li>When you buy, Paddle handles your payment. We get what we need to send your license key and help you.</li>
             <li>We don&rsquo;t sell your data or use it for ads.</li>
           </ul>
@@ -40,7 +40,7 @@ export default function PrivacyPage() {
         Kaleo Dock doesn&rsquo;t need an account, and it has no telemetry, analytics or ads. Your settings, Scenes and layouts are stored on your PC. Your license key is checked
         with only the key and an anonymous device ID.
       </p>
-      <p>The app connects to the internet in three cases only:</p>
+      <p>The app connects to the internet in four cases only:</p>
       <ul className="is-compact">
         <li>
           <strong>License check.</strong> Kaleo Dock checks your license key with our license server. That request sends only your license key and an anonymous device
@@ -52,6 +52,10 @@ export default function PrivacyPage() {
               only a hash of it.
             </>
           )}
+        </li>
+        <li>
+          <strong>Update check.</strong> Kaleo Dock checks for a new version at most once a day. That request sends nothing about you or your PC beyond what any download
+          sends. It&rsquo;s on by default, and you can turn it off in Settings.
         </li>
         <li>
           <strong>Extra wallpapers.</strong> The first time you pick one of the extra wallpapers, the app downloads it from GitHub Releases

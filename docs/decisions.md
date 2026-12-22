@@ -173,3 +173,4 @@
 - The "Every screen" card gets a name that's true for v1: the dock runs on the main screen only (docks on every screen come in a free update).
 - "Do not disturb", sentence case, everywhere on the site; the copy check enforces it.
 - Merge order: #30, then #31, then the rest.
+- Update check (owner, 2026-12-22): the app checks for updates, on by default, at most once a day, sending nothing about the user or the PC beyond what any download sends, and it can be turned off in Settings. The app now connects to the internet in four cases: the license check, the update check, extra wallpapers (confirmed: still downloaded from GitHub Releases the first time you pick one) and the widgets you turn on. Said on /privacy (the short version and The app), the Privacy guide and the FAQ's "What does it send over the internet?". The host the check calls is not named until the owner gives it.

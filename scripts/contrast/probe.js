@@ -28,6 +28,42 @@
   try {
     performance.now = vnow;
   } catch {}
+  // 2026-12-22: the page's Web Animations on the same clock. A script that starts a WAAPI
+  // animation at performance.now() (Framer Motion: animation.startTime = time.now()) set a start
+  // time on the document timeline, which runs on the real clock: after a freeze the page's clock
+  // ran behind it by the frozen time, every such animation counted as started that long ago and
+  // ended in its first frame. The Try it wallpaper's 0.7 s crossfade never showed a frame in the
+  // check after its first freeze (25, 50 and 75% all read the frame after it). Page scripts now
+  // read and write start times and the timeline's time on the page's clock; this file keeps the
+  // real ones (realStart, setRealStart, realTimeline).
+  const stDesc = Object.getOwnPropertyDescriptor(Animation.prototype, "startTime");
+  const tlDesc = typeof AnimationTimeline !== "undefined" ? Object.getOwnPropertyDescriptor(AnimationTimeline.prototype, "currentTime") : null;
+  const onDoc = (a) => !a.timeline || a.timeline === document.timeline;
+  K.realStart = (a) => stDesc.get.call(a);
+  K.setRealStart = (a, v) => stDesc.set.call(a, v);
+  K.realTimeline = () => (document.timeline ? (tlDesc ? tlDesc.get.call(document.timeline) : document.timeline.currentTime) : null);
+  try {
+    Object.defineProperty(Animation.prototype, "startTime", {
+      configurable: true,
+      enumerable: stDesc.enumerable,
+      get() {
+        const v = stDesc.get.call(this);
+        return v == null || !onDoc(this) ? v : v - K.frozenTotal;
+      },
+      set(v) {
+        stDesc.set.call(this, v == null || !onDoc(this) ? v : v + K.frozenTotal);
+      },
+    });
+    if (tlDesc)
+      Object.defineProperty(AnimationTimeline.prototype, "currentTime", {
+        configurable: true,
+        enumerable: tlDesc.enumerable,
+        get() {
+          const v = tlDesc.get.call(this);
+          return v == null || this !== document.timeline ? v : (K.frozen ? K.frozenAt : v) - K.frozenTotal;
+        },
+      });
+  } catch {}
 
   // ---- requestAnimationFrame: callbacks that come due while frozen wait ---------------
   const raf = window.requestAnimationFrame.bind(window);
@@ -144,14 +180,14 @@
     // Held where the last rendered frame drew them: the timeline's time is the frame's, and
     // on a busy, throttled page the freeze task can come long after it (an animation went on
     // by 200 ms there, past the moment the page's own frame callback had seen).
-    const tl = document.timeline ? document.timeline.currentTime : null;
+    const tl = K.realTimeline();
     // Animations still waiting for their start time (an action's transition, started in the
     // frame just rendered): the compositor may already be running them, so the first
     // screenshot after the pause can still show the compositor's own copy (run.mjs takes a
     // throwaway screenshot first when there are any).
     K.pending = 0;
     for (const a of K.paused) {
-      const st0 = a.startTime;
+      const st0 = K.realStart(a);
       if (st0 == null) K.pending++;
       a.pause();
       if (tl != null && st0 != null)
@@ -170,12 +206,12 @@
     // Resumed from where it was held, from the last frame's time (a start time, not play(): play()
     // waits for the next frame to start again, so an animation thawed for one frame at a time
     // never moved).
-    const now = document.timeline ? document.timeline.currentTime : null;
+    const now = K.realTimeline();
     for (const a of K.paused) {
       try {
         if (a.playState !== "paused") continue;
         const rate = a.playbackRate || 1;
-        if (now != null && a.currentTime != null) a.startTime = now - a.currentTime / rate;
+        if (now != null && a.currentTime != null) K.setRealStart(a, now - a.currentTime / rate);
         else a.play();
       } catch {
         try {

@@ -122,8 +122,10 @@ name, and listed in the summary's "Not measured" line):
   through it. Each Scene switch that changes the tone needs its own sample in the middle of
   its visible fade (jobScenes), or that switch fails, so a clock that skips a fade fails rather
   than passes. While the page runs between samples, a frame slower than 16.7 ms on the runner
-  counts as 16.7 ms for the page (probe.js, `onFrame`: the clock, rAF, timers and running
-  animations), as on a visitor's 60 Hz screen.
+  counts as 16.7 ms for the page, as on a visitor's 60 Hz screen (probe.js, `onFrame`): the
+  page's clock (never backwards: it stands still until real time catches up), rAF and timers;
+  the hero's own animations (`#top`, whether started by script or by a class) are paused and
+  stepped one frame at a time; other animations move by their timeline's 60 Hz share.
 - `fading`: text and icons inside an element that is in the middle of a finite opacity
   fade (a CSS transition or animation, or a Web Animation, on `opacity`, held below 0.98;
   or an inline opacity a script moves frame by frame, as Framer Motion does, seen as an

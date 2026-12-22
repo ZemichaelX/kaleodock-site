@@ -24,7 +24,16 @@
 
   // ---- the page clock ---------------------------------------------------------------
   const realNow = performance.now.bind(performance);
-  const vnow = () => (K.frozen ? K.frozenAt : realNow()) - K.frozenTotal;
+  // Never backwards (#31): a slow frame's excess, taken out at the next frame (onFrame), makes the
+  // clock stand still until real time has caught up, not step back. Stepping back made a wallpaper
+  // fade that started just after a trim look older than the switch read just before it, and the
+  // ink's watcher (lib/wallInk.ts, which ignores layers from before the switch) never saw it.
+  let vlast = -Infinity;
+  const vnow = () => {
+    const v = (K.frozen ? K.frozenAt : realNow()) - K.frozenTotal;
+    if (v > vlast) vlast = v;
+    return vlast;
+  };
   try {
     performance.now = vnow;
   } catch {}
@@ -212,6 +221,10 @@
     K.lastTL = now;
     for (const a of K.paused) {
       try {
+        if (K.capFrames && inHero(a)) {
+          K.step(a);
+          continue;
+        }
         if (a.playState !== "paused") continue;
         const rate = a.playbackRate || 1;
         if (now != null && a.currentTime != null) K.setRealStart(a, now - a.currentTime / rate);
@@ -223,6 +236,7 @@
       }
     }
     K.paused = [];
+    if (!K.capFrames) K.unstep();
     for (const v of K.videos) v.play().catch(() => {});
     K.videos = [];
     for (const [id, cb] of held) schedule(id, cb);
@@ -266,6 +280,32 @@
       K.frozenTotal += real - prev - FRAME;
       K.trimmed += real - prev - FRAME;
     }
+    // The hero's own animations (the wallpaper layers' fades, the scrim, the glass fills): one
+    // 60 Hz frame per rendered frame, stepped by hand (K.stepped). A CSS layer's fade otherwise
+    // still jumped past every sample on a busy frame (the ink's restyle) under CSS glass.
+    // Once per rendered frame (not from runFor's stop, which passes no frame). The hero's CSS
+    // animations and transitions (a class's animation: the custom wallpaper's wp-o-in) join too.
+    if (t != null)
+      for (const a of document.getAnimations())
+        try {
+          if (a.playState === "running" && !K.stepped.has(a) && inHero(a)) K.step(a);
+        } catch {}
+    for (const a of t == null ? [] : [...K.stepped]) {
+      try {
+        if (a.playState === "idle") {
+          K.stepped.delete(a);
+          continue;
+        }
+        const end = Number(a.effect.getComputedTiming().endTime) || 0;
+        const next = Math.min(end, Number(a.currentTime || 0) + FRAME * (a.playbackRate || 1));
+        if (next >= end) {
+          K.stepped.delete(a);
+          a.finish();
+        } else a.currentTime = next;
+      } catch {
+        K.stepped.delete(a);
+      }
+    }
     const ex = tl != null && prevTL != null ? tl - prevTL - FRAME : 0;
     if (ex <= 0.5) return;
     for (const a of document.getAnimations()) {
@@ -275,7 +315,36 @@
         if (s0 != null) K.setRealStart(a, s0 + ex);
       } catch {}
     }
+  };  K.stepped = new Set();
+  const inHero = (a) => {
+    const el = a.effect && a.effect.target;
+    return !!(el && el.closest && el.closest("#top"));
   };
+  K.step = (a) => {
+    if (a.playState === "finished" || a.playState === "idle") return;
+    if (a.playState !== "paused") a.pause();
+    K.stepped.add(a);
+  };
+  const elAnimate = Element.prototype.animate;
+  Element.prototype.animate = function (...args) {
+    const a = elAnimate.apply(this, args);
+    try {
+      if (K.capFrames && inHero(a)) K.step(a);
+    } catch {}
+    return a;
+  };
+  // Back to the page's own clock (settling, scrolling): resumed from where they were stepped to.
+  K.unstep = () => {
+    const now = K.realTimeline();
+    for (const a of K.stepped)
+      try {
+        if (a.playState !== "paused") continue;
+        if (now != null && a.currentTime != null) K.setRealStart(a, now - a.currentTime / (a.playbackRate || 1));
+        else a.play();
+      } catch {}
+    K.stepped.clear();
+  };
+
 
 
 

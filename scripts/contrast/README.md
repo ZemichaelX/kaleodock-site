@@ -25,6 +25,8 @@ Jobs (one fresh context each):
   dark-to-light pick (the lightest and darkest thumbnails in the picker, by their pixels),
   each with frames for 800 ms; the Edit overlay opening and closing; the Control Center,
   Calendar and Notifications flyouts and the phone menu open and closing.
+- `scenes-reduced`, home, 1440, before launch (overnight round): the Scene switches with
+  reduced motion on, light and dark.
 - `tour`, home, before launch (round 32): the Try it desk's Scene crossfades on every pair its
   autoplay plays (Code to Game, Game to Night, Night to the Desktop, the Desktop to Code, and
   the chapter loop's Code to the Desktop). The autoplay is paused first and the keys pressed,

@@ -324,7 +324,19 @@ class Recorder {
           const g = window.__kdGlass;
           const eng = g ? { mode: g.effective, showing: g.desktopShowing, mix: Math.round(g.mix * 1000) / 1000, drawnMix: Math.round((g.drawnMix ?? -1) * 1000) / 1000, drawnShare: Math.round((g.drawnShare ?? -1) * 1000) / 1000 } : null;
           const css = [...document.querySelectorAll("#top .wall-in, #top .hero-custom-wall")].map((e) => Number(getComputedStyle(e).opacity).toFixed(2)).join("/");
-          return JSON.stringify({ keys: keys?.className.trim().replace(/\s+/g, " ").slice(0, 80), kgFill: kg ? getComputedStyle(kg).backgroundColor : null, kgOpacity: kg ? getComputedStyle(kg).opacity : null, face: face?.className.trim().replace(/\s+/g, " ").slice(0, 80), walls, css, eng, tone: document.querySelector("#top [data-tone]")?.getAttribute("data-tone"), scene: document.documentElement.dataset.scene, y: Math.round(scrollY) });
+          // 2026-12-22: the hero canvas's own state. A CI frame (#30, 1536 dark, Desktop to Focus
+          // @750ms) had the engine report Focus fully drawn while the pixels were the CSS layers'
+          // 56/44 mix: was the canvas hidden, transparent, lost or not on screen?
+          const cv = document.querySelector("#top canvas.gl");
+          const cvs = cv ? getComputedStyle(cv) : null;
+          let lost = null;
+          try {
+            // Only a canvas the engine already draws with (getContext on a bare canvas would make one).
+            const gl = cv && window.__kdGlass?.effective === "webgl" ? cv.getContext("webgl2") || cv.getContext("webgl") : null;
+            lost = gl ? gl.isContextLost() : null;
+          } catch {}
+          const canvas = cv ? { op: cvs.opacity, vis: cvs.visibility, disp: cvs.display, w: cv.width, h: cv.height, lost } : null;
+          return JSON.stringify({ keys: keys?.className.trim().replace(/\s+/g, " ").slice(0, 80), kgFill: kg ? getComputedStyle(kg).backgroundColor : null, kgOpacity: kg ? getComputedStyle(kg).opacity : null, face: face?.className.trim().replace(/\s+/g, " ").slice(0, 80), walls, css, canvas, eng, tone: document.querySelector("#top [data-tone]")?.getAttribute("data-tone"), scene: document.documentElement.dataset.scene, y: Math.round(scrollY) });
         })
         .catch((e) => String(e));
       console.log(`    DIAG frame ${frame} ${state}: ${diag}`);

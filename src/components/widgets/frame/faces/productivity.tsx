@@ -51,8 +51,8 @@ import { KitVideo16 } from "@/components/icons/kitset/KitVideo16";
 import { KitWordCount16 } from "@/components/icons/kitset/KitWordCount16";
 import { KitWordCount20 } from "@/components/icons/kitset/KitWordCount20";
 import type { ComponentType, CSSProperties, ReactNode } from "react";
-import { Area, Bars, Button, Chip, Dot, IconButton, KeyCap, Ring, Segmented, Tile, Toggle, Well } from "../parts";
-import { Code, Hero, HeroPhrase, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
+import { Area, Bars, Button, Chip, Dot, IconButton, KeyCap, Ring, Segmented, Tile, Toggle, Well, RingRow } from "../parts";
+import { Code, Hero, HeroPhrase, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize, useHost } from "../WidgetFrame";
 import { AppIcon } from "./kit-b";
 
 type V = { size: WidgetSize };
@@ -239,7 +239,7 @@ function RecentFiles({ size }: V) {
   );
 }
 
-/* ---------- Do Not Disturb (212:2157) ---------- */
+/* ---------- Do not disturb (212:2157) ---------- */
 
 function DndChips() {
   return (
@@ -260,7 +260,7 @@ function DoNotDisturb({ size }: V) {
       <WidgetFrame
         size="S"
         icon={icon}
-        title="Do Not Disturb"
+        title="Do not disturb"
         footer={
           <Row between grow>
             <Text>On</Text>
@@ -276,7 +276,7 @@ function DoNotDisturb({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={icon} title="Do Not Disturb" chip={<Toggle />} footer={<DndChips />}>
+      <WidgetFrame size="M" icon={icon} title="Do not disturb" chip={<Toggle />} footer={<DndChips />}>
         <Stack gap={4}>
           <HeroPhrase>On until 22:00</HeroPhrase>
           <Text>Ends with your call, 6 notifications held</Text>
@@ -287,7 +287,7 @@ function DoNotDisturb({ size }: V) {
     <WidgetFrame
       size="L"
       icon={icon}
-      title="Do Not Disturb"
+      title="Do not disturb"
       chip={<Toggle />}
       footer={
         <Row between grow>
@@ -630,6 +630,7 @@ function HabitTracker({ size }: V) {
 /* ---------- Word count goal (213:3092) ---------- */
 
 function WordCountGoal({ size }: V) {
+  const { soon } = useHost();
   const icon = <KitWordCount16 />;
   const info = (
     <Stack gap={8}>
@@ -643,12 +644,16 @@ function WordCountGoal({ size }: V) {
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Words">
-        <Stack align="center">
-          <Ring p={0.62} d={88} stroke={7}>
-            <RingValue>1,240</RingValue>
-            <Text kind="caption">of 2,000</Text>
-          </Ring>
-        </Stack>
+        {soon ? (
+          <RingRow p={0.62} value="1,240" caption="of 2,000" stroke={7} />
+        ) : (
+          <Stack align="center">
+            <Ring p={0.62} d={88} stroke={7}>
+              <RingValue>1,240</RingValue>
+              <Text kind="caption">of 2,000</Text>
+            </Ring>
+          </Stack>
+        )}
       </WidgetFrame>
     );
   if (size === "M")
@@ -839,6 +844,7 @@ const LAYOUTS: [LayoutKind, string][] = [
 ];
 
 function WindowLayouts({ size }: V) {
+  const { soon } = useHost();
   const icon = <KitLayoutColumns16 />;
   const chip = <Chip dot={false}>Win + Z</Chip>;
   if (size === "S")
@@ -847,7 +853,7 @@ function WindowLayouts({ size }: V) {
         {[0, 2].map((r) => (
           <Row key={r} gap={8}>
             {LAYOUTS.slice(r, r + 2).map(([k]) => (
-              <Layout key={k} kind={k} h={44} />
+              <Layout key={k} kind={k} h={soon ? 30 : 44} />
             ))}
           </Row>
         ))}
@@ -982,7 +988,7 @@ export const PRODUCTIVITY: Record<string, Face> = {
   "Sticky note": { icon: KitNote16, icon20: KitNote20, View: StickyNote },
   "Pinned files": { icon: KitPin16, icon20: KitPin20, View: PinnedFiles },
   "Recent files": { icon: KitHistory16, icon20: KitHistory20, View: RecentFiles },
-  "Do Not Disturb": { icon: KitBellOff16, icon20: KitBellOff20, View: DoNotDisturb },
+  "Do not disturb": { icon: KitBellOff16, icon20: KitBellOff20, View: DoNotDisturb },
   "Quick launcher": { icon: KitApps16, icon20: KitApps20, View: QuickLauncher },
   "Currency converter": { icon: KitCurrencyExchange16, icon20: KitCurrencyExchange20, View: CurrencyConverter },
   Search: { icon: KitSearch16, icon20: KitSearch20, View: SearchFace },

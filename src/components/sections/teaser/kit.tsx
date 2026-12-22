@@ -33,7 +33,7 @@ export function KCard({
 }) {
   const k = KSIZE[size];
   return (
-    <Tag aria-label={label} className={`kg relative flex shrink-0 flex-col overflow-hidden ${className}`} style={{ width: k.w, height: k.h, padding: k.pad, borderRadius: k.r, ...style }}>
+    <Tag role="group" aria-label={label} className={`kg relative flex shrink-0 flex-col overflow-hidden ${className}`} style={{ width: k.w, height: k.h, padding: k.pad, borderRadius: k.r, ...style }}>
       {children}
     </Tag>
   );

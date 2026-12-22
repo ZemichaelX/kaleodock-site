@@ -1,5 +1,6 @@
 "use client";
 
+import { Named } from "@/components/ui/Named";
 import { KitCloudLightning20 } from "@/components/icons/kitset/KitCloudLightning20";
 import { KitCloudSnow20 } from "@/components/icons/kitset/KitCloudSnow20";
 import { KitCalendar20 } from "@/components/icons/kitset/KitCalendar20";
@@ -347,8 +348,10 @@ function SkyGlyph({ sky, isDay }: { sky: string; isDay: boolean }) {
 function DockPomodoro() {
   const p = usePomodoro();
   return (
-    <button type="button" onClick={pomodoro.toggle} aria-label={`${p.running ? "Pause" : "Start"} focus timer, ${p.label} left`} className={TILE_ROW}>
-      <TimerFace label={p.label} progress={p.progress} />
+    <button type="button" onClick={pomodoro.toggle} className={TILE_ROW}>
+      <Named name={`${p.running ? "Pause" : "Start"} focus timer, ${p.label} left`}>
+        <TimerFace label={p.label} progress={p.progress} />
+      </Named>
     </button>
   );
 }

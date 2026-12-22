@@ -327,12 +327,13 @@ function SceneMock() {
               type="button"
               onClick={() => setScene(s.id)}
               aria-pressed={s.id === active.id}
-              aria-label={`${s.name} scene, Alt + ${s.key}`}
               title={s.name}
               className={`lw-key grid h-[26px] min-w-[21px] place-items-center rounded-[8px] px-[7px] text-[11px] font-medium leading-[14px] tabular-nums md:h-7 md:min-w-[25px] md:px-2 md:text-[12px] md:leading-4 ${on ? `is-on ${SEL}` : ""}`}
               // Round 25c (owner): the lit key is a page control, below the desk: the one selected style.
             >
-              {on ? `${s.key} ${s.name}` : s.key}
+              {/* The name is a hidden line, not an aria-label, so it never hides the key's own text (WCAG 2.5.3). */}
+              <span aria-hidden>{on ? `${s.key} ${s.name}` : s.key}</span>
+              <span className="sr-only">{`${s.name} scene, Alt + ${s.key}`}</span>
             </button>
           );
         })}
@@ -342,7 +343,7 @@ function SceneMock() {
 }
 
 const STEPS = [
-  { n: 1, title: "Download", line: "It starts right after checkout, and the link comes by email too. No account to make.", Mock: DownloadMock },
+  { n: 1, title: "Download", line: "Free for 7 days, every feature, no card. No account to make.", Mock: DownloadMock },
   { n: 2, title: "Install", line: "About 30 seconds, and nothing in Windows changes.", Mock: InstallMock },
   { n: 3, title: "Pick a Scene", line: `Press Alt + 1 to ${SCENE_COUNT}, or let it switch by app or time.`, Mock: SceneMock },
 ];
@@ -358,7 +359,7 @@ export function SetupSection() {
   const cta = launched || signupOpen;
   return (
     <section id="setup" className={`${SECTION_DARK} lw`} data-tone="dark">
-      <SectionHeader className="!mb-8 md:!mb-14" title="Set up in a minute." sub="Download, install, pick a Scene: one short journey from checkout to your first Scene." />
+      <SectionHeader className="!mb-8 md:!mb-14" title="Set up in a minute." sub="Download, install, pick a Scene: one short journey from the download to your first Scene." />
       <div className="relative">
         {/* The nodes' row from lg up, with the line from the first node to the last. */}
         <div className="relative mb-4 grid grid-cols-3 gap-5 max-lg:hidden" aria-hidden>

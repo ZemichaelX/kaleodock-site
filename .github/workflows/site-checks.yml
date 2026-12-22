@@ -111,6 +111,95 @@ jobs:
           path: contrast-report
           if-no-files-found: ignore
 
+  # Overnight round (owner): accessibility (scripts/a11y/run.mjs). axe-core on every route
+  # (1440 light and dark, 390, and the launch pages after launch) fails on serious and critical
+  # issues; Tab must reach every control, each visibly focused and on screen; every dock tile and
+  # widget has a name; menus and dialogs take focus, keep it, close on Escape and give it back.
+  a11y:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Playwright and Chromium
+        run: |
+          npm install --no-save playwright@1 axe-core@4.14.1
+          npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: next-build
+      - run: tar -xzf next-build.tgz
+      - name: Accessibility on every page
+        run: node scripts/a11y/run.mjs --serve=3418 --json=a11y-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a11y-report
+          path: a11y-report.json
+          if-no-files-found: ignore
+
+  # Overnight round (owner): the copy rules on every page, before and after launch, and in the
+  # docs and the license email (scripts/lint/copy-lint.mjs): no banned words, em dashes,
+  # exclamation marks, emoji, "Liquid Glass" or "iOS", and no later price before launch.
+  copy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Playwright and Chromium
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: next-build
+      - run: tar -xzf next-build.tgz
+      - name: Copy rules on every page
+        run: node scripts/lint/copy-lint.mjs --serve=3419
+
+  # Overnight round (owner): performance budget (scripts/perf/run.mjs). The home page and
+  # /widgets, cold, at 4x CPU as a laptop (1440) and a phone (390, 4G): LCP, CLS and INP within
+  # Google's good thresholds (the home page's INP has 300 ms until the Scene switch is cheaper),
+  # and no animation frame keeping input waiting past the page's budget.
+  perf:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Playwright and Chromium
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: next-build
+      - run: tar -xzf next-build.tgz
+      - name: Performance budget
+        run: node scripts/perf/run.mjs --serve=3421 --runs=3 --json=perf-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perf-report
+          path: perf-report.json
+          if-no-files-found: ignore
+
   # Overnight round (owner): links and assets (scripts/links/run.mjs). Every page before and
   # after launch at 1440 and 390: internal links and #anchors resolve, no request fails, every
   # image has alt, no image is far larger than its box or a heavy PNG or JPEG.

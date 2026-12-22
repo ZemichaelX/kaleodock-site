@@ -181,7 +181,12 @@ export function ScrollRow({ children, label, items = "items", className = "", ro
           const el = row.current;
           const t = e.target as HTMLElement;
           const item = el && (Array.from(el.children) as HTMLElement[]).find((c) => c === t || c.contains(t));
-          if (el && item && t.matches(":focus-visible")) reveal(el, item, true);
+          if (el && item && t.matches(":focus-visible")) {
+            reveal(el, item, true);
+            // Overnight round (accessibility): re-read at once, so the item that took focus isn't
+            // left flagged as cut (hidden) until the next frame.
+            if (wrap.current) read(el, wrap.current, edges.current);
+          }
         }}
       >
         {children}

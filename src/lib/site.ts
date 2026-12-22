@@ -1,3 +1,4 @@
+import { priceKindAt } from "@/lib/pricing";
 /**
  * The site's address and its one contact address (docs/decisions.md).
  * Every absolute URL (metadata, OG and Twitter images, the sitemap, canonical
@@ -21,6 +22,16 @@ export const INSTALLER_SIZE = "";
  * the site's social image. Next replaces a parent's openGraph object instead of
  * merging it, so every page that sets its own spells the images out (round 11).
  */
+/**
+ * The share image (Open Graph and X): it says the price, so it follows the price of now
+ * (src/lib/pricing.ts): public/og/launch.png, then public/og/regular.png from the switch on. Pages
+ * are regenerated every 30 minutes (src/app/layout.tsx), so the image follows within the hour.
+ */
+function shareImage() {
+  const kind = priceKindAt(Date.now());
+  return { url: `/og/${kind}.png`, width: 1200, height: 630, alt: "Kaleo Dock: Windows finally feels like yours." };
+}
+
 export function socialMeta(path: string, title: string, description: string) {
   return {
     openGraph: {
@@ -30,7 +41,7 @@ export function socialMeta(path: string, title: string, description: string) {
       locale: "en_US",
       title,
       description,
-      images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "Kaleo Dock: Windows finally feels like yours." }],
+      images: [shareImage()],
     },
     twitter: {
       card: "summary_large_image" as const,
@@ -38,7 +49,7 @@ export function socialMeta(path: string, title: string, description: string) {
       creator: "@kaleodock",
       title,
       description,
-      images: [{ url: "/twitter-image.png", width: 1200, height: 630, alt: "Kaleo Dock: Windows finally feels like yours." }],
+      images: [shareImage()],
     },
   };
 }

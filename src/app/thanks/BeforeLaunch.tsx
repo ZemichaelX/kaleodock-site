@@ -13,11 +13,11 @@ const STEPS = [
   },
   {
     title: "Install Kaleo Dock",
-    body: "It runs on Windows 10 and 11 and installs in about 30 seconds. Then open Kaleo Dock and choose Activate.",
+    body: "It runs on Windows 10 and 11 and installs in about 30 seconds. Then open Kaleo Dock and enter your key in Settings, then License.",
   },
   {
     title: `Press Alt + 1 to ${SCENE_COUNT}`,
-    body: `Switch between ${SCENES.slice(0, -1).map((s) => s.name).join(", ")} and ${SCENES[SCENES.length - 1].name}. Each Scene changes the wallpaper, dock, widgets and Do Not Disturb at once.`,
+    body: `Switch between ${SCENES.slice(0, -1).map((s) => s.name).join(", ")} and ${SCENES[SCENES.length - 1].name}. Each Scene changes the wallpaper, dock, widgets and Do not disturb at once.`,
   },
 ];
 

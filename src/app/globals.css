@@ -2651,6 +2651,16 @@ html.lenis {
     --hc-veil: 250 247 240;
     --hc-veil-k: 1;
   }
+  /* The crossfade scrim (engine updateScrim, Hero): the veil's colours, over the whole desktop,
+     only while a light and a dark wallpaper crossfade. Its colour flips with the ink. */
+  .hero-xfade {
+    opacity: 0;
+    background: rgb(250 247 240);
+    contain: strict;
+  }
+  .desktop[data-tone="dark"] > .hero-xfade {
+    background: rgb(10 12 16);
+  }
   /* Small text keeps a soft halo in the veil colour: a local scrim that only shows over a bright patch. */
   .island.is-card .btn-ghost,
 .island.is-card .hc-sub,

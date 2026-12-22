@@ -6,8 +6,8 @@ import type { Scene } from "@/lib/scenes";
 import { useIsActiveScene, useScene } from "@/lib/state";
 import { avifFailed, clientHeroSrc, isAvif, toFallback, heroFallback, heroPreloads, heroPreloadsPaired, heroSources, heroSourcesPaired, noteHeroShown, pairOf, subscribeViewport, wallBlur, wallColor, type WallId } from "@/lib/wallImages";
 import { NIGHT_DESKTOP_WALL, ownWall, useSystemDark } from "@/lib/customWallpaper";
-import { fadingLayers } from "@/lib/wallInk";
-import { cssCrossfadeFill } from "@/lib/glass/cssXfade";
+import { fadingLayers, paintedSceneStore } from "@/lib/wallInk";
+import { cssCrossfadeFill, scrimPeak } from "@/lib/glass/cssXfade";
 
 /**
  * Round 17: the Scene's own wallpaper on the hero desktop, as an image (the owner's pack,
@@ -87,6 +87,9 @@ export function HeroPicture({ id, dark, className, style, crop }: { id: WallId; 
   );
 }
 
+/** Files a layer has already waited on decoding (#31): a layer of one of them starts its fade at once. */
+const decodedSrc = new Set<string>();
+
 function Layer({ scene, className = "", first = false }: { scene: Scene; className?: string; first?: boolean }) {
   // The Desktop's own follows the system's dark mode (Four petals at night); the first
   // paint's <picture> carries both, so it needs no script for that.
@@ -106,18 +109,68 @@ function Layer({ scene, className = "", first = false }: { scene: Scene; classNa
     const el = box.current;
     if (!el || !fading) return;
     const reduced = !!el.closest(".experience[data-reduced]") || matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const ms = reduced ? 200 : quick ? 250 : 300;
+    // #31 (2026-12-22): with reduced motion a change of tone is a cut (1 ms, as good as at once):
+    // its 200 ms fade passed through mid-grey with no scrim to hold the ink, and the ink, which
+    // follows this layer's clock (lib/wallInk.ts), changes in the same frame. Same-tone fades keep 200 ms.
+    const ms = reduced ? (quick ? 1 : 200) : quick ? 250 : 300;
+    if (reduced && quick) {
+      // The cut lands with the ink: the layer stays hidden until the ink is written (wallInk calls
+      // paintedSceneStore's listeners right after its writes, in the same task), so both are in one
+      // frame. A 1 ms fade registers it, which the ink takes as its moment now. A later switch
+      // that supersedes this one replaces the layer; the 300 ms net only covers a stalled one.
+      el.style.setProperty("--wall-o", "0");
+      const anim = el.animate([{ "--wall-o": 0 }, { "--wall-o": 0 }] as Keyframe[], { duration: 1 });
+      fadingLayers.set(scene.id, { el, anim, quick: false, at: performance.now() });
+      const show = () => {
+        el.style.removeProperty("--wall-o");
+        off();
+        window.clearTimeout(net);
+      };
+      const off = paintedSceneStore.subscribe(() => void (paintedSceneStore.get() === scene.id && show()));
+      const net = window.setTimeout(show, 300);
+      return () => {
+        off();
+        window.clearTimeout(net);
+        anim.cancel();
+        if (fadingLayers.get(scene.id)?.el === el) fadingLayers.delete(scene.id);
+      };
+    }
     const ease: [number, number, number, number] = quick && !reduced ? [0.45, 0, 0.55, 1] : [0.2, 0.8, 0.2, 1];
-    const anim = el.animate([{ "--wall-o": 0 }, { "--wall-o": 1 }] as Keyframe[], {
-      duration: ms,
-      easing: `cubic-bezier(${ease.join(", ")})`,
-      fill: "both",
-    });
-    // Round 25c: the CSS glass's mid-crossfade fill, on the same clock (lib/glass/cssXfade.ts).
-    cssCrossfadeFill(ms, ease);
-    fadingLayers.set(scene.id, { el, anim, quick: quick && !reduced, at: performance.now() });
+    // #31 (2026-12-22): the fade starts once this layer's image is decoded, never in the frame
+    // that decodes it. That frame took hundreds of ms on a Scene's first switch (the idle
+    // predecode, heroWalls.ts, holds another Image of the file, which may not have run yet or may
+    // be dropped from the decoded cache), so the fade jumped and the switch hitched. Until then
+    // the layer stays at 0 and the old wallpaper shows; the ink and the scrim start with the
+    // fade (lib/wallInk.ts watches fadingLayers; cssCrossfadeFill is called here).
+    let anim: Animation | null = null;
+    let live = true;
+    el.style.setProperty("--wall-o", "0");
+    const start = () => {
+      if (!live || anim) return;
+      el.style.removeProperty("--wall-o");
+      anim = el.animate([{ "--wall-o": 0 }, { "--wall-o": 1 }] as Keyframe[], {
+        duration: ms,
+        easing: `cubic-bezier(${ease.join(", ")})`,
+        fill: "both",
+      });
+      // Round 25c: the CSS glass's mid-crossfade fill, on the same clock (lib/glass/cssXfade.ts).
+      cssCrossfadeFill(ms, ease, scrimPeak(quick, reduced));
+      fadingLayers.set(scene.id, { el, anim, quick: quick && !reduced, at: performance.now() });
+    };
+    const img = el.querySelector("img");
+    if (img?.complete && img.naturalWidth && decodedSrc.has(img.currentSrc)) start();
+    else {
+      // A decode that fails (a broken file) still shows what there is, at once.
+      const go = () => void requestAnimationFrame(start);
+      const wait = () => (img ? img.decode().then(() => decodedSrc.add(img.currentSrc), () => {}) : Promise.resolve());
+      if (img && !img.complete) img.addEventListener("load", () => void wait().then(go), { once: true });
+      else void wait().then(go);
+      if (img) img.addEventListener("error", go, { once: true });
+    }
     return () => {
-      anim.cancel();
+      live = false;
+      anim?.cancel();
+      el.style.removeProperty("--wall-o");
       if (fadingLayers.get(scene.id)?.el === el) fadingLayers.delete(scene.id);
     };
   }, [fading, quick, scene.id]);

@@ -167,6 +167,8 @@ export const inkStartMs = (dur: number, quick = false) => Math.max(0, (quick ? 0
  * Scene curve passes half after about 30 ms, too soon for any crossfade of the text.
  */
 export const QUICK_FADE_MS = 250;
+export { XFADE_SCRIM_PEAK } from "./cssXfade";
+import { scrimPeak } from "./cssXfade";
 export function quickEase(t: number) {
   const bx = (u: number) => 3 * (1 - u) * (1 - u) * u * 0.45 + 3 * (1 - u) * u * u * 0.55 + u * u * u;
   const by = (u: number) => 3 * (1 - u) * u * u + u * u * u;
@@ -260,6 +262,10 @@ class Engine {
   private halfWaiters = new Set<{ pred: () => boolean; cb: (late: boolean) => void }>();
   /** This crossfade changes the tone: the quick, symmetric curve. */
   private quick = false;
+  /** The crossfade in progress changes the wallpaper's tone (light to dark or back), reduced motion included. */
+  private toneChange = false;
+  private scrimEl: HTMLElement | null = null;
+  private scrimLevel = 0;
   /**
    * Round 44: the crossfade as the desktop canvas last painted it (mix, and the new wallpaper's
    * share of that picture). `mix` runs on the clock from the frame loop; a frame whose draw came
@@ -370,10 +376,18 @@ class Engine {
   }
   /** The crossfade's length: quick when the wallpaper's tone changes. */
   private fadeMs(from: string, to: string, normal: number) {
-    const a = this.toneOf(from);
-    const b = this.toneOf(to);
-    this.quick = !this.reduced && !!a && !!b && a !== b;
-    if (this.reduced) return 200;
+    // The tone of the wallpaper on screen: a Scene's pick (the night pair, a chosen wallpaper)
+    // when it has one. With CSS glass the canvas has no textures, so wallA/wallB stay Scene ids,
+    // while the CSS layers show the pick: Desktop read "light" over its dark night wallpaper and
+    // a light-to-dark switch ran as a same-tone one (no quick fade, no scrim, ink at the wrong time).
+    const shown = (w: string) => this.picks[w as SceneId] ?? w;
+    const a = this.toneOf(shown(from));
+    const b = this.toneOf(shown(to));
+    this.toneChange = !!a && !!b && a !== b;
+    this.quick = !this.reduced && this.toneChange;
+    // #31: with reduced motion a change of tone is a cut (1 ms), the ink with it (no scrim);
+    // the same tone keeps its 200 ms fade, which never passes through mid-grey.
+    if (this.reduced) return this.toneChange ? 1 : 200;
     return this.quick ? QUICK_FADE_MS : normal;
   }
 
@@ -1229,6 +1243,7 @@ class Engine {
       const t = Math.max(0, Math.min((now - this.mixStart) / this.mixDur, 1));
       this.mix = t;
     }
+    this.updateScrim(transitioning);
 
     const shouldRender = active || transitioning || drifting;
     if (!shouldRender) return; // idle: no frames until something kicks the loop
@@ -1247,6 +1262,32 @@ class Engine {
     }
     this.raf = requestAnimationFrame(this.frame);
   };
+
+  /**
+   * The crossfade scrim (XFADE_SCRIM_PEAK): follows the share of the new wallpaper on screen (the
+   * canvas's painted share when WebGL draws the hero, the clock's when the CSS layers do), so it
+   * peaks where the picture is mid-grey. Its colour comes from CSS (.hero-xfade under .desktop's
+   * data-tone) and flips with the ink. An opacity on one element: no style recalculation elsewhere.
+   */
+  private updateScrim(transitioning: boolean) {
+    // The engine drives the scrim only while its canvas is the picture on screen. With CSS glass
+    // the CSS layers' own fade drives it (cssXfade.ts, on that layer's clock), and the engine's
+    // clock can run ahead of it (the layer waits for its image).
+    const owns = this.mode === "webgl" && this.desktopShowing;
+    if (!owns) {
+      if (this.scrimLevel && this.scrimEl) this.scrimEl.style.opacity = "";
+      this.scrimLevel = 0;
+      return;
+    }
+    const share = this.drawnShare;
+    const peak = scrimPeak(this.toneChange, this.reduced);
+    const level = transitioning && peak && !document.hidden ? peak * Math.sin(Math.PI * Math.max(0, Math.min(1, share))) : 0;
+    if (Math.abs(level - this.scrimLevel) < 0.004 && !(level === 0 && this.scrimLevel !== 0)) return;
+    if (!this.scrimEl || !this.scrimEl.isConnected) this.scrimEl = document.querySelector<HTMLElement>(".hero-xfade");
+    if (!this.scrimEl) return;
+    this.scrimLevel = level;
+    this.scrimEl.style.opacity = level ? level.toFixed(3) : "";
+  }
 
   private trackPerf(dt: number, active: boolean) {
     if (this.mode !== "webgl" || !active) return;

@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 import { flushSync } from "react-dom";
 import { NIGHT_DESKTOP_WALL, prepareWallpaper, useHeroKnown, useHeroPick, useNightPair, nightPairSrc } from "@/lib/customWallpaper";
 import { engine } from "@/lib/glass/engine";
-import { cssCrossfadeFill } from "@/lib/glass/cssXfade";
+import { cssCrossfadeFill, scrimPeak } from "@/lib/glass/cssXfade";
 import { inkMoment, layerFade, paintedSceneStore } from "@/lib/wallInk";
 import { useScene } from "@/lib/state";
 import { measureSoon, prepareLegibility, sceneFallbackGrid, sceneWallSrc, setLegibilityWall, wallKey } from "@/lib/heroLegibility";
@@ -84,7 +84,7 @@ export function HeroCustomWall() {
     fadeFor.current = shown;
     if (was === undefined || was === shown || reduced) return;
     const quick = layers.some((l) => l.quick && (l.out || l.src === shown));
-    cssCrossfadeFill(quick ? 250 : FADE_MS, quick ? [0.45, 0, 0.55, 1] : [0.2, 0.8, 0.2, 1]);
+    cssCrossfadeFill(quick ? 250 : FADE_MS, quick ? [0.45, 0, 0.55, 1] : [0.2, 0.8, 0.2, 1], scrimPeak(quick, false));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the moment the shown pick changes
   }, [shown]);
 

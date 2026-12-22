@@ -42,6 +42,8 @@ export const fadingLayers = new Map<SceneId, { el: HTMLElement; anim: Animation;
 export function layerFade(el: HTMLElement, anim: Animation | null, quick = el.classList.contains("is-quick")) {
   if (!anim) return { at: true, share: 1 };
   const dur = Number(anim.effect?.getTiming().duration) || 300;
+  // #31: a cut (reduced motion, a change of tone): the ink's moment is now.
+  if (dur <= 1) return { at: true, share: 1 };
   const t = anim.playState === "finished" ? dur : Math.max(0, Number(anim.currentTime ?? 0));
   const x = Math.min(1, t / dur);
   const share = quick ? quickEase(x) : sceneEase(x);

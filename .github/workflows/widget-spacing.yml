@@ -8,6 +8,9 @@ name: Widget spacing
 
 on:
   pull_request:
+    # Drafts run only the fast checks (site checks); marking a PR ready runs
+    # the rest. Stacked PRs wait as drafts so ten of them don't hold the runners the app repo shares.
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
@@ -18,6 +21,7 @@ concurrency:
 
 jobs:
   spacing:
+    if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:

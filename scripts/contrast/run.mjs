@@ -648,6 +648,25 @@ const TOUR_STEPS = [
   ["6", "Code"],
   ["0", "Desktop"],
 ];
+/*
+ * 2026-12-22: a Scene key pressed in the page, and the page frozen after the first frame it
+ * renders, in one step. The runner's own Alt+digit (thaw, then a key down and a key up over the
+ * DevTools protocol, then runFor) let a page at 4x CPU run free for 0.5 to 1 s of its own time
+ * between the thaw and the first freeze: the Try it wallpaper's 0.7 s crossfade was over before
+ * its "25%" sample, and the 25, 50 and 75% samples all read the frame after it (one layer, read
+ * as 100%). The Scene shortcut listens on window for keydown with altKey and e.code (state.tsx).
+ */
+async function pressSceneKey(rec, key) {
+  return rec.page.evaluate((key) => {
+    const K = window.__kdc;
+    K.thaw();
+    const o = { key: String(key), code: `Digit${key}`, altKey: true, bubbles: true, cancelable: true };
+    window.dispatchEvent(new KeyboardEvent("keydown", o));
+    window.dispatchEvent(new KeyboardEvent("keyup", o));
+    return K.runFor(0);
+  }, key);
+}
+
 async function jobTour(rec, base) {
   await loadQuietly(rec, base);
   const page = rec.page;
@@ -684,24 +703,38 @@ async function jobTour(rec, base) {
   });
   if (!paused) rec.notes.push("tour: no Pause the tour button; the autoplay may move the desk between frames");
   await rec.settle();
+  // The incoming layer's opacity while two layers crossfade; null with one (not mounted, or over).
   const share = () =>
     page.evaluate(() => {
       const w = document.querySelector("#try [data-xfade-wall]");
       if (!w) return -1;
       const kids = [...w.children];
-      if (kids.length < 2) return 1;
+      if (kids.length < 2) return null;
       const top = kids.find((k) => getComputedStyle(k).zIndex === "1") ?? kids[kids.length - 1];
       return parseFloat(getComputedStyle(top).opacity);
     });
   let from = null;
   for (const [key, name] of TOUR_STEPS) {
-    await page.evaluate(() => window.__kdc.thaw());
-    await page.keyboard.press(`Alt+Digit${key}`);
-    await rec.runFor(0);
+    await pressSceneKey(rec, key);
     if (from) {
+      // One layer reads as no crossfade: a fade that ended between two steps is sampled once,
+      // named so, never three times under 25, 50 and 75% (2026-12-22).
+      let over = false;
       for (const at of [0.25, 0.5, 0.75]) {
-        for (let i = 0; i < 300 && (await share()) < at; i++) await rec.runFor(8);
+        let v = await share();
+        for (let i = 0; i < 300 && v !== null && v !== -1 && v < at; i++) {
+          await rec.runFor(8);
+          v = await share();
+        }
+        if (v === null) {
+          over = true;
+          break;
+        }
         await rec.sample(`tour ${from} to ${name} @${Math.round(at * 100)}%`);
+      }
+      if (over) {
+        rec.notes.push(`tour ${from} to ${name}: the crossfade was over before a sample; sampled after it`);
+        await rec.sample(`tour ${from} to ${name} @fade over`);
       }
     }
     await rec.settle(900, 300, 4000);

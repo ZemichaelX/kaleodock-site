@@ -1,5 +1,6 @@
 "use client";
 
+import { Named } from "@/components/ui/Named";
 import { KitCheck16 } from "@/components/icons/kitset/KitCheck16";
 import { SysGlyph, speakerName, wifiName } from "@/components/SysGlyph";
 import { useContext, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
@@ -391,12 +392,12 @@ export function ClockTile({ layout, edge, reduced, vertical }: { layout: "full" 
         ref={btn}
         type="button"
         data-tile="clock"
-        aria-label={`${p.time}, ${p.date}. Opens the calendar.`}
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={(e) => toggleFlyout("calendar", e)}
         className={`td-tile td-clock flex shrink-0 rounded-[20px] ${vertical ? "h-11 w-11 flex-col items-center justify-center gap-0.5 rounded-[14px]" : `h-10 items-center justify-center gap-2 ${layout === "compact" ? "is-compact" : ""}`}`}
       >
+        <Named name={`${p.time}, ${p.date}. Opens the calendar.`}>
         {vertical ? (
           <>
             <span className="td-time is-small tabular-nums">{p.time}</span>
@@ -406,6 +407,7 @@ export function ClockTile({ layout, edge, reduced, vertical }: { layout: "full" 
           /* The Clock's one face (Figma 425:22900, A3b), shared with the Clock widget. */
           <ClockFace now={now} compact={layout === "compact"} reduced={reduced} />
         )}
+        </Named>
       </button>
       <Card edge={edge} wide>
         <span className="t-caption text-[var(--ink-2)]">Next</span>

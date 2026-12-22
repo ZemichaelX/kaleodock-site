@@ -85,7 +85,7 @@ Do this twice: in the **sandbox** dashboard (sandbox-vendors.paddle.com) and in 
 Webhooks only carry the customer ID, so the site asks Paddle for the email once per purchase.
 
 1. **Developer tools > Authentication > API keys > + New API key**.
-2. Name: `kaleodock-site`. Permissions: **Customers: Read** only.
+2. Name: `kaleodock-site`. Permissions: **Customers: Read** and **Transactions: Read** only (the webhook reads the buyer's email; /thanks verifies the transaction before it shows the key).
 3. Save and copy the key: `PADDLE_API_KEY` (sandbox keys start `pdl_sdbx_apikey_`, live `pdl_live_apikey_`).
 
 ## 5. Vercel environment variables
@@ -95,14 +95,14 @@ vercel.com > kaleodock-site > **Settings > Environment Variables**. Add each as 
 | Name | What it is | Where it comes from | Production | Preview |
 |---|---|---|---|---|
 | `PADDLE_WEBHOOK_SECRET` | Checks that webhooks really come from Paddle | Paddle > Notifications > destination secret (step 4) | live destination's secret | sandbox destination's secret |
-| `PADDLE_API_KEY` | Reads the buyer's email from Paddle | Paddle > API keys, Customers: Read (step 4) | live key | sandbox key |
+| `PADDLE_API_KEY` | Reads the buyer's email and verifies the transaction on /thanks | Paddle > API keys, Customers: Read and Transactions: Read (step 4) | live key | sandbox key |
 | `LOOPS_API_KEY` | Sends the license email | Loops > Settings > API (step 3) | yes | same key |
 | `LOOPS_LICENSE_EMAIL_ID` | Which Loops email to send | Loops > Transactional > the email's ID (step 3) | yes | same ID |
 | `LOOPS_WIDGET_REQUEST_EMAIL_ID` (optional) | Emails each widget request to support@kaleodock.com | Loops > Transactional > the widget request email's ID (step 3) | yes | optional (same ID) |
 | `LICENSE_KEY_SECRET` | The secret license keys are derived from. Never change Production's after launch | Your computer (step 2), 32 random bytes | its own value | its own value |
 | `LICENSE_SIGNING_KEY` | Signs activation tokens | Your computer (step 2), the PRIVATE line | Production pair | Preview pair |
 | `DATABASE_URL` | The database | Added by the Neon integration (step 1) | main branch, automatic | each preview's own branch, automatic |
-| `NEXT_PUBLIC_DOWNLOAD_URL` (optional) | The installer link in the email, /thanks and the trial buttons | Where you host `KaleoDock-Setup.exe` | when published | optional |
+| `NEXT_PUBLIC_DOWNLOAD_URL` | The installer link in the email, /thanks and the trial buttons | Where you host `KaleoDock-Setup.exe` | required at launch (the production build fails without it once LAUNCHED is on) | optional |
 
 Development: only if you run the site locally with real services; otherwise leave it out.
 

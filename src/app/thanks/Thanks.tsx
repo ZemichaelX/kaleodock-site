@@ -110,7 +110,7 @@ export function Thanks({ txn }: { txn: string }) {
                   Thanks. Kaleo Dock <br className="thx-wide" />
                   is downloading.
                 </h1>
-                <p className="thx-lead">The installer is on its way to your Downloads folder. Open it when it finishes, then enter your key.</p>
+                <p className="thx-lead">The installer is on its way to your Downloads folder. Open it when it finishes, then enter your key in Settings, then License.</p>
               </div>
               <div className="thx-again">
                 <a href={INSTALLER_URL} download={INSTALLER_FILE} className="lw-site-btn thx-btn t-button">

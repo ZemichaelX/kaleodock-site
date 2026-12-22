@@ -84,7 +84,7 @@ import { useDetailState } from "../../detail/context";
 import { thumbSrc } from "@/lib/wallImages";
 import { Emoji, EMOJI_ORDER } from "../emoji";
 import { Area, Bars, Button, Check, Chip, Dot, IconButton, Meter, Qr, Ring, Segmented, SplitMeter, Swatch, Thumb, Tile, Toggle, useDetail, Well } from "../parts";
-import { CalcResult, Code, Grow, Hero, HeroPhrase, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
+import { CalcResult, Code, Grow, Hero, HeroPhrase, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize, useHost } from "../WidgetFrame";
 
 type V = { size: WidgetSize };
 
@@ -1324,12 +1324,13 @@ function Downloads({ size }: V) {
 /* ---------- QR code (327:35074) ---------- */
 
 function QrFace({ size }: V) {
+  const { soon } = useHost();
   const icon = <KitScan16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Wi-Fi QR">
         <Stack align="center">
-          <Qr d={96} />
+          <Qr d={soon ? 64 : 96} />
         </Stack>
       </WidgetFrame>
     );

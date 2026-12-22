@@ -125,9 +125,10 @@ function Tile({
       <button
         ref={tileRef}
         type="button"
-        aria-label={`${t.label}. Opens Windows Settings`}
         className="cc-tile relative isolate flex h-[52px] min-w-0 items-center gap-2.5 rounded-[12px] px-3 text-left"
       >
+        {/* Named by a hidden line, not an aria-label, so the name holds the tile's own words (WCAG 2.5.3). */}
+        <span className="sr-only">{`${t.label}. Opens Windows Settings`}</span>
         <span className="relative grid h-5 w-5 shrink-0 place-items-center" aria-hidden>
           <Off />
         </span>
@@ -146,12 +147,12 @@ function Tile({
       type="button"
       role="switch"
       aria-checked={on}
-      aria-label={t.label}
       onClick={onToggle}
       data-on={on ? "" : undefined}
       style={{ "--cc-delay": `${delay}ms` } as CSSProperties}
       className="cc-tile relative isolate flex h-[52px] min-w-0 items-center gap-2.5 rounded-[12px] px-3 text-left"
     >
+      <span className="sr-only">{t.label}</span>
       <span className="cc-tile-on absolute inset-0 -z-[1] rounded-[12px]" aria-hidden />
       <span className="relative grid h-5 w-5 shrink-0 place-items-center" aria-hidden>
         <span className="cc-face is-off absolute inset-0 grid place-items-center">

@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/PageShell";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO, socialMeta } from "@/lib/site";
-import { SHOW_CHECKOUT_FLOW } from "@/lib/launch";
+import { SHOW_CHECKOUT_FLOW, LEGAL_DRAFT } from "@/lib/launch";
 
 export const metadata: Metadata = {
-  title: "Refund policy (draft) | Kaleo Dock",
+  title: `Refund policy${LEGAL_DRAFT ? " (draft)" : ""} | Kaleo Dock`,
   description: "A full refund within 14 days of buying Kaleo Dock.",
-  robots: { index: false, follow: true },
+  robots: { index: !LEGAL_DRAFT, follow: true },
   alternates: { canonical: "/refund" },
-  ...socialMeta("/refund", "Refund policy (draft) | Kaleo Dock", "A full refund within 14 days of buying Kaleo Dock."),
+  ...socialMeta("/refund", `Refund policy${LEGAL_DRAFT ? " (draft)" : ""} | Kaleo Dock`, "A full refund within 14 days of buying Kaleo Dock."),
 };
 
 export default function RefundPage() {
@@ -17,7 +17,7 @@ export default function RefundPage() {
     <LegalPage
       page="refund"
       title="Refund policy"
-      updated="9 December 2026"
+      updated="20 December 2026"
       summary={
         <ul>
           <li>Full refund within 14 days of buying. No reason needed.</li>
@@ -54,6 +54,11 @@ export default function RefundPage() {
             : "Your license key stops working once the refund goes through. Close Kaleo Dock and uninstall it, and your normal taskbar is back."}
         </li>
       </ul>
+
+      <h2>Try before you buy</h2>
+      <p>
+        Kaleo Dock has a free 7-day trial with every feature and no card, so you can see if it suits your PC before you pay. The 14-day refund still applies after you buy.
+      </p>
 
       <h2>After 14 days</h2>
       <p>

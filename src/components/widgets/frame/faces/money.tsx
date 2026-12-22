@@ -23,8 +23,8 @@ import { KitReceipt16 } from "@/components/icons/kitset/KitReceipt16";
 import { KitReceipt20 } from "@/components/icons/kitset/KitReceipt20";
 import { KitSync16 } from "@/components/icons/kitset/KitSync16";
 import { KitSync20 } from "@/components/icons/kitset/KitSync20";
-import { Area, Button, Chip, Meter, Ring, Well } from "../parts";
-import { Grow, Hero, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type Tone, type WidgetSize } from "../WidgetFrame";
+import { Area, Button, Chip, Meter, Ring, Well, RingRow } from "../parts";
+import { Grow, Hero, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type Tone, type WidgetSize, useHost } from "../WidgetFrame";
 
 type V = { size: WidgetSize };
 
@@ -334,13 +334,18 @@ function BillsDue({ size }: V) {
 /* ---------- Savings goal (289:31486) ---------- */
 
 function SavingsGoal({ size }: V) {
+  const { soon } = useHost();
   const icon = <KitPiggyBank16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Trip">
-        <Ring p={0.83} d={88} stroke={8}>
-          <RingValue>83%</RingValue>
-        </Ring>
+        {soon ? (
+          <RingRow p={0.83} value="83%" caption="saved" stroke={8} />
+        ) : (
+          <Ring p={0.83} d={88} stroke={8}>
+            <RingValue>83%</RingValue>
+          </Ring>
+        )}
       </WidgetFrame>
     );
   if (size === "M")

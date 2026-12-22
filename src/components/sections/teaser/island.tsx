@@ -18,7 +18,7 @@ import { APP_LABELS, type AppId } from "@/lib/scenes";
  * all round.
  *
  * Only the v1 states exist: Music (or paused), Timer, Timer done, Charging,
- * App launched, Do Not Disturb. The pieces below are shared by the hero's
+ * App launched, Do not disturb. The pieces below are shared by the hero's
  * Island, the Everyday stack, the Try it desk and the Moods desk.
  */
 
@@ -28,7 +28,7 @@ export const ISLAND_COPY = {
   timer: { title: "18:24", caption: "of 25 min, round 2" },
   done: { title: "Timer done", caption: "Pasta, 20 min" },
   charging: { title: "82%", caption: "Full at 23:10" },
-  dnd: { title: "Do Not Disturb", caption: "Until 22:00" },
+  dnd: { title: "Do not disturb", caption: "Until 22:00" },
 } as const;
 
 /** 20px glyphs for the leading circle (Kitset's 20 px drawings). */
@@ -116,7 +116,7 @@ export function MomentMusic({
   );
 }
 
-/** A glyph state: the soft circle, title over caption (Timer, Charging, Do Not Disturb). */
+/** A glyph state: the soft circle, title over caption (Timer, Charging, Do not disturb). */
 export function MomentValue({ lead, value, label }: { lead: ReactNode; value: ReactNode; label: ReactNode }) {
   return (
     <Row>
@@ -136,7 +136,7 @@ export function MomentCharging() {
   return <MomentValue lead={<ChargeGlyph />} value={ISLAND_COPY.charging.title} label={ISLAND_COPY.charging.caption} />;
 }
 
-/** State=Do Not Disturb. */
+/** State=Do not disturb. */
 export function MomentDnd({ caption = ISLAND_COPY.dnd.caption }: { caption?: string }) {
   return <MomentValue lead={<DndGlyph />} value={ISLAND_COPY.dnd.title} label={caption} />;
 }

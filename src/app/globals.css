@@ -8155,11 +8155,13 @@ html[data-glass="webgl"] .isl.isl-site {
    (WidgetFrame soon="wrap"): the hourglass stays in the header, level with the first line. */
 .wf-head[data-wrap] { align-items: flex-start; }
 .wf-head[data-wrap] .wf-head-title { white-space: normal; overflow-wrap: anywhere; }
-/* Coming-soon S cards (owner, launch check): S shows only the hourglass, so the content itself reads as
-   not live yet, the same way on every one: text drops to the secondary ink (still AA on every desk, the
-   contrast check reads it) and the graphics lose their colour. No opacity: it would cut the text's
-   contrast. M and L say "Coming soon" in words. */
-.wf[data-soon][data-size="S"] :is(.wf-body, .wf-foot) { --wf-ink: var(--wf-ink-2); color: var(--wf-ink-2); filter: grayscale(1); }
+/* Coming-soon S cards (owner, launch check): the content itself reads as not live yet, the same way on
+   every one: the body's text drops to the secondary ink (still AA on every desk, the contrast check
+   reads it) and its graphics lose their colour. No opacity: it would cut the text's contrast. The
+   footer row is the Coming soon chip in words (owner, after the overnight round; WidgetFrame), at
+   full ink, as on M and L. */
+.wf[data-soon][data-size="S"] .wf-body { --wf-ink: var(--wf-ink-2); color: var(--wf-ink-2); filter: grayscale(1); }
+.wf-foot[data-soon-foot] > .contents > [data-wf-soon] { margin-right: auto; }
 .wf-body {
   display: flex;
   flex: 1 1 0;

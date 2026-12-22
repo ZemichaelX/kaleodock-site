@@ -163,5 +163,13 @@
 
 ### Filtered desks, the S hourglass (overnight round, 2026-12-21)
 - A desk under a search, group or status filter closes like Figma's desks at 6, 4 and 2 columns: each card keeps its size or takes a neighbour (S and M swap, L can drop to M), in catalogue order as far as the tiling allows. With a size filter every card keeps that size, so the last row can end short. A desk too small to fill one row ends short.
-- A coming-soon S card's hourglass is always in the header. A name too long to share the header (Lemon Squeezy, Dodo Payments) takes a second line instead; names are never shortened.
+- A coming-soon S card's hourglass is always in the header, and it is the card's accessible "Coming soon". A name too long to share the header (Lemon Squeezy, Dodo Payments) takes a second line instead; names are never shortened.
+- 2026-12-22 (owner): every coming-soon S card also says "Coming soon" in words: its footer row is the Coming soon chip with the hourglass, in place of the footer it would have (a card with no footer gets the row). The chip is for the eye; screen readers hear the header's "Coming soon" once. At phone size an S card otherwise read as a working widget (1% lows, found in the Social chat). A body too tall for the shorter space shows less on coming-soon S only: a ring becomes a 56 px ring with its value beside it (Linear issues, Countdown, Focus blocks, Word count goal, Savings goal); Up next and Birthdays put the picture beside the name; Lyrics drops its second line, Pollen its third row; QR code, toggles, layouts and the FPS chart get smaller. The spacing check fails a coming-soon S card without the footer chip or without the header hourglass.
 - The desk check in CI runs At launch, At launch with reduced motion, and Coming soon at 1440, 1024 and 390.
+
+
+### Owner decisions after the overnight round (2026-12-22)
+- Reduced motion: the text's ink changes at the wallpaper's halfway point, as with motion on (PR #36). Confirmed.
+- The "Every screen" card gets a name that's true for v1: the dock runs on the main screen only (docks on every screen come in a free update).
+- "Do not disturb", sentence case, everywhere on the site; the copy check enforces it.
+- Merge order: #30, then #31, then the rest.

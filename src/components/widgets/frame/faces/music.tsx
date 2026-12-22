@@ -32,7 +32,7 @@ import { KitTimer16 } from "@/components/icons/kitset/KitTimer16";
 import { KitVolumeHigh16 } from "@/components/icons/kitset/KitVolumeHigh16";
 import { KitVolumeHigh20 } from "@/components/icons/kitset/KitVolumeHigh20";
 import { Chip, IconButton, Meter, Progress as Track, Ring, Slider, Toggle, useBound, Well } from "../parts";
-import { Grow, Hero, HeroPhrase, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
+import { Grow, Hero, HeroPhrase, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize, useHost } from "../WidgetFrame";
 import { ART, AppIcon, Art, Radio, SpotifyIcon } from "./kit-b";
 
 type V = { size: WidgetSize };
@@ -113,17 +113,32 @@ function PlayingBars() {
 }
 
 function UpNext({ size }: V) {
+  const { soon } = useHost();
   const icon = <SpotifyIcon />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Up next">
-        <Art d={56} pal={ART.overpass} />
-        <Stack gap={0}>
-          <Text kind="title" tone="primary">
-            Overpass
-          </Text>
-          <Text>Juno Vale, in 2:23</Text>
-        </Stack>
+        {soon ? (
+          <Row gap={8}>
+            <Art d={40} pal={ART.overpass} />
+            <Stack gap={0} grow>
+              <Text kind="title" tone="primary">
+                Overpass
+              </Text>
+              <Text wrap>Juno Vale, in 2:23</Text>
+            </Stack>
+          </Row>
+        ) : (
+          <>
+            <Art d={56} pal={ART.overpass} />
+            <Stack gap={0}>
+              <Text kind="title" tone="primary">
+                Overpass
+              </Text>
+              <Text>Juno Vale, in 2:23</Text>
+            </Stack>
+          </>
+        )}
       </WidgetFrame>
     );
   if (size === "M")
@@ -608,12 +623,13 @@ function MiniPlayer({ size }: V) {
 // L: Figma's art row becomes the first body row; the header names the widget.
 
 function Lyrics({ size }: V) {
+  const { soon } = useHost();
   const icon = <SpotifyIcon />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Lyrics">
         <HeroPhrase>I keep the window open wide</HeroPhrase>
-        <Text wrap>the kettle hums a quiet tune</Text>
+        {!soon && <Text wrap>the kettle hums a quiet tune</Text>}
       </WidgetFrame>
     );
   if (size === "M")

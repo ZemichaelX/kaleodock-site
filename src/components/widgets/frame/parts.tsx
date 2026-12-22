@@ -16,7 +16,7 @@ import { KitCheckboxBlank16 } from "@/components/icons/kitset/KitCheckboxBlank16
 import type { CSSProperties, ReactNode } from "react";
 import { useDetail, useLiveText } from "../detail/context";
 import { bar, LiveCheck, LivePrimary, LiveProgress, LiveRing, LiveSegmented, LiveSlider, LiveToggle } from "../detail/live";
-import { RING_PX, useFrame, type Gap, type Tone } from "./WidgetFrame";
+import { RING_PX, Row, Small, Stack, Text, useFrame, type Gap, type Tone } from "./WidgetFrame";
 
 /*
  * Round 16, detail view: inside <DetailProvider> (../detail/context.tsx) Toggle,
@@ -376,6 +376,22 @@ export function Ring({
       {ring(p)}
       {children && <span className="wf-ring-in">{children}</span>}
     </span>
+  );
+}
+
+/**
+ * A coming-soon S card's ring: its footer row is the Coming soon chip (WidgetFrame), so the
+ * body has no room for the 88 ring. A 56 ring with its value and caption beside it.
+ */
+export function RingRow({ p, value, caption, stroke = 6 }: { p: number; value: ReactNode; caption?: ReactNode; stroke?: number }) {
+  return (
+    <Row gap={12} align="center">
+      <Ring p={p} d={56} stroke={stroke} />
+      <Stack gap={0}>
+        <Small>{value}</Small>
+        {caption && <Text kind="caption">{caption}</Text>}
+      </Stack>
+    </Row>
   );
 }
 

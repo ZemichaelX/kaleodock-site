@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/PageShell";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO, socialMeta } from "@/lib/site";
-import { SHOW_CHECKOUT_FLOW } from "@/lib/launch";
+import { SHOW_CHECKOUT_FLOW, LEGAL_DRAFT } from "@/lib/launch";
 
 export const metadata: Metadata = {
-  title: "Privacy (draft) | Kaleo Dock",
+  title: `Privacy${LEGAL_DRAFT ? " (draft)" : ""} | Kaleo Dock`,
   description: "What Kaleo Dock and this website collect, and why.",
-  robots: { index: false, follow: true },
+  robots: { index: !LEGAL_DRAFT, follow: true },
   alternates: { canonical: "/privacy" },
-  ...socialMeta("/privacy", "Privacy (draft) | Kaleo Dock", "What Kaleo Dock and this website collect, and why."),
+  ...socialMeta("/privacy", `Privacy${LEGAL_DRAFT ? " (draft)" : ""} | Kaleo Dock`, "What Kaleo Dock and this website collect, and why."),
 };
 
 export default function PrivacyPage() {
@@ -17,7 +17,7 @@ export default function PrivacyPage() {
     <LegalPage
       page="privacy"
       title="Privacy"
-      updated="17 December 2026"
+      updated="20 December 2026"
       intro={
         <>
           <p>The short version:</p>
@@ -97,8 +97,11 @@ export default function PrivacyPage() {
 
       <h2>Emails</h2>
       <p>
-        We email you your license key and reply when you write to us. We don&rsquo;t send marketing emails. License emails are sent through{" "}
-        {SHOW_CHECKOUT_FLOW ? "Loops" : "Resend"}, which processes your email address only to deliver them.
+        We email you your license key and reply when you write to us. We don&rsquo;t send marketing emails, apart from the launch email below if you asked for it. License emails are sent through Loops, which processes your email address only to deliver them.
+      </p>
+      <p>
+        If you signed up for the launch email, we keep that address in Loops to tell you when Kaleo Dock is out. Every one of those emails has an unsubscribe link, and you can ask us
+        to delete the address at any time.
       </p>
 
       <h2>This website</h2>
@@ -113,7 +116,11 @@ export default function PrivacyPage() {
           The site is hosted by Vercel. Like most hosts, Vercel processes technical request data, such as your IP address and browser, to deliver pages and keep the site secure.
         </li>
         <li>
-          When you point at or click a Buy button, the site loads Paddle&rsquo;s checkout from Paddle. The checkout runs on Paddle&rsquo;s systems and may use cookies that Paddle
+          If you request a widget on the Widgets page, we store what you wrote and, only if you give one, an email address for a reply. Support gets a copy by email through Loops.
+          Each request is kept so we can decide what to build next. To stop abuse, the server counts requests per network address in memory for 10 minutes and never stores the address.
+        </li>
+        <li>
+          When you click a Buy button, the site loads Paddle&rsquo;s checkout from Paddle. The checkout runs on Paddle&rsquo;s systems and may use cookies that Paddle
           needs for payment and fraud prevention.
         </li>
       </ul>

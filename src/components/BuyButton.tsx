@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { scrollToEl } from "@/lib/smoothScroll";
 import { openCheckout, useCheckoutStatus } from "@/lib/checkout";
+import { LAUNCHED } from "@/lib/launch";
 import { useSetPrice } from "@/components/PriceProvider";
 
 function showPricing() {
@@ -61,8 +62,12 @@ export function BuyButton({
 /** Shown near the main Get the app button when checkout can't open. */
 export function CheckoutNote({ className = "" }: { className?: string }) {
   const status = useCheckoutStatus();
-  if (status === "unavailable") {
+  // After launch, "unavailable" (the price endpoint didn't answer) is a failure like any other.
+  if (status === "unavailable" && !LAUNCHED) {
     return <p className={className}>Checkout opens here at launch.</p>;
+  }
+  if (status === "unavailable") {
+    return <p className={className}>Checkout didn&rsquo;t open. Try again in a minute, or write to support@kaleodock.com.</p>;
   }
   if (status === "error") {
     return <p className={className}>Checkout didn&rsquo;t load. Check your connection or ad blocker, then try again.</p>;

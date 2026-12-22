@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Children, cloneElement, isValidElement, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { BackToTop } from "@/components/BackToTop";
 import { ClosingBand } from "@/components/ClosingBand";
+import { LEGAL_DRAFT } from "@/lib/launch";
 import { LegalToc, type TocItem } from "@/components/LegalToc";
 import { SiteFooter } from "@/components/SiteFooter";
 import { TopNav } from "@/components/TopNav";
@@ -172,7 +173,7 @@ export function LegalPage({
             <h1 className="t-hero lgl-title">{title}</h1>
             <p className="lgl-meta">
               <span className="lgl-chip is-strong">Last updated {updated}</span>
-              <span className="lgl-chip">Draft</span>
+              {LEGAL_DRAFT && <span className="lgl-chip">Draft</span>}
             </p>
           </div>
         </header>

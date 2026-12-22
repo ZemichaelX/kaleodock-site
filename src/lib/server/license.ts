@@ -1,5 +1,5 @@
 import "server-only";
-import { createHash, createHmac, createPrivateKey, sign, type KeyObject } from "node:crypto";
+import { createHash, createHmac, createPrivateKey, createPublicKey, sign, type KeyObject } from "node:crypto";
 import { PADDLE_MODE } from "@/lib/paddle";
 
 /**
@@ -77,8 +77,9 @@ export function deviceHash(input: unknown): string | null {
 const b64url = (b: Buffer) => b.toString("base64url");
 
 /**
- * The activation token: base64url(JSON payload) + "." + base64url(Ed25519 signature
- * of the payload part). The payload names the license, the device (its hash), the
+ * The activation token (contract: docs/decisions.md, "License API contract"; test vector:
+ * docs/license-test-vector.json): base64url(JSON payload) + "." + base64url(Ed25519 signature
+ * of the payload part, i.e. of the base64url text, not of the decoded JSON). The payload names the license, the device (its hash), the
  * Paddle environment and when the token expires; the app re-validates online before
  * that, and works offline until then.
  */
@@ -88,4 +89,14 @@ export function activationToken(licenseId: string, device: string, now = new Dat
   const body = b64url(Buffer.from(JSON.stringify(payload)));
   const sig = sign(null, Buffer.from(body), signingKey());
   return { token: `${body}.${b64url(sig)}`, expiresAt: new Date(payload.exp * 1000).toISOString() };
+}
+
+/**
+ * The public half of LICENSE_SIGNING_KEY for GET /api/license/public-key: the raw 32-byte
+ * Ed25519 key, base64url (no padding). Public by design: it checks signatures, never makes them.
+ */
+export function publicKeyB64url(key: KeyObject = signingKey()): string {
+  const spki = createPublicKey(key).export({ format: "der", type: "spki" });
+  // An Ed25519 SPKI is a fixed 12-byte header followed by the 32-byte key.
+  return b64url(spki.subarray(spki.length - 32));
 }

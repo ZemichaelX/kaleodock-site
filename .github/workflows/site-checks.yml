@@ -48,6 +48,21 @@ jobs:
           path: tone-lint.json
           if-no-files-found: ignore
 
+  license-contract:
+    # The license API's contract with the app (docs/decisions.md, "License API contract"):
+    # token bytes, signature, seconds, error codes. No database, no network, no secrets.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: License contract
+        run: node scripts/license/contract-test.mjs
+
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20

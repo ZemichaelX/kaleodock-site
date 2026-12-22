@@ -39,7 +39,7 @@ import { KitVideo20 } from "@/components/icons/kitset/KitVideo20";
 import { KitWifi16 } from "@/components/icons/kitset/KitWifi16";
 import type { ReactNode } from "react";
 import { Area, Avatar, Bars, Button, Chip, Dot, IconButton, KeyCap, Meter, Ring, Well } from "../parts";
-import { Grow, Hero, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
+import { Grow, Hero, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize, useHost } from "../WidgetFrame";
 import { AppIcon, SCENE, Scene, Signal } from "./kit-b";
 
 type V = { size: WidgetSize };
@@ -89,13 +89,14 @@ function RingSide({ p, v, sub, children }: { p: number; v: string; sub: string; 
 /* ---------- FPS counter (247:18889) ---------- */
 
 function FpsCounter({ size }: V) {
+  const { soon } = useHost();
   const icon = <KitFps16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="FPS">
         <Hero unit="fps">142</Hero>
         <Stack gap={4}>
-          <Area pts={FPS} h={28} />
+          <Area pts={FPS} h={soon ? 12 : 28} />
           <Text>1% low 98</Text>
         </Stack>
       </WidgetFrame>

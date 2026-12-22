@@ -21,8 +21,8 @@ import { KitTimer20 } from "@/components/icons/kitset/KitTimer20";
 import { KitVideo16 } from "@/components/icons/kitset/KitVideo16";
 import { KitVideo20 } from "@/components/icons/kitset/KitVideo20";
 import type { ReactNode } from "react";
-import { Avatar, Bars, Button, Chip, Dot, Meter, Ring, Toggle, Well } from "../parts";
-import { Grow, Hero, HeroPhrase, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
+import { Avatar, Bars, Button, Chip, Dot, Meter, Ring, Toggle, Well, RingRow } from "../parts";
+import { Grow, Hero, HeroPhrase, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize, useHost } from "../WidgetFrame";
 import { EventBar, Initials } from "./kit-b";
 
 type V = { size: WidgetSize };
@@ -556,17 +556,32 @@ const BIRTHDAYS: [string, string, string, string][] = [
 ];
 
 function Birthdays({ size }: V) {
+  const { soon } = useHost();
   const icon = <KitCalendar16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Birthdays">
-        <Initials i="SC" d={40} />
-        <Stack gap={0}>
-          <Text kind="title" tone="primary">
-            Sarah Chen
-          </Text>
-          <Text>Tuesday, in 3 days</Text>
-        </Stack>
+        {soon ? (
+          <Row gap={8}>
+            <Initials i="SC" d={32} />
+            <Stack gap={0} grow>
+              <Text kind="title" tone="primary">
+                Sarah Chen
+              </Text>
+              <Text wrap>Tuesday, in 3 days</Text>
+            </Stack>
+          </Row>
+        ) : (
+          <>
+            <Initials i="SC" d={40} />
+            <Stack gap={0}>
+              <Text kind="title" tone="primary">
+                Sarah Chen
+              </Text>
+              <Text>Tuesday, in 3 days</Text>
+            </Stack>
+          </>
+        )}
       </WidgetFrame>
     );
   if (size === "M")
@@ -620,16 +635,21 @@ function Birthdays({ size }: V) {
 /* ---------- Countdown to event (199:1964) ---------- */
 
 function Countdown({ size }: V) {
+  const { soon } = useHost();
   const icon = <KitCalendarClock16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Trip">
-        <Stack align="center">
-          <Ring p={0.66} d={88} stroke={7}>
-            <RingValue>13</RingValue>
-            <Text kind="caption">days</Text>
-          </Ring>
-        </Stack>
+        {soon ? (
+          <RingRow p={0.66} value="13" caption="days" stroke={7} />
+        ) : (
+          <Stack align="center">
+            <Ring p={0.66} d={88} stroke={7}>
+              <RingValue>13</RingValue>
+              <Text kind="caption">days</Text>
+            </Ring>
+          </Stack>
+        )}
       </WidgetFrame>
     );
   const info = (
@@ -689,16 +709,21 @@ function DayStrip() {
 }
 
 function FocusBlocks({ size }: V) {
+  const { soon } = useHost();
   const icon = <KitTarget16 />;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Focus blocks">
-        <Stack align="center">
-          <Ring p={0.79} d={88} stroke={7}>
-            <RingValue>9.5h</RingValue>
-            <Text kind="caption">of 12h</Text>
-          </Ring>
-        </Stack>
+        {soon ? (
+          <RingRow p={0.79} value="9.5h" caption="of 12h" stroke={7} />
+        ) : (
+          <Stack align="center">
+            <Ring p={0.79} d={88} stroke={7}>
+              <RingValue>9.5h</RingValue>
+              <Text kind="caption">of 12h</Text>
+            </Ring>
+          </Stack>
+        )}
       </WidgetFrame>
     );
   if (size === "M")

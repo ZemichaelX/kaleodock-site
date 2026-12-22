@@ -31,6 +31,8 @@ type Event = {
 export async function POST(req: Request) {
   const secret = process.env.PADDLE_WEBHOOK_SECRET;
   const raw = await req.text();
+  // Launch check: a missing secret refused every event without a word in the logs.
+  if (!secret) console.error("[paddle webhook] PADDLE_WEBHOOK_SECRET is not set: every event is refused (401) and no license is issued.");
   if (!secret || !verifyPaddleSignature(raw, req.headers.get("paddle-signature"), secret)) {
     return NextResponse.json({ ok: false }, { status: 401 });
   }

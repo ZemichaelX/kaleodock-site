@@ -17,7 +17,7 @@ import { SCENES, SCENE_BY_ID, wallpaperCss } from "@/lib/scenes";
 /**
  * The eight small pictures in "More than a taskbar" (Figma 478:30104). Round 25c
  * (owner: no scaled-down screens in thumbnails): Search, Control Center, Window
- * previews and Every screen are simplified drawings at their real size (s = 1),
+ * previews and Out of the way are simplified drawings at their real size (s = 1),
  * every label 11 px or more; the Scenes keys, the Island, the tray and the toasts
  * keep the real pieces (the keys and the toasts at the frame's scale). Every piece sits on a
  * 260 x 200 stage, centred in the card's picture well (the frame's well is
@@ -46,7 +46,7 @@ function Piece({ x, y, s, w, tone, className = "", style, children, ...rest }: {
   );
 }
 
-/** The Windows pointer (the Every screen sheet's), drawn at 0.7 on the stage; cards.css moves it per step. */
+/** The Windows pointer (the Out of the way card's), drawn at 0.7 on the stage; cards.css moves it per step. */
 function Pointer() {
   return (
     <span className="mtt-cursor" aria-hidden>
@@ -443,7 +443,7 @@ export const PreviewsArt = memo(function PreviewsArt({ reduced }: { reduced: boo
   );
 });
 
-/* ---------- Every screen: the dock on the main screen, and auto-hide ----------
+/* ---------- Out of the way (was Every screen): the dock on the main screen, and auto-hide ----------
    Round 25c: the screen drawn simply (a wallpaper wash, a dock made of plain tiles), labels on
    glass chips at 11 px. The dock slides away and back: auto-hide, with the 4 px edge that brings
    it up again. Still under reduced motion (the dock shown). Round 34 (owner): v1 runs the dock on

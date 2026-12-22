@@ -80,7 +80,7 @@ export function EverydaySection() {
       <div className="grid gap-6 lg:grid-cols-2">
         {/* The Island. On phones the card's chrome and heading drop away and the stack leads. */}
         <article className="every-card flex flex-col gap-6 max-md:contents">
-          <CardHead className="max-md:hidden" title="The Island" line="A pill at the top of the screen that changes shape for the moment: music, a timer, charging, an app opening, Do Not Disturb." />
+          <CardHead className="max-md:hidden" title="The Island" line="A pill at the top of the screen that changes shape for the moment: music, a timer, charging, an app opening, Do not disturb." />
           <Well label="The Island's moments" className="h-[260px] rounded-[20px] md:h-[436px]">
             <IslandStack />
           </Well>

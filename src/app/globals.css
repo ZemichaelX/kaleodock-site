@@ -43,6 +43,14 @@ html {
   scroll-padding-top: var(--nav-bottom);
   -webkit-tap-highlight-color: transparent;
 }
+/* Overnight round (accessibility): reduced motion jumps instead of gliding, on Tab, anchors and
+   scripted scrolls. It sits here, unlayered like the rule above: the copy inside @layer
+   components below never applied, since an unlayered rule beats any layered one. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
 
 @media (min-width: 768px) {
   html {
@@ -7973,7 +7981,7 @@ html[data-glass="webgl"] .isl.isl-site {
 .experience[data-style="solid"] .mtt .mtt-mono { filter: invert(0.92); }
 .mtt-toast-time { background: var(--ink-3); opacity: 0.8; }
 .mtt-thumb { background: var(--kd-page-raised); }
-/* Every screen: the spec sheet on paper, as in the Figma frame (no glass, fixed inks). */
+/* Out of the way (was Every screen): the spec sheet on paper, as in the Figma frame (no glass, fixed inks). */
 .mtt-sheet {
   background: #f8f6f1;
   color: #2a2e33;
@@ -8135,7 +8143,7 @@ html[data-glass="webgl"] .isl.isl-site {
 .wf-glass { padding: 17px; border-radius: 28px; }
 .wf-glass[data-size="S"] { border-radius: 24px; }
 /* The /widgets card draws the glass and its 1 px rim; the frame owns the inset. */
-.wpg-card:has(> .wf) { padding: 0; }
+.wpg-card:has(> .wf, > [aria-hidden] > .wf) { padding: 0; }
 .wf *, .wf *::before, .wf *::after { box-sizing: border-box; }
 
 /* Slots */
@@ -8151,6 +8159,17 @@ html[data-glass="webgl"] .isl.isl-site {
 .wf-head-chip > [data-wf-soon] { align-self: center; }
 /* On S the pill is the hourglass alone: the header gap (4) is room enough, so the title keeps 4 px more. */
 .wf-head-chip:has(> [data-wf-soon].is-icon) { padding-left: 0; }
+/* A coming-soon S title too long to share the header with the hourglass takes a second line
+   (WidgetFrame soon="wrap"): the hourglass stays in the header, level with the first line. */
+.wf-head[data-wrap] { align-items: flex-start; }
+.wf-head[data-wrap] .wf-head-title { white-space: normal; overflow-wrap: anywhere; }
+/* Coming-soon S cards (owner, launch check): the content itself reads as not live yet, the same way on
+   every one: the body's text drops to the secondary ink (still AA on every desk, the contrast check
+   reads it) and its graphics lose their colour. No opacity: it would cut the text's contrast. The
+   footer row is the Coming soon chip in words (owner, after the overnight round; WidgetFrame), at
+   full ink, as on M and L. */
+.wf[data-soon][data-size="S"] .wf-body { --wf-ink: var(--wf-ink-2); color: var(--wf-ink-2); filter: grayscale(1); }
+.wf-foot[data-soon-foot] > .contents > [data-wf-soon] { margin-right: auto; }
 .wf-body {
   display: flex;
   flex: 1 1 0;
@@ -10233,6 +10252,10 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill):not(.kd-face) > [data-g="
   opacity: 0;
   transition: opacity 0.16s ease;
 }
+/* Overnight round (accessibility): a 24px target (WCAG 2.5.8) that still takes 12px of the
+   taskbar: it reaches 12px past the taskbar's end, into the dock's own padding. */
+.td-showdesk:not(.is-side) { width: 24px; margin-right: -12px; }
+.td-showdesk.is-side { height: 24px; margin-bottom: -12px; }
 .td-showdesk.is-side::before {
   left: 10px;
   top: 0;
@@ -10482,3 +10505,7 @@ html[data-glass="css"] .experience:not([data-style="solid"]) #top .desktop :is(#
 .experience:not([data-style="solid"]) .hero-intro :is(#gc-, .site-pill):is([data-tone-mix], [data-tone-mix] *) {
   --gc-fill: var(--glass-guard);
 }
+
+/* Overnight round (accessibility): a Seven moods card that takes keyboard focus is always
+   fully drawn, whatever the scroll-linked fade-in has reached (phones fade them in on scroll). */
+.md-card-li:focus-within { opacity: 1 !important; transform: none !important; }

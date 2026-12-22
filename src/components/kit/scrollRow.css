@@ -29,7 +29,7 @@
     transition: opacity 0.16s ease;
   }
   /* !important: an item's own inline opacity (an entrance animation) must not show a cut item. */
-  .srow-row > [data-srow-cut] {
+  .srow-row > [data-srow-cut]:not(:focus-within) {
     opacity: 0 !important;
   }
   /* --srow-fs / --srow-fe: the fade's length at each end (ScrollRow.tsx), from just inside the

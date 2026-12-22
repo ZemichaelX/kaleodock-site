@@ -111,11 +111,14 @@ export function allJobs(routes = discoverRoutes(ROOT)) {
             if (!launched) jobs.push({ route, size, theme, launched, kind: "tour", w: phone ? 1.2 : 1.8 });
             // The CSS glass path (?nogl=1, what a browser without WebGL gets): the Scene switches.
             if (!launched && (size === "1440x900" || phone)) jobs.push({ route, size, theme, launched, kind: "scenes", nogl: true, w: phone ? 1.6 : 3.5 });
+            // Overnight round: the Scene switches with reduced motion on (the ink changed at once
+            // while the wallpaper still faded, dark text on Code's wallpaper for a frame).
+            if (!launched && size === "1440x900") jobs.push({ route, size, theme, launched, kind: "scenes", reduced: true, w: 3.5 });
           }
         }
   return jobs.map((j) => ({ ...j, id: jobId(j) }));
 }
-const jobId = (j) => `${j.kind}${j.nogl ? "-nogl" : ""} ${j.route} ${j.size} ${j.theme} ${j.launched ? "launched" : "prelaunch"}`;
+const jobId = (j) => `${j.kind}${j.nogl ? "-nogl" : ""}${j.reduced ? "-reduced" : ""} ${j.route} ${j.size} ${j.theme} ${j.launched ? "launched" : "prelaunch"}`;
 
 /** Longest job first into the lightest shard: the same split on every machine. */
 export function shardOf(jobs, n) {
@@ -409,7 +412,7 @@ const HELPERS = `
 
 async function newPage(browser, job) {
   const [w, h] = job.size.split("x").map(Number);
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, colorScheme: job.theme, reducedMotion: "no-preference" });
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, colorScheme: job.theme, reducedMotion: job.reduced ? "reduce" : "no-preference" });
   await ctx.addInitScript({ content: PROBE + HELPERS });
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);
@@ -632,7 +635,7 @@ async function jobHero(rec, base) {
   // The dock's menus (tray flyouts), then the phone menu.
   const MENUS = [
     ["control center", '#top [aria-label*="Opens quick settings"], #top [aria-label*="Opens the tray menu"]'],
-    ["calendar flyout", '#top button[aria-label*="alendar"]'],
+    ["calendar flyout", '#top button[data-tile="clock"]'],
     ["notifications flyout", '#top button[aria-label*="otification"]'],
     ["phone menu", ".topnav-menu"],
   ];

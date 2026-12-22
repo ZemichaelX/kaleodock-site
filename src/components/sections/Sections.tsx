@@ -132,7 +132,7 @@ function questions(priceLine: string, amount: string): QA[] {
   { q: "Do I need an account?", a: "No. There's no account to create." },
   {
     q: "What is a Scene?",
-    a: `A saved setup for one kind of work or play. Switching Scenes changes the wallpaper, dock layout, widgets, accent colour and Do Not Disturb at once. When Kaleo Dock quits, your own Do Not Disturb setting comes back. Use Alt + 1 to ${SCENE_COUNT}, or let it switch by app or time of day.`,
+    a: `A saved setup for one kind of work or play. Switching Scenes changes the wallpaper, dock layout, widgets, accent colour and Do not disturb at once. When Kaleo Dock quits, your own Do not disturb setting comes back. Use Alt + 1 to ${SCENE_COUNT}, or let it switch by app or time of day.`,
   },
   { q: "Which versions of Windows does it run on?", a: "Windows 10 and Windows 11." },
   { q: "Does it work with more than one monitor?", a: "The dock runs on your main screen in v1. Docks on every screen come in a free update." },
@@ -146,7 +146,7 @@ function questions(priceLine: string, amount: string): QA[] {
   },
   {
     q: "What does it send over the internet?",
-    a: "No telemetry. The app checks your license, sending your license key and an anonymous device ID. The first time you pick one of the extra wallpapers, the app downloads it from GitHub Releases. GitHub sees what any download shows it, like your IP address. We get nothing. Widgets you turn on talk to their own service. Weather sends only your approximate location, to MET Norway (api.met.no).",
+    a: "No telemetry. The app checks your license, sending your license key and an anonymous device ID. It checks for updates at most once a day, sending nothing about you or your PC beyond what any download sends. You can turn that off in Settings. The first time you pick one of the extra wallpapers, the app downloads it from GitHub Releases. GitHub sees what any download shows it, like your IP address. We get nothing. Widgets you turn on talk to their own service. Weather sends only your approximate location, to MET Norway (api.met.no).",
   },
   { q: "Can I design my own themes?", a: "Theme Studio is coming later. So is importing setup codes from the Build your dock playground on this page." },
   ];

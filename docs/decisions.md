@@ -18,7 +18,7 @@
 - Seller: Zemichael Muluken Belay (individual, Addis Ababa, Ethiopia). Paddle is Merchant of Record. Governing law: Ethiopia.
 - 2026-12-01: on the site and in legal pages the seller is named "Kaleo Dock". No personal name or city anywhere public. Governing law stays Ethiopia.
 - Planned (not built yet): setup codes. The site's "Build your dock" playground makes a short code for a dock setup; the Windows app will import the same code. Until the app ships it, the site says "coming to the app".
-- License key emails are sent with Resend. The license check sends only the license key and an anonymous device ID.
+- License key emails are sent with Loops (transactional, LOOPS_LICENSE_EMAIL_ID; Resend was the first plan). The license check sends only the license key and an anonymous device ID.
 - Records: Paddle keeps transaction records; we keep license records while the license is active.
 - Refunds after 14 days: case by case, at our discretion.
 - Payments: Paddle (live + sandbox). Sandbox product "Kaleo Dock", price $6.99 one-time.
@@ -150,3 +150,66 @@
   - vercel.json turns off Vercel deployments for design-handoff-* branches (asset drops, not site changes), so they never take a branch.
   - .github/workflows/neon-preview-cleanup.yml deletes a PR's "preview/<head branch>" in Neon project hidden-resonance-33272149 when the PR closes, merged or not, with Neon's delete-branch action (pinned v3.2.1) and the NEON_API_KEY secret. That key is the owner's personal key and isn't limited to this project, so the workflow looks the branch up by exact name first and deletes only that one branch, by id. It refuses main, the default branch and protected branches. A branch that's already gone passes; a missing secret fails with a message. It can also be run by hand (workflow_dispatch, a head branch name), and it tests itself against a name that can't exist whenever a PR changes it.
 - Desk lines (owner): each desk's line leads with what works at launch; coming-soon widgets appear only as "on the way". Gaming leads with GPU temperature, ping, session, library and downloads (FPS counter, Frame time, 1% lows and Temperatures are coming soon). Also changed: Builders (Claude Code limits, repos, CI, deploys, local servers; revenue on the way), Weather (UV and wind, not air quality), Music (what you played, not Up next), System (no Quick settings), Trading (crypto prices, watchlist, alerts; positions on the way), and Social and Home, which have nothing at launch, open with "On the way".
+
+### Launch-readiness check (2026-12-20)
+- Flipping LAUNCHED (src/lib/launch.ts) is the one change at launch. With it on, no page shows the launch-email signup or says the app is coming soon (checked page by page; the widget catalogue's per-widget "Coming soon" stays, by design). The legal pages stop being drafts with it (LEGAL_DRAFT: no "(draft)" in titles, no Draft chip, indexed and in the sitemap), so the owner signs off their text before flipping.
+- A production build with LAUNCHED on fails, naming what's missing, unless NEXT_PUBLIC_DOWNLOAD_URL, DATABASE_URL, PADDLE_WEBHOOK_SECRET, PADDLE_API_KEY, LICENSE_KEY_SECRET, LICENSE_SIGNING_KEY, LOOPS_API_KEY and LOOPS_LICENSE_EMAIL_ID are set (next.config.ts). Previews aren't checked.
+- The price shown stays "$6.99 launch price. One payment." until the regular price takes over on its own (see Price switch below). No dates or later price are shown before that.
+- The 7-day trial is in Terms (its own section) and the Refund policy; Privacy now covers the launch-email list and widget requests, and says Paddle loads on click. "Release this PC" replaces "deactivate" in Terms and the license email. The Paddle API key needs Customers: Read and Transactions: Read (/thanks verifies the transaction).
+- Pages that fail to render show error.tsx (the 404's card, Try again) or, if the layout itself fails, global-error.tsx.
+
+### First start during the trial (owner, 2026-12-21)
+- The trial starts on first launch with no key, and the dock replaces the taskbar right away. "Enter license key" lives in Settings > License and in the notice before the trial ends. If the trial ends without a key, the Windows taskbar comes back and the dock asks for one. The Install and License key guides, /thanks and the license email say so.
+
+### Price switch, Scene lines, coming-soon cards (owner, 2026-12-21)
+- Price switch: $6.99 from LAUNCH_AT (a UTC time with its zone, set in Vercel Production at launch) for 14 days, then $9.99, one-time. One function, priceKindAt (src/lib/pricing.ts), prices the page, the metadata and the checkout (/api/checkout/price), so they can't differ. Every page regenerates at most every 30 minutes (src/app/layout.tsx), and PriceProvider shows the price of now as soon as a page loads and switches an open page at the moment, so nothing shows $6.99 after the switch. The share image follows too (public/og/launch.png, then regular.png). LAUNCH_AT is in the launch guard; the manual PRICE_KIND step is gone.
+- Scene lines match their hero desktops. Code's desk shows GitHub PRs and GitHub CI, Create's a Colour picker (in place of Weather, or of Weather and Focus timer; Clock M stays). A default dock keeps a Scene's own widgets when it narrows (Chill's weather at 1440). Lines changed: Focus "Pomodoro in the Island and the dock, music and weather beside it." Game "Steam and Discord up front, GPU temp in the dock, music in the Island." Night "Notion and Spotify up front, the Island quiet until 07:00." (Stream, Chill, Code and Create unchanged.)
+- Coming-soon S cards: the hourglass stays, named "Coming soon", and the content is dimmed the same way on every one (secondary ink, no colour in the graphics; no opacity, so it stays AA). The widget spacing check fails if the At launch filter leaves a coming-soon tile on any desk (1440 and 390).
+
+
+### Filtered desks, the S hourglass (overnight round, 2026-12-21)
+- A desk under a search, group or status filter closes like Figma's desks at 6, 4 and 2 columns: each card keeps its size or takes a neighbour (S and M swap, L can drop to M), in catalogue order as far as the tiling allows. With a size filter every card keeps that size, so the last row can end short. A desk too small to fill one row ends short.
+- A coming-soon S card's hourglass is always in the header, and it is the card's accessible "Coming soon". A name too long to share the header (Lemon Squeezy, Dodo Payments) takes a second line instead; names are never shortened.
+- 2026-12-22 (owner): every coming-soon S card also says "Coming soon" in words: its footer row is the Coming soon chip with the hourglass, in place of the footer it would have (a card with no footer gets the row). The chip is for the eye; screen readers hear the header's "Coming soon" once. At phone size an S card otherwise read as a working widget (1% lows, found in the Social chat). A body too tall for the shorter space shows less on coming-soon S only: a ring becomes a 56 px ring with its value beside it (Linear issues, Countdown, Focus blocks, Word count goal, Savings goal); Up next and Birthdays put the picture beside the name; Lyrics drops its second line, Pollen its third row; QR code, toggles, layouts and the FPS chart get smaller. The spacing check fails a coming-soon S card without the footer chip or without the header hourglass.
+- The desk check in CI runs At launch, At launch with reduced motion, and Coming soon at 1440, 1024 and 390.
+
+
+### Owner decisions after the overnight round (2026-12-22)
+- Reduced motion: the text's ink changes at the wallpaper's halfway point, as with motion on (PR #36). Confirmed.
+- The "Every screen" card gets a name that's true for v1: the dock runs on the main screen only (docks on every screen come in a free update).
+- "Do not disturb", sentence case, everywhere on the site; the copy check enforces it.
+- Merge order: #30, then #31, then the rest.
+- Update check (owner, 2026-12-22): the app checks for updates, on by default, at most once a day, sending nothing about the user or the PC beyond what any download sends, and it can be turned off in Settings. The app now connects to the internet in four cases: the license check, the update check, extra wallpapers (confirmed: still downloaded from GitHub Releases the first time you pick one) and the widgets you turn on. Said on /privacy (the short version and The app), the Privacy guide and the FAQ's "What does it send over the internet?". The host the check calls is not named until the owner gives it.
+
+## License API contract
+Agreed 2026-12-22 (owner): the site defines it and the app adapts to the site. This section says exactly what the code does (src/lib/server/license.ts, licenseStore.ts, licenseApi.ts, src/app/api/license/). docs/license-test-vector.json is the shared test vector; the app repo copies it unchanged, and the site's CI checks that its own code produces that token byte for byte (scripts/license/contract-test.mjs, job license-contract). Change this section and the vector first, then both repos.
+
+### Endpoints
+All take and return JSON and are never cached (`Cache-Control: no-store`). Requests send exactly `{ "key": "KD-XXXX-XXXX-XXXX-XXXX", "deviceId": "<8 to 128 of A-Z a-z 0-9 - _>" }`; nothing else is read. The key is accepted in any case, with or without dashes or the KD prefix. The device ID is stored only as its hash (`dev` below).
+- `POST /api/license/activate`: takes a PC slot (the same PC again takes none). 200 `{ "ok": true, "token", "expiresAt", "devices": { "used", "max" } }`.
+- `POST /api/license/validate`: is this PC still activated? 200, the same shape as activate, with a fresh token (new `iat` and `exp`) on every call.
+- `POST /api/license/deactivate`: "Release this PC". 200 `{ "ok": true, "released", "devices": { "used", "max" } }`; `released` is false if the PC held no slot.
+- `GET /api/license/public-key`: 200 `{ "alg": "Ed25519", "env": "live" | "sandbox", "publicKey": "<base64url>" }` (below), cacheable for 5 minutes; 503 `{ "ok": false, "error": "unavailable" }` without a signing key.
+
+Every success body carries `devices: { used, max }`: `used` is the number of active PCs after the call, `max` is 3.
+
+### Errors
+Every error body is `{ "ok": false, "error": "<code>" }`; read `error`. `device_limit` and `not_activated` also carry `devices: { used, max }`. The codes and their HTTP status:
+- `invalid_request` (400): the body isn't JSON, or the device ID is missing or malformed.
+- `invalid_key` (404): not a key, or no license with that key in this environment.
+- `revoked` (403): refunded or charged back.
+- `device_limit` (409, activate): 3 PCs are already active; release one first.
+- `not_activated` (404, validate): this PC holds no slot (it was released). Activate again.
+- `rate_limited` (429): more than 20 calls a minute from one address, or 10 for one key, per endpoint.
+- `unavailable` (503): the server can't answer now (database or signing key). Keep the current token and try later.
+
+### Token
+`token` is `<payload>.<signature>`, both base64url without padding.
+- `<payload>` is base64url of the payload JSON. `<signature>` is Ed25519 over the base64url payload text itself (the ASCII bytes of `<payload>`), not over the decoded JSON. To check a token: verify the signature over `<payload>` as it is, then decode and parse it.
+- The payload, in this key order: `{ "v": 1, "lic": "<license id>", "dev": "<hex>", "env": "live" | "sandbox", "max": 3, "iat": <seconds>, "exp": <seconds> }`.
+- `dev` is SHA-256 of the UTF-8 text `"device:" + deviceId`, as 64 lowercase hex characters.
+- `iat` and `exp` are Unix time in seconds; `exp` is `iat` + 30 days (2,592,000 s). `expiresAt` in the response is `exp` as ISO 8601.
+- `env` is `"live"` from the production deployment and `"sandbox"` from every other deployment (previews, local). Sandbox tokens stay sandbox; the app accepts them only in test builds.
+
+### Public key
+`GET https://kaleodock.com/api/license/public-key` serves the live key, derived from the site's LICENSE_SIGNING_KEY. `publicKey` is the raw 32-byte Ed25519 public key, base64url without padding: the value for the app repo's KALEO_LICENSE_PUBLIC_KEY. A preview deployment serves its own (sandbox) key, for test builds only.

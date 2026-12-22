@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/PageShell";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO, socialMeta } from "@/lib/site";
-import { SHOW_CHECKOUT_FLOW } from "@/lib/launch";
+import { SHOW_CHECKOUT_FLOW, LEGAL_DRAFT } from "@/lib/launch";
 
 export const metadata: Metadata = {
-  title: "Privacy (draft) | Kaleo Dock",
+  title: `Privacy${LEGAL_DRAFT ? " (draft)" : ""} | Kaleo Dock`,
   description: "What Kaleo Dock and this website collect, and why.",
-  robots: { index: false, follow: true },
+  robots: { index: !LEGAL_DRAFT, follow: true },
   alternates: { canonical: "/privacy" },
-  ...socialMeta("/privacy", "Privacy (draft) | Kaleo Dock", "What Kaleo Dock and this website collect, and why."),
+  ...socialMeta("/privacy", `Privacy${LEGAL_DRAFT ? " (draft)" : ""} | Kaleo Dock`, "What Kaleo Dock and this website collect, and why."),
 };
 
 export default function PrivacyPage() {
@@ -17,13 +17,13 @@ export default function PrivacyPage() {
     <LegalPage
       page="privacy"
       title="Privacy"
-      updated="17 December 2026"
+      updated="22 December 2026"
       intro={
         <>
           <p>The short version:</p>
           <ul>
             <li>Kaleo Dock has no account and no telemetry. It doesn&rsquo;t track what you do on your PC.</li>
-            <li>The app only connects to the internet to check your license, to download extra wallpapers you pick, and for widgets you turn on.</li>
+            <li>The app only connects to the internet to check your license, to check for updates, to download extra wallpapers you pick, and for widgets you turn on.</li>
             <li>When you buy, Paddle handles your payment. We get what we need to send your license key and help you.</li>
             <li>We don&rsquo;t sell your data or use it for ads.</li>
           </ul>
@@ -40,7 +40,7 @@ export default function PrivacyPage() {
         Kaleo Dock doesn&rsquo;t need an account, and it has no telemetry, analytics or ads. Your settings, Scenes and layouts are stored on your PC. Your license key is checked
         with only the key and an anonymous device ID.
       </p>
-      <p>The app connects to the internet in three cases only:</p>
+      <p>The app connects to the internet in four cases only:</p>
       <ul className="is-compact">
         <li>
           <strong>License check.</strong> Kaleo Dock checks your license key with our license server. That request sends only your license key and an anonymous device
@@ -52,6 +52,10 @@ export default function PrivacyPage() {
               only a hash of it.
             </>
           )}
+        </li>
+        <li>
+          <strong>Update check.</strong> Kaleo Dock checks for a new version at most once a day. That request sends nothing about you or your PC beyond what any download
+          sends. It&rsquo;s on by default, and you can turn it off in Settings.
         </li>
         <li>
           <strong>Extra wallpapers.</strong> The first time you pick one of the extra wallpapers, the app downloads it from GitHub Releases
@@ -73,7 +77,7 @@ export default function PrivacyPage() {
           <strong>Calendar.</strong> Reads your calendar link, and whether the mic or camera is on, on this PC.
         </li>
         <li>
-          <strong>Do Not Disturb.</strong> Kaleo Dock changes Windows&rsquo; Do Not Disturb only while a Scene asks for it, and your setting is restored when Kaleo Dock quits.
+          <strong>Do not disturb.</strong> Kaleo Dock changes Windows&rsquo; Do not disturb only while a Scene asks for it, and your setting is restored when Kaleo Dock quits.
         </li>
       </ul>
 
@@ -97,8 +101,11 @@ export default function PrivacyPage() {
 
       <h2>Emails</h2>
       <p>
-        We email you your license key and reply when you write to us. We don&rsquo;t send marketing emails. License emails are sent through{" "}
-        {SHOW_CHECKOUT_FLOW ? "Loops" : "Resend"}, which processes your email address only to deliver them.
+        We email you your license key and reply when you write to us. We don&rsquo;t send marketing emails, apart from the launch email below if you asked for it. License emails are sent through Loops, which processes your email address only to deliver them.
+      </p>
+      <p>
+        If you signed up for the launch email, we keep that address in Loops to tell you when Kaleo Dock is out. Every one of those emails has an unsubscribe link, and you can ask us
+        to delete the address at any time.
       </p>
 
       <h2>This website</h2>
@@ -113,7 +120,11 @@ export default function PrivacyPage() {
           The site is hosted by Vercel. Like most hosts, Vercel processes technical request data, such as your IP address and browser, to deliver pages and keep the site secure.
         </li>
         <li>
-          When you point at or click a Buy button, the site loads Paddle&rsquo;s checkout from Paddle. The checkout runs on Paddle&rsquo;s systems and may use cookies that Paddle
+          If you request a widget on the Widgets page, we store what you wrote and, only if you give one, an email address for a reply. Support gets a copy by email through Loops.
+          Each request is kept so we can decide what to build next. To stop abuse, the server counts requests per network address in memory for 10 minutes and never stores the address.
+        </li>
+        <li>
+          When you click a Buy button, the site loads Paddle&rsquo;s checkout from Paddle. The checkout runs on Paddle&rsquo;s systems and may use cookies that Paddle
           needs for payment and fraud prevention.
         </li>
       </ul>

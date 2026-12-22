@@ -25,6 +25,8 @@ Jobs (one fresh context each):
   dark-to-light pick (the lightest and darkest thumbnails in the picker, by their pixels),
   each with frames for 800 ms; the Edit overlay opening and closing; the Control Center,
   Calendar and Notifications flyouts and the phone menu open and closing.
+- `scenes-reduced`, home, 1440, before launch (overnight round): the Scene switches with
+  reduced motion on, light and dark.
 - `tour`, home, before launch (round 32): the Try it desk's Scene crossfades on every pair its
   autoplay plays (Code to Game, Game to Night, Night to the Desktop, the Desktop to Code, and
   the chapter loop's Code to the Desktop). The autoplay is paused first and the keys pressed,
@@ -116,7 +118,9 @@ name, and listed in the summary's "Not measured" line):
 - `crossfade`: text and icons over the hero's wallpaper (inside `#top`, or the nav while
   the hero is under it) in a frame where that wallpaper is in the middle of its crossfade:
   the new wallpaper paints 25% to 75% of the picture (`heroShare`: the WebGL engine's own
-  share, `window.__kdGlass` with `?glassdebug`, or the fading CSS layer's opacity). The
+  share, `window.__kdGlass` with `?glassdebug`, or the fading CSS layer's opacity; once the
+  canvas reports its fade done, a CSS layer of the same switch still fading keeps the frame in
+  the crossfade, since on a slow runner the canvas's readout runs ahead of what is captured). The
   owner's rule changes the tone of everything on the hero as one piece, in the frame the
   new wallpaper is half painted (docs/tone.md); in the frames around it the picture behind
   is a dissolve of a light and a dark wallpaper, and no ink holds its ratio on clear glass

@@ -1,6 +1,6 @@
 export const meta = {
   title: "Privacy",
-  description: "What goes online: the license check, extra wallpapers and the widgets you turn on.",
+  description: "What goes online: the license check, the update check, extra wallpapers and the widgets you turn on.",
   icon: "shield",
   group: "safety",
 };
@@ -8,12 +8,13 @@ export const meta = {
 <Plain>
 - No account and no telemetry.
 - The license check sends only your key and an anonymous device ID.
+- The update check runs at most once a day and sends nothing about you or your PC beyond what any download sends. You can turn it off in Settings.
 - Extra wallpapers download from GitHub the first time you pick one. GitHub sees your IP address, as with any download.
 - Widgets you turn on talk to their own service, straight from your PC. Weather sends only your approximate location, to MET Norway.
 - Notifications are read on your PC only, and never sent anywhere.
 </Plain>
 
-Kaleo Dock doesn’t track what you do on your PC. It connects to the internet in three cases only.
+Kaleo Dock doesn’t track what you do on your PC. It connects to the internet in four cases only.
 
 ## What stays on your PC
 
@@ -23,11 +24,15 @@ Screen time is tracked on your PC only and never sent anywhere.
 
 - **Notifications.** The bell lists your Windows notifications. They’re read on your PC only, only with Windows’ notification access on, and never sent anywhere.
 - **Calendar.** Reads your calendar link, and whether the mic or camera is on, on this PC.
-- **Do Not Disturb.** Kaleo Dock changes Windows’ Do Not Disturb only while a Scene asks for it, and your setting is restored when Kaleo Dock quits.
+- **Do not disturb.** Kaleo Dock changes Windows’ Do not disturb only while a Scene asks for it, and your setting is restored when Kaleo Dock quits.
 
 ## The license check
 
 Kaleo Dock checks your license key with our license server. It sends only your key and an anonymous device ID, which lets one license work on up to 3 PCs. We use it only to confirm your license is valid.
+
+## The update check
+
+Kaleo Dock checks for a new version at most once a day. It sends nothing about you or your PC beyond what any download sends. It’s on by default, and you can turn it off in Settings.
 
 ## Extra wallpapers
 

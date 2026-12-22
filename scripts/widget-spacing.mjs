@@ -403,47 +403,91 @@ for (const { category: c, url } of pages) {
  * Round 44 (owner): no holes on any desk, short last rows included. The Widgets page's
  * desks at their three column counts (1440: 6, 1024: 4, 390: 2): every cell of each desk's
  * rectangle, its last row included, is under a card, and no widget shows twice on a desk.
+ *
+ * Overnight round (owner): the same with a launch-status filter on. "At launch" and "Coming
+ * soon" at every width, "At launch" with reduced motion on as well: no coming-soon tile under
+ * At launch (no launch tile under Coming soon), no holes (a filtered desk too small to fill a
+ * row may end short, so long as every card sits in its first row band), and every coming-soon
+ * S card has its hourglass in the header and the Coming soon chip as its footer row.
  */
 const deskFails = [];
 let desksChecked = 0;
+let filterPasses = 0;
+async function mountDesks(dp) {
+  // Desks mount their cards as they come near (only the first is eager): bring each into view first.
+  for (const id of await dp.$$eval("section[data-category]", (ss) => ss.map((x) => x.id))) {
+    await dp.locator(`#${id}`).scrollIntoViewIfNeeded();
+    // A desk mounts its widgets a few per frame: wait until it is filled (data-filled).
+    await dp.waitForFunction((i) => document.getElementById(i)?.matches("[data-filled]"), id, { timeout: 10_000 }).catch(() => {});
+  }
+  await dp.waitForTimeout(400);
+}
+const measureDesks = (dp) =>
+  dp.evaluate(() => {
+    const CELL = 164, GAP = 16, STEP = CELL + GAP;
+    return [...document.querySelectorAll("section[data-category]")].map((sec) => {
+      const cards = [...sec.querySelectorAll("[data-widget]")].filter((e) => e.getBoundingClientRect().width > 0 && !e.parentElement.closest("[data-widget]"));
+      const rs = cards.map((e) => e.getBoundingClientRect());
+      const base = { category: sec.dataset.category, soon: [], launch: [], footChip: [], noHeadChip: [] };
+      if (!rs.length) return { ...base, cards: 0, cols: 0, rows: 0, holes: 0, oneBand: true, dups: [] };
+      const left = Math.min(...rs.map((r) => r.left));
+      const top = Math.min(...rs.map((r) => r.top));
+      // Cards are drawn at the cell scale of their grid: read the step from the narrowest card.
+      const unit = Math.min(...rs.map((r) => r.width));
+      const scale = unit / CELL;
+      const step = STEP * scale;
+      const placed = rs.map((r) => ({ c: Math.round((r.left - left) / step), r: Math.round((r.top - top) / step), w: Math.round((r.width + GAP * scale) / step), h: Math.round((r.height + GAP * scale) / step) }));
+      const cols = Math.max(...placed.map((p) => p.c + p.w));
+      const rows = Math.max(...placed.map((p) => p.r + p.h));
+      const taken = new Set();
+      for (const p of placed) for (let dr = 0; dr < p.h; dr++) for (let dc = 0; dc < p.w; dc++) taken.add(`${p.r + dr},${p.c + dc}`);
+      const names = cards.map((e) => e.dataset.widget);
+      const soonOf = (e) => e.matches("[data-soon]") || !!e.querySelector("[data-soon]");
+      for (const e of cards) {
+        (soonOf(e) ? base.soon : base.launch).push(e.dataset.widget);
+        const wf = e.matches(".wf") ? e : e.querySelector(".wf");
+        if (!wf || !wf.matches('[data-soon][data-size="S"]')) continue;
+        if (!wf.querySelector(".wf-foot [data-wf-soon]")) base.footChip.push(e.dataset.widget);
+        if (!wf.querySelector(".wf-head [data-wf-soon]")) base.noHeadChip.push(e.dataset.widget);
+      }
+      return { ...base, cards: cards.length, cols, rows, holes: cols * rows - taken.size, oneBand: placed.every((p) => p.r === 0), dups: names.filter((n, i) => names.indexOf(n) !== i) };
+    });
+  });
 if (!flag("cat") && !flag("names") && !heroOnly) {
   for (const width of [1440, 1024, 390]) {
     const dp = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
     await dp.goto(`${base}/widgets`, { waitUntil: "load" });
     await dp.evaluate(() => document.fonts.ready);
     await dp.waitForTimeout(600);
-    // Desks mount their cards as they come near (only the first is eager): bring each into view first.
-    for (const id of await dp.$$eval("section[data-category]", (ss) => ss.map((x) => x.id))) {
-      await dp.locator(`#${id}`).scrollIntoViewIfNeeded();
-      await dp.waitForFunction((i) => document.getElementById(i)?.querySelector("[data-widget]"), id, { timeout: 10_000 }).catch(() => {});
-    }
-    await dp.waitForTimeout(400);
-    const desks = await dp.evaluate(() => {
-      const CELL = 164, GAP = 16, STEP = CELL + GAP;
-      return [...document.querySelectorAll("section[data-category]")].map((sec) => {
-        const cards = [...sec.querySelectorAll("[data-widget]")].filter((e) => e.getBoundingClientRect().width > 0 && !e.parentElement.closest("[data-widget]"));
-        const rs = cards.map((e) => e.getBoundingClientRect());
-        if (!rs.length) return { category: sec.dataset.category, cards: 0, cols: 0, rows: 0, holes: 0, dups: [] };
-        const left = Math.min(...rs.map((r) => r.left));
-        const top = Math.min(...rs.map((r) => r.top));
-        // Cards are drawn at the cell scale of their grid: read the step from the narrowest card.
-        const unit = Math.min(...rs.map((r) => r.width));
-        const scale = unit / CELL;
-        const step = STEP * scale;
-        const placed = rs.map((r) => ({ c: Math.round((r.left - left) / step), r: Math.round((r.top - top) / step), w: Math.round((r.width + GAP * scale) / step), h: Math.round((r.height + GAP * scale) / step) }));
-        const cols = Math.max(...placed.map((p) => p.c + p.w));
-        const rows = Math.max(...placed.map((p) => p.r + p.h));
-        const taken = new Set();
-        for (const p of placed) for (let dr = 0; dr < p.h; dr++) for (let dc = 0; dc < p.w; dc++) taken.add(`${p.r + dr},${p.c + dc}`);
-        const names = cards.map((e) => e.dataset.widget);
-        return { category: sec.dataset.category, cards: cards.length, cols, rows, holes: cols * rows - taken.size, dups: names.filter((n, i) => names.indexOf(n) !== i) };
-      });
-    });
-    await dp.close();
-    for (const d of desks) {
+    await mountDesks(dp);
+    for (const d of await measureDesks(dp)) {
       desksChecked++;
       if (d.holes) deskFails.push(`${d.category} at ${width}: ${d.holes} empty cell${d.holes === 1 ? "" : "s"} in ${d.cols} x ${d.rows}`);
       if (d.dups.length) deskFails.push(`${d.category} at ${width}: shows ${[...new Set(d.dups)].join(", ")} twice`);
+      for (const n of d.footChip) deskFails.push(`${d.category} at ${width}: ${n} S has no Coming soon chip in its footer`);
+      for (const n of d.noHeadChip) deskFails.push(`${d.category} at ${width}: ${n} S has no hourglass in the header`);
+    }
+    await dp.close();
+    for (const [status, motion] of [["At launch", "no-preference"], ["At launch", "reduce"], ["Coming soon", "no-preference"]]) {
+      const fp = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1, reducedMotion: motion });
+      await fp.goto(`${base}/widgets`, { waitUntil: "load" });
+      await fp.evaluate(() => document.fonts.ready);
+      await fp.waitForTimeout(600);
+      await fp.getByRole("radiogroup", { name: "Launch status" }).getByRole("radio", { name: new RegExp(`^${status}`) }).click();
+      await fp.waitForTimeout(600);
+      await mountDesks(fp);
+      const at = `${status}${motion === "reduce" ? " (reduced motion)" : ""} at ${width}`;
+      for (const d of await measureDesks(fp)) {
+        desksChecked++;
+        const wrong = status === "At launch" ? d.soon : d.launch;
+        for (const n of wrong) deskFails.push(`${at}: ${d.category} still shows ${n} (${status === "At launch" ? "coming soon" : "at launch"})`);
+        if (d.holes && !d.oneBand) deskFails.push(`${at}: ${d.category} has ${d.holes} empty cell${d.holes === 1 ? "" : "s"} in ${d.cols} x ${d.rows}`);
+        if (d.dups.length) deskFails.push(`${at}: ${d.category} shows ${[...new Set(d.dups)].join(", ")} twice`);
+        for (const n of d.footChip) deskFails.push(`${at}: ${d.category}: ${n} S has no Coming soon chip in its footer`);
+        for (const n of d.noHeadChip) deskFails.push(`${at}: ${d.category}: ${n} S has no hourglass in the header`);
+      }
+      filterPasses++;
+      await fp.close();
     }
   }
 }
@@ -491,7 +535,7 @@ for (const p of passes) {
   console.log(`Report: ${out}`);
 }
 if (desksChecked) {
-  const line = `Desks: ${desksChecked} desks checked at 1440, 1024 and 390, ${deskFails.length} failed.`;
+  const line = `Desks: ${desksChecked} desks checked at 1440, 1024 and 390 (unfiltered, then ${filterPasses} filter passes: At launch, At launch with reduced motion, Coming soon), ${deskFails.length} failed.`;
   summary.push(line);
   console.log(line);
   for (const f of deskFails) console.log(`  [desk] ${f}`);

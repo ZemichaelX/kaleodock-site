@@ -21,6 +21,7 @@ import { useMedia, useReducedMotion } from "@/lib/state";
 import { CATALOG_SIZES, NOT_AFFILIATED, SIZE_LABEL, SIZE_PX, WIDGET_CATALOG, type CatalogSize, type CatalogWidget } from "@/lib/widgetCatalog";
 import { WidgetFace } from "./WidgetFace";
 import { SEL_GROUP } from "@/components/ui/Selected";
+import { LAUNCHED } from "@/lib/launch";
 
 /** The one sample-data line, everywhere a widget is shown large. */
 export const SAMPLE_LINE = `Sample numbers. ${NOT_AFFILIATED}`;
@@ -353,7 +354,7 @@ function Actions({ w, onClose, onMore }: { w: CatalogWidget; onClose: () => void
           <KitAdd16 aria-hidden /> Add to dock
         </Link>
       ) : (
-        <span className="wdv-note t-small font-semibold">{w.launch ? "In the app at launch" : "Coming soon"}</span>
+        <span className="wdv-note t-small font-semibold">{w.launch ? (LAUNCHED ? "In the app" : "In the app at launch") : "Coming soon"}</span>
       )}
       <button
         type="button"

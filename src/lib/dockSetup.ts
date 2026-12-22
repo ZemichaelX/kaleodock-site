@@ -114,9 +114,14 @@ export function defaultLayout(scene: SceneId): Layout {
   if (scene === "desktop")
     return { items: [...DESKTOP_APPS.map((id) => ({ k: "app" as const, id })), ...DESKTOP_WIDGETS.map((id) => ({ k: "widget" as const, id }))], overlays: [] };
   const apps = [...s.apps, ...EVERYDAY.filter((a) => !s.apps.includes(a))].slice(0, Math.max(DEFAULT_APPS, s.apps.length));
-  const widgets = [...s.widgets, ...EVERYDAY_WIDGETS.filter((w) => !s.widgets.includes(w))]
-    .slice(0, Math.max(DEFAULT_WIDGETS, s.widgets.length))
-    .sort((a, b) => WIDGET_ORDER.indexOf(a) - WIDGET_ORDER.indexOf(b));
+  // Launch check (owner: Scene lines match their desktops): the Scene's own widgets first, then
+  // the everyday fill, each in the dock's order. A narrower dock drops widgets from the end, so it
+  // drops the fill before the Scene's own (at 1440, Chill kept the focus timer and lost its weather).
+  const byOrder = (a: WidgetId, b: WidgetId) => WIDGET_ORDER.indexOf(a) - WIDGET_ORDER.indexOf(b);
+  const widgets = [...[...s.widgets].sort(byOrder), ...EVERYDAY_WIDGETS.filter((w) => !s.widgets.includes(w)).sort(byOrder)].slice(
+    0,
+    Math.max(DEFAULT_WIDGETS, s.widgets.length),
+  );
   return {
     items: [...apps.map((id) => ({ k: "app" as const, id })), ...widgets.map((id) => ({ k: "widget" as const, id }))],
     overlays: [],

@@ -477,7 +477,7 @@ function Notifications({ size }: V) {
       <Row gap={4}>
         <KitBellOff16 className="wf-check" />
         <Text kind="caption" tone="primary">
-          Do Not Disturb holds alerts until 22:00
+          Do not disturb holds alerts until 22:00
         </Text>
       </Row>
     </WidgetFrame>

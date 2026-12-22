@@ -1,0 +1,24 @@
+{
+  "note": "TEST ONLY. This signing key is derived from a public seed and never signs real tokens. Shared by kaleodock-site and the app; contract in kaleodock-site docs/decisions.md, 'License API contract'.",
+  "seed": "kaleodock-site license test vector v1",
+  "signingKeyPkcs8Base64": "MC4CAQAwBQYDK2VwBCIEIDCUV1nZciCZ41PIvA1i8qYots0lmiAq5TqOSXtxyneB",
+  "signingKeySeedHex": "30945759d9722099e353c8bc0d62f2a628b6cd259a202ae53a8e497b71ca7781",
+  "publicKeyBase64url": "3vugVlXzQyT_HXptDjeKGSrtIffmt0SseeoLqBhOCnw",
+  "input": {
+    "deviceId": "test-device-0001",
+    "licenseId": "00000000-0000-4000-8000-000000000001",
+    "now": "2026-12-22T00:00:00.000Z"
+  },
+  "dev": "2f5dc829aec60723571f60a9354e48220b404ebea01c7d6b1878bc26f5529402",
+  "token": "eyJ2IjoxLCJsaWMiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJkZXYiOiIyZjVkYzgyOWFlYzYwNzIzNTcxZjYwYTkzNTRlNDgyMjBiNDA0ZWJlYTAxYzdkNmIxODc4YmMyNmY1NTI5NDAyIiwiZW52Ijoic2FuZGJveCIsIm1heCI6MywiaWF0IjoxNzk3ODk3NjAwLCJleHAiOjE4MDA0ODk2MDB9.-GvVpclqlO_zzTl8ZoOCEiDCZokBZsfbFBuekOx_4KxLJpk_9rpPW-vRNgk4Q1qG709soCQyuL6vrX5mL_aEAg",
+  "expiresAt": "2027-01-21T00:00:00.000Z",
+  "claims": {
+    "v": 1,
+    "lic": "00000000-0000-4000-8000-000000000001",
+    "dev": "2f5dc829aec60723571f60a9354e48220b404ebea01c7d6b1878bc26f5529402",
+    "env": "sandbox",
+    "max": 3,
+    "iat": 1797897600,
+    "exp": 1800489600
+  }
+}

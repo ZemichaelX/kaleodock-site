@@ -1,5 +1,6 @@
 "use client";
 
+import { Named } from "@/components/ui/Named";
 import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
 import { KitCamera20 } from "@/components/icons/kitset/KitCamera20";
 import { KitCheck16 } from "@/components/icons/kitset/KitCheck16";
@@ -135,7 +136,6 @@ export function TrayLanguage({ edge, reduced }: { edge: Edge; reduced: boolean }
         ref={btn}
         type="button"
         data-part="language"
-        aria-label={`Keyboard: ${cur.name}, ${cur.layout}`}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={(e) => toggleFlyout("language", e)}
@@ -144,8 +144,10 @@ export function TrayLanguage({ edge, reduced }: { edge: Edge; reduced: boolean }
         // Code's purple through the dock glass alone: both lines now take the primary ink.
         className={`td-tile is-bare is-accent flex h-10 w-12 shrink-0 flex-col items-center justify-center rounded-[20px] ${open ? "is-on" : ""}`}
       >
-        <span className="td-lang t-label text-[var(--ink)]">{cur.tile[0]}</span>
-        <span className="td-lang t-caption tracking-[0.01em] text-[var(--ink)]">{cur.tile[1]}</span>
+        <Named name={`Keyboard: ${cur.name}, ${cur.layout}`}>
+          <span className="td-lang t-label text-[var(--ink)]">{cur.tile[0]}</span>
+          <span className="td-lang t-caption tracking-[0.01em] text-[var(--ink)]">{cur.tile[1]}</span>
+        </Named>
       </button>
       <Flyout id="language" anchor={btn} edge={edge} align="center" role="menu" label="Keyboard" reduced={reduced} width={296} className="rounded-[20px] p-4">
         <div className="flex flex-col gap-1">
@@ -195,7 +197,7 @@ export function TrayBell({ edge, reduced, count = true }: { edge: Edge; reduced:
         ref={btn}
         type="button"
         data-part="bell"
-        aria-label={`Notifications${n.unread ? `, ${n.unread} new` : ""}${dnd ? ", do not disturb is on" : ""}`}
+        aria-label={`Notifications${n.unread ? `, ${n.unread} new` : ""}${dnd ? ", Do not disturb is on" : ""}`}
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={(e) => {
@@ -230,7 +232,7 @@ function NoteMark({ mark }: { mark: (typeof notesStore.initial)["groups"][number
 
 /**
  * Round 43 (Design): review states, harmless and client-only. `?notes=off` shows the bell with
- * Windows' notification access off; `?dnd=fallback` the note for a PC without Windows' Do Not Disturb.
+ * Windows' notification access off; `?dnd=fallback` the note for a PC without Windows' Do not disturb.
  */
 function subscribeUrl(cb: () => void) {
   window.addEventListener("popstate", cb);
@@ -270,7 +272,7 @@ function NotificationList() {
       {cc.dnd && (
         <div className="td-well flex items-center gap-2 rounded-[12px] p-3 text-[12px] font-medium leading-4 text-[var(--ink-2)]">
           <SysGlyph set="reg16" name="bell-off" className="shrink-0" />
-          {dndFallback ? "Windows Do Not Disturb isn’t available. Kaleo stays quiet." : "Quiet until 08:00. New ones wait here without a toast."}
+          {dndFallback ? "Windows Do not disturb isn’t available. Kaleo stays quiet." : "Quiet until 08:00. New ones wait here without a toast."}
         </div>
       )}
       {accessOff ? (

@@ -841,7 +841,13 @@
     // and the canvas had not painted that frame. The text's tone changes in the paint too.)
     if (g && g.desktopShowing) {
       const m = g.drawnMix ?? g.mix;
-      return m > 0 && m < 1 ? Math.round((g.drawnShare ?? g.share) * 1000) / 1000 : null;
+      if (m > 0 && m < 1) return Math.round((g.drawnShare ?? g.share) * 1000) / 1000;
+      // Overnight round (the Island's "Mara Ilse" at Desktop to Focus, 700 to 800 ms, in four CI
+      // jobs on slow runners): the canvas reported its fade painted (drawnMix 1, so the new tone
+      // was in), but the picture captured under the text was still the mid-grey dissolve of the
+      // two wallpapers, and the same switch's CSS layer was at 0.56 to 0.68. On such a runner the
+      // canvas's readout runs ahead of what is captured, so the later of the two fades decides:
+      // a CSS layer still fading keeps the frame inside the crossfade.
     }
     for (const el of document.querySelectorAll("#top .wall-in, #top .hero-custom-wall")) {
       const o = +getComputedStyle(el).opacity;

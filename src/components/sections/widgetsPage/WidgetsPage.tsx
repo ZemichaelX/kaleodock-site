@@ -9,7 +9,7 @@ import { KitTable16 } from "@/components/icons/kitset/KitTable16";
 import { HeroPicture } from "@/components/sections/wallpapers/HeroSceneWall";
 import { subjectVars } from "@/lib/wallCrop";
 import "@/components/sections/wallpapers/wallCrop.css";
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { scrollToY } from "@/lib/smoothScroll";
 import {
   CATALOG_CATEGORIES,
@@ -136,9 +136,16 @@ export function WidgetsPage() {
   const [request, setRequest] = useState<{ prefill: string } | null>(null);
   const requestFrom = useRef<HTMLElement | null>(null);
 
+  // Overnight round (performance): the controls show a new choice at once; the desks follow
+  // in a deferred render, which React splits and lets input interrupt (a filter click was a
+  // 760 ms interaction at 4x CPU, the whole catalogue's desks re-laid in one task).
+  const dGroup = useDeferredValue(group);
+  const dWords = useDeferredValue(words);
+  const dStatus = useDeferredValue(status);
+  const dSize = useDeferredValue(size);
   // What the search and the group leave; status counts read this.
-  const pool = useMemo(() => WIDGET_CATALOG.filter((w) => (group === "All" || w.group === group) && widgetMatches(w, words)), [group, words]);
-  const shown = useMemo(() => pool.filter((w) => status === "all" || (status === "launch" ? w.launch : !w.launch)), [pool, status]);
+  const pool = useMemo(() => WIDGET_CATALOG.filter((w) => (dGroup === "All" || w.group === dGroup) && widgetMatches(w, dWords)), [dGroup, dWords]);
+  const shown = useMemo(() => pool.filter((w) => dStatus === "all" || (dStatus === "launch" ? w.launch : !w.launch)), [pool, dStatus]);
   const counts = useMemo(() => countOf(pool), [pool]);
   const byCat = useMemo(() => {
     const m = new Map<WidgetCategory, CatalogWidget[]>();
@@ -149,7 +156,7 @@ export function WidgetsPage() {
     return m;
   }, [shown]);
   const cats = useMemo(() => [...byCat.keys()], [byCat]);
-  const filtered = words.length > 0 || group !== "All" || status !== "all";
+  const filtered = dWords.length > 0 || dGroup !== "All" || dStatus !== "all";
 
   // Ctrl K (or Cmd K) focuses the search.
   useEffect(() => {
@@ -244,7 +251,7 @@ export function WidgetsPage() {
 
   const groupTabs: [Group, number][] = [["All", CATALOG_TOTAL], ...WIDGET_GROUPS.map((g) => [g, GROUP_COUNT[g]] as [Group, number])];
   const q = query.trim();
-  const countLine = !filtered && size === "any" ? `All ${CATALOG_TOTAL} shown. More load as you scroll.` : `${shown.length} of ${CATALOG_TOTAL} shown${q ? `, matching “${q}”` : ""}. More load as you scroll.`;
+  const countLine = !filtered && dSize === "any" ? `All ${CATALOG_TOTAL} shown. More load as you scroll.` : `${shown.length} of ${CATALOG_TOTAL} shown${q ? `, matching “${q}”` : ""}. More load as you scroll.`;
 
   return (
     <div className="wpg">
@@ -367,7 +374,7 @@ export function WidgetsPage() {
         </p>
         {shown.length === 0 && <RequestNoResults query={q} onOpen={(el) => openRequest(el, q)} />}
         {cats.map((c, i) => (
-          <Desk key={c} category={c} items={byCat.get(c)!} size={size === "any" ? null : size} eager={i === 0} filtered={filtered} onOpen={onOpen} />
+          <Desk key={c} category={c} items={byCat.get(c)!} size={dSize === "any" ? null : dSize} eager={i === 0} filtered={filtered} onOpen={onOpen} />
         ))}
         {shown.length > 0 && <RequestBand onOpen={(el) => openRequest(el)} />}
         <div className="wpg-foot t-caption">

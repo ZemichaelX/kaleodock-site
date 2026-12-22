@@ -47,7 +47,7 @@ import "./cards.css";
  * transform and opacity move. The cards take turns, one at a time and only on
  * screen (on phones the most visible one; from 768px the turn goes round the
  * grid), and under reduced motion each shows one still state. Round 25c: Search,
- * Control Center, Window previews and Every screen are simplified drawings at
+ * Control Center, Window previews and Out of the way are simplified drawings at
  * their real size, not shrunk UI. The whole section is a
  * deferred chunk (Experience.tsx).
  *
@@ -168,7 +168,8 @@ export function MoreThanTaskbarSection() {
       ),
     },
     {
-      title: "Every screen",
+      // Owner, 2026-12-22: a name true for v1 (the dock runs on the main screen only); it was "Every screen".
+      title: "Out of the way",
       line: "Auto-hide gives a window the whole screen.",
       art: (
         <Art name="screens" loop={SCREENS_LOOP}>
@@ -180,7 +181,7 @@ export function MoreThanTaskbarSection() {
 
   return (
     <section id="more" aria-labelledby="more-title" className={`${SECTION_LIGHT} mtt`} data-tone="light">
-      <SectionHeader id="more-title" className="mtt-head" title="More than a taskbar." sub="Everything the Windows taskbar does, then the parts it never had. All of it in one dock." />
+      <SectionHeader id="more-title" className="mtt-head" title="More than a taskbar." sub="What you use the taskbar for, then the parts it never had. All of it in one dock." />
       {/* Round 25c: the cards' pictures are drawn Scenes, so their accent stays on them (the grid), not the section. */}
       <ul className="mtt-grid" style={vars}>
         {cards.map((c) => (

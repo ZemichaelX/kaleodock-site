@@ -1,5 +1,6 @@
 "use client";
 
+import { Named } from "@/components/ui/Named";
 import { KitCoffee16 } from "@/components/icons/kitset/KitCoffee16";
 import { KitEdit16 } from "@/components/icons/kitset/KitEdit16";
 import { KitHourglass16 } from "@/components/icons/kitset/KitHourglass16";
@@ -46,11 +47,13 @@ export function PastaTimer() {
     <Card label="Timer, Pasta" name="Timer">
       <WidgetFrame size="S" icon={<KitHourglass16 />} title="Pasta">
         <Stack align="center">
-          <button type="button" onClick={toggle} aria-label={`${run.on ? "Pause" : "Resume"} the Pasta timer, ${fmt(left)} left`} className="rounded-full">
-            <Ring p={1 - left / PASTA} d={88} stroke={6}>
-              <RingValue>{left === 0 ? "Done" : fmt(left)}</RingValue>
-              <Text kind="caption">{run.on || left === 0 ? "of 20:00" : "Paused"}</Text>
-            </Ring>
+          <button type="button" onClick={toggle} className="rounded-full">
+            <Named name={`${run.on ? "Pause" : "Resume"} the Pasta timer, ${fmt(left)} left`}>
+              <Ring p={1 - left / PASTA} d={88} stroke={6}>
+                <RingValue>{left === 0 ? "Done" : fmt(left)}</RingValue>
+                <Text kind="caption">{run.on || left === 0 ? "of 20:00" : "Paused"}</Text>
+              </Ring>
+            </Named>
           </button>
         </Stack>
       </WidgetFrame>

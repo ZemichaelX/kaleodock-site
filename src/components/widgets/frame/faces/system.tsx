@@ -73,7 +73,7 @@ import { KitWifi16 } from "@/components/icons/kitset/KitWifi16";
 import { KitWifi20 } from "@/components/icons/kitset/KitWifi20";
 import type { ComponentType, CSSProperties, ReactNode } from "react";
 import { Area, Bars, Button, Chip, Dot, IconButton, KeyCap,  Meter, Ring, Segmented, Slider, Toggle, Well } from "../parts";
-import { Grow, Hero, HeroPhrase, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type Tone, type WidgetSize } from "../WidgetFrame";
+import { Grow, Hero, HeroPhrase, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type Tone, type WidgetSize, useHost } from "../WidgetFrame";
 import { AppIcon, Signal } from "./kit-b";
 
 type V = { size: WidgetSize };
@@ -1013,6 +1013,7 @@ function QuickTile({ icon: I, name, state, on, pad }: { icon: Icon; name: string
 }
 
 function QuickSettings({ size }: V) {
+  const { soon } = useHost();
   const icon = <KitToggle16 />;
   if (size === "S")
     return (
@@ -1020,7 +1021,7 @@ function QuickSettings({ size }: V) {
         {[0, 2].map((r) => (
           <Row key={r} gap={8}>
             {[QUICK[r], QUICK[r === 0 ? 1 : 4]].map(([, n, , on, I]) => (
-              <span key={n} style={{ display: "grid", placeItems: "center", flex: "1 1 0", height: 44, borderRadius: 12, background: on ? "var(--wf-mark)" : "var(--wf-well)" }} aria-label={n}>
+              <span key={n} style={{ display: "grid", placeItems: "center", flex: "1 1 0", height: soon ? 30 : 44, borderRadius: 12, background: on ? "var(--wf-mark)" : "var(--wf-well)" }} aria-label={n}>
                 <I className="wf-check" style={{ width: 20, height: 20, color: on ? "var(--wf-on-mark)" : "var(--wf-ink)" }} />
               </span>
             ))}

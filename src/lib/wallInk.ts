@@ -11,7 +11,9 @@ import type { SceneId } from "./scenes";
  *   ink moment (engine.whenPainted), however late a texture upload or a busy frame made it.
  * - CSS glass: the new layer's fade (HeroSceneWall, .wall-in) is a main-thread animation, so it
  *   moves in the same frames as the text; its timing is read each frame (no style reads).
- * - Reduced motion, a hidden tab, or the hero off screen: at once.
+ * - A hidden tab, or the hero off screen: at once. Reduced motion follows the wallpaper too
+ *   (overnight round): its 200 ms fade still runs, and at once put dark ink on the last
+ *   Scene's dark wallpaper for that fade's first half (1.15:1, Code to Create).
  *
  * Round 25 (owner): the ink changes as one piece in the frame the wallpaper passes half
  * (inkStartMs), with no crossfade. Only the latest switch writes: a quicker one replaces it.
@@ -35,9 +37,6 @@ export const paintedSceneStore = {
 /** The CSS layer fading in for each Scene, with its fade and when it started (HeroSceneWall registers it while it fades). */
 export const fadingLayers = new Map<SceneId, { el: HTMLElement; anim: Animation; quick: boolean; at: number }>();
 
-function reducedNow() {
-  return !!document.querySelector(".experience[data-reduced]") || (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
-}
 
 /** A CSS layer's fade: its share of the frame now, and whether the ink's moment has come. */
 export function layerFade(el: HTMLElement, anim: Animation | null, quick = el.classList.contains("is-quick")) {
@@ -115,7 +114,7 @@ export function whenWallHalf(id: SceneId, run: () => void, since = performance.n
     if (viaEngine || document.hidden || !engine.deskOnScreen) go();
     else engine.beforePaint(go);
   };
-  if (document.hidden || reducedNow() || !engine.deskOnScreen) return fire();
+  if (document.hidden || !engine.deskOnScreen) return fire();
   // Round 25b: the ink follows the picture that is on screen. With WebGL that is the canvas once
   // it has drawn; until then (the night pair or a Scene's image not on it yet) the CSS layers
   // under the hidden canvas are, and their fade decides (the canvas had faded Focus in, unseen,

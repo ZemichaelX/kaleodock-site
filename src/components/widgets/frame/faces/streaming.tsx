@@ -44,6 +44,8 @@ type V = { size: WidgetSize };
 
 const VIEWERS = [0.2, 0.3, 0.36, 0.46, 0.56, 0.7, 0.86, 0.74, 0.7, 0.76, 0.78];
 const BITRATE = [0.62, 0.55, 0.86, 0.4, 0.46, 0.66, 0.2, 0.5, 0.44, 0.7, 0.58, 0.5];
+/** Live timer L: the bitrate so far, 20 samples (sample data). */
+const LIVE_BITRATE = [0.58, 0.62, 0.6, 0.66, 0.64, 0.7, 0.68, 0.52, 0.61, 0.66, 0.63, 0.69, 0.72, 0.67, 0.64, 0.7, 0.66, 0.62, 0.68, 0.65];
 
 /**
  * Stat wells in a row: a label over a Display/S 18 figure (Figma: 98 x 52, 12 px
@@ -90,7 +92,8 @@ function LiveTimer({ size }: V) {
   const icon = <KitBroadcast16 />;
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={icon} title="Live timer" chip={LIVE} footer={<Text>Live since 20:03</Text>}>
+      // S: "Live timer" and the Live chip don't fit one header line at S; the footer says it's live.
+      <WidgetFrame size="S" icon={icon} title="Live timer" footer={<Text>Live since 20:03</Text>}>
         <Hero>1:24:08</Hero>
       </WidgetFrame>
     );
@@ -107,13 +110,14 @@ function LiveTimer({ size }: V) {
         <Text>{OBS_SCENE}</Text>
       </Stack>
       <Stats
-        grow
         items={[
           ["FPS", "60"],
           ["Bitrate", "5.8 Mbps"],
           ["Dropped", "0.01%"],
         ]}
       />
+      {/* 2026-12-22 (owner): the bitrate over the stream so far, 20 samples, in the Bitrate widget's chart colour. */}
+      <Area pts={LIVE_BITRATE} />
       <Row gap={4}>
         <KitHistory16 className="wf-check" />
         <Text kind="caption">Started 20:03. Longest stream 3h 12m</Text>

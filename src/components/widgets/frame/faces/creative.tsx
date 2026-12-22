@@ -118,7 +118,10 @@ function Palette({ size }: V) {
 
 /* ---------- Export progress (261:26349) ---------- */
 
-type Job = { icon: ReactNode; name: string; right: string; done?: boolean; p: number; meta: string };
+// 2026-12-22 (owner): an export shows the file being written (name, size so far, speed), then
+// Done with Open folder. No percentage, page count or time left. Sample numbers; to match Figma
+// when Design reports.
+type Job = { icon: ReactNode; name: string; right: string; done?: boolean; meta: string };
 
 function JobRow({ j, compact }: { j: Job; compact?: boolean }) {
   return (
@@ -131,7 +134,6 @@ function JobRow({ j, compact }: { j: Job; compact?: boolean }) {
           </Text>
           <Text tone={j.done ? "up" : "secondary"}>{j.right}</Text>
         </Row>
-        <Meter p={j.p} tone={j.done ? "up" : "accent"} />
         <Text kind={compact ? "caption" : "label"}>{j.meta}</Text>
       </Stack>
     </Row>
@@ -140,6 +142,7 @@ function JobRow({ j, compact }: { j: Job; compact?: boolean }) {
 
 const pdf = <KitFilePdf20 className="wf-check" style={{ width: 20, height: 20 }} />;
 const img = <KitImage20 className="wf-check" style={{ width: 20, height: 20 }} />;
+const WRITING: Job = { icon: pdf, name: "Pitch deck.pdf", right: "Writing", meta: "12.4 MB so far, 2.1 MB/s" };
 
 function ExportProgress({ size }: V) {
   const icon = <KitUpload16 />;
@@ -150,13 +153,13 @@ function ExportProgress({ size }: V) {
         icon={icon}
         title="Export"
         footer={
-          <Stack gap={8} grow>
-            <Meter p={0.64} />
-            <Text tone="primary">Pitch deck.pdf, 40s</Text>
+          <Stack gap={4} grow>
+            <Text tone="primary">Pitch deck.pdf</Text>
+            <Text kind="caption">2.1 MB/s</Text>
           </Stack>
         }
       >
-        <Hero unit="%">64</Hero>
+        <Hero unit="MB">12.4</Hero>
       </WidgetFrame>
     );
   if (size === "M")
@@ -165,7 +168,7 @@ function ExportProgress({ size }: V) {
         size="M"
         icon={icon}
         title="Exporting"
-        chip={<Text>About 40s</Text>}
+        chip={<Text>2.1 MB/s</Text>}
         footer={
           <Row gap={4}>
             <KitHistory16 className="wf-check" />
@@ -173,14 +176,14 @@ function ExportProgress({ size }: V) {
           </Row>
         }
       >
-        <JobRow j={{ icon: pdf, name: "Pitch deck.pdf", right: "64%", p: 0.64, meta: "Page 16 of 25" }} compact />
+        <JobRow j={WRITING} compact />
       </WidgetFrame>
     );
   return (
     <WidgetFrame size="L" icon={icon} title="Exports" chip={<Chip>3 today</Chip>} footer={<Button full icon={<KitFolderOpen16 />}>Open folder</Button>}>
-      <JobRow j={{ icon: pdf, name: "Pitch deck.pdf", right: "64%", p: 0.64, meta: "Page 16 of 25, about 40s" }} compact />
-      <JobRow j={{ icon: img, name: "Icons, 48 SVG", right: "Done", done: true, p: 1, meta: "Done 20:52" }} compact />
-      <JobRow j={{ icon: img, name: "Moodboard v2.png", right: "Done", done: true, p: 1, meta: "Done 20:48" }} compact />
+      <JobRow j={WRITING} compact />
+      <JobRow j={{ icon: img, name: "Icons, 48 SVG", right: "Done", done: true, meta: "1.2 MB, done 20:52" }} compact />
+      <JobRow j={{ icon: img, name: "Moodboard v2.png", right: "Done", done: true, meta: "8.6 MB, done 20:48" }} compact />
     </WidgetFrame>
   );
 }

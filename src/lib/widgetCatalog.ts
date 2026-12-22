@@ -587,7 +587,7 @@ const LINES: Record<string, string> = {
   Recording: "Whether you're recording, and for how long.",
   "X followers": "Followers and the week's change.",
   "TikTok followers": "Followers and the week's change.",
-  "Export progress": "How far along your export is.",
+  "Export progress": "The file being written, its size so far and speed, then Open folder.",
   "Render queue": "Renders waiting and running.",
   "Font preview": "Try a line of text in your fonts.",
   Ruler: "Measure anything on screen in pixels.",

@@ -78,6 +78,7 @@ export function Card({ size, name, tile, children }: { size: "S" | "M"; name: st
   return (
     <section
       ref={ref}
+      role="group"
       aria-label={name}
       onPointerEnter={kick}
       onPointerLeave={kick}

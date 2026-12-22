@@ -54,7 +54,6 @@ function SceneCard({ s, i, shown, progress }: { s: (typeof SCENES)[number]; i: n
         type="button"
         onClick={() => setScene(s.id)}
         aria-pressed={active}
-        aria-label={demo ? `${s.name} scene` : `${s.name} scene, Alt + ${s.key}`}
         className={`md-card group flex w-full flex-col gap-2.5 text-left ${shown ? "is-on" : ""}`}
         style={{ ["--card-accent" as string]: MOOD_ON_DARK[id] }}
       >
@@ -66,6 +65,8 @@ function SceneCard({ s, i, shown, progress }: { s: (typeof SCENES)[number]; i: n
           </span>
         </span>
         <span className="md-card-name font-display text-[18px] font-semibold leading-[22px] tracking-[-0.01em]">{s.name}</span>
+        {/* The name reads from the card's own text ("Focus") plus this line, so it holds what's on screen (WCAG 2.5.3). */}
+        <span className="sr-only">{demo ? " scene" : ` scene, Alt + ${s.key}`}</span>
         <span className="md-card-key t-caption tabular-nums" aria-hidden>
           {s.key}
         </span>

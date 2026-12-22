@@ -174,3 +174,36 @@
 - "Do not disturb", sentence case, everywhere on the site; the copy check enforces it.
 - Merge order: #30, then #31, then the rest.
 - Update check (owner, 2026-12-22): the app checks for updates, on by default, at most once a day, sending nothing about the user or the PC beyond what any download sends, and it can be turned off in Settings. The app now connects to the internet in four cases: the license check, the update check, extra wallpapers (confirmed: still downloaded from GitHub Releases the first time you pick one) and the widgets you turn on. Said on /privacy (the short version and The app), the Privacy guide and the FAQ's "What does it send over the internet?". The host the check calls is not named until the owner gives it.
+
+## License API contract
+Agreed 2026-12-22 (owner): the site defines it and the app adapts to the site. This section says exactly what the code does (src/lib/server/license.ts, licenseStore.ts, licenseApi.ts, src/app/api/license/). docs/license-test-vector.json is the shared test vector; the app repo copies it unchanged, and the site's CI checks that its own code produces that token byte for byte (scripts/license/contract-test.mjs, job license-contract). Change this section and the vector first, then both repos.
+
+### Endpoints
+All take and return JSON and are never cached (`Cache-Control: no-store`). Requests send exactly `{ "key": "KD-XXXX-XXXX-XXXX-XXXX", "deviceId": "<8 to 128 of A-Z a-z 0-9 - _>" }`; nothing else is read. The key is accepted in any case, with or without dashes or the KD prefix. The device ID is stored only as its hash (`dev` below).
+- `POST /api/license/activate`: takes a PC slot (the same PC again takes none). 200 `{ "ok": true, "token", "expiresAt", "devices": { "used", "max" } }`.
+- `POST /api/license/validate`: is this PC still activated? 200, the same shape as activate, with a fresh token (new `iat` and `exp`) on every call.
+- `POST /api/license/deactivate`: "Release this PC". 200 `{ "ok": true, "released", "devices": { "used", "max" } }`; `released` is false if the PC held no slot.
+- `GET /api/license/public-key`: 200 `{ "alg": "Ed25519", "env": "live" | "sandbox", "publicKey": "<base64url>" }` (below), cacheable for 5 minutes; 503 `{ "ok": false, "error": "unavailable" }` without a signing key.
+
+Every success body carries `devices: { used, max }`: `used` is the number of active PCs after the call, `max` is 3.
+
+### Errors
+Every error body is `{ "ok": false, "error": "<code>" }`; read `error`. `device_limit` and `not_activated` also carry `devices: { used, max }`. The codes and their HTTP status:
+- `invalid_request` (400): the body isn't JSON, or the device ID is missing or malformed.
+- `invalid_key` (404): not a key, or no license with that key in this environment.
+- `revoked` (403): refunded or charged back.
+- `device_limit` (409, activate): 3 PCs are already active; release one first.
+- `not_activated` (404, validate): this PC holds no slot (it was released). Activate again.
+- `rate_limited` (429): more than 20 calls a minute from one address, or 10 for one key, per endpoint.
+- `unavailable` (503): the server can't answer now (database or signing key). Keep the current token and try later.
+
+### Token
+`token` is `<payload>.<signature>`, both base64url without padding.
+- `<payload>` is base64url of the payload JSON. `<signature>` is Ed25519 over the base64url payload text itself (the ASCII bytes of `<payload>`), not over the decoded JSON. To check a token: verify the signature over `<payload>` as it is, then decode and parse it.
+- The payload, in this key order: `{ "v": 1, "lic": "<license id>", "dev": "<hex>", "env": "live" | "sandbox", "max": 3, "iat": <seconds>, "exp": <seconds> }`.
+- `dev` is SHA-256 of the UTF-8 text `"device:" + deviceId`, as 64 lowercase hex characters.
+- `iat` and `exp` are Unix time in seconds; `exp` is `iat` + 30 days (2,592,000 s). `expiresAt` in the response is `exp` as ISO 8601.
+- `env` is `"live"` from the production deployment and `"sandbox"` from every other deployment (previews, local). Sandbox tokens stay sandbox; the app accepts them only in test builds.
+
+### Public key
+`GET https://kaleodock.com/api/license/public-key` serves the live key, derived from the site's LICENSE_SIGNING_KEY. `publicKey` is the raw 32-byte Ed25519 public key, base64url without padding: the value for the app repo's KALEO_LICENSE_PUBLIC_KEY. A preview deployment serves its own (sandbox) key, for test builds only.

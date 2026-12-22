@@ -16,8 +16,9 @@ import type { Tone } from "@/lib/tone";
  *   the margin is too narrow: it sits 12px in from the edge, above the safe area.
  * - Near the end of the page it rides up with the footer, so it never covers
  *   the footer's links (only while the footer is on screen: one rect read per frame).
- * - It never sits over another control: while shown, each scroll frame probes
- *   its centre and rim (elementsFromPoint); over a link, button, tab or
+ * - It never stays over another control: while shown, it probes
+ *   its centre and rim (elementsFromPoint), at most every 150 ms while the
+ *   page scrolls and once when it stops; over a link, button, tab or
  *   input it fades out of the way (the edge-to-edge widget wall, a phone's
  *   full-width buttons) and comes back when the way is clear.
  * - Smooth scroll (instant with reduced motion, see scrollToY); a real button,
@@ -97,11 +98,26 @@ export function BackToTop({ tone = "light" }: { /** Its tone in the server HTML:
     let footerOn = false;
     // Controls, and drag surfaces that ask for room ([data-btt-avoid]: the before-and-after frame).
     const INTERACTIVE = "a, button, input, select, textarea, [role=button], [role=tab], [role=radio], [role=slider], [data-btt-avoid]";
-    const update = () => {
+    // Overnight round (performance): a hit test needs the page's layout up to date, and live
+    // widgets keep changing it, so each probe cost 30 to 160 ms at 4x CPU on /widgets (a full
+    // layout of the page). While scrolling it probes at most every 150 ms, and once more when
+    // scrolling stops; the button fades out of the way within that.
+    let lastRim = -Infinity;
+    let settle = 0;
+    let restBottom = 0;
+    const readRest = () => {
+      const b = btn.current;
+      // The button's resting bottom edge (CSS bottom, before any lift), read once and on resize.
+      if (b) restBottom = window.innerHeight - parseFloat(getComputedStyle(b).bottom || "0");
+    };
+    readRest();
+    const update = (rim = true) => {
       const b = btn.current;
       if (!b) return;
-      // The button's resting bottom edge (CSS bottom, before any lift).
-      const restBottom = window.innerHeight - parseFloat(getComputedStyle(b).bottom || "0");
+      const now = performance.now();
+      if (!rim && now - lastRim < 150) return;
+      rim = true;
+      lastRim = now;
       let up = 0;
       // How far the footer's top reaches above that edge.
       if (footer && footerOn) up = Math.max(0, Math.round(restBottom - footer.getBoundingClientRect().top + 16));
@@ -113,7 +129,7 @@ export function BackToTop({ tone = "light" }: { /** Its tone in the server HTML:
       const cx = r.left + r.width / 2;
       const cy = y0 + r.height / 2;
       const rad = (r.width / 2) * 0.94;
-      const pts = [[cx, cy] as const, ...Array.from({ length: 8 }, (_, k) => [cx + Math.cos((k * Math.PI) / 4) * rad, cy + Math.sin((k * Math.PI) / 4) * rad] as const)];
+      const pts = [[cx, cy] as const, ...(rim ? Array.from({ length: 8 }, (_, k) => [cx + Math.cos((k * Math.PI) / 4) * rad, cy + Math.sin((k * Math.PI) / 4) * rad] as const) : [])];
       const hit = pts.some(([x, y]) =>
         document.elementsFromPoint(x, y).some((el) => el !== b && !b.contains(el) && !el.closest("[data-back-to-top]") && (el.closest(INTERACTIVE) || isCard(el))),
       );
@@ -130,8 +146,10 @@ export function BackToTop({ tone = "light" }: { /** Its tone in the server HTML:
     };
     // In the scroll event itself (before that frame paints), at most once a frame.
     const onScroll = () => {
+      window.clearTimeout(settle);
+      settle = window.setTimeout(() => update(true), 120);
       if (raf) return;
-      update();
+      update(false);
       raf = requestAnimationFrame(() => (raf = 0));
     };
     const io = new IntersectionObserver(([e]) => {
@@ -143,11 +161,12 @@ export function BackToTop({ tone = "light" }: { /** Its tone in the server HTML:
     // With Lenis, the page moves inside Lenis's frame (after that frame's scroll
     // event): probe right then too, so a smooth scroll never shows it over a control.
     const offLenis = onLenisScroll(() => {
-      update();
+      update(false);
     });
     window.addEventListener("scroll", onScroll, { passive: true });
     const onResize = () => {
       cardCache = new WeakMap();
+      readRest();
       onScroll();
     };
     window.addEventListener("resize", onResize);
@@ -157,6 +176,7 @@ export function BackToTop({ tone = "light" }: { /** Its tone in the server HTML:
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
       cancelAnimationFrame(raf);
+      window.clearTimeout(settle);
     };
   }, [shown]);
   const on = shown && !atEnd;

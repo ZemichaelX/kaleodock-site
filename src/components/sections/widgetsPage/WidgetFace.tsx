@@ -39,10 +39,14 @@ export const WidgetTile = memo(function WidgetTile({
         data-size={size}
         data-widget={w.name}
         style={tintStyle(w)}
-        aria-label={`${w.name}${w.launch ? ", at launch" : ", coming soon"}. Show details`}
         onClick={(e) => onOpen(w, e.currentTarget)}
       >
-        <WidgetFace w={w} size={size} />
+        {/* The name is this line, not an aria-label: an aria-label would hide the face's own
+            words, and speech users say what they see (WCAG 2.5.3). The face is a picture of the widget. */}
+        <span className="sr-only">{`${w.name}${w.launch ? ", at launch" : ", coming soon"}. Show details`}</span>
+        <span aria-hidden className="contents">
+          <WidgetFace w={w} size={size} />
+        </span>
         <span className="wpg-tools t-label" aria-hidden>
           Details
         </span>

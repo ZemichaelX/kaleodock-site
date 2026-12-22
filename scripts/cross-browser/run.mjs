@@ -108,10 +108,63 @@ const PROBE = () => {
   };
 };
 
+/**
+ * Can this engine, as CI runs it (headless, software rendering), draw backdrop-filter at all?
+ * Black and off-white 2 px stripes under a 10 px backdrop blur: drawn, the box is an even grey
+ * (spread near 0); not drawn, the stripes show (spread near 120). Three boxes: on the page, in
+ * a fixed z-indexed header (as the site nav and its phone menu are), and in that header inside
+ * an isolated wrapper (as .experience is). Returns the spread of each, or null without sharp.
+ */
+async function blurCanary(ctx) {
+  if (!sharp) return null;
+  const page = await ctx.newPage();
+  await page.setContent(`<!doctype html><style>
+    body{margin:0;background:repeating-linear-gradient(90deg,#111 0 2px,#f4f2ee 2px 4px)}
+    .b{position:absolute;width:120px;height:80px;background:rgb(244 242 238/.1);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+    header{position:fixed;inset:0 0 auto 0;height:300px;z-index:55}
+    .iso{isolation:isolate;position:relative;height:600px}
+  </style><div class="iso"><div class="b" style="left:20px;top:200px"></div>
+    <header><div class="b" style="left:180px;top:20px"></div></header></div>
+    <header style="top:400px"><div class="b" style="left:20px;top:20px"></div></header>`);
+  await page.waitForTimeout(300);
+  const spread = async (x, y) => {
+    const buf = await page.screenshot({ clip: { x: x + 20, y: y + 20, width: 80, height: 40 }, type: "png" });
+    const st = await sharp(buf).greyscale().stats();
+    return Math.round(st.channels[0].stdev);
+  };
+  const out = { page: await spread(20, 200), header: await spread(180, 20), isolatedHeader: await spread(20, 420) };
+  await page.close();
+  return out;
+}
+
+/** How much of what's behind the open menu shows through it: the spread of grey levels in a band of the sheet with no links. */
+async function sheetSpread(page) {
+  if (!sharp) return null;
+  const r = await page.evaluate(() => {
+    const e = document.querySelector(".menu-sheet");
+    const a = e && e.querySelectorAll(".menu-link");
+    if (!e || !a || a.length < 2) return null;
+    const s = e.getBoundingClientRect(), l0 = a[0].getBoundingClientRect(), l1 = a[1].getBoundingClientRect();
+    // The gap between the first two links, from the sheet's left padding to its right edge.
+    return { x: s.left + 8, y: l0.bottom + 1, width: s.width - 16, height: Math.max(2, l1.top - l0.bottom - 2) };
+  });
+  if (!r) return null;
+  const buf = await page.screenshot({ clip: r, type: "png" });
+  const st = await sharp(buf).greyscale().stats();
+  return Math.round(st.channels[0].stdev);
+}
+
 const browsers = {};
+const canaries = {};
 try {
   for (const eng of ENGINES) {
     browsers[eng] = await pw[eng].launch();
+    {
+      const ctx = await browsers[eng].newContext({ viewport: { width: 400, height: 700 } });
+      canaries[eng] = await blurCanary(ctx).catch((e) => ({ error: String(e.message).slice(0, 120) }));
+      await ctx.close();
+      notes.push(`${eng}: backdrop-filter canary (spread of grey under a 10 px blur; under 20 means it blurs) ${JSON.stringify(canaries[eng])}`);
+    }
     for (const s of SIZES) {
       const ctx = await browsers[eng].newContext({ viewport: { width: s.w, height: s.h }, ...(s.mobile && eng !== "firefox" ? { isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : {}) });
       const errors = [];
@@ -166,6 +219,7 @@ try {
               for (let a = e; a; a = a.parentElement) o *= +getComputedStyle(a).opacity;
               return { bg: cs.backgroundColor, alpha: m.length > 3 ? +m[3] : m.length ? 1 : 0, blur: cs.backdropFilter || cs.webkitBackdropFilter || "none", opacity: Math.round(o * 100) / 100 };
             });
+            if (sheet) sheet.spread = await sheetSpread(p);
             notes.push(`${eng} ${at("/")}: open menu sheet ${JSON.stringify(sheet)}`);
             if (sheet && (sheet.opacity < 0.95 || (sheet.blur === "none" && sheet.alpha < 0.8))) fail(eng, at("/"), `the open menu shows the page through it (opacity ${sheet.opacity}, fill ${sheet.bg}, blur ${sheet.blur})`);
             await shot(p, `${eng}-${s.id}-menu`);

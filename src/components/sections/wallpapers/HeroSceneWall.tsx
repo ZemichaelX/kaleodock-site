@@ -6,7 +6,7 @@ import type { Scene } from "@/lib/scenes";
 import { useIsActiveScene, useScene } from "@/lib/state";
 import { avifFailed, clientHeroSrc, isAvif, toFallback, heroFallback, heroPreloads, heroPreloadsPaired, heroSources, heroSourcesPaired, noteHeroShown, pairOf, subscribeViewport, wallBlur, wallColor, type WallId } from "@/lib/wallImages";
 import { NIGHT_DESKTOP_WALL, ownWall, useSystemDark } from "@/lib/customWallpaper";
-import { fadingLayers, paintedSceneStore } from "@/lib/wallInk";
+import { fadingLayers, paintedSceneStore, settleInk } from "@/lib/wallInk";
 import { cssCrossfadeFill, scrimPeak } from "@/lib/glass/cssXfade";
 
 /**
@@ -156,6 +156,8 @@ function Layer({ scene, className = "", first = false }: { scene: Scene; classNa
       // Round 25c: the CSS glass's mid-crossfade fill, on the same clock (lib/glass/cssXfade.ts).
       cssCrossfadeFill(ms, ease, scrimPeak(quick, reduced));
       fadingLayers.set(scene.id, { el, anim, quick: quick && !reduced, at: performance.now() });
+      // The fallback: once the fade has ended its wallpaper is whole, and so is its ink (wallInk.ts).
+      anim.finished.then(() => settleInk(scene.id), () => {});
     };
     const img = el.querySelector("img");
     if (img?.complete && img.naturalWidth && decodedSrc.has(img.currentSrc)) start();
@@ -169,8 +171,12 @@ function Layer({ scene, className = "", first = false }: { scene: Scene; classNa
     }
     return () => {
       live = false;
+      // Shown whole without its fade (superseded before its image was decoded, or the fade cut
+      // short): its ink, if still pending, goes with it.
+      const cut = !anim || anim.playState !== "finished";
       anim?.cancel();
       el.style.removeProperty("--wall-o");
+      if (cut && el.isConnected) settleInk(scene.id);
       if (fadingLayers.get(scene.id)?.el === el) fadingLayers.delete(scene.id);
     };
   }, [fading, quick, scene.id]);

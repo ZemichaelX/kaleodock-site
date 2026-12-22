@@ -38,6 +38,23 @@ export const paintedSceneStore = {
 export const fadingLayers = new Map<SceneId, { el: HTMLElement; anim: Animation; quick: boolean; at: number }>();
 
 
+/** The latest switch's ink, not written yet (whenWallHalf), and how to write it now. */
+let pending: { id: SceneId; fire: () => void } | null = null;
+
+/**
+ * #31 (2026-12-22): a fallback under every watcher. A fade that has ended shows its wallpaper
+ * whole, so the ink of that Scene is written now if it is still pending, whatever happened to
+ * the watchers (a layer whose fade restarted, a canvas frame missed). Called by a CSS layer when
+ * its fade ends or it is shown without one (HeroSceneWall, HeroCustomWall) and by the engine when
+ * its crossfade to a Scene has painted whole. Only for the latest switch, and with WebGL glass
+ * only once the canvas, if it is what the hero shows, has painted that Scene whole.
+ */
+export function settleInk(id: SceneId, fromCanvas = false) {
+  if (!pending || pending.id !== id) return;
+  if (!fromCanvas && engine.desktopShowing && engine.deskOnScreen && (engine.sceneB !== id || engine.drawnMix < 1)) return;
+  pending.fire();
+}
+
 /** A CSS layer's fade: its share of the frame now, and whether the ink's moment has come. */
 export function layerFade(el: HTMLElement, anim: Animation | null, quick = el.classList.contains("is-quick")) {
   if (!anim) return { at: true, share: 1 };
@@ -86,6 +103,7 @@ function watchLayer(id: SceneId, since: number, fire: () => void, when: () => bo
  */
 export function whenWallHalf(id: SceneId, run: () => void, since = performance.now()) {
   const my = ++seq;
+  pending = { id, fire: () => fire() };
   // Round 25d: until this ink is written, the canvas may not show itself for the first time (it
   // would swap in a wallpaper the ink has not reached). One hold, the latest switch's.
   letReveal?.();
@@ -100,6 +118,7 @@ export function whenWallHalf(id: SceneId, run: () => void, since = performance.n
   const fire = () => {
     if (done) return;
     done = true;
+    if (pending?.id === id && my === seq) pending = null;
     cancels.forEach((c) => c());
     if (my !== seq) return;
     const go = () => {

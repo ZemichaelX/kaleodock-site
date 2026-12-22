@@ -7973,7 +7973,7 @@ html[data-glass="webgl"] .isl.isl-site {
 .experience[data-style="solid"] .mtt .mtt-mono { filter: invert(0.92); }
 .mtt-toast-time { background: var(--ink-3); opacity: 0.8; }
 .mtt-thumb { background: var(--kd-page-raised); }
-/* Every screen: the spec sheet on paper, as in the Figma frame (no glass, fixed inks). */
+/* Out of the way (was Every screen): the spec sheet on paper, as in the Figma frame (no glass, fixed inks). */
 .mtt-sheet {
   background: #f8f6f1;
   color: #2a2e33;

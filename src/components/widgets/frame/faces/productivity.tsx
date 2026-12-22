@@ -239,7 +239,7 @@ function RecentFiles({ size }: V) {
   );
 }
 
-/* ---------- Do Not Disturb (212:2157) ---------- */
+/* ---------- Do not disturb (212:2157) ---------- */
 
 function DndChips() {
   return (
@@ -260,7 +260,7 @@ function DoNotDisturb({ size }: V) {
       <WidgetFrame
         size="S"
         icon={icon}
-        title="Do Not Disturb"
+        title="Do not disturb"
         footer={
           <Row between grow>
             <Text>On</Text>
@@ -276,7 +276,7 @@ function DoNotDisturb({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={icon} title="Do Not Disturb" chip={<Toggle />} footer={<DndChips />}>
+      <WidgetFrame size="M" icon={icon} title="Do not disturb" chip={<Toggle />} footer={<DndChips />}>
         <Stack gap={4}>
           <HeroPhrase>On until 22:00</HeroPhrase>
           <Text>Ends with your call, 6 notifications held</Text>
@@ -287,7 +287,7 @@ function DoNotDisturb({ size }: V) {
     <WidgetFrame
       size="L"
       icon={icon}
-      title="Do Not Disturb"
+      title="Do not disturb"
       chip={<Toggle />}
       footer={
         <Row between grow>
@@ -988,7 +988,7 @@ export const PRODUCTIVITY: Record<string, Face> = {
   "Sticky note": { icon: KitNote16, icon20: KitNote20, View: StickyNote },
   "Pinned files": { icon: KitPin16, icon20: KitPin20, View: PinnedFiles },
   "Recent files": { icon: KitHistory16, icon20: KitHistory20, View: RecentFiles },
-  "Do Not Disturb": { icon: KitBellOff16, icon20: KitBellOff20, View: DoNotDisturb },
+  "Do not disturb": { icon: KitBellOff16, icon20: KitBellOff20, View: DoNotDisturb },
   "Quick launcher": { icon: KitApps16, icon20: KitApps20, View: QuickLauncher },
   "Currency converter": { icon: KitCurrencyExchange16, icon20: KitCurrencyExchange20, View: CurrencyConverter },
   Search: { icon: KitSearch16, icon20: KitSearch20, View: SearchFace },

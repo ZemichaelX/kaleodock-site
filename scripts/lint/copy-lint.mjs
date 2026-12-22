@@ -38,6 +38,8 @@ export const RULES = [
   { id: "iOS", re: /\biOS\b/g },
   { id: "emoji", re: /(?![\u00a9\u00ae\u2122])\p{Extended_Pictographic}/gu },
   { id: "later price", re: /\$9\.99/g, prelaunchOnly: true },
+  // Owner, 2026-12-22: "Do not disturb", sentence case, everywhere (Windows' own name for it).
+  { id: "Do not disturb spelling", re: /(?!Do not disturb\b)\b[Dd][Oo]\s+[Nn][Oo][Tt]\s+[Dd][Ii][Ss][Tt][Uu][Rr][Bb]\b/g },
 ];
 const BANG = { id: "exclamation mark", re: /!/g };
 

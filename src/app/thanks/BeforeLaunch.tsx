@@ -17,7 +17,7 @@ const STEPS = [
   },
   {
     title: `Press Alt + 1 to ${SCENE_COUNT}`,
-    body: `Switch between ${SCENES.slice(0, -1).map((s) => s.name).join(", ")} and ${SCENES[SCENES.length - 1].name}. Each Scene changes the wallpaper, dock, widgets and Do Not Disturb at once.`,
+    body: `Switch between ${SCENES.slice(0, -1).map((s) => s.name).join(", ")} and ${SCENES[SCENES.length - 1].name}. Each Scene changes the wallpaper, dock, widgets and Do not disturb at once.`,
   },
 ];
 

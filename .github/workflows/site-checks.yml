@@ -16,6 +16,9 @@ name: Site checks
 
 on:
   pull_request:
+    # Drafts run only the fast checks (tone-lint, license-contract, build); marking a PR ready runs
+    # the rest. Stacked PRs wait as drafts so ten of them don't hold the runners the app repo shares.
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
@@ -85,6 +88,7 @@ jobs:
 
   contrast:
     needs: build
+    if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     # Round 25b: 20 shards of about 45 minutes each hit the old 40 minute limit (9 of 20 were
     # cancelled). 40 shards are about 25 minutes of jobs each (the longest single job, the
@@ -132,6 +136,7 @@ jobs:
   # widget has a name; menus and dialogs take focus, keep it, close on Escape and give it back.
   a11y:
     needs: build
+    if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -163,6 +168,7 @@ jobs:
   # exclamation marks, emoji, "Liquid Glass" or "iOS", and no later price before launch.
   copy:
     needs: build
+    if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -189,6 +195,7 @@ jobs:
   # and no animation frame keeping input waiting past the page's budget.
   perf:
     needs: build
+    if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -220,6 +227,7 @@ jobs:
   # image has alt, no image is far larger than its box or a heavy PNG or JPEG.
   links:
     needs: build
+    if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -246,6 +254,7 @@ jobs:
   # engine drops the blur. Small screenshots go into the log (decode with --decode).
   cross-browser:
     needs: build
+    if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -269,6 +278,7 @@ jobs:
   # Round 32 (owner): the Try it desk shows each Scene's own wallpaper (scripts/check-tour-walls.mjs).
   tour-walls:
     needs: build
+    if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

@@ -90,7 +90,8 @@ const PROBE = () => {
   };
   // Glass surfaces: blur kept, or a fill that reads without it.
   const glass = [];
-  for (const e of document.querySelectorAll(".topnav, .kdock, .glass, .gc-surface, .kg, .wpg-bar, .isl")) {
+  // Every surface the glass recipe styles (globals.css): the nav, docks, cards, panels and the phone menu.
+  for (const e of document.querySelectorAll(".topnav, .kdock, .kdock-glass, .glass, .gc-surface, .gc-raised, .kg, .md-glass, .site-pill, .hk-keys, .edit-tray, .wpk-panel, .menu-sheet, .dock-tip, .back-to-top, .kwidget, .lw-glass, .hero-card, .wpg-bar, .isl")) {
     const cs = getComputedStyle(e);
     const r = e.getBoundingClientRect();
     if (!r.width || cs.visibility === "hidden" || cs.display === "none") continue;
@@ -153,8 +154,20 @@ try {
           const menu = p.locator(".topnav-menu");
           if (await menu.isVisible().catch(() => false)) {
             await menu.click();
-            await p.waitForTimeout(600);
+            await p.waitForTimeout(1500);
             if ((await menu.getAttribute("aria-expanded")) !== "true" && (await menu.getAttribute("aria-label")) !== "Close the menu") fail(eng, at("/"), "the menu button didn't open the menu");
+            // The open sheet must hide what's behind it: a blur, or a fill that reads alone, at full opacity.
+            const sheet = await p.evaluate(() => {
+              const e = document.querySelector(".menu-sheet");
+              if (!e) return null;
+              const cs = getComputedStyle(e);
+              const m = cs.backgroundColor.match(/[\d.]+/g) || [];
+              let o = 1;
+              for (let a = e; a; a = a.parentElement) o *= +getComputedStyle(a).opacity;
+              return { bg: cs.backgroundColor, alpha: m.length > 3 ? +m[3] : m.length ? 1 : 0, blur: cs.backdropFilter || cs.webkitBackdropFilter || "none", opacity: Math.round(o * 100) / 100 };
+            });
+            notes.push(`${eng} ${at("/")}: open menu sheet ${JSON.stringify(sheet)}`);
+            if (sheet && (sheet.opacity < 0.95 || (sheet.blur === "none" && sheet.alpha < 0.8))) fail(eng, at("/"), `the open menu shows the page through it (opacity ${sheet.opacity}, fill ${sheet.bg}, blur ${sheet.blur})`);
             await shot(p, `${eng}-${s.id}-menu`);
           }
         }

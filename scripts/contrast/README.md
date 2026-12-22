@@ -116,7 +116,9 @@ name, and listed in the summary's "Not measured" line):
 - `crossfade`: text and icons over the hero's wallpaper (inside `#top`, or the nav while
   the hero is under it) in a frame where that wallpaper is in the middle of its crossfade:
   the new wallpaper paints 25% to 75% of the picture (`heroShare`: the WebGL engine's own
-  share, `window.__kdGlass` with `?glassdebug`, or the fading CSS layer's opacity). The
+  share, `window.__kdGlass` with `?glassdebug`, or the fading CSS layer's opacity; once the
+  canvas reports its fade done, a CSS layer of the same switch still fading keeps the frame in
+  the crossfade, since on a slow runner the canvas's readout runs ahead of what is captured). The
   owner's rule changes the tone of everything on the hero as one piece, in the frame the
   new wallpaper is half painted (docs/tone.md); in the frames around it the picture behind
   is a dissolve of a light and a dark wallpaper, and no ink holds its ratio on clear glass

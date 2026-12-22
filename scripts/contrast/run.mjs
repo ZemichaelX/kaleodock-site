@@ -66,8 +66,6 @@ const OUT = resolve(ROOT, typeof flag("out") === "string" ? flag("out") : ".next
 const NOGL = !!flag("nogl");
 const VERBOSE = !!flag("verbose");
 const FRAMES = !!flag("frames");
-/** The hero wallpaper's crossfade window (its new share) in which a failure over it is not counted. */
-const CROSSFADE = [0.25, 0.75];
 
 const SCENE_KEYS = [
   ["1", "Focus"],
@@ -193,7 +191,7 @@ class Recorder {
     this.frame = 0;
     this.measured = 0;
     this.failures = [];
-    this.excluded = { hidden: 0, faded: 0, offscreen: 0, occluded: 0, notPainted: 0, crossfade: 0, fading: 0, inactive: 0 };
+    this.excluded = { hidden: 0, faded: 0, offscreen: 0, occluded: 0, notPainted: 0, fading: 0, inactive: 0 };
     this.unstable = 0;
     this.notes = [];
     this.cropped = new Set();
@@ -266,17 +264,15 @@ class Recorder {
       if (!r.painted) return void this.excluded.notPainted++;
       this.measured++;
       if (r.ratio >= it.required) return;
-      // The owner's rule changes the tone of what sits on the hero's wallpaper as one piece, in
-      // the frame that wallpaper is half painted. In the frames around that moment the picture
-      // behind is a dissolve of the two wallpapers, part light and part dark, where neither ink
-      // can hold its ratio on clear glass: a failure there, on the hero (or the nav over it),
-      // while the new wallpaper paints 25% to 75% of the picture, is not counted (README).
+      // #31 (2026-12-22): every frame of a wallpaper crossfade counts. Frames where the new
+      // wallpaper painted 25% to 75% of the hero used to be left out; they are where a light-to-
+      // dark fade is mid-grey and no ink reads, and that exemption hid it (2.33:1 seen on a real
+      // Focus-to-Desktop switch). The crossfade scrim now holds the ink there (cssXfade.ts).
       // A disabled control: WCAG 1.4.3 sets no contrast for an inactive component.
       if (it.inactive) return void this.excluded.inactive++;
       // Text whose own surface is fading in or out as a whole (a panel opening or closing): it is
       // on its way, with its glass; the frames before and after it are measured (README).
       if (it.fading) return void this.excluded.fading++;
-      if (it.overHero && col.heroShare != null && col.heroShare >= CROSSFADE[0] && col.heroShare <= CROSSFADE[1]) return void this.excluded.crossfade++;
       fails++;
       const f = {
         job: this.job.id,
@@ -361,9 +357,59 @@ class Recorder {
   }
   /** Frames every STEP ms for SPAN ms after an action (the action runs while frozen, then time starts). */
   async series(state, span = SPAN, step = STEP) {
-    for (let t = 0; t <= span; t += step) {
+    // #31 (2026-12-22): which samples caught the hero's wallpaper mid-crossfade, and whether the
+    // crossfade changed the wallpaper's tone (light to dark or back). jobScenes needs at least one
+    // mid-fade sample of every such switch, so a check whose clock skips the fade can't pass.
+    this.fade = { toneChange: false, mid: 0, flipped: false };
+    // What the visitor sees: the hero's ink tone (.desktop[data-tone]) and whether the picture is
+    // mid-crossfade (the canvas's painted share with WebGL glass, else any CSS wallpaper layer's
+    // opacity; a CSS layer waits for its image and can start well after the key).
+    const look = () =>
+      this.page
+        .evaluate(() => {
+          const g = window.__kdGlass;
+          const tone = document.querySelector("#top .desktop")?.getAttribute("data-tone") ?? null;
+          const gl = !!g && g.effective === "webgl" && g.desktopShowing;
+          const ops = [...document.querySelectorAll("#top .wall-in, #top .hero-custom-wall")].map((e) => Number(getComputedStyle(e).opacity));
+          const share = gl ? g.drawnShare : null;
+          const mid = gl ? share > 0.15 && share < 0.85 : ops.some((o) => o > 0.15 && o < 0.85);
+          // A CSS layer not fully shown yet (still waiting for its image at 0, or fading) counts.
+          const moving = gl ? g.mix < 1 || (g.drawnMix ?? 1) < 1 : ops.some((o) => o < 0.98);
+          return { tone, mid, moving, toneChange: !!g?.toneChange && g.mix < 1 };
+        })
+        .catch(() => null);
+    const first = await look();
+    const tone0 = first?.tone;
+    if (first?.toneChange) this.fade.toneChange = true;
+    const note = (f) => {
+      if (!f) return;
+      if (f.toneChange) this.fade.toneChange = true;
+      if (f.mid) this.fade.mid++;
+      if (f.tone !== tone0) this.fade.flipped = true;
+    };
+    // While a change of tone is on screen and not yet caught mid-fade, the clock steps 16 ms (a
+    // frame) instead of `step`, so a fade that starts late or runs short is still sampled inside.
+    const fine = 16;
+    const next = () => (this.fade.toneChange && !this.fade.mid && f?.moving ? fine : step);
+    let t = 0;
+    let f = null;
+    while (t <= span) {
       await this.sample(`${state} @${t}ms`);
-      if (t + step <= span) await this.runFor(step);
+      note((f = await look()));
+      const d = next();
+      if (t + d > span) break;
+      await this.runFor(d);
+      t += d;
+    }
+    // A change of tone not finished on screen yet (its layer waiting for an image, a slow runner):
+    // keep sampling until the ink has changed and no layer is mid-fade, up to 3 s more.
+    for (let extra = 0; this.fade.toneChange && (!this.fade.flipped || f?.moving) && extra < 3000; ) {
+      const d = next();
+      await this.runFor(d);
+      t += d;
+      extra += d;
+      await this.sample(`${state} @${t}ms`);
+      note((f = await look()));
     }
     await this.settle();
     await this.sample(`${state} @settled`);
@@ -382,15 +428,19 @@ const HELPERS = `
   // ours) were held while its CSS animations had already moved on: a picture no screen ever
   // shows (a wallpaper layer at full opacity with the ink its callback was about to change).
   K.runFor = (ms) => new Promise((r) => {
+    // #31: a slow runner frame counts as one 60 Hz frame (probe.js, K.onFrame), so it can't carry
+    // a fade past every sample.
+    K.capFrames = true;
     K.thaw();
     const t0 = K.now();
     let done = false;
-    const stop = () => { if (done) return; done = true; st(() => { K.freeze(); r(K.now()); }, 0); };
-    const tick = () => { if (done) return; if (K.now() - t0 >= ms) stop(); else K.realRaf(tick); };
+    const stop = () => { if (done) return; done = true; st(() => { K.onFrame(null); K.capFrames = false; K.freeze(); r(K.now()); }, 0); };
+    const tick = (t) => { if (done) return; K.onFrame(t); if (K.now() - t0 >= ms) stop(); else K.realRaf(tick); };
     K.realRaf(tick);
     st(stop, ms * 4 + 1000);
   });
   K.runUntilQuiet = ({ min, quiet, max }) => new Promise((r) => {
+    K.capFrames = false;
     K.thaw();
     const t0 = performance.now();
     let last = K.mut, lastAt = t0;
@@ -544,10 +594,21 @@ async function jobScenes(rec, base) {
   await rec.settle();
   let from = "Desktop";
   for (const [key, name] of SCENE_KEYS) {
-    await rec.page.evaluate(() => window.__kdc.thaw());
-    await rec.page.keyboard.press(`Alt+Digit${key}`);
-    await rec.runFor(0);
+    // #31: the key in the page, frozen right after (pressSceneKey), as the tour does. Thawed for a
+    // Playwright key press, the page ran the whole 250 ms crossfade in the round trip, unsampled.
+    const inkTone = () => rec.page.evaluate(() => document.querySelector("#top .desktop")?.getAttribute("data-tone") ?? null);
+    const before = await inkTone();
+    await pressSceneKey(rec, key);
     await rec.series(`scene ${from} to ${name}`);
+    // A change of tone is a switch whose ink ends in another tone than it started, whatever the
+    // engine reported (a fade that finished inside one frame would otherwise not count).
+    if (before !== (await inkTone())) rec.fade.toneChange = rec.fade.flipped = true;
+    if (rec.fade.toneChange && !rec.fade.flipped && !rec.job.reduced)
+      throw new Error(`scene ${from} to ${name}: the wallpaper's tone changes but the hero's ink had not changed 3.8 s after the key.`);
+    // Every change of tone, each on its own: at least one sample inside its visible fade, or the
+    // switch fails. One flash on one switch is enough to fail (it is how the 1.96:1 frame hid).
+    if (rec.fade.toneChange && rec.fade.flipped && !rec.fade.mid && !rec.job.reduced)
+      throw new Error(`scene ${from} to ${name}: the wallpaper's tone changed but no sample caught the picture mid-crossfade (share or layer opacity between 0.15 and 0.85), so it can't pass on it.`);
     from = name;
   }
 }
@@ -671,6 +732,7 @@ const TOUR_STEPS = [
 async function pressSceneKey(rec, key) {
   return rec.page.evaluate((key) => {
     const K = window.__kdc;
+    K.capFrames = true;
     K.thaw();
     const o = { key: String(key), code: `Digit${key}`, altKey: true, bubbles: true, cancelable: true };
     window.dispatchEvent(new KeyboardEvent("keydown", o));

@@ -77,8 +77,9 @@
       id,
       raf((t) => {
         live.delete(id);
-        if (K.frozen) held.set(id, cb);
-        else cb(t - K.frozenTotal);
+        if (K.frozen) return void held.set(id, cb);
+        K.onFrame(t);
+        cb(t - K.frozenTotal);
       }),
     );
   window.requestAnimationFrame = (cb) => {
@@ -207,6 +208,8 @@
     // waits for the next frame to start again, so an animation thawed for one frame at a time
     // never moved).
     const now = K.realTimeline();
+    K.lastReal = realNow();
+    K.lastTL = now;
     for (const a of K.paused) {
       try {
         if (a.playState !== "paused") continue;
@@ -229,6 +232,52 @@
     for (const f of due) st(f, 0);
   };
   K.now = vnow;
+
+  // ---- slow frames count as one 60 Hz frame (#31, 2026-12-22) --------------------------
+  // While runFor lets the page run (K.capFrames), a frame that took longer than 16.7 ms on the
+  // runner (software rendering, a decode as a wallpaper layer mounts) counts as 16.7 ms for the
+  // page: the excess is taken out of the page's clock (performance.now, rAF timestamps, timers),
+  // like frozen time, and every running animation's start moves on by it. A visitor's 60 Hz
+  // screen shows every frame of a 250 ms crossfade; one slow runner frame carried the hero's
+  // wallpaper fade (and the canvas's) from 0 to 0.68 or past the end, so no sample landed inside
+  // it. Done once per frame, before any of the page's frame callbacks (onFrame, from the rAF
+  // wrapper and from runFor's own tick).
+  // Each on its own clock: the page's clock by when the frame's callbacks run (what its code
+  // reads), the animations by the document timeline (the frame's time, which on a busy runner
+  // drifts tens of ms from the other). Trimming animations by the page's clock pushed a new
+  // fade's start past the timeline, and it never left 0.
+  K.capFrames = false;
+  K.lastT = null;
+  K.lastReal = null;
+  K.lastTL = null;
+  K.trimmed = 0;
+  const FRAME = 1000 / 60;
+  K.onFrame = (t) => {
+    if (K.frozen || (t != null && t === K.lastT)) return;
+    if (t != null) K.lastT = t;
+    const real = realNow();
+    const prev = K.lastReal;
+    K.lastReal = real;
+    const tl = K.realTimeline();
+    const prevTL = K.lastTL;
+    K.lastTL = tl;
+    if (!K.capFrames) return;
+    if (prev != null && real - prev - FRAME > 0.5) {
+      K.frozenTotal += real - prev - FRAME;
+      K.trimmed += real - prev - FRAME;
+    }
+    const ex = tl != null && prevTL != null ? tl - prevTL - FRAME : 0;
+    if (ex <= 0.5) return;
+    for (const a of document.getAnimations()) {
+      try {
+        if (a.playState !== "running" || !onDoc(a)) continue;
+        const s0 = K.realStart(a);
+        if (s0 != null) K.setRealStart(a, s0 + ex);
+      } catch {}
+    }
+  };
+
+
 
   // Our injected rules live in a cascade layer declared before every other stylesheet:
   // for !important declarations the first layer wins, over later layers (Tailwind's) and

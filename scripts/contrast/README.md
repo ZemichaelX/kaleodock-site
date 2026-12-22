@@ -115,17 +115,15 @@ visible, and it is exactly what the tone system has to get right.
 Measured, but a failure is not counted (round 25b; each counted in `excluded` under its
 name, and listed in the summary's "Not measured" line):
 
-- `crossfade`: text and icons over the hero's wallpaper (inside `#top`, or the nav while
-  the hero is under it) in a frame where that wallpaper is in the middle of its crossfade:
-  the new wallpaper paints 25% to 75% of the picture (`heroShare`: the WebGL engine's own
-  share, `window.__kdGlass` with `?glassdebug`, or the fading CSS layer's opacity; once the
-  canvas reports its fade done, a CSS layer of the same switch still fading keeps the frame in
-  the crossfade, since on a slow runner the canvas's readout runs ahead of what is captured). The
-  owner's rule changes the tone of everything on the hero as one piece, in the frame the
-  new wallpaper is half painted (docs/tone.md); in the frames around it the picture behind
-  is a dissolve of a light and a dark wallpaper, and no ink holds its ratio on clear glass
-  over it. Outside that window (a lagging ink at 90%, the old ink at 10%) every failure
-  counts. `CROSSFADE` in run.mjs.
+- No crossfade exemption (#31, 2026-12-22). Every frame of a wallpaper crossfade counts. Frames
+  where the new wallpaper painted 25% to 75% of the hero were once left out, and that hid a real
+  bug: a light-to-dark fade is mid-grey there and no ink reads (2.33:1 on a real Focus-to-Desktop
+  switch). The crossfade scrim (`.hero-xfade`, src/lib/glass/cssXfade.ts) now holds the ink
+  through it. Each Scene switch that changes the tone needs its own sample in the middle of
+  its visible fade (jobScenes), or that switch fails, so a clock that skips a fade fails rather
+  than passes. While the page runs between samples, a frame slower than 16.7 ms on the runner
+  counts as 16.7 ms for the page (probe.js, `onFrame`: the clock, rAF, timers and running
+  animations), as on a visitor's 60 Hz screen.
 - `fading`: text and icons inside an element that is in the middle of a finite opacity
   fade (a CSS transition or animation, or a Web Animation, on `opacity`, held below 0.98;
   or an inline opacity a script moves frame by frame, as Framer Motion does, seen as an

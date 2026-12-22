@@ -20,6 +20,7 @@ import { BEHAVIOURS, DetailProvider, SLOSH, useDetail } from "@/components/widge
 import { useMedia, useReducedMotion } from "@/lib/state";
 import { CATALOG_SIZES, NOT_AFFILIATED, SIZE_LABEL, SIZE_PX, WIDGET_CATALOG, type CatalogSize, type CatalogWidget } from "@/lib/widgetCatalog";
 import { WidgetFace } from "./WidgetFace";
+import { FaceStateProvider, faceStates } from "@/components/widgets/frame/faceState";
 import { SEL_GROUP } from "@/components/ui/Selected";
 import { LAUNCHED } from "@/lib/launch";
 
@@ -180,6 +181,7 @@ function Stage({
   reduced,
   controls,
   corner,
+  faceState,
 }: {
   w: CatalogWidget;
   size: CatalogSize;
@@ -189,6 +191,8 @@ function Stage({
   reduced: boolean;
   controls: ReactNode;
   corner: ReactNode;
+  /** The state picked with the State switch, for widgets that have states (faceState.tsx). */
+  faceState?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState(1);
@@ -215,7 +219,9 @@ function Stage({
       <div className="wdv-center">
         <motion.div className="wdv-item" style={{ width: px.w, height: px.h, scale: fit, x: slosh.x, y: slosh.y }} data-held={slosh.held ? "" : undefined} data-drag={b?.slosh && size !== "L" ? "" : undefined} {...slosh.handlers}>
           <div key={size} className="wpg-card is-static wdv-card" data-size={size} data-tone={tone} data-glass={glass} style={tintStyle(w)}>
-            <WidgetFace w={w} size={size} live />
+            <FaceStateProvider value={faceState}>
+              <WidgetFace w={w} size={size} live />
+            </FaceStateProvider>
           </div>
         </motion.div>
       </div>
@@ -390,6 +396,13 @@ function SheetBody({
   const [size, setSize] = useState<CatalogSize>(start);
   const [tone, setTone] = useState<Tone>("light");
   const [glass, setGlass] = useState<Glass>("clear");
+  // Widgets with states (Export progress, Live timer): a State switch; a state Design drew only at
+  // some sizes falls back to the first one at the others.
+  const states = faceStates(w.name, size);
+  const [picked, setPicked] = useState<string | undefined>(undefined);
+  const faceState = states.some((s) => s.id === picked) ? picked : states[0]?.id;
+  const stateSeg = (full: boolean) =>
+    states.length > 1 && <Seg<string> value={faceState!} onChange={setPicked} opts={states.map((s) => [s.id, s.label])} label={`${w.name} state`} className={full ? "is-full" : ""} />;
   const b = BEHAVIOURS[w.name];
   const more = useMemo(() => related(w), [w]);
 
@@ -445,6 +458,7 @@ function SheetBody({
           glass={glass}
           wide={false}
           reduced={reduced}
+          faceState={faceState}
           corner={
             <button type="button" onClick={onClose} data-autofocus aria-label="Close" className="wdv-x is-glass">
               <KitClose16 aria-hidden />
@@ -461,6 +475,7 @@ function SheetBody({
         <p className="wdv-line">{w.line}</p>
         <Seg<CatalogSize> value={size} onChange={setSize} opts={SIZE_OPTS(true)} label={`${w.name} size`} className="is-full" />
         <Seg<Glass> value={glass} onChange={setGlass} opts={GLASSES} label="Glass" className="is-full" />
+        {stateSeg(true)}
         <p className="t-label text-[var(--kd-ink-secondary)]">{b?.tap ?? "Tap the widget to try it. Nothing here touches your PC."}</p>
         <Facts w={w} />
         <Brands w={w} />
@@ -478,12 +493,14 @@ function SheetBody({
         glass={glass}
         wide
         reduced={reduced}
+        faceState={faceState}
         corner={null}
         controls={
           <div className="wdv-bar is-glass">
             <Seg<CatalogSize> value={size} onChange={setSize} opts={SIZE_OPTS(false)} label={`${w.name} size`} />
             <Seg<Tone> value={tone} onChange={setTone} opts={TONE_OPTS(true)} label="Tone" />
             <Seg<Glass> value={glass} onChange={setGlass} opts={GLASSES} label="Glass" />
+            {stateSeg(false)}
           </div>
         }
       />

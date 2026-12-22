@@ -14,6 +14,7 @@ import { KitAlertTriangle20 } from "@/components/icons/kitset/KitAlertTriangle20
 import { KitArrowUp16 } from "@/components/icons/kitset/KitArrowUp16";
 import { KitBroadcast16 } from "@/components/icons/kitset/KitBroadcast16";
 import { KitBroadcast20 } from "@/components/icons/kitset/KitBroadcast20";
+import { KitPlugConnect16 } from "@/components/icons/kitset/KitPlugConnect16";
 import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
 import { KitCalendar20 } from "@/components/icons/kitset/KitCalendar20";
 import { KitChats16 } from "@/components/icons/kitset/KitChats16";
@@ -38,6 +39,7 @@ import { KitVideo20 } from "@/components/icons/kitset/KitVideo20";
 import { BrandLogo } from "@/components/sections/catalog/BrandLogo";
 import { Area, Avatar, Bars, Button, Chip, Dot, IconButton, KeyCap, Meter, Ring, Toggle, Well } from "../parts";
 import { Grow, Hero, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
+import { useFaceState } from "../faceState";
 import { TwitchIcon } from "./kit-b";
 
 type V = { size: WidgetSize };
@@ -103,9 +105,39 @@ function LiveTimer({ size }: V) {
         <Hero>1:24:08</Hero>
       </WidgetFrame>
     );
+  // L Set up (design-handoff round 51, 1060:57123): the 40 px broadcast tile above "Set up OBS",
+  // cloned from GitHub's setup tile; the button takes the desk's accent. Shown by the detail
+  // view's State switch (../faceState.tsx).
+  if (useFaceState("live") === "setup")
+    return (
+      <WidgetFrame
+        size="L"
+        icon={icon}
+        title="Live timer"
+        footer={
+          <Button accent icon={<KitPlugConnect16 />}>
+            Set up OBS
+          </Button>
+        }
+      >
+        <Stack gap={12} justify="center" grow>
+          <Well pad={8} radius={12} center className="self-start" style={{ width: 40, height: 40 }}>
+            <KitBroadcast20 className="wf-check" style={{ width: 20, height: 20 }} />
+          </Well>
+          <Stack gap={8}>
+            <Text kind="title" tone="primary">
+              Set up OBS
+            </Text>
+            <Text kind="body" tone="primary" wrap>
+              In OBS, open Tools, then WebSocket Server Settings. Turn it on and paste the password here.
+            </Text>
+          </Stack>
+        </Stack>
+      </WidgetFrame>
+    );
   return (
     <WidgetFrame size="L" icon={icon} title="Live timer" chip={LIVE} footer={<Button full icon={<KitClose16 />}>End stream</Button>}>
-      <Stack gap={4}>
+      <Stack gap={8}>
         <Hero>1:24:08</Hero>
         <Text>{OBS_SCENE}</Text>
       </Stack>

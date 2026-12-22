@@ -13,10 +13,10 @@ import {
   CiWidget,
   ClaudeCodeWidget,
   ClockWidget,
-  CryptoWidget,
   DevServersWidget,
   NetworkWidget,
   NowPlayingWidget,
+  RatesWidget,
   ScreenTimeWidget,
   StreakWidget,
   TodosWidget,
@@ -133,8 +133,8 @@ export function WidgetsSection() {
           <W filter={filter} kind="utilities" className="[grid-area:music] wt-more">
             <NowPlayingWidget />
           </W>
-          <W filter={filter} kind="utilities" className="[grid-area:crypto]">
-            <CryptoWidget />
+          <W filter={filter} kind="utilities" className="[grid-area:rates]">
+            <RatesWidget />
           </W>
           <div className="flex gap-4 [grid-area:pc] wt-more">
             <W filter={filter} kind="utilities">

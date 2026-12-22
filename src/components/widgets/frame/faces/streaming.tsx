@@ -13,6 +13,7 @@ import { KitAlertTriangle16 } from "@/components/icons/kitset/KitAlertTriangle16
 import { KitAlertTriangle20 } from "@/components/icons/kitset/KitAlertTriangle20";
 import { KitArrowUp16 } from "@/components/icons/kitset/KitArrowUp16";
 import { KitBroadcast16 } from "@/components/icons/kitset/KitBroadcast16";
+import { KitBroadcast20 } from "@/components/icons/kitset/KitBroadcast20";
 import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
 import { KitCalendar20 } from "@/components/icons/kitset/KitCalendar20";
 import { KitChats16 } from "@/components/icons/kitset/KitChats16";
@@ -79,33 +80,36 @@ function Between({ a, b }: { a: string; b: string }) {
 const LIVE = <Chip tone="error">Live</Chip>;
 
 /* ---------- Live timer (251:20099) ---------- */
-// S: Figma's header has the Twitch mark and the Live chip but no title; the frame's header
-// always names the widget, so it reads "Twitch" as on M and L.
+// 2026-12-22 (owner): the Live timer reads OBS, not Twitch. No Twitch mark or label in any size:
+// the header is "Live timer" with the broadcast icon, the line under the timer is OBS's scene
+// name, and L's tiles are OBS readings (FPS, Bitrate, Dropped). Twitch's viewer data is coming soon.
+
+const OBS_SCENE = "Scene: Gameplay";
 
 function LiveTimer({ size }: V) {
-  const icon = <TwitchIcon />;
+  const icon = <KitBroadcast16 />;
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={icon} title="Twitch" chip={LIVE} footer={<Text>Live since 20:03</Text>}>
+      <WidgetFrame size="S" icon={icon} title="Live timer" chip={LIVE} footer={<Text>Live since 20:03</Text>}>
         <Hero>1:24:08</Hero>
       </WidgetFrame>
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={icon} title="Twitch" chip={LIVE} footer={<Between a="Skyward Drift, first run" b="Since 20:03" />}>
+      <WidgetFrame size="M" icon={icon} title="Live timer" chip={LIVE} footer={<Between a={OBS_SCENE} b="Since 20:03" />}>
         <Hero>1:24:08</Hero>
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Twitch" chip={LIVE} footer={<Button full icon={<KitClose16 />}>End stream</Button>}>
+    <WidgetFrame size="L" icon={icon} title="Live timer" chip={LIVE} footer={<Button full icon={<KitClose16 />}>End stream</Button>}>
       <Stack gap={4}>
         <Hero>1:24:08</Hero>
-        <Text>Skyward Drift, first run</Text>
+        <Text>{OBS_SCENE}</Text>
       </Stack>
       <Stats
         grow
         items={[
-          ["Viewers", "1,204"],
+          ["FPS", "60"],
           ["Bitrate", "5.8 Mbps"],
           ["Dropped", "0.01%"],
         ]}
@@ -140,7 +144,7 @@ function ViewerCount({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={icon} title="Viewers" chip={<Text>Peak 1,262</Text>} footer={<Between a="On Twitch" b="186 in 10 min" />}>
+      <WidgetFrame size="M" icon={icon} title="Viewers" chip={<Text>Peak 1,262</Text>} footer={<Between a="This stream" b="186 in 10 min" />}>
         <Row gap={16}>
           <Hero>1,204</Hero>
           <Grow>
@@ -680,7 +684,7 @@ function GoalTracker({ size }: V) {
 /* ---------- The category ---------- */
 
 export const STREAMING: Record<string, Face> = {
-  "Live timer": { icon: TwitchIcon, View: LiveTimer },
+  "Live timer": { icon: KitBroadcast16, icon20: KitBroadcast20, View: LiveTimer },
   "Viewer count": { icon: KitEye16, icon20: KitEye20, View: ViewerCount },
   Bitrate: { icon: KitUpload16, icon20: KitUpload20, View: Bitrate },
   "Dropped frames": { icon: KitAlertTriangle16, icon20: KitAlertTriangle20, View: DroppedFrames },

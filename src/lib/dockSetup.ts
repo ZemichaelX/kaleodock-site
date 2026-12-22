@@ -55,9 +55,10 @@ export const TRAY_WIDGETS: WidgetId[] = ["clock", "weather", "nowplaying", "cale
 /**
  * Round 42 (owner): no FPS tile anywhere (the FPS counter is coming soon). It stays in
  * TRAY_WIDGETS so setup codes keep their indices, but the tray never offers it and a
- * saved dock or a code drops it.
+ * saved dock or a code drops it. 2026-12-22 (owner): Viewer count is coming soon, so its tile
+ * goes the same way.
  */
-export const RETIRED_WIDGETS: WidgetId[] = ["fps"];
+export const RETIRED_WIDGETS: WidgetId[] = ["fps", "viewers"];
 export const OFFERED_WIDGETS: WidgetId[] = TRAY_WIDGETS.filter((w) => !RETIRED_WIDGETS.includes(w));
 const live = (l: Layout): Layout => ({
   items: l.items.filter((i) => !(i.k === "widget" && RETIRED_WIDGETS.includes(i.id))),

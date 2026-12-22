@@ -7132,7 +7132,7 @@ button.kround.is-primary:hover { filter: brightness(1.06); background: var(--acc
   gap: 16px;
   width: 344px;
   grid-template-columns: 344px;
-  grid-template-areas: "claude" "streak" "clock" "crypto";
+  grid-template-areas: "claude" "streak" "clock" "rates";
 }
 .wteaser-grid > .wt-more { display: none; }
 @container (min-width: 704px) {
@@ -7140,7 +7140,7 @@ button.kround.is-primary:hover { filter: brightness(1.06); background: var(--acc
     width: 704px;
     grid-template-columns: repeat(2, 344px);
     grid-template-rows: repeat(6, 164px);
-    grid-template-areas: "claude crypto" "streak pc" "ci dev" "ci clock" "calc net" "music todo";
+    grid-template-areas: "claude rates" "streak pc" "ci dev" "ci clock" "calc net" "music todo";
   }
   .wteaser-grid > .wt-more { display: flex; }
 }
@@ -7149,7 +7149,7 @@ button.kround.is-primary:hover { filter: brightness(1.06); background: var(--acc
     width: 1064px;
     grid-template-columns: repeat(3, 344px);
     grid-template-rows: repeat(4, 164px);
-    grid-template-areas: "claude ci crypto" "streak ci pc" "dev clock net" "calc music todo";
+    grid-template-areas: "claude ci rates" "streak ci pc" "dev clock net" "calc music todo";
   }
 }
 .wteaser-item { transition: opacity 0.3s ease, filter 0.3s ease; }

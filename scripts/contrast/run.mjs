@@ -255,6 +255,10 @@ class Recorder {
     if (typeof flag("eval") === "string") console.log(`  ${frame} ${state}: ${await this.page.evaluate(flag("eval")).catch((e) => String(e))}`);
     for (const k of Object.keys(col.excluded)) this.excluded[k] += col.excluded[k];
     if (!col.items.length) return { frame, fails: 0 };
+    // #31 (orchestrator, 2026-12-22): text in its own fade (a panel or card fading in or out with
+    // it). Below 0.3 opacity in all (its own and its ancestors') it is not being read: skipped, for
+    // that fade only. From 0.3 up it is measured as it is on screen and must pass.
+    for (const it of col.items) if (it.fading && it.opacity < 0.3) it.skipFade = true;
     const ta = Date.now();
     const res = await this.analyzer.evaluate((a) => window.__kdcAnalyze(a), { s1, s2, items: col.items, crops: 40 });
     T.analyze += Date.now() - ta;
@@ -262,6 +266,7 @@ class Recorder {
     col.items.forEach((it, i) => {
       const r = res[i];
       if (!r.painted) return void this.excluded.notPainted++;
+      if (it.skipFade) return void this.excluded.fading++;
       this.measured++;
       if (r.ratio >= it.required) return;
       // #31 (2026-12-22): every frame of a wallpaper crossfade counts. Frames where the new
@@ -270,9 +275,6 @@ class Recorder {
       // Focus-to-Desktop switch). The crossfade scrim now holds the ink there (cssXfade.ts).
       // A disabled control: WCAG 1.4.3 sets no contrast for an inactive component.
       if (it.inactive) return void this.excluded.inactive++;
-      // Text whose own surface is fading in or out as a whole (a panel opening or closing): it is
-      // on its way, with its glass; the frames before and after it are measured (README).
-      if (it.fading) return void this.excluded.fading++;
       fails++;
       const f = {
         job: this.job.id,
@@ -291,6 +293,7 @@ class Recorder {
         px: it.px,
         weight: it.weight,
         opacity: it.opacity,
+        fading: it.fading ? true : undefined,
         ratio: r.ratio,
         pxRatio: r.pxRatio,
         required: it.required,

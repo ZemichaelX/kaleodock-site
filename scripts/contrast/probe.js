@@ -213,6 +213,7 @@
     if (!K.frozen) return;
     K.frozenTotal += realNow() - K.frozenAt;
     K.frozen = false;
+    K.runs = (K.runs || 0) + 1;
     // Resumed from where it was held, from the last frame's time (a start time, not play(): play()
     // waits for the next frame to start again, so an animation thawed for one frame at a time
     // never moved).
@@ -519,10 +520,12 @@
     }
     // A fade a script drives (Framer Motion writes the inline opacity each frame, with no
     // Animation object): an element whose inline opacity moved since the last frame measured.
-    if (K.oFrameT !== vnow()) {
+    // Keyed on the page having run since (thaw), not on its clock: the check's clock can stand
+    // still across a slow frame (onFrame), and two samples then looked like one frame.
+    if (K.oFrameT !== K.runs) {
       K.oPrev = K.oCur || new WeakMap();
       K.oCur = new WeakMap();
-      K.oFrameT = vnow();
+      K.oFrameT = K.runs;
     }
     for (const e of document.querySelectorAll("[style*='opacity']")) {
       const v = e.style.opacity;
@@ -534,13 +537,18 @@
       let o = 1;
       let blend = false;
       let fading = false;
+      // #31: how much of the opacity is the element's own fade (a number, so `fading` stays truthy).
+      let fadeO = 1;
       for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
         const s = cs(e);
         o *= +s.opacity;
-        if (fadingEls.has(e) && +s.opacity < 0.98) fading = true;
+        if (fadingEls.has(e) && +s.opacity < 0.98) {
+          fading = true;
+          fadeO *= +s.opacity;
+        }
         if (s.mixBlendMode !== "normal" || (s.filter !== "none" && !/^drop-shadow/.test(s.filter))) blend = true;
       }
-      return { o, blend, fading };
+      return { o, blend, fading: fading ? Math.max(0.001, Math.round(fadeO * 1000) / 1000) : false };
     };
     // An inactive control (disabled): WCAG sets no contrast for it; run.mjs does not count it.
     const inactive = (el) => !!el.closest(":disabled, [aria-disabled='true']");

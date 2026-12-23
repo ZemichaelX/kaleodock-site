@@ -126,13 +126,13 @@ name, and listed in the summary's "Not measured" line):
   page's clock (never backwards: it stands still until real time catches up), rAF and timers;
   the hero's own animations (`#top`, whether started by script or by a class) are paused and
   stepped one frame at a time; other animations move by their timeline's 60 Hz share.
-- `fading`: text and icons inside an element that is in the middle of a finite opacity
-  fade (a CSS transition or animation, or a Web Animation, on `opacity`, held below 0.98;
-  or an inline opacity a script moves frame by frame, as Framer Motion does, seen as an
-  inline opacity below 1 that changed since the last measured frame):
-  a panel opening or closing, a card leaving as the Edit overlay opens. The text fades with
-  its own surface; the frames before and after the fade are measured. A loop (a pulse) is
-  not a fade, and a translucent style that does not move is measured as before.
+- `fading`: text and icons in their own fade (an element in the middle of a finite opacity fade:
+  a CSS transition or animation, or a Web Animation, on `opacity`, held below 0.98; or an
+  inline opacity a script moves frame by frame, as Framer Motion does, seen as an inline opacity
+  below 1 that changed between two samples) whose opacity, their own and their ancestors'
+  together, is below 0.3: not being read (orchestrator, #31, 2026-12-22). From 0.3 up, text in
+  its own fade is measured as it is on screen and must pass. A loop (a pulse) is not a fade, and
+  a translucent style that does not move is measured as before.
 - `inactive`: text and icons of a disabled control (`:disabled`, `aria-disabled="true"`).
   WCAG 1.4.3 sets no contrast requirement for an inactive component.
 

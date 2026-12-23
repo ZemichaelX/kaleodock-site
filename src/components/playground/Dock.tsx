@@ -474,7 +474,7 @@ function RemoveBadge({ onRemove, touch, chip }: { onRemove: () => void; touch: b
       // Never the start of a drag.
       onPointerDown={(e) => e.stopPropagation()}
       onClick={onRemove}
-      className={`remove-badge absolute z-20 grid place-items-center rounded-full ${touch ? "is-touch" : ""}`}
+      className={`remove-badge edit-badge absolute z-20 grid place-items-center rounded-full ${touch ? "is-touch" : ""}`}
       style={{ top: at, left: chip ? at + 2 : at }}
     >
       <KitMinus12 style={{ width: 9, height: 9 }} />
@@ -1354,7 +1354,12 @@ export const Dock = memo(function Dock() {
   // edit mode only, where the visitor rearranges it. Outside it the items aren't layout nodes:
   // a Scene switch swaps the dock's apps, and every item mounting or leaving made Framer
   // re-measure the page in the switch's frames (the owner's GPU: 10 to 30 ms, once 143 ms).
-  const layouts = settled && editing;
+  // #31 (CI, the edit overlay's first close frames): and only while editing is still on now. Done
+  // saves the dock, which re-renders it with its saved arrangement before the late flag
+  // (useEditingLate) has turned off; the chips then slid to their places across each other, one
+  // chip's glyphs (a Pause icon, a CPU "%") over its neighbour's contents (1.06 to 1.63:1). The
+  // state is read, not subscribed to, so the Edit click's own frame does not re-render the dock.
+  const layouts = settled && editing && edit.get().editing;
   const entry = (item: DockItem, i: number, placeholder: boolean) => (
     <DockEntry
       key={`${item.k}:${item.id}`}

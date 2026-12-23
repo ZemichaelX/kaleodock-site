@@ -23,7 +23,13 @@ type State = { editing: boolean; drag: DragState | null; poofs: Poof[]; announce
 let state: State = { editing: false, drag: null, poofs: [], announce: "" };
 const listeners = new Set<() => void>();
 function set(next: Partial<State>) {
+  const was = state.editing;
   state = { ...state, ...next };
+  // #31 (CI, the edit overlay's first close frame): the dock leaves edit mode on the late flag
+  // (useEditingLate, a frame and a transition after), and its remove badges with it, each over the
+  // neighbouring chip's last glyph (a CPU "%", a Pause icon) for those frames, on their dark disc.
+  // The badges are edit-only: they go in the frame editing ends, keyed on this mark (globals.css).
+  if (was !== state.editing && typeof document !== "undefined") document.documentElement.toggleAttribute("data-dock-editing", state.editing);
   listeners.forEach((fn) => fn());
 }
 

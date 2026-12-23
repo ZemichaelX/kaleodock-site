@@ -837,6 +837,11 @@ section[data-off] .skeleton::after {
   .remove-badge:hover {
     background: #c42b1c;
   }
+  /* #31: edit-only, gone in the frame editing ends (editMode.ts sets the mark at once; the dock
+     itself leaves edit mode a frame and a transition later). */
+  :root:not([data-dock-editing]) .edit-badge {
+    visibility: hidden;
+  }
   .drop-gap {
     background: rgb(var(--ink-rgb) / 0.1);
     box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.16);

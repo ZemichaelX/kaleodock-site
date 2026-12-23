@@ -195,7 +195,7 @@ class Recorder {
     this.frame = 0;
     this.measured = 0;
     this.failures = [];
-    this.excluded = { hidden: 0, faded: 0, offscreen: 0, occluded: 0, notPainted: 0, fading: 0, inactive: 0 };
+    this.excluded = { hidden: 0, faded: 0, offscreen: 0, occluded: 0, notPainted: 0, fading: 0, inactive: 0, unconfirmed: 0 };
     this.unstable = 0;
     this.notes = [];
     this.cropped = new Set();
@@ -260,8 +260,28 @@ class Recorder {
     for (const k of Object.keys(col.excluded)) this.excluded[k] += col.excluded[k];
     if (!col.items.length) return { frame, fails: 0 };
     const ta = Date.now();
-    const res = await this.analyzer.evaluate((a) => window.__kdcAnalyze(a), { s1, s2, items: col.items, crops: 40 });
+    let res = await this.analyzer.evaluate((a) => window.__kdcAnalyze(a), { s1, s2, items: col.items, crops: 40 });
     T.analyze += Date.now() - ta;
+    // #31: a failing frame is shot again before it counts. The page is frozen, so a real failure
+    // reads the same in a second pair of shots; a pair whose ink-off shot lagged a commit (a
+    // badge mounting: its icon in the first shot, not yet its dark disc in the second) does not.
+    // Only items that fail in both pairs count; the others are noted, never dropped silently.
+    const failsIn = (rs) => rs.map((r, i) => !!r.painted && r.ratio < col.items[i].required && !col.items[i].inactive && !col.items[i].fading);
+    const first = failsIn(res);
+    if (first.some(Boolean)) {
+      const c1 = await this.shot();
+      await this.page.evaluate(() => window.__kdc.hideInk());
+      const c2 = await this.shot();
+      await this.page.evaluate(() => window.__kdc.showInk());
+      const res2 = await this.analyzer.evaluate((a) => window.__kdcAnalyze(a), { s1: c1, s2: c2, items: col.items, crops: 40 });
+      const again = failsIn(res2);
+      res = res.map((r, i) => {
+        if (!first[i] || again[i]) return r;
+        this.excluded.unconfirmed = (this.excluded.unconfirmed || 0) + 1;
+        this.notes.push(`unconfirmed: ${state} ${col.items[i].sel.slice(-50)} ${r.ratio} (${r.ink} on ${r.bg}) read ${res2[i].ratio} in a second pair of shots of the frozen frame`);
+        return { ...r, ratio: col.items[i].required };
+      });
+    }
     let fails = 0;
     col.items.forEach((it, i) => {
       const r = res[i];
@@ -321,6 +341,20 @@ class Recorder {
     // Round 35: a failing frame logs what the desk's protection was in it (CI's artifacts are not
     // always at hand): the keys' and dock's classes, the keys' glass fill, the wallpaper layers.
     if (fails) {
+      // #31: what is under each failing item, at its centre (the top 6 elements, from the top):
+      // a surface that is not the item's own (a badge, a tray, a shadow's owner) shows here.
+      const fl = this.failures.filter((f) => f.frame === frame).slice(0, 4);
+      const under = await this.page
+        .evaluate((pts) => pts.map(({ x, y, sel }) => {
+          const st = document.elementsFromPoint(x, y).slice(0, 6).map((e) => {
+            const s = getComputedStyle(e);
+            const name = (e.getAttribute("aria-label") || (typeof e.className === "string" ? e.className : e.tagName)).toString().trim().split(/\s+/).slice(0, 2).join(".");
+            return `${name.slice(0, 26)}[bg ${s.backgroundColor.replace(/ /g, "")} o${(+s.opacity).toFixed(2)}${s.visibility !== "visible" ? " " + s.visibility : ""}${s.boxShadow !== "none" ? " shadow" : ""}]`;
+          });
+          return `${sel.slice(-40)} @${Math.round(x)},${Math.round(y)}: ${st.join(" > ")}`;
+        }), fl.map((f) => ({ x: f.box.x + f.box.w / 2, y: f.box.y + f.box.h / 2, sel: f.sel })))
+        .catch(() => []);
+      for (const u of under) console.log(`    UNDER frame ${frame} ${state}: ${u}`);
       const diag = await this.page
         .evaluate(() => {
           const keys = document.querySelector("[data-desk-keys]");

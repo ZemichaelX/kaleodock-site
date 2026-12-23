@@ -136,6 +136,11 @@ name, and listed in the summary's "Not measured" line):
   panel, caption or slot; once the animation ends it is measured at rest. A loop (a pulse) is not
   a fade, a translucent style that does not move is measured as before, and text at full opacity
   over a changing wallpaper is never exempt.
+- `unconfirmed`: a failing frame is shot again (ink on, ink off) before it counts; the page is
+  frozen, so a real failure reads the same in both pairs. An item that passes in the second pair
+  (an ink-off shot that lagged a commit, such as a badge mounting) is noted in the job's notes
+  with both ratios, never dropped silently (#31). A failing frame also logs, under `UNDER`, the
+  element stack at each failing item's centre.
 - `inactive`: text and icons of a disabled control (`:disabled`, `aria-disabled="true"`).
   WCAG 1.4.3 sets no contrast requirement for an inactive component.
 

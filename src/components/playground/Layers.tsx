@@ -172,7 +172,7 @@ function OverlayWidget({ o, editing, hidden, sceneId, avoid }: { o: Overlay; edi
             tabIndex={-1}
             aria-hidden
             onClick={remove}
-            className="remove-badge absolute -left-2 -top-2 z-50 grid h-5 w-5 place-items-center rounded-full"
+            className="remove-badge edit-badge absolute -left-2 -top-2 z-50 grid h-5 w-5 place-items-center rounded-full"
           >
             <KitMinus12 style={{ width: 11, height: 11 }} />
           </button>

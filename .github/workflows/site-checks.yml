@@ -233,6 +233,32 @@ jobs:
       - name: Links and assets on every page
         run: node scripts/links/run.mjs --serve=3423
 
+  # Overnight round (owner): the main flows in Chromium, Firefox and WebKit at 1440 and 390
+  # (scripts/cross-browser/run.mjs): no script errors, the Scene keys, the At launch filter, a
+  # widget's detail, the phone menu, no sideways scroll, and glass that still reads where an
+  # engine drops the blur. Small screenshots go into the log (decode with --decode).
+  cross-browser:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Playwright with Chromium, Firefox and WebKit
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium firefox webkit
+      - uses: actions/download-artifact@v4
+        with:
+          name: next-build
+      - run: tar -xzf next-build.tgz
+      - name: Main flows in three engines
+        run: node scripts/cross-browser/run.mjs --serve=3424
+
   # Round 32 (owner): the Try it desk shows each Scene's own wallpaper (scripts/check-tour-walls.mjs).
   tour-walls:
     needs: build

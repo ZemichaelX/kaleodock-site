@@ -205,6 +205,8 @@ class Engine {
   sceneB: SceneId = "desktop";
   mixStart = 0;
   mixDur = 300;
+  /** Frames a new crossfade holds at 0 before its clock starts (frame()). */
+  private fadeWarm = 0;
   mix = 1;
 
   private panes = new Set<Pane>();
@@ -264,6 +266,9 @@ class Engine {
   private quick = false;
   /** The crossfade in progress changes the wallpaper's tone (light to dark or back), reduced motion included. */
   private toneChange = false;
+  /** The tones of the last fade's two sides, as read when it started (fadeMs). */
+  private toneFor: { key: string | null; tone: "dark" | "light" | null } = { key: null, tone: null };
+  private toneFrom: { key: string | null; tone: "dark" | "light" | null } = { key: null, tone: null };
   private scrimEl: HTMLElement | null = null;
   private scrimLevel = 0;
   /**
@@ -380,9 +385,17 @@ class Engine {
     // when it has one. With CSS glass the canvas has no textures, so wallA/wallB stay Scene ids,
     // while the CSS layers show the pick: Desktop read "light" over its dark night wallpaper and
     // a light-to-dark switch ran as a same-tone one (no quick fade, no scrim, ink at the wrong time).
+    // #31 (CI on 2c05b66): the "from" side is the wallpaper that was on screen, whose tone was
+    // read when it became the target. Read again now it went wrong for a pick: picking the night
+    // wallpaper over the plain Desktop has picks.desktop already set to the night key, so the
+    // Desktop read dark on both sides, and a light-to-dark pick ran as a same-tone fade (a 0.3
+    // scrim, the slow curve, the ink late: 3.85 to 4.2:1 on the hero at 1536).
     const shown = (w: string) => this.picks[w as SceneId] ?? w;
-    const a = this.toneOf(shown(from));
+    const kept = from === this.toneFor.key ? this.toneFor.tone : from === this.toneFrom.key ? this.toneFrom.tone : null;
+    const a = kept ?? this.toneOf(shown(from));
     const b = this.toneOf(shown(to));
+    this.toneFrom = { key: from, tone: a };
+    this.toneFor = { key: to, tone: b };
     this.toneChange = !!a && !!b && a !== b;
     this.quick = !this.reduced && this.toneChange;
     // #31: with reduced motion a change of tone is a cut (1 ms), the ink with it (no scrim);
@@ -500,6 +513,7 @@ class Engine {
     } else this.ownWaiting = null;
     this.mix = instant || document.hidden ? 1 : 0;
     this.mixStart = performance.now();
+    this.fadeWarm = this.mix === 0 && this.mode === "webgl" ? 2 : 0;
     // Round 18: 300 ms (was 520), with the CSS fade (.wall-in): fewer frames re-blur the glass.
     // Round 24b: 250 ms when the wallpaper's tone changes, so the ink's change is short too.
     this.mixDur = this.fadeMs(this.wallA, this.wallB, 300);
@@ -600,6 +614,7 @@ class Engine {
     // Instant before the canvas has first shown: nothing on screen to fade from.
     this.mix = this.reduced || document.hidden || !this.ready ? 1 : 0;
     this.mixStart = performance.now();
+    this.fadeWarm = this.mix === 0 && this.mode === "webgl" ? 2 : 0;
     this.mixDur = this.fadeMs(this.wallA, this.wallB, 400);
     this.inkAt = inkStartMs(this.mixDur, this.quick) / this.mixDur;
     this.kick(this.mixDur + 200);
@@ -1240,8 +1255,17 @@ class Engine {
     const drifting = !this.reduced && !this.driftHeld && this.mode === "webgl" && this.deskVisible && !document.hidden;
 
     if (transitioning) {
-      const t = Math.max(0, Math.min((now - this.mixStart) / this.mixDur, 1));
-      this.mix = t;
+      // #31 (2026-12-22): a crossfade's clock starts once its new texture has been drawn. The first
+      // draw with a texture just uploaded is a long frame (the GPU takes it on first use), and a
+      // clock started before it jumped the fade from 0 to 0.76 in the next frame. Two frames at 0:
+      // the warm-up draw, then the frame the clock starts from.
+      if (this.fadeWarm > 0 && this.mix === 0) {
+        this.fadeWarm--;
+        this.mixStart = now;
+      } else {
+        const t = Math.max(0, Math.min((now - this.mixStart) / this.mixDur, 1));
+        this.mix = t;
+      }
     }
     this.updateScrim(transitioning);
 

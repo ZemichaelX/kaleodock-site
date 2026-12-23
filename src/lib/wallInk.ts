@@ -45,13 +45,18 @@ let pending: { id: SceneId; fire: () => void } | null = null;
  * #31 (2026-12-22): a fallback under every watcher. A fade that has ended shows its wallpaper
  * whole, so the ink of that Scene is written now if it is still pending, whatever happened to
  * the watchers (a layer whose fade restarted, a canvas frame missed). Called by a CSS layer when
- * its fade ends or it is shown without one (HeroSceneWall, HeroCustomWall) and by the engine when
- * its crossfade to a Scene has painted whole. Only for the latest switch, and with WebGL glass
- * only once the canvas, if it is what the hero shows, has painted that Scene whole.
+ * its fade ends or it is shown without one (HeroSceneWall, HeroCustomWall). Only for the latest
+ * switch, and with WebGL glass only once the canvas, if it is what the hero shows, has painted
+ * that Scene whole (the canvas itself writes the ink from the frame it paints: whenPainted).
  */
-export function settleInk(id: SceneId, fromCanvas = false) {
+export function settleInk(id: SceneId) {
   if (!pending || pending.id !== id) return;
-  if (!fromCanvas && engine.desktopShowing && engine.deskOnScreen && (engine.sceneB !== id || engine.drawnMix < 1)) return;
+  // With WebGL glass the canvas is what the hero shows: only once it has painted this Scene
+  // whole. Not while it waits for this Scene's texture (waitingFor): it runs its crossfade then
+  // but keeps painting the last wallpaper, and drawnMix reaches 1 over the old picture (CI on
+  // 8919655, 390 dark, Desktop to Focus @150 ms: Focus's dark ink on the night wallpaper, 1.12:1,
+  // fired from the CSS layer under the canvas).
+  if (engine.desktopShowing && engine.deskOnScreen && (engine.sceneB !== id || engine.waitingFor === id || engine.drawnMix < 1)) return;
   pending.fire();
 }
 

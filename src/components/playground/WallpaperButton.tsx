@@ -102,11 +102,12 @@ export function WallpaperButton({ vertical, marginBottom }: { vertical: boolean;
       <button
         ref={btn}
         type="button"
-        aria-label={`Wallpaper: ${current}`}
+        // Truth check (owner): the app's dock has no wallpaper button; this is the page's own control, like Edit.
+        aria-label={`This page's wallpaper: ${current}`}
         aria-haspopup="dialog"
         aria-expanded={!!open}
         aria-controls={open ? panelId : undefined}
-        title={`Wallpaper: ${current}`}
+        title="This page's wallpaper"
         // detail is 0 for a keyboard click (Enter or Space): then focus moves into the panel.
         // The panel is placed against the button here, in the click (one layout read).
         onClick={(e) => {

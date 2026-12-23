@@ -265,6 +265,10 @@
 - And a fourth, in run 5 of the second five: Esc did nothing when pressed in the frames before the dock's late edit flag (its Esc listener was added from that flag). The dock now listens from mount and asks the edit store at the key. The esc check presses Esc at once after Enter; that failed before the fix every time.
 - In the last five runs (Esc fix in), 54 of 55 checks passed; kd014 once found no Before and after section at 390x844: the check scrolled a step every 250 ms, and sections mount in idle time, which waits while the page scrolls. Each step now waits up to 700 ms for it (5 of 5 at 4x after). A slow PC scrolling without a pause can reach a section before it has mounted.
 
+### The owner's launch set (2026-12-24)
+- One branch on #40 for one yes: the truth check (docs/truth-check.md), the rehearsal's four outage fixes (docs/launch-day.md, without LAUNCHED) and the launch-day list.
+- The hero's live dock keeps its wallpaper button as the page's own control, like Edit (owner); its label and tooltip say "This page's wallpaper". The dock pictures don't draw it.
+
 ### After launch (owner, 2026-12-22)
 - Hero glass frame-cost pass, to bring the Scene switch under 200 ms INP. Not before launch: CI measures 128 ms. Local numbers at 4x CPU throttling (a slower machine than CI's): median 232 to 248 ms per switch, of which input delay is about 30 ms, handlers 25 to 30 ms and the wait for the next paint 140 to 167 ms. The page's first interaction measures a median of 376 ms (the sections that mount on first input run in that task). The idle main thread is 30 to 42% busy (style recalculation, commits, the 1 s live tick, the Island's equaliser keyframes, which use var() and so aren't composited). Tried and dropped, no change beyond noise: deferring the first-input section mount (376 to 360 ms) and a compositor-only equaliser (248 to 248 ms). What would move it: fewer layers and fewer blurred glass surfaces in the hero, which changes how the glass is built.
 

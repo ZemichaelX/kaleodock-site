@@ -152,6 +152,10 @@ name, and listed in the summary's "Not measured" line):
   them, an item's computed ink, opacity or visibility changed, or (#31) an item moved by a pixel
   or more: an item sliding between the shots reads its ink in one place and its background in
   another.
+- Icons measured: glyph icons inside a control, and (KD-015) icons drawn over a text field (named
+  after the field). An item none of whose pixels change by 32 between the two shots is "not
+  painted", unless its ink is known from its styles and reads under 1.5:1 against the background
+  shot in its boxes: that is a near-invisible glyph, and it counts (measured from styles).
 - `inactive`: text and icons of a disabled control (`:disabled`, `aria-disabled="true"`).
   WCAG 1.4.3 sets no contrast requirement for an inactive component.
 

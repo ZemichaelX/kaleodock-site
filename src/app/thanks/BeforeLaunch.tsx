@@ -13,7 +13,7 @@ const STEPS = [
   },
   {
     title: "Install Kaleo Dock",
-    body: "It runs on Windows 10 and 11 and installs in about 30 seconds. Then open Kaleo Dock and enter your key in Settings, then License.",
+    body: "It runs on Windows 10 and 11 and installs in about 30 seconds. Then open Kaleo Dock, go to Settings, then License, and choose Enter license key.",
   },
   {
     title: `Press Alt + 1 to ${SCENE_COUNT}`,

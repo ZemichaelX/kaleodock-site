@@ -425,6 +425,41 @@ const TrayPanel = memo(function TrayPanel({ open, side, sideInset, top, wide }: 
     };
   }, [open]);
 
+  // KD-013: on a phone the panel grows up from the dock, which sits at the bottom of the page's
+  // first screen, so on a scrolled page its top (the heading and Done) went above the screen by
+  // the scrolled distance. While it is open its height is capped at the room between the top of
+  // the screen (8px clear) and its own bottom, read once a frame at most, on scroll and resize;
+  // what doesn't fit scrolls inside it (TrayScroll). Desktops keep the room between the dock and
+  // the Island (globals.css).
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!open || !touch || !el) return;
+    let raf = 0;
+    const fit = () => {
+      raf = 0;
+      el.style.setProperty("--tray-room", `${Math.max(120, Math.floor(el.getBoundingClientRect().bottom - 8))}px`);
+    };
+    const later = () => {
+      if (!raf) raf = requestAnimationFrame(fit);
+    };
+    fit();
+    window.addEventListener("scroll", later, { passive: true });
+    window.addEventListener("resize", later);
+    // The dock takes its edit size a frame after the panel opens, which moves the panel's bottom
+    // without a scroll or resize: watch the dock and the panel too.
+    const ro = new ResizeObserver(later);
+    ro.observe(el);
+    const bar = el.closest(".dock-layer")?.querySelector(".kdock");
+    if (bar) ro.observe(bar);
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      window.removeEventListener("scroll", later);
+      window.removeEventListener("resize", later);
+      el.style.removeProperty("--tray-room");
+    };
+  }, [open, touch]);
+
   // Focus the tray when it opens, so keyboard users land in it.
   useEffect(() => {
     if (open) ref.current?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });

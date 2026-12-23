@@ -120,7 +120,8 @@ function IslandCompact() {
 function useHalf(split: MotionValue<number>, deskW: number, itemW: number, anchor: "center" | "start" = "center", small = false) {
   const left = useTransform(split, (v) => {
     const x = (v / 100) * deskW;
-    return anchor === "start" ? x + 16 : (x + deskW) / 2 - itemW / 2;
+    // KD-014: 8px past the divider on phones (Figma 146:5973), clear of the Island at the right.
+    return anchor === "start" ? x + (small ? 8 : 16) : (x + deskW) / 2 - itemW / 2;
   });
   const opacity = useTransform(split, (v) => {
     const room = ((100 - v) / 100) * deskW - itemW;
@@ -147,14 +148,22 @@ function useWidth<T extends HTMLElement>(fallback: number) {
 function KaleoDesk({ small, split, deskW }: { small: boolean; split: MotionValue<number>; deskW: number }) {
   const [island, islandW] = useWidth<HTMLDivElement>(small ? 82 : 202);
   const [stack, stackW] = useWidth<HTMLDivElement>(164);
-  const icons = useHalf(split, deskW, 92, "start", small);
+  const icons = useHalf(split, deskW, small ? 72 : 92, "start", small);
   const isl = useHalf(split, deskW, islandW, "center", small);
   const st = useHalf(split, deskW, stackW, "center", small);
-  const islandOpacity = useTransform(split, (v) => Math.max(0, Math.min(1, (((100 - v) / 100) * deskW - islandW - 20) / 40)));
+  const islandOpacity = useTransform(split, (v) => {
+    const room = Math.max(0, Math.min(1, (((100 - v) / 100) * deskW - islandW - 20) / 40));
+    if (!small) return room;
+    // KD-014: on a phone the Island (pinned 11px from the right) and the icon column (8px past the
+    // divider, 72px with its room) share the half; as the divider moves right the Island fades out
+    // before the column reaches it (gone by the time they would touch), back as it returns.
+    const gap = deskW - 11 - islandW - ((v / 100) * deskW + 8 + 72);
+    return Math.min(room, Math.max(0, Math.min(1, gap / 8)));
+  });
   return (
     <div className={`pointer-events-none absolute inset-0 ${moodTone(CHILL)}`} style={moodVars(CHILL)}>
       <motion.div className="absolute left-0" style={{ x: icons.x, opacity: icons.opacity, top: small ? 16 : 60 }}>
-        <DesktopIcons tone="light" />
+        <DesktopIcons tone="light" compact={small} />
       </motion.div>
       {small ? (
         <>
@@ -327,7 +336,7 @@ export function BeforeAfter() {
           </div>
           <div className="absolute left-0 top-0 origin-top-left" style={layer}>
             <div className="absolute" style={{ left: small ? 4 : 16, top: small ? 16 : 60 }}>
-              <DesktopIcons />
+              <DesktopIcons compact={small} />
             </div>
             <Windows11Taskbar small={small} />
           </div>

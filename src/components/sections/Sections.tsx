@@ -116,7 +116,7 @@ type QA = { q: string; a: string };
 function questions(priceLine: string, amount: string): QA[] {
   return [
 
-  { q: "Does Kaleo Dock change Windows?", a: "No. It runs on top of Windows and never modifies it. Close Kaleo Dock and your normal taskbar is back." },
+  { q: "Does Kaleo Dock change Windows?", a: "It runs on top of Windows and doesn't patch it. Settings you change through it, like dark mode, stay the way you set them. Close Kaleo Dock and your normal taskbar is back." },
   { q: "What does it cost?", a: `${priceLine} You pay once, tax included. No subscription and no renewals.` },
   // Round 25 (owner): the 7-day trial is back.
   { q: "Is there a free trial?", a: `Yes, 7 days with every feature, no card needed. After that, buy once for ${amount}.` },
@@ -132,13 +132,13 @@ function questions(priceLine: string, amount: string): QA[] {
   { q: "Do I need an account?", a: "No. There's no account to create." },
   {
     q: "What is a Scene?",
-    a: `A saved setup for one kind of work or play. Switching Scenes changes the wallpaper, dock layout, widgets, accent colour and Do not disturb at once. When Kaleo Dock quits, your own Do not disturb setting comes back. Use Alt + 1 to ${SCENE_COUNT}, or let it switch by app or time of day.`,
+    a: `A saved setup for one kind of work or play. Switching Scenes changes the wallpaper, dock layout, widgets, accent colour and Do not disturb at once. If you switch Do not disturb yourself, it stays as you left it. A change Kaleo makes for a Scene or a Smart moment is put back when that ends or Kaleo quits. Use Alt + 1 to ${SCENE_COUNT}, or let it switch by app or time of day.`,
   },
   { q: "Which versions of Windows does it run on?", a: "Windows 10 and Windows 11." },
   { q: "Does it work with more than one monitor?", a: "The dock runs on your main screen in v1. Docks on every screen come in a free update." },
   {
     q: "What does the app need access to?",
-    a: "No admin rights. It installs for your user only. It never changes Windows permanently, and quitting brings the Windows taskbar straight back. The bell lists Windows' notifications only if you turn on notification access, and your calendar comes only through an iCal link you paste.",
+    a: "No admin rights. It installs for your user only. It runs on top of Windows and doesn't patch it, and quitting brings the Windows taskbar straight back. The bell lists Windows' notifications only if you turn on notification access, and your calendar comes only through an iCal link you paste.",
   },
   {
     q: "Can I move or hide the dock?",

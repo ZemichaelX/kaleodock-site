@@ -6,6 +6,7 @@ import { ClosingBand } from "@/components/ClosingBand";
 import { LEGAL_DRAFT } from "@/lib/launch";
 import { LegalToc, type TocItem } from "@/components/LegalToc";
 import { SiteFooter } from "@/components/SiteFooter";
+import { SkipLink } from "@/components/SkipLink";
 import { TopNav } from "@/components/TopNav";
 import { BLUR } from "@/lib/paintedBlur";
 import { SCENE_BY_ID } from "@/lib/scenes";
@@ -54,8 +55,9 @@ export function PageShell({
 }) {
   return (
     <div className="experience flex min-h-screen flex-col bg-[var(--page)] text-[var(--page-ink)]" data-tone="light" data-page={page} style={vars}>
+      <SkipLink />
       <TopNav tone={navTone} />
-      <main className={flush ? "flex-1" : "site-wrap is-bleed flex-1 pb-20 pt-[104px] md:pt-[120px]"}>{children}</main>
+      <main id="main" tabIndex={-1} className={flush ? "flex-1" : "site-wrap is-bleed flex-1 pb-20 pt-[104px] md:pt-[120px]"}>{children}</main>
       {band && <ClosingBand />}
       <SiteFooter />
       <BackToTop />

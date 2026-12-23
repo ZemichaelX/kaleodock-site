@@ -93,7 +93,7 @@ export function Download() {
               </li>
               <li>
                 <KitMonitor16 aria-hidden />
-                Day 7: the dock stops and your Windows taskbar comes straight back.
+                After 7 full days (7 times 24 hours from the first start), the dock stops and your Windows taskbar comes straight back.
               </li>
               <li>
                 <KitKey16 aria-hidden />

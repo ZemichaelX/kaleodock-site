@@ -40,6 +40,19 @@ export const RULES = [
   { id: "later price", re: /\$9\.99/g, prelaunchOnly: true },
   // Owner, 2026-12-22: "Do not disturb", sentence case, everywhere (Windows' own name for it).
   { id: "Do not disturb spelling", re: /(?!Do not disturb\b)\b[Dd][Oo]\s+[Nn][Oo][Tt]\s+[Dd][Ii][Ss][Tt][Uu][Rr][Bb]\b/g },
+  // KD tester, the owner's promises (orchestrator, 2026-12-23): wordings that aren't true.
+  // KD-019: it runs on top of Windows and doesn't patch it; settings changed through it stay.
+  { id: "claim: modifies Windows", re: /\bnever (modifies|changes|modify|change) (Windows|it)\b/gi },
+  // KD-020: your own Do not disturb stays as you left it; only Kaleo's change is put back.
+  { id: "claim: Do not disturb restored", re: /your (own )?(Do not disturb )?setting (is restored|comes back)/gi },
+  // KD-021: the calendar link is downloaded from the calendar's server, not read on this PC only.
+  { id: "claim: calendar on this PC", re: /reads your calendar link/gi },
+  // KD-022: offline, a spot can't be released in Settings; email is the only way.
+  { id: "claim: offline release", re: /offline, release the spot/gi },
+  // KD-024: the trial runs 7 full days (7 x 24 hours) from the first start, not "on day 7".
+  { id: "claim: day 7", re: /\b(on|end of) day 7\b|\bDay 7:/g },
+  // The app's own words: "Enter license key".
+  { id: "wording: Enter license key", re: /enter your key in Settings/gi },
 ];
 const BANG = { id: "exclamation mark", re: /!/g };
 

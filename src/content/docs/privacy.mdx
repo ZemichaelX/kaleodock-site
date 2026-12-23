@@ -1,6 +1,6 @@
 export const meta = {
   title: "Privacy",
-  description: "What goes online: the license check, extra wallpapers and the widgets you turn on.",
+  description: "What goes online: the license check, your calendar link, extra wallpapers and the widgets you turn on.",
   icon: "shield",
   group: "safety",
 };
@@ -8,12 +8,13 @@ export const meta = {
 <Plain>
 - No account and no telemetry.
 - The license check sends only your key and an anonymous device ID.
+- A calendar link you paste is downloaded straight from your calendar’s server to your PC. Nothing goes to us.
 - Extra wallpapers download from GitHub the first time you pick one. GitHub sees your IP address, as with any download.
 - Widgets you turn on talk to their own service, straight from your PC. Weather sends only your approximate location, to MET Norway.
 - Notifications are read on your PC only, and never sent anywhere.
 </Plain>
 
-Kaleo Dock doesn’t track what you do on your PC. It connects to the internet in three cases only.
+Kaleo Dock doesn’t track what you do on your PC. It connects to the internet in four cases only.
 
 ## What stays on your PC
 
@@ -22,12 +23,18 @@ Your settings, Scenes and layouts are stored on your PC. There’s no account, a
 Screen time is tracked on your PC only and never sent anywhere.
 
 - **Notifications.** The bell lists your Windows notifications. They’re read on your PC only, only with Windows’ notification access on, and never sent anywhere.
-- **Calendar.** Reads your calendar link, and whether the mic or camera is on, on this PC.
-- **Do not disturb.** Kaleo Dock changes Windows’ Do not disturb only while a Scene asks for it, and your setting is restored when Kaleo Dock quits.
+- **Mic and camera.** Whether the mic or camera is on is read on this PC only.
+- **Do not disturb.** If you switch Windows’ Do not disturb yourself, it stays as you left it. A change Kaleo Dock makes for a Scene or a Smart moment is put back when that ends or Kaleo Dock quits.
 
 ## The license check
 
 Kaleo Dock checks your license key with our license server. It sends only your key and an anonymous device ID, which lets one license work on up to 3 PCs. We use it only to confirm your license is valid.
+
+To stop abuse, the license server counts the requests from each IP address for a minute at a time. That count is kept in memory only, never stored, and the address is used for nothing else.
+
+## Calendar
+
+If you paste a calendar link, Kaleo Dock downloads it straight from your calendar’s server to your PC, about every 15 minutes while something uses it. Nothing goes to us.
 
 ## Extra wallpapers
 

@@ -4,6 +4,7 @@ import { memo, useEffect, useState } from "react";
 import { asStyle, sceneVars } from "@/lib/sceneVars";
 import { toneForInk } from "@/lib/tone";
 import { setScrolled } from "@/lib/scrolled";
+import { SkipLink } from "@/components/SkipLink";
 import { TopNav } from "@/components/TopNav";
 import { rasterizeWallpapers } from "@/lib/wallpaperRaster";
 import { DragLayer } from "@/components/playground/Layers";
@@ -115,6 +116,11 @@ function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, st
       data-style={style}
       data-reduced={reduced ? "" : undefined}
     >
+      {/* KD-012: the menu comes first in the page (it took 72 to 98 Tab presses after the
+          footer), after a skip link. It is fixed at z 55, the only thing at that level, so
+          moving it in the DOM changes nothing in paint order. */}
+      <SkipLink />
+      <TopNav home tone={root.tone} />
       <div className="page-fade" aria-hidden />
       <p className="sr-only" aria-live="polite">
         {scene.name} scene
@@ -124,7 +130,6 @@ function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, st
       {/* Round 24: "Make Windows yours.", as on every page. */}
       <ClosingBand />
       <SiteFooter />
-      <TopNav home tone={root.tone} />
       <BackToTop tone={root.tone} />
       <DragLayer />
       <SmoothScroll />
@@ -139,7 +144,7 @@ function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, st
  */
 const PageSections = memo(function PageSections({ wallpapers, gallery, narrow, reduced }: { wallpapers: Partial<Record<SceneId, string>>; gallery: Gallery; narrow: boolean; reduced: boolean }) {
   return (
-          <main>
+          <main id="main" tabIndex={-1}>
             <Hero onScrolled={setScrolled} />
             {(reduced || narrow) && <ScenesStatic />}
             {/* Round 10: the why (before and after), one desk to try, then the everyday tools. */}

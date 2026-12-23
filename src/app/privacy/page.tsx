@@ -40,11 +40,12 @@ export default function PrivacyPage() {
         Kaleo Dock doesn&rsquo;t need an account, and it has no telemetry, analytics or ads. Your settings, Scenes and layouts are stored on your PC. Your license key is checked
         with only the key and an anonymous device ID.
       </p>
-      <p>The app connects to the internet in three cases only:</p>
+      <p>The app connects to the internet in four cases only:</p>
       <ul className="is-compact">
         <li>
           <strong>License check.</strong> Kaleo Dock checks your license key with our license server. That request sends only your license key and an anonymous device
-          ID, which lets one license work on up to 3 PCs. We use it only to confirm your license is valid.
+          ID, which lets one license work on up to 3 PCs. We use it only to confirm your license is valid. To stop abuse, the license server counts the requests from
+          each IP address for a minute at a time. That count is kept in memory only, never stored, and the address is used for nothing else.
           {SHOW_CHECKOUT_FLOW && (
             <>
               {" "}
@@ -52,6 +53,10 @@ export default function PrivacyPage() {
               only a hash of it.
             </>
           )}
+        </li>
+        <li>
+          <strong>Calendar.</strong> If you paste a calendar link, the app downloads it straight from your calendar&rsquo;s server to your PC, about every 15 minutes while
+          something uses it. Nothing goes to us.
         </li>
         <li>
           <strong>Extra wallpapers.</strong> The first time you pick one of the extra wallpapers, the app downloads it from GitHub Releases
@@ -70,10 +75,10 @@ export default function PrivacyPage() {
           sent anywhere.
         </li>
         <li>
-          <strong>Calendar.</strong> Reads your calendar link, and whether the mic or camera is on, on this PC.
+          <strong>Mic and camera.</strong> Whether the mic or camera is on is read on this PC only.
         </li>
         <li>
-          <strong>Do not disturb.</strong> Kaleo Dock changes Windows&rsquo; Do not disturb only while a Scene asks for it, and your setting is restored when Kaleo Dock quits.
+          <strong>Do not disturb.</strong> If you switch Windows&rsquo; Do not disturb yourself, it stays as you left it. A change Kaleo Dock makes for a Scene or a Smart moment is put back when that ends or Kaleo Dock quits.
         </li>
       </ul>
 

@@ -196,6 +196,8 @@ class Recorder {
     this.measured = 0;
     this.failures = [];
     this.excluded = { hidden: 0, faded: 0, offscreen: 0, occluded: 0, notPainted: 0, fading: 0, inactive: 0, unconfirmed: 0 };
+    /** Items that failed one pair of shots and passed the second (measure()): listed, and limited. */
+    this.unconfirmed = [];
     this.unstable = 0;
     this.notes = [];
     this.cropped = new Set();
@@ -278,7 +280,8 @@ class Recorder {
       res = res.map((r, i) => {
         if (!first[i] || again[i]) return r;
         this.excluded.unconfirmed = (this.excluded.unconfirmed || 0) + 1;
-        this.notes.push(`unconfirmed: ${state} ${col.items[i].sel.slice(-50)} ${r.ratio} (${r.ink} on ${r.bg}) read ${res2[i].ratio} in a second pair of shots of the frozen frame`);
+        const it = col.items[i];
+        this.unconfirmed.push({ frame: this.frame, state, sel: it.sel, text: String(it.text ?? "").slice(0, 40), required: it.required, first: { ratio: r.ratio, ink: r.ink, bg: r.bg }, second: { ratio: res2[i].ratio, ink: res2[i].ink, bg: res2[i].bg } });
         return { ...r, ratio: col.items[i].required };
       });
     }
@@ -962,9 +965,22 @@ async function main() {
           console.log(`    REPORTED ${f.ratio.toFixed(2)} < ${f.required} (one frame, under 0.2) ${f.sel.slice(0, 70)} "${String(f.text).slice(0, 30)}" | ${f.state} | frame ${f.frame} | ink ${f.ink} bg ${f.bg}`);
       }
     }
+    // #31 (orchestrator): an unconfirmed item (failed one pair of shots, passed the next) never
+    // vanishes. Each is logged with its readings; the job fails when one element is unconfirmed
+    // on two frames or more, or when it has more than 3: a real one-frame bug that only shows some
+    // of the time is what the check is for.
+    for (const u of rec.unconfirmed)
+      console.log(`    UNCONFIRMED ${u.first.ratio} then ${u.second.ratio} (< ${u.required}) ${u.sel.slice(0, 70)} "${u.text.slice(0, 30)}" | ${u.state} | frame ${u.frame} | ${u.first.ink} on ${u.first.bg}, then ${u.second.ink} on ${u.second.bg}`);
+    if (!error && rec.unconfirmed.length) {
+      const frames = new Map();
+      for (const u of rec.unconfirmed) (frames.get(u.sel + "|" + u.text) ?? frames.set(u.sel + "|" + u.text, new Set()).get(u.sel + "|" + u.text)).add(u.frame);
+      const repeat = [...frames].find(([, fs]) => fs.size >= 2);
+      if (repeat) error = `unconfirmed on ${repeat[1].size} frames: ${repeat[0].slice(-80)} failed one pair of shots and passed the next, on more than one frame (a flicker that shows some of the time)`;
+      else if (rec.unconfirmed.length > 3) error = `${rec.unconfirmed.length} unconfirmed items in one run (more than 3): failures that show in one pair of shots and not the next`;
+    }
     if (overflow) report.overflow.push({ route: job.route, size: job.size, theme: job.theme, launched: job.launched, ...overflow });
     report.failures.push(...rec.failures);
-    report.jobs.push({ id: job.id, ...job, frames: rec.frame, measured: rec.measured, failures: rec.failures.length, excluded: rec.excluded, unstableFrames: rec.unstable, notes: rec.notes, states: rec.states, timing: rec.timing, pageErrors: errors.slice(0, 5), error, ms });
+    report.jobs.push({ id: job.id, ...job, frames: rec.frame, measured: rec.measured, failures: rec.failures.length, excluded: rec.excluded, unstableFrames: rec.unstable, unconfirmed: rec.unconfirmed, notes: rec.notes, states: rec.states, timing: rec.timing, pageErrors: errors.slice(0, 5), error, ms });
     const uniq = new Set(rec.failures.map((f) => f.sel + f.text)).size;
     console.log(`[${n + 1}/${jobs.length}] ${job.id}: ${rec.frame} frames, ${rec.measured} measured, ${rec.failures.length} failing (${uniq} elements)${overflow ? `, OVERFLOW ${overflow.scrollWidth}px by ${overflow.culprit.sel}` : ""}${error ? `, ERROR ${error.split("\n")[0]}` : ""} (${(ms / 1000).toFixed(0)} s)`);
     // Round 25b: name the failing elements in the log too (the worst frame of each), so a

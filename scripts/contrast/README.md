@@ -138,9 +138,11 @@ name, and listed in the summary's "Not measured" line):
   over a changing wallpaper is never exempt.
 - `unconfirmed`: a failing frame is shot again (ink on, ink off) before it counts; the page is
   frozen, so a real failure reads the same in both pairs. An item that passes in the second pair
-  (an ink-off shot that lagged a commit, such as a badge mounting) is noted in the job's notes
-  with both ratios, never dropped silently (#31). A failing frame also logs, under `UNDER`, the
-  element stack at each failing item's centre.
+  (an ink-off shot that lagged a commit, such as a badge mounting) is listed with its frame and
+  both readings (`UNCONFIRMED` in the log, its own section in the summary), never dropped
+  silently. The job fails when one element is unconfirmed on two frames or more, or when it has
+  more than 3: a real one-frame bug that shows only some of the time is what the check is for
+  (#31). A failing frame also logs, under `UNDER`, the element stack at each failing item's centre.
 - `inactive`: text and icons of a disabled control (`:disabled`, `aria-disabled="true"`).
   WCAG 1.4.3 sets no contrast requirement for an inactive component.
 

@@ -302,7 +302,7 @@ export function DesktopIcons({ className = "", plain = false, tone = "dark", com
         <li key={i.label}>
           <span className={`desktop-icon flex flex-col items-center rounded-[8px] text-center ${compact ? "w-16 gap-0.5 px-0.5 py-1" : "w-[76px] gap-1 px-1 py-1.5"}`}>
             {i.icon}
-            <span className="desktop-icon-label text-[11.5px] font-medium leading-[14px]">{i.label}</span>
+            <span className={`desktop-icon-label text-[11.5px] font-medium leading-[14px] ${compact ? "whitespace-nowrap" : ""}`}>{i.label}</span>
           </span>
         </li>
       ))}

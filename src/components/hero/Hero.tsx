@@ -370,7 +370,10 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   const boxTop = islandBottom + CARD_CLEAR;
   const boxBottom = keysTop - CARD_CLEAR;
   // Centred in the room between the Island and the Scene keys, never above the Island's clearance.
-  const cardTop = Math.max(boxTop, Math.min(COLUMN_TOP + (h - 900) / 2, (boxTop + boxBottom) / 2 - card.h / 2));
+  // As CSS places it (globals.css, .hero-col-lead): its resting line, never above the Island's
+  // clearance, raised only if it would not fit above the keys. Used here for the entrance origin
+  // and the room the user's widgets keep clear of; nothing paints from it.
+  const cardTop = Math.max(boxTop, Math.min(COLUMN_TOP + (h - 900) / 2, boxBottom - card.h));
   // The left column, for the user's desktop widgets to keep clear of.
   const avoid = shown ? { x0: cardLeft - 16, x1: cardLeft + card.w + 16, bottom: cardTop + card.h + 16 } : null;
   // The column leaves toward the Island's centre.
@@ -438,13 +441,13 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
         <DesktopWidgets avoid={avoid} />
         {/* KD-010: the left column and the desk widgets are placed by CSS alone, from the first
             paint (the server's HTML) on, at every size: a box from the Island's clearance down to
-            the Scene keys' (constants, not the window), the column centred in it but never lower
-            than its resting line (the top spacer is capped), the desk widgets level with the
+            the Scene keys' (constants, not the window), the column on its resting line and raised
+            only if it would not fit (the top spacer shrinks), the desk widgets level with the
             column's top on the container's right edge. Script used to place both once hydrated
             and measured, from the window it then knew: the desk widgets jumped 80px across and
             85px down at 1920 (the server lays out for 1440x900), the column 7px. The same
-            formula as cardTop: max(box top, min(resting line, centred)). On phones the box and
-            row are display: contents and the column is in flow. */}
+            formula as cardTop: max(box top, min(resting line, room left above the keys)). On
+            phones the box and row are display: contents and the column is in flow. */}
         <div
           className="hero-col-box pointer-events-none max-md:contents md:absolute md:inset-x-0 md:flex md:flex-col"
           style={

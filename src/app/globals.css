@@ -3756,9 +3756,15 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
     top: var(--box-top);
     bottom: var(--box-b);
   }
+  /* The column sits on its resting line, 184px down at 900 tall and half of any difference,
+     never above the Island's clearance; it rises toward the Island only if it would not fit
+     above the Scene keys (this spacer shrinks). Not centred in the room: that made its place
+     depend on its own height, which changes while the web fonts load (a 7px move on a machine
+     whose fallback font is not Arial-like, KD-010 in CI). */
   .hero-col-lead {
-    flex: 1 1 0;
-    max-height: max(0px, calc(var(--col-top) + (100% + var(--box-top) + var(--box-b) - 900px) / 2 - var(--box-top)));
+    flex: 0 1 auto;
+    min-height: 0;
+    height: max(0px, calc(var(--col-top) + (100% + var(--box-top) + var(--box-b) - 900px) / 2 - var(--box-top)));
   }
   .hero-col {
     margin-left: max(12px, max(var(--site-pad), (100vw - var(--site-max)) / 2) - var(--work-l));

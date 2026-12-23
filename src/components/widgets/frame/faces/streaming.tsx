@@ -13,6 +13,8 @@ import { KitAlertTriangle16 } from "@/components/icons/kitset/KitAlertTriangle16
 import { KitAlertTriangle20 } from "@/components/icons/kitset/KitAlertTriangle20";
 import { KitArrowUp16 } from "@/components/icons/kitset/KitArrowUp16";
 import { KitBroadcast16 } from "@/components/icons/kitset/KitBroadcast16";
+import { KitBroadcast20 } from "@/components/icons/kitset/KitBroadcast20";
+import { KitPlugConnect16 } from "@/components/icons/kitset/KitPlugConnect16";
 import { KitCalendar16 } from "@/components/icons/kitset/KitCalendar16";
 import { KitCalendar20 } from "@/components/icons/kitset/KitCalendar20";
 import { KitChats16 } from "@/components/icons/kitset/KitChats16";
@@ -37,12 +39,15 @@ import { KitVideo20 } from "@/components/icons/kitset/KitVideo20";
 import { BrandLogo } from "@/components/sections/catalog/BrandLogo";
 import { Area, Avatar, Bars, Button, Chip, Dot, IconButton, KeyCap, Meter, Ring, Toggle, Well } from "../parts";
 import { Grow, Hero, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
+import { useFaceState } from "../faceState";
 import { TwitchIcon } from "./kit-b";
 
 type V = { size: WidgetSize };
 
 const VIEWERS = [0.2, 0.3, 0.36, 0.46, 0.56, 0.7, 0.86, 0.74, 0.7, 0.76, 0.78];
 const BITRATE = [0.62, 0.55, 0.86, 0.4, 0.46, 0.66, 0.2, 0.5, 0.44, 0.7, 0.58, 0.5];
+/** Live timer L: the bitrate so far, 20 samples (sample data). */
+const LIVE_BITRATE = [0.58, 0.62, 0.6, 0.66, 0.64, 0.7, 0.68, 0.52, 0.61, 0.66, 0.63, 0.69, 0.72, 0.67, 0.64, 0.7, 0.66, 0.62, 0.68, 0.65];
 
 /**
  * Stat wells in a row: a label over a Display/S 18 figure (Figma: 98 x 52, 12 px
@@ -79,37 +84,72 @@ function Between({ a, b }: { a: string; b: string }) {
 const LIVE = <Chip tone="error">Live</Chip>;
 
 /* ---------- Live timer (251:20099) ---------- */
-// S: Figma's header has the Twitch mark and the Live chip but no title; the frame's header
-// always names the widget, so it reads "Twitch" as on M and L.
+// 2026-12-22 (owner): the Live timer reads OBS, not Twitch. No Twitch mark or label in any size:
+// the header is "Live timer" with the broadcast icon, the line under the timer is OBS's scene
+// name, and L's tiles are OBS readings (FPS, Bitrate, Dropped). Twitch's viewer data is coming soon.
+
+const OBS_SCENE = "Scene: Gameplay";
 
 function LiveTimer({ size }: V) {
-  const icon = <TwitchIcon />;
+  const icon = <KitBroadcast16 />;
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={icon} title="Twitch" chip={LIVE} footer={<Text>Live since 20:03</Text>}>
+      // S: "Live timer" and the Live chip don't fit one header line at S; the footer says it's live.
+      <WidgetFrame size="S" icon={icon} title="Live timer" footer={<Text>Live since 20:03</Text>}>
         <Hero>1:24:08</Hero>
       </WidgetFrame>
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={icon} title="Twitch" chip={LIVE} footer={<Between a="Skyward Drift, first run" b="Since 20:03" />}>
+      <WidgetFrame size="M" icon={icon} title="Live timer" chip={LIVE} footer={<Between a={OBS_SCENE} b="Since 20:03" />}>
         <Hero>1:24:08</Hero>
       </WidgetFrame>
     );
+  // L Set up (design-handoff round 51, 1060:57123): the 40 px broadcast tile above "Set up OBS",
+  // cloned from GitHub's setup tile; the button takes the desk's accent. Shown by the detail
+  // view's State switch (../faceState.tsx).
+  if (useFaceState("live") === "setup")
+    return (
+      <WidgetFrame
+        size="L"
+        icon={icon}
+        title="Live timer"
+        footer={
+          <Button accent icon={<KitPlugConnect16 />}>
+            Set up OBS
+          </Button>
+        }
+      >
+        <Stack gap={12} justify="center" grow>
+          <Well pad={8} radius={12} center className="self-start" style={{ width: 40, height: 40 }}>
+            <KitBroadcast20 className="wf-check" style={{ width: 20, height: 20 }} />
+          </Well>
+          <Stack gap={8}>
+            <Text kind="title" tone="primary">
+              Set up OBS
+            </Text>
+            <Text kind="body" tone="primary" wrap>
+              In OBS, open Tools, then WebSocket Server Settings. Turn it on and paste the password here.
+            </Text>
+          </Stack>
+        </Stack>
+      </WidgetFrame>
+    );
   return (
-    <WidgetFrame size="L" icon={icon} title="Twitch" chip={LIVE} footer={<Button full icon={<KitClose16 />}>End stream</Button>}>
-      <Stack gap={4}>
+    <WidgetFrame size="L" icon={icon} title="Live timer" chip={LIVE} footer={<Button full icon={<KitClose16 />}>End stream</Button>}>
+      <Stack gap={8}>
         <Hero>1:24:08</Hero>
-        <Text>Skyward Drift, first run</Text>
+        <Text>{OBS_SCENE}</Text>
       </Stack>
       <Stats
-        grow
         items={[
-          ["Viewers", "1,204"],
+          ["FPS", "60"],
           ["Bitrate", "5.8 Mbps"],
           ["Dropped", "0.01%"],
         ]}
       />
+      {/* 2026-12-22 (owner): the bitrate over the stream so far, 20 samples, in the Bitrate widget's chart colour. */}
+      <Area pts={LIVE_BITRATE} />
       <Row gap={4}>
         <KitHistory16 className="wf-check" />
         <Text kind="caption">Started 20:03. Longest stream 3h 12m</Text>
@@ -140,7 +180,7 @@ function ViewerCount({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={icon} title="Viewers" chip={<Text>Peak 1,262</Text>} footer={<Between a="On Twitch" b="186 in 10 min" />}>
+      <WidgetFrame size="M" icon={icon} title="Viewers" chip={<Text>Peak 1,262</Text>} footer={<Between a="This stream" b="186 in 10 min" />}>
         <Row gap={16}>
           <Hero>1,204</Hero>
           <Grow>
@@ -680,7 +720,7 @@ function GoalTracker({ size }: V) {
 /* ---------- The category ---------- */
 
 export const STREAMING: Record<string, Face> = {
-  "Live timer": { icon: TwitchIcon, View: LiveTimer },
+  "Live timer": { icon: KitBroadcast16, icon20: KitBroadcast20, View: LiveTimer },
   "Viewer count": { icon: KitEye16, icon20: KitEye20, View: ViewerCount },
   Bitrate: { icon: KitUpload16, icon20: KitUpload20, View: Bitrate },
   "Dropped frames": { icon: KitAlertTriangle16, icon20: KitAlertTriangle20, View: DroppedFrames },

@@ -435,8 +435,10 @@ const measureDesks = (dp) =>
       if (!rs.length) return { ...base, cards: 0, cols: 0, rows: 0, holes: 0, oneBand: true, dups: [] };
       const left = Math.min(...rs.map((r) => r.left));
       const top = Math.min(...rs.map((r) => r.top));
-      // Cards are drawn at the cell scale of their grid: read the step from the narrowest card.
-      const unit = Math.min(...rs.map((r) => r.width));
+      // Cards are drawn at the cell scale of their grid: one cell is the smallest card side (an S
+      // card's width, or an M card's height). Read from widths alone, a desk with no S card (all
+      // M and L, as Builders under At launch) took M's width for a cell and saw holes that weren't there.
+      const unit = Math.min(...rs.map((r) => Math.min(r.width, r.height)));
       const scale = unit / CELL;
       const step = STEP * scale;
       const placed = rs.map((r) => ({ c: Math.round((r.left - left) / step), r: Math.round((r.top - top) / step), w: Math.round((r.width + GAP * scale) / step), h: Math.round((r.height + GAP * scale) / step) }));

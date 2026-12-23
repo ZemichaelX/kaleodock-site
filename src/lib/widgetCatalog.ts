@@ -6,7 +6,10 @@
  * widgets, 121 at launch, 103 coming soon (docs/claude/round18-notes.md); on
  * 2026-12-16 File shelf (at launch) and Voice memo (coming soon) made it 226, 122
  * and 104; round 42 moved seven to coming soon (115 at launch) and round 43
- * removed WhatsApp: 225 widgets, 115 at launch, 110 coming soon.
+ * removed WhatsApp: 225 widgets, 115 at launch, 110 coming soon. On 2026-12-22 (owner)
+ * Crypto price, Price alert, Crypto watchlist, Viewer count and Stream schedule
+ * moved to coming soon, then Vercel deploys (Vercel's API terms forbid asking users
+ * for tokens): 225 widgets, 109 at launch, 116 coming soon.
  *
  * NEEDS THE OWNER'S SIGN-OFF BEFORE LAUNCH: every entry with launch: true is
  * a promise that the widget ships at launch. Names are generic on purpose,
@@ -209,7 +212,6 @@ const BRANDS: Record<string, Brand[]> = {
   "Linear issues": ["Linear"],
   "Slack unread": ["Slack"],
   "Next meeting": ["Google Meet", "Zoom", "Microsoft Teams"],
-  "Live timer": ["Twitch"],
   Chat: ["Twitch"],
   "Stripe revenue": ["Stripe"],
   "Live users": ["Plausible"],
@@ -585,7 +587,7 @@ const LINES: Record<string, string> = {
   Recording: "Whether you're recording, and for how long.",
   "X followers": "Followers and the week's change.",
   "TikTok followers": "Followers and the week's change.",
-  "Export progress": "How far along your export is.",
+  "Export progress": "The file being written, its size so far and speed, then Open folder.",
   "Render queue": "Renders waiting and running.",
   "Font preview": "Try a line of text in your fonts.",
   Ruler: "Measure anything on screen in pixels.",
@@ -866,7 +868,7 @@ const RAW: [WidgetCategory, Row[]][] = [
       ["Claude Code usage", L, "M", "Today's tokens and your current block, read from local files."],
       ["GitHub streak", L, "M", "Your contribution graph and streak, next to your apps."],
       ["Dev servers", L, "M", "Every local server and its port, one click to open."],
-      ["Vercel deploys", L, "M"],
+      ["Vercel deploys", S, "M"],
       ["Docker containers", L, "L"],
       ["GitHub PRs", L, "S"],
       ["GitHub CI", L, "S"],
@@ -1066,11 +1068,11 @@ const RAW: [WidgetCategory, Row[]][] = [
     "Streaming",
     [
       ["Live timer", L, "L", "How long you've been live."],
-      ["Viewer count", L, "M", "Who's watching, updated as it changes."],
+      ["Viewer count", S, "M", "Who's watching, updated as it changes."],
       ["Dropped frames", L, "S"],
       ["Mic level", L, "S"],
       ["Bitrate", L, "M", "Upload bitrate over time, so drops stand out."],
-      ["Stream schedule", L, "M"],
+      ["Stream schedule", S, "M"],
       ["Recording", L, "M"],
       ["Chat", S, "M"],
       ["Scene switcher", S, "S"],
@@ -1143,7 +1145,7 @@ const RAW: [WidgetCategory, Row[]][] = [
     "Money",
     [
       // Round 15: Subscriptions moves up beside the rates, as in Figma.
-      ["Exchange rates", L, "L", "The rates you check, always current."],
+      ["Exchange rates", L, "L", "The rates you check, from the European Central Bank, which publishes them free on its site."],
       ["Subscriptions", S, "M"],
       ["Bills due", S, "S"],
       ["Budget", S, "M"],
@@ -1152,13 +1154,14 @@ const RAW: [WidgetCategory, Row[]][] = [
   ],
   [
     // Markets (2026-12-03, owner): crypto at launch; forex, stocks, market hours
-    // and MetaTrader 5 coming soon. Round 15: the watchlist shows at S as its
+    // and MetaTrader 5 coming soon. 2026-12-22 (owner): crypto is coming soon too, so
+    // Trading has nothing at launch. Round 15: the watchlist shows at S as its
     // top coin (Ethereum, where Figma's desk puts it); forex, MT5 are S on the desk.
     "Trading",
     [
-      ["Crypto price", L, "L"],
-      ["Price alert", L, "M", "Set a price for a coin and get a nudge when it crosses."],
-      ["Crypto watchlist", L, "S", "Your coins in one list, with today's move."],
+      ["Crypto price", S, "L"],
+      ["Price alert", S, "M", "Set a price for a coin and get a nudge when it crosses."],
+      ["Crypto watchlist", S, "S", "Your coins in one list, with today's move."],
       ["Forex pairs", S, "S"],
       ["Market hours", S, "S"],
       ["Stock ticker", S, "S"],
@@ -1292,7 +1295,7 @@ export const CATALOG_LAUNCH = WIDGET_CATALOG.filter((w) => w.launch).length;
 export const CATALOG_TOTAL = WIDGET_CATALOG.length;
 export const CATALOG_SOON = CATALOG_TOTAL - CATALOG_LAUNCH;
 
-/** The one widget count line (round 25, owner): "122 widgets at launch, 226 designed", from the counts above. */
+/** The one widget count line (round 25, owner): "109 widgets at launch, 225 designed", from the counts above. */
 export const WIDGET_COUNT_LINE = `${CATALOG_LAUNCH} widgets at launch, ${CATALOG_TOTAL} designed`;
 
 /** One line per category, under its name on /widgets (Figma, Widgets page). Round 44 (owner): each leads with
@@ -1307,14 +1310,14 @@ export const CATEGORY_BLURB: Record<WidgetCategory, string> = {
   System: "Wi-Fi, Bluetooth, brightness and what your PC is working on: CPU, memory, GPU and battery.",
   Productivity: "Notes, files, focus and one box to open anything, so the work stays on the desk and not in menus.",
   Gaming: "GPU temperature, ping, how long you've played, your library and downloads, in the dock and on the desktop while you play.",
-  Streaming: "How long you have been live, who is watching and whether the stream is healthy, without opening OBS.",
+  Streaming: "How long you have been live and whether the stream is healthy, without opening OBS, with viewers and your schedule on the way.",
   Social: "On the way: your channel and follower counts, with the week's change, without opening the app.",
   Creative: "Palettes, references, exports and quick checks that sit next to your canvas.",
   Code: "Branches, builds, ports and small dev tools that sit next to your editor.",
   Health: "Small nudges to take a break, drink water, stand up and rest your eyes.",
   Home: "On the way: lights, heating, the front door and plugs, a glance from the desk.",
   Money: "Exchange rates today, with budgets, bills and savings on the way.",
-  Trading: "Crypto prices, a watchlist and price alerts, with stocks, forex and positions on the way.",
+  Trading: "On the way: crypto prices, a watchlist and price alerts, then stocks, forex and positions.",
   Travel: "Time zones and the days to your next trip, with flights and commutes on the way.",
   News: "Top stories, the feeds you follow and what you saved to read, plus a word, a quote and a date in history.",
 };

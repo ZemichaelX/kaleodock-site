@@ -42,7 +42,8 @@ function useLicenseKey(txn: string): Key {
     const until = Date.now() + POLL_FOR_MS;
     const ask = async () => {
       try {
-        const res = await fetch(`/api/license/key?txn=${encodeURIComponent(txn)}`, { cache: "no-store" });
+        // A request that hangs counts as a dropped one (launch rehearsal): asked again, and the 30 s still end.
+        const res = await fetch(`/api/license/key?txn=${encodeURIComponent(txn)}`, { cache: "no-store", signal: AbortSignal.timeout(10_000) });
         const body = (await res.json().catch(() => ({}))) as { status?: string; key?: string };
         if (stop) return;
         if (res.status === 200 && body.key) return setKey({ state: "ready", key: body.key });
@@ -119,6 +120,7 @@ export function Thanks({ txn }: { txn: string }) {
                 </a>
                 <p className="t-small thx-ink-2 thx-wide">Didn&rsquo;t start? This gets it again.</p>
               </div>
+              <InstallerNote active />
               <KeyCard k={key} />
             </div>
             <SmartScreen />
@@ -206,6 +208,40 @@ function KeyCard({ k }: { k: Key }) {
         </p>
       )}
     </div>
+  );
+}
+
+/**
+ * Launch rehearsal (23 Dec): the download starts in a hidden frame, so if GitHub Releases doesn't
+ * answer nothing shows. Once the download has been started, /api/installer says whether the file
+ * answers; if not, this line sits under Download again (/thanks and /download).
+ */
+export function InstallerNote({ active }: { active: boolean }) {
+  const [down, setDown] = useState(false);
+  useEffect(() => {
+    if (!active || !DOWNLOAD_URL) return;
+    let stop = false;
+    fetch("/api/installer", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((b: { ok?: boolean }) => {
+        if (!stop && b.ok === false) setDown(true);
+      })
+      .catch(() => {
+        // Our own site didn't answer: the visitor's connection, nothing to say about the installer.
+      });
+    return () => {
+      stop = true;
+    };
+  }, [active]);
+  if (!down) return null;
+  return (
+    <p className="t-small thx-ink-2 thx-dl-down" role="status">
+      Our download server isn&rsquo;t answering right now, so the installer may not have started. Try Download again in a few minutes, or write to{" "}
+      <a href={SUPPORT_MAILTO} className="thx-mail">
+        {SUPPORT_EMAIL}
+      </a>
+      .
+    </p>
   );
 }
 

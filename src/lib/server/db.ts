@@ -11,7 +11,11 @@ let pool: pg.Pool | null = null;
 export function db(): pg.Pool {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not set");
-  if (!pool) pool = new pg.Pool({ connectionString: url, max: 3, idleTimeoutMillis: 10_000 });
+  // Launch rehearsal (23 Dec): with no limits, a database that accepts and never answers held
+  // every request (the app's daily license check, /thanks's key, Paddle's webhook) until the
+  // function's own limit. Now a connection gets 5 s and a query 8 s; the routes answer 503
+  // (the app keeps its token; Paddle retries the webhook) and /thanks moves on to "by email".
+  if (!pool) pool = new pg.Pool({ connectionString: url, max: 3, idleTimeoutMillis: 10_000, connectionTimeoutMillis: 5_000, query_timeout: 8_000, statement_timeout: 8_000 });
   return pool;
 }
 

@@ -23,11 +23,23 @@ export const DOWNLOAD_URL = process.env.NEXT_PUBLIC_DOWNLOAD_URL ?? "";
 export const CHECKOUT_STORAGE_KEY = "kaleo-dock-checkout";
 
 type Status = "idle" | "loading" | "open" | "error" | "unavailable";
+
+/**
+ * Launch rehearsal (23 Dec): with Paddle not answering (a hung script or price request), the click
+ * never settled and every Buy button stayed busy with no word. After this long it counts as
+ * "didn't load"; a later click tries again (and works once Paddle answers).
+ */
+const GIVE_UP_MS = 12_000;
 let status: Status = "idle";
 const listeners = new Set<() => void>();
 function setStatus(s: Status) {
   status = s;
   listeners.forEach((fn) => fn());
+}
+
+/** Clears a failed checkout's note (its Close button). */
+export function dismissCheckoutNote() {
+  if (status === "error" || status === "unavailable") setStatus("idle");
 }
 
 /** Checkout state for UI: the busy cursor and the note under the Buy button. */
@@ -107,7 +119,19 @@ export async function openCheckout(theme: "light" | "dark", onPrice?: (p: PriceS
   if (status === "loading") return true;
   setStatus("loading");
   try {
-    const [q, instance] = await Promise.all([quote(), loadPaddle()]);
+    let timer = 0;
+    const got = await Promise.race([
+      Promise.all([quote(), loadPaddle()]),
+      new Promise<"timeout">((resolve) => {
+        timer = window.setTimeout(() => resolve("timeout"), GIVE_UP_MS);
+      }),
+    ]);
+    window.clearTimeout(timer);
+    if (got === "timeout") {
+      setStatus("error");
+      return false;
+    }
+    const [q, instance] = got;
     if (!q) {
       setStatus("unavailable");
       return false;

@@ -10670,3 +10670,48 @@ html[data-glass="css"] .experience:not([data-style="solid"]) #top .desktop :is(#
 /* Overnight round (accessibility): a Seven moods card that takes keyboard focus is always
    fully drawn, whatever the scroll-linked fade-in has reached (phones fade them in on scroll). */
 .md-card-li:focus-within { opacity: 1 !important; transform: none !important; }
+
+/* Launch rehearsal (23 Dec): a Buy button's checkout couldn't open, on a page without Pricing
+   (BuyButton.tsx, CheckoutNotice). Bottom centre, above the page and its dock, in the page's paper. */
+.checkout-notice {
+  position: fixed;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 75;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: max-content;
+  max-width: min(460px, calc(100vw - 32px));
+  padding: 12px 8px 12px 14px;
+  border-radius: 16px;
+  color: var(--page-ink, var(--ink));
+  /* Its own near-solid paper: a message read over running text needs nothing showing through. */
+  background: color-mix(in oklab, var(--page, #f3f0eb) 94%, transparent);
+  border: 1px solid color-mix(in oklab, var(--page-ink, #1d1b19) 12%, transparent);
+  box-shadow: 0 10px 30px -8px rgb(20 18 16 / 0.22), 0 2px 6px rgb(20 18 16 / 0.08);
+  backdrop-filter: blur(18px) saturate(1.2);
+}
+.checkout-notice p {
+  margin: 0;
+  padding-top: 1px;
+}
+.checkout-notice-icon {
+  flex: none;
+  margin-top: 2px;
+}
+.checkout-notice-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: -4px 0 -4px 2px;
+  border-radius: 8px;
+}
+.checkout-notice-close:hover {
+  background: color-mix(in oklab, currentColor 8%, transparent);
+}
+/* Launch rehearsal: the installer didn't answer (Thanks.tsx, InstallerNote). */
+.thx-dl-down { max-width: 440px; margin: 0; }

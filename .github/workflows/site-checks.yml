@@ -23,8 +23,10 @@ on:
 permissions:
   contents: read
 
+# One run per workflow and branch: a new push cancels the run it replaces, so an old run never
+# keeps runner slots (the account's concurrent-job limit is shared with the app's CI).
 concurrency:
-  group: site-checks-${{ github.event.pull_request.number }}
+  group: site-checks-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
 
 env:
@@ -83,9 +85,10 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
-      # A personal account runs at most 20 Linux jobs at once: the 40 shards go in two waves
-      # (about an hour for the whole check), and other workflows are not starved past that.
-      max-parallel: 20
+      # #31 (orchestrator, 2026-12-23): 10 at a time. The account's concurrent-job limit is shared
+      # with the app's CI, whose Windows jobs waited 40 minutes behind 20 shards. The 40 shards
+      # and their weights stay; the check takes about four waves instead of two.
+      max-parallel: 10
       matrix:
         # Keep in step with SHARDS below.
         shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40]

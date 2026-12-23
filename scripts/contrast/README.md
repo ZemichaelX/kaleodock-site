@@ -211,7 +211,11 @@ launch state, state, frame, page time, ratio, required, ink and background hex, 
 by weight, `shardOf` in run.mjs). Each shard installs Chromium, starts `next start` and
 runs its jobs; `contrast-report` merges them into the run summary and the
 `contrast-report` artifact and fails when anything failed. To change the shard count,
-edit both `SHARDS` and the matrix list in the workflow.
+edit both `SHARDS` and the matrix list in the workflow. The matrix runs 10 shards at a time
+(`strategy.max-parallel: 10`): the account's concurrent-job limit is shared with the app's CI,
+so the contrast check never holds more than 10 runners. Shards are packed by job weight, the
+minutes measured on CI (run.mjs `allJobs`). Each site workflow keeps one run per branch
+(`concurrency`, cancel-in-progress): a new push cancels the run it replaces.
 
 ## 2. Tone lint (`scripts/lint/tone-lint.mjs`)
 

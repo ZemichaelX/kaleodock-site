@@ -198,6 +198,8 @@ class Recorder {
     this.excluded = { hidden: 0, faded: 0, offscreen: 0, occluded: 0, notPainted: 0, fading: 0, inactive: 0, unconfirmed: 0 };
     /** Items that failed one pair of shots and passed the second (measure()): listed, and limited. */
     this.unconfirmed = [];
+    /** Frames where two visible dock items overlapped (measure()): the job fails on any. */
+    this.overlaps = [];
     this.unstable = 0;
     this.notes = [];
     this.cropped = new Set();
@@ -254,6 +256,27 @@ class Recorder {
       stable = after.m === r.m && after.sig === r.sig;
     }
     if (!stable) this.unstable++;
+    // #31: no dock item over another on any frame (a chip sliding across its neighbour, or a
+    // leaving chip left on top of the live ones). Visible items only; more than 4 px both ways.
+    const over = await this.page
+      .evaluate(() => {
+        const items = [...document.querySelectorAll("#top [data-dock-item]")].filter((e) => {
+          const s = getComputedStyle(e);
+          let o = 1;
+          for (let p = e; p; p = p.parentElement) o *= +getComputedStyle(p).opacity;
+          return s.visibility === "visible" && o > 0.05 && e.getBoundingClientRect().width > 0;
+        });
+        const r = items.map((e) => e.getBoundingClientRect());
+        for (let i = 0; i < r.length; i++)
+          for (let j = i + 1; j < r.length; j++) {
+            const w = Math.min(r[i].right, r[j].right) - Math.max(r[i].left, r[j].left);
+            const h = Math.min(r[i].bottom, r[j].bottom) - Math.max(r[i].top, r[j].top);
+            if (w > 4 && h > 4) return `${items[i].dataset.dockItem} and ${items[j].dataset.dockItem} overlap ${Math.round(w)}x${Math.round(h)}px`;
+          }
+        return null;
+      })
+      .catch(() => null);
+    if (over) this.overlaps.push(`${state} (frame ${this.frame}): ${over}`);
     const frame = this.frame++;
     this.states.push(`${frame} ${state} t=${col.t} y=${col.scrollY} n=${col.items.length}${col.heroShare != null ? ` share=${col.heroShare}` : ""}`);
     if (VERBOSE) console.log(`  ${this.states.at(-1)} (${JSON.stringify(T)}) analyzer ${await this.analyzer.evaluate(() => window.__kdcT)}`);
@@ -971,6 +994,7 @@ async function main() {
     // of the time is what the check is for.
     for (const u of rec.unconfirmed)
       console.log(`    UNCONFIRMED ${u.first.ratio} then ${u.second.ratio} (< ${u.required}) ${u.sel.slice(0, 70)} "${u.text.slice(0, 30)}" | ${u.state} | frame ${u.frame} | ${u.first.ink} on ${u.first.bg}, then ${u.second.ink} on ${u.second.bg}`);
+    if (!error && rec.overlaps.length) error = `dock items overlap on ${rec.overlaps.length} frame(s): ${rec.overlaps.slice(0, 3).join("; ")}`;
     if (!error && rec.unconfirmed.length) {
       const frames = new Map();
       for (const u of rec.unconfirmed) (frames.get(u.sel + "|" + u.text) ?? frames.set(u.sel + "|" + u.text, new Set()).get(u.sel + "|" + u.text)).add(u.frame);

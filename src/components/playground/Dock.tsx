@@ -357,6 +357,8 @@ type EntryProps = {
   /** Round 17d: Framer layout animations on (edit mode only; see Dock). */
   layouts: boolean;
   reduced: boolean;
+  /** #31: shown only while editing (past the live dock's widgets); hidden the moment editing ends. */
+  editOnly?: boolean;
 };
 
 function sameEntry(a: EntryProps, b: EntryProps) {
@@ -378,6 +380,7 @@ function sameEntry(a: EntryProps, b: EntryProps) {
     a.placeholder === b.placeholder &&
     a.flow === b.flow &&
     a.layouts === b.layouts &&
+    a.editOnly === b.editOnly &&
     a.reduced === b.reduced
   );
 }
@@ -499,11 +502,18 @@ const DockEntry = memo(function DockEntry({
   placeholder,
   layouts,
   reduced,
+  editOnly = false,
 }: EntryProps) {
   const ref = useRef<HTMLDivElement>(null);
   const controls = useAnimationControls();
   const vertical = isSide(edge);
   const name = itemName(item);
+  // #31 (CI on dc076d8, the edit overlay's first close frame): an edit-only chip (one the live dock
+  // has no room for, shown only while editing) carries data-edit-only, which stays on its leaving
+  // copy, and hides on the edit store's mark in the frame editing ends (globals.css), as the badges
+  // do. Left to fade out, Framer kept it at its old place while the live chips took their saved
+  // ones, over them (the dock clock's "4" at 1.52:1 under the GitHub streak chip).
+  const editOnlyAttr = editOnly ? "" : undefined;
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -594,6 +604,7 @@ const DockEntry = memo(function DockEntry({
         data-dock-item={item.id}
         data-k="widget"
         className="relative shrink-0 self-center"
+        data-edit-only={editOnlyAttr}
         initial={settled ? { opacity: 0, scale: 0.7 } : false}
         animate={{ opacity: 1, scale: 1 }}
         exit={settled && editing ? { opacity: 0, scale: 0.6, transition: { duration: reduced ? 0 : 0.16 } } : undefined}
@@ -620,6 +631,7 @@ const DockEntry = memo(function DockEntry({
       data-dock-item={item.id}
       data-k="app"
       className="dock-item relative shrink-0"
+      data-edit-only={editOnlyAttr}
       initial={settled ? { opacity: 0, scale: 0.6 } : false}
       animate={{ opacity: 1, scale: 1 }}
       exit={settled && editing ? { opacity: 0, scale: 0.6, transition: { duration: reduced ? 0 : 0.16 } } : undefined}
@@ -1360,8 +1372,15 @@ export const Dock = memo(function Dock() {
   // chip's glyphs (a Pause icon, a CPU "%") over its neighbour's contents (1.06 to 1.63:1). The
   // state is read, not subscribed to, so the Edit click's own frame does not re-render the dock.
   const layouts = settled && editing && edit.get().editing;
+  // #31: which widgets are there only while editing: those past the live dock's (fitBottom
+  // without edit), measured while editing; they hide the moment editing ends (DockEntry).
+  const live = editing && !vertical && !pill ? fitBottom(false) : null;
+  let liveSeen = 0;
+  const editOnlyIds = new Set<string>();
+  if (live) for (const item of rest) if (item.k === "widget" && (item.id === live.hide || liveSeen++ >= live.shown)) editOnlyIds.add(item.id);
   const entry = (item: DockItem, i: number, placeholder: boolean) => (
     <DockEntry
+      editOnly={item.k === "widget" && editOnlyIds.has(item.id)}
       key={`${item.k}:${item.id}`}
       item={item}
       index={i}

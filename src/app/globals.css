@@ -839,7 +839,8 @@ section[data-off] .skeleton::after {
   }
   /* #31: edit-only, gone in the frame editing ends (editMode.ts sets the mark at once; the dock
      itself leaves edit mode a frame and a transition later). */
-  :root:not([data-dock-editing]) .edit-badge {
+  :root:not([data-dock-editing]) .edit-badge,
+  :root:not([data-dock-editing]) [data-edit-only] {
     visibility: hidden;
   }
   .drop-gap {

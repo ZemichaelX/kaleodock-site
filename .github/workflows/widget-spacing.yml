@@ -15,8 +15,10 @@ on:
 permissions:
   contents: read
 
+# One run per workflow and branch: a new push cancels the run it replaces, so an old run never
+# keeps runner slots (the account's concurrent-job limit is shared with the app's CI).
 concurrency:
-  group: widget-spacing-${{ github.event.pull_request.number }}
+  group: widget-spacing-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
 
 jobs:

@@ -196,7 +196,9 @@ async function kd011(browser, base) {
       page.evaluate(() => {
         const bar = document.querySelector("#top .kdock");
         const edit = document.querySelector("#top [data-edit-toggle]");
-        const items = [...bar.querySelectorAll("[data-dock-item], button")].filter((e) => e.getBoundingClientRect().width);
+        // The dock's items and Edit: not every button's hit area (Show desktop's 24px target
+        // reaches into the dock's padding on purpose, #32).
+        const items = [...bar.querySelectorAll("[data-dock-item], [data-edit-toggle]")].filter((e) => e.getBoundingClientRect().width);
         return { edge: bar.getBoundingClientRect().right, edit: edit.getBoundingClientRect().right, last: Math.max(...items.map((e) => e.getBoundingClientRect().right)) };
       });
     const rest = await read();

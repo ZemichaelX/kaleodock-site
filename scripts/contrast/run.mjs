@@ -382,14 +382,18 @@ class Recorder {
           const mid = gl ? share > 0.15 && share < 0.85 : ops.some((o) => o > 0.15 && o < 0.85);
           // A CSS layer not fully shown yet (still waiting for its image at 0, or fading) counts.
           const moving = gl ? g.mix < 1 || (g.drawnMix ?? 1) < 1 : ops.some((o) => o < 0.98);
-          return { tone, mid, moving, toneChange: !!g?.toneChange && g.mix < 1 };
+          const r2 = (v) => (v == null ? null : Math.round(v * 100) / 100);
+          const trace = `${tone} ${gl ? `gl mix ${r2(g.mix)} drawn ${r2(g.drawnMix)} share ${r2(share)}${g.waitingFor ? " waiting" : ""}` : `css ${ops.map(r2).join("/")}`}`;
+          return { tone, mid, moving, toneChange: !!g?.toneChange && g.mix < 1, trace };
         })
         .catch(() => null);
     const first = await look();
     const tone0 = first?.tone;
     if (first?.toneChange) this.fade.toneChange = true;
+    this.fade.trace = [];
     const note = (f) => {
       if (!f) return;
+      this.fade.trace.push(f.trace);
       if (f.toneChange) this.fade.toneChange = true;
       if (f.mid) this.fade.mid++;
       if (f.tone !== tone0) this.fade.flipped = true;
@@ -595,27 +599,39 @@ async function jobPage(rec, base) {
   return overflow;
 }
 
+/** The hero's ink tone (the Scene's, or a picked wallpaper's). */
+const inkTone = (rec) => rec.page.evaluate(() => document.querySelector("#top .desktop")?.getAttribute("data-tone") ?? null);
+
+/**
+ * #31: every wallpaper change on the hero that changes the ink's tone (a Scene switch, a pick in
+ * the wallpaper picker) must have its own sample inside its visible fade, or it fails. A change
+ * whose ink never follows fails too. `before` is the ink's tone before the change.
+ */
+async function fadeGuard(rec, what, before) {
+  // A change of tone is a change whose ink ends in another tone than it started, whatever the
+  // engine reported (a fade that finished inside one frame would otherwise not count).
+  if (before !== (await inkTone(rec))) rec.fade.toneChange = rec.fade.flipped = true;
+  if (rec.job.reduced) return;
+  if (rec.fade.toneChange && !rec.fade.flipped)
+    throw new Error(`${what}: the wallpaper's tone changes but the hero's ink had not changed 3.8 s after it.`);
+  // Every change of tone, each on its own: at least one sample inside its visible fade, or it
+  // fails. One flash on one switch is enough to fail (it is how the 1.96:1 frame hid).
+  if (rec.fade.toneChange && rec.fade.flipped && !rec.fade.mid)
+    throw new Error(`${what}: the wallpaper's tone changed but no sample caught the picture mid-crossfade (share or layer opacity between 0.15 and 0.85), so it can't pass on it. Samples: ${rec.fade.trace.join(" | ")}`);
+}
+
 async function jobScenes(rec, base) {
   await loadQuietly(rec, base);
   await rec.page.evaluate(() => window.__kdc.scrollTo(0));
   await rec.settle();
   let from = "Desktop";
   for (const [key, name] of SCENE_KEYS) {
+    const before = await inkTone(rec);
     // #31: the key in the page, frozen right after (pressSceneKey), as the tour does. Thawed for a
     // Playwright key press, the page ran the whole 250 ms crossfade in the round trip, unsampled.
-    const inkTone = () => rec.page.evaluate(() => document.querySelector("#top .desktop")?.getAttribute("data-tone") ?? null);
-    const before = await inkTone();
     await pressSceneKey(rec, key);
     await rec.series(`scene ${from} to ${name}`);
-    // A change of tone is a switch whose ink ends in another tone than it started, whatever the
-    // engine reported (a fade that finished inside one frame would otherwise not count).
-    if (before !== (await inkTone())) rec.fade.toneChange = rec.fade.flipped = true;
-    if (rec.fade.toneChange && !rec.fade.flipped && !rec.job.reduced)
-      throw new Error(`scene ${from} to ${name}: the wallpaper's tone changes but the hero's ink had not changed 3.8 s after the key.`);
-    // Every change of tone, each on its own: at least one sample inside its visible fade, or the
-    // switch fails. One flash on one switch is enough to fail (it is how the 1.96:1 frame hid).
-    if (rec.fade.toneChange && rec.fade.flipped && !rec.fade.mid && !rec.job.reduced)
-      throw new Error(`scene ${from} to ${name}: the wallpaper's tone changed but no sample caught the picture mid-crossfade (share or layer opacity between 0.15 and 0.85), so it can't pass on it.`);
+    await fadeGuard(rec, `scene ${from} to ${name}`, before);
     from = name;
   }
 }
@@ -668,8 +684,12 @@ async function pickWallpaper(rec, which, label) {
   const t = which === "light" ? tones[tones.length - 1] : tones[0];
   // Clicked in the page, then frozen after the first frame it renders.
   // (The panel re-renders around a pick, which a locator can chase for a long time.)
+  const before = await inkTone(rec);
   const ok = await rec.page.evaluate((i) => {
     const b = document.querySelectorAll(".wpk-panel .wpk-thumb, [role=dialog] .wpk-thumb")[i];
+    // #31: on the check's 60 Hz clock from the click on, as a Scene key (pressSceneKey).
+    window.__kdc.capFrames = true;
+    window.__kdc.thaw();
     if (b) b.click();
     return !!b;
   }, t.i);
@@ -679,7 +699,9 @@ async function pickWallpaper(rec, which, label) {
     rec.notes.push(`wallpaper pick: the thumbnail went away before the click`);
     return null;
   }
-  await rec.series(`${label} (${(t.label || "").split(":")[0]})`);
+  const what = `${label} (${(t.label || "").split(":")[0]})`;
+  await rec.series(what);
+  await fadeGuard(rec, what, before);
   return t;
 }
 

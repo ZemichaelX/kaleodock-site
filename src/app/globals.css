@@ -1658,6 +1658,10 @@ html.lenis {
 .experience[data-reduced] .hero-custom-wall.is-out {
   --wp-o: 0;
 }
+/* KD (load scrim): a layer that only covers the same picture lands at once (HeroCustomWall.tsx). */
+.hero-custom-wall.is-instant {
+  animation: none;
+}
 
 /* ---------- Round 8 (wall): per-Scene picks, the dock's wallpaper picker, the framed hero
    (HeroCustomWall.tsx, WallpaperPicker.tsx, Hero.tsx) ---------- */

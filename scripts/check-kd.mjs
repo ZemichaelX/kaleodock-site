@@ -524,7 +524,40 @@ async function kd031(browser, base) {
   return fails;
 }
 
-const CHECKS = { kd010, kd011, kd012, kd013, kd014, kd015, hint, esc, kd031 };
+/* ---------- The hero's crossfade scrim on load ----------
+ * A fresh load (no picks, no input) at 1440 dark and light and 390 dark: nothing switches, so the
+ * crossfade scrim (.hero-xfade, the CSS fill and the WebGL engine's alike) stays at 0 on every
+ * frame for 4 s. On a dark system it rose to 0.38 about 0.7 s in, as the Desktop's night pair
+ * arrived over the same picture: the whole hero dimmed by about a third. */
+async function loadscrim(browser, base) {
+  const fails = [];
+  for (const [w, h, scheme] of [[1440, 900, "dark"], [1440, 900, "light"], [390, 844, "dark"]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: scheme });
+    await ctx.addInitScript(() => {
+      window.__scrim = { max: 0, at: 0 };
+      const t0 = performance.now();
+      const tick = () => {
+        const x = document.querySelector("#top .hero-xfade");
+        if (x) {
+          const o = +getComputedStyle(x).opacity;
+          if (o > window.__scrim.max) window.__scrim = { max: o, at: Math.round(performance.now() - t0) };
+        }
+        if (performance.now() - t0 < 4000) requestAnimationFrame(tick);
+        else window.__scrimDone = 1;
+      };
+      requestAnimationFrame(tick);
+    });
+    const page = await ctx.newPage();
+    await page.goto(`${base}/`);
+    await page.waitForFunction(() => window.__scrimDone, null, { timeout: 15000 }).catch(() => {});
+    const r = await page.evaluate(() => window.__scrim);
+    if (r.max > 0.05) fails.push(`${w}x${h} ${scheme}: the crossfade scrim reached ${r.max.toFixed(2)} at ${r.at}ms of a fresh load, with nothing switching`);
+    await ctx.close();
+  }
+  return fails;
+}
+
+const CHECKS = { kd010, kd011, kd012, kd013, kd014, kd015, hint, esc, kd031, loadscrim };
 
 const only = val("only")?.split(",");
 const base = arg("serve") ? await serve(Number(val("serve")) || 3418) : val("base") || "http://localhost:3412";

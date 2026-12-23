@@ -82,6 +82,10 @@ export default function PrivacyPage() {
           <strong>Mic and camera.</strong> Whether the mic or camera is on is read on this PC only.
         </li>
         <li>
+          <strong>Connected accounts.</strong> If you connect an account in a widget, its sign-in is kept on your PC, in Windows Credential Manager. It never comes to us, and
+          uninstalling Kaleo Dock deletes it.
+        </li>
+        <li>
           <strong>Do not disturb.</strong> If you switch Windows&rsquo; Do not disturb yourself, it stays as you left it. A change Kaleo Dock makes for a Scene or a Smart moment is put back when that ends or Kaleo Dock quits.
         </li>
       </ul>

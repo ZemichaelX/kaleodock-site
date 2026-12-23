@@ -68,6 +68,15 @@ export function HeroCustomWall() {
       const night = nightPairSrc();
       if (!cur) return prev.filter((l) => l.src !== night).map((l) => ({ ...l, out: true, quick: (l.tone ?? showing) !== scene.wallTone }));
       const tone = pick?.tone;
+      // KD (load scrim): the night pair arriving with no pick showing is the picture already on
+      // screen (the Desktop's own layer under it shows the same night wallpaper from the first
+      // paint), so nothing changes: it lands at once, with no fade and no crossfade scrim. It was
+      // taken for a change of tone (the Desktop's day tone against the night's), and the scrim
+      // dimmed the whole hero by about a third, 0.7 s into every load on a dark system.
+      // Only while the Scene is the one already on screen (its decode finishing after load): after a
+      // switch back to the Desktop its own layer is still fading in under this one, and the night
+      // pair fades with it as before.
+      if (pick?.system && cur === night && shownFor === scene.id && !prev.some((l) => !l.out)) return [{ src: cur, tone, instant: true }];
       return [...prev.filter((l) => l.src !== cur && !l.out), { src: cur, tone, quick: !!tone && tone !== showing }];
     });
   }
@@ -83,6 +92,7 @@ export function HeroCustomWall() {
     const was = fadeFor.current;
     fadeFor.current = shown;
     if (was === undefined || was === shown || reduced) return;
+    if (layers.find((l) => l.src === shown && !l.out)?.instant) return;
     const quick = layers.some((l) => l.quick && (l.out || l.src === shown));
     cssCrossfadeFill(quick ? 250 : FADE_MS, quick ? [0.45, 0, 0.55, 1] : [0.2, 0.8, 0.2, 1], scrimPeak(quick, false));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the moment the shown pick changes

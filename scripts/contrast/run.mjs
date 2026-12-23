@@ -266,7 +266,22 @@ class Recorder {
           for (let p = e; p; p = p.parentElement) o *= +getComputedStyle(p).opacity;
           return s.visibility === "visible" && o > 0.05 && e.getBoundingClientRect().width > 0;
         });
-        const r = items.map((e) => e.getBoundingClientRect());
+        // The visible part only: each box clipped by the ancestors that clip their overflow (the
+        // dock's app strip clips the apps past its edge; a clipped-away part cannot stack on anything).
+        const r = items.map((e) => {
+          const b = e.getBoundingClientRect();
+          let { left, top, right, bottom } = b;
+          for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) {
+            const st = getComputedStyle(p);
+            const cx = /hidden|clip|auto|scroll/.test(st.overflowX);
+            const cy = /hidden|clip|auto|scroll/.test(st.overflowY);
+            if (!cx && !cy) continue;
+            const c = p.getBoundingClientRect();
+            if (cx) (left = Math.max(left, c.left)), (right = Math.min(right, c.right));
+            if (cy) (top = Math.max(top, c.top)), (bottom = Math.min(bottom, c.bottom));
+          }
+          return { left, top, right: Math.max(left, right), bottom: Math.max(top, bottom) };
+        });
         for (let i = 0; i < r.length; i++)
           for (let j = i + 1; j < r.length; j++) {
             const w = Math.min(r[i].right, r[j].right) - Math.max(r[i].left, r[j].left);

@@ -1122,6 +1122,7 @@ export const Dock = memo(function Dock() {
   const pill = !touch && !vertical && setup.shape === "pill";
   const m = DOCK_SIZES[touch ? "M" : setup.size];
   const layer = useRef<HTMLDivElement>(null);
+
   const bar = useRef<HTMLDivElement>(null);
   const glassRef = useRef<HTMLDivElement>(null);
   const trayRef = useRef<HTMLDivElement>(null);
@@ -1362,6 +1363,29 @@ export const Dock = memo(function Dock() {
 
   // Every entry re-renders when this changes, so each one runs its own layout animation.
   const flow = `${rest.map((x) => x.id).join(",")}|${insertAt}|${srcItem?.k ?? ""}|${edge}|${setup.size}|${vp.w}|${tiles}|${scrolls}|${inArea}|${shown}|${hide ?? ""}|${[...slim].join(",")}|${pill}`;
+  // #31 (CI on fea40ca, 1366 home, first paint): the server renders the dock for a 1440x900 window
+  // (SERVER_VP); at any other size the client's fit moved it after load (at 1366: Steam came in,
+  // the timer moved 57px, Now playing left), in two passes (the viewport, then the chips' measured
+  // widths). The dock layer stays transparent until its arrangement (flow) at the real viewport has
+  // held for a frame, then fades in (globals.css, .dock-layer[data-fit]). Marked through the ref,
+  // so the dock does not render again for it.
+  const vpReal = `${vp.w}x${vp.h}x${vp.room}` === viewportNow();
+  const flowNow = useRef(flow);
+  useLayoutEffect(() => {
+    flowNow.current = flow;
+    const el = layer.current;
+    if (!vpReal || !el || el.hasAttribute("data-fit")) return;
+    const at = flow;
+    const id = requestAnimationFrame(() => {
+      if (flowNow.current === at) el.setAttribute("data-fit", "");
+    });
+    return () => cancelAnimationFrame(id);
+  });
+  // The net: shown after 1.5 s whatever the fit is doing, so the dock can never stay hidden.
+  useEffect(() => {
+    const id = window.setTimeout(() => layer.current?.setAttribute("data-fit", ""), 1500);
+    return () => window.clearTimeout(id);
+  }, []);
   // Round 17d: the dock's Framer layout animations (items sliding to their new places) run in
   // edit mode only, where the visitor rearranges it. Outside it the items aren't layout nodes:
   // a Scene switch swaps the dock's apps, and every item mounting or leaving made Framer

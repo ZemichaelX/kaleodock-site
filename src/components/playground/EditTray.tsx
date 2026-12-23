@@ -479,11 +479,8 @@ const TrayPanel = memo(function TrayPanel({ open, side, sideInset, top, wide }: 
     if (open) ref.current?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
   }, [open]);
 
-  const done = () => {
-    edit.stop();
-    // Back to the button that opened the tray.
-    requestAnimationFrame(() => document.querySelector<HTMLElement>("[data-edit-toggle]")?.focus({ preventScroll: true }));
-  };
+  // Back to the button that opened the tray, in the commit that closes it (Dock.tsx, EditButton).
+  const done = () => edit.stop(true);
 
   const controls = (
     <div className="flex flex-col gap-2.5">

@@ -711,8 +711,15 @@ const EDIT_WIDE = 73;
 function EditButton({ wide, vertical }: { wide: boolean; vertical: boolean; m?: Metrics }) {
   // Reads edit mode itself, so it flips in the click's own frame.
   const editing = useEditing();
+  const btn = useRef<HTMLButtonElement>(null);
+  // Done or Esc with focus in the panel: focus comes here in the commit that ends editing, before
+  // the browser can see the panel inert with focus inside it (editMode.ts, focusEditPending).
+  useLayoutEffect(() => {
+    if (!editing && edit.takeFocus()) btn.current?.focus({ preventScroll: true });
+  }, [editing]);
   return (
     <button
+      ref={btn}
       type="button"
       data-edit-toggle
       onClick={() => (editing ? edit.stop() : edit.start())}
@@ -1191,11 +1198,10 @@ export const Dock = memo(function Dock() {
       if (edit.get().drag) return edit.cancelDrag();
       // KD tester (Esc in the Edit panel): focus was in the panel or on a dock item's handle,
       // both gone or inert once editing ends, so it fell to the page. It goes back to the Edit
-      // button, as Done does.
+      // button, as Done does, in the commit that ends editing (EditButton).
       const at = document.activeElement;
       const inside = !at || at === document.body || !!at.closest(".edit-tray, .kdock");
-      edit.stop();
-      if (inside) requestAnimationFrame(() => document.querySelector<HTMLElement>("[data-edit-toggle]")?.focus({ preventScroll: true }));
+      edit.stop(inside);
     };
     window.addEventListener("keydown", onKey);
     // A long-pressed item follows the finger instead of the page scrolling.

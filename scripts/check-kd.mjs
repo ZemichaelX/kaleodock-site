@@ -465,7 +465,11 @@ async function kd015(browser, base) {
 /* ---------- Small ones from the KD list ----------
  * hint: the Scenes hint's line changes on the first switch; the old and the new line may never
  *   both be visible (opacity above 5%) in the same frame.
- * esc: Esc in the Edit panel puts keyboard focus back on the Edit button. */
+ * esc: Esc in the Edit panel puts keyboard focus back on the Edit button. Second case (PR #40, CI):
+ *   for Esc and for Done (Enter), focus must already be on the Edit button in the commit that makes
+ *   the panel inert. A MutationObserver sees the panel's inert attribute arrive (a microtask after
+ *   React's commit, before any frame) and forces a style pass there, as a slow PC's long task would:
+ *   focus still in the inert panel then falls to the page body. Deterministic, no timing. */
 async function hint(browser, base) {
   const fails = [];
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -513,6 +517,41 @@ async function esc(browser, base) {
     return a?.matches("[data-edit-toggle]") ? null : a === document.body ? "the page body" : `${a?.tagName.toLowerCase()} "${(a?.textContent || "").trim().slice(0, 30)}"`;
   });
   if (at) fails.push(`after Esc in the Edit panel, focus was on ${at}, not the Edit button`);
+  // Second case: the commit that closes the panel, by Esc and by Done.
+  for (const how of ["Esc", "Done"]) {
+    await page.focus("#top [data-edit-toggle]");
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(900);
+    if (how === "Esc") await page.keyboard.press("Tab");
+    else {
+      const done = await page.evaluate(() => {
+        const b = [...document.querySelectorAll(".edit-tray button")].find((e) => /^done$/i.test((e.textContent || "").trim()));
+        b?.focus();
+        return !!b && document.activeElement === b;
+      });
+      if (!done) {
+        fails.push("the Edit panel has no Done button to focus");
+        continue;
+      }
+    }
+    await page.evaluate(() => {
+      window.__atInert = undefined;
+      const tray = document.querySelector("#top .edit-tray") || document.querySelector(".edit-tray");
+      const mo = new MutationObserver(() => {
+        if (!tray.hasAttribute("inert")) return;
+        mo.disconnect();
+        void document.body.offsetWidth; // a style and layout pass, as any long task between commit and frame
+        const a = document.activeElement;
+        window.__atInert = a?.matches("[data-edit-toggle]") ? "" : a === document.body ? "the page body" : `${a?.tagName.toLowerCase()} "${(a?.textContent || "").trim().slice(0, 30)}"${a?.closest(".edit-tray") ? " in the inert panel" : ""}`;
+      });
+      mo.observe(tray, { attributes: true, attributeFilter: ["inert"] });
+    });
+    await page.keyboard.press(how === "Esc" ? "Escape" : "Enter");
+    await page.waitForTimeout(400);
+    const seen = await page.evaluate(() => window.__atInert);
+    if (seen === undefined) fails.push(`${how}: the Edit panel never turned inert`);
+    else if (seen) fails.push(`${how}: in the commit that closes the Edit panel, focus was on ${seen}, not the Edit button`);
+  }
   await page.close();
   return fails;
 }

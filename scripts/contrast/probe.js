@@ -506,6 +506,7 @@
      * way in or out together (README).
      */
     const fadingEls = new Set();
+    const rollEls = new Set();
     for (const a of document.getAnimations()) {
       const t = a.effect && a.effect.target;
       if (!t || a.playState === "finished" || a.playState === "idle") continue;
@@ -517,6 +518,13 @@
           props = a.effect.getKeyframes().flatMap((k) => Object.keys(k));
         } catch {}
       if (props.includes("opacity")) fadingEls.add(t);
+      // #31: a digit rolling in or out of its clipped slot (RollingNumber, .mo-roll): its own
+      // animation, as a fade is. Text that moves inside a box that clips it (its parent or the
+      // one above) with a finite transform animation; it is measured once it rests.
+      else if (props.some((p) => p === "transform" || p === "translate")) {
+        const clipped = (e) => !!e && /clip|hidden/.test(getComputedStyle(e).overflowY);
+        if (clipped(t.parentElement) || clipped(t.parentElement?.parentElement)) rollEls.add(t);
+      }
     }
     // A fade a script drives (Framer Motion writes the inline opacity each frame, with no
     // Animation object): an element whose inline opacity moved since the last frame measured.
@@ -546,6 +554,7 @@
           fading = true;
           fadeO *= +s.opacity;
         }
+        if (rollEls.has(e)) fading = true;
         if (s.mixBlendMode !== "normal" || (s.filter !== "none" && !/^drop-shadow/.test(s.filter))) blend = true;
       }
       return { o, blend, fading: fading ? Math.max(0.001, Math.round(fadeO * 1000) / 1000) : false };

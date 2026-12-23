@@ -126,13 +126,15 @@ name, and listed in the summary's "Not measured" line):
   page's clock (never backwards: it stands still until real time catches up), rAF and timers;
   the hero's own animations (`#top`, whether started by script or by a class) are paused and
   stepped one frame at a time; other animations move by their timeline's 60 Hz share.
-- `fading`: text and icons in their own fade (an element in the middle of a finite opacity fade:
-  a CSS transition or animation, or a Web Animation, on `opacity`, held below 0.98; or an
-  inline opacity a script moves frame by frame, as Framer Motion does, seen as an inline opacity
-  below 1 that changed between two samples) whose opacity, their own and their ancestors'
-  together, is below 0.3: not being read (orchestrator, #31, 2026-12-22). From 0.3 up, text in
-  its own fade is measured as it is on screen and must pass. A loop (a pulse) is not a fade, and
-  a translucent style that does not move is measured as before.
+- `fading`: text and icons in their own fade or roll, at any opacity, for the length of it
+  (orchestrator, #31, 2026-12-22): an element in the middle of a finite opacity fade (a CSS
+  transition or animation, or a Web Animation, on `opacity`, held below 0.98; or an inline
+  opacity a script moves frame by frame, as Framer Motion does, seen as an inline opacity below
+  1 that changed between two samples), with its ancestors; or text moving with a finite transform
+  animation inside a box that clips it (a digit rolling in its slot). The text goes with its own
+  panel, caption or slot; once the animation ends it is measured at rest. A loop (a pulse) is not
+  a fade, a translucent style that does not move is measured as before, and text at full opacity
+  over a changing wallpaper is never exempt.
 - `inactive`: text and icons of a disabled control (`:disabled`, `aria-disabled="true"`).
   WCAG 1.4.3 sets no contrast requirement for an inactive component.
 

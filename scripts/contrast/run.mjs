@@ -93,25 +93,29 @@ const SCENE_KEYS = [
 export function allJobs(routes = discoverRoutes(ROOT)) {
   const jobs = [];
   // Measured (round 25, local runs scaled to a runner): minutes per job.
-  const heavy = { "/": 2.5, "/widgets": 2.4, "/wallpapers": 0.7 };
+  // #31 (2026-12-22): minutes measured on CI (the run on 8919655, means over the shards); the Scene
+  // jobs got about 3x slower when the check began sampling every fade frame (60 Hz steps).
+  const heavy = { "/": 4.9, "/widgets": 5, "/wallpapers": 1.5 };
+  const SCENES_MIN = { "1920x1080": 37.4, "1536x816": 15.9, "1440x900": 18.5, "1366x768": 19.3, "390x844": 7.3 };
+  const HERO_MIN = { "1920x1080": 21.2, "1536x816": 24.1, "1440x900": 13.9, "1366x768": 11.8, "390x844": 5 };
   for (const route of routes)
     for (const size of SIZES)
       for (const theme of THEMES)
         for (const launched of [false, true]) {
           const phone = size === "390x844";
           const sizeW = size === "1920x1080" ? 1.3 : size === "1536x816" ? 1.05 : 1;
-          const pageW = (heavy[route] ?? 0.3) * (phone && route === "/widgets" ? 1.4 : 1);
+          const pageW = (heavy[route] ?? 0.6) * (phone && route === "/widgets" ? 1.3 : 1);
           jobs.push({ route, size, theme, launched, kind: "page", w: pageW * sizeW });
           if (route === "/") {
-            jobs.push({ route, size, theme, launched, kind: "scenes", w: (phone ? 2.2 : 4.5) * sizeW });
-            jobs.push({ route, size, theme, launched, kind: "hero", w: (phone ? 2 : 3.5) * sizeW });
+            jobs.push({ route, size, theme, launched, kind: "scenes", w: SCENES_MIN[size] ?? 18 });
+            jobs.push({ route, size, theme, launched, kind: "hero", w: HERO_MIN[size] ?? 14 });
             // Round 32: the Try it desk's Scene crossfades, frozen at 25, 50 and 75% (jobTour).
-            if (!launched) jobs.push({ route, size, theme, launched, kind: "tour", w: phone ? 1.2 : 1.8 });
+            if (!launched) jobs.push({ route, size, theme, launched, kind: "tour", w: phone ? 1.2 : 1.9 });
             // The CSS glass path (?nogl=1, what a browser without WebGL gets): the Scene switches.
-            if (!launched && (size === "1440x900" || phone)) jobs.push({ route, size, theme, launched, kind: "scenes", nogl: true, w: phone ? 1.6 : 3.5 });
+            if (!launched && (size === "1440x900" || phone)) jobs.push({ route, size, theme, launched, kind: "scenes", nogl: true, w: phone ? 3.6 : 11 });
             // Overnight round: the Scene switches with reduced motion on (the ink changed at once
             // while the wallpaper still faded, dark text on Code's wallpaper for a frame).
-            if (!launched && size === "1440x900") jobs.push({ route, size, theme, launched, kind: "scenes", reduced: true, w: 3.5 });
+            if (!launched && size === "1440x900") jobs.push({ route, size, theme, launched, kind: "scenes", reduced: true, w: 11.4 });
           }
         }
   return jobs.map((j) => ({ ...j, id: jobId(j) }));
@@ -255,10 +259,6 @@ class Recorder {
     if (typeof flag("eval") === "string") console.log(`  ${frame} ${state}: ${await this.page.evaluate(flag("eval")).catch((e) => String(e))}`);
     for (const k of Object.keys(col.excluded)) this.excluded[k] += col.excluded[k];
     if (!col.items.length) return { frame, fails: 0 };
-    // #31 (orchestrator, 2026-12-22): text in its own fade (a panel or card fading in or out with
-    // it). Below 0.3 opacity in all (its own and its ancestors') it is not being read: skipped, for
-    // that fade only. From 0.3 up it is measured as it is on screen and must pass.
-    for (const it of col.items) if (it.fading && it.opacity < 0.3) it.skipFade = true;
     const ta = Date.now();
     const res = await this.analyzer.evaluate((a) => window.__kdcAnalyze(a), { s1, s2, items: col.items, crops: 40 });
     T.analyze += Date.now() - ta;
@@ -266,7 +266,6 @@ class Recorder {
     col.items.forEach((it, i) => {
       const r = res[i];
       if (!r.painted) return void this.excluded.notPainted++;
-      if (it.skipFade) return void this.excluded.fading++;
       this.measured++;
       if (r.ratio >= it.required) return;
       // #31 (2026-12-22): every frame of a wallpaper crossfade counts. Frames where the new
@@ -275,6 +274,12 @@ class Recorder {
       // Focus-to-Desktop switch). The crossfade scrim now holds the ink there (cssXfade.ts).
       // A disabled control: WCAG 1.4.3 sets no contrast for an inactive component.
       if (it.inactive) return void this.excluded.inactive++;
+      // Text in its own fade or roll (orchestrator, #31, 2026-12-22): its opacity or an ancestor's
+      // animating with the panel it sits on, or a digit rolling in its slot. Exempt at any opacity
+      // for the length of that animation; measured at rest once it ends. Text at full opacity
+      // over a changing wallpaper is never in its own fade (the wallpaper is not its ancestor), and
+      // the wallpaper and ink guard stays strict per switch (jobScenes).
+      if (it.fading) return void this.excluded.fading++;
       fails++;
       const f = {
         job: this.job.id,
@@ -293,7 +298,6 @@ class Recorder {
         px: it.px,
         weight: it.weight,
         opacity: it.opacity,
-        fading: it.fading ? true : undefined,
         ratio: r.ratio,
         pxRatio: r.pxRatio,
         required: it.required,

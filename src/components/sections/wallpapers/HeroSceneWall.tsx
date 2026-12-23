@@ -123,6 +123,11 @@ function Layer({ scene, className = "", first = false }: { scene: Scene; classNa
       fadingLayers.set(scene.id, { el, anim, quick: false, at: performance.now() });
       const show = () => {
         el.style.removeProperty("--wall-o");
+        // #31 (CI on 370a1be, scenes-reduced 1440 dark, the first switch): the 1 ms hold below
+        // was still running in the ink's frame (its start time resolves on the next frame), so the
+        // layer stayed at 0 for a frame under the new ink: Focus's dark text on Desktop. It goes
+        // with the ink; the ink has already read it (a cut is "now", lib/wallInk.ts).
+        anim.cancel();
         off();
         window.clearTimeout(net);
       };

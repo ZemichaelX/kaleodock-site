@@ -447,6 +447,16 @@ section[data-off] .skeleton::after {
   .gl:not([data-drawn]) {
     opacity: 0;
   }
+  /* #31: with reduced motion the canvas's first showing is a cut, like a change of tone. Its 300ms
+     fade in, during a Scene's first switch, put the new wallpaper half over the CSS layers. */
+  @media (prefers-reduced-motion: reduce) {
+    .gl {
+      transition: none;
+    }
+  }
+  .experience[data-reduced] .gl {
+    transition: none;
+  }
 
   /* Before WebGL is ready the glass is CSS; fade between the two. */
   /* Round 25b: the fill never fades. Every glass surface's fill is its tone's (--gc-fill), and on

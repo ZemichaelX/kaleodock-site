@@ -147,6 +147,8 @@ function selectJobs() {
   jobs = jobs.filter((j) => LAUNCH.includes(j.launched));
   if (flag("overflow-only")) jobs = jobs.filter((j) => j.kind === "page" && j.size === "390x844").map((j) => ({ ...j, kind: "overflow", id: jobId({ ...j, kind: "overflow" }) }));
   if (NOGL) jobs = jobs.filter((j) => j.route === "/" && !j.nogl).map((j) => ({ ...j, nogl: true, id: jobId({ ...j, nogl: true }) }));
+  // --reduced: only the jobs run with reduced motion on (the CI matrix's scenes-reduced).
+  if (flag("reduced")) jobs = jobs.filter((j) => j.reduced);
   const sh = flag("shard");
   if (typeof sh === "string") {
     const [i, n] = sh.split("/").map(Number);

@@ -1,6 +1,6 @@
 export const meta = {
   title: "Privacy",
-  description: "What goes online: the license check, your calendar link, extra wallpapers and the widgets you turn on.",
+  description: "What goes online: the license check, the update check, your calendar link, extra wallpapers and the widgets you turn on.",
   icon: "shield",
   group: "safety",
 };
@@ -8,13 +8,14 @@ export const meta = {
 <Plain>
 - No account and no telemetry.
 - The license check sends only your key and an anonymous device ID.
+- The update check runs at most once a day and sends nothing about you or your PC beyond what any download sends. You can turn it off in Settings.
 - A calendar link you paste is downloaded straight from your calendar’s server to your PC. Nothing goes to us.
 - Extra wallpapers download from GitHub the first time you pick one. GitHub sees your IP address, as with any download.
 - Widgets you turn on talk to their own service, straight from your PC. Weather sends only your approximate location, to MET Norway.
 - Notifications are read on your PC only, and never sent anywhere.
 </Plain>
 
-Kaleo Dock doesn’t track what you do on your PC. It connects to the internet in four cases only.
+Kaleo Dock doesn’t track what you do on your PC. It connects to the internet in five cases only.
 
 ## What stays on your PC
 
@@ -35,6 +36,10 @@ To stop abuse, the license server counts the requests from each IP address for a
 ## Calendar
 
 If you paste a calendar link, Kaleo Dock downloads it straight from your calendar’s server to your PC, about every 15 minutes while something uses it. Nothing goes to us.
+
+## The update check
+
+Kaleo Dock checks for a new version at most once a day. It sends nothing about you or your PC beyond what any download sends. It’s on by default, and you can turn it off in Settings.
 
 ## Extra wallpapers
 

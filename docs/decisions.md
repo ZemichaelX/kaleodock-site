@@ -173,6 +173,7 @@
 - The "Every screen" card gets a name that's true for v1: the dock runs on the main screen only (docks on every screen come in a free update).
 - "Do not disturb", sentence case, everywhere on the site; the copy check enforces it.
 - Merge order: #30, then #31, then the rest.
+- Update check (owner, 2026-12-22): the app checks for updates, on by default, at most once a day, sending nothing about the user or the PC beyond what any download sends, and it can be turned off in Settings. The app now connects to the internet in four cases: the license check, the update check, extra wallpapers (confirmed: still downloaded from GitHub Releases the first time you pick one) and the widgets you turn on. Said on /privacy (the short version and The app), the Privacy guide and the FAQ's "What does it send over the internet?". The host the check calls is not named until the owner gives it.
 
 ### The tour key "6" at 2.25:1, and the contrast check's clock (2026-12-22)
 - What the frame was (CI #34, contrast (28), tour 1920 light, Desktop to Code @settled; the same frame 6 times in 9 local runs): the keys had just turned Dark (light ink, no guard; the wallpaper whole, the CSS glass drawn). Key 6, the current one, still had the Light tone's well (0.62) under it: its background transitioned over 150 ms while its ink swapped at once. Not mid-fade, not the wrong tone, not missing glass: a surface fading under ink that had already changed.

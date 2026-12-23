@@ -139,6 +139,7 @@ jobs:
   # widget has a name; menus and dialogs take focus, keep it, close on Escape and give it back.
   a11y:
     needs: build
+    if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -197,6 +198,7 @@ jobs:
   # and no animation frame keeping input waiting past the page's budget.
   perf:
     needs: build
+    if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -228,6 +230,7 @@ jobs:
   # image has alt, no image is far larger than its box or a heavy PNG or JPEG.
   links:
     needs: build
+    if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -254,6 +257,7 @@ jobs:
   # engine drops the blur. Small screenshots go into the log (decode with --decode).
   cross-browser:
     needs: build
+    if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

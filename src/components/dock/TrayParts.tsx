@@ -16,7 +16,7 @@ import { dispatchCC, useCCState } from "@/components/sections/control/store";
 import { clockParts, useMinuteLive } from "@/lib/state";
 import type { Edge } from "@/lib/dockSetup";
 import { Flyout, toggleFlyout } from "./Flyout";
-import { BUSY_DAYS, HIDDEN_ICONS, LANGUAGES, PRIVACY, TODAY } from "./sample";
+import { HIDDEN_ICONS, LANGUAGES, PRIVACY } from "./sample";
 import { notes, notesStore, useFlyoutOpen, useStore } from "./store";
 
 /**
@@ -365,7 +365,6 @@ export function CalendarBody() {
       <div className="flex items-start justify-between">
         <div className="flex flex-col">
           <span className="t-title text-[var(--ink)]">{title}</span>
-          <span className="t-caption text-[var(--ink-2)]">{month === 0 ? "Week 49" : " "}</span>
         </div>
         <div className="flex gap-2">
           <button type="button" aria-label="Previous month" data-fly-first onClick={() => setMonth((m) => m - 1)} className="td-well grid h-7 w-7 place-items-center rounded-full">
@@ -385,34 +384,14 @@ export function CalendarBody() {
         {days.map((d) => {
           const inMonth = d.getMonth() === base.getMonth();
           const today = month === 0 && inMonth && d.getDate() === 5;
-          const busy = month === 0 && inMonth && BUSY_DAYS.includes(d.getDate());
           return (
             <span key={d.toISOString()} className="relative grid h-[38px] place-items-center" role="gridcell" aria-current={today ? "date" : undefined}>
               <span className={`grid h-7 w-7 place-items-center rounded-full text-[12px] font-medium tabular-nums ${today ? "td-today" : inMonth ? "text-[var(--ink)]" : "text-[var(--ink-3)]"}`}>{d.getDate()}</span>
-              {busy && <span className="absolute bottom-0.5 h-1 w-1 rounded-full bg-[var(--ink)]" aria-hidden />}
             </span>
           );
         })}
       </div>
-      <div className="td-line my-3" aria-hidden />
-      <span className="t-caption pb-2 text-[var(--ink-2)]">Today</span>
-      <div className="flex flex-col gap-2">
-        {TODAY.map((e) => (
-          <div key={e.id} className={`td-event flex items-start gap-2 pl-3 ${e.color === "ink" ? "is-ink" : ""}`}>
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="t-title truncate text-[var(--ink)]">{e.title}</span>
-              <span className="t-caption truncate text-[var(--ink-2)]">{e.where}</span>
-            </span>
-            <span className="t-caption shrink-0 tabular-nums text-[var(--ink-2)]">{e.when}</span>
-          </div>
-        ))}
-      </div>
-      <div className="mt-3 flex items-center justify-between">
-        <span className="t-caption text-[var(--ink-2)]">From your iCal link, read-only</span>
-        <button type="button" className="td-link">
-          Open calendar
-        </button>
-      </div>
+      {/* Truth check (Lane 5, row 14): the app's flyout is the time, the date and the month; no events. */}
     </div>
   );
 }

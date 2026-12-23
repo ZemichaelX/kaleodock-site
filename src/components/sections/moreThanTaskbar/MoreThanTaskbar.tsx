@@ -124,7 +124,7 @@ export function MoreThanTaskbarSection() {
     },
     {
       title: "Search in the dock",
-      line: "Type to open apps, files and commands without leaving what you do.",
+      line: "Type to open apps, windows and commands, or work out a sum, without leaving what you do.",
       art: (
         <Art name="search" loop={SEARCH_LOOP}>
           <SearchArt />

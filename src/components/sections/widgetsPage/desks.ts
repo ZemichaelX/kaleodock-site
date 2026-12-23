@@ -123,7 +123,9 @@ export const DESK_PLAN: Partial<Record<WidgetCategory, { six?: DeskCard[]; two?:
   },
   Utilities: {
     // Round 44 (owner): no holes, short last rows included. 1440: To-dos at M closes the last row (Voice memo sat alone).
-    sixResize: { "To-dos": "M" },
+    // Truth check (Lane 5, rows 31 and 32): Disk space and Battery health show at M (every drive; charge
+    // cycles), at 390 too; Photo frame and QR code (coming soon) at S close the 1440 rows again.
+    sixResize: { "To-dos": "M", "Photo frame": "S", "QR code": "S" },
     // 390: Headphones and Photo frame at S.
     two: [
       ["Clipboard history", "M"],
@@ -135,8 +137,8 @@ export const DESK_PLAN: Partial<Record<WidgetCategory, { six?: DeskCard[]; two?:
       ["To-dos", "L"],
       ["Calculator", "S"],
       ["Unit converter", "S"],
-      ["Disk space", "S"],
-      ["Battery health", "S"],
+      ["Disk space", "M"],
+      ["Battery health", "M"],
       ["Colour picker", "M"],
       ["Network speed", "M"],
       ["Headphone battery", "S"],
@@ -151,6 +153,9 @@ export const DESK_PLAN: Partial<Record<WidgetCategory, { six?: DeskCard[]; two?:
     ],
   },
   System: {
+    // Truth check (Lane 5, row 47): Recycle Bin shows at M, where it can empty the bin. 1440: Top apps
+    // (coming soon) at S closes the rows; 390: Camera and mic (coming soon) at M pairs the S cards.
+    sixResize: { "Top apps": "S" },
     // 390: Batteries comes before the S pairs.
     two: [
       ["CPU", "L"],
@@ -162,7 +167,7 @@ export const DESK_PLAN: Partial<Record<WidgetCategory, { six?: DeskCard[]; two?:
       ["Brightness", "S"],
       ["Temperatures", "M"],
       ["Warm screen", "S"],
-      ["Recycle Bin", "S"],
+      ["Recycle Bin", "M"],
       ["Uptime", "S"],
       ["Fan speed", "S"],
       ["Windows updates", "M"],
@@ -173,7 +178,7 @@ export const DESK_PLAN: Partial<Record<WidgetCategory, { six?: DeskCard[]; two?:
       ["Disk activity", "S"],
       ["Power mode", "S"],
       ["Keyboard layout", "S"],
-      ["Camera and mic", "S"],
+      ["Camera and mic", "M"],
     ],
   },
   Social: {

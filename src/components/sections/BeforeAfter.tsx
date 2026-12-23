@@ -321,9 +321,9 @@ export function BeforeAfter() {
         title="Before and after."
         sub={
           <>
-            <span className="md:hidden">Windows as it ships on the left, Kaleo Dock in the Chill Scene on the right. Drag to compare. Close Kaleo Dock any time and the taskbar is back.</span>
+            <span className="md:hidden">Windows as it ships on the left, Kaleo Dock in the Chill Scene on the right. Drag to compare. Close Kaleo Dock any time and the taskbar is back, even if it crashes.</span>
             <span className="max-md:hidden">
-              Your desktop as Windows ships it on the left. The same desktop with Kaleo Dock in the Chill Scene on the right: its wallpaper, the Island and widgets. Drag to compare. Close Kaleo Dock any time and the taskbar is back.
+              Your desktop as Windows ships it on the left. The same desktop with Kaleo Dock in the Chill Scene on the right: its wallpaper, the Island and widgets. Drag to compare. Close Kaleo Dock any time and the taskbar is back, even if it crashes.
             </span>
           </>
         }

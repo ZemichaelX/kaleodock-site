@@ -91,7 +91,7 @@ export function WidgetsSection() {
         }
         sub={
           <>
-            In the dock next to your apps, or on the desktop.<span className="max-md:hidden"> Your GitHub, the music, the weather, your PC.</span> Each comes in S, M and L.
+            In the dock or on the desktop.<span className="max-md:hidden"> Your GitHub, the music, the weather, your PC.</span> Each comes in S, M and L.
           </>
         }
         className="wteaser-head"

@@ -213,9 +213,10 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     id: "edit",
-    title: "Edit mode",
-    short: "Edit",
-    caption: "Press Edit and a tray rises above the dock. Click apps and widgets to add them, then Done.",
+    // Truth check (Lane 5, row 2): the app has no edit mode; widgets come from its library.
+    title: "Add widgets",
+    short: "Widgets",
+    caption: "Right-click the dock and choose Widgets.",
     start: BASE,
     still: { ...BASE, editing: true },
     wall: SECTION_WALL.island,

@@ -67,7 +67,7 @@ export function IslandMoment({ k, s, dispatch }: { k: string; s: TourState; disp
   const scene = k.split(":")[1] as SceneId;
   if (scene === "focus" || scene === "create") return <ScenePomodoro />;
   if (scene === "stream") return <MomentDnd />;
-  if (scene === "night") return <MomentDnd caption="Until 07:00" />;
+  if (scene === "night") return <MomentDnd caption="Alerts held" />;
   // The desktop, Game, Chill and Code: the tour's song, paused until it's played.
   return <MomentMusic paused={!s.music} />;
 }

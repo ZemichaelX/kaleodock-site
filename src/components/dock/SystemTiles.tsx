@@ -7,12 +7,12 @@ import { useContext, useEffect, useRef, useState, type KeyboardEvent, type Point
 import { Panel } from "@/components/sections/control/Panel";
 import { BATTERY, batteryLeft } from "@/components/sections/control/model";
 import { dispatchCC, useCCState } from "@/components/sections/control/store";
-import { clockParts, sampleInstant, useMinuteLive } from "@/lib/state";
+import { clockParts, useMinuteLive } from "@/lib/state";
 import { ClockFace, useMusic } from "@/components/hero/widgets";
 import type { BatteryStyle, Edge } from "@/lib/dockSetup";
 import { BatteryTile, levelTone } from "./BatteryTile";
 import { Flyout, openFlyout, toggleFlyout } from "./Flyout";
-import { NEXT_EVENT, WIFI_NETWORKS, WORLD_CLOCKS } from "./sample";
+import { WIFI_NETWORKS } from "./sample";
 import { CalendarBody } from "./TrayParts";
 import { DockPicture, flyouts, useBatteryFlags, useFlyoutOpen, useTileFlags } from "./store";
 
@@ -382,10 +382,6 @@ export function ClockTile({ layout, edge, reduced, vertical }: { layout: "full" 
   const p = clockParts(now);
   const btn = useRef<HTMLButtonElement>(null);
   const open = useFlyoutOpen("calendar");
-  const fmt = (tz: string) => {
-    const t = sampleInstant(now ?? new Date(2026, 11, 5, 21, 27));
-    return `${t.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: tz })}, ${t.toLocaleDateString("en-GB", { weekday: "short", timeZone: tz })}`;
-  };
   return (
     <span className="td-hov relative flex shrink-0" data-open={open ? "" : undefined}>
       <button
@@ -409,20 +405,7 @@ export function ClockTile({ layout, edge, reduced, vertical }: { layout: "full" 
         )}
         </Named>
       </button>
-      <Card edge={edge} wide>
-        <span className="t-caption text-[var(--ink-2)]">Next</span>
-        <span className="td-next mt-1.5 flex flex-col pl-2">
-          <span className="text-[12px] font-semibold leading-4 text-[var(--ink)]">{NEXT_EVENT.title}</span>
-          <span className="t-caption text-[var(--ink-2)]">{NEXT_EVENT.when}</span>
-        </span>
-        <span className="td-line my-2 block" aria-hidden />
-        {WORLD_CLOCKS.map((c) => (
-          <span key={c.city} className="flex justify-between gap-6 py-0.5 text-[12px] font-medium leading-4 text-[var(--ink)]">
-            <span>{c.city}</span>
-            <span className="tabular-nums">{fmt(c.tz)}</span>
-          </span>
-        ))}
-      </Card>
+      {/* Truth check (Lane 5, row 14): the app's clock shows no next event or other cities, so neither does its picture. */}
       <Flyout id="calendar" anchor={btn} edge={edge} label="Calendar" reduced={reduced} width={320} className="rounded-[24px] p-4">
         <CalendarBody />
       </Flyout>

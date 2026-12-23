@@ -5,7 +5,7 @@ import { WidgetsPage } from "@/components/sections/widgetsPage/WidgetsPage";
 import { CATALOG_CATEGORIES, CATALOG_LAUNCH, CATALOG_TOTAL } from "@/lib/widgetCatalog";
 
 const TITLE = "Widgets | Kaleo Dock";
-const DESCRIPTION = `All ${CATALOG_TOTAL} Kaleo Dock widgets in ${CATALOG_CATEGORIES.length} categories, ${CATALOG_LAUNCH} ready at launch. Everyday tools like timers, clipboard history and screen time, clocks, weather, music, gaming, crypto prices, and Builders widgets for GitHub, deploys, Docker and your Claude Code usage.`;
+const DESCRIPTION = `All ${CATALOG_TOTAL} Kaleo Dock widgets in ${CATALOG_CATEGORIES.length} categories, ${CATALOG_LAUNCH} ready at launch. Everyday tools like timers, clipboard history and screen time, clocks, weather, music, gaming, and Builders widgets for GitHub, deploys, Docker and your Claude Code usage.`;
 
 export const metadata: Metadata = {
   title: TITLE,

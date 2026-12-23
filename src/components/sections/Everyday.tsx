@@ -102,7 +102,7 @@ export function EverydaySection() {
       </div>
 
       <article className="every-card mt-14 flex items-center justify-between gap-8 max-md:hidden max-lg:flex-col max-lg:items-start">
-        <CardHead title="Tools in the dock" line="Timer, clipboard history, keep awake, quick notes and more. Each opens from its dock tile." className="max-w-[480px]" />
+        <CardHead title="Tools in the dock" line="Start a timer, keep the PC awake or see your note, right on the dock." className="max-w-[480px]" />
         <div className={`${toneClass("light")} flex shrink-0 gap-4`} style={toneVars(WALL, "light")}>
           <PastaTimer />
           <KeepAwake />

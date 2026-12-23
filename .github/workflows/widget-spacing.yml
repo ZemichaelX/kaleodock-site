@@ -8,16 +8,22 @@ name: Widget spacing
 
 on:
   pull_request:
+    # Drafts run only the fast checks (site checks); marking a PR ready runs
+    # the rest. Stacked PRs wait as drafts so ten of them don't hold the runners the app repo shares.
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
 
+# One run per workflow and branch: a new push cancels the run it replaces, so an old run never
+# keeps runner slots (the account's concurrent-job limit is shared with the app's CI).
 concurrency:
-  group: widget-spacing-${{ github.event.pull_request.number }}
+  group: widget-spacing-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
 
 jobs:
   spacing:
+    if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:

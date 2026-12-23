@@ -24,9 +24,56 @@
 
   // ---- the page clock ---------------------------------------------------------------
   const realNow = performance.now.bind(performance);
-  const vnow = () => (K.frozen ? K.frozenAt : realNow()) - K.frozenTotal;
+  // Never backwards (#31): a slow frame's excess, taken out at the next frame (onFrame), makes the
+  // clock stand still until real time has caught up, not step back. Stepping back made a wallpaper
+  // fade that started just after a trim look older than the switch read just before it, and the
+  // ink's watcher (lib/wallInk.ts, which ignores layers from before the switch) never saw it.
+  let vlast = -Infinity;
+  K.vlast = () => vlast;
+  const vnow = () => {
+    // On the capped clock (K.cap), the frame's own time: it moves 16.7 ms per rendered frame.
+    const v = K.frameClock != null ? K.frameClock : (K.frozen ? K.frozenAt : realNow()) - K.frozenTotal;
+    if (v > vlast) vlast = v;
+    return vlast;
+  };
   try {
     performance.now = vnow;
+  } catch {}
+  // 2026-12-22: the page's Web Animations on the same clock. A script that starts a WAAPI
+  // animation at performance.now() (Framer Motion: animation.startTime = time.now()) set a start
+  // time on the document timeline, which runs on the real clock: after a freeze the page's clock
+  // ran behind it by the frozen time, every such animation counted as started that long ago and
+  // ended in its first frame. The Try it wallpaper's 0.7 s crossfade never showed a frame in the
+  // check after its first freeze (25, 50 and 75% all read the frame after it). Page scripts now
+  // read and write start times and the timeline's time on the page's clock; this file keeps the
+  // real ones (realStart, setRealStart, realTimeline).
+  const stDesc = Object.getOwnPropertyDescriptor(Animation.prototype, "startTime");
+  const tlDesc = typeof AnimationTimeline !== "undefined" ? Object.getOwnPropertyDescriptor(AnimationTimeline.prototype, "currentTime") : null;
+  const onDoc = (a) => !a.timeline || a.timeline === document.timeline;
+  K.realStart = (a) => stDesc.get.call(a);
+  K.setRealStart = (a, v) => stDesc.set.call(a, v);
+  K.realTimeline = () => (document.timeline ? (tlDesc ? tlDesc.get.call(document.timeline) : document.timeline.currentTime) : null);
+  try {
+    Object.defineProperty(Animation.prototype, "startTime", {
+      configurable: true,
+      enumerable: stDesc.enumerable,
+      get() {
+        const v = stDesc.get.call(this);
+        return v == null || !onDoc(this) ? v : v - K.frozenTotal;
+      },
+      set(v) {
+        stDesc.set.call(this, v == null || !onDoc(this) ? v : v + K.frozenTotal);
+      },
+    });
+    if (tlDesc)
+      Object.defineProperty(AnimationTimeline.prototype, "currentTime", {
+        configurable: true,
+        enumerable: tlDesc.enumerable,
+        get() {
+          const v = tlDesc.get.call(this);
+          return v == null || this !== document.timeline ? v : (K.frozen ? K.frozenAt : v) - K.frozenTotal;
+        },
+      });
   } catch {}
 
   // ---- requestAnimationFrame: callbacks that come due while frozen wait ---------------
@@ -41,8 +88,9 @@
       id,
       raf((t) => {
         live.delete(id);
-        if (K.frozen) held.set(id, cb);
-        else cb(t - K.frozenTotal);
+        if (K.frozen) return void held.set(id, cb);
+        K.onFrame(t);
+        cb(K.frameClock != null ? K.frameClock : t - K.frozenTotal);
       }),
     );
   window.requestAnimationFrame = (cb) => {
@@ -144,14 +192,14 @@
     // Held where the last rendered frame drew them: the timeline's time is the frame's, and
     // on a busy, throttled page the freeze task can come long after it (an animation went on
     // by 200 ms there, past the moment the page's own frame callback had seen).
-    const tl = document.timeline ? document.timeline.currentTime : null;
+    const tl = K.realTimeline();
     // Animations still waiting for their start time (an action's transition, started in the
     // frame just rendered): the compositor may already be running them, so the first
     // screenshot after the pause can still show the compositor's own copy (run.mjs takes a
     // throwaway screenshot first when there are any).
     K.pending = 0;
     for (const a of K.paused) {
-      const st0 = a.startTime;
+      const st0 = K.realStart(a);
       if (st0 == null) K.pending++;
       a.pause();
       if (tl != null && st0 != null)
@@ -167,15 +215,22 @@
     if (!K.frozen) return;
     K.frozenTotal += realNow() - K.frozenAt;
     K.frozen = false;
+    K.runs = (K.runs || 0) + 1;
     // Resumed from where it was held, from the last frame's time (a start time, not play(): play()
     // waits for the next frame to start again, so an animation thawed for one frame at a time
     // never moved).
-    const now = document.timeline ? document.timeline.currentTime : null;
+    const now = K.realTimeline();
+    K.lastReal = realNow();
+    K.lastTL = now;
     for (const a of K.paused) {
       try {
+        if (K.capFrames && inHero(a)) {
+          K.step(a);
+          continue;
+        }
         if (a.playState !== "paused") continue;
         const rate = a.playbackRate || 1;
-        if (now != null && a.currentTime != null) a.startTime = now - a.currentTime / rate;
+        if (now != null && a.currentTime != null) K.setRealStart(a, now - a.currentTime / rate);
         else a.play();
       } catch {
         try {
@@ -184,6 +239,7 @@
       }
     }
     K.paused = [];
+    if (!K.capFrames) K.unstep();
     for (const v of K.videos) v.play().catch(() => {});
     K.videos = [];
     for (const [id, cb] of held) schedule(id, cb);
@@ -193,6 +249,121 @@
     for (const f of due) st(f, 0);
   };
   K.now = vnow;
+
+  // ---- slow frames count as one 60 Hz frame (#31, 2026-12-22) --------------------------
+  // While runFor lets the page run (K.capFrames), a frame that took longer than 16.7 ms on the
+  // runner (software rendering, a decode as a wallpaper layer mounts) counts as 16.7 ms for the
+  // page: the excess is taken out of the page's clock (performance.now, rAF timestamps, timers),
+  // like frozen time, and every running animation's start moves on by it. A visitor's 60 Hz
+  // screen shows every frame of a 250 ms crossfade; one slow runner frame carried the hero's
+  // wallpaper fade (and the canvas's) from 0 to 0.68 or past the end, so no sample landed inside
+  // it. Done once per frame, before any of the page's frame callbacks (onFrame, from the rAF
+  // wrapper and from runFor's own tick).
+  // Each on its own clock: the page's clock by when the frame's callbacks run (what its code
+  // reads), the animations by the document timeline (the frame's time, which on a busy runner
+  // drifts tens of ms from the other). Trimming animations by the page's clock pushed a new
+  // fade's start past the timeline, and it never left 0.
+  K.capFrames = false;
+  K.lastT = null;
+  K.lastReal = null;
+  K.lastTL = null;
+  K.trimmed = 0;
+  const FRAME = 1000 / 60;
+  K.onFrame = (t) => {
+    if (K.frozen || (t != null && t === K.lastT)) return;
+    if (t != null) K.lastT = t;
+    const real = realNow();
+    const prev = K.lastReal;
+    K.lastReal = real;
+    const tl = K.realTimeline();
+    const prevTL = K.lastTL;
+    K.lastTL = tl;
+    if (!K.capFrames) return;
+    // The page's clock: one 60 Hz frame per rendered frame (K.frameClock, read by vnow and passed
+    // to rAF callbacks), whatever the frame took on the runner.
+    if (t != null && K.frameClock != null) K.frameClock += FRAME;
+    // The hero's own animations (the wallpaper layers' fades, the scrim, the glass fills): one
+    // 60 Hz frame per rendered frame, stepped by hand (K.stepped). A CSS layer's fade otherwise
+    // still jumped past every sample on a busy frame (the ink's restyle) under CSS glass.
+    // Once per rendered frame (not from runFor's stop, which passes no frame). The hero's CSS
+    // animations and transitions (a class's animation: the custom wallpaper's wp-o-in) join too.
+    if (t != null)
+      for (const a of document.getAnimations())
+        try {
+          if (a.playState === "running" && !K.stepped.has(a) && inHero(a)) K.step(a);
+        } catch {}
+    for (const a of t == null ? [] : [...K.stepped]) {
+      try {
+        if (a.playState === "idle") {
+          K.stepped.delete(a);
+          continue;
+        }
+        const end = Number(a.effect.getComputedTiming().endTime) || 0;
+        const next = Math.min(end, Number(a.currentTime || 0) + FRAME * (a.playbackRate || 1));
+        if (next >= end) {
+          K.stepped.delete(a);
+          a.finish();
+        } else a.currentTime = next;
+      } catch {
+        K.stepped.delete(a);
+      }
+    }
+    const ex = tl != null && prevTL != null ? tl - prevTL - FRAME : 0;
+    if (ex <= 0.5) return;
+    for (const a of document.getAnimations()) {
+      try {
+        if (a.playState !== "running" || !onDoc(a)) continue;
+        const s0 = K.realStart(a);
+        if (s0 != null) K.setRealStart(a, s0 + ex);
+      } catch {}
+    }
+  };  /**
+   * The capped clock on or off. On: the page's clock becomes the frame clock, from where it is.
+   * Off: the page's own clock goes on from the frame clock's time (no jump either way).
+   */
+  K.frameClock = null;
+  K.cap = (on) => {
+    if (on) {
+      if (K.frameClock == null) K.frameClock = vnow();
+      K.capFrames = true;
+      return;
+    }
+    if (K.frameClock != null) K.frozenTotal = (K.frozen ? K.frozenAt : realNow()) - K.frameClock;
+    K.frameClock = null;
+    K.capFrames = false;
+  };
+  K.stepped = new Set();
+  const inHero = (a) => {
+    const el = a.effect && a.effect.target;
+    return !!(el && el.closest && el.closest("#top"));
+  };
+  K.step = (a) => {
+    if (a.playState === "finished" || a.playState === "idle") return;
+    if (a.playState !== "paused") a.pause();
+    K.stepped.add(a);
+  };
+  const elAnimate = Element.prototype.animate;
+  Element.prototype.animate = function (...args) {
+    const a = elAnimate.apply(this, args);
+    try {
+      if (K.capFrames && inHero(a)) K.step(a);
+    } catch {}
+    return a;
+  };
+  // Back to the page's own clock (settling, scrolling): resumed from where they were stepped to.
+  K.unstep = () => {
+    const now = K.realTimeline();
+    for (const a of K.stepped)
+      try {
+        if (a.playState !== "paused") continue;
+        if (now != null && a.currentTime != null) K.setRealStart(a, now - a.currentTime / (a.playbackRate || 1));
+        else a.play();
+      } catch {}
+    K.stepped.clear();
+  };
+
+
+
 
   // Our injected rules live in a cascade layer declared before every other stylesheet:
   // for !important declarations the first layer wins, over later layers (Tailwind's) and
@@ -351,6 +522,7 @@
      * way in or out together (README).
      */
     const fadingEls = new Set();
+    const rollEls = new Set();
     for (const a of document.getAnimations()) {
       const t = a.effect && a.effect.target;
       if (!t || a.playState === "finished" || a.playState === "idle") continue;
@@ -362,13 +534,23 @@
           props = a.effect.getKeyframes().flatMap((k) => Object.keys(k));
         } catch {}
       if (props.includes("opacity")) fadingEls.add(t);
+      // #31: a digit rolling in or out of its clipped slot (RollingNumber, .mo-roll): its own
+      // animation, as a fade is. Text that moves inside a box that clips it (its parent or the
+      // one above) with a finite transform animation; it is measured once it rests.
+      else if (props.some((p) => p === "transform" || p === "translate")) {
+        const clipped = (e) => !!e && /clip|hidden/.test(getComputedStyle(e).overflowY);
+        if (clipped(t.parentElement) || clipped(t.parentElement?.parentElement)) rollEls.add(t);
+      }
     }
     // A fade a script drives (Framer Motion writes the inline opacity each frame, with no
     // Animation object): an element whose inline opacity moved since the last frame measured.
-    if (K.oFrameT !== vnow()) {
+    // Keyed on the page having run since (thaw), not on its clock: the check's clock can stand
+    // still across a slow frame (onFrame), and two samples then looked like one frame.
+    // A page measured before it ever ran (no thaw yet: K.runs unset) still gets its maps.
+    if (!K.oCur || K.oFrameT !== (K.runs || 0)) {
       K.oPrev = K.oCur || new WeakMap();
       K.oCur = new WeakMap();
-      K.oFrameT = vnow();
+      K.oFrameT = K.runs || 0;
     }
     for (const e of document.querySelectorAll("[style*='opacity']")) {
       const v = e.style.opacity;
@@ -380,13 +562,19 @@
       let o = 1;
       let blend = false;
       let fading = false;
+      // #31: how much of the opacity is the element's own fade (a number, so `fading` stays truthy).
+      let fadeO = 1;
       for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
         const s = cs(e);
         o *= +s.opacity;
-        if (fadingEls.has(e) && +s.opacity < 0.98) fading = true;
+        if (fadingEls.has(e) && +s.opacity < 0.98) {
+          fading = true;
+          fadeO *= +s.opacity;
+        }
+        if (rollEls.has(e)) fading = true;
         if (s.mixBlendMode !== "normal" || (s.filter !== "none" && !/^drop-shadow/.test(s.filter))) blend = true;
       }
-      return { o, blend, fading };
+      return { o, blend, fading: fading ? Math.max(0.001, Math.round(fadeO * 1000) / 1000) : false };
     };
     // An inactive control (disabled): WCAG sets no contrast for it; run.mjs does not count it.
     const inactive = (el) => !!el.closest(":disabled, [aria-disabled='true']");
@@ -839,6 +1027,32 @@
   };
 
   /**
+   * #31: why a collected item may not read in a later pair of shots: its element now (still in the
+   * page, visibility, the opacity of it and its ancestors, the animations on that chain, how far
+   * its box moved since it was collected). One line, for the log.
+   */
+  K.why = (i, box) => {
+    const el = (K.lastEls || [])[i];
+    if (!el) return "no element recorded";
+    if (!el.isConnected) return "gone from the page";
+    const st = getComputedStyle(el);
+    let o = 1;
+    const anims = [];
+    for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
+      o *= +getComputedStyle(e).opacity;
+      for (const a of e.getAnimations ? e.getAnimations() : [])
+        anims.push(`${e.tagName.toLowerCase()}${e.classList[0] ? "." + e.classList[0] : ""}:${a.animationName || a.transitionProperty || (a.effect?.getKeyframes?.()[0] ? Object.keys(a.effect.getKeyframes()[0]).filter((k) => !/^(offset|easing|composite|computedOffset)$/.test(k)).join("+") : "waapi")} ${a.playState}`);
+    }
+    const r = el.getBoundingClientRect();
+    const moved = box ? Math.round(Math.max(Math.abs(r.x - box.x), Math.abs(r.y - box.y))) : null;
+    const parts = [`visibility ${st.visibility}`, `opacity ${Math.round(o * 1000) / 1000}`];
+    if (moved > 2) parts.push(`moved ${moved}px`);
+    if (r.width === 0 || r.height === 0) parts.push("empty box");
+    if (anims.length) parts.push(`animating: ${anims.slice(0, 4).join(", ")}`);
+    return parts.join(", ");
+  };
+
+  /**
    * The collected elements' computed ink and opacity, as one string. A stylesheet that lands
    * or a CSSOM write changes styles without a DOM mutation: if this differs before the first
    * shot and after the second, the frame is retaken.
@@ -847,7 +1061,11 @@
     (K.lastEls || [])
       .map((e) => {
         const s = getComputedStyle(e);
-        return `${s.color}|${s.opacity}|${s.fill}|${s.visibility}`;
+        // #31: and where it is (to the pixel). An item that slides between the two shots (the edit
+        // overlay's chips settle into place over its first frames) reads its ink in one place and
+        // its background in another: the pair is retaken.
+        const r = e.getBoundingClientRect();
+        return `${s.color}|${s.opacity}|${s.fill}|${s.visibility}|${Math.round(r.x)},${Math.round(r.y)}`;
       })
       .join(";");
 

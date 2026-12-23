@@ -402,6 +402,9 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
       {/* The wallpaper picked for this Scene; subscribes on its own, so Hero never re-renders for a pick. */}
       <HeroCustomWall />
       <GlassCanvas layer="desktop" className="absolute inset-0 h-full w-full" />
+      {/* A crossfade between a light and a dark wallpaper: a soft scrim over the wallpaper, under
+          the text, while it lasts (glass engine, updateScrim). Its opacity is set per frame. */}
+      <div className="hero-xfade pointer-events-none absolute inset-0" aria-hidden />
 
       {/* The Island sits below the top nav (from md up), never merged into it. */}
       <div className={`pointer-events-none absolute inset-x-0 z-20 flex justify-center ${hydrated ? "" : "hero-island-pos"}`} style={hydrated ? { top: islandTop } : undefined}>

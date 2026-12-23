@@ -115,24 +115,43 @@ visible, and it is exactly what the tone system has to get right.
 Measured, but a failure is not counted (round 25b; each counted in `excluded` under its
 name, and listed in the summary's "Not measured" line):
 
-- `crossfade`: text and icons over the hero's wallpaper (inside `#top`, or the nav while
-  the hero is under it) in a frame where that wallpaper is in the middle of its crossfade:
-  the new wallpaper paints 25% to 75% of the picture (`heroShare`: the WebGL engine's own
-  share, `window.__kdGlass` with `?glassdebug`, or the fading CSS layer's opacity; once the
-  canvas reports its fade done, a CSS layer of the same switch still fading keeps the frame in
-  the crossfade, since on a slow runner the canvas's readout runs ahead of what is captured). The
-  owner's rule changes the tone of everything on the hero as one piece, in the frame the
-  new wallpaper is half painted (docs/tone.md); in the frames around it the picture behind
-  is a dissolve of a light and a dark wallpaper, and no ink holds its ratio on clear glass
-  over it. Outside that window (a lagging ink at 90%, the old ink at 10%) every failure
-  counts. `CROSSFADE` in run.mjs.
-- `fading`: text and icons inside an element that is in the middle of a finite opacity
-  fade (a CSS transition or animation, or a Web Animation, on `opacity`, held below 0.98;
-  or an inline opacity a script moves frame by frame, as Framer Motion does, seen as an
-  inline opacity below 1 that changed since the last measured frame):
-  a panel opening or closing, a card leaving as the Edit overlay opens. The text fades with
-  its own surface; the frames before and after the fade are measured. A loop (a pulse) is
-  not a fade, and a translucent style that does not move is measured as before.
+- No crossfade exemption (#31, 2026-12-22). Every frame of a wallpaper crossfade counts. Frames
+  where the new wallpaper painted 25% to 75% of the hero were once left out, and that hid a real
+  bug: a light-to-dark fade is mid-grey there and no ink reads (2.33:1 on a real Focus-to-Desktop
+  switch). The crossfade scrim (`.hero-xfade`, src/lib/glass/cssXfade.ts) now holds the ink
+  through it. Each Scene switch that changes the tone needs its own sample in the middle of
+  its visible fade (jobScenes), or that switch fails, so a clock that skips a fade fails rather
+  than passes. While the page runs between samples, a frame slower than 16.7 ms on the runner
+  counts as 16.7 ms for the page, as on a visitor's 60 Hz screen (probe.js, `K.cap`, `onFrame`):
+  the page's clock is a frame clock (performance.now, rAF timestamps and timers move 16.7 ms per
+  rendered frame);
+  the hero's own animations (`#top`, whether started by script or by a class) are paused and
+  stepped one frame at a time; other animations move by their timeline's 60 Hz share.
+- `fading`: text and icons in their own fade or roll, at any opacity, for the length of it
+  (orchestrator, #31, 2026-12-22): an element in the middle of a finite opacity fade (a CSS
+  transition or animation, or a Web Animation, on `opacity`, held below 0.98; or an inline
+  opacity a script moves frame by frame, as Framer Motion does, seen as an inline opacity below
+  1 that changed between two samples), with its ancestors; or text moving with a finite transform
+  animation inside a box that clips it (a digit rolling in its slot). The text goes with its own
+  panel, caption or slot; once the animation ends it is measured at rest. A loop (a pulse) is not
+  a fade, a translucent style that does not move is measured as before, and text at full opacity
+  over a changing wallpaper is never exempt.
+- `unconfirmed`: a failing frame is shot again (ink on, ink off) before it counts; the page is
+  frozen, so a real failure reads the same in both pairs. An item that passes in the second pair
+  (an ink-off shot that lagged a commit, such as a badge mounting) is listed with its frame and
+  both readings (`UNCONFIRMED` in the log, its own section in the summary), never dropped
+  silently. The job fails when one element is unconfirmed on two frames or more, or when it has
+  more than 3: a real one-frame bug that shows only some of the time is what the check is for
+  (#31). An item the second pair cannot read (no glyph pixels differ between its shots) is never
+  a pass and never a blank: it is unconfirmed with the reason read from the page (`K.why`: gone
+  from the page, its visibility, the opacity of it and its ancestors with any animations on them,
+  how far it moved since it was collected), and counts toward the same limits. A first pair that
+  stayed unstable after its retakes is marked so. A failing frame also logs, under `UNDER`, the
+  element stack at each failing item's centre.
+- Stable pairs: a pair of shots is retaken (up to three times) when the page's DOM changed between
+  them, an item's computed ink, opacity or visibility changed, or (#31) an item moved by a pixel
+  or more: an item sliding between the shots reads its ink in one place and its background in
+  another.
 - `inactive`: text and icons of a disabled control (`:disabled`, `aria-disabled="true"`).
   WCAG 1.4.3 sets no contrast requirement for an inactive component.
 
@@ -201,7 +220,11 @@ launch state, state, frame, page time, ratio, required, ink and background hex, 
 by weight, `shardOf` in run.mjs). Each shard installs Chromium, starts `next start` and
 runs its jobs; `contrast-report` merges them into the run summary and the
 `contrast-report` artifact and fails when anything failed. To change the shard count,
-edit both `SHARDS` and the matrix list in the workflow.
+edit both `SHARDS` and the matrix list in the workflow. The matrix runs 10 shards at a time
+(`strategy.max-parallel: 10`): the account's concurrent-job limit is shared with the app's CI,
+so the contrast check never holds more than 10 runners. Shards are packed by job weight, the
+minutes measured on CI (run.mjs `allJobs`). Each site workflow keeps one run per branch
+(`concurrency`, cancel-in-progress): a new push cancels the run it replaces.
 
 ## 2. Tone lint (`scripts/lint/tone-lint.mjs`)
 

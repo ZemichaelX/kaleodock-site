@@ -66,8 +66,6 @@ const OUT = resolve(ROOT, typeof flag("out") === "string" ? flag("out") : ".next
 const NOGL = !!flag("nogl");
 const VERBOSE = !!flag("verbose");
 const FRAMES = !!flag("frames");
-/** The hero wallpaper's crossfade window (its new share) in which a failure over it is not counted. */
-const CROSSFADE = [0.25, 0.75];
 
 const SCENE_KEYS = [
   ["1", "Focus"],
@@ -95,25 +93,29 @@ const SCENE_KEYS = [
 export function allJobs(routes = discoverRoutes(ROOT)) {
   const jobs = [];
   // Measured (round 25, local runs scaled to a runner): minutes per job.
-  const heavy = { "/": 2.5, "/widgets": 2.4, "/wallpapers": 0.7 };
+  // #31 (2026-12-22): minutes measured on CI (the run on 8919655, means over the shards); the Scene
+  // jobs got about 3x slower when the check began sampling every fade frame (60 Hz steps).
+  const heavy = { "/": 4.9, "/widgets": 5, "/wallpapers": 1.5 };
+  const SCENES_MIN = { "1920x1080": 37.4, "1536x816": 15.9, "1440x900": 18.5, "1366x768": 19.3, "390x844": 7.3 };
+  const HERO_MIN = { "1920x1080": 21.2, "1536x816": 24.1, "1440x900": 13.9, "1366x768": 11.8, "390x844": 5 };
   for (const route of routes)
     for (const size of SIZES)
       for (const theme of THEMES)
         for (const launched of [false, true]) {
           const phone = size === "390x844";
           const sizeW = size === "1920x1080" ? 1.3 : size === "1536x816" ? 1.05 : 1;
-          const pageW = (heavy[route] ?? 0.3) * (phone && route === "/widgets" ? 1.4 : 1);
+          const pageW = (heavy[route] ?? 0.6) * (phone && route === "/widgets" ? 1.3 : 1);
           jobs.push({ route, size, theme, launched, kind: "page", w: pageW * sizeW });
           if (route === "/") {
-            jobs.push({ route, size, theme, launched, kind: "scenes", w: (phone ? 2.2 : 4.5) * sizeW });
-            jobs.push({ route, size, theme, launched, kind: "hero", w: (phone ? 2 : 3.5) * sizeW });
+            jobs.push({ route, size, theme, launched, kind: "scenes", w: SCENES_MIN[size] ?? 18 });
+            jobs.push({ route, size, theme, launched, kind: "hero", w: HERO_MIN[size] ?? 14 });
             // Round 32: the Try it desk's Scene crossfades, frozen at 25, 50 and 75% (jobTour).
-            if (!launched) jobs.push({ route, size, theme, launched, kind: "tour", w: phone ? 1.2 : 1.8 });
+            if (!launched) jobs.push({ route, size, theme, launched, kind: "tour", w: phone ? 1.2 : 1.9 });
             // The CSS glass path (?nogl=1, what a browser without WebGL gets): the Scene switches.
-            if (!launched && (size === "1440x900" || phone)) jobs.push({ route, size, theme, launched, kind: "scenes", nogl: true, w: phone ? 1.6 : 3.5 });
+            if (!launched && (size === "1440x900" || phone)) jobs.push({ route, size, theme, launched, kind: "scenes", nogl: true, w: phone ? 3.6 : 11 });
             // Overnight round: the Scene switches with reduced motion on (the ink changed at once
             // while the wallpaper still faded, dark text on Code's wallpaper for a frame).
-            if (!launched && size === "1440x900") jobs.push({ route, size, theme, launched, kind: "scenes", reduced: true, w: 3.5 });
+            if (!launched && size === "1440x900") jobs.push({ route, size, theme, launched, kind: "scenes", reduced: true, w: 11.4 });
           }
         }
   return jobs.map((j) => ({ ...j, id: jobId(j) }));
@@ -145,6 +147,8 @@ function selectJobs() {
   jobs = jobs.filter((j) => LAUNCH.includes(j.launched));
   if (flag("overflow-only")) jobs = jobs.filter((j) => j.kind === "page" && j.size === "390x844").map((j) => ({ ...j, kind: "overflow", id: jobId({ ...j, kind: "overflow" }) }));
   if (NOGL) jobs = jobs.filter((j) => j.route === "/" && !j.nogl).map((j) => ({ ...j, nogl: true, id: jobId({ ...j, nogl: true }) }));
+  // --reduced: only the jobs run with reduced motion on (the CI matrix's scenes-reduced).
+  if (flag("reduced")) jobs = jobs.filter((j) => j.reduced);
   const sh = flag("shard");
   if (typeof sh === "string") {
     const [i, n] = sh.split("/").map(Number);
@@ -193,7 +197,11 @@ class Recorder {
     this.frame = 0;
     this.measured = 0;
     this.failures = [];
-    this.excluded = { hidden: 0, faded: 0, offscreen: 0, occluded: 0, notPainted: 0, crossfade: 0, fading: 0, inactive: 0 };
+    this.excluded = { hidden: 0, faded: 0, offscreen: 0, occluded: 0, notPainted: 0, fading: 0, inactive: 0, unconfirmed: 0 };
+    /** Items that failed one pair of shots and passed the second (measure()): listed, and limited. */
+    this.unconfirmed = [];
+    /** Frames where two visible dock items overlapped (measure()): the job fails on any. */
+    this.overlaps = [];
     this.unstable = 0;
     this.notes = [];
     this.cropped = new Set();
@@ -250,6 +258,43 @@ class Recorder {
       stable = after.m === r.m && after.sig === r.sig;
     }
     if (!stable) this.unstable++;
+    this.lastStable = stable;
+    // #31: no dock item over another on any frame (a chip sliding across its neighbour, or a
+    // leaving chip left on top of the live ones). Visible items only; more than 4 px both ways.
+    const over = await this.page
+      .evaluate(() => {
+        const items = [...document.querySelectorAll("#top [data-dock-item]")].filter((e) => {
+          const s = getComputedStyle(e);
+          let o = 1;
+          for (let p = e; p; p = p.parentElement) o *= +getComputedStyle(p).opacity;
+          return s.visibility === "visible" && o > 0.05 && e.getBoundingClientRect().width > 0;
+        });
+        // The visible part only: each box clipped by the ancestors that clip their overflow (the
+        // dock's app strip clips the apps past its edge; a clipped-away part cannot stack on anything).
+        const r = items.map((e) => {
+          const b = e.getBoundingClientRect();
+          let { left, top, right, bottom } = b;
+          for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) {
+            const st = getComputedStyle(p);
+            const cx = /hidden|clip|auto|scroll/.test(st.overflowX);
+            const cy = /hidden|clip|auto|scroll/.test(st.overflowY);
+            if (!cx && !cy) continue;
+            const c = p.getBoundingClientRect();
+            if (cx) (left = Math.max(left, c.left)), (right = Math.min(right, c.right));
+            if (cy) (top = Math.max(top, c.top)), (bottom = Math.min(bottom, c.bottom));
+          }
+          return { left, top, right: Math.max(left, right), bottom: Math.max(top, bottom) };
+        });
+        for (let i = 0; i < r.length; i++)
+          for (let j = i + 1; j < r.length; j++) {
+            const w = Math.min(r[i].right, r[j].right) - Math.max(r[i].left, r[j].left);
+            const h = Math.min(r[i].bottom, r[j].bottom) - Math.max(r[i].top, r[j].top);
+            if (w > 4 && h > 4) return `${items[i].dataset.dockItem} and ${items[j].dataset.dockItem} overlap ${Math.round(w)}x${Math.round(h)}px`;
+          }
+        return null;
+      })
+      .catch(() => null);
+    if (over) this.overlaps.push(`${state} (frame ${this.frame}): ${over}`);
     const frame = this.frame++;
     this.states.push(`${frame} ${state} t=${col.t} y=${col.scrollY} n=${col.items.length}${col.heroShare != null ? ` share=${col.heroShare}` : ""}`);
     if (VERBOSE) console.log(`  ${this.states.at(-1)} (${JSON.stringify(T)}) analyzer ${await this.analyzer.evaluate(() => window.__kdcT)}`);
@@ -258,25 +303,56 @@ class Recorder {
     for (const k of Object.keys(col.excluded)) this.excluded[k] += col.excluded[k];
     if (!col.items.length) return { frame, fails: 0 };
     const ta = Date.now();
-    const res = await this.analyzer.evaluate((a) => window.__kdcAnalyze(a), { s1, s2, items: col.items, crops: 40 });
+    let res = await this.analyzer.evaluate((a) => window.__kdcAnalyze(a), { s1, s2, items: col.items, crops: 40 });
     T.analyze += Date.now() - ta;
+    // #31: a failing frame is shot again before it counts. The page is frozen, so a real failure
+    // reads the same in a second pair of shots; a pair whose ink-off shot lagged a commit (a
+    // badge mounting: its icon in the first shot, not yet its dark disc in the second) does not.
+    // Only items that fail in both pairs count; the others are noted, never dropped silently.
+    const failsIn = (rs) => rs.map((r, i) => !!r.painted && r.ratio < col.items[i].required && !col.items[i].inactive && !col.items[i].fading);
+    const first = failsIn(res);
+    if (first.some(Boolean)) {
+      const c1 = await this.shot();
+      await this.page.evaluate(() => window.__kdc.hideInk());
+      const c2 = await this.shot();
+      await this.page.evaluate(() => window.__kdc.showInk());
+      const res2 = await this.analyzer.evaluate((a) => window.__kdcAnalyze(a), { s1: c1, s2: c2, items: col.items, crops: 40 });
+      const again = failsIn(res2);
+      // An item the second pair cannot read (no glyph pixels between its shots: gone, hidden,
+      // moved, faded out) is never a pass and never a blank: it stays unconfirmed, with the
+      // reason from the page (K.why), and counts toward the same limits.
+      const whys = await this.page
+        .evaluate((list) => list.map(([i, box]) => window.__kdc.why(i, box)), col.items.map((it, i) => [i, it.boxes?.[0]]).filter(([i]) => first[i] && !again[i] && !res2[i].painted))
+        .catch((e) => [`page not readable: ${String(e).slice(0, 80)}`]);
+      let w = 0;
+      res = res.map((r, i) => {
+        if (!first[i] || again[i]) return r;
+        this.excluded.unconfirmed = (this.excluded.unconfirmed || 0) + 1;
+        const it = col.items[i];
+        const r2 = res2[i];
+        const second = r2.painted ? { ratio: r2.ratio, ink: r2.ink, bg: r2.bg } : { unread: `not measured in the second pair (${r2.glyph ?? 0} glyph px differ between its shots): ${whys[w++] ?? "no reason read"}` };
+        this.unconfirmed.push({ frame: this.frame, state, sel: it.sel, text: String(it.text ?? "").slice(0, 40), required: it.required, stable: this.lastStable, first: { ratio: r.ratio, ink: r.ink, bg: r.bg }, second });
+        return { ...r, ratio: col.items[i].required };
+      });
+    }
     let fails = 0;
     col.items.forEach((it, i) => {
       const r = res[i];
       if (!r.painted) return void this.excluded.notPainted++;
       this.measured++;
       if (r.ratio >= it.required) return;
-      // The owner's rule changes the tone of what sits on the hero's wallpaper as one piece, in
-      // the frame that wallpaper is half painted. In the frames around that moment the picture
-      // behind is a dissolve of the two wallpapers, part light and part dark, where neither ink
-      // can hold its ratio on clear glass: a failure there, on the hero (or the nav over it),
-      // while the new wallpaper paints 25% to 75% of the picture, is not counted (README).
+      // #31 (2026-12-22): every frame of a wallpaper crossfade counts. Frames where the new
+      // wallpaper painted 25% to 75% of the hero used to be left out; they are where a light-to-
+      // dark fade is mid-grey and no ink reads, and that exemption hid it (2.33:1 seen on a real
+      // Focus-to-Desktop switch). The crossfade scrim now holds the ink there (cssXfade.ts).
       // A disabled control: WCAG 1.4.3 sets no contrast for an inactive component.
       if (it.inactive) return void this.excluded.inactive++;
-      // Text whose own surface is fading in or out as a whole (a panel opening or closing): it is
-      // on its way, with its glass; the frames before and after it are measured (README).
+      // Text in its own fade or roll (orchestrator, #31, 2026-12-22): its opacity or an ancestor's
+      // animating with the panel it sits on, or a digit rolling in its slot. Exempt at any opacity
+      // for the length of that animation; measured at rest once it ends. Text at full opacity
+      // over a changing wallpaper is never in its own fade (the wallpaper is not its ancestor), and
+      // the wallpaper and ink guard stays strict per switch (jobScenes).
       if (it.fading) return void this.excluded.fading++;
-      if (it.overHero && col.heroShare != null && col.heroShare >= CROSSFADE[0] && col.heroShare <= CROSSFADE[1]) return void this.excluded.crossfade++;
       fails++;
       const f = {
         job: this.job.id,
@@ -318,6 +394,20 @@ class Recorder {
     // Round 35: a failing frame logs what the desk's protection was in it (CI's artifacts are not
     // always at hand): the keys' and dock's classes, the keys' glass fill, the wallpaper layers.
     if (fails) {
+      // #31: what is under each failing item, at its centre (the top 6 elements, from the top):
+      // a surface that is not the item's own (a badge, a tray, a shadow's owner) shows here.
+      const fl = this.failures.filter((f) => f.frame === frame).slice(0, 4);
+      const under = await this.page
+        .evaluate((pts) => pts.map(({ x, y, sel }) => {
+          const st = document.elementsFromPoint(x, y).slice(0, 6).map((e) => {
+            const s = getComputedStyle(e);
+            const name = (e.getAttribute("aria-label") || (typeof e.className === "string" ? e.className : e.tagName)).toString().trim().split(/\s+/).slice(0, 2).join(".");
+            return `${name.slice(0, 26)}[bg ${s.backgroundColor.replace(/ /g, "")} o${(+s.opacity).toFixed(2)}${s.visibility !== "visible" ? " " + s.visibility : ""}${s.boxShadow !== "none" ? " shadow" : ""}]`;
+          });
+          return `${sel.slice(-40)} @${Math.round(x)},${Math.round(y)}: ${st.join(" > ")}`;
+        }), fl.map((f) => ({ x: f.box.x + f.box.w / 2, y: f.box.y + f.box.h / 2, sel: f.sel })))
+        .catch(() => []);
+      for (const u of under) console.log(`    UNDER frame ${frame} ${state}: ${u}`);
       const diag = await this.page
         .evaluate(() => {
           const keys = document.querySelector("[data-desk-keys]");
@@ -327,7 +417,19 @@ class Recorder {
           const g = window.__kdGlass;
           const eng = g ? { mode: g.effective, showing: g.desktopShowing, mix: Math.round(g.mix * 1000) / 1000, drawnMix: Math.round((g.drawnMix ?? -1) * 1000) / 1000, drawnShare: Math.round((g.drawnShare ?? -1) * 1000) / 1000 } : null;
           const css = [...document.querySelectorAll("#top .wall-in, #top .hero-custom-wall")].map((e) => Number(getComputedStyle(e).opacity).toFixed(2)).join("/");
-          return JSON.stringify({ keys: keys?.className.trim().replace(/\s+/g, " ").slice(0, 80), kgFill: kg ? getComputedStyle(kg).backgroundColor : null, kgOpacity: kg ? getComputedStyle(kg).opacity : null, face: face?.className.trim().replace(/\s+/g, " ").slice(0, 80), walls, css, eng, tone: document.querySelector("#top [data-tone]")?.getAttribute("data-tone"), scene: document.documentElement.dataset.scene, y: Math.round(scrollY) });
+          // 2026-12-22: the hero canvas's own state. A CI frame (#30, 1536 dark, Desktop to Focus
+          // @750ms) had the engine report Focus fully drawn while the pixels were the CSS layers'
+          // 56/44 mix: was the canvas hidden, transparent, lost or not on screen?
+          const cv = document.querySelector("#top canvas.gl");
+          const cvs = cv ? getComputedStyle(cv) : null;
+          let lost = null;
+          try {
+            // Only a canvas the engine already draws with (getContext on a bare canvas would make one).
+            const gl = cv && window.__kdGlass?.effective === "webgl" ? cv.getContext("webgl2") || cv.getContext("webgl") : null;
+            lost = gl ? gl.isContextLost() : null;
+          } catch {}
+          const canvas = cv ? { op: cvs.opacity, vis: cvs.visibility, disp: cvs.display, w: cv.width, h: cv.height, lost } : null;
+          return JSON.stringify({ keys: keys?.className.trim().replace(/\s+/g, " ").slice(0, 80), kgFill: kg ? getComputedStyle(kg).backgroundColor : null, kgOpacity: kg ? getComputedStyle(kg).opacity : null, face: face?.className.trim().replace(/\s+/g, " ").slice(0, 80), walls, css, canvas, eng, tone: document.querySelector("#top [data-tone]")?.getAttribute("data-tone"), scene: document.documentElement.dataset.scene, y: Math.round(scrollY) });
         })
         .catch((e) => String(e));
       console.log(`    DIAG frame ${frame} ${state}: ${diag}`);
@@ -349,9 +451,63 @@ class Recorder {
   }
   /** Frames every STEP ms for SPAN ms after an action (the action runs while frozen, then time starts). */
   async series(state, span = SPAN, step = STEP) {
-    for (let t = 0; t <= span; t += step) {
+    // #31 (2026-12-22): which samples caught the hero's wallpaper mid-crossfade, and whether the
+    // crossfade changed the wallpaper's tone (light to dark or back). jobScenes needs at least one
+    // mid-fade sample of every such switch, so a check whose clock skips the fade can't pass.
+    this.fade = { toneChange: false, mid: 0, flipped: false };
+    // What the visitor sees: the hero's ink tone (.desktop[data-tone]) and whether the picture is
+    // mid-crossfade (the canvas's painted share with WebGL glass, else any CSS wallpaper layer's
+    // opacity; a CSS layer waits for its image and can start well after the key).
+    const look = () =>
+      this.page
+        .evaluate(() => {
+          const g = window.__kdGlass;
+          const tone = document.querySelector("#top .desktop")?.getAttribute("data-tone") ?? null;
+          const gl = !!g && g.effective === "webgl" && g.desktopShowing;
+          const ops = [...document.querySelectorAll("#top .wall-in, #top .hero-custom-wall")].map((e) => Number(getComputedStyle(e).opacity));
+          const share = gl ? g.drawnShare : null;
+          const mid = gl ? share > 0.15 && share < 0.85 : ops.some((o) => o > 0.15 && o < 0.85);
+          // A CSS layer not fully shown yet (still waiting for its image at 0, or fading) counts.
+          const moving = gl ? g.mix < 1 || (g.drawnMix ?? 1) < 1 : ops.some((o) => o < 0.98);
+          const r2 = (v) => (v == null ? null : Math.round(v * 100) / 100);
+          const trace = `${tone} ${gl ? `gl mix ${r2(g.mix)} drawn ${r2(g.drawnMix)} share ${r2(share)}${g.waitingFor ? " waiting" : ""}` : `css ${ops.map(r2).join("/")}`}`;
+          return { tone, mid, moving, toneChange: !!g?.toneChange && g.mix < 1, trace };
+        })
+        .catch(() => null);
+    const first = await look();
+    const tone0 = first?.tone;
+    if (first?.toneChange) this.fade.toneChange = true;
+    this.fade.trace = [];
+    const note = (f) => {
+      if (!f) return;
+      this.fade.trace.push(f.trace);
+      if (f.toneChange) this.fade.toneChange = true;
+      if (f.mid) this.fade.mid++;
+      if (f.tone !== tone0) this.fade.flipped = true;
+    };
+    // While a change of tone is on screen and not yet caught mid-fade, the clock steps 16 ms (a
+    // frame) instead of `step`, so a fade that starts late or runs short is still sampled inside.
+    const fine = 16;
+    const next = () => (this.fade.toneChange && !this.fade.mid && f?.moving ? fine : step);
+    let t = 0;
+    let f = null;
+    while (t <= span) {
       await this.sample(`${state} @${t}ms`);
-      if (t + step <= span) await this.runFor(step);
+      note((f = await look()));
+      const d = next();
+      if (t + d > span) break;
+      await this.runFor(d);
+      t += d;
+    }
+    // A change of tone not finished on screen yet (its layer waiting for an image, a slow runner):
+    // keep sampling until the ink has changed and no layer is mid-fade, up to 3 s more.
+    for (let extra = 0; this.fade.toneChange && (!this.fade.flipped || f?.moving) && extra < 3000; ) {
+      const d = next();
+      await this.runFor(d);
+      t += d;
+      extra += d;
+      await this.sample(`${state} @${t}ms`);
+      note((f = await look()));
     }
     await this.settle();
     await this.sample(`${state} @settled`);
@@ -370,15 +526,19 @@ const HELPERS = `
   // ours) were held while its CSS animations had already moved on: a picture no screen ever
   // shows (a wallpaper layer at full opacity with the ink its callback was about to change).
   K.runFor = (ms) => new Promise((r) => {
+    // #31: a slow runner frame counts as one 60 Hz frame (probe.js, K.onFrame), so it can't carry
+    // a fade past every sample.
+    K.cap(true);
     K.thaw();
     const t0 = K.now();
     let done = false;
-    const stop = () => { if (done) return; done = true; st(() => { K.freeze(); r(K.now()); }, 0); };
-    const tick = () => { if (done) return; if (K.now() - t0 >= ms) stop(); else K.realRaf(tick); };
+    const stop = () => { if (done) return; done = true; st(() => { K.onFrame(null); K.freeze(); K.cap(false); r(K.now()); }, 0); };
+    const tick = (t) => { if (done) return; K.onFrame(t); if (K.now() - t0 >= ms) stop(); else K.realRaf(tick); };
     K.realRaf(tick);
     st(stop, ms * 4 + 1000);
   });
   K.runUntilQuiet = ({ min, quiet, max }) => new Promise((r) => {
+    K.cap(false);
     K.thaw();
     const t0 = performance.now();
     let last = K.mut, lastAt = t0;
@@ -526,16 +686,39 @@ async function jobPage(rec, base) {
   return overflow;
 }
 
+/** The hero's ink tone (the Scene's, or a picked wallpaper's). */
+const inkTone = (rec) => rec.page.evaluate(() => document.querySelector("#top .desktop")?.getAttribute("data-tone") ?? null);
+
+/**
+ * #31: every wallpaper change on the hero that changes the ink's tone (a Scene switch, a pick in
+ * the wallpaper picker) must have its own sample inside its visible fade, or it fails. A change
+ * whose ink never follows fails too. `before` is the ink's tone before the change.
+ */
+async function fadeGuard(rec, what, before) {
+  // A change of tone is a change whose ink ends in another tone than it started, whatever the
+  // engine reported (a fade that finished inside one frame would otherwise not count).
+  if (before !== (await inkTone(rec))) rec.fade.toneChange = rec.fade.flipped = true;
+  if (rec.job.reduced) return;
+  if (rec.fade.toneChange && !rec.fade.flipped)
+    throw new Error(`${what}: the wallpaper's tone changes but the hero's ink had not changed 3.8 s after it.`);
+  // Every change of tone, each on its own: at least one sample inside its visible fade, or it
+  // fails. One flash on one switch is enough to fail (it is how the 1.96:1 frame hid).
+  if (rec.fade.toneChange && rec.fade.flipped && !rec.fade.mid)
+    throw new Error(`${what}: the wallpaper's tone changed but no sample caught the picture mid-crossfade (share or layer opacity between 0.15 and 0.85), so it can't pass on it. Samples: ${rec.fade.trace.join(" | ")}`);
+}
+
 async function jobScenes(rec, base) {
   await loadQuietly(rec, base);
   await rec.page.evaluate(() => window.__kdc.scrollTo(0));
   await rec.settle();
   let from = "Desktop";
   for (const [key, name] of SCENE_KEYS) {
-    await rec.page.evaluate(() => window.__kdc.thaw());
-    await rec.page.keyboard.press(`Alt+Digit${key}`);
-    await rec.runFor(0);
+    const before = await inkTone(rec);
+    // #31: the key in the page, frozen right after (pressSceneKey), as the tour does. Thawed for a
+    // Playwright key press, the page ran the whole 250 ms crossfade in the round trip, unsampled.
+    await pressSceneKey(rec, key);
     await rec.series(`scene ${from} to ${name}`);
+    await fadeGuard(rec, `scene ${from} to ${name}`, before);
     from = name;
   }
 }
@@ -588,8 +771,12 @@ async function pickWallpaper(rec, which, label) {
   const t = which === "light" ? tones[tones.length - 1] : tones[0];
   // Clicked in the page, then frozen after the first frame it renders.
   // (The panel re-renders around a pick, which a locator can chase for a long time.)
+  const before = await inkTone(rec);
   const ok = await rec.page.evaluate((i) => {
     const b = document.querySelectorAll(".wpk-panel .wpk-thumb, [role=dialog] .wpk-thumb")[i];
+    // #31: on the check's 60 Hz clock from the click on, as a Scene key (pressSceneKey).
+    window.__kdc.cap(true);
+    window.__kdc.thaw();
     if (b) b.click();
     return !!b;
   }, t.i);
@@ -599,7 +786,9 @@ async function pickWallpaper(rec, which, label) {
     rec.notes.push(`wallpaper pick: the thumbnail went away before the click`);
     return null;
   }
-  await rec.series(`${label} (${(t.label || "").split(":")[0]})`);
+  const what = `${label} (${(t.label || "").split(":")[0]})`;
+  await rec.series(what);
+  await fadeGuard(rec, what, before);
   return t;
 }
 
@@ -648,6 +837,26 @@ const TOUR_STEPS = [
   ["6", "Code"],
   ["0", "Desktop"],
 ];
+/*
+ * 2026-12-22: a Scene key pressed in the page, and the page frozen after the first frame it
+ * renders, in one step. The runner's own Alt+digit (thaw, then a key down and a key up over the
+ * DevTools protocol, then runFor) let a page at 4x CPU run free for 0.5 to 1 s of its own time
+ * between the thaw and the first freeze: the Try it wallpaper's 0.7 s crossfade was over before
+ * its "25%" sample, and the 25, 50 and 75% samples all read the frame after it (one layer, read
+ * as 100%). The Scene shortcut listens on window for keydown with altKey and e.code (state.tsx).
+ */
+async function pressSceneKey(rec, key) {
+  return rec.page.evaluate((key) => {
+    const K = window.__kdc;
+    K.cap(true);
+    K.thaw();
+    const o = { key: String(key), code: `Digit${key}`, altKey: true, bubbles: true, cancelable: true };
+    window.dispatchEvent(new KeyboardEvent("keydown", o));
+    window.dispatchEvent(new KeyboardEvent("keyup", o));
+    return K.runFor(0);
+  }, key);
+}
+
 async function jobTour(rec, base) {
   await loadQuietly(rec, base);
   const page = rec.page;
@@ -684,24 +893,38 @@ async function jobTour(rec, base) {
   });
   if (!paused) rec.notes.push("tour: no Pause the tour button; the autoplay may move the desk between frames");
   await rec.settle();
+  // The incoming layer's opacity while two layers crossfade; null with one (not mounted, or over).
   const share = () =>
     page.evaluate(() => {
       const w = document.querySelector("#try [data-xfade-wall]");
       if (!w) return -1;
       const kids = [...w.children];
-      if (kids.length < 2) return 1;
+      if (kids.length < 2) return null;
       const top = kids.find((k) => getComputedStyle(k).zIndex === "1") ?? kids[kids.length - 1];
       return parseFloat(getComputedStyle(top).opacity);
     });
   let from = null;
   for (const [key, name] of TOUR_STEPS) {
-    await page.evaluate(() => window.__kdc.thaw());
-    await page.keyboard.press(`Alt+Digit${key}`);
-    await rec.runFor(0);
+    await pressSceneKey(rec, key);
     if (from) {
+      // One layer reads as no crossfade: a fade that ended between two steps is sampled once,
+      // named so, never three times under 25, 50 and 75% (2026-12-22).
+      let over = false;
       for (const at of [0.25, 0.5, 0.75]) {
-        for (let i = 0; i < 300 && (await share()) < at; i++) await rec.runFor(8);
+        let v = await share();
+        for (let i = 0; i < 300 && v !== null && v !== -1 && v < at; i++) {
+          await rec.runFor(8);
+          v = await share();
+        }
+        if (v === null) {
+          over = true;
+          break;
+        }
         await rec.sample(`tour ${from} to ${name} @${Math.round(at * 100)}%`);
+      }
+      if (over) {
+        rec.notes.push(`tour ${from} to ${name}: the crossfade was over before a sample; sampled after it`);
+        await rec.sample(`tour ${from} to ${name} @fade over`);
       }
     }
     await rec.settle(900, 300, 4000);
@@ -792,9 +1015,25 @@ async function main() {
           console.log(`    REPORTED ${f.ratio.toFixed(2)} < ${f.required} (one frame, under 0.2) ${f.sel.slice(0, 70)} "${String(f.text).slice(0, 30)}" | ${f.state} | frame ${f.frame} | ink ${f.ink} bg ${f.bg}`);
       }
     }
+    // #31 (orchestrator): an unconfirmed item (failed one pair of shots, passed the next) never
+    // vanishes. Each is logged with its readings; the job fails when one element is unconfirmed
+    // on two frames or more, or when it has more than 3: a real one-frame bug that only shows some
+    // of the time is what the check is for.
+    for (const u of rec.unconfirmed)
+      console.log(
+        `    UNCONFIRMED ${u.first.ratio} then ${u.second.unread ? "unread" : u.second.ratio} (< ${u.required}) ${u.sel.slice(0, 70)} "${u.text.slice(0, 30)}" | ${u.state} | frame ${u.frame}${u.stable === false ? " (first pair unstable: the page changed between its shots)" : ""} | ${u.first.ink} on ${u.first.bg}, then ${u.second.unread ?? `${u.second.ink} on ${u.second.bg}`}`,
+      );
+    if (!error && rec.overlaps.length) error = `dock items overlap on ${rec.overlaps.length} frame(s): ${rec.overlaps.slice(0, 3).join("; ")}`;
+    if (!error && rec.unconfirmed.length) {
+      const frames = new Map();
+      for (const u of rec.unconfirmed) (frames.get(u.sel + "|" + u.text) ?? frames.set(u.sel + "|" + u.text, new Set()).get(u.sel + "|" + u.text)).add(u.frame);
+      const repeat = [...frames].find(([, fs]) => fs.size >= 2);
+      if (repeat) error = `unconfirmed on ${repeat[1].size} frames: ${repeat[0].slice(-80)} failed one pair of shots and passed the next, on more than one frame (a flicker that shows some of the time)`;
+      else if (rec.unconfirmed.length > 3) error = `${rec.unconfirmed.length} unconfirmed items in one run (more than 3): failures that show in one pair of shots and not the next`;
+    }
     if (overflow) report.overflow.push({ route: job.route, size: job.size, theme: job.theme, launched: job.launched, ...overflow });
     report.failures.push(...rec.failures);
-    report.jobs.push({ id: job.id, ...job, frames: rec.frame, measured: rec.measured, failures: rec.failures.length, excluded: rec.excluded, unstableFrames: rec.unstable, notes: rec.notes, states: rec.states, timing: rec.timing, pageErrors: errors.slice(0, 5), error, ms });
+    report.jobs.push({ id: job.id, ...job, frames: rec.frame, measured: rec.measured, failures: rec.failures.length, excluded: rec.excluded, unstableFrames: rec.unstable, unconfirmed: rec.unconfirmed, notes: rec.notes, states: rec.states, timing: rec.timing, pageErrors: errors.slice(0, 5), error, ms });
     const uniq = new Set(rec.failures.map((f) => f.sel + f.text)).size;
     console.log(`[${n + 1}/${jobs.length}] ${job.id}: ${rec.frame} frames, ${rec.measured} measured, ${rec.failures.length} failing (${uniq} elements)${overflow ? `, OVERFLOW ${overflow.scrollWidth}px by ${overflow.culprit.sel}` : ""}${error ? `, ERROR ${error.split("\n")[0]}` : ""} (${(ms / 1000).toFixed(0)} s)`);
     // Round 25b: name the failing elements in the log too (the worst frame of each), so a

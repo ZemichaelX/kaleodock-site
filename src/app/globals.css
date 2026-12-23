@@ -447,6 +447,16 @@ section[data-off] .skeleton::after {
   .gl:not([data-drawn]) {
     opacity: 0;
   }
+  /* #31: with reduced motion the canvas's first showing is a cut, like a change of tone. Its 300ms
+     fade in, during a Scene's first switch, put the new wallpaper half over the CSS layers. */
+  @media (prefers-reduced-motion: reduce) {
+    .gl {
+      transition: none;
+    }
+  }
+  .experience[data-reduced] .gl {
+    transition: none;
+  }
 
   /* Before WebGL is ready the glass is CSS; fade between the two. */
   /* Round 25b: the fill never fades. Every glass surface's fill is its tone's (--gc-fill), and on
@@ -836,6 +846,29 @@ section[data-off] .skeleton::after {
   }
   .remove-badge:hover {
     background: #c42b1c;
+  }
+  /* #31: edit-only, gone in the frame editing ends (editMode.ts sets the mark at once; the dock
+     itself leaves edit mode a frame and a transition later). */
+  /* #31: the dock shows once fitted to the real window (Dock.tsx); without scripts, at once. */
+  .dock-layer:not([data-fit]) {
+    opacity: 0;
+  }
+  .dock-layer {
+    transition: opacity 0.18s ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dock-layer {
+      transition: none;
+    }
+  }
+  @media (scripting: none) {
+    .dock-layer:not([data-fit]) {
+      opacity: 1;
+    }
+  }
+  :root:not([data-dock-editing]) .edit-badge,
+  :root:not([data-dock-editing]) [data-edit-only] {
+    visibility: hidden;
   }
   .drop-gap {
     background: rgb(var(--ink-rgb) / 0.1);
@@ -1505,6 +1538,20 @@ html.lenis {
 }
 .lw-refund {
   --refund-ink: var(--page-ink-2);
+}
+/* #31 (CI, 1440 light, Code to Create at half): the nav's small note sits over the top of the hero's
+   picture, which mid-crossfade between a dark and a light wallpaper is a mid-tone even under the
+   crossfade scrim (3.92:1). It keeps the soft halo the hero card's small text has: the veil colour
+   opposite its ink, which only shows over a mid or bright patch. */
+.topnav-wrap [data-tone-group="nav"][data-tone="light"] .refund-note {
+  text-shadow:
+    0 0 1px rgb(250 247 240 / 0.45),
+    0 0 10px rgb(250 247 240 / 0.7);
+}
+.topnav-wrap [data-tone-group="nav"][data-tone="dark"] .refund-note {
+  text-shadow:
+    0 0 1px rgb(10 12 16 / 0.45),
+    0 0 10px rgb(10 12 16 / 0.7);
 }
 .cband-refund {
   --refund-ink: #e2ded6;
@@ -2650,6 +2697,16 @@ html.lenis {
   .experience:not([data-style="solid"]) .desktop[data-tone="light"] .island {
     --hc-veil: 250 247 240;
     --hc-veil-k: 1;
+  }
+  /* The crossfade scrim (engine updateScrim, Hero): the veil's colours, over the whole desktop,
+     only while a light and a dark wallpaper crossfade. Its colour flips with the ink. */
+  .hero-xfade {
+    opacity: 0;
+    background: rgb(250 247 240);
+    contain: strict;
+  }
+  .desktop[data-tone="dark"] > .hero-xfade {
+    background: rgb(10 12 16);
   }
   /* Small text keeps a soft halo in the veil colour: a local scrim that only shows over a bright patch. */
   .island.is-card .btn-ghost,
@@ -6961,6 +7018,13 @@ section[data-off] .lw-bar-fill {
    Tone" glass, ink and fill variables, plus the names older pieces read (--ink,
    --ink-2, --ink-rgb, --chip). .kg is Clear/Surface: the tinted glass, its hairline
    rim, the lit top and shaded bottom edges and the drop shadow. */
+/* A tone-bound well's hover, 0 to 1 (2026-12-22): only this fades, never the well's colour, so a
+   tone change swaps the well in the frame its ink swaps (.tt-key and the kit's wells below). */
+@property --kt-hov {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
 /* Round 25: the kit's ink is its tone's (src/app/tone.css: .kt-dark and .kt-light are tone
    surfaces there). Its own chip and pill stay (an id in :is() keeps them over the token file's). */
 :is(#kt-, .kt-dark) {
@@ -7065,10 +7129,10 @@ button.kround:hover { background: var(--kt-well-strong); }
 button.kround.is-primary:hover { filter: brightness(1.06); background: var(--accent); }
 .kkey {
   color: var(--ink);
-  background: var(--kt-well);
-  transition: background 0.15s, transform 0.12s;
+  background: color-mix(in srgb, var(--kt-well-strong) calc(var(--kt-hov) * 100%), var(--kt-well));
+  transition: --kt-hov 0.15s, transform 0.12s;
 }
-.kkey:hover { background: var(--kt-well-strong); }
+.kkey:hover { --kt-hov: 1; }
 .kkey:active { transform: scale(0.95); }
 .kkey.is-op { color: var(--accent-text); }
 .kkey.is-eq { color: var(--accent-ink); background: var(--accent); }
@@ -7169,35 +7233,40 @@ button.kround.is-primary:hover { filter: brightness(1.06); background: var(--acc
   transition: filter 0.15s;
 }
 .tt-play:hover { filter: brightness(1.06); }
-.tt-app { transition: background 0.15s; }
-.tt-app:hover { background: var(--kt-well); }
+.tt-app { background: rgb(from var(--kt-well) r g b / calc(alpha * var(--kt-hov))); transition: --kt-hov 0.15s; }
+.tt-app:hover { --kt-hov: 1; }
 .tt-app img, .tt-app > span { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .tt-app:hover img, .tt-app:hover > span { transform: translateY(-2px) scale(1.06); }
-.tt-status { transition: background 0.15s; }
+.tt-status { background: rgb(from var(--kt-well) r g b / calc(alpha * var(--kt-hov))); transition: --kt-hov 0.15s; }
 .tt-status:hover,
-.tt-status[data-open] { background: var(--kt-well); }
+.tt-status[data-open] { --kt-hov: 1; }
 .tt-edit {
   color: var(--ink);
-  background: var(--kt-well);
-  transition: background 0.15s;
+  background: color-mix(in srgb, var(--kt-well-strong) calc(var(--kt-hov) * 100%), var(--kt-well));
+  transition: --kt-hov 0.15s;
 }
-.tt-edit:hover { background: var(--kt-well-strong); }
+.tt-edit:hover { --kt-hov: 1; }
 .tt-edit.is-on { color: var(--accent-ink); background: var(--accent); }
 button.tt-chip:hover { --kt-glass: var(--kt-well-strong); }
 /* Round 32 (owner): ink never fades on its own. A tone change swaps the ink and the surface under
    it in the same frame; an ink fading over 150 ms while its surface had already changed read
-   1.8:1 mid Code to Desktop (the keys, the tabs, the Edit button and the segments below). */
-.tt-key { color: var(--ink); transition: background 0.15s; }
-.tt-key:not(.is-on):hover { background: var(--kt-well); }
+   1.8:1 mid Code to Desktop (the keys, the tabs, the Edit button and the segments below).
+   2026-12-22: nor does the surface. A well's background no longer transitions: a tone change swaps
+   its colour in the frame the ink swaps, and only hover fades, through --kt-hov (a registered
+   number, so the fade animates the mix, never the tone). The current key's well faded from the
+   Light tone's 0.62 to the Dark tone's 0.14 over 150 ms under ink that had already gone light:
+   "6" at 2.25:1 in the frame after Desktop to Code turned the keys Dark (1920 light, CI). */
+.tt-key { color: var(--ink); background: rgb(from var(--kt-well) r g b / calc(alpha * var(--kt-hov))); transition: --kt-hov 0.15s; }
+.tt-key:not(.is-on):hover { --kt-hov: 1; }
 .tt-key.is-cur { background: var(--kt-well-strong); }
 .tt-key.is-on { color: var(--accent-ink); }
 .tt-key-pill { color: var(--kd-accent-on); background: var(--kd-accent-chip); }
 .tt-thumb { box-shadow: 0 0 0 1px var(--kt-rim); }
 .tt-tile {
-  background: var(--kt-well);
-  transition: background 0.15s, box-shadow 0.15s;
+  background: color-mix(in srgb, var(--kt-well-strong) calc(var(--kt-hov) * 100%), var(--kt-well));
+  transition: --kt-hov 0.15s, box-shadow 0.15s;
 }
-.tt-tile:hover { background: var(--kt-well-strong); }
+.tt-tile:hover { --kt-hov: 1; }
 /* Round 30b (Design): a tile in the dock is the selected state: solid accent/tile under
    accent/on-tile, like every selected state (Figma Tray tile 155:6524 "In dock"). The see-through
    accent tint it replaces put "Notion" at 3.65:1 on Night and the Desktop; now 10.65:1. The label
@@ -7208,12 +7277,12 @@ button.tt-chip:hover { --kt-glass: var(--kt-well-strong); }
   color: var(--kd-accent-on);
 }
 .tt-tile.is-on:hover { background: var(--kd-accent-chip); filter: brightness(1.06); }
-.tt-seg { color: var(--ink); transition: background 0.15s; }
-.tt-seg:not(.is-on):not(:disabled):hover { background: var(--kt-well); }
+.tt-seg { color: var(--ink); background: rgb(from var(--kt-well) r g b / calc(alpha * var(--kt-hov))); transition: --kt-hov 0.15s; }
+.tt-seg:not(.is-on):not(:disabled):hover { --kt-hov: 1; }
 .tt-seg.is-on { color: var(--kd-accent-on); background: var(--kd-accent-chip); }
 .tt-seg:disabled { opacity: 0.45; cursor: not-allowed; }
-.tt-reset { color: var(--ink); background: var(--kt-well); transition: background 0.15s; }
-.tt-reset:hover { background: var(--kt-well-strong); }
+.tt-reset { color: var(--ink); background: color-mix(in srgb, var(--kt-well-strong) calc(var(--kt-hov) * 100%), var(--kt-well)); transition: --kt-hov 0.15s; }
+.tt-reset:hover { --kt-hov: 1; }
 /* Round 30b (Design): the tour's primary button = action/fill + action/on (App context: accent/tile
    + accent/on-tile), like every primary button. */
 .tt-done {
@@ -7973,7 +8042,7 @@ html[data-glass="webgl"] .isl.isl-site {
 .experience[data-style="solid"] .mtt .mtt-mono { filter: invert(0.92); }
 .mtt-toast-time { background: var(--ink-3); opacity: 0.8; }
 .mtt-thumb { background: var(--kd-page-raised); }
-/* Every screen: the spec sheet on paper, as in the Figma frame (no glass, fixed inks). */
+/* Out of the way (was Every screen): the spec sheet on paper, as in the Figma frame (no glass, fixed inks). */
 .mtt-sheet {
   background: #f8f6f1;
   color: #2a2e33;
@@ -10084,17 +10153,25 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill):not(.kd-face) > [data-g="
    tone), while the wallpaper behind them dissolves from one Scene to the next and where a
    wallpaper puts a mixed patch under them at rest (tour/TourStage.tsx, useDeskProtection). */
 .experience .kd-face.is-guarded[data-glass]:not([data-glass="solid"]) :is(#gc-, .kdock-glass, .gc-surface),
-.experience .is-guarded[data-desk-keys] :is(#gc-, .kg) {
+.experience .is-guarded:is([data-desk-keys], [data-desk-widget]) :is(#gc-, .kg),
+.experience .is-guarded[data-desk-island] .isl {
   --gc-fill: var(--glass-guard);
+}
+/* 2026-12-22: on the guard, a widget's accent text is its ink. The guard holds ink over the old
+   wallpaper; 40% of the new Scene's accent did not (the calendar's "SAT" at 3.82:1 mid Desktop to
+   Code, 1920 light). The accent returns with the tone, 0.8 s in. */
+.experience .is-guarded[data-desk-widget] .wf {
+  --wf-accent-text: var(--ink);
 }
 /* Its own ink on a Solid page too: a drawn dock with its own glass keeps its own tone (tone.css leaves it out of Solid). */
 /* The tour's cover over the tray (its quick settings): a soft well on hover and while open. */
 .tt-cover {
-  transition: background 0.15s;
+  background: rgb(var(--ink-rgb) / calc(0.08 * var(--kt-hov)));
+  transition: --kt-hov 0.15s;
 }
 .tt-cover:hover,
 .tt-cover[data-open] {
-  background: rgb(var(--ink-rgb) / 0.08);
+  --kt-hov: 1;
 }
 
 /* Round 25: DockFaceFluid draws one dock per width band; the viewport's band shows. */

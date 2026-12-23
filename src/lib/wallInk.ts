@@ -38,10 +38,34 @@ export const paintedSceneStore = {
 export const fadingLayers = new Map<SceneId, { el: HTMLElement; anim: Animation; quick: boolean; at: number }>();
 
 
+/** The latest switch's ink, not written yet (whenWallHalf), and how to write it now. */
+let pending: { id: SceneId; fire: () => void } | null = null;
+
+/**
+ * #31 (2026-12-22): a fallback under every watcher. A fade that has ended shows its wallpaper
+ * whole, so the ink of that Scene is written now if it is still pending, whatever happened to
+ * the watchers (a layer whose fade restarted, a canvas frame missed). Called by a CSS layer when
+ * its fade ends or it is shown without one (HeroSceneWall, HeroCustomWall). Only for the latest
+ * switch, and with WebGL glass only once the canvas, if it is what the hero shows, has painted
+ * that Scene whole (the canvas itself writes the ink from the frame it paints: whenPainted).
+ */
+export function settleInk(id: SceneId) {
+  if (!pending || pending.id !== id) return;
+  // With WebGL glass the canvas is what the hero shows: only once it has painted this Scene
+  // whole. Not while it waits for this Scene's texture (waitingFor): it runs its crossfade then
+  // but keeps painting the last wallpaper, and drawnMix reaches 1 over the old picture (CI on
+  // 8919655, 390 dark, Desktop to Focus @150 ms: Focus's dark ink on the night wallpaper, 1.12:1,
+  // fired from the CSS layer under the canvas).
+  if (engine.desktopShowing && engine.deskOnScreen && (engine.sceneB !== id || engine.waitingFor === id || engine.drawnMix < 1)) return;
+  pending.fire();
+}
+
 /** A CSS layer's fade: its share of the frame now, and whether the ink's moment has come. */
 export function layerFade(el: HTMLElement, anim: Animation | null, quick = el.classList.contains("is-quick")) {
   if (!anim) return { at: true, share: 1 };
   const dur = Number(anim.effect?.getTiming().duration) || 300;
+  // #31: a cut (reduced motion, a change of tone): the ink's moment is now.
+  if (dur <= 1) return { at: true, share: 1 };
   const t = anim.playState === "finished" ? dur : Math.max(0, Number(anim.currentTime ?? 0));
   const x = Math.min(1, t / dur);
   const share = quick ? quickEase(x) : sceneEase(x);
@@ -84,6 +108,7 @@ function watchLayer(id: SceneId, since: number, fire: () => void, when: () => bo
  */
 export function whenWallHalf(id: SceneId, run: () => void, since = performance.now()) {
   const my = ++seq;
+  pending = { id, fire: () => fire() };
   // Round 25d: until this ink is written, the canvas may not show itself for the first time (it
   // would swap in a wallpaper the ink has not reached). One hold, the latest switch's.
   letReveal?.();
@@ -98,6 +123,7 @@ export function whenWallHalf(id: SceneId, run: () => void, since = performance.n
   const fire = () => {
     if (done) return;
     done = true;
+    if (pending?.id === id && my === seq) pending = null;
     cancels.forEach((c) => c());
     if (my !== seq) return;
     const go = () => {

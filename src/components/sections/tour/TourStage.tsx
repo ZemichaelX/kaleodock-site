@@ -260,9 +260,16 @@ export function TourStage({ box, s, dispatch, reduced, walls }: { box: Box; s: T
           <Wallpaper scene={look} srcs={walls} reduced={reduced} />
         </div>
 
-        <TourDeskWidget scene={s.scene} phone={phone} reduced={reduced} />
+        {/* 2026-12-22: the desk widget takes the dock and keys' protection through a Scene change. In
+            the desk's tone it put the new Scene's ink on the old wallpaper while that was still most
+            of the picture (Night to Desktop at 25%: the calendar's "SAT" at 1.73:1, 1920 light). The
+            contrast check had not seen it: its clock let every Framer fade end in its first frame. */}
+        <div data-desk-widget className={`${toneClass(prot.tone)} ${prot.guard ? "is-guarded" : ""}`} style={toneVars(look, prot.tone)}>
+          <TourDeskWidget scene={s.scene} phone={phone} reduced={reduced} />
+        </div>
 
-        <div className="absolute inset-x-0 z-30 flex justify-center" style={{ top: phone ? 16 : 24 }}>
+        {/* The Island too (2026-12-22: Code to Desktop at 25%, "Mara Ilse" at 3.18:1 in the desk's new tone). */}
+        <div data-desk-island className={`absolute inset-x-0 z-30 flex justify-center ${toneClass(prot.tone)} ${prot.guard ? "is-guarded" : ""}`} style={{ top: phone ? 16 : 24, ...toneVars(look, prot.tone) }}>
           <TourIsland k={islandKey(s)} reduced={reduced}>
             <IslandMoment k={islandKey(s)} s={s} dispatch={dispatch} />
           </TourIsland>

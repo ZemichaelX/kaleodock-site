@@ -145,6 +145,16 @@ export function renderSummary(reports, { top = 50 } = {}) {
     L.push("");
   }
 
+  // #31: items that failed one pair of shots and passed the next, each with its readings.
+  const unc = jobs.flatMap((j) => (j.unconfirmed || []).map((u) => ({ ...u, job: j.id })));
+  if (unc.length) {
+    L.push("## Unconfirmed (failed one pair of shots, then passed or could not be read in the next)");
+    L.push("");
+    L.push("A job fails when one element is unconfirmed on two frames or more, or has more than 3.");
+    L.push("");
+    for (const u of unc) L.push(`- ${esc(u.job)}: ${esc(u.sel.slice(-60))} "${esc(u.text)}", ${esc(u.state)}, frame ${u.frame}: ${u.first.ratio} (${u.first.ink} on ${u.first.bg}), then ${u.second.unread ? esc(u.second.unread) : `${u.second.ratio} (${u.second.ink} on ${u.second.bg})`}${u.stable === false ? " (first pair unstable)" : ""}, needs ${u.required}`);
+    L.push("");
+  }
   const errs = jobs.filter((j) => j.error);
   const notes = jobs.filter((j) => j.notes?.length || j.unstableFrames);
   if (errs.length || notes.length) {

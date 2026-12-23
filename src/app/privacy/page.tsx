@@ -73,7 +73,7 @@ export default function PrivacyPage() {
           <strong>Calendar.</strong> Reads your calendar link, and whether the mic or camera is on, on this PC.
         </li>
         <li>
-          <strong>Do Not Disturb.</strong> Kaleo Dock changes Windows&rsquo; Do Not Disturb only while a Scene asks for it, and your setting is restored when Kaleo Dock quits.
+          <strong>Do not disturb.</strong> Kaleo Dock changes Windows&rsquo; Do not disturb only while a Scene asks for it, and your setting is restored when Kaleo Dock quits.
         </li>
       </ul>
 

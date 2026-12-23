@@ -350,7 +350,7 @@
 .mtt-art[data-mtt="previews"][data-mtt-step="1"] .mtt-cursor { transform: translate(208px, 78px) scale(0.7); }
 .mtt-art[data-mtt="previews"][data-mtt-step="3"] .mtt-cursor { transform: translate(54px, 78px) scale(0.7); }
 
-/* ---------- Every screen: the main screen's dock hides (slides 24 px down and fades, 200 ms) and comes back ---------- */
+/* ---------- Out of the way (was Every screen): the main screen's dock hides (slides 24 px down and fades, 200 ms) and comes back ---------- */
 .mtt-screen-wash {
   background: linear-gradient(180deg, #9db4cf 0%, #c9d3dc 58%, #8e9cab 100%);
 }

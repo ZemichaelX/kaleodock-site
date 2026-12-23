@@ -213,3 +213,36 @@
 - Remove badges on the edit overlay's first frame (CI on 370a1be, contrast (10), hero 1920 dark prelaunch, frame 74 "edit overlay open @0ms": four badges read as their light icon on beige, 1.09 to 1.22:1, then could not be read in the re-shoot). The badge's icon and dark disc are one element (the disc is the button's own background, the icon its child; nothing animates either one's opacity), so one cannot paint without the other. Checked in real paints: screencasts of the opening at 1920 dark (1x and 4x CPU), every badge checked on every frame, no frame shows an icon without its disc; the disc is in place in the frame the badges mount, at 1366, 1440, 1536 and 1920, with the dock's edit size (zoom) applied in that same frame. Under the badges before they mount the dock is dark (about rgb 25 27 36), so the beige was a lighter Scene's wallpaper through the dock glass with no badge on it at all: the badges were absent from the second shot, not discless. What moves in those frames is the planned settle: the items right of the inserted chips slide about 20px into place over the first 4 to 6 frames, badges with them; a badge that moved between the two shots reads its ink in one place and its background in another, and its re-shoot finds no glyph where it was collected. The checker now retakes a pair when any item moved between its shots, and an item it cannot read in the re-shoot is unconfirmed with its reason (gone, hidden, faded, moved, animating), never a blank; the limits (2 frames, 3 per run) are unchanged. The CI case (hero 1920 dark prelaunch) ran four times locally on the new checker: see the PR comment for the readings.
 - CI runner use (orchestrator, 2026-12-23): the contrast matrix runs 10 shards at a time (max-parallel 10, was 20), and each site workflow keeps one run per branch with cancel-in-progress, so a new push never leaves an old run holding slots the app's CI needs.
 - Checked on the way (orchestrator, 2026-12-22): with CSS glass the ink and the scrim follow the visible layer, not the engine's clock. The ink follows the layer animation's own currentTime (lib/wallInk.ts) and changed between opacity 0.42 and 0.70 of the layer (390 dark, Desktop to Focus, a layer that mounted 500 ms after the key as its image arrived); the scrim is started by the layer itself, in the same frame, on the same clock (cssCrossfadeFill from HeroSceneWall and HeroCustomWall). The engine drives the scrim only with WebGL glass, from the canvas's painted share.
+
+## License API contract
+Agreed 2026-12-22 (owner): the site defines it and the app adapts to the site. This section says exactly what the code does (src/lib/server/license.ts, licenseStore.ts, licenseApi.ts, src/app/api/license/). docs/license-test-vector.json is the shared test vector; the app repo copies it unchanged, and the site's CI checks that its own code produces that token byte for byte (scripts/license/contract-test.mjs, job license-contract). Change this section and the vector first, then both repos.
+
+### Endpoints
+All take and return JSON and are never cached (`Cache-Control: no-store`). Requests send exactly `{ "key": "KD-XXXX-XXXX-XXXX-XXXX", "deviceId": "<8 to 128 of A-Z a-z 0-9 - _>" }`; nothing else is read. The key is accepted in any case, with or without dashes or the KD prefix. The device ID is stored only as its hash (`dev` below).
+- `POST /api/license/activate`: takes a PC slot (the same PC again takes none). 200 `{ "ok": true, "token", "expiresAt", "devices": { "used", "max" } }`.
+- `POST /api/license/validate`: is this PC still activated? 200, the same shape as activate, with a fresh token (new `iat` and `exp`) on every call.
+- `POST /api/license/deactivate`: "Release this PC". 200 `{ "ok": true, "released", "devices": { "used", "max" } }`; `released` is false if the PC held no slot.
+- `GET /api/license/public-key`: 200 `{ "alg": "Ed25519", "env": "live" | "sandbox", "publicKey": "<base64url>" }` (below), cacheable for 5 minutes; 503 `{ "ok": false, "error": "unavailable" }` without a signing key.
+
+Every success body carries `devices: { used, max }`: `used` is the number of active PCs after the call, `max` is 3.
+
+### Errors
+Every error body is `{ "ok": false, "error": "<code>" }`; read `error`. `device_limit` and `not_activated` also carry `devices: { used, max }`. The codes and their HTTP status:
+- `invalid_request` (400): the body isn't JSON, or the device ID is missing or malformed.
+- `invalid_key` (404): not a key, or no license with that key in this environment.
+- `revoked` (403): refunded or charged back.
+- `device_limit` (409, activate): 3 PCs are already active; release one first.
+- `not_activated` (404, validate): this PC holds no slot (it was released). Activate again.
+- `rate_limited` (429): more than 20 calls a minute from one address, or 10 for one key, per endpoint.
+- `unavailable` (503): the server can't answer now (database or signing key). Keep the current token and try later.
+
+### Token
+`token` is `<payload>.<signature>`, both base64url without padding.
+- `<payload>` is base64url of the payload JSON. `<signature>` is Ed25519 over the base64url payload text itself (the ASCII bytes of `<payload>`), not over the decoded JSON. To check a token: verify the signature over `<payload>` as it is, then decode and parse it.
+- The payload, in this key order: `{ "v": 1, "lic": "<license id>", "dev": "<hex>", "env": "live" | "sandbox", "max": 3, "iat": <seconds>, "exp": <seconds> }`.
+- `dev` is SHA-256 of the UTF-8 text `"device:" + deviceId`, as 64 lowercase hex characters.
+- `iat` and `exp` are Unix time in seconds; `exp` is `iat` + 30 days (2,592,000 s). `expiresAt` in the response is `exp` as ISO 8601.
+- `env` is `"live"` from the production deployment and `"sandbox"` from every other deployment (previews, local). Sandbox tokens stay sandbox; the app accepts them only in test builds.
+
+### Public key
+`GET https://kaleodock.com/api/license/public-key` serves the live key, derived from the site's LICENSE_SIGNING_KEY. `publicKey` is the raw 32-byte Ed25519 public key, base64url without padding: the value for the app repo's KALEO_LICENSE_PUBLIC_KEY. A preview deployment serves its own (sandbox) key, for test builds only.

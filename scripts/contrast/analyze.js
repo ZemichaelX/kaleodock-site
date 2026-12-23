@@ -86,6 +86,30 @@ window.__kdcAnalyze = async ({ s1, s2, items, crops }) => {
       if (d >= 32) glyph.push(i);
     }
     if (glyph.length < 3) {
+      // KD-015: no pixel moved by 32 between the ink-on and ink-off shots. Either nothing of the
+      // item is painted (covered, empty), or its ink is nearly the colour behind it, which is
+      // exactly the failure this check is for (the email field's mail icon, off-white on the
+      // off-white field, 1.04:1, was skipped as "not painted"). With the item's ink known from
+      // its styles, it is blended over the background shot in its boxes: under 1.5:1 that is a
+      // near-invisible glyph and counts, measured from styles; anything more stays not painted.
+      if (it.ink && !it.pixelInk && it.ink[3] * (it.opacity ?? 1) > 0.5) {
+        let r = 0;
+        let g = 0;
+        let bl = 0;
+        for (const i of idx) {
+          r += B.d[i * 4];
+          g += B.d[i * 4 + 1];
+          bl += B.d[i * 4 + 2];
+        }
+        const bg = [r / idx.length, g / idx.length, bl / idx.length];
+        const a = Math.min(1, it.ink[3] * (it.opacity ?? 1));
+        const ink = [0, 1, 2].map((k) => it.ink[k] * a + bg[k] * (1 - a));
+        const ratio = cr(LF(...ink), LF(...bg));
+        if (ratio < 1.5) {
+          out.push({ painted: true, fromStyle: true, ratio: Math.round(ratio * 100) / 100, pxRatio: null, ink: hex(...ink), bg: hex(...bg), bgMedian: null });
+          continue;
+        }
+      }
       out.push({ painted: false, glyph: glyph.length });
       continue;
     }

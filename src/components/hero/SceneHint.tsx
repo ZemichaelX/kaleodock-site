@@ -210,7 +210,10 @@ export function SceneHint({ place, narrow }: { place: { bottom: number; right?: 
             right-anchored hint shrank to the new one: "Press" hung past the glass's left edge onto the bare
             wallpaper for a frame (CI: 2.83:1 at the first switch, 1440 dark launched). */}
         <span className="grid items-center justify-items-end">
-          <AnimatePresence initial={false}>
+          {/* KD tester: the two lines crossfaded on top of each other, unreadable for 180ms. Now the old
+              line fades out (120ms) and only then the new one comes in; the glass keeps the old line's
+              width until it has gone, so nothing hangs past its edge. */}
+          <AnimatePresence initial={false} mode="wait">
             <motion.span
               key={`${step}-${second}`}
               style={{ gridArea: "1 / 1" }}
@@ -250,6 +253,6 @@ const OUT = { opacity: 0, y: 8, transition: { duration: 0.18, ease: [0.4, 0, 1, 
 const IN_REDUCED = { opacity: 1, transition: { duration: 0.15, ease: "linear" as const } };
 const OUT_REDUCED = { opacity: 0, transition: { duration: 0.12, ease: "linear" as const } };
 const TEXT_IN = { opacity: 1, y: 0, transition: { duration: 0.18, ease: [0.2, 0.8, 0.2, 1] as const } };
-const TEXT_OUT = { opacity: 0, transition: { duration: 0.18, ease: "linear" as const } };
+const TEXT_OUT = { opacity: 0, transition: { duration: 0.12, ease: "linear" as const } };
 const TEXT_IN_REDUCED = { opacity: 1, transition: { duration: 0.15, ease: "linear" as const } };
-const TEXT_OUT_REDUCED = { opacity: 0, transition: { duration: 0.15, ease: "linear" as const } };
+const TEXT_OUT_REDUCED = { opacity: 0, transition: { duration: 0.12, ease: "linear" as const } };

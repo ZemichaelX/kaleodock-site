@@ -131,7 +131,7 @@ export function StylesSection() {
 /** Only the promises in docs/claude/decisions.md. */
 const PROMISES: { title: string; body: ReactNode }[] = [
   { title: "Steps aside in games", body: "A fullscreen game gets the whole screen." },
-  { title: "Never modifies Windows", body: "Close it and your normal taskbar is back." },
+  { title: "Runs on top of Windows", body: "It doesn't patch Windows. Close it and your normal taskbar is back." },
   {
     title: "No account",
     body: (

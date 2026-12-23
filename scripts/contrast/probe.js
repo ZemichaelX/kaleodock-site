@@ -912,10 +912,25 @@
     // Icons: glyph icons (inline svg; the Kitset icons are inline svg) inside a
     // control, 6 to 48 px. Images are not glyphs: they are the apps' own logos (the dock's
     // app icons, brand marks, exempt like any logotype) and wallpaper thumbnails.
+    // KD-015: and an icon drawn over a text field (the email field's mail icon): it sits beside the
+    // input, not inside a control, so it was never measured while it went off-white on the field's
+    // off-white in the dark Scenes (1.1:1). Named after its field.
+    const FIELD = "input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), textarea";
+    const fieldOf = (e) => {
+      const r = e.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      for (let p = e.parentElement, up = 0; p && up < 3; p = p.parentElement, up++)
+        for (const f of p.querySelectorAll(FIELD)) {
+          const q = f.getBoundingClientRect();
+          if (cx >= q.left && cx <= q.right && cy >= q.top && cy <= q.bottom) return f;
+        }
+      return null;
+    };
     const icons = [...document.querySelectorAll("svg")].filter((e) => {
       if (e.parentElement && e.parentElement.closest("svg")) return false;
       if (e.matches(LOGOS)) return false;
-      return !!e.closest(CONTROL);
+      return !!e.closest(CONTROL) || !!fieldOf(e);
     });
     for (const el of icons) {
       const q = el.getBoundingClientRect();
@@ -952,12 +967,12 @@
         if (inks.size !== 1) ink = null;
       }
       el.setAttribute("data-kdc-icon", "");
-      const ctl = el.closest(CONTROL);
+      const ctl = el.closest(CONTROL) ?? fieldOf(el);
       els.push(el);
       items.push({
         kind: "icon",
         sel: shortSel(el),
-        text: (ctl.getAttribute("aria-label") || ctl.textContent || "").replace(/\s+/g, " ").trim().slice(0, 60),
+        text: (ctl.getAttribute("aria-label") || ctl.textContent || ctl.getAttribute("placeholder") || "").replace(/\s+/g, " ").trim().slice(0, 60),
         boxes: [b],
         masks: masksFor(el, [b]),
         ink,

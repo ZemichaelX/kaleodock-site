@@ -299,8 +299,6 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   const [collapsed, setCollapsed] = useState(false);
   const [card, setCard] = useState({ w: 640, h: 530, measured: false });
   const onCardSize = useCallback((w: number, h: number) => setCard((c) => (c.measured && c.w === w && c.h === h ? c : { w, h, measured: true })), []);
-  // Script places the card once it has hydrated and the card has been measured; CSS until then.
-  const placed = hydrated && card.measured;
 
   const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
   const { scrollY } = useScroll();
@@ -418,39 +416,59 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
       <div
         ref={setWork}
         className="absolute inset-y-0 transition-[left,right] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] max-md:relative max-md:inset-auto"
-        style={{ left: side === "left" ? sideInset : 0, right: side === "right" ? sideInset : 0 }}
+        style={
+          {
+            left: side === "left" ? sideInset : 0,
+            right: side === "right" ? sideInset : 0,
+            // KD-010: what the CSS placements (hero-col-box, tray-right) need: the side dock's room.
+            "--work-l": `${workLeft}px`,
+            "--work-r": `${side === "right" ? sideInset : 0}px`,
+          } as CSSProperties
+        }
       >
         {!editing && (
           <>
             {/* On the container's right edge, level with the Island. */}
-            <GlassTray className="z-10 hidden xl:flex" place={{ right: deskRight, top: islandTop + 2 }} />
+            <GlassTray className="tray-right z-10 hidden xl:flex" place={{ top: islandTop + 2 }} />
             <GlassTray vertical className="right-4 z-10 hidden lg:max-xl:flex" place={{ top: islandTop + 2 }} />
           </>
         )}
         {/* The hero is wallpaper, the Island, the column, a few widgets and the dock:
             no desktop icons and no app windows (Figma 122:38). */}
         <DesktopWidgets avoid={avoid} />
-        {deskShown && (
-          <div className="kit-desk absolute z-[6] max-lg:hidden" style={{ right: deskRight, top: cardTop }}>
-            <HeroDeskWidgets />
-          </div>
-        )}
-
-        {/* The left column. Until the page has hydrated, CSS places it (hero-card-pos,
-            from the same numbers), so the server's HTML already shows the headline in
-            place (LCP). On phones it is in flow, on the site margins. */}
+        {/* KD-010: the left column and the desk widgets are placed by CSS alone, from the first
+            paint (the server's HTML) on, at every size: a box from the Island's clearance down to
+            the Scene keys' (constants, not the window), the column centred in it but never lower
+            than its resting line (the top spacer is capped), the desk widgets level with the
+            column's top on the container's right edge. Script used to place both once hydrated
+            and measured, from the window it then knew: the desk widgets jumped 80px across and
+            85px down at 1920 (the server lays out for 1440x900), the column 7px. The same
+            formula as cardTop: max(box top, min(resting line, centred)). On phones the box and
+            row are display: contents and the column is in flow. */}
         <div
-          className={`hero-col z-[12] md:absolute max-md:px-4 ${placed ? "" : "hero-card-pos"}`}
+          className="hero-col-box pointer-events-none max-md:contents md:absolute md:inset-x-0 md:flex md:flex-col"
           style={
             {
-              ...(placed && !narrow ? { left: cardLeft, top: cardTop } : null),
-              "--card-a": `${ISLAND_TOP + PILL_H + CARD_CLEAR}px`,
-              "--card-top": `${COLUMN_TOP}px`,
+              "--box-top": `${boxTop}px`,
+              "--box-b": `${h - boxBottom}px`,
+              "--col-top": `${COLUMN_TOP}px`,
               "--card-pt": `${ISLAND_TOP_NARROW + PILL_H + 28}px`,
             } as CSSProperties
           }
         >
-          <HeroCard shown={shown} narrow={narrow} origin={cardOrigin} onSize={onCardSize} />
+          <div className="hero-col-lead max-md:hidden" aria-hidden />
+          <div className="hero-row max-md:contents md:relative md:flex-none">
+            {deskShown && (
+              <div className="kit-desk pointer-events-auto absolute z-[6] max-lg:hidden">
+                <HeroDeskWidgets />
+              </div>
+            )}
+            {/* The left column: the server's HTML already shows the headline in place (LCP). */}
+            <div className="hero-col pointer-events-auto relative z-[12] max-md:px-4 md:w-fit">
+              <HeroCard shown={shown} narrow={narrow} origin={cardOrigin} onSize={onCardSize} />
+            </div>
+          </div>
+          <div className="max-md:hidden md:flex-1" aria-hidden />
         </div>
         {/* Phones (Figma 127:1080): the glass switcher, then a clock, above the dock. */}
         {/* Round 17c: phones show the M dock whatever size is saved (Dock.tsx: touch). */}

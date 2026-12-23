@@ -65,6 +65,26 @@ body {
   background: color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
+/* KD-012: the skip link, out of sight until it has keyboard focus; then a small off-white pill at
+   the top left, over the menu. The main it leads to takes focus without a ring. */
+.skip-link {
+  position: fixed;
+  left: 16px;
+  top: 12px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: #faf7f0;
+  color: #16181b;
+  font: 500 15px/20px var(--font-sans);
+  translate: 0 -200%;
+}
+.skip-link:focus-visible {
+  translate: 0 0;
+}
+#main:focus {
+  outline: none;
+}
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -227,6 +247,17 @@ button.keycap:hover:not(.is-active) {
 .dock-item:focus-within .dock-tip {
   opacity: 1;
   transform: translateY(0);
+}
+/* KD-031: with reduced motion the name tag fades in where it rests (it rose 4px). */
+@media (prefers-reduced-motion: reduce) {
+  .dock-tip {
+    transform: none;
+    transition: opacity 0.14s ease;
+  }
+}
+.experience[data-reduced] .dock-tip {
+  transform: none;
+  transition: opacity 0.14s ease;
 }
 .menu-sheet {
   background: rgb(20 22 26 / 0.94);
@@ -513,17 +544,18 @@ section[data-off] .skeleton::after {
     }
   }
 
-  /* Things around the card arrive just after it. Pure CSS, so it runs before hydration. */
+  /* Things around the card arrive just after it. Pure CSS, so it runs before hydration.
+     KD-010: they rise 12px into place as they fade in, from invisible. They used to rise only,
+     in full view from the first paint (so an animation that never ran left them visible): the
+     Scene keys and the glass tray showed at full opacity and then moved. With reduced motion (no
+     animation) they are there at once. */
   .intro-rise {
     animation: intro-rise 0.6s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
-  /* Movement only: if the animation never runs, the element is still visible. */
   @keyframes intro-rise {
     from {
+      opacity: 0;
       translate: 0 12px;
-    }
-    to {
-      translate: 0 0;
     }
   }
 
@@ -2135,6 +2167,12 @@ html.lenis {
   .dock-layer .edit-tray {
     max-height: calc(100% - var(--tray-bottom, 80px) - 64px);
   }
+  /* KD-013: on a phone, also no taller than the room above it on the screen (EditTray.tsx). */
+  @media (max-width: 767px) {
+    .dock-layer .edit-tray {
+      max-height: min(calc(100% - var(--tray-bottom, 80px) - 64px), var(--tray-room, 100vh));
+    }
+  }
   /* Round 24b (owner): at least 16px below the Island (its bottom is 140px down the desktop). */
   @media (min-width: 768px) {
     .dock-layer .edit-tray {
@@ -3436,6 +3474,7 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
     width: 12px;
     height: 12px;
     color: var(--tray-ink-2);
+    --kd-icon-color: var(--tray-ink-2);
     opacity: 0;
     transition: opacity 0.15s ease;
   }
@@ -3696,9 +3735,28 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
      between the Island and the Scene keys above the dock (at its top if that room is
      too short); on phones, on the site margins. */
   /* Round 14: the left column, on the container's left edge, 184px down at 900 tall. */
-  .hero-card-pos {
-    left: max(12px, var(--site-pad), (100vw - var(--site-max)) / 2);
-    top: max(var(--card-a), calc(var(--card-top) + (100svh - 900px) / 2));
+  /* KD-010: the column and the desk widgets, placed by CSS alone (Hero.tsx, hero-col-box). The
+     box runs from the Island's clearance to the Scene keys'; its height is the room. The lead
+     spacer takes half the room left over (the column centred) but no more than its resting line,
+     184px at 900 tall and half of any difference (COLUMN_TOP + (h - 900) / 2); when the column
+     is taller than the room it sits on the box's top. */
+  .hero-col-box {
+    top: var(--box-top);
+    bottom: var(--box-b);
+  }
+  .hero-col-lead {
+    flex: 1 1 0;
+    max-height: max(0px, calc(var(--col-top) + (100% + var(--box-top) + var(--box-b) - 900px) / 2 - var(--box-top)));
+  }
+  .hero-col {
+    margin-left: max(12px, max(var(--site-pad), (100vw - var(--site-max)) / 2) - var(--work-l));
+  }
+  .kit-desk,
+  .tray-right {
+    right: max(12px, max(var(--site-pad), (100vw - var(--site-max)) / 2) - var(--work-r));
+  }
+  .kit-desk {
+    top: 0;
   }
   /* The Scene keys: on the site container's left edge, just above the dock. */
   .hero-keys-pos {
@@ -3724,9 +3782,8 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
     .hero-island-pos {
       top: 80px;
     }
-    .hero-card-pos {
-      left: auto;
-      top: auto;
+    .hero-col {
+      margin-left: 0;
     }
     .hero-keys-pos {
       left: var(--site-pad);
@@ -4200,11 +4257,16 @@ html[data-capture] body {
   .hi-signup .mt-3 {
     margin-top: 18px;
   }
+  /* KD-015: a Kitset icon's colour is its inline var(--kd-icon-color, currentColor), which a
+     stylesheet colour never beats: rules for icons set --kd-icon-color (color stays for plain svg).
+     The hero form's mail icon took the Scene's ink instead of its own dark grey: off-white on the
+     off-white field in the dark Scenes (1.1:1). */
   .ls-field-icon {
     z-index: 1;
     width: 16px;
     height: 16px;
     color: rgb(var(--ink-rgb) / 0.62);
+    --kd-icon-color: rgb(var(--ink-rgb) / 0.62);
   }
   .hi-signup .ls-input {
     background: var(--kd-page-raised);
@@ -4216,6 +4278,7 @@ html[data-capture] body {
   }
   .hi-signup .ls-field-icon {
     color: rgb(22 24 27 / 0.62);
+    --kd-icon-color: rgb(22 24 27 / 0.62);
   }
   .hi-signup .ls-btn {
     padding-inline: 20px;
@@ -4244,6 +4307,7 @@ html[data-capture] body {
     width: 16px;
     height: 16px;
     color: var(--ink-2);
+    --kd-icon-color: var(--ink-2);
   }
   /* After launch: the price chip inside Buy (Figma Buy button). */
   .hi-price-chip {
@@ -5786,6 +5850,7 @@ html[data-capture] body {
 }
 .cband .ls-field-icon {
   color: #e2ded6;
+  --kd-icon-color: #e2ded6;
 }
 @media (max-width: 767px) {
   .cband .ls-field-icon {
@@ -6173,6 +6238,7 @@ section[data-off] .lw-bar-fill {
 }
 .lw-signup .ls-field-icon {
   color: rgb(22 24 27 / 0.62);
+  --kd-icon-color: rgb(22 24 27 / 0.62);
 }
 .lw-signup .ls-btn {
   padding-inline: 20px;
@@ -8339,8 +8405,8 @@ html[data-glass="webgl"] .isl.isl-site {
 .wf-btn.is-full { display: flex; width: 100%; }
 .wf-btn > svg { width: 16px; height: 16px; flex-shrink: 0; }
 .wf-key { display: inline-flex; flex-shrink: 0; align-items: center; height: 18px; padding: 2px 6px; border-radius: 8px; background: var(--wf-well-strong); color: var(--wf-ink-2); white-space: nowrap; }
-.wf-check { display: block; flex-shrink: 0; width: 16px; height: 16px; color: var(--wf-ink-2); }
-.wf-check.is-on { color: var(--wf-accent-text); }
+.wf-check { display: block; flex-shrink: 0; width: 16px; height: 16px; color: var(--wf-ink-2); --kd-icon-color: var(--wf-ink-2); }
+.wf-check.is-on { color: var(--wf-accent-text); --kd-icon-color: var(--wf-accent-text); }
 
 /* Surfaces and readings */
 .wf-well { display: flex; flex-direction: column; min-width: 0; background: var(--wf-well); }

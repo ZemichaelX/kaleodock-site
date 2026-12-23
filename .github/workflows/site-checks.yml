@@ -168,9 +168,38 @@ jobs:
       - name: Each Try it Scene loads its own wallpaper
         run: node scripts/check-tour-walls.mjs --serve=3417
 
+  # KD tester's findings (scripts/check-kd.mjs): nothing on the desk moves after it shows, the
+  # dock keeps its margin while icons grow, the menu first for the keyboard, the phone Edit
+  # panel on screen, Before and after on a phone, the email field's icon, the hint's line change,
+  # Esc in the Edit panel, and no slides with reduced motion.
+  kd:
+    needs: build
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Playwright and Chromium
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: next-build
+      - run: tar -xzf next-build.tgz
+      - name: Layout, keyboard and motion checks
+        run: node scripts/check-kd.mjs --serve=3418
+
   contrast-report:
     needs: contrast
-    if: always() && needs.contrast.result != 'skipped'
+    # Not over a cancelled matrix (a superseded run, a PR turned into a draft): there are no
+    # shard reports to merge, and the report failed on its own (#32 to #37 on 22 Dec).
+    if: always() && needs.contrast.result != 'skipped' && needs.contrast.result != 'cancelled'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Round 33: reads earlier runs' "reported" lists and keeps one PR comment up to date.

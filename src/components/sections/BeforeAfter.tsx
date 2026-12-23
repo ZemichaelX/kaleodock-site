@@ -116,12 +116,22 @@ function IslandCompact() {
   );
 }
 
+/**
+ * KD-014 (tester, round 2): the handle (44px, not scaled with the desk) sits on the divider at
+ * half height, where the fourth icon is; 8px past the divider (Figma 146:5973), it covered the K
+ * of "Kaleo Dock" at 390 and 360. 26 design px clears its 22px half at 360 (the desk drawn at
+ * 0.92) and 390.
+ */
+const PHONE_ICONS_X = 26;
+/** The phone icon column's own width (DesktopIcons compact, w-16). */
+const PHONE_ICON_W = 64;
+
 /** A piece of Kaleo Dock's half that follows the divider: centred in the half, faded where the half is too narrow for it. */
 function useHalf(split: MotionValue<number>, deskW: number, itemW: number, anchor: "center" | "start" = "center", small = false) {
   const left = useTransform(split, (v) => {
     const x = (v / 100) * deskW;
-    // KD-014: 8px past the divider on phones (Figma 146:5973), clear of the Island at the right.
-    return anchor === "start" ? x + (small ? 8 : 16) : (x + deskW) / 2 - itemW / 2;
+    // KD-014: on phones the column starts PHONE_ICONS_X past the divider, clear of the handle.
+    return anchor === "start" ? x + (small ? PHONE_ICONS_X : 16) : (x + deskW) / 2 - itemW / 2;
   });
   const opacity = useTransform(split, (v) => {
     const room = ((100 - v) / 100) * deskW - itemW;
@@ -154,11 +164,11 @@ function KaleoDesk({ small, split, deskW }: { small: boolean; split: MotionValue
   const islandOpacity = useTransform(split, (v) => {
     const room = Math.max(0, Math.min(1, (((100 - v) / 100) * deskW - islandW - 20) / 40));
     if (!small) return room;
-    // KD-014: on a phone the Island (pinned 11px from the right) and the icon column (8px past the
-    // divider, 72px with its room) share the half; as the divider moves right the Island fades out
-    // before the column reaches it (gone by the time they would touch), back as it returns.
-    const gap = deskW - 11 - islandW - ((v / 100) * deskW + 8 + 72);
-    return Math.min(room, Math.max(0, Math.min(1, gap / 8)));
+    // KD-014: on a phone the Island (pinned 11px from the right) and the icon column share the
+    // top of the half; the Island shows only where the column leaves it room (at rest at 390 and
+    // 360 it doesn't: 97px wide, it would sit 3px from "This PC", as before the column moved).
+    const gap = deskW - 11 - islandW - ((v / 100) * deskW + PHONE_ICONS_X + PHONE_ICON_W);
+    return Math.min(room, Math.max(0, Math.min(1, gap / 4)));
   });
   return (
     <div className={`pointer-events-none absolute inset-0 ${moodTone(CHILL)}`} style={moodVars(CHILL)}>

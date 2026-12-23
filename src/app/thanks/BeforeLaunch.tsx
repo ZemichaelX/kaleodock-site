@@ -26,7 +26,30 @@ const STEPS = [
  * showing this until LAUNCHED is true. Delete this file and SentToBeforeLaunch.tsx
  * after launch.
  */
-export function ThanksBeforeLaunch() {
+export function ThanksBeforeLaunch({ purchase }: { purchase: boolean }) {
+  if (!purchase)
+    return (
+      <PageShell>
+        <div className="mx-auto max-w-[760px]">
+          <h1 className="font-display text-[44px] font-medium leading-[1.02] tracking-[-0.025em] md:text-[72px] [text-wrap:balance]">Looking for your download?</h1>
+          <p className="mt-5 max-w-[34em] text-[18px] leading-[28px] text-[var(--page-ink-2)]">
+            After checkout, this page says where your license key went. The email you get from us has it too.
+          </p>
+          <p className="mt-6 max-w-[34em] text-[16px] leading-[25px] text-[var(--page-ink-2)]">
+            Bought it and lost the email? Write to{" "}
+            <a href={SUPPORT_MAILTO} className="text-[var(--page-ink)] underline underline-offset-4">
+              {SUPPORT_EMAIL}
+            </a>{" "}
+            and we&rsquo;ll send your key again.
+          </p>
+          <p className="mt-6">
+            <Link href="/" className="text-[16px] text-[var(--page-ink)] underline underline-offset-4">
+              Back to Kaleo Dock
+            </Link>
+          </p>
+        </div>
+      </PageShell>
+    );
   return (
     <PageShell>
       <div className="mx-auto max-w-[760px]">

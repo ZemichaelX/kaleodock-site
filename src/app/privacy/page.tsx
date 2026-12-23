@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/PageShell";
-import { SUPPORT_EMAIL, SUPPORT_MAILTO, socialMeta } from "@/lib/site";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO, socialMeta, TERMS_PRIVACY_UPDATED } from "@/lib/site";
 import { SHOW_CHECKOUT_FLOW, LEGAL_DRAFT } from "@/lib/launch";
 
 export const metadata: Metadata = {
@@ -17,7 +17,7 @@ export default function PrivacyPage() {
     <LegalPage
       page="privacy"
       title="Privacy"
-      updated="22 December 2026"
+      updated={TERMS_PRIVACY_UPDATED}
       intro={
         <>
           <p>The short version:</p>

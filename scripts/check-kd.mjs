@@ -50,9 +50,20 @@ const size = (s) => {
 const DESK_ITEMS = "#top :is(.hero-card-wrap, .kit-w, [data-desk-w], .hk-keys, .glass.tray, [data-dock-item], .isl-site)";
 async function kd010(browser, base) {
   const fails = [];
-  for (const s of val("sizes")?.split(",") ?? ["1366x768", "1440x900", "1920x1080", "390x844"]) {
-    const ctx = await browser.newContext({ viewport: size(s), colorScheme: "dark" });
-    await ctx.addInitScript((sel) => {
+  // Also with the page arriving in two pieces (KD tester, round 2: 7px at 1920 and 1680 in some
+  // loads, a first paint before the whole hero had arrived): through a local proxy that sends the
+  // HTML up to the end of the hero card's heading, waits 1.5 s, then sends the rest, so the first
+  // paint has half the left column. Two loads each, watched for 6 s.
+  const split = await splitServer(base);
+  const runs = [
+    ...(val("sizes")?.split(",") ?? ["1366x768", "1440x900", "1920x1080", "390x844"]).map((s) => ({ s, slow: false })),
+    ...(val("sizes") ? [] : ["1920x1080", "1680x1050", "1920x1080", "1680x1050"].map((s) => ({ s, slow: true }))),
+  ];
+  for (const { s: sz, slow } of runs) {
+    const s = slow ? `${sz} slow` : sz;
+    const ctx = await browser.newContext({ viewport: size(sz), colorScheme: "dark" });
+    const from = slow ? split.url : base;
+    await ctx.addInitScript(([sel, ms]) => {
       const rec = (window.__kd010 = new Map());
       const ids = new WeakMap();
       const counts = new Map();
@@ -112,21 +123,55 @@ async function kd010(browser, base) {
           const dp = far(paint, it.paint);
           if (dp > 2 && dp > (it.worst?.d ?? 0)) it.worst = { d: dp, what: "its painted place", from: it.paint, fromT: it.paintT, to: paint, t };
         }
-        if (performance.now() - t0 < 3000) requestAnimationFrame(tick);
+        if (performance.now() - t0 < ms) requestAnimationFrame(tick);
         else window.__kd010done = 1;
       };
       requestAnimationFrame(tick);
-    }, DESK_ITEMS);
+    }, [DESK_ITEMS, slow ? 6000 : 3000]);
     const page = await ctx.newPage();
-    await page.goto(`${base}/`);
-    await page.waitForFunction(() => window.__kd010done, null, { timeout: 15000 }).catch(() => {});
+    await page.goto(`${from}/`, { waitUntil: "commit", timeout: 60000 });
+    await page.waitForFunction(() => window.__kd010done, null, { timeout: 60000, polling: 250 }).catch(() => {});
     const items = await page.evaluate(() => [...window.__kd010].map(([id, w]) => ({ id, worst: w.worst })));
     for (const { id, worst: w } of items)
       if (w) fails.push(`${s}: ${id}: ${w.what} moved ${w.d}px after it showed: ${w.from} at ${w.fromT}ms to ${w.to} at ${w.t}ms`);
     if (!items.length) fails.push(`${s}: no desk item seen`);
+    if (slow && !split.paused()) fails.push(`${s}: the proxy never split the page (no "</h1>" after the hero card)`);
     await ctx.close();
   }
+  split.close();
   return fails;
+}
+
+/** A proxy to base that sends "/" in two parts: up to the end of the hero card's heading, then,
+ * 1.5 s later, the rest. Everything else passes straight through. */
+async function splitServer(base) {
+  const http = await import("node:http");
+  let paused = 0;
+  const srv = http.createServer(async (req, res) => {
+    try {
+      const r = await fetch(base + req.url, { headers: { "user-agent": req.headers["user-agent"] ?? "", accept: req.headers.accept ?? "*/*" } });
+      const headers = {};
+      for (const [k, v] of r.headers) if (!["content-encoding", "content-length", "transfer-encoding", "connection"].includes(k)) headers[k] = v;
+      if (req.url === "/" && (r.headers.get("content-type") ?? "").includes("text/html")) {
+        const html = await r.text();
+        const card = html.indexOf("hero-card-wrap");
+        const cut = card < 0 ? -1 : html.indexOf("</h1>", card);
+        res.writeHead(r.status, headers);
+        if (cut < 0) return res.end(html);
+        paused++;
+        res.write(html.slice(0, cut + 5));
+        await new Promise((s) => setTimeout(s, 1500));
+        return res.end(html.slice(cut + 5));
+      }
+      res.writeHead(r.status, headers);
+      res.end(Buffer.from(await r.arrayBuffer()));
+    } catch {
+      res.writeHead(502);
+      res.end();
+    }
+  });
+  await new Promise((s) => srv.listen(0, "127.0.0.1", s));
+  return { url: `http://127.0.0.1:${srv.address().port}`, paused: () => paused, close: () => srv.close() };
 }
 
 /* ---------- KD-012: the menu comes first for the keyboard, and stays on top ----------
@@ -250,17 +295,42 @@ async function kd013(browser, base) {
         await ctx.close();
         continue;
       }
-      for (const more of [0, 150]) {
+      for (const more of [0, 150, 150]) {
         if (more) await page.evaluate((d) => window.scrollBy(0, d), more);
         await page.waitForTimeout(700);
         const r = await page.evaluate(() => {
           const h = document.querySelector("#tray-title");
           const done = [...document.querySelectorAll(".edit-tray button")].find((b) => b.textContent.trim() === "Done");
           const box = (e) => (e ? e.getBoundingClientRect() : null);
-          return { y: Math.round(scrollY), vh: innerHeight, h: box(h), done: box(done) };
+          // Covered: what the screen shows at the middle of each is not that control (the site
+          // menu, fixed over the top of the screen, covered "Build your dock").
+          const over = (e) => {
+            if (!e) return null;
+            const b = e.getBoundingClientRect();
+            const top = document.elementFromPoint(b.left + Math.min(12, b.width / 2), b.top + b.height / 2);
+            if (!top || e.contains(top)) return null;
+            const n = top.closest("nav, header, [class*=nav]") ?? top;
+            return (n.getAttribute("aria-label") || n.tagName.toLowerCase() + (n.className && typeof n.className === "string" ? "." + n.className.split(" ")[0] : "")).slice(0, 40);
+          };
+          // Scrolled so far that the dock nears the menu, the panel hides (no room for it): fine,
+          // as long as it is hidden, and Edit's own Done on the dock is still there.
+          const tray = document.querySelector(".edit-tray");
+          if (tray && getComputedStyle(tray).visibility === "hidden") {
+            const t = document.querySelector("#top [data-edit-toggle]");
+            const tb = t?.getBoundingClientRect();
+            return { y: Math.round(scrollY), vh: innerHeight, hidden: true, toggle: !!tb && tb.bottom > 0 && tb.top < innerHeight };
+          }
+          return { y: Math.round(scrollY), vh: innerHeight, h: box(h), done: box(done), hOver: over(h), doneOver: over(done) };
         });
-        for (const [name, b] of [["Build your dock", r.h], ["Done", r.done]])
-          if (!b || b.top < 0 || b.bottom > r.vh) fails.push(`390x${height}, Edit at ${y}${more ? `, then ${more} more` : ""} (page at ${r.y}): "${name}" at ${b ? `${Math.round(b.top)}..${Math.round(b.bottom)}` : "missing"}, screen 0..${r.vh}`);
+        if (r.hidden) {
+          if (!r.toggle) fails.push(`390x${height}, Edit at ${y}, then scrolled (page at ${r.y}): the panel hid and Edit's own button is off screen`);
+          continue;
+        }
+        for (const [name, b, cov] of [["Build your dock", r.h, r.hOver], ["Done", r.done, r.doneOver]]) {
+          const where = `390x${height}, Edit at ${y}${more ? ", then scrolled" : ""} (page at ${r.y})`;
+          if (!b || b.top < 0 || b.bottom > r.vh) fails.push(`${where}: "${name}" at ${b ? `${Math.round(b.top)}..${Math.round(b.bottom)}` : "missing"}, screen 0..${r.vh}`);
+          else if (cov) fails.push(`${where}: "${name}" is under ${cov}`);
+        }
       }
       await ctx.close();
     }
@@ -274,8 +344,8 @@ async function kd013(browser, base) {
  * while both are visible (opacity above 5%). */
 async function kd014(browser, base) {
   const fails = [];
-  for (const height of [844, 740]) {
-    const ctx = await browser.newContext({ viewport: { width: 390, height }, isMobile: true, hasTouch: true });
+  for (const [width, height] of [[390, 844], [390, 740], [360, 780]]) {
+    const ctx = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true });
     const page = await ctx.newPage();
     await page.goto(`${base}/`);
     await page.waitForTimeout(800);
@@ -298,7 +368,7 @@ async function kd014(browser, base) {
         const box = (e) => e.getBoundingClientRect();
         const lists = [...sec.querySelectorAll(".desktop-icons")];
         const kaleo = lists[lists.length - 1];
-        const cover = [...sec.querySelectorAll(".island-big"), ...[...sec.querySelectorAll(".md-w")].filter((e) => /\d{1,2}:\d{2}/.test(e.textContent))].filter((e) => op(e) > 0.05);
+        const cover = [...sec.querySelectorAll(".island-big, .compare-handle"), ...[...sec.querySelectorAll(".md-w")].filter((e) => /\d{1,2}:\d{2}/.test(e.textContent))].filter((e) => op(e) > 0.05);
         const out = [];
         for (const ic of kaleo?.querySelectorAll(".desktop-icon") ?? []) {
           if (op(ic) <= 0.05) continue;
@@ -307,7 +377,8 @@ async function kd014(browser, base) {
             const b = box(c);
             const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
             const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
-            if (w > 0 && h > 0) out.push(`${c.classList.contains("island-big") ? "the Island" : "the Clock"} over "${ic.textContent.trim()}" (${Math.round(w)}x${Math.round(h)}px)`);
+            const who = c.classList.contains("island-big") ? "the Island" : c.classList.contains("compare-handle") ? "the slider's handle" : "the Clock";
+            if (w > 0 && h > 0) out.push(`${who} over "${ic.textContent.trim()}" (${Math.round(w)}x${Math.round(h)}px)`);
           }
         }
         return out;
@@ -318,7 +389,7 @@ async function kd014(browser, base) {
         if (!seen.has(what) || area > seen.get(what).area) seen.set(what, { area, h });
       }
     }
-    for (const { h } of seen.values()) fails.push(`390x${height}: ${h} at worst`);
+    for (const { h } of seen.values()) fails.push(`${width}x${height}: ${h} at worst`);
     await ctx.close();
   }
   return fails;
@@ -557,7 +628,61 @@ async function loadscrim(browser, base) {
   return fails;
 }
 
-const CHECKS = { kd010, kd011, kd012, kd013, kd014, kd015, hint, esc, kd031, loadscrim };
+/* ---------- KD-059: one press on an Edit panel tile, one toggle ----------
+ * Edit open on the hero: a mouse click, a touch tap and Enter, each on an app that isn't in the
+ * dock, leave it in the dock (aria-pressed true, still so 1.2 s later). A mouse click used to add
+ * it and take it out again (beginDrag's tap toggled it, then the click handler did too, because
+ * an app in the dock can't be dragged). */
+async function kd059(browser, base) {
+  const fails = [];
+  let names = null;
+  for (const how of ["mouse", "Enter", "touch"]) {
+    const touch = how === "touch";
+    const ctx = await browser.newContext(touch ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto(`${base}/`);
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => document.querySelector("#top [data-edit-toggle]")?.click());
+    await page.waitForTimeout(900);
+    if (!names)
+      names = await page.evaluate(() =>
+        [...document.querySelectorAll(".edit-tray .tray-tile[aria-pressed=false]")]
+          .map((b) => b.getAttribute("aria-label") ?? "")
+          .filter((l) => /Enter adds it to the dock\.$/.test(l))
+          .map((l) => l.split(". ")[0]),
+      );
+    const name = await page.evaluate((names) => {
+      const t = [...document.querySelectorAll(".edit-tray .tray-tile[aria-pressed=false]")].find((b) => names.includes((b.getAttribute("aria-label") ?? "").split(". ")[0]));
+      if (!t) return null;
+      t.scrollIntoView({ block: "center" });
+      t.setAttribute("data-kd059", "");
+      return (t.getAttribute("aria-label") ?? "").split(". ")[0];
+    }, names ?? []);
+    if (!name) {
+      fails.push(`${how}: no app outside the dock in the Edit panel`);
+      await ctx.close();
+      continue;
+    }
+    await page.waitForTimeout(300);
+    const tile = page.locator("[data-kd059]");
+    if (how === "mouse") await tile.click();
+    else if (how === "touch") await tile.tap();
+    else {
+      await tile.focus();
+      await page.keyboard.press("Enter");
+    }
+    const at = [];
+    for (const ms of [500, 1200]) {
+      await page.waitForTimeout(ms === 500 ? 500 : 700);
+      at.push(await page.evaluate(() => document.querySelector("[data-kd059]")?.getAttribute("aria-pressed")));
+    }
+    if (at.some((v) => v !== "true")) fails.push(`${how}: one press on "${name}" left it ${at[1] === "true" ? "in the dock only for a moment" : "out of the dock"} (aria-pressed ${at.join(", then ")})`);
+    await ctx.close();
+  }
+  return fails;
+}
+
+const CHECKS = { kd010, kd011, kd012, kd013, kd014, kd015, hint, esc, kd031, loadscrim, kd059 };
 
 const only = val("only")?.split(",");
 const base = arg("serve") ? await serve(Number(val("serve")) || 3418) : val("base") || "http://localhost:3412";

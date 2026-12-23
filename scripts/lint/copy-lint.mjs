@@ -44,7 +44,7 @@ export const RULES = [
   // KD-019: it runs on top of Windows and doesn't patch it; settings changed through it stay.
   { id: "claim: modifies Windows", re: /\bnever (modifies|changes|modify|change) (Windows|it)\b/gi },
   // KD-020: your own Do not disturb stays as you left it; only Kaleo's change is put back.
-  { id: "claim: Do not disturb restored", re: /your (own )?(Do not disturb )?setting (is restored|comes back)/gi },
+  { id: "claim: Do not disturb restored", re: /your (own )?(Do not disturb )?setting (is restored|comes back)|puts? your (own )?(Do not disturb )?setting back/gi },
   // KD-021: the calendar link is downloaded from the calendar's server, not read on this PC only.
   { id: "claim: calendar on this PC", re: /reads your calendar link/gi },
   // KD-022: offline, a spot can't be released in Settings; email is the only way.

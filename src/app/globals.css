@@ -2184,6 +2184,11 @@ html.lenis {
     .dock-layer .edit-tray {
       max-height: min(calc(100% - var(--tray-bottom, 80px) - 64px), var(--tray-room, 100vh));
     }
+    /* No room for it below the menu (the dock scrolled up to it): hidden until there is. */
+    .dock-layer .edit-tray[data-no-room] {
+      visibility: hidden;
+      opacity: 0;
+    }
   }
   /* Round 24b (owner): at least 16px below the Island (its bottom is 140px down the desktop). */
   @media (min-width: 768px) {

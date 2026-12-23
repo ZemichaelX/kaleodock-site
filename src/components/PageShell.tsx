@@ -1,3 +1,4 @@
+import { CheckoutNotice } from "@/components/BuyButton";
 import { KitMail20 } from "@/components/icons/kitset/KitMail20";
 import Link from "next/link";
 import { Children, cloneElement, isValidElement, type CSSProperties, type ReactElement, type ReactNode } from "react";
@@ -61,6 +62,7 @@ export function PageShell({
       {band && <ClosingBand />}
       <SiteFooter />
       <BackToTop />
+      <CheckoutNotice />
     </div>
   );
 }

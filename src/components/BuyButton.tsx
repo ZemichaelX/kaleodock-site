@@ -1,21 +1,20 @@
 "use client";
 
+import { KitAlertCircle16 } from "@/components/icons/kitset/KitAlertCircle16";
+import { KitClose16 } from "@/components/icons/kitset/KitClose16";
 import type { ReactNode } from "react";
 import { scrollToEl } from "@/lib/smoothScroll";
-import { openCheckout, useCheckoutStatus } from "@/lib/checkout";
+import { dismissCheckoutNote, openCheckout, useCheckoutStatus } from "@/lib/checkout";
 import { LAUNCHED } from "@/lib/launch";
 import { useSetPrice } from "@/components/PriceProvider";
 
 function showPricing() {
   const el = document.querySelector("#pricing .pricing-panel");
-  // Off the home page (legal pages, /thanks): go to pricing there.
-  if (!el) {
-    // A plain navigation is right here: the home page isn't mounted.
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.assign("/#pricing");
-    return;
-  }
-  // Centre the panel on screen.
+  // Launch rehearsal (23 Dec): off the home page a failed checkout used to go to /#pricing, where
+  // the same button fails again and the note was gone. Now the visitor stays where they are and
+  // the page's CheckoutNotice says what happened.
+  if (!el) return;
+  // On the home page: Pricing, with its note. Centre the panel on screen.
   scrollToEl(el, -Math.max(84, (window.innerHeight - el.getBoundingClientRect().height) / 2));
 }
 
@@ -59,18 +58,35 @@ export function BuyButton({
   );
 }
 
-/** Shown near the main Get the app button when checkout can't open. */
-export function CheckoutNote({ className = "" }: { className?: string }) {
-  const status = useCheckoutStatus();
+/** What to say when checkout can't open, or null. */
+function checkoutMessage(status: ReturnType<typeof useCheckoutStatus>): string | null {
   // After launch, "unavailable" (the price endpoint didn't answer) is a failure like any other.
-  if (status === "unavailable" && !LAUNCHED) {
-    return <p className={className}>Checkout opens here at launch.</p>;
-  }
-  if (status === "unavailable") {
-    return <p className={className}>Checkout didn&rsquo;t open. Try again in a minute, or write to support@kaleodock.com.</p>;
-  }
-  if (status === "error") {
-    return <p className={className}>Checkout didn&rsquo;t load. Check your connection or ad blocker, then try again.</p>;
-  }
+  if (status === "unavailable" && !LAUNCHED) return "Checkout opens here at launch.";
+  if (status === "unavailable") return "Checkout didn\u2019t open. Try again in a minute, or write to support@kaleodock.com.";
+  if (status === "error") return "Checkout didn\u2019t load. Check your connection or ad blocker, then try again.";
   return null;
+}
+
+/** Shown near the main Get the app button (home page, Pricing) when checkout can't open. */
+export function CheckoutNote({ className = "" }: { className?: string }) {
+  const msg = checkoutMessage(useCheckoutStatus());
+  return msg ? <p className={className}>{msg}</p> : null;
+}
+
+/**
+ * Every page but the home page (PageShell): the same words, at the bottom of the screen, when a
+ * Buy button's checkout can't open (launch rehearsal, 23 Dec). Gone with Close or the next try.
+ */
+export function CheckoutNotice() {
+  const msg = checkoutMessage(useCheckoutStatus());
+  if (!msg) return null;
+  return (
+    <div className="checkout-notice t-small" role="status">
+      <KitAlertCircle16 aria-hidden className="checkout-notice-icon" />
+      <p>{msg}</p>
+      <button type="button" className="checkout-notice-close" aria-label="Close" onClick={dismissCheckoutNote}>
+        <KitClose16 aria-hidden />
+      </button>
+    </div>
+  );
 }

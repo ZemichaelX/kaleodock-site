@@ -15,6 +15,8 @@
 
 # next.js
 /.next/
+# the stylesheet's source stamp, written by next.config.ts before every build
+/src/app/css-stamp.css
 /out/
 
 # production

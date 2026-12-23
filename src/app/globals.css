@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* The source stamp (written by next.config.ts, checked by scripts/build/check-css.mjs). */
+@import "./css-stamp.css";
 
 @theme inline {
   --font-sans: var(--font-funnel-sans), ui-sans-serif, system-ui, sans-serif;

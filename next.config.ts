@@ -2,6 +2,12 @@ import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
 import { LAUNCHED } from "./src/lib/launch";
 import { launchAtMs } from "./src/lib/pricing";
+import { writeCssStamp } from "./scripts/build/css-stamp.mjs";
+
+// The stylesheet's source stamp (scripts/build/check-css.mjs): the hash of globals.css, written
+// to src/app/css-stamp.css before anything is compiled, so a build can prove its CSS is this
+// commit's and not one a cache kept from an earlier build.
+writeCssStamp();
 
 // Launch guard (launch-readiness check): a production build with LAUNCHED on stops here if
 // anything the checkout, the license, the download or the price switch needs is missing, instead of shipping a
@@ -45,6 +51,16 @@ const nextConfig: NextConfig = {
   // from memory, never asking the server again.
   async headers() {
     return [{ source: "/wallpapers/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }];
+  },
+  experimental: {
+    // PR #40 (23 Dec 2026): Turbopack's build cache, on by default since Next 16.4, kept the CSS of
+    // an earlier commit. Vercel restores .next/cache before every build, and the result was a
+    // preview of 91c4a3a with 34e57ef's stylesheet and a production build of 5c9af6c with
+    // af8848e's (new HTML, old CSS: no skip link, the hero column at the left edge). Reproduced
+    // locally with a chain of four builds sharing one cache (docs/decisions.md). Every build starts
+    // clean; a build takes about a minute either way. vercel.json also clears the cache, and
+    // scripts/build/check-css.mjs stops any build whose CSS isn't this commit's.
+    turbopackFileSystemCacheForBuild: false,
   },
   turbopack: {
     rules: {

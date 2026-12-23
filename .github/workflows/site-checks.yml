@@ -71,6 +71,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      contrast: ${{ steps.marker.outputs.contrast }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -80,6 +82,25 @@ jobs:
       - run: npm ci
       - name: Build
         run: npx next build
+      # PR #40: the stale stylesheet guard, as on Vercel (package.json "build"): the CSS must carry
+      # this commit's stamp and every class selector in src's stylesheets.
+      - name: Stylesheet is this commit's
+        run: node scripts/build/check-css.mjs
+      # "[skip contrast]" in the head commit's message leaves the 40 contrast shards out of this
+      # run, for a push that changes no page (build tooling, a date): the runners are shared with
+      # the app's CI. Every other job still runs, and the next push without it runs contrast again.
+      - name: Contrast marker
+        id: marker
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$HEAD_SHA"
+          if git log -1 --format=%B "$HEAD_SHA" | grep -qF '[skip contrast]'; then
+            echo "contrast=skip" >> "$GITHUB_OUTPUT"
+            echo "::notice::[skip contrast] in the head commit: the contrast shards are left out of this run."
+          else
+            echo "contrast=run" >> "$GITHUB_OUTPUT"
+          fi
       - name: Pack the build
         run: tar -czf next-build.tgz --exclude=.next/cache .next
       - uses: actions/upload-artifact@v4
@@ -90,7 +111,7 @@ jobs:
 
   contrast:
     needs: build
-    if: github.event.pull_request.draft == false
+    if: github.event.pull_request.draft == false && needs.build.outputs.contrast != 'skip'
     runs-on: ubuntu-latest
     # Round 25b: 20 shards of about 45 minutes each hit the old 40 minute limit (9 of 20 were
     # cancelled). 40 shards are about 25 minutes of jobs each (the longest single job, the

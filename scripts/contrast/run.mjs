@@ -256,6 +256,7 @@ class Recorder {
       stable = after.m === r.m && after.sig === r.sig;
     }
     if (!stable) this.unstable++;
+    this.lastStable = stable;
     // #31: no dock item over another on any frame (a chip sliding across its neighbour, or a
     // leaving chip left on top of the live ones). Visible items only; more than 4 px both ways.
     const over = await this.page
@@ -315,11 +316,20 @@ class Recorder {
       await this.page.evaluate(() => window.__kdc.showInk());
       const res2 = await this.analyzer.evaluate((a) => window.__kdcAnalyze(a), { s1: c1, s2: c2, items: col.items, crops: 40 });
       const again = failsIn(res2);
+      // An item the second pair cannot read (no glyph pixels between its shots: gone, hidden,
+      // moved, faded out) is never a pass and never a blank: it stays unconfirmed, with the
+      // reason from the page (K.why), and counts toward the same limits.
+      const whys = await this.page
+        .evaluate((list) => list.map(([i, box]) => window.__kdc.why(i, box)), col.items.map((it, i) => [i, it.boxes?.[0]]).filter(([i]) => first[i] && !again[i] && !res2[i].painted))
+        .catch((e) => [`page not readable: ${String(e).slice(0, 80)}`]);
+      let w = 0;
       res = res.map((r, i) => {
         if (!first[i] || again[i]) return r;
         this.excluded.unconfirmed = (this.excluded.unconfirmed || 0) + 1;
         const it = col.items[i];
-        this.unconfirmed.push({ frame: this.frame, state, sel: it.sel, text: String(it.text ?? "").slice(0, 40), required: it.required, first: { ratio: r.ratio, ink: r.ink, bg: r.bg }, second: { ratio: res2[i].ratio, ink: res2[i].ink, bg: res2[i].bg } });
+        const r2 = res2[i];
+        const second = r2.painted ? { ratio: r2.ratio, ink: r2.ink, bg: r2.bg } : { unread: `not measured in the second pair (${r2.glyph ?? 0} glyph px differ between its shots): ${whys[w++] ?? "no reason read"}` };
+        this.unconfirmed.push({ frame: this.frame, state, sel: it.sel, text: String(it.text ?? "").slice(0, 40), required: it.required, stable: this.lastStable, first: { ratio: r.ratio, ink: r.ink, bg: r.bg }, second });
         return { ...r, ratio: col.items[i].required };
       });
     }
@@ -1008,7 +1018,9 @@ async function main() {
     // on two frames or more, or when it has more than 3: a real one-frame bug that only shows some
     // of the time is what the check is for.
     for (const u of rec.unconfirmed)
-      console.log(`    UNCONFIRMED ${u.first.ratio} then ${u.second.ratio} (< ${u.required}) ${u.sel.slice(0, 70)} "${u.text.slice(0, 30)}" | ${u.state} | frame ${u.frame} | ${u.first.ink} on ${u.first.bg}, then ${u.second.ink} on ${u.second.bg}`);
+      console.log(
+        `    UNCONFIRMED ${u.first.ratio} then ${u.second.unread ? "unread" : u.second.ratio} (< ${u.required}) ${u.sel.slice(0, 70)} "${u.text.slice(0, 30)}" | ${u.state} | frame ${u.frame}${u.stable === false ? " (first pair unstable: the page changed between its shots)" : ""} | ${u.first.ink} on ${u.first.bg}, then ${u.second.unread ?? `${u.second.ink} on ${u.second.bg}`}`,
+      );
     if (!error && rec.overlaps.length) error = `dock items overlap on ${rec.overlaps.length} frame(s): ${rec.overlaps.slice(0, 3).join("; ")}`;
     if (!error && rec.unconfirmed.length) {
       const frames = new Map();

@@ -1027,6 +1027,32 @@
   };
 
   /**
+   * #31: why a collected item may not read in a later pair of shots: its element now (still in the
+   * page, visibility, the opacity of it and its ancestors, the animations on that chain, how far
+   * its box moved since it was collected). One line, for the log.
+   */
+  K.why = (i, box) => {
+    const el = (K.lastEls || [])[i];
+    if (!el) return "no element recorded";
+    if (!el.isConnected) return "gone from the page";
+    const st = getComputedStyle(el);
+    let o = 1;
+    const anims = [];
+    for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
+      o *= +getComputedStyle(e).opacity;
+      for (const a of e.getAnimations ? e.getAnimations() : [])
+        anims.push(`${e.tagName.toLowerCase()}${e.classList[0] ? "." + e.classList[0] : ""}:${a.animationName || a.transitionProperty || (a.effect?.getKeyframes?.()[0] ? Object.keys(a.effect.getKeyframes()[0]).filter((k) => !/^(offset|easing|composite|computedOffset)$/.test(k)).join("+") : "waapi")} ${a.playState}`);
+    }
+    const r = el.getBoundingClientRect();
+    const moved = box ? Math.round(Math.max(Math.abs(r.x - box.x), Math.abs(r.y - box.y))) : null;
+    const parts = [`visibility ${st.visibility}`, `opacity ${Math.round(o * 1000) / 1000}`];
+    if (moved > 2) parts.push(`moved ${moved}px`);
+    if (r.width === 0 || r.height === 0) parts.push("empty box");
+    if (anims.length) parts.push(`animating: ${anims.slice(0, 4).join(", ")}`);
+    return parts.join(", ");
+  };
+
+  /**
    * The collected elements' computed ink and opacity, as one string. A stylesheet that lands
    * or a CSSOM write changes styles without a DOM mutation: if this differs before the first
    * shot and after the second, the frame is retaken.
@@ -1035,7 +1061,11 @@
     (K.lastEls || [])
       .map((e) => {
         const s = getComputedStyle(e);
-        return `${s.color}|${s.opacity}|${s.fill}|${s.visibility}`;
+        // #31: and where it is (to the pixel). An item that slides between the two shots (the edit
+        // overlay's chips settle into place over its first frames) reads its ink in one place and
+        // its background in another: the pair is retaken.
+        const r = e.getBoundingClientRect();
+        return `${s.color}|${s.opacity}|${s.fill}|${s.visibility}|${Math.round(r.x)},${Math.round(r.y)}`;
       })
       .join(";");
 

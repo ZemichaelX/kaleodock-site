@@ -142,7 +142,16 @@ name, and listed in the summary's "Not measured" line):
   both readings (`UNCONFIRMED` in the log, its own section in the summary), never dropped
   silently. The job fails when one element is unconfirmed on two frames or more, or when it has
   more than 3: a real one-frame bug that shows only some of the time is what the check is for
-  (#31). A failing frame also logs, under `UNDER`, the element stack at each failing item's centre.
+  (#31). An item the second pair cannot read (no glyph pixels differ between its shots) is never
+  a pass and never a blank: it is unconfirmed with the reason read from the page (`K.why`: gone
+  from the page, its visibility, the opacity of it and its ancestors with any animations on them,
+  how far it moved since it was collected), and counts toward the same limits. A first pair that
+  stayed unstable after its retakes is marked so. A failing frame also logs, under `UNDER`, the
+  element stack at each failing item's centre.
+- Stable pairs: a pair of shots is retaken (up to three times) when the page's DOM changed between
+  them, an item's computed ink, opacity or visibility changed, or (#31) an item moved by a pixel
+  or more: an item sliding between the shots reads its ink in one place and its background in
+  another.
 - `inactive`: text and icons of a disabled control (`:disabled`, `aria-disabled="true"`).
   WCAG 1.4.3 sets no contrast requirement for an inactive component.
 

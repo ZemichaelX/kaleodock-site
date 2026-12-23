@@ -92,6 +92,8 @@ const OBS_SCENE = "Scene: Gameplay";
 
 function LiveTimer({ size }: V) {
   const icon = <KitBroadcast16 />;
+  // Read before any return (a hook's place may not depend on the size): the State switch below.
+  const state = useFaceState("live");
   if (size === "S")
     return (
       // S: "Live timer" and the Live chip don't fit one header line at S; the footer says it's live.
@@ -108,7 +110,7 @@ function LiveTimer({ size }: V) {
   // L Set up (design-handoff round 51, 1060:57123): the 40 px broadcast tile above "Set up OBS",
   // cloned from GitHub's setup tile; the button takes the desk's accent. Shown by the detail
   // view's State switch (../faceState.tsx).
-  if (useFaceState("live") === "setup")
+  if (state === "setup")
     return (
       <WidgetFrame
         size="L"

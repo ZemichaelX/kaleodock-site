@@ -327,7 +327,7 @@ jobs:
           name: next-build
       - run: tar -xzf next-build.tgz
       - name: Layout, keyboard and motion checks
-        run: node scripts/check-kd.mjs --serve=3418
+        run: node scripts/check-kd.mjs --serve=3425
 
   contrast-report:
     needs: contrast

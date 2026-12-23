@@ -29,8 +29,10 @@
   // fade that started just after a trim look older than the switch read just before it, and the
   // ink's watcher (lib/wallInk.ts, which ignores layers from before the switch) never saw it.
   let vlast = -Infinity;
+  K.vlast = () => vlast;
   const vnow = () => {
-    const v = (K.frozen ? K.frozenAt : realNow()) - K.frozenTotal;
+    // On the capped clock (K.cap), the frame's own time: it moves 16.7 ms per rendered frame.
+    const v = K.frameClock != null ? K.frameClock : (K.frozen ? K.frozenAt : realNow()) - K.frozenTotal;
     if (v > vlast) vlast = v;
     return vlast;
   };
@@ -88,7 +90,7 @@
         live.delete(id);
         if (K.frozen) return void held.set(id, cb);
         K.onFrame(t);
-        cb(t - K.frozenTotal);
+        cb(K.frameClock != null ? K.frameClock : t - K.frozenTotal);
       }),
     );
   window.requestAnimationFrame = (cb) => {
@@ -277,10 +279,9 @@
     const prevTL = K.lastTL;
     K.lastTL = tl;
     if (!K.capFrames) return;
-    if (prev != null && real - prev - FRAME > 0.5) {
-      K.frozenTotal += real - prev - FRAME;
-      K.trimmed += real - prev - FRAME;
-    }
+    // The page's clock: one 60 Hz frame per rendered frame (K.frameClock, read by vnow and passed
+    // to rAF callbacks), whatever the frame took on the runner.
+    if (t != null && K.frameClock != null) K.frameClock += FRAME;
     // The hero's own animations (the wallpaper layers' fades, the scrim, the glass fills): one
     // 60 Hz frame per rendered frame, stepped by hand (K.stepped). A CSS layer's fade otherwise
     // still jumped past every sample on a busy frame (the ink's restyle) under CSS glass.
@@ -316,7 +317,22 @@
         if (s0 != null) K.setRealStart(a, s0 + ex);
       } catch {}
     }
-  };  K.stepped = new Set();
+  };  /**
+   * The capped clock on or off. On: the page's clock becomes the frame clock, from where it is.
+   * Off: the page's own clock goes on from the frame clock's time (no jump either way).
+   */
+  K.frameClock = null;
+  K.cap = (on) => {
+    if (on) {
+      if (K.frameClock == null) K.frameClock = vnow();
+      K.capFrames = true;
+      return;
+    }
+    if (K.frameClock != null) K.frozenTotal = (K.frozen ? K.frozenAt : realNow()) - K.frameClock;
+    K.frameClock = null;
+    K.capFrames = false;
+  };
+  K.stepped = new Set();
   const inHero = (a) => {
     const el = a.effect && a.effect.target;
     return !!(el && el.closest && el.closest("#top"));

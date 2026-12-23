@@ -1506,6 +1506,20 @@ html.lenis {
 .lw-refund {
   --refund-ink: var(--page-ink-2);
 }
+/* #31 (CI, 1440 light, Code to Create at half): the nav's small note sits over the top of the hero's
+   picture, which mid-crossfade between a dark and a light wallpaper is a mid-tone even under the
+   crossfade scrim (3.92:1). It keeps the soft halo the hero card's small text has: the veil colour
+   opposite its ink, which only shows over a mid or bright patch. */
+.topnav-wrap [data-tone-group="nav"][data-tone="light"] .refund-note {
+  text-shadow:
+    0 0 1px rgb(250 247 240 / 0.45),
+    0 0 10px rgb(250 247 240 / 0.7);
+}
+.topnav-wrap [data-tone-group="nav"][data-tone="dark"] .refund-note {
+  text-shadow:
+    0 0 1px rgb(10 12 16 / 0.45),
+    0 0 10px rgb(10 12 16 / 0.7);
+}
 .cband-refund {
   --refund-ink: #e2ded6;
 }

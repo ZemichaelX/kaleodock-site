@@ -441,17 +441,17 @@ const HELPERS = `
   K.runFor = (ms) => new Promise((r) => {
     // #31: a slow runner frame counts as one 60 Hz frame (probe.js, K.onFrame), so it can't carry
     // a fade past every sample.
-    K.capFrames = true;
+    K.cap(true);
     K.thaw();
     const t0 = K.now();
     let done = false;
-    const stop = () => { if (done) return; done = true; st(() => { K.onFrame(null); K.capFrames = false; K.freeze(); r(K.now()); }, 0); };
+    const stop = () => { if (done) return; done = true; st(() => { K.onFrame(null); K.freeze(); K.cap(false); r(K.now()); }, 0); };
     const tick = (t) => { if (done) return; K.onFrame(t); if (K.now() - t0 >= ms) stop(); else K.realRaf(tick); };
     K.realRaf(tick);
     st(stop, ms * 4 + 1000);
   });
   K.runUntilQuiet = ({ min, quiet, max }) => new Promise((r) => {
-    K.capFrames = false;
+    K.cap(false);
     K.thaw();
     const t0 = performance.now();
     let last = K.mut, lastAt = t0;
@@ -688,7 +688,7 @@ async function pickWallpaper(rec, which, label) {
   const ok = await rec.page.evaluate((i) => {
     const b = document.querySelectorAll(".wpk-panel .wpk-thumb, [role=dialog] .wpk-thumb")[i];
     // #31: on the check's 60 Hz clock from the click on, as a Scene key (pressSceneKey).
-    window.__kdc.capFrames = true;
+    window.__kdc.cap(true);
     window.__kdc.thaw();
     if (b) b.click();
     return !!b;
@@ -761,7 +761,7 @@ const TOUR_STEPS = [
 async function pressSceneKey(rec, key) {
   return rec.page.evaluate((key) => {
     const K = window.__kdc;
-    K.capFrames = true;
+    K.cap(true);
     K.thaw();
     const o = { key: String(key), code: `Digit${key}`, altKey: true, bubbles: true, cancelable: true };
     window.dispatchEvent(new KeyboardEvent("keydown", o));

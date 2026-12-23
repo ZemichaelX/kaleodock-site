@@ -416,8 +416,12 @@ let filterPasses = 0;
 async function mountDesks(dp) {
   // Desks mount their cards as they come near (only the first is eager): bring each into view first.
   for (const id of await dp.$$eval("section[data-category]", (ss) => ss.map((x) => x.id))) {
-    await dp.locator(`#${id}`).scrollIntoViewIfNeeded();
-    await dp.waitForFunction((i) => document.getElementById(i)?.querySelector("[data-widget]"), id, { timeout: 10_000 }).catch(() => {});
+    // Scroll it into view directly: Playwright's scrollIntoViewIfNeeded first waits for the
+    // element to hold still, and a desk filling a few cards per frame keeps growing, which
+    // timed out on a busy CI runner (#37's spacing job, 2026-12-22).
+    await dp.evaluate((i) => document.getElementById(i)?.scrollIntoView({ block: "start" }), id);
+    // A desk mounts its widgets a few per frame: wait until it is filled (data-filled).
+    await dp.waitForFunction((i) => document.getElementById(i)?.matches("[data-filled]"), id, { timeout: 20_000 }).catch(() => {});
   }
   await dp.waitForTimeout(400);
 }

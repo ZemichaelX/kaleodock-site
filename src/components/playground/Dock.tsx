@@ -1190,11 +1190,12 @@ export const Dock = memo(function Dock() {
     lockScroll(true);
     return () => lockScroll(false);
   }, [dragging]);
+  // Esc: first cancels a drag, then means Done. #40 (kd "esc", CPU 4x): listening from mount and
+  // asking the store at the key, not from the late edit flag (a frame and a transition after the
+  // panel opens): on a slow PC an Esc pressed in that time did nothing.
   useEffect(() => {
-    if (!editing) return;
-    // Esc: first cancels a drag, then means Done.
     const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key !== "Escape" || e.defaultPrevented) return;
+      if (e.key !== "Escape" || e.defaultPrevented || !edit.get().editing) return;
       if (edit.get().drag) return edit.cancelDrag();
       // KD tester (Esc in the Edit panel): focus was in the panel or on a dock item's handle,
       // both gone or inert once editing ends, so it fell to the page. It goes back to the Edit
@@ -1204,12 +1205,13 @@ export const Dock = memo(function Dock() {
       edit.stop(inside);
     };
     window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  useEffect(() => {
+    if (!editing) return;
     // A long-pressed item follows the finger instead of the page scrolling.
     document.addEventListener("touchmove", touchGuard, { passive: false });
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.removeEventListener("touchmove", touchGuard);
-    };
+    return () => document.removeEventListener("touchmove", touchGuard);
   }, [editing]);
   // The dock's size, for the tray: it takes the dock's width and sits on its
   // top edge. Layout size only, so magnification (transforms) never changes it.

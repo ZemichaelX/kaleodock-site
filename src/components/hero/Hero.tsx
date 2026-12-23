@@ -412,6 +412,10 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
         <div className="pointer-events-auto">
           <Island deskWidth={vw} onPillClick={() => scrollToY(0)} />
         </div>
+        {/* #40 (kd010 at 1366, CPU 4x): the parser can yield in the middle of the Island's HTML,
+            and a frame drew it with half its moment (22px wide, then 200). Until hydration the
+            wrapper stays hidden until this marker, after the whole Island, has arrived (globals.css). */}
+        <span className="isl-end" hidden />
       </div>
 
       {/* The work area: everything but the wallpaper and the Island. Moves aside for a side dock.
@@ -476,7 +480,13 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
         {/* Phones (Figma 127:1080): the glass switcher, then a clock, above the dock. */}
         {/* Round 17c: phones show the M dock whatever size is saved (Dock.tsx: touch). */}
         <div className="relative z-[11] flex flex-col gap-4 px-4 pt-4 md:hidden" style={{ paddingBottom: DOCK_BOTTOM + DOCK_SIZES.M.bar + 16 }}>
-          {!editing && <GlassTray className="flex w-full" />}
+          {/* #40 (KD-013 on phones): out of sight while editing, its space kept, like the clock. It
+              used to leave, on the late edit flag, a second after the panel had its place: the hero
+              lost 56px, the dock and the panel rose with it, and "Build your dock" went under the
+              site menu. */}
+          <div className={editing ? "invisible" : undefined}>
+            <GlassTray className="flex w-full" />
+          </div>
           {/* Round 24b: out of sight while editing (it drew over the Edit panel), its space kept. */}
           <div className={editing ? "invisible" : undefined}>
             <ClockWidget size="S" />

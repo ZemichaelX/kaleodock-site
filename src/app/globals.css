@@ -3792,6 +3792,10 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
   .hero-island-pos {
     top: 96px;
   }
+  /* #40: shown only once the whole Island's HTML has been parsed (the marker after it, Hero.tsx). */
+  .hero-island-pos:not(:has(> .isl-end)) {
+    visibility: hidden;
+  }
   /* The dock lays itself out for the screen in script: on a phone, the server's
      desktop guess would show and then jump, so it waits for hydration and fades in. */
   .kdock {

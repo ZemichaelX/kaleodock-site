@@ -446,9 +446,18 @@ const TrayPanel = memo(function TrayPanel({ open, side, sideInset, top, wide }: 
     const top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-bottom")) || 68) + 8;
     // Scrolled so far that the dock nears the menu, there is no room for a panel above it: the
     // panel hides (Edit stays on, the dock keeps its badges and Done) until the page comes back.
+    // #40: the panel's bottom from its layout (its containing block and its CSS bottom), not its
+    // drawn box: it opens with a slide and a scale, and a room read from that box in the opening
+    // commit was off by the slide until something measured again.
+    const bottomOf = () => {
+      const cb = el.offsetParent as HTMLElement | null;
+      const b = parseFloat(getComputedStyle(el).bottom);
+      if (!cb || !Number.isFinite(b)) return el.getBoundingClientRect().bottom;
+      return cb.getBoundingClientRect().top + cb.clientTop + cb.clientHeight - b;
+    };
     const fit = () => {
       raf = 0;
-      const room = Math.floor(el.getBoundingClientRect().bottom - top);
+      const room = Math.floor(bottomOf() - top);
       el.style.setProperty("--tray-room", `${Math.max(120, room)}px`);
       el.toggleAttribute("data-no-room", room < 120);
     };
@@ -464,6 +473,10 @@ const TrayPanel = memo(function TrayPanel({ open, side, sideInset, top, wide }: 
     ro.observe(el);
     const bar = el.closest(".dock-layer")?.querySelector(".kdock");
     if (bar) ro.observe(bar);
+    // #40: and the hero the dock sits in: a row above it that changes height moves the dock and the
+    // panel with no scroll or resize of either (the glass switcher used to leave while editing).
+    const hero = el.closest(".hero-track");
+    if (hero) ro.observe(hero);
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();

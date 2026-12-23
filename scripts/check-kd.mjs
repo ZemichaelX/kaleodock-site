@@ -4,7 +4,7 @@
  * ones). Each check is a function that returns a list of failures (strings); the script prints
  * every check's result and exits 1 if any failed.
  *
- *   node scripts/check-kd.mjs [--base=http://localhost:3412 | --serve[=port]] [--only=kd010,kd011]
+ *   node scripts/check-kd.mjs [--base=http://localhost:3412 | --serve[=port]] [--only=kd010,kd011] [--cpu=4]
  *
  * Each check is written to fail on the build before its fix (a3546cd) and pass after.
  */
@@ -272,6 +272,7 @@ async function kd011(browser, base) {
 }
 
 /* ---------- KD-013: on a phone, the Edit panel's heading and Done are on screen ----------
+ * #40: also every frame from the tap until the panel rests, CPU 4x, page at 420 (below).
  * 390 wide, 844 and 740 tall: Edit pressed at three scroll positions, then the page scrolled a
  * little more with the panel open. "Build your dock" and Done must be wholly on screen each time. */
 async function kd013(browser, base) {
@@ -335,6 +336,57 @@ async function kd013(browser, base) {
       await ctx.close();
     }
   }
+  // #40 (KD Tester, 729cd5e): every frame from the tap until the panel rests, with the CPU 4x
+  // slower, at a page scrolled 420: "Build your dock" and Done never under the site menu. The panel
+  // used to rise under it about a second late (the hero lost a 56px row on the late edit flag, and
+  // the panel's room wasn't measured again).
+  for (const height of [844, 740]) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height }, hasTouch: true, isMobile: true });
+    const page = await ctx.newPage();
+    const cdp = await ctx.newCDPSession(page);
+    await page.goto(`${base}/`);
+    await page.waitForTimeout(2500);
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    await page.evaluate(() => window.scrollTo(0, 420));
+    await page.waitForTimeout(1200);
+    await page.evaluate(() => {
+      window.__k13 = { frames: [], done: false };
+      const t0 = performance.now();
+      let still = 0;
+      let last = "";
+      const tick = () => {
+        const tray = document.querySelector("#top .edit-tray");
+        const h = document.querySelector("#tray-title");
+        const done = tray && [...tray.querySelectorAll("button")].find((b) => b.textContent.trim() === "Done");
+        const nav = document.querySelector(".topnav")?.getBoundingClientRect().bottom ?? 0;
+        let op = 0;
+        if (tray && getComputedStyle(tray).visibility !== "hidden") {
+          op = 1;
+          for (let e = tray; e && e !== document.body; e = e.parentElement) op *= +getComputedStyle(e).opacity;
+        }
+        const f = { t: Math.round(performance.now() - t0), nav: Math.round(nav), op: +op.toFixed(2), h: h ? Math.round(h.getBoundingClientRect().top) : null, d: done ? Math.round(done.getBoundingClientRect().top) : null };
+        window.__k13.frames.push(f);
+        const key = JSON.stringify({ ...f, t: 0 });
+        still = key === last ? still + 1 : 0;
+        last = key;
+        // At rest: nothing changed for 40 frames, at least 2.5 s after the tap; or 8 s at most.
+        if ((f.t > 2500 && still >= 40) || f.t > 8000) window.__k13.done = true;
+        else requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    await page.locator("#top [data-edit-toggle]").tap();
+    await page.waitForFunction(() => window.__k13.done, null, { timeout: 20000 }).catch(() => {});
+    const frames = await page.evaluate(() => window.__k13.frames);
+    const shown = frames.filter((f) => f.op > 0.05 && f.h !== null);
+    const under = shown.filter((f) => f.h < f.nav || (f.d !== null && f.d < f.nav));
+    if (!shown.length) fails.push(`390x${height}, Edit at 420, CPU 4x: the panel never showed`);
+    else if (under.length)
+      fails.push(
+        `390x${height}, Edit at 420, CPU 4x: "Build your dock" or Done under the site menu on ${under.length} of ${shown.length} frames, from ${under[0].t} to ${under.at(-1).t} ms after the tap (heading at ${under[0].h}, menu to ${under[0].nav})`,
+      );
+    await ctx.close();
+  }
   return fails;
 }
 
@@ -349,9 +401,11 @@ async function kd014(browser, base) {
     const page = await ctx.newPage();
     await page.goto(`${base}/`);
     await page.waitForTimeout(800);
-    for (let k = 0; k < 25 && !(await page.evaluate(() => !!document.querySelector(".ba-tag"))); k++) {
+    for (let k = 0; k < 30 && !(await page.$(".ba-tag")); k++) {
       await page.evaluate(() => window.scrollBy(0, 400));
-      await page.waitForTimeout(250);
+      // #40 (--cpu=4, a run in five): sections mount in idle time, which waits while the page
+      // scrolls; a step every 250 ms could pass the section before it mounted. Up to 700 ms a step.
+      await page.waitForSelector(".ba-tag", { state: "attached", timeout: 700 }).catch(() => {});
     }
     await page.evaluate(() => document.querySelector(".ba-tag")?.closest("section")?.scrollIntoView({ block: "center" }));
     const seen = new Map();
@@ -466,8 +520,9 @@ async function kd015(browser, base) {
  * hint: the Scenes hint's line changes on the first switch; the old and the new line may never
  *   both be visible (opacity above 5%) in the same frame.
  * esc: Esc in the Edit panel puts keyboard focus back on the Edit button. Second case (PR #40, CI):
- *   for Esc and for Done (Enter), focus must already be on the Edit button in the commit that makes
- *   the panel inert. A MutationObserver sees the panel's inert attribute arrive (a microtask after
+ *   for Esc and for Done (Enter), focus must already be on the Edit button in the commit that closes
+ *   the panel, whether that commit turns it inert (opened after idle) or removes it (opened before
+ *   idle, held back on purpose). A MutationObserver sees the panel turn inert or go (a microtask after
  *   React's commit, before any frame) and forces a style pass there, as a slow PC's long task would:
  *   focus still in the inert panel then falls to the page body. Deterministic, no timing. */
 async function hint(browser, base) {
@@ -517,42 +572,86 @@ async function esc(browser, base) {
     return a?.matches("[data-edit-toggle]") ? null : a === document.body ? "the page body" : `${a?.tagName.toLowerCase()} "${(a?.textContent || "").trim().slice(0, 30)}"`;
   });
   if (at) fails.push(`after Esc in the Edit panel, focus was on ${at}, not the Edit button`);
-  // Second case: the commit that closes the panel, by Esc and by Done.
-  for (const how of ["Esc", "Done"]) {
-    await page.focus("#top [data-edit-toggle]");
-    await page.keyboard.press("Enter");
-    await page.waitForTimeout(900);
-    if (how === "Esc") await page.keyboard.press("Tab");
-    else {
-      const done = await page.evaluate(() => {
-        const b = [...document.querySelectorAll(".edit-tray button")].find((e) => /^done$/i.test((e.textContent || "").trim()));
-        b?.focus();
-        return !!b && document.activeElement === b;
-      });
-      if (!done) {
-        fails.push("the Edit panel has no Done button to focus");
-        continue;
-      }
-    }
-    await page.evaluate(() => {
-      window.__atInert = undefined;
-      const tray = document.querySelector("#top .edit-tray") || document.querySelector(".edit-tray");
-      const mo = new MutationObserver(() => {
-        if (!tray.hasAttribute("inert")) return;
-        mo.disconnect();
-        void document.body.offsetWidth; // a style and layout pass, as any long task between commit and frame
-        const a = document.activeElement;
-        window.__atInert = a?.matches("[data-edit-toggle]") ? "" : a === document.body ? "the page body" : `${a?.tagName.toLowerCase()} "${(a?.textContent || "").trim().slice(0, 30)}"${a?.closest(".edit-tray") ? " in the inert panel" : ""}`;
-      });
-      mo.observe(tray, { attributes: true, attributeFilter: ["inert"] });
-    });
-    await page.keyboard.press(how === "Esc" ? "Escape" : "Enter");
-    await page.waitForTimeout(400);
-    const seen = await page.evaluate(() => window.__atInert);
-    if (seen === undefined) fails.push(`${how}: the Edit panel never turned inert`);
-    else if (seen) fails.push(`${how}: in the commit that closes the Edit panel, focus was on ${seen}, not the Edit button`);
-  }
   await page.close();
+  // #40 (CPU 4x, a run in five): Esc pressed at once after Enter opened the panel, before the dock's
+  // late edit flag. It must close the panel and put focus on Edit all the same.
+  {
+    const p3 = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await p3.goto(`${base}/`);
+    await p3.waitForTimeout(1500);
+    await p3.focus("#top [data-edit-toggle]");
+    await p3.keyboard.press("Enter");
+    await p3.keyboard.press("Escape");
+    await p3.waitForTimeout(700);
+    const r = await p3.evaluate(() => ({
+      editing: document.documentElement.hasAttribute("data-dock-editing"),
+      onEdit: !!document.activeElement?.matches("[data-edit-toggle]"),
+    }));
+    if (r.editing) fails.push("Esc at once after opening: the Edit panel stayed open");
+    else if (!r.onEdit) fails.push("Esc at once after opening: focus was not on the Edit button");
+    await p3.close();
+  }
+  // Second case: the commit that closes the panel, by Esc and by Done, both ways it can close.
+  // The panel is mounted hidden in idle time after load (EditTray.tsx): opened after that, closing
+  // turns it inert; opened before (idle held back here on purpose), closing removes it. Either way
+  // focus must already be on the Edit button in that commit.
+  for (const way of ["inert", "removed"]) {
+    for (const how of ["Esc", "Done"]) {
+      const p2 = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+      if (way === "removed") await p2.addInitScript(() => { window.requestIdleCallback = () => 0; });
+      await p2.goto(`${base}/`);
+      if (way === "inert") {
+        const ready = await p2.waitForSelector("#top .edit-tray", { state: "attached", timeout: 15000 }).catch(() => null);
+        if (!ready) {
+          fails.push(`${how}, ${way}: the hidden Edit panel never mounted`);
+          await p2.close();
+          continue;
+        }
+      } else {
+        await p2.waitForTimeout(1500);
+        if (await p2.$("#top .edit-tray")) fails.push(`${how}, ${way}: the Edit panel mounted with idle time held back`);
+      }
+      await p2.focus("#top [data-edit-toggle]");
+      await p2.keyboard.press("Enter");
+      await p2.waitForTimeout(900);
+      if (how === "Esc") await p2.keyboard.press("Tab");
+      else {
+        const done = await p2.evaluate(() => {
+          const b = [...document.querySelectorAll("#top .edit-tray button")].find((e) => /^done$/i.test((e.textContent || "").trim()));
+          b?.focus();
+          return !!b && document.activeElement === b;
+        });
+        if (!done) {
+          fails.push(`${how}, ${way}: the Edit panel has no Done button to focus`);
+          await p2.close();
+          continue;
+        }
+      }
+      await p2.evaluate(() => {
+        window.__closed = undefined;
+        const tray = document.querySelector("#top .edit-tray");
+        const mo = new MutationObserver(() => {
+          const gone = !tray.isConnected;
+          if (!gone && !tray.hasAttribute("inert")) return;
+          mo.disconnect();
+          void document.body.offsetWidth; // a style and layout pass, as any long task between commit and frame
+          const a = document.activeElement;
+          window.__closed = {
+            gone,
+            at: a?.matches("[data-edit-toggle]") ? "" : a === document.body ? "the page body" : `${a?.tagName.toLowerCase()} "${(a?.textContent || "").trim().slice(0, 30)}"${a?.closest(".edit-tray") ? " in the closing panel" : ""}`,
+          };
+        });
+        mo.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["inert"] });
+      });
+      await p2.keyboard.press(how === "Esc" ? "Escape" : "Enter");
+      await p2.waitForTimeout(400);
+      const seen = await p2.evaluate(() => window.__closed);
+      if (!seen) fails.push(`${how}, ${way}: the Edit panel was neither turned inert nor removed`);
+      else if (seen.gone !== (way === "removed")) fails.push(`${how}, ${way}: the panel was ${seen.gone ? "removed" : "turned inert"}, not ${way === "removed" ? "removed" : "turned inert"} (the case wasn't set up)`);
+      else if (seen.at) fails.push(`${how}, ${way}: in the commit that closes the Edit panel, focus was on ${seen.at}, not the Edit button`);
+      await p2.close();
+    }
+  }
   return fails;
 }
 
@@ -726,6 +825,31 @@ const CHECKS = { kd010, kd011, kd012, kd013, kd014, kd015, hint, esc, kd031, loa
 const only = val("only")?.split(",");
 const base = arg("serve") ? await serve(Number(val("serve")) || 3418) : val("base") || "http://localhost:3412";
 const browser = await chromium.launch(LAUNCH);
+// --cpu=N (#40): every page with its CPU N times slower (Chrome's throttling), to find the checks
+// that only pass on a fast machine before CI does. Checks that set their own rate keep theirs.
+const CPU = Number(val("cpu") || 0);
+if (CPU > 1) {
+  const slow = async (page) => {
+    try {
+      const s = await page.context().newCDPSession(page);
+      await s.send("Emulation.setCPUThrottlingRate", { rate: CPU });
+    } catch {
+      // A page closed at once: nothing to slow.
+    }
+  };
+  const newContext = browser.newContext.bind(browser);
+  browser.newContext = async (...a) => {
+    const c = await newContext(...a);
+    c.on("page", slow);
+    return c;
+  };
+  const newPage = browser.newPage.bind(browser);
+  browser.newPage = async (...a) => {
+    const p = await newPage(...a);
+    await slow(p);
+    return p;
+  };
+}
 let failed = 0;
 try {
   for (const [name, fn] of Object.entries(CHECKS)) {

@@ -147,7 +147,6 @@ export function IslandShell({ momentKey, children, reduced, skin = "site", tight
   return (
     <Root
       {...(onClick ? { type: "button" as const, onClick } : {})}
-      aria-label={ariaLabel}
       role={live ? "status" : undefined}
       aria-live={live ? "polite" : undefined}
       data-demo={demo}
@@ -174,7 +173,18 @@ export function IslandShell({ momentKey, children, reduced, skin = "site", tight
           </span>
         )}
       </span>
-      {cells}
+      {/* The name is a hidden line, not an aria-label: an aria-label would hide the moment's own
+          words (WCAG 2.5.3), and as a status it is what gets read when the moment changes. */}
+      {ariaLabel ? (
+        <>
+          <span className="sr-only">{ariaLabel}</span>
+          <span aria-hidden className="contents">
+            {cells}
+          </span>
+        </>
+      ) : (
+        cells
+      )}
     </Root>
   );
 }

@@ -618,6 +618,8 @@ const DockEntry = memo(function DockEntry({
         layout={layouts ? "position" : false}
         data-dock-item={item.id}
         data-k="widget"
+        role="group"
+        aria-label={name}
         className="relative shrink-0 self-center"
         data-edit-only={editOnlyAttr}
         initial={settled ? { opacity: 0, scale: 0.7 } : false}
@@ -661,7 +663,9 @@ const DockEntry = memo(function DockEntry({
                 <button
                   type="button"
                   aria-label={`${name}${appStateLabel(sceneId, item.id, open)}`}
-                  aria-haspopup="menu"
+                  // The app menu is a context menu (right-click, Shift+F10 or the Menu key), not what
+                  // Enter opens, so no aria-haspopup (it promised a menu that a press never opens).
+                  aria-keyshortcuts="Shift+F10"
                   className="absolute inset-0"
                   onClick={bounce}
                   onFocus={(e) => dm.reveal(e.currentTarget)}

@@ -327,12 +327,13 @@ function SceneMock() {
               type="button"
               onClick={() => setScene(s.id)}
               aria-pressed={s.id === active.id}
-              aria-label={`${s.name} scene, Alt + ${s.key}`}
               title={s.name}
               className={`lw-key grid h-[26px] min-w-[21px] place-items-center rounded-[8px] px-[7px] text-[11px] font-medium leading-[14px] tabular-nums md:h-7 md:min-w-[25px] md:px-2 md:text-[12px] md:leading-4 ${on ? `is-on ${SEL}` : ""}`}
               // Round 25c (owner): the lit key is a page control, below the desk: the one selected style.
             >
-              {on ? `${s.key} ${s.name}` : s.key}
+              {/* The name is a hidden line, not an aria-label, so it never hides the key's own text (WCAG 2.5.3). */}
+              <span aria-hidden>{on ? `${s.key} ${s.name}` : s.key}</span>
+              <span className="sr-only">{`${s.name} scene, Alt + ${s.key}`}</span>
             </button>
           );
         })}

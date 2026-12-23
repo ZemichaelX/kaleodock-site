@@ -530,10 +530,11 @@
     // Animation object): an element whose inline opacity moved since the last frame measured.
     // Keyed on the page having run since (thaw), not on its clock: the check's clock can stand
     // still across a slow frame (onFrame), and two samples then looked like one frame.
-    if (K.oFrameT !== K.runs) {
+    // A page measured before it ever ran (no thaw yet: K.runs unset) still gets its maps.
+    if (!K.oCur || K.oFrameT !== (K.runs || 0)) {
       K.oPrev = K.oCur || new WeakMap();
       K.oCur = new WeakMap();
-      K.oFrameT = K.runs;
+      K.oFrameT = K.runs || 0;
     }
     for (const e of document.querySelectorAll("[style*='opacity']")) {
       const v = e.style.opacity;

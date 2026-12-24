@@ -1,6 +1,7 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { IS_PRODUCTION, paddle, priceKindOf } from "@/lib/paddle";
+import type { Adjustment } from "./licenseStore";
 
 /**
  * Paddle Billing webhook signatures: the Paddle-Signature header is
@@ -76,4 +77,23 @@ export async function checkTransaction(transactionId: string): Promise<Transacti
   if (d.status === "completed" || d.status === "paid") return "ours";
   // Ready or billed: the payment is going through. Draft, canceled or past due never become a key here.
   return d.status === "ready" || d.status === "billed" ? "pending" : "not_ours";
+}
+
+/**
+ * Support (24 Dec): the refunds and chargebacks Paddle has for a transaction, in the shape the
+ * webhook gets them, so scripts/support/license.mjs can hand each to onAdjustment(), the same
+ * rule the webhook applies. Needs PADDLE_API_KEY with read access to adjustments.
+ */
+export async function adjustmentsFor(transactionId: string): Promise<Adjustment[]> {
+  const key = process.env.PADDLE_API_KEY;
+  if (!key) throw new Error("PADDLE_API_KEY is not set");
+  const base = (!IS_PRODUCTION && process.env.KD_TEST_PADDLE_API) || paddle.api;
+  const res = await fetch(`${base}/adjustments?transaction_id=${encodeURIComponent(transactionId)}`, {
+    headers: { Authorization: `Bearer ${key}` },
+    cache: "no-store",
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok) throw new Error(`Paddle adjustments API ${res.status}`);
+  const json = (await res.json()) as { data?: Adjustment[] };
+  return (json.data ?? []).filter((a) => a.transaction_id === transactionId);
 }

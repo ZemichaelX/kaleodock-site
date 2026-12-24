@@ -112,7 +112,9 @@ export async function activate(key: string, device: string): Promise<LicenseResu
     const live = await c.query<{ device_hash: string }>("select device_hash from activations where license_id = $1 and released_at is null", [lic.id]);
     const has = live.rows.some((r) => r.device_hash === device);
     if (!has && live.rows.length >= MAX_DEVICES) return { ok: false, error: "device_limit", devices: { used: live.rows.length, max: MAX_DEVICES } };
-    if (!has) await c.query("insert into activations (license_id, device_hash) values ($1, $2)", [lic.id, device]);
+    // Support (24 Dec): when a PC last checked in, so a lost PC can be told from the others.
+    if (!has) await c.query("insert into activations (license_id, device_hash, last_seen_at) values ($1, $2, now())", [lic.id, device]);
+    else await c.query("update activations set last_seen_at = now() where license_id = $1 and device_hash = $2 and released_at is null", [lic.id, device]);
     return { ok: true, ...activationToken(lic.id, device), devices: { used: live.rows.length + (has ? 0 : 1), max: MAX_DEVICES } };
   });
 }
@@ -135,6 +137,7 @@ export async function validate(key: string, device: string): Promise<LicenseResu
   if (lic.revoked_at) return { ok: false, error: "revoked" };
   const live = await db().query<{ device_hash: string }>("select device_hash from activations where license_id = $1 and released_at is null", [lic.id]);
   if (!live.rows.some((r) => r.device_hash === device)) return { ok: false, error: "not_activated", devices: { used: live.rows.length, max: MAX_DEVICES } };
+  await db().query("update activations set last_seen_at = now() where license_id = $1 and device_hash = $2 and released_at is null", [lic.id, device]);
   return { ok: true, ...activationToken(lic.id, device), devices: { used: live.rows.length, max: MAX_DEVICES } };
 }
 

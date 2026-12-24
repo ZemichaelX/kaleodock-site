@@ -8,7 +8,7 @@ import { IS_PRODUCTION } from "@/lib/paddle";
  * uses two data variables: licenseKey and downloadUrl. The idempotency key makes
  * Loops send it once per purchase even if this runs twice.
  */
-export async function sendLicenseEmail(to: string, licenseKey: string, transactionId: string) {
+export async function sendLicenseEmail(to: string, licenseKey: string, transactionId: string, idempotency = `license-${transactionId}`) {
   const apiKey = process.env.LOOPS_API_KEY;
   const transactionalId = process.env.LOOPS_LICENSE_EMAIL_ID;
   if (!apiKey || !transactionalId) throw new Error("LOOPS_API_KEY or LOOPS_LICENSE_EMAIL_ID is not set");
@@ -19,7 +19,8 @@ export async function sendLicenseEmail(to: string, licenseKey: string, transacti
     headers: {
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
-      "Idempotency-Key": `license-${transactionId}`,
+      // A resend by support passes its own key: with the purchase's, Loops would answer 409 and send nothing.
+      "Idempotency-Key": idempotency,
     },
     body: JSON.stringify({ transactionalId, email: to, dataVariables: { licenseKey, downloadUrl: INSTALLER_URL } }),
     cache: "no-store",

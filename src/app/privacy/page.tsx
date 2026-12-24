@@ -49,7 +49,7 @@ export default function PrivacyPage() {
           {SHOW_CHECKOUT_FLOW && (
             <>
               {" "}
-              We store a scrambled form (a hash) of that device ID, with when it was activated and deactivated, and never the ID itself. We don&rsquo;t store your key either,
+              We store a scrambled form (a hash) of that device ID, with when it was activated, when it last checked the license and when it was deactivated, and never the ID itself. We don&rsquo;t store your key either,
               only a hash of it.
             </>
           )}

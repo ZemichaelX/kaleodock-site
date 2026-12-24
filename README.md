@@ -69,3 +69,8 @@ Local builds of #40 (1190bf6) and #41, side by side, cropped round each change, 
 ## 17. changelog
 
 ![changelog](pictures/17-changelog.jpg)
+
+## 18. The bar over the home Widgets teaser (#41, contrast fix)
+Top: d7a489a, the bar Light over the dark section (a mid-grey slab, ruled out in round 25c). Bottom: 81bb078, the bar Dark with its stronger guard (62%) while the widget grid is under it. Both at the place the contrast check failed, over the bright Now playing picture.
+- 1440 (y 8044): ![](pictures/18-nav-over-widgets-1440.jpg)
+- 1920 (y 8346): ![](pictures/18-nav-over-widgets-1920.jpg)

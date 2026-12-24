@@ -62,7 +62,7 @@ export function TrialActions({
 export function NavTrialActions({ buy = true, download = true }: { buy?: boolean; download?: boolean }) {
   const price = usePrice();
   return (
-    <span className="ml-auto flex shrink-0 items-center gap-2 justify-self-end lg:ml-0">
+    <span className="topnav-act ml-auto flex shrink-0 items-center gap-2 justify-self-end lg:ml-0">
       {buy && (
         <>
           <RefundNote size="S" className="nav-refund mr-1 max-md:hidden lg:max-xl:hidden" />

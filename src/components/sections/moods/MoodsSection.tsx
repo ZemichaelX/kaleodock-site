@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type ComponentType, type Ref } from "react
 import { ScrollRow } from "@/components/kit/ScrollRow";
 import { LiveScope } from "@/components/sections/catalog/LiveScope";
 import { SECTION_DARK, SectionHeader } from "@/components/sections/SectionHeader";
+import { warmSceneWall } from "@/lib/heroWalls";
 import { SCENES } from "@/lib/scenes";
 import { sectionScene } from "@/lib/sectionWalls";
 import { useIsActiveScene, useMedia, useScene, useSceneFlags } from "@/lib/state";
@@ -53,6 +54,10 @@ function SceneCard({ s, i, shown, progress }: { s: (typeof SCENES)[number]; i: n
       <button
         type="button"
         onClick={() => setScene(s.id)}
+        // Phone visitor pass (24 Dec): on a phone these cards are the Scene keys (the hero has none
+        // there), so a touch starts the Scene's file, as pointing at a hero key does (heroWalls.ts).
+        onPointerEnter={() => warmSceneWall(s.id)}
+        onFocus={() => warmSceneWall(s.id)}
         aria-pressed={active}
         className={`md-card group relative flex w-full flex-col gap-2.5 text-left ${shown ? "is-on" : ""}`}
         style={{ ["--card-accent" as string]: MOOD_ON_DARK[id] }}

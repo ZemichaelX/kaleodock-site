@@ -1,5 +1,6 @@
 "use client";
 
+import { ISLAND_H as HERO_ISLAND_H } from "@/lib/heroMetrics";
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useTransform, type AnimationPlaybackControls } from "framer-motion";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
@@ -29,7 +30,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
  * The shell root carries `isl` plus the skin class (`isl-site`, `isl-kit`, `isl-md`).
  */
 
-export const ISLAND_H = 44;
+export const ISLAND_H = HERO_ISLAND_H;
 export const ISLAND_R = 22;
 const CAP = ISLAND_R;
 export const ISLAND_SPRING = { type: "spring" as const, stiffness: 420, damping: 34 };

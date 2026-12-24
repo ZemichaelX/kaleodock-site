@@ -130,7 +130,7 @@ export function TopNav({ home = false, tone = "light" }: { home?: boolean; /** T
         ) : (
           <LaunchButton
             icon={<span className="max-md:hidden" aria-hidden><KitMail16 className="block" /></span>}
-            className="btn-primary t-button ml-auto inline-flex h-10 shrink-0 items-center gap-2 justify-self-end rounded-[12px] px-2.5 max-md:text-[14px] max-[359px]:hidden lg:ml-0 md:h-11 md:rounded-[11px] md:px-3.5"
+            className="topnav-act btn-primary t-button ml-auto inline-flex h-10 shrink-0 items-center gap-2 justify-self-end rounded-[12px] px-2.5 max-md:text-[14px] max-[359px]:hidden lg:ml-0 md:h-11 md:rounded-[11px] md:px-3.5"
           />
         )}
         <button
@@ -166,6 +166,13 @@ export function TopNav({ home = false, tone = "light" }: { home?: boolean; /** T
             ))}
             {!LAUNCHED && (
               <LaunchButton onClick={() => setOpen(false)} className="menu-link block w-full rounded-[12px] p-3 text-left text-[var(--menu-ink)] hover:bg-[var(--menu-chip)]" />
+            )}
+            {LAUNCHED && path !== "/thanks" && path !== "/download" && (
+              // KD-269 (round 2E): with large text the bar has no room for Download free (globals.css,
+              // .topnav-act), so the menu has it too on phones.
+              <Link href="/download" onClick={() => setOpen(false)} className="menu-link block rounded-[12px] p-3 text-[var(--menu-ink)] hover:bg-[var(--menu-chip)] md:hidden">
+                Download free
+              </Link>
             )}
             {LAUNCHED && path !== "/thanks" && (
               // Round 31 (Figma "Phone nav": Buy lives in the menu sheet), with its Refund note.

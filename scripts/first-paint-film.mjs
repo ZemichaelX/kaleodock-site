@@ -54,6 +54,8 @@ const LAUNCH = { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"
 const FILM_MS = 3000;
 const PICKS = "kaleo:wallpaper-picks:v1";
 const BOOT = "kaleo:first-paint:v1";
+// The ink's own version (src/lib/bootPick.ts), read from the source so the film can't drift from it.
+const INK_VERSION = /export const INK_VERSION = "([^"]+)"/.exec(fs.readFileSync(new URL("../src/lib/bootPick.ts", import.meta.url), "utf8"))[1];
 const DOCK = "kaleo-dock-setup-v1";
 
 /** The cases: what is saved before the reload, and which wallpaper folder the hero must show. */
@@ -199,8 +201,17 @@ async function runCase(browser, base, c, { line, scheme, size, outDir, strips })
     await page.waitForTimeout(1000);
     await page.reload({ waitUntil: "load" });
     await page.waitForTimeout(1500);
+    // A painted pick: wait until the second visit has measured the picture and saved this
+    // viewport's ink (on a slow runner that came after the 1.5 s at 1440 and 1920, so the filmed
+    // visit opened without ink, or the edit below was written over by the late measuring).
+    if (c.folder?.startsWith("painted/"))
+      await page
+        .waitForFunction(([B, vp, iv]) => { const r = JSON.parse(localStorage.getItem(B) || "null"); return !!r?.ink?.[vp] && r.iv === iv; }, [BOOT, `${width}x${height}`, INK_VERSION], { timeout: 30000, polling: 100 })
+        .catch(() => fails.push("the second visit never saved this viewport's ink (30 s)"));
   }
-  // The record's ink taken away (none) or put back in the format before INK_VERSION (old: no `iv`).
+  // The record's ink taken away (none) or put back in the format before INK_VERSION (old: no `iv`),
+  // from a page without the hero, so nothing of the visit before writes the ink back after it.
+  if (c.ink) await page.goto(base + "/robots.txt", { waitUntil: "load" });
   if (c.ink)
     await page.evaluate(
       ([B, how]) => {
@@ -239,7 +250,7 @@ async function runCase(browser, base, c, { line, scheme, size, outDir, strips })
   }
   await page.addInitScript(filmScript, FILM_MS);
   const nav0 = Date.now() / 1000;
-  if (c.direct) await page.goto(base + "/", { waitUntil: "commit" });
+  if (c.direct || c.ink) await page.goto(base + "/", { waitUntil: "commit" });
   else await page.reload({ waitUntil: "commit" });
   // The film's clock: frames stop only if the page stops painting (a 3 s film, 60 s at most).
   await page.waitForFunction(() => window.__filmDone, null, { timeout: 60000, polling: 250 }).catch(async (e) => {

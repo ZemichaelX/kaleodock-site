@@ -18,6 +18,7 @@ import { wallBlur } from "@/lib/wallImages";
 import { Dock } from "@/components/playground/Dock";
 import { DesktopWidgets } from "@/components/playground/Layers";
 import { DOCK_SIZES, setupLoaded, useSetup } from "@/lib/dockSetup";
+import { CARD_CLEAR, ISLAND_TOP, ISLAND_TOP_NARROW, KEYS_GAP, KEYS_GAP_NARROW, KEYS_H } from "@/lib/heroMetrics";
 import { DOCK_BOTTOM, DOCK_TOP } from "@/lib/trayHeight";
 import { zones, useEditingLate } from "@/lib/editMode";
 import { useCapture } from "@/lib/capture";
@@ -47,14 +48,8 @@ const SHRINK_END = 0.6;
 const FRAME_RADIUS = 16;
 
 /** The Island's top edge, below the top nav (Figma 122:38: 96 at 1440; 127:1080: 80 on phones). */
-const ISLAND_TOP = 96;
-const ISLAND_TOP_NARROW = 80;
 /** The Scene keys sit this far above the dock, clear of its magnified icons. */
-const KEYS_GAP = 20;
-const KEYS_GAP_NARROW = 12;
-const KEYS_H = 44;
 /** The least room between the left column and the Island, the Scene keys or the dock. */
-const CARD_CLEAR = 16;
 /** The left column's top at 1440 x 900 (Figma: 184), its least on taller screens. */
 const COLUMN_TOP = 184;
 
@@ -297,8 +292,14 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   const setupIn = hydrated && setupLoaded();
   useLayoutEffect(() => {
     const html = document.documentElement;
-    if (!setupIn || !html.dataset.dockPending) return;
-    let raf = requestAnimationFrame(() => (raf = requestAnimationFrame(() => delete html.dataset.dockPending)));
+    if (!setupIn || !("dockPending" in html.dataset || "bootPlace" in html.dataset)) return;
+    let raf = requestAnimationFrame(
+      () =>
+        (raf = requestAnimationFrame(() => {
+          delete html.dataset.dockPending;
+          delete html.dataset.bootPlace;
+        })),
+    );
     return () => cancelAnimationFrame(raf);
   }, [setupIn, setup]);
   const side = !narrow && (setup.edge === "left" || setup.edge === "right") ? setup.edge : null;
@@ -435,7 +436,7 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
           On phones it is in flow: the column, the glass switcher and a clock stack above the dock. */}
       <div
         ref={setWork}
-        data-boot-hold
+        data-boot-work
         className="absolute inset-y-0 transition-[left,right] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] max-md:relative max-md:inset-auto"
         style={
           {

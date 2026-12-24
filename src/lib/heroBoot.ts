@@ -2,6 +2,8 @@ import { BOOT_KEY } from "./bootPick";
 import { BOOT_VERSION } from "./bootVersion";
 import { DARK_QUERY, NIGHT_DESKTOP_ID, NIGHT_DESKTOP_WALL } from "./nightPair";
 import { DESKTOP } from "./scenes";
+import { CARD_CLEAR, DOCK_BARS, ISLAND_H, ISLAND_TOP, KEYS_GAP, KEYS_H } from "./heroMetrics";
+import { DOCK_BOTTOM, DOCK_TOP } from "./trayHeight";
 import { heroPreloadsPaired, wallColor, type WallId } from "./wallImages";
 import { OWN_SETS } from "./wallpapers";
 import { toneForInk, type Tone } from "./tone";
@@ -81,8 +83,15 @@ const DAY = {
  *   <head> ahead of this script, so a pick's visit fetched the default too), and on a dark system
  *   the night pair's tones as before.
  * - A saved dock setup that differs from the default: html[data-dock-pending] holds back what it
- *   moves ("dock": the dock; "hero": the Island and the work area too) until React has laid it out
- *   (Hero.tsx, dockSetup.ts): never the default dock first.
+ *   moves ("dock": the dock; "hero", another edge or size from md up: the Island, the desk widgets,
+ *   the Scene keys and the glass trays too) until React has laid it out (Hero.tsx, dockSetup.ts):
+ *   never the default dock first. The headline and the signup never wait: for another edge or size
+ *   the script gives them their places at once (--boot-*, globals.css), the same Hero.tsx works out.
+ *   Follow-up (24 Dec): the hold lifts after 2.5 s whatever happens (a tab in the background draws
+ *   no frame, a script may fail before hydration); the headline's place (html[data-boot-place])
+ *   stays until React has laid out the same. A script that fails to load marks html
+ *   [data-scripts-failed] at once (and a page not hydrated after 8 s): the server's dock shows
+ *   then (it otherwise waits, transparent, to be fitted to the window, #31) and nothing is held.
  */
 const BOOT_DATA = {
   path: "/",
@@ -90,6 +99,7 @@ const BOOT_DATA = {
   key: BOOT_KEY,
   picks: "kaleo:wallpaper-picks:v1",
   dock: "kaleo-dock-setup-v1",
+  m: { bars: DOCK_BARS, islandTop: ISLAND_TOP, islandH: ISLAND_H, keysGap: KEYS_GAP, keysH: KEYS_H, clear: CARD_CLEAR, dockBottom: DOCK_BOTTOM, dockTop: DOCK_TOP },
   dark: DARK_QUERY,
   ownLight: DESKTOP.image,
   ownDark: NIGHT_DESKTOP_WALL,
@@ -100,7 +110,10 @@ const BOOT_DATA = {
 
 export const HERO_BOOT_SCRIPT = `(function(D){try{window.__kdBootV=D.v;var h=document.documentElement,s=h.dataset,ls=window.localStorage;if(location.pathname!==D.path)return;
 var dark=matchMedia(D.dark).matches,narrow=innerWidth<768;
-try{var ds=JSON.parse(ls.getItem(D.dock)||"null");if(ds&&typeof ds==="object"&&ds.layouts){var lvl="";if((!narrow&&ds.edge&&ds.edge!=="bottom")||(ds.size&&ds.size!=="M"))lvl="hero";else if(ds.shape==="pill"||(ds.battery&&ds.battery!=="liquid")||ds.layouts.desktop)lvl="dock";if(lvl)s.dockPending=lvl}}catch(e){}
+try{var ds=JSON.parse(ls.getItem(D.dock)||"null");if(ds&&typeof ds==="object"&&ds.layouts){var lvl="",M=D.m,ed=narrow?"bottom":ds.edge||"bottom",sz=narrow?"M":ds.size||"M";if(ed!=="bottom"||sz!=="M")lvl="hero";else if(ds.shape==="pill"||(ds.battery&&ds.battery!=="liquid")||ds.layouts.desktop)lvl="dock";
+if(lvl==="hero"){var bar=M.bars[sz]||M.bars.M,sd=ed==="left"||ed==="right",tp=ed==="top",ins=sd?bar+24:0,it=tp?M.dockTop+bar+12:M.islandTop,kb=sd||tp?24:M.dockBottom+bar+M.keysGap,st=h.style;st.setProperty("--boot-box-top",it+M.islandH+M.clear+"px");st.setProperty("--boot-box-b",kb+M.keysH+M.clear+"px");st.setProperty("--boot-work-l",(ed==="left"?ins:0)+"px");st.setProperty("--boot-work-r",(ed==="right"?ins:0)+"px");s.bootPlace=""}
+if(lvl){s.dockPending=lvl;setTimeout(function(){delete s.dockPending},2500)}}}catch(e){}
+addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="SCRIPT"){s.scriptsFailed="";delete s.dockPending}},true);setTimeout(function(){if(!("hydrated" in s))s.scriptsFailed=""},8000);
 var r=null;try{var rr=JSON.parse(ls.getItem(D.key)||"null"),pk=JSON.parse(ls.getItem(D.picks)||"{}");if(rr&&rr.v===D.v&&pk&&pk.desktop===rr.id&&!(rr.wall&&rr.wall===(dark?D.ownDark:D.ownLight)))r=rr}catch(e){}
 var head=document.head,link=function(o){var l=document.createElement("link");l.rel="preload";l.as="image";l.setAttribute("fetchpriority","high");for(var k in o)if(o[k])l.setAttribute(k,o[k]);head.appendChild(l)};
 var b=null;

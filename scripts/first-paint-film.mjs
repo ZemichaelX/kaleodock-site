@@ -306,6 +306,62 @@ async function runCase(browser, base, c, { line, scheme, size, outDir, strips })
   return { fails: [...new Set(fails)], expect, seen: [...seen], frames: shown.length, firstAt: shown[0]?.t, heroFiles, strip };
 }
 
+/*
+ * A saved dock setup in a tab that draws no frames (in the background) and with the page's
+ * scripts blocked (one that fails before hydration): the hold on what the setup moves
+ * (html[data-dock-pending]) lifts after 2.5 s whatever happens, and the headline and the signup
+ * never wait. Sampled on a timer (no animation frames here): the headline and the signup show
+ * from the first sample in their final place, and the dock by 2.8 s.
+ */
+const HOLD_SETUP = { layouts: {}, edge: "left", size: "L", shape: "pill", battery: "ring" };
+async function holdCase(browser, base, kind, size) {
+  const [width, height] = size.split("x").map(Number);
+  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 });
+  await ctx.addInitScript(
+    ([D, setup, kind]) => {
+      localStorage.setItem(D, JSON.stringify(setup));
+      if (kind === "hidden-tab") {
+        // As a tab in the background: hidden, and no frame is drawn (requestAnimationFrame never calls back).
+        Object.defineProperty(document, "visibilityState", { get: () => "hidden" });
+        Object.defineProperty(document, "hidden", { get: () => true });
+        window.requestAnimationFrame = () => 0;
+      }
+      const t0 = performance.now();
+      const shows = (el) => {
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        if (r.width < 2 || getComputedStyle(el).visibility === "hidden") return false;
+        for (let e = el; e && e !== document.documentElement; e = e.parentElement) if (+getComputedStyle(e).opacity < 0.05 || getComputedStyle(e).display === "none") return false;
+        return [Math.round(r.x), Math.round(r.y)].join(",");
+      };
+      window.__hold = [];
+      const id = setInterval(() => {
+        if (document.querySelector("#top h1"))
+          window.__hold.push({ t: Math.round(performance.now() - t0), h1: shows(document.querySelector("#top h1")), form: shows(document.querySelector("#top .hi-signup, #top .hi-card form")), dock: shows(document.querySelector("#top .kdock")), pending: document.documentElement.dataset.dockPending ?? null });
+        if (performance.now() - t0 > 4500) clearInterval(id);
+      }, 100);
+    },
+    [DOCK, HOLD_SETUP, kind],
+  );
+  const page = await ctx.newPage();
+  if (kind === "no-scripts") await page.route(/\/_next\/static\/chunks\/.*\.js/, (r) => r.abort());
+  await page.goto(base + "/", { waitUntil: "commit" });
+  await page.waitForTimeout(5000);
+  const s = await page.evaluate(() => window.__hold);
+  await ctx.close();
+  const fails = [];
+  if (!s.length) fails.push("the hero never appeared");
+  const first = s[0];
+  for (const x of s) {
+    if (!x.h1) fails.push(`${x.t} ms: the headline is not showing`);
+    if (!x.form) fails.push(`${x.t} ms: the signup is not showing`);
+    if (x.h1 && first?.h1 && x.h1 !== first.h1) fails.push(`${x.t} ms: the headline moved (${first.h1} to ${x.h1})`);
+  }
+  const dockAt = s.find((x) => x.dock)?.t;
+  if (dockAt === undefined || dockAt > 2800) fails.push(`the dock ${dockAt === undefined ? "never showed" : `showed only at ${dockAt} ms`} (the hold lifts at 2.5 s)`);
+  return { fails: [...new Set(fails)].slice(0, 8), dockAt, samples: s.length };
+}
+
 const base = arg("serve") ? await serve(Number(val("serve")) || 3437) : (val("base") ?? "http://localhost:3000");
 const only = val("only")?.split(",");
 const lines = val("lines")?.split(",") ?? ["fast", "slow"];
@@ -335,6 +391,22 @@ try {
           console.log(`${r.fails.length ? "FAIL" : "ok  "} ${id.padEnd(40)} ${r.expect ?? ""} seen: ${(r.seen ?? []).join(" | ")} files: ${(r.heroFiles ?? []).join(" ")}`);
           for (const f of r.fails.slice(0, 6)) console.log(`       ${f}`);
         }
+  for (const kind of ["hidden-tab", "no-scripts"]) {
+    if (only && !only.includes(`hold-${kind}`)) continue;
+    for (const size of sizes.filter((x) => !x.startsWith("390"))) {
+      let r;
+      try {
+        r = await holdCase(browser, base, kind, size);
+      } catch (e) {
+        r = { fails: [`error: ${e.message.split("\n")[0]}`] };
+      }
+      const id = `hold-${kind} ${size}`;
+      results.push({ id, ...r });
+      if (r.fails.length) failed++;
+      console.log(`${r.fails.length ? "FAIL" : "ok  "} ${id.padEnd(40)} dock at ${r.dockAt ?? "-"} ms, ${r.samples ?? 0} samples`);
+      for (const f of r.fails) console.log(`       ${f}`);
+    }
+  }
 } finally {
   await browser.close();
   if (server) process.kill(-server.pid);

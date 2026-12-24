@@ -9993,13 +9993,27 @@ html:not([data-handheld]) .only-handheld { display: none !important; }
 html[data-boot-pick] #top .wall-first { background: var(--boot-pick) center / cover no-repeat, var(--boot-page) !important; }
 html[data-boot-pick] #top .wall-first picture { display: none; }
 /* A saved dock setup that isn't the default (heroBoot.ts): what it moves waits, hidden, until React
-   has laid it out (Hero.tsx clears it in that commit): never the default dock first. Nothing
-   transitions into place meanwhile. */
+   has laid it out (Hero.tsx clears it two frames after that commit; the head script after 2.5 s
+   whatever happens): never the default dock first. Only what the setup moves waits: the dock, and
+   for another edge or size the Island, the desk widgets, the Scene keys and the glass trays. The
+   headline and the signup show at once, in the places the head script worked out (--boot-*, as
+   Hero.tsx: the column's room between the Island and the keys, the work area beside a side dock).
+   Nothing transitions into place meanwhile. */
 html[data-dock-pending] #top .kdock,
-html[data-dock-pending="hero"] #top [data-boot-hold] { visibility: hidden !important; }
+html[data-dock-pending="hero"] #top :is([data-boot-hold], .kit-desk, .glass.tray, .hk-keys) { visibility: hidden !important; }
+html[data-boot-place] #top .hero-col-box { --box-top: var(--boot-box-top) !important; --box-b: var(--boot-box-b) !important; }
+html[data-boot-place] #top [data-boot-work] {
+  left: var(--boot-work-l) !important;
+  right: var(--boot-work-r) !important;
+  --work-l: var(--boot-work-l) !important;
+  --work-r: var(--boot-work-r) !important;
+}
 html[data-dock-pending] #top .kdock,
 html[data-dock-pending] #top .kdock *,
-html[data-dock-pending] #top [data-boot-hold] { transition: none !important; }
+html:is([data-dock-pending], [data-boot-place]) #top :is([data-boot-hold], [data-boot-work], .kit-desk, .glass.tray, .hk-keys) { transition: none !important; }
+/* A page whose scripts failed (heroBoot.ts): the server's dock, as without scripts (#31's fit
+   never comes). */
+html[data-scripts-failed] .dock-layer:not([data-fit]) { opacity: 1; }
 .thx-in {
   display: flex;
   justify-content: space-between;

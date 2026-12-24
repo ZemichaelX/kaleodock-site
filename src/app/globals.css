@@ -6338,7 +6338,8 @@ section[data-off] .lw-bar-fill {
     margin-top: -104px;
     overflow: hidden;
     isolation: isolate;
-    background: #120f2a;
+    /* Code's own colour (wallFiles.ts), the same the wallpaper layer starts with, so nothing shifts as it arrives. */
+    background: #141d5a;
     color: var(--wpg-ink-light);
   }
   @media (min-width: 768px) {

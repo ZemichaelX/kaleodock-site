@@ -34,9 +34,11 @@ import { SAMPLE_LINE, WidgetSheet } from "./WidgetSheet";
 import { RequestBand, RequestNoResults, WidgetRequestDialog } from "./WidgetRequest";
 import { WIDGET_REQUEST_HASH } from "@/lib/widgetRequest";
 import { SEL_GROUP } from "@/components/ui/Selected";
+import { wallBlur, wallColor } from "@/lib/wallImages";
 
 /** Round 25c: the cubes' box in each of Code's hero crops (wallCrop.ts), for the header's re-crop. */
 const HERO_SUBJECT = subjectVars("code", ["hero390", "hero1440", "hero1920"]);
+const HERO_PLACEHOLDER: CSSProperties = { background: `url("${wallBlur("code")}") center / cover no-repeat, ${wallColor("code")}` };
 
 type Status = "all" | "launch" | "soon";
 type Group = "All" | WidgetGroup;
@@ -261,7 +263,9 @@ export function WidgetsPage() {
       <header className="wpg-hero" data-tone="dark">
         {/* Round 17: Code's own wallpaper (Glass cubes), its hero crops, preloaded. Round 25c: cropped
             per viewport so the cubes sit clear of the copy, the widgets and the groups (wallCrop.css). */}
-        <div className="wcrop wpg-hero-wall absolute inset-0 -z-[2]" aria-hidden>
+        {/* Until the wallpaper arrives, its own colour and blurred preview (as the home hero's layers),
+            not the header's dark purple: on a slow line the top went from purple to blue. */}
+        <div className="wcrop wpg-hero-wall absolute inset-0 -z-[2]" style={HERO_PLACEHOLDER} aria-hidden>
           <HeroPicture id="code" crop="hero" style={HERO_SUBJECT} className="wpg-hero-img wcrop-img" />
         </div>
         <span className="wpg-hero-shade" aria-hidden />

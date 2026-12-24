@@ -42,7 +42,8 @@ html {
      (scroll-margin below); the home page's section links land the same way in script
      (smoothScroll.tsx, scrollToAnchor). */
   --nav-bottom: 68px;
-  scroll-padding-top: var(--nav-bottom);
+  /* KD-158: the bar and a 12px gap, so no focused element or anchor can stop under the bar. */
+  scroll-padding-top: calc(var(--nav-bottom) + 12px);
   -webkit-tap-highlight-color: transparent;
 }
 /* Overnight round (accessibility): reduced motion jumps instead of gliding, on Tab, anchors and

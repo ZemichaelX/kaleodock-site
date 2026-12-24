@@ -5181,6 +5181,10 @@ html[data-capture] body {
 }
 .lgl-tabs {
   display: flex;
+  /* KD-191 (round 1Y): at 200% text on a phone the last tab ran off the screen and the row didn't
+     scroll. It wraps onto a second row instead, every tab in view. */
+  flex-wrap: wrap;
+  max-width: 100%;
   gap: 2px;
   padding: 4px;
   border-radius: 14px;
@@ -5202,6 +5206,23 @@ html[data-capture] body {
 }
 .lgl-tab:hover {
   background: rgb(22 24 27 / 0.06);
+}
+/* KD-191 (round 1Y): a word longer than the line (support@kaleodock.com at 200% text on a phone)
+   breaks instead of pushing the page sideways. Addresses may break anywhere, also inside a flex row. */
+.lgl, .doc {
+  overflow-wrap: break-word;
+}
+:is(.lgl, .doc, .cband, footer) a[href^="mailto:"] {
+  overflow-wrap: anywhere;
+}
+/* The same for a heading's text beside its number (a flex item keeps its longest word otherwise:
+   "guarantees" and "SmartScreen" at 200% on 320), and for the guide cards' grid on /docs. */
+:is(.lgl, .doc) :is(.lgl-h, .doc-h) > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.doc .doc-groups > * {
+  min-width: 0;
 }
 /* The current tab (aria-current): the one selected style (ui/Selected.tsx, .lgl-tabs.kd-seg). */
 .lgl-title {
@@ -7856,7 +7877,9 @@ html {
   --isl-shade: var(--kd-rim-shade);
   --isl-drop: var(--kd-shadow-drop);
 }
-html[data-glass="css"] .isl-site {
+html[data-glass="css"] .isl-site:not([data-tone-mix]) {
+  /* Follow-up (24 Dec): over a mixed patch the Island takes the guard like every pane (its fallback
+     glass let dark ink sit at 3.9:1 over Copper flow at 390). */
   --isl-fill: var(--glass-fb);
   --isl-blur: blur(18px) saturate(1.5);
 }
@@ -7998,6 +8021,13 @@ html[data-glass="webgl"] .isl.isl-site {
   --isl-fill: transparent;
   --isl-blur: none;
 }
+/* Follow-up (24 Dec, painted picks at 4.5:1): over a mixed patch the Island keeps its guard in CSS
+   on top of the canvas's (tone.css --glass-guard, its own --leg-guard where it needs more). On a phone
+   the canvas's pane under the Island read far below its 62% (its caption at 1.6:1 over Copper flow
+   at 390); the CSS fill sits above the canvas, so the guard is there whatever the canvas draws. */
+html .isl.isl-site[data-tone-mix] {
+  --isl-fill: var(--glass-guard);
+}
 .experience[data-style="prism"] .isl {
   --gc-edge: color-mix(in srgb, var(--accent) 60%, rgb(251 250 247 / 0.4));
 }
@@ -8046,13 +8076,27 @@ html[data-glass="webgl"] .isl.isl-site {
 .experience:not([data-style="solid"]) :is(#leg-, [data-tone-mix])[data-tone] .kdock-glass {
   --gc-fill: var(--glass-guard);
 }
+/* Follow-up (24 Dec, orchestrator): html[data-boot-guard], a painted pick whose record has no ink yet
+   (lib/bootPick.ts, endBootGuard): every hero surface and the nav on their guard, in the tone they
+   have, from the first frame until the picture is measured; the headline gets its glow (below). */
+html[data-boot-guard] .experience:not([data-style="solid"]) :is(#top .hi-card, #top .site-pill, #top .tray, #top .kit-w, #top .kdock, #top .hk-keys, [data-tone-group="nav"]),
+html[data-boot-guard] .experience:not([data-style="solid"]) #top .kdock .kdock-glass {
+  --gc-fill: var(--glass-guard);
+}
+html[data-boot-guard] #top .isl.isl-site {
+  --isl-fill: var(--glass-guard);
+}
+html[data-boot-guard] #top .hi-text:not([data-tone]) {
+  --leg-base: var(--glass-guard);
+}
 /* A mixed headline: one soft ellipse behind the text block only, 860 by 400, in the
    tone base at 62%, fading out (the blur, drawn as a gradient: nothing to filter). */
 .hi-text {
   position: relative;
   isolation: isolate;
 }
-.hi-text[data-tone-mix]::before {
+.hi-text[data-tone-mix]::before,
+html[data-boot-guard] #top .hi-text::before {
   content: "";
   position: absolute;
   left: 50%;
@@ -8065,8 +8109,22 @@ html[data-glass="webgl"] .isl.isl-site {
   pointer-events: none;
   background: radial-gradient(closest-side, var(--leg-base) 0%, var(--leg-base) 74%, transparent 100%);
 }
-.hi-text[data-tone="dark"] { --leg-base: rgb(14 16 20 / 0.62); }
-.hi-text[data-tone="light"] { --leg-base: rgb(251 250 247 / 0.62); }
+/* Follow-up (24 Dec, painted picks at 4.5:1): on a phone the Island sits 28 px above the headline, and
+   the ellipse reached 85 px up, under it: the Island read its own patch of picture (dark, so light
+   ink) while it sat on this light glow (its caption at 1.5:1 over three painted picks at 390). On a
+   phone the glow is a band across the text block that fades in over the 20 px above it and the
+   28 px below it, clear of the Island. */
+@media (max-width: 767px) {
+  :is(.hi-text[data-tone-mix], html[data-boot-guard] #top .hi-text)::before {
+    inset: -20px -16px -28px;
+    width: auto;
+    height: auto;
+    transform: none;
+    background: linear-gradient(to bottom, transparent, var(--leg-base) 20px, var(--leg-base) calc(100% - 28px), transparent);
+  }
+}
+.hi-text[data-tone="dark"] { --leg-base: rgb(14 16 20 / max(0.62, var(--leg-guard, 0))); }
+.hi-text[data-tone="light"] { --leg-base: rgb(251 250 247 / max(0.62, var(--leg-guard, 0))); }
 /* The picker's names and captions in full secondary ink (64% of the ink fell to 3.7:1 on busy glass). */
 .experience :is(#leg-, .wpk-panel[data-tone]) {
   --wpk-ink-2: var(--ink-2);
@@ -9993,13 +10051,27 @@ html:not([data-handheld]) .only-handheld { display: none !important; }
 html[data-boot-pick] #top .wall-first { background: var(--boot-pick) center / cover no-repeat, var(--boot-page) !important; }
 html[data-boot-pick] #top .wall-first picture { display: none; }
 /* A saved dock setup that isn't the default (heroBoot.ts): what it moves waits, hidden, until React
-   has laid it out (Hero.tsx clears it in that commit): never the default dock first. Nothing
-   transitions into place meanwhile. */
+   has laid it out (Hero.tsx clears it two frames after that commit; the head script after 2.5 s
+   whatever happens): never the default dock first. Only what the setup moves waits: the dock, and
+   for another edge or size the Island, the desk widgets, the Scene keys and the glass trays. The
+   headline and the signup show at once, in the places the head script worked out (--boot-*, as
+   Hero.tsx: the column's room between the Island and the keys, the work area beside a side dock).
+   Nothing transitions into place meanwhile. */
 html[data-dock-pending] #top .kdock,
-html[data-dock-pending="hero"] #top [data-boot-hold] { visibility: hidden !important; }
+html[data-dock-pending="hero"] #top :is([data-boot-hold], .kit-desk, .glass.tray, .hk-keys) { visibility: hidden !important; }
+html[data-boot-place] #top .hero-col-box { --box-top: var(--boot-box-top) !important; --box-b: var(--boot-box-b) !important; }
+html[data-boot-place] #top [data-boot-work] {
+  left: var(--boot-work-l) !important;
+  right: var(--boot-work-r) !important;
+  --work-l: var(--boot-work-l) !important;
+  --work-r: var(--boot-work-r) !important;
+}
 html[data-dock-pending] #top .kdock,
 html[data-dock-pending] #top .kdock *,
-html[data-dock-pending] #top [data-boot-hold] { transition: none !important; }
+html:is([data-dock-pending], [data-boot-place]) #top :is([data-boot-hold], [data-boot-work], .kit-desk, .glass.tray, .hk-keys) { transition: none !important; }
+/* A page whose scripts failed (heroBoot.ts): the server's dock, as without scripts (#31's fit
+   never comes). */
+html[data-scripts-failed] .dock-layer:not([data-fit]) { opacity: 1; }
 .thx-in {
   display: flex;
   justify-content: space-between;
@@ -10786,3 +10858,27 @@ html[data-glass="css"] .experience:not([data-style="solid"]) #top .desktop :is(#
 }
 /* Launch rehearsal: the installer didn't answer (Thanks.tsx, InstallerNote). */
 .thx-dl-down { max-width: 440px; margin: 0; }
+
+/* KD-269 (round 2E): with 150 or 200% text on a phone the bar's sizes grew with the text (they are in
+   rem) and the menu button left the screen at 390 (368 to 448 px at 200%). On a phone the menu button
+   keeps its 40 px, and when the row is too narrow for the launch button (or, after launch, Download
+   free) next to the logo, measured in rem so it follows the text size, the bar leaves it out: the menu
+   has the same action, and the menu button moves to the row's end. The query measures inside the
+   bar's padding: at 100% text the row fits from 348 px there (a 390 px wide phone). */
+@media (max-width: 767px) {
+  .topnav {
+    container: topnav / inline-size;
+  }
+  .topnav .topnav-menu {
+    width: 40px;
+    height: 40px;
+  }
+  @container topnav (max-width: 21.7rem) {
+    .topnav .topnav-act {
+      display: none !important;
+    }
+    .topnav .topnav-menu {
+      margin-left: auto;
+    }
+  }
+}

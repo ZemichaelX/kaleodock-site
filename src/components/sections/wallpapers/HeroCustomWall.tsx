@@ -142,7 +142,7 @@ export function HeroCustomWall() {
       // the commit below writes the same values.
       const target = shownUser ?? night;
       writeTones({ desk: target?.topTone ?? target?.tone ?? toneForInk(scene.ink), dock: target?.tone ?? scene.wallTone });
-      setLegibilityWall(target ? (target.wall ? wallKey(target.wall) : target.thumb || target.src) : sceneWallSrc(scene), target ? null : sceneFallbackGrid(scene));
+      setLegibilityWall(target ? (target.wall ? wallKey(target.wall) : target.src) : sceneWallSrc(scene), target ? null : sceneFallbackGrid(scene));
       flushSync(() => setLate({ scene: scene.id, pick: shownUser }));
     };
     // Round 24b (owner): with WebGL, from the frame the canvas paints the new wallpaper past its
@@ -229,7 +229,7 @@ export function HeroCustomWall() {
   const crops = useSyncExternalStore(subscribeViewport, () => `${heroCrop(DESKTOP.image!)}|${heroCrop(SCENES[0].image!)}`, () => "");
   useLayoutEffect(() => {
     if (!crops || !known) return;
-    setLegibilityWall(shownPick ? (shownPick.wall ? wallKey(shownPick.wall) : shownPick.thumb || shownPick.src) : sceneWallSrc(inkScene), shownPick ? null : sceneFallbackGrid(inkScene));
+    setLegibilityWall(shownPick ? (shownPick.wall ? wallKey(shownPick.wall) : shownPick.src) : sceneWallSrc(inkScene), shownPick ? null : sceneFallbackGrid(inkScene));
   }, [shownPick, inkScene, crops, known]);
   // Every Scene's wallpaper, worked out ahead at idle (grids loaded, results in the lookup).
   useEffect(() => {

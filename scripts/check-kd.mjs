@@ -933,6 +933,106 @@ async function kd154(browser, base) {
 }
 
 /** KD-158: at 320 and 360 wide no control of the hero runs past the screen (Solid on the switcher), nothing sideways. */
+/**
+ * KD-191 (round 1Y): the guides and legal pages at 200% text on a phone (320 and 390): nothing scrolls
+ * sideways (support@kaleodock.com breaks, a heading's long word breaks) and every tab of the row
+ * under the title is on screen (the row wraps).
+ */
+async function kd191(browser, base) {
+  const fails = [];
+  const { readdirSync } = await import("node:fs");
+  const guides = readdirSync(new URL("../src/content/docs/", import.meta.url)).filter((f) => f.endsWith(".mdx")).map((f) => `/docs/${f.replace(/\.mdx$/, "")}`);
+  const routes = ["/docs", ...guides, "/terms", "/refund", "/privacy", "/changelog", "/roadmap"];
+  for (const w of [320, 390]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: 844 }, isMobile: true, hasTouch: true });
+    const page = await ctx.newPage();
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 26 } });
+    for (const r of routes) {
+      await page.goto(`${base}${r}`, { waitUntil: "load" });
+      await page.waitForTimeout(200);
+      const g = await page.evaluate((w) => ({
+        sw: document.documentElement.scrollWidth,
+        tabs: [...document.querySelectorAll(".lgl-tab")].filter((t) => t.checkVisibility()).filter((t) => { const b = t.getBoundingClientRect(); return b.left < -0.5 || b.right > w + 0.5; }).map((t) => t.textContent.trim()),
+      }), w);
+      if (g.sw > w) fails.push(`${r} at ${w}, 200% text: the page scrolls sideways (${g.sw} wide)`);
+      if (g.tabs.length) fails.push(`${r} at ${w}, 200% text: tabs off the screen: ${g.tabs.join(", ")}`);
+    }
+    await ctx.close();
+  }
+  return fails;
+}
+
+/**
+ * KD-269 (round 2E): with 100, 150 and 200% text on 320 and 390, every link and button of the top bar
+ * lies inside the screen on every kind of page (the menu button was at 368 to 448 of 390 at 200%), and
+ * the menu button is there.
+ */
+async function kd269(browser, base) {
+  const fails = [];
+  const routes = ["/", "/widgets", "/wallpapers", "/docs", "/docs/install", "/changelog", "/roadmap", "/terms", "/refund", "/privacy", "/download"];
+  for (const w of [320, 390]) {
+    for (const px of [16, 24, 32]) {
+      const ctx = await browser.newContext({ viewport: { width: w, height: 844 }, isMobile: true, hasTouch: true });
+      const page = await ctx.newPage();
+      const cdp = await ctx.newCDPSession(page);
+      await cdp.send("Page.setFontSizes", { fontSizes: { standard: px, fixed: Math.round((px * 13) / 16) } });
+      for (const r of routes) {
+        await page.goto(`${base}${r}`, { waitUntil: "load" });
+        await page.waitForTimeout(200);
+        const g = await page.evaluate((w) => {
+          const nav = document.querySelector(".topnav");
+          if (!nav) return { none: true };
+          const out = [...nav.querySelectorAll("a, button")].filter((e) => e.checkVisibility()).map((e) => ({ name: (e.getAttribute("aria-label") || e.textContent || "").trim().slice(0, 24), b: e.getBoundingClientRect() })).filter((x) => x.b.width > 0 && (x.b.left < -0.5 || x.b.right > w + 0.5)).map((x) => `"${x.name}" ${Math.round(x.b.left)} to ${Math.round(x.b.right)}`);
+          const menu = nav.querySelector(".topnav-menu");
+          return { out, menu: !!menu && menu.checkVisibility() };
+        }, w);
+        const at = `${r} at ${w}, ${Math.round((px / 16) * 100)}% text`;
+        if (g.none) fails.push(`${at}: no top bar`);
+        else {
+          for (const o of g.out) fails.push(`${at}: ${o} of ${w}`);
+          if (!g.menu) fails.push(`${at}: no menu button`);
+        }
+      }
+      await ctx.close();
+    }
+  }
+  return fails;
+}
+
+/**
+ * Phone visitor pass (24 Dec): a phone fetches a Scene's hero file only when it is about to be seen.
+ * A visitor who scrolls past the hero gets at most the one the hero's Scene loop shows next (the
+ * idle prefetch fetched all seven), and touching a Scene key (Seven moods' cards on a phone) fetches
+ * that Scene's file. On a laptop the idle prefetch stays.
+ */
+async function phonewalls(browser, base) {
+  const fails = [];
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  const got = [];
+  page.on("request", (r) => {
+    const m = /\/wallpapers\/scenes\/([a-z]+)\/hero-/.exec(new URL(r.url()).pathname);
+    if (m) got.push(m[1]);
+  });
+  await page.goto(`${base}/`, { waitUntil: "load" });
+  // Reads down the page: Seven moods, past the hero. Sections build as they near the screen.
+  await page.evaluate(() => document.getElementById("scenes")?.scrollIntoView());
+  await page.waitForTimeout(8000);
+  const seen = [...new Set(got)];
+  if (seen.length > 1) fails.push(`390, scrolled past the hero: ${seen.length} Scene hero files fetched (${seen.join(", ")}), at most the loop's next one expected`);
+  got.length = 0;
+  const key = page.locator("#scenes button.md-card").nth(3);
+  await key.waitFor({ state: "visible", timeout: 15000 });
+  await key.tap();
+  await page.waitForTimeout(2500);
+  const after = [...new Set(got)];
+  if (!after.length && !seen.length) fails.push("390: touching a Scene card fetched no hero file for it");
+  if (after.length > 1) fails.push(`390: touching one Scene card fetched ${after.length} Scenes' files (${after.join(", ")})`);
+  await ctx.close();
+  return fails;
+}
+
 async function kd158(browser, base) {
   const fails = [];
   for (const w of [320, 360]) {
@@ -948,7 +1048,7 @@ async function kd158(browser, base) {
   return fails;
 }
 
-const CHECKS = { kd010, kd011, kd012, kd013, kd014, kd015, hint, esc, kd031, loadscrim, kd059, kd154, kd155, kd157, kd158 };
+const CHECKS = { kd010, kd011, kd012, kd013, kd014, kd015, hint, esc, kd031, loadscrim, kd059, kd154, kd155, kd157, kd158, kd191, kd269, phonewalls };
 
 const only = val("only")?.split(",");
 const base = arg("serve") ? await serve(Number(val("serve")) || 3418) : val("base") || "http://localhost:3412";

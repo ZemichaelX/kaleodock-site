@@ -22,7 +22,8 @@
 export type Tone = "light" | "dark";
 export type ToneGroup = "page" | "nav" | "desk" | "dock";
 /** A measured tone: mixed when the patch behind is part light, part dark (it gets the protection fill). */
-export type ToneLeg = { tone: Tone; mixed: boolean };
+/** guard: a mixed patch's own guard strength (heroLegibility.ts, guardFor), as --leg-guard (tone.css). */
+export type ToneLeg = { tone: Tone; mixed: boolean; guard?: number };
 
 /** The tone of a surface for an ink: light ink sits on a dark surface. */
 export const toneForInk = (ink: "light" | "dark"): Tone => (ink === "light" ? "dark" : "light");
@@ -69,6 +70,11 @@ function navResolve(): ToneLeg | null {
 
 function put(el: Element, leg: ToneLeg | null) {
   const h = el as HTMLElement;
+  const guard = leg?.mixed && leg.guard ? String(leg.guard) : "";
+  if (h.style.getPropertyValue("--leg-guard") !== guard) {
+    if (guard) h.style.setProperty("--leg-guard", guard);
+    else h.style.removeProperty("--leg-guard");
+  }
   if (!leg) {
     if (h.hasAttribute("data-tone")) h.removeAttribute("data-tone");
     if (h.hasAttribute("data-tone-mix")) h.removeAttribute("data-tone-mix");

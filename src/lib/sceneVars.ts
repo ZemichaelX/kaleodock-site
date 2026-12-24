@@ -94,7 +94,7 @@ export function applySceneToRoot(scene: Scene, { wall = false }: { wall?: boolea
     const pick = hero ? heroPickFor(scene.id) : null;
     if (hero && pick) {
       writeTones({ page: toneForInk(scene.ink), desk: pick.topTone ?? pick.tone ?? toneForInk(scene.ink), dock: pick.tone ?? scene.wallTone });
-      setLegibilityWall(pick.wall ? wallKey(pick.wall) : pick.thumb || pick.src, null);
+      setLegibilityWall(pick.wall ? wallKey(pick.wall) : pick.src, null);
       const veil = pick.veil ?? "near";
       if (html.dataset.wallVeil !== veil) html.dataset.wallVeil = veil;
     } else if (hero) {

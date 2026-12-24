@@ -54,6 +54,8 @@ const LAUNCH = { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"
 const FILM_MS = 3000;
 const PICKS = "kaleo:wallpaper-picks:v1";
 const BOOT = "kaleo:first-paint:v1";
+// The ink's own version (src/lib/bootPick.ts), read from the source so the film can't drift from it.
+const INK_VERSION = /export const INK_VERSION = "([^"]+)"/.exec(fs.readFileSync(new URL("../src/lib/bootPick.ts", import.meta.url), "utf8"))[1];
 const DOCK = "kaleo-dock-setup-v1";
 
 /** The cases: what is saved before the reload, and which wallpaper folder the hero must show. */
@@ -63,6 +65,11 @@ const CASES = [
   { name: "dark-pick", picks: { desktop: "game/neon-rain" }, folder: "game-neon-rain" },
   { name: "light-pick", picks: { desktop: "chill/golden-grass" }, folder: "chill-golden-grass" },
   { name: "painted-pick", picks: { desktop: "abstract/04" }, folder: "painted/abstract/04.webp" },
+  // Follow-up (24 Dec, orchestrator): a painted pick whose record has no ink (not measured yet at this
+  // size), and one whose ink is of the format before INK_VERSION: the pick from the first frame, every
+  // hero surface on its guard (html[data-boot-guard]) until the picture is measured.
+  { name: "painted-noink", picks: { desktop: "abstract/04" }, folder: "painted/abstract/04.webp", ink: "none" },
+  { name: "painted-oldink", picks: { desktop: "abstract/04" }, folder: "painted/abstract/04.webp", ink: "old" },
   // Filmed on the visit right after these were saved (`direct`): the hero opens on the default and
   // keeps it; the pick (where it exists) waits for the next visit, which is "dark-pick".
   { name: "removed-pick", picks: { desktop: "desktop/no-longer-there" }, record: "old", direct: true },
@@ -147,6 +154,7 @@ function filmScript(ms) {
         wallVeil: h.dataset.wallVeil ?? null,
         navMix: document.querySelector('[data-tone-group="nav"]')?.hasAttribute("data-tone-mix") ?? null,
       };
+      rec.guard = h.hasAttribute("data-boot-guard");
       // The measured items (heroLegibility.ts): each element's own tone and its legibility fills.
       let i = 0;
       for (const el of desk.querySelectorAll("[data-tone]:not([data-tone-group]), [data-leg-card], [data-leg-widgets], [data-leg-tray], [data-leg-part]")) {
@@ -193,7 +201,28 @@ async function runCase(browser, base, c, { line, scheme, size, outDir, strips })
     await page.waitForTimeout(1000);
     await page.reload({ waitUntil: "load" });
     await page.waitForTimeout(1500);
+    // A painted pick: wait until the second visit has measured the picture and saved this
+    // viewport's ink (on a slow runner that came after the 1.5 s at 1440 and 1920, so the filmed
+    // visit opened without ink, or the edit below was written over by the late measuring).
+    if (c.folder?.startsWith("painted/"))
+      await page
+        .waitForFunction(([B, vp, iv]) => { const r = JSON.parse(localStorage.getItem(B) || "null"); return !!r?.ink?.[vp] && r.iv === iv; }, [BOOT, `${width}x${height}`, INK_VERSION], { timeout: 30000, polling: 100 })
+        .catch(() => fails.push("the second visit never saved this viewport's ink (30 s)"));
   }
+  // The record's ink taken away (none) or put back in the format before INK_VERSION (old: no `iv`),
+  // from a page without the hero, so nothing of the visit before writes the ink back after it.
+  if (c.ink) await page.goto(base + "/robots.txt", { waitUntil: "load" });
+  if (c.ink)
+    await page.evaluate(
+      ([B, how]) => {
+        const r = JSON.parse(localStorage.getItem(B) || "null");
+        if (!r) return;
+        if (how === "none") delete r.ink;
+        delete r.iv;
+        localStorage.setItem(B, JSON.stringify(r));
+      },
+      [BOOT, c.ink],
+    );
   const stored = c.direct ? null : await page.evaluate(([B]) => JSON.parse(localStorage.getItem(B) || "null"), [BOOT]);
   // 3. The hard reload, filmed.
   const cdp = await ctx.newCDPSession(page);
@@ -221,7 +250,7 @@ async function runCase(browser, base, c, { line, scheme, size, outDir, strips })
   }
   await page.addInitScript(filmScript, FILM_MS);
   const nav0 = Date.now() / 1000;
-  if (c.direct) await page.goto(base + "/", { waitUntil: "commit" });
+  if (c.direct || c.ink) await page.goto(base + "/", { waitUntil: "commit" });
   else await page.reload({ waitUntil: "commit" });
   // The film's clock: frames stop only if the page stops painting (a 3 s film, 60 s at most).
   await page.waitForFunction(() => window.__filmDone, null, { timeout: 60000, polling: 250 }).catch(async (e) => {
@@ -231,6 +260,13 @@ async function runCase(browser, base, c, { line, scheme, size, outDir, strips })
   const film = await page.evaluate(() => window.__film);
   if (strips) await cdp.send("Page.stopScreencast").catch(() => {});
   const bootV = await page.evaluate(() => window.__kdBootV);
+  // A pick opened on the default guard: when did the measuring take it off? Past the 3 s film on a
+  // slow runner at 1440 and 1920 (CI on 71e230e), so it is waited for, up to 20 s, and noted.
+  let guardOffAt = null;
+  if (c.ink && film.at(-1)?.guard)
+    guardOffAt = await page
+      .waitForFunction(() => !document.documentElement.hasAttribute("data-boot-guard") && Math.round(performance.now()), null, { timeout: 20000, polling: 50 })
+      .then((h) => h.jsonValue(), () => null);
   // After the film: the visit's own writes, once it has hydrated (well after 3 s on the slow line).
   if (c.direct && c.folder) await page.waitForFunction(([B, id]) => JSON.parse(localStorage.getItem(B) || "null")?.id === id && JSON.parse(localStorage.getItem(B)).v === window.__kdBootV, [BOOT, c.picks.desktop], { timeout: 60000, polling: 250 }).catch(() => {});
   const after = await page.evaluate(([B]) => JSON.parse(localStorage.getItem(B) || "null"), [BOOT]);
@@ -268,8 +304,20 @@ async function runCase(browser, base, c, { line, scheme, size, outDir, strips })
     if (!ids.every(ok)) fails.push(`${f.t} ms: shows ${tag}, expected ${expect}`);
     else if (partial) fails.push(`${f.t} ms: a wallpaper fading (${f.walls.map((w) => `${folderOf(w.w)}@${w.o.toFixed(2)}`).join(", ")})`);
     if (f.xfade > 0.001) fails.push(`${f.t} ms: crossfade scrim at ${f.xfade.toFixed(2)}`);
-    for (const k of Object.keys(last.ink)) if (f.ink[k] !== undefined && f.ink[k] !== last.ink[k]) fails.push(`${f.t} ms: ink ${k} ${f.ink[k]}, later ${last.ink[k]}`);
+    // A frame on the default guard (a pick with no ink yet) has no measured ink to compare.
+    if (!f.guard) for (const k of Object.keys(last.ink)) if (f.ink[k] !== undefined && f.ink[k] !== last.ink[k]) fails.push(`${f.t} ms: ink ${k} ${f.ink[k]}, later ${last.ink[k]}`);
   }
+  // No ink in the record: the guard from the first frame, and off by the film's end on the fast line.
+  if (c.ink && shown.length) {
+    if (!shown[0].guard) fails.push(`${shown[0].t} ms: the first frame has no guard (the record has no ink of this format)`);
+    let off = false;
+    for (const f of shown) {
+      if (!f.guard) off = true;
+      else if (off) fails.push(`${f.t} ms: the guard came back after it was off`);
+    }
+    if (last.guard && guardOffAt === null) fails.push("the guard was still on 20 s after the load: the picture was never measured");
+  }
+  if (!c.ink && shown.some((f) => f.guard)) fails.push(`${shown.find((f) => f.guard).t} ms: the default guard on a pick whose ink is in the record`);
   if (booted && page_) {
     const colours = [...seen].filter((s) => s.startsWith("colour:"));
     if (colours.length > 1) fails.push(`more than one page colour before the pick: ${colours.join(", ")}`);
@@ -303,7 +351,63 @@ async function runCase(browser, base, c, { line, scheme, size, outDir, strips })
     strip = path.join(outDir, `${c.name}-${line}-${scheme}-${size}.jpg`);
     await sharp({ create: { width: cols * 244, height: rows * (th + 22), channels: 3, background: "#222" } }).composite(comps).jpeg({ quality: 70 }).toFile(strip);
   }
-  return { fails: [...new Set(fails)], expect, seen: [...seen], frames: shown.length, firstAt: shown[0]?.t, heroFiles, strip };
+  return { fails: [...new Set(fails)], expect, seen: [...seen], frames: shown.length, firstAt: shown[0]?.t, heroFiles, strip, guardOffAt };
+}
+
+/*
+ * A saved dock setup in a tab that draws no frames (in the background) and with the page's
+ * scripts blocked (one that fails before hydration): the hold on what the setup moves
+ * (html[data-dock-pending]) lifts after 2.5 s whatever happens, and the headline and the signup
+ * never wait. Sampled on a timer (no animation frames here): the headline and the signup show
+ * from the first sample in their final place, and the dock by 2.8 s.
+ */
+const HOLD_SETUP = { layouts: {}, edge: "left", size: "L", shape: "pill", battery: "ring" };
+async function holdCase(browser, base, kind, size) {
+  const [width, height] = size.split("x").map(Number);
+  const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 });
+  await ctx.addInitScript(
+    ([D, setup, kind]) => {
+      localStorage.setItem(D, JSON.stringify(setup));
+      if (kind === "hidden-tab") {
+        // As a tab in the background: hidden, and no frame is drawn (requestAnimationFrame never calls back).
+        Object.defineProperty(document, "visibilityState", { get: () => "hidden" });
+        Object.defineProperty(document, "hidden", { get: () => true });
+        window.requestAnimationFrame = () => 0;
+      }
+      const t0 = performance.now();
+      const shows = (el) => {
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        if (r.width < 2 || getComputedStyle(el).visibility === "hidden") return false;
+        for (let e = el; e && e !== document.documentElement; e = e.parentElement) if (+getComputedStyle(e).opacity < 0.05 || getComputedStyle(e).display === "none") return false;
+        return [Math.round(r.x), Math.round(r.y)].join(",");
+      };
+      window.__hold = [];
+      const id = setInterval(() => {
+        if (document.querySelector("#top h1"))
+          window.__hold.push({ t: Math.round(performance.now() - t0), h1: shows(document.querySelector("#top h1")), form: shows(document.querySelector("#top .hi-signup, #top .hi-card form")), dock: shows(document.querySelector("#top .kdock")), pending: document.documentElement.dataset.dockPending ?? null });
+        if (performance.now() - t0 > 4500) clearInterval(id);
+      }, 100);
+    },
+    [DOCK, HOLD_SETUP, kind],
+  );
+  const page = await ctx.newPage();
+  if (kind === "no-scripts") await page.route(/\/_next\/static\/chunks\/.*\.js/, (r) => r.abort());
+  await page.goto(base + "/", { waitUntil: "commit" });
+  await page.waitForTimeout(5000);
+  const s = await page.evaluate(() => window.__hold);
+  await ctx.close();
+  const fails = [];
+  if (!s.length) fails.push("the hero never appeared");
+  const first = s[0];
+  for (const x of s) {
+    if (!x.h1) fails.push(`${x.t} ms: the headline is not showing`);
+    if (!x.form) fails.push(`${x.t} ms: the signup is not showing`);
+    if (x.h1 && first?.h1 && x.h1 !== first.h1) fails.push(`${x.t} ms: the headline moved (${first.h1} to ${x.h1})`);
+  }
+  const dockAt = s.find((x) => x.dock)?.t;
+  if (dockAt === undefined || dockAt > 2800) fails.push(`the dock ${dockAt === undefined ? "never showed" : `showed only at ${dockAt} ms`} (the hold lifts at 2.5 s)`);
+  return { fails: [...new Set(fails)].slice(0, 8), dockAt, samples: s.length };
 }
 
 const base = arg("serve") ? await serve(Number(val("serve")) || 3437) : (val("base") ?? "http://localhost:3000");
@@ -332,9 +436,25 @@ try {
           const id = `${c.name} ${line} ${scheme} ${size}`;
           results.push({ id, ...r });
           if (r.fails.length) failed++;
-          console.log(`${r.fails.length ? "FAIL" : "ok  "} ${id.padEnd(40)} ${r.expect ?? ""} seen: ${(r.seen ?? []).join(" | ")} files: ${(r.heroFiles ?? []).join(" ")}`);
+          console.log(`${r.fails.length ? "FAIL" : "ok  "} ${id.padEnd(40)} ${r.expect ?? ""} seen: ${(r.seen ?? []).join(" | ")} files: ${(r.heroFiles ?? []).join(" ")}${r.guardOffAt != null ? ` (guard off at ${r.guardOffAt} ms)` : ""}`);
           for (const f of r.fails.slice(0, 6)) console.log(`       ${f}`);
         }
+  for (const kind of ["hidden-tab", "no-scripts"]) {
+    if (only && !only.includes(`hold-${kind}`)) continue;
+    for (const size of sizes.filter((x) => !x.startsWith("390"))) {
+      let r;
+      try {
+        r = await holdCase(browser, base, kind, size);
+      } catch (e) {
+        r = { fails: [`error: ${e.message.split("\n")[0]}`] };
+      }
+      const id = `hold-${kind} ${size}`;
+      results.push({ id, ...r });
+      if (r.fails.length) failed++;
+      console.log(`${r.fails.length ? "FAIL" : "ok  "} ${id.padEnd(40)} dock at ${r.dockAt ?? "-"} ms, ${r.samples ?? 0} samples`);
+      for (const f of r.fails) console.log(`       ${f}`);
+    }
+  }
 } finally {
   await browser.close();
   if (server) process.kill(-server.pid);

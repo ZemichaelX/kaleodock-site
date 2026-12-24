@@ -6,6 +6,7 @@ import { engine } from "./glass/engine";
 import { SCENE_BY_ID, type SceneId } from "./scenes";
 import { clientHeroSrc, onHeroShown, type WallId } from "./wallImages";
 import type { Wallpaper } from "./wallpapers";
+import { booted, releaseBoot, saveBootRecord } from "./bootPick";
 import { DARK_QUERY, NIGHT_DESKTOP_ID, NIGHT_DESKTOP_WALL } from "./nightPair";
 
 /**
@@ -51,6 +52,13 @@ engine.toneOf = (key: string) => {
 };
 const listeners = new Set<() => void>();
 
+// First paint (24 Dec): the head script put a saved Desktop pick on the hero (heroBoot.ts): the
+// engine starts from that very file, so the canvas never draws the default first.
+{
+  const b = booted();
+  if (b) engine.setPick("desktop", b.src);
+}
+
 function set(next: Partial<State>) {
   state = { ...state, ...next };
   listeners.forEach((fn) => fn());
@@ -63,9 +71,21 @@ function subscribe(fn: () => void) {
   };
 }
 
+/**
+ * First paint (24 Dec): a saved Desktop pick with no valid first-paint record (saved before the
+ * record existed, or on a build with other wallpaper data) is not put on the hero after load: the
+ * visit opened on the default, and a wallpaper never replaces another after the first frame. It
+ * stays saved, its record is written now, and the next visit opens on it.
+ */
+let held: Wallpaper | null = null;
+/** The Desktop pick's full entry, for its first-paint record. */
+let desktopPick: Wallpaper | null = null;
+
 function save() {
+  saveBootRecord(desktopPick ?? held);
   try {
     const out: Partial<Record<SceneId, string>> = {};
+    if (held) out.desktop = held.id;
     for (const [scene, w] of Object.entries(state.picks) as [SceneId, PickedWallpaper][]) out[scene] = w.id;
     if (Object.keys(out).length) localStorage.setItem(STORAGE_KEY, JSON.stringify(out));
     else localStorage.removeItem(STORAGE_KEY);
@@ -183,6 +203,9 @@ function watchScheme(resolve: (id: string) => Wallpaper | undefined) {
       set({ picks });
       save();
     }
+    // First paint (24 Dec): a pick the head script put on screen needs no night pair (not even
+    // fetched); the engine keeps the pick it started from.
+    if (booted()) return;
     const sys = systemPick("desktop");
     if (sys) prepareWallpaper(sys.src);
     engineSync("desktop");
@@ -212,6 +235,10 @@ export function pickWallpaper(scene: SceneId, w: Wallpaper) {
   if (isOwnWallpaper(scene, w)) return resetWallpaper(scene);
   if (state.picks[scene]?.id === w.id) return;
   const p = toPick(w);
+  if (scene === "desktop") {
+    desktopPick = w;
+    held = null;
+  }
   set({ picks: { ...state.picks, [scene]: p } });
   prepareWallpaper(p.src);
   engine.setPick(scene, p.src);
@@ -220,12 +247,23 @@ export function pickWallpaper(scene: SceneId, w: Wallpaper) {
 
 /** Back to the Scene's own wallpaper, for that Scene only. */
 export function resetWallpaper(scene: SceneId) {
+  if (scene === "desktop" && held) {
+    held = null;
+    save();
+  }
   if (!state.picks[scene]) return;
-  const picks = { ...state.picks };
-  delete picks[scene];
-  set({ picks });
-  engineSync(scene);
-  save();
+  if (scene === "desktop") desktopPick = null;
+  const go = () => {
+    const picks = { ...state.picks };
+    delete picks[scene];
+    set({ picks });
+    engineSync(scene);
+    save();
+  };
+  // The head script's wallpaper is the Desktop's own layer until now: the default picture under
+  // it is shown, and the pick fades out once that has loaded (never the page colour between).
+  if (scene === "desktop" && booted()) return releaseBoot(go);
+  go();
 }
 
 let pickerOpen = false;
@@ -284,6 +322,8 @@ export function onPickerRequest(fn: () => void) {
 }
 
 let hydrated = false;
+/** The home page, the only one whose hero opens on a pick (heroBoot.ts). */
+const onHome = () => window.location.pathname === "/";
 
 let decodedAll = false;
 
@@ -307,14 +347,31 @@ export function hydratePicks(resolve: (id: string) => Wallpaper | undefined, { d
       saved = {};
     }
     const picks: Partial<Record<SceneId, PickedWallpaper>> = {};
+    const boot = booted();
     for (const [scene, id] of Object.entries(saved)) {
       const w = typeof id === "string" ? resolve(id) : undefined;
-      if (w && !(scene in SCENE_BY_ID && isOwnWallpaper(scene as SceneId, w))) picks[scene as SceneId] = toPick(w);
+      if (!w || (scene in SCENE_BY_ID && isOwnWallpaper(scene as SceneId, w))) continue;
+      if (scene === "desktop" && onHome()) {
+        if (boot?.id !== w.id) {
+          // Saved before its record (or for other wallpaper data): next visit (see `held`).
+          held = w;
+          continue;
+        }
+        desktopPick = w;
+        // The very file the head script put on screen (no second download), on screen already.
+        picks.desktop = { ...toPick(w), src: boot.src };
+        set({ decoded: new Set(state.decoded).add(boot.src) });
+        continue;
+      }
+      if (scene === "desktop") desktopPick = w;
+      picks[scene as SceneId] = toPick(w);
     }
     if (Object.keys(picks).length) {
       set({ picks: { ...picks, ...state.picks } });
       for (const [scene, p] of Object.entries(state.picks) as [SceneId, PickedWallpaper][]) engine.setPick(scene, p.src);
     }
+    // Brings the first-paint record up to date (or writes it for a held pick), once the picks are in.
+    if (desktopPick || held) save();
     set({ known: true });
   }
   if (!decode || decodedAll) return;

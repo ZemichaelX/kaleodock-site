@@ -287,54 +287,6 @@
    "color": "#192F35"
   }
  },
- "/painted/classics/01.webp": {
-  "tone": "light",
-  "veil": "near",
-  "lum": 0.206,
-  "p10": 0.109,
-  "p90": 0.273,
-  "color": "#3D79D8",
-  "top": {
-   "tone": "dark",
-   "veil": "near",
-   "lum": 0.073,
-   "p10": 0.012,
-   "p90": 0.286,
-   "color": "#1A3A77"
-  }
- },
- "/painted/classics/02.webp": {
-  "tone": "light",
-  "veil": "far",
-  "lum": 0.656,
-  "p10": 0.463,
-  "p90": 0.801,
-  "color": "#C0D4F3",
-  "top": {
-   "tone": "light",
-   "veil": "far",
-   "lum": 0.897,
-   "p10": 0.834,
-   "p90": 0.923,
-   "color": "#EDF4FB"
-  }
- },
- "/painted/classics/03.webp": {
-  "tone": "dark",
-  "veil": "mid",
-  "lum": 0.044,
-  "p10": 0.017,
-  "p90": 0.152,
-  "color": "#1A3363",
-  "top": {
-   "tone": "dark",
-   "veil": "near",
-   "lum": 0.078,
-   "p10": 0.014,
-   "p90": 0.262,
-   "color": "#1D3869"
-  }
- },
  "/painted/code/waves.webp": {
   "tone": "dark",
   "veil": "mid",

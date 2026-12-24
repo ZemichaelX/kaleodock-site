@@ -60,9 +60,11 @@ const IMG = "pointer-events-none absolute inset-0 h-full w-full select-none obje
  * matches the screen is fetched: the preloads' media never overlap), fetchpriority high,
  * AVIF then WebP per band. Notes the file it chose (noteHeroShown) for everything after.
  */
-export function HeroPicture({ id, dark, className, style, crop }: { id: WallId; dark?: WallId; className?: string; style?: CSSProperties; crop?: "hero" }) {
+export function HeroPicture({ id, dark, className, style, crop, booted = false }: { id: WallId; dark?: WallId; className?: string; style?: CSSProperties; crop?: "hero"; booted?: boolean }) {
   // Round 17: with a dark pair (the Desktop's night pair), a dark system gets it on first paint.
-  for (const p of dark ? heroPreloadsPaired(id, dark) : heroPreloads(id)) preload(p.href, { as: "image", type: "image/avif", fetchPriority: "high", imageSrcSet: p.imageSrcSet, imageSizes: p.imageSizes, media: p.media });
+  // First paint (24 Dec): `booted`, the home hero's own: the head script (heroBoot.ts) preloads it,
+  // or a visitor's pick instead, and the <img> is lazy, so hidden behind a pick it is never fetched.
+  if (!booted) for (const p of dark ? heroPreloadsPaired(id, dark) : heroPreloads(id)) preload(p.href, { as: "image", type: "image/avif", fetchPriority: "high", imageSrcSet: p.imageSrcSet, imageSizes: p.imageSizes, media: p.media });
   const note = (src: string) => noteHeroShown(dark ? pairOf(src, id, dark) : id, src);
   return (
     <picture>
@@ -73,6 +75,7 @@ export function HeroPicture({ id, dark, className, style, crop }: { id: WallId; 
         src={heroFallback(id)}
         alt=""
         fetchPriority="high"
+        loading={booted ? "lazy" : undefined}
         decoding="async"
         draggable={false}
         className={className}
@@ -193,8 +196,8 @@ function Layer({ scene, className = "", first = false }: { scene: Scene; classNa
     // follows that fade (lib/wallInk.ts), stayed on Focus's dark text over the night pair until
     // the safety net, about 12 s later.
     return (
-      <div ref={box} className={`absolute inset-0 ${pair ? "wall-pair" : ""} ${className}`} style={style} aria-hidden>
-        <HeroPicture id={id} dark={pair} className={IMG} />
+      <div ref={box} className={`wall-first absolute inset-0 ${pair ? "wall-pair" : ""} ${className}`} style={style} aria-hidden>
+        <HeroPicture id={id} dark={pair} className={IMG} booted />
       </div>
     );
   }

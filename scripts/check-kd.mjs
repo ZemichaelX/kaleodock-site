@@ -705,6 +705,16 @@ async function kd031(browser, base) {
         for (const e of document.querySelectorAll("#top [data-dock-item]")) {
           const r = e.getBoundingClientRect();
           const id = e.dataset.dockItem;
+          // #44 (CI, once): the last Scene's items leaving the dock take one frame at opacity 0,
+          // scaled, before they are removed. That step is not on screen, so it is no slide: only an
+          // item that shows in this frame counts (its opacity through the dock, above 2%).
+          let o = 1;
+          for (let a = e; a && a.id !== "top"; a = a.parentElement) o *= +getComputedStyle(a).opacity;
+          if (o <= 0.02) {
+            last.delete(id);
+            window.__at.delete(id);
+            continue;
+          }
           const p = last.get(id);
           if (p) {
             const d = Math.max(Math.abs(r.x - p[0]), Math.abs(r.y - p[1]));

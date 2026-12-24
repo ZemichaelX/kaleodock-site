@@ -94,7 +94,7 @@ export function WallpaperHeader({
   onTarget: (t: SceneId) => void;
   /** The wallpaper on the header desktop: the target's pick, or a suggestion. */
   shown: Wallpaper | null;
-  /** "Chill", "Windows classics": the set it comes from. */
+  /** "Chill", "Studio glass": the set it comes from. */
   setLabel: string;
   /** True when `shown` is what the target wears (its pick, or its own wallpaper). */
   inUse: boolean;

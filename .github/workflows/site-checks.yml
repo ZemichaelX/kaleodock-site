@@ -373,6 +373,38 @@ jobs:
       - name: Share images across the price switch
         run: node scripts/price-switch/check.mjs --port=3431
 
+  # Owner (24 Dec): the first painted frame already is what the visitor chose. A film of the first
+  # 3 s after a hard reload, frame by frame (scripts/first-paint-film.mjs): fast line and 1.6 Mbit/s
+  # with 4x CPU, dark and light system, every saved-pick case, 390, 1440 and 1920 wide.
+  first-paint:
+    needs: build
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Playwright and Chromium
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: next-build
+      - run: tar -xzf next-build.tgz
+      - name: The first 3 s after a hard reload
+        run: node scripts/first-paint-film.mjs --serve=3426 --out=first-paint-film --strips
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: first-paint-film
+          path: first-paint-film
+          retention-days: 14
+
   contrast-report:
     needs: contrast
     # Not over a cancelled matrix (a superseded run, a PR turned into a draft): there are no

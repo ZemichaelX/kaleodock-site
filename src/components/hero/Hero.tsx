@@ -4,7 +4,7 @@ import { LiveScope } from "@/components/sections/catalog/LiveScope";
 import { SceneHint } from "@/components/hero/SceneHint";
 import { KitDrop16 } from "@/components/icons/kitset/KitDrop16";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
-import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { GlassCanvas, useGlass } from "@/components/glass";
 import { engine } from "@/lib/glass/engine";
 import { frameFor, heroDockLift } from "@/lib/heroFrame";
@@ -17,7 +17,7 @@ import { HeroSceneWall } from "@/components/sections/wallpapers/HeroSceneWall";
 import { wallBlur } from "@/lib/wallImages";
 import { Dock } from "@/components/playground/Dock";
 import { DesktopWidgets } from "@/components/playground/Layers";
-import { DOCK_SIZES, useSetup } from "@/lib/dockSetup";
+import { DOCK_SIZES, setupLoaded, useSetup } from "@/lib/dockSetup";
 import { DOCK_BOTTOM, DOCK_TOP } from "@/lib/trayHeight";
 import { zones, useEditingLate } from "@/lib/editMode";
 import { useCapture } from "@/lib/capture";
@@ -291,6 +291,16 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
   const capture = useCapture();
   const stage = !reduced && !narrow && !capture;
   // A dock on the left or right edge pushes the desktop's contents aside.
+  // First paint (24 Dec): a saved dock setup that isn't the default was held back by the head
+  // script (heroBoot.ts, html[data-dock-pending]); shown once this layout is the saved one, two
+  // frames on, so nothing transitions from the server's default places.
+  const setupIn = hydrated && setupLoaded();
+  useLayoutEffect(() => {
+    const html = document.documentElement;
+    if (!setupIn || !html.dataset.dockPending) return;
+    let raf = requestAnimationFrame(() => (raf = requestAnimationFrame(() => delete html.dataset.dockPending)));
+    return () => cancelAnimationFrame(raf);
+  }, [setupIn, setup]);
   const side = !narrow && (setup.edge === "left" || setup.edge === "right") ? setup.edge : null;
   // Round 16 (Figma 475:28950): a dock on the top edge, below the nav; the Island moves under it.
   const topDock = !narrow && setup.edge === "top";
@@ -411,7 +421,7 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
       <div className="hero-xfade pointer-events-none absolute inset-0" aria-hidden />
 
       {/* The Island sits below the top nav (from md up), never merged into it. */}
-      <div className={`pointer-events-none absolute inset-x-0 z-20 flex justify-center ${hydrated ? "" : "hero-island-pos"}`} style={hydrated ? { top: islandTop } : undefined}>
+      <div data-boot-hold className={`pointer-events-none absolute inset-x-0 z-20 flex justify-center ${hydrated ? "" : "hero-island-pos"}`} style={hydrated ? { top: islandTop } : undefined}>
         <div className="pointer-events-auto">
           <Island deskWidth={vw} onPillClick={() => scrollToY(0)} />
         </div>
@@ -425,6 +435,7 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
           On phones it is in flow: the column, the glass switcher and a clock stack above the dock. */}
       <div
         ref={setWork}
+        data-boot-hold
         className="absolute inset-y-0 transition-[left,right] duration-500 ease-[cubic-bezier(0.2,0.8,0.2,1)] max-md:relative max-md:inset-auto"
         style={
           {

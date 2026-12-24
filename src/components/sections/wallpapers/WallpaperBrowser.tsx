@@ -11,7 +11,6 @@ import { WallpaperHeader, onTargetLower, type HeaderCounts } from "@/components/
 import { useGallery } from "@/components/sections/wallpapers/WallpaperProvider";
 import { isOwnWallpaper, useSystemDark, pickWallpaper, requestPickerOpen, resetWallpaper, useScenePick, wallpaperSrc, warmWallpaper } from "@/lib/customWallpaper";
 import { ThumbImg } from "@/components/sections/wallpapers/ThumbImg";
-import { BLUR } from "@/lib/paintedBlur";
 import { SCENES, SCENE_BY_ID, type SceneId } from "@/lib/scenes";
 import { CATEGORIES, findWallpaper, visible, type Gallery, type WallTone, type Wallpaper, type WallpaperCategory } from "@/lib/wallpapers";
 import { SEL, SEL_GROUP } from "@/components/ui/Selected";
@@ -29,7 +28,7 @@ import { SEL, SEL_GROUP } from "@/components/ui/Selected";
  * - The target is in the address (?for=chill), so the home page's links open
  *   the page on the Scene that was on screen. The set is in the hash (#nature,
  *   #scenes; a single Scene's set, #focus, opens Scene sets at that set).
- * - Counts ("72 wallpapers in 14 sets") come from the gallery: visible
+ * - Counts ("69 wallpapers in 13 sets") come from the gallery: visible
  *   wallpapers only, hidden ones never count, and each wallpaper once (round 23:
  *   Studio glass lists each Scene's 01 again). Round 23 (Figma "Wallpapers"): the page
  *   shows the seven kinds and the seven Scene sets; the Desktop set (Four petals) stays
@@ -49,15 +48,8 @@ const SET_NOTE: Partial<Record<WallpaperCategory, string>> = {
   cities: "Skylines from dawn to dusk.",
   space: "Nebulae, planets and deep sky.",
   minimal: "Quiet colour that stays out of the way.",
-  classics: "Our own take on the deep blue look Windows made famous: glass petals and light through a window.",
 };
 
-/** Tiny blurred previews, where the export made them (round 14 paintings). */
-const TILE_BLUR: Record<string, string> = {
-  "classics/01": BLUR.classics01,
-  "classics/02": BLUR.classics02,
-  "classics/03": BLUR.classics03,
-};
 
 /**
  * The wallpaper on the header desktop while the target has no pick. Round 17: the target's
@@ -334,7 +326,7 @@ function SetSection({
 
 const Tile = memo(function Tile({ w, on, target, onPick, sceneOf }: { w: Wallpaper; on: boolean; target: SceneId; onPick: (w: Wallpaper) => void; sceneOf?: string }) {
   const look = lookOf(w);
-  const blur = w.blur ?? TILE_BLUR[w.id];
+  const blur = w.blur;
   // One of a light and dark pair (Four petals): labelled as the pair.
   const toneLabel = `${look === "dark" ? "Dark" : "Light"}${w.pair ? " pair" : ""}`;
   const where = onTargetLower(target);

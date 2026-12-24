@@ -11,6 +11,7 @@ import { measureSoon, prepareLegibility, sceneFallbackGrid, sceneWallSrc, setLeg
 import { toneForInk, writeTones } from "@/lib/tone";
 import { ALL_SCENES, DESKTOP, SCENES } from "@/lib/scenes";
 import { heroCrop, subscribeViewport } from "@/lib/wallImages";
+import { booted } from "@/lib/bootPick";
 
 type Layer = { src: string; out?: boolean; instant?: boolean; tone?: "dark" | "light"; quick?: boolean };
 
@@ -41,6 +42,9 @@ export function HeroCustomWall() {
   // scheme, the first-paint values (heroBoot.ts) stand: nothing below writes them over.
   const night = useNightPair(scene.id);
   const known = useHeroKnown();
+  // First paint (24 Dec): the file the head script already put on screen for a saved Desktop pick
+  // (heroBoot.ts). Taken over as it is: no fade, no scrim, its ink at once (it is already written).
+  const bootSrc = scene.id === "desktop" ? (booted()?.src ?? null) : null;
   const ref = useRef<HTMLDivElement>(null);
   // Layers: the one showing, plus any still fading out under or over it.
   const [shown, setShown] = useState<string | null>(null);
@@ -77,6 +81,7 @@ export function HeroCustomWall() {
       // switch back to the Desktop its own layer is still fading in under this one, and the night
       // pair fades with it as before.
       if (pick?.system && cur === night && shownFor === scene.id && !prev.some((l) => !l.out)) return [{ src: cur, tone, instant: true }];
+      if (cur === bootSrc && !prev.some((l) => !l.out)) return [{ src: cur, tone, instant: true }];
       return [...prev.filter((l) => l.src !== cur && !l.out), { src: cur, tone, quick: !!tone && tone !== showing }];
     });
   }
@@ -114,7 +119,8 @@ export function HeroCustomWall() {
     () => (engine.effective === "webgl" ? engine.shownWall : null),
     () => null,
   );
-  const shownUser = pick && !pick.system && (glWall === null ? pick.ready : glWall === `custom:${pick.src}`) ? pick : null;
+  // The booted pick is on screen from the first frame (the canvas stays hidden until it draws it).
+  const shownUser = pick && !pick.system && (glWall === null || pick.src === bootSrc ? pick.ready : glWall === `custom:${pick.src}`) ? pick : null;
   // Round 18: a pick (or going back to the Scene's own) crossfades over 400ms. The ink follows
   // the wallpaper that is more than half on screen: it changes in the frame the layer passes
   // 50% opacity, not at the fade's start, so new ink never sits on the old wallpaper. Round
@@ -123,7 +129,7 @@ export function HeroCustomWall() {
   // by the clock. On a Scene switch the ink still changes in the switch frame (round 16), and
   // at once with reduced motion.
   const [late, setLate] = useState({ scene: scene.id as string, pick: shownUser });
-  if (late.scene !== scene.id || (reduced && late.pick?.src !== shownUser?.src)) setLate({ scene: scene.id, pick: shownUser });
+  if (late.scene !== scene.id || ((reduced || (!!shownUser && shownUser.src === bootSrc)) && late.pick?.src !== shownUser?.src)) setLate({ scene: scene.id, pick: shownUser });
   const inkUser = late.scene === scene.id ? late.pick : shownUser;
   const layerEls = useRef(new Map<string, HTMLDivElement>());
   // A layout effect: watching from the commit that mounts the layer, before its fade can run.

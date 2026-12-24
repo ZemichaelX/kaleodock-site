@@ -1,6 +1,8 @@
+import { BOOT_KEY } from "./bootPick";
+import { BOOT_VERSION } from "./bootVersion";
 import { DARK_QUERY, NIGHT_DESKTOP_ID, NIGHT_DESKTOP_WALL } from "./nightPair";
 import { DESKTOP } from "./scenes";
-import { wallColor, type WallId } from "./wallImages";
+import { heroPreloadsPaired, wallColor, type WallId } from "./wallImages";
 import { OWN_SETS } from "./wallpapers";
 import { toneForInk, type Tone } from "./tone";
 
@@ -54,4 +56,60 @@ function night(): Boot | null {
 
 const NIGHT = night();
 
-export const HERO_BOOT_SCRIPT = `(function(){try{var n=${JSON.stringify(NIGHT)};if(!n||location.pathname!==n.path||!matchMedia(${JSON.stringify(DARK_QUERY)}).matches)return;var h=document.documentElement,s=h.dataset;s.wallDock="";s.wallTone=n.wallTone;s.wallVeil=n.veil;h.style.background=n.page;var t=n.tones,put=function(){for(var g in t){var l=document.querySelectorAll('[data-tone-group="'+g+'"]');for(var i=0;i<l.length;i++)if(l[i].dataset.tone!==t[g])l[i].dataset.tone=t[g]}var d=document.querySelector(".desktop");if(d)d.dataset.wallTopVeil=n.topVeil};var m=new MutationObserver(put);m.observe(h,{childList:true,subtree:true});document.addEventListener("DOMContentLoaded",function(){put();m.disconnect()})}catch(e){}})()`;
+/**
+ * First paint (24 Dec): the light Desktop's own values on a light system too. The server HTML has
+ * its group tones; <html>'s wall tone and veil (the dock's tint) were left to hydration, and the
+ * dock's glass changed a little then.
+ */
+const DAY = {
+  path: "/",
+  tones: {},
+  wallTone: DESKTOP.wallTone,
+  veil: DESKTOP.wallVeil ?? "near",
+  topVeil: DESKTOP.topVeil ?? "near",
+  page: "",
+};
+
+/*
+ * First paint (owner, 24 Dec): the first painted frame already is what the visitor chose.
+ * - A Desktop pick saved with its first-paint record (lib/bootPick.ts): its tones, veils and page
+ *   colour on <html> and the groups, its file worked out for this screen exactly as heroSrc does,
+ *   preloaded at once and painted as the hero's wallpaper (html[data-boot-pick], --boot-pick; the
+ *   page colour until it arrives). The default <picture> is hidden and, lazy, never fetched.
+ *   window.__kdBoot = { id, src } tells the client which file is on screen.
+ * - Otherwise the default hero's preloads (moved here from React's preload(), which put them in
+ *   <head> ahead of this script, so a pick's visit fetched the default too), and on a dark system
+ *   the night pair's tones as before.
+ * - A saved dock setup that differs from the default: html[data-dock-pending] holds back what it
+ *   moves ("dock": the dock; "hero": the Island and the work area too) until React has laid it out
+ *   (Hero.tsx, dockSetup.ts): never the default dock first.
+ */
+const BOOT_DATA = {
+  path: "/",
+  v: BOOT_VERSION,
+  key: BOOT_KEY,
+  picks: "kaleo:wallpaper-picks:v1",
+  dock: "kaleo-dock-setup-v1",
+  dark: DARK_QUERY,
+  ownLight: DESKTOP.image,
+  ownDark: NIGHT_DESKTOP_WALL,
+  night: NIGHT,
+  day: DAY,
+  pre: heroPreloadsPaired(DESKTOP.image as WallId, NIGHT_DESKTOP_WALL as WallId),
+};
+
+export const HERO_BOOT_SCRIPT = `(function(D){try{window.__kdBootV=D.v;var h=document.documentElement,s=h.dataset,ls=window.localStorage;if(location.pathname!==D.path)return;
+var dark=matchMedia(D.dark).matches,narrow=innerWidth<768;
+try{var ds=JSON.parse(ls.getItem(D.dock)||"null");if(ds&&typeof ds==="object"&&ds.layouts){var lvl="";if((!narrow&&ds.edge&&ds.edge!=="bottom")||(ds.size&&ds.size!=="M"))lvl="hero";else if(ds.shape==="pill"||(ds.battery&&ds.battery!=="liquid")||ds.layouts.desktop)lvl="dock";if(lvl)s.dockPending=lvl}}catch(e){}
+var r=null;try{var rr=JSON.parse(ls.getItem(D.key)||"null"),pk=JSON.parse(ls.getItem(D.picks)||"{}");if(rr&&rr.v===D.v&&pk&&pk.desktop===rr.id&&!(rr.wall&&rr.wall===(dark?D.ownDark:D.ownLight)))r=rr}catch(e){}
+var head=document.head,link=function(o){var l=document.createElement("link");l.rel="preload";l.as="image";l.setAttribute("fetchpriority","high");for(var k in o)if(o[k])l.setAttribute(k,o[k]);head.appendChild(l)};
+var b=null;
+if(r){var ik=r.ink&&(r.ink[innerWidth+"x"+innerHeight]||r.ink[narrow?"n":"w"]),nv=ik?ik.nav:0;var src=r.src;if(!src){var rc=r.recipe,bd=null;for(var i=0;i<rc.bands.length;i++){if(!rc.bands[i][0]||matchMedia(rc.bands[i][0]).matches){bd=rc.bands[i];break}}if(!bd)bd=rc.bands[rc.bands.length-1];var need=Math.max(innerWidth,innerHeight*bd[3])*(window.devicePixelRatio||1),ws=bd[2],w=ws[ws.length-1];for(var j=0;j<ws.length;j++)if(ws[j]>=need*0.96){w=ws[j];break}src=rc.dir+"/hero-"+bd[1]+"-"+w+".avif?v="+rc.ver}
+link({href:src});window.__kdBoot={id:r.id,src:src,nav:nv||0};s.bootPick="";h.style.setProperty("--boot-pick",'url("'+src+'")');h.style.setProperty("--boot-page",r.page);
+b={tones:{desk:r.topTone,dock:r.tone,nav:nv?nv[0]:r.topTone},navMix:!!(nv&&nv[1]),items:ik?ik.items:null,wallTone:r.tone,veil:r.veil,topVeil:r.topVeil,page:r.page}}
+else{for(var q=0;q<D.pre.length;q++){var p=D.pre[q];link({href:p.href,type:"image/avif",imagesrcset:p.imageSrcSet,imagesizes:p.imageSizes,media:p.media})}b=dark&&D.night?D.night:D.day}
+if(!b)return;s.wallDock="";s.wallTone=b.wallTone;s.wallVeil=b.veil;if(b.page)h.style.background=b.page;var t=b.tones,put=function(){for(var g in t){var l=document.querySelectorAll('[data-tone-group="'+g+'"]');for(var i=0;i<l.length;i++)if(l[i].dataset.tone!==t[g])l[i].dataset.tone=t[g]}if(b.navMix){var nl=document.querySelectorAll('[data-tone-group="nav"]');for(var k=0;k<nl.length;k++)nl[k].setAttribute("data-tone-mix","")}var d=document.querySelector(".desktop");if(d)d.dataset.wallTopVeil=b.topVeil;
+var it=b.items;if(it){var leg=function(t,v){if(v){var q=v.split(":");if(t.dataset.tone!==q[0])t.dataset.tone=q[0];if(q[1])t.setAttribute("data-tone-mix","");else t.removeAttribute("data-tone-mix")}else{t.removeAttribute("data-tone");t.removeAttribute("data-tone-mix")}};
+for(var key in it){var p=key.split("|"),el=document.querySelectorAll("#top "+p[0])[+p[1]],v=it[key];if(!el)continue;
+if(!p[2])leg(el,v);else if(p[2]==="dock"){if(v){var a=v.split(",");el.setAttribute("data-leg-split","");el.setAttribute("data-leg-apps",a[0]);el.setAttribute("data-leg-widgets",a[1]);el.setAttribute("data-leg-tray",a[2]);el.style.setProperty("--leg-x1",a[3]);el.style.setProperty("--leg-x2",a[4])}}
+else{var g=el.querySelector(':scope > [data-g="'+p[2]+'"]');if(!g)continue;if(v)g.setAttribute("data-leg-part",p[2]);else g.removeAttribute("data-leg-part");leg(g,v)}}}};var m=new MutationObserver(put);m.observe(h,{childList:true,subtree:true});document.addEventListener("DOMContentLoaded",function(){put();m.disconnect()})}catch(e){}})(${JSON.stringify(BOOT_DATA)})`;

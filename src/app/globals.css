@@ -6480,6 +6480,12 @@ section[data-off] .lw-bar-fill {
   @media (min-width: 768px) {
     .wpg-hero-widgets { grid-column: 2; grid-row: 1 / span 2; justify-self: end; align-self: start; }
   }
+  /* KD-142: beside the text the picture needs 560 + 40 + 344 px plus the margins, so from about
+     1033 px. Between 768 and 1039 (an iPad upright) it covered the end of "Every widget.", and the
+     header's fixed height has no room for it under the text: there it steps away. */
+  @media (min-width: 768px) and (max-width: 1039.98px) {
+    .wpg-hero-widgets { display: none; }
+  }
   @media (min-width: 1200px) {
     .wpg-hero-widgets { grid-template-columns: 164px 164px 164px; grid-template-areas: "a a b" "c d d"; }
     .wpg-hero-widgets .is-more { display: flex; }

@@ -15,29 +15,29 @@
    "files": [
     {
      "file": "focus-raked-light-5120x2880.avif",
-     "bytes": 409143,
-     "sha256": "b37d8f3e5d488d198c96e3f20ecfddf7404d37f6db5ceb9b6b2e03a29b090aab",
+     "bytes": 536693,
+     "sha256": "272c5a1af5c4cc814d2388a30bd337af2f0cfaf84ea7d9a82aa46e384271d3b6",
      "width": 5120,
      "height": 2880
     },
     {
      "file": "focus-raked-light-5120x2880.jpg",
-     "bytes": 1553444,
-     "sha256": "24bdb46642b8bd5e3477c3c325b7d0a9ae8cf841954fb5c4063e2106917b5b7b",
+     "bytes": 1550919,
+     "sha256": "4d6523583517968d90442ed808ad31b679f7b7c76d412f30ea0fce394f543f64",
      "width": 5120,
      "height": 2880
     },
     {
      "file": "focus-raked-light-5120x2194.avif",
-     "bytes": 440050,
-     "sha256": "05bd6862a73ba3afbc45609932f19d2665324f43ca9d4337fcd18a3961879e43",
+     "bytes": 439037,
+     "sha256": "4a4fca0d5cf6350d564db3f30c8896bfb5edd3d663bc7c227abaff3a6f45012a",
      "width": 5120,
      "height": 2194
     },
     {
      "file": "focus-raked-light-5120x2194.jpg",
-     "bytes": 1200126,
-     "sha256": "4d5f535f71e2eca615bd5fe15bdca2c62b09ca72d95bb72d0b8bd5415e387ec8",
+     "bytes": 1197417,
+     "sha256": "e0ecffa6ae697d1c82cda7307552e375fdf4e3c7f09643586a8f910735ab8dc9",
      "width": 5120,
      "height": 2194
     }
@@ -77,363 +77,363 @@
    "site_crops": [
     {
      "file": "focus/desk-1280.avif",
-     "bytes": 10096,
-     "sha256": "80c14ab6ffa2515a7885438f5e2ca16d3a30c3074a9fefd66bdc7ce141002e56"
+     "bytes": 10036,
+     "sha256": "70280585773e9c788b8f7662cf38dde6cb34c4379290d1d3040cf4f188de2c8f"
     },
     {
      "file": "focus/desk-1280.webp",
-     "bytes": 17330,
-     "sha256": "fb2c7416942ddebfef1c35b9ec48d692e4214d866369c31258cd2f4f98e4b8ba"
+     "bytes": 17130,
+     "sha256": "d6ea2e718f8356a3aabca44c8b8e64a0476b7415c8611750b723b6f96f0bca28"
     },
     {
      "file": "focus/desk-1920.avif",
-     "bytes": 17788,
-     "sha256": "b2986d66bb313e595f8f9329a6b9f24ceba302f31ecbcd03bdaa2df1f36ce3bd"
+     "bytes": 17840,
+     "sha256": "b17f2abc5ea26a0e7debef30dd12a8c55bca3e261d96043c2483af3eb1acfe6b"
     },
     {
      "file": "focus/desk-1920.webp",
-     "bytes": 33424,
-     "sha256": "1ebe62e6222be44ff927857a6323b862dd1a8c22add9a09ec5c5f897cde4b5f0"
+     "bytes": 33468,
+     "sha256": "e03a8e88adc620ba43c5f3d57f8594ff766d05be59254ccb75527b9811845383"
     },
     {
      "file": "focus/desk-2560.avif",
-     "bytes": 26598,
-     "sha256": "754c224bb3999d726c9a05bd1fceba5df3768dd97ddefb5224b3b42a4bf12ac2"
+     "bytes": 26528,
+     "sha256": "d9da992a426db9cb46f097f19412bd630f53c2ad7525d133d00f90cabd926f29"
     },
     {
      "file": "focus/desk-2560.webp",
-     "bytes": 52820,
-     "sha256": "819a45f8e6e1dfd6259f04c3a7ad288e78b2b43be8839158d06db59c5345da41"
+     "bytes": 52880,
+     "sha256": "0e696cf308005af305607f789dcd929d90b2d82c4d4466506e2d1575be70ea58"
     },
     {
      "file": "focus/desk-640.avif",
-     "bytes": 4061,
-     "sha256": "22614c74ff6cb8bc9f626b997344f2cac34cc08a7ce904e8e895c06c253ef2fa"
+     "bytes": 4009,
+     "sha256": "1e47c3a47198a2a3fb2acdbcaeef529419dba7a811112dfada966669e30045fe"
     },
     {
      "file": "focus/desk-640.webp",
-     "bytes": 6268,
-     "sha256": "f9db33b5ae59b08f0abb42e2bea1c16625edfaa5d7e5a870dd7330c10b60d121"
+     "bytes": 6058,
+     "sha256": "e8ee0e0e93d3afc5e766a194b41ecaf6a3cd450cb13d05a1fef32fcb1809147d"
     },
     {
      "file": "focus/deskphone-358.avif",
-     "bytes": 3314,
-     "sha256": "e9cddd9dfa21b43dce402f2a64e3adc7b7d02a5a4aa361e366f4ba1198a09d94"
+     "bytes": 3286,
+     "sha256": "e829d664fc7649a220645fd4cacce11c7c5eda5a4be609d340b0bffb2e24459c"
     },
     {
      "file": "focus/deskphone-358.webp",
-     "bytes": 4984,
-     "sha256": "0b8ef17dda03fdf6b37fd2f0c4a5de48060da6397edba5e02a36f438f07f9e9b"
+     "bytes": 5016,
+     "sha256": "ada6ec2cc4a10fc5da122df222c1cb98524e792d24317c53f8cfc8873bbdc5f6"
     },
     {
      "file": "focus/deskphone-716.avif",
-     "bytes": 8301,
-     "sha256": "7fc85b0a3ce8ba41386123f4e1ae92a6ae4e8d93d93a6eb1cd82323a0a2ae8c3"
+     "bytes": 8239,
+     "sha256": "c78665f058f7b382d6c226e127cf9cf4a7564d894c1615b1645f4c7a03b42cc0"
     },
     {
      "file": "focus/deskphone-716.webp",
-     "bytes": 14632,
-     "sha256": "4b92dccff1014a811d846d6221c25e8168412f6d01c37e1f5a1822a513e8ce8d"
+     "bytes": 14588,
+     "sha256": "6995abfa63213acdd90a42dd2b3f814f9cc24585a9ee149e11489bda27a192d4"
     },
     {
      "file": "focus/hero-1280-1024.avif",
-     "bytes": 38480,
-     "sha256": "03cda32942e155f40c789d25fc30861acc2c9df605b5d31367da381092d23cc5"
+     "bytes": 38248,
+     "sha256": "6dc6d50c549d998f4928f0352053ee065b48d991341bc3de7f98329bbd3a8603"
     },
     {
      "file": "focus/hero-1280-1024.jpg",
-     "bytes": 66244,
-     "sha256": "52bc808c2c4cd7649ff6a3618a50fd2f3bb62563711e5d0ddecf3fcffefbebc6"
+     "bytes": 65832,
+     "sha256": "280a848022a6747bfcc7ae1b74be4a59d1f8a10acfef422afe749e14e3a5149a"
     },
     {
      "file": "focus/hero-1280-1280.avif",
-     "bytes": 52740,
-     "sha256": "fc591ef2a360a4b10275663044111a78e2c0ceffe5606f78cd3a06e5df1ccde6"
+     "bytes": 52066,
+     "sha256": "5801647d735e36182da9c4309ee308901ca7ef1ccd33c5ea94e243b578cc391a"
     },
     {
      "file": "focus/hero-1280-1280.jpg",
-     "bytes": 94828,
-     "sha256": "b525d88aa62970eaa7536706c9721cbabd6a78d7ac98a6f60ddab7218ba1976b"
+     "bytes": 94439,
+     "sha256": "97b80ae37e4cc3ee0e35b9b1399cf6dc9ebda5e88e5a70bd5d47b527eb54f620"
     },
     {
      "file": "focus/hero-1280-1920.avif",
-     "bytes": 96913,
-     "sha256": "d8c22cf1171ec5e951e1307286b487c971f14deaf1071aaa7399f93ae5cbecc3"
+     "bytes": 96093,
+     "sha256": "dac99cf1ea4b6c69d8294006cd73aedb048c37e2ea6493e3e71898a22583bb2b"
     },
     {
      "file": "focus/hero-1280-1920.jpg",
-     "bytes": 184405,
-     "sha256": "2b347d865f528a6b68ce3124d86837d8860439964a7cd9eb9ea7476e37e7a501"
+     "bytes": 183640,
+     "sha256": "8b6cd58809711d96f335083062967faf1f1e224e79ae23d5d8a55f18f3f28b45"
     },
     {
      "file": "focus/hero-1280-2560.avif",
-     "bytes": 100378,
-     "sha256": "2832a74710dc2a017a401424c1dab49dc8aa8758db26ab7a1580fe5fc3c07b34"
+     "bytes": 99771,
+     "sha256": "d885b2950a929a81c79f9b3b9c0c4748cccc77a5f0440d3fba79205c65f00582"
     },
     {
      "file": "focus/hero-1280-2560.jpg",
-     "bytes": 297826,
-     "sha256": "b6b53f9aab53f6ff75a27ffb9c58682960e93440316314e6c74fc226e26a467f"
+     "bytes": 296630,
+     "sha256": "67a867a873b4c67383141db705c1e9125d8816c9d6f78a5873c636cb59a51269"
     },
     {
      "file": "focus/hero-1280-768.avif",
-     "bytes": 25418,
-     "sha256": "40b101141834f6404730de86685db387cf03bacce028c008f6f7b2ef37bbe583"
+     "bytes": 25331,
+     "sha256": "455d3f174b06ec1494f408054e9191f6ef42c1047e5b917180c25b2e6442f8f4"
     },
     {
      "file": "focus/hero-1280-768.jpg",
-     "bytes": 41166,
-     "sha256": "7029ed68743a176003f9a47cee9c2b51e0ebc9ca19ad7abc6b62459ba7c19397"
+     "bytes": 41014,
+     "sha256": "6874891463fe9ff0d69227c2a186624cf1cdb66d1f09234ecef77329e3733991"
     },
     {
      "file": "focus/hero-1440-1280.avif",
-     "bytes": 40351,
-     "sha256": "26241f1ff0cd780d9e3a50e263cec71483b50ecfaa7bb2c14faa39f2392ef348"
+     "bytes": 40236,
+     "sha256": "bf51802582256cfe737413c44997aa9906ee170e9d7b1f832e43959e87ff11f4"
     },
     {
      "file": "focus/hero-1440-1280.jpg",
-     "bytes": 64248,
-     "sha256": "5f7ae98270a61f76ea95ab64ac8f58341138b6c6c7920f7867a6041c50e5116e"
+     "bytes": 63980,
+     "sha256": "62564caf1f38b0cc17c153480fdb550aba8e9951cd1ae769630f96c6cfa644c6"
     },
     {
      "file": "focus/hero-1440-1440.avif",
-     "bytes": 47469,
-     "sha256": "6bddd8b21fa2bc18a1415fd16980f09776abb91b3cde4173f5db2d789821caa6"
+     "bytes": 47546,
+     "sha256": "1f1023bdd839136888b92d6273b943ad02d46c454f33b162c6348ba7c413afe8"
     },
     {
      "file": "focus/hero-1440-1440.jpg",
-     "bytes": 78232,
-     "sha256": "319731237c23809344d6438f9cfdeaa55aa7b5ef96d30c3d11def4a49bf2f075"
+     "bytes": 77724,
+     "sha256": "be6e52dc702d409fb098fbbfadb8f81fe939dde072b77cda880b2f8bb9a8ce7d"
     },
     {
      "file": "focus/hero-1440-1920.avif",
-     "bytes": 71629,
-     "sha256": "3878809ac22e1acbc360cb0542db1a478d7b4cdf1982114090ab49c3dd00e210"
+     "bytes": 71668,
+     "sha256": "3e564b11e88ee8e58da0e98c293d28885a3aeac21dbb826459f571ff3089b093"
     },
     {
      "file": "focus/hero-1440-1920.jpg",
-     "bytes": 124283,
-     "sha256": "d13b2aa38314b799ac61a4dc0f1745edc7c5a0abe4761c25c669126ff3fddcc8"
+     "bytes": 122994,
+     "sha256": "aaa9e56d294da1577ba7b58c13522d90995861162bdf1c23a4875a9d9668bf0a"
     },
     {
      "file": "focus/hero-1440-2560.avif",
-     "bytes": 73316,
-     "sha256": "fd501480d21bf7e0be9f8a93cc698184bf7a3c05170481f605c7367bb40ca3b4"
+     "bytes": 73251,
+     "sha256": "f3ae9b360b056a388ad36246ac0c714d97c39992880a0f681a1dba6b87648279"
     },
     {
      "file": "focus/hero-1440-2560.jpg",
-     "bytes": 199118,
-     "sha256": "48fca40d1921c1f381825395e998dac7b9d341bd74217605472edf3523bd1b0c"
+     "bytes": 198210,
+     "sha256": "484e32e7aaddc3eef25c2791c5eee7421675e70c01a061e98ef7274ccc1e0a82"
     },
     {
      "file": "focus/hero-1440-2880.avif",
-     "bytes": 87079,
-     "sha256": "40c55d48f899a5dc9bacf4cc77e9dc5723874409325cc21c0f2c613bd8aeda5f"
+     "bytes": 87096,
+     "sha256": "37e2f2990838448c1346beb75563ecab381f81abdc1ed2ad876720a8b8ea2c46"
     },
     {
      "file": "focus/hero-1440-2880.jpg",
-     "bytes": 240483,
-     "sha256": "cd9f0e2bb8b6ab71ad8ec832a85c4eee8c34b007c0ac4821b81e3e3eb3080873"
+     "bytes": 239814,
+     "sha256": "4e0a38697c00f7055eb136079b9ae435941c5233f876d75453935a0419aa9c95"
     },
     {
      "file": "focus/hero-1440-768.avif",
-     "bytes": 18131,
-     "sha256": "4f7fff316afbf3d8c6aeebf8909c3d37a0ebf8908d5a3b962abc64474c533e82"
+     "bytes": 18263,
+     "sha256": "b059c2d4211af2f785c4544f5554d2453b12b669ad3343e8318fa5bbc0478202"
     },
     {
      "file": "focus/hero-1440-768.jpg",
-     "bytes": 28765,
-     "sha256": "b7c1e98c3cabb9d82333944aa882059db92723ef693dccec491fdc50f15b392c"
+     "bytes": 28699,
+     "sha256": "60ec7e21ca58eca62de28ebfc075edadeab2cebd06614548b418007fd20a96ee"
     },
     {
      "file": "focus/hero-1536-1280.avif",
-     "bytes": 36322,
-     "sha256": "2568227ede3a613c445521d9e9c02b21e2bbd5bc0b81a85542f043b7ef12dc51"
+     "bytes": 36268,
+     "sha256": "476526b3c2f6abb8ede5ee67403ca0b79e25d068beddc81ff70e8500865e252b"
     },
     {
      "file": "focus/hero-1536-1280.jpg",
-     "bytes": 57492,
-     "sha256": "4095ebc4225590e0ef6a4d76f920cbfad64940e5a16bffff02dd1450765dc57b"
+     "bytes": 57615,
+     "sha256": "45993adf2fc736b03882bdef747308b531af69c56186adb5d575abf82805e072"
     },
     {
      "file": "focus/hero-1536-1536.avif",
-     "bytes": 47102,
-     "sha256": "be2f86ae51092d9d59d7a07949e085b89fa12f46200fac85ec8eb408247ecf23"
+     "bytes": 46772,
+     "sha256": "bd0e965884cfff027cace1863ef4bd5bbcaabb6c697448ea9e72bd78e61555a3"
     },
     {
      "file": "focus/hero-1536-1536.jpg",
-     "bytes": 76948,
-     "sha256": "893f2c11a8a39b6660b4f1f9aaacab317fb4f2e7d3b5ac7dcb51471cf3673256"
+     "bytes": 76794,
+     "sha256": "682722551dafa97b59fc843296b5730071fe046d2640a33c5b482203338cdb02"
     },
     {
      "file": "focus/hero-1536-1920.avif",
-     "bytes": 65924,
-     "sha256": "3581e018e5d68a03df76d985cbaacae00f96e1e82defa908525034bab52082f8"
+     "bytes": 65673,
+     "sha256": "cace038eebe9f1b392d5cf03c812a0f74f2d68c47b1bd0248cf43e0c26a73ed7"
     },
     {
      "file": "focus/hero-1536-1920.jpg",
-     "bytes": 110021,
-     "sha256": "de99e62d4967ec81712c459b9450eb17f8ece1b1b3f18816b2b28e6c3fac0ef6"
+     "bytes": 109758,
+     "sha256": "42e3bfd10128b4066791ff95e271b89c10f31f24efbd4206d14c9f85aa8f99b7"
     },
     {
      "file": "focus/hero-1536-2560.avif",
-     "bytes": 68047,
-     "sha256": "9b21508cbed4b4db468731567158305fa75dda9bd09d1bfa23131e9f88dd6348"
+     "bytes": 67276,
+     "sha256": "bb9d18cba7320eaf6822aa11b9cf284c2a700bfeaeaacd97bf764ef1b1e504d7"
     },
     {
      "file": "focus/hero-1536-2560.jpg",
-     "bytes": 177893,
-     "sha256": "bbc5262e2a5aa75c56666f1710dd5632f170b908d4f78b353b23035b2b485b74"
+     "bytes": 175993,
+     "sha256": "08253df69af8fa469feca7665b8eb2772f1d297a47b2fcc06a23f8cd09b4a9bc"
     },
     {
      "file": "focus/hero-1536-3072.avif",
-     "bytes": 87397,
-     "sha256": "bf0d681a945eb71be96a600a4069ede7bdb0fb00e5665a284d0f1de32fdd7802"
+     "bytes": 87300,
+     "sha256": "4452b79b68346b0bf3336ba9febf78dee46f1cb4315e64749a00cc6f9f0c2df9"
     },
     {
      "file": "focus/hero-1536-3072.jpg",
-     "bytes": 238856,
-     "sha256": "754cb17babac3be7ca107c4a3895415194a594e1d5672100d45d76299dcc0917"
+     "bytes": 238334,
+     "sha256": "96220efadfa76960bdcff2968a255d7a1b3e7ec7def032e9efca49eab50c9487"
     },
     {
      "file": "focus/hero-1920-1920.jpg",
-     "bytes": 113190,
-     "sha256": "945fa2884983181018b4c6e98a796377643654b3896118b905df8ffbae56ac16"
+     "bytes": 112761,
+     "sha256": "6fe53484f34717e5f4a70c748b215a5b86c6958d9f5f571e55238f68c1090a8c"
     },
     {
      "file": "focus/hero-1920-3840.avif",
-     "bytes": 125095,
-     "sha256": "8b24d1d76594b0f4c9cfc9ab2a19aa829b313be97f6e48231df1f4a8463f2346"
+     "bytes": 124263,
+     "sha256": "515f916ec151a1d03d240f31a2d90f1f29ffcfb89dde78b80012ce1c17805e0c"
     },
     {
      "file": "focus/hero-390-390.avif",
-     "bytes": 15735,
-     "sha256": "cfa479ad40bdac1c563fe6ced4fbc6aebf684da127149ba341fb666d956c49fe"
+     "bytes": 15600,
+     "sha256": "96b32a6d6c8fc1093f8a4c1d30f06f694663db800e529df37082b673ec4fd45a"
     },
     {
      "file": "focus/hero-390-390.jpg",
-     "bytes": 26930,
-     "sha256": "e2b9d4e86b6a4b02f2d23c300f320adeb1167e42104364791fddcd77d346598b"
+     "bytes": 26875,
+     "sha256": "40532d174f4695c1aa288e36226af06da05599412fcbd0eddf95c16d8ff7bae0"
     },
     {
      "file": "focus/hero-390-780.avif",
-     "bytes": 43634,
-     "sha256": "8055eb5bf565a652d713ffea58218b6330e82423d64024fb32daf4347ecba78c"
+     "bytes": 43140,
+     "sha256": "4e8c3cc115553e7112bdd6a359099586a4f5a915a9231cb65cab381c439a92d2"
     },
     {
      "file": "focus/hero-390-780.jpg",
-     "bytes": 82800,
-     "sha256": "e54537b8eea6d926dc4f6d122f29fabbf977d31971cf8c7827b50537fef7467a"
+     "bytes": 82525,
+     "sha256": "ea9fb52844a7c48c9fec43b065c34135cf547317a62801a6c9f80959fc4e07bc"
     },
     {
      "file": "focus/strip-300.avif",
-     "bytes": 1120,
-     "sha256": "ef4ce5c9bf41de1e127966c5da92ee0dcff0478b1dcc2c2c4871b6e5417186b5"
+     "bytes": 1114,
+     "sha256": "5bdabea458687ce6b5c79234ef2036502d17e59322ab063204a8c76292f24e70"
     },
     {
      "file": "focus/strip-300.webp",
-     "bytes": 1394,
-     "sha256": "a19a1e9db2f7738e05822144137efbf77f98b3cc566eb83239ca9b87b81c33ae"
+     "bytes": 1428,
+     "sha256": "03b787701a4317e33d4f59b36e276771473d2869fdf7e9f3918ab0a14d0c2f3c"
     },
     {
      "file": "focus/strip-600.avif",
-     "bytes": 2515,
-     "sha256": "c2dfaa966807793f939563c42b54089ae583feb48bc7cdf6887c1eaf55a5e2c5"
+     "bytes": 2496,
+     "sha256": "475a6a1164d044ac380b860fc3d229164ebf4e7897cb54ff2c4a39961db37ddf"
     },
     {
      "file": "focus/strip-600.webp",
-     "bytes": 3512,
-     "sha256": "9f4755ad1ef39dc173f0a7715e8a7b5d4da6b25c0e2d60e51cbd838e601d7719"
+     "bytes": 3500,
+     "sha256": "f04edf86776bc1f9f268167206a5e690ce3cf0cecadc8273a7651ec8a37be617"
     },
     {
      "file": "focus/swatch.avif",
-     "bytes": 1075,
-     "sha256": "b9aa9aca35df2651051b08c663acabf7bf2ea2339c25d357d1030504478eef2f"
+     "bytes": 1065,
+     "sha256": "9d0b8d3c9f2b6887b1b88959c96154f83a4f3548edbf31b4adee4280d88c9edf"
     },
     {
      "file": "focus/swatch.webp",
-     "bytes": 1416,
-     "sha256": "56bd9f2550e72337fec5daeb467e50f2711661ce3575eac80eeae5802319ebc7"
+     "bytes": 1430,
+     "sha256": "050f28edb089157857330d31e67150478dc331712abc031fd47dc340e7e7e4e5"
     },
     {
      "file": "focus/thumb.avif",
-     "bytes": 3025,
-     "sha256": "16552854a8a554fda785482f4358b4124aa8bcd478fa73135bacbdd0d2338783"
+     "bytes": 3029,
+     "sha256": "c1fbc5ce61981f83dba87a6c6aaf0c808bac32b50c3cb56de1bff911b19a2209"
     },
     {
      "file": "focus/thumb.webp",
-     "bytes": 4432,
-     "sha256": "49caefa2dfeb940801fa44ad2eba073a0b17116aaad09cf1f792d4845edd891a"
+     "bytes": 4438,
+     "sha256": "d1abd2c7a5430232472cf9c9c0326bdda366762ae7bf639bc211a6a111c32b0e"
     },
     {
      "file": "focus/tour-1280.avif",
-     "bytes": 10096,
-     "sha256": "80c14ab6ffa2515a7885438f5e2ca16d3a30c3074a9fefd66bdc7ce141002e56"
+     "bytes": 10036,
+     "sha256": "70280585773e9c788b8f7662cf38dde6cb34c4379290d1d3040cf4f188de2c8f"
     },
     {
      "file": "focus/tour-1280.webp",
-     "bytes": 17330,
-     "sha256": "fb2c7416942ddebfef1c35b9ec48d692e4214d866369c31258cd2f4f98e4b8ba"
+     "bytes": 17130,
+     "sha256": "d6ea2e718f8356a3aabca44c8b8e64a0476b7415c8611750b723b6f96f0bca28"
     },
     {
      "file": "focus/tour-1920.avif",
-     "bytes": 17788,
-     "sha256": "b2986d66bb313e595f8f9329a6b9f24ceba302f31ecbcd03bdaa2df1f36ce3bd"
+     "bytes": 17840,
+     "sha256": "b17f2abc5ea26a0e7debef30dd12a8c55bca3e261d96043c2483af3eb1acfe6b"
     },
     {
      "file": "focus/tour-1920.webp",
-     "bytes": 33424,
-     "sha256": "1ebe62e6222be44ff927857a6323b862dd1a8c22add9a09ec5c5f897cde4b5f0"
+     "bytes": 33468,
+     "sha256": "e03a8e88adc620ba43c5f3d57f8594ff766d05be59254ccb75527b9811845383"
     },
     {
      "file": "focus/tour-2560.avif",
-     "bytes": 26598,
-     "sha256": "754c224bb3999d726c9a05bd1fceba5df3768dd97ddefb5224b3b42a4bf12ac2"
+     "bytes": 26528,
+     "sha256": "d9da992a426db9cb46f097f19412bd630f53c2ad7525d133d00f90cabd926f29"
     },
     {
      "file": "focus/tour-2560.webp",
-     "bytes": 52820,
-     "sha256": "819a45f8e6e1dfd6259f04c3a7ad288e78b2b43be8839158d06db59c5345da41"
+     "bytes": 52880,
+     "sha256": "0e696cf308005af305607f789dcd929d90b2d82c4d4466506e2d1575be70ea58"
     },
     {
      "file": "focus/tour-640.avif",
-     "bytes": 4061,
-     "sha256": "22614c74ff6cb8bc9f626b997344f2cac34cc08a7ce904e8e895c06c253ef2fa"
+     "bytes": 4009,
+     "sha256": "1e47c3a47198a2a3fb2acdbcaeef529419dba7a811112dfada966669e30045fe"
     },
     {
      "file": "focus/tour-640.webp",
-     "bytes": 6268,
-     "sha256": "f9db33b5ae59b08f0abb42e2bea1c16625edfaa5d7e5a870dd7330c10b60d121"
+     "bytes": 6058,
+     "sha256": "e8ee0e0e93d3afc5e766a194b41ecaf6a3cd450cb13d05a1fef32fcb1809147d"
     },
     {
      "file": "focus/wall-1280.avif",
-     "bytes": 10096,
-     "sha256": "80c14ab6ffa2515a7885438f5e2ca16d3a30c3074a9fefd66bdc7ce141002e56"
+     "bytes": 10036,
+     "sha256": "70280585773e9c788b8f7662cf38dde6cb34c4379290d1d3040cf4f188de2c8f"
     },
     {
      "file": "focus/wall-1280.webp",
-     "bytes": 17330,
-     "sha256": "fb2c7416942ddebfef1c35b9ec48d692e4214d866369c31258cd2f4f98e4b8ba"
+     "bytes": 17130,
+     "sha256": "d6ea2e718f8356a3aabca44c8b8e64a0476b7415c8611750b723b6f96f0bca28"
     },
     {
      "file": "focus/wall-1920.avif",
-     "bytes": 17788,
-     "sha256": "b2986d66bb313e595f8f9329a6b9f24ceba302f31ecbcd03bdaa2df1f36ce3bd"
+     "bytes": 17840,
+     "sha256": "b17f2abc5ea26a0e7debef30dd12a8c55bca3e261d96043c2483af3eb1acfe6b"
     },
     {
      "file": "focus/wall-1920.webp",
-     "bytes": 33424,
-     "sha256": "1ebe62e6222be44ff927857a6323b862dd1a8c22add9a09ec5c5f897cde4b5f0"
+     "bytes": 33468,
+     "sha256": "e03a8e88adc620ba43c5f3d57f8594ff766d05be59254ccb75527b9811845383"
     },
     {
      "file": "focus/wall-2560.avif",
-     "bytes": 26598,
-     "sha256": "754c224bb3999d726c9a05bd1fceba5df3768dd97ddefb5224b3b42a4bf12ac2"
+     "bytes": 26528,
+     "sha256": "d9da992a426db9cb46f097f19412bd630f53c2ad7525d133d00f90cabd926f29"
     },
     {
      "file": "focus/wall-2560.webp",
-     "bytes": 52820,
-     "sha256": "819a45f8e6e1dfd6259f04c3a7ad288e78b2b43be8839158d06db59c5345da41"
+     "bytes": 52880,
+     "sha256": "0e696cf308005af305607f789dcd929d90b2d82c4d4466506e2d1575be70ea58"
     }
    ]
   },

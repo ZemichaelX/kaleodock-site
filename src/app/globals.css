@@ -5181,6 +5181,10 @@ html[data-capture] body {
 }
 .lgl-tabs {
   display: flex;
+  /* KD-191 (round 1Y): at 200% text on a phone the last tab ran off the screen and the row didn't
+     scroll. It wraps onto a second row instead, every tab in view. */
+  flex-wrap: wrap;
+  max-width: 100%;
   gap: 2px;
   padding: 4px;
   border-radius: 14px;
@@ -5202,6 +5206,23 @@ html[data-capture] body {
 }
 .lgl-tab:hover {
   background: rgb(22 24 27 / 0.06);
+}
+/* KD-191 (round 1Y): a word longer than the line (support@kaleodock.com at 200% text on a phone)
+   breaks instead of pushing the page sideways. Addresses may break anywhere, also inside a flex row. */
+.lgl, .doc {
+  overflow-wrap: break-word;
+}
+:is(.lgl, .doc, .cband, footer) a[href^="mailto:"] {
+  overflow-wrap: anywhere;
+}
+/* The same for a heading's text beside its number (a flex item keeps its longest word otherwise:
+   "guarantees" and "SmartScreen" at 200% on 320), and for the guide cards' grid on /docs. */
+:is(.lgl, .doc) :is(.lgl-h, .doc-h) > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.doc .doc-groups > * {
+  min-width: 0;
 }
 /* The current tab (aria-current): the one selected style (ui/Selected.tsx, .lgl-tabs.kd-seg). */
 .lgl-title {
@@ -7856,7 +7877,9 @@ html {
   --isl-shade: var(--kd-rim-shade);
   --isl-drop: var(--kd-shadow-drop);
 }
-html[data-glass="css"] .isl-site {
+html[data-glass="css"] .isl-site:not([data-tone-mix]) {
+  /* Follow-up (24 Dec): over a mixed patch the Island takes the guard like every pane (its fallback
+     glass let dark ink sit at 3.9:1 over Copper flow at 390). */
   --isl-fill: var(--glass-fb);
   --isl-blur: blur(18px) saturate(1.5);
 }
@@ -7998,6 +8021,13 @@ html[data-glass="webgl"] .isl.isl-site {
   --isl-fill: transparent;
   --isl-blur: none;
 }
+/* Follow-up (24 Dec, painted picks at 4.5:1): over a mixed patch the Island keeps its guard in CSS
+   on top of the canvas's (tone.css --glass-guard, its own --leg-guard where it needs more). On a phone
+   the canvas's pane under the Island read far below its 62% (its caption at 1.6:1 over Copper flow
+   at 390); the CSS fill sits above the canvas, so the guard is there whatever the canvas draws. */
+html .isl.isl-site[data-tone-mix] {
+  --isl-fill: var(--glass-guard);
+}
 .experience[data-style="prism"] .isl {
   --gc-edge: color-mix(in srgb, var(--accent) 60%, rgb(251 250 247 / 0.4));
 }
@@ -8065,8 +8095,22 @@ html[data-glass="webgl"] .isl.isl-site {
   pointer-events: none;
   background: radial-gradient(closest-side, var(--leg-base) 0%, var(--leg-base) 74%, transparent 100%);
 }
-.hi-text[data-tone="dark"] { --leg-base: rgb(14 16 20 / 0.62); }
-.hi-text[data-tone="light"] { --leg-base: rgb(251 250 247 / 0.62); }
+/* Follow-up (24 Dec, painted picks at 4.5:1): on a phone the Island sits 28 px above the headline, and
+   the ellipse reached 85 px up, under it: the Island read its own patch of picture (dark, so light
+   ink) while it sat on this light glow (its caption at 1.5:1 over three painted picks at 390). On a
+   phone the glow is a band across the text block that fades in over the 20 px above it and the
+   28 px below it, clear of the Island. */
+@media (max-width: 767px) {
+  .hi-text[data-tone-mix]::before {
+    inset: -20px -16px -28px;
+    width: auto;
+    height: auto;
+    transform: none;
+    background: linear-gradient(to bottom, transparent, var(--leg-base) 20px, var(--leg-base) calc(100% - 28px), transparent);
+  }
+}
+.hi-text[data-tone="dark"] { --leg-base: rgb(14 16 20 / max(0.62, var(--leg-guard, 0))); }
+.hi-text[data-tone="light"] { --leg-base: rgb(251 250 247 / max(0.62, var(--leg-guard, 0))); }
 /* The picker's names and captions in full secondary ink (64% of the ink fell to 3.7:1 on busy glass). */
 .experience :is(#leg-, .wpk-panel[data-tone]) {
   --wpk-ink-2: var(--ink-2);

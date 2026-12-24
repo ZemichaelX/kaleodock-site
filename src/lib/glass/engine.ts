@@ -1606,7 +1606,10 @@ class Engine {
           // floating surface (data-floating: the Scenes hint, a toast over whatever is there) is
           // one by definition, as the CSS floating surfaces are (tone.css).
           const mixed = !!leg?.hasAttribute("data-tone-mix") || p.el.hasAttribute("data-floating");
-          const base = p.tint ?? (mixed ? (paneDark ? 0.62 : 0.55) : paneDark ? 0.1 : 0.2);
+          // Follow-up (24 Dec): a mixed patch's own guard where it needs more (heroLegibility.ts,
+          // guardFor; --leg-guard on the element, an inline style: no layout read).
+          const own = mixed && leg ? Number(leg.style.getPropertyValue("--leg-guard")) || 0 : 0;
+          const base = p.tint ?? (mixed ? Math.max(paneDark ? 0.62 : 0.55, own) : paneDark ? 0.1 : 0.2);
           // Round 25c (measured, kept): the guard rule in time. Without it, 14 (Light) and 25 (Dark)
           // measurements failed in the middle of the 16 switches at 1536 (the 25% to 75% window CI
           // leaves out), none with it.
@@ -1680,7 +1683,12 @@ class Engine {
       }
       if (!this.ready && s.layer === "desktop") {
         this.ready = true;
-        document.documentElement.dataset.glass = this.effective;
+        // Follow-up (24 Dec, painted picks at 4.5:1): the page's CSS glass goes once the canvas has
+        // faded in (globals.css .gl, 300 ms), not in the frame it starts to. The CSS fill never
+        // fades, so it dropped at once while the canvas, its guard with it, was still coming in:
+        // every pane over Copper flow's copper read 1.7:1 for those frames. Both for 300 ms is
+        // darker, never lighter.
+        window.setTimeout(() => (document.documentElement.dataset.glass = this.effective), 320);
         this.emit();
       }
     }

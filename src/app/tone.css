@@ -45,7 +45,7 @@
      mode): Light 62% of the tone base on top of glass/clear's 10%, one colour of 66% in all. The
      fill of any glass whose text needs help: over a mixed patch (data-tone-mix), and the floating
      surfaces that sit over anything (menus, back to top, the Scenes hint's plain cap). */
-  --glass-guard: rgb(251 250 247 / 0.62);
+  --glass-guard: rgb(251 250 247 / var(--leg-guard, 0.62));
   /* The CSS glass's clear fill (the launch card, the pills, the desk widgets), at their own alpha. */
   --clear-rgb: 251 250 247;
   /* The nav's active link (Figma nav/active 713:71626, nav/active-rim 713:71627, Light: #F8F6F1
@@ -96,7 +96,7 @@
   --wq-pill: rgb(255 253 248 / 0.2);
   --wq-pill-edge: rgb(255 253 248 / 0.1);
   /* glass/guard: Dark 55% of the tone base on top of glass/clear's 20%, 64% in all. */
-  --glass-guard: rgb(14 16 20 / 0.55);
+  --glass-guard: rgb(14 16 20 / var(--leg-guard, 0.55));
   --clear-rgb: 23 25 29;
   --nav-active: rgb(251 250 247 / 0.12);
   --nav-active-rim: rgb(251 250 247 / 0.48);
@@ -163,7 +163,7 @@
   --menu-ink-2: rgb(var(--ink-rgb) / 0.82);
   --menu-chip: rgb(var(--ink-rgb) / 0.07);
   --dg-bright: 0.8;
-  --glass-guard: rgb(14 16 20 / 0.55);
+  --glass-guard: rgb(14 16 20 / var(--leg-guard, 0.55));
   --nav-active: rgb(251 250 247 / 0.12);
   --nav-active-rim: rgb(251 250 247 / 0.48);
   /* Dark: the Figma guard, 55%, over the glass's own 20%. */

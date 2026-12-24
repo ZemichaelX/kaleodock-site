@@ -4,6 +4,7 @@ import { SCENES } from "@/lib/scenes";
 import { useSceneFlags, useActiveSceneId } from "@/lib/state";
 import { MOOD_ON_DARK, moodName, type MoodId } from "./tone";
 import { SEL } from "@/components/ui/Selected";
+import { warmSceneWall } from "@/lib/heroWalls";
 
 /**
  * The Scene keys beside the section header (Figma 123:190, "Scene key" on a dark
@@ -27,6 +28,10 @@ export function MoodKeys({ shown }: { shown: MoodId }) {
               key={s.id}
               type="button"
               onClick={() => setScene(s.id)}
+              // Phone visitor pass (24 Dec): these are a phone's Scene keys (the hero has none there), so a
+              // touch starts the Scene's file, as pointing at a hero key does (heroWalls.ts).
+              onPointerEnter={() => warmSceneWall(s.id)}
+              onFocus={() => warmSceneWall(s.id)}
               aria-pressed={active === s.id}
               title={s.name}
               className={`md-key t-title relative flex h-8 w-[30px] flex-col items-center justify-center gap-[3px] rounded-[9px] tabular-nums ${on ? `is-on ${SEL}` : ""}`}

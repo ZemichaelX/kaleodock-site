@@ -37,15 +37,26 @@ import { toneForInk, toneOf, writeTones, type ToneLeg } from "./tone";
  */
 
 export type Ink = "dark" | "light";
-export type Leg = { ink: Ink; mixed: boolean };
+/** guard: over a mixed patch, the guard's strength its secondary ink needs (guardFor), when above the base. */
+export type Leg = { ink: Ink; mixed: boolean; guard?: number };
 
-const GW = 96;
-const GH = 60;
+/** A painted wallpaper's grid (read in the page from its file): 192 by 120 cells, each from 4 by 4 samples. */
+const GW = 192;
+const GH = 120;
+const SUB = 4;
 const DARK_FLOOR = 0.215;
 const LIGHT_CEIL = 0.183;
+// Painted pictures: #2A2E33 (0.027) at 4.8:1 on the 10% Light clear glass needs 0.27 underneath;
+// #E2DED6 (0.731) on the 20% Dark one needs 0.17 at most.
+const PAINTED_DARK_FLOOR = 0.27;
+const PAINTED_LIGHT_CEIL = 0.17;
 
-/** A luminance grid; aspect 0 means it already covers the desktop box (measured on the page). */
-export type Grid = { lum: Float32Array; w: number; h: number; aspect: number };
+/**
+ * A luminance grid; aspect 0 means it already covers the desktop box (measured on the page).
+ * hi and lo (painted wallpapers): each cell's brightest and darkest sample, so a line thinner than a
+ * cell (Copper flow's bright filaments) still counts for the patch's bright or dark end.
+ */
+export type Grid = { lum: Float32Array; w: number; h: number; aspect: number; hi?: Float32Array; lo?: Float32Array };
 const grids = new Map<string, Promise<Grid | null>>();
 
 const lin = (v: number) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -60,16 +71,29 @@ function loadGrid(src: string): Promise<Grid | null> {
         img.src = src;
         await img.decode();
         const cv = document.createElement("canvas");
-        cv.width = GW;
-        cv.height = GH;
+        const W = GW * SUB;
+        const H = GH * SUB;
+        cv.width = W;
+        cv.height = H;
         const x = cv.getContext("2d", { willReadFrequently: true });
         if (!x) return null;
         x.imageSmoothingQuality = "high";
-        x.drawImage(img, 0, 0, GW, GH);
-        const d = x.getImageData(0, 0, GW, GH).data;
+        x.drawImage(img, 0, 0, W, H);
+        const d = x.getImageData(0, 0, W, H).data;
         const lum = new Float32Array(GW * GH);
-        for (let i = 0, j = 0; i < d.length; i += 4, j++) lum[j] = 0.2126 * lin(d[i]) + 0.7152 * lin(d[i + 1]) + 0.0722 * lin(d[i + 2]);
-        return { lum, w: GW, h: GH, aspect: (img.naturalWidth || 16) / (img.naturalHeight || 10) };
+        const hi = new Float32Array(GW * GH);
+        const lo = new Float32Array(GW * GH).fill(1);
+        for (let py = 0; py < H; py++) {
+          for (let px = 0; px < W; px++) {
+            const i = (py * W + px) * 4;
+            const l = 0.2126 * lin(d[i]) + 0.7152 * lin(d[i + 1]) + 0.0722 * lin(d[i + 2]);
+            const j = ((py / SUB) | 0) * GW + ((px / SUB) | 0);
+            lum[j] += l / (SUB * SUB);
+            if (l > hi[j]) hi[j] = l;
+            if (l < lo[j]) lo[j] = l;
+          }
+        }
+        return { lum, hi, lo, w: GW, h: GH, aspect: (img.naturalWidth || 16) / (img.naturalHeight || 10) };
       } catch {
         return null;
       }
@@ -126,20 +150,66 @@ export function classify(g: Grid, deskAspect: number, x0: number, y0: number, x1
   const cy0 = Math.max(0, Math.floor(v(Math.max(0, y0)) * GH));
   const cy1 = Math.min(GH - 1, Math.ceil(v(Math.min(1, y1)) * GH) - 1);
   const vals: number[] = [];
-  for (let y = cy0; y <= cy1; y++) for (let x = cx0; x <= cx1; x++) vals.push(g.lum[y * GW + x]);
+  const his: number[] = [];
+  const los: number[] = [];
+  for (let y = cy0; y <= cy1; y++)
+    for (let x = cx0; x <= cx1; x++) {
+      vals.push(g.lum[y * GW + x]);
+      if (g.hi && g.lo) {
+        his.push(g.hi[y * GW + x]);
+        los.push(g.lo[y * GW + x]);
+      }
+    }
   if (!vals.length) return { ink: "dark", mixed: false };
   vals.sort((a, b) => a - b);
-  const at = (q: number) => vals[Math.min(vals.length - 1, Math.max(0, Math.floor(q * (vals.length - 1))))];
-  const dark5 = at(0.05);
-  const bright5 = at(0.95);
-  if (dark5 >= DARK_FLOOR) return { ink: "dark", mixed: false };
-  if (bright5 <= LIGHT_CEIL) return { ink: "light", mixed: false };
+  const pick = (list: number[]) => (q: number) => list[Math.min(list.length - 1, Math.max(0, Math.floor(q * (list.length - 1))))];
+  const at = pick(vals);
+  // A painted wallpaper's ends from each cell's brightest and darkest samples (thin lines count).
+  const atHi = his.length ? pick(his.sort((a, b) => a - b)) : at;
+  const atLo = los.length ? pick(los.sort((a, b) => a - b)) : at;
+  const dark5 = atLo(0.05);
+  const bright5 = atHi(0.95);
+  // Follow-up (24 Dec): a painted picture (read from the whole file: hi and lo) needs the floors its
+  // secondary inks reach on clear glass at 4.8:1. At 0.215 the darkest of Abstract 05's orange under a
+  // phone's widget left #2A2E33 on the 10% clear glass at 4.2:1. The Scene wallpapers keep theirs
+  // (measured in CI).
+  const floor = g.hi ? PAINTED_DARK_FLOOR : DARK_FLOOR;
+  const ceil = g.hi ? PAINTED_LIGHT_CEIL : LIGHT_CEIL;
+  if (dark5 >= floor) return { ink: "dark", mixed: false };
+  if (bright5 <= ceil) return { ink: "light", mixed: false };
   // Mixed: the ink that reads best on the middle of the patch, with protection.
   const mid = at(0.5);
   const onDark = (0.88 + 0.05) / (mid + 0.05);
   const onLight = (mid + 0.05) / (0.0095 + 0.05);
-  return { ink: onLight >= onDark ? "dark" : "light", mixed: true };
+  const ink: Ink = onLight >= onDark ? "dark" : "light";
+  // Follow-up (24 Dec, painted wallpapers: Copper flow's bright copper under light ink): the guard
+  // as strong as the patch's worst end needs (light ink: its brightest cells, dark ink: its darkest).
+  const guard = guardFor(ink, ink === "light" ? atHi(0.98) : atLo(0.02));
+  return guard === undefined ? { ink, mixed: true } : { ink, mixed: true, guard };
 }
+
+const toSrgb = (l: number) => (l <= 0.0031308 ? 12.92 * l : 1.055 * l ** (1 / 2.4) - 0.055);
+/**
+ * The guard's alpha over a patch whose worst cell has luminance `worst`, so the secondary ink
+ * (tone.css: #E2DED6 on Dark, #2A2E33 on Light) reads at 4.8:1 (4.5 and a margin for pixels
+ * brighter or darker than their cell's mean): Dark's guard is rgb(14 16 20), Light's rgb(251 250
+ * 247), laid over the patch as the CSS does (in sRGB). Undefined when the base guard (Dark 55%,
+ * Light 62%) is enough; at most 85%.
+ */
+export function guardFor(ink: Ink, worst: number): number | undefined {
+  const base = ink === "light" ? 0.55 : 0.62;
+  const g = ink === "light" ? 15 / 255 : 250 / 255;
+  // The luminance the guarded patch may reach: light ink 0.731 (#E2DED6), dark ink 0.027 (#2A2E33),
+  // at 5.2:1. 4.8 left a widget over Abstract 05 at 4.1 to 4.4 on a phone: the WebGL glass shades
+  // its body a few percent and its rim pulls in picture from outside the box.
+  const target = ink === "light" ? (0.731 + 0.05) / 5.2 - 0.05 : 5.2 * (0.027 + 0.05) - 0.05;
+  const s = toSrgb(worst);
+  const t = toSrgb(target);
+  const need = ink === "light" ? (s - t) / (s - g) : (t - s) / (g - s);
+  if (!(need > base)) return undefined;
+  return Math.min(0.85, Math.ceil(need * 100) / 100);
+}
+
 
 /* ---------- Sections, snapshot and lookup ---------- */
 
@@ -400,12 +470,21 @@ function inkOf(s: Snap): Record<string, string> {
   const keyOf = (el: Element) => {
     for (const sel of TARGETS) {
       if (!el.matches(sel)) continue;
-      const i = [...document.querySelectorAll(`#top ${sel}`)].indexOf(el);
+      // Follow-up (24 Dec): counted among the shown ones, as the head script counts them. The server's
+      // page holds the laptop desk's widgets too, hidden on a phone, and the index counted on the
+      // hydrated page (one widget at 390) put the record's ink on a hidden one before hydration.
+      const i = [...document.querySelectorAll(`#top ${sel}`)].filter((e) => !e.checkVisibility || e.checkVisibility()).indexOf(el);
       if (i >= 0) return `${sel}|${i}`;
     }
     return null;
   };
-  const leg = (el: HTMLElement) => (el.dataset.tone ? `${el.dataset.tone}${el.hasAttribute("data-tone-mix") ? ":1" : ""}` : "");
+  // "dark", "dark:1" (mixed), "dark:1:0.66" (mixed, with the guard it needs).
+  const leg = (el: HTMLElement) => {
+    if (!el.dataset.tone) return "";
+    if (!el.hasAttribute("data-tone-mix")) return el.dataset.tone;
+    const g = el.style.getPropertyValue("--leg-guard");
+    return `${el.dataset.tone}:1${g ? `:${g}` : ""}`;
+  };
   for (const x of s.items) {
     const k = x.el.isConnected && keyOf(x.el);
     if (k) out[k] = leg(x.el);
@@ -420,7 +499,7 @@ function inkOf(s: Snap): Record<string, string> {
   return out;
 }
 
-const legTone = (l: Leg | null): ToneLeg | null => (l ? { tone: toneForInk(l.ink), mixed: l.mixed } : null);
+const legTone = (l: Leg | null): ToneLeg | null => (l ? { tone: toneForInk(l.ink), mixed: l.mixed, ...(l.mixed && l.guard ? { guard: l.guard } : {}) } : null);
 
 /** Writes a result through the one writer (lib/tone.ts), only where it changes. Returns whether anything did. */
 function write(s: Snap, r: Result): boolean {
@@ -429,7 +508,8 @@ function write(s: Snap, r: Result): boolean {
   const put = (el: HTMLElement, l: Leg | null) => {
     const want = legTone(l);
     const mix = el.hasAttribute("data-tone-mix");
-    if (want ? el.dataset.tone === want.tone && mix === want.mixed : el.dataset.tone === undefined && !mix) return;
+    const guard = el.style.getPropertyValue("--leg-guard");
+    if (want ? el.dataset.tone === want.tone && mix === want.mixed && guard === (want.guard ? String(want.guard) : "") : el.dataset.tone === undefined && !mix) return;
     items.push([el, want]);
     changed = true;
   };

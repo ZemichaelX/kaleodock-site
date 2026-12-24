@@ -31,7 +31,7 @@ export type BootRecord = {
   topTone: string;
   topVeil: string;
   page: string;
-  /** The legibility key of a painted pick (its thumbnail); the owner's pack is keyed by `wall`. */
+  /** Kept for records saved before the follow-up; a painted pick's legibility key is now its file (`src`). */
   thumb?: string;
   /** The hero's measured ink over the pick, by viewport and band (noteBootInk). */
   ink?: Record<string, BootInk>;
@@ -52,7 +52,7 @@ export function bootRecordFor(w: Wallpaper): BootRecord | null {
   return {
     v,
     id: w.id,
-    ...(w.wall ? { wall: w.wall, recipe: heroRecipe(w.wall) } : { src: w.full, thumb: w.thumb }),
+    ...(w.wall ? { wall: w.wall, recipe: heroRecipe(w.wall) } : { src: w.full }),
     tone: w.tone ?? "light",
     veil: w.veil ?? "near",
     topTone: w.topTone ?? w.tone ?? "light",
@@ -114,18 +114,19 @@ export function saveBootRecord(w: Wallpaper | null) {
 
 let noted = "";
 /** The saved record's legibility key, read once (and again after a save). */
-let recordKey: { id: string; wall?: string; thumb?: string } | null | undefined;
+let recordKey: { id: string; wall?: string; src?: string } | null | undefined;
 const mineFor = (src: string) => {
   if (recordKey === undefined) {
     try {
       const r = JSON.parse(localStorage.getItem(BOOT_KEY) || "null") as BootRecord | null;
-      recordKey = r ? { id: r.id, wall: r.wall, thumb: r.thumb } : null;
+      recordKey = r ? { id: r.id, wall: r.wall, src: r.src } : null;
     } catch {
       recordKey = null;
     }
   }
   const r = recordKey;
-  return !!r && (r.wall ? src.startsWith(`wall:${r.wall}:`) : src === r.thumb);
+  // The owner's pack by its crop key; a painted pick by its file (heroLegibility reads its grid from it).
+  return !!r && (r.wall ? src.startsWith(`wall:${r.wall}:`) : src === r.src);
 };
 
 /**

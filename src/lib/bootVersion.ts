@@ -12,4 +12,7 @@ function hash(s: string) {
   return (h >>> 0).toString(36);
 }
 const tonesOf = (list: Wallpaper[] | undefined) => (list ?? []).map((w) => [w.id, w.wall ?? w.full, w.tone, w.veil, w.topTone, w.topVeil, w.strip, w.hidden ? 1 : 0]);
-export const BOOT_VERSION = hash(JSON.stringify([WALL_FILES, Object.values(OWN_SETS).map(tonesOf), tonesOf(PAINTED)]));
+// The record's own format too: since the follow-up of 24 Dec an item's index counts the shown
+// elements only (heroLegibility.ts inkOf), so a record keyed the old way is ignored once.
+const FORMAT = "ink-shown-1";
+export const BOOT_VERSION = hash(JSON.stringify([FORMAT, WALL_FILES, Object.values(OWN_SETS).map(tonesOf), tonesOf(PAINTED)]));

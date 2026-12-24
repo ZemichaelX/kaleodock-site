@@ -246,9 +246,23 @@ try {
         if (!(await dlg.isVisible().catch(() => false))) fail(eng, at("/widgets"), "a widget's detail didn't open");
         else {
           await shot(p, `${eng}-${s.id}-widget-detail`);
+          // Round 2F: when Escape fails, say why. A listener before the page's (capture) and one after
+          // it (bubble, added last) show whether the key arrived and whether the detail's handler took it.
+          await p.evaluate(() => {
+            const w = window;
+            w.__esc = [];
+            document.addEventListener("keydown", (e) => e.key === "Escape" && w.__esc.push(`in (focus: ${document.activeElement?.tagName.toLowerCase()}.${String(document.activeElement?.className || "").split(" ")[0]})`), true);
+            document.addEventListener("keydown", (e) => e.key === "Escape" && w.__esc.push(e.defaultPrevented ? "handled" : "not handled"));
+          });
           await p.keyboard.press("Escape");
           await p.waitForTimeout(700);
-          if (await dlg.isVisible().catch(() => false)) fail(eng, at("/widgets"), "Escape didn't close a widget's detail");
+          if (await dlg.isVisible().catch(() => false)) {
+            const st = () => p.evaluate(() => { const d = document.querySelector(".wdv-scrim"); return d ? `still in the page, opacity ${getComputedStyle(d).opacity}` : "gone"; });
+            const why = await p.evaluate(() => window.__esc.join(", ") || "never arrived");
+            const at700 = await st();
+            await p.waitForTimeout(3000);
+            fail(eng, at("/widgets"), `Escape didn't close a widget's detail (key: ${why}; after 0.7 s: ${at700}; after 3.7 s: ${await st()})`);
+          }
         }
         await p.close();
       } catch (e) {

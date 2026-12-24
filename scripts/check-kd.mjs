@@ -820,7 +820,125 @@ async function kd059(browser, base) {
   return fails;
 }
 
-const CHECKS = { kd010, kd011, kd012, kd013, kd014, kd015, hint, esc, kd031, loadscrim, kd059 };
+/* ---------- Round 1W (KD tester on 766e8ece) ---------- */
+
+/** Every visible control of the hero, and where it sits (x from the left edge of the screen). */
+async function heroControls(page) {
+  return page.evaluate(() => {
+    const out = [];
+    for (const el of document.querySelectorAll("#top :is(button, a[href], [role=radio], input)")) {
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) continue;
+      const cs = getComputedStyle(el);
+      if (cs.visibility === "hidden" || el.closest("[aria-hidden=true], [inert], .sr-only")) continue;
+      // Inside a box that scrolls sideways (a chip row), being past the edge is being scrolled away.
+      let scroller = false;
+      for (let a = el.parentElement; a && a.id !== "top"; a = a.parentElement) {
+        const o = getComputedStyle(a).overflowX;
+        if ((o === "auto" || o === "scroll") && a.scrollWidth > a.clientWidth) scroller = true;
+      }
+      if (scroller) continue;
+      const name = (el.getAttribute("aria-label") || el.textContent || el.getAttribute("title") || el.tagName).trim().replace(/\s+/g, " ").slice(0, 30);
+      out.push({ name, l: Math.round(r.left), r: Math.round(r.right), t: Math.round(r.top), b: Math.round(r.bottom) });
+    }
+    return out;
+  });
+}
+
+/** KD-157: the Before and after slider says the value it moved to, with the keyboard too. */
+async function kd157(browser, base) {
+  const fails = [];
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await page.goto(`${base}/`, { waitUntil: "load" });
+  await page.waitForTimeout(800);
+  // The section builds as it nears the screen (as kd014).
+  const SEL = 'input[type="range"][aria-valuetext*="percent Windows 11"]';
+  for (let k = 0; k < 40 && !(await page.$(SEL)); k++) {
+    await page.evaluate(() => window.scrollBy(0, 400));
+    await page.waitForSelector(SEL, { state: "attached", timeout: 700 }).catch(() => {});
+  }
+  const range = page.locator(SEL).first();
+  await page.evaluate((s) => document.querySelector(s)?.closest("section")?.scrollIntoView({ block: "center" }), SEL);
+  await page.waitForTimeout(600);
+  await range.focus();
+  for (const key of ["ArrowRight", "ArrowRight", "ArrowLeft", "PageUp", "Home", "End", "ArrowLeft"]) {
+    await page.keyboard.press(key);
+    await page.waitForTimeout(60);
+    const [v, text] = await range.evaluate((el) => [el.value, el.getAttribute("aria-valuetext")]);
+    if (text !== `${v} percent Windows 11`) fails.push(`after ${key} the slider is at ${v} but says "${text}"`);
+  }
+  await page.close();
+  return fails;
+}
+
+/**
+ * KD-155: larger text in the browser (its default size at 150% and 200%, 24 and 32 px) on home,
+ * on a PC and a phone: no control of the hero past the screen's edges (Edit on the dock, Solid on
+ * the switcher), nothing sideways, and the headline below the top bar and the Island.
+ */
+async function kd155(browser, base) {
+  const fails = [];
+  for (const [w, h] of [[1440, 900], [390, 844]]) {
+    for (const px of [24, 32]) {
+      const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 768, hasTouch: w < 768 });
+      const page = await ctx.newPage();
+      const cdp = await ctx.newCDPSession(page);
+      await cdp.send("Page.setFontSizes", { fontSizes: { standard: px, fixed: Math.round((px * 13) / 16) } });
+      await page.goto(`${base}/`, { waitUntil: "load" });
+      await page.waitForTimeout(1500);
+      const at = `${w}x${h} at ${Math.round((px / 16) * 100)}% text`;
+      for (const c of await heroControls(page)) if (c.l < 0 || c.r > w) fails.push(`${at}: "${c.name}" runs past the screen (${c.l} to ${c.r})`);
+      const g = await page.evaluate(() => {
+        const r = (s) => document.querySelector(s)?.getBoundingClientRect();
+        const h1 = r("#top h1");
+        const nav = r(".topnav");
+        const isl = [...document.querySelectorAll("#top .isl")].map((e) => e.getBoundingClientRect()).find((b) => b.width > 0);
+        return { sw: document.documentElement.scrollWidth, h1: h1 && [h1.top, h1.left, h1.right], nav: nav && nav.bottom, isl: isl && [isl.bottom, isl.left, isl.right] };
+      });
+      if (g.sw > w) fails.push(`${at}: the page scrolls sideways (${g.sw} wide)`);
+      if (g.h1 && g.nav && g.h1[0] < g.nav - 1) fails.push(`${at}: the headline starts under the top bar (${Math.round(g.h1[0])} < ${Math.round(g.nav)})`);
+      if (g.h1 && g.isl && g.h1[0] < g.isl[0] - 1 && g.h1[2] > g.isl[1] && g.h1[1] < g.isl[2]) fails.push(`${at}: the headline starts under the Island (${Math.round(g.h1[0])} < ${Math.round(g.isl[0])})`);
+      await ctx.close();
+    }
+  }
+  return fails;
+}
+
+/** KD-154: without scripts the hero shows the light Four petals, also on a dark system (its ink is the day's). */
+async function kd154(browser, base) {
+  const fails = [];
+  for (const [w, h] of [[1440, 900], [390, 844]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: "dark", javaScriptEnabled: false });
+    const page = await ctx.newPage();
+    await page.goto(`${base}/`, { waitUntil: "load" });
+    const r = await page.evaluate(async () => {
+      const img = document.querySelector("#top .wall-pair img");
+      if (img && !img.complete) await new Promise((ok) => img.addEventListener("load", ok, { once: true }));
+      return { src: img?.currentSrc ?? null, tone: document.querySelector("#top .desktop")?.getAttribute("data-tone") };
+    });
+    if (!r.src || !/four-petals-light/.test(r.src)) fails.push(`${w}x${h}, dark system, no scripts: the hero shows ${r.src} under the day's ink (${r.tone})`);
+    await ctx.close();
+  }
+  return fails;
+}
+
+/** KD-158: at 320 and 360 wide no control of the hero runs past the screen (Solid on the switcher), nothing sideways. */
+async function kd158(browser, base) {
+  const fails = [];
+  for (const w of [320, 360]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: 700 }, isMobile: true, hasTouch: true });
+    const page = await ctx.newPage();
+    await page.goto(`${base}/`, { waitUntil: "load" });
+    await page.waitForTimeout(1200);
+    for (const c of await heroControls(page)) if (c.l < 0 || c.r > w) fails.push(`${w} wide: "${c.name}" runs past the screen (${c.l} to ${c.r})`);
+    const sw = await page.evaluate(() => document.documentElement.scrollWidth);
+    if (sw > w) fails.push(`${w} wide: the page scrolls sideways (${sw})`);
+    await ctx.close();
+  }
+  return fails;
+}
+
+const CHECKS = { kd010, kd011, kd012, kd013, kd014, kd015, hint, esc, kd031, loadscrim, kd059, kd154, kd155, kd157, kd158 };
 
 const only = val("only")?.split(",");
 const base = arg("serve") ? await serve(Number(val("serve")) || 3418) : val("base") || "http://localhost:3412";

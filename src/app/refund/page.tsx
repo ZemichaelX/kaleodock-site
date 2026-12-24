@@ -50,8 +50,8 @@ export default function RefundPage() {
         <li>Your bank or card provider decides how long it takes to show up.</li>
         <li>
           {SHOW_CHECKOUT_FLOW
-            ? "Your license key stops working once the refund goes through, on every PC it was activated on, the next time Kaleo Dock checks it. Close Kaleo Dock and uninstall it, and your normal taskbar is back."
-            : "Your license key stops working once the refund goes through. Close Kaleo Dock and uninstall it, and your normal taskbar is back."}
+            ? "Your license key stops working once the refund goes through, on every PC it was activated on, the next time Kaleo Dock checks it. Quit Kaleo Dock and uninstall it, and your normal taskbar is back."
+            : "Your license key stops working once the refund goes through. Quit Kaleo Dock and uninstall it, and your normal taskbar is back."}
         </li>
       </ul>
 

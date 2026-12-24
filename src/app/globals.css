@@ -10,6 +10,28 @@
   --font-mono: var(--font-jetbrains-mono), ui-monospace, "Cascadia Mono", Consolas, monospace;
 }
 
+/* KD-155 (round 1W): the breakpoints in px, as the site's own CSS and its scripts (Hero.tsx,
+   768 for a phone) have them. Tailwind's are rem, and a media query's rem is the browser's text
+   size, not the page's: at 150% text a 1440 screen took md (48rem) at 1152 and xl at 1920, so the
+   hero mixed a tablet's layout with a desktop's (Edit off the screen, the switcher cut). The
+   same widths as before at the default size. */
+@theme {
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+}
+
+/* KD-155 (round 1W): home keeps 16 px, as decided in the buyer round (the guides and legal pages
+   grow with the browser's text size). Its hero is a desktop laid out in px by script (the
+   Island's and the dock's places, Hero.tsx), and Tailwind's spacing is rem: with larger text the
+   Island and the dock grew past those places (the headline under the Island, Edit off the screen).
+   The browser's zoom still enlarges everything on home. */
+html:has(#top) {
+  font-size: 16px;
+}
+
 /*
  * Radius scale (owner, 2026-11-30): 8px chips, keycaps, small buttons;
  * 12px buttons, inputs, widgets, icons; 16px cards, windows, dock, Island.
@@ -9890,8 +9912,9 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill):not(.kd-face) > [data-g="
 
 /* ---------- Round 17: the Desktop's night pair (owner) ---------- */
 /* A dark system gets Four petals at night on the hero (HeroSceneWall's <picture> has the
-   dark sources); its placeholder before the file paints follows it. */
-@media (prefers-color-scheme: dark) {
+   dark sources); its placeholder before the file paints follows it. KD-154: with scripts on only
+   (lib/nightPair.ts, DARK_QUERY). */
+@media (prefers-color-scheme: dark) and (scripting: enabled) {
   .wall-pair {
     background: var(--pair-bg) !important;
   }

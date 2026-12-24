@@ -53,6 +53,8 @@ export const RULES = [
   { id: "claim: day 7", re: /\b(on|end of) day 7\b|\bDay 7:/g },
   // The app's own words: "Enter license key".
   { id: "wording: Enter license key", re: /enter your key in Settings/gi },
+  // Round 1W: the app's menu and its uninstaller say "Quit Kaleo Dock", never "Close".
+  { id: "wording: Quit Kaleo Dock", re: /\b(close|exit) Kaleo Dock\b/gi },
 ];
 const BANG = { id: "exclamation mark", re: /!/g };
 

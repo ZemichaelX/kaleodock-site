@@ -244,10 +244,12 @@ export function BeforeAfter() {
   useMotionValueEvent(xv, "change", (v) => {
     if (!range.current) return;
     const n = String(Math.round(v));
-    if (range.current.value === n) return;
-    range.current.value = n;
     // KD-157: the slider says its value ("36 percent Windows 11"), written here as the value moves.
-    range.current.setAttribute("aria-valuetext", `${n} percent Windows 11`);
+    // Round 1W: also when the input already holds it (a key moves the native value first, and an
+    // early return here left the spoken text on the old value).
+    const text = `${n} percent Windows 11`;
+    if (range.current.value !== n) range.current.value = n;
+    if (range.current.getAttribute("aria-valuetext") !== text) range.current.setAttribute("aria-valuetext", text);
   });
   const [touched, setTouched] = useState(false);
 
@@ -326,9 +328,9 @@ export function BeforeAfter() {
         title="Before and after."
         sub={
           <>
-            <span className="md:hidden">Windows as it ships on the left, Kaleo Dock in the Chill Scene on the right. Drag to compare. Close Kaleo Dock any time and the taskbar is back, even if it crashes.</span>
+            <span className="md:hidden">Windows as it ships on the left, Kaleo Dock in the Chill Scene on the right. Drag to compare. Quit Kaleo Dock any time and the taskbar is back, even if it crashes.</span>
             <span className="max-md:hidden">
-              Your desktop as Windows ships it on the left. The same desktop with Kaleo Dock in the Chill Scene on the right: its wallpaper, the Island and widgets. Drag to compare. Close Kaleo Dock any time and the taskbar is back, even if it crashes.
+              Your desktop as Windows ships it on the left. The same desktop with Kaleo Dock in the Chill Scene on the right: its wallpaper, the Island and widgets. Drag to compare. Quit Kaleo Dock any time and the taskbar is back, even if it crashes.
             </span>
           </>
         }

@@ -1,4 +1,5 @@
 import { AVIF_PROBE, WALL_FILES, type WallFiles, type WallId } from "./wallFiles";
+import { DARK_QUERY } from "./nightPair";
 
 export type { WallId };
 
@@ -151,7 +152,9 @@ export function heroPreloads(id: WallId) {
  * (prefers-color-scheme: dark), so the <picture> shows the right one on first paint with
  * no script. Preloads split the same way: only one file is fetched.
  */
-const DARK = "(prefers-color-scheme: dark)";
+// KD-154: the night pair only with scripts on (nightPair.ts, DARK_QUERY); the light preload's media
+// stays the light scheme (a dark system without scripts takes the light picture unpreloaded).
+const DARK = DARK_QUERY;
 const LIGHT = "(prefers-color-scheme: light)";
 /** "a, b" with "scheme and a, scheme and b" (a media list is OR'd: each part takes it). */
 const withScheme = (scheme: string, media?: string) => (media ? media.split(/,\s*/).map((m) => `${scheme} and ${m}`).join(", ") : scheme);

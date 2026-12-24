@@ -116,7 +116,7 @@ type QA = { q: string; a: string };
 function questions(priceLine: string, amount: string): QA[] {
   return [
 
-  { q: "Does Kaleo Dock change Windows?", a: "It runs on top of Windows and doesn't patch it. Settings you change through it, like dark mode, stay the way you set them. Close Kaleo Dock and your normal taskbar is back." },
+  { q: "Does Kaleo Dock change Windows?", a: "It runs on top of Windows and doesn't patch it. Settings you change through it, like dark mode, stay the way you set them. Quit Kaleo Dock and your normal taskbar is back." },
   { q: "What does it cost?", a: `${priceLine} You pay once, tax included. No subscription and no renewals.` },
   // Round 25 (owner): the 7-day trial is back.
   { q: "Is there a free trial?", a: `Yes, 7 days with every feature, no card needed. After that, buy once for ${amount}.` },

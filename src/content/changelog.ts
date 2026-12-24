@@ -41,7 +41,7 @@ export const RELEASES: Release[] = [
       "Control Center from the dock: Wi-Fi, Bluetooth, volume, brightness, Do not disturb and more.",
       "Smart moments: Focus when a meeting starts, pause music when a call starts, and quiet hours.",
       "Window previews, app menus and an attention glow in the dock.",
-      "Close Kaleo Dock and the Windows taskbar comes back.",
+      "Quit Kaleo Dock and the Windows taskbar comes back.",
     ],
   },
 ];

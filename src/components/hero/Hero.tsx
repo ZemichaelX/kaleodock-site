@@ -84,7 +84,10 @@ function GlassTray({ className = "", vertical = false, place }: { className?: st
       role="radiogroup"
       aria-labelledby={`${pillId}-label`}
       className={`glass tray intro-rise items-center gap-0.5 ${place ? "absolute" : "relative"} ${
-        vertical ? "w-[92px] flex-col items-stretch p-1" : "h-10 px-1"
+        // KD-158 / KD-155 (round 1W): on phones the chips keep to the screen. Their padding is in px
+        // (Tailwind's grows with the browser's text size), the word Glass gives way under 360 (the
+        // icon stays), and with larger text the row takes a second line rather than cutting Solid.
+        vertical ? "w-[92px] flex-col items-stretch p-1" : "h-10 px-1 max-md:h-auto max-md:min-h-10 max-md:flex-wrap max-md:gap-y-[2px] max-md:py-[4px]"
       } ${className}`}
       style={{ borderRadius: 14, ...place }}
     >
@@ -97,7 +100,7 @@ function GlassTray({ className = "", vertical = false, place }: { className?: st
         }`}
       >
         <KitDrop16 style={{ width: 14, height: 14 }} aria-hidden />
-        <span className={vertical ? "" : "min-[768px]:max-[1279px]:sr-only"}>Glass</span>
+        <span className={vertical ? "" : "min-[768px]:max-[1279px]:sr-only max-[359px]:sr-only"}>Glass</span>
       </span>
       <span className={vertical ? "mx-2 my-1 h-px bg-[var(--ink-4)]" : "mx-1 h-4 w-px shrink-0 bg-[var(--ink-4)]"} aria-hidden />
       {GLASS_STYLES.map((g) => (
@@ -108,7 +111,7 @@ function GlassTray({ className = "", vertical = false, place }: { className?: st
           aria-checked={style === g.id}
           title={g.label}
           onClick={() => setStyle(g.id)}
-          className={`t-title relative h-8 rounded-[10px] px-3 max-md:flex-1 ${style === g.id ? SEL_INK : "text-[var(--ink)] hover:bg-[var(--chip)]"}`}
+          className={`t-title relative h-8 rounded-[10px] px-3 max-md:flex-1 max-md:px-[10px] max-[359px]:px-[6px] ${style === g.id ? SEL_INK : "text-[var(--ink)] hover:bg-[var(--chip)]"}`}
         >
           {/* Round 25b: the pill sits under the style at once (sliding, it left the new style's light ink on bare glass).
               Round 25c: the site's one selected style (ui/Selected.tsx). */}

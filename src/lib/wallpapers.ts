@@ -50,7 +50,7 @@ export function toneOfFile(src: string): Pick<Wallpaper, "tone" | "veil" | "topT
   return t ? { tone: t.tone, veil: t.veil, topTone: t.top.tone, topVeil: t.top.veil, strip: t.color } : {};
 }
 
-export type GenericCategory = "abstract" | "glass" | "nature" | "cities" | "space" | "minimal" | "classics";
+export type GenericCategory = "abstract" | "glass" | "nature" | "cities" | "space" | "minimal";
 /** The Desktop set, a generic category, or a Scene's own set. */
 export type WallpaperCategory = "desktop" | GenericCategory | Exclude<SceneId, "desktop">;
 
@@ -110,8 +110,6 @@ export const GENERIC_CATEGORIES: { id: GenericCategory; label: string }[] = [
   { id: "cities", label: "Cities" },
   { id: "space", label: "Space" },
   { id: "minimal", label: "Minimal" },
-  // Round 14: original paintings in the deep blue Windows look (ours, not Microsoft's wallpapers).
-  { id: "classics", label: "Windows classics" },
 ];
 
 /** Every category in order: the Desktop set, the generic ones, then each Scene's set by Scene name. */

@@ -24,7 +24,7 @@ import { SEL } from "@/components/ui/Selected";
  * - first, the Scene's own wallpaper (Four petals on the desktop); picking
  *   it takes the Scene back to its own;
  * - then one from each kind (Nature, Abstract, Glass, Cities, Space, Minimal,
- *   and any set added after them, such as the Windows classics);
+ *   and any set added after them);
  * - the current pick takes the last place when it isn't already shown, and
  *   keeps it while that Scene is on screen (so picking another tile never
  *   swaps a tile under the pointer).

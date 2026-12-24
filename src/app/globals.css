@@ -9940,6 +9940,20 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill):not(.kd-face) > [data-g="
   overflow: hidden;
 }
 .thx-wall picture { display: contents; }
+/* First paint (24 Dec, lib/bootPick.ts, heroBoot.ts): a visitor's saved Desktop pick is the hero's
+   wallpaper from the first frame. Its file (--boot-pick) over its own page colour until it arrives;
+   the default picture is hidden (and, lazy, never fetched). No fade: the pick's layer that React adds
+   later (HeroCustomWall) is the same file, instant. */
+html[data-boot-pick] #top .wall-first { background: var(--boot-pick) center / cover no-repeat, var(--boot-page) !important; }
+html[data-boot-pick] #top .wall-first picture { display: none; }
+/* A saved dock setup that isn't the default (heroBoot.ts): what it moves waits, hidden, until React
+   has laid it out (Hero.tsx clears it in that commit): never the default dock first. Nothing
+   transitions into place meanwhile. */
+html[data-dock-pending] #top .kdock,
+html[data-dock-pending="hero"] #top [data-boot-hold] { visibility: hidden !important; }
+html[data-dock-pending] #top .kdock,
+html[data-dock-pending] #top .kdock *,
+html[data-dock-pending] #top [data-boot-hold] { transition: none !important; }
 .thx-in {
   display: flex;
   justify-content: space-between;

@@ -261,6 +261,15 @@ export function avifFailed() {
   avif = false;
 }
 
+/**
+ * First paint (24 Dec): how the head script works out a wallpaper's hero file for any screen, the
+ * same way heroSrc does (AVIF): its folder, version, and per band its media (null for the default),
+ * crop, widths and the crop's aspect. Saved with a pick (lib/bootPick.ts) so the hero opens on it.
+ */
+export function heroRecipe(id: WallId): { dir: string; ver: string; bands: [string | null, HeroCrop, number[], number][] } {
+  return { dir: files(id).dir, ver: files(id).v, bands: bandsOf(id).map((b) => [b.media ?? null, b.crop, [...files(id).hero[b.crop]!], CROP_ASPECT[b.crop]]) };
+}
+
 /** The smallest width that covers `need` device pixels, else the largest. */
 function widthFor(widths: readonly number[], need: number) {
   return widths.find((w) => w >= need * 0.96) ?? widths[widths.length - 1];

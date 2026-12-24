@@ -1,5 +1,6 @@
 "use client";
 
+import { noteBootInk } from "./bootPick";
 import type { Scene } from "./scenes";
 import { heroCrop, type WallId } from "./wallImages";
 import type { LumaGrid } from "./wallLumaFine";
@@ -393,6 +394,32 @@ function splitFor(k: Dock, seen: Box[] | undefined, box: (b: Box) => Leg, deskW:
   };
 }
 
+/** The measured ink as written, keyed for the head script (lib/bootPick.ts, BootInk). */
+function inkOf(s: Snap): Record<string, string> {
+  const out: Record<string, string> = {};
+  const keyOf = (el: Element) => {
+    for (const sel of TARGETS) {
+      if (!el.matches(sel)) continue;
+      const i = [...document.querySelectorAll(`#top ${sel}`)].indexOf(el);
+      if (i >= 0) return `${sel}|${i}`;
+    }
+    return null;
+  };
+  const leg = (el: HTMLElement) => (el.dataset.tone ? `${el.dataset.tone}${el.hasAttribute("data-tone-mix") ? ":1" : ""}` : "");
+  for (const x of s.items) {
+    const k = x.el.isConnected && keyOf(x.el);
+    if (k) out[k] = leg(x.el);
+  }
+  for (const d of s.docks) {
+    const k = d.el.isConnected && keyOf(d.el);
+    if (!k) continue;
+    const e = d.el;
+    out[`${k}|dock`] = e.hasAttribute("data-leg-split") ? [e.dataset.legApps, e.dataset.legWidgets, e.dataset.legTray, e.style.getPropertyValue("--leg-x1"), e.style.getPropertyValue("--leg-x2")].join(",") : "";
+    for (const p of d.parts) out[`${k}|${p.name}`] = p.el.dataset.legPart ? leg(p.el) : "";
+  }
+  return out;
+}
+
 const legTone = (l: Leg | null): ToneLeg | null => (l ? { tone: toneForInk(l.ink), mixed: l.mixed } : null);
 
 /** Writes a result through the one writer (lib/tone.ts), only where it changes. Returns whether anything did. */
@@ -447,6 +474,8 @@ function write(s: Snap, r: Result): boolean {
   });
   // The nav's own patch while it is over the hero (else it follows the desktop's tone).
   writeTones({ items, nav: legTone(r.nav) });
+  // First paint (24 Dec): the next visit opens with this patch when this wallpaper is the saved pick.
+  if (current) noteBootInk(current.src, legTone(r.nav), () => inkOf(s));
   return changed;
 }
 

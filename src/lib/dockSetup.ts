@@ -156,6 +156,9 @@ function update(fn: (s: Setup) => Setup) {
   emit();
 }
 
+/** Whether the saved setup has been read (first paint: Hero.tsx shows a held-back dock then). */
+export const setupLoaded = () => loaded;
+
 /** Loads the saved setup once, on the client. */
 export function loadSetup() {
   if (loaded || typeof window === "undefined") return;

@@ -29,7 +29,13 @@ export const toneForInk = (ink: "light" | "dark"): Tone => (ink === "light" ? "d
 
 const current: Partial<Record<ToneGroup, Tone>> = {};
 /** The nav over the hero: its own measured patch, when known (else the desk's tone). */
-let navLeg: ToneLeg | null = null;
+// First paint (24 Dec): the nav's patch the head script opened with for a saved pick (heroBoot.ts,
+// window.__kdBoot.nav), until legibility measures it again: hydration never steps back to the desk.
+let navLeg: ToneLeg | null = (() => {
+  if (typeof window === "undefined") return null;
+  const n = (window as unknown as { __kdBoot?: { nav?: [Tone, 0 | 1] | 0 } }).__kdBoot?.nav;
+  return n ? { tone: n[0], mixed: !!n[1] } : null;
+})();
 /** A page's own measured top (the /wallpapers header's wallpaper), for its "measured" band. */
 let navTop: Tone | null = null;
 /**

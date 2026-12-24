@@ -1650,6 +1650,8 @@ class Engine {
       // Round 25d: nor while a wallpaper change's ink is on its way (holdReveal): the ink follows
       // the CSS layers until then, and the canvas shows itself once it matches them.
       if (warm || ((pickPending || ownPending || waitPending || this.revealHolds > 0) && !canvas.dataset.drawn)) continue;
+      // What the desktop's canvas shows (first-paint film, scripts/first-paint-film.mjs): written on a change only.
+      if (s.layer === "desktop" && canvas.dataset.wall !== this.wallB) canvas.dataset.wall = this.wallB;
       // Round 25b: the desktop's canvas shows itself for the first time mid-crossfade (its
       // wallpaper's texture arrived during it): the CSS layers under it have already shown this
       // wallpaper, and the ink went with them (round 25d: always, holdReveal), so it shows the

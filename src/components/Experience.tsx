@@ -103,7 +103,8 @@ function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, st
     id: scene.id,
   }));
   useEffect(() => {
-    document.documentElement.style.background = root.page;
+    // First paint (24 Dec): a booted Desktop pick keeps its own page colour (heroBoot.ts).
+    if (!(root.id === "desktop" && document.documentElement.hasAttribute("data-boot-pick"))) document.documentElement.style.background = root.page;
     document.documentElement.dataset.scene = root.id;
   }, [root]);
 

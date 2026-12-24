@@ -142,7 +142,8 @@ const pending = { event_type: "adjustment.created", data: { id: "adj_01flowpendi
 check("a full refund still pending approval: key still works", (await hook(pending)) === 200 && (await valid(key)).ok === true);
 const byTotal = { event_type: "adjustment.updated", data: { id: "adj_01flowpending00000000000001", updated_at: "2026-12-24T01:10:00Z", action: "refund", type: "partial", status: "approved", transaction_id: e1.data.id, items: [{ type: "partial" }], totals: { total: "699", currency_code: "USD" } } };
 check("refunded total equals the paid total ($6.99): revoked, even with type partial everywhere", (await hook(byTotal)) === 200 && (await valid(key)).error === "revoked");
-check("a revoked key can't activate (403)", (await api("activate", { key, deviceId: "dev-eeeeeeee-5" })).status === 403);
+const refAct = await api("activate", { key, deviceId: "dev-eeeeeeee-5" });
+check("a revoked key can't activate (403), and a refunded one says reason refund", refAct.status === 403 && JSON.stringify(refAct.json) === JSON.stringify({ ok: false, error: "revoked", reason: "refund" }), JSON.stringify(refAct.json));
 
 // The owner's exact payload from the sandbox: top-level "partial", its one item "full".
 const dash = fixture("adjustment-full-refund-from-dashboard.json");
@@ -159,7 +160,8 @@ const legacyRefund = structuredClone(dash); legacyRefund.data.transaction_id = l
 check("its full refund (items all full) still revokes", (await hook(legacyRefund)) === 200 && (await valid(deriveKey(legacy.data.id))).error === "revoked");
 
 const cb2 = adj("adjustment.created", { action: "chargeback", status: "approved", updated_at: "2026-12-24T02:00:00Z", transaction_id: e2.data.id, totals: { total: "999", currency_code: "USD" } });
-check("a chargeback revokes the other key", (await hook(cb2)) === 200 && (await api("activate", { key: key2, deviceId: devs[0] })).json.error === "revoked");
+const cbAct = await (async () => { await hook(cb2); return api("activate", { key: key2, deviceId: devs[0] }); })();
+check("a chargeback revokes the other key: 403 revoked, and no reason (a won dispute can turn it on again)", cbAct.status === 403 && JSON.stringify(cbAct.json) === JSON.stringify({ ok: false, error: "revoked" }), JSON.stringify(cbAct.json));
 
 // ---- KD-138: a chargeback Paddle wins back gives the key back; a refund never comes back ----
 // Paddle's words (paddle-openapi): a chargeback_reverse is "automatically created by Paddle when Paddle

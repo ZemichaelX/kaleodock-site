@@ -170,13 +170,22 @@ export async function onAdjustment(a: Adjustment): Promise<"ignored" | "revoked"
 export type LicenseResult =
   | { ok: true; token: string; expiresAt: string; devices: { used: number; max: number } }
   | { ok: true; released: boolean; devices: { used: number; max: number } }
-  | { ok: false; error: "invalid_key" | "revoked" | "device_limit" | "not_activated"; devices?: { used: number; max: number } };
+  | { ok: false; error: "invalid_key" | "revoked" | "device_limit" | "not_activated"; devices?: { used: number; max: number }; reason?: "refund" };
+
+/**
+ * The revoked answer (24 Dec, for the app's KD-137): a refunded key says so, reason "refund", and
+ * stays off for good; a chargeback says nothing more, so the app says the key is no longer active
+ * and keeps asking, since a dispute Paddle wins turns it on again (onAdjustment).
+ */
+function revokedAnswer(reason: string | null): LicenseResult {
+  return reason === "refund" ? { ok: false, error: "revoked", reason: "refund" } : { ok: false, error: "revoked" };
+}
 
 type Queryable = Pick<PoolClient, "query">;
 
 async function findLicense(c: Queryable, keyHash: string, lock: boolean) {
-  const { rows } = await c.query<{ id: string; revoked_at: Date | null }>(
-    `select id, revoked_at from licenses where key_hash = $1 and env = $2${lock ? " for update" : ""}`,
+  const { rows } = await c.query<{ id: string; revoked_at: Date | null; revoked_reason: string | null }>(
+    `select id, revoked_at, revoked_reason from licenses where key_hash = $1 and env = $2${lock ? " for update" : ""}`,
     [keyHash, ENV],
   );
   return rows[0] ?? null;
@@ -187,7 +196,7 @@ export async function activate(key: string, device: string): Promise<LicenseResu
   return tx(async (c) => {
     const lic = await findLicense(c, hashKey(key), true);
     if (!lic) return { ok: false, error: "invalid_key" };
-    if (lic.revoked_at) return { ok: false, error: "revoked" };
+    if (lic.revoked_at) return revokedAnswer(lic.revoked_reason);
     const live = await c.query<{ device_hash: string }>("select device_hash from activations where license_id = $1 and released_at is null", [lic.id]);
     const has = live.rows.some((r) => r.device_hash === device);
     if (!has && live.rows.length >= MAX_DEVICES) return { ok: false, error: "device_limit", devices: { used: live.rows.length, max: MAX_DEVICES } };
@@ -213,7 +222,7 @@ export async function deactivate(key: string, device: string): Promise<LicenseRe
 export async function validate(key: string, device: string): Promise<LicenseResult> {
   const lic = await findLicense(db(), hashKey(key), false);
   if (!lic) return { ok: false, error: "invalid_key" };
-  if (lic.revoked_at) return { ok: false, error: "revoked" };
+  if (lic.revoked_at) return revokedAnswer(lic.revoked_reason);
   const live = await db().query<{ device_hash: string }>("select device_hash from activations where license_id = $1 and released_at is null", [lic.id]);
   if (!live.rows.some((r) => r.device_hash === device)) return { ok: false, error: "not_activated", devices: { used: live.rows.length, max: MAX_DEVICES } };
   await db().query("update activations set last_seen_at = now() where license_id = $1 and device_hash = $2 and released_at is null", [lic.id, device]);

@@ -89,9 +89,14 @@ const sent = new Set([...store.matchAll(/error: "(\w+)"/g), ...api.matchAll(/err
 const unknown = [...sent].filter((c) => !(c in CONTRACT));
 check(unknown.length === 0, `no error code outside the contract${unknown.length ? `: ${unknown.join(", ")}` : ""}`);
 check([...store.matchAll(/return \{ ok: true[^\n]*/g)].every((m) => m[0].includes("devices: {")), "every success body carries devices { used, max }");
+// KD-137/138: the revoked answer carries reason "refund" for a refund, and nothing more for a chargeback.
+const revokedFn = store.slice(store.indexOf("function revokedAnswer"), store.indexOf("\n}\n", store.indexOf("function revokedAnswer")));
+check(/reason === "refund" \? \{ ok: false, error: "revoked", reason: "refund" \} : \{ ok: false, error: "revoked" \}/.test(revokedFn), 'revoked: {"error":"revoked","reason":"refund"} for a refund, {"error":"revoked"} for a chargeback');
+check((store.match(/return revokedAnswer\(lic\.revoked_reason\)/g) || []).length === 2 && !/if \(lic\.revoked_at\) return \{ ok: false, error: "revoked" \}/.test(store), "activate and validate both answer through revokedAnswer");
 const decisions = readFileSync(path.join(root, "docs/decisions.md"), "utf8");
 const section = decisions.slice(decisions.indexOf("## License API contract"));
 check(decisions.includes("## License API contract") && Object.keys(CONTRACT).every((c) => section.includes(`\`${c}\``)), "docs/decisions.md documents every code");
+check(section.includes('"reason": "refund"'), "docs/decisions.md documents the refund reason");
 
 console.log(fails.length ? `License contract: ${fails.length} failed` : "License contract: all checks passed");
 process.exit(fails.length ? 1 : 0);

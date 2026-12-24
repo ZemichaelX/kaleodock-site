@@ -315,7 +315,7 @@ Every success body carries `devices: { used, max }`: `used` is the number of act
 Every error body is `{ "ok": false, "error": "<code>" }`; read `error`. `device_limit` and `not_activated` also carry `devices: { used, max }`. The codes and their HTTP status:
 - `invalid_request` (400): the body isn't JSON, or the device ID is missing or malformed.
 - `invalid_key` (404): not a key, or no license with that key in this environment.
-- `revoked` (403): refunded or charged back.
+- `revoked` (403): refunded or charged back. A refunded license also says `"reason": "refund"` (`{"ok":false,"error":"revoked","reason":"refund"}`): it stays off for good. A chargeback says nothing more: the app says the key is no longer active and keeps asking, since a dispute Paddle wins turns the key on again (KD-138, KD-137).
 - `device_limit` (409, activate): 3 PCs are already active; release one first.
 - `not_activated` (404, validate): this PC holds no slot (it was released). Activate again.
 - `rate_limited` (429): more than 20 calls a minute from one address, or 10 for one key, per endpoint.

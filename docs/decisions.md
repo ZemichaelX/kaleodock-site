@@ -265,6 +265,10 @@
 - And a fourth, in run 5 of the second five: Esc did nothing when pressed in the frames before the dock's late edit flag (its Esc listener was added from that flag). The dock now listens from mount and asks the edit store at the key. The esc check presses Esc at once after Enter; that failed before the fix every time.
 - In the last five runs (Esc fix in), 54 of 55 checks passed; kd014 once found no Before and after section at 390x844: the check scrolled a step every 250 ms, and sections mount in idle time, which waits while the page scrolls. Each step now waits up to 700 ms for it (5 of 5 at 4x after). A slow PC scrolling without a pause can reach a section before it has mounted.
 
+### A visitor from a search (2026-12-24)
+- Every page has its own title, one h1, a canonical URL and the share card (1200x630, launch.png, then regular.png after day 14); /download, /thanks, the 404 and the draft legal pages are noindex; every page's first screen or nav offers the next step (the launch email, then Download free and Buy), and every guide ends with Previous and Next.
+- /widgets' and /wallpapers' descriptions were 237 and 214 characters, cut off in a search result; now 142 and 136, counts still from the data.
+
 ### The owner's launch set (2026-12-24)
 - One branch on #40 for one yes: the truth check (docs/truth-check.md), the rehearsal's four outage fixes (docs/launch-day.md, without LAUNCHED) and the launch-day list.
 - The hero's live dock keeps its wallpaper button as the page's own control, like Edit (owner); its label and tooltip say "This page's wallpaper". The dock pictures don't draw it.

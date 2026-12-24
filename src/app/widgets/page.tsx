@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { socialMeta } from "@/lib/site";
 import { PageShell } from "@/components/PageShell";
 import { WidgetsPage } from "@/components/sections/widgetsPage/WidgetsPage";
-import { CATALOG_CATEGORIES, CATALOG_LAUNCH, CATALOG_TOTAL } from "@/lib/widgetCatalog";
+import { CATALOG_LAUNCH, CATALOG_TOTAL } from "@/lib/widgetCatalog";
 
 const TITLE = "Widgets | Kaleo Dock";
-const DESCRIPTION = `All ${CATALOG_TOTAL} Kaleo Dock widgets in ${CATALOG_CATEGORIES.length} categories, ${CATALOG_LAUNCH} ready at launch. Everyday tools like timers, clipboard history and screen time, clocks, weather, music, gaming, and Builders widgets for GitHub, deploys, Docker and your Claude Code usage.`;
+// Search results show about 155 characters (visitor pass, 24 Dec): the count line first, then what's in it.
+const DESCRIPTION = `${CATALOG_LAUNCH} Kaleo Dock widgets at launch, ${CATALOG_TOTAL} designed, each in three sizes, in the dock or on the desktop: timers, weather, music, gaming and GitHub.`;
 
 export const metadata: Metadata = {
   title: TITLE,

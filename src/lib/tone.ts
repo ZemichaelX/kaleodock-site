@@ -89,7 +89,7 @@ function putGroup(group: ToneGroup, leg: ToneLeg) {
  * - nav: the nav's own measured patch over the hero (null: none, it follows the desk)
  * - items: single measured elements (null removes the element's own tone: it inherits again)
  */
-export function writeTones(w: { page?: Tone; desk?: Tone; dock?: Tone; nav?: ToneLeg | null; navTone?: Tone; navBand?: NavBand; items?: [Element, ToneLeg | null][] }) {
+export function writeTones(w: { page?: Tone; desk?: Tone; dock?: Tone; nav?: ToneLeg | null; navTone?: Tone; navBand?: NavBand; navGuard?: "strong" | null; items?: [Element, ToneLeg | null][] }) {
   if (w.page) putGroup("page", { tone: w.page, mixed: false });
   if (w.desk) putGroup("desk", { tone: w.desk, mixed: false });
   if (w.dock) putGroup("dock", { tone: w.dock, mixed: false });
@@ -100,6 +100,15 @@ export function writeTones(w: { page?: Tone; desk?: Tone; dock?: Tone; nav?: Ton
   if (w.nav !== undefined) navLeg = w.nav;
   if (w.navTone) navTop = w.navTone;
   if (w.navBand !== undefined) navBand = w.navBand;
+  // Round 1R: the nav's stronger guard over a "mixed-dark" band (lib/navBand.ts, tone.css), written
+  // in the same frame as its tone.
+  if (w.navGuard !== undefined && typeof document !== "undefined") {
+    document.querySelectorAll<HTMLElement>(".topnav").forEach((el) => {
+      if (w.navGuard) {
+        if (el.dataset.guard !== w.navGuard) el.dataset.guard = w.navGuard;
+      } else if (el.hasAttribute("data-guard")) el.removeAttribute("data-guard");
+    });
+  }
   if (w.nav !== undefined || w.desk || w.navTone || w.navBand !== undefined || w.page) {
     const leg = navResolve();
     if (leg) putGroup("nav", leg);

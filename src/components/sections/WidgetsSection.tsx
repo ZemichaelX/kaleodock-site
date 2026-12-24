@@ -106,10 +106,12 @@ export function WidgetsSection() {
       >
         {/* Round 23: Violet nebula, the desk crop (from its hero 1920, scripts/wallpapers-r23.mjs). */}
         <DeskWallImg id={desk} className="absolute inset-0 h-full w-full" />
-        {/* Round 1R (#41 contrast, 1440 light at y=8100): the widget pictures are bright faces in a
-            dark section, so under the nav it is "mixed" (lib/navBand.ts), as the moods desk and
-            the glass samples: the Dark guard turned to mid-grey over a light thumbnail (4.09:1). */}
-        <div data-band="mixed" className="wteaser-grid relative mx-auto" style={{ zoom: fit < 1 ? fit : undefined } as CSSProperties}>
+        {/* Round 1R (#41 contrast, 1440 at y=8100): bright widget pictures in a nearly black section.
+            Under the nav it is "mixed-dark" (lib/navBand.ts): the nav stays Dark, as over the rest
+            of the section, with a stronger guard while the grid is under it (tone.css), since the
+            55% guard went mid-grey over a light thumbnail (4.09:1). Not "mixed": a Light bar over
+            this section is the full-width mid-grey slab round 25c ruled out. */}
+        <div data-band="mixed-dark" className="wteaser-grid relative mx-auto" style={{ zoom: fit < 1 ? fit : undefined } as CSSProperties}>
           <W filter={filter} kind="builders" className="[grid-area:claude]">
             <ClaudeCodeWidget />
           </W>

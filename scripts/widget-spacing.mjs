@@ -465,9 +465,13 @@ const measureDesks = (dp) =>
       return { ...base, cards: cards.length, cols, rows, holes: cols * rows - taken.size, oneBand: placed.every((p) => p.r === 0), dups: names.filter((n, i) => names.indexOf(n) !== i), overlaps };
     });
   });
+// KD-142: the header picture at every width it shows, and every 20 px from 700 to 1000 (an iPad upright).
+const heroWidths = [1920, 1440, 1366, 1280, 1100, 1040, 1024, ...Array.from({ length: 16 }, (_, i) => 1000 - i * 20), 390];
 if (!flag("cat") && !flag("names") && !heroOnly) {
   // The header's picture (four cards on a named grid) at every width it shows: no card on another.
-  for (const width of [1920, 1440, 1366, 1280, 1024, 768, 390]) {
+  // KD-142: also every width from 700 to 1000 (an iPad upright), and the cards against the copy:
+  // the headline, its line, the chips and the search must never be under a card.
+  for (const width of heroWidths) {
     const hp = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
     await hp.goto(`${base}/widgets`, { waitUntil: "load" });
     await hp.evaluate(() => document.fonts.ready);
@@ -481,6 +485,15 @@ if (!flag("cat") && !flag("names") && !heroOnly) {
         const a = rs[i], b = rs[j];
         const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left), oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
         if (ox > 2 && oy > 2) out.push(`${name(cs[i])} and ${name(cs[j])} (${Math.round(ox)} x ${Math.round(oy)} px)`);
+      }
+      const copy = [...document.querySelectorAll(".wpg-hero-copy > *")].filter((e) => e.getBoundingClientRect().width > 0);
+      for (const card of cs) {
+        const a = card.getBoundingClientRect();
+        for (const t of copy) {
+          const b = t.getBoundingClientRect();
+          const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left), oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+          if (ox > 2 && oy > 2) out.push(`${name(card)} and the ${t.tagName === "H1" ? "headline" : (t.className.toString().split(" ")[0] || t.tagName.toLowerCase())} (${Math.round(ox)} x ${Math.round(oy)} px)`);
+        }
       }
       return out;
     });
@@ -571,7 +584,7 @@ for (const p of passes) {
   console.log(`Report: ${out}`);
 }
 if (desksChecked) {
-  const line = `Desks: ${desksChecked} checked: the header picture at 7 widths, then every desk at 1440, 1024 and 390 (unfiltered, then ${filterPasses} filter passes: At launch, At launch with reduced motion, Coming soon), ${deskFails.length} failed.`;
+  const line = `Desks: ${desksChecked} checked: the header picture at ${heroWidths.length} widths (every 20 px from 700 to 1000), then every desk at 1440, 1024 and 390 (unfiltered, then ${filterPasses} filter passes: At launch, At launch with reduced motion, Coming soon), ${deskFails.length} failed.`;
   summary.push(line);
   console.log(line);
   for (const f of deskFails) console.log(`  [desk] ${f}`);

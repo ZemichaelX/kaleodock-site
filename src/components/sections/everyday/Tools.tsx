@@ -73,7 +73,7 @@ export function KeepAwake() {
         footer={
           <Row between grow>
             <Text tone="primary">Screen on</Text>
-            <Switch checked={screen} onChange={setScreen} label="Keep the screen on" />
+            <Switch checked={screen} onChange={setScreen} label="Keep the screen on" className="mo-switch-hit" />
           </Row>
         }
       >

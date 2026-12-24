@@ -1,26 +1,54 @@
 export const meta = {
-  title: "Hide the dock",
-  description: "Give windows the whole screen. The dock slides back when you reach for it.",
+  title: "Move or hide the dock",
+  description: "Put the dock on any edge, and let it slide away when a window needs the room.",
   icon: "eyeOff",
   group: "dock",
 };
 
 <Plain>
-- The dock can hide itself.
-- Always, or only when a window is in the way.
-- It slides back when you reach for it.
+- The dock can sit at the bottom, top, left or right of your main screen.
+- It can hide always, or only when a window is in the way.
+- Rest the pointer on its edge, or press the Windows key, and it slides back.
 </Plain>
 
-When the dock hides, windows get the whole screen.
+Where the dock sits and when it gets out of the way are both in Kaleo Dock’s Settings, then Dock.
 
-## Turn it on
+## Move it to another edge
 
-In Kaleo Dock, open Settings, then Dock, and choose Hide the dock:
+Under Position, choose Bottom, Top, Left or Right.
 
-- **Never.** The dock always stays on screen.
-- **Always.** The dock hides until you reach for it.
-- **When a window is in the way.** The dock stays until a window needs the space under it.
+- **Bottom.** The default. Every tile at full size.
+- **Top.** Panels open downward. The Island moves under the dock.
+- **Left or Right.** Every widget gets a small tile: its glyph and a short value, and the whole of it when you rest the pointer on it. Panels open toward the screen.
+
+Under Size, S, M and L make the dock 48, 62 or 76 px tall.
+
+The dock sits on your main screen. Other screens keep Windows’ own taskbar. To use another screen, make it the main one in Windows’ display settings.
+
+## Hide it
+
+Under Hide the dock, choose:
+
+- **Never.** The dock stays on screen and keeps its space.
+- **Always.** The dock slides off its edge and windows get the whole screen.
+- **When a window is in the way.** The dock stays until a window covers it, then slides off its edge. Any window over the dock counts, maximised or not.
+
+Hide the dock automatically, in the dock’s right-click menu, switches hiding on and off.
 
 ## Bring it back
 
-Reach for the dock and it slides back.
+Rest the pointer on the dock’s edge, or press the Windows key. The dock’s shortcuts, like Win+1, bring it back too. With When a window is in the way, it also comes back by itself once no window covers it.
+
+## Keep windows clear of the dock
+
+When the dock doesn’t hide, Keep windows clear of the dock decides where a maximised window stops. On, it stops at the dock. Off, it runs behind it. A dock that hides keeps no space, so the switch has no effect then.
+
+## If it doesn’t work
+
+- **It hides though nothing is maximised.** A small window over the dock counts too, like a picture-in-picture video. Move it, or choose Never.
+- **It doesn’t come back with the pointer.** Press the Windows key.
+- **It never hides with When a window is in the way.** Windows didn’t let Kaleo Dock watch the windows, so the dock stays. Choose Copy diagnostics in the dock’s right-click menu and send it to <SupportEmail />.
+- **The bottom of a maximised window is behind the dock.** Turn Keep windows clear of the dock on.
+- **A full-screen app or game covers the dock.** That’s on purpose, so the dock never sits on top of your game.
+- **A widget shows only its glyph on the left or right.** Its value didn’t fit the small tile. Rest the pointer on it for the whole value.
+- **Some widgets are gone.** The dock ran out of room. Look behind the +3 tile, or see [When the dock is full](/docs/more-apps).

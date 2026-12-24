@@ -30,6 +30,16 @@ export function DocsNav({ guides, current }: { guides: NavGuide[]; current: stri
     return () => io.disconnect();
   }, [open]);
 
+  // 15 guides are taller than the screen, so the side scrolls on its own (docs.css .doc-side):
+  // start it with the open guide in view, without moving the page.
+  useEffect(() => {
+    const side = document.querySelector<HTMLElement>(".doc-side");
+    const on = side?.querySelector<HTMLElement>(".doc-nav-item.is-guide.is-on");
+    if (!side || !on || side.scrollHeight <= side.clientHeight) return;
+    const s = side.getBoundingClientRect(), r = on.getBoundingClientRect();
+    if (r.bottom > s.bottom) side.scrollTop += r.top - s.top - 24;
+  }, [current]);
+
   const list = (fold: boolean) => (
     <ul className="doc-nav-list">
       {guides.map((g) => {

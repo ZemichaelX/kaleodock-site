@@ -6,12 +6,16 @@ import { socialMeta } from "@/lib/site";
 const TITLE = "Changelog | Kaleo Dock";
 const DESCRIPTION = "Every release of Kaleo Dock, newest first.";
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  alternates: { canonical: "/changelog" },
-  ...socialMeta("/changelog", TITLE, DESCRIPTION),
-};
+// KD-183: worked out at each render, not once per server process: the share image follows the
+// price of now (lib/site.ts, shareImage) when the page is renewed after the price switch.
+export function generateMetadata(): Metadata {
+  return {
+    title: TITLE,
+    description: DESCRIPTION,
+    alternates: { canonical: "/changelog" },
+    ...socialMeta("/changelog", TITLE, DESCRIPTION),
+  };
+}
 
 const KINDS = [
   { key: "new", label: "New", tone: "accent" },

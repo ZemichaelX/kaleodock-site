@@ -1,0 +1,40 @@
+export const meta = {
+  title: "Scenes that come on with an app",
+  description: "A Scene that switches on when an app opens, and off when it closes.",
+  icon: "sparkle",
+  group: "everyday",
+};
+
+<Plain>
+- A Scene can come on with an app, at a time of day, or, for Game, with a full-screen game.
+- When it ends, what was on before comes back.
+- Switching Scenes yourself always wins.
+</Plain>
+
+Pick an app for a Scene and the Scene comes on while that app is open.
+
+## Set it up
+
+1. Open Kaleo Dock’s Settings, then Scenes.
+2. Press Options on a Scene.
+3. Under Turn on by itself, choose With an app.
+4. Under App, pick one. The list has the apps in your dock now, pinned or open.
+
+The Scene’s row then says On with, and the app’s name.
+
+Game also has Full-screen games, on from the start: Game comes on when a game fills the screen, and goes off when you close the game.
+
+## When two Scenes want to come on
+
+A full-screen game wins over an app, and an app wins over a time of day. Between two of the same kind, the latest wins. When the last one ends, what was on before comes back.
+
+## Stop it
+
+Under Turn on by itself, choose Never. For Game, turn Full-screen games off.
+
+## If it doesn’t come on
+
+- **The app isn’t in the list.** Open it, or pin it to the dock, then look again. An app that only runs in the tray can’t start a Scene.
+- **The app is missing although it’s open.** An app can start one Scene only. If another Scene already uses it, it’s left out.
+- **You switched Scenes yourself.** Your choice wins until the app closes and opens again.
+- **It went off less than a minute ago.** A Scene that went off waits a minute before the same app brings it back.

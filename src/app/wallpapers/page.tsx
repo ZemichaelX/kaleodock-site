@@ -23,12 +23,16 @@ function description() {
 }
 const DESCRIPTION = description();
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  alternates: { canonical: "/wallpapers" },
-  ...socialMeta("/wallpapers", TITLE, DESCRIPTION),
-};
+// KD-183: worked out at each render, not once per server process: the share image follows the
+// price of now (lib/site.ts, shareImage) when the page is renewed after the price switch.
+export function generateMetadata(): Metadata {
+  return {
+    title: TITLE,
+    description: DESCRIPTION,
+    alternates: { canonical: "/wallpapers" },
+    ...socialMeta("/wallpapers", TITLE, DESCRIPTION),
+  };
+}
 
 /**
  * Every wallpaper, by set: the page opens as a desktop with the wallpaper on

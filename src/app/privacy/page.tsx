@@ -4,13 +4,17 @@ import { LegalPage } from "@/components/PageShell";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO, socialMeta, TERMS_PRIVACY_UPDATED } from "@/lib/site";
 import { SHOW_CHECKOUT_FLOW, LEGAL_DRAFT } from "@/lib/launch";
 
-export const metadata: Metadata = {
-  title: `Privacy${LEGAL_DRAFT ? " (draft)" : ""} | Kaleo Dock`,
-  description: "What Kaleo Dock and this website collect, and why.",
-  robots: { index: !LEGAL_DRAFT, follow: true },
-  alternates: { canonical: "/privacy" },
-  ...socialMeta("/privacy", `Privacy${LEGAL_DRAFT ? " (draft)" : ""} | Kaleo Dock`, "What Kaleo Dock and this website collect, and why."),
-};
+// KD-183: worked out at each render, not once per server process: the share image follows the
+// price of now (lib/site.ts, shareImage) when the page is renewed after the price switch.
+export function generateMetadata(): Metadata {
+  return {
+    title: `Privacy${LEGAL_DRAFT ? " (draft)" : ""} | Kaleo Dock`,
+    description: "What Kaleo Dock and this website collect, and why.",
+    robots: { index: !LEGAL_DRAFT, follow: true },
+    alternates: { canonical: "/privacy" },
+    ...socialMeta("/privacy", `Privacy${LEGAL_DRAFT ? " (draft)" : ""} | Kaleo Dock`, "What Kaleo Dock and this website collect, and why."),
+  };
+}
 
 export default function PrivacyPage() {
   return (
@@ -49,7 +53,7 @@ export default function PrivacyPage() {
           {SHOW_CHECKOUT_FLOW && (
             <>
               {" "}
-              We store a scrambled form (a hash) of that device ID, with when it was activated and deactivated, and never the ID itself. We don&rsquo;t store your key either,
+              We store a scrambled form (a hash) of that device ID, with when it was activated, when it last checked the license and when it was deactivated, and never the ID itself. We don&rsquo;t store your key either,
               only a hash of it.
             </>
           )}

@@ -242,7 +242,14 @@ export function BeforeAfter() {
   const left = useTransform(xv, (v) => `${v}%`);
   const range = useRef<HTMLInputElement>(null);
   useMotionValueEvent(xv, "change", (v) => {
-    if (range.current) range.current.value = String(Math.round(v));
+    if (!range.current) return;
+    const n = String(Math.round(v));
+    // KD-157: the slider says its value ("36 percent Windows 11"), written here as the value moves.
+    // Round 1W: also when the input already holds it (a key moves the native value first, and an
+    // early return here left the spoken text on the old value).
+    const text = `${n} percent Windows 11`;
+    if (range.current.value !== n) range.current.value = n;
+    if (range.current.getAttribute("aria-valuetext") !== text) range.current.setAttribute("aria-valuetext", text);
   });
   const [touched, setTouched] = useState(false);
 
@@ -321,9 +328,9 @@ export function BeforeAfter() {
         title="Before and after."
         sub={
           <>
-            <span className="md:hidden">Windows as it ships on the left, Kaleo Dock in the Chill Scene on the right. Drag to compare. Close Kaleo Dock any time and the taskbar is back, even if it crashes.</span>
+            <span className="md:hidden">Windows as it ships on the left, Kaleo Dock in the Chill Scene on the right. Drag to compare. Quit Kaleo Dock any time and the taskbar is back, even if it crashes.</span>
             <span className="max-md:hidden">
-              Your desktop as Windows ships it on the left. The same desktop with Kaleo Dock in the Chill Scene on the right: its wallpaper, the Island and widgets. Drag to compare. Close Kaleo Dock any time and the taskbar is back, even if it crashes.
+              Your desktop as Windows ships it on the left. The same desktop with Kaleo Dock in the Chill Scene on the right: its wallpaper, the Island and widgets. Drag to compare. Quit Kaleo Dock any time and the taskbar is back, even if it crashes.
             </span>
           </>
         }
@@ -384,7 +391,7 @@ export function BeforeAfter() {
           onKeyDown={takeOver}
           onFocus={() => glide.current && takeOver()}
           aria-label="Divider between Windows 11 and Kaleo Dock"
-          aria-valuetext="Percent of the frame showing Windows 11"
+          aria-valuetext={`${Math.round(START_WIDE)} percent Windows 11`}
           className="compare-input peer pointer-events-none absolute inset-0 h-full w-full opacity-0"
         />
         <motion.div className="compare-divider pointer-events-none absolute inset-y-0 z-[4] w-0.5 -translate-x-1/2 bg-[rgb(248_246_241/0.9)]" style={{ left }} aria-hidden>

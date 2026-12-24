@@ -265,6 +265,20 @@
 - And a fourth, in run 5 of the second five: Esc did nothing when pressed in the frames before the dock's late edit flag (its Esc listener was added from that flag). The dock now listens from mount and asks the edit store at the key. The esc check presses Esc at once after Enter; that failed before the fix every time.
 - In the last five runs (Esc fix in), 54 of 55 checks passed; kd014 once found no Before and after section at 390x844: the check scrolled a step every 250 ms, and sections mount in idle time, which waits while the page scrolls. Each step now waits up to 700 ms for it (5 of 5 at 4x after). A slow PC scrolling without a pause can reach a section before it has mounted.
 
+### Support by hand: the license script and the ten mails (2026-12-24)
+- `scripts/support/license.mjs`, run by the owner on his own PC with an env file outside the repo: find by email or transaction (the key's last 4 characters, its state, each PC with when it was activated and last seen), release one PC, send the key email again, mark refunded only if Paddle has a full refund or a chargeback. It reads by default; each change asks once and writes a line to `support_log` (time, what, reason). Everything goes through `src/lib/server/licenseSupport.ts`, which calls the site's own `deactivate`, `onAdjustment`, `sendLicenseEmail` and `deriveKey`. It prints no secret, no database address and never the whole key.
+- New: `activations.last_seen_at` (set by activate and the daily validate) and the `support_log` table (db/migrations/0004_support.sql). The Privacy page now says we keep when a PC last checked the license. PCs have no names: the app sends only an anonymous ID.
+- A resend uses its own Loops idempotency key; with the purchase's, Loops answered 409 and sent nothing.
+- Tested on a local Postgres with stand-ins for Paddle and Loops (`scripts/support/license-test.mjs`, 18 checks), never on Neon.
+- `docs/support.md`: the ten mails the owner will get, each with an answer he can send and his step.
+
+### Support guides from the app's next branch (2026-12-24)
+- 15 guides under /docs (was 8), written from kaleodock-app next at 9c135675: every step uses the app's own words, every sentence was checked against its code. New: Scenes that come on with an app, The bell and notifications, Smart moments and Do not disturb, The File shelf, When the dock is full, Hidden icons, Uninstall Kaleo Dock. Brought up to date: Move or hide the dock (edges, When a window is in the way, Keep windows clear of the dock), Get your taskbar back (the helper, the sign-in safety net, what to do if it stays hidden), Move to a new PC (Release this PC, the 3-PC message, what happens on the released PC), Scenes (where Turn on by itself is).
+- Facts from the code that the site had wrong or didn't say: Kaleo Dock never asks for notification access with a pop-up, the switch is Windows' own; the dock is only ever on the main screen; Release this PC has no confirmation; an offline uninstall keeps the key so a reinstall takes the spot back.
+- Do not disturb stays in sentence case in the guides (the copy rule), where the app writes Do Not Disturb on two labels.
+- The Scenes' wallpapers and how your own comes back: its own guide since the app's #194 landed on next (8f914cc0). The app's wallpaper library is empty until the owner's pack is uploaded to the releases repo, so the guide says what to do when there's no Library (My folder).
+- The docs side card scrolls on its own when it's taller than the screen (15 guides at 900 px high), so every link can take focus in view.
+
 ### KD Tester round 1P on #41 (2026-12-24)
 - KD-120: Paddle's own loader (initializePaddle) keeps its first promise and adds paddle.js once, so after one failed or hung load no Buy click opened the checkout until a reload. checkout.ts now adds the script itself: a retry drops the old tag and adds a new one at its own address (`?try=N`; Chromium otherwise joins the hung request), then initializes. scripts/checkout/paddle-retry.mjs: Paddle answers; fails then answers; hangs then answers. All three open on the click after; on #40 both outages never recover.
 - Every call out of the server has a time limit: Paddle's customer and transaction lookups and the license email now 8 s, as the widget request (the installer check 5 s). The webhook answers 500 on a dead database (Paddle retries), the license routes 503.
@@ -301,9 +315,9 @@ Every success body carries `devices: { used, max }`: `used` is the number of act
 Every error body is `{ "ok": false, "error": "<code>" }`; read `error`. `device_limit` and `not_activated` also carry `devices: { used, max }`. The codes and their HTTP status:
 - `invalid_request` (400): the body isn't JSON, or the device ID is missing or malformed.
 - `invalid_key` (404): not a key, or no license with that key in this environment.
-- `revoked` (403): refunded or charged back.
+- `revoked` (403): refunded or charged back. A refunded license also says `"reason": "refund"` (`{"ok":false,"error":"revoked","reason":"refund"}`): it stays off for good. A chargeback says nothing more: the app says the key is no longer active and keeps asking, since a dispute Paddle wins turns the key on again (KD-138, KD-137).
 - `device_limit` (409, activate): 3 PCs are already active; release one first.
-- `not_activated` (404, validate): this PC holds no slot (it was released). Activate again.
+- `not_activated` (404, validate): this PC holds no slot (it was released). Activate again. When support released it by hand (scripts/support/license.mjs), the body also says `"reason": "support"` (`{"ok":false,"error":"not_activated","reason":"support",...}`): the app must not ask for the spot again by itself, and the PC stays off until its owner types the key in (activate, which works as always and ends the mark). A release by the app itself says nothing more.
 - `rate_limited` (429): more than 20 calls a minute from one address, or 10 for one key, per endpoint.
 - `unavailable` (503): the server can't answer now (database or signing key). Keep the current token and try later.
 
@@ -317,3 +331,5 @@ Every error body is `{ "ok": false, "error": "<code>" }`; read `error`. `device_
 
 ### Public key
 `GET https://kaleodock.com/api/license/public-key` serves the live key, derived from the site's LICENSE_SIGNING_KEY. `publicKey` is the raw 32-byte Ed25519 public key, base64url without padding: the value for the app repo's KALEO_LICENSE_PUBLIC_KEY. A preview deployment serves its own (sandbox) key, for test builds only.
+
+- 24 Dec, KD-139 and KD-138 (round 1R, #43): the key email is marked sent only once Loops has taken it. A delivery holds a claim with a time while it sends; a claim older than 5 minutes may be taken again, with the purchase's own idempotency key, so nobody gets two. `license.mjs unsent` lists purchases older than 10 minutes without a confirmed email. Refunds and chargebacks are kept per Paddle adjustment ID (newest updated_at wins), and the key's state is worked out from all of them: an approved full refund revokes for good; a chargeback revokes until Paddle wins it back (a chargeback_reverse, or the chargeback marked reversed, in Paddle's own spec); a chargeback warning changes nothing; why a key was revoked is kept in revoked_reason. Migration 0005. Side effect: two deliveries of one purchase at the same moment now give one 200 and one 500 (Paddle retries that one; still one email).

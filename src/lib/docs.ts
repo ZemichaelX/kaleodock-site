@@ -5,7 +5,7 @@
  */
 
 /** The Kitset icons the guides use (Figma "Docs nav item" and "Guide card"). */
-export type DocIconName = "download" | "key" | "laptop" | "scenes" | "keyboard" | "taskbar" | "shield" | "history" | "flag" | "eyeOff";
+export type DocIconName = "download" | "key" | "laptop" | "scenes" | "keyboard" | "taskbar" | "shield" | "history" | "flag" | "eyeOff" | "bell" | "chevronUp" | "folder" | "moon" | "sparkle" | "moreApps" | "trash" | "image";
 
 export type GuideGroup = "setup" | "everyday" | "dock" | "safety";
 

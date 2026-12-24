@@ -15,7 +15,10 @@ const ts = Math.floor(Date.now() / 1000);
 const sig = `ts=${ts};h1=${crypto.createHmac("sha256", SECRET).update(`${ts}:${raw}`).digest("hex")}`;
 // Two deliveries of the same event at once: one license.
 const [a, b] = await Promise.all([1, 2].map(() => fetch(`${BASE}/api/paddle/webhook`, { method: "POST", headers: { "paddle-signature": sig }, body: raw }).then((r) => r.status)));
-check("two simultaneous deliveries of one event: both 200, one license, one email", a === 200 && b === 200 && (await db.query("select count(*)::int n from licenses where paddle_transaction_id = 'txn_01race000000000000000001'")).rows[0].n === 1 && emails.length === 1, `${a},${b} emails ${emails.length}`);
+// KD-139: the one that finds the other sending answers 500 (Paddle retries it); the retry is a 200, and still one email.
+check("two simultaneous deliveries of one event: one license, one email; a 500 only while the other sends", [a, b].includes(200) && [a, b].every((c) => c === 200 || c === 500) && (await db.query("select count(*)::int n from licenses where paddle_transaction_id = 'txn_01race000000000000000001'")).rows[0].n === 1 && emails.length === 1, `${a},${b} emails ${emails.length}`);
+const retry = await fetch(`${BASE}/api/paddle/webhook`, { method: "POST", headers: { "paddle-signature": sig }, body: raw }).then((r) => r.status);
+check("Paddle's retry of it: 200, still one email", retry === 200 && emails.length === 1, `${retry} emails ${emails.length}`);
 
 // The key a transaction should get, from LICENSE_KEY_SECRET alone (an independent copy of
 // src/lib/server/license.ts deriveKey): proves keys don't depend on the signing key.

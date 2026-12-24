@@ -77,7 +77,8 @@ export function EverydaySection() {
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      {/* KD-158: one column the width of the screen on phones (the two tools below were 360px wide and stretched it at 320). */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* The Island. On phones the card's chrome and heading drop away and the stack leads. */}
         <article className="every-card flex flex-col gap-6 max-md:contents">
           <CardHead className="max-md:hidden" title="The Island" line="A pill at the top of the screen that changes shape for the moment: music, a timer, charging, an app opening, Do not disturb." />
@@ -87,7 +88,7 @@ export function EverydaySection() {
         </article>
 
         {/* Two of the tools sit between the cards on phones. */}
-        <div className={`${toneClass("light")} flex justify-center gap-4 md:hidden`} style={toneVars(WALL, "light")}>
+        <div className={`${toneClass("light")} flex flex-wrap justify-center gap-4 md:hidden`} style={toneVars(WALL, "light")}>
           <PastaTimer />
           <KeepAwake />
         </div>

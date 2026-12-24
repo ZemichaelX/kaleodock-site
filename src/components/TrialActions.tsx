@@ -46,6 +46,10 @@ export function TrialActions({
           Buy, {price.amountText}
         </BuyButton>
         <RefundNote />
+        {/* KD-154: the checkout is Paddle's script; without JavaScript Buy can't open it. */}
+        <noscript>
+          <p className="refund-note ta-cap t-small">Buy needs JavaScript. Download free works without it.</p>
+        </noscript>
       </div>
     </div>
   );

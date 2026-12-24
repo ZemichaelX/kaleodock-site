@@ -5,4 +5,9 @@
  */
 export const NIGHT_DESKTOP_WALL = "four-petals-dark" as const;
 export const NIGHT_DESKTOP_ID = "desktop/four-petals-night";
-export const DARK_QUERY = "(prefers-color-scheme: dark)";
+/**
+ * KD-154 (round 1W): with scripts on only. Without them nothing gives the hero the night pair's
+ * light ink, so the picture stays the light Four petals too (it showed dark text on the night
+ * picture). A browser that doesn't know `scripting` takes the light pair as a whole as well.
+ */
+export const DARK_QUERY = "(prefers-color-scheme: dark) and (scripting: enabled)";

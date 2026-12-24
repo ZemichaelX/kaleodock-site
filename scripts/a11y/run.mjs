@@ -5,7 +5,7 @@
  *    practices). Colour contrast is left to scripts/contrast (it reads the real pixels behind
  *    the glass; axe can't). Moderate and minor issues are listed, not failed.
  * 2. Names: every dock tile and every widget face has an accessible name.
- * 3. Keyboard: Tab reaches every visible control (one per roving group: radiogroup, tablist,
+ * 3. Keyboard (KD-158: forward with Tab and back with Shift+Tab, no focused control may stop under the top bar): Tab reaches every visible control (one per roving group: radiogroup, tablist,
  *    toolbar, listbox, menu, grid), and each one is on screen and visibly focused when it gets
  *    focus (its own or a pseudo-element's outline, shadow, border or background changes).
  * 4. Menus and dialogs: every trigger that opens a menu or dialog (aria-haspopup, or a button
@@ -208,6 +208,73 @@ async function checkNames(page, j) {
 }
 
 // ---- 3. keyboard -----------------------------------------------------------------------------
+/**
+ * KD-158: once the page has stopped scrolling, is the focused control under the top bar? Controls
+ * in something fixed or sticky (the bar itself, the dock, a menu) don't scroll, so they are skipped.
+ */
+async function underBar(page) {
+  // Quick look first: most stops don't scroll. Only a page still moving, or a control that looks
+  // covered, waits for the scroll to settle and is looked at again.
+  const quick = await page.evaluate(() => new Promise((done) => {
+    const y0 = scrollY;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const el = document.activeElement, nav = document.querySelector(".topnav");
+      if (!el || el === document.body || !nav) return done("clear");
+      const r = el.getBoundingClientRect(), n = nav.getBoundingClientRect();
+      const covered = r.top < n.bottom - 1 && r.bottom > n.top + 1;
+      done(scrollY !== y0 || covered ? "look again" : "clear");
+    }));
+  }));
+  if (quick === "clear") return null;
+  // Wait for the scroll to settle: scrollY the same over three checks 60ms apart, at most 1.5s.
+  await page.evaluate(() => new Promise((done) => {
+    let last = -1, same = 0;
+    const t0 = performance.now();
+    const tick = () => {
+      same = scrollY === last ? same + 1 : 0;
+      last = scrollY;
+      if (same >= 3 || performance.now() - t0 > 1500) return done();
+      setTimeout(tick, 60);
+    };
+    tick();
+  }));
+  return page.evaluate(() => {
+    let el = document.activeElement;
+    while (el && el.shadowRoot && el.shadowRoot.activeElement) el = el.shadowRoot.activeElement;
+    const nav = document.querySelector(".topnav");
+    if (!el || el === document.body || !nav) return null;
+    for (let a = el; a && a !== document.body; a = a.parentElement) {
+      const pos = getComputedStyle(a).position;
+      if (pos === "fixed" || pos === "sticky") return null;
+    }
+    const r = el.getBoundingClientRect(), n = nav.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) return null;
+    const covered = r.top < n.bottom - 1 && r.bottom > n.top + 1 && r.right > n.left && r.left < n.right;
+    return covered ? `${window.__a11y.label(el)} (top ${Math.round(r.top)}, bar to ${Math.round(n.bottom)})` : null;
+  });
+}
+
+/** KD-158: Shift+Tab back through the page from its end, as a visitor going back up would. */
+async function checkBackwards(page, j) {
+  await page.evaluate(() => {
+    document.activeElement?.blur?.();
+    window.scrollTo(0, document.documentElement.scrollHeight);
+  });
+  const seen = new Set();
+  for (let i = 0; i < 600; i++) {
+    await page.keyboard.press("Shift+Tab");
+    const id = await page.evaluate(() => {
+      const el = document.activeElement;
+      if (!el || el === document.body) return null;
+      return (el.__a11yBack ??= Math.random().toString(36).slice(2));
+    });
+    if (!id || seen.has(id)) break;
+    seen.add(id);
+    const bad = await underBar(page);
+    if (bad) fail(j, "focus", `${bad} stops under the top bar going back with Shift+Tab`);
+  }
+}
+
 async function checkKeyboard(page, j) {
   await page.mouse.move(1, 1);
   await page.evaluate(() => {
@@ -249,6 +316,10 @@ async function checkKeyboard(page, j) {
     reached.add(info.id);
     counts.stops++;
     if (!info.vis || !info.onScreen) fail(j, "focus", `${info.label} takes focus but is ${info.vis ? "off screen" : "invisible"}`);
+    else {
+      const bad = await underBar(page);
+      if (bad) fail(j, "focus", `${bad} stops under the top bar going forward with Tab`);
+    }
   }
   // Focus indicator: the focused look against the same element at rest.
   const noRing = await page.evaluate(() => {
@@ -277,6 +348,8 @@ async function checkKeyboard(page, j) {
     return out;
   }, [...reached]);
   for (const l of unreached) fail(j, "keyboard", `${l} can't be reached with Tab`);
+  // KD-158: last, as it scrolls rows back (a reachability count after it would see their arrows again).
+  await checkBackwards(page, j);
 }
 
 // ---- 4. menus and dialogs ------------------------------------------------------------------

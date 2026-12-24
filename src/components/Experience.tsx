@@ -5,6 +5,7 @@ import { asStyle, sceneVars } from "@/lib/sceneVars";
 import { toneForInk } from "@/lib/tone";
 import { setScrolled } from "@/lib/scrolled";
 import { SkipLink } from "@/components/SkipLink";
+import { CheckoutNotice } from "@/components/BuyButton";
 import { TopNav } from "@/components/TopNav";
 import { rasterizeWallpapers } from "@/lib/wallpaperRaster";
 import { DragLayer } from "@/components/playground/Layers";
@@ -161,6 +162,8 @@ const PageSections = memo(function PageSections({ wallpapers, gallery, narrow, r
             <LiveScope margin="15%"><SetupSection /></LiveScope>
             <LiveScope margin="15%"><PricingSection /></LiveScope>
             <LiveScope margin="15%"><FaqSection /></LiveScope>
+            {/* Round 1S: a Buy that can't open says so where the visitor is, as on every other page. */}
+            <CheckoutNotice />
           </main>
   );
 });

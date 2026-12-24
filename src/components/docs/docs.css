@@ -335,6 +335,12 @@
     top: 88px;
     gap: 24px;
     margin-bottom: 0;
+    /* 15 guides (24 Dec) are taller than a 900 px screen: the side scrolls on its own, so every
+       link, a focused one too, can come into view (a11y: "takes focus but is off screen"). */
+    max-height: calc(100dvh - 88px - 24px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
   }
 }
 
@@ -528,6 +534,30 @@
   height: 6px;
   border-radius: 50%;
   background: var(--lgl-ink-2);
+}
+
+/* Numbered steps (support guides, 24 Dec): the number in the accent where the dot is. */
+.doc-body > ol {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  counter-reset: doc-step;
+}
+.doc-body > ol > li {
+  position: relative;
+  padding-left: 26px;
+  counter-increment: doc-step;
+}
+.doc-body > ol > li::before {
+  content: counter(doc-step) ".";
+  position: absolute;
+  left: 0;
+  color: var(--lgl-accent);
+  font-weight: 600;
+}
+.doc-body code {
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
 }
 
 /* The Scene keys: the key, the Scene's name, its line. */

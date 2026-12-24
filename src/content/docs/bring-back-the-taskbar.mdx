@@ -1,32 +1,39 @@
 export const meta = {
-  title: "Bring back the taskbar and uninstall",
-  description: "Close Kaleo Dock and the Windows taskbar comes back. Remove it whenever you like.",
+  title: "Get your taskbar back",
+  description: "Quit Kaleo Dock and the Windows taskbar comes back, even if it crashes.",
   icon: "taskbar",
   group: "safety",
 };
 
 <Plain>
-- Kaleo Dock runs on top of Windows and doesn't patch it.
-- Close it and the Windows taskbar is back.
-- Uninstall it like any other app.
+- Quit Kaleo Dock and your Windows taskbar comes back.
+- If Kaleo Dock crashes or is ended, a small helper brings the taskbar back.
+- Signing out and in again brings it back too.
 </Plain>
 
-Kaleo Dock runs on top of Windows and doesn’t patch it. Settings you change through it, like dark mode, stay the way you set them. Close it and your normal taskbar is back.
+Kaleo Dock hides the Windows taskbar on your main screen while it runs, and puts it back when it stops.
 
-## Bring back the taskbar
+## Quit Kaleo Dock
 
-Right-click an empty part of the dock and choose Quit Kaleo Dock. You can also quit from Settings. Quitting always brings your Windows taskbar back, as it was. Open Kaleo Dock again whenever you like.
+- Right-click an empty part of the dock, or Start, and choose Quit Kaleo Dock.
+- Or open Settings, then General, and press Quit next to Quit Kaleo Dock.
 
-In fullscreen games it steps aside on its own, so you don’t need to close it to play.
+With Start with Windows on, the dock comes back at your next sign-in. Turn it off in Settings, then General, to keep Windows’ taskbar after that.
 
-## Uninstall
+## When Kaleo Dock stops on its own
 
-Remove Kaleo Dock from Windows Settings, then Apps, like any other app. It installed for your Windows account only, so other accounts on the PC aren’t touched.
+If it crashes, or you end it in Task Manager, its helper brings the taskbar back right away. The taskbar also comes back when the free trial ends, and for a moment while an update installs.
 
-- Uninstalling frees this PC’s spot on your license when the PC is online.
-- If it’s offline, write to <SupportEmail /> and we free the spot.
-- Your settings are kept, so a reinstall picks up where you left off. To remove them too, tick Also remove my settings.
+In full-screen games the dock steps aside on its own, so you don’t need to quit it to play.
+
+## If the taskbar doesn’t come back
+
+1. Open Kaleo Dock, then quit it again.
+2. Sign out of Windows and sign in again. While the taskbar is hidden, a safety net runs at sign-in.
+3. Check Windows’ own setting: Settings, Personalization, Taskbar, Automatically hide the taskbar. Kaleo Dock turns it on while it runs and puts your choice back when it stops.
+4. Still nothing? Press Win+R, paste `"%LOCALAPPDATA%\Kaleo Dock\kaleo-watchdog.exe" --restore` and press Enter.
+5. Write to <SupportEmail />. Choose Copy diagnostics in the dock’s right-click menu first, if the dock is open, and paste it in.
 
 ## Changed your mind?
 
-Within 14 days of buying, you can get a full refund, no reason needed. See the [refund policy](/refund).
+To remove Kaleo Dock, see [Uninstall Kaleo Dock](/docs/uninstall). Within 14 days of buying, you can get a full refund, no reason needed. See the [refund policy](/refund).

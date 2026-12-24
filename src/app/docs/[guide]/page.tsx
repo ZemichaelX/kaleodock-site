@@ -50,7 +50,7 @@ export default async function GuidePage({ params }: Props) {
       ]}
     >
       <div className="lgl-grid doc-grid">
-        <div className="doc-side">
+        <div className="doc-side" data-lenis-prevent>
           <DocsSearch index={searchIndex()} />
           <DocsNav guides={guideSummaries().map(({ slug, href, title, icon, headings }) => ({ slug, href, title, icon, headings }))} current={guide} />
         </div>

@@ -11,12 +11,16 @@ import { SUPPORT_EMAIL, SUPPORT_MAILTO, socialMeta } from "@/lib/site";
 const TITLE = "Docs | Kaleo Dock";
 const DESCRIPTION = "Short guides for setting up Kaleo Dock and getting the most from it.";
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  alternates: { canonical: "/docs" },
-  ...socialMeta("/docs", TITLE, DESCRIPTION),
-};
+// KD-183: worked out at each render, not once per server process: the share image follows the
+// price of now (lib/site.ts, shareImage) when the page is renewed after the price switch.
+export function generateMetadata(): Metadata {
+  return {
+    title: TITLE,
+    description: DESCRIPTION,
+    alternates: { canonical: "/docs" },
+    ...socialMeta("/docs", TITLE, DESCRIPTION),
+  };
+}
 
 /** Round 25: the Docs landing (Figma 661:56098 at 1440, 673:56918 at 1280, 661:56774 at 390). */
 export default function DocsLanding() {

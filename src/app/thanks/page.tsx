@@ -8,13 +8,17 @@ import { appIconMap } from "@/lib/appIcons.server";
 import { IconSetProvider } from "@/lib/state";
 import { socialMeta } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Thanks | Kaleo Dock",
-  description: "Your Kaleo Dock download and license key.",
-  robots: { index: false, follow: false },
-  // Phone walk (24 Dec): a card of its own when the link is shared, not home's.
-  ...socialMeta("/thanks", "Your Kaleo Dock download and license key", "After checkout: the download for Windows and your license key."),
-};
+// KD-183: worked out at each render, not once per server process: the share image follows the
+// price of now (lib/site.ts, shareImage) when the page is renewed after the price switch.
+export function generateMetadata(): Metadata {
+  return {
+    title: "Thanks | Kaleo Dock",
+    description: "Your Kaleo Dock download and license key.",
+    robots: { index: false, follow: false },
+    // Phone walk (24 Dec): a card of its own when the link is shared, not home's.
+    ...socialMeta("/thanks", "Your Kaleo Dock download and license key", "After checkout: the download for Windows and your license key."),
+  };
+}
 
 /**
  * After the Paddle checkout (round 24, Figma 641:46780): the download starts, the key

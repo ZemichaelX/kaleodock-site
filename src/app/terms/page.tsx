@@ -5,13 +5,17 @@ import { LegalPage } from "@/components/PageShell";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO, socialMeta, TERMS_PRIVACY_UPDATED } from "@/lib/site";
 import { SHOW_CHECKOUT_FLOW, LEGAL_DRAFT } from "@/lib/launch";
 
-export const metadata: Metadata = {
-  title: `Terms${LEGAL_DRAFT ? " (draft)" : ""} | Kaleo Dock`,
-  description: "The terms for buying and using Kaleo Dock.",
-  robots: { index: !LEGAL_DRAFT, follow: true },
-  alternates: { canonical: "/terms" },
-  ...socialMeta("/terms", `Terms${LEGAL_DRAFT ? " (draft)" : ""} | Kaleo Dock`, "The terms for buying and using Kaleo Dock."),
-};
+// KD-183: worked out at each render, not once per server process: the share image follows the
+// price of now (lib/site.ts, shareImage) when the page is renewed after the price switch.
+export function generateMetadata(): Metadata {
+  return {
+    title: `Terms${LEGAL_DRAFT ? " (draft)" : ""} | Kaleo Dock`,
+    description: "The terms for buying and using Kaleo Dock.",
+    robots: { index: !LEGAL_DRAFT, follow: true },
+    alternates: { canonical: "/terms" },
+    ...socialMeta("/terms", `Terms${LEGAL_DRAFT ? " (draft)" : ""} | Kaleo Dock`, "The terms for buying and using Kaleo Dock."),
+  };
+}
 
 export default function TermsPage() {
   return (

@@ -350,6 +350,29 @@ jobs:
       - name: Layout, keyboard and motion checks
         run: node scripts/check-kd.mjs --serve=3425
 
+  # KD-183: after the price switch every page's share image says the new price, in the same server
+  # process (scripts/price-switch/check.mjs). LAUNCH_AT is set at build time, so this job builds
+  # with one of its own (a date that only the check's moved clock reaches).
+  price-switch:
+    needs: build
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      LAUNCH_AT: "2030-01-01T15:00:00Z"
+      NEXT_PUBLIC_LOOPS_FORM_URL: https://app.loops.so/api/newsletter-form/ci-placeholder
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Share images across the price switch
+        run: node scripts/price-switch/check.mjs --port=3431
+
   contrast-report:
     needs: contrast
     # Not over a cancelled matrix (a superseded run, a PR turned into a draft): there are no

@@ -4,13 +4,17 @@ import { LegalPage } from "@/components/PageShell";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO, socialMeta } from "@/lib/site";
 import { SHOW_CHECKOUT_FLOW, LEGAL_DRAFT } from "@/lib/launch";
 
-export const metadata: Metadata = {
-  title: `Refund policy${LEGAL_DRAFT ? " (draft)" : ""} | Kaleo Dock`,
-  description: "A full refund within 14 days of buying Kaleo Dock.",
-  robots: { index: !LEGAL_DRAFT, follow: true },
-  alternates: { canonical: "/refund" },
-  ...socialMeta("/refund", `Refund policy${LEGAL_DRAFT ? " (draft)" : ""} | Kaleo Dock`, "A full refund within 14 days of buying Kaleo Dock."),
-};
+// KD-183: worked out at each render, not once per server process: the share image follows the
+// price of now (lib/site.ts, shareImage) when the page is renewed after the price switch.
+export function generateMetadata(): Metadata {
+  return {
+    title: `Refund policy${LEGAL_DRAFT ? " (draft)" : ""} | Kaleo Dock`,
+    description: "A full refund within 14 days of buying Kaleo Dock.",
+    robots: { index: !LEGAL_DRAFT, follow: true },
+    alternates: { canonical: "/refund" },
+    ...socialMeta("/refund", `Refund policy${LEGAL_DRAFT ? " (draft)" : ""} | Kaleo Dock`, "A full refund within 14 days of buying Kaleo Dock."),
+  };
+}
 
 export default function RefundPage() {
   return (

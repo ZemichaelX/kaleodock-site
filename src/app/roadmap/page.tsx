@@ -9,12 +9,16 @@ import { SUPPORT_EMAIL, SUPPORT_MAILTO, socialMeta } from "@/lib/site";
 const TITLE = "Roadmap | Kaleo Dock";
 const DESCRIPTION = "What’s planned for Kaleo Dock after launch. No dates.";
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  alternates: { canonical: "/roadmap" },
-  ...socialMeta("/roadmap", TITLE, DESCRIPTION),
-};
+// KD-183: worked out at each render, not once per server process: the share image follows the
+// price of now (lib/site.ts, shareImage) when the page is renewed after the price switch.
+export function generateMetadata(): Metadata {
+  return {
+    title: TITLE,
+    description: DESCRIPTION,
+    alternates: { canonical: "/roadmap" },
+    ...socialMeta("/roadmap", TITLE, DESCRIPTION),
+  };
+}
 
 /** Round 25: the roadmap (Figma 661:56605 at 1440, 661:57185 at 390), from src/content/roadmap.ts. */
 export default function RoadmapPage() {

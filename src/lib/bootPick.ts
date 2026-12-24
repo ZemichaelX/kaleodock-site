@@ -15,6 +15,14 @@ import type { Wallpaper } from "./wallpapers";
  */
 export const BOOT_KEY = "kaleo:first-paint:v1";
 
+/**
+ * The version of the record's ink alone (BootRecord.iv). Follow-up (24 Dec, orchestrator): since then
+ * an item's index counts the shown elements only (heroLegibility.ts inkOf). A record whose ink is
+ * keyed the old way keeps its wallpaper from the first frame; only its ink is dropped (and measured
+ * again on that visit), so nobody's pick waits a visit for this change.
+ */
+export const INK_VERSION = "shown-1";
+
 /** The version of the wallpaper data this page was built with (bootVersion.ts, set by the head script). */
 const bootVersion = () => (typeof window === "undefined" ? null : ((window as unknown as { __kdBootV?: string }).__kdBootV ?? null));
 
@@ -35,6 +43,8 @@ export type BootRecord = {
   thumb?: string;
   /** The hero's measured ink over the pick, by viewport and band (noteBootInk). */
   ink?: Record<string, BootInk>;
+  /** The ink's own version (INK_VERSION); ink of another version is not used. */
+  iv?: string;
 };
 
 /**
@@ -102,7 +112,7 @@ export function saveBootRecord(w: Wallpaper | null) {
     const r = w && bootRecordFor(w);
     // The nav patches measured for this same pick and build stay.
     const old = r ? (JSON.parse(localStorage.getItem(BOOT_KEY) || "null") as BootRecord | null) : null;
-    if (r && old?.id === r.id && old.v === r.v && old.ink) r.ink = old.ink;
+    if (r && old?.id === r.id && old.v === r.v && old.ink && old.iv === INK_VERSION) Object.assign(r, { ink: old.ink, iv: INK_VERSION });
     recordKey = undefined;
     if (r) localStorage.setItem(BOOT_KEY, JSON.stringify(r));
     else localStorage.removeItem(BOOT_KEY);
@@ -130,6 +140,19 @@ const mineFor = (src: string) => {
 };
 
 /**
+ * Follow-up (24 Dec, orchestrator): a painted pick whose record has no ink yet (its first visit after a
+ * change of INK_VERSION, or one not measured yet at this size) opens with html[data-boot-guard]: every
+ * hero surface on its guard (globals.css, engine.ts) until the picture is measured. Off with the first
+ * measured ink for the saved pick (heroLegibility.ts, write).
+ */
+export function endBootGuard(src: string): boolean {
+  const h = document.documentElement;
+  if (!h.hasAttribute("data-boot-guard") || !mineFor(src)) return false;
+  h.removeAttribute("data-boot-guard");
+  return true;
+}
+
+/**
  * The hero's measured ink over its wallpaper (legibility key `src`): the nav's own patch and every
  * measured item's tone (heroLegibility.ts, `inkOf`), kept in the record when that wallpaper is the
  * saved Desktop pick, by viewport ("1440x900") and by band ("n" under 768 wide, "w" from 768), so
@@ -145,14 +168,14 @@ export function noteBootInk(src: string, leg: { tone: string; mixed: boolean } |
   try {
     const r = JSON.parse(localStorage.getItem(BOOT_KEY) || "null") as BootRecord | null;
     if (!r) return;
-    const all = { ...(r.ink ?? {}) };
+    const all = r.iv === INK_VERSION ? { ...(r.ink ?? {}) } : {};
     delete all[vp];
     // The latest few viewports, then the bands.
     const vps = Object.keys(all).filter((k) => k.includes("x"));
     for (const k of vps.slice(0, Math.max(0, vps.length - 4))) delete all[k];
     all[vp] = value;
     all[window.innerWidth < 768 ? "n" : "w"] = value;
-    localStorage.setItem(BOOT_KEY, JSON.stringify({ ...r, ink: all }));
+    localStorage.setItem(BOOT_KEY, JSON.stringify({ ...r, ink: all, iv: INK_VERSION }));
   } catch {
     // ignore: the hero measures again after load
   }

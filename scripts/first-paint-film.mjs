@@ -63,6 +63,11 @@ const CASES = [
   { name: "dark-pick", picks: { desktop: "game/neon-rain" }, folder: "game-neon-rain" },
   { name: "light-pick", picks: { desktop: "chill/golden-grass" }, folder: "chill-golden-grass" },
   { name: "painted-pick", picks: { desktop: "abstract/04" }, folder: "painted/abstract/04.webp" },
+  // Follow-up (24 Dec, orchestrator): a painted pick whose record has no ink (not measured yet at this
+  // size), and one whose ink is of the format before INK_VERSION: the pick from the first frame, every
+  // hero surface on its guard (html[data-boot-guard]) until the picture is measured.
+  { name: "painted-noink", picks: { desktop: "abstract/04" }, folder: "painted/abstract/04.webp", ink: "none" },
+  { name: "painted-oldink", picks: { desktop: "abstract/04" }, folder: "painted/abstract/04.webp", ink: "old" },
   // Filmed on the visit right after these were saved (`direct`): the hero opens on the default and
   // keeps it; the pick (where it exists) waits for the next visit, which is "dark-pick".
   { name: "removed-pick", picks: { desktop: "desktop/no-longer-there" }, record: "old", direct: true },
@@ -147,6 +152,7 @@ function filmScript(ms) {
         wallVeil: h.dataset.wallVeil ?? null,
         navMix: document.querySelector('[data-tone-group="nav"]')?.hasAttribute("data-tone-mix") ?? null,
       };
+      rec.guard = h.hasAttribute("data-boot-guard");
       // The measured items (heroLegibility.ts): each element's own tone and its legibility fills.
       let i = 0;
       for (const el of desk.querySelectorAll("[data-tone]:not([data-tone-group]), [data-leg-card], [data-leg-widgets], [data-leg-tray], [data-leg-part]")) {
@@ -194,6 +200,18 @@ async function runCase(browser, base, c, { line, scheme, size, outDir, strips })
     await page.reload({ waitUntil: "load" });
     await page.waitForTimeout(1500);
   }
+  // The record's ink taken away (none) or put back in the format before INK_VERSION (old: no `iv`).
+  if (c.ink)
+    await page.evaluate(
+      ([B, how]) => {
+        const r = JSON.parse(localStorage.getItem(B) || "null");
+        if (!r) return;
+        if (how === "none") delete r.ink;
+        delete r.iv;
+        localStorage.setItem(B, JSON.stringify(r));
+      },
+      [BOOT, c.ink],
+    );
   const stored = c.direct ? null : await page.evaluate(([B]) => JSON.parse(localStorage.getItem(B) || "null"), [BOOT]);
   // 3. The hard reload, filmed.
   const cdp = await ctx.newCDPSession(page);
@@ -268,8 +286,20 @@ async function runCase(browser, base, c, { line, scheme, size, outDir, strips })
     if (!ids.every(ok)) fails.push(`${f.t} ms: shows ${tag}, expected ${expect}`);
     else if (partial) fails.push(`${f.t} ms: a wallpaper fading (${f.walls.map((w) => `${folderOf(w.w)}@${w.o.toFixed(2)}`).join(", ")})`);
     if (f.xfade > 0.001) fails.push(`${f.t} ms: crossfade scrim at ${f.xfade.toFixed(2)}`);
-    for (const k of Object.keys(last.ink)) if (f.ink[k] !== undefined && f.ink[k] !== last.ink[k]) fails.push(`${f.t} ms: ink ${k} ${f.ink[k]}, later ${last.ink[k]}`);
+    // A frame on the default guard (a pick with no ink yet) has no measured ink to compare.
+    if (!f.guard) for (const k of Object.keys(last.ink)) if (f.ink[k] !== undefined && f.ink[k] !== last.ink[k]) fails.push(`${f.t} ms: ink ${k} ${f.ink[k]}, later ${last.ink[k]}`);
   }
+  // No ink in the record: the guard from the first frame, and off by the film's end on the fast line.
+  if (c.ink && shown.length) {
+    if (!shown[0].guard) fails.push(`${shown[0].t} ms: the first frame has no guard (the record has no ink of this format)`);
+    let off = false;
+    for (const f of shown) {
+      if (!f.guard) off = true;
+      else if (off) fails.push(`${f.t} ms: the guard came back after it was off`);
+    }
+    if (line === "fast" && last.guard) fails.push("the guard was still on at the film's end: the picture was never measured");
+  }
+  if (!c.ink && shown.some((f) => f.guard)) fails.push(`${shown.find((f) => f.guard).t} ms: the default guard on a pick whose ink is in the record`);
   if (booted && page_) {
     const colours = [...seen].filter((s) => s.startsWith("colour:"));
     if (colours.length > 1) fails.push(`more than one page colour before the pick: ${colours.join(", ")}`);

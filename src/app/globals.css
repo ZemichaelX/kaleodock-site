@@ -8076,13 +8076,27 @@ html .isl.isl-site[data-tone-mix] {
 .experience:not([data-style="solid"]) :is(#leg-, [data-tone-mix])[data-tone] .kdock-glass {
   --gc-fill: var(--glass-guard);
 }
+/* Follow-up (24 Dec, orchestrator): html[data-boot-guard], a painted pick whose record has no ink yet
+   (lib/bootPick.ts, endBootGuard): every hero surface and the nav on their guard, in the tone they
+   have, from the first frame until the picture is measured; the headline gets its glow (below). */
+html[data-boot-guard] .experience:not([data-style="solid"]) :is(#top .hi-card, #top .site-pill, #top .tray, #top .kit-w, #top .kdock, #top .hk-keys, [data-tone-group="nav"]),
+html[data-boot-guard] .experience:not([data-style="solid"]) #top .kdock .kdock-glass {
+  --gc-fill: var(--glass-guard);
+}
+html[data-boot-guard] #top .isl.isl-site {
+  --isl-fill: var(--glass-guard);
+}
+html[data-boot-guard] #top .hi-text:not([data-tone]) {
+  --leg-base: var(--glass-guard);
+}
 /* A mixed headline: one soft ellipse behind the text block only, 860 by 400, in the
    tone base at 62%, fading out (the blur, drawn as a gradient: nothing to filter). */
 .hi-text {
   position: relative;
   isolation: isolate;
 }
-.hi-text[data-tone-mix]::before {
+.hi-text[data-tone-mix]::before,
+html[data-boot-guard] #top .hi-text::before {
   content: "";
   position: absolute;
   left: 50%;
@@ -8101,7 +8115,7 @@ html .isl.isl-site[data-tone-mix] {
    phone the glow is a band across the text block that fades in over the 20 px above it and the
    28 px below it, clear of the Island. */
 @media (max-width: 767px) {
-  .hi-text[data-tone-mix]::before {
+  :is(.hi-text[data-tone-mix], html[data-boot-guard] #top .hi-text)::before {
     inset: -20px -16px -28px;
     width: auto;
     height: auto;

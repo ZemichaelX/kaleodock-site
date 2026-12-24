@@ -1585,6 +1585,7 @@ class Engine {
       const alphas = new Float32Array(MAX_RECTS);
       let n = 0;
       if (glassOn) {
+        const bootGuard = document.documentElement.hasAttribute("data-boot-guard");
         for (const p of this.panes) {
           if (p.layer !== s.layer || n >= MAX_RECTS) continue;
           const pm = m.panes.get(p);
@@ -1605,7 +1606,8 @@ class Engine {
           // a mode of the same top fill, so 62% or 55% in place of the clear glass) over a mixed patch, and a
           // floating surface (data-floating: the Scenes hint, a toast over whatever is there) is
           // one by definition, as the CSS floating surfaces are (tone.css).
-          const mixed = !!leg?.hasAttribute("data-tone-mix") || p.el.hasAttribute("data-floating");
+          // Follow-up (24 Dec): html[data-boot-guard], a painted pick not measured yet: every pane guarded.
+          const mixed = !!leg?.hasAttribute("data-tone-mix") || p.el.hasAttribute("data-floating") || bootGuard;
           // Follow-up (24 Dec): a mixed patch's own guard where it needs more (heroLegibility.ts,
           // guardFor; --leg-guard on the element, an inline style: no layout read).
           const own = mixed && leg ? Number(leg.style.getPropertyValue("--leg-guard")) || 0 : 0;

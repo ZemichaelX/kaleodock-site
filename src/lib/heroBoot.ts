@@ -1,4 +1,4 @@
-import { BOOT_KEY } from "./bootPick";
+import { BOOT_KEY, INK_VERSION } from "./bootPick";
 import { BOOT_VERSION } from "./bootVersion";
 import { DARK_QUERY, NIGHT_DESKTOP_ID, NIGHT_DESKTOP_WALL } from "./nightPair";
 import { DESKTOP } from "./scenes";
@@ -96,6 +96,7 @@ const DAY = {
 const BOOT_DATA = {
   path: "/",
   v: BOOT_VERSION,
+  iv: INK_VERSION,
   key: BOOT_KEY,
   picks: "kaleo:wallpaper-picks:v1",
   dock: "kaleo-dock-setup-v1",
@@ -117,8 +118,8 @@ addEventListener("error",function(e){var t=e.target;if(t&&t.tagName==="SCRIPT"){
 var r=null;try{var rr=JSON.parse(ls.getItem(D.key)||"null"),pk=JSON.parse(ls.getItem(D.picks)||"{}");if(rr&&rr.v===D.v&&pk&&pk.desktop===rr.id&&!(rr.wall&&rr.wall===(dark?D.ownDark:D.ownLight)))r=rr}catch(e){}
 var head=document.head,link=function(o){var l=document.createElement("link");l.rel="preload";l.as="image";l.setAttribute("fetchpriority","high");for(var k in o)if(o[k])l.setAttribute(k,o[k]);head.appendChild(l)};
 var b=null;
-if(r){var ik=r.ink&&(r.ink[innerWidth+"x"+innerHeight]||r.ink[narrow?"n":"w"]),nv=ik?ik.nav:0;var src=r.src;if(!src){var rc=r.recipe,bd=null;for(var i=0;i<rc.bands.length;i++){if(!rc.bands[i][0]||matchMedia(rc.bands[i][0]).matches){bd=rc.bands[i];break}}if(!bd)bd=rc.bands[rc.bands.length-1];var need=Math.max(innerWidth,innerHeight*bd[3])*(window.devicePixelRatio||1),ws=bd[2],w=ws[ws.length-1];for(var j=0;j<ws.length;j++)if(ws[j]>=need*0.96){w=ws[j];break}src=rc.dir+"/hero-"+bd[1]+"-"+w+".avif?v="+rc.ver}
-link({href:src});window.__kdBoot={id:r.id,src:src,nav:nv||0};s.bootPick="";h.style.setProperty("--boot-pick",'url("'+src+'")');h.style.setProperty("--boot-page",r.page);
+if(r){var ik=r.ink&&r.iv===D.iv&&(r.ink[innerWidth+"x"+innerHeight]||r.ink[narrow?"n":"w"]),nv=ik?ik.nav:0;var src=r.src;if(!src){var rc=r.recipe,bd=null;for(var i=0;i<rc.bands.length;i++){if(!rc.bands[i][0]||matchMedia(rc.bands[i][0]).matches){bd=rc.bands[i];break}}if(!bd)bd=rc.bands[rc.bands.length-1];var need=Math.max(innerWidth,innerHeight*bd[3])*(window.devicePixelRatio||1),ws=bd[2],w=ws[ws.length-1];for(var j=0;j<ws.length;j++)if(ws[j]>=need*0.96){w=ws[j];break}src=rc.dir+"/hero-"+bd[1]+"-"+w+".avif?v="+rc.ver}
+link({href:src});window.__kdBoot={id:r.id,src:src,nav:nv||0};s.bootPick="";if(r.src&&!ik)s.bootGuard="";h.style.setProperty("--boot-pick",'url("'+src+'")');h.style.setProperty("--boot-page",r.page);
 b={tones:{desk:r.topTone,dock:r.tone,nav:nv?nv[0]:r.topTone},navMix:!!(nv&&nv[1]),items:ik?ik.items:null,wallTone:r.tone,veil:r.veil,topVeil:r.topVeil,page:r.page}}
 else{for(var q=0;q<D.pre.length;q++){var p=D.pre[q];link({href:p.href,type:"image/avif",imagesrcset:p.imageSrcSet,imagesizes:p.imageSizes,media:p.media})}b=dark&&D.night?D.night:D.day}
 if(!b)return;s.wallDock="";s.wallTone=b.wallTone;s.wallVeil=b.veil;if(b.page)h.style.background=b.page;var t=b.tones,put=function(){for(var g in t){var l=document.querySelectorAll('[data-tone-group="'+g+'"]');for(var i=0;i<l.length;i++)if(l[i].dataset.tone!==t[g])l[i].dataset.tone=t[g]}if(b.navMix){var nl=document.querySelectorAll('[data-tone-group="nav"]');for(var k=0;k<nl.length;k++)nl[k].setAttribute("data-tone-mix","")}var d=document.querySelector(".desktop");if(d)d.dataset.wallTopVeil=b.topVeil;

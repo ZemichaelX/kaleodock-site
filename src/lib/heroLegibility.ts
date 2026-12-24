@@ -1,6 +1,6 @@
 "use client";
 
-import { noteBootInk } from "./bootPick";
+import { endBootGuard, noteBootInk } from "./bootPick";
 import type { Scene } from "./scenes";
 import { heroCrop, type WallId } from "./wallImages";
 import type { LumaGrid } from "./wallLumaFine";
@@ -556,6 +556,9 @@ function write(s: Snap, r: Result): boolean {
   writeTones({ items, nav: legTone(r.nav) });
   // First paint (24 Dec): the next visit opens with this patch when this wallpaper is the saved pick.
   if (current) noteBootInk(current.src, legTone(r.nav), () => inkOf(s));
+  // The measured ink is in: the first frame's default guard (a pick with no ink yet) comes off.
+  // The WebGL panes drew it too (engine.ts): one more frame without it.
+  if (current && endBootGuard(current.src)) engine.kick(200);
   return changed;
 }
 

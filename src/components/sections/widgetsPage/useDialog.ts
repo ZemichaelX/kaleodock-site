@@ -12,13 +12,11 @@ export function useDialog(open: boolean, onClose: () => void, panel: RefObject<H
   useEffect(() => {
     close.current = onClose;
   }, [onClose]);
-  // Round 2F (KD tester, WebKit): a layout effect, so the dialog listens for Escape and has focus from
-  // the frame it first paints in; a passive effect could run after that frame, and a key pressed in
-  // between was lost.
+  // Round 2F: Escape and the focus trap in a layout effect, so the dialog listens from the frame it
+  // first paints in. The scroll lock and the way back stay in a passive effect: run during the
+  // commit (a layout cleanup), the focus back to the opener did not take (a11y check, Request a widget).
   useLayoutEffect(() => {
     if (!open) return;
-    const back = returnTo.current;
-    lockScroll(true);
     const first = panel.current?.querySelector<HTMLElement>("[data-autofocus]") ?? panel.current;
     first?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
@@ -40,10 +38,15 @@ export function useDialog(open: boolean, onClose: () => void, panel: RefObject<H
       }
     };
     document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, panel]);
+  useEffect(() => {
+    if (!open) return;
+    const back = returnTo.current;
+    lockScroll(true);
     return () => {
-      document.removeEventListener("keydown", onKey);
       lockScroll(false);
       if (back?.isConnected) back.focus({ preventScroll: true });
     };
-  }, [open, panel, returnTo]);
+  }, [open, returnTo]);
 }

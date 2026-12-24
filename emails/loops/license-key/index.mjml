@@ -1,0 +1,47 @@
+<!--
+  Kaleo Dock license email, for Loops (round 1Z, KD-203). The same mail as ../../license-key.html,
+  in MJML: Loops takes a coded mail only as a ZIP with this index.mjml and an img folder (empty here: make it next to this file before zipping),
+  uploaded through Code styling in the email's editor (docs/claude/checkout-setup.md, step 3).
+  Data variables, filled in by the site (src/lib/server/licenseEmail.ts):
+    {DATA_VARIABLE:licenseKey}   KD-XXXX-XXXX-XXXX-XXXX
+    {DATA_VARIABLE:downloadUrl}  the installer
+  Subject: Your Kaleo Dock license key
+  Preview text: Your key, the download, and how to activate it.
+-->
+<mjml lang="en">
+  <mj-head>
+    <mj-title>Your Kaleo Dock license key</mj-title>
+    <mj-preview>Your key, the download, and how to activate it.</mj-preview>
+    <mj-attributes>
+      <mj-all font-family="'Segoe UI', Helvetica, Arial, sans-serif" color="#16181b" />
+      <mj-text padding="0" />
+    </mj-attributes>
+  </mj-head>
+  <mj-body background-color="#f2f0eb" width="552px">
+    <mj-wrapper padding="40px 16px 0 16px">
+      <mj-section background-color="#f8f6f1" border="1px solid #e4e1da" border-radius="20px" padding="32px">
+        <mj-column>
+          <mj-text font-size="15px" line-height="20px" font-weight="600" padding-bottom="20px">Kaleo Dock</mj-text>
+          <mj-text font-size="26px" line-height="30px" font-weight="600" letter-spacing="-0.01em" padding-bottom="12px">
+            <h1 style="margin:0;font-size:26px;line-height:30px;font-weight:600;">Your license key</h1>
+          </mj-text>
+          <mj-text font-size="16px" line-height="24px" color="#2a2e33" padding-bottom="20px">Thanks for buying Kaleo Dock. Here is your key.</mj-text>
+          <mj-table padding="0" cellpadding="0" cellspacing="0" width="100%">
+            <tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #d9d5cc;border-radius:12px;border-collapse:separate;"><tr>
+              <td align="center" style="padding:18px 12px;font-family:Consolas,'Cascadia Mono',Menlo,monospace;font-size:20px;line-height:26px;letter-spacing:0.04em;font-weight:600;color:#16181b;">{DATA_VARIABLE:licenseKey}</td>
+            </tr></table></td></tr>
+          </mj-table>
+          <mj-button href="{DATA_VARIABLE:downloadUrl}" align="left" background-color="#2d62c9" color="#f4f1ea" border-radius="12px" font-size="15px" line-height="20px" font-weight="600" inner-padding="14px 22px" padding="24px 0 8px 0">Download Kaleo Dock</mj-button>
+          <mj-text font-size="15px" line-height="23px" color="#2a2e33" padding-top="16px" padding-bottom="12px">Install it and open Kaleo Dock. In Settings, then License, choose Enter license key and paste the key.</mj-text>
+          <mj-text font-size="15px" line-height="23px" color="#2a2e33" padding-bottom="12px">One key works on up to 3 PCs at a time. To move it to another PC, free a spot first: in Kaleo Dock, Settings &gt; License &gt; Release this PC.</mj-text>
+          <mj-text font-size="14px" line-height="20px" color="#2a2e33" padding-top="20px">Questions or a problem? Reply to this email or write to <a href="mailto:support@kaleodock.com" style="color:#1d4ba8;">support@kaleodock.com</a>.</mj-text>
+        </mj-column>
+      </mj-section>
+    </mj-wrapper>
+    <mj-section padding="16px 16px 40px 16px">
+      <mj-column>
+        <mj-text align="center" font-size="12px" line-height="16px" color="#5b5f66">Kaleo Dock. Sold through Paddle, who sent your receipt.</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

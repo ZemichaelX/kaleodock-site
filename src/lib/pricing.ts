@@ -32,11 +32,36 @@ export const TRIAL_LINE = "7 days, every feature, no card.";
 export const LAUNCH_WINDOW_DAYS = 14;
 const DAY_MS = 86_400_000;
 
-/** LAUNCH_AT as epoch ms, or null when unset. A value without a zone or that doesn't parse is null too (the launch guard refuses it in production). */
+/**
+ * KD-209 (round 1Z): only ISO 8601 with a time and its zone, e.g. 2027-01-12T15:00:00Z or
+ * 2027-01-12T16:00:00+01:00. "12.01.2027 15:00Z" ended in a zone and parsed, as 1 December.
+ */
+const ISO_WITH_ZONE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d{1,3})?)?(Z|[+-]([01]\d|2[0-3]):[0-5]\d)$/;
+/** How far ahead LAUNCH_AT may lie when a launched build is made (a wrong year kept $6.99 for a year). */
+export const LAUNCH_AT_MAX_AHEAD_DAYS = 60;
+
+/** LAUNCH_AT as epoch ms, or null when unset. A value that isn't ISO 8601 with its zone is null too (the launch guard refuses it in production). */
 export function launchAtMs(raw: string | undefined = process.env.LAUNCH_AT): number | null {
-  if (!raw || !/(Z|[+-]\d{2}:\d{2})$/.test(raw.trim())) return null;
-  const t = Date.parse(raw.trim());
+  if (!raw || !ISO_WITH_ZONE.test(raw.trim())) return null;
+  const v = raw.trim();
+  // 2027-02-30 passes the pattern; only a day the calendar has counts.
+  const [y, m, d] = v.slice(0, 10).split("-").map(Number);
+  if (new Date(Date.UTC(y, m - 1, d)).getUTCDate() !== d) return null;
+  const t = Date.parse(v);
   return Number.isFinite(t) ? t : null;
+}
+
+/**
+ * KD-209 (round 1Z): what is wrong with LAUNCH_AT for a launched production build, or null. It must be
+ * ISO 8601 with a time and its zone, and no more than 60 days after the build. Later builds (after
+ * launch) have it in the past, which is right.
+ */
+export function launchAtProblem(raw: string | undefined, now = Date.now()): string | null {
+  if (!raw?.trim()) return "LAUNCH_AT isn't set";
+  const t = launchAtMs(raw);
+  if (t === null) return `LAUNCH_AT "${raw.trim()}" isn't a time in ISO 8601 with its zone, like 2027-01-12T15:00:00Z`;
+  if (t - now > LAUNCH_AT_MAX_AHEAD_DAYS * DAY_MS) return `LAUNCH_AT ${new Date(t).toISOString()} is more than ${LAUNCH_AT_MAX_AHEAD_DAYS} days after today: check the year and the month`;
+  return null;
 }
 
 /** The moment the regular price applies: LAUNCH_AT plus the launch window, or null before launch. */

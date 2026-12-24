@@ -67,6 +67,8 @@ jobs:
       - run: npm ci
       - name: License contract
         run: node scripts/license/contract-test.mjs
+      - name: LAUNCH_AT as the launch guard reads it (KD-209)
+        run: node scripts/price-switch/launch-at.mjs
 
   build:
     runs-on: ubuntu-latest

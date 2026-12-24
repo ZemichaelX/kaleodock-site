@@ -27,6 +27,17 @@ export function verifyPaddleSignature(raw: string, header: string | null, secret
 }
 
 /**
+ * KD-188 (round 1Y): what a refusal from Paddle's API means, in words the owner can act on. A 403
+ * is a key without the permission the call needs (Paddle's own list: customer.read,
+ * transaction.read, adjustment.read), so it names that permission as Paddle's dashboard shows it.
+ */
+function paddleRefused(status: number, what: string, permission: string): Error {
+  if (status === 403) return new Error(`Paddle refused to read ${what} (403): the API key needs ${permission}. In Paddle, Developer tools, Authentication, API keys: edit the key, tick ${permission}, save. The key itself stays the same.`);
+  if (status === 401) return new Error(`Paddle didn't accept the API key (401) reading ${what}: check PADDLE_API_KEY is a key of this shop (live or sandbox) and still active.`);
+  return new Error(`Paddle ${what} API ${status}`);
+}
+
+/**
  * The customer's email, from the Paddle API (transaction webhooks carry only the
  * customer ID). Needs PADDLE_API_KEY with read access to customers.
  */
@@ -41,7 +52,7 @@ export async function customerEmail(customerId: string): Promise<string | null> 
     // KD-124 round 1P: with Paddle or Loops silent this hung for over 45 s; 8 s, as the widget request.
     signal: AbortSignal.timeout(8000),
   });
-  if (!res.ok) throw new Error(`Paddle customers API ${res.status}`);
+  if (!res.ok) throw paddleRefused(res.status, "customers", "Customers: Read");
   const json = (await res.json()) as { data?: { email?: string } };
   return json.data?.email ?? null;
 }
@@ -69,7 +80,7 @@ export async function checkTransaction(transactionId: string): Promise<Transacti
     signal: AbortSignal.timeout(8000),
   });
   if (res.status === 404) return "not_ours";
-  if (!res.ok) throw new Error(`Paddle transactions API ${res.status}`);
+  if (!res.ok) throw paddleRefused(res.status, "transactions", "Transactions: Read");
   const json = (await res.json()) as { data?: { status?: string; items?: { price?: { id?: string }; price_id?: string }[] } };
   const d = json.data ?? {};
   const ourPrice = (d.items ?? []).some((i) => priceKindOf(i.price?.id ?? i.price_id));
@@ -77,6 +88,33 @@ export async function checkTransaction(transactionId: string): Promise<Transacti
   if (d.status === "completed" || d.status === "paid") return "ours";
   // Ready or billed: the payment is going through. Draft, canceled or past due never become a key here.
   return d.status === "ready" || d.status === "billed" ? "pending" : "not_ours";
+}
+
+/**
+ * KD-199 (round 1Z): what Paddle sold of Kaleo Dock since `since` (paid or completed, one of our two
+ * prices), newest first, so the support tool can list sales that never became a license here (a
+ * wrong PADDLE_WEBHOOK_SECRET: Paddle's notices refused with 401, nothing in the database).
+ * Needs PADDLE_API_KEY with Transactions: Read. At most 1,000.
+ */
+export async function salesSince(since: Date): Promise<{ id: string; createdAt: string; customerId: string | null }[]> {
+  const key = process.env.PADDLE_API_KEY;
+  if (!key) throw new Error("PADDLE_API_KEY is not set");
+  const base = (!IS_PRODUCTION && process.env.KD_TEST_PADDLE_API) || paddle.api;
+  const q = new URLSearchParams({ status: "paid,completed", "created_at[GTE]": since.toISOString(), per_page: "200", order_by: "created_at[DESC]" });
+  let url: string | null = `${base}/transactions?${q}`;
+  const out: { id: string; createdAt: string; customerId: string | null }[] = [];
+  for (let page = 0; url && page < 5; page++) {
+    const res: Response = await fetch(url, { headers: { Authorization: `Bearer ${key}` }, cache: "no-store", signal: AbortSignal.timeout(8000) });
+    if (!res.ok) throw paddleRefused(res.status, "transactions", "Transactions: Read");
+    type T = { id?: string; created_at?: string; customer_id?: string | null; items?: { price?: { id?: string }; price_id?: string }[] };
+    const json = (await res.json()) as { data?: T[]; meta?: { pagination?: { next?: string; has_more?: boolean } } };
+    for (const t of json.data ?? []) {
+      if (t.id && (t.items ?? []).some((i) => priceKindOf(i.price?.id ?? i.price_id))) out.push({ id: t.id, createdAt: t.created_at ?? "", customerId: t.customer_id ?? null });
+    }
+    const p = json.meta?.pagination;
+    url = p?.has_more && p.next ? p.next : null;
+  }
+  return out;
 }
 
 /**
@@ -93,7 +131,7 @@ export async function adjustmentsFor(transactionId: string): Promise<Adjustment[
     cache: "no-store",
     signal: AbortSignal.timeout(8000),
   });
-  if (!res.ok) throw new Error(`Paddle adjustments API ${res.status}`);
+  if (!res.ok) throw paddleRefused(res.status, "adjustments", "Adjustments: Read");
   const json = (await res.json()) as { data?: Adjustment[] };
   return (json.data ?? []).filter((a) => a.transaction_id === transactionId);
 }

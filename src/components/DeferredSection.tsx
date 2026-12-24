@@ -1,6 +1,7 @@
 "use client";
 
 import { createElement, useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type CSSProperties } from "react";
+import { whenIdle } from "@/lib/idle";
 
 /**
  * Below-the-fold sections, loaded later (round 11, performance).
@@ -10,7 +11,10 @@ import { createElement, useEffect, useRef, useState, useSyncExternalStore, type 
  * height until it is needed:
  * - its code starts downloading on the first input (scroll, wheel, touch, key,
  *   pointer), so nothing below the hero costs anything before the visitor moves;
- * - after that first input, it mounts once it is within a screen of the viewport,
+ * - its code is also fetched ahead, one section at a time in idle time once the page has
+ *   loaded (never mounted by that);
+ * - after that first input, the sections mount one by one in idle time, the next one down
+ *   first, and any section mounts at once when it comes within two screens of the viewport,
  *   so it is there before it scrolls in (no section below the hero can be in
  *   view before the visitor scrolls: the hero fills the first screen);
  * - an in-page link (#faq, /#setup), a page loaded with a hash, and scroll
@@ -28,6 +32,8 @@ const loaded = new Map<string, AnyComponent>();
 const pending = new Map<string, Promise<AnyComponent>>();
 
 let everything = false;
+/** Sections mounted ahead in idle time after the first input, one at a time (see useDeferredSections). */
+const forced = new Set<string>();
 /** Set by the first input: from then on a section near the viewport mounts. */
 let moved = false;
 const subscribers = new Set<() => void>();
@@ -94,12 +100,15 @@ export function deferred<P extends object = Record<string, never>>(key: string, 
     const [near, setNear] = useState(false);
     const [C, setC] = useState<AnyComponent | null>(() => loaded.get(key) ?? null);
     const box = useRef<HTMLDivElement>(null);
-    const want = all || (near && active);
+    const early = useSyncExternalStore(subscribe, () => forced.has(key), () => false);
+    const want = all || early || (near && active);
 
     useEffect(() => {
       const el = box.current;
       if (!el || near) return;
-      const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "100% 0px 100% 0px" });
+      // Two screens ahead (was one): Page Down or a scrollbar drag on a slow PC moves a screen at a
+      // time, faster than a section mounts there (#40 follow-up, 6x CPU).
+      const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "200% 0px 200% 0px" });
       io.observe(el);
       return () => io.disconnect();
     }, [near, C]);
@@ -132,14 +141,50 @@ export function deferred<P extends object = Record<string, never>>(key: string, 
 export function useDeferredSections(scrollTo: (el: Element) => void) {
   useEffect(() => {
     if (loaders.size === 0) return;
+    let stopped = false;
     const INPUT = ["pointerdown", "keydown", "wheel", "touchstart", "scroll"] as const;
+    // After the first input, the rest mount ahead too, the next one down first, one per idle slot
+    // (none while the page scrolls): a visitor who holds Page Down on a slow PC finds them built.
+    let cancelMount = () => {};
+    const mountNext = () => {
+      if (stopped) return;
+      cancelMount = whenIdle(() => {
+        const next = [...document.querySelectorAll<HTMLElement>("[data-deferred]")].find((e) => !forced.has(e.dataset.deferred!));
+        if (!next) return;
+        forced.add(next.dataset.deferred!);
+        subscribers.forEach((fn) => fn());
+        // The next one after this one has rendered.
+        requestAnimationFrame(() => requestAnimationFrame(mountNext));
+      }, -1);
+    };
     const onInput = () => {
       INPUT.forEach((t) => window.removeEventListener(t, onInput, true));
       moved = true;
       subscribers.forEach((fn) => fn());
       void preloadSections();
+      mountNext();
     };
     INPUT.forEach((t) => window.addEventListener(t, onInput, { capture: true, passive: true }));
+
+    // The sections' code, fetched ahead: once the page has loaded, one section at a time in idle
+    // time (whenIdle waits while the page scrolls), nothing mounted. On a slow PC the first Page Down
+    // used to start every download at once and leave the next screens empty for seconds (#40
+    // follow-up: 3 s at 6x CPU); a section now mounts from code that is already there.
+    let cancelIdle = () => {};
+    let warm = 0;
+    const ahead = (keys: string[]) => {
+      if (stopped || !keys.length) return;
+      cancelIdle = whenIdle(() => {
+        void load(keys[0])
+          .catch(() => {})
+          .finally(() => ahead(keys.slice(1)));
+      }, -2);
+    };
+    const start = () => {
+      warm = window.setTimeout(() => ahead([...loaders.keys()].filter((k) => !loaded.has(k))), 1200);
+    };
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
 
     // An in-page link to a section: mount everything, then scroll to the real section.
     const onClick = (e: MouseEvent) => {
@@ -174,6 +219,11 @@ export function useDeferredSections(scrollTo: (el: Element) => void) {
     window.addEventListener("hashchange", onHash);
 
     return () => {
+      stopped = true;
+      cancelIdle();
+      cancelMount();
+      window.clearTimeout(warm);
+      window.removeEventListener("load", start);
       INPUT.forEach((t) => window.removeEventListener(t, onInput, true));
       document.removeEventListener("click", onClick, true);
       window.removeEventListener("hashchange", onHash);

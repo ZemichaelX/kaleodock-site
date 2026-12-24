@@ -34,9 +34,11 @@ import { SAMPLE_LINE, WidgetSheet } from "./WidgetSheet";
 import { RequestBand, RequestNoResults, WidgetRequestDialog } from "./WidgetRequest";
 import { WIDGET_REQUEST_HASH } from "@/lib/widgetRequest";
 import { SEL_GROUP } from "@/components/ui/Selected";
+import { wallBlur, wallColor } from "@/lib/wallImages";
 
 /** Round 25c: the cubes' box in each of Code's hero crops (wallCrop.ts), for the header's re-crop. */
 const HERO_SUBJECT = subjectVars("code", ["hero390", "hero1440", "hero1920"]);
+const HERO_PLACEHOLDER: CSSProperties = { background: `url("${wallBlur("code")}") center / cover no-repeat, ${wallColor("code")}` };
 
 type Status = "all" | "launch" | "soon";
 type Group = "All" | WidgetGroup;
@@ -44,7 +46,10 @@ type Group = "All" | WidgetGroup;
 /** The fixed nav's bottom edge plus a gap: the sticky bar and jumps stop here. */
 const BAR_TOP = { desktop: 80, phone: 76 };
 
-const HERO_WIDGETS = ["Claude Code usage", "GitHub PRs", "Battery health", "Weather"].map((n) => WIDGET_CATALOG.find((w) => w.name === n)!);
+// The header's picture has its own sizes, drawn for its grid ("a a b" / "c d d"), not the catalogue's:
+// the truth check moved Battery health to M and Weather to L in the catalogue, and the picture took
+// those, so Battery health lay over Weather at 1280 to 1920 (KD Tester, #41). Faces only, no lines.
+const HERO_WIDGETS = ([["Claude Code usage", "M"], ["GitHub PRs", "S"], ["Battery health", "S"], ["Weather", "M"]] as const).map(([n, size]) => ({ w: WIDGET_CATALOG.find((x) => x.name === n)!, size }));
 
 /** A glass pill on the header's wallpaper (Site pill, Glass). */
 function GlassPill({ icon, children }: { icon: ReactNode; children: ReactNode }) {
@@ -258,7 +263,9 @@ export function WidgetsPage() {
       <header className="wpg-hero" data-tone="dark">
         {/* Round 17: Code's own wallpaper (Glass cubes), its hero crops, preloaded. Round 25c: cropped
             per viewport so the cubes sit clear of the copy, the widgets and the groups (wallCrop.css). */}
-        <div className="wcrop wpg-hero-wall absolute inset-0 -z-[2]" aria-hidden>
+        {/* Until the wallpaper arrives, its own colour and blurred preview (as the home hero's layers),
+            not the header's dark purple: on a slow line the top went from purple to blue. */}
+        <div className="wcrop wpg-hero-wall absolute inset-0 -z-[2]" style={HERO_PLACEHOLDER} aria-hidden>
           <HeroPicture id="code" crop="hero" style={HERO_SUBJECT} className="wpg-hero-img wcrop-img" />
         </div>
         <span className="wpg-hero-shade" aria-hidden />
@@ -295,7 +302,7 @@ export function WidgetsPage() {
                   setQuery(e.target.value);
                   if (was && e.target.value.trim()) requestAnimationFrame(toResults);
                 }}
-                placeholder="Search widgets: GitHub, Spotify, weather, crypto"
+                placeholder="Search widgets: GitHub, Spotify, weather, timers"
                 className="t-body"
                 autoComplete="off"
                 spellCheck={false}
@@ -304,9 +311,9 @@ export function WidgetsPage() {
             </label>
           </div>
           <div className="wpg-hero-widgets" aria-hidden>
-            {HERO_WIDGETS.map((w, i) => (
-              <div key={w.name} className={`wpg-card is-static is-hero ${i > 0 ? "is-more" : ""}`} data-size={w.size} style={{ gridArea: ["a", "b", "c", "d"][i] } as CSSProperties}>
-                <WidgetFace w={w} size={w.size} />
+            {HERO_WIDGETS.map(({ w, size }, i) => (
+              <div key={w.name} className={`wpg-card is-static is-hero ${i > 0 ? "is-more" : ""}`} data-size={size} style={{ gridArea: ["a", "b", "c", "d"][i] } as CSSProperties}>
+                <WidgetFace w={w} size={size} />
               </div>
             ))}
           </div>

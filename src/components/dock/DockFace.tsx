@@ -249,7 +249,7 @@ export function DockFaceEdit({ phone }: { phone: boolean }) {
 /** Start and Search (Dock.tsx, FixedIcon). */
 function FixedFace({ m, kind }: { m: Metrics; kind: "start" | "search" }) {
   return (
-    <span className="dock-item relative grid shrink-0 place-items-center" style={{ width: m.icon, height: m.icon }} aria-hidden>
+    <span className="dock-item relative grid shrink-0 place-items-center" style={{ width: m.icon, height: m.icon }} data-face={kind} aria-hidden>
       {kind === "start" ? (
         <StartGlyph size={Math.round((m.icon * 26) / 44)} />
       ) : (
@@ -354,7 +354,8 @@ export const DockFace = memo(function DockFace(props: FaceProps) {
   const system = showSystem && (
     <>
       {hasTray && <DockFaceSep />}
-      <DockFaceWallpaper scene={scene} thumb={props.thumb} />
+      {/* Truth check (Lane 5, row 15): the app's dock has no wallpaper button (wallpapers are a page in
+          Settings), so the dock pictures don't draw one. Edit stays: it is the page's own control. */}
       {props.edit ?? <DockFaceEdit phone={phone} />}
       {!phone && <span className="td-showdesk relative h-11 w-3 shrink-0 self-center" aria-hidden />}
     </>

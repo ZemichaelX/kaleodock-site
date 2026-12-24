@@ -337,7 +337,6 @@ const LAUNCH: [string, string][] = [
 
 function QuickLauncher({ size }: V) {
   const icon = <KitApps16 />;
-  const keys = <KeyCap>Alt + Space</KeyCap>;
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title="Launcher">
@@ -354,7 +353,7 @@ function QuickLauncher({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={icon} title="Quick launcher" chip={keys}>
+      <WidgetFrame size="M" icon={icon} title="Quick launcher">
         {[0, 4].map((r) => (
           <Row key={r} gap={8}>
             {LAUNCH.slice(r, r + 4).map(([a]) => (
@@ -367,7 +366,7 @@ function QuickLauncher({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Quick launcher" chip={keys} footer={<Button full icon={<KitAdd16 />}>Add an app</Button>}>
+    <WidgetFrame size="L" icon={icon} title="Quick launcher" footer={<Button full icon={<KitAdd16 />}>Add an app</Button>}>
       <Well row pad={12} padY={8} gap={8}>
         <KitSearch16 className="wf-check" />
         <Text>Type to open an app or file</Text>
@@ -475,7 +474,7 @@ function SearchFace({ size }: V) {
   const icon = <KitSearch16 />;
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={icon} title="Search" footer={<KeyCap>Alt + Space</KeyCap>}>
+      <WidgetFrame size="S" icon={icon} title="Search">
         <Well row pad={12} gap={8} grow>
           <KitSearch16 className="wf-check" />
           <Text>Search</Text>

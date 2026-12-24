@@ -78,8 +78,8 @@ function useMoment(scene: SceneId, held: IslandState | null = null): Moment {
     case "app":
       return { key: "app", node: <MomentApp app="discord" /> };
     case "dnd":
-      // Night holds alerts until the morning; Stream (and the Figma state) until 22:00.
-      return { key: `dnd:${scene === "night" ? "night" : "day"}`, node: <MomentDnd caption={scene === "night" ? "Until 07:00" : undefined} /> };
+      // Truth check (Lane 5, row 5): Stream and Night hold alerts until you leave them; a time is a setting.
+      return { key: `dnd:${scene === "night" ? "night" : "day"}`, node: <MomentDnd caption="Until you turn it off" /> };
     default:
       return {
         key: `music:${m.index}`,

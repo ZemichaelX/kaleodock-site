@@ -23,11 +23,23 @@ export const DOWNLOAD_URL = process.env.NEXT_PUBLIC_DOWNLOAD_URL ?? "";
 export const CHECKOUT_STORAGE_KEY = "kaleo-dock-checkout";
 
 type Status = "idle" | "loading" | "open" | "error" | "unavailable";
+
+/**
+ * Launch rehearsal (23 Dec): with Paddle not answering (a hung script or price request), the click
+ * never settled and every Buy button stayed busy with no word. After this long it counts as
+ * "didn't load"; a later click tries again (and works once Paddle answers).
+ */
+const GIVE_UP_MS = 12_000;
 let status: Status = "idle";
 const listeners = new Set<() => void>();
 function setStatus(s: Status) {
   status = s;
   listeners.forEach((fn) => fn());
+}
+
+/** Clears a failed checkout's note (its Close button). */
+export function dismissCheckoutNote() {
+  if (status === "error" || status === "unavailable") setStatus("idle");
 }
 
 /** Checkout state for UI: the busy cursor and the note under the Buy button. */
@@ -74,17 +86,62 @@ function onEvent(event: PaddleEventData) {
   if (event.name === "checkout.closed" && status === "open") setStatus("idle");
 }
 
-let loading: Promise<Paddle | undefined> | null = null;
+/** Paddle.js v2 (Paddle Billing), the file @paddle/paddle-js's own loader adds. */
+const PADDLE_SRC = "https://cdn.paddle.com/paddle/v2/paddle.js";
 
-/** Paddle.js, fetched once, on the first Buy click. */
+let loading: Promise<Paddle | undefined> | null = null;
+/** How many times the script was asked for: a retry gets its own address, or Chromium joins the hung request. */
+let tries = 0;
+/** Paddle.js loaded and set up (then a timeout elsewhere, the price, doesn't load it again). */
+let ready = false;
+
+/**
+ * KD-120: Paddle's own loader (initializePaddle) keeps its first promise and adds the script only
+ * once, so after one failed or hung load no click could open the checkout until a reload. We load
+ * the script ourselves: each try drops any earlier tag (failed or still hanging), adds a new one and
+ * initializes what it defines. A failed try is forgotten at once, a hung one when the click gives up.
+ */
+function injectPaddle(): Promise<Paddle | undefined> {
+  return new Promise((resolve) => {
+    document.querySelectorAll(`script[src^="${PADDLE_SRC}"]`).forEach((old) => old.remove());
+    const tag = document.createElement("script");
+    tries += 1;
+    tag.src = tries === 1 ? PADDLE_SRC : `${PADDLE_SRC}?try=${tries}`;
+    tag.async = true;
+    tag.onload = () => {
+      const w = window as unknown as { PaddleBillingV1?: Paddle; Paddle?: Paddle };
+      resolve(w.PaddleBillingV1 ?? w.Paddle);
+    };
+    tag.onerror = () => {
+      tag.remove();
+      resolve(undefined);
+    };
+    (document.head || document.body).appendChild(tag);
+  });
+}
+
+function setUp(instance: Paddle) {
+  if (config.environment) instance.Environment.set(config.environment);
+  const options = { token: config.token, eventCallback: onEvent };
+  if (instance.Initialized) instance.Update(options);
+  else instance.Initialize(options);
+}
+
+/** Paddle.js, fetched on the first Buy click, and again on a later click if that try failed or hung. */
 function loadPaddle() {
   if (!loading) {
-    loading = import("@paddle/paddle-js")
-      .then(({ initializePaddle }) => initializePaddle({ environment: config.environment, token: config.token, eventCallback: onEvent }))
+    const mine = injectPaddle()
+      .then((instance) => {
+        if (!instance) throw new Error("Paddle.js did not load");
+        setUp(instance);
+        ready = true;
+        return instance;
+      })
       .catch(() => {
-        loading = null;
+        if (loading === mine) loading = null;
         return undefined;
       });
+    loading = mine;
   }
   return loading;
 }
@@ -107,7 +164,21 @@ export async function openCheckout(theme: "light" | "dark", onPrice?: (p: PriceS
   if (status === "loading") return true;
   setStatus("loading");
   try {
-    const [q, instance] = await Promise.all([quote(), loadPaddle()]);
+    let timer = 0;
+    const got = await Promise.race([
+      Promise.all([quote(), loadPaddle()]),
+      new Promise<"timeout">((resolve) => {
+        timer = window.setTimeout(() => resolve("timeout"), GIVE_UP_MS);
+      }),
+    ]);
+    window.clearTimeout(timer);
+    if (got === "timeout") {
+      // A hung script is dropped, so the next click loads Paddle.js afresh (KD-120).
+      if (!ready) loading = null;
+      setStatus("error");
+      return false;
+    }
+    const [q, instance] = got;
     if (!q) {
       setStatus("unavailable");
       return false;

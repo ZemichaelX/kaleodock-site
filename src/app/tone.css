@@ -246,6 +246,13 @@
 .experience:not([data-style="solid"]) :is(#tone-, .topnav)[data-tone-mix] {
   background: var(--glass-guard);
 }
+/* Round 1R (#41 contrast): over the home Widgets teaser (data-band="mixed-dark", lib/navBand.ts) the
+   nav stays Dark, as over the rest of that nearly black section, and its guard is stronger, so a
+   bright widget picture passing under it stays readable (55% read 4.09:1 there). Only there: every
+   other band keeps its guard. It swaps in the frame the band does, as the tone itself does. */
+.topnav[data-tone="dark"][data-guard="strong"] {
+  --glass-guard: rgb(14 16 20 / var(--nav-guard-strong, 0.62));
+}
 @keyframes tone-protect {
   to {
     background: var(--glass-guard);

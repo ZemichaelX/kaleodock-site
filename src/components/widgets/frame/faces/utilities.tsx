@@ -1428,7 +1428,7 @@ function Clipboard({ size }: V) {
       footer={
         <Row between grow>
           <Chip>12 clips</Chip>
-          <Text kind="caption">Stored on this PC</Text>
+          <Text kind="caption">Never saved to disk</Text>
         </Row>
       }
     >

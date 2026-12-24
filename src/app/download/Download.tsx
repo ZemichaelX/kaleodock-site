@@ -15,7 +15,7 @@ import { DOWNLOAD_URL } from "@/lib/checkout";
 import { INSTALLER_URL } from "@/lib/launch";
 import { INSTALLER_FILE } from "@/lib/site";
 import { wallBlur, wallColor } from "@/lib/wallImages";
-import { SmartScreen } from "../thanks/Thanks";
+import { InstallerNote, SmartScreen } from "../thanks/Thanks";
 import { ThanksDock } from "../thanks/ThanksDock";
 
 /**
@@ -79,6 +79,7 @@ export function Download() {
             </a>
             <p className="t-small thx-ink-2 thx-wide">Didn&rsquo;t start? This gets it again.</p>
           </div>
+          <InstallerNote active />
 
           <div className="gc-surface thx-card dl-after">
             <div className="thx-key-head">

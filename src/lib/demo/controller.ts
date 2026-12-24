@@ -29,8 +29,8 @@ export type DemoApi = {
   signal: AbortSignal;
   /** A pause between actions. Rejects when the script is stopped. */
   wait(ms: number): Promise<void>;
-  /** Move to the target, check it is really there, press, ripple, click. False if skipped. */
-  click(target: Target, opts?: { beat?: number; label?: string; at?: (r: DOMRect) => Point }): Promise<boolean>;
+  /** Move to the target, check it is really there, press, ripple, click (or, with right, a right-click). False if skipped. */
+  click(target: Target, opts?: { beat?: number; label?: string; at?: (r: DOMRect) => Point; right?: boolean }): Promise<boolean>;
   /** Move to the target as a real pointer would (pointer events along the way), and stay. */
   hover(target: Target, opts?: { label?: string; at?: (r: DOMRect) => Point; duration?: number }): Promise<boolean>;
   /** Move to a point given relative to an element's rect (0..1 on each axis), sending pointer moves. */
@@ -549,7 +549,9 @@ export class DemoController {
         await wait(200);
         await this.press(to, signal);
         check();
-        (el as HTMLElement).click();
+        // A right-click is what a mouse sends for one: contextmenu at the cursor, bubbling to the stage.
+        if (o.right) el!.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2, buttons: 2, clientX: c.x, clientY: c.y, view: window }));
+        else (el as HTMLElement).click();
         this.log({ step, kind: "click", ok: true, rect: rectLog(r), cursor: c });
         // The beat: on the target while it is there; gone, the cursor fades out.
         const until = performance.now() + (o.beat ?? 520);

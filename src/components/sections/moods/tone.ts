@@ -57,11 +57,11 @@ export function moodVars(id: MoodId): CSSProperties {
 export const moodTone = (id: MoodId) => `md-tone-${MOOD_TONE[id].tone}`;
 
 /** The pill on the left of the desk, where the Scene holds alerts (Figma). */
+// Truth check (Lane 5, rows 5 and 6): only Stream and Night start with Do not disturb on, and
+// Night holds alerts until you leave it (a time is a setting, not the default).
 export const MOOD_PILL: Partial<Record<MoodId, string>> = {
-  focus: "Do not disturb is on",
-  game: "Do not disturb is on",
   stream: "Alerts stay off your screen",
-  night: "Do not disturb until 07:00",
+  night: "Holds alerts until you leave",
 };
 
 export const MOOD_IDS: MoodId[] = ["focus", "game", "stream", "chill", "night", "code", "create"];

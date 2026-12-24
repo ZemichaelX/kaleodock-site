@@ -1,12 +1,23 @@
 # Launch day: the site, the owner's list
 
-There are two lists, and together they are one path. This one leads. Its step **Build and publish the installer** sends you to the app's list, [docs/launch-day-app.md](https://github.com/ZemichaelX/kaleodock-app/blob/main/docs/launch-day-app.md) in the app's repo, and the app's list sends you back here, at **Set LAUNCH_AT**. Go from top to bottom.
+There are two lists, and together they are one path. This one leads. Its step **Build and publish the installer** sends you to the app's list, [docs/launch-day-app.md](https://github.com/ZemichaelX/kaleodock-app/blob/next/docs/launch-day-app.md) in the app's repo, and the app's list sends you back here, at **Set LAUNCH_AT**. Go from top to bottom.
 
 Steps have names, not numbers, on both lists. If you get stuck, stop there and send the orchestrator chat the step's name and what you see. A picture of the screen is best.
 
 Nothing here changes the live site until **Merge the launch PR**: the shop stays off while LAUNCHED is off.
 
 ## Before you start
+
+### Open both lists
+
+Click both, and keep both open in your browser until launch day:
+
+- This list, the site's: https://github.com/ZemichaelX/kaleodock-site/blob/main/docs/launch-day.md
+- The app's list: https://github.com/ZemichaelX/kaleodock-app/blob/next/docs/launch-day-app.md (on the app's `next` branch, where the app's work lands)
+
+**You should see** both lists, each with its steps by name. If either says 404, stop and send that link to the orchestrator chat.
+
+### What you need
 
 - **A Windows PC.**
 - **Node 20.6 or later**, the same one the app's list uses. If you don't have it: nodejs.org, the button that says LTS, then Next until it's done. To check, press the Windows key, type `cmd`, press Enter, and in the black window type `node --version`. It should answer `v20.6.0` or a higher number.
@@ -132,7 +143,7 @@ The app downloads its wallpapers from a release of their own.
 
 ### Build and publish the installer
 
-Now the app's list: [docs/launch-day-app.md](https://github.com/ZemichaelX/kaleodock-app/blob/main/docs/launch-day-app.md), from **Add the license key** to the end of **Check the download and the update**. It needs **Redeploy, then check the public key** and **Upload the wallpaper pack** done, so the app gets the live public key. At its end it sends you back here.
+Now the app's list: [docs/launch-day-app.md](https://github.com/ZemichaelX/kaleodock-app/blob/next/docs/launch-day-app.md), from **Add the license key** to the end of **Check the download and the update**. It needs **Redeploy, then check the public key** and **Upload the wallpaper pack** done, so the app gets the live public key. At its end it sends you back here.
 
 **You should see**, in a private window (Ctrl+Shift+N), the installer download from https://github.com/ZemichaelX/kaleodock-releases/releases/latest/download/KaleoDock-Setup.exe (today it answers 404).
 

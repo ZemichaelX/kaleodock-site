@@ -20,6 +20,16 @@ Rehearsed on 23 December 2026, on the branch `claude/launch-rehearsal-1798059121
 
 They don't depend on LAUNCHED. The rehearsal itself (LAUNCHED on) stays on its own branch and is never merged.
 
+## Previews until #40 is merged
+
+Vercel has made no preview for #41, #42 or the rehearsal branch since 23:12 UTC on 23 December; the truth-check branch at 23:07 was the last that deployed. The likely cause is Neon: every preview gets its own database branch, and the free plan holds 10. #40, the seven older PRs inside it (#32 to #39) and the truth-check branch hold them all. Not confirmed: Vercel's build log needs a sign-in this session doesn't have (`npx vercel inspect dpl_5S9gQzxAs1dhnY6DH1ZRaZYbip7U --logs` shows it).
+
+The order, so no Neon branch is deleted by hand:
+
+1. Merge #40 (all of #32 to #39 is inside it).
+2. Close #32 to #39. The Neon cleanup workflow frees their branches on each close.
+3. #41 then gets its preview from its next push (or Redeploy in Vercel). Until then its pictures come from a local build (PR text).
+
 ## The owner's list, in order
 
 Before launch day (any day this week; none of it changes the live site while LAUNCHED is off):

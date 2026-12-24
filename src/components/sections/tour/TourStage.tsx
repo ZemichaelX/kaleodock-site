@@ -19,7 +19,7 @@ import { useTick } from "@/lib/state";
 import { TourDeskWidget } from "./deskWidgets";
 import { PHONE_APPS, TOUR_APPS, dockApps, type TourAction, type TourState, type TourWidget } from "./model";
 import { DockApp, EditButton, IslandMoment, MusicChip, RemoveBadge, SNAP, SceneKeys, StatusCover, TimerChip, TourIsland, islandKey } from "./parts";
-import { TourTray, widgetName } from "./TourTray";
+import { DockMenu, TourTray, widgetName } from "./TourTray";
 
 /**
  * The tour's desk (round 14, Figma Try it desk 145:6264 and the rebuilt
@@ -242,6 +242,7 @@ export function TourStage({ box, s, dispatch, reduced, walls }: { box: Box; s: T
   const m = DOCK_SIZES[s.dockSize];
   // On a phone the dock has no widgets (the hero's phone dock; Figma 146:6077: they live in Control Center there).
   const items: DockItem[] = [...apps.map((id) => ({ k: "app" as const, id })), ...(phone ? [] : s.widgets.map((w) => ({ k: "widget" as const, id: asWidget(w) })))];
+  const [menuX, setMenuX] = useState(0);
   const inset = phone ? PHONE_INSET : undefined;
   const trayExtra = phone ? PHONE_TRAY * m.zoom : 0;
   // The same fit the face makes, for where the keys and Control Center sit.
@@ -277,7 +278,21 @@ export function TourStage({ box, s, dispatch, reduced, walls }: { box: Box; s: T
 
         <TourTray s={s} dispatch={dispatch} apps={apps} width={phone ? box.w - 16 : Math.min(1074, box.w - 32)} phone={phone} reduced={reduced} bottom={above} thumb={thumb} look={look} />
 
+        {/* Where the pointer was, as the app anchors its dock menu (Anchor::Pointer), kept inside the desk. */}
+        <DockMenu s={s} dispatch={dispatch} bottom={above} left={Math.max(8, Math.min(box.w - 256, menuX - 20))} look={look} reduced={reduced} />
+
         <CCStateOverride.Provider value={s.ccs}>
+          {/* A right-click on the dock opens its menu, as in the app (the tour's edit chapter does it on Start). */}
+          <div
+            data-demo="dock"
+            className="contents"
+            onContextMenu={(e) => {
+              e.preventDefault();
+              if (s.editing) return;
+              setMenuX(e.clientX - (deskRef.current?.getBoundingClientRect().left ?? 0));
+              dispatch({ type: "menu", open: true });
+            }}
+          >
           <DockFace
             scene={s.scene}
             width={box.w}
@@ -315,6 +330,7 @@ export function TourStage({ box, s, dispatch, reduced, walls }: { box: Box; s: T
             trayCover={<StatusCover s={s} dispatch={dispatch} />}
             edit={<EditButton on={s.editing} onClick={() => dispatch({ type: "edit" })} phone={phone} />}
           />
+          </div>
         </CCStateOverride.Provider>
 
         {/* The keys sit on the dock's left edge, above it; on a phone they are centred (Figma 146:6077). */}

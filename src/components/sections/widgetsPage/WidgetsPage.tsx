@@ -44,7 +44,10 @@ type Group = "All" | WidgetGroup;
 /** The fixed nav's bottom edge plus a gap: the sticky bar and jumps stop here. */
 const BAR_TOP = { desktop: 80, phone: 76 };
 
-const HERO_WIDGETS = ["Claude Code usage", "GitHub PRs", "Battery health", "Weather"].map((n) => WIDGET_CATALOG.find((w) => w.name === n)!);
+// The header's picture has its own sizes, drawn for its grid ("a a b" / "c d d"), not the catalogue's:
+// the truth check moved Battery health to M and Weather to L in the catalogue, and the picture took
+// those, so Battery health lay over Weather at 1280 to 1920 (KD Tester, #41). Faces only, no lines.
+const HERO_WIDGETS = ([["Claude Code usage", "M"], ["GitHub PRs", "S"], ["Battery health", "S"], ["Weather", "M"]] as const).map(([n, size]) => ({ w: WIDGET_CATALOG.find((x) => x.name === n)!, size }));
 
 /** A glass pill on the header's wallpaper (Site pill, Glass). */
 function GlassPill({ icon, children }: { icon: ReactNode; children: ReactNode }) {
@@ -304,9 +307,9 @@ export function WidgetsPage() {
             </label>
           </div>
           <div className="wpg-hero-widgets" aria-hidden>
-            {HERO_WIDGETS.map((w, i) => (
-              <div key={w.name} className={`wpg-card is-static is-hero ${i > 0 ? "is-more" : ""}`} data-size={w.size} style={{ gridArea: ["a", "b", "c", "d"][i] } as CSSProperties}>
-                <WidgetFace w={w} size={w.size} />
+            {HERO_WIDGETS.map(({ w, size }, i) => (
+              <div key={w.name} className={`wpg-card is-static is-hero ${i > 0 ? "is-more" : ""}`} data-size={size} style={{ gridArea: ["a", "b", "c", "d"][i] } as CSSProperties}>
+                <WidgetFace w={w} size={size} />
               </div>
             ))}
           </div>

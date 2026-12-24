@@ -42,13 +42,18 @@ export type TourState = {
   /** The edit tray's Size and Style (round 14). */
   dockSize: DockSize;
   glass: GlassStyle;
+  /** The dock's own menu (right-click on the dock), as in the app: Widgets opens the tray. */
+  menu: boolean;
+  /** The tray was opened from the menu's Widgets: a phone's tray shows the widgets in the apps' place. */
+  trayWidgets: boolean;
 };
 
 export type TourAction =
   | { type: "reset"; state: TourState }
   | { type: "scene"; id: SceneId }
   | { type: "helloDone" }
-  | { type: "edit" }
+  | { type: "edit"; widgets?: boolean }
+  | { type: "menu"; open: boolean }
   | { type: "toggleApp"; app: AppId; inDock: boolean }
   | { type: "toggleWidget"; w: TourWidget }
   | { type: "removeWidget"; w: TourWidget }
@@ -95,6 +100,8 @@ export const BASE: TourState = {
   app: null,
   dockSize: "M",
   glass: "clear",
+  menu: false,
+  trayWidgets: false,
 };
 
 /** Timer done and an app launch are passing moments: the Island goes back to what it showed before them. */
@@ -109,7 +116,11 @@ export function tourReduce(s: TourState, a: TourAction): TourState {
     case "helloDone":
       return { ...s, hello: false };
     case "edit":
-      return s.editing ? { ...s, editing: false, fresh: [] } : { ...s, editing: true, popover: null, cc: false };
+      return s.editing
+        ? { ...s, editing: false, fresh: [], menu: false, trayWidgets: false }
+        : { ...s, editing: true, popover: null, cc: false, menu: false, trayWidgets: !!a.widgets };
+    case "menu":
+      return { ...s, menu: a.open, popover: a.open ? null : s.popover, cc: a.open ? false : s.cc };
     case "toggleApp":
       if (a.inDock) {
         return s.addedApps.includes(a.app) ? { ...s, addedApps: s.addedApps.filter((x) => x !== a.app) } : { ...s, removedApps: [...s.removedApps, a.app] };
@@ -149,7 +160,7 @@ export function tourReduce(s: TourState, a: TourAction): TourState {
     case "ccClose":
       return s.cc ? { ...s, cc: false } : s;
     case "closeAll":
-      return s.cc || s.popover ? { ...s, cc: false, popover: null } : s;
+      return s.cc || s.popover || s.menu ? { ...s, cc: false, popover: null, menu: false } : s;
     case "ccAct":
       return { ...s, ccs: ccReduce(s.ccs, a.a) };
     case "dockSize":
@@ -218,7 +229,7 @@ export const CHAPTERS: Chapter[] = [
     short: "Widgets",
     caption: "Right-click the dock and choose Widgets.",
     start: BASE,
-    still: { ...BASE, editing: true },
+    still: { ...BASE, editing: true, trayWidgets: true },
     wall: SECTION_WALL.island,
   },
 ];

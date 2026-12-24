@@ -37,10 +37,12 @@ export const CHAPTER_SCRIPTS: Record<ChapterId, Step[]> = {
     (api) => api.click("skey-0", { beat: 2200, label: "Alt + 0" }),
     (api) => api.click("skey-6", { beat: 1600, label: "Alt + 6" }),
   ],
+  // As the caption says (truth check, row 2): right-click the dock, choose Widgets, add one.
+  // The app opens its dock menu on Start or the empty glass; the cursor right-clicks Start.
   edit: [
     (api) => api.wait(400),
-    (api) => api.click("edit", { beat: 1000, label: "edit" }),
-    (api) => api.click("tray-app-figma", { beat: 900, label: "add Figma" }),
+    (api) => api.click(() => document.querySelector('#try [data-demo="dock"] [data-face="start"]'), { beat: 900, label: "right-click the dock", right: true }),
+    (api) => api.click("menu-widgets", { beat: 1000, label: "Widgets" }),
     (api) => api.click("tray-widget-clock", { beat: 1000, label: "add Clock" }),
     (api) => api.click("done", { beat: 1400, label: "done" }),
   ],

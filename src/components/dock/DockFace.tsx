@@ -249,7 +249,7 @@ export function DockFaceEdit({ phone }: { phone: boolean }) {
 /** Start and Search (Dock.tsx, FixedIcon). */
 function FixedFace({ m, kind }: { m: Metrics; kind: "start" | "search" }) {
   return (
-    <span className="dock-item relative grid shrink-0 place-items-center" style={{ width: m.icon, height: m.icon }} aria-hidden>
+    <span className="dock-item relative grid shrink-0 place-items-center" style={{ width: m.icon, height: m.icon }} data-face={kind} aria-hidden>
       {kind === "start" ? (
         <StartGlyph size={Math.round((m.icon * 26) / 44)} />
       ) : (

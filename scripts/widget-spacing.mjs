@@ -455,10 +455,39 @@ const measureDesks = (dp) =>
         if (!wf.querySelector(".wf-foot [data-wf-soon]")) base.footChip.push(e.dataset.widget);
         if (!wf.querySelector(".wf-head [data-wf-soon]")) base.noHeadChip.push(e.dataset.widget);
       }
-      return { ...base, cards: cards.length, cols, rows, holes: cols * rows - taken.size, oneBand: placed.every((p) => p.r === 0), dups: names.filter((n, i) => names.indexOf(n) !== i) };
+      // Cards lying on each other (#41: a size changed in the catalogue, a picture kept its grid). More than 2px both ways.
+      const overlaps = [];
+      for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) {
+        const a = rs[i], b = rs[j];
+        const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left), oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (ox > 2 && oy > 2) overlaps.push(`${names[i]} and ${names[j]} (${Math.round(ox)} x ${Math.round(oy)} px)`);
+      }
+      return { ...base, cards: cards.length, cols, rows, holes: cols * rows - taken.size, oneBand: placed.every((p) => p.r === 0), dups: names.filter((n, i) => names.indexOf(n) !== i), overlaps };
     });
   });
 if (!flag("cat") && !flag("names") && !heroOnly) {
+  // The header's picture (four cards on a named grid) at every width it shows: no card on another.
+  for (const width of [1920, 1440, 1366, 1280, 1024, 768, 390]) {
+    const hp = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+    await hp.goto(`${base}/widgets`, { waitUntil: "load" });
+    await hp.evaluate(() => document.fonts.ready);
+    await hp.waitForTimeout(600);
+    const lying = await hp.evaluate(() => {
+      const cs = [...document.querySelectorAll(".wpg-hero-widgets > .wpg-card")].filter((e) => getComputedStyle(e).display !== "none" && e.getBoundingClientRect().width > 0);
+      const rs = cs.map((e) => e.getBoundingClientRect());
+      const name = (e) => e.querySelector("[data-widget]")?.dataset.widget ?? "?";
+      const out = [];
+      for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) {
+        const a = rs[i], b = rs[j];
+        const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left), oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (ox > 2 && oy > 2) out.push(`${name(cs[i])} and ${name(cs[j])} (${Math.round(ox)} x ${Math.round(oy)} px)`);
+      }
+      return out;
+    });
+    desksChecked++;
+    for (const o of lying) deskFails.push(`header picture at ${width}: ${o} lie on each other`);
+    await hp.close();
+  }
   for (const width of [1440, 1024, 390]) {
     const dp = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
     await dp.goto(`${base}/widgets`, { waitUntil: "load" });
@@ -469,6 +498,7 @@ if (!flag("cat") && !flag("names") && !heroOnly) {
       desksChecked++;
       if (d.holes) deskFails.push(`${d.category} at ${width}: ${d.holes} empty cell${d.holes === 1 ? "" : "s"} in ${d.cols} x ${d.rows}`);
       if (d.dups.length) deskFails.push(`${d.category} at ${width}: shows ${[...new Set(d.dups)].join(", ")} twice`);
+      for (const o of d.overlaps) deskFails.push(`${d.category} at ${width}: ${o} lie on each other`);
       for (const n of d.footChip) deskFails.push(`${d.category} at ${width}: ${n} S has no Coming soon chip in its footer`);
       for (const n of d.noHeadChip) deskFails.push(`${d.category} at ${width}: ${n} S has no hourglass in the header`);
     }
@@ -488,6 +518,7 @@ if (!flag("cat") && !flag("names") && !heroOnly) {
         for (const n of wrong) deskFails.push(`${at}: ${d.category} still shows ${n} (${status === "At launch" ? "coming soon" : "at launch"})`);
         if (d.holes && !d.oneBand) deskFails.push(`${at}: ${d.category} has ${d.holes} empty cell${d.holes === 1 ? "" : "s"} in ${d.cols} x ${d.rows}`);
         if (d.dups.length) deskFails.push(`${at}: ${d.category} shows ${[...new Set(d.dups)].join(", ")} twice`);
+        for (const o of d.overlaps) deskFails.push(`${at}: ${d.category}: ${o} lie on each other`);
         for (const n of d.footChip) deskFails.push(`${at}: ${d.category}: ${n} S has no Coming soon chip in its footer`);
         for (const n of d.noHeadChip) deskFails.push(`${at}: ${d.category}: ${n} S has no hourglass in the header`);
       }
@@ -540,7 +571,7 @@ for (const p of passes) {
   console.log(`Report: ${out}`);
 }
 if (desksChecked) {
-  const line = `Desks: ${desksChecked} desks checked at 1440, 1024 and 390 (unfiltered, then ${filterPasses} filter passes: At launch, At launch with reduced motion, Coming soon), ${deskFails.length} failed.`;
+  const line = `Desks: ${desksChecked} checked: the header picture at 7 widths, then every desk at 1440, 1024 and 390 (unfiltered, then ${filterPasses} filter passes: At launch, At launch with reduced motion, Coming soon), ${deskFails.length} failed.`;
   summary.push(line);
   console.log(line);
   for (const f of deskFails) console.log(`  [desk] ${f}`);

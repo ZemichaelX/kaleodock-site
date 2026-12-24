@@ -101,17 +101,35 @@ export function useEditingLate(): boolean {
   return v;
 }
 
+// PR #40 (CI, kd "esc"): focus used to go back a frame later (requestAnimationFrame). Between the
+// commit that makes the panel inert and that frame, focus sat on a button in the inert panel, and
+// any style pass in the gap (a slow PC's long task, CI) moved it to the page body: a keyboard user
+// lost their place. Set by stop(), taken by the Edit button in that same commit.
+let focusEditPending = false;
+
 export const edit = {
   get: () => state,
   start() {
     if (state.editing) return;
+    focusEditPending = false;
     set({ editing: true, announce: "Editing the dock. Drag to reorder, the minus removes, the tray adds." });
   },
-  /** Done: ends any drag without dropping it and saves the dock. */
-  stop() {
+  /**
+   * Done: ends any drag without dropping it and saves the dock. `focusEdit`: keyboard focus was in
+   * the panel or on the dock (Done, Esc) and goes to the Edit button in the commit that ends
+   * editing (EditButton's layout effect), the one that makes the panel inert.
+   */
+  stop(focusEdit = false) {
     if (!state.editing) return;
     saveSetup();
+    focusEditPending = focusEdit;
     set({ editing: false, drag: null, announce: "Done. Your dock is saved." });
+  },
+  /** For the Edit button, in its layout effect: whether to take focus now (once). */
+  takeFocus(): boolean {
+    const v = focusEditPending;
+    focusEditPending = false;
+    return v;
   },
   /** Drops nothing: the dragged item goes back where it was. */
   cancelDrag() {

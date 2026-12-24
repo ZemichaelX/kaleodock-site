@@ -32,7 +32,7 @@ import { clockParts, useMinuteLive } from "@/lib/state";
 function Card({ size, name, label = name, text }: { size: WidgetSize; name: string; label?: string; text?: Record<string, string> }) {
   const face = <FrameFace name={name} size={size} live />;
   return (
-    <section aria-label={label} className="md-glass md-w relative block shrink-0 overflow-hidden" style={{ width: TILE[size].w, height: TILE[size].h, borderRadius: size === "S" ? 24 : 28 }}>
+    <section role="group" aria-label={label} className="md-glass md-w relative block shrink-0 overflow-hidden" style={{ width: TILE[size].w, height: TILE[size].h, borderRadius: size === "S" ? 24 : 28 }}>
       {text ? <SampleText.Provider value={text}>{face}</SampleText.Provider> : face}
     </section>
   );

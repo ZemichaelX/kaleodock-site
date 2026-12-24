@@ -1010,7 +1010,8 @@ function LiveTimerWidget({ size }: { size: WSize }) {
       value={fmtHms(s.live)}
       live
       stats={[
-        { k: "Viewers", v: s.viewers.toLocaleString("en-US") },
+        // 2026-12-22 (owner): OBS's readings only (FPS, Bitrate, Dropped); viewer counts (Twitch) are coming soon.
+        { k: "FPS", v: "60" },
         { k: "Bitrate", v: "6,000 kb/s" },
         { k: "Dropped", v: "0" },
       ]}

@@ -39,6 +39,7 @@ import { KitVideo20 } from "@/components/icons/kitset/KitVideo20";
 import { useId, type ReactNode } from "react";
 import { Area, Button, Chip, IconButton, KeyCap, Meter, Thumb, Well } from "../parts";
 import { Grow, Hero, HeroPhrase, Row, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
+import { useFaceState } from "../faceState";
 
 type V = { size: WidgetSize };
 
@@ -118,54 +119,90 @@ function Palette({ size }: V) {
 
 /* ---------- Export progress (261:26349) ---------- */
 
-type Job = { icon: ReactNode; name: string; right: string; done?: boolean; p: number; meta: string };
+// Export progress (design-handoff round 52, set 261:26352). Windows can't read another app's
+// export progress, so the widget shows a file being written: name, size so far and speed. No
+// percentage, page count, progress bar or time left. States: Writing (the default everywhere),
+// Paused (a file that hasn't grown for 10 s: neutral chip, no dot, 0 MB/s) and Done (Exported,
+// Open folder); the detail view's State switch shows the other two (../faceState.tsx).
+type Job = { icon: ReactNode; name: string; right: ReactNode; done?: boolean; meta: string };
 
-function JobRow({ j, compact }: { j: Job; compact?: boolean }) {
+function JobRow({ j }: { j: Job }) {
   return (
-    <Row gap={12} align="start">
+    <Row gap={12} align="center" grow>
       {j.icon}
       <Stack gap={4} grow>
         <Row between>
           <Text kind="title" tone="primary">
             {j.name}
           </Text>
-          <Text tone={j.done ? "up" : "secondary"}>{j.right}</Text>
+          {typeof j.right === "string" ? <Text tone={j.done ? "up" : "secondary"}>{j.right}</Text> : j.right}
         </Row>
-        <Meter p={j.p} tone={j.done ? "up" : "accent"} />
-        <Text kind={compact ? "caption" : "label"}>{j.meta}</Text>
+        <Text kind="caption">{j.meta}</Text>
       </Stack>
     </Row>
   );
 }
 
-const pdf = <KitFilePdf20 className="wf-check" style={{ width: 20, height: 20 }} />;
-const img = <KitImage20 className="wf-check" style={{ width: 20, height: 20 }} />;
+const glyph = { style: { width: 20, height: 20 }, className: "wf-check" };
+const video = <KitVideo20 {...glyph} />;
+const pdf = <KitFilePdf20 {...glyph} />;
+const img = <KitImage20 {...glyph} />;
+const WRITING = <Chip tone="success">Writing</Chip>;
+const PAUSED = <Chip dot={false}>Paused</Chip>;
+const OPEN = (full?: boolean) => (
+  <Button full={full} icon={<KitFolderOpen16 />}>
+    Open folder
+  </Button>
+);
 
 function ExportProgress({ size }: V) {
+  const state = useFaceState("writing");
   const icon = <KitUpload16 />;
+  const paused = state === "paused";
+  const speed = paused ? "0 MB/s" : "18 MB/s";
+  const chip = paused ? PAUSED : WRITING;
   if (size === "S")
-    return (
+    return state === "done" ? (
       <WidgetFrame
         size="S"
         icon={icon}
-        title="Export"
+        title="Exported"
         footer={
-          <Stack gap={8} grow>
-            <Meter p={0.64} />
-            <Text tone="primary">Pitch deck.pdf, 40s</Text>
+          <Stack gap={8} grow align="start">
+            <Text tone="primary">Trailer_v3.mp4, 21:40</Text>
+            {OPEN()}
           </Stack>
         }
       >
-        <Hero unit="%">64</Hero>
+        <Hero unit="GB">1.2</Hero>
+      </WidgetFrame>
+    ) : (
+      <WidgetFrame
+        size="S"
+        icon={icon}
+        title=""
+        chip={chip}
+        footer={
+          <Stack gap={4} grow>
+            <Text tone="primary">Trailer_v3.mp4</Text>
+            <Text tone="primary">{speed}</Text>
+          </Stack>
+        }
+      >
+        <Hero unit="MB">412</Hero>
       </WidgetFrame>
     );
   if (size === "M")
-    return (
+    return state === "done" ? (
+      <WidgetFrame size="M" icon={icon} title="Exported" footer={OPEN()}>
+        <JobRow j={{ icon: video, name: "Trailer_v3.mp4", right: "Done", done: true, meta: "1.2 GB, done 21:40" }} />
+      </WidgetFrame>
+    ) : (
       <WidgetFrame
         size="M"
         icon={icon}
         title="Exporting"
-        chip={<Text>About 40s</Text>}
+        chip={chip}
         footer={
           <Row gap={4}>
             <KitHistory16 className="wf-check" />
@@ -173,14 +210,28 @@ function ExportProgress({ size }: V) {
           </Row>
         }
       >
-        <JobRow j={{ icon: pdf, name: "Pitch deck.pdf", right: "64%", p: 0.64, meta: "Page 16 of 25" }} compact />
+        <JobRow j={{ icon: video, name: "Trailer_v3.mp4", right: speed, meta: "412 MB written" }} />
       </WidgetFrame>
     );
+  // L: three soft wells share the height above Open folder.
+  const first: Job =
+    state === "done"
+      ? { icon: video, name: "Trailer_v3.mp4", right: "Done", done: true, meta: "Done 21:40, 1.2 GB" }
+      : { icon: video, name: "Trailer_v3.mp4", right: chip, meta: `412 MB written, ${speed}` };
+  const rows: Job[] = [
+    first,
+    { icon: img, name: "Poster_final.png", right: "Done", done: true, meta: "Done 20:52, 8.4 MB" },
+    { icon: pdf, name: "Brochure_A5.pdf", right: "Done", done: true, meta: "Done 20:48, 3.1 MB" },
+  ];
   return (
-    <WidgetFrame size="L" icon={icon} title="Exports" chip={<Chip>3 today</Chip>} footer={<Button full icon={<KitFolderOpen16 />}>Open folder</Button>}>
-      <JobRow j={{ icon: pdf, name: "Pitch deck.pdf", right: "64%", p: 0.64, meta: "Page 16 of 25, about 40s" }} compact />
-      <JobRow j={{ icon: img, name: "Icons, 48 SVG", right: "Done", done: true, p: 1, meta: "Done 20:52" }} compact />
-      <JobRow j={{ icon: img, name: "Moodboard v2.png", right: "Done", done: true, p: 1, meta: "Done 20:48" }} compact />
+    <WidgetFrame size="L" icon={icon} title="Exports" chip={<Chip>3 today</Chip>} footer={OPEN(true)}>
+      <Stack gap={8} grow>
+        {rows.map((j) => (
+          <Well key={j.name} grow row>
+            <JobRow j={j} />
+          </Well>
+        ))}
+      </Stack>
     </WidgetFrame>
   );
 }

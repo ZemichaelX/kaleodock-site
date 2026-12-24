@@ -116,7 +116,7 @@ type QA = { q: string; a: string };
 function questions(priceLine: string, amount: string): QA[] {
   return [
 
-  { q: "Does Kaleo Dock change Windows?", a: "No. It runs on top of Windows and never modifies it. Close Kaleo Dock and your normal taskbar is back." },
+  { q: "Does Kaleo Dock change Windows?", a: "It runs on top of Windows and doesn't patch it. Settings you change through it, like dark mode, stay the way you set them. Close Kaleo Dock and your normal taskbar is back." },
   { q: "What does it cost?", a: `${priceLine} You pay once, tax included. No subscription and no renewals.` },
   // Round 25 (owner): the 7-day trial is back.
   { q: "Is there a free trial?", a: `Yes, 7 days with every feature, no card needed. After that, buy once for ${amount}.` },
@@ -132,13 +132,13 @@ function questions(priceLine: string, amount: string): QA[] {
   { q: "Do I need an account?", a: "No. There's no account to create." },
   {
     q: "What is a Scene?",
-    a: `A saved setup for one kind of work or play. Switching Scenes changes the wallpaper, dock layout, widgets, accent colour and Do not disturb at once. When Kaleo Dock quits, your own Do not disturb setting comes back. Use Alt + 1 to ${SCENE_COUNT}, or let it switch by app or time of day.`,
+    a: `A saved setup for one kind of work or play. Switching Scenes changes the wallpaper, dock layout, widgets, accent colour and Do not disturb at once. If you switch Do not disturb yourself, it stays as you left it. A change Kaleo makes for a Scene or a Smart moment is put back when that ends or Kaleo quits. Use Alt + 1 to ${SCENE_COUNT}, or let it switch by app or time of day.`,
   },
   { q: "Which versions of Windows does it run on?", a: "Windows 10 and Windows 11." },
   { q: "Does it work with more than one monitor?", a: "The dock runs on your main screen in v1. Docks on every screen come in a free update." },
   {
     q: "What does the app need access to?",
-    a: "No admin rights. It installs for your user only. It never changes Windows permanently, and quitting brings the Windows taskbar straight back. The bell lists Windows' notifications only if you turn on notification access, and your calendar comes only through an iCal link you paste.",
+    a: "No admin rights. It installs for your user only. It runs on top of Windows and doesn't patch it, and quitting brings the Windows taskbar straight back. The bell lists Windows' notifications only if you turn on notification access, and your calendar comes only through an iCal link you paste.",
   },
   {
     q: "Can I move or hide the dock?",
@@ -146,7 +146,7 @@ function questions(priceLine: string, amount: string): QA[] {
   },
   {
     q: "What does it send over the internet?",
-    a: "No telemetry. The app checks your license, sending your license key and an anonymous device ID. The first time you pick one of the extra wallpapers, the app downloads it from GitHub Releases. GitHub sees what any download shows it, like your IP address. We get nothing. Widgets you turn on talk to their own service. Weather sends only your approximate location, to MET Norway (api.met.no).",
+    a: "No telemetry. The app checks your license, sending your license key and an anonymous device ID. It checks for updates at most once a day, sending nothing about you or your PC beyond what any download sends. You can turn that off in Settings. The first time you pick one of the extra wallpapers, the app downloads it from GitHub Releases. GitHub sees what any download shows it, like your IP address. We get nothing. Widgets you turn on talk to their own service. Weather sends only your approximate location, to MET Norway (api.met.no). If you paste a calendar link, the app downloads it straight from your calendar’s server, and nothing goes to us.",
   },
   { q: "Can I design my own themes?", a: "Theme Studio is coming later. So is importing setup codes from the Build your dock playground on this page." },
   ];

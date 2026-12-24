@@ -953,6 +953,7 @@
 .rm-link svg {
   flex: none;
   color: var(--lgl-ink-2);
+  --kd-icon-color: var(--lgl-ink-2);
 }
 .rm-link:hover {
   color: var(--lgl-ink);

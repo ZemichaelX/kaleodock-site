@@ -69,6 +69,9 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
   const [chapter, setChapter] = useState(0);
   const [progress, setProgress] = useState(0);
   const current = useRef(0);
+  // KD tester: a chapter the visitor picked stays. Its script plays, then the desk holds its end
+  // state, with no move on to the next chapter, also after an idle replay or Play.
+  const picked = useRef(false);
   const [s, dispatch] = useReducer(tourReduce, CHAPTERS[0].start);
   const walls = useMemo(() => wallSources(wallpapers, gallery), [wallpapers, gallery]);
 
@@ -114,6 +117,11 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
         setProgress((i + 1) / steps.length);
       }
       await api.wait(1200);
+      if (picked.current) {
+        await api.rest({ x: 0.6, y: 0.4 });
+        // Held until something stops the run (input, Pause, another pick, off screen).
+        for (;;) await api.wait(60_000);
+      }
       const next = (c + 1) % CHAPTERS.length;
       api.act(() => show(next), `chapter ${CHAPTERS[next].id}`);
       await api.rest({ x: 0.6, y: 0.4 });
@@ -131,6 +139,7 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
   const showsPause = offersPause(status);
 
   const pick = (c: number) => {
+    picked.current = true;
     show(c);
     send({ type: "chapterSelect" });
   };

@@ -53,9 +53,26 @@ jobs:
           path: tone-lint.json
           if-no-files-found: ignore
 
+  license-contract:
+    # The license API's contract with the app (docs/decisions.md, "License API contract"):
+    # token bytes, signature, seconds, error codes. No database, no network, no secrets.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: License contract
+        run: node scripts/license/contract-test.mjs
+
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      contrast: ${{ steps.marker.outputs.contrast }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -65,6 +82,25 @@ jobs:
       - run: npm ci
       - name: Build
         run: npx next build
+      # PR #40: the stale stylesheet guard, as on Vercel (package.json "build"): the CSS must carry
+      # this commit's stamp and every class selector in src's stylesheets.
+      - name: Stylesheet is this commit's
+        run: node scripts/build/check-css.mjs
+      # "[skip contrast]" in the head commit's message leaves the 40 contrast shards out of this
+      # run, for a push that changes no page (build tooling, a date): the runners are shared with
+      # the app's CI. Every other job still runs, and the next push without it runs contrast again.
+      - name: Contrast marker
+        id: marker
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$HEAD_SHA"
+          if git log -1 --format=%B "$HEAD_SHA" | grep -qF '[skip contrast]'; then
+            echo "contrast=skip" >> "$GITHUB_OUTPUT"
+            echo "::notice::[skip contrast] in the head commit: the contrast shards are left out of this run."
+          else
+            echo "contrast=run" >> "$GITHUB_OUTPUT"
+          fi
       - name: Pack the build
         run: tar -czf next-build.tgz --exclude=.next/cache .next
       - uses: actions/upload-artifact@v4
@@ -75,7 +111,7 @@ jobs:
 
   contrast:
     needs: build
-    if: github.event.pull_request.draft == false
+    if: github.event.pull_request.draft == false && needs.build.outputs.contrast != 'skip'
     runs-on: ubuntu-latest
     # Round 25b: 20 shards of about 45 minutes each hit the old 40 minute limit (9 of 20 were
     # cancelled). 40 shards are about 25 minutes of jobs each (the longest single job, the
@@ -118,6 +154,39 @@ jobs:
           path: contrast-report
           if-no-files-found: ignore
 
+  # Overnight round (owner): accessibility (scripts/a11y/run.mjs). axe-core on every route
+  # (1440 light and dark, 390, and the launch pages after launch) fails on serious and critical
+  # issues; Tab must reach every control, each visibly focused and on screen; every dock tile and
+  # widget has a name; menus and dialogs take focus, keep it, close on Escape and give it back.
+  a11y:
+    needs: build
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Playwright and Chromium
+        run: |
+          npm install --no-save playwright@1 axe-core@4.14.1
+          npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: next-build
+      - run: tar -xzf next-build.tgz
+      - name: Accessibility on every page
+        run: node scripts/a11y/run.mjs --serve=3418 --json=a11y-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: a11y-report
+          path: a11y-report.json
+          if-no-files-found: ignore
+
   # Overnight round (owner): the copy rules on every page, before and after launch, and in the
   # docs and the license email (scripts/lint/copy-lint.mjs): no banned words, em dashes,
   # exclamation marks, emoji, "Liquid Glass" or "iOS", and no later price before launch.
@@ -144,6 +213,92 @@ jobs:
       - name: Copy rules on every page
         run: node scripts/lint/copy-lint.mjs --serve=3419
 
+  # Overnight round (owner): performance budget (scripts/perf/run.mjs). The home page and
+  # /widgets, cold, at 4x CPU as a laptop (1440) and a phone (390, 4G): LCP, CLS and INP within
+  # Google's good thresholds (the home page's INP has 300 ms until the Scene switch is cheaper),
+  # and no animation frame keeping input waiting past the page's budget.
+  perf:
+    needs: build
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Playwright and Chromium
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: next-build
+      - run: tar -xzf next-build.tgz
+      - name: Performance budget
+        run: node scripts/perf/run.mjs --serve=3421 --runs=3 --json=perf-report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: perf-report
+          path: perf-report.json
+          if-no-files-found: ignore
+
+  # Overnight round (owner): links and assets (scripts/links/run.mjs). Every page before and
+  # after launch at 1440 and 390: internal links and #anchors resolve, no request fails, every
+  # image has alt, no image is far larger than its box or a heavy PNG or JPEG.
+  links:
+    needs: build
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Playwright and Chromium
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: next-build
+      - run: tar -xzf next-build.tgz
+      - name: Links and assets on every page
+        run: node scripts/links/run.mjs --serve=3423
+
+  # Overnight round (owner): the main flows in Chromium, Firefox and WebKit at 1440 and 390
+  # (scripts/cross-browser/run.mjs): no script errors, the Scene keys, the At launch filter, a
+  # widget's detail, the phone menu, no sideways scroll, and glass that still reads where an
+  # engine drops the blur. Small screenshots go into the log (decode with --decode).
+  cross-browser:
+    needs: build
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Playwright with Chromium, Firefox and WebKit
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium firefox webkit
+      - uses: actions/download-artifact@v4
+        with:
+          name: next-build
+      - run: tar -xzf next-build.tgz
+      - name: Main flows in three engines
+        run: node scripts/cross-browser/run.mjs --serve=3424
+
   # Round 32 (owner): the Try it desk shows each Scene's own wallpaper (scripts/check-tour-walls.mjs).
   tour-walls:
     needs: build
@@ -168,9 +323,38 @@ jobs:
       - name: Each Try it Scene loads its own wallpaper
         run: node scripts/check-tour-walls.mjs --serve=3417
 
+  # KD tester's findings (scripts/check-kd.mjs): nothing on the desk moves after it shows, the
+  # dock keeps its margin while icons grow, the menu first for the keyboard, the phone Edit
+  # panel on screen, Before and after on a phone, the email field's icon, the hint's line change,
+  # Esc in the Edit panel, and no slides with reduced motion.
+  kd:
+    needs: build
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Playwright and Chromium
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: next-build
+      - run: tar -xzf next-build.tgz
+      - name: Layout, keyboard and motion checks
+        run: node scripts/check-kd.mjs --serve=3425
+
   contrast-report:
     needs: contrast
-    if: always() && needs.contrast.result != 'skipped'
+    # Not over a cancelled matrix (a superseded run, a PR turned into a draft): there are no
+    # shard reports to merge, and the report failed on its own (#32 to #37 on 22 Dec).
+    if: always() && needs.contrast.result != 'skipped' && needs.contrast.result != 'cancelled'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Round 33: reads earlier runs' "reported" lists and keeps one PR comment up to date.

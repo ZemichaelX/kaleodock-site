@@ -19,10 +19,12 @@ export const metadata: Metadata = {
  * launch; previews show the new one.
  */
 export default async function ThanksPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  if (IS_PRODUCTION && !LAUNCHED) return <ThanksBeforeLaunch />;
   // Round 24b: read on the server, so the first paint is already the purchase or the neutral page.
   const q = (await searchParams).txn;
   const txn = typeof q === "string" && /^txn_[a-z0-9]{26}$/.test(q) ? q : "";
+  // KD tester: opened with no purchase in the URL, the page before launch said "Your payment
+  // went through" to anyone. Without one it asks what the visitor is looking for.
+  if (IS_PRODUCTION && !LAUNCHED) return <ThanksBeforeLaunch purchase={Boolean(txn)} />;
   return (
     <PageShell flush band={false} page="thanks">
       {/* Round 25: the dock at the bottom (DockFace) shows the real app logos. */}

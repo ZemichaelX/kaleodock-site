@@ -23,7 +23,7 @@ import { KCard, KLogo, KRound } from "./kit";
  * The widgets on the home teaser's desk (Figma 124:530, round 14), on the shared
  * WidgetFrame since round 16: the kit's card (KCard) draws the glass and its 1 px
  * rim, the frame owns every gap. Where the catalogue has the same widget on the
- * frame (Screen time, Battery health, Network speed, Crypto watchlist), the desk
+ * frame (Screen time, Battery health, Network speed, Exchange rates), the desk
  * shows that face as it is. Sample numbers throughout (the section says so under
  * the desk); Builder sample data is the made-up project Fieldnote. Three of them
  * work: the calculator, the player and the to-dos.
@@ -308,9 +308,12 @@ export function NowPlayingWidget() {
   );
 }
 
-/** Crypto watchlist, M: the catalogue face (Figma 66:1396). */
-export function CryptoWidget() {
-  return <Catalogue size="M" name="Crypto watchlist" />;
+/**
+ * Exchange rates, M: the catalogue face. 2026-12-22 (owner): the home desk shows only at-launch
+ * widgets, and Crypto watchlist is coming soon; Exchange rates holds its slot until Design names one.
+ */
+export function RatesWidget() {
+  return <Catalogue size="M" name="Exchange rates" />;
 }
 
 /* ---------- Utilities ---------- */

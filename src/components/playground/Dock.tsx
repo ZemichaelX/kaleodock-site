@@ -161,6 +161,8 @@ class DockMotion {
   m: Metrics = DOCK_SIZES.M;
   vertical = false;
   scrolls = false;
+  /** KD-011: a bottom dock as wide as its row: its glass has no room to grow, so the icons grow only into the free space inside it. */
+  boxed = false;
   /** The app area's scroll offset, read at a measure after it scrolled or changed (never in the scroll event). */
   scroll = 0;
   scrollMax = 0;
@@ -175,11 +177,12 @@ class DockMotion {
   private active = false;
 
   /** The dock's current shape (from a layout effect). */
-  sync(bar: HTMLElement | null, m: Metrics, vertical: boolean, scrolls: boolean) {
+  sync(bar: HTMLElement | null, m: Metrics, vertical: boolean, scrolls: boolean, boxed = false) {
     this.bar = bar;
     this.m = m;
     this.vertical = vertical;
     this.scrolls = scrolls;
+    this.boxed = boxed;
   }
   /** The app area registers its scroll container and how to reveal an item in it. */
   attach(scroller: HTMLElement | null, reveal: (el: HTMLElement | null) => void) {
@@ -252,11 +255,23 @@ class DockMotion {
     const inner: { s: Slot; c: number; e: number }[] = [];
     for (const { s, c: c0 } of g.spots) {
       const c = s.app ? c0 + shift : c0;
-      const e = extraAt(m, p - c);
-      s.size.set(m.icon + e);
-      (s.app && this.scrolls ? inner : outer).push({ s, c, e });
+      (s.app && this.scrolls ? inner : outer).push({ s, c, e: extraAt(m, p - c) });
     }
-    const E = outer.reduce((a, x) => a + x.e, 0);
+    let E = outer.reduce((a, x) => a + x.e, 0);
+    // KD-011: a full-width bottom dock keeps its right margin. Its icons grow only into the free
+    // space between its groups (down to 16px each); past that they grow less, all by the same
+    // share, so the tray never moves and the glass never has to. Before, the tray moved right by
+    // the rest and the glass's right cap was to follow it out of the dock's box: at 1366 Edit went
+    // from 27px inside the glass's edge to on it (1307 to 1334).
+    if (this.boxed && !this.vertical) {
+      const room = this.slack1 + Math.max(0, this.slack2);
+      if (E > room) {
+        const f = E > 0 ? room / E : 0;
+        for (const x of outer) x.e *= f;
+        E = room;
+      }
+    }
+    for (const x of [...outer, ...inner]) x.s.size.set(m.icon + x.e);
     let run = 0;
     let lead = 0;
     if (!this.vertical) {
@@ -603,6 +618,8 @@ const DockEntry = memo(function DockEntry({
         layout={layouts ? "position" : false}
         data-dock-item={item.id}
         data-k="widget"
+        role="group"
+        aria-label={name}
         className="relative shrink-0 self-center"
         data-edit-only={editOnlyAttr}
         initial={settled ? { opacity: 0, scale: 0.7 } : false}
@@ -646,7 +663,9 @@ const DockEntry = memo(function DockEntry({
                 <button
                   type="button"
                   aria-label={`${name}${appStateLabel(sceneId, item.id, open)}`}
-                  aria-haspopup="menu"
+                  // The app menu is a context menu (right-click, Shift+F10 or the Menu key), not what
+                  // Enter opens, so no aria-haspopup (it promised a menu that a press never opens).
+                  aria-keyshortcuts="Shift+F10"
                   className="absolute inset-0"
                   onClick={bounce}
                   onFocus={(e) => dm.reveal(e.currentTarget)}
@@ -692,8 +711,15 @@ const EDIT_WIDE = 73;
 function EditButton({ wide, vertical }: { wide: boolean; vertical: boolean; m?: Metrics }) {
   // Reads edit mode itself, so it flips in the click's own frame.
   const editing = useEditing();
+  const btn = useRef<HTMLButtonElement>(null);
+  // Done or Esc with focus in the panel: focus comes here in the commit that ends editing, before
+  // the browser can see the panel inert with focus inside it (editMode.ts, focusEditPending).
+  useLayoutEffect(() => {
+    if (!editing && edit.takeFocus()) btn.current?.focus({ preventScroll: true });
+  }, [editing]);
   return (
     <button
+      ref={btn}
       type="button"
       data-edit-toggle
       onClick={() => (editing ? edit.stop() : edit.start())}
@@ -1051,6 +1077,8 @@ function AppArea({ dm, bar, m, edge, scrolls, len, dragApp, ids, settled, reduce
     <motion.div
       ref={box}
       layout={layouts ? "position" : false}
+      // KD-031: no layout slide with reduced motion (the row slid about 20px on a Scene change in Edit).
+      transition={reduced ? { layout: INSTANT } : undefined}
       className={`dock-apps relative shrink-0 ${vertical ? "is-vertical" : "self-end"} ${scrolls ? "is-scroll" : ""} ${more.before ? "more-before" : ""} ${more.after ? "more-after" : ""}`}
       style={scrolls ? (vertical ? { height: len, width: m.icon } : { width: len, height: m.icon }) : vertical ? { width: m.icon } : { height: m.icon }}
       onPointerDown={onPointerDown}
@@ -1162,21 +1190,28 @@ export const Dock = memo(function Dock() {
     lockScroll(true);
     return () => lockScroll(false);
   }, [dragging]);
+  // Esc: first cancels a drag, then means Done. #40 (kd "esc", CPU 4x): listening from mount and
+  // asking the store at the key, not from the late edit flag (a frame and a transition after the
+  // panel opens): on a slow PC an Esc pressed in that time did nothing.
   useEffect(() => {
-    if (!editing) return;
-    // Esc: first cancels a drag, then means Done.
     const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key !== "Escape" || e.defaultPrevented) return;
-      if (edit.get().drag) edit.cancelDrag();
-      else edit.stop();
+      if (e.key !== "Escape" || e.defaultPrevented || !edit.get().editing) return;
+      if (edit.get().drag) return edit.cancelDrag();
+      // KD tester (Esc in the Edit panel): focus was in the panel or on a dock item's handle,
+      // both gone or inert once editing ends, so it fell to the page. It goes back to the Edit
+      // button, as Done does, in the commit that ends editing (EditButton).
+      const at = document.activeElement;
+      const inside = !at || at === document.body || !!at.closest(".edit-tray, .kdock");
+      edit.stop(inside);
     };
     window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  useEffect(() => {
+    if (!editing) return;
     // A long-pressed item follows the finger instead of the page scrolling.
     document.addEventListener("touchmove", touchGuard, { passive: false });
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.removeEventListener("touchmove", touchGuard);
-    };
+    return () => document.removeEventListener("touchmove", touchGuard);
   }, [editing]);
   // The dock's size, for the tray: it takes the dock's width and sits on its
   // top edge. Layout size only, so magnification (transforms) never changes it.
@@ -1467,7 +1502,7 @@ export const Dock = memo(function Dock() {
     zones.dock = bar.current;
     zones.vertical = vertical;
     zones.count = items.length;
-    dm.sync(bar.current, m, vertical, scrolls);
+    dm.sync(bar.current, m, vertical, scrolls, !vertical && !pill);
   });
   // Whatever the dock renders changed: drags and the magnifier read its geometry again.
   useLayoutEffect(() => {
@@ -1710,7 +1745,7 @@ export const Dock = memo(function Dock() {
             </motion.div>
 
             {vp.w >= 640 && (
-              <motion.div layout={layouts ? "position" : false} className="flex shrink-0 flex-col items-center" style={{ gap: GAP }}>
+              <motion.div layout={layouts ? "position" : false} transition={reduced ? { layout: INSTANT } : undefined} className="flex shrink-0 flex-col items-center" style={{ gap: GAP }}>
                 {startIcon}
                 {searchIcon}
               </motion.div>
@@ -1721,7 +1756,7 @@ export const Dock = memo(function Dock() {
             {/* Round 16 (Figma 475:28721): one line after the apps, then the widget tiles, the
                 bell, Wi-Fi, Sound, Battery and the compact clock; Wallpaper, Edit and Show
                 desktop close the dock. */}
-            <motion.div layout={layouts ? "position" : false} className="flex shrink-0 flex-col self-center">
+            <motion.div layout={layouts ? "position" : false} transition={reduced ? { layout: INSTANT } : undefined} className="flex shrink-0 flex-col self-center">
               <motion.div className="flex flex-col items-center" style={{ gap: GAP, y: rightS }}>
                 <Separator vertical />
                 <AnimatePresence initial={false}>{widgetNodes}</AnimatePresence>

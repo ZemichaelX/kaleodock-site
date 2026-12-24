@@ -2,7 +2,7 @@ import { LaunchPriceNote, PriceLineText } from "@/components/PriceText";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/PageShell";
-import { SUPPORT_EMAIL, SUPPORT_MAILTO, socialMeta } from "@/lib/site";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO, socialMeta, TERMS_PRIVACY_UPDATED } from "@/lib/site";
 import { SHOW_CHECKOUT_FLOW, LEGAL_DRAFT } from "@/lib/launch";
 
 export const metadata: Metadata = {
@@ -18,7 +18,7 @@ export default function TermsPage() {
     <LegalPage
       page="terms"
       title="Terms"
-      updated="20 December 2026"
+      updated={TERMS_PRIVACY_UPDATED}
       summary={
         <ul>
           <li>Try it free for 7 days first, with every feature and no card.</li>
@@ -57,7 +57,7 @@ export default function TermsPage() {
 
       <h2>Free trial</h2>
       <p>
-        You can try Kaleo Dock free for 7 days before you buy, with every feature and no card. On day 7 the dock stops and your Windows taskbar comes straight back. Buy a key any
+        You can try Kaleo Dock free before you buy, with every feature and no card. The trial runs 7 full days (7 times 24 hours) from the first time Kaleo Dock starts. When it ends, the dock stops and your Windows taskbar comes straight back. Buy a key any
         time to keep going: there&rsquo;s nothing to reinstall.
       </p>
 
@@ -68,7 +68,7 @@ export default function TermsPage() {
 
       <h2>What it runs on</h2>
       <p>
-        Kaleo Dock runs on Windows 10 and Windows 11. It replaces the taskbar while it&rsquo;s running, but it never modifies Windows. Close it and your normal taskbar is back.
+        Kaleo Dock runs on Windows 10 and Windows 11. It replaces the taskbar while it&rsquo;s running. It runs on top of Windows and doesn&rsquo;t patch it, and settings you change through it, like dark mode, stay the way you set them. Close it and your normal taskbar is back.
       </p>
 
       <h2>Your license key</h2>
@@ -78,15 +78,19 @@ export default function TermsPage() {
             After you buy, you get a license key by email from Kaleo Dock, a few minutes after Paddle&rsquo;s receipt. The key is for you. Please don&rsquo;t share it, sell it or post it
             publicly. Kaleo Dock checks the key with our license server, as described in the <Link href="/privacy">privacy policy</Link>.
           </p>
+          <p>Kaleo Dock checks your license online about once a day. It keeps working for up to 30 days without a connection, then asks you to connect once. The license itself doesn&rsquo;t expire.</p>
           <p>
             You can activate one key on up to 3 PCs at a time. To use it on another PC, free a spot on one of them first (in Kaleo Dock, Settings &gt; License &gt; Release this PC), or write to us and we&rsquo;ll free one.
           </p>
         </>
       ) : (
-        <p>
-          After you buy, you get a license key by email. The key is for you. Please don&rsquo;t share it, sell it or post it publicly. Kaleo Dock checks the key with our license
-          server, as described in the <Link href="/privacy">privacy policy</Link>.
-        </p>
+        <>
+          <p>
+            After you buy, you get a license key by email. The key is for you. Please don&rsquo;t share it, sell it or post it publicly. Kaleo Dock checks the key with our license
+            server, as described in the <Link href="/privacy">privacy policy</Link>.
+          </p>
+          <p>Kaleo Dock checks your license online about once a day. It keeps working for up to 30 days without a connection, then asks you to connect once. The license itself doesn&rsquo;t expire.</p>
+        </>
       )}
 
       <h2>What you can&rsquo;t do</h2>

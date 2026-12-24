@@ -209,6 +209,10 @@ const TrayTile = memo(function TrayTile({ item, inDock, touch, children, label }
   // Apps live in the dock once; a widget in the dock can still go on the desktop.
   const draggable = !(inDock && item.k === "app");
   const pressedBy = useRef("");
+  // KD-059: whether this press is beginDrag's (it toggles on a tap), decided when it starts. Read
+  // at click time, draggable had already changed with the toggle (an app just added to the dock
+  // can't be dragged), so the click toggled it back out: one press, two toggles.
+  const tapsInDrag = useRef(false);
   return (
     <button
       type="button"
@@ -223,13 +227,14 @@ const TrayTile = memo(function TrayTile({ item, inDock, touch, children, label }
       onContextMenu={(e) => e.preventDefault()}
       onPointerDown={(e) => {
         pressedBy.current = e.pointerType;
+        tapsInDrag.current = draggable && e.pointerType !== "touch";
         if (!draggable) return;
         beginDrag(e, { from: "tray", item }, { onDrop: (t, x, y) => applyDrop(getActiveSceneId(), { from: "tray", item }, t, x, y), onTap: toggle });
       }}
       onClick={(e) => {
         // Touch taps, keyboard presses (detail 0) and clicks on a tile that can't be dragged
         // toggle here; other mouse clicks are taps in beginDrag.
-        if (e.detail === 0 || pressedBy.current === "touch" || !draggable) toggle();
+        if (e.detail === 0 || pressedBy.current === "touch" || !tapsInDrag.current) toggle();
       }}
       onKeyDown={(e) => {
         if (e.key === "Enter" && e.shiftKey && item.k === "widget") {
@@ -425,16 +430,70 @@ const TrayPanel = memo(function TrayPanel({ open, side, sideInset, top, wide }: 
     };
   }, [open]);
 
+  // KD-013: on a phone the panel grows up from the dock, which sits at the bottom of the page's
+  // first screen, so on a scrolled page its top (the heading and Done) went above the screen by
+  // the scrolled distance. While it is open its height is capped at the room between the site
+  // menu (8px clear) and its own bottom, read once a frame at most, on scroll and resize;
+  // what doesn't fit scrolls inside it (TrayScroll). Desktops keep the room between the dock and
+  // the Island (globals.css).
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!open || !touch || !el) return;
+    let raf = 0;
+    // Below the site menu, which is fixed over the top of the screen (--nav-bottom, the room the
+    // page keeps for it on anchors): under it, the menu covered "Build your dock" once the page
+    // was scrolled 150 to 400px (KD-013).
+    const top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-bottom")) || 68) + 8;
+    // Scrolled so far that the dock nears the menu, there is no room for a panel above it: the
+    // panel hides (Edit stays on, the dock keeps its badges and Done) until the page comes back.
+    // #40: the panel's bottom from its layout (its containing block and its CSS bottom), not its
+    // drawn box: it opens with a slide and a scale, and a room read from that box in the opening
+    // commit was off by the slide until something measured again.
+    const bottomOf = () => {
+      const cb = el.offsetParent as HTMLElement | null;
+      const b = parseFloat(getComputedStyle(el).bottom);
+      if (!cb || !Number.isFinite(b)) return el.getBoundingClientRect().bottom;
+      return cb.getBoundingClientRect().top + cb.clientTop + cb.clientHeight - b;
+    };
+    const fit = () => {
+      raf = 0;
+      const room = Math.floor(bottomOf() - top);
+      el.style.setProperty("--tray-room", `${Math.max(120, room)}px`);
+      el.toggleAttribute("data-no-room", room < 120);
+    };
+    const later = () => {
+      if (!raf) raf = requestAnimationFrame(fit);
+    };
+    fit();
+    window.addEventListener("scroll", later, { passive: true });
+    window.addEventListener("resize", later);
+    // The dock takes its edit size a frame after the panel opens, which moves the panel's bottom
+    // without a scroll or resize: watch the dock and the panel too.
+    const ro = new ResizeObserver(later);
+    ro.observe(el);
+    const bar = el.closest(".dock-layer")?.querySelector(".kdock");
+    if (bar) ro.observe(bar);
+    // #40: and the hero the dock sits in: a row above it that changes height moves the dock and the
+    // panel with no scroll or resize of either (the glass switcher used to leave while editing).
+    const hero = el.closest(".hero-track");
+    if (hero) ro.observe(hero);
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      window.removeEventListener("scroll", later);
+      window.removeEventListener("resize", later);
+      el.style.removeProperty("--tray-room");
+      el.removeAttribute("data-no-room");
+    };
+  }, [open, touch]);
+
   // Focus the tray when it opens, so keyboard users land in it.
   useEffect(() => {
     if (open) ref.current?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
   }, [open]);
 
-  const done = () => {
-    edit.stop();
-    // Back to the button that opened the tray.
-    requestAnimationFrame(() => document.querySelector<HTMLElement>("[data-edit-toggle]")?.focus({ preventScroll: true }));
-  };
+  // Back to the button that opened the tray, in the commit that closes it (Dock.tsx, EditButton).
+  const done = () => edit.stop(true);
 
   const controls = (
     <div className="flex flex-col gap-2.5">

@@ -293,14 +293,16 @@ const PLAIN: { label: string; icon: ReactNode }[] = [...ICONS.slice(0, 3), { lab
  * Windows' own white labels with their shadow on a dark wallpaper (the stock blue), dark ink on a
  * light one (Kaleo Dock's Chill desk), where white labels fell to 1.5:1.
  */
-export function DesktopIcons({ className = "", plain = false, tone = "dark" }: { className?: string; plain?: boolean; tone?: "light" | "dark" }) {
+export function DesktopIcons({ className = "", plain = false, tone = "dark", compact = false }: { className?: string; plain?: boolean; tone?: "light" | "dark"; compact?: boolean }) {
+  // KD-014: compact is the phone's Before and after (Figma 146:5973): 64px wide, 60px apart, so the
+  // column clears the Island beside it and the Clock below it in Kaleo Dock's half.
   return (
-    <ul className={`desktop-icons flex flex-col gap-1 ${className}`} aria-label="Desktop icons" data-tone={tone}>
+    <ul className={`desktop-icons flex flex-col ${compact ? "" : "gap-1"} ${className}`} aria-label="Desktop icons" data-tone={tone}>
       {(plain ? PLAIN : ICONS).map((i) => (
         <li key={i.label}>
-          <span className="desktop-icon flex w-[76px] flex-col items-center gap-1 rounded-[8px] px-1 py-1.5 text-center">
+          <span className={`desktop-icon flex flex-col items-center rounded-[8px] text-center ${compact ? "w-16 gap-0.5 px-0.5 py-1" : "w-[76px] gap-1 px-1 py-1.5"}`}>
             {i.icon}
-            <span className="desktop-icon-label text-[11.5px] font-medium leading-[14px]">{i.label}</span>
+            <span className={`desktop-icon-label text-[11.5px] font-medium leading-[14px] ${compact ? "whitespace-nowrap" : ""}`}>{i.label}</span>
           </span>
         </li>
       ))}

@@ -812,7 +812,7 @@ async function jobHero(rec, base) {
   // The dock's menus (tray flyouts), then the phone menu.
   const MENUS = [
     ["control center", '#top [aria-label*="Opens quick settings"], #top [aria-label*="Opens the tray menu"]'],
-    ["calendar flyout", '#top button[aria-label*="alendar"]'],
+    ["calendar flyout", '#top button[data-tile="clock"]'],
     ["notifications flyout", '#top button[aria-label*="otification"]'],
     ["phone menu", ".topnav-menu"],
   ];

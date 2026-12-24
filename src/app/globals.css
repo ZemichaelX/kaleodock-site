@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* The source stamp (written by next.config.ts, checked by scripts/build/check-css.mjs). */
+@import "./css-stamp.css";
 
 @theme inline {
   --font-sans: var(--font-funnel-sans), ui-sans-serif, system-ui, sans-serif;
@@ -43,6 +45,14 @@ html {
   scroll-padding-top: var(--nav-bottom);
   -webkit-tap-highlight-color: transparent;
 }
+/* Overnight round (accessibility): reduced motion jumps instead of gliding, on Tab, anchors and
+   scripted scrolls. It sits here, unlayered like the rule above: the copy inside @layer
+   components below never applied, since an unlayered rule beats any layered one. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
 
 @media (min-width: 768px) {
   html {
@@ -65,6 +75,26 @@ body {
   background: color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
+/* KD-012: the skip link, out of sight until it has keyboard focus; then a small off-white pill at
+   the top left, over the menu. The main it leads to takes focus without a ring. */
+.skip-link {
+  position: fixed;
+  left: 16px;
+  top: 12px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: #faf7f0;
+  color: #16181b;
+  font: 500 15px/20px var(--font-sans);
+  translate: 0 -200%;
+}
+.skip-link:focus-visible {
+  translate: 0 0;
+}
+#main:focus {
+  outline: none;
+}
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -227,6 +257,17 @@ button.keycap:hover:not(.is-active) {
 .dock-item:focus-within .dock-tip {
   opacity: 1;
   transform: translateY(0);
+}
+/* KD-031: with reduced motion the name tag fades in where it rests (it rose 4px). */
+@media (prefers-reduced-motion: reduce) {
+  .dock-tip {
+    transform: none;
+    transition: opacity 0.14s ease;
+  }
+}
+.experience[data-reduced] .dock-tip {
+  transform: none;
+  transition: opacity 0.14s ease;
 }
 .menu-sheet {
   background: rgb(20 22 26 / 0.94);
@@ -513,17 +554,18 @@ section[data-off] .skeleton::after {
     }
   }
 
-  /* Things around the card arrive just after it. Pure CSS, so it runs before hydration. */
+  /* Things around the card arrive just after it. Pure CSS, so it runs before hydration.
+     KD-010: they rise 12px into place as they fade in, from invisible. They used to rise only,
+     in full view from the first paint (so an animation that never ran left them visible): the
+     Scene keys and the glass tray showed at full opacity and then moved. With reduced motion (no
+     animation) they are there at once. */
   .intro-rise {
     animation: intro-rise 0.6s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
-  /* Movement only: if the animation never runs, the element is still visible. */
   @keyframes intro-rise {
     from {
+      opacity: 0;
       translate: 0 12px;
-    }
-    to {
-      translate: 0 0;
     }
   }
 
@@ -1618,6 +1660,10 @@ html.lenis {
 .experience[data-reduced] .hero-custom-wall.is-out {
   --wp-o: 0;
 }
+/* KD (load scrim): a layer that only covers the same picture lands at once (HeroCustomWall.tsx). */
+.hero-custom-wall.is-instant {
+  animation: none;
+}
 
 /* ---------- Round 8 (wall): per-Scene picks, the dock's wallpaper picker, the framed hero
    (HeroCustomWall.tsx, WallpaperPicker.tsx, Hero.tsx) ---------- */
@@ -2134,6 +2180,17 @@ html.lenis {
   /* The tray takes at most the room between the dock and the Island. */
   .dock-layer .edit-tray {
     max-height: calc(100% - var(--tray-bottom, 80px) - 64px);
+  }
+  /* KD-013: on a phone, also no taller than the room above it on the screen (EditTray.tsx). */
+  @media (max-width: 767px) {
+    .dock-layer .edit-tray {
+      max-height: min(calc(100% - var(--tray-bottom, 80px) - 64px), var(--tray-room, 100vh));
+    }
+    /* No room for it below the menu (the dock scrolled up to it): hidden until there is. */
+    .dock-layer .edit-tray[data-no-room] {
+      visibility: hidden;
+      opacity: 0;
+    }
   }
   /* Round 24b (owner): at least 16px below the Island (its bottom is 140px down the desktop). */
   @media (min-width: 768px) {
@@ -3436,6 +3493,7 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
     width: 12px;
     height: 12px;
     color: var(--tray-ink-2);
+    --kd-icon-color: var(--tray-ink-2);
     opacity: 0;
     transition: opacity 0.15s ease;
   }
@@ -3696,9 +3754,34 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
      between the Island and the Scene keys above the dock (at its top if that room is
      too short); on phones, on the site margins. */
   /* Round 14: the left column, on the container's left edge, 184px down at 900 tall. */
-  .hero-card-pos {
-    left: max(12px, var(--site-pad), (100vw - var(--site-max)) / 2);
-    top: max(var(--card-a), calc(var(--card-top) + (100svh - 900px) / 2));
+  /* KD-010: the column and the desk widgets, placed by CSS alone (Hero.tsx, hero-col-box). The
+     box runs from the Island's clearance to the Scene keys'; its height is the room. The lead
+     spacer takes half the room left over (the column centred) but no more than its resting line,
+     184px at 900 tall and half of any difference (COLUMN_TOP + (h - 900) / 2); when the column
+     is taller than the room it sits on the box's top. */
+  .hero-col-box {
+    top: var(--box-top);
+    bottom: var(--box-b);
+  }
+  /* The column sits on its resting line, 184px down at 900 tall and half of any difference,
+     never above the Island's clearance; it rises toward the Island only if it would not fit
+     above the Scene keys (this spacer shrinks). Not centred in the room: that made its place
+     depend on its own height, which changes while the web fonts load (a 7px move on a machine
+     whose fallback font is not Arial-like, KD-010 in CI). */
+  .hero-col-lead {
+    flex: 0 1 auto;
+    min-height: 0;
+    height: max(0px, calc(var(--col-top) + (100% + var(--box-top) + var(--box-b) - 900px) / 2 - var(--box-top)));
+  }
+  .hero-col {
+    margin-left: max(12px, max(var(--site-pad), (100vw - var(--site-max)) / 2) - var(--work-l));
+  }
+  .kit-desk,
+  .tray-right {
+    right: max(12px, max(var(--site-pad), (100vw - var(--site-max)) / 2) - var(--work-r));
+  }
+  .kit-desk {
+    top: 0;
   }
   /* The Scene keys: on the site container's left edge, just above the dock. */
   .hero-keys-pos {
@@ -3708,6 +3791,10 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
   /* The Island: 96px down from md up, 80px on phones (ISLAND_TOP, ISLAND_TOP_NARROW). */
   .hero-island-pos {
     top: 96px;
+  }
+  /* #40: shown only once the whole Island's HTML has been parsed (the marker after it, Hero.tsx). */
+  .hero-island-pos:not(:has(> .isl-end)) {
+    visibility: hidden;
   }
   /* The dock lays itself out for the screen in script: on a phone, the server's
      desktop guess would show and then jump, so it waits for hydration and fades in. */
@@ -3724,9 +3811,8 @@ html[data-wall-dock][data-wall-tone] .experience[data-style="prism"] .hk-keys {
     .hero-island-pos {
       top: 80px;
     }
-    .hero-card-pos {
-      left: auto;
-      top: auto;
+    .hero-col {
+      margin-left: 0;
     }
     .hero-keys-pos {
       left: var(--site-pad);
@@ -4200,11 +4286,16 @@ html[data-capture] body {
   .hi-signup .mt-3 {
     margin-top: 18px;
   }
+  /* KD-015: a Kitset icon's colour is its inline var(--kd-icon-color, currentColor), which a
+     stylesheet colour never beats: rules for icons set --kd-icon-color (color stays for plain svg).
+     The hero form's mail icon took the Scene's ink instead of its own dark grey: off-white on the
+     off-white field in the dark Scenes (1.1:1). */
   .ls-field-icon {
     z-index: 1;
     width: 16px;
     height: 16px;
     color: rgb(var(--ink-rgb) / 0.62);
+    --kd-icon-color: rgb(var(--ink-rgb) / 0.62);
   }
   .hi-signup .ls-input {
     background: var(--kd-page-raised);
@@ -4216,6 +4307,7 @@ html[data-capture] body {
   }
   .hi-signup .ls-field-icon {
     color: rgb(22 24 27 / 0.62);
+    --kd-icon-color: rgb(22 24 27 / 0.62);
   }
   .hi-signup .ls-btn {
     padding-inline: 20px;
@@ -4244,6 +4336,7 @@ html[data-capture] body {
     width: 16px;
     height: 16px;
     color: var(--ink-2);
+    --kd-icon-color: var(--ink-2);
   }
   /* After launch: the price chip inside Buy (Figma Buy button). */
   .hi-price-chip {
@@ -5786,6 +5879,7 @@ html[data-capture] body {
 }
 .cband .ls-field-icon {
   color: #e2ded6;
+  --kd-icon-color: #e2ded6;
 }
 @media (max-width: 767px) {
   .cband .ls-field-icon {
@@ -6173,6 +6267,7 @@ section[data-off] .lw-bar-fill {
 }
 .lw-signup .ls-field-icon {
   color: rgb(22 24 27 / 0.62);
+  --kd-icon-color: rgb(22 24 27 / 0.62);
 }
 .lw-signup .ls-btn {
   padding-inline: 20px;
@@ -7181,7 +7276,7 @@ button.kround.is-primary:hover { filter: brightness(1.06); background: var(--acc
   gap: 16px;
   width: 344px;
   grid-template-columns: 344px;
-  grid-template-areas: "claude" "streak" "clock" "crypto";
+  grid-template-areas: "claude" "streak" "clock" "rates";
 }
 .wteaser-grid > .wt-more { display: none; }
 @container (min-width: 704px) {
@@ -7189,7 +7284,7 @@ button.kround.is-primary:hover { filter: brightness(1.06); background: var(--acc
     width: 704px;
     grid-template-columns: repeat(2, 344px);
     grid-template-rows: repeat(6, 164px);
-    grid-template-areas: "claude crypto" "streak pc" "ci dev" "ci clock" "calc net" "music todo";
+    grid-template-areas: "claude rates" "streak pc" "ci dev" "ci clock" "calc net" "music todo";
   }
   .wteaser-grid > .wt-more { display: flex; }
 }
@@ -7198,7 +7293,7 @@ button.kround.is-primary:hover { filter: brightness(1.06); background: var(--acc
     width: 1064px;
     grid-template-columns: repeat(3, 344px);
     grid-template-rows: repeat(4, 164px);
-    grid-template-areas: "claude ci crypto" "streak ci pc" "dev clock net" "calc music todo";
+    grid-template-areas: "claude ci rates" "streak ci pc" "dev clock net" "calc music todo";
   }
 }
 .wteaser-item { transition: opacity 0.3s ease, filter 0.3s ease; }
@@ -8204,7 +8299,7 @@ html[data-glass="webgl"] .isl.isl-site {
 .wf-glass { padding: 17px; border-radius: 28px; }
 .wf-glass[data-size="S"] { border-radius: 24px; }
 /* The /widgets card draws the glass and its 1 px rim; the frame owns the inset. */
-.wpg-card:has(> .wf) { padding: 0; }
+.wpg-card:has(> .wf, > [aria-hidden] > .wf) { padding: 0; }
 .wf *, .wf *::before, .wf *::after { box-sizing: border-box; }
 
 /* Slots */
@@ -8339,8 +8434,8 @@ html[data-glass="webgl"] .isl.isl-site {
 .wf-btn.is-full { display: flex; width: 100%; }
 .wf-btn > svg { width: 16px; height: 16px; flex-shrink: 0; }
 .wf-key { display: inline-flex; flex-shrink: 0; align-items: center; height: 18px; padding: 2px 6px; border-radius: 8px; background: var(--wf-well-strong); color: var(--wf-ink-2); white-space: nowrap; }
-.wf-check { display: block; flex-shrink: 0; width: 16px; height: 16px; color: var(--wf-ink-2); }
-.wf-check.is-on { color: var(--wf-accent-text); }
+.wf-check { display: block; flex-shrink: 0; width: 16px; height: 16px; color: var(--wf-ink-2); --kd-icon-color: var(--wf-ink-2); }
+.wf-check.is-on { color: var(--wf-accent-text); --kd-icon-color: var(--wf-accent-text); }
 
 /* Surfaces and readings */
 .wf-well { display: flex; flex-direction: column; min-width: 0; background: var(--wf-well); }
@@ -8588,6 +8683,7 @@ html[data-glass="webgl"] .isl.isl-site {
   cursor: pointer;
 }
 .wdv-seg button svg { width: 16px; height: 16px; flex-shrink: 0; }
+.wdv-seg button:disabled { opacity: 0.4; cursor: not-allowed; }
 /* The picked size or tone (aria-checked) and the focus ring: the one selected style (ui/Selected.tsx, round 25c). */
 .wdv-stage[data-tone="dark"] .wdv-seg { background: rgb(244 241 234 / 0.08); }
 .wdv-stage[data-tone="dark"] .wdv-seg button { color: #e2ded6; }
@@ -10321,6 +10417,10 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill):not(.kd-face) > [data-g="
   opacity: 0;
   transition: opacity 0.16s ease;
 }
+/* Overnight round (accessibility): a 24px target (WCAG 2.5.8) that still takes 12px of the
+   taskbar: it reaches 12px past the taskbar's end, into the dock's own padding. */
+.td-showdesk:not(.is-side) { width: 24px; margin-right: -12px; }
+.td-showdesk.is-side { height: 24px; margin-bottom: -12px; }
 .td-showdesk.is-side::before {
   left: 10px;
   top: 0;
@@ -10570,3 +10670,7 @@ html[data-glass="css"] .experience:not([data-style="solid"]) #top .desktop :is(#
 .experience:not([data-style="solid"]) .hero-intro :is(#gc-, .site-pill):is([data-tone-mix], [data-tone-mix] *) {
   --gc-fill: var(--glass-guard);
 }
+
+/* Overnight round (accessibility): a Seven moods card that takes keyboard focus is always
+   fully drawn, whatever the scroll-linked fade-in has reached (phones fade them in on scroll). */
+.md-card-li:focus-within { opacity: 1 !important; transform: none !important; }

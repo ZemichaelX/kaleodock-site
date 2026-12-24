@@ -53,3 +53,9 @@ export function socialMeta(path: string, title: string, description: string) {
     },
   };
 }
+
+/**
+ * The date at the top of Terms and Privacy: the day their current wording goes live (both
+ * promise to update it). Set it to the merge day whenever either page's text changes.
+ */
+export const TERMS_PRIVACY_UPDATED = "24 December 2026";

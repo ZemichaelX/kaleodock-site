@@ -4,11 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/db-migrate.mjs && next build",
+    "build": "node scripts/db-migrate.mjs && next build && node scripts/build/check-css.mjs",
     "start": "next start",
     "lint": "eslint",
     "db:migrate": "node scripts/db-migrate.mjs",
     "test:spacing": "node scripts/widget-spacing.mjs",
+    "test:license": "node scripts/license/contract-test.mjs",
     "check": "next build && node scripts/widget-spacing.mjs --serve --slack=0,0.02em"
   },
   "dependencies": {

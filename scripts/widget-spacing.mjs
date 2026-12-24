@@ -416,8 +416,12 @@ let filterPasses = 0;
 async function mountDesks(dp) {
   // Desks mount their cards as they come near (only the first is eager): bring each into view first.
   for (const id of await dp.$$eval("section[data-category]", (ss) => ss.map((x) => x.id))) {
-    await dp.locator(`#${id}`).scrollIntoViewIfNeeded();
-    await dp.waitForFunction((i) => document.getElementById(i)?.querySelector("[data-widget]"), id, { timeout: 10_000 }).catch(() => {});
+    // Scroll it into view directly: Playwright's scrollIntoViewIfNeeded first waits for the
+    // element to hold still, and a desk filling a few cards per frame keeps growing, which
+    // timed out on a busy CI runner (#37's spacing job, 2026-12-22).
+    await dp.evaluate((i) => document.getElementById(i)?.scrollIntoView({ block: "start" }), id);
+    // A desk mounts its widgets a few per frame: wait until it is filled (data-filled).
+    await dp.waitForFunction((i) => document.getElementById(i)?.matches("[data-filled]"), id, { timeout: 20_000 }).catch(() => {});
   }
   await dp.waitForTimeout(400);
 }
@@ -431,8 +435,10 @@ const measureDesks = (dp) =>
       if (!rs.length) return { ...base, cards: 0, cols: 0, rows: 0, holes: 0, oneBand: true, dups: [] };
       const left = Math.min(...rs.map((r) => r.left));
       const top = Math.min(...rs.map((r) => r.top));
-      // Cards are drawn at the cell scale of their grid: read the step from the narrowest card.
-      const unit = Math.min(...rs.map((r) => r.width));
+      // Cards are drawn at the cell scale of their grid: one cell is the smallest card side (an S
+      // card's width, or an M card's height). Read from widths alone, a desk with no S card (all
+      // M and L, as Builders under At launch) took M's width for a cell and saw holes that weren't there.
+      const unit = Math.min(...rs.map((r) => Math.min(r.width, r.height)));
       const scale = unit / CELL;
       const step = STEP * scale;
       const placed = rs.map((r) => ({ c: Math.round((r.left - left) / step), r: Math.round((r.top - top) / step), w: Math.round((r.width + GAP * scale) / step), h: Math.round((r.height + GAP * scale) / step) }));

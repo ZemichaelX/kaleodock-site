@@ -964,6 +964,43 @@ async function kd191(browser, base) {
 }
 
 /**
+ * KD-269 (round 2E): with 100, 150 and 200% text on 320 and 390, every link and button of the top bar
+ * lies inside the screen on every kind of page (the menu button was at 368 to 448 of 390 at 200%), and
+ * the menu button is there.
+ */
+async function kd269(browser, base) {
+  const fails = [];
+  const routes = ["/", "/widgets", "/wallpapers", "/docs", "/docs/install", "/changelog", "/roadmap", "/terms", "/refund", "/privacy", "/download"];
+  for (const w of [320, 390]) {
+    for (const px of [16, 24, 32]) {
+      const ctx = await browser.newContext({ viewport: { width: w, height: 844 }, isMobile: true, hasTouch: true });
+      const page = await ctx.newPage();
+      const cdp = await ctx.newCDPSession(page);
+      await cdp.send("Page.setFontSizes", { fontSizes: { standard: px, fixed: Math.round((px * 13) / 16) } });
+      for (const r of routes) {
+        await page.goto(`${base}${r}`, { waitUntil: "load" });
+        await page.waitForTimeout(200);
+        const g = await page.evaluate((w) => {
+          const nav = document.querySelector(".topnav");
+          if (!nav) return { none: true };
+          const out = [...nav.querySelectorAll("a, button")].filter((e) => e.checkVisibility()).map((e) => ({ name: (e.getAttribute("aria-label") || e.textContent || "").trim().slice(0, 24), b: e.getBoundingClientRect() })).filter((x) => x.b.width > 0 && (x.b.left < -0.5 || x.b.right > w + 0.5)).map((x) => `"${x.name}" ${Math.round(x.b.left)} to ${Math.round(x.b.right)}`);
+          const menu = nav.querySelector(".topnav-menu");
+          return { out, menu: !!menu && menu.checkVisibility() };
+        }, w);
+        const at = `${r} at ${w}, ${Math.round((px / 16) * 100)}% text`;
+        if (g.none) fails.push(`${at}: no top bar`);
+        else {
+          for (const o of g.out) fails.push(`${at}: ${o} of ${w}`);
+          if (!g.menu) fails.push(`${at}: no menu button`);
+        }
+      }
+      await ctx.close();
+    }
+  }
+  return fails;
+}
+
+/**
  * Phone visitor pass (24 Dec): a phone fetches a Scene's hero file only when it is about to be seen.
  * A visitor who scrolls past the hero gets at most the one the hero's Scene loop shows next (the
  * idle prefetch fetched all seven), and touching a Scene key (Seven moods' cards on a phone) fetches
@@ -1011,7 +1048,7 @@ async function kd158(browser, base) {
   return fails;
 }
 
-const CHECKS = { kd010, kd011, kd012, kd013, kd014, kd015, hint, esc, kd031, loadscrim, kd059, kd154, kd155, kd157, kd158, kd191, phonewalls };
+const CHECKS = { kd010, kd011, kd012, kd013, kd014, kd015, hint, esc, kd031, loadscrim, kd059, kd154, kd155, kd157, kd158, kd191, kd269, phonewalls };
 
 const only = val("only")?.split(",");
 const base = arg("serve") ? await serve(Number(val("serve")) || 3418) : val("base") || "http://localhost:3412";

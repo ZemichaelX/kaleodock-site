@@ -10858,3 +10858,27 @@ html[data-glass="css"] .experience:not([data-style="solid"]) #top .desktop :is(#
 }
 /* Launch rehearsal: the installer didn't answer (Thanks.tsx, InstallerNote). */
 .thx-dl-down { max-width: 440px; margin: 0; }
+
+/* KD-269 (round 2E): with 150 or 200% text on a phone the bar's sizes grew with the text (they are in
+   rem) and the menu button left the screen at 390 (368 to 448 px at 200%). On a phone the menu button
+   keeps its 40 px, and when the row is too narrow for the launch button (or, after launch, Download
+   free) next to the logo, measured in rem so it follows the text size, the bar leaves it out: the menu
+   has the same action, and the menu button moves to the row's end. The query measures inside the
+   bar's padding: at 100% text the row fits from 348 px there (a 390 px wide phone). */
+@media (max-width: 767px) {
+  .topnav {
+    container: topnav / inline-size;
+  }
+  .topnav .topnav-menu {
+    width: 40px;
+    height: 40px;
+  }
+  @container topnav (max-width: 21.7rem) {
+    .topnav .topnav-act {
+      display: none !important;
+    }
+    .topnav .topnav-menu {
+      margin-left: auto;
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Launch day: the site, the owner's list
 
-There are two lists, and together they are one path. This one leads. Its step **Build and publish the installer** sends you to the app's list, [docs/launch-day-app.md](https://github.com/ZemichaelX/kaleodock-app/blob/next/docs/launch-day-app.md) in the app's repo, and the app's list sends you back here, at **Set LAUNCH_AT**. Go from top to bottom.
+There are two lists, and together they are one path. This one leads. Three of its steps send you to the app's list (**Order the certificate**, **The app's keys** and **Build and publish the installer**), [docs/launch-day-app.md](https://github.com/ZemichaelX/kaleodock-app/blob/next/docs/launch-day-app.md) in the app's repo, and the app's list sends you back here, at **Set LAUNCH_AT**. Go from top to bottom.
 
 Steps have names, not numbers, on both lists. If you get stuck, stop there and send the orchestrator chat the step's name and what you see. A picture of the screen is best.
 
@@ -50,9 +50,17 @@ Paddle has to approve kaleodock.com before it sells there. These are two things,
 
 **You should see** kaleodock.com marked Approved on that page, after a few days. Paddle mails you when it is.
 
+### Order the certificate (the app's list)
+
+In the app's list, **Order the certificate**, now: it takes one to two weeks. You can launch without it.
+
 ## Before launch day
 
 Any day this week.
+
+### The app's keys (the app's list)
+
+In the app's list, any day, in this order: **Make the update key**, **Give the build its keys** and **Make the two client IDs**. Then back here.
 
 ### Paddle live
 
@@ -85,7 +93,7 @@ Two secrets that only you make, on your own PC. Open a command window (Windows k
    node -e "const k=require('crypto').generateKeyPairSync('ed25519');console.log('PRIVATE (Vercel, secret):',k.privateKey.export({type:'pkcs8',format:'der'}).toString('base64'));console.log('PUBLIC (the app):',k.publicKey.export({type:'spki',format:'der'}).toString('base64'))"
    ```
 
-   It prints two lines. In your password manager: a new entry **Kaleo license signing key (production)**, with the text after `PRIVATE (Vercel, secret):` as the password, and the whole `PUBLIC (the app):` line in the notes. The app gets the public half later from the site itself (**Redeploy, then check the public key**), not from here.
+   It prints two lines. In your password manager: a new entry **Kaleo license signing key (production)**, with the text after `PRIVATE (Vercel, secret):` as the password. The `PUBLIC (the app):` line needn't be kept: the app's list takes the public half from the site itself, after **Redeploy, then check the public key**.
 3. To copy from the black window: select the text with the mouse, then press Enter (or right-click). Close the window when both are saved, and look in your password manager that both entries are there.
 
 ### support@kaleodock.com must receive mail
@@ -134,8 +142,8 @@ Vercel uses new values only after a deploy.
 
 The app downloads its wallpapers from a release of their own.
 
-1. **The files:** the full wallpaper pack, 73 wallpapers, under the exact names in the app's list [scripts/release/wallpapers/manifest.json](https://github.com/ZemichaelX/kaleodock-app/blob/main/scripts/release/wallpapers/manifest.json), plus `wallpapers-small.zip`. They are in neither repo yet: the full-size pictures come from you. If you're not sure which files these are, ask the orchestrator chat before this step.
-2. Open https://github.com/ZemichaelX/kaleodock-releases/releases/new. Choose a tag, type `wallpapers-v1`, Create new tag. Title: anything, for example `Wallpapers 1`.
+1. **The files:** only the pack's `.jpg` files and `wallpapers-small.zip`, 147 files, about 274 MB, under the exact names in the app's [scripts/release/wallpapers/manifest.json](https://github.com/ZemichaelX/kaleodock-app/blob/next/scripts/release/wallpapers/manifest.json). Leave out the `.avif` files (not used) and every file whose name starts with `classics-` (that set was taken out on 24 December). The zip is the new one, 935,163 bytes, which the orchestrator made. The pictures are in neither repo: if you're not sure which folder holds them, ask the orchestrator chat before this step.
+2. Open https://github.com/ZemichaelX/kaleodock-releases/releases/new. (If GitHub says the repository is empty, add a README first: on the repository's page, Add a README, Commit changes.) Choose a tag, type `wallpapers-v1`, Create new tag. Title: anything, for example `Wallpapers 1`.
 3. Drag all the pack's files into the box that says "Attach binaries", and wait until every one has finished.
 4. **Untick "Set as the latest release"** (the installer's release must be the latest one), and click Publish release.
 
@@ -143,9 +151,7 @@ The app downloads its wallpapers from a release of their own.
 
 ### Build and publish the installer
 
-Now the app's list: [docs/launch-day-app.md](https://github.com/ZemichaelX/kaleodock-app/blob/next/docs/launch-day-app.md), from **Add the license key** to the end of **Check the download and the update**. It needs **Redeploy, then check the public key** and **Upload the wallpaper pack** done, so the app gets the live public key. At its end it sends you back here.
-
-**You should see**, in a private window (Ctrl+Shift+N), the installer download from https://github.com/ZemichaelX/kaleodock-releases/releases/latest/download/KaleoDock-Setup.exe (today it answers 404).
+Now the app's list: [docs/launch-day-app.md](https://github.com/ZemichaelX/kaleodock-app/blob/next/docs/launch-day-app.md), from **Add the license key** to the end of **Check the download and the update**. It needs **Redeploy, then check the public key** and **Upload the wallpaper pack** done, so the app gets the live public key. Its last step, **Check the download and the update**, checks the download, and then it sends you back here.
 
 ## On launch day
 
@@ -192,7 +198,7 @@ vercel.com, Deployments: the newest Production one says Ready. Then:
 - The key activates Kaleo Dock on your PC (right-click the dock's empty glass, Enter license key).
 - `unsent` in the support tool (docs/support.md) lists nothing.
 
-Then refund it in Paddle (KD-207): Transactions, the purchase, Refund, the full amount. Right after the first sale Paddle may hold the refund for its own approval, because it is about as large as the balance: until Paddle approves it, the key stays on, which is correct. `refund` in the support tool then says the refund is made and waiting for Paddle; look again the next day.
+Then refund it in Paddle (KD-207): Transactions, the purchase, Refund, the full amount. Right after the first sale Paddle may hold the refund for its own approval, because it is about as large as the balance: until Paddle approves it, the key stays on, which is correct. `refund` in the support tool then says the refund is made and waiting for Paddle; look again the next day. Once the refund goes through, Kaleo Dock on your own PC turns off at its next license check,, as any refunded key does.
 
 ### If the launch goes wrong
 

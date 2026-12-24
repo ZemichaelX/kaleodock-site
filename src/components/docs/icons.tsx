@@ -4,6 +4,7 @@ import { KitBell16 } from "@/components/icons/kitset/KitBell16";
 import { KitChevronUp16 } from "@/components/icons/kitset/KitChevronUp16";
 import { KitContrast16 } from "@/components/icons/kitset/KitContrast16";
 import { KitFolder16 } from "@/components/icons/kitset/KitFolder16";
+import { KitImage16 } from "@/components/icons/kitset/KitImage16";
 import { KitMoon16 } from "@/components/icons/kitset/KitMoon16";
 import { KitMoreHorizontal16 } from "@/components/icons/kitset/KitMoreHorizontal16";
 import { KitSparkle16 } from "@/components/icons/kitset/KitSparkle16";
@@ -48,6 +49,7 @@ const ICONS = {
   sparkle: KitSparkle16,
   moreApps: KitMoreHorizontal16,
   trash: KitTrash16,
+  image: KitImage16,
 } satisfies Record<DocIconName, unknown>;
 
 export function DocIcon({ name, className }: { name: DocIconName; className?: string }) {

@@ -15,9 +15,10 @@ import FileShelf, { meta as fileShelf } from "./file-shelf.mdx";
 import MoreApps, { meta as moreApps } from "./more-apps.mdx";
 import HiddenIcons, { meta as hiddenIcons } from "./hidden-icons.mdx";
 import Uninstall, { meta as uninstall } from "./uninstall.mdx";
+import SceneWallpapers, { meta as sceneWallpapers } from "./scene-wallpapers.mdx";
 
 /**
- * Round 25: the guides, in reading order (the docs nav, prev and next, "Guide 1 of 15").
+ * Round 25: the guides, in reading order (the docs nav, prev and next, "Guide 1 of 16").
  * Each slug is its file name here and its URL, /docs/<slug>. To add a guide, add its .mdx
  * file with `export const meta` and list it here.
  */
@@ -29,6 +30,7 @@ export const GUIDES: Guide[] = [
   { slug: "move-to-a-new-pc", meta: moveToANewPc, Body: MoveToANewPc },
   { slug: "scenes", meta: scenes, Body: Scenes },
   { slug: "scenes-with-apps", meta: scenesWithApps, Body: ScenesWithApps },
+  { slug: "scene-wallpapers", meta: sceneWallpapers, Body: SceneWallpapers },
   { slug: "keyboard-shortcuts", meta: keyboardShortcuts, Body: KeyboardShortcuts },
   { slug: "notifications", meta: notifications, Body: Notifications },
   { slug: "do-not-disturb", meta: doNotDisturb, Body: DoNotDisturb },

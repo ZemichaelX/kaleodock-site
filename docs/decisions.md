@@ -276,7 +276,7 @@
 - 15 guides under /docs (was 8), written from kaleodock-app next at 9c135675: every step uses the app's own words, every sentence was checked against its code. New: Scenes that come on with an app, The bell and notifications, Smart moments and Do not disturb, The File shelf, When the dock is full, Hidden icons, Uninstall Kaleo Dock. Brought up to date: Move or hide the dock (edges, When a window is in the way, Keep windows clear of the dock), Get your taskbar back (the helper, the sign-in safety net, what to do if it stays hidden), Move to a new PC (Release this PC, the 3-PC message, what happens on the released PC), Scenes (where Turn on by itself is).
 - Facts from the code that the site had wrong or didn't say: Kaleo Dock never asks for notification access with a pop-up, the switch is Windows' own; the dock is only ever on the main screen; Release this PC has no confirmation; an offline uninstall keeps the key so a reinstall takes the spot back.
 - Do not disturb stays in sentence case in the guides (the copy rule), where the app writes Do Not Disturb on two labels.
-- Not yet: a guide for the Scenes' wallpapers and how your own comes back, until the app's #194 is on next.
+- The Scenes' wallpapers and how your own comes back: its own guide since the app's #194 landed on next (8f914cc0). The app's wallpaper library is empty until the owner's pack is uploaded to the releases repo, so the guide says what to do when there's no Library (My folder).
 - The docs side card scrolls on its own when it's taller than the screen (15 guides at 900 px high), so every link can take focus in view.
 
 ### KD Tester round 1P on #41 (2026-12-24)

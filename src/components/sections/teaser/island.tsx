@@ -28,7 +28,7 @@ export const ISLAND_COPY = {
   timer: { title: "18:24", caption: "of 25 min, round 2" },
   done: { title: "Timer done", caption: "Pasta, 20 min" },
   charging: { title: "82%", caption: "Full at 23:10" },
-  dnd: { title: "Do not disturb", caption: "Alerts held" },
+  dnd: { title: "Do not disturb", caption: "Until you turn it off" },
 } as const;
 
 /** 20px glyphs for the leading circle (Kitset's 20 px drawings). */

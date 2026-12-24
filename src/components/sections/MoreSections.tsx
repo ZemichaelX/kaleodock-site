@@ -61,7 +61,8 @@ function SampleDock({ apps, dark, size }: { apps: AppId[]; dark: boolean; size: 
 }
 
 const STYLE_LINES: Record<GlassStyle, string> = {
-  clear: "Clear glass that shows the wallpaper as it is. The default.",
+  // Row 7 (KD-124): true for the hero's refracting glass and the app's clear one.
+  clear: "Clear glass that lets your wallpaper through. The default.",
   prism: "Clear glass with a rim tinted by the Scene's accent colour.",
   frost: "Soft, blurred glass that keeps a busy wallpaper calm.",
   solid: "An opaque finish, for the most contrast.",

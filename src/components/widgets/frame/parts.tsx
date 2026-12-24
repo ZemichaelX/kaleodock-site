@@ -104,7 +104,7 @@ export function Button({ icon, full, accent, children }: { icon?: ReactNode; ful
   );
 }
 
-/** A shortcut, as a small key cap (Commands: Ctrl + Alt + K). */
+/** A shortcut, as a small key cap. */
 export function KeyCap({ children }: { children?: ReactNode }) {
   return <span className="wf-key wf-caption">{children}</span>;
 }

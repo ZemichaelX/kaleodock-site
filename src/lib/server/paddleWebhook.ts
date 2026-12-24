@@ -37,6 +37,8 @@ export async function customerEmail(customerId: string): Promise<string | null> 
   const res = await fetch(`${base}/customers/${encodeURIComponent(customerId)}`, {
     headers: { Authorization: `Bearer ${key}` },
     cache: "no-store",
+    // KD-124 round 1P: with Paddle or Loops silent this hung for over 45 s; 8 s, as the widget request.
+    signal: AbortSignal.timeout(8000),
   });
   if (!res.ok) throw new Error(`Paddle customers API ${res.status}`);
   const json = (await res.json()) as { data?: { email?: string } };
@@ -62,6 +64,8 @@ export async function checkTransaction(transactionId: string): Promise<Transacti
   const res = await fetch(`${base}/transactions/${encodeURIComponent(transactionId)}`, {
     headers: { Authorization: `Bearer ${key}` },
     cache: "no-store",
+    // KD-124 round 1P: with Paddle or Loops silent this hung for over 45 s; 8 s, as the widget request.
+    signal: AbortSignal.timeout(8000),
   });
   if (res.status === 404) return "not_ours";
   if (!res.ok) throw new Error(`Paddle transactions API ${res.status}`);

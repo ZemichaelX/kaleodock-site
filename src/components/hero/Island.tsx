@@ -79,7 +79,7 @@ function useMoment(scene: SceneId, held: IslandState | null = null): Moment {
       return { key: "app", node: <MomentApp app="discord" /> };
     case "dnd":
       // Truth check (Lane 5, row 5): Stream and Night hold alerts until you leave them; a time is a setting.
-      return { key: `dnd:${scene === "night" ? "night" : "day"}`, node: <MomentDnd caption="Alerts held" /> };
+      return { key: `dnd:${scene === "night" ? "night" : "day"}`, node: <MomentDnd caption="Until you turn it off" /> };
     default:
       return {
         key: `music:${m.index}`,

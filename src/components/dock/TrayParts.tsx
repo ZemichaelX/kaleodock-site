@@ -365,6 +365,8 @@ export function CalendarBody() {
       <div className="flex items-start justify-between">
         <div className="flex flex-col">
           <span className="t-title text-[var(--ink)]">{title}</span>
+          {/* KD-124 (row 14): the app's calendar shows the week number. The demo's today is 5 December, week 49. */}
+          <span className="t-caption text-[var(--ink-2)]">{month === 0 ? "Week 49" : " "}</span>
         </div>
         <div className="flex gap-2">
           <button type="button" aria-label="Previous month" data-fly-first onClick={() => setMonth((m) => m - 1)} className="td-well grid h-7 w-7 place-items-center rounded-full">

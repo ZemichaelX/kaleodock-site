@@ -9,13 +9,13 @@ Lane 5 looked up all 198 promises of the site in the app (kaleodock-app, `docs/s
 | 3 | Focus: Pomodoro in the Island and the dock, music and weather beside it. | Focus: Pomodoro in the dock, your next event beside it. |
 | 5 | Night: Notion and Spotify up front, the Island quiet until 07:00. | Night: Notion and Spotify up front, alerts held until you leave it. |
 | 5 | Night's pill on the Seven moods desk: Do not disturb until 07:00 | Holds alerts until you leave |
-| 5 | The Island in Stream and Night: Do not disturb, Until 22:00 / Until 07:00 | Do not disturb, Alerts held |
+| 5 | The Island in Stream and Night: Do not disturb, Until 22:00 / Until 07:00 | Do not disturb, Until you turn it off (the app's words) |
 | 6 | Focus and Game's pill: Do not disturb is on | (no pill) |
-| 7 | Clear: Clean glass that bends the wallpaper at its edges. The default. | Clear: Clear glass that shows the wallpaper as it is. The default. |
+| 7 | Clear: Clean glass that bends the wallpaper at its edges. The default. | Clear: Clear glass that lets your wallpaper through. The default. (True of the hero's glass and the app's.) |
 | 8 | Search in the dock: Type to open apps, files and commands without leaving what you do. | Type to open apps, windows and commands, or work out a sum, without leaving what you do. |
 | 9 | Tools in the dock: Timer, clipboard history, keep awake, quick notes and more. Each opens from its dock tile. | Start a timer, keep the PC awake or see your note, right on the dock. |
 | 2 | Try it, Edit: Press Edit and a tray rises above the dock. Click apps and widgets to add them, then Done. | Add widgets: Right-click the dock and choose Widgets. (The Edit button in the pictures stays: it builds the page's own dock.) |
-| 14 | The dock's clock: a card with the next event, London and Tokyo; the calendar with events, busy days and the week number. | No card. The calendar shows the time, the date and the month. |
+| 14 | The dock's clock: a card with the next event, London and Tokyo; the calendar with events, busy days and the week number. | No card. The calendar shows the time, the date, the month and the week number. |
 | 15 | The wallpaper button in the dock pictures (moods, before and after, /thanks) | Gone from the pictures. **Still in the hero's live dock: see "For you" below.** |
 | 23 | Widgets: In the dock next to your apps, or on the desktop. | In the dock or on the desktop. |
 | new | Before and after: Close Kaleo Dock any time and the taskbar is back. | Close Kaleo Dock any time and the taskbar is back, even if it crashes. |
@@ -42,7 +42,7 @@ Widget lines (the letter is the size the page shows):
 | 25 | GitHub CI S | The last run on your branch: passing, failing or running. | The last run on your main branch: passing, failing or running. |
 | 26 | Netlify deploys S | The last deploy of your site and how long it took. | The last deploy of your site, and how it went. |
 | 27 | Clipboard history M | The last things you copied, ready to copy again. | The last texts you copied, ready to copy again. Never saved to disk. |
-| 28 | Keep awake S | No sleep until the download is done. | Keeps your PC awake for an hour or two, or until you stop. |
+| 28 | Keep awake S | No sleep until the download is done. | Keeps your PC awake until you stop. |
 | 29 | Stopwatch S | Start, lap and stop from the dock. | Start and stop from the dock, take laps on the desktop. |
 | 30 | Calculator S | Quick sums, always one click away. | Type a quick sum on your desktop and copy the answer. |
 | 31 | Disk space | How full your drives are. (S) | Same sentence, shown at M |
@@ -60,7 +60,7 @@ Widget lines (the letter is the size the page shows):
 | 43 | Time until S | Counts down to a time you set. | Counts down to a date you set. |
 | 45 | CPU L | Load over the last minute, per core. | Load over the last minute, and how busy each core is. |
 | 46 | Wi-Fi M | Your network and signal, one click to switch. | Your network, its signal and a switch for Wi-Fi. |
-| 47 | Recycle Bin | What's in the bin, and empty it. (S) | Same sentence, shown at M |
+| 47 | Recycle Bin | What's in the bin, and empty it. (S) | How full the bin is, and empty it. (M) |
 | 48 | Focus timer M | Pomodoro rounds with a ring you can read across the room. | Pomodoro rounds, with a ring that shows the time left. |
 | 49 | Quick launcher M | Your four most used apps, one click away. | Your most used apps, and any you add, one click away. |
 | 50 | Search M | Search your PC and the web from the dock. | Search apps, files, settings and the web from your desktop. |
@@ -75,9 +75,17 @@ Widget lines (the letter is the size the page shows):
 | 60 | Build status M | Passing or failing, without opening the terminal. | Your latest GitHub Actions build, passing or failing. Needs: GitHub sign-in |
 | 63 | Time zones L | Where your next trip's clock is at. | The time in other cities, and when to call. |
 | 64 | Headlines M | Top stories from the feeds you pick. | The latest stories from the feeds you pick. |
-| 65 | Notifications S | Your latest notifications in one place. | Notifications you haven't cleared yet, in one place. Needs: Notification access in Windows |
+| 65 | Notifications S | Your latest notifications in one place. | How many notifications wait, and from which apps. Needs: Notification access in Windows |
 
 The count: 109 at launch holds only if File shelf and Netlify deploys are in the release. They now sit behind one constant, `IN_RELEASE` in `src/lib/widgetCatalog.ts`. Set either to false and every count on the site follows (108).
+
+## KD Tester, round 1P (24 December)
+
+- Keyboard shortcuts: the Ruler's and the Reference image's shortcuts start off; the guide says to switch them on in the widget.
+- Try it: the phone line says "Scenes, the Island, Control Center and widgets" (was "Edit mode").
+- Clipboard history L: "Never saved to disk" (was "Stored on this PC").
+- Commands and Quick launcher (and Search S): no shortcut keys in the pictures (Ctrl + Alt + K, Alt + Space).
+- /widgets search box: "GitHub, Spotify, weather, timers" (was "crypto", which is coming later).
 
 ## Docs and changelog
 

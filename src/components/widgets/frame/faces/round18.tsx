@@ -32,7 +32,7 @@ import { KitTimer16 } from "@/components/icons/kitset/KitTimer16";
 import { KitTrash20 } from "@/components/icons/kitset/KitTrash20";
 import type { ComponentType } from "react";
 import { DodoMark, DubMark, GlmMark, GmailMark, GumroadMark, LemonSqueezyMark, OpenCodeMark, PaddleMark, PolarMark, ResendMark } from "../logos";
-import { Area, Avatar, Bars, Button, Chip, Dot, KeyCap, Meter, Segmented, Spark, Tile, Well } from "../parts";
+import { Area, Avatar, Bars, Button, Chip, Dot, Meter, Segmented, Spark, Tile, Well } from "../parts";
 import { Grow, Hero, Row, Small, Stack, Text, WidgetFrame, type Face, type WidgetSize } from "../WidgetFrame";
 import { DownloadRow, ProgressWell } from "./utilities";
 
@@ -629,7 +629,6 @@ const COMMANDS: [ComponentType<{ className?: string }>, string][] = [
 
 function Commands({ size }: V) {
   const icon = <KitApps16 />;
-  const key = <KeyCap>Ctrl + Alt + K</KeyCap>;
   const grid = (cols: number, rows: number, h: number, radius: 8 | 12) =>
     Array.from({ length: rows }, (_, r) => (
       <Row key={r} gap={8}>
@@ -648,12 +647,12 @@ function Commands({ size }: V) {
     );
   if (size === "M")
     return (
-      <WidgetFrame size="M" icon={icon} title="Commands" chip={key}>
+      <WidgetFrame size="M" icon={icon} title="Commands">
         {grid(4, 2, 40, 12)}
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Commands" chip={key} footer={<Button icon={<KitAdd16 />} full>Add command</Button>}>
+    <WidgetFrame size="L" icon={icon} title="Commands" footer={<Button icon={<KitAdd16 />} full>Add command</Button>}>
       <Well row pad={12} padY={8} gap={8}>
         <KitSearch16 className="wf-check" />
         <Text>Run a saved command</Text>

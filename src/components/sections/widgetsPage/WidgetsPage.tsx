@@ -298,7 +298,7 @@ export function WidgetsPage() {
                   setQuery(e.target.value);
                   if (was && e.target.value.trim()) requestAnimationFrame(toResults);
                 }}
-                placeholder="Search widgets: GitHub, Spotify, weather, crypto"
+                placeholder="Search widgets: GitHub, Spotify, weather, timers"
                 className="t-body"
                 autoComplete="off"
                 spellCheck={false}

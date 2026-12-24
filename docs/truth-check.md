@@ -2,6 +2,8 @@
 
 Lane 5 looked up all 198 promises of the site in the app (kaleodock-app, `docs/site-claims.md`, branch `lane-5/site-claims`). 65 weren't true as written. This branch changes what the site says; the app is unchanged. Rows 1, 4, 10, 12, 44, 59, 61 and 62 stay as they are, because the app does them now or will with group 4.
 
+Pictures of every change, before (#40) and after (this branch), 1440 and 390, light and dark: branch [claude/truth-check-pictures-1798075042](https://github.com/ZemichaelX/kaleodock-site/tree/claude/truth-check-pictures-1798075042) (its README lists the 17 pictures; it only holds pictures and is never merged).
+
 ## Home page
 
 | # | Was | Now |

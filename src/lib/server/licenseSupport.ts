@@ -20,7 +20,7 @@ export type SupportLicense = {
   email: string | null;
   createdAt: Date;
   emailedAt: Date | null;
-  revokedAt: Date | null;
+  revokedAt: Date | null; revokedReason: string | null;
   paid: string | null;
   keyEnd: string;
   pcs: SupportPc[];
@@ -37,9 +37,9 @@ export async function findLicenses(query: string): Promise<SupportLicense[]> {
   const byTxn = isTransactionId(q);
   const { rows } = await db().query<{
     id: string; env: string; paddle_transaction_id: string; email: string | null; created_at: Date;
-    emailed_at: Date | null; revoked_at: Date | null; paid_total: string | null; currency_code: string | null;
+    emailed_at: Date | null; revoked_at: Date | null; revoked_reason: string | null; paid_total: string | null; currency_code: string | null;
   }>(
-    `select id, env, paddle_transaction_id, email, created_at, emailed_at, revoked_at, paid_total, currency_code
+    `select id, env, paddle_transaction_id, email, created_at, emailed_at, revoked_at, revoked_reason, paid_total, currency_code
        from licenses where env = $2 and ${byTxn ? "paddle_transaction_id = $1" : "lower(email) = lower($1)"}
       order by created_at`,
     [q, ENV],
@@ -59,6 +59,7 @@ export async function findLicenses(query: string): Promise<SupportLicense[]> {
       createdAt: r.created_at,
       emailedAt: r.emailed_at,
       revokedAt: r.revoked_at,
+      revokedReason: r.revoked_reason,
       paid: r.paid_total === null ? null : `${(Number(r.paid_total) / 100).toFixed(2)} ${r.currency_code ?? ""}`.trim(),
       keyEnd: keyEnd(r.paddle_transaction_id),
       pcs,
@@ -86,21 +87,41 @@ export async function resendKey(lic: SupportLicense, reason: string) {
   if (lic.revokedAt) throw new Error("this license is refunded; no key to send");
   if (!lic.email) throw new Error("no email on this license");
   await sendLicenseEmail(lic.email, deriveKey(lic.transactionId), lic.transactionId, `license-${lic.transactionId}-resend-${Date.now()}`);
-  await db().query("update licenses set emailed_at = now() where id = $1", [lic.id]);
+  await db().query("update licenses set emailed_at = now(), email_claimed_at = null where id = $1", [lic.id]);
   await log(lic.id, "resend", `key email sent again to the purchase's address`, reason);
 }
 
 /**
- * Mark the license refunded, only if Paddle says so: each of the transaction's refunds and
- * chargebacks goes through onAdjustment, the webhook's own rule (a full approved refund, or a
- * chargeback that isn't rejected). Nothing is written when Paddle has none that counts.
+ * Mark the license refunded, only if Paddle says so: each of the transaction's adjustments goes
+ * through onAdjustment, the webhook's own rule (an approved full refund, or a chargeback that
+ * isn't rejected and hasn't been won back; KD-138). The license ends as Paddle's adjustments say,
+ * whichever order they come in. Logged only when the state changed.
  */
-export async function refundIfPaddleSays(lic: SupportLicense, reason: string): Promise<{ revoked: boolean; seen: number }> {
+export async function refundIfPaddleSays(lic: SupportLicense, reason: string): Promise<{ revoked: boolean; changed: boolean; seen: number }> {
   const adjustments = await adjustmentsFor(lic.transactionId);
-  let revoked = false;
-  for (const a of adjustments) if ((await onAdjustment(a)) === "revoked") revoked = true;
-  if (revoked) await log(lic.id, "refund", `revoked: Paddle has a full refund or a chargeback (${adjustments.length} adjustment${adjustments.length === 1 ? "" : "s"})`, reason);
-  return { revoked, seen: adjustments.length };
+  let state: "ignored" | "revoked" | "active" = lic.revokedAt ? "revoked" : "active";
+  for (const a of adjustments) {
+    const r = await onAdjustment(a);
+    if (r !== "ignored") state = r;
+  }
+  const revoked = state === "revoked";
+  const changed = revoked !== !!lic.revokedAt;
+  if (changed) await log(lic.id, "refund", `${revoked ? "revoked: Paddle has a full refund or a chargeback" : "active again: Paddle won the chargeback back"} (${adjustments.length} adjustment${adjustments.length === 1 ? "" : "s"})`, reason);
+  return { revoked, changed, seen: adjustments.length };
+}
+
+/**
+ * KD-139: purchases older than `minutes` whose key email Loops hasn't confirmed (and that aren't
+ * refunded), oldest first, with whether a delivery holds the claim to send it right now.
+ */
+export async function unsentPurchases(minutes = 10) {
+  const { rows } = await db().query<{ paddle_transaction_id: string; email: string | null; created_at: Date; email_claimed_at: Date | null }>(
+    `select paddle_transaction_id, email, created_at, email_claimed_at from licenses
+      where env = $1 and emailed_at is null and revoked_at is null and created_at < now() - make_interval(mins => $2)
+      order by created_at`,
+    [ENV, minutes],
+  );
+  return rows.map((r) => ({ transactionId: r.paddle_transaction_id, email: r.email, createdAt: r.created_at, claimedAt: r.email_claimed_at }));
 }
 
 /** The last lines of the support log for a license, newest first. */

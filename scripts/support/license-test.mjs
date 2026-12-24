@@ -72,7 +72,7 @@ const cli = (args, input = "") =>
 
 const c = new pg.Client({ connectionString: url });
 await c.connect();
-await c.query("truncate support_log, activations, licenses cascade");
+await c.query("truncate support_log, license_adjustments, activations, licenses cascade");
 
 const txn = "txn_" + randomBytes(13).toString("hex");
 const key = lic.deriveKey(txn);
@@ -99,16 +99,46 @@ out = await cli(["resend", "buyer@example.com", "--reason", "key not arrived"], 
 check(mails.length === 2 && mails[1].body.dataVariables.licenseKey === key && mails[1].idem !== mails[0].idem, "resend sends the same key again, with its own idempotency key");
 check(mails[1].body.email === "Buyer@Example.com", "resend goes to the purchase's address");
 
-adjustments = [{ action: "refund", status: "approved", type: "partial", transaction_id: txn, items: [{ type: "partial" }], totals: { total: "300", currency_code: "USD" } }];
+adjustments = [{ id: "adj_01supporttest000000000000001", action: "refund", status: "approved", type: "partial", transaction_id: txn, items: [{ type: "partial" }], totals: { total: "300", currency_code: "USD" } }];
 out = await cli(["refund", txn, "--reason", "asked for a refund"], "yes\n");
 check(out.includes("Not changed.") && (await store.validate(key, dev(1))).ok === true, "a partial refund leaves the license as it is");
-adjustments.push({ action: "refund", status: "approved", type: "partial", transaction_id: txn, items: [{ type: "full" }], totals: { total: "699", currency_code: "USD" } });
+adjustments.push({ id: "adj_01supporttest000000000000002", action: "refund", status: "approved", type: "partial", transaction_id: txn, items: [{ type: "full" }], totals: { total: "699", currency_code: "USD" } });
 out = await cli(["refund", txn, "--reason", "refunded in Paddle"], "yes\n");
 check(out.includes("marked refunded") && (await store.validate(key, dev(1))).error === "revoked", "a full refund in Paddle marks it refunded, and the app is told");
 check((await cli(["resend", txn, "--reason", "x"], "yes\n")).includes("refunded; no key to send"), "a refunded license sends no key");
 
+// KD-138: a chargeback Paddle won back gives the key back through the same command.
+const txn2 = "txn_" + randomBytes(13).toString("hex");
+const key2 = lic.deriveKey(txn2);
+await store.onTransactionCompleted({ transactionId: txn2, customerId: "ctm_test", priceId: "pri_test", paidTotal: 699, currency: "USD" });
+await store.activate(key2, dev(9));
+adjustments = [{ id: "adj_01supporttest000000000000003", action: "chargeback", status: "approved", type: "full", transaction_id: txn2, items: [{ type: "full" }], updated_at: "2026-12-24T02:00:00Z" }];
+out = await cli(["refund", txn2, "--reason", "chargeback"], "yes\n");
+check(out.includes("marked refunded") && (await store.validate(key2, dev(9))).error === "revoked", "KD-138: a chargeback marks it refunded");
+check((await cli(["find", txn2])).includes("CHARGEBACK"), "KD-138: find says it was a chargeback");
+adjustments = [
+  { ...adjustments[0], status: "reversed", updated_at: "2026-12-24T03:00:01Z" },
+  { id: "adj_01supporttest000000000000004", action: "chargeback_reverse", status: "approved", type: "full", transaction_id: txn2, items: [{ type: "full" }], updated_at: "2026-12-24T03:00:00Z" },
+];
+out = await cli(["refund", txn2, "--reason", "dispute won"], "yes\n");
+check(out.includes("works again") && (await store.validate(key2, dev(9))).ok === true, "KD-138: Paddle won it back: the key works again");
+out = await cli(["refund", txn, "--reason", "check"], "yes\n");
+check(out.includes("already refunded") && (await store.validate(key, dev(1))).error === "revoked", "KD-138: the refunded one stays refunded");
+
+// KD-139: a purchase older than 10 minutes without a confirmed email is listed by unsent.
+out = await cli(["unsent"]);
+check(out.includes("Every purchase older than 10 minutes"), "KD-139: unsent with every email confirmed says so");
+const txn3 = "txn_" + randomBytes(13).toString("hex");
+await store.onTransactionCompleted({ transactionId: txn3, customerId: "ctm_test", priceId: "pri_test", paidTotal: 699, currency: "USD" });
+await c.query("update licenses set emailed_at = null, created_at = now() - interval '11 minutes' where paddle_transaction_id = $1", [txn3]);
+const txn4 = "txn_" + randomBytes(13).toString("hex");
+await store.onTransactionCompleted({ transactionId: txn4, customerId: "ctm_test", priceId: "pri_test", paidTotal: 699, currency: "USD" });
+await c.query("update licenses set emailed_at = null where paddle_transaction_id = $1", [txn4]);
+out = await cli(["unsent"]);
+check(out.includes(txn3) && !out.includes(txn4) && !out.includes(txn), "KD-139: unsent lists the purchase over 10 minutes old, not the newer one, not the refunded one");
+
 const logRows = (await c.query("select action, reason from support_log order by at")).rows;
-check(JSON.stringify(logRows.map((r) => r.action)) === JSON.stringify(["release", "resend", "refund"]), "the log has one line per change, none for no or for the partial refund");
+check(JSON.stringify(logRows.map((r) => r.action)) === JSON.stringify(["release", "resend", "refund", "refund", "refund"]), "the log has one line per change, none for no, the partial refund or a check that changed nothing");
 check(logRows.every((r) => r.reason), "every log line has its reason");
 out = await cli(["find", txn]);
 check(out.includes("REFUNDED") && out.includes("Support log:") && out.includes("PC stolen"), "find shows the state and the log");

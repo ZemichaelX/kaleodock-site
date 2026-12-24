@@ -6,9 +6,12 @@
  *   ... --live release <email or txn_...> <PC number> --reason "PC stolen"
  *   ... --live resend  <email or txn_...> --reason "key not arrived"
  *   ... --live refund  <email or txn_...> --reason "refunded in Paddle"
+ *   ... --live unsent
  *
  * --live is the real shop, --sandbox Paddle's test shop: one of them, always.
- * find only reads. Every change shows what it will do and asks once (type yes), then writes a line
+ * refund asks Paddle and sets the license as its refunds and chargebacks say (a won chargeback gives
+ * the key back; a refund never comes back). unsent lists every purchase older than 10 minutes whose
+ * key email Loops hasn't confirmed (KD-139). find and unsent only read. Every change shows what it will do and asks once (type yes), then writes a line
  * to support_log with the time and the reason. If an email has more than one license, add the
  * transaction ID instead.
  *
@@ -44,13 +47,14 @@ const sandbox = bool("sandbox");
 const reasonArg = value("reason");
 const [cmd, query, pcArg] = argv;
 
-const usage = `Usage: node --env-file=<file> scripts/support/license.mjs (--live | --sandbox) <find|release|resend|refund> <email or txn_...> [PC number] [--reason "..."]`;
+const usage = `Usage: node --env-file=<file> scripts/support/license.mjs (--live | --sandbox) <find|release|resend|refund> <email or txn_...> [PC number] [--reason "..."]
+       node --env-file=<file> scripts/support/license.mjs (--live | --sandbox) unsent`;
 const fail = (msg) => {
   console.error(msg);
   process.exit(1);
 };
 if (live === sandbox) fail(`Say which shop: --live or --sandbox.\n${usage}`);
-if (!["find", "release", "resend", "refund"].includes(cmd) || !query) fail(usage);
+if (!(cmd === "unsent" || (["find", "release", "resend", "refund"].includes(cmd) && query))) fail(usage);
 for (const v of ["DATABASE_URL", "LICENSE_KEY_SECRET"]) if (!process.env[v]) fail(`${v} is not set. Run with --env-file=<your env file>.`);
 
 // The site picks live or sandbox from this (src/lib/paddle.ts), before anything is loaded.
@@ -74,7 +78,7 @@ const host = (() => {
 })();
 
 function show(l) {
-  const state = l.revokedAt ? `REFUNDED (since ${day(l.revokedAt)})` : "active";
+  const state = l.revokedAt ? `${l.revokedReason === "chargeback" ? "CHARGEBACK" : "REFUNDED"} (since ${day(l.revokedAt)})` : "active";
   console.log(`\n${l.email ?? "(no email)"}  ${l.transactionId}`);
   console.log(`  key ends in ${l.keyEnd}, ${state}, bought ${day(l.createdAt)}${l.paid ? `, paid ${l.paid}` : ""}, key email ${l.emailedAt ? `sent ${day(l.emailedAt)}` : "NOT sent"}`);
   console.log(`  PCs: ${l.inUse} of ${l.max} in use`);
@@ -94,8 +98,17 @@ async function ask(question) {
 let code = 0;
 try {
   console.log(`${live ? "LIVE shop" : "Sandbox"}, ${host}.`);
-  const found = await s.findLicenses(query);
-  if (!found.length) {
+  const found = cmd === "unsent" ? [] : await s.findLicenses(query);
+  if (cmd === "unsent") {
+    const rows = await s.unsentPurchases(10);
+    if (!rows.length) console.log("Every purchase older than 10 minutes has its key email confirmed by Loops.");
+    else {
+      console.log(`${rows.length} purchase${rows.length === 1 ? "" : "s"} older than 10 minutes without a confirmed key email:`);
+      for (const r of rows) console.log(`  ${r.transactionId}  ${r.email ?? "(no email yet)"}  bought ${day(r.createdAt)}${r.claimedAt ? `, a send started ${day(r.claimedAt)}` : ""}`);
+      console.log(`Check Paddle's webhook log for them; if it has given up, send each one with: resend <txn_...>`);
+      code = 1;
+    }
+  } else if (!found.length) {
     console.log(`No license for ${query} in the ${live ? "live" : "sandbox"} shop.`);
     code = 1;
   } else {
@@ -118,7 +131,7 @@ try {
       } else if (cmd === "resend") {
         what = `Send the key email again to ${lic.email}.`;
       } else {
-        what = `Ask Paddle about refunds for ${lic.transactionId}, and mark the license refunded only if Paddle has a full refund or a chargeback.`;
+        what = `Ask Paddle about refunds and chargebacks for ${lic.transactionId}, and set the license as they say: refunded only for a full refund or a chargeback, active again for a chargeback Paddle won back.`;
       }
       const reason = typeof reasonArg === "string" && reasonArg.trim() ? reasonArg.trim() : await ask("Why? (goes in the log): ");
       if (!reason) throw new Error("A reason is needed for the log. Nothing was changed.");
@@ -133,7 +146,8 @@ try {
         console.log(`Done. The key email is on its way to ${lic.email}. Logged.`);
       } else {
         const r = await s.refundIfPaddleSays(lic, reason);
-        console.log(r.revoked ? "Done. Paddle has a full refund or a chargeback: the license is marked refunded. Logged." : `Not changed. Paddle has ${r.seen} adjustment${r.seen === 1 ? "" : "s"} for it, none a full refund or a chargeback. Refund it in Paddle first.`);
+        if (r.changed) console.log(r.revoked ? "Done. Paddle has a full refund or a chargeback: the license is marked refunded. Logged." : "Done. Paddle won the chargeback back: the key works again. Logged.");
+        else console.log(r.revoked ? "Not changed: it was already refunded, and Paddle agrees." : `Not changed. Paddle has ${r.seen} adjustment${r.seen === 1 ? "" : "s"} for it, none a full refund or a chargeback that stands. Refund it in Paddle first.`);
       }
     }
   }

@@ -24,10 +24,11 @@ node --env-file=C:\Users\you\kd-support.env scripts/support/license.mjs --live f
 
 | Command | What it does |
 |---|---|
-| `find <email or txn_...>` | Only reads. Shows the purchase, the last 4 characters of the key, whether it's active or refunded, whether the key email went out, and each PC with when it was activated and last seen. |
+| `find <email or txn_...>` | Only reads. Shows the purchase, the last 4 characters of the key, whether it's active, refunded or taken back by a chargeback, whether Loops confirmed the key email, and each PC with when it was activated and last seen. |
 | `release <email or txn_...> <PC number> --reason "..."` | Frees one PC's spot, the same as Release this PC in the app. |
 | `resend <email or txn_...> --reason "..."` | Sends the key email again, to the address of the purchase. |
-| `refund <email or txn_...> --reason "..."` | Asks Paddle, and marks the license refunded only if Paddle has a full refund or a chargeback. |
+| `refund <email or txn_...> --reason "..."` | Asks Paddle, and sets the license as Paddle's refunds and chargebacks say: refunded for a full refund or a chargeback, working again for a chargeback Paddle won back. A refund is never undone. |
+| `unsent` | Only reads. Lists every purchase older than 10 minutes whose key email Loops hasn't confirmed. Run it once a day in launch week. |
 
 - Every change shows what it will do and asks once: type `yes`. Then it writes a line to the `support_log` table with the time and your reason.
 - `--live` is the real shop, `--sandbox` Paddle's test shop. You always say which.
@@ -42,6 +43,7 @@ node --env-file=C:\Users\you\kd-support.env scripts/support/license.mjs --live f
 **Step:**
 1. `find` their email. If nothing is found, ask for the transaction ID from Paddle's receipt (it starts with `txn_`), and `find` that.
 2. `resend`. If they want it at another address, ask them to write from the address they paid with, or send it from the purchase's address only.
+3. If `find` says the key email was NOT sent, run `unsent` too: if it lists more purchases than this one, Loops or the database had a bad moment. Paddle keeps retrying on its own; `resend` each one that is still listed an hour later.
 
 ## 2. "My PC is gone" (lost, stolen, broken, sold)
 

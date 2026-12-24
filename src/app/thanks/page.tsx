@@ -6,11 +6,14 @@ import { ThanksBeforeLaunch } from "./BeforeLaunch";
 import { Thanks } from "./Thanks";
 import { appIconMap } from "@/lib/appIcons.server";
 import { IconSetProvider } from "@/lib/state";
+import { socialMeta } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Thanks | Kaleo Dock",
   description: "Your Kaleo Dock download and license key.",
   robots: { index: false, follow: false },
+  // Phone walk (24 Dec): a card of its own when the link is shared, not home's.
+  ...socialMeta("/thanks", "Your Kaleo Dock download and license key", "After checkout: the download for Windows and your license key."),
 };
 
 /**

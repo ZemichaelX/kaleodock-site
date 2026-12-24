@@ -5,12 +5,18 @@ import { LAUNCHED } from "@/lib/launch";
 import { IS_PRODUCTION } from "@/lib/paddle";
 import { appIconMap } from "@/lib/appIcons.server";
 import { IconSetProvider } from "@/lib/state";
+import { socialMeta } from "@/lib/site";
 import { Download } from "./Download";
+
+// Phone walk (24 Dec): the page phones send to a PC, so a shared link gets a card of its own, not home's.
+const TITLE = "Download Kaleo Dock for Windows";
+const DESCRIPTION = "Free for 7 days, every feature, no card. Windows 10 and 11.";
 
 export const metadata: Metadata = {
   title: "Download | Kaleo Dock",
   description: "Kaleo Dock is downloading. Free for 7 days, every feature, no card.",
   robots: { index: false, follow: false },
+  ...socialMeta("/download", TITLE, DESCRIPTION),
 };
 
 /**

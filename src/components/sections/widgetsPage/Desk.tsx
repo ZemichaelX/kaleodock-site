@@ -169,10 +169,13 @@ export const Desk = memo(function Desk({
   }, [near]);
 
   const vars = useMemo(() => {
-    const v: Record<string, string> = { "--wall": wallImage(wall.src), "--wall-thumb": wallThumbImage(wall.src) };
+    // Phone walk (24 Dec): a desk's wallpaper only once the desk is near the screen (or the first,
+    // eager one). Set from the start, all 11 desks' pictures (about 900 KB) loaded before the first
+    // scroll on a phone, up to 44 screens down. Until then the desk shows its own colour.
+    const v: Record<string, string> = near || eager ? { "--wall": wallImage(wall.src), "--wall-thumb": wallThumbImage(wall.src) } : {};
     for (const c of COLUMNS) v[`--gh${c}`] = `${gridHeight(desks[c].layout)}px`;
     return v as CSSProperties;
-  }, [desks, wall.src]);
+  }, [desks, wall.src, near, eager]);
 
   const frost = useMemo(() => (near && cols ? frostMask(desks[cols].slots, desks[cols].layout) : null), [near, cols, desks]);
 

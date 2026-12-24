@@ -93,10 +93,16 @@ check([...store.matchAll(/return \{ ok: true[^\n]*/g)].every((m) => m[0].include
 const revokedFn = store.slice(store.indexOf("function revokedAnswer"), store.indexOf("\n}\n", store.indexOf("function revokedAnswer")));
 check(/reason === "refund" \? \{ ok: false, error: "revoked", reason: "refund" \} : \{ ok: false, error: "revoked" \}/.test(revokedFn), 'revoked: {"error":"revoked","reason":"refund"} for a refund, {"error":"revoked"} for a chargeback');
 check((store.match(/return revokedAnswer\(lic\.revoked_reason\)/g) || []).length === 2 && !/if \(lic\.revoked_at\) return \{ ok: false, error: "revoked" \}/.test(store), "activate and validate both answer through revokedAnswer");
+// The support mark (for the app's self-reactivation): validate says reason "support" only after a release by support.
+check(/released_by = \$3/.test(store) && /by === "support" \? "support" : null/.test(store) && /deactivate\(key: string, device: string, by: "app" \| "support" = "app"\)/.test(store), 'deactivate writes released_by "support" only for support, nothing for the app');
+check(/bySupport \? \{ reason: "support" as const \} : \{\}/.test(store), 'validate: {"error":"not_activated","reason":"support"} after a support release, nothing more otherwise');
+const support = readFileSync(path.join(root, "src/lib/server/licenseSupport.ts"), "utf8");
+check(/pc\.deviceHash, "support"\)/.test(support), "the support script releases with by = support");
 const decisions = readFileSync(path.join(root, "docs/decisions.md"), "utf8");
 const section = decisions.slice(decisions.indexOf("## License API contract"));
 check(decisions.includes("## License API contract") && Object.keys(CONTRACT).every((c) => section.includes(`\`${c}\``)), "docs/decisions.md documents every code");
 check(section.includes('"reason": "refund"'), "docs/decisions.md documents the refund reason");
+check(section.includes('"reason": "support"'), "docs/decisions.md documents the support reason");
 
 console.log(fails.length ? `License contract: ${fails.length} failed` : "License contract: all checks passed");
 process.exit(fails.length ? 1 : 0);

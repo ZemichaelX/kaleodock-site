@@ -170,7 +170,7 @@ export async function onAdjustment(a: Adjustment): Promise<"ignored" | "revoked"
 export type LicenseResult =
   | { ok: true; token: string; expiresAt: string; devices: { used: number; max: number } }
   | { ok: true; released: boolean; devices: { used: number; max: number } }
-  | { ok: false; error: "invalid_key" | "revoked" | "device_limit" | "not_activated"; devices?: { used: number; max: number }; reason?: "refund" };
+  | { ok: false; error: "invalid_key" | "revoked" | "device_limit" | "not_activated"; devices?: { used: number; max: number }; reason?: "refund" | "support" };
 
 /**
  * The revoked answer (24 Dec, for the app's KD-137): a refunded key says so, reason "refund", and
@@ -207,12 +207,19 @@ export async function activate(key: string, device: string): Promise<LicenseResu
   });
 }
 
-/** Free a device's slot. */
-export async function deactivate(key: string, device: string): Promise<LicenseResult> {
+/**
+ * Free a device's slot. `by` "support": the owner released it with scripts/support/license.mjs, and
+ * the PC stays off (validate says reason "support") until its key is typed in again. The app's own
+ * release (Release this PC, uninstall) leaves no mark, so the app may ask for its spot again.
+ */
+export async function deactivate(key: string, device: string, by: "app" | "support" = "app"): Promise<LicenseResult> {
   return tx(async (c) => {
     const lic = await findLicense(c, hashKey(key), true);
     if (!lic) return { ok: false, error: "invalid_key" };
-    const r = await c.query("update activations set released_at = now() where license_id = $1 and device_hash = $2 and released_at is null", [lic.id, device]);
+    const r = await c.query(
+      "update activations set released_at = now(), released_by = $3 where license_id = $1 and device_hash = $2 and released_at is null",
+      [lic.id, device, by === "support" ? "support" : null],
+    );
     const used = await c.query<{ n: number }>("select count(*)::int as n from activations where license_id = $1 and released_at is null", [lic.id]);
     return { ok: true, released: (r.rowCount ?? 0) > 0, devices: { used: used.rows[0].n, max: MAX_DEVICES } };
   });
@@ -224,7 +231,16 @@ export async function validate(key: string, device: string): Promise<LicenseResu
   if (!lic) return { ok: false, error: "invalid_key" };
   if (lic.revoked_at) return revokedAnswer(lic.revoked_reason);
   const live = await db().query<{ device_hash: string }>("select device_hash from activations where license_id = $1 and released_at is null", [lic.id]);
-  if (!live.rows.some((r) => r.device_hash === device)) return { ok: false, error: "not_activated", devices: { used: live.rows.length, max: MAX_DEVICES } };
+  if (!live.rows.some((r) => r.device_hash === device)) {
+    // The app asks for its spot again by itself after a not_activated it didn't cause (two Windows
+    // accounts on one PC share a spot). A PC support released must not: "support" says so.
+    const last = await db().query<{ released_by: string | null }>(
+      "select released_by from activations where license_id = $1 and device_hash = $2 and released_at is not null order by released_at desc limit 1",
+      [lic.id, device],
+    );
+    const bySupport = last.rows[0]?.released_by === "support";
+    return { ok: false, error: "not_activated", devices: { used: live.rows.length, max: MAX_DEVICES }, ...(bySupport ? { reason: "support" as const } : {}) };
+  }
   await db().query("update activations set last_seen_at = now() where license_id = $1 and device_hash = $2 and released_at is null", [lic.id, device]);
   return { ok: true, ...activationToken(lic.id, device), devices: { used: live.rows.length, max: MAX_DEVICES } };
 }

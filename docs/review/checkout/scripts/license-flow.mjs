@@ -127,6 +127,11 @@ check("validate a device that isn't active: not_activated", (await api("validate
 const de = await api("deactivate", { key, deviceId: devs[2] });
 check("deactivate frees a slot", de.status === 200 && de.json.released && de.json.devices.used === 2, JSON.stringify(de.json));
 check("then the 4th device activates", (await api("activate", { key, deviceId: devs[3] })).status === 200);
+// Support releases devs[0] by hand (scripts/support/license.mjs writes released_by "support"): validate says so.
+await db.query("update activations set released_at = now(), released_by = 'support' where device_hash = $1 and released_at is null", [sha(`device:${devs[0]}`)]);
+const supV = await api("validate", { key, deviceId: devs[0] });
+check("a PC support released: 404 not_activated, reason support", supV.status === 404 && supV.json.error === "not_activated" && supV.json.reason === "support", JSON.stringify(supV.json));
+check("its key typed in again: activate works and ends the mark", (await api("activate", { key, deviceId: devs[0] })).status === 200 && (await api("validate", { key, deviceId: devs[0] })).json.ok === true);
 const act = (await db.query("select device_hash from activations")).rows;
 check("activations store only device hashes", act.length >= 4 && act.every((r) => /^[0-9a-f]{64}$/.test(r.device_hash)) && !JSON.stringify(act).includes("dev-"));
 check("wrong key: 404 invalid_key", (await api("activate", { key: "KD-2345-6789-ABCD-EFGH", deviceId: devs[0] })).json.error === "invalid_key");

@@ -76,7 +76,8 @@ async function log(licenseId: string, action: string, detail: string, reason: st
 
 /** Free one PC's spot: the app's own "Release this PC", done for the customer. */
 export async function releasePc(lic: SupportLicense, pc: SupportPc, reason: string) {
-  const r = await deactivate(deriveKey(lic.transactionId), pc.deviceHash);
+  // "support": that PC stays off until its owner types the key in again (validate reason "support").
+  const r = await deactivate(deriveKey(lic.transactionId), pc.deviceHash, "support");
   if (!r.ok || !("released" in r)) throw new Error(`release refused: ${r.ok ? "unexpected answer" : r.error}`);
   await log(lic.id, "release", `PC ${pc.n} (${pc.deviceHash.slice(0, 8)}) released: ${r.released ? "yes" : "already free"}; ${r.devices.used} of ${r.devices.max} in use`, reason);
   return r;

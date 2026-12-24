@@ -317,7 +317,7 @@ Every error body is `{ "ok": false, "error": "<code>" }`; read `error`. `device_
 - `invalid_key` (404): not a key, or no license with that key in this environment.
 - `revoked` (403): refunded or charged back. A refunded license also says `"reason": "refund"` (`{"ok":false,"error":"revoked","reason":"refund"}`): it stays off for good. A chargeback says nothing more: the app says the key is no longer active and keeps asking, since a dispute Paddle wins turns the key on again (KD-138, KD-137).
 - `device_limit` (409, activate): 3 PCs are already active; release one first.
-- `not_activated` (404, validate): this PC holds no slot (it was released). Activate again.
+- `not_activated` (404, validate): this PC holds no slot (it was released). Activate again. When support released it by hand (scripts/support/license.mjs), the body also says `"reason": "support"` (`{"ok":false,"error":"not_activated","reason":"support",...}`): the app must not ask for the spot again by itself, and the PC stays off until its owner types the key in (activate, which works as always and ends the mark). A release by the app itself says nothing more.
 - `rate_limited` (429): more than 20 calls a minute from one address, or 10 for one key, per endpoint.
 - `unavailable` (503): the server can't answer now (database or signing key). Keep the current token and try later.
 

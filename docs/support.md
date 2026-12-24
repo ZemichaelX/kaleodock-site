@@ -25,7 +25,7 @@ node --env-file=C:\Users\you\kd-support.env scripts/support/license.mjs --live f
 | Command | What it does |
 |---|---|
 | `find <email or txn_...>` | Only reads. Shows the purchase, the last 4 characters of the key, whether it's active, refunded or taken back by a chargeback, whether Loops confirmed the key email, and each PC with when it was activated and last seen. |
-| `release <email or txn_...> <PC number> --reason "..."` | Frees one PC's spot, the same as Release this PC in the app. |
+| `release <email or txn_...> <PC number> --reason "..."` | Frees one PC's spot. Unlike Release this PC in the app, a PC you release stays off: it doesn't take its spot back by itself, only when its owner types the key in again. |
 | `resend <email or txn_...> --reason "..."` | Sends the key email again, to the address of the purchase. |
 | `refund <email or txn_...> --reason "..."` | Asks Paddle, and sets the license as Paddle's refunds and chargebacks say: refunded for a full refund or a chargeback, working again for a chargeback Paddle won back. A refund is never undone. |
 | `unsent` | Only reads. Lists every purchase older than 10 minutes whose key email Loops hasn't confirmed. Run it once a day in launch week. |
@@ -52,7 +52,7 @@ node --env-file=C:\Users\you\kd-support.env scripts/support/license.mjs --live f
 
 **Step:**
 1. `find` their email. The gone PC is usually the one with the oldest last seen.
-2. `release` it, with the reason, for example `--reason "PC stolen"`.
+2. `release` it, with the reason, for example `--reason "PC stolen"`. That PC stays off until someone types the key into it again, so a stolen PC doesn't come back on its own.
 3. If you can't tell which one, ask them when they last used each PC.
 
 ## 3. "It says my key is already active on 3 PCs"

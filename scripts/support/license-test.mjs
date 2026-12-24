@@ -93,7 +93,17 @@ check(out.includes("Nothing was changed.") && (await store.activate(key, dev(4))
 out = await cli(["release", txn, "2", "--reason", "PC stolen"], "yes\n");
 check(out.includes("2 of 3 PCs in use now"), "release answered yes: PC 2 is freed");
 check((await store.activate(key, dev(4))).ok === true, "the fourth PC activates after the release");
-check((await store.validate(key, dev(2))).error === "not_activated", "the released PC is told it was taken off");
+const v2 = await store.validate(key, dev(2));
+check(v2.error === "not_activated" && v2.reason === "support", "the PC support released is told not_activated, reason support");
+// The app's own release leaves no mark.
+await store.deactivate(key, dev(3));
+const v3 = await store.validate(key, dev(3));
+check(v3.error === "not_activated" && v3.reason === undefined, "a PC the app released itself: not_activated, no reason");
+// Typing the key in again (activate) works as always and ends the mark.
+check((await store.activate(key, dev(2))).ok === true && (await store.validate(key, dev(2))).ok === true, "the support-released PC activates with its key typed in, and validates again");
+await store.deactivate(key, dev(2));
+check((await store.validate(key, dev(2))).reason === undefined, "after that, a release by the app says nothing more");
+await store.activate(key, dev(3));
 
 out = await cli(["resend", "buyer@example.com", "--reason", "key not arrived"], "yes\n");
 check(mails.length === 2 && mails[1].body.dataVariables.licenseKey === key && mails[1].idem !== mails[0].idem, "resend sends the same key again, with its own idempotency key");

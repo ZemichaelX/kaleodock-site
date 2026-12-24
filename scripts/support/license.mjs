@@ -127,7 +127,7 @@ try {
         pc = lic.pcs.find((p) => p.n === Number(pcArg));
         if (!pc) throw new Error(`Say which PC: a number from the list above.`);
         if (pc.releasedAt) throw new Error(`PC ${pc.n} is already released.`);
-        what = `Release PC ${pc.n} (${pc.deviceHash.slice(0, 8)}, last seen ${day(pc.lastSeenAt)}). That PC stops working at its next license check, unless it has trial days left.`;
+        what = `Release PC ${pc.n} (${pc.deviceHash.slice(0, 8)}, last seen ${day(pc.lastSeenAt)}). That PC stops working at its next license check (unless it has trial days left) and stays off until its key is typed in again.`;
       } else if (cmd === "resend") {
         what = `Send the key email again to ${lic.email}.`;
       } else {

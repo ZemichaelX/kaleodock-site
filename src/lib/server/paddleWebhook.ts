@@ -32,7 +32,7 @@ export function verifyPaddleSignature(raw: string, header: string | null, secret
  * transaction.read, adjustment.read), so it names that permission as Paddle's dashboard shows it.
  */
 function paddleRefused(status: number, what: string, permission: string): Error {
-  if (status === 403) return new Error(`Paddle refused to read ${what} (403): the API key needs ${permission}. In Paddle, Developer tools, Authentication, API keys: edit the key, tick ${permission}, save. The key itself stays the same.`);
+  if (status === 403) return new Error(`Paddle refused to read ${what} (403): the API key needs ${permission}. In Paddle, My account, Settings, Authentication, API keys: edit the key, tick ${permission}, save. The key itself stays the same.`);
   if (status === 401) return new Error(`Paddle didn't accept the API key (401) reading ${what}: check PADDLE_API_KEY is a key of this shop (live or sandbox) and still active.`);
   return new Error(`Paddle ${what} API ${status}`);
 }

@@ -31,6 +31,13 @@ export const ROADMAP: RoadmapGroup[] = [
         description: "Moving wallpapers that pause when a window is maximised, a game runs, or you’re on battery.",
         link: "feedback",
       },
+      // KD-273 (round 2E): the FAQ promises it ("Docks on every screen come in a free update").
+      {
+        area: "App",
+        title: "Docks on every screen",
+        description: "A dock on each monitor, not only the main one. It comes in a free update.",
+        link: "feedback",
+      },
       // 2026-12-17 (owner): v1's Smart moments are Focus when a meeting starts, Pause music when a
       // call starts and Quiet hours; these three come later.
       {
@@ -47,6 +54,8 @@ export const ROADMAP: RoadmapGroup[] = [
     line: "Planned, further out.",
     items: [
       { area: "App", title: "Theme Studio", description: "Make and save your own look for Kaleo Dock. More when it’s closer.", link: "feedback" },
+      // KD-273 (round 2E): not in v1 (decisions.md, round 25d).
+      { area: "App", title: "Badges and progress on app icons", description: "Unread counts and download progress on the dock’s app icons, as apps report them.", link: "feedback" },
       { area: "App", title: "Setup codes", description: "Build a dock on this site, get a short code, and load the same setup in the app.", link: "feedback" },
     ],
   },

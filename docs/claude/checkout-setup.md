@@ -18,13 +18,13 @@ What that gives you:
 - The tables are created on each deploy, in that deployment's own database: `npm run build` runs `scripts/db-migrate.mjs` before `next build`, with the build's own `DATABASE_URL` (migrations in `db/migrations/`). The script refuses to run if the build's pooled and direct connection strings point at different databases, and outside a Vercel build it only touches a database on your own machine unless you pass `--remote`.
 - Each license row also records `live` or `sandbox`, and production only accepts `live` keys, as a second guard.
 
-**Plan (KD-196, round 1Z):** Free is enough until launch. From launch day the shop needs Neon's paid **Launch** plan (it has no monthly minimum): on Free, the month's compute hours can run out once a few hundred PCs check their license each day (previews use the same hours), and Neon then suspends the database until the next month, so no keys and no activations. In Neon's billing settings, set a spending alert. launch-day.md step 1.
+**Plan (KD-196, round 1Z):** Free is enough until launch. From launch day the shop needs Neon's paid **Launch** plan (it has no monthly minimum): on Free, the month's compute hours can run out once a few hundred PCs check their license each day (previews use the same hours), and Neon then suspends the database until the next month, so no keys and no activations. In Neon's billing settings, set a spending alert. launch-day.md, **Plans that a shop needs**.
 
 A preview branch starts from production's data at the moment it's made (Neon branches copy their parent). Before launch that's empty; after launch, test purchases on a preview still only land in that preview's branch.
 
 ## 2. Secrets you make yourself
 
-Two kinds, each made on your own computer (Node 20.6 or later, the version the support tool needs too: docs/support.md), one set for Production and one for Preview.
+Two kinds, each made on your own computer (Node 20.6 or later: launch-day.md, "Before you start"), one set for Production and one for Preview.
 
 ### License key secret
 
@@ -34,7 +34,7 @@ The secret every customer's key is derived from. Run this once for Production an
 node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 ```
 
-The output goes into Vercel as `LICENSE_KEY_SECRET` (step 5). **The Production value must never change after launch**: keys are derived from it, so a new value would make a retried email carry a different key from the one stored. Keep a copy somewhere safe (a password manager). It's separate from the signing key below, so rotating or losing the signing key never changes or exposes anyone's key.
+The output goes into Vercel as `LICENSE_KEY_SECRET` (step 5). **The Production value must never change after launch**: keys are derived from it, so a new value would make a retried email carry a different key from the one stored. Keep a copy in your password manager (launch-day.md, "Before you start"). It's separate from the signing key below, so rotating or losing the signing key never changes or exposes anyone's key.
 
 ### Signing keys (Ed25519)
 
@@ -53,7 +53,7 @@ node -e "const k=require('crypto').generateKeyPairSync('ed25519');console.log('P
 1. Loops > **Settings > API** > **Generate key**. Copy it: `LOOPS_API_KEY`.
 2. Loops > **Transactional** > **New**. Name: "License key". From: `Kaleo Dock <support@mail.kaleodock.com>`, Reply-to: `support@kaleodock.com`. Subject: `Your Kaleo Dock license key`.
 3. **Upload the coded mail as MJML** (KD-203, round 1Z, checked in Loops' own docs on 24 Dec: loops.so/docs/creating-emails/uploading-custom-email). Loops takes a hand-coded mail only as MJML, in a ZIP holding a file named exactly `index.mjml` and an `img` folder; it doesn't take pasted HTML. The mail is ready in `emails/loops/license-key/index.mjml`. It has no pictures, so next to it make an empty folder named `img` (git can't keep an empty folder). Select `index.mjml` and `img` (not the folder around them), right-click, Send to, Compressed (zipped) folder. In the email's editor, choose **Code styling** in the editor panel, pick that ZIP, **Upload**. It uses two data variables, written `{DATA_VARIABLE:licenseKey}` and `{DATA_VARIABLE:downloadUrl}` (the button's link), as Loops writes them for transactional mail. `emails/license-key.html` is the same mail as plain HTML, for reading it in a browser. Preview text: "Your key, the download, and how to activate it."
-4. **Publish**. Loops sends only a published transactional email; before that, the API answers 400 and no key email goes out. Copy the transactional ID from the page: `LOOPS_LICENSE_EMAIL_ID`. On the Publish page, **Show payload** lists the data variables the email expects: they must be `licenseKey` and `downloadUrl`. The launch day's test purchase (launch-day.md step 14) is what shows the mail arrives with both.
+4. **Publish**. Loops sends only a published transactional email; before that, the API answers 400 and no key email goes out. Copy the transactional ID from the page: `LOOPS_LICENSE_EMAIL_ID`. On the Publish page, **Show payload** lists the data variables the email expects: they must be `licenseKey` and `downloadUrl`. The launch day's test purchase (launch-day.md, **The test purchase**) is what shows the mail arrives with both.
 
 ### Widget requests to support (round 25, optional)
 
@@ -71,7 +71,7 @@ Do this twice: in the **sandbox** dashboard (sandbox-vendors.paddle.com) and in 
 
 ### Notification destination
 
-1. **Developer tools > Notifications > + New destination**.
+1. **Events > Notifications > + New destination**.
 2. Description: `Kaleo Dock site (sandbox)` or `Kaleo Dock site (live)`.
 3. Notification type: **Webhook**. Usage type: **Platform and simulation** (sandbox) or **Platform** (live).
 4. URL:
@@ -90,16 +90,16 @@ Do this twice: in the **sandbox** dashboard (sandbox-vendors.paddle.com) and in 
 
 Webhooks only carry the customer ID, so the site asks Paddle for the email once per purchase. The support tool (docs/support.md) reads a purchase's refunds with the same key.
 
-1. **Developer tools > Authentication > API keys > + New API key**.
+1. **My account > Settings > Authentication > New API key**.
 2. Name: `kaleodock-site`. Permissions: **Customers: Read**, **Transactions: Read** and **Adjustments: Read** only (the webhook reads the buyer's email; /thanks verifies the transaction before it shows the key; the support tool's `refund` reads the purchase's refunds and chargebacks, and without it stops with "the API key needs Adjustments: Read").
-3. **End date (KD-195, round 1Z).** Paddle ends a key after 90 days unless you choose another date, and the date can't be changed later. When it ends, the webhook can't read the buyer's email and /thanks can't check the purchase: no buyer gets a key. For the live key: if the expiry field offers no end date, choose that; if not, one year from today, and put the date in your calendar with a reminder a week before (launch-day.md steps 3 and 16).
-4. Save and copy the key: `PADDLE_API_KEY` (sandbox keys start `pdl_sdbx_apikey_`, live `pdl_live_apikey_`). For the live key, paste it into your support file at once (docs/support.md, "Once"): Vercel keeps it as Sensitive and never shows it again.
+3. **End date (KD-195, round 1Z).** Paddle ends a key after 90 days unless you choose another date, and the date can't be changed later. When it ends, the webhook can't read the buyer's email and /thanks can't check the purchase: no buyer gets a key. For the live key: if the expiry field offers no end date, choose that; if not, one year from today, and put the date in your calendar with a reminder a week before (launch-day.md, **Paddle live** and **A week before the Paddle key's end date**).
+4. Save and copy the key: `PADDLE_API_KEY` (sandbox keys start `pdl_sdbx_apikey_`, live `pdl_live_apikey_`). For the live key, put it in your password manager at once (launch-day.md, **Paddle live**): Vercel keeps it as Sensitive and never shows it again.
 
 ## 5. Vercel environment variables
 
 The project must be on **Vercel Pro** before the first sale (KD-208, round 1Z): Hobby is for personal, non-commercial use and keeps logs for 1 hour.
 
-vercel.com > kaleodock-site > **Settings > Environment Variables**. Add each as **Sensitive**. Vercel never shows a Sensitive value again: the five the support tool needs (DATABASE_URL, LICENSE_KEY_SECRET, PADDLE_API_KEY, LOOPS_API_KEY, LOOPS_LICENSE_EMAIL_ID) go into your support file as you make them (docs/support.md, "Once").
+vercel.com > kaleodock-site > **Settings > Environment Variables**. Add each as **Sensitive**. Vercel never shows a Sensitive value again: the five the support tool needs (DATABASE_URL, LICENSE_KEY_SECRET, PADDLE_API_KEY, LOOPS_API_KEY, LOOPS_LICENSE_EMAIL_ID) go into your password manager as you make them, and from there into your support file (docs/support.md, "Your support file").
 
 | Name | What it is | Where it comes from | Production | Preview |
 |---|---|---|---|---|
@@ -124,7 +124,7 @@ Deployments > the latest `checkout` deployment > ... > **Redeploy** (without the
 1. Open `https://kaleodock-site-git-checkout-zemichael-projects.vercel.app/?checkout=1`. The buttons say Buy and Download free trial (only on previews; production ignores `?checkout=1`).
 2. Click **Buy Kaleo Dock**. The Paddle sandbox overlay opens at $6.99.
 3. Pay with your own email and Paddle's test card: `4242 4242 4242 4242`, any future expiry, CVC `100`, any name. You land on /thanks.
-4. Paddle sandbox > Developer tools > Notifications > the destination > **Logs**: `transaction.completed` answered **200**.
+4. Paddle sandbox > Events > Notifications > the destination > **Logs**: `transaction.completed` answered **200**.
 5. The license email arrives (check spam). Copy the key.
 6. Activate three devices, then a fourth (replace KEY):
 

@@ -2,7 +2,7 @@ import "server-only";
 import { db } from "./db";
 import { deriveKey, ENV, hashKey, MAX_DEVICES, normalizeKey } from "./license";
 import { sendLicenseEmail } from "./licenseEmail";
-import { deactivate, onAdjustment } from "./licenseStore";
+import { deactivate, isFullRefund, onAdjustment } from "./licenseStore";
 import { adjustmentsFor, isTransactionId, salesSince } from "./paddleWebhook";
 
 /**
@@ -22,6 +22,9 @@ export type SupportLicense = {
   emailedAt: Date | null;
   revokedAt: Date | null; revokedReason: string | null;
   paid: string | null;
+  /** What was paid, as stored (cents and currency), to tell a full refund from a partial one (KD-272). */
+  paidTotal: number | null;
+  currency: string | null;
   /** The key's last 4 characters, or null when this file's LICENSE_KEY_SECRET doesn't give the stored key (KD-198). */
   keyEnd: string | null;
   /** KD-198 (round 1Z): the key worked out here is the one stored for the purchase. */
@@ -32,7 +35,7 @@ export type SupportLicense = {
 };
 
 export const NOT_THE_KEY =
-  "the key this support file works out isn't the one stored for this purchase: its LICENSE_KEY_SECRET isn't the shop's. Nothing was sent. Put the shop's own LICENSE_KEY_SECRET in the file (the copy you kept, launch-day step 4).";
+  "the key this support file works out isn't the one stored for this purchase: its LICENSE_KEY_SECRET isn't the shop's. Nothing was sent. Put the shop's own LICENSE_KEY_SECRET in the file (your password manager, \"Kaleo license key secret (production)\").";
 /** KD-204 (round 1Z): a purchase whose address the site never got from Paddle. */
 export const NO_ADDRESS = (txn: string) =>
   `no address is stored for this purchase (the site couldn't read it from Paddle when it came in). Look it up in Paddle (Transactions, ${txn}, Customer), then run: resend ${txn} --to <address> --reason "..."`;
@@ -84,6 +87,8 @@ export async function findLicenses(query: string): Promise<SupportLicense[]> {
       revokedAt: r.revoked_at,
       revokedReason: r.revoked_reason,
       paid: r.paid_total === null ? null : `${(Number(r.paid_total) / 100).toFixed(2)} ${r.currency_code ?? ""}`.trim(),
+      paidTotal: r.paid_total === null ? null : Number(r.paid_total),
+      currency: r.currency_code,
       keyOk: hashKey(deriveKey(r.paddle_transaction_id)) === r.key_hash,
       keyEnd: hashKey(deriveKey(r.paddle_transaction_id)) === r.key_hash ? keyEnd(r.paddle_transaction_id) : null,
       pcs,
@@ -132,11 +137,15 @@ export async function resendKey(lic: SupportLicense, reason: string, to?: string
  * isn't rejected and hasn't been won back; KD-138). The license ends as Paddle's adjustments say,
  * whichever order they come in. Logged only when the state changed.
  */
-export async function refundIfPaddleSays(lic: SupportLicense, reason: string): Promise<{ revoked: boolean; changed: boolean; seen: number; waiting: number }> {
+export async function refundIfPaddleSays(lic: SupportLicense, reason: string): Promise<{ revoked: boolean; changed: boolean; seen: number; waiting: number; waitingPartial: number }> {
   const adjustments = await adjustmentsFor(lic.transactionId);
   // KD-193 (round 1Y): a refund made in Paddle that still waits for Paddle's approval. It is made,
-  // not missing: the answer says so instead of "refund it in Paddle first".
-  const waiting = adjustments.filter((a) => a.action === "refund" && a.status === "pending_approval").length;
+  // not missing: the answer says so instead of "refund it in Paddle first". KD-272 (round 2E): only a
+  // full one ends the key once approved (the webhook's own rule, isFullRefund); a partial one never does.
+  const pending = adjustments.filter((a) => a.action === "refund" && a.status === "pending_approval");
+  const paid = { total: lic.paidTotal, currency: lic.currency };
+  const waiting = pending.filter((a) => isFullRefund({ ...a, status: "approved" }, paid)).length;
+  const waitingPartial = pending.length - waiting;
   let state: "ignored" | "revoked" | "active" = lic.revokedAt ? "revoked" : "active";
   for (const a of adjustments) {
     const r = await onAdjustment(a);
@@ -145,7 +154,7 @@ export async function refundIfPaddleSays(lic: SupportLicense, reason: string): P
   const revoked = state === "revoked";
   const changed = revoked !== !!lic.revokedAt;
   if (changed) await log(lic.id, "refund", `${revoked ? "revoked: Paddle has a full refund or a chargeback" : "active again: Paddle won the chargeback back"} (${adjustments.length} adjustment${adjustments.length === 1 ? "" : "s"})`, reason);
-  return { revoked, changed, seen: adjustments.length, waiting };
+  return { revoked, changed, seen: adjustments.length, waiting, waitingPartial };
 }
 
 /**
@@ -167,12 +176,23 @@ export async function unsentPurchases(minutes = 10) {
  * The site never heard of these (Paddle's notice refused, for example a wrong PADDLE_WEBHOOK_SECRET),
  * so `find` doesn't know them either.
  */
-export async function salesWithoutLicense(days = 3) {
-  const sales = await salesSince(new Date(Date.now() - days * 86_400_000));
+export async function salesWithoutLicense(days = 3, minutesOld = 10) {
+  // Round 2E: a sale of the last minutes may simply not have reached the site yet; it isn't lost.
+  const before = Date.now() - minutesOld * 60_000;
+  const sales = (await salesSince(new Date(Date.now() - days * 86_400_000))).filter((s) => Date.parse(s.createdAt) <= before);
   if (!sales.length) return [];
   const { rows } = await db().query<{ paddle_transaction_id: string }>("select paddle_transaction_id from licenses where env = $1 and paddle_transaction_id = any($2)", [ENV, sales.map((s) => s.id)]);
   const have = new Set(rows.map((r) => r.paddle_transaction_id));
   return sales.filter((s) => !have.has(s.id)).reverse();
+}
+
+/**
+ * Round 2E: how many stored keys this support file's LICENSE_KEY_SECRET gives. A search by key (or its
+ * last 4) that finds nothing with a wrong secret must say so, not just "No license".
+ */
+export async function keySecretCheck(): Promise<{ total: number; matching: number }> {
+  const { rows } = await db().query<{ paddle_transaction_id: string; key_hash: string }>("select paddle_transaction_id, key_hash from licenses where env = $1", [ENV]);
+  return { total: rows.length, matching: rows.filter((r) => hashKey(deriveKey(r.paddle_transaction_id)) === r.key_hash).length };
 }
 
 /** The last lines of the support log for a license, newest first. */

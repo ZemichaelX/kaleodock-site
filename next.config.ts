@@ -1,7 +1,7 @@
 import createMDX from "@next/mdx";
 import type { NextConfig } from "next";
 import { LAUNCHED } from "./src/lib/launch";
-import { launchAtProblem } from "./src/lib/pricing";
+import { launchAtInWords, launchAtMs, launchAtProblem } from "./src/lib/pricing";
 import { writeCssStamp } from "./scripts/build/css-stamp.mjs";
 
 // The stylesheet's source stamp (scripts/build/check-css.mjs): the hash of globals.css, written
@@ -13,7 +13,7 @@ writeCssStamp();
 // anything the checkout, the license, the download or the price switch needs is missing, instead of shipping a
 // site whose Buy button takes money and sends nothing (a missing webhook secret answers every
 // Paddle event with 401, a missing download URL puts a dead link in every license email).
-// Names only: values are never printed. Previews and LAUNCHED off are not checked.
+// Names only: secret values are never printed. Previews and LAUNCHED off are not checked.
 if (process.env.VERCEL_ENV === "production" && LAUNCHED) {
   const required = [
     "NEXT_PUBLIC_DOWNLOAD_URL",
@@ -38,6 +38,13 @@ if (process.env.VERCEL_ENV === "production" && LAUNCHED) {
       ].filter(Boolean).join(" "),
     );
   }
+}
+
+// KD-268 (round 2E): the launch moment in the build log, in UTC and in Nairobi time, so a wrong zone
+// or year is seen at once (LAUNCH_AT is no secret: the price switch shows it to every visitor).
+{
+  const t = launchAtMs(process.env.LAUNCH_AT);
+  if (t !== null) console.log(`LAUNCH_AT: ${launchAtInWords(t)}. The launch price ends 14 days later.`);
 }
 
 const nextConfig: NextConfig = {

@@ -6,32 +6,41 @@ Beside [launch-day.md](launch-day.md). Each mail has a short answer you can send
 
 For anything about a key, use `scripts/support/license.mjs` on your own PC, never SQL by hand. It goes through the same functions the site uses.
 
-**Once:** make a file outside the repo, for example `C:\Users\you\kd-support.env`, with these lines. The file never goes in the repo or in a mail.
+You need what launch-day.md lists under "Before you start": Node, your password manager, and the site folder with `npm install` done once (without it the tool stops with "Cannot find package 'jiti'").
 
-Fill it in at the moment you make each value (launch-day.md steps 3, 4 and 6): in Vercel they're saved as Sensitive, and Vercel never shows a Sensitive value again (KD-189).
+### Your support file
 
-| Line | Where it comes from | If you no longer have it |
-|---|---|---|
-| `DATABASE_URL` | Neon, the project's main branch, Connect | Neon shows it again any time |
-| `LICENSE_KEY_SECRET` | The copy you kept when you made it (launch-day step 4) | It can't be made again: without it, `find` can't show a key's end and `resend` can't send a key |
-| `PADDLE_API_KEY` | Paddle, when you make the key (launch-day step 3) | Make a new key with the same three permissions, put it in Vercel Production too, redeploy |
-| `LOOPS_API_KEY` | Loops, Settings, API | Make a new one, put it in Vercel Production too, redeploy |
-| `LOOPS_LICENSE_EMAIL_ID` | Loops, Transactional, the "License key" email | Loops shows it again any time |
+Once, after **Vercel values** in launch-day.md. The tool reads five values from a small file on your own PC, outside the site folder. It never goes in the repo or in a mail.
+
+1. Open Notepad and paste these five lines:
+
+   ```
+   DATABASE_URL=
+   LICENSE_KEY_SECRET=
+   PADDLE_API_KEY=
+   LOOPS_API_KEY=
+   LOOPS_LICENSE_EMAIL_ID=
+   ```
+
+2. After each `=`, paste its value, with no space and no quotes:
+
+   | Line | Where it comes from | If you no longer have it |
+   |---|---|---|
+   | `DATABASE_URL` | vercel.com, the kaleodock-site project, Storage, kaleodock, Open in Neon, Connect: the main branch's connection string (it starts `postgresql://`) | Neon shows it again any time |
+   | `LICENSE_KEY_SECRET` | Your password manager, **Kaleo license key secret (production)** | It can't be made again: without it, `find` can't show a key's end and `resend` can't send a key |
+   | `PADDLE_API_KEY` | Your password manager, **Paddle API key (live)** | Make a new key with the same three permissions (launch-day.md, **A week before the Paddle key's end date**) |
+   | `LOOPS_API_KEY` | Your password manager, **Loops API key** | Make a new one in Loops, put it in Vercel Production too, redeploy |
+   | `LOOPS_LICENSE_EMAIL_ID` | The notes of that same entry (Loops, Transactional, the "License key" email shows it too) | Loops shows it again any time |
+
+3. File, Save as. Folder: your own user folder (`C:\Users\<your name>`). **Save as type: All files (\*.\*)**, or Notepad adds `.txt`. File name: `kd-support.env`. Save.
+4. Look in File Explorer (View, Show, File name extensions on): the file is `kd-support.env`, not `kd-support.env.txt`. If it is, right-click, Rename, and take `.txt` off.
+
+### Running it
+
+In a command window in the site folder (launch-day.md, "Before you start"), with your own user name in the path:
 
 ```
-DATABASE_URL=...
-LICENSE_KEY_SECRET=...
-PADDLE_API_KEY=...
-LOOPS_API_KEY=...
-LOOPS_LICENSE_EMAIL_ID=...
-```
-
-**Once on your PC** (KD-209): Node.js 20.6 or later (`node --version`; older versions stop at `--env-file`), and in the repo folder `npm install` once, or the tool stops with "Cannot find package 'jiti'".
-
-**Then, from the repo folder:**
-
-```
-node --env-file=C:\Users\you\kd-support.env scripts/support/license.mjs --live find buyer@example.com
+node --env-file=C:\Users\<your name>\kd-support.env scripts/support/license.mjs --live find buyer@example.com
 ```
 
 | Command | What it does |
@@ -84,7 +93,7 @@ node --env-file=C:\Users\you\kd-support.env scripts/support/license.mjs --live f
 **Step:**
 1. Check they asked within 14 days of buying (`find` shows the date). The day their mail arrived counts, not the day you read it: a mail sent on day 13 and read on day 15 is in time (KD-193). The refund policy says 14 days, no reason needed. After that, decide yourself.
 2. Refund in Paddle (Transactions, the purchase, Refund, full amount). Paddle tells the site, and the key stops working on its own.
-3. `refund` to check. It should say the license is marked refunded, or that it already was. If it says the refund is made and waiting for Paddle's approval, nothing failed: Paddle approves it, then the key stops by itself. Run `refund` again later to see it marked.
+3. `refund` to check. It should say the license is marked refunded, or that it already was. If it says the refund is made and waiting for Paddle's approval, nothing failed: Paddle approves it, then the key stops by itself. Run `refund` again later to see it marked. A partial refund never ends the key, approved or not, and `refund` says so (KD-272).
 
 ## 5. "My taskbar is gone" or "the taskbar didn't come back"
 

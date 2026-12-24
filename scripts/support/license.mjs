@@ -119,12 +119,18 @@ try {
       else {
         console.log(`${lost.length} sale${lost.length === 1 ? "" : "s"} in Paddle from the last 3 days with NO license here (the site never got Paddle's notice):`);
         for (const t of lost) console.log(`  ${t.id}  bought ${t.createdAt.slice(0, 16).replace("T", " ")} UTC`);
-        console.log("In Paddle, Developer tools, Notifications, open the destination's log: a 401 there means PADDLE_WEBHOOK_SECRET in Vercel isn't that destination's secret. Fix it, redeploy, then send each of these notices again from that log. The key then comes by itself.");
+        console.log("Sales of the last 10 minutes are left out: their notice may still be on its way.");
+        console.log("In Paddle, Events, Notifications, open the destination's log: a 401 there means PADDLE_WEBHOOK_SECRET in Vercel isn't that destination's secret. Fix it, redeploy, then send each of these notices again from that log. The key then comes by itself.");
         code = 1;
       }
     }
   } else if (!found.length) {
     console.log(`No license for ${query} in the ${live ? "live" : "sandbox"} shop.`);
+    // Round 2E: looking by key with a support file whose LICENSE_KEY_SECRET isn't the shop's finds nothing.
+    if (!query.includes("@") && !query.startsWith("txn_")) {
+      const k = await s.keySecretCheck();
+      if (k.total && k.matching < k.total) console.log(`WARNING: this file's LICENSE_KEY_SECRET gives ${k.matching} of the ${k.total} stored keys, so a search by key can miss. ${s.NOT_THE_KEY.replace(" Nothing was sent.", "").replace(/^the key/, "The key")}`);
+    }
     code = 1;
   } else {
     found.forEach(show);
@@ -148,12 +154,15 @@ try {
         if (lic.revokedAt) throw new Error("this license is refunded; no key to send");
         if (!lic.keyOk) throw new Error(s.NOT_THE_KEY);
         if (typeof toArg !== "string" && !lic.email) throw new Error(s.NO_ADDRESS(lic.transactionId));
-        what = typeof toArg === "string" ? `Send the key email to ${toArg}, a NEW address, and keep that address on the purchase (it was ${lic.email}). Only after you checked the transaction number, the card's last 4 digits and the day in Paddle.` : `Send the key email again to ${lic.email}.`;
+        what = typeof toArg === "string" ? `Send the key email to ${toArg}, a NEW address, and keep that address on the purchase (it was ${lic.email}). Only after you checked the transaction number, the card's last 4 digits and the day in Paddle.` : `Send the key email again to ${lic.email}, the address of the purchase. If that address is wrong, type no and run it again with --to <right address>.`;
       } else {
         what = `Ask Paddle about refunds and chargebacks for ${lic.transactionId}, and set the license as they say: refunded only for a full refund or a chargeback, active again for a chargeback Paddle won back.`;
       }
       const reason = typeof reasonArg === "string" && reasonArg.trim() ? reasonArg.trim() : await ask("Why? (goes in the log): ");
       if (!reason) throw new Error("A reason is needed for the log. Nothing was changed.");
+      // Round 2E: a reason about a wrong address, with no new one given, would send the key to the wrong one again.
+      if (cmd === "resend" && typeof toArg !== "string" && /\b(address|typo|typed|mistyp\w*|misspel\w*|wrong e-?mail)\b/i.test(reason))
+        throw new Error(`Your reason speaks of the address, and no new one is given: the key would go to ${lic.email} again. Nothing was sent. Run it again with --to <right address>.`);
       console.log(`\n${what}`);
       if ((await ask("Type yes to do it: ")).toLowerCase() !== "yes") {
         console.log("Nothing was changed.");
@@ -169,6 +178,8 @@ try {
         else if (r.revoked) console.log("Not changed: it was already refunded, and Paddle agrees.");
         // KD-193 (round 1Y): made in Paddle, waiting for Paddle's approval, is not "not refunded".
         else if (r.waiting) console.log("Not changed yet: the refund is made, waiting for Paddle's approval. Once Paddle approves it, the key stops working by itself. Run refund again later to check.");
+        // KD-272 (round 2E): a partial refund never ends the key, approved or not.
+        else if (r.waitingPartial) console.log("Not changed: Paddle has a partial refund for it, waiting for Paddle's approval. A partial refund doesn't end the license: the key keeps working, also once Paddle approves it. To end it, the refund must be for the full amount.");
         else console.log(`Not changed. Paddle has ${r.seen} adjustment${r.seen === 1 ? "" : "s"} for it, none a full refund or a chargeback that stands. Refund it in Paddle first.`);
       }
     }

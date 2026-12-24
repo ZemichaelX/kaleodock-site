@@ -128,12 +128,16 @@ check(mails[1].body.email === "Buyer@Example.com", "resend goes to the purchase'
   const f = await cli(["find", txn], "", wrong);
   check(f.includes("WARNING") && !f.includes(`key ends in`), "KD-198: find with another secret warns and shows no (wrong) key end");
   check((await cli(["find", key.replace(/-/g, "")], "", wrong)).includes(txn), "KD-198: the whole key is still found by its stored hash");
+  const f4 = await cli(["find", key.slice(-4)], "", wrong);
+  check(f4.includes("No license") && f4.includes("WARNING") && f4.includes("LICENSE_KEY_SECRET"), "round 2E: find by the last 4 with another secret warns that the secret isn't the shop's");
 }
 // KD-193: lost the old address; checked in Paddle; the key goes to the new one, which the purchase keeps.
 out = await cli(["resend", key.slice(-4), "--to", "new@example.org", "--reason", "lost old address, checked in Paddle"], "yes\n");
 check(mails.length === 3 && mails[2].body.email === "new@example.org" && mails[2].body.dataVariables.licenseKey === key && out.includes("NEW address"), "KD-193: resend --to sends the key to the new address, after saying so");
 check((await cli(["find", "new@example.org"])).includes(txn), "KD-193: the purchase has the new address from then on");
 check((await cli(["resend", txn, "--to", "not an address", "--reason", "x"], "yes\n")).includes("isn't an email address") && mails.length === 3, "KD-193: resend --to with no address sends nothing");
+out = await cli(["resend", txn, "--reason", "buyer mistyped the address at checkout"], "yes\n");
+check(out.includes("--to") && !out.includes("Type yes") && mails.length === 3, "round 2E: resend whose reason is a wrong address, without --to, stops and sends nothing");
 
 // KD-188: a key without Adjustments: Read stops with the permission's name, not "API 403".
 refuseAdjustments = true;
@@ -144,6 +148,10 @@ refuseAdjustments = false;
 adjustments = [{ id: "adj_01supporttest000000000000000", action: "refund", status: "pending_approval", type: "full", transaction_id: txn, items: [{ type: "full" }], totals: { total: "699", currency_code: "USD" } }];
 out = await cli(["refund", txn, "--reason", "asked for a refund"], "yes\n");
 check(out.includes("waiting for Paddle's approval") && !out.includes("Refund it in Paddle first") && (await store.validate(key, dev(1))).ok === true, "KD-193: a refund waiting for approval: made, waiting, the key still works");
+// KD-272: a partial refund waiting for approval never ends the key, and the tool says so.
+adjustments = [{ id: "adj_01supporttest00000000000000p", action: "refund", status: "pending_approval", type: "partial", transaction_id: txn, items: [{ type: "partial" }], totals: { total: "300", currency_code: "USD" } }];
+out = await cli(["refund", txn, "--reason", "partial refund asked"], "yes\n");
+check(out.includes("partial refund") && out.includes("keeps working") && !out.includes("stops working") && (await store.validate(key, dev(1))).ok === true, "KD-272: a waiting partial refund: the tool says the key keeps working");
 adjustments = [{ id: "adj_01supporttest000000000000001", action: "refund", status: "approved", type: "partial", transaction_id: txn, items: [{ type: "partial" }], totals: { total: "300", currency_code: "USD" } }];
 out = await cli(["refund", txn, "--reason", "asked for a refund"], "yes\n");
 check(out.includes("Not changed.") && (await store.validate(key, dev(1))).ok === true, "a partial refund leaves the license as it is");
@@ -177,10 +185,14 @@ check(out.includes("Every purchase older than 10 minutes"), "KD-139: unsent with
 // KD-199: a sale Paddle has that never became a license (its notice refused) is listed; other products aren't.
 check(out.includes("Every sale Paddle has from the last 3 days has a license here"), "KD-199: with every sale licensed, unsent says so");
 const lostTxn = "txn_" + randomBytes(13).toString("hex");
-sales.push({ id: lostTxn, created_at: new Date().toISOString(), customer_id: "ctm_lost", items: [{ price: { id: OUR_PRICE } }] });
+sales.push({ id: lostTxn, created_at: new Date(Date.now() - 20 * 60_000).toISOString(), customer_id: "ctm_lost", items: [{ price: { id: OUR_PRICE } }] });
+// Round 2E: a sale of a second ago may still be on its way: not listed.
+const freshTxn = "txn_" + randomBytes(13).toString("hex");
+sales.push({ id: freshTxn, created_at: new Date(Date.now() - 1000).toISOString(), customer_id: "ctm_fresh", items: [{ price: { id: OUR_PRICE } }] });
 sales.push({ id: "txn_" + randomBytes(13).toString("hex"), created_at: new Date().toISOString(), customer_id: "ctm_other", items: [{ price: { id: "pri_someone_else" } }] });
 out = await cli(["unsent"]);
 check(out.includes(lostTxn) && out.includes("NO license here") && out.split("\n").filter((l) => l.includes("txn_")).length === 1, "KD-199: unsent lists Paddle's sale without a license, and not another product's");
+check(!out.includes(freshTxn), "round 2E: a sale of a second ago isn't listed as lost");
 sales = [];
 // KD-204: a purchase whose address was never read from Paddle: resend says so and names --to.
 const txn5 = "txn_" + randomBytes(13).toString("hex");

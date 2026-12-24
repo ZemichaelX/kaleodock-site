@@ -154,19 +154,5 @@
       "name": "Sage wave",
       "tone": "light"
     }
-  ],
-  "classics": [
-    {
-      "name": "Glass petals",
-      "tone": "dark"
-    },
-    {
-      "name": "Glass petals light",
-      "tone": "light"
-    },
-    {
-      "name": "Blue window",
-      "tone": "dark"
-    }
   ]
 }

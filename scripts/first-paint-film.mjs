@@ -68,6 +68,9 @@ const CASES = [
   { name: "removed-pick", picks: { desktop: "desktop/no-longer-there" }, record: "old", direct: true },
   { name: "older-build", picks: { desktop: "game/neon-rain" }, record: "old", folder: "game-neon-rain", direct: true },
   { name: "no-record", picks: { desktop: "desktop/four-petals" }, folder: "four-petals-light", direct: true },
+  // The "Windows classics" set came off the site (owner, 24 Dec): a visitor who had picked one (and
+  // its record from the build before) lands on Four petals for their mode, with no missing file asked for.
+  { name: "classics-pick", picks: { desktop: "classics/01", focus: "classics/02" }, record: "classics", direct: true },
   { name: "dock-setup", picks: { desktop: "game/neon-rain" }, folder: "game-neon-rain", dock: { layouts: {}, edge: "left", size: "L", shape: "pill", battery: "ring" } },
 ];
 
@@ -177,6 +180,7 @@ async function runCase(browser, base, c, { line, scheme, size, outDir, strips })
       localStorage.clear();
       if (c.picks) localStorage.setItem(P, JSON.stringify(c.picks));
       if (c.dock) localStorage.setItem(D, JSON.stringify(c.dock));
+      if (c.record === "classics") localStorage.setItem(B, JSON.stringify({ v: "before-classics-went", id: "classics/01", src: "/painted/classics/01.webp", tone: "light", veil: "near", topTone: "dark", topVeil: "near", page: "#3D79D8" }));
       if (c.record === "old") localStorage.setItem(B, JSON.stringify({ v: "older-build", id: c.picks.desktop, src: "/wallpapers/gone/hero-1440-2880.avif", tone: "dark", veil: "near", topTone: "dark", topVeil: "near", page: "#000000" }));
     },
     [PICKS, BOOT, DOCK, c],

@@ -5170,8 +5170,8 @@ html[data-capture] body {
 .lgl-tab {
   padding: 8px 12px;
   border-radius: 10px;
-  font-size: 14px;
-  line-height: 20px;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
   font-weight: 500;
   white-space: nowrap;
   color: var(--lgl-ink);
@@ -5196,8 +5196,8 @@ html[data-capture] body {
   border: 1px solid var(--lgl-line);
   background: var(--lgl-well-light);
   color: var(--lgl-ink-2);
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 0.75rem;
+  line-height: 1rem;
   font-weight: 600;
 }
 .lgl-chip.is-strong {
@@ -5230,8 +5230,8 @@ html[data-capture] body {
 }
 .lgl-toc-head {
   padding: 0 10px 10px;
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 0.75rem;
+  line-height: 1rem;
   font-weight: 600;
   color: var(--lgl-ink-2);
 }
@@ -5248,8 +5248,8 @@ html[data-capture] body {
   gap: 10px;
   padding: 7px 10px;
   border-radius: 8px;
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 0.75rem;
+  line-height: 1rem;
   color: var(--lgl-ink-2);
   transition: background-color 0.15s;
 }
@@ -5287,16 +5287,16 @@ html[data-capture] body {
   display: none;
 }
 .lgl-toc-fold-title {
-  font-size: 14px;
-  line-height: 18px;
+  font-size: 0.875rem;
+  line-height: 1.125rem;
   font-weight: 600;
   letter-spacing: -0.005em;
   color: var(--lgl-ink);
 }
 .lgl-toc-fold-count {
   margin-left: 8px;
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 0.75rem;
+  line-height: 1rem;
   font-weight: 500;
   letter-spacing: 0;
   color: var(--lgl-ink-2);
@@ -5305,8 +5305,8 @@ html[data-capture] body {
   padding: 0 6px 8px;
 }
 .lgl-toc-fold .lgl-toc-link {
-  font-size: 14px;
-  line-height: 20px;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
   padding: 8px 10px;
 }
 .lgl-toc-fold[open] .lgl-toc-chevron {
@@ -5327,15 +5327,15 @@ html[data-capture] body {
   background: var(--lgl-soft);
 }
 .lgl-plain-label {
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 0.75rem;
+  line-height: 1rem;
   font-weight: 600;
   color: var(--lgl-accent);
 }
 .lgl-plain-body {
   margin-top: 12px;
-  font-size: 17px;
-  line-height: 28px;
+  font-size: 1.0625rem;
+  line-height: 1.75rem;
   color: var(--lgl-ink);
 }
 .lgl-plain-body p + ul,
@@ -5370,8 +5370,8 @@ html[data-capture] body {
   background: var(--lgl-accent);
 }
 .lgl-sec-body ul.is-compact {
-  font-size: 16px;
-  line-height: 24px;
+  font-size: 1rem;
+  line-height: 1.5rem;
 }
 .lgl-sec-body ul.is-compact li::before {
   top: 9px;
@@ -5380,8 +5380,8 @@ html[data-capture] body {
 /* Sections: "1." in the accent, Site/H3 heading, Site/Body long text. */
 .lgl-intro,
 .lgl-sec-body {
-  font-size: 17px;
-  line-height: 28px;
+  font-size: 1.0625rem;
+  line-height: 1.75rem;
   color: var(--lgl-ink-2);
 }
 .lgl-h {
@@ -5391,8 +5391,8 @@ html[data-capture] body {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: 24px;
-  line-height: 30px;
+  font-size: 1.5rem;
+  line-height: 1.875rem;
   letter-spacing: -0.015em;
   color: var(--lgl-ink);
   scroll-margin-top: 96px;
@@ -5450,8 +5450,8 @@ html[data-capture] body {
   min-width: 0;
 }
 .lgl-write-label {
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 0.75rem;
+  line-height: 1rem;
   font-weight: 600;
   color: var(--lgl-ink-2);
 }
@@ -5459,14 +5459,14 @@ html[data-capture] body {
   font-family: var(--font-display);
   font-weight: 500;
   /* 22 px in Figma; a touch smaller on narrow phones so the address stays on one line. */
-  font-size: clamp(19px, 5.4vw, 22px);
-  line-height: 28px;
+  font-size: clamp(1.1875rem, 5.4vw, 1.375rem);
+  line-height: 1.75rem;
   letter-spacing: -0.015em;
   overflow-wrap: anywhere;
 }
 .lgl-write-note {
-  font-size: 14px;
-  line-height: 20px;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
   color: var(--lgl-ink-2);
 }
 
@@ -5489,15 +5489,15 @@ html[data-capture] body {
     gap: 40px;
   }
   .lgl-h {
-    font-size: 28px;
-    line-height: 32px;
+    font-size: 1.75rem;
+    line-height: 2rem;
   }
   .lgl-sec-body {
     margin-top: 16px;
   }
   .lgl .lgl-write-mail {
-    font-size: 28px;
-    line-height: 32px;
+    font-size: 1.75rem;
+    line-height: 2rem;
   }
 }
 @media (min-width: 1024px) {
@@ -9934,6 +9934,28 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill):not(.kd-face) > [data-g="
   overflow: hidden;
 }
 .thx-wall picture { display: contents; }
+/* KD-156: phones and tablets (data-handheld, set in <head> by lib/handheld.ts) see the link to send
+   to their PC; PCs see the download. Without JavaScript nothing is marked: the PC half shows. */
+html[data-handheld] .only-pc,
+html:not([data-handheld]) .only-handheld { display: none !important; }
+/* Round 1S (buyer round): a switch's hit area 44px tall where it sits alone in a row (Keep awake's
+   Screen on), the drawing unchanged. */
+.mo-switch-hit { position: relative; }
+.mo-switch-hit::after { content: ""; position: absolute; inset: -12px -6px; }
+/* Round 1S: Buy while Paddle loads (BuyButton): a small ring before the label. */
+.buy-spin {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: buy-spin 0.8s linear infinite;
+}
+@keyframes buy-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .buy-spin { animation: none; border-right-color: currentColor; opacity: 0.6; } }
+.send-pc { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.send-pc-url { overflow-wrap: anywhere; }
 .thx-in {
   display: flex;
   justify-content: space-between;

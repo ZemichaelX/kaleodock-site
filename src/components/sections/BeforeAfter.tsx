@@ -242,7 +242,12 @@ export function BeforeAfter() {
   const left = useTransform(xv, (v) => `${v}%`);
   const range = useRef<HTMLInputElement>(null);
   useMotionValueEvent(xv, "change", (v) => {
-    if (range.current) range.current.value = String(Math.round(v));
+    if (!range.current) return;
+    const n = String(Math.round(v));
+    if (range.current.value === n) return;
+    range.current.value = n;
+    // KD-157: the slider says its value ("36 percent Windows 11"), written here as the value moves.
+    range.current.setAttribute("aria-valuetext", `${n} percent Windows 11`);
   });
   const [touched, setTouched] = useState(false);
 
@@ -384,7 +389,7 @@ export function BeforeAfter() {
           onKeyDown={takeOver}
           onFocus={() => glide.current && takeOver()}
           aria-label="Divider between Windows 11 and Kaleo Dock"
-          aria-valuetext="Percent of the frame showing Windows 11"
+          aria-valuetext={`${Math.round(START_WIDE)} percent Windows 11`}
           className="compare-input peer pointer-events-none absolute inset-0 h-full w-full opacity-0"
         />
         <motion.div className="compare-divider pointer-events-none absolute inset-y-0 z-[4] w-0.5 -translate-x-1/2 bg-[rgb(248_246_241/0.9)]" style={{ left }} aria-hidden>

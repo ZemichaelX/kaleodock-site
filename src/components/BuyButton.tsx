@@ -3,20 +3,9 @@
 import { KitAlertCircle16 } from "@/components/icons/kitset/KitAlertCircle16";
 import { KitClose16 } from "@/components/icons/kitset/KitClose16";
 import type { ReactNode } from "react";
-import { scrollToEl } from "@/lib/smoothScroll";
 import { dismissCheckoutNote, openCheckout, useCheckoutStatus } from "@/lib/checkout";
 import { LAUNCHED } from "@/lib/launch";
 import { useSetPrice } from "@/components/PriceProvider";
-
-function showPricing() {
-  const el = document.querySelector("#pricing .pricing-panel");
-  // Launch rehearsal (23 Dec): off the home page a failed checkout used to go to /#pricing, where
-  // the same button fails again and the note was gone. Now the visitor stays where they are and
-  // the page's CheckoutNotice says what happened.
-  if (!el) return;
-  // On the home page: Pricing, with its note. Centre the panel on screen.
-  scrollToEl(el, -Math.max(84, (window.innerHeight - el.getBoundingClientRect().height) / 2));
-}
 
 /**
  * Opens the Paddle overlay checkout. Without JavaScript, or before Paddle is
@@ -48,11 +37,13 @@ export function BuyButton({
       onClick={async (e) => {
         e.preventDefault();
         const t = theme === "surface" ? (e.currentTarget.closest<HTMLElement>("[data-tone]")?.dataset.tone === "dark" ? "dark" : "light") : theme;
+        // Round 1S (buyer round): a slow line shows the spinner while Paddle loads, and a try that
+        // fails keeps the visitor where they are; CheckoutNotice says what happened (home too).
         const opened = await openCheckout(t, setPrice);
         if (opened) onOpened?.();
-        else showPricing();
       }}
     >
+      {busy && <span className="buy-spin" aria-hidden />}
       {children}
     </a>
   );

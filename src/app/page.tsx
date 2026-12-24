@@ -52,6 +52,11 @@ export default function Page() {
   const gallery = readGallery();
   return (
     <WallpaperProvider gallery={gallery}>
+      {/* KD-154: without JavaScript the sections that build as they near the screen never do, so
+          their placeholders take no room: no empty screens between the hero and Pricing. */}
+      <noscript>
+        <style>{".deferred-section{display:none!important}"}</style>
+      </noscript>
       <Experience icons={icons} wallpapers={wallpapers} art={art} demo={demo} gallery={gallery} />
     </WallpaperProvider>
   );

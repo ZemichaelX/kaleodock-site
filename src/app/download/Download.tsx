@@ -15,6 +15,8 @@ import { DOWNLOAD_URL } from "@/lib/checkout";
 import { INSTALLER_URL } from "@/lib/launch";
 import { INSTALLER_FILE } from "@/lib/site";
 import { wallBlur, wallColor } from "@/lib/wallImages";
+import { SendToPc } from "@/components/SendToPc";
+import { isHandheld } from "@/lib/handheld";
 import { InstallerNote, SmartScreen } from "../thanks/Thanks";
 import { ThanksDock } from "../thanks/ThanksDock";
 
@@ -31,7 +33,8 @@ const WALL = "four-petals-light" as const;
 
 function useAutoDownload() {
   useEffect(() => {
-    if (!DOWNLOAD_URL) return;
+    // KD-156: a phone or tablet can't run the installer, so nothing downloads there.
+    if (!DOWNLOAD_URL || isHandheld()) return;
     const flag = "kd-download-trial";
     try {
       if (sessionStorage.getItem(flag)) return;
@@ -54,19 +57,27 @@ export function Download() {
   useAutoDownload();
   const price = usePrice();
   return (
-    <section className="thx" aria-labelledby="thx-title" style={{ background: `url("${wallBlur(WALL)}") center / cover no-repeat, ${wallColor(WALL)}` }}>
+    <section className="thx" style={{ background: `url("${wallBlur(WALL)}") center / cover no-repeat, ${wallColor(WALL)}` }}>
       <div className="thx-wall" aria-hidden>
         <HeroPicture id={WALL} className="h-full w-full object-cover" />
       </div>
 
       <div className="thx-in site-wrap is-bleed">
-        <div className="thx-main">
+        {/* KD-156: on a phone or tablet (data-handheld, lib/handheld.ts), this instead of the download. */}
+        <div className="thx-main only-handheld">
+          <div className="thx-head">
+            <h1 className="thx-title">Kaleo Dock runs on Windows 10 and 11.</h1>
+            <p className="thx-lead">This phone or tablet can&rsquo;t run it. Send yourself the link and open it on your PC: the download starts there, free for 7 days.</p>
+          </div>
+          <SendToPc />
+        </div>
+        <div className="thx-main only-pc">
           <p className="site-pill thx-pill t-label">
             <KitCheckCircle16 aria-hidden />
             Free for 7 days
           </p>
           <div className="thx-head">
-            <h1 id="thx-title" className="thx-title">
+            <h1 className="thx-title">
               Kaleo Dock <br className="thx-wide" />
               is downloading.
             </h1>
@@ -109,7 +120,9 @@ export function Download() {
             </div>
           </div>
         </div>
-        <SmartScreen />
+        <div className="only-pc contents">
+          <SmartScreen />
+        </div>
       </div>
 
       <ThanksDock />

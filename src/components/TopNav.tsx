@@ -115,7 +115,7 @@ export function TopNav({ home = false, tone = "light" }: { home?: boolean; /** T
         data-launched={LAUNCHED && path !== "/thanks" ? "" : undefined}
         className={`topnav pointer-events-auto mx-auto flex h-[52px] items-center gap-1 rounded-[18px] pl-1 pr-1.5 md:h-[60px] lg:grid lg:grid-cols-[1fr_auto_1fr] md:rounded-[20px] md:pl-3 md:pr-2 ${scrolled || !home ? "is-over-page" : ""}`}
       >
-        <Link href={home ? "#top" : "/"} aria-label="Kaleo Dock home" className="flex h-10 items-center justify-self-start rounded-[12px] px-1.5 hover:bg-[var(--chip)]">
+        <Link href={home ? "#top" : "/"} aria-label="Kaleo Dock home" className="flex h-11 items-center justify-self-start rounded-[12px] px-1.5 hover:bg-[var(--chip)]">
           <FanLockup fontSize={18} markSize={24} gap={8} plain tone="surface" intro />
         </Link>
         <NavLinks links={links} active={activeHref} ariaCurrent={ariaCurrent} reduced={reduced} />

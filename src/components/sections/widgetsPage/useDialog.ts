@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { lockScroll } from "@/lib/smoothScroll";
 
 /**
@@ -12,7 +12,10 @@ export function useDialog(open: boolean, onClose: () => void, panel: RefObject<H
   useEffect(() => {
     close.current = onClose;
   }, [onClose]);
-  useEffect(() => {
+  // Round 2F (KD tester, WebKit): a layout effect, so the dialog listens for Escape and has focus from
+  // the frame it first paints in; a passive effect could run after that frame, and a key pressed in
+  // between was lost.
+  useLayoutEffect(() => {
     if (!open) return;
     const back = returnTo.current;
     lockScroll(true);

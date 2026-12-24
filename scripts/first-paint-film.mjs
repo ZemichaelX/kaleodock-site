@@ -260,6 +260,13 @@ async function runCase(browser, base, c, { line, scheme, size, outDir, strips })
   const film = await page.evaluate(() => window.__film);
   if (strips) await cdp.send("Page.stopScreencast").catch(() => {});
   const bootV = await page.evaluate(() => window.__kdBootV);
+  // A pick opened on the default guard: when did the measuring take it off? Past the 3 s film on a
+  // slow runner at 1440 and 1920 (CI on 71e230e), so it is waited for, up to 20 s, and noted.
+  let guardOffAt = null;
+  if (c.ink && film.at(-1)?.guard)
+    guardOffAt = await page
+      .waitForFunction(() => !document.documentElement.hasAttribute("data-boot-guard") && Math.round(performance.now()), null, { timeout: 20000, polling: 50 })
+      .then((h) => h.jsonValue(), () => null);
   // After the film: the visit's own writes, once it has hydrated (well after 3 s on the slow line).
   if (c.direct && c.folder) await page.waitForFunction(([B, id]) => JSON.parse(localStorage.getItem(B) || "null")?.id === id && JSON.parse(localStorage.getItem(B)).v === window.__kdBootV, [BOOT, c.picks.desktop], { timeout: 60000, polling: 250 }).catch(() => {});
   const after = await page.evaluate(([B]) => JSON.parse(localStorage.getItem(B) || "null"), [BOOT]);
@@ -308,7 +315,7 @@ async function runCase(browser, base, c, { line, scheme, size, outDir, strips })
       if (!f.guard) off = true;
       else if (off) fails.push(`${f.t} ms: the guard came back after it was off`);
     }
-    if (line === "fast" && last.guard) fails.push("the guard was still on at the film's end: the picture was never measured");
+    if (last.guard && guardOffAt === null) fails.push("the guard was still on 20 s after the load: the picture was never measured");
   }
   if (!c.ink && shown.some((f) => f.guard)) fails.push(`${shown.find((f) => f.guard).t} ms: the default guard on a pick whose ink is in the record`);
   if (booted && page_) {
@@ -344,7 +351,7 @@ async function runCase(browser, base, c, { line, scheme, size, outDir, strips })
     strip = path.join(outDir, `${c.name}-${line}-${scheme}-${size}.jpg`);
     await sharp({ create: { width: cols * 244, height: rows * (th + 22), channels: 3, background: "#222" } }).composite(comps).jpeg({ quality: 70 }).toFile(strip);
   }
-  return { fails: [...new Set(fails)], expect, seen: [...seen], frames: shown.length, firstAt: shown[0]?.t, heroFiles, strip };
+  return { fails: [...new Set(fails)], expect, seen: [...seen], frames: shown.length, firstAt: shown[0]?.t, heroFiles, strip, guardOffAt };
 }
 
 /*
@@ -429,7 +436,7 @@ try {
           const id = `${c.name} ${line} ${scheme} ${size}`;
           results.push({ id, ...r });
           if (r.fails.length) failed++;
-          console.log(`${r.fails.length ? "FAIL" : "ok  "} ${id.padEnd(40)} ${r.expect ?? ""} seen: ${(r.seen ?? []).join(" | ")} files: ${(r.heroFiles ?? []).join(" ")}`);
+          console.log(`${r.fails.length ? "FAIL" : "ok  "} ${id.padEnd(40)} ${r.expect ?? ""} seen: ${(r.seen ?? []).join(" | ")} files: ${(r.heroFiles ?? []).join(" ")}${r.guardOffAt != null ? ` (guard off at ${r.guardOffAt} ms)` : ""}`);
           for (const f of r.fails.slice(0, 6)) console.log(`       ${f}`);
         }
   for (const kind of ["hidden-tab", "no-scripts"]) {

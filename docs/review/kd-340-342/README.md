@@ -1,0 +1,59 @@
+# KD-340 to KD-342: the hero's sculpture whole and clear, or out of frame
+
+25 December, the orchestrator's findings on Stream's short desktop crop, Night's and Chill's phone
+crops and Focus's square crop. The pictures come from the design packs in the repo; the recipes here
+rebuild each file (run from this folder, then `encode.mjs`, then `node scripts/wallpaper-luma-fine.mjs`).
+
+## KD-340: Stream's short crop (hero-1536, 1280 to 1599 wide)
+
+The round 32b crop showed only the tail of the discs at the right edge (about 5% of the frame). The
+room the discs may use, measured on the page in every view the crop serves (1280x720, 1366x768,
+1512x803, 1536x816 and 1536x864, before and after launch), in the file's own 0 to 1 coordinates:
+
+- right of the text, the form and the chips: from x 0.51 (the chips end at x 0.506 at 1280x720);
+- under the widgets (x 0.669 to 0.945): from y 0.70 (they end at y 0.694 at 1280x720);
+- above the dock: to y 0.88 (it starts at y 0.886 at 1280x720); the hint sits at x 0.765 and over, from y 0.797.
+
+Under the widgets that leaves 150 px of the 832 px frame. The row's second disc is 85% of the front
+one's height, so the discs come in at 0.78 of their size in the hero 1920 render, composited onto
+round 32b's plain background (its edge sliver filled from the rows around it; the render's backdrop
+takes the background's tone so only the discs and their light carry over; the far end of the row
+fades into the dark). `stream_short.py`.
+
+The discs' box in the file is x 0.515 to 0.745, y 0.666 to 0.873. Measured against every UI box in
+all ten views: nothing of them under the text, form, chips, buttons, widgets, Scene keys, hint or
+dock. Tightest at 1280x720: 12 px from the chips, 9 px above the dock.
+
+![1512x803](stream-1512x803.jpg)
+![1280x720](stream-1280x720.jpg)
+
+## KD-342: Focus's square crop (hero-1280, 768 to 1279 wide)
+
+At 1024x768 and 768x1024 the form covered 75 to 78% of the stones. The one room clear in every view
+(before and after launch, the widgets at 1024x768, the hint in both) is right of the form and under
+the widgets: x 0.74 to 0.87, y 0.625 to 0.725. The old stones are filled out of the floor (from the
+rows above and below, so the light rays fade out at the spot), and the stones from the hero 1920 render
+stand in that room at 0.28 of their size. `focus_1280.py`. Box x 0.746 to 0.864, y 0.64 to 0.724: under
+nothing in the four views.
+
+![1024x768, after launch](focus-1024x768.jpg)
+![768x1024](focus-768x1024.jpg)
+
+## KD-341: Night's and Chill's phone crops (hero-390)
+
+The decision of round 25c: where no calm area fits the sculpture, it is cropped out and its light
+stays. On a phone the file (780 x 2000) shows nearly its full width, so each is now a full-height
+strip of its hero 1920 render beside the sculpture: Night x 0.200 to 0.419 (the moon's lower tip is at
+0.432; the horizon's glow brightens towards it), Chill x 0.375 to 0.594 (the stone starts at 0.601;
+the sunbeams on the wall and floor stay). `phone_strips.py`.
+
+![Night and Chill at 390x844](night-chill-390x844.jpg)
+
+## The check in CI
+
+`scripts/check-crop-subjects.mjs` (job tour-walls): at 11 desktop sizes from 768x1024 to 2560x1440,
+each Scene's hero crop as the page shows it, with its subject (SUBJECT in src/lib/wallCrop.ts) at least
+90% on screen and covering at least 1% of it (Stream's old short crop: about 0.6%). 77 pairs, 0 failing.
+Three tablet misses on the 1440 crop, which only Focus has a square crop to avoid, are listed as known:
+Stream at 768x1024 (49% on screen), Chill at 768x1024 (54%), Stream at 1024x768 (89%). It also lists
+UI over a subject without failing: today that is mostly the 1440 crop at tablet and 1280x800 sizes.

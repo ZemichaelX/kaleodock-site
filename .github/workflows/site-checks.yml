@@ -301,7 +301,8 @@ jobs:
       - name: Main flows in three engines
         run: node scripts/cross-browser/run.mjs --serve=3424
 
-  # Round 32 (owner): the Try it desk shows each Scene's own wallpaper (scripts/check-tour-walls.mjs).
+  # Round 32 (owner): the Try it desk shows each Scene's own wallpaper (scripts/check-tour-walls.mjs),
+  # and each Scene's subject is in every desktop crop of the hero (scripts/check-crop-subjects.mjs).
   tour-walls:
     needs: build
     if: github.event.pull_request.draft == false
@@ -324,6 +325,9 @@ jobs:
       - run: tar -xzf next-build.tgz
       - name: Each Try it Scene loads its own wallpaper
         run: node scripts/check-tour-walls.mjs --serve=3417
+      # KD-340 (orchestrator, 25 Dec): every Scene's subject is in every desktop crop of the hero.
+      - name: Each Scene's subject in every desktop crop
+        run: node scripts/check-crop-subjects.mjs --serve=3418
 
   # KD tester's findings (scripts/check-kd.mjs): nothing on the desk moves after it shows, the
   # dock keeps its margin while icons grow, the menu first for the keyboard, the phone Edit

@@ -17,24 +17,26 @@ import type { WallId } from "./wallFiles";
  *
  * Subject boxes [x0, y0, x1, y1], 0 to 1 in each file: the sculpture itself (not its light
  * rays or its reflection), read on a 10% grid over each file and checked with
- * docs/review/round-25/r25d/imagery/subject.py.
+ * docs/review/round-25/r25d/imagery/subject.py. The hero's desktop crops (hero1280 to hero1920,
+ * 25 Dec, KD-340 to KD-342) are what scripts/check-crop-subjects.mjs holds every Scene to: the
+ * subject is in the frame at every desktop size its crop serves.
  */
 export type Box = readonly [x0: number, y0: number, x1: number, y1: number];
 
 /** The crops a place can show: the hero's per-viewport crops, the desk crops and the full picture (wall). */
-export type CropKind = "hero390" | "hero1440" | "hero1920" | "desk" | "deskphone" | "wall";
+export type CropKind = "hero390" | "hero1280" | "hero1440" | "hero1536" | "hero1920" | "desk" | "deskphone" | "wall";
 
 /** Each file's aspect (width / height). */
-export const CROP_AR: Record<CropKind, number> = { hero390: 0.39, hero1440: 1.6, hero1920: 16 / 9, desk: 16 / 9, deskphone: 716 / 1040, wall: 16 / 9 };
+export const CROP_AR: Record<CropKind, number> = { hero390: 0.39, hero1280: 1, hero1440: 1.6, hero1536: 24 / 13, hero1920: 16 / 9, desk: 16 / 9, deskphone: 716 / 1040, wall: 16 / 9 };
 
 export const SUBJECT: Partial<Record<WallId, Partial<Record<CropKind, Box>>>> = {
-  code: { hero390: [0.5, 0.72, 0.94, 0.92], hero1440: [0.43, 0.46, 0.67, 0.9], hero1920: [0.43, 0.46, 0.67, 0.9], desk: [0.1, 0.18, 0.36, 0.7], wall: [0.59, 0.16, 0.87, 0.74] },
-  focus: { desk: [0.09, 0.31, 0.41, 0.7], wall: [0.6, 0.2, 0.86, 0.52] },
-  game: { desk: [0.05, 0.03, 0.39, 0.75], wall: [0.6, 0.03, 0.95, 0.75] },
-  chill: { desk: [0.04, 0.3, 0.37, 0.67], wall: [0.57, 0.22, 0.93, 0.62] },
-  night: { desk: [0.08, 0.1, 0.35, 0.67], wall: [0.08, 0.1, 0.38, 0.67] },
-  stream: { desk: [0.0, 0.35, 0.48, 0.75], wall: [0.0, 0.1, 0.78, 0.85] },
-  create: { desk: [0.1, 0.12, 0.42, 0.78], wall: [0.1, 0.12, 0.45, 0.82] },
+  code: { hero390: [0.5, 0.72, 0.94, 0.92], hero1440: [0.43, 0.46, 0.67, 0.9], hero1536: [0.48, 0.43, 0.63, 0.68], hero1920: [0.43, 0.46, 0.67, 0.9], desk: [0.1, 0.18, 0.36, 0.7], wall: [0.59, 0.16, 0.87, 0.74] },
+  focus: { hero1280: [0.746, 0.64, 0.864, 0.724], hero1440: [0.396, 0.533, 0.638, 0.807], hero1536: [0.45, 0.49, 0.62, 0.7], hero1920: [0.583, 0.598, 0.833, 0.919], desk: [0.09, 0.31, 0.41, 0.7], wall: [0.6, 0.2, 0.86, 0.52] },
+  game: { hero1440: [0.422, 0.3, 0.721, 0.92], hero1536: [0.46, 0.3, 0.64, 0.76], hero1920: [0.412, 0.393, 0.667, 0.93], desk: [0.05, 0.03, 0.39, 0.75], wall: [0.6, 0.03, 0.95, 0.75] },
+  chill: { hero1440: [0.6, 0.49, 0.85, 0.89], hero1536: [0.48, 0.47, 0.62, 0.68], hero1920: [0.6, 0.6, 0.86, 0.94], desk: [0.04, 0.3, 0.37, 0.67], wall: [0.57, 0.22, 0.93, 0.62] },
+  night: { hero1440: [0.43, 0.26, 0.73, 0.8], hero1536: [0.51, 0.38, 0.65, 0.71], hero1920: [0.42, 0.24, 0.7, 0.83], desk: [0.08, 0.1, 0.35, 0.67], wall: [0.08, 0.1, 0.38, 0.67] },
+  stream: { hero1440: [0.512, 0.547, 0.967, 0.904], hero1536: [0.515, 0.666, 0.745, 0.873], hero1920: [0.516, 0.607, 0.971, 0.941], desk: [0.0, 0.35, 0.48, 0.75], wall: [0.0, 0.1, 0.78, 0.85] },
+  create: { hero1440: [0.364, 0.447, 0.679, 0.927], hero1536: [0.48, 0.42, 0.64, 0.72], hero1920: [0.438, 0.437, 0.683, 0.978], desk: [0.1, 0.12, 0.42, 0.78], wall: [0.1, 0.12, 0.45, 0.82] },
   "four-petals-light": { wall: [0.51, 0.53, 0.74, 0.88] },
   "four-petals-dark": { wall: [0.51, 0.53, 0.74, 0.88] },
 };

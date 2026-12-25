@@ -62,6 +62,8 @@
   --kd-on-tile: var(--kd-accent-on);
   /* The accent as text on this tone (Under 1%, a hovered question). */
   --kd-accent-fg: var(--kd-accent-text);
+  /* KD-295: a Scene's marks (rings, bars, dots) on this tone, 3:1 on their own track. */
+  --kd-mark: var(--kd-accent-mark-l);
   /* The Fan lockup on this surface (Fan.tsx, toned): ink word and pin, the colour bars as drawn. */
   --fan-word: #101217;
   --fan-pin: #101217;
@@ -108,6 +110,10 @@
   --kd-tile: var(--kd-accent-hi);
   --kd-on-tile: #16181b;
   --kd-accent-fg: var(--kd-accent-text-dark);
+  /* KD-295 (orchestrator, 25 Dec): a mark on a Dark card is the Scene's accent/hi, as the app's
+     tokens.css has it. The accent itself was as faint as 1.58:1 over a dark painted pick (Desktop's
+     blue on Nebula). Number keys, primary buttons and the apps' dots keep the accent. */
+  --kd-mark: var(--kd-accent-hi);
   --fan-word: #f3f1ec;
   --fan-pin: #f3f1ec;
   --fan-edge: #f3f1ec;
@@ -174,6 +180,10 @@
   --kd-tile: var(--kd-accent-hi);
   --kd-on-tile: #16181b;
   --kd-accent-fg: var(--kd-accent-text-dark);
+  /* KD-295 (orchestrator, 25 Dec): a mark on a Dark card is the Scene's accent/hi, as the app's
+     tokens.css has it. The accent itself was as faint as 1.58:1 over a dark painted pick (Desktop's
+     blue on Nebula). Number keys, primary buttons and the apps' dots keep the accent. */
+  --kd-mark: var(--kd-accent-hi);
   --fan-word: #f3f1ec;
   --fan-pin: #f3f1ec;
   --fan-edge: #f3f1ec;

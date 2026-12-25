@@ -140,14 +140,7 @@ Vercel uses new values only after a deploy.
 
 ### Upload the wallpaper pack
 
-The app downloads its wallpapers from a release of their own.
-
-1. **The files:** only the pack's `.jpg` files and `wallpapers-small.zip`, 147 files, about 274 MB, under the exact names in the app's [scripts/release/wallpapers/manifest.json](https://github.com/ZemichaelX/kaleodock-app/blob/next/scripts/release/wallpapers/manifest.json). Leave out the `.avif` files (not used) and every file whose name starts with `classics-` (that set was taken out on 24 December). The zip is the new one, 935,163 bytes, which the orchestrator made. The pictures are in neither repo: if you're not sure which folder holds them, ask the orchestrator chat before this step.
-2. Open https://github.com/ZemichaelX/kaleodock-releases/releases/new. (If GitHub says the repository is empty, add a README first: on the repository's page, Add a README, Commit changes.) Choose a tag, type `wallpapers-v1`, Create new tag. Title: anything, for example `Wallpapers 1`.
-3. Drag all the pack's files into the box that says "Attach binaries", and wait until every one has finished.
-4. **Untick "Set as the latest release"** (the installer's release must be the latest one), and click Publish release.
-
-**You should see** the release `wallpapers-v1` without a Latest label, with every file under Assets. The app's release build checks each file's size and SHA-256, and names any that is missing or different.
+Check that https://github.com/ZemichaelX/kaleodock-releases/releases/tag/wallpapers-v1 has 149 files and no Latest label.
 
 ### Build and publish the installer
 
@@ -170,6 +163,10 @@ The launch moment. It starts the 14 days of $6.99, and the build reads it, so se
 3. In Vercel, Settings, Environment Variables, Add New: Key `LAUNCH_AT`, that value, only Production, Save. It isn't secret.
 
 The build refuses a value that isn't in that form, that lies before 25 December 2026 (last year's date would show $9.99 from the first second, KD-268), or more than 60 days ahead (a wrong year would keep $6.99 for a year, KD-209). Every build prints the moment it took, in UTC and in Nairobi time: Deployments, the deploy, Build Logs, the line that starts `LAUNCH_AT:`.
+
+### The app's sentences match the published build
+
+In the orchestrator chat, write: "Check the site's sentences against the published build." The orchestrator holds every sentence the site says about the app (the guides, the FAQ, Terms, the download and thanks pages) against the build that is published, and says which, if any, must change first. Go on only when it says they match.
 
 ### Merge the launch PR
 

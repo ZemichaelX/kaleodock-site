@@ -1,0 +1,2745 @@
+{
+ "set": "Kaleo Dock light set",
+ "date": "2026-12-24",
+ "note": "focal point: share of the width and height of the 5120x2880 picture",
+ "wallpapers": [
+  {
+   "scene": "focus",
+   "name": "Raked light",
+   "tone": "light",
+   "alt": "Combed dunes in low sun, warm crests over green shade",
+   "focal_point": {
+    "x": 0.5,
+    "y": 0.55
+   },
+   "files": [
+    {
+     "file": "focus-raked-light-5120x2880.avif",
+     "bytes": 536693,
+     "sha256": "272c5a1af5c4cc814d2388a30bd337af2f0cfaf84ea7d9a82aa46e384271d3b6",
+     "width": 5120,
+     "height": 2880
+    },
+    {
+     "file": "focus-raked-light-5120x2880.jpg",
+     "bytes": 1550919,
+     "sha256": "4d6523583517968d90442ed808ad31b679f7b7c76d412f30ea0fce394f543f64",
+     "width": 5120,
+     "height": 2880
+    },
+    {
+     "file": "focus-raked-light-5120x2194.avif",
+     "bytes": 439037,
+     "sha256": "4a4fca0d5cf6350d564db3f30c8896bfb5edd3d663bc7c227abaff3a6f45012a",
+     "width": 5120,
+     "height": 2194
+    },
+    {
+     "file": "focus-raked-light-5120x2194.jpg",
+     "bytes": 1197417,
+     "sha256": "e0ecffa6ae697d1c82cda7307552e375fdf4e3c7f09643586a8f910735ab8dc9",
+     "width": 5120,
+     "height": 2194
+    }
+   ],
+   "contrast_on_the_hero": {
+    "390": {
+     "measured": 25,
+     "under_4_5": 0,
+     "lowest": 5.7
+    },
+    "1366": {
+     "measured": 80,
+     "under_4_5": 0,
+     "lowest": 5.26
+    },
+    "1440": {
+     "measured": 82,
+     "under_4_5": 0,
+     "lowest": 5.12
+    },
+    "1536": {
+     "measured": 82,
+     "under_4_5": 0,
+     "lowest": 5.19
+    },
+    "1920": {
+     "measured": 86,
+     "under_4_5": 0,
+     "lowest": 5.09
+    },
+    "2560": {
+     "measured": 86,
+     "under_4_5": 0,
+     "lowest": 5.07
+    }
+   },
+   "site_crops": [
+    {
+     "file": "focus/desk-1280.avif",
+     "bytes": 10036,
+     "sha256": "70280585773e9c788b8f7662cf38dde6cb34c4379290d1d3040cf4f188de2c8f"
+    },
+    {
+     "file": "focus/desk-1280.webp",
+     "bytes": 17130,
+     "sha256": "d6ea2e718f8356a3aabca44c8b8e64a0476b7415c8611750b723b6f96f0bca28"
+    },
+    {
+     "file": "focus/desk-1920.avif",
+     "bytes": 17840,
+     "sha256": "b17f2abc5ea26a0e7debef30dd12a8c55bca3e261d96043c2483af3eb1acfe6b"
+    },
+    {
+     "file": "focus/desk-1920.webp",
+     "bytes": 33468,
+     "sha256": "e03a8e88adc620ba43c5f3d57f8594ff766d05be59254ccb75527b9811845383"
+    },
+    {
+     "file": "focus/desk-2560.avif",
+     "bytes": 26528,
+     "sha256": "d9da992a426db9cb46f097f19412bd630f53c2ad7525d133d00f90cabd926f29"
+    },
+    {
+     "file": "focus/desk-2560.webp",
+     "bytes": 52880,
+     "sha256": "0e696cf308005af305607f789dcd929d90b2d82c4d4466506e2d1575be70ea58"
+    },
+    {
+     "file": "focus/desk-640.avif",
+     "bytes": 4009,
+     "sha256": "1e47c3a47198a2a3fb2acdbcaeef529419dba7a811112dfada966669e30045fe"
+    },
+    {
+     "file": "focus/desk-640.webp",
+     "bytes": 6058,
+     "sha256": "e8ee0e0e93d3afc5e766a194b41ecaf6a3cd450cb13d05a1fef32fcb1809147d"
+    },
+    {
+     "file": "focus/deskphone-358.avif",
+     "bytes": 3286,
+     "sha256": "e829d664fc7649a220645fd4cacce11c7c5eda5a4be609d340b0bffb2e24459c"
+    },
+    {
+     "file": "focus/deskphone-358.webp",
+     "bytes": 5016,
+     "sha256": "ada6ec2cc4a10fc5da122df222c1cb98524e792d24317c53f8cfc8873bbdc5f6"
+    },
+    {
+     "file": "focus/deskphone-716.avif",
+     "bytes": 8239,
+     "sha256": "c78665f058f7b382d6c226e127cf9cf4a7564d894c1615b1645f4c7a03b42cc0"
+    },
+    {
+     "file": "focus/deskphone-716.webp",
+     "bytes": 14588,
+     "sha256": "6995abfa63213acdd90a42dd2b3f814f9cc24585a9ee149e11489bda27a192d4"
+    },
+    {
+     "file": "focus/hero-1280-1024.avif",
+     "bytes": 38248,
+     "sha256": "6dc6d50c549d998f4928f0352053ee065b48d991341bc3de7f98329bbd3a8603"
+    },
+    {
+     "file": "focus/hero-1280-1024.jpg",
+     "bytes": 65832,
+     "sha256": "280a848022a6747bfcc7ae1b74be4a59d1f8a10acfef422afe749e14e3a5149a"
+    },
+    {
+     "file": "focus/hero-1280-1280.avif",
+     "bytes": 52066,
+     "sha256": "5801647d735e36182da9c4309ee308901ca7ef1ccd33c5ea94e243b578cc391a"
+    },
+    {
+     "file": "focus/hero-1280-1280.jpg",
+     "bytes": 94439,
+     "sha256": "97b80ae37e4cc3ee0e35b9b1399cf6dc9ebda5e88e5a70bd5d47b527eb54f620"
+    },
+    {
+     "file": "focus/hero-1280-1920.avif",
+     "bytes": 96093,
+     "sha256": "dac99cf1ea4b6c69d8294006cd73aedb048c37e2ea6493e3e71898a22583bb2b"
+    },
+    {
+     "file": "focus/hero-1280-1920.jpg",
+     "bytes": 183640,
+     "sha256": "8b6cd58809711d96f335083062967faf1f1e224e79ae23d5d8a55f18f3f28b45"
+    },
+    {
+     "file": "focus/hero-1280-2560.avif",
+     "bytes": 99771,
+     "sha256": "d885b2950a929a81c79f9b3b9c0c4748cccc77a5f0440d3fba79205c65f00582"
+    },
+    {
+     "file": "focus/hero-1280-2560.jpg",
+     "bytes": 296630,
+     "sha256": "67a867a873b4c67383141db705c1e9125d8816c9d6f78a5873c636cb59a51269"
+    },
+    {
+     "file": "focus/hero-1280-768.avif",
+     "bytes": 25331,
+     "sha256": "455d3f174b06ec1494f408054e9191f6ef42c1047e5b917180c25b2e6442f8f4"
+    },
+    {
+     "file": "focus/hero-1280-768.jpg",
+     "bytes": 41014,
+     "sha256": "6874891463fe9ff0d69227c2a186624cf1cdb66d1f09234ecef77329e3733991"
+    },
+    {
+     "file": "focus/hero-1440-1280.avif",
+     "bytes": 40236,
+     "sha256": "bf51802582256cfe737413c44997aa9906ee170e9d7b1f832e43959e87ff11f4"
+    },
+    {
+     "file": "focus/hero-1440-1280.jpg",
+     "bytes": 63980,
+     "sha256": "62564caf1f38b0cc17c153480fdb550aba8e9951cd1ae769630f96c6cfa644c6"
+    },
+    {
+     "file": "focus/hero-1440-1440.avif",
+     "bytes": 47546,
+     "sha256": "1f1023bdd839136888b92d6273b943ad02d46c454f33b162c6348ba7c413afe8"
+    },
+    {
+     "file": "focus/hero-1440-1440.jpg",
+     "bytes": 77724,
+     "sha256": "be6e52dc702d409fb098fbbfadb8f81fe939dde072b77cda880b2f8bb9a8ce7d"
+    },
+    {
+     "file": "focus/hero-1440-1920.avif",
+     "bytes": 71668,
+     "sha256": "3e564b11e88ee8e58da0e98c293d28885a3aeac21dbb826459f571ff3089b093"
+    },
+    {
+     "file": "focus/hero-1440-1920.jpg",
+     "bytes": 122994,
+     "sha256": "aaa9e56d294da1577ba7b58c13522d90995861162bdf1c23a4875a9d9668bf0a"
+    },
+    {
+     "file": "focus/hero-1440-2560.avif",
+     "bytes": 73251,
+     "sha256": "f3ae9b360b056a388ad36246ac0c714d97c39992880a0f681a1dba6b87648279"
+    },
+    {
+     "file": "focus/hero-1440-2560.jpg",
+     "bytes": 198210,
+     "sha256": "484e32e7aaddc3eef25c2791c5eee7421675e70c01a061e98ef7274ccc1e0a82"
+    },
+    {
+     "file": "focus/hero-1440-2880.avif",
+     "bytes": 87096,
+     "sha256": "37e2f2990838448c1346beb75563ecab381f81abdc1ed2ad876720a8b8ea2c46"
+    },
+    {
+     "file": "focus/hero-1440-2880.jpg",
+     "bytes": 239814,
+     "sha256": "4e0a38697c00f7055eb136079b9ae435941c5233f876d75453935a0419aa9c95"
+    },
+    {
+     "file": "focus/hero-1440-768.avif",
+     "bytes": 18263,
+     "sha256": "b059c2d4211af2f785c4544f5554d2453b12b669ad3343e8318fa5bbc0478202"
+    },
+    {
+     "file": "focus/hero-1440-768.jpg",
+     "bytes": 28699,
+     "sha256": "60ec7e21ca58eca62de28ebfc075edadeab2cebd06614548b418007fd20a96ee"
+    },
+    {
+     "file": "focus/hero-1536-1280.avif",
+     "bytes": 36268,
+     "sha256": "476526b3c2f6abb8ede5ee67403ca0b79e25d068beddc81ff70e8500865e252b"
+    },
+    {
+     "file": "focus/hero-1536-1280.jpg",
+     "bytes": 57615,
+     "sha256": "45993adf2fc736b03882bdef747308b531af69c56186adb5d575abf82805e072"
+    },
+    {
+     "file": "focus/hero-1536-1536.avif",
+     "bytes": 46772,
+     "sha256": "bd0e965884cfff027cace1863ef4bd5bbcaabb6c697448ea9e72bd78e61555a3"
+    },
+    {
+     "file": "focus/hero-1536-1536.jpg",
+     "bytes": 76794,
+     "sha256": "682722551dafa97b59fc843296b5730071fe046d2640a33c5b482203338cdb02"
+    },
+    {
+     "file": "focus/hero-1536-1920.avif",
+     "bytes": 65673,
+     "sha256": "cace038eebe9f1b392d5cf03c812a0f74f2d68c47b1bd0248cf43e0c26a73ed7"
+    },
+    {
+     "file": "focus/hero-1536-1920.jpg",
+     "bytes": 109758,
+     "sha256": "42e3bfd10128b4066791ff95e271b89c10f31f24efbd4206d14c9f85aa8f99b7"
+    },
+    {
+     "file": "focus/hero-1536-2560.avif",
+     "bytes": 67276,
+     "sha256": "bb9d18cba7320eaf6822aa11b9cf284c2a700bfeaeaacd97bf764ef1b1e504d7"
+    },
+    {
+     "file": "focus/hero-1536-2560.jpg",
+     "bytes": 175993,
+     "sha256": "08253df69af8fa469feca7665b8eb2772f1d297a47b2fcc06a23f8cd09b4a9bc"
+    },
+    {
+     "file": "focus/hero-1536-3072.avif",
+     "bytes": 87300,
+     "sha256": "4452b79b68346b0bf3336ba9febf78dee46f1cb4315e64749a00cc6f9f0c2df9"
+    },
+    {
+     "file": "focus/hero-1536-3072.jpg",
+     "bytes": 238334,
+     "sha256": "96220efadfa76960bdcff2968a255d7a1b3e7ec7def032e9efca49eab50c9487"
+    },
+    {
+     "file": "focus/hero-1920-1920.jpg",
+     "bytes": 112761,
+     "sha256": "6fe53484f34717e5f4a70c748b215a5b86c6958d9f5f571e55238f68c1090a8c"
+    },
+    {
+     "file": "focus/hero-1920-3840.avif",
+     "bytes": 124263,
+     "sha256": "515f916ec151a1d03d240f31a2d90f1f29ffcfb89dde78b80012ce1c17805e0c"
+    },
+    {
+     "file": "focus/hero-390-390.avif",
+     "bytes": 15600,
+     "sha256": "96b32a6d6c8fc1093f8a4c1d30f06f694663db800e529df37082b673ec4fd45a"
+    },
+    {
+     "file": "focus/hero-390-390.jpg",
+     "bytes": 26875,
+     "sha256": "40532d174f4695c1aa288e36226af06da05599412fcbd0eddf95c16d8ff7bae0"
+    },
+    {
+     "file": "focus/hero-390-780.avif",
+     "bytes": 43140,
+     "sha256": "4e8c3cc115553e7112bdd6a359099586a4f5a915a9231cb65cab381c439a92d2"
+    },
+    {
+     "file": "focus/hero-390-780.jpg",
+     "bytes": 82525,
+     "sha256": "ea9fb52844a7c48c9fec43b065c34135cf547317a62801a6c9f80959fc4e07bc"
+    },
+    {
+     "file": "focus/strip-300.avif",
+     "bytes": 1114,
+     "sha256": "5bdabea458687ce6b5c79234ef2036502d17e59322ab063204a8c76292f24e70"
+    },
+    {
+     "file": "focus/strip-300.webp",
+     "bytes": 1428,
+     "sha256": "03b787701a4317e33d4f59b36e276771473d2869fdf7e9f3918ab0a14d0c2f3c"
+    },
+    {
+     "file": "focus/strip-600.avif",
+     "bytes": 2496,
+     "sha256": "475a6a1164d044ac380b860fc3d229164ebf4e7897cb54ff2c4a39961db37ddf"
+    },
+    {
+     "file": "focus/strip-600.webp",
+     "bytes": 3500,
+     "sha256": "f04edf86776bc1f9f268167206a5e690ce3cf0cecadc8273a7651ec8a37be617"
+    },
+    {
+     "file": "focus/swatch.avif",
+     "bytes": 1065,
+     "sha256": "9d0b8d3c9f2b6887b1b88959c96154f83a4f3548edbf31b4adee4280d88c9edf"
+    },
+    {
+     "file": "focus/swatch.webp",
+     "bytes": 1430,
+     "sha256": "050f28edb089157857330d31e67150478dc331712abc031fd47dc340e7e7e4e5"
+    },
+    {
+     "file": "focus/thumb.avif",
+     "bytes": 3029,
+     "sha256": "c1fbc5ce61981f83dba87a6c6aaf0c808bac32b50c3cb56de1bff911b19a2209"
+    },
+    {
+     "file": "focus/thumb.webp",
+     "bytes": 4438,
+     "sha256": "d1abd2c7a5430232472cf9c9c0326bdda366762ae7bf639bc211a6a111c32b0e"
+    },
+    {
+     "file": "focus/tour-1280.avif",
+     "bytes": 10036,
+     "sha256": "70280585773e9c788b8f7662cf38dde6cb34c4379290d1d3040cf4f188de2c8f"
+    },
+    {
+     "file": "focus/tour-1280.webp",
+     "bytes": 17130,
+     "sha256": "d6ea2e718f8356a3aabca44c8b8e64a0476b7415c8611750b723b6f96f0bca28"
+    },
+    {
+     "file": "focus/tour-1920.avif",
+     "bytes": 17840,
+     "sha256": "b17f2abc5ea26a0e7debef30dd12a8c55bca3e261d96043c2483af3eb1acfe6b"
+    },
+    {
+     "file": "focus/tour-1920.webp",
+     "bytes": 33468,
+     "sha256": "e03a8e88adc620ba43c5f3d57f8594ff766d05be59254ccb75527b9811845383"
+    },
+    {
+     "file": "focus/tour-2560.avif",
+     "bytes": 26528,
+     "sha256": "d9da992a426db9cb46f097f19412bd630f53c2ad7525d133d00f90cabd926f29"
+    },
+    {
+     "file": "focus/tour-2560.webp",
+     "bytes": 52880,
+     "sha256": "0e696cf308005af305607f789dcd929d90b2d82c4d4466506e2d1575be70ea58"
+    },
+    {
+     "file": "focus/tour-640.avif",
+     "bytes": 4009,
+     "sha256": "1e47c3a47198a2a3fb2acdbcaeef529419dba7a811112dfada966669e30045fe"
+    },
+    {
+     "file": "focus/tour-640.webp",
+     "bytes": 6058,
+     "sha256": "e8ee0e0e93d3afc5e766a194b41ecaf6a3cd450cb13d05a1fef32fcb1809147d"
+    },
+    {
+     "file": "focus/wall-1280.avif",
+     "bytes": 10036,
+     "sha256": "70280585773e9c788b8f7662cf38dde6cb34c4379290d1d3040cf4f188de2c8f"
+    },
+    {
+     "file": "focus/wall-1280.webp",
+     "bytes": 17130,
+     "sha256": "d6ea2e718f8356a3aabca44c8b8e64a0476b7415c8611750b723b6f96f0bca28"
+    },
+    {
+     "file": "focus/wall-1920.avif",
+     "bytes": 17840,
+     "sha256": "b17f2abc5ea26a0e7debef30dd12a8c55bca3e261d96043c2483af3eb1acfe6b"
+    },
+    {
+     "file": "focus/wall-1920.webp",
+     "bytes": 33468,
+     "sha256": "e03a8e88adc620ba43c5f3d57f8594ff766d05be59254ccb75527b9811845383"
+    },
+    {
+     "file": "focus/wall-2560.avif",
+     "bytes": 26528,
+     "sha256": "d9da992a426db9cb46f097f19412bd630f53c2ad7525d133d00f90cabd926f29"
+    },
+    {
+     "file": "focus/wall-2560.webp",
+     "bytes": 52880,
+     "sha256": "0e696cf308005af305607f789dcd929d90b2d82c4d4466506e2d1575be70ea58"
+    }
+   ]
+  },
+  {
+   "scene": "game",
+   "name": "Light turn",
+   "tone": "dark",
+   "alt": "Ember light that falls on the right, turns and runs along the bottom",
+   "focal_point": {
+    "x": 0.83,
+    "y": 0.42
+   },
+   "files": [
+    {
+     "file": "game-light-turn-5120x2880.avif",
+     "bytes": 1207569,
+     "sha256": "277b5858cc2485799bab976b7ed3d02163dd0384c427353e588c830b87e0184d",
+     "width": 5120,
+     "height": 2880
+    },
+    {
+     "file": "game-light-turn-5120x2880.jpg",
+     "bytes": 2896668,
+     "sha256": "f443463789685de9280ea3dd5b4d7d9a137308c65945a4e86d9d88e2f07700ad",
+     "width": 5120,
+     "height": 2880
+    },
+    {
+     "file": "game-light-turn-5120x2194.avif",
+     "bytes": 973084,
+     "sha256": "df7169c4d055838781749e1b97f7b34ed8564410c499e12903c2ee3b34426863",
+     "width": 5120,
+     "height": 2194
+    },
+    {
+     "file": "game-light-turn-5120x2194.jpg",
+     "bytes": 2274302,
+     "sha256": "d7e13f93c622cb271091dfdcaf4a99cf73eee179d35720ea78b411058e04ee5c",
+     "width": 5120,
+     "height": 2194
+    }
+   ],
+   "contrast_on_the_hero": {
+    "390": {
+     "measured": 25,
+     "under_4_5": 0,
+     "lowest": 7.32
+    },
+    "1366": {
+     "measured": 74,
+     "under_4_5": 0,
+     "lowest": 5.34
+    },
+    "1440": {
+     "measured": 80,
+     "under_4_5": 0,
+     "lowest": 5.37
+    },
+    "1536": {
+     "measured": 83,
+     "under_4_5": 0,
+     "lowest": 5.16
+    },
+    "1920": {
+     "measured": 89,
+     "under_4_5": 0,
+     "lowest": 5.32
+    },
+    "2560": {
+     "measured": 89,
+     "under_4_5": 0,
+     "lowest": 5.04
+    }
+   },
+   "site_crops": [
+    {
+     "file": "game/desk-1280.avif",
+     "bytes": 33507,
+     "sha256": "135660baba208f676634ffb6471c21acc344430b23eeeac2190b7856a1a5dad3"
+    },
+    {
+     "file": "game/desk-1280.webp",
+     "bytes": 96454,
+     "sha256": "b01c2cdcb16acf2b34f2a14fcb62430a6920e7008fbc506c0e4ac7c0b9961e37"
+    },
+    {
+     "file": "game/desk-1920.avif",
+     "bytes": 63965,
+     "sha256": "fefad77b2ded74ded47645a6e49a1fb9bbf0fbcc2cf67d41a3a3c47714ed77ae"
+    },
+    {
+     "file": "game/desk-1920.webp",
+     "bytes": 186752,
+     "sha256": "fc03adb5d583620f59834ee457e655b32debd43a73d7598759e4f3f02d70882e"
+    },
+    {
+     "file": "game/desk-2560.avif",
+     "bytes": 99660,
+     "sha256": "b4af1ad25b92b1c2f4cdf87aad5949f71801983cd66fd7c1a55d548443d853e7"
+    },
+    {
+     "file": "game/desk-2560.webp",
+     "bytes": 296758,
+     "sha256": "72acad450a1f2bb9a22b702b76a65e2e19a782b9f21646adf60d8decc7dc16f2"
+    },
+    {
+     "file": "game/desk-640.avif",
+     "bytes": 12341,
+     "sha256": "dbb3a681a6d748060dda2109818f7a79054f3aee44db7eddac5608bcb457b1ce"
+    },
+    {
+     "file": "game/desk-640.webp",
+     "bytes": 34268,
+     "sha256": "aeca779d0bedea133c2a0d30f05aaaf823e4435e6c552da35a893c73b8761901"
+    },
+    {
+     "file": "game/deskphone-358.avif",
+     "bytes": 13360,
+     "sha256": "2ba09e7d99b6bd2f669e0f6b4ddda234baef24892b9d2d6ae9c887554fb365fd"
+    },
+    {
+     "file": "game/deskphone-358.webp",
+     "bytes": 35978,
+     "sha256": "b24eaa1c97f738ef7d460c48e88ca57b256a3bb27cfe3980a64ced86316c9378"
+    },
+    {
+     "file": "game/deskphone-716.avif",
+     "bytes": 37955,
+     "sha256": "f56adce06b8e6ff57bdaac946622d0d972b16c2d845669ed7264b54004a5eb0b"
+    },
+    {
+     "file": "game/deskphone-716.webp",
+     "bytes": 106202,
+     "sha256": "e23fd28969fe489850bddb5e703637709f1d4e20c1c3c562d498a68d5bc1dbb0"
+    },
+    {
+     "file": "game/hero-1440-1280.avif",
+     "bytes": 106260,
+     "sha256": "f5b72f5dcd07db77af59022080addba5340c946d7f6ccb36b9c547957bf677c1"
+    },
+    {
+     "file": "game/hero-1440-1280.jpg",
+     "bytes": 214062,
+     "sha256": "a6ded81ae4023a9ab3dd305470890c59fad3c445a49023e133da635b85a5870f"
+    },
+    {
+     "file": "game/hero-1440-1440.avif",
+     "bytes": 129598,
+     "sha256": "eea8b3a11ef713895e0b075aff9884d702b0038884b1aa34568cb9c23771585b"
+    },
+    {
+     "file": "game/hero-1440-1440.jpg",
+     "bytes": 262267,
+     "sha256": "9bbf613dd862a520de7603334f5a58b33c8c638bb43e2ee7311a33bc7b98a668"
+    },
+    {
+     "file": "game/hero-1440-1920.avif",
+     "bytes": 203633,
+     "sha256": "0ec30e33fa6731912e4faf50e5b575c3ddb957b833cc35b9caaf460557f607f5"
+    },
+    {
+     "file": "game/hero-1440-1920.jpg",
+     "bytes": 424131,
+     "sha256": "2386c4ff45bc86587fb270e3352f827f2a634f40252634e61117bc70309e2785"
+    },
+    {
+     "file": "game/hero-1440-2560.avif",
+     "bytes": 237922,
+     "sha256": "3b4faefeac6a51bd2f88ba74f03e50a1c66af14c795045d2969dcd9007c42c09"
+    },
+    {
+     "file": "game/hero-1440-2560.jpg",
+     "bytes": 691686,
+     "sha256": "c9da52cd6773778ec8630475b2f6df4beee733636f79827497187ceac12c1d65"
+    },
+    {
+     "file": "game/hero-1440-2880.avif",
+     "bytes": 284953,
+     "sha256": "d895ecf0b2614c379ef3133283456103c382a3a89c3defc44894b8ac2d525470"
+    },
+    {
+     "file": "game/hero-1440-2880.jpg",
+     "bytes": 843336,
+     "sha256": "30b76e3539a664349f397a02d15ab5867eb77efd2dec35cffa40a57b25b5c7cb"
+    },
+    {
+     "file": "game/hero-1440-768.avif",
+     "bytes": 47956,
+     "sha256": "95b5e071b02e589d845857ce117506dffa101d9efa8381943eae12b4816b1213"
+    },
+    {
+     "file": "game/hero-1440-768.jpg",
+     "bytes": 91732,
+     "sha256": "47605cb84612d4e6e02f2d38b76e15cf74a98387bac1b9c3e9527ed3643ded85"
+    },
+    {
+     "file": "game/hero-1536-1280.avif",
+     "bytes": 99126,
+     "sha256": "639112d25868f0f6af841b2192218b78a2afe3b606f678ac32c714ea27e99cfe"
+    },
+    {
+     "file": "game/hero-1536-1280.jpg",
+     "bytes": 202127,
+     "sha256": "6d05b81fc31fe8a4e0e04676aca05cfe6352c4a6e19d8fe5fbb5746499e20aec"
+    },
+    {
+     "file": "game/hero-1536-1536.avif",
+     "bytes": 133671,
+     "sha256": "9ab93bb4d7e4df709016017d99909f62fe2908f8175d4511981d0ebc74941f9a"
+    },
+    {
+     "file": "game/hero-1536-1536.jpg",
+     "bytes": 274690,
+     "sha256": "a5854761c19259853c061a518beb533d3d502b539ea32f6be36265e1f69c8b4d"
+    },
+    {
+     "file": "game/hero-1536-1920.avif",
+     "bytes": 191165,
+     "sha256": "9d0ff3554336cfa5414e22e257792c18698463c500b6f243749764d9b5d96a1e"
+    },
+    {
+     "file": "game/hero-1536-1920.jpg",
+     "bytes": 399900,
+     "sha256": "04583381c11557e27b475f911066d0be986322fa579c24f437feca0b344f12cd"
+    },
+    {
+     "file": "game/hero-1536-2560.avif",
+     "bytes": 227966,
+     "sha256": "9cf7c61e7b04e0a14b598a7739b847ff0330c2ae0b0ac38cb74139795aa0e99b"
+    },
+    {
+     "file": "game/hero-1536-2560.jpg",
+     "bytes": 657721,
+     "sha256": "ca8e98dae899e849feb0c47b7fe46dbf289dbca357e686457a7d73fb2cd75052"
+    },
+    {
+     "file": "game/hero-1536-3072.avif",
+     "bytes": 297414,
+     "sha256": "eea0eb16f5ceb194a9a529102ec0f508581130021ffabfd5b068cbbdf428fa1a"
+    },
+    {
+     "file": "game/hero-1536-3072.jpg",
+     "bytes": 890953,
+     "sha256": "0cb067343a16f6c49d22e9e120e60704b009260682749c5d76a60cfa621e7807"
+    },
+    {
+     "file": "game/hero-1920-1920.jpg",
+     "bytes": 415139,
+     "sha256": "8fdbb792ddc81555cb0e3f45a97a3ef4fb460927fb52758a4d0758029adbd4b8"
+    },
+    {
+     "file": "game/hero-1920-3840.avif",
+     "bytes": 433697,
+     "sha256": "0508a5f7c587808dd926e4842e35e4b70c6d16ecbcda8c958e1165d49a1841ae"
+    },
+    {
+     "file": "game/hero-390-390.avif",
+     "bytes": 40373,
+     "sha256": "d7f3646a3cb2552471c30c1348def9d02d3a1e6e18a93a363fb0c1e17eff41d5"
+    },
+    {
+     "file": "game/hero-390-390.jpg",
+     "bytes": 75594,
+     "sha256": "e8ef47da22801507aef52f777fafa7c5dd663972a5984e7e11b40d1b9db0ff07"
+    },
+    {
+     "file": "game/hero-390-780.avif",
+     "bytes": 115826,
+     "sha256": "5090e1269642477d4c982c5fa08d1031e57e6e52ca34629b349f6cf7cb6ccd44"
+    },
+    {
+     "file": "game/hero-390-780.jpg",
+     "bytes": 232791,
+     "sha256": "8168d3048564098f8b3665255e9339ff22d989b6a4eabdfa718888dec3e26cb4"
+    },
+    {
+     "file": "game/strip-300.avif",
+     "bytes": 3229,
+     "sha256": "269d80945142fa194cd1de132e6e50df5894c02e27c217aeabda17e20005a29d"
+    },
+    {
+     "file": "game/strip-300.webp",
+     "bytes": 7168,
+     "sha256": "3f214a1f694672c83de2ae2f0b330d6fa97aa3c2b26913ee9749af2ecdc0db70"
+    },
+    {
+     "file": "game/strip-600.avif",
+     "bytes": 8176,
+     "sha256": "34444a0340bad721f42564c3fc2c6d6a76d942033c11a26adc8329bf9fc87357"
+    },
+    {
+     "file": "game/strip-600.webp",
+     "bytes": 20526,
+     "sha256": "d600feb811601b3eeb05716ea707a3fd9c8166f572a467a880d13796b9fc2baa"
+    },
+    {
+     "file": "game/swatch.avif",
+     "bytes": 2202,
+     "sha256": "40c362c6146027a1c7a66a56c2cf86271bc3b1d0d45e3cb2a20efbb90598fb06"
+    },
+    {
+     "file": "game/swatch.webp",
+     "bytes": 5090,
+     "sha256": "e6a2fffe0353cb2bb4b4783ae6008c4c198cc6d49f842347973b6994f1e0aaf3"
+    },
+    {
+     "file": "game/thumb.avif",
+     "bytes": 8876,
+     "sha256": "8984f05e778280b5b853c8634ef805d06051894feede9cfa118d373aabb2cb93"
+    },
+    {
+     "file": "game/thumb.webp",
+     "bytes": 21930,
+     "sha256": "305d828646e55a056adfcb3b3a691a9a486d46f56f10665f310f2419fc201cfe"
+    },
+    {
+     "file": "game/tour-1280.avif",
+     "bytes": 33507,
+     "sha256": "135660baba208f676634ffb6471c21acc344430b23eeeac2190b7856a1a5dad3"
+    },
+    {
+     "file": "game/tour-1280.webp",
+     "bytes": 96454,
+     "sha256": "b01c2cdcb16acf2b34f2a14fcb62430a6920e7008fbc506c0e4ac7c0b9961e37"
+    },
+    {
+     "file": "game/tour-1920.avif",
+     "bytes": 63965,
+     "sha256": "fefad77b2ded74ded47645a6e49a1fb9bbf0fbcc2cf67d41a3a3c47714ed77ae"
+    },
+    {
+     "file": "game/tour-1920.webp",
+     "bytes": 186752,
+     "sha256": "fc03adb5d583620f59834ee457e655b32debd43a73d7598759e4f3f02d70882e"
+    },
+    {
+     "file": "game/tour-2560.avif",
+     "bytes": 99660,
+     "sha256": "b4af1ad25b92b1c2f4cdf87aad5949f71801983cd66fd7c1a55d548443d853e7"
+    },
+    {
+     "file": "game/tour-2560.webp",
+     "bytes": 296758,
+     "sha256": "72acad450a1f2bb9a22b702b76a65e2e19a782b9f21646adf60d8decc7dc16f2"
+    },
+    {
+     "file": "game/tour-640.avif",
+     "bytes": 12341,
+     "sha256": "dbb3a681a6d748060dda2109818f7a79054f3aee44db7eddac5608bcb457b1ce"
+    },
+    {
+     "file": "game/tour-640.webp",
+     "bytes": 34268,
+     "sha256": "aeca779d0bedea133c2a0d30f05aaaf823e4435e6c552da35a893c73b8761901"
+    },
+    {
+     "file": "game/wall-1280.avif",
+     "bytes": 33507,
+     "sha256": "135660baba208f676634ffb6471c21acc344430b23eeeac2190b7856a1a5dad3"
+    },
+    {
+     "file": "game/wall-1280.webp",
+     "bytes": 96454,
+     "sha256": "b01c2cdcb16acf2b34f2a14fcb62430a6920e7008fbc506c0e4ac7c0b9961e37"
+    },
+    {
+     "file": "game/wall-1920.avif",
+     "bytes": 63965,
+     "sha256": "fefad77b2ded74ded47645a6e49a1fb9bbf0fbcc2cf67d41a3a3c47714ed77ae"
+    },
+    {
+     "file": "game/wall-1920.webp",
+     "bytes": 186752,
+     "sha256": "fc03adb5d583620f59834ee457e655b32debd43a73d7598759e4f3f02d70882e"
+    },
+    {
+     "file": "game/wall-2560.avif",
+     "bytes": 99660,
+     "sha256": "b4af1ad25b92b1c2f4cdf87aad5949f71801983cd66fd7c1a55d548443d853e7"
+    },
+    {
+     "file": "game/wall-2560.webp",
+     "bytes": 296758,
+     "sha256": "72acad450a1f2bb9a22b702b76a65e2e19a782b9f21646adf60d8decc7dc16f2"
+    }
+   ]
+  },
+  {
+   "scene": "stream",
+   "name": "Crosscurrent",
+   "tone": "dark",
+   "alt": "Lime and green rings of light that meet on the right",
+   "focal_point": {
+    "x": 0.9,
+    "y": 0.58
+   },
+   "files": [
+    {
+     "file": "stream-crosscurrent-5120x2880.avif",
+     "bytes": 791159,
+     "sha256": "0feef175b79565873dd16fabfd952cf3952815950fea916e2a3734fb1750dea5",
+     "width": 5120,
+     "height": 2880
+    },
+    {
+     "file": "stream-crosscurrent-5120x2880.jpg",
+     "bytes": 1948335,
+     "sha256": "2629f08446a0a7425a346df9c921da1ba2d3bb1ab2307e04d3f71dade9a12633",
+     "width": 5120,
+     "height": 2880
+    },
+    {
+     "file": "stream-crosscurrent-5120x2194.avif",
+     "bytes": 665317,
+     "sha256": "e9489e9673f52018a187bf4bf183c054f9b7cd14af16ce5ab6d2932262439330",
+     "width": 5120,
+     "height": 2194
+    },
+    {
+     "file": "stream-crosscurrent-5120x2194.jpg",
+     "bytes": 1566823,
+     "sha256": "95686c6b639840057e6b2fa2d7574212fece08ff8ced68d6a152ceeeb48f6587",
+     "width": 5120,
+     "height": 2194
+    }
+   ],
+   "contrast_on_the_hero": {
+    "390": {
+     "measured": 25,
+     "under_4_5": 0,
+     "lowest": 5.86
+    },
+    "1366": {
+     "measured": 75,
+     "under_4_5": 0,
+     "lowest": 4.57
+    },
+    "1440": {
+     "measured": 79,
+     "under_4_5": 0,
+     "lowest": 6.18
+    },
+    "1536": {
+     "measured": 85,
+     "under_4_5": 0,
+     "lowest": 5.41
+    },
+    "1920": {
+     "measured": 90,
+     "under_4_5": 0,
+     "lowest": 6.95
+    },
+    "2560": {
+     "measured": 92,
+     "under_4_5": 0,
+     "lowest": 4.67
+    }
+   },
+   "site_crops": [
+    {
+     "file": "stream/desk-1280.avif",
+     "bytes": 27569,
+     "sha256": "a0ebe891d1a9f259956f7ca2ddceaa30daa8f9614351f2108d133945067960b1"
+    },
+    {
+     "file": "stream/desk-1280.webp",
+     "bytes": 55472,
+     "sha256": "6947490d63aa1de30a60d84905ec2bf96ec389f1e73f3d1809f07b0921354cf2"
+    },
+    {
+     "file": "stream/desk-1920.avif",
+     "bytes": 47698,
+     "sha256": "a2633ea09daafb30875e8d7aa09a4f10e870342214479d62065355ce65f9b089"
+    },
+    {
+     "file": "stream/desk-1920.webp",
+     "bytes": 96566,
+     "sha256": "0ed8c181e316368f22320d1030d26fcced378f0890c2d96a32c27cb92aec0580"
+    },
+    {
+     "file": "stream/desk-2560.avif",
+     "bytes": 68518,
+     "sha256": "81b99b08dab3a4c4f5f2ab8753b6f235d6795ad61709d1cca79900d2f091b5c6"
+    },
+    {
+     "file": "stream/desk-2560.webp",
+     "bytes": 139962,
+     "sha256": "574b7fe2d35642848a14d39142139e7c7a9643633109321a543ab669a1917632"
+    },
+    {
+     "file": "stream/desk-640.avif",
+     "bytes": 11253,
+     "sha256": "42c0798ebc411f290e63163e2e8ee44367366311baa89bad9b99802247df3d23"
+    },
+    {
+     "file": "stream/desk-640.webp",
+     "bytes": 22670,
+     "sha256": "126159b56d8040732dbc7a8ad62bfeb95265f898ab2b9e89043561841ad26952"
+    },
+    {
+     "file": "stream/deskphone-358.avif",
+     "bytes": 8505,
+     "sha256": "82eab758b01dd8a5686478b653d07f24fc2b15077710f824572273501de3f029"
+    },
+    {
+     "file": "stream/deskphone-358.webp",
+     "bytes": 18108,
+     "sha256": "18c18440e2e46a98e9a172be4bf074b3abd9660174f8e8d5f0aedb2962151c94"
+    },
+    {
+     "file": "stream/deskphone-716.avif",
+     "bytes": 20774,
+     "sha256": "dc1fe42500f092af8e372a4bde5b2e38598383478a28e1a47e322117bce36aeb"
+    },
+    {
+     "file": "stream/deskphone-716.webp",
+     "bytes": 42426,
+     "sha256": "359ee4b81ad84847846b58939b517a2e86cec1f847f70fabb8817d45bde3f1a9"
+    },
+    {
+     "file": "stream/hero-1440-1280.avif",
+     "bytes": 84433,
+     "sha256": "752dc42331c32155198a659611982eceee4ca2143f38e0f56f14db6da37b6542"
+    },
+    {
+     "file": "stream/hero-1440-1280.jpg",
+     "bytes": 154624,
+     "sha256": "c36ee6d92b15910ad9c1537e5981468a17a28712125d7958cee490b97251782e"
+    },
+    {
+     "file": "stream/hero-1440-1440.avif",
+     "bytes": 99573,
+     "sha256": "f680da94dab4b24c2725cd944894f66ff529e5f7820d2e6a431b6be50f115165"
+    },
+    {
+     "file": "stream/hero-1440-1440.jpg",
+     "bytes": 184568,
+     "sha256": "47aaa1d689e26bd39ee3a7803f296ee6d345e1ba039468c141fe21aa8e0e7958"
+    },
+    {
+     "file": "stream/hero-1440-1920.avif",
+     "bytes": 147120,
+     "sha256": "e3744cdd5bdda75f390f59bd6de72166795ebf965312ffe8581eb776e61ebd4a"
+    },
+    {
+     "file": "stream/hero-1440-1920.jpg",
+     "bytes": 282593,
+     "sha256": "ace538129ba05293ee216c0508d3965dc2046eb984e9fc737ae398db80db04e4"
+    },
+    {
+     "file": "stream/hero-1440-2560.avif",
+     "bytes": 158192,
+     "sha256": "55bef4d89e408d6972a513fc72370bab0b7bb8f59fd56f62790e36a29f81be5d"
+    },
+    {
+     "file": "stream/hero-1440-2560.jpg",
+     "bytes": 433394,
+     "sha256": "6ff6726bcc211f61549a352cd8042d2ea68962608fd3b1a1ef0094855023de67"
+    },
+    {
+     "file": "stream/hero-1440-2880.avif",
+     "bytes": 184384,
+     "sha256": "44b31332885c0450e8ed1cac511499b8740954a0fb80a6ca0924efd6a9006903"
+    },
+    {
+     "file": "stream/hero-1440-2880.jpg",
+     "bytes": 516237,
+     "sha256": "26e8bcd114cd46fb30601d5e24a3b34940bbdbcfa7b018ee738b7d74215d5ffe"
+    },
+    {
+     "file": "stream/hero-1440-768.avif",
+     "bytes": 40639,
+     "sha256": "89db3a79c2e3764b10223aee1581da536a7a6a6fd772e2a183d403b4925e2df4"
+    },
+    {
+     "file": "stream/hero-1440-768.jpg",
+     "bytes": 71614,
+     "sha256": "2b0b93b6ec8fd551b7e1c630963168afdd4f96d9c5bc15c13cbe9bdae8765bf2"
+    },
+    {
+     "file": "stream/hero-1536-1280.avif",
+     "bytes": 79021,
+     "sha256": "c3a024cac514b7b255c88fe10f606a4a3128cd62ddf885b3b62627fab87163d7"
+    },
+    {
+     "file": "stream/hero-1536-1280.jpg",
+     "bytes": 149949,
+     "sha256": "4b6ecc7b7bd4397767557711a987028328ff9ba56fcbd819b763e8446d0d08bd"
+    },
+    {
+     "file": "stream/hero-1536-1536.avif",
+     "bytes": 102615,
+     "sha256": "6c98a5f7830ac97b49022c5e2b042654c04961418fc5a0b649da5b80dd4e830e"
+    },
+    {
+     "file": "stream/hero-1536-1536.jpg",
+     "bytes": 196915,
+     "sha256": "c420eb134fa1f740264a73c7626112542d5b22b6139d40820d59829d7caf9a20"
+    },
+    {
+     "file": "stream/hero-1536-1920.avif",
+     "bytes": 139730,
+     "sha256": "937eecbc8d11ac587eb3b2fb8793cda53d74ef6ae1de405ddf11b22ca13c1e62"
+    },
+    {
+     "file": "stream/hero-1536-1920.jpg",
+     "bytes": 274118,
+     "sha256": "1d2aad6e3def213e5e2c429f8fc7ba6bba86d52eaca220fcef3b6192c248d4a6"
+    },
+    {
+     "file": "stream/hero-1536-2560.avif",
+     "bytes": 152245,
+     "sha256": "73365d47e2e66872f20bee2af9136cebb6fd60d1d7bd08bf529724fb5de2bf72"
+    },
+    {
+     "file": "stream/hero-1536-2560.jpg",
+     "bytes": 422450,
+     "sha256": "ce15cef7034cb5456dbd315cdabea2b90f20921261dba77a0b27aacbc904e5d0"
+    },
+    {
+     "file": "stream/hero-1536-3072.avif",
+     "bytes": 192858,
+     "sha256": "10bade3a562eea67f3fd4d9266ba2f65871539ae31a01acfcad98eb61637e2c4"
+    },
+    {
+     "file": "stream/hero-1536-3072.jpg",
+     "bytes": 551758,
+     "sha256": "6fdb1a269d7015c222ee6b98fe29f28142897450aaf27a7a55ecfe12baf2a348"
+    },
+    {
+     "file": "stream/hero-1920-1920.jpg",
+     "bytes": 280709,
+     "sha256": "8292d0e260163090226c1e8637269ad215bf5bb2a3d3e2bd73df5f77c1968690"
+    },
+    {
+     "file": "stream/hero-1920-3840.avif",
+     "bytes": 265834,
+     "sha256": "247931085e72e3400abcee0cb111f6b1d8a9cdac587179557bfdbf35e6e69d0b"
+    },
+    {
+     "file": "stream/hero-390-390.avif",
+     "bytes": 31720,
+     "sha256": "3687f9ddeb591cd599efc6e56d9ea53be0132cd2a46740a3cf4daf51ac50cb14"
+    },
+    {
+     "file": "stream/hero-390-390.jpg",
+     "bytes": 53750,
+     "sha256": "2f834916156bf7e7eda4667cd60522763e9592b9faf1ceb5e84cb13928e7edbe"
+    },
+    {
+     "file": "stream/hero-390-780.avif",
+     "bytes": 78960,
+     "sha256": "80b55a244ced89423a630e7cf403b6897c891be080da6aefe7d5e733d2082ee3"
+    },
+    {
+     "file": "stream/hero-390-780.jpg",
+     "bytes": 149127,
+     "sha256": "2f6de4a6a9c07fa135188379dc65ffb838d089e082a6d286b1b320aa8333be32"
+    },
+    {
+     "file": "stream/strip-300.avif",
+     "bytes": 2748,
+     "sha256": "62c454d1f7bd675d6b653edab80775e5f1dd1877faf2347efbf368fceef0995f"
+    },
+    {
+     "file": "stream/strip-300.webp",
+     "bytes": 5680,
+     "sha256": "acd1ad20bb15f8168127d2941d947a3b3aaa786f340a234db713eed2e35827d2"
+    },
+    {
+     "file": "stream/strip-600.avif",
+     "bytes": 6725,
+     "sha256": "6b972c9f94c3e93b9b53ed963af4e58b5680aa7e576215cb53857925e8a41cf8"
+    },
+    {
+     "file": "stream/strip-600.webp",
+     "bytes": 14180,
+     "sha256": "4b729e888c2d9077239de08f59b0b6ae2de435fb18ca5f681a3a3b3da3082bbf"
+    },
+    {
+     "file": "stream/swatch.avif",
+     "bytes": 2418,
+     "sha256": "cdf634ffce882cc83949260a8d6065bce1ed317d81dc611c60ba595917d676ac"
+    },
+    {
+     "file": "stream/swatch.webp",
+     "bytes": 4316,
+     "sha256": "0d6dc3600960eb043bbdbfe90a4f76ed8fe945f1129fe2507057918015c46cf6"
+    },
+    {
+     "file": "stream/thumb.avif",
+     "bytes": 8115,
+     "sha256": "93ea20e4db29c6ef8448e96f5a9757de8e0f9156d8b2d786b844db83be22a66b"
+    },
+    {
+     "file": "stream/thumb.webp",
+     "bytes": 15384,
+     "sha256": "ce041ece6dcb732ab00c2f14912b9db8ec88158e5df12cf826a2ff64776c120f"
+    },
+    {
+     "file": "stream/tour-1280.avif",
+     "bytes": 27569,
+     "sha256": "a0ebe891d1a9f259956f7ca2ddceaa30daa8f9614351f2108d133945067960b1"
+    },
+    {
+     "file": "stream/tour-1280.webp",
+     "bytes": 55472,
+     "sha256": "6947490d63aa1de30a60d84905ec2bf96ec389f1e73f3d1809f07b0921354cf2"
+    },
+    {
+     "file": "stream/tour-1920.avif",
+     "bytes": 47698,
+     "sha256": "a2633ea09daafb30875e8d7aa09a4f10e870342214479d62065355ce65f9b089"
+    },
+    {
+     "file": "stream/tour-1920.webp",
+     "bytes": 96566,
+     "sha256": "0ed8c181e316368f22320d1030d26fcced378f0890c2d96a32c27cb92aec0580"
+    },
+    {
+     "file": "stream/tour-2560.avif",
+     "bytes": 68518,
+     "sha256": "81b99b08dab3a4c4f5f2ab8753b6f235d6795ad61709d1cca79900d2f091b5c6"
+    },
+    {
+     "file": "stream/tour-2560.webp",
+     "bytes": 139962,
+     "sha256": "574b7fe2d35642848a14d39142139e7c7a9643633109321a543ab669a1917632"
+    },
+    {
+     "file": "stream/tour-640.avif",
+     "bytes": 11253,
+     "sha256": "42c0798ebc411f290e63163e2e8ee44367366311baa89bad9b99802247df3d23"
+    },
+    {
+     "file": "stream/tour-640.webp",
+     "bytes": 22670,
+     "sha256": "126159b56d8040732dbc7a8ad62bfeb95265f898ab2b9e89043561841ad26952"
+    },
+    {
+     "file": "stream/wall-1280.avif",
+     "bytes": 27569,
+     "sha256": "a0ebe891d1a9f259956f7ca2ddceaa30daa8f9614351f2108d133945067960b1"
+    },
+    {
+     "file": "stream/wall-1280.webp",
+     "bytes": 55472,
+     "sha256": "6947490d63aa1de30a60d84905ec2bf96ec389f1e73f3d1809f07b0921354cf2"
+    },
+    {
+     "file": "stream/wall-1920.avif",
+     "bytes": 47698,
+     "sha256": "a2633ea09daafb30875e8d7aa09a4f10e870342214479d62065355ce65f9b089"
+    },
+    {
+     "file": "stream/wall-1920.webp",
+     "bytes": 96566,
+     "sha256": "0ed8c181e316368f22320d1030d26fcced378f0890c2d96a32c27cb92aec0580"
+    },
+    {
+     "file": "stream/wall-2560.avif",
+     "bytes": 68518,
+     "sha256": "81b99b08dab3a4c4f5f2ab8753b6f235d6795ad61709d1cca79900d2f091b5c6"
+    },
+    {
+     "file": "stream/wall-2560.webp",
+     "bytes": 139962,
+     "sha256": "574b7fe2d35642848a14d39142139e7c7a9643633109321a543ab669a1917632"
+    }
+   ]
+  },
+  {
+   "scene": "chill",
+   "name": "Apricot sheets",
+   "tone": "light",
+   "alt": "Broad sheets of apricot light, one over the other",
+   "focal_point": {
+    "x": 0.55,
+    "y": 0.5
+   },
+   "files": [
+    {
+     "file": "chill-apricot-sheets-5120x2880.avif",
+     "bytes": 382871,
+     "sha256": "44ac257630f39964b0408249a8341fa5399b6972f16c575101fcc0a0201ca3ad",
+     "width": 5120,
+     "height": 2880
+    },
+    {
+     "file": "chill-apricot-sheets-5120x2880.jpg",
+     "bytes": 1318782,
+     "sha256": "f59ff75aee4e006d6a3811d190074feba55bcfe2ef1992db29f25a34d841c1ba",
+     "width": 5120,
+     "height": 2880
+    },
+    {
+     "file": "chill-apricot-sheets-5120x2194.avif",
+     "bytes": 303673,
+     "sha256": "526dc404a596a12a02dbf5f053d11db821cf1d5167ada14f977a6f3a5b5da5e2",
+     "width": 5120,
+     "height": 2194
+    },
+    {
+     "file": "chill-apricot-sheets-5120x2194.jpg",
+     "bytes": 1027844,
+     "sha256": "268378ebb0612e021f509037eb6b7957bb18e6558c5431af5b00913a2d030eee",
+     "width": 5120,
+     "height": 2194
+    }
+   ],
+   "contrast_on_the_hero": {
+    "390": {
+     "measured": 25,
+     "under_4_5": 0,
+     "lowest": 5.48
+    },
+    "1366": {
+     "measured": 79,
+     "under_4_5": 0,
+     "lowest": 5.64
+    },
+    "1440": {
+     "measured": 81,
+     "under_4_5": 0,
+     "lowest": 5.57
+    },
+    "1536": {
+     "measured": 81,
+     "under_4_5": 0,
+     "lowest": 5.64
+    },
+    "1920": {
+     "measured": 85,
+     "under_4_5": 0,
+     "lowest": 5.43
+    },
+    "2560": {
+     "measured": 85,
+     "under_4_5": 0,
+     "lowest": 5.51
+    }
+   },
+   "site_crops": [
+    {
+     "file": "chill/desk-1280.avif",
+     "bytes": 16038,
+     "sha256": "9c139994fc58e333fa51ed673aa73e20185fd684be97065ab92790b5e7843e2d"
+    },
+    {
+     "file": "chill/desk-1280.webp",
+     "bytes": 33040,
+     "sha256": "282efc6670b82e218e3c99c55b752010b77a8253941a849957aeac06fae318f0"
+    },
+    {
+     "file": "chill/desk-1920.avif",
+     "bytes": 26022,
+     "sha256": "6c8676b297c8e783a25a74f0a23046deacf26108ee33022b211da267a9d9a0b0"
+    },
+    {
+     "file": "chill/desk-1920.webp",
+     "bytes": 56584,
+     "sha256": "e1cd1657ef5ae8cf857da0463385f9acf138cb6a23dd544c685bc91f25ee3ca9"
+    },
+    {
+     "file": "chill/desk-2560.avif",
+     "bytes": 36238,
+     "sha256": "15d062abafa7d33a40601a23d6c5f626a755b4ad1667e7280c92e310d00a77d6"
+    },
+    {
+     "file": "chill/desk-2560.webp",
+     "bytes": 81942,
+     "sha256": "7500652aec633f2ad368e4d6a598d6823ca89fae5e9fa1fc719ec53f10a5f3a6"
+    },
+    {
+     "file": "chill/desk-640.avif",
+     "bytes": 6365,
+     "sha256": "05bea9db75a222b80a5c45721173da764618b355cffa0ce247caec05d33a860d"
+    },
+    {
+     "file": "chill/desk-640.webp",
+     "bytes": 12366,
+     "sha256": "caeb759c19c7bf4a34bf4e61e24c80cb234217a58f52da450c58c6afae70ce50"
+    },
+    {
+     "file": "chill/deskphone-358.avif",
+     "bytes": 5622,
+     "sha256": "e59ca240e0e9bf692efab24da4fb4c67f66c364ef2fd4a76135ea575e918ac92"
+    },
+    {
+     "file": "chill/deskphone-358.webp",
+     "bytes": 10672,
+     "sha256": "2c4f61f1bfacb197905ac87ec05f5f79c5ea815b49839969f6fadab11380d440"
+    },
+    {
+     "file": "chill/deskphone-716.avif",
+     "bytes": 12791,
+     "sha256": "1301f926e315a401b3ff170be43206de79788d625b50199e0a55cc9609880f85"
+    },
+    {
+     "file": "chill/deskphone-716.webp",
+     "bytes": 26752,
+     "sha256": "55165eb45833ea87c8cc582f627a1136e451f752c47c779fa34823cdd65caa00"
+    },
+    {
+     "file": "chill/hero-1440-1280.avif",
+     "bytes": 46912,
+     "sha256": "d6f57df76ff2a9a6da041f7d06da9bffda22c26f0f4e13939d0a739e63003e1d"
+    },
+    {
+     "file": "chill/hero-1440-1280.jpg",
+     "bytes": 94098,
+     "sha256": "e9a10637b1d40958ac354017def7b8bc221c628c076870591e39f17a0a3e2d57"
+    },
+    {
+     "file": "chill/hero-1440-1440.avif",
+     "bytes": 53661,
+     "sha256": "aaf462eb0462a582bccb9508d9455bd82fb528d94e0491ec807d318b7e26201b"
+    },
+    {
+     "file": "chill/hero-1440-1440.jpg",
+     "bytes": 111765,
+     "sha256": "15d8c33b8cd2faebb6e4dcda7b8961a6e271fc91341ff63a2cb29f459fa81dc4"
+    },
+    {
+     "file": "chill/hero-1440-1920.avif",
+     "bytes": 74954,
+     "sha256": "5c83707207fa38d2a9ae7616915c580b372c6560d5739d0ea3f3ace2cf5bedce"
+    },
+    {
+     "file": "chill/hero-1440-1920.jpg",
+     "bytes": 164765,
+     "sha256": "e633c34ea8001b0cb17fdcd127966711dd28830409be027e9cf73b9f02342189"
+    },
+    {
+     "file": "chill/hero-1440-2560.avif",
+     "bytes": 76245,
+     "sha256": "bd3b1542c922e7533110495987b1c265c1d71ad82032c40685c50c2a2aa79ddc"
+    },
+    {
+     "file": "chill/hero-1440-2560.jpg",
+     "bytes": 241002,
+     "sha256": "b81b9fab0458af337219f098b0c3a93df337cfafb549313b3116d3be6e0e0d6a"
+    },
+    {
+     "file": "chill/hero-1440-2880.avif",
+     "bytes": 88192,
+     "sha256": "bcacbdedc9aca7f08887616966deee2e38353f28ef8ba83a5d2686b459a803ee"
+    },
+    {
+     "file": "chill/hero-1440-2880.jpg",
+     "bytes": 281505,
+     "sha256": "0f32bd7dfeffa1383ca86143f047c31b8cf98d6623519d1a99e70595faaedac8"
+    },
+    {
+     "file": "chill/hero-1440-768.avif",
+     "bytes": 23658,
+     "sha256": "b293f522f2ca2f088c2b151e291c2c237f4c1234420e6c9527a3f28b164acc83"
+    },
+    {
+     "file": "chill/hero-1440-768.jpg",
+     "bytes": 43807,
+     "sha256": "9037cac53e3a1600d0c3c91cf155bd2abf5c3bb190c1fb2dee0c1a59ff5b068a"
+    },
+    {
+     "file": "chill/hero-1536-1280.avif",
+     "bytes": 44261,
+     "sha256": "d4571f08aecbf8911924ba97f42a310bbecd4605eee994c4fb9e8acc83353ce2"
+    },
+    {
+     "file": "chill/hero-1536-1280.jpg",
+     "bytes": 87743,
+     "sha256": "d1b3117340ff2f3eec9d514fa93280be990bd6cf38bb992ff7a78f2cf8a70299"
+    },
+    {
+     "file": "chill/hero-1536-1536.avif",
+     "bytes": 55253,
+     "sha256": "381696fbfceafb44669837106698a3c0bd3469487e55384410597af3cbcda82b"
+    },
+    {
+     "file": "chill/hero-1536-1536.jpg",
+     "bytes": 114377,
+     "sha256": "6905fc6c5522e459c8f52ee9138d1125a7e0afc597f6824f750621b9ff16fa32"
+    },
+    {
+     "file": "chill/hero-1536-1920.avif",
+     "bytes": 72233,
+     "sha256": "e49a5ecfd80a89923d87443f2afa8f2b74b4494bb4f4f740c0f32ec0b201eb0b"
+    },
+    {
+     "file": "chill/hero-1536-1920.jpg",
+     "bytes": 155719,
+     "sha256": "72a22f2f4226ee7df240f66e622b71e8e055acf9a50a82e429a92fb8ad9e7220"
+    },
+    {
+     "file": "chill/hero-1536-2560.avif",
+     "bytes": 74248,
+     "sha256": "c182e60bb2cbf08f18a709d1f6768c7a97441f2d450be1594f19e5a978f94822"
+    },
+    {
+     "file": "chill/hero-1536-2560.jpg",
+     "bytes": 228468,
+     "sha256": "c0609b28a65dba07ff2d7cd8295661849857f6e8cb0e612a144c58cd719119ec"
+    },
+    {
+     "file": "chill/hero-1536-3072.avif",
+     "bytes": 91300,
+     "sha256": "a212ca160d8c051de062195c932adfc64b7473d58554700597e64945f498d2cd"
+    },
+    {
+     "file": "chill/hero-1536-3072.jpg",
+     "bytes": 290527,
+     "sha256": "57ed0bee233377ec0e7b5cc3129326bafaf013b330440a00c0891045b4af4fd0"
+    },
+    {
+     "file": "chill/hero-1920-1920.jpg",
+     "bytes": 160034,
+     "sha256": "947ca9db4140e580f71a66d4f40c5c11e0e431bab9d2fd6e705e699463ad5536"
+    },
+    {
+     "file": "chill/hero-1920-3840.avif",
+     "bytes": 125222,
+     "sha256": "5bc5d83113cdd22e9d212e9115a485e7c65b1ffe16f12d0dcd2b4186df40f600"
+    },
+    {
+     "file": "chill/hero-390-390.avif",
+     "bytes": 15182,
+     "sha256": "098568c256e96cba9416ae139a05993382a6eb851c7e759ad9020811e0f7c775"
+    },
+    {
+     "file": "chill/hero-390-390.jpg",
+     "bytes": 32126,
+     "sha256": "c5b8742654266a2558e28b9469c926ce63a5be2b64d21d27719b93b0413d7300"
+    },
+    {
+     "file": "chill/hero-390-780.avif",
+     "bytes": 35328,
+     "sha256": "a12e3128bd16e974f904587c276903b1f626e1c99eb6c53c482a3e96e7da67ea"
+    },
+    {
+     "file": "chill/hero-390-780.jpg",
+     "bytes": 79459,
+     "sha256": "d23b5fb88216016c5a2b8eacd96de17ea0cf0e3a97160e9f90107a233fdbffa4"
+    },
+    {
+     "file": "chill/strip-300.avif",
+     "bytes": 1565,
+     "sha256": "b12930de9b9fd39a8da288a9817300a7cb83d63de6a7a38176d2097edfcd7aff"
+    },
+    {
+     "file": "chill/strip-300.webp",
+     "bytes": 2304,
+     "sha256": "f9c7c8d885f76fd3bb667cf4ac24a10e7f95621a419271b563f7ca183c0c29e7"
+    },
+    {
+     "file": "chill/strip-600.avif",
+     "bytes": 3788,
+     "sha256": "5f87d4fa0e911a67f4beddce61fd53b8022005161b069be93ebb09df0d8ba99a"
+    },
+    {
+     "file": "chill/strip-600.webp",
+     "bytes": 7142,
+     "sha256": "34e1b749d14edd78f52f2ced2576ec5c17f909775c2c11714fc1c342fb9d804e"
+    },
+    {
+     "file": "chill/swatch.avif",
+     "bytes": 1325,
+     "sha256": "31375d3d60bafa2fc412e176e9d2c8351157b1671330a8d0acbfe3d9c0222f38"
+    },
+    {
+     "file": "chill/swatch.webp",
+     "bytes": 1908,
+     "sha256": "056c8e7508e1651d475fe591023eaf506d2d6a94e2153b1e649c0c52b76e5a82"
+    },
+    {
+     "file": "chill/thumb.avif",
+     "bytes": 4510,
+     "sha256": "1e3c3dde03611dc556d9c3be1a6bd91038962b88763329652334e756891d5da6"
+    },
+    {
+     "file": "chill/thumb.webp",
+     "bytes": 8226,
+     "sha256": "949f2bbbca3aa1e591799603673d06f445474e1e7bec746929a940e4ca3903a9"
+    },
+    {
+     "file": "chill/tour-1280.avif",
+     "bytes": 16038,
+     "sha256": "9c139994fc58e333fa51ed673aa73e20185fd684be97065ab92790b5e7843e2d"
+    },
+    {
+     "file": "chill/tour-1280.webp",
+     "bytes": 33040,
+     "sha256": "282efc6670b82e218e3c99c55b752010b77a8253941a849957aeac06fae318f0"
+    },
+    {
+     "file": "chill/tour-1920.avif",
+     "bytes": 26022,
+     "sha256": "6c8676b297c8e783a25a74f0a23046deacf26108ee33022b211da267a9d9a0b0"
+    },
+    {
+     "file": "chill/tour-1920.webp",
+     "bytes": 56584,
+     "sha256": "e1cd1657ef5ae8cf857da0463385f9acf138cb6a23dd544c685bc91f25ee3ca9"
+    },
+    {
+     "file": "chill/tour-2560.avif",
+     "bytes": 36238,
+     "sha256": "15d062abafa7d33a40601a23d6c5f626a755b4ad1667e7280c92e310d00a77d6"
+    },
+    {
+     "file": "chill/tour-2560.webp",
+     "bytes": 81942,
+     "sha256": "7500652aec633f2ad368e4d6a598d6823ca89fae5e9fa1fc719ec53f10a5f3a6"
+    },
+    {
+     "file": "chill/tour-640.avif",
+     "bytes": 6365,
+     "sha256": "05bea9db75a222b80a5c45721173da764618b355cffa0ce247caec05d33a860d"
+    },
+    {
+     "file": "chill/tour-640.webp",
+     "bytes": 12366,
+     "sha256": "caeb759c19c7bf4a34bf4e61e24c80cb234217a58f52da450c58c6afae70ce50"
+    },
+    {
+     "file": "chill/wall-1280.avif",
+     "bytes": 16038,
+     "sha256": "9c139994fc58e333fa51ed673aa73e20185fd684be97065ab92790b5e7843e2d"
+    },
+    {
+     "file": "chill/wall-1280.webp",
+     "bytes": 33040,
+     "sha256": "282efc6670b82e218e3c99c55b752010b77a8253941a849957aeac06fae318f0"
+    },
+    {
+     "file": "chill/wall-1920.avif",
+     "bytes": 26022,
+     "sha256": "6c8676b297c8e783a25a74f0a23046deacf26108ee33022b211da267a9d9a0b0"
+    },
+    {
+     "file": "chill/wall-1920.webp",
+     "bytes": 56584,
+     "sha256": "e1cd1657ef5ae8cf857da0463385f9acf138cb6a23dd544c685bc91f25ee3ca9"
+    },
+    {
+     "file": "chill/wall-2560.avif",
+     "bytes": 36238,
+     "sha256": "15d062abafa7d33a40601a23d6c5f626a755b4ad1667e7280c92e310d00a77d6"
+    },
+    {
+     "file": "chill/wall-2560.webp",
+     "bytes": 81942,
+     "sha256": "7500652aec633f2ad368e4d6a598d6823ca89fae5e9fa1fc719ec53f10a5f3a6"
+    }
+   ]
+  },
+  {
+   "scene": "night",
+   "name": "Long trails",
+   "tone": "dark",
+   "alt": "Amber light trails around a point below the horizon",
+   "focal_point": {
+    "x": 0.66,
+    "y": 0.55
+   },
+   "files": [
+    {
+     "file": "night-long-trails-5120x2880.avif",
+     "bytes": 669857,
+     "sha256": "4a0b41030a999129249f70f069df0536f39e426734f48a395ae9a37043771f3c",
+     "width": 5120,
+     "height": 2880
+    },
+    {
+     "file": "night-long-trails-5120x2880.jpg",
+     "bytes": 1977285,
+     "sha256": "7aecdb02fd96bcedce89a7c8f8bbc6d9cd6a409fb291b6b96c1f6ad03199152e",
+     "width": 5120,
+     "height": 2880
+    },
+    {
+     "file": "night-long-trails-5120x2194.avif",
+     "bytes": 520850,
+     "sha256": "55e128b1e18f09ed48bfcdecc32d4174191a8e336f9a99e3b506facbcd5248eb",
+     "width": 5120,
+     "height": 2194
+    },
+    {
+     "file": "night-long-trails-5120x2194.jpg",
+     "bytes": 1528482,
+     "sha256": "ff58fd6b8abd6e3d857ec049cb0e3f1a3182688c51b6b1526c5746f9775d8cc1",
+     "width": 5120,
+     "height": 2194
+    }
+   ],
+   "contrast_on_the_hero": {
+    "390": {
+     "measured": 25,
+     "under_4_5": 0,
+     "lowest": 10.31
+    },
+    "1366": {
+     "measured": 77,
+     "under_4_5": 0,
+     "lowest": 4.59
+    },
+    "1440": {
+     "measured": 83,
+     "under_4_5": 0,
+     "lowest": 4.59
+    },
+    "1536": {
+     "measured": 84,
+     "under_4_5": 0,
+     "lowest": 4.59
+    },
+    "1920": {
+     "measured": 88,
+     "under_4_5": 0,
+     "lowest": 4.59
+    },
+    "2560": {
+     "measured": 90,
+     "under_4_5": 0,
+     "lowest": 4.59
+    }
+   },
+   "site_crops": [
+    {
+     "file": "night/desk-1280.avif",
+     "bytes": 29096,
+     "sha256": "3abfd967846eadfab155efa2f5670e9f8f3f02ca1d04a4afed4f1c3c3a499064"
+    },
+    {
+     "file": "night/desk-1280.webp",
+     "bytes": 72628,
+     "sha256": "17d513885cf77590c7f8209d0851f2b72f9347a1f9d2fe985ab7959b1fd9b047"
+    },
+    {
+     "file": "night/desk-1920.avif",
+     "bytes": 46922,
+     "sha256": "886d95f9fa5b49430fc279a89d79c3e80bbb288735435de156f77971bc45cb11"
+    },
+    {
+     "file": "night/desk-1920.webp",
+     "bytes": 122380,
+     "sha256": "443f5f3ab2ac5134e5ad46d9cf1e11c5a0944e6b29571a188c4e8164a1455f99"
+    },
+    {
+     "file": "night/desk-2560.avif",
+     "bytes": 66371,
+     "sha256": "c1ba270e85e16a4333dee70bfe7ed345fb257538ae4a04018650951153b64263"
+    },
+    {
+     "file": "night/desk-2560.webp",
+     "bytes": 179288,
+     "sha256": "63bf9181df35314cb181df4ebe4ffbed7cbebf3b5f2af328ca8e454681104eb4"
+    },
+    {
+     "file": "night/desk-640.avif",
+     "bytes": 12004,
+     "sha256": "80506770e543ad97b893f115f89cd47aaf9ecf17d96ff59bf7d08f28be77b345"
+    },
+    {
+     "file": "night/desk-640.webp",
+     "bytes": 27578,
+     "sha256": "6fd4a773f2586213d134b3673217be6d89ff35db313aae01c37e85bd835fad93"
+    },
+    {
+     "file": "night/deskphone-358.avif",
+     "bytes": 9333,
+     "sha256": "aa512d9b8ed3f9fc30cb6a8a97ef01036a50b2829ee66c860b76fe78d876d8e6"
+    },
+    {
+     "file": "night/deskphone-358.webp",
+     "bytes": 21428,
+     "sha256": "7e7103d06dc15797e1e272e2bec9a24c185ca0f9c67ded7ff7672d1c21e729c2"
+    },
+    {
+     "file": "night/deskphone-716.avif",
+     "bytes": 21728,
+     "sha256": "8862d910e1290bd40620be7aec7269980914fb637571148df8f34244949c7d95"
+    },
+    {
+     "file": "night/deskphone-716.webp",
+     "bytes": 52978,
+     "sha256": "ffaa6f6e48e3eae575613919a7500d8055de5321d3d7e9a91ae4a95979e1f68d"
+    },
+    {
+     "file": "night/hero-1440-1280.avif",
+     "bytes": 87529,
+     "sha256": "9a046b2b09fd539dcc9eced5925cd215dcc124cce7551e4d2f9c900286a4a98f"
+    },
+    {
+     "file": "night/hero-1440-1280.jpg",
+     "bytes": 177557,
+     "sha256": "f2ec486f6da714a099501ad2b9552b6cdba69a5a67f0618c62cc2ddbc7856c5c"
+    },
+    {
+     "file": "night/hero-1440-1440.avif",
+     "bytes": 101108,
+     "sha256": "d1615167c9b94423e43e943f4bfd35d4774e4c008ba6d3fe5a4b50f741bcb840"
+    },
+    {
+     "file": "night/hero-1440-1440.jpg",
+     "bytes": 212450,
+     "sha256": "80bd9f34c6aaf961b71d684746be1af2c2739d59fcc12b48dcde62c1b7647a37"
+    },
+    {
+     "file": "night/hero-1440-1920.avif",
+     "bytes": 140827,
+     "sha256": "9369985df79d4a42e1507df2f88c3f848f33713f69a1f0d3d30373efd29dafd5"
+    },
+    {
+     "file": "night/hero-1440-1920.jpg",
+     "bytes": 323783,
+     "sha256": "e787332a7986bdebf575700cef1e2039eadbe70690371f04bf3f2b284f9f32f3"
+    },
+    {
+     "file": "night/hero-1440-2560.avif",
+     "bytes": 148755,
+     "sha256": "a21a5e7b20a71c266a4e2b92cf9b92a6c11d003c370c7993a4fa747e02ee575a"
+    },
+    {
+     "file": "night/hero-1440-2560.jpg",
+     "bytes": 490679,
+     "sha256": "624fc4a75ac53b6c31197ca5967163aecfb31b847bfbccb4429efc6066a913c1"
+    },
+    {
+     "file": "night/hero-1440-2880.avif",
+     "bytes": 172625,
+     "sha256": "e6a913dfd2bba2084c7adb3fa4e13ba5b6184fd27afd06777e157ed4ef485eed"
+    },
+    {
+     "file": "night/hero-1440-2880.jpg",
+     "bytes": 582154,
+     "sha256": "57818616c24e67ad6120b633adc2b0f01172002f06323cd33c56748dbb32448d"
+    },
+    {
+     "file": "night/hero-1440-768.avif",
+     "bytes": 44696,
+     "sha256": "1ca7193cc20bd2736fd9d80684807b4fa50fa3c7afac7c01c9023aaafe231b01"
+    },
+    {
+     "file": "night/hero-1440-768.jpg",
+     "bytes": 80448,
+     "sha256": "2be458f81c366fa1da2078d6d7363ef2ba42185e522292afbbefcd3b289f1233"
+    },
+    {
+     "file": "night/hero-1536-1280.avif",
+     "bytes": 81892,
+     "sha256": "5d145b0674fa509edb4a7b71ff05f4a9c4e2f0162b673851d49d9143c701c9c3"
+    },
+    {
+     "file": "night/hero-1536-1280.jpg",
+     "bytes": 166636,
+     "sha256": "8d9e3af90aa1173654647f15f882efb79a5ccce5d0af17cd1ba5d54d0e872e45"
+    },
+    {
+     "file": "night/hero-1536-1536.avif",
+     "bytes": 102768,
+     "sha256": "5ec48a20a2e89f07dc2af284dab3515d3391477f93146792c9dcc7ad4481f7e2"
+    },
+    {
+     "file": "night/hero-1536-1536.jpg",
+     "bytes": 219036,
+     "sha256": "34fd11ddebbd3bd5faa5922473d7a7c7f6ea9b00182d8d62d8b991bb1063b36b"
+    },
+    {
+     "file": "night/hero-1536-1920.avif",
+     "bytes": 133887,
+     "sha256": "0884731936d77d3f50755c34244147d7ad1b2d3d89c7be8949ef51252e9bc2e5"
+    },
+    {
+     "file": "night/hero-1536-1920.jpg",
+     "bytes": 304851,
+     "sha256": "5c48d1f9c273cd6113cb7fd818c51ef8d751c6c6d97aff5f9ae164a23bbc9273"
+    },
+    {
+     "file": "night/hero-1536-2560.avif",
+     "bytes": 141030,
+     "sha256": "84dc8aa952818d41dcc87f977c58e1ea4906577afeb073d08a313fbb552dfc97"
+    },
+    {
+     "file": "night/hero-1536-2560.jpg",
+     "bytes": 466046,
+     "sha256": "0fd2a2d758d8b1d114564c83188fa7373b40099e7e74ab77040f5d9319aeb3e5"
+    },
+    {
+     "file": "night/hero-1536-3072.avif",
+     "bytes": 174252,
+     "sha256": "f6796474c15c41eaa2ff818a4c8761f820b25203e770f6e4d1d2216f67d361d4"
+    },
+    {
+     "file": "night/hero-1536-3072.jpg",
+     "bytes": 601306,
+     "sha256": "82ac0aec87d516c0f2af192fb3c42144a2588689dfc165b4a9beb65d19e2b35e"
+    },
+    {
+     "file": "night/hero-1920-1920.jpg",
+     "bytes": 314451,
+     "sha256": "c7c0df595739d8d997d7187f5628546b31ec8177e44bea59be98a8c76e03de47"
+    },
+    {
+     "file": "night/hero-1920-3840.avif",
+     "bytes": 238056,
+     "sha256": "7e55c8db7e68c9595542b807db8b9108fd63ebb47e5b5d65029cb77a9dace66b"
+    },
+    {
+     "file": "night/hero-390-390.avif",
+     "bytes": 26132,
+     "sha256": "0b3e4d04c4d3debfee4d1d09f7baef7840250a2956a351fc3372039c77303b66"
+    },
+    {
+     "file": "night/hero-390-390.jpg",
+     "bytes": 52932,
+     "sha256": "3e321fa28dd08f1221a966c34661160e1a3790b5f78fd6c15a7090aefa11b48e"
+    },
+    {
+     "file": "night/hero-390-780.avif",
+     "bytes": 59090,
+     "sha256": "fec5398c2622613b6c11d033c463e6d4fe40d8d754012d8711c3776f9daa98a0"
+    },
+    {
+     "file": "night/hero-390-780.jpg",
+     "bytes": 143231,
+     "sha256": "5144ad0cb986062dbfa4477aa7049b0490f9fecc0bb497aef1582b35bccf4aea"
+    },
+    {
+     "file": "night/strip-300.avif",
+     "bytes": 2425,
+     "sha256": "e458f0e2574ba7502f0846c37553b7c276b794a82839b49448d6563e28868f2f"
+    },
+    {
+     "file": "night/strip-300.webp",
+     "bytes": 4538,
+     "sha256": "99527a3eb0f05d24142dd9d24bc32525179a2ea586a6a36595efdc7d9f93e1f3"
+    },
+    {
+     "file": "night/strip-600.avif",
+     "bytes": 6660,
+     "sha256": "19700926a1653f4a813cb3a6b1935b1489810a54dc42db828190b40dcc5a7199"
+    },
+    {
+     "file": "night/strip-600.webp",
+     "bytes": 14770,
+     "sha256": "dbfc73a79886572a2c6e17993f0454fa54a3a2547fb7c02cfda713b1ef6b4ab0"
+    },
+    {
+     "file": "night/swatch.avif",
+     "bytes": 2224,
+     "sha256": "05f821b5a117b555a6480f24dd46edc846e24955baa4633d17329fec47ad1124"
+    },
+    {
+     "file": "night/swatch.webp",
+     "bytes": 4016,
+     "sha256": "4e24ddcd150c7e81745e4e4e394f2e45b3b014ce2118429fc1b4269ace28201f"
+    },
+    {
+     "file": "night/thumb.avif",
+     "bytes": 8553,
+     "sha256": "cacd6a2a3e075c0725260dde9a454adee1e47c2e105efe47863973d654915d55"
+    },
+    {
+     "file": "night/thumb.webp",
+     "bytes": 18102,
+     "sha256": "03768054c5a5cd863b315b7968e4d822c49b879ce1f79355c2ae1de3ac54097d"
+    },
+    {
+     "file": "night/tour-1280.avif",
+     "bytes": 29096,
+     "sha256": "3abfd967846eadfab155efa2f5670e9f8f3f02ca1d04a4afed4f1c3c3a499064"
+    },
+    {
+     "file": "night/tour-1280.webp",
+     "bytes": 72628,
+     "sha256": "17d513885cf77590c7f8209d0851f2b72f9347a1f9d2fe985ab7959b1fd9b047"
+    },
+    {
+     "file": "night/tour-1920.avif",
+     "bytes": 46922,
+     "sha256": "886d95f9fa5b49430fc279a89d79c3e80bbb288735435de156f77971bc45cb11"
+    },
+    {
+     "file": "night/tour-1920.webp",
+     "bytes": 122380,
+     "sha256": "443f5f3ab2ac5134e5ad46d9cf1e11c5a0944e6b29571a188c4e8164a1455f99"
+    },
+    {
+     "file": "night/tour-2560.avif",
+     "bytes": 66371,
+     "sha256": "c1ba270e85e16a4333dee70bfe7ed345fb257538ae4a04018650951153b64263"
+    },
+    {
+     "file": "night/tour-2560.webp",
+     "bytes": 179288,
+     "sha256": "63bf9181df35314cb181df4ebe4ffbed7cbebf3b5f2af328ca8e454681104eb4"
+    },
+    {
+     "file": "night/tour-640.avif",
+     "bytes": 12004,
+     "sha256": "80506770e543ad97b893f115f89cd47aaf9ecf17d96ff59bf7d08f28be77b345"
+    },
+    {
+     "file": "night/tour-640.webp",
+     "bytes": 27578,
+     "sha256": "6fd4a773f2586213d134b3673217be6d89ff35db313aae01c37e85bd835fad93"
+    },
+    {
+     "file": "night/wall-1280.avif",
+     "bytes": 29096,
+     "sha256": "3abfd967846eadfab155efa2f5670e9f8f3f02ca1d04a4afed4f1c3c3a499064"
+    },
+    {
+     "file": "night/wall-1280.webp",
+     "bytes": 72628,
+     "sha256": "17d513885cf77590c7f8209d0851f2b72f9347a1f9d2fe985ab7959b1fd9b047"
+    },
+    {
+     "file": "night/wall-1920.avif",
+     "bytes": 46922,
+     "sha256": "886d95f9fa5b49430fc279a89d79c3e80bbb288735435de156f77971bc45cb11"
+    },
+    {
+     "file": "night/wall-1920.webp",
+     "bytes": 122380,
+     "sha256": "443f5f3ab2ac5134e5ad46d9cf1e11c5a0944e6b29571a188c4e8164a1455f99"
+    },
+    {
+     "file": "night/wall-2560.avif",
+     "bytes": 66371,
+     "sha256": "c1ba270e85e16a4333dee70bfe7ed345fb257538ae4a04018650951153b64263"
+    },
+    {
+     "file": "night/wall-2560.webp",
+     "bytes": 179288,
+     "sha256": "63bf9181df35314cb181df4ebe4ffbed7cbebf3b5f2af328ca8e454681104eb4"
+    }
+   ]
+  },
+  {
+   "scene": "code",
+   "name": "Weave",
+   "tone": "dark",
+   "alt": "Violet bundles of light woven over and under each other",
+   "focal_point": {
+    "x": 0.65,
+    "y": 0.43
+   },
+   "files": [
+    {
+     "file": "code-weave-5120x2880.avif",
+     "bytes": 1074525,
+     "sha256": "6086a7f6e9cbb466a3e2d1884ce8ad7689cd58c798989c67711ef1c0ffcd4bc9",
+     "width": 5120,
+     "height": 2880
+    },
+    {
+     "file": "code-weave-5120x2880.jpg",
+     "bytes": 2435531,
+     "sha256": "a2b08514a90979a097239f51593d0ef19b7e9b5040050516791b4326cd0ec26f",
+     "width": 5120,
+     "height": 2880
+    },
+    {
+     "file": "code-weave-5120x2194.avif",
+     "bytes": 943154,
+     "sha256": "9cc4aa2291437960f25fe033827d9a2a805d339b4b6473070ece0a2bc5b9a5f2",
+     "width": 5120,
+     "height": 2194
+    },
+    {
+     "file": "code-weave-5120x2194.jpg",
+     "bytes": 2032483,
+     "sha256": "abdfe2d60ab35daf47f1990d65be3ed354341cb77aa8030a47930f4661e1e42c",
+     "width": 5120,
+     "height": 2194
+    }
+   ],
+   "contrast_on_the_hero": {
+    "390": {
+     "measured": 25,
+     "under_4_5": 0,
+     "lowest": 5.65
+    },
+    "1366": {
+     "measured": 75,
+     "under_4_5": 0,
+     "lowest": 7.32
+    },
+    "1440": {
+     "measured": 82,
+     "under_4_5": 0,
+     "lowest": 6.67
+    },
+    "1536": {
+     "measured": 83,
+     "under_4_5": 0,
+     "lowest": 5.87
+    },
+    "1920": {
+     "measured": 87,
+     "under_4_5": 0,
+     "lowest": 6.26
+    },
+    "2560": {
+     "measured": 89,
+     "under_4_5": 0,
+     "lowest": 5.31
+    }
+   },
+   "site_crops": [
+    {
+     "file": "code/desk-1280.avif",
+     "bytes": 31578,
+     "sha256": "c007d245f68607c33b113a254d71e69820585eaa6fe3dbdc3590c6fc8f76b234"
+    },
+    {
+     "file": "code/desk-1280.webp",
+     "bytes": 72176,
+     "sha256": "248547cae9f9d45214f2952af34b428050c56eaf73107c86fcc706de748d5c04"
+    },
+    {
+     "file": "code/desk-1920.avif",
+     "bytes": 58920,
+     "sha256": "6add93c42774db47a6eda5d76d1c0fb99ac57ed55ba25c43b9ec7db908d04677"
+    },
+    {
+     "file": "code/desk-1920.webp",
+     "bytes": 143022,
+     "sha256": "272279a800856296121cf317f3ede10a95faa873969af4f8c185857d0eb8c613"
+    },
+    {
+     "file": "code/desk-2560.avif",
+     "bytes": 89674,
+     "sha256": "2c4553b6907133f31146d0ee11ae89def0216f63b94f92ed55aee3e44d4e8390"
+    },
+    {
+     "file": "code/desk-2560.webp",
+     "bytes": 224656,
+     "sha256": "fc67c0773da04a63ff3358b7bc72ecc63f3e1a345d1dce442822c45c7119c29b"
+    },
+    {
+     "file": "code/desk-640.avif",
+     "bytes": 11472,
+     "sha256": "8c3bbe468529ea377a3086703d7df74757e51556e350b0c79bcb55d655700b7d"
+    },
+    {
+     "file": "code/desk-640.webp",
+     "bytes": 23806,
+     "sha256": "d6f3d660b9b067eff2cdfe8287a9379696ab486509f1a809e3166f7f0987b33e"
+    },
+    {
+     "file": "code/deskphone-358.avif",
+     "bytes": 10050,
+     "sha256": "8ffc668301b58170ce95680964748a563fdcbd68d64b19fd8414361ebfafa9c9"
+    },
+    {
+     "file": "code/deskphone-358.webp",
+     "bytes": 20976,
+     "sha256": "a3685bdf74beb0832bfd430a6c40ebcd490a65311e3cc8ab16ecc59c1663acca"
+    },
+    {
+     "file": "code/deskphone-716.avif",
+     "bytes": 27169,
+     "sha256": "bff2658c99cbd883afce4421c5c5ac2e91ba6268c2e358c5f87012e80593011a"
+    },
+    {
+     "file": "code/deskphone-716.webp",
+     "bytes": 62036,
+     "sha256": "1be4b42e1d1dfefd9641542b828585c96ab7dfb8f10b6182762e27ec00237eb0"
+    },
+    {
+     "file": "code/hero-1440-1280.avif",
+     "bytes": 97096,
+     "sha256": "b4a8c01dfd7a2aee2a22a886dad7d0e7f7ded301f96630d7a02b644bed046b98"
+    },
+    {
+     "file": "code/hero-1440-1280.jpg",
+     "bytes": 170192,
+     "sha256": "dea2f018070fc959a89af6c1edeb03ebd990994eeba1d75efe63c2876a189d2b"
+    },
+    {
+     "file": "code/hero-1440-1440.avif",
+     "bytes": 117586,
+     "sha256": "b19fa283b38125c15e26661c56c059d74f0a970c737e47334364d016ddc732af"
+    },
+    {
+     "file": "code/hero-1440-1440.jpg",
+     "bytes": 209519,
+     "sha256": "f1a80153dea2557535bd3ccdf205c0f1cb2bcb35dfbd65388d116a1feb6da0eb"
+    },
+    {
+     "file": "code/hero-1440-1920.avif",
+     "bytes": 180956,
+     "sha256": "80c67d3231eff02e3ea4cd6df1beedd537efd49241d996b22c68604a378962ae"
+    },
+    {
+     "file": "code/hero-1440-1920.jpg",
+     "bytes": 341099,
+     "sha256": "ec3bef3dfb175b46bdb4219962f03ff5d37216f78a930b0fde1884f274fa9216"
+    },
+    {
+     "file": "code/hero-1440-2560.avif",
+     "bytes": 208262,
+     "sha256": "74fe164e038b5704a3b0ad2cd8cf33727f235128ee362ad0d3f69515b9998f79"
+    },
+    {
+     "file": "code/hero-1440-2560.jpg",
+     "bytes": 556618,
+     "sha256": "8ea56ce3018f2a17724cbe5b5a1b4bd73fb449760b3d25f4966f7c0ba78aa244"
+    },
+    {
+     "file": "code/hero-1440-2880.avif",
+     "bytes": 249619,
+     "sha256": "983e14a863cc640bd7b79e120d0cd64d23c408770777e417f6f38c07cb840c83"
+    },
+    {
+     "file": "code/hero-1440-2880.jpg",
+     "bytes": 680642,
+     "sha256": "d3779f387e0b90083623c9429ab4431af67155c482ca6b02905e579de7f260db"
+    },
+    {
+     "file": "code/hero-1440-768.avif",
+     "bytes": 44040,
+     "sha256": "f2159364184dccc37377cab8272942dde964d27a8f59b4457b581c2757055dc9"
+    },
+    {
+     "file": "code/hero-1440-768.jpg",
+     "bytes": 70125,
+     "sha256": "3518fdfea044d8fe33f3c01a8a5dffefe7bc8314c486dcab2d043c815d6d84ed"
+    },
+    {
+     "file": "code/hero-1536-1280.avif",
+     "bytes": 90774,
+     "sha256": "e3015fabf0c62fb2aabee7040605112be2cbb95294bd3799f3e1527013c271fc"
+    },
+    {
+     "file": "code/hero-1536-1280.jpg",
+     "bytes": 155540,
+     "sha256": "55603d7d8e2a83f804ce955cffeb0ae0db82efd7a2fdef992e819a2c86776cb9"
+    },
+    {
+     "file": "code/hero-1536-1536.avif",
+     "bytes": 121033,
+     "sha256": "f6a93654f3e6492974cb840183c58078e8111c75f8efb5810c8fe4e7a472d949"
+    },
+    {
+     "file": "code/hero-1536-1536.jpg",
+     "bytes": 214188,
+     "sha256": "1ffb2532298d66ff617a627a3c5597f2337cf3861565b190c916aa83b6751db6"
+    },
+    {
+     "file": "code/hero-1536-1920.avif",
+     "bytes": 170351,
+     "sha256": "5ef07924717b2e7166580aa34b81b84da8e87443e81abc651b548d45d275ea3d"
+    },
+    {
+     "file": "code/hero-1536-1920.jpg",
+     "bytes": 314261,
+     "sha256": "2e9edbf846e80e71456d3ce8fcbf57532519888d9b25ad1a34b2f0015f62a213"
+    },
+    {
+     "file": "code/hero-1536-2560.avif",
+     "bytes": 198085,
+     "sha256": "e8b89383efcaef25445a1cac1b715b8f4e4ca928a1514ea35746b6a84fe7c6b4"
+    },
+    {
+     "file": "code/hero-1536-2560.jpg",
+     "bytes": 516410,
+     "sha256": "7e1b3476eaf482e340f56fbe4837d6876aad01b798eb7d6f507e44d149eb72c3"
+    },
+    {
+     "file": "code/hero-1536-3072.avif",
+     "bytes": 258431,
+     "sha256": "e733402e280e69cf6472f68275f700362017b4b557dea925a32f97e8312d403b"
+    },
+    {
+     "file": "code/hero-1536-3072.jpg",
+     "bytes": 701824,
+     "sha256": "72ca7b988f5f39450c4ed32beee8ec6090d01060b0b41dce7bc56c5a43b88e83"
+    },
+    {
+     "file": "code/hero-1920-1920.jpg",
+     "bytes": 321183,
+     "sha256": "080eee0f0acf70aaf7f2c1270bea1ce392e5d6bcd0b22f71d12256b02f313912"
+    },
+    {
+     "file": "code/hero-1920-3840.avif",
+     "bytes": 367601,
+     "sha256": "9221f7d97fb08e15fac8a996ce8d542b38ebdf04c1638fc2e9d605bc053d2ac6"
+    },
+    {
+     "file": "code/hero-390-390.avif",
+     "bytes": 40320,
+     "sha256": "93606ccdc47434003c14b672c10b87615efd36ed840baddbd509b4bbf20d760f"
+    },
+    {
+     "file": "code/hero-390-390.jpg",
+     "bytes": 70465,
+     "sha256": "19f91248a3852e39594dd08a11ce15611b43b55cc4c8df94501c37f43b736043"
+    },
+    {
+     "file": "code/hero-390-780.avif",
+     "bytes": 113575,
+     "sha256": "59876491277e881968466f5b3ef697a4925efce06b87e03731d35c4b8221a049"
+    },
+    {
+     "file": "code/hero-390-780.jpg",
+     "bytes": 223412,
+     "sha256": "ea33fc505f589026ec9f94b0340090dbf353ec2d58b9ba4aba50b07b187d8b76"
+    },
+    {
+     "file": "code/strip-300.avif",
+     "bytes": 3042,
+     "sha256": "a6705f2dd0f5af7b56611d441c2b47498017d7ebfed20c5c729c02463f9ddcbf"
+    },
+    {
+     "file": "code/strip-300.webp",
+     "bytes": 5184,
+     "sha256": "8ce28506234cad297f1adb7218ed3ca7b4e5f384222de1b5f034f699c5d08d04"
+    },
+    {
+     "file": "code/strip-600.avif",
+     "bytes": 7936,
+     "sha256": "2e8611139f4e42a1f99fe770d2b8e26a283e826dfffd84512731e81d7a59f869"
+    },
+    {
+     "file": "code/strip-600.webp",
+     "bytes": 16502,
+     "sha256": "9140be43fb22b653e304d6cb16e38669cd86db3ae5862e6fd834a289c34efda4"
+    },
+    {
+     "file": "code/swatch.avif",
+     "bytes": 2310,
+     "sha256": "489740e5f19b97cbe764bbd95041b6966144968871108d8563db935881f474a6"
+    },
+    {
+     "file": "code/swatch.webp",
+     "bytes": 3762,
+     "sha256": "650fc008230c627cfcd01d77d9160338dca893734f2f4a9347a0dabfe573f046"
+    },
+    {
+     "file": "code/thumb.avif",
+     "bytes": 8122,
+     "sha256": "8253f0fa377f80fc597e3c19acc984e7de81285386c68ae46c79d91cde94efc4"
+    },
+    {
+     "file": "code/thumb.webp",
+     "bytes": 16054,
+     "sha256": "20928ed6477c5e9f8bdc66f12338ee603d7ec7f87ed005763b0de189b9394442"
+    },
+    {
+     "file": "code/tour-1280.avif",
+     "bytes": 31578,
+     "sha256": "c007d245f68607c33b113a254d71e69820585eaa6fe3dbdc3590c6fc8f76b234"
+    },
+    {
+     "file": "code/tour-1280.webp",
+     "bytes": 72176,
+     "sha256": "248547cae9f9d45214f2952af34b428050c56eaf73107c86fcc706de748d5c04"
+    },
+    {
+     "file": "code/tour-1920.avif",
+     "bytes": 58920,
+     "sha256": "6add93c42774db47a6eda5d76d1c0fb99ac57ed55ba25c43b9ec7db908d04677"
+    },
+    {
+     "file": "code/tour-1920.webp",
+     "bytes": 143022,
+     "sha256": "272279a800856296121cf317f3ede10a95faa873969af4f8c185857d0eb8c613"
+    },
+    {
+     "file": "code/tour-2560.avif",
+     "bytes": 89674,
+     "sha256": "2c4553b6907133f31146d0ee11ae89def0216f63b94f92ed55aee3e44d4e8390"
+    },
+    {
+     "file": "code/tour-2560.webp",
+     "bytes": 224656,
+     "sha256": "fc67c0773da04a63ff3358b7bc72ecc63f3e1a345d1dce442822c45c7119c29b"
+    },
+    {
+     "file": "code/tour-640.avif",
+     "bytes": 11472,
+     "sha256": "8c3bbe468529ea377a3086703d7df74757e51556e350b0c79bcb55d655700b7d"
+    },
+    {
+     "file": "code/tour-640.webp",
+     "bytes": 23806,
+     "sha256": "d6f3d660b9b067eff2cdfe8287a9379696ab486509f1a809e3166f7f0987b33e"
+    },
+    {
+     "file": "code/wall-1280.avif",
+     "bytes": 31578,
+     "sha256": "c007d245f68607c33b113a254d71e69820585eaa6fe3dbdc3590c6fc8f76b234"
+    },
+    {
+     "file": "code/wall-1280.webp",
+     "bytes": 72176,
+     "sha256": "248547cae9f9d45214f2952af34b428050c56eaf73107c86fcc706de748d5c04"
+    },
+    {
+     "file": "code/wall-1920.avif",
+     "bytes": 58920,
+     "sha256": "6add93c42774db47a6eda5d76d1c0fb99ac57ed55ba25c43b9ec7db908d04677"
+    },
+    {
+     "file": "code/wall-1920.webp",
+     "bytes": 143022,
+     "sha256": "272279a800856296121cf317f3ede10a95faa873969af4f8c185857d0eb8c613"
+    },
+    {
+     "file": "code/wall-2560.avif",
+     "bytes": 89674,
+     "sha256": "2c4553b6907133f31146d0ee11ae89def0216f63b94f92ed55aee3e44d4e8390"
+    },
+    {
+     "file": "code/wall-2560.webp",
+     "bytes": 224656,
+     "sha256": "fc67c0773da04a63ff3358b7bc72ecc63f3e1a345d1dce442822c45c7119c29b"
+    }
+   ]
+  },
+  {
+   "scene": "create",
+   "name": "Open fan",
+   "tone": "light",
+   "alt": "One beam of light that opens into a wide fan of colour",
+   "focal_point": {
+    "x": 0.45,
+    "y": 0.55
+   },
+   "files": [
+    {
+     "file": "create-open-fan-5120x2880.avif",
+     "bytes": 605604,
+     "sha256": "7fe2454549f679dc5641ff73302f0fd5a3fc0ef06c0aa31fe491560c4b7bccaf",
+     "width": 5120,
+     "height": 2880
+    },
+    {
+     "file": "create-open-fan-5120x2880.jpg",
+     "bytes": 1818650,
+     "sha256": "a8a342c122f1a2f8de0939b2f122f41945d58dfeb58341505b12ea84b24077b3",
+     "width": 5120,
+     "height": 2880
+    },
+    {
+     "file": "create-open-fan-5120x2194.avif",
+     "bytes": 494839,
+     "sha256": "8bceb50fac73dab2f0ffb2b1fde2aa509ce5f07cbe332e2839b2f78bc1b2cef7",
+     "width": 5120,
+     "height": 2194
+    },
+    {
+     "file": "create-open-fan-5120x2194.jpg",
+     "bytes": 1412677,
+     "sha256": "23b6522180729ef7c3c455967699ba66d380e0e411265948f4ed290c6d40e31b",
+     "width": 5120,
+     "height": 2194
+    }
+   ],
+   "contrast_on_the_hero": {
+    "390": {
+     "measured": 25,
+     "under_4_5": 0,
+     "lowest": 5.0
+    },
+    "1366": {
+     "measured": 77,
+     "under_4_5": 0,
+     "lowest": 5.0
+    },
+    "1440": {
+     "measured": 81,
+     "under_4_5": 0,
+     "lowest": 5.0
+    },
+    "1536": {
+     "measured": 83,
+     "under_4_5": 0,
+     "lowest": 5.0
+    },
+    "1920": {
+     "measured": 85,
+     "under_4_5": 0,
+     "lowest": 5.0
+    },
+    "2560": {
+     "measured": 87,
+     "under_4_5": 0,
+     "lowest": 5.0
+    }
+   },
+   "site_crops": [
+    {
+     "file": "create/desk-1280.avif",
+     "bytes": 16434,
+     "sha256": "916f6f8f1740c9154727bb8b9b94925ba16a1eb31f37079a6869454e97aaf670"
+    },
+    {
+     "file": "create/desk-1280.webp",
+     "bytes": 35138,
+     "sha256": "4ace21ca7bdaee3a152838c1130b3ff77c6f45af08204469b1a79ddef0115c98"
+    },
+    {
+     "file": "create/desk-1920.avif",
+     "bytes": 29161,
+     "sha256": "1b3b3e42087147dc25c3e4365740b1619195949241e2644f340980123d1422dc"
+    },
+    {
+     "file": "create/desk-1920.webp",
+     "bytes": 67284,
+     "sha256": "32e0a1303e3771cfd8d1b3d2b152196ef65eaeb07f5e90f3cacd2c7bcff375b7"
+    },
+    {
+     "file": "create/desk-2560.avif",
+     "bytes": 42743,
+     "sha256": "f5a5412250933137616aee13c2acaf20ac15d8ffb0889a99e797113d8a3f8711"
+    },
+    {
+     "file": "create/desk-2560.webp",
+     "bytes": 99764,
+     "sha256": "35e76c375cb28f5d6c5fc69da008dea27b5228e8043bbc9196e996b4af7263e8"
+    },
+    {
+     "file": "create/desk-640.avif",
+     "bytes": 5813,
+     "sha256": "25b0bba616e27955e07eb5f2f51819b57f423742c4876d9348f94ff2e9730de2"
+    },
+    {
+     "file": "create/desk-640.webp",
+     "bytes": 11554,
+     "sha256": "4ba5ac0e291593744f6fc6140972e53eb570c12eec121efd1deccce240d0589d"
+    },
+    {
+     "file": "create/deskphone-358.avif",
+     "bytes": 4777,
+     "sha256": "caa584ca71589168b1fbda5fb562a695cc6f7d94471781b2cfe8217008819804"
+    },
+    {
+     "file": "create/deskphone-358.webp",
+     "bytes": 9248,
+     "sha256": "e5bd0dee3f52aef7fd5f00ccc3dffeb0aa5356e0a05d4626cb2113f9bc216a55"
+    },
+    {
+     "file": "create/deskphone-716.avif",
+     "bytes": 12319,
+     "sha256": "3fa0ab03cdca34ca6cd8960c2307388d17210259f9232a8fd83f44d902c926b0"
+    },
+    {
+     "file": "create/deskphone-716.webp",
+     "bytes": 26014,
+     "sha256": "8eb1b3ffeb9dcfd4ed2255bf5844f781e5e33239dc66c8acb9779ba8561daa04"
+    },
+    {
+     "file": "create/hero-1440-1280.avif",
+     "bytes": 62715,
+     "sha256": "e9c9ca7d567984569a76623b70171da8c681ff7595b0ec6d45e72ee6ff47cbf2"
+    },
+    {
+     "file": "create/hero-1440-1280.jpg",
+     "bytes": 104177,
+     "sha256": "f3cd9b46630af9a0d9ff8acc421b6bfe6cec774566985a3156432bffed9f9171"
+    },
+    {
+     "file": "create/hero-1440-1440.avif",
+     "bytes": 73568,
+     "sha256": "7379fa3bdbc14f2968dd474f3ebc60c1eb03364c603b843916346d044afb0042"
+    },
+    {
+     "file": "create/hero-1440-1440.jpg",
+     "bytes": 126355,
+     "sha256": "58852ef3bdb4b4f98941d2cbec6e057536f00d8a6344eec119b1cb1a64d0ae60"
+    },
+    {
+     "file": "create/hero-1440-1920.avif",
+     "bytes": 109589,
+     "sha256": "b995540ceaf36383ce126e090fdbd9ed5fe5ab68ea1eefc217661f2d33aa278f"
+    },
+    {
+     "file": "create/hero-1440-1920.jpg",
+     "bytes": 198129,
+     "sha256": "92cd9996574fe71d5f0dcab74de9a4fd2093c77f0135b152b79570965db35e13"
+    },
+    {
+     "file": "create/hero-1440-2560.avif",
+     "bytes": 114724,
+     "sha256": "a138ffacc59af34b3d81ced96229aa9aec49e24499156458717420144986701c"
+    },
+    {
+     "file": "create/hero-1440-2560.jpg",
+     "bytes": 310190,
+     "sha256": "fda77f32e0296487c80ec895efc7ea6db476bb3c296f71d3e6866d2f9d478ac6"
+    },
+    {
+     "file": "create/hero-1440-2880.avif",
+     "bytes": 133490,
+     "sha256": "d68a6ec7cca58362aa524365e64e472213ebd409cf6f482eda1f006526bb065d"
+    },
+    {
+     "file": "create/hero-1440-2880.jpg",
+     "bytes": 370312,
+     "sha256": "2556191a953305be205c5c52251fec1743ab3e270136b930f49549be08494062"
+    },
+    {
+     "file": "create/hero-1440-768.avif",
+     "bytes": 28831,
+     "sha256": "57a21a620ae2cf78ccec47c8fd07a60bb0d7c2f173cc2a7e051abc31e69b5878"
+    },
+    {
+     "file": "create/hero-1440-768.jpg",
+     "bytes": 44282,
+     "sha256": "2bf5bc289973d1b62d6fe10cf38c8e5ddf89064992ce6411c1935a25ffcef8b9"
+    },
+    {
+     "file": "create/hero-1536-1280.avif",
+     "bytes": 56940,
+     "sha256": "41ae75cf95c34467faf58325858a4c185e7e8bda7913732f792fc38abce080fa"
+    },
+    {
+     "file": "create/hero-1536-1280.jpg",
+     "bytes": 92645,
+     "sha256": "49ffc8ec480c8d20e9c4637fd93b53685f8396899dc64a5905979ff41203e551"
+    },
+    {
+     "file": "create/hero-1536-1536.avif",
+     "bytes": 75246,
+     "sha256": "0104691172063ff35bac236b154c84c6dcc91eb298486c27d052cef4e0c02f57"
+    },
+    {
+     "file": "create/hero-1536-1536.jpg",
+     "bytes": 125533,
+     "sha256": "5b39bad3efc687f38da63f4ca2f091e961915c927943f5a0f1d554a707aee288"
+    },
+    {
+     "file": "create/hero-1536-1920.avif",
+     "bytes": 102195,
+     "sha256": "b0b163e46aad2c43098b1434d64d02b6b8e0ab2ef16a927e9c19a194d0d2d973"
+    },
+    {
+     "file": "create/hero-1536-1920.jpg",
+     "bytes": 178681,
+     "sha256": "118be7636951a12b14eb7632e1f1a9e843cc53800f389b2be0685a2da4a209c8"
+    },
+    {
+     "file": "create/hero-1536-2560.avif",
+     "bytes": 107419,
+     "sha256": "1c1d6ceaae6379f10c70f98a47123de2de8a954f8b1d0c8c9e741ed6cc0f8b39"
+    },
+    {
+     "file": "create/hero-1536-2560.jpg",
+     "bytes": 280675,
+     "sha256": "7df60a1d800db40e7ad2758004b6f6ee9cac1fbc9a11164c407ee6e192f4a65e"
+    },
+    {
+     "file": "create/hero-1536-3072.avif",
+     "bytes": 136557,
+     "sha256": "37dfecc51990db95e387cb1d7968ae1a452ae9ae06bb1310d07c98c04209faa9"
+    },
+    {
+     "file": "create/hero-1536-3072.jpg",
+     "bytes": 370039,
+     "sha256": "3f7165d914e97ff31f83eaa7e3771c3fe0642dbc967d8f05ea663e5a4fbfb8a2"
+    },
+    {
+     "file": "create/hero-1920-1920.jpg",
+     "bytes": 184637,
+     "sha256": "85d8135e39dd94e293ea5c41ebc24e7be53694ce9405659923acd900eb8c809b"
+    },
+    {
+     "file": "create/hero-1920-3840.avif",
+     "bytes": 188243,
+     "sha256": "0ceada9003055b711f3314d82c40b79753760ad2e9efb1f84cc76b6704b531ce"
+    },
+    {
+     "file": "create/hero-390-390.avif",
+     "bytes": 19202,
+     "sha256": "b9be494d1fa8e6a6801f22dde7b4180a00650a5e662039922ae4808744ec0600"
+    },
+    {
+     "file": "create/hero-390-390.jpg",
+     "bytes": 35746,
+     "sha256": "58b03b007cdf9fcf94db2ced90416acd184c1f419bc8c7486129d86f15f037d9"
+    },
+    {
+     "file": "create/hero-390-780.avif",
+     "bytes": 49087,
+     "sha256": "6f288ddcd297664b9066a1d2a23982d7f9a314cb51f61e2a6378e85f6cf6795e"
+    },
+    {
+     "file": "create/hero-390-780.jpg",
+     "bytes": 98797,
+     "sha256": "6330b695732211a952de4b9790d486dbc4324361ef97703b6288071279b921fd"
+    },
+    {
+     "file": "create/strip-300.avif",
+     "bytes": 1350,
+     "sha256": "dd1500580011f376594e509c18b27f797501b93f64ad646f99c02a90bf1014b2"
+    },
+    {
+     "file": "create/strip-300.webp",
+     "bytes": 2002,
+     "sha256": "5ca0e5749a3a6a1855f57b8c7a620a22ac55dabcbdc36813bba4b8b75b41a9fc"
+    },
+    {
+     "file": "create/strip-600.avif",
+     "bytes": 3307,
+     "sha256": "d45486c5b414c616d791946e16568978359d68d3857ab64a6fad1f53f7843e2a"
+    },
+    {
+     "file": "create/strip-600.webp",
+     "bytes": 6040,
+     "sha256": "a94f300914629783ca6888c3cc6395d21c3fe94f2b1410e625dcb1fa1390f4f5"
+    },
+    {
+     "file": "create/swatch.avif",
+     "bytes": 1265,
+     "sha256": "0b5321d4b64efc1ef415aef17044bde436b2c220703553883ae1d6add06e32ec"
+    },
+    {
+     "file": "create/swatch.webp",
+     "bytes": 1892,
+     "sha256": "15f9d9b2f421b151383eb5efdbfd1530a896b7f816bae8e53644214bc9496578"
+    },
+    {
+     "file": "create/thumb.avif",
+     "bytes": 4009,
+     "sha256": "2c24592e8856ea17a50ae5fab3cafbe0685767c105edc1630d655b840fee6eba"
+    },
+    {
+     "file": "create/thumb.webp",
+     "bytes": 7816,
+     "sha256": "da7a7f4e473b297e6b906926b144d520aae8c8a21ce112318044e2de3b5feff9"
+    },
+    {
+     "file": "create/tour-1280.avif",
+     "bytes": 16434,
+     "sha256": "916f6f8f1740c9154727bb8b9b94925ba16a1eb31f37079a6869454e97aaf670"
+    },
+    {
+     "file": "create/tour-1280.webp",
+     "bytes": 35138,
+     "sha256": "4ace21ca7bdaee3a152838c1130b3ff77c6f45af08204469b1a79ddef0115c98"
+    },
+    {
+     "file": "create/tour-1920.avif",
+     "bytes": 29161,
+     "sha256": "1b3b3e42087147dc25c3e4365740b1619195949241e2644f340980123d1422dc"
+    },
+    {
+     "file": "create/tour-1920.webp",
+     "bytes": 67284,
+     "sha256": "32e0a1303e3771cfd8d1b3d2b152196ef65eaeb07f5e90f3cacd2c7bcff375b7"
+    },
+    {
+     "file": "create/tour-2560.avif",
+     "bytes": 42743,
+     "sha256": "f5a5412250933137616aee13c2acaf20ac15d8ffb0889a99e797113d8a3f8711"
+    },
+    {
+     "file": "create/tour-2560.webp",
+     "bytes": 99764,
+     "sha256": "35e76c375cb28f5d6c5fc69da008dea27b5228e8043bbc9196e996b4af7263e8"
+    },
+    {
+     "file": "create/tour-640.avif",
+     "bytes": 5813,
+     "sha256": "25b0bba616e27955e07eb5f2f51819b57f423742c4876d9348f94ff2e9730de2"
+    },
+    {
+     "file": "create/tour-640.webp",
+     "bytes": 11554,
+     "sha256": "4ba5ac0e291593744f6fc6140972e53eb570c12eec121efd1deccce240d0589d"
+    },
+    {
+     "file": "create/wall-1280.avif",
+     "bytes": 16434,
+     "sha256": "916f6f8f1740c9154727bb8b9b94925ba16a1eb31f37079a6869454e97aaf670"
+    },
+    {
+     "file": "create/wall-1280.webp",
+     "bytes": 35138,
+     "sha256": "4ace21ca7bdaee3a152838c1130b3ff77c6f45af08204469b1a79ddef0115c98"
+    },
+    {
+     "file": "create/wall-1920.avif",
+     "bytes": 29161,
+     "sha256": "1b3b3e42087147dc25c3e4365740b1619195949241e2644f340980123d1422dc"
+    },
+    {
+     "file": "create/wall-1920.webp",
+     "bytes": 67284,
+     "sha256": "32e0a1303e3771cfd8d1b3d2b152196ef65eaeb07f5e90f3cacd2c7bcff375b7"
+    },
+    {
+     "file": "create/wall-2560.avif",
+     "bytes": 42743,
+     "sha256": "f5a5412250933137616aee13c2acaf20ac15d8ffb0889a99e797113d8a3f8711"
+    },
+    {
+     "file": "create/wall-2560.webp",
+     "bytes": 99764,
+     "sha256": "35e76c375cb28f5d6c5fc69da008dea27b5228e8043bbc9196e996b4af7263e8"
+    }
+   ]
+  }
+ ]
+}

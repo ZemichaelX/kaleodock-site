@@ -168,8 +168,10 @@ export function Thanks({ txn }: { txn: string }) {
                 <p className="t-small thx-ink-2 thx-wide">Didn&rsquo;t start? This gets it again.</p>
               </div>
               <InstallerNote active />
-              <BeforeItOpens paid />
+              {/* KD-304: the key first. Someone who has just paid looks for it, and below the two notes it
+                  started at the screen's very edge at 1366x768. */}
               <KeyCard k={key} />
+              <BeforeItOpens paid />
             </div>
             <div className="only-pc contents">
               <SmartScreen />

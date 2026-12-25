@@ -298,6 +298,29 @@ button.keycap:hover:not(.is-active) {
   backdrop-filter: blur(16px);
   box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.5);
 }
+/* KD-293: never taller than the room under the bar (its 16 px above, its height, the 8 px between
+   them) less 12 px at the bottom, or the phone's own edge there; what doesn't fit scrolls inside,
+   and the page behind stays where it is. */
+.menu-scroll {
+  max-height: calc(100vh - 76px - max(12px, env(safe-area-inset-bottom, 0px)));
+  max-height: calc(100dvh - 76px - max(12px, env(safe-area-inset-bottom, 0px)));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: inherit;
+  scroll-padding-block: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--ink-rgb) / 0.32) transparent;
+}
+.menu-scroll[data-more] {
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 48px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 48px), transparent);
+}
+@media (min-width: 768px) {
+  .menu-scroll {
+    max-height: calc(100vh - 84px - max(12px, env(safe-area-inset-bottom, 0px)));
+    max-height: calc(100dvh - 84px - max(12px, env(safe-area-inset-bottom, 0px)));
+  }
+}
 /* Round 25 (Figma "Site menu - phone" 662:56684): the menu wears the Clear glass recipe below
    (its fill follows --ink), so its words take the same ink: the main pages in Display S,
    Changelog and Roadmap smaller, under a line. Round 25: its own surface in the nav's tone,

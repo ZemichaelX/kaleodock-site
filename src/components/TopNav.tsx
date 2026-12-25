@@ -52,6 +52,9 @@ export function TopNav({ home = false, tone = "light" }: { home?: boolean; /** T
   const price = usePrice();
   const path = usePathname();
   const box = useRef<HTMLDivElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
   const hidden = false;
   const at = (hash: string) => (home ? hash : `/${hash}`);
   const links = [
@@ -83,12 +86,42 @@ export function TopNav({ home = false, tone = "light" }: { home?: boolean; /** T
     const onDown = (e: PointerEvent) => {
       if (!box.current?.contains(e.target as Node)) setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    // KD-293: while the menu is open, Tab goes round its entries and the button that closes it,
+    // never on to the page behind; Escape hands the focus back to that button.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (sheet.current?.contains(document.activeElement)) toggle.current?.focus({ preventScroll: true });
+        setOpen(false);
+        return;
+      }
+      if (e.key !== "Tab" || !sheet.current || !toggle.current) return;
+      const stops = [toggle.current, ...sheet.current.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")].filter((el) => el.getClientRects().length > 0);
+      // On a wide screen the menu is hidden by CSS and can still be open in state: leave Tab alone.
+      if (stops.length < 2) return;
+      const i = stops.indexOf(document.activeElement as HTMLElement);
+      const to = i < 0 ? (e.shiftKey ? stops.length - 1 : 0) : (i + (e.shiftKey ? -1 : 1) + stops.length) % stops.length;
+      e.preventDefault();
+      stops[to].focus();
+    };
     window.addEventListener("pointerdown", onDown);
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+  // KD-293: on a low screen the sheet can end right under an entry and look complete, so its last
+  // lines fade while there is more below (data-more, globals.css). Read after layout only.
+  useEffect(() => {
+    const el = scroller.current;
+    if (!open || !el) return;
+    const read = () => el.toggleAttribute("data-more", el.scrollHeight - el.scrollTop - el.clientHeight > 4);
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    el.addEventListener("scroll", read, { passive: true });
+    return () => {
+      ro.disconnect();
+      el.removeEventListener("scroll", read);
     };
   }, [open]);
 
@@ -115,7 +148,7 @@ export function TopNav({ home = false, tone = "light" }: { home?: boolean; /** T
         data-launched={LAUNCHED && path !== "/thanks" ? "" : undefined}
         className={`topnav pointer-events-auto mx-auto flex h-[52px] items-center gap-1 rounded-[18px] pl-1 pr-1.5 md:h-[60px] lg:grid lg:grid-cols-[1fr_auto_1fr] md:rounded-[20px] md:pl-3 md:pr-2 ${scrolled || !home ? "is-over-page" : ""}`}
       >
-        <Link href={home ? "#top" : "/"} aria-label="Kaleo Dock home" className="flex h-11 items-center justify-self-start rounded-[12px] px-1.5 hover:bg-[var(--chip)]">
+        <Link href={home ? "#top" : "/"} aria-label="Kaleo Dock home" className="max-lg:mr-auto flex h-11 items-center justify-self-start rounded-[12px] px-1.5 hover:bg-[var(--chip)]">
           <FanLockup fontSize={18} markSize={24} gap={8} plain tone="surface" intro />
         </Link>
         <NavLinks links={links} active={activeHref} ariaCurrent={ariaCurrent} reduced={reduced} />
@@ -134,6 +167,7 @@ export function TopNav({ home = false, tone = "light" }: { home?: boolean; /** T
           />
         )}
         <button
+          ref={toggle}
           type="button"
           aria-expanded={open}
           aria-label={open ? "Close the menu" : "Open the menu"}
@@ -151,44 +185,49 @@ export function TopNav({ home = false, tone = "light" }: { home?: boolean; /** T
           // Round 25: the phone menu is its own floating surface, in the nav's tone (lib/tone.ts
           // writes both as one group), with its own protection fill (tone.css).
           <motion.div
+            ref={sheet}
             data-tone={toneOf("nav") ?? tone}
             data-tone-group="nav"
-            className="menu-sheet pointer-events-auto mx-auto mt-2 max-w-[calc(var(--site-max)+24px)] rounded-[22px] px-2 py-2.5 lg:hidden"
+            className="menu-sheet pointer-events-auto mx-auto mt-2 max-w-[calc(var(--site-max)+24px)] rounded-[22px] lg:hidden"
             initial={{ opacity: 0, y: reduced ? 0 : -6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: reduced ? 0 : -6 }}
             transition={{ duration: reduced ? 0 : 0.16 }}
           >
-            {links.map((l) => (
-              <Link key={l.label} href={l.href} scroll={!l.href.includes("#")} aria-current={ariaCurrent(l.href)} onClick={() => setOpen(false)} className="menu-link block rounded-[12px] p-3 text-[var(--menu-ink)] hover:bg-[var(--menu-chip)]">
-                {l.label}
-              </Link>
-            ))}
-            {!LAUNCHED && (
-              <LaunchButton onClick={() => setOpen(false)} className="menu-link block w-full rounded-[12px] p-3 text-left text-[var(--menu-ink)] hover:bg-[var(--menu-chip)]" />
-            )}
-            {LAUNCHED && path !== "/thanks" && path !== "/download" && (
-              // KD-269 (round 2E): with large text the bar has no room for Download free (globals.css,
-              // .topnav-act), so the menu has it too on phones.
-              <Link href="/download" onClick={() => setOpen(false)} className="menu-link block rounded-[12px] p-3 text-[var(--menu-ink)] hover:bg-[var(--menu-chip)] md:hidden">
-                Download free
-              </Link>
-            )}
-            {LAUNCHED && path !== "/thanks" && (
-              // Round 31 (Figma "Phone nav": Buy lives in the menu sheet), with its Refund note.
-              <div className="menu-buy flex items-center justify-between gap-3 p-3 md:hidden">
-                <BuyButton theme="surface" onOpened={() => setOpen(false)} className="lw-site-btn t-button ta-btn is-s">
-                  Buy, {price.amountText}
-                </BuyButton>
-                <RefundNote size="S" className="text-[var(--menu-ink-2)]" />
-              </div>
-            )}
-            <div className="menu-more flex gap-1 pt-1">
-              {more.map((l) => (
-                <Link key={l.label} href={l.href} aria-current={current(l.href) ? "page" : undefined} onClick={() => setOpen(false)} className="t-nav rounded-[12px] px-3 py-2.5 text-[var(--menu-ink-2)] hover:bg-[var(--menu-chip)]">
+            {/* KD-293: the entries scroll inside the sheet on a low screen (a phone held sideways, a
+                laptop at 200 %); the sheet keeps its rim and its corners. */}
+            <div ref={scroller} data-lenis-prevent className="menu-scroll px-2 py-2.5">
+              {links.map((l) => (
+                <Link key={l.label} href={l.href} scroll={!l.href.includes("#")} aria-current={ariaCurrent(l.href)} onClick={() => setOpen(false)} className="menu-link block rounded-[12px] p-3 text-[var(--menu-ink)] hover:bg-[var(--menu-chip)]">
                   {l.label}
                 </Link>
               ))}
+              {!LAUNCHED && (
+                <LaunchButton onClick={() => setOpen(false)} className="menu-link block w-full rounded-[12px] p-3 text-left text-[var(--menu-ink)] hover:bg-[var(--menu-chip)]" />
+              )}
+              {LAUNCHED && path !== "/thanks" && path !== "/download" && (
+                // KD-269 (round 2E): with large text the bar has no room for Download free (globals.css,
+                // .topnav-act), so the menu has it too on phones.
+                <Link href="/download" onClick={() => setOpen(false)} className="menu-link block rounded-[12px] p-3 text-[var(--menu-ink)] hover:bg-[var(--menu-chip)] md:hidden">
+                  Download free
+                </Link>
+              )}
+              {LAUNCHED && path !== "/thanks" && (
+                // Round 31 (Figma "Phone nav": Buy lives in the menu sheet), with its Refund note.
+                <div className="menu-buy flex items-center justify-between gap-3 p-3 md:hidden">
+                  <BuyButton theme="surface" onOpened={() => setOpen(false)} className="lw-site-btn t-button ta-btn is-s">
+                    Buy, {price.amountText}
+                  </BuyButton>
+                  <RefundNote size="S" className="text-[var(--menu-ink-2)]" />
+                </div>
+              )}
+              <div className="menu-more flex gap-1 pt-1">
+                {more.map((l) => (
+                  <Link key={l.label} href={l.href} aria-current={current(l.href) ? "page" : undefined} onClick={() => setOpen(false)} className="t-nav rounded-[12px] px-3 py-2.5 text-[var(--menu-ink-2)] hover:bg-[var(--menu-chip)]">
+                    {l.label}
+                  </Link>
+                ))}
+              </div>
             </div>
           </motion.div>
         )}

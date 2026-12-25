@@ -61,7 +61,7 @@ export default function TermsPage() {
 
       <h2>Free trial</h2>
       <p>
-        You can try Kaleo Dock free before you buy, with every feature and no card. The trial runs 7 full days (7 times 24 hours) from the first time Kaleo Dock starts. When it ends, the dock stops and your Windows taskbar comes straight back. Buy a key any
+        You can try Kaleo Dock free before you buy, with every feature and no card. The trial runs 7 full days (7 times 24 hours) from the first time Kaleo Dock starts. When it ends, the dock stops and your Windows taskbar comes straight back, or as soon as you leave a full-screen app. Buy a key any
         time to keep going: there&rsquo;s nothing to reinstall.
       </p>
 

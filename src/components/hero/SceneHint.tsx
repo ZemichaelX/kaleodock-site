@@ -66,6 +66,8 @@ export function SceneHint({ place, narrow }: { place: { bottom: number; right?: 
   const [step, setStep] = useState<Step>(0);
   const [closed, setClosed] = useState(false);
   const [blocked, setBlocked] = useState(false);
+  // KD-365: how far the hint rises to clear the Scene keys (0 when its line fits beside them).
+  const [lift, setLift] = useState(0);
   const [second, setSecond] = useState<SceneId>("night");
   const [dockRight, setDockRight] = useState<number | null>(null);
   const switches = useRef(0);
@@ -134,18 +136,31 @@ export function SceneHint({ place, narrow }: { place: { bottom: number; right?: 
         const d = dock.getBoundingClientRect();
         setDockRight(Math.max(12, Math.round(h.right - d.right)));
       }
-      const r = el.getBoundingClientRect();
-      const hit = (sel: string) => {
+      // Where the hint sits in its own row, whatever lift it is drawn with now (data-lift, as rendered).
+      const b = el.getBoundingClientRect();
+      const drawn = Number(el.dataset.lift ?? 0);
+      const at = (up: number) => ({ left: b.left, right: b.right, top: b.top + drawn - up, bottom: b.bottom + drawn - up });
+      const hit = (r: ReturnType<typeof at>, sel: string) => {
         const o = desk?.querySelector(sel)?.getBoundingClientRect();
         return !!o && o.width > 0 && r.left < o.right + 16 && r.right > o.left - 16 && r.top < o.bottom + 16 && r.bottom > o.top - 16;
       };
-      setBlocked(hit(".hi-card") || hit(".hk-keys") || hit(".kit-desk"));
+      // KD-365: on upright tablets "That's Scenes. Alt + 0 brings your desktop back" is longer than the
+      // room beside the Scene keys and lay over their "Alt + key" (65px at 768x1024). Then it rises one
+      // row, 16px above the keys (the room this check keeps), rather than hiding its last line.
+      const keys = desk?.querySelector(".hk-keys")?.getBoundingClientRect();
+      const up = keys && hit(at(0), ".hk-keys") ? Math.ceil(at(0).bottom - keys.top + 16) : 0;
+      setLift(up);
+      const r = at(up);
+      setBlocked(hit(r, ".hi-card") || hit(r, ".hk-keys") || hit(r, ".kit-desk"));
     };
     measure();
     // The dock changes length with the Scene (its box, not its transform-only morph).
     const dock = el.closest(".desktop")?.querySelector('[aria-label="Dock"]');
     const ro = new ResizeObserver(() => measure());
     if (dock) ro.observe(dock);
+    // KD-365: and the hint itself. A new line comes in after the old one has gone, so the glass grows
+    // after the first read, and nothing read it again.
+    ro.observe(el);
     window.addEventListener("resize", measure);
     return () => {
       ro.disconnect();
@@ -186,7 +201,7 @@ export function SceneHint({ place, narrow }: { place: { bottom: number; right?: 
 
     const style: CSSProperties = narrow
       ? { bottom: place.bottom, right: 16, maxWidth: "calc(100% - 32px)" }
-      : { bottom: place.bottom, right: place.right ?? dockRight ?? 12, visibility: dockRight === null && place.right === undefined ? "hidden" : undefined };
+      : { bottom: place.bottom + lift, right: place.right ?? dockRight ?? 12, visibility: dockRight === null && place.right === undefined ? "hidden" : undefined };
     if (blocked) style.visibility = "hidden";
 
     node = (
@@ -196,6 +211,7 @@ export function SceneHint({ place, narrow }: { place: { bottom: number; right?: 
         role="status"
         aria-live="polite"
         data-floating
+        data-lift={lift || undefined}
         className="scene-hint gc-surface absolute z-[15] flex h-11 items-center gap-2 rounded-[16px] pl-3.5 pr-1.5"
         style={{ ...style, "--sh-accent": accent } as CSSProperties}
         initial={reduced ? { opacity: 0 } : { opacity: 0, y: 14 }}

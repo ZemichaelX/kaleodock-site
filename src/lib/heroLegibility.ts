@@ -54,6 +54,12 @@ const PAINTED_LIGHT_CEIL = 0.17;
 // Buy row after launch, .hi-refund): its captions are #F4F1EA (0.88) and need 0.148 at most for 4.7:1.
 // At 0.17 the refund line read 4.43:1 over Light turn's ember (#946544) at 1440.
 const PAINTED_BARE_CEIL = 0.148;
+// KD-363: a Scene wallpaper's patch under light ink whose brightest samples (each cell's of 4 x 4) pass
+// this takes protection though its cells' means are dark: a thin bright edge the means average away
+// (Code's cubes under the dock's "ENG" at 1024x768, 4.43:1 at 0.272; Night's ring under the weather
+// card at 1194x834, 0.369; Game's crystal under the refund line at 820x1180, 0.672). Below it, as in
+// CI at its five sizes, no text reached such an edge.
+const SCENE_PEAK_CEIL = 0.27;
 /**
  * The surfaces whose text sits on the picture itself, with no glass under it: the Download free
  * and Buy row, and (KD-326) the hero's text block. Over Lamplight at 1920 the line under the
@@ -78,7 +84,8 @@ const MARK_FLOOR = 0.46;
  * hi and lo (painted wallpapers): each cell's brightest and darkest sample, so a line thinner than a
  * cell (Copper flow's bright filaments) still counts for the patch's bright or dark end.
  */
-export type Grid = { lum: Float32Array; w: number; h: number; aspect: number; hi?: Float32Array; lo?: Float32Array; marks?: boolean };
+/** painted: read in the page from a painted picture (its own floors); hi and lo, each cell's brightest and darkest sample. */
+export type Grid = { lum: Float32Array; w: number; h: number; aspect: number; hi?: Float32Array; lo?: Float32Array; marks?: boolean; painted?: boolean };
 const grids = new Map<string, Promise<Grid | null>>();
 
 const lin = (v: number) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -108,7 +115,7 @@ function gridOf(img: HTMLImageElement, src: string): Grid | null {
       if (l < lo[j]) lo[j] = l;
     }
   }
-  return { lum, hi, lo, w: GW, h: GH, aspect: (img.naturalWidth || 16) / (img.naturalHeight || 10), marks: MARK_GUARD.test(src) };
+  return { lum, hi, lo, w: GW, h: GH, aspect: (img.naturalWidth || 16) / (img.naturalHeight || 10), marks: MARK_GUARD.test(src), painted: true };
 }
 
 function loadGrid(src: string): Promise<Grid | null> {
@@ -181,10 +188,14 @@ let lumaLoaded: Record<string, LumaGrid> | null = null;
 const lumaGrids = () => (lumaModule ??= import("./wallLumaFine").then((m) => (lumaLoaded = m.WALL_LUMA_FINE)));
 
 export function decodeGrid(g: LumaGrid): Grid {
-  const bin = atob(g.d);
-  const lum = new Float32Array(bin.length);
-  for (let i = 0; i < bin.length; i++) lum[i] = (bin.charCodeAt(i) / 255) ** 2;
-  return { lum, w: g.w, h: g.h, aspect: g.aspect };
+  const dec = (d: string) => {
+    const bin = atob(d);
+    const a = new Float32Array(bin.length);
+    for (let i = 0; i < bin.length; i++) a[i] = (bin.charCodeAt(i) / 255) ** 2;
+    return a;
+  };
+  // KD-363: with each cell's brightest (and darkest) sample where the build wrote them (the hero's grids: brightest).
+  return { lum: dec(g.d), w: g.w, h: g.h, aspect: g.aspect, ...(g.hi ? { hi: dec(g.hi) } : {}), ...(g.lo ? { lo: dec(g.lo) } : {}) };
 }
 
 /** The key for a wallpaper's grid at the crop the hero shows on this screen ("wall:focus:1440"). */
@@ -221,35 +232,38 @@ export function classify(g: Grid, deskAspect: number, x0: number, y0: number, x1
   for (let y = cy0; y <= cy1; y++)
     for (let x = cx0; x <= cx1; x++) {
       vals.push(g.lum[y * GW + x]);
-      if (g.hi && g.lo) {
-        his.push(g.hi[y * GW + x]);
-        los.push(g.lo[y * GW + x]);
-      }
+      if (g.hi) his.push(g.hi[y * GW + x]);
+      if (g.lo) los.push(g.lo[y * GW + x]);
     }
   if (!vals.length) return { ink: "dark", mixed: false };
   vals.sort((a, b) => a - b);
   const pick = (list: number[]) => (q: number) => list[Math.min(list.length - 1, Math.max(0, Math.floor(q * (list.length - 1))))];
   const at = pick(vals);
-  // A painted wallpaper's ends from each cell's brightest and darkest samples (thin lines count).
+  // The patch's ends from each cell's brightest and darkest samples (thin lines count): a painted
+  // picture's both, a Scene wallpaper's brightest (KD-363).
   const atHi = his.length ? pick(his.sort((a, b) => a - b)) : at;
   const atLo = los.length ? pick(los.sort((a, b) => a - b)) : at;
-  // KD-294: bare text (no glass under it) on a painted picture fails over any cell, so it reads the
-  // patch's ends, not its 5%. The Scene wallpapers keep theirs (measured in CI).
-  const ends = bare && !!g.hi;
-  const dark5 = atLo(ends ? 0 : 0.05);
-  const bright5 = atHi(ends ? 1 : 0.95);
+  // KD-294: bare text (no glass under it) fails over any cell, so it reads the patch's ends, not its 5%.
+  // A painted picture decides on those samples. A Scene wallpaper decides on its cells' means as before
+  // (measured in CI); its brightest samples add protection over a thin bright edge (peak,
+  // SCENE_PEAK_CEIL; bare text: the patch's brightest) and size the guard (KD-363).
+  const hiEnds = bare && !!g.hi;
+  const loEnds = bare && !!g.lo;
+  const dark5 = g.painted ? atLo(loEnds ? 0 : 0.05) : at(0.05);
+  const bright5 = g.painted ? atHi(hiEnds ? 1 : 0.95) : at(0.95);
+  const peak = !g.painted && g.hi ? atHi(bare ? 1 : 0.95) : 0;
   // Follow-up (24 Dec): a painted picture (read from the whole file: hi and lo) needs the floors its
   // secondary inks reach on clear glass at 4.8:1. At 0.215 the darkest of Abstract 05's orange under a
   // phone's widget left #2A2E33 on the 10% clear glass at 4.2:1. The Scene wallpapers keep theirs
   // (measured in CI).
-  const floor = g.hi ? PAINTED_DARK_FLOOR : DARK_FLOOR;
-  const ceil = g.hi ? (bare ? PAINTED_BARE_CEIL : PAINTED_LIGHT_CEIL) : LIGHT_CEIL;
+  const floor = g.painted ? PAINTED_DARK_FLOOR : DARK_FLOOR;
+  const ceil = g.painted ? (bare ? PAINTED_BARE_CEIL : PAINTED_LIGHT_CEIL) : LIGHT_CEIL;
   if (dark5 >= floor) {
     // KD-294: a marked card over the three places: the Light guard its ring needs (MARK_GUARD).
     const mg = marked && g.marks ? markGuard(dark5) : undefined;
     return mg === undefined ? { ink: "dark", mixed: false } : { ink: "dark", mixed: true, guard: mg };
   }
-  if (bright5 <= ceil) return { ink: "light", mixed: false };
+  if (bright5 <= ceil && !(peak > SCENE_PEAK_CEIL)) return { ink: "light", mixed: false };
   // Mixed: the ink that reads best on the middle of the patch, with protection.
   const mid = at(0.5);
   const onDark = (0.88 + 0.05) / (mid + 0.05);
@@ -258,7 +272,7 @@ export function classify(g: Grid, deskAspect: number, x0: number, y0: number, x1
   // Follow-up (24 Dec, painted wallpapers: Copper flow's bright copper under light ink): the guard
   // as strong as the patch's worst end needs (light ink: its brightest cells, dark ink: its darkest).
   // Bare text takes its guard from the patch's very ends too (KD-326).
-  const text = guardFor(ink, ink === "light" ? atHi(ends ? 1 : 0.98) : atLo(ends ? 0 : 0.02));
+  const text = guardFor(ink, ink === "light" ? atHi(hiEnds ? 1 : 0.98) : atLo(loEnds ? 0 : 0.02));
   // KD-294: a marked card over the three places takes the stronger of its text's and its ring's guard.
   const mark = marked && g.marks && ink === "dark" ? markGuard(dark5) : undefined;
   const guard = text === undefined ? mark : mark === undefined ? text : Math.max(text, mark);

@@ -175,20 +175,20 @@
    "color": "#7AAEEB"
   }
  },
- "/painted/chill/waves.webp": {
+ "/painted/chill/apricot-sheets.webp": {
   "tone": "light",
-  "veil": "far",
-  "lum": 0.611,
-  "p10": 0.562,
-  "p90": 0.654,
-  "color": "#EBC79C",
+  "veil": "mid",
+  "lum": 0.445,
+  "p10": 0.361,
+  "p90": 0.534,
+  "color": "#EAA07C",
   "top": {
    "tone": "light",
    "veil": "mid",
-   "lum": 0.568,
-   "p10": 0.444,
-   "p90": 0.697,
-   "color": "#EFBB9E"
+   "lum": 0.523,
+   "p10": 0.367,
+   "p90": 0.719,
+   "color": "#E8B192"
   }
  },
  "/painted/cities/01.webp": {
@@ -287,68 +287,100 @@
    "color": "#192F35"
   }
  },
- "/painted/code/waves.webp": {
-  "tone": "dark",
-  "veil": "mid",
-  "lum": 0.069,
-  "p10": 0.034,
-  "p90": 0.097,
-  "color": "#324479",
-  "top": {
-   "tone": "dark",
-   "veil": "far",
-   "lum": 0.021,
-   "p10": 0.006,
-   "p90": 0.042,
-   "color": "#242436"
-  }
- },
- "/painted/create/waves.webp": {
-  "tone": "light",
-  "veil": "mid",
-  "lum": 0.465,
-  "p10": 0.43,
-  "p90": 0.509,
-  "color": "#B8B581",
-  "top": {
-   "tone": "light",
-   "veil": "far",
-   "lum": 0.899,
-   "p10": 0.836,
-   "p90": 0.958,
-   "color": "#F9F2EE"
-  }
- },
- "/painted/focus/waves.webp": {
-  "tone": "light",
-  "veil": "mid",
-  "lum": 0.506,
-  "p10": 0.466,
-  "p90": 0.553,
-  "color": "#E2B38C",
-  "top": {
-   "tone": "light",
-   "veil": "far",
-   "lum": 0.845,
-   "p10": 0.761,
-   "p90": 0.928,
-   "color": "#EEEDE2"
-  }
- },
- "/painted/game/waves.webp": {
+ "/painted/cities/07.webp": {
   "tone": "dark",
   "veil": "near",
-  "lum": 0.129,
-  "p10": 0.025,
-  "p90": 0.228,
-  "color": "#A82D23",
+  "lum": 0.159,
+  "p10": 0.012,
+  "p90": 0.586,
+  "color": "#5E5B64",
+  "top": {
+   "tone": "dark",
+   "veil": "mid",
+   "lum": 0.076,
+   "p10": 0.009,
+   "p90": 0.122,
+   "color": "#344355"
+  }
+ },
+ "/painted/cities/08.webp": {
+  "tone": "light",
+  "veil": "near",
+  "lum": 0.461,
+  "p10": 0.117,
+  "p90": 0.679,
+  "color": "#CBA692",
+  "top": {
+   "tone": "light",
+   "veil": "mid",
+   "lum": 0.541,
+   "p10": 0.371,
+   "p90": 0.649,
+   "color": "#BFC1C0"
+  }
+ },
+ "/painted/code/weave.webp": {
+  "tone": "dark",
+  "veil": "far",
+  "lum": 0.021,
+  "p10": 0,
+  "p90": 0.044,
+  "color": "#1C1342",
   "top": {
    "tone": "dark",
    "veil": "far",
-   "lum": 0.024,
-   "p10": 0.006,
-   "p90": 0.046,
-   "color": "#33241E"
+   "lum": 0.012,
+   "p10": 0.001,
+   "p90": 0.015,
+   "color": "#150C21"
+  }
+ },
+ "/painted/create/open-fan.webp": {
+  "tone": "light",
+  "veil": "far",
+  "lum": 0.647,
+  "p10": 0.573,
+  "p90": 0.713,
+  "color": "#DED394",
+  "top": {
+   "tone": "light",
+   "veil": "mid",
+   "lum": 0.562,
+   "p10": 0.472,
+   "p90": 0.689,
+   "color": "#ECB8BE"
+  }
+ },
+ "/painted/focus/raked-light.webp": {
+  "tone": "light",
+  "veil": "mid",
+  "lum": 0.446,
+  "p10": 0.294,
+  "p90": 0.71,
+  "color": "#A0B596",
+  "top": {
+   "tone": "light",
+   "veil": "far",
+   "lum": 0.636,
+   "p10": 0.538,
+   "p90": 0.731,
+   "color": "#CED3B9"
+  }
+ },
+ "/painted/game/light-turn.webp": {
+  "tone": "dark",
+  "veil": "mid",
+  "lum": 0.048,
+  "p10": 0.004,
+  "p90": 0.115,
+  "color": "#562112",
+  "top": {
+   "tone": "dark",
+   "veil": "far",
+   "lum": 0.011,
+   "p10": 0.003,
+   "p90": 0.007,
+   "color": "#1B0D09"
   }
  },
  "/painted/glass/01.webp": {
@@ -495,20 +527,36 @@
    "color": "#DCD7D5"
   }
  },
- "/painted/hero/low-tide-study.webp": {
+ "/painted/hero/low-tide-study-s.webp": {
   "tone": "light",
   "veil": "mid",
   "lum": 0.509,
   "p10": 0.475,
+  "p90": 0.544,
+  "color": "#E3B48D",
+  "top": {
+   "tone": "light",
+   "veil": "far",
+   "lum": 0.846,
+   "p10": 0.783,
+   "p90": 0.914,
+   "color": "#EEEEE2"
+  }
+ },
+ "/painted/hero/low-tide-study.webp": {
+  "tone": "light",
+  "veil": "mid",
+  "lum": 0.512,
+  "p10": 0.478,
   "p90": 0.55,
   "color": "#E3B48D",
   "top": {
    "tone": "light",
    "veil": "far",
-   "lum": 0.847,
-   "p10": 0.784,
-   "p90": 0.91,
-   "color": "#EEEEE1"
+   "lum": 0.848,
+   "p10": 0.786,
+   "p90": 0.914,
+   "color": "#EFEEE2"
   }
  },
  "/painted/minimal/01.webp": {
@@ -607,6 +655,22 @@
    "color": "#C4CEBB"
   }
  },
+ "/painted/minimal/07.webp": {
+  "tone": "light",
+  "veil": "near",
+  "lum": 0.269,
+  "p10": 0.095,
+  "p90": 0.556,
+  "color": "#A57F5E",
+  "top": {
+   "tone": "light",
+   "veil": "mid",
+   "lum": 0.474,
+   "p10": 0.33,
+   "p90": 0.561,
+   "color": "#C1B3A2"
+  }
+ },
  "/painted/nature/01.webp": {
   "tone": "dark",
   "veil": "near",
@@ -703,20 +767,52 @@
    "color": "#184940"
   }
  },
- "/painted/night/waves.webp": {
+ "/painted/nature/07.webp": {
   "tone": "light",
   "veil": "mid",
-  "lum": 0.367,
-  "p10": 0.336,
-  "p90": 0.406,
-  "color": "#D89542",
+  "lum": 0.47,
+  "p10": 0.373,
+  "p90": 0.584,
+  "color": "#7CC2B2",
+  "top": {
+   "tone": "light",
+   "veil": "mid",
+   "lum": 0.433,
+   "p10": 0.348,
+   "p90": 0.54,
+   "color": "#6CBDAD"
+  }
+ },
+ "/painted/nature/08.webp": {
+  "tone": "dark",
+  "veil": "near",
+  "lum": 0.161,
+  "p10": 0.104,
+  "p90": 0.227,
+  "color": "#6D705B",
+  "top": {
+   "tone": "light",
+   "veil": "mid",
+   "lum": 0.513,
+   "p10": 0.436,
+   "p90": 0.61,
+   "color": "#C1BEB0"
+  }
+ },
+ "/painted/night/long-trails.webp": {
+  "tone": "dark",
+  "veil": "far",
+  "lum": 0.035,
+  "p10": 0.014,
+  "p90": 0.065,
+  "color": "#40292D",
   "top": {
    "tone": "dark",
    "veil": "far",
-   "lum": 0.028,
-   "p10": 0.007,
-   "p90": 0.055,
-   "color": "#2E2A27"
+   "lum": 0.023,
+   "p10": 0.004,
+   "p90": 0.044,
+   "color": "#231F28"
   }
  },
  "/painted/space/01.webp": {
@@ -815,20 +911,20 @@
    "color": "#152E32"
   }
  },
- "/painted/stream/waves.webp": {
-  "tone": "light",
+ "/painted/stream/crosscurrent.webp": {
+  "tone": "dark",
   "veil": "mid",
-  "lum": 0.499,
-  "p10": 0.273,
-  "p90": 0.708,
-  "color": "#6EC86E",
+  "lum": 0.037,
+  "p10": 0.008,
+  "p90": 0.083,
+  "color": "#213419",
   "top": {
    "tone": "dark",
    "veil": "far",
-   "lum": 0.036,
-   "p10": 0.01,
-   "p90": 0.071,
-   "color": "#2B342B"
+   "lum": 0.019,
+   "p10": 0.004,
+   "p90": 0.054,
+   "color": "#121F0F"
   }
  },
  "/wallpapers/desktop/four-petals-dark/hero-1440-1440.jpg": {

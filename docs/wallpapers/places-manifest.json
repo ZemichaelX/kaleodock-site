@@ -432,15 +432,15 @@
    "gallery_files": [
     {
      "file": "public/painted/minimal/07.webp",
-     "bytes": 75432,
-     "sha256": "43d404dc0e5c7b46bad4aa7f3165a1aa9af4d708476bef8e0913c4384137a57f",
+     "bytes": 75690,
+     "sha256": "9083e6405bced61034794865517c1e0445296b2a1eb7b45a40a2cbf5b2daaba4",
      "width": 1920,
      "height": 1200
     },
     {
      "file": "public/painted/minimal/07-thumb.webp",
-     "bytes": 8222,
-     "sha256": "8f782c5499c8dab957d53ccb956972751c0ca19a28c2785c193bd299f7428354",
+     "bytes": 8310,
+     "sha256": "e549fffa5149426e59bb773b4c02eacfb9134554d17307f1e57b6519b4d7d137",
      "width": 480,
      "height": 300
     }
@@ -448,7 +448,7 @@
    "measured_tones": {
     "behind_dock": "light",
     "behind_island": "light",
-    "strip_colour": "#AB8361"
+    "strip_colour": "#A57F5E"
    },
    "focal_point_5120x2880": {
     "x": 0.6,
@@ -462,12 +462,12 @@
     "390": {
      "measured": 20,
      "under": 0,
-     "lowest_text": 5.48
+     "lowest_text": 5.52
     },
     "1366": {
      "measured": 71,
      "under": 0,
-     "lowest_text": 5.35
+     "lowest_text": 5.33
     },
     "1440": {
      "measured": 72,
@@ -493,29 +493,29 @@
    "files_5k_not_in_this_repo": [
     {
      "file": "morning-table-5120x2880.avif",
-     "bytes": 1628555,
-     "sha256": "6c5bb8b1a06231d2a34685d519bc1dbfd6a1b6f5f1f53124343f9137dbf74549",
+     "bytes": 1630064,
+     "sha256": "3efa876d19ada21cf71a325dbfbd35d1110a829482ac521968995d7f53328521",
      "width": 5120,
      "height": 2880
     },
     {
      "file": "morning-table-5120x2880.jpg",
-     "bytes": 2032265,
-     "sha256": "9643375946b4169bd7a6ab556d698b8a36726529efc613e35e4ad8a65b12a1dd",
+     "bytes": 2031449,
+     "sha256": "34b80dc040a353a264bbc08cc4d86fa7b40e7580d225c9deaa53d1c8c8f497b6",
      "width": 5120,
      "height": 2880
     },
     {
      "file": "morning-table-5120x2194.avif",
-     "bytes": 1247729,
-     "sha256": "db39135fc8694d4ffed84210aaef36587d54923370df31c8fb77d05b6e63a261",
+     "bytes": 1247852,
+     "sha256": "54ecfabcb0b32c34e036caeaa44cd8fdf52dd5052ce0b7a489804108d2853fad",
      "width": 5120,
      "height": 2194
     },
     {
      "file": "morning-table-5120x2194.jpg",
-     "bytes": 1605930,
-     "sha256": "59822971828f16459a183fb820f068971990d706f11ce5e4d3fda065a28309b8",
+     "bytes": 1605623,
+     "sha256": "14e6e65b6ac68fdafb86a7535c466edf1bdd39878deb712a5b3511c7df90c2be",
      "width": 5120,
      "height": 2194
     }

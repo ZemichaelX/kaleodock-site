@@ -15,7 +15,8 @@ import { R23_PIECES, SCENE_FIRST_ALT } from "./wallpapersR23";
  *   sunrise) and each Scene's own wallpaper (OWN_SETS).
  * - Round 23 (owner, Figma "Site wallpapers"): each Scene set is five, 01 its studio glass
  *   piece (its own wallpaper), 02 to 04 the round 23 pack (scripts/wallpapers-r23.mjs,
- *   wallpapersR23.ts), 05 its waves painting (round 16's, public/painted/<scene>/waves.webp).
+ *   wallpapersR23.ts), 05 its light-set painting (25 Dec, public/painted/<scene>/<slug>.webp; it
+ *   took the place of round 16's flat waves).
  *   Studio glass (the Glass kind, renamed) is the seven Scene 01 pieces, then the six older
  *   glass paintings: the same wallpapers as in their Scene sets (same ids), counted once.
  * - The painted set (public/painted/<category>/NN.webp, named and toned in
@@ -122,10 +123,15 @@ export const CATEGORIES: { id: WallpaperCategory; label: string; scene?: true }[
 /**
  * Painted placeholders that don't meet the bar, hidden until the owner
  * replaces them (2026-12-03, round 8): Cities "Harbour at night" and "Rain at night".
+ * 25 Dec (KD-294, places): Lamplight, Stairs to the sea, Shallow water and Clearing (cities/07 and
+ * 08, nature/07 and 08) take the place of Dusk skyline, Fog towers, Alpine dawn and Pine mist. Their
+ * files stay (widget faces and a desk on /widgets use them) and so do their ids, so a pick saved
+ * before still finds its picture. Morning table (minimal/07) takes one of the places the Windows
+ * classics left.
  */
-const HIDDEN = new Set(["cities/02", "cities/06"]);
+const HIDDEN = new Set(["cities/02", "cities/06", "cities/01", "cities/03", "nature/01", "nature/03"]);
 
-type Manifest = Partial<Record<WallpaperCategory, { name: string; tone?: WallTone }[]>>;
+type Manifest = Partial<Record<WallpaperCategory, { name: string; tone?: WallTone; alt?: string }[]>>;
 
 /** The painted set, from the manifest. */
 export const PAINTED: Wallpaper[] = CATEGORIES.flatMap(({ id: category }) =>
@@ -145,6 +151,7 @@ export const PAINTED: Wallpaper[] = CATEGORIES.flatMap(({ id: category }) =>
       topTone: measured.topTone ?? meta.tone,
       thumb: `/painted/${category}/${n}-thumb.webp`,
       full,
+      alt: meta.alt,
       source: "painted",
     };
     if (HIDDEN.has(id)) w.hidden = true;
@@ -215,23 +222,36 @@ function ownWallpaper(category: WallpaperCategory, e: OwnEntry & { file: WallId 
   };
 }
 
-/** Round 23: a Scene's waves painting (round 16's, its set's 05), from public/painted/<scene>/. */
-function wavesOf(scene: Exclude<SceneId, "desktop">, look: WallTone): Wallpaper {
-  const full = `/painted/${scene}/waves.webp`;
+/**
+ * 25 Dec (orchestrator): each Scene's 05 is its picture from the light set
+ * (docs/wallpapers/light-set-manifest.json), a painting in public/painted/<scene>/<slug>.webp at
+ * 1920 x 1200 with a 480 x 300 thumb, as the painted set. It took the place of round 16's flat waves
+ * (<scene>/waves): a pick saved as one of those no longer resolves and the Scene's own 01 shows.
+ */
+const LIGHT_SET: Record<Exclude<SceneId, "desktop">, { slug: string; name: string; look: WallTone; alt: string }> = {
+  focus: { slug: "raked-light", name: "Raked light", look: "light", alt: "Combed dunes in low sun, warm crests over green shade" },
+  game: { slug: "light-turn", name: "Light turn", look: "dark", alt: "Ember light that falls on the right, turns and runs along the bottom" },
+  stream: { slug: "crosscurrent", name: "Crosscurrent", look: "dark", alt: "Lime and green rings of light that meet on the right" },
+  chill: { slug: "apricot-sheets", name: "Apricot sheets", look: "light", alt: "Broad sheets of apricot light, one over the other" },
+  night: { slug: "long-trails", name: "Long trails", look: "dark", alt: "Amber light trails around a point below the horizon" },
+  code: { slug: "weave", name: "Weave", look: "dark", alt: "Violet bundles of light woven over and under each other" },
+  create: { slug: "open-fan", name: "Open fan", look: "light", alt: "One beam of light that opens into a wide fan of colour" },
+};
+
+/** A Scene's light-set painting, its set's 05. */
+function lightOf(scene: Exclude<SceneId, "desktop">): Wallpaper {
+  const { slug, name, look, alt } = LIGHT_SET[scene];
+  const full = `/painted/${scene}/${slug}.webp`;
   const measured = toneOfFile(full);
-  const name = `${scene[0].toUpperCase()}${scene.slice(1)} waves`;
-  return { id: `${scene}/waves`, name, category: scene, ...measured, tone: measured.tone ?? look, topTone: measured.topTone ?? look, look, thumb: `/painted/${scene}/waves-thumb.webp`, full, source: "painted" };
+  return { id: `${scene}/${slug}`, name, category: scene, ...measured, tone: measured.tone ?? look, topTone: measured.topTone ?? look, look, thumb: `/painted/${scene}/${slug}-thumb.webp`, full, alt, source: "painted" };
 }
 
-/** The waves' overall tone (round 16's manifest): the Scene's own. */
-const WAVES_LOOK: Record<Exclude<SceneId, "desktop">, WallTone> = { focus: "light", game: "dark", stream: "dark", chill: "light", night: "dark", code: "dark", create: "light" };
-
-/** Each Scene's set, in order: 01 its own (studio glass), 02 to 04 round 23, 05 its waves. */
+/** Each Scene's set, in order: 01 its own (studio glass), 02 to 04 round 23, 05 its light-set painting. */
 function sceneSet(scene: Exclude<SceneId, "desktop">): Wallpaper[] {
   const own = SCENE_SET[scene];
   const first = hasFiles(own.file) ? [ownWallpaper(scene, { ...own, file: own.file, alt: SCENE_FIRST_ALT[scene] })] : [];
   const r23 = R23_PIECES.filter((p) => p.scene === scene && hasFiles(p.id)).map((p) => ownWallpaper(scene, { slug: p.slug, name: p.name, file: p.id, look: p.look, alt: p.alt }));
-  return [...first, ...r23, wavesOf(scene, WAVES_LOOK[scene])];
+  return [...first, ...r23, lightOf(scene)];
 }
 const SCENE_SETS = Object.fromEntries((Object.keys(SCENE_SET) as Exclude<SceneId, "desktop">[]).map((id) => [id, sceneSet(id)])) as Record<Exclude<SceneId, "desktop">, Wallpaper[]>;
 

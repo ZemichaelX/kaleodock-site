@@ -21,13 +21,14 @@ every frame):
 | code/weave, Weave | 0 | 0 | 0 |
 | create/open-fan, Open fan | 0 | 0 | 0 |
 | cities/07, Lamplight | 0 | 0 | 0 |
-| cities/08, Stairs to the sea | 0 | 0 | 76 |
-| nature/07, Shallow water | 0 | 73 | 0 |
-| nature/08, Clearing | 0 | 72 | 57 |
+| cities/08, Stairs to the sea | 0 | 0 | 0 |
+| nature/07, Shallow water | 0 | 0 | 0 |
+| nature/08, Clearing | 0 | 0 | 0 |
 | minimal/07, Morning table | 0 | 0 | 0 |
 
-Before the fixes below, Light turn had 194 at 1440 and 1920, Weave 148, Lamplight 114, and an old
-pick, Nebula (space/01), 40 at 1440. They are all 0 now.
+Before the fixes below, Light turn had 194 at 1440 and 1920, Weave 148, Lamplight 114, Stairs to
+the sea 76 at 1920, Shallow water 73 at 1440, Clearing 72 and 57, and an old pick, Nebula
+(space/01), 40 at 1440. They are all 0 now.
 
 ## What it took
 
@@ -41,17 +42,17 @@ pick, Nebula (space/01), 40 at 1440. They are all 0 now.
    #F4F1EA at 4.7:1. Over a mixed patch it gets the text block's band in the tone base, fading out
    above and below. Over Light turn's ember the refund line read 4.43:1 at 1440, in every frame.
    The Scene wallpapers keep their own rule (measured in CI).
-3. **INK_VERSION "shown-2"**: the new target moved the record's item keys, so records of the old
+3. **A whiter glass under the cards over three light places** (the orchestrator's choice (a)):
+   Shallow water, Stairs to the sea and Clearing. Desktop's markLight #2A5BBA (the app's
+   marksOnLight) read 2.64 to 2.97:1 on a Light card over their mid tones; the text passed. Over
+   these three pictures only, a card with marks (.kit-w) whose patch is darker than 0.46 (3.1:1
+   for the mark) gets the Light guard, as strong as the mark needs and at least 62%. In practice
+   62% at every size. The mark keeps its colour.
+4. **INK_VERSION "shown-2"**: the new target moved the record's item keys, so records of the old
    version aren't used.
 
 ## What the shade doesn't reach
 
-- **The timer's ring on a Light card**, Desktop's markLight #2A5BBA (the app's marksOnLight):
-  Stairs to the sea at 1920, 2.64:1 on #82AEBB; Shallow water at 1440, 2.84:1 on #4BBEBA; Clearing
-  at 1440 and 1920, 2.78 to 2.97:1 on #AFAC9A. In every frame, before and after launch. Every text
-  on those cards passes. A Light card's text needs the picture at luminance 0.27 or more; this
-  mark needs 0.445. With the orchestrator: a guard under those cards, or a darker markLight in the
-  app.
 - **Crosscurrent at 1920, the timer's "of 25 min"**: 4.45:1 (#E2DED6 on #586944), in the first two
   frames (about 200 ms) of a visit that opens on the boot guard, before and after launch. It
   passes from the third frame on, and on any visit whose record has its ink.

@@ -56,13 +56,25 @@ const PAINTED_LIGHT_CEIL = 0.17;
 const PAINTED_BARE_CEIL = 0.148;
 /** The surfaces whose text sits on the picture itself, with no glass under it. */
 const BARE = ".hi-refund";
+/**
+ * KD-294 (orchestrator, 25 Dec): three light places whose mid tones sit under a hero card's ring.
+ * A Light card's mark is the Scene's markLight (the app's marksOnLight), #2A5BBA on Desktop, and it
+ * read 2.64 to 2.97:1 there; its text passed. Over these pictures a Light card (.kit-w) whose patch
+ * is darker than the mark's 3:1 needs gets the Light guard, a whiter glass, only as strong as that.
+ * The mark keeps its colour.
+ */
+const MARK_GUARD = /\/painted\/(nature\/0[78]|cities\/08)\.webp/;
+/** The cards with marks (rings, bars) on them. */
+const MARKED = ".kit-w";
+/** What markLight needs under it for 3:1 with a margin: #2A5BBA (0.115) at 3.1:1. */
+const MARK_FLOOR = 0.46;
 
 /**
  * A luminance grid; aspect 0 means it already covers the desktop box (measured on the page).
  * hi and lo (painted wallpapers): each cell's brightest and darkest sample, so a line thinner than a
  * cell (Copper flow's bright filaments) still counts for the patch's bright or dark end.
  */
-export type Grid = { lum: Float32Array; w: number; h: number; aspect: number; hi?: Float32Array; lo?: Float32Array };
+export type Grid = { lum: Float32Array; w: number; h: number; aspect: number; hi?: Float32Array; lo?: Float32Array; marks?: boolean };
 const grids = new Map<string, Promise<Grid | null>>();
 
 const lin = (v: number) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
@@ -99,7 +111,7 @@ function loadGrid(src: string): Promise<Grid | null> {
             if (l < lo[j]) lo[j] = l;
           }
         }
-        return { lum, hi, lo, w: GW, h: GH, aspect: (img.naturalWidth || 16) / (img.naturalHeight || 10) };
+        return { lum, hi, lo, w: GW, h: GH, aspect: (img.naturalWidth || 16) / (img.naturalHeight || 10), marks: MARK_GUARD.test(src) };
       } catch {
         return null;
       }
@@ -141,7 +153,7 @@ export function sceneWallSrc(scene: Scene): string {
  * Classifies a box (in the desktop's own 0..1 coordinates) over a grid drawn
  * "cover" into a desktop of the given aspect.
  */
-export function classify(g: Grid, deskAspect: number, x0: number, y0: number, x1: number, y1: number, bare = false): Leg {
+export function classify(g: Grid, deskAspect: number, x0: number, y0: number, x1: number, y1: number, bare = false, marked = false): Leg {
   // Cover: the image fills the desktop, cropped on its long side, centred.
   let sx = 1;
   let sy = 1;
@@ -184,7 +196,11 @@ export function classify(g: Grid, deskAspect: number, x0: number, y0: number, x1
   // (measured in CI).
   const floor = g.hi ? PAINTED_DARK_FLOOR : DARK_FLOOR;
   const ceil = g.hi ? (bare ? PAINTED_BARE_CEIL : PAINTED_LIGHT_CEIL) : LIGHT_CEIL;
-  if (dark5 >= floor) return { ink: "dark", mixed: false };
+  if (dark5 >= floor) {
+    // KD-294: a marked card over the three places: the Light guard its ring needs (MARK_GUARD).
+    const mg = marked && g.marks ? markGuard(dark5) : undefined;
+    return mg === undefined ? { ink: "dark", mixed: false } : { ink: "dark", mixed: true, guard: mg };
+  }
   if (bright5 <= ceil) return { ink: "light", mixed: false };
   // Mixed: the ink that reads best on the middle of the patch, with protection.
   const mid = at(0.5);
@@ -193,7 +209,10 @@ export function classify(g: Grid, deskAspect: number, x0: number, y0: number, x1
   const ink: Ink = onLight >= onDark ? "dark" : "light";
   // Follow-up (24 Dec, painted wallpapers: Copper flow's bright copper under light ink): the guard
   // as strong as the patch's worst end needs (light ink: its brightest cells, dark ink: its darkest).
-  const guard = guardFor(ink, ink === "light" ? atHi(0.98) : atLo(0.02));
+  const text = guardFor(ink, ink === "light" ? atHi(0.98) : atLo(0.02));
+  // KD-294: a marked card over the three places takes the stronger of its text's and its ring's guard.
+  const mark = marked && g.marks && ink === "dark" ? markGuard(dark5) : undefined;
+  const guard = text === undefined ? mark : mark === undefined ? text : Math.max(text, mark);
   return guard === undefined ? { ink, mixed: true } : { ink, mixed: true, guard };
 }
 
@@ -205,6 +224,18 @@ const toSrgb = (l: number) => (l <= 0.0031308 ? 12.92 * l : 1.055 * l ** (1 / 2.
  * 247), laid over the patch as the CSS does (in sRGB). Undefined when the base guard (Dark 55%,
  * Light 62%) is enough; at most 85%.
  */
+/**
+ * The Light guard's alpha (rgb(251 250 247) over the patch, in sRGB, as the CSS does) that lifts a
+ * patch whose dark end has luminance `worst` to MARK_FLOOR. Undefined when the patch is light enough;
+ * at least the base Light guard (62%), at most 85%.
+ */
+function markGuard(worst: number): number | undefined {
+  if (worst >= MARK_FLOOR) return undefined;
+  const s = toSrgb(worst);
+  const need = (toSrgb(MARK_FLOOR) - s) / (250 / 255 - s);
+  return Math.min(0.85, Math.max(0.62, Math.ceil(need * 100) / 100));
+}
+
 export function guardFor(ink: Ink, worst: number): number | undefined {
   const base = ink === "light" ? 0.55 : 0.62;
   const g = ink === "light" ? 15 / 255 : 250 / 255;
@@ -239,7 +270,7 @@ type Box = [number, number, number, number];
 type Part = { el: HTMLElement; name: string; b: Box };
 type Dock = { el: HTMLElement; b: Box; parts: Part[] };
 /** Where each section sat when the page was last settled. */
-type Snap = { id: number; aspect: number; deskW: number; items: { el: HTMLElement; b: Box; bare?: boolean }[]; docks: Dock[]; nav: Box | null };
+type Snap = { id: number; aspect: number; deskW: number; items: { el: HTMLElement; b: Box; bare?: boolean; marked?: boolean }[]; docks: Dock[]; nav: Box | null };
 /** One wallpaper's answer for a snapshot: what to write. */
 type Result = { snap: number; items: (Leg | null)[]; docks: DockResult[]; nav: Leg | null };
 type DockResult = { split: null | { fills: [string, string, string]; x1: number; x2: number; legs: (Leg | null)[] } };
@@ -397,7 +428,7 @@ function joinNew() {
     const add = fresh
       .map((el) => ({ el, r: box.get(el) }))
       .filter((x): x is { el: HTMLElement; r: DOMRectReadOnly } => !!x.r && x.r.width >= 2 && x.r.height >= 2 && x.el.isConnected && !known.has(x.el))
-      .map((x) => ({ el: x.el, b: [(x.r.left - d.left) / d.width, (x.r.top - d.top) / d.height, (x.r.right - d.left) / d.width, (x.r.bottom - d.top) / d.height] as Box, bare: x.el.matches(BARE) }));
+      .map((x) => ({ el: x.el, b: [(x.r.left - d.left) / d.width, (x.r.top - d.top) / d.height, (x.r.right - d.left) / d.width, (x.r.bottom - d.top) / d.height] as Box, bare: x.el.matches(BARE), marked: x.el.matches(MARKED) }));
     if (!add.length) return;
     snap = { ...s, id: ++snapId, items: [...s.items.filter((x) => x.el.isConnected), ...add] };
     if (apply()) engine.kick(200);
@@ -423,7 +454,7 @@ async function snapshot(): Promise<Snap | null> {
   const d = at(desk);
   if (d.width < 10 || d.height < 10 || !desk.isConnected) return null;
   const rel = (r: DOMRectReadOnly): Box => [(r.left - d.left) / d.width, (r.top - d.top) / d.height, (r.right - d.left) / d.width, (r.bottom - d.top) / d.height];
-  const items = els.map((el) => ({ el, r: at(el) })).filter((x) => x.r.width >= 2 && x.r.height >= 2).map((x) => ({ el: x.el, b: rel(x.r), bare: x.el.matches(BARE) }));
+  const items = els.map((el) => ({ el, r: at(el) })).filter((x) => x.r.width >= 2 && x.r.height >= 2).map((x) => ({ el: x.el, b: rel(x.r), bare: x.el.matches(BARE), marked: x.el.matches(MARKED) }));
   const nav = navEl ? at(navEl) : null;
   const docks = dockEls.map((k) => ({ el: k.el, b: rel(at(k.el)), parts: k.parts.map((p) => ({ el: p, name: p.dataset.g as string, b: rel(at(p)) })) }));
   return { id: ++snapId, aspect: d.width / d.height, deskW: d.width, items, docks, nav: nav && nav.bottom > d.top && nav.top < d.bottom ? rel(nav) : null };
@@ -431,11 +462,11 @@ async function snapshot(): Promise<Snap | null> {
 
 /** Pure arithmetic: a wallpaper's result for a snapshot (no DOM reads). */
 function resultFor(g: Grid, s: Snap, src: string): Result {
-  const box = (b: Box, bare = false) => classify(g, s.aspect, b[0], b[1], b[2], b[3], bare);
+  const box = (b: Box, bare = false, marked = false) => classify(g, s.aspect, b[0], b[1], b[2], b[3], bare, marked);
   const seen = partsSeen.get(src);
   return {
     snap: s.id,
-    items: s.items.map((x) => box(x.b, x.bare)),
+    items: s.items.map((x) => box(x.b, x.bare, x.marked)),
     docks: s.docks.map((k, i) => splitFor(k, seen?.[i], box, s.deskW)),
     nav: s.nav ? box(s.nav) : null,
   };

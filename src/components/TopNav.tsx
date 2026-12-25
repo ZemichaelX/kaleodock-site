@@ -1,7 +1,7 @@
 "use client";
 
 import { KitClose20 } from "@/components/icons/kitset/KitClose20";
-import { KitLocationArrow20 } from "@/components/icons/kitset/KitLocationArrow20";
+import { KitMenu20 } from "@/components/icons/kitset/KitMenu20";
 import { KitMail16 } from "@/components/icons/kitset/KitMail16";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
@@ -140,7 +140,7 @@ export function TopNav({ home = false, tone = "light" }: { home?: boolean; /** T
           onClick={() => setOpen((o) => !o)}
           className="topnav-menu ml-1 grid h-10 w-10 shrink-0 place-items-center rounded-full text-[var(--ink)] lg:hidden"
         >
-          {open ? <KitClose20 /> : <KitLocationArrow20 />}
+          {open ? <KitClose20 /> : <KitMenu20 />}
         </button>
         {/* Round 18b: the parser's end of the nav. Until it is parsed the nav's contents stay
             hidden (globals.css), so a frame painted mid-parse never shows half a logo. */}

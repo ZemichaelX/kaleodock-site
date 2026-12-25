@@ -1742,13 +1742,14 @@
       "note": "App icon placeholder."
     },
     "Navigation": {
-      "kitset": "location-arrow",
+      "kitset": "menu",
       "style": "line",
       "files": {
-        "16": "svg/kitset-location-arrow-line-16.svg",
-        "20": "svg/kitset-location-arrow-line-20.svg",
-        "24": "svg/kitset-location-arrow-line-24.svg"
+        "16": "svg/kitset-menu-line-16.svg",
+        "20": "svg/kitset-menu-line-20.svg",
+        "24": "svg/kitset-menu-line-24.svg"
       },
+      "note": "KD-279 (round 2F): Fluent's Navigation is the three-line menu glyph, not a location arrow; Kitset 'menu' (owner's library).",
       "placeholder": false
     },
     "News": {

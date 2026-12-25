@@ -935,7 +935,7 @@ const RAW: [WidgetCategory, Row[]][] = [
     [
       ["Clipboard history", L, "M", "The last texts you copied, ready to copy again. Never saved to disk."],
       ["Screen time", L, "M", "Tracked on your PC only, never sent anywhere."],
-      ["Keep awake", L, "S", "Keeps your PC awake until you stop."],
+      ["Keep awake", L, "S", "The first press keeps your PC awake for 1 hour."],
       ["Timer", L, "S"],
       ["Stopwatch", L, "S"],
       ["To-dos", L, "L"],

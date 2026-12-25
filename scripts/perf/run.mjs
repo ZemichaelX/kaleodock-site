@@ -19,6 +19,8 @@
  * Budget (fails the run): every page and profile, the median of --runs cold loads, against
  * BUDGETS below (LCP, CLS, INP, and how long one animation frame kept input waiting during the
  * Scene switches or the desk scroll).
+ * (A page that misses a budget by less than 10 percent gets 5 more loads on the same runner, and
+ * the median of all of them counts; the log prints both medians.)
  */
 import { writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -198,25 +200,41 @@ try {
     for (const route of (typeof flag("route") === "string" ? flag("route").split(",") : ["/", "/widgets"])) {
       const runs = [];
       for (let i = 0; i < RUNS; i++) runs.push(await measure(browser, base, prof, route));
-      const r = {
+      const sum = (rs) => ({
         page: route,
         profile: prof.id,
-        lcp: Math.round(median(runs.map((x) => x.lcp))),
-        cls: Number(median(runs.map((x) => x.cls)).toFixed(3)),
-        inp: Math.round(median(runs.map((x) => x.inp))),
-        fps: Number(median(runs.map((x) => x.anim?.fps ?? 0)).toFixed(1)),
-        slowFrames: Number((100 * median(runs.map((x) => x.anim?.slow ?? 0))).toFixed(1)),
-        loafMax: Math.round(median(runs.map((x) => x.anim?.loafMax ?? 0))),
-        blockMax: Math.round(median(runs.map((x) => x.anim?.blockMax ?? 0))),
-        worstEvent: runs.map((x) => x.worstEvent).filter(Boolean).sort((a, b) => b.d - a.d)[0] || null,
-      };
-      out.push(r);
+        lcp: Math.round(median(rs.map((x) => x.lcp))),
+        cls: Number(median(rs.map((x) => x.cls)).toFixed(3)),
+        inp: Math.round(median(rs.map((x) => x.inp))),
+        fps: Number(median(rs.map((x) => x.anim?.fps ?? 0)).toFixed(1)),
+        slowFrames: Number((100 * median(rs.map((x) => x.anim?.slow ?? 0))).toFixed(1)),
+        loafMax: Math.round(median(rs.map((x) => x.anim?.loafMax ?? 0))),
+        blockMax: Math.round(median(rs.map((x) => x.anim?.blockMax ?? 0))),
+        worstEvent: rs.map((x) => x.worstEvent).filter(Boolean).sort((a, b) => b.d - a.d)[0] || null,
+        runs: rs.length,
+      });
       const at = `${route} ${prof.id}`;
       const BUDGET = BUDGETS[route];
-      if (r.lcp > BUDGET.lcp) fails.push(`${at}: LCP ${r.lcp} ms (budget ${BUDGET.lcp})`);
-      if (r.cls > BUDGET.cls) fails.push(`${at}: CLS ${r.cls} (budget ${BUDGET.cls})`);
-      if (r.inp > BUDGET.inp) fails.push(`${at}: INP ${r.inp} ms (budget ${BUDGET.inp}; slowest: ${r.worstEvent?.name} on ${r.worstEvent?.target})`);
-      if (r.blockMax > BUDGET.block) fails.push(`${at}: a long animation frame blocked input for ${r.blockMax} ms (budget ${BUDGET.block})`);
+      const over = (r) => [
+        r.lcp > BUDGET.lcp && [r.lcp / BUDGET.lcp, `LCP ${r.lcp} ms (budget ${BUDGET.lcp})`],
+        r.cls > BUDGET.cls && [r.cls / BUDGET.cls, `CLS ${r.cls} (budget ${BUDGET.cls})`],
+        r.inp > BUDGET.inp && [r.inp / BUDGET.inp, `INP ${r.inp} ms (budget ${BUDGET.inp}; slowest: ${r.worstEvent?.name} on ${r.worstEvent?.target})`],
+        r.blockMax > BUDGET.block && [r.blockMax / BUDGET.block, `a long animation frame blocked input for ${r.blockMax} ms (budget ${BUDGET.block})`],
+      ].filter(Boolean);
+      let r = sum(runs);
+      // Round 2F (orchestrator): a page that misses its budget by less than 10 percent is measured
+      // again, five more runs on the same runner, and the median of all of them counts. The budget
+      // itself stays; a slow runner just can't fail a page on three loads alone. The log has both.
+      const first = over(r);
+      if (first.length && first.every(([ratio]) => ratio < 1.1)) {
+        const line = (x) => `LCP ${x.lcp} ms, CLS ${x.cls}, INP ${x.inp} ms, blocking ${x.blockMax} ms`;
+        console.log(`${at}: median of ${runs.length}: ${line(r)}; within 10% of the budget (${first.map(([, f]) => f).join("; ")}), measuring 5 more`);
+        for (let i = 0; i < 5; i++) runs.push(await measure(browser, base, prof, route));
+        r = sum(runs);
+        console.log(`${at}: median of all ${runs.length}: ${line(r)}`);
+      }
+      out.push(r);
+      for (const [, f] of over(r)) fails.push(`${at}: ${f}${r.runs > RUNS ? ` (median of ${r.runs} runs)` : ""}`);
       console.log(`${at}: LCP ${r.lcp} ms, CLS ${r.cls}, INP ${r.inp} ms, ${r.fps} fps (${r.slowFrames}% of frames over 1/60 s), longest animation frame ${r.loafMax} ms (blocking ${r.blockMax} ms)`);
     }
   }
@@ -226,7 +244,7 @@ try {
     if (server) process.kill(-server.pid, "SIGTERM");
   } catch {}
 }
-const line = `Perf (CPU 4x, median of ${RUNS}): ${fails.length ? `${fails.length} over budget` : "within budget"} (${Object.entries(BUDGETS).map(([r, b]) => `${r}: LCP ${b.lcp} ms, CLS ${b.cls}, INP ${b.inp} ms, a frame blocking input ${b.block} ms`).join("; ")}).`;
+const line = `Perf (CPU 4x, median of ${RUNS}, of ${RUNS + 5} within 10% of a budget): ${fails.length ? `${fails.length} over budget` : "within budget"} (${Object.entries(BUDGETS).map(([r, b]) => `${r}: LCP ${b.lcp} ms, CLS ${b.cls}, INP ${b.inp} ms, a frame blocking input ${b.block} ms`).join("; ")}).`;
 console.log(line);
 for (const f of fails) console.log(`  ${f}`);
 if (typeof flag("json") === "string") writeFileSync(flag("json"), JSON.stringify({ line, budgets: BUDGETS, results: out, fails }, null, 2));

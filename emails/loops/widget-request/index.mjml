@@ -1,0 +1,44 @@
+<!--
+  Kaleo Dock widget request, for Loops (round 1Z, KD-203). The same mail as ../../widget-request.html,
+  in MJML, uploaded as a ZIP with this index.mjml and an empty img folder made next to it through Code styling.
+  Internal: sent to support@kaleodock.com only. Data variables (src/lib/server/widgetRequest.ts):
+    {DATA_VARIABLE:widget} {DATA_VARIABLE:service} {DATA_VARIABLE:why} {DATA_VARIABLE:replyTo} {DATA_VARIABLE:requestId}
+  Subject: Widget request: {DATA_VARIABLE:service}
+  Preview text: {DATA_VARIABLE:widget}
+-->
+<mjml lang="en">
+  <mj-head>
+    <mj-title>Widget request</mj-title>
+    <mj-preview>{DATA_VARIABLE:widget}</mj-preview>
+    <mj-attributes>
+      <mj-all font-family="'Segoe UI', Helvetica, Arial, sans-serif" color="#16181b" />
+      <mj-text padding="0" />
+    </mj-attributes>
+  </mj-head>
+  <mj-body background-color="#f2f0eb" width="552px">
+    <mj-wrapper padding="40px 16px 40px 16px">
+      <mj-section background-color="#f8f6f1" border="1px solid #e4e1da" border-radius="20px" padding="32px">
+        <mj-column>
+          <mj-text font-size="15px" line-height="20px" font-weight="600" padding-bottom="20px">Kaleo Dock</mj-text>
+          <mj-text font-size="26px" line-height="30px" font-weight="600" letter-spacing="-0.01em" padding-bottom="12px">
+            <h1 style="margin:0;font-size:26px;line-height:30px;font-weight:600;">New widget request</h1>
+          </mj-text>
+          <mj-text font-size="16px" line-height="24px" color="#2a2e33" padding-bottom="20px">Sent from Request a widget on kaleodock.com/widgets.</mj-text>
+          <mj-table padding="0" cellpadding="0" cellspacing="0" width="100%">
+            <tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #d9d5cc;border-radius:12px;border-collapse:separate;">
+            <tr><td style="padding:14px 16px 4px 16px;font-size:12px;line-height:16px;font-weight:600;color:#2a2e33;">What should it show?</td></tr>
+            <tr><td style="padding:0 16px 14px 16px;font-size:15px;line-height:22px;color:#16181b;white-space:pre-wrap;">{DATA_VARIABLE:widget}</td></tr>
+            <tr><td style="padding:14px 16px 4px 16px;font-size:12px;line-height:16px;font-weight:600;color:#2a2e33;border-top:1px solid #e4e1da;">Which service or app?</td></tr>
+            <tr><td style="padding:0 16px 14px 16px;font-size:15px;line-height:22px;color:#16181b;">{DATA_VARIABLE:service}</td></tr>
+            <tr><td style="padding:14px 16px 4px 16px;font-size:12px;line-height:16px;font-weight:600;color:#2a2e33;border-top:1px solid #e4e1da;">Why does it help you?</td></tr>
+            <tr><td style="padding:0 16px 14px 16px;font-size:15px;line-height:22px;color:#16181b;white-space:pre-wrap;">{DATA_VARIABLE:why}</td></tr>
+            <tr><td style="padding:14px 16px 4px 16px;font-size:12px;line-height:16px;font-weight:600;color:#2a2e33;border-top:1px solid #e4e1da;">Email for a reply</td></tr>
+            <tr><td style="padding:0 16px 14px 16px;font-size:15px;line-height:22px;color:#16181b;">{DATA_VARIABLE:replyTo}</td></tr>
+            </table></td></tr>
+          </mj-table>
+          <mj-text font-size="13px" line-height="20px" color="#2a2e33" padding-top="20px">To reply, write to the address above from support@kaleodock.com. Request {DATA_VARIABLE:requestId}.</mj-text>
+        </mj-column>
+      </mj-section>
+    </mj-wrapper>
+  </mj-body>
+</mjml>

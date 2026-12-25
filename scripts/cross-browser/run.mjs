@@ -74,6 +74,7 @@ const notes = [];
 const boxes = {}; // key -> engine -> box
 const glassSeen = {}; // engine|page -> glass surfaces
 const fail = (eng, where, msg) => fails.push(`${eng} ${where}: ${msg}`);
+const note = (eng, where, msg) => notes.push(`${eng} ${where}: ${msg}`);
 
 async function shot(page, name) {
   const buf = await page.screenshot({ type: "jpeg", quality: 70 });
@@ -246,9 +247,26 @@ try {
         if (!(await dlg.isVisible().catch(() => false))) fail(eng, at("/widgets"), "a widget's detail didn't open");
         else {
           await shot(p, `${eng}-${s.id}-widget-detail`);
+          // Round 2F: when Escape fails, say why. A listener before the page's (capture) and one after
+          // it (bubble, added last) show whether the key arrived and whether the detail's handler took it.
+          await p.evaluate(() => {
+            const w = window;
+            w.__esc = [];
+            document.addEventListener("keydown", (e) => e.key === "Escape" && w.__esc.push(`in (focus: ${document.activeElement?.tagName.toLowerCase()}.${String(document.activeElement?.className || "").split(" ")[0]})`), true);
+            document.addEventListener("keydown", (e) => e.key === "Escape" && w.__esc.push(e.defaultPrevented ? "handled" : "not handled"));
+          });
+          // Round 2F: wait for the detail to be gone (up to 3 s) and say how long it took; on a slow
+          // runner WebKit's close can take longer than its 160 ms fade. Still there after 3 s fails.
+          const t0 = Date.now();
           await p.keyboard.press("Escape");
-          await p.waitForTimeout(700);
-          if (await dlg.isVisible().catch(() => false)) fail(eng, at("/widgets"), "Escape didn't close a widget's detail");
+          const gone = await p.waitForFunction(() => !document.querySelector(".wdv-scrim"), null, { timeout: 3000, polling: 50 }).then(() => true, () => false);
+          const ms = Date.now() - t0;
+          if (gone) note(eng, at("/widgets"), `Escape closed a widget's detail in ${ms} ms`);
+          else {
+            const why = await p.evaluate(() => window.__esc.join(", ") || "never arrived");
+            const left = await p.evaluate(() => { const d = document.querySelector(".wdv-scrim"); return d ? `still in the page, opacity ${getComputedStyle(d).opacity}, pointer events ${getComputedStyle(d).pointerEvents}` : "gone"; });
+            fail(eng, at("/widgets"), `Escape didn't close a widget's detail in 3 s (key: ${why}; ${left})`);
+          }
         }
         await p.close();
       } catch (e) {

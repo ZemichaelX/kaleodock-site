@@ -30,7 +30,7 @@ import { SEL, SEL_GROUP } from "@/components/ui/Selected";
  *   #scenes; a single Scene's set, #focus, opens Scene sets at that set).
  * - Counts ("69 wallpapers in 13 sets") come from the gallery: visible
  *   wallpapers only, hidden ones never count, and each wallpaper once (round 23:
- *   Studio glass lists each Scene's 01 again). Round 23 (Figma "Wallpapers"): the page
+ *   Studio glass listed each Scene's 01 again until the light set). Round 23 (Figma "Wallpapers"): the page
  *   shows the seven kinds and the seven Scene sets; the Desktop set (Four petals) stays
  *   the desktop's own and in the home page's picker, not a set here.
  * - Thumbnails (480x300) load lazily at a fixed 16:10 over their average

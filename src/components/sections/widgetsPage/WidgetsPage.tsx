@@ -261,7 +261,7 @@ export function WidgetsPage() {
   return (
     <div className="wpg">
       <header className="wpg-hero" data-tone="dark">
-        {/* Round 17: Code's own wallpaper (Glass cubes), its hero crops, preloaded. Round 25c: cropped
+        {/* Round 17: Code's own wallpaper (Weave), its hero crops, preloaded. Round 25c: cropped
             per viewport so the cubes sit clear of the copy, the widgets and the groups (wallCrop.css). */}
         {/* Until the wallpaper arrives, its own colour and blurred preview (as the home hero's layers),
             not the header's dark purple: on a slow line the top went from purple to blue. */}

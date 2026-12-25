@@ -75,6 +75,16 @@
     {
       "name": "Aurora",
       "tone": "dark"
+    },
+    {
+      "name": "Shallow water",
+      "tone": "light",
+      "alt": "A small rowing boat seen from above, where pale sand runs down into clear turquoise water"
+    },
+    {
+      "name": "Clearing",
+      "tone": "light",
+      "alt": "Spruce forest in morning fog, a small red-roofed hut in a sunlit clearing"
     }
   ],
   "cities": [
@@ -101,6 +111,16 @@
     {
       "name": "Rain at night",
       "tone": "dark"
+    },
+    {
+      "name": "Blue hour",
+      "tone": "dark",
+      "alt": "Three old house fronts at dusk with shutters and balconies, warm light in some of the windows, a cat on one sill"
+    },
+    {
+      "name": "Stairs to the sea",
+      "tone": "light",
+      "alt": "White steps with red clay tiles going down to a calm blue sea, a palm's shadow on the wall, two agaves in pots"
     }
   ],
   "space": [

@@ -129,7 +129,7 @@ function Tile({
   );
 }
 
-/** The Scene's own wallpaper's name (round 17: Four petals on the desktop, Sage stones on Focus). */
+/** The Scene's own wallpaper's name (round 17: Four petals on the desktop, Raked light on Focus). */
 function ownName(gallery: Gallery, scene: Scene, wall = scene.image) {
   for (const c of CATEGORIES) {
     const w = visible(gallery[c.id]).find((x) => x.wall && x.wall === wall);

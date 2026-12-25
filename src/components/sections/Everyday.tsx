@@ -17,7 +17,7 @@ import "@/components/sections/wallpapers/wallCrop.css";
  * "Useful every day" (round 14, Figma 124:398 / 127:1307), on the light page:
  * two cards side by side, the Island (a stack of its moments) and Control
  * Center (the real panel, shared with the hero dock's quick settings), each on
- * Focus's wallpaper (Sage stones, round 17), then "Tools in the dock" with three small widgets
+ * Focus's wallpaper (Raked light since 25 Dec; round 17), then "Tools in the dock" with three small widgets
  * that work. On phones the Island stack leads, then two of the tools, then
  * Control Center under its own heading.
  */
@@ -35,7 +35,7 @@ function Well({ className = "", children, label }: { className?: string; childre
       className={`${toneClass("light")} relative flex items-center justify-center overflow-hidden ${className}`}
       style={{ background: wallpaperCss(SCENE_BY_ID[WALL], "blur"), ...toneVars(WALL, "light") } as CSSProperties}
     >
-      {/* Round 17: Focus's own wallpaper (Sage stones), the desk crop. Round 25c: re-cropped so the
+      {/* Round 17: Focus's own wallpaper (Raked light), the desk crop. Round 25c: re-cropped so the
           stones sit at the well's left edge, clear of the Island stack and the panel (wallCrop.css). */}
       <div className="wcrop every-wall absolute inset-0">
         <DeskWallImg id={SCENE_BY_ID[WALL].image!} frame={0.5} crop="desk" style={WALL_SUBJECT} className="wcrop-img" />

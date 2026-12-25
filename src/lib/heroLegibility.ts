@@ -115,10 +115,15 @@ let lumaLoaded: Record<string, LumaGrid> | null = null;
 const lumaGrids = () => (lumaModule ??= import("./wallLumaFine").then((m) => (lumaLoaded = m.WALL_LUMA_FINE)));
 
 export function decodeGrid(g: LumaGrid): Grid {
-  const bin = atob(g.d);
-  const lum = new Float32Array(bin.length);
-  for (let i = 0; i < bin.length; i++) lum[i] = (bin.charCodeAt(i) / 255) ** 2;
-  return { lum, w: g.w, h: g.h, aspect: g.aspect };
+  const read = (d: string) => {
+    const bin = atob(d);
+    const out = new Float32Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = (bin.charCodeAt(i) / 255) ** 2;
+    return out;
+  };
+  // KD-294: the light set's grids carry each cell's ends (hi, lo), as a painted picture read in the
+  // page does, so classify() gives them the painted floors and a guard that follows the picture.
+  return g.hi && g.lo ? { lum: read(g.d), hi: read(g.hi), lo: read(g.lo), w: g.w, h: g.h, aspect: g.aspect } : { lum: read(g.d), w: g.w, h: g.h, aspect: g.aspect };
 }
 
 /** The key for a wallpaper's grid at the crop the hero shows on this screen ("wall:focus:1440"). */
@@ -171,8 +176,8 @@ export function classify(g: Grid, deskAspect: number, x0: number, y0: number, x1
   const bright5 = atHi(0.95);
   // Follow-up (24 Dec): a painted picture (read from the whole file: hi and lo) needs the floors its
   // secondary inks reach on clear glass at 4.8:1. At 0.215 the darkest of Abstract 05's orange under a
-  // phone's widget left #2A2E33 on the 10% clear glass at 4.2:1. The Scene wallpapers keep theirs
-  // (measured in CI).
+  // phone's widget left #2A2E33 on the 10% clear glass at 4.2:1. The light set's grids carry the same
+  // ends (KD-294); the other owner's wallpapers keep theirs (measured in CI).
   const floor = g.hi ? PAINTED_DARK_FLOOR : DARK_FLOOR;
   const ceil = g.hi ? PAINTED_LIGHT_CEIL : LIGHT_CEIL;
   if (dark5 >= floor) return { ink: "dark", mixed: false };
@@ -215,7 +220,10 @@ export function guardFor(ink: Ink, worst: number): number | undefined {
 
 /** The hero's elements that pick their own ink (inside #top), and the panels that open over it. */
 // Round 16: the dock's flyouts (.td-pop) and its toast (.td-toast) are measured too.
-const TARGETS = [".hi-text", ".hi-card", ".site-pill", ".tray", ".kit-w", ".isl", ".kdock", ".hk-keys", ".scene-hint", ".wpk-panel", ".qs-panel", ".edit-tray", ".td-pop", ".td-toast"];
+// KD-294: the hero's Download free and Buy row after launch (.hi-refund, TrialActions) reads its own
+// patch: its captions sit straight on the wallpaper below the text block's glow, and over the light
+// set's green and violet they read 4.38:1 on the hero's ink (390, Stream and Code).
+const TARGETS = [".hi-text", ".hi-refund", ".hi-card", ".site-pill", ".tray", ".kit-w", ".isl", ".kdock", ".hk-keys", ".scene-hint", ".wpk-panel", ".qs-panel", ".edit-tray", ".td-pop", ".td-toast"];
 
 const PANELS = [".wpk-panel", ".qs-panel", ".edit-tray"];
 

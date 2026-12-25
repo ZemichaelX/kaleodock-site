@@ -47,6 +47,13 @@ blur = lambda x, r: np.asarray(Image.fromarray(np.clip(x, 0, 255).astype(np.uint
 lowL = blur(np.asarray(Image.fromarray(L.astype(np.uint8)).filter(ImageFilter.MinFilter(31))).astype(np.float32), 60)
 lowB = blur(region, 60)
 L = np.clip(L - lowL + lowB, 0, 255)
+# KD-354: left of the front disc's centre only the disc itself is kept (its outline in the render: centre
+# x 2215, y 1655, radii 225 and 425), so the blurred half disc in front of it and the clear pane's upright
+# edge behind it drop out; on the plain background that edge showed as a straight line.
+sx = sx0 + np.arange(lw)[None, :] / K; sy = sy0 + np.arange(lh)[:, None] / K
+r = np.sqrt(((sx - 2215) / 225) ** 2 + ((sy - 1655) / 425) ** 2)
+inside = np.clip((1.07 - r) / 0.05, 0, 1)
+a = a * np.where(sx >= 2215, 1.0, inside)
 a = np.asarray(Image.fromarray((a * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(3))).astype(np.float32) / 255
 bg[ly:ly + lh, lx:lx + lw] = region * (1 - a[..., None]) + L * a[..., None]
 Image.fromarray(np.clip(bg, 0, 255).astype(np.uint8)).save(out)

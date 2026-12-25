@@ -57,3 +57,25 @@ each Scene's hero crop as the page shows it, with its subject (SUBJECT in src/li
 Three tablet misses on the 1440 crop, which only Focus has a square crop to avoid, are listed as known:
 Stream at 768x1024 (49% on screen), Chill at 768x1024 (54%), Stream at 1024x768 (89%). It also lists
 UI over a subject without failing: today that is mostly the 1440 crop at tablet and 1280x800 sizes.
+
+## Later the same day: KD-354 to KD-356
+
+- **KD-356**: from 1024 to 1279 wide the Glass choice is a row on the widgets' right edge, above them
+  (as from 1280), not an upright column at the screen's edge over the clock card. Checked at 1024x768,
+  1100x800, 1194x834, 1279x820 and 1280x800, before and after launch, in all 8 Scenes: it overlaps no
+  widget, the Island, the text, the form, the chips or the nav.
+- **Squares for Stream and Chill** (`square.py`), and Focus's stones smaller (`focus_1280.py 0.237 0.791 0.733`):
+  the room clear in every view from 768x1024 to 1279x820 is x 0.74 to 0.843 from y 0.625 (right of the
+  chips on upright tablets, inside their visible width; under the widgets on landscape ones; above the
+  dock), and below y 0.70 a strip to its left. Stream's row is mirrored so it recedes along that strip;
+  Chill is mirrored as a whole, its floor drawn out under the stones. On screen in full at all 8 sizes;
+  nothing over Focus's or Stream's; the Scenes hint over Chill's on landscape tablets.
+- **KD-354**: Stream's short crop keeps only the front disc's own outline at its left end (`stream_short.py`):
+  the clear pane's upright edge and the blurred half disc in front of it are gone.
+- The check: 17 sizes, 119 pairs, 0 failing, no known misses; its sliver floor is 0.8% (Focus's stones
+  cover 0.9% on tablets).
+
+![Stream at 820x1180](square-stream-820x1180.jpg)
+![Chill at 1194x834, after launch](square-chill-1194x834.jpg)
+![Focus at 834x1194](square-focus-834x1194.jpg)
+![The Glass row at 1194x834](glass-row-1194x834.jpg)

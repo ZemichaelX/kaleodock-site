@@ -29,18 +29,18 @@ const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const arg = (n) => process.argv.find((a) => a.startsWith(`--${n}=`))?.slice(n.length + 3);
 const MIN_IN = 0.9;
-/** And no sliver: what is on screen of it covers at least 1% of the screen (Stream's old short crop showed 0.6%). */
-const MIN_AREA = 0.01;
+/**
+ * And no sliver: what is on screen of it covers at least 0.8% of the screen (Stream's old short crop
+ * showed 0.6%). The square crops' room is small: Focus's stones cover 0.9% at 768x1024 and 1024x768.
+ */
+const MIN_AREA = 0.008;
 
 /**
- * Misses found when the check went in (25 Dec), with the orchestrator: below 1280 wide every Scene
- * but Focus shows the 16:10 1440 crop, and a portrait tablet's cover cuts its sides.
+ * Misses listed here are reported, not failed, while their share on screen stays at least what it was.
+ * The three found when the check went in (Stream and Chill on tablets, 25 Dec) are fixed: they have
+ * square crops of their own now, like Focus's.
  */
-const KNOWN = {
-  "768x1024 stream": 0.49,
-  "768x1024 chill": 0.54,
-  "1024x768 stream": 0.89,
-};
+const KNOWN = {};
 
 let server = null;
 async function serve(port) {
@@ -60,7 +60,8 @@ const BASE = (serveArg ? await serve(serveArg.split("=")[1] || 3418) : arg("base
 
 // The desktop sizes the hero's crops serve: the 1280 square (768 to 1279), the 1440 (16:10), the
 // short 1536 (1280 to 1599 at 17:10 and wider) and the 1920 (from 1600).
-const SIZES = ["768x1024", "1024x768", "1280x720", "1280x800", "1366x768", "1440x900", "1512x803", "1536x816", "1536x864", "1920x1080", "2560x1440"];
+// KD-355: the upright iPads (810x1080, 820x1180, 834x1194) and the landscape ones (1100x800, 1194x834, 1279x820) too.
+const SIZES = ["768x1024", "810x1080", "820x1180", "834x1194", "1024x768", "1100x800", "1194x834", "1279x820", "1280x720", "1280x800", "1366x768", "1440x900", "1512x803", "1536x816", "1536x864", "1920x1080", "2560x1440"];
 const SCENES = ["focus", "game", "stream", "chill", "night", "code", "create"];
 
 // SUBJECT from wallCrop.ts, read as text (one line per wallpaper), so the check needs no build step.

@@ -10744,6 +10744,8 @@ html[data-glass="css"] .experience:not([data-style="solid"]) #top .desktop :is(#
 }
 .dl-after .thx-key-title { color: var(--kd-ink-primary, #16181b); }
 .dl-days { display: flex; flex-direction: column; gap: 16px; }
+/* KD-286: the browser's hold and Smart App Control, each a title row and its lines (BeforeItOpens). */
+.thx-before-part { display: flex; flex-direction: column; gap: 8px; }
 .dl-days li {
   display: flex;
   align-items: flex-start;

@@ -17,7 +17,7 @@ import { INSTALLER_FILE } from "@/lib/site";
 import { wallBlur, wallColor } from "@/lib/wallImages";
 import { SendToPc } from "@/components/SendToPc";
 import { isHandheld } from "@/lib/handheld";
-import { InstallerNote, SmartAppControl, SmartScreen } from "../thanks/Thanks";
+import { BeforeItOpens, InstallerNote, SmartScreen } from "../thanks/Thanks";
 import { ThanksDock } from "../thanks/ThanksDock";
 
 /**
@@ -27,8 +27,8 @@ import { ThanksDock } from "../thanks/ThanksDock";
  * - The installer starts once per visit (NEXT_PUBLIC_DOWNLOAD_URL), Download again as the fallback.
  * - After your 7 days: the reminders (48 and 24 hours before the end, app PR 333, KD-288), the end,
  *   and Buy with the Refund note.
- * - While the installer is unsigned, the SmartScreen card shows the browser's hold and the two
- *   clicks, and Smart App Control is said under Download again (KD-286).
+ * - While the installer is unsigned, the SmartScreen card shows the two clicks, and the browser's
+ *   hold and Smart App Control are said under Download again (KD-286, BeforeItOpens).
  */
 
 const WALL = "four-petals-light" as const;
@@ -93,7 +93,7 @@ export function Download() {
             <p className="t-small thx-ink-2 thx-wide">Didn&rsquo;t start? This gets it again.</p>
           </div>
           <InstallerNote active />
-          <SmartAppControl paid={false} />
+          <BeforeItOpens paid={false} />
 
           <div className="gc-surface thx-card dl-after">
             <div className="thx-key-head">

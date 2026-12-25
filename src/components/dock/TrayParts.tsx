@@ -184,8 +184,13 @@ export function TrayLanguage({ edge, reduced }: { edge: Edge; reduced: boolean }
 
 /* ---------- Notifications: the bell (463:27308) and its list (463:27651) ---------- */
 
-/** `count`: the unread number in its badge; off in the small docks drawn in the sections (a dot: their badge is 8 px, its digit too small to read). */
-export function TrayBell({ edge, reduced, count = true }: { edge: Edge; reduced: boolean; count?: boolean }) {
+/**
+ * `count`: the unread number in its badge. Off everywhere since round 2G (KD Tester, the office
+ * worker): the app's bell counts only Kaleo's own notices, and a red 3 on the home page's dock
+ * read as unread numbers from Teams and Outlook, which come later (Roadmap). Unread shows as the
+ * dot in the bell's notch, as the small docks drawn in the sections always had it.
+ */
+export function TrayBell({ edge, reduced, count = false }: { edge: Edge; reduced: boolean; count?: boolean }) {
   const btn = useRef<HTMLButtonElement>(null);
   const open = useFlyoutOpen("notes");
   const n = useStore(notesStore);

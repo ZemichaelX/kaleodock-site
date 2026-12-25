@@ -96,7 +96,7 @@ export type Scene = {
   /**
    * KD-295: the Scene's marks (a timer's ring, a bar, a dot) on a Light surface, dark enough for 3:1
    * on their own track over any wallpaper: the app's colours (kaleodock-app, design/app-tokens.json
-   * marksOnLight). On a Dark surface a mark is the accent. CSS: var(--kd-mark), picked in tone.css.
+   * marksOnLight). On a Dark surface a mark is accentHi, as in the app. CSS: var(--kd-mark), picked in tone.css.
    */
   markLight: string;
   /**

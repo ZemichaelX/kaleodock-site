@@ -50,6 +50,12 @@ const LIGHT_CEIL = 0.183;
 // #E2DED6 (0.731) on the 20% Dark one needs 0.17 at most.
 const PAINTED_DARK_FLOOR = 0.27;
 const PAINTED_LIGHT_CEIL = 0.17;
+// KD-294: text straight on a painted picture, with no glass under it (the hero's Download free and
+// Buy row after launch, .hi-refund): its captions are #F4F1EA (0.88) and need 0.148 at most for 4.7:1.
+// At 0.17 the refund line read 4.43:1 over Light turn's ember (#946544) at 1440.
+const PAINTED_BARE_CEIL = 0.148;
+/** The surfaces whose text sits on the picture itself, with no glass under it. */
+const BARE = ".hi-refund";
 
 /**
  * A luminance grid; aspect 0 means it already covers the desktop box (measured on the page).
@@ -135,7 +141,7 @@ export function sceneWallSrc(scene: Scene): string {
  * Classifies a box (in the desktop's own 0..1 coordinates) over a grid drawn
  * "cover" into a desktop of the given aspect.
  */
-export function classify(g: Grid, deskAspect: number, x0: number, y0: number, x1: number, y1: number): Leg {
+export function classify(g: Grid, deskAspect: number, x0: number, y0: number, x1: number, y1: number, bare = false): Leg {
   // Cover: the image fills the desktop, cropped on its long side, centred.
   let sx = 1;
   let sy = 1;
@@ -167,14 +173,17 @@ export function classify(g: Grid, deskAspect: number, x0: number, y0: number, x1
   // A painted wallpaper's ends from each cell's brightest and darkest samples (thin lines count).
   const atHi = his.length ? pick(his.sort((a, b) => a - b)) : at;
   const atLo = los.length ? pick(los.sort((a, b) => a - b)) : at;
-  const dark5 = atLo(0.05);
-  const bright5 = atHi(0.95);
+  // KD-294: bare text (no glass under it) on a painted picture fails over any cell, so it reads the
+  // patch's ends, not its 5%. The Scene wallpapers keep theirs (measured in CI).
+  const ends = bare && !!g.hi;
+  const dark5 = atLo(ends ? 0 : 0.05);
+  const bright5 = atHi(ends ? 1 : 0.95);
   // Follow-up (24 Dec): a painted picture (read from the whole file: hi and lo) needs the floors its
   // secondary inks reach on clear glass at 4.8:1. At 0.215 the darkest of Abstract 05's orange under a
   // phone's widget left #2A2E33 on the 10% clear glass at 4.2:1. The Scene wallpapers keep theirs
   // (measured in CI).
   const floor = g.hi ? PAINTED_DARK_FLOOR : DARK_FLOOR;
-  const ceil = g.hi ? PAINTED_LIGHT_CEIL : LIGHT_CEIL;
+  const ceil = g.hi ? (bare ? PAINTED_BARE_CEIL : PAINTED_LIGHT_CEIL) : LIGHT_CEIL;
   if (dark5 >= floor) return { ink: "dark", mixed: false };
   if (bright5 <= ceil) return { ink: "light", mixed: false };
   // Mixed: the ink that reads best on the middle of the patch, with protection.
@@ -215,7 +224,10 @@ export function guardFor(ink: Ink, worst: number): number | undefined {
 
 /** The hero's elements that pick their own ink (inside #top), and the panels that open over it. */
 // Round 16: the dock's flyouts (.td-pop) and its toast (.td-toast) are measured too.
-const TARGETS = [".hi-text", ".hi-card", ".site-pill", ".tray", ".kit-w", ".isl", ".kdock", ".hk-keys", ".scene-hint", ".wpk-panel", ".qs-panel", ".edit-tray", ".td-pop", ".td-toast"];
+// KD-294: the hero's Download free and Buy row after launch (.hi-refund, TrialActions) reads its own
+// patch: its captions sit straight on the wallpaper below the text block's glow, and over Light
+// turn's ember the refund line read 4.43:1 on the hero's ink (1440, every frame).
+const TARGETS = [".hi-text", ".hi-refund", ".hi-card", ".site-pill", ".tray", ".kit-w", ".isl", ".kdock", ".hk-keys", ".scene-hint", ".wpk-panel", ".qs-panel", ".edit-tray", ".td-pop", ".td-toast"];
 
 const PANELS = [".wpk-panel", ".qs-panel", ".edit-tray"];
 
@@ -227,7 +239,7 @@ type Box = [number, number, number, number];
 type Part = { el: HTMLElement; name: string; b: Box };
 type Dock = { el: HTMLElement; b: Box; parts: Part[] };
 /** Where each section sat when the page was last settled. */
-type Snap = { id: number; aspect: number; deskW: number; items: { el: HTMLElement; b: Box }[]; docks: Dock[]; nav: Box | null };
+type Snap = { id: number; aspect: number; deskW: number; items: { el: HTMLElement; b: Box; bare?: boolean }[]; docks: Dock[]; nav: Box | null };
 /** One wallpaper's answer for a snapshot: what to write. */
 type Result = { snap: number; items: (Leg | null)[]; docks: DockResult[]; nav: Leg | null };
 type DockResult = { split: null | { fills: [string, string, string]; x1: number; x2: number; legs: (Leg | null)[] } };
@@ -385,7 +397,7 @@ function joinNew() {
     const add = fresh
       .map((el) => ({ el, r: box.get(el) }))
       .filter((x): x is { el: HTMLElement; r: DOMRectReadOnly } => !!x.r && x.r.width >= 2 && x.r.height >= 2 && x.el.isConnected && !known.has(x.el))
-      .map((x) => ({ el: x.el, b: [(x.r.left - d.left) / d.width, (x.r.top - d.top) / d.height, (x.r.right - d.left) / d.width, (x.r.bottom - d.top) / d.height] as Box }));
+      .map((x) => ({ el: x.el, b: [(x.r.left - d.left) / d.width, (x.r.top - d.top) / d.height, (x.r.right - d.left) / d.width, (x.r.bottom - d.top) / d.height] as Box, bare: x.el.matches(BARE) }));
     if (!add.length) return;
     snap = { ...s, id: ++snapId, items: [...s.items.filter((x) => x.el.isConnected), ...add] };
     if (apply()) engine.kick(200);
@@ -411,7 +423,7 @@ async function snapshot(): Promise<Snap | null> {
   const d = at(desk);
   if (d.width < 10 || d.height < 10 || !desk.isConnected) return null;
   const rel = (r: DOMRectReadOnly): Box => [(r.left - d.left) / d.width, (r.top - d.top) / d.height, (r.right - d.left) / d.width, (r.bottom - d.top) / d.height];
-  const items = els.map((el) => ({ el, r: at(el) })).filter((x) => x.r.width >= 2 && x.r.height >= 2).map((x) => ({ el: x.el, b: rel(x.r) }));
+  const items = els.map((el) => ({ el, r: at(el) })).filter((x) => x.r.width >= 2 && x.r.height >= 2).map((x) => ({ el: x.el, b: rel(x.r), bare: x.el.matches(BARE) }));
   const nav = navEl ? at(navEl) : null;
   const docks = dockEls.map((k) => ({ el: k.el, b: rel(at(k.el)), parts: k.parts.map((p) => ({ el: p, name: p.dataset.g as string, b: rel(at(p)) })) }));
   return { id: ++snapId, aspect: d.width / d.height, deskW: d.width, items, docks, nav: nav && nav.bottom > d.top && nav.top < d.bottom ? rel(nav) : null };
@@ -419,11 +431,11 @@ async function snapshot(): Promise<Snap | null> {
 
 /** Pure arithmetic: a wallpaper's result for a snapshot (no DOM reads). */
 function resultFor(g: Grid, s: Snap, src: string): Result {
-  const box = (b: Box) => classify(g, s.aspect, b[0], b[1], b[2], b[3]);
+  const box = (b: Box, bare = false) => classify(g, s.aspect, b[0], b[1], b[2], b[3], bare);
   const seen = partsSeen.get(src);
   return {
     snap: s.id,
-    items: s.items.map((x) => box(x.b)),
+    items: s.items.map((x) => box(x.b, x.bare)),
     docks: s.docks.map((k, i) => splitFor(k, seen?.[i], box, s.deskW)),
     nav: s.nav ? box(s.nav) : null,
   };

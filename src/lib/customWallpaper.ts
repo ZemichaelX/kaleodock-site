@@ -8,6 +8,7 @@ import { clientHeroSrc, onHeroShown, type WallId } from "./wallImages";
 import type { Wallpaper } from "./wallpapers";
 import { booted, releaseBoot, saveBootRecord } from "./bootPick";
 import { DARK_QUERY, NIGHT_DESKTOP_ID, NIGHT_DESKTOP_WALL } from "./nightPair";
+import { readLegibilityFrom, readLegibilitySoon } from "./heroLegibility";
 
 /**
  * The wallpaper picked for each Scene: one shared store for the Wallpapers
@@ -106,6 +107,8 @@ export function prepareWallpaper(src: string) {
   const done = () => {
     decoding.delete(src);
     if (state.decoded.has(src)) return;
+    // KD-325: its inks from the same image, before it is shown (a painted picture's grid).
+    readLegibilityFrom(src, img);
     set({ decoded: new Set(state.decoded).add(src) });
   };
   // Shown even if decode() fails (an older browser): the image is loaded by then.
@@ -361,6 +364,8 @@ export function hydratePicks(resolve: (id: string) => Wallpaper | undefined, { d
         // The very file the head script put on screen (no second download), on screen already.
         picks.desktop = { ...toPick(w), src: boot.src };
         set({ decoded: new Set(state.decoded).add(boot.src) });
+        // KD-325: its grid now, so a record without this screen's ink is put right as soon as it can be.
+        readLegibilitySoon(boot.src);
         continue;
       }
       if (scene === "desktop") desktopPick = w;

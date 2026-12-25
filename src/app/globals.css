@@ -8165,6 +8165,9 @@ html[data-boot-guard] #top .hero-intro .hi-refund::before {
   z-index: -1;
   pointer-events: none;
   background: linear-gradient(to bottom, transparent, var(--leg-base) 12px, var(--leg-base) calc(100% - 16px), transparent);
+  /* KD-327: it fades at its sides too, inside the same 24 px margin, so it never shows as a box. */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent);
 }
 .hi-refund[data-tone="dark"] { --leg-base: rgb(14 16 20 / max(0.62, var(--leg-guard, 0))); }
 .hi-refund[data-tone="light"] { --leg-base: rgb(251 250 247 / max(0.62, var(--leg-guard, 0))); }

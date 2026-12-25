@@ -54,8 +54,12 @@ const PAINTED_LIGHT_CEIL = 0.17;
 // Buy row after launch, .hi-refund): its captions are #F4F1EA (0.88) and need 0.148 at most for 4.7:1.
 // At 0.17 the refund line read 4.43:1 over Light turn's ember (#946544) at 1440.
 const PAINTED_BARE_CEIL = 0.148;
-/** The surfaces whose text sits on the picture itself, with no glass under it. */
-const BARE = ".hi-refund";
+/**
+ * The surfaces whose text sits on the picture itself, with no glass under it: the Download free
+ * and Buy row, and (KD-326) the hero's text block. Over Lamplight at 1920 the line under the
+ * headline ran over a lit window at 2.03:1, while the block's 5% ends read the patch as plain Dark.
+ */
+const BARE = ".hi-text, .hi-refund";
 /**
  * KD-294 (orchestrator, 25 Dec): three light places whose mid tones sit under a hero card's ring.
  * A Light card's mark is the Scene's markLight (the app's marksOnLight), #2A5BBA on Desktop, and it
@@ -79,6 +83,34 @@ const grids = new Map<string, Promise<Grid | null>>();
 
 const lin = (v: number) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 
+/** A painted picture's grid from its decoded image: each cell's mean, brightest and darkest sample. */
+function gridOf(img: HTMLImageElement, src: string): Grid | null {
+  const cv = document.createElement("canvas");
+  const W = GW * SUB;
+  const H = GH * SUB;
+  cv.width = W;
+  cv.height = H;
+  const x = cv.getContext("2d", { willReadFrequently: true });
+  if (!x) return null;
+  x.imageSmoothingQuality = "high";
+  x.drawImage(img, 0, 0, W, H);
+  const d = x.getImageData(0, 0, W, H).data;
+  const lum = new Float32Array(GW * GH);
+  const hi = new Float32Array(GW * GH);
+  const lo = new Float32Array(GW * GH).fill(1);
+  for (let py = 0; py < H; py++) {
+    for (let px = 0; px < W; px++) {
+      const i = (py * W + px) * 4;
+      const l = 0.2126 * lin(d[i]) + 0.7152 * lin(d[i + 1]) + 0.0722 * lin(d[i + 2]);
+      const j = ((py / SUB) | 0) * GW + ((px / SUB) | 0);
+      lum[j] += l / (SUB * SUB);
+      if (l > hi[j]) hi[j] = l;
+      if (l < lo[j]) lo[j] = l;
+    }
+  }
+  return { lum, hi, lo, w: GW, h: GH, aspect: (img.naturalWidth || 16) / (img.naturalHeight || 10), marks: MARK_GUARD.test(src) };
+}
+
 function loadGrid(src: string): Promise<Grid | null> {
   let p = grids.get(src);
   if (!p) {
@@ -88,30 +120,7 @@ function loadGrid(src: string): Promise<Grid | null> {
         img.decoding = "async";
         img.src = src;
         await img.decode();
-        const cv = document.createElement("canvas");
-        const W = GW * SUB;
-        const H = GH * SUB;
-        cv.width = W;
-        cv.height = H;
-        const x = cv.getContext("2d", { willReadFrequently: true });
-        if (!x) return null;
-        x.imageSmoothingQuality = "high";
-        x.drawImage(img, 0, 0, W, H);
-        const d = x.getImageData(0, 0, W, H).data;
-        const lum = new Float32Array(GW * GH);
-        const hi = new Float32Array(GW * GH);
-        const lo = new Float32Array(GW * GH).fill(1);
-        for (let py = 0; py < H; py++) {
-          for (let px = 0; px < W; px++) {
-            const i = (py * W + px) * 4;
-            const l = 0.2126 * lin(d[i]) + 0.7152 * lin(d[i + 1]) + 0.0722 * lin(d[i + 2]);
-            const j = ((py / SUB) | 0) * GW + ((px / SUB) | 0);
-            lum[j] += l / (SUB * SUB);
-            if (l > hi[j]) hi[j] = l;
-            if (l < lo[j]) lo[j] = l;
-          }
-        }
-        return { lum, hi, lo, w: GW, h: GH, aspect: (img.naturalWidth || 16) / (img.naturalHeight || 10), marks: MARK_GUARD.test(src) };
+        return gridOf(img, src);
       } catch {
         return null;
       }
@@ -119,6 +128,45 @@ function loadGrid(src: string): Promise<Grid | null> {
     grids.set(src, p);
   }
   return p;
+}
+
+/** Whether a picture's legibility is read in the page (a painted one), not from the build's grids. */
+export function readsInPage(src: string): boolean {
+  return src.includes("/painted/");
+}
+
+/**
+ * KD-325: a painted picture's inks are worked out before it is first shown. The hero shows a pick
+ * once it is decoded (customWallpaper.ts, prepareWallpaper), and that image is read here, in the same
+ * step: when the picture appears, its grid is ready and the switch writes every card's tone from it
+ * in its first frame. Before, the grid was read by the settle pass 1.1 to 1.7 s later, and a card
+ * over Crosscurrent started Dark and turned Light ("of 25 min" at 3.79 to 4.02 until then).
+ */
+export function readLegibilityFrom(src: string, img: HTMLImageElement) {
+  if (!readsInPage(src) || ready.has(src)) return;
+  let g: Grid | null = null;
+  try {
+    g = gridOf(img, src);
+  } catch {
+    g = null;
+  }
+  if (!g) return;
+  ready.set(src, g);
+  grids.set(src, Promise.resolve(g));
+  gridArrived(src);
+}
+
+/**
+ * KD-325: the saved pick that the first frame already shows (the head script's file): its grid
+ * loads now, not at the settle pass, and is written the moment it is in.
+ */
+export function readLegibilitySoon(src: string) {
+  if (!readsInPage(src) || ready.has(src)) return;
+  void loadGrid(src).then((g) => {
+    if (!g || ready.has(src)) return;
+    ready.set(src, g);
+    gridArrived(src);
+  });
 }
 
 /**
@@ -209,7 +257,8 @@ export function classify(g: Grid, deskAspect: number, x0: number, y0: number, x1
   const ink: Ink = onLight >= onDark ? "dark" : "light";
   // Follow-up (24 Dec, painted wallpapers: Copper flow's bright copper under light ink): the guard
   // as strong as the patch's worst end needs (light ink: its brightest cells, dark ink: its darkest).
-  const text = guardFor(ink, ink === "light" ? atHi(0.98) : atLo(0.02));
+  // Bare text takes its guard from the patch's very ends too (KD-326).
+  const text = guardFor(ink, ink === "light" ? atHi(ends ? 1 : 0.98) : atLo(ends ? 0 : 0.02));
   // KD-294: a marked card over the three places takes the stronger of its text's and its ring's guard.
   const mark = marked && g.marks && ink === "dark" ? markGuard(dark5) : undefined;
   const guard = text === undefined ? mark : mark === undefined ? text : Math.max(text, mark);
@@ -603,6 +652,13 @@ function write(s: Snap, r: Result): boolean {
   // The WebGL panes drew it too (engine.ts): one more frame without it.
   if (current && endBootGuard(current.src)) engine.kick(200);
   return changed;
+}
+
+/** A grid just came in: if its picture is the one shown, its result is written now (arithmetic, no reads). */
+function gridArrived(src: string) {
+  if (current?.src !== src) return;
+  table.delete(src);
+  if (apply()) engine.kick(200);
 }
 
 /** A switch: the lookup's result for the wallpaper now shown, written at once. No reads. */

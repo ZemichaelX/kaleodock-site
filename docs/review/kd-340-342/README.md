@@ -96,9 +96,10 @@ UI over a subject without failing: today that is mostly the 1440 crop at tablet 
   after the first measure (the new line comes in once the old one has gone), so it now watches its own size.
 - **KD-363**: see docs/decisions.md. The Scene grids keep each cell's brightest sample; a patch under light
   ink whose brightest samples pass 0.27 takes protection, and guards are sized by them. Fixed: the refund
-  line (820x1180), the weather card (1194x834), the chip (1024x768). Open: the dock's "ENG" over Code at
-  1024x768 (4.2 to 4.4:1; its tray reads 0.229 by the brightest samples, too close to what passes at CI's
-  sizes to separate).
+  line (820x1180), the weather card (1194x834), the chip (1024x768). The dock's "ENG" over Code at 1024x768
+  (4.43:1; its tray reads 0.229 by the brightest samples, too close to what passes at CI's sizes to
+  separate): in Code, on a busy strip, the dock's glass takes 64% (the orchestrator's choice: the glass
+  thickens where text can't be read).
 
 ![Stream's short crop, the front end](stream-front-end.jpg)
 ![Chill's square, no rim](square-chill-rim.jpg)

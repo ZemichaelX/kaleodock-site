@@ -2942,6 +2942,19 @@ html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) :wher
   --ink-4: rgb(var(--ink-rgb) / 0.2);
   --chip: rgb(var(--ink-rgb) / 0.08);
 }
+/* KD-363 (orchestrator): where text can't be read the glass thickens, as in the app. Over Code's
+   cubes the dock's "ENG" read 4.43:1 at 1024x768: their light behind it is finer than the
+   legibility grid and comes in through the glass's rim too. In Code, on a busy strip (veil mid or
+   near), the dock's glass takes the mixed part's fill (64%), and so do its split parts' plain
+   fills; a stronger guard already measured (--leg-guard) stays. Set as the glass recipe's own
+   --gc-fill with #top's weight: the recipe's :is(#gc-, .kdock-glass) outweighs the --wt-fill
+   background above, so on the glass itself that fill is Glass Clear's (20%). */
+html[data-scene="code"][data-wall-dock][data-wall-tone="dark"]:is([data-wall-veil="mid"], [data-wall-veil="near"]) .experience:not([data-style="solid"]) #top .kdock .kdock-glass {
+  --gc-fill: rgb(14 16 20 / max(var(--leg-guard, 0), 0.64));
+}
+html[data-scene="code"]:is([data-wall-veil="mid"], [data-wall-veil="near"]) .kdock[data-leg-apps="light"] { --lf-apps: rgb(14 16 20 / 0.64); }
+html[data-scene="code"]:is([data-wall-veil="mid"], [data-wall-veil="near"]) .kdock[data-leg-widgets="light"] { --lf-widgets: rgb(14 16 20 / 0.64); }
+html[data-scene="code"]:is([data-wall-veil="mid"], [data-wall-veil="near"]) .kdock[data-leg-tray="light"] { --lf-tray: rgb(14 16 20 / 0.64); }
 /* The tint goes on the dock's glass layer (.kdock-glass, see "Round 9 (dock)"). */
 html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) :where(#top) .kdock-glass,
 html[data-wall-dock][data-wall-tone] .experience:not([data-style="solid"]) :where(#top) .kdock-glass.is-refracting {

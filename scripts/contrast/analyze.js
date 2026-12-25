@@ -189,8 +189,11 @@ window.__kdcAnalyze = async ({ s1, s2, items, crops }) => {
         rCalc.push(cr(LF(ir, ig, ib), bgL[k]));
       }
     }
-    const pxRatio = pct(rPx, 0.1);
-    let calcRatio = rCalc.length ? pct(rCalc, 0.1) : null;
+    // KD-295: a mark (a ring's sweep, a bar) is a broad shape, not a stroke a letter hangs on: it is
+    // judged by the middle of what is around it, as the app's own test does, not by its worst tenth.
+    const at = it.middle ? 0.5 : 0.1;
+    const pxRatio = pct(rPx, at);
+    let calcRatio = rCalc.length ? pct(rCalc, at) : null;
     // Round 33: text on a fully opaque fill of its own, drawn at full opacity, is judged against
     // that fill's colour, not its pixels. The fill moves with the text, so on screen the pair is
     // fixed; but in a frame where the panel is still moving on the compositor (the Edit tray's

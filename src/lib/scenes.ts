@@ -94,6 +94,12 @@ export type Scene = {
   chipLight: string;
   onChip: string;
   /**
+   * KD-295: the Scene's marks (a timer's ring, a bar, a dot) on a Light surface, dark enough for 3:1
+   * on their own track over any wallpaper: the app's colours (kaleodock-app, design/app-tokens.json
+   * marksOnLight). On a Dark surface a mark is the accent. CSS: var(--kd-mark), picked in tone.css.
+   */
+  markLight: string;
+  /**
    * Round 25c accent/hi (Figma Scenes collection): the accent lifted for a dark surface, where
    * accent/tile (the selected style) is this colour under dark ink. CSS: var(--kd-accent-hi).
    */
@@ -164,6 +170,7 @@ export const SCENES: Scene[] = [
     accentChip: "#1B6A5D",
     chipLight: "#1B6A5D",
     onChip: "#F4F1EA",
+    markLight: "#1B6A5D",
     accentHi: "#7FD8C6",
     accentText: "#0F4A41",
     accentTextDark: "#7FD8C6",
@@ -223,6 +230,7 @@ export const SCENES: Scene[] = [
     accentChip: "#FF5A36",
     chipLight: "#C0381A",
     onChip: "#F4F1EA",
+    markLight: "#BC1424",
     accentHi: "#FF9B82",
     accentText: "#9E2E15",
     accentTextDark: "#FF9B82",
@@ -291,6 +299,7 @@ export const SCENES: Scene[] = [
     accentChip: "#9CC72F",
     chipLight: "#4F6D0E",
     onChip: "#F4F1EA",
+    markLight: "#4B680D",
     accentHi: "#C6F24E",
     accentText: "#3F5610",
     accentTextDark: "#C6F24E",
@@ -359,6 +368,7 @@ export const SCENES: Scene[] = [
     accentChip: "#DE6E4F",
     chipLight: "#DE6E4F",
     onChip: "#1C1210",
+    markLight: "#97431A",
     accentHi: "#F5B39A",
     accentText: "#742610",
     accentTextDark: "#F5B39A",
@@ -417,6 +427,7 @@ export const SCENES: Scene[] = [
     accentChip: "#F2B45A",
     chipLight: "#8A5A10",
     onChip: "#F4F1EA",
+    markLight: "#815209",
     accentHi: "#FFD99A",
     accentText: "#6E470C",
     accentTextDark: "#FFD99A",
@@ -475,6 +486,7 @@ export const SCENES: Scene[] = [
     accentChip: "#8D7EF6",
     chipLight: "#8D7EF6",
     onChip: "#14102E",
+    markLight: "#5A47CC",
     accentHi: "#CFC8FF",
     accentText: "#4A39B8",
     accentTextDark: "#CFC8FF",
@@ -543,6 +555,7 @@ export const SCENES: Scene[] = [
     accentChip: "#EA6093",
     chipLight: "#B8336A",
     onChip: "#F4F1EA",
+    markLight: "#AB2C60",
     accentHi: "#FFC2D8",
     accentText: "#7A1D3F",
     accentTextDark: "#FFC2D8",
@@ -623,6 +636,7 @@ export const DESKTOP: Scene = {
   accentChip: "#2A5BBA",
   chipLight: "#2A5BBA",
   onChip: "#F4F1EA",
+  markLight: "#2A5BBA",
   accentHi: "#9DBDFF",
   accentText: "#1D4BA8",
   accentTextDark: "#B4CCFF",

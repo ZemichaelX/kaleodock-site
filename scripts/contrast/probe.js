@@ -987,6 +987,37 @@
         required: 3,
       });
     }
+    // KD-295: a ring's sweep on the hero's cards, the mark that carries a value without words. Only the
+    // sweep is hidden for the background shot, so it is judged on its own track. (Stream's lime ring
+    // held 1.05:1 on a card that had turned light, and nothing measured it.) The day's bar isn't
+    // here: the line under it says the same in words.
+    for (const el of document.querySelectorAll(".kit-w .wf-ring svg circle:last-child")) {
+      const box = el.ownerSVGElement;
+      if (!visible(box)) continue;
+      const { o, blend, fading } = chain(box);
+      if (o < 0.1) continue;
+      const b = cut(box.getBoundingClientRect(), clip(box));
+      if (!b || !visibleAt(box, b)) continue;
+      const ink = parseColor(cs(el).stroke);
+      el.setAttribute("data-kdc-icon", "");
+      els.push(el);
+      items.push({
+        kind: "icon",
+        sel: shortSel(box),
+        text: `${el.closest(".kit-w").getAttribute("aria-label") || "Card"}: its ring`,
+        boxes: [b],
+        masks: masksFor(box, [b]),
+        ink,
+        opacity: Math.round(o * 1000) / 1000,
+        pixelInk: blend || !ink,
+        overHero: overHero(box),
+        fading: fading || undefined,
+        weight: 0,
+        display: true,
+        middle: true,
+        required: 3,
+      });
+    }
     K.lastEls = els;
     return { items, excluded, heroShare: K.heroShare(), scrollY: Math.round(window.scrollY), t: Math.round(vnow()), vw, vh };
   };

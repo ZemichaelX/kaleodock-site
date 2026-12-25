@@ -16,7 +16,7 @@ import type { Scene } from "./scenes";
  * - --kd-accent-fg: the accent as text on that tone (Figma accent/text: text-on-light, text-on-dark).
  * Primary buttons keep the chip pairing (--kd-accent-chip under --kd-accent-on) on every tone.
  */
-export function accentVars(s: Pick<Scene, "accent" | "accentInk" | "accentChip" | "chipLight" | "onChip" | "accentHi" | "accentText" | "accentTextDark">): Record<string, string> {
+export function accentVars(s: Pick<Scene, "accent" | "accentInk" | "accentChip" | "chipLight" | "onChip" | "markLight" | "accentHi" | "accentText" | "accentTextDark">): Record<string, string> {
   return {
     "--accent": s.accent,
     "--accent-ink": s.accentInk,
@@ -27,6 +27,8 @@ export function accentVars(s: Pick<Scene, "accent" | "accentInk" | "accentChip" 
     // under accent/on-chip; Dark, the current pair.
     ...chipPairs(s),
     "--kd-accent-hi": s.accentHi,
+    // KD-295: the Scene's marks on a Light surface (tone.css picks --kd-mark per tone).
+    "--kd-accent-mark-l": s.markLight,
     // Figma accent/text-on-light and accent/text-on-dark.
     "--kd-accent-text": s.accentText,
     "--kd-accent-text-dark": s.accentTextDark,

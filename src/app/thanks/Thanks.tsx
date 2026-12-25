@@ -3,6 +3,7 @@
 import { KitCheckCircle16 } from "@/components/icons/kitset/KitCheckCircle16";
 import { KitCopy16 } from "@/components/icons/kitset/KitCopy16";
 import { KitDownload16 } from "@/components/icons/kitset/KitDownload16";
+import { KitInfo16 } from "@/components/icons/kitset/KitInfo16";
 import { KitKey16 } from "@/components/icons/kitset/KitKey16";
 import { KitMail16 } from "@/components/icons/kitset/KitMail16";
 import { useEffect, useRef, useState } from "react";
@@ -25,7 +26,8 @@ import { ThanksDock } from "./ThanksDock";
  * - The license key: /api/license/key checks the transaction with Paddle and reads its
  *   license (the webhook creates it). Asked every 2 seconds for about 30 seconds; after
  *   that, or for a transaction it doesn't know, "Your key is on its way by email."
- * - While the installer is unsigned, the SmartScreen card shows the two clicks.
+ * - While the installer is unsigned, the SmartScreen card shows the two clicks, and the browser's
+ *   hold and Smart App Control are said under Download again (KD-286, BeforeItOpens).
  */
 
 const WALL = "four-petals-light" as const;
@@ -166,6 +168,7 @@ export function Thanks({ txn }: { txn: string }) {
                 <p className="t-small thx-ink-2 thx-wide">Didn&rsquo;t start? This gets it again.</p>
               </div>
               <InstallerNote active />
+              <BeforeItOpens paid />
               <KeyCard k={key} />
             </div>
             <div className="only-pc contents">
@@ -292,6 +295,45 @@ export function InstallerNote({ active }: { active: boolean }) {
   );
 }
 
+/**
+ * KD-286 (round 2G): Kaleo Dock launches unsigned (owner, 24 Dec). Two walls come before the
+ * SmartScreen box, said next to the download button (/download, /thanks):
+ *
+ * - The browser's hold: Edge keeps back a file it hasn't seen often ("isn't commonly downloaded")
+ *   until it is kept. Microsoft's pages don't name Edge's labels; these are Edge's own.
+ * - Smart App Control stops an unsigned app on a PC where it is on. Microsoft: "There is currently
+ *   no way to bypass Smart App Control protection for individual apps" (Smart App Control FAQ);
+ *   Windows 11 only; its state is under Windows Security, App & browser control. Said plainly,
+ *   with no advice to switch it off.
+ *
+ * In the main column, not in the SmartScreen card: made that much taller, the card's last line
+ * reached the copper petal at 1366x768 and read 2.4:1 through the glass (CI, contrast).
+ * `paid`: on /thanks the buyer has paid, so the refund, not the trial, is what they need to know.
+ */
+export function BeforeItOpens({ paid }: { paid: boolean }) {
+  return (
+    <aside className="gc-surface thx-card dl-after thx-before" aria-label="Before the installer opens">
+      <div className="thx-before-part">
+        <div className="thx-key-head">
+          <KitDownload16 aria-hidden />
+          <h2 className="thx-key-title">If your browser holds the file</h2>
+        </div>
+        <p className="t-small thx-ink-2">Edge may say the file isn&rsquo;t commonly downloaded. Choose the three dots beside it, then Keep. Then choose Show more, and Keep anyway.</p>
+      </div>
+      <div className="thx-before-part">
+        <div className="thx-key-head">
+          <KitInfo16 aria-hidden />
+          <h2 className="thx-key-title">If Smart App Control is on</h2>
+        </div>
+        <p className="t-small thx-ink-2">
+          A Windows&nbsp;11 PC with Smart App Control switched on can&rsquo;t open Kaleo Dock for now. To see whether yours is on, open Windows Security, then App &amp; browser control.{" "}
+          {paid ? "If it is, ask for a refund within 14 days, no reason needed." : "The trial is free, so you find out before you pay anything."}
+        </p>
+      </div>
+    </aside>
+  );
+}
+
 /** While the installer is unsigned: the two clicks through Windows SmartScreen, drawn as the dialog looks (/thanks and /download). */
 export function SmartScreen() {
   return (
@@ -299,7 +341,7 @@ export function SmartScreen() {
       <h2 id="thx-smart-title" className="thx-smart-title">
         If Windows shows a blue box
       </h2>
-      <p className="t-small thx-ink-2">Windows SmartScreen pauses new apps it hasn&rsquo;t seen much yet. Two clicks and you&rsquo;re through.</p>
+      <p className="t-small thx-ink-2">Windows SmartScreen pauses new apps it hasn&rsquo;t seen much yet. Two clicks get you past this box.</p>
       <ol className="thx-steps">
         <li>
           <p className="thx-step">

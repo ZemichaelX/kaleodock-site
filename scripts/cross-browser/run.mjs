@@ -5,7 +5,8 @@
  * - a script error on the page (pageerror);
  * - a flow that doesn't work: a hero Scene key that doesn't switch the Scene, the /widgets
  *   At launch filter leaving coming-soon tiles, a widget's detail that doesn't open or close on
- *   Escape, the phone menu that doesn't open;
+ *   Escape, the phone menu that doesn't open, or on a phone held sideways one whose last entry
+ *   can't be reached or that lets Tab out to the page behind (KD-293);
  * - sideways scroll at 390;
  * - glass with no fallback: a surface Chromium blurs, but this engine doesn't (no
  *   backdrop-filter), must have a fill of at least 60% opacity there, so its text still reads.
@@ -224,6 +225,29 @@ try {
             notes.push(`${eng} ${at("/")}: open menu sheet ${JSON.stringify(sheet)}`);
             if (sheet && (sheet.opacity < 0.95 || (sheet.blur === "none" && sheet.alpha < 0.8))) fail(eng, at("/"), `the open menu shows the page through it (opacity ${sheet.opacity}, fill ${sheet.bg}, blur ${sheet.blur})`);
             await shot(p, `${eng}-${s.id}-menu`);
+            // KD-293: the phone held sideways. The sheet ends on the screen, its last entry can be
+            // scrolled to, and Tab goes from there to the menu's own button, not to the page behind.
+            await p.setViewportSize({ width: 667, height: 375 });
+            await p.waitForTimeout(600);
+            const low = await p.evaluate(() => {
+              const e = document.querySelector(".menu-sheet");
+              const last = e && [...e.querySelectorAll("a[href], button")].filter((x) => x.getClientRects().length).pop();
+              if (!last) return null;
+              const box = last.closest(".menu-scroll");
+              if (box) box.scrollTop = box.scrollHeight;
+              const r = last.getBoundingClientRect();
+              last.focus();
+              return { sheet: Math.round(e.getBoundingClientRect().bottom), last: last.textContent.trim(), bottom: Math.round(r.bottom), screen: innerHeight };
+            });
+            await p.keyboard.press("Tab");
+            const next = await p.evaluate(() => document.activeElement?.getAttribute("aria-label") || document.activeElement?.textContent?.trim().slice(0, 40) || "nothing");
+            notes.push(`${eng} home sideways at 667x375: menu ${JSON.stringify(low)}, Tab after the last entry: ${next}`);
+            if (!low) fail(eng, "/ at 667x375", "the menu closed when the phone was turned");
+            else {
+              if (low.sheet > low.screen || low.bottom > low.screen) fail(eng, "/ at 667x375", `the menu runs off the screen: its last entry (${low.last}) ends at ${low.bottom} of ${low.screen} px`);
+              if (next !== "Close the menu") fail(eng, "/ at 667x375", `Tab after the menu's last entry left the menu (${next})`);
+            }
+            await shot(p, `${eng}-${s.id}-menu-sideways`);
           }
         }
         await p.close();

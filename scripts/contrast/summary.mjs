@@ -44,6 +44,7 @@ export function renderSummary(reports, { top = 50 } = {}) {
   const L = [];
   L.push("# Contrast and overflow check");
   L.push("");
+  if (!jobs.length || !measured) L.push(`**Nothing was judged (${jobs.length} jobs, ${measured} measurements): this run fails.**`, "");
   L.push(`${jobs.length} jobs, ${frames} frames, ${measured} text and icon measurements. ` + `**${fails.length} failing measurements** (${rows.length} element and state pairs), **${overflow.length} sideways-scroll failures**` + (jobs.some((j) => j.error) ? `, **${jobs.filter((j) => j.error).length} jobs errored**` : "") + ".");
   L.push("");
   L.push(`Not measured (summed over frames): ${ex.hidden} hidden, ${ex.faded} faded below 10% opacity, ${ex.offscreen} outside the viewport or clipped, ${ex.occluded} covered by another element, ${ex.notPainted} with no ink on screen; ${ex.crossfade} failing measurements over the hero in the middle of its wallpaper's crossfade (25% to 75%), not counted; ${ex.fading} failing measurements of text in a panel fading in or out as a whole, and ${ex.inactive} in disabled controls, not counted.`);
@@ -203,6 +204,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     writeFileSync(join(out, "report.json"), JSON.stringify({ meta: { merged: files.length }, jobs: reports.flatMap((r) => r.jobs), failures: reports.flatMap((r) => r.failures), reported: reports.flatMap((r) => r.reported ?? []), overflow: reports.flatMap((r) => r.overflow) }));
   }
   console.log(md);
-  const bad = reports.some((r) => r.failures.length || r.overflow.length || r.jobs.some((j) => j.error));
+  // KD-383 (orchestrator): judged nothing is red. No jobs, or no measurement in all of them.
+  const all = reports.flatMap((r) => r.jobs);
+  const judged = all.reduce((a, j) => a + (j.measured || 0), 0);
+  if (!all.length || !judged) console.error(`contrast summary: ${all.length} jobs, ${judged} measurements. Nothing was judged, so this fails.`);
+  const bad = !all.length || !judged || reports.some((r) => r.failures.length || r.overflow.length || r.jobs.some((j) => j.error));
   process.exit(bad && !args.includes("--no-fail") ? 1 : 0);
 }

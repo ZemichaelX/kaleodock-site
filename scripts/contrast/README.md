@@ -13,6 +13,13 @@ CI included). CPU 4x slower and the cache off (CDP), from a fresh browser contex
 Pages load with `?glassdebug&glassguard=off`, so the WebGL glass runs on the software GPU
 (`--use-angle=swiftshader`); `--nogl` runs the home page on the CSS glass path instead.
 
+Tablets (KD-383): the home page's Scene switches at 1024x768 and 820x1180, Light, before launch
+(`TABLET_SIZES`), for the hero's tablet crops and its upright layout. `--size` takes only the sizes
+listed here.
+
+Nothing judged fails (KD-383): an unknown `--size`, options that match no job, a job that measured
+nothing and a merge with no jobs or no measurements all exit 1 with a line that says why.
+
 Jobs (one fresh context each):
 
 - `page`, every route: frames from the first contentful paint until the page settles, then

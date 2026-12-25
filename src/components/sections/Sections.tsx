@@ -82,6 +82,14 @@ export function PricingSection() {
           </p>
           {/* The regular price, never struck through (it has not been charged), and no countdown. */}
           <p className="t-body text-pretty tabular-nums text-[var(--page-ink-2)]">{price.line} One license covers up to 3&nbsp;PCs.</p>
+          {/* Round 2G (KD Tester, the office worker): what v1 doesn't do, beside the price, not only in the FAQ. */}
+          <p className="t-small text-pretty text-[var(--page-ink-2)]">
+            The dock runs on your main screen. Docks on every screen and unread numbers on app icons are on the{" "}
+            <Link href="/roadmap" className="underline decoration-[var(--page-line)] underline-offset-4 hover:decoration-[var(--page-ink)]">
+              Roadmap
+            </Link>
+            , as free updates.
+          </p>
           {/* Round 25 (owner, docs/decisions.md 2026-12-10): the trial, on the card at every width. */}
           <Included items={[TRIAL]} className="max-md:hidden" />
           <Included items={[TRIAL, ...INCLUDED.filter((x) => x.phone)]} className="md:hidden" />
@@ -128,6 +136,12 @@ function questions(priceLine: string, amount: string): QA[] {
   },
   { q: "Do I get updates?", a: "Yes. A license includes all future updates, major versions too." },
   { q: "Will it slow down my games?", a: "It uses under 1% CPU when idle and steps aside when a game goes fullscreen." },
+  // Round 2G (KD Tester, the player; facts from app lane 4, read from the app's code): what it does
+  // beside a game, and no promise about any anti-cheat, which nobody has tested.
+  {
+    q: "What about games with anti-cheat?",
+    a: "Kaleo Dock puts no code into games or other apps, never reads their memory, has no driver and needs no admin rights. Its dock steps back when a game fills the screen. Like other taskbar tools, it listens to the keyboard for the Windows-key shortcuts, and it reads a small patch of the screen when a menu opens, to pick light or dark text. Some anti-cheat software looks at exactly those two things. We haven't tested any anti-cheat, so we can't say how a given game will treat it. Try it with your games during the free trial.",
+  },
   { q: "Can I get a refund?", a: "Yes. Ask within 14 days of buying and you get a full refund, no reason needed. After that, requests are looked at case by case." },
   { q: "Do I need an account?", a: "No. There's no account to create." },
   {

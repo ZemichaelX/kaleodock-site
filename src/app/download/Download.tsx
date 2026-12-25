@@ -17,7 +17,7 @@ import { INSTALLER_FILE } from "@/lib/site";
 import { wallBlur, wallColor } from "@/lib/wallImages";
 import { SendToPc } from "@/components/SendToPc";
 import { isHandheld } from "@/lib/handheld";
-import { InstallerNote, SmartScreen } from "../thanks/Thanks";
+import { InstallerNote, SmartAppControl, SmartScreen } from "../thanks/Thanks";
 import { ThanksDock } from "../thanks/ThanksDock";
 
 /**
@@ -25,8 +25,10 @@ import { ThanksDock } from "../thanks/ThanksDock";
  * (Four petals, the Desktop Scene's keys and dock), the trial in place of the key.
  *
  * - The installer starts once per visit (NEXT_PUBLIC_DOWNLOAD_URL), Download again as the fallback.
- * - After your 7 days: what happens on day 5 and day 7, and Buy with the Refund note.
- * - While the installer is unsigned, the SmartScreen card shows the two clicks.
+ * - After your 7 days: the reminders (48 and 24 hours before the end, app PR 333, KD-288), the end,
+ *   and Buy with the Refund note.
+ * - While the installer is unsigned, the SmartScreen card shows the browser's hold and the two
+ *   clicks, and Smart App Control is said under Download again (KD-286).
  */
 
 const WALL = "four-petals-light" as const;
@@ -91,6 +93,7 @@ export function Download() {
             <p className="t-small thx-ink-2 thx-wide">Didn&rsquo;t start? This gets it again.</p>
           </div>
           <InstallerNote active />
+          <SmartAppControl paid={false} />
 
           <div className="gc-surface thx-card dl-after">
             <div className="thx-key-head">
@@ -101,7 +104,7 @@ export function Download() {
             <ul className="dl-days">
               <li>
                 <KitCalendar16 aria-hidden />
-                Day 5: a quiet reminder in the dock shows the days left.
+                With 2 days left, a quiet reminder in the dock says when your trial ends, and again on the last day.
               </li>
               <li>
                 <KitMonitor16 aria-hidden />

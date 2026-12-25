@@ -51,6 +51,7 @@ html:has(#top) {
   --kd-accent-chip-d: #2a5bba;
   --kd-accent-on-d: #f4f1ea;
   --kd-accent-hi: #9dbdff;
+  --kd-accent-mark-l: #2a5bba;
   --kd-accent-text-dark: #b4ccff;
   --page: #ece8de;
   --page-ink: #1b2220;
@@ -8385,7 +8386,7 @@ html[data-boot-guard] #top .hi-text::before {
   /* Ink on the accent: dark on a bright accent (Stream's lime), light on a deep one. Round 25: by
      the accent's relative luminance (gamma 2.2), dark from 0.179, where the two inks' contrast
      cross; the old sRGB luma at 150 put light ink on Spotify's green (2.3:1). */
-  --wf-on-mark: rgb(from var(--accent) calc(244 - 222 * clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1)) calc(241 - 217 * clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1)) calc(234 - 207 * clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1)));
+  --wf-on-mark: rgb(from var(--wf-mark) calc(244 - 222 * clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1)) calc(241 - 217 * clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1)) calc(234 - 207 * clamp(0, (0.2126 * pow(r / 255, 2.2) + 0.7152 * pow(g / 255, 2.2) + 0.0722 * pow(b / 255, 2.2) - 0.179) * 1000, 1)));
   /* Round 22 accent/chip: small chips that carry accent/on text (today, Now, badges, the selected chip). */
   --wf-chip: var(--kd-accent-chip, var(--accent));
   --wf-on-chip: var(--kd-accent-on, var(--wf-on-mark));
@@ -8407,6 +8408,9 @@ html[data-boot-guard] #top .hi-text::before {
   font-family: var(--font-sans);
   text-align: left;
 }
+/* KD-295: a hero card takes its look from the wallpaper under it, so in a dark Scene one card can turn
+   light: its marks (the timer's ring, the day's bar) follow the card's tone, not the Scene's. */
+.kit-w .wf { --wf-mark: var(--kd-mark, var(--accent)); }
 .wf-glass { padding: 17px; border-radius: 28px; }
 .wf-glass[data-size="S"] { border-radius: 24px; }
 /* The /widgets card draws the glass and its 1 px rim; the frame owns the inset. */

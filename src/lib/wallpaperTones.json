@@ -287,38 +287,6 @@
    "color": "#192F35"
   }
  },
- "/painted/cities/07.webp": {
-  "tone": "dark",
-  "veil": "near",
-  "lum": 0.159,
-  "p10": 0.012,
-  "p90": 0.586,
-  "color": "#5E5B64",
-  "top": {
-   "tone": "dark",
-   "veil": "mid",
-   "lum": 0.076,
-   "p10": 0.009,
-   "p90": 0.122,
-   "color": "#344355"
-  }
- },
- "/painted/cities/08.webp": {
-  "tone": "light",
-  "veil": "near",
-  "lum": 0.461,
-  "p10": 0.117,
-  "p90": 0.679,
-  "color": "#CBA692",
-  "top": {
-   "tone": "light",
-   "veil": "mid",
-   "lum": 0.541,
-   "p10": 0.371,
-   "p90": 0.649,
-   "color": "#BFC1C0"
-  }
- },
  "/painted/code/waves.webp": {
   "tone": "dark",
   "veil": "mid",
@@ -527,36 +495,20 @@
    "color": "#DCD7D5"
   }
  },
- "/painted/hero/low-tide-study-s.webp": {
+ "/painted/hero/low-tide-study.webp": {
   "tone": "light",
   "veil": "mid",
   "lum": 0.509,
   "p10": 0.475,
-  "p90": 0.544,
-  "color": "#E3B48D",
-  "top": {
-   "tone": "light",
-   "veil": "far",
-   "lum": 0.846,
-   "p10": 0.783,
-   "p90": 0.914,
-   "color": "#EEEEE2"
-  }
- },
- "/painted/hero/low-tide-study.webp": {
-  "tone": "light",
-  "veil": "mid",
-  "lum": 0.512,
-  "p10": 0.478,
   "p90": 0.55,
   "color": "#E3B48D",
   "top": {
    "tone": "light",
    "veil": "far",
-   "lum": 0.848,
-   "p10": 0.786,
-   "p90": 0.914,
-   "color": "#EFEEE2"
+   "lum": 0.847,
+   "p10": 0.784,
+   "p90": 0.91,
+   "color": "#EEEEE1"
   }
  },
  "/painted/minimal/01.webp": {
@@ -749,38 +701,6 @@
    "p10": 0.01,
    "p90": 0.196,
    "color": "#184940"
-  }
- },
- "/painted/nature/07.webp": {
-  "tone": "light",
-  "veil": "mid",
-  "lum": 0.47,
-  "p10": 0.373,
-  "p90": 0.584,
-  "color": "#7CC2B2",
-  "top": {
-   "tone": "light",
-   "veil": "mid",
-   "lum": 0.433,
-   "p10": 0.348,
-   "p90": 0.54,
-   "color": "#6CBDAD"
-  }
- },
- "/painted/nature/08.webp": {
-  "tone": "dark",
-  "veil": "near",
-  "lum": 0.161,
-  "p10": 0.104,
-  "p90": 0.227,
-  "color": "#6D705B",
-  "top": {
-   "tone": "light",
-   "veil": "mid",
-   "lum": 0.513,
-   "p10": 0.436,
-   "p90": 0.61,
-   "color": "#C1BEB0"
   }
  },
  "/painted/night/waves.webp": {
@@ -1009,18 +929,18 @@
  },
  "/wallpapers/scenes/chill/hero-1440-1440.jpg": {
   "tone": "light",
-  "veil": "mid",
-  "lum": 0.442,
-  "p10": 0.359,
-  "p90": 0.528,
-  "color": "#EA9F7C",
+  "veil": "far",
+  "lum": 0.612,
+  "p10": 0.521,
+  "p90": 0.742,
+  "color": "#F8C295",
   "top": {
    "tone": "light",
    "veil": "mid",
-   "lum": 0.52,
-   "p10": 0.364,
-   "p90": 0.712,
-   "color": "#E8B192"
+   "lum": 0.527,
+   "p10": 0.4,
+   "p90": 0.652,
+   "color": "#F0B286"
   }
  },
  "/wallpapers/scenes/code-circuit-city/hero-1440-1440.jpg": {
@@ -1073,18 +993,18 @@
  },
  "/wallpapers/scenes/code/hero-1440-1440.jpg": {
   "tone": "dark",
-  "veil": "far",
-  "lum": 0.021,
-  "p10": 0,
-  "p90": 0.045,
-  "color": "#1C1342",
+  "veil": "near",
+  "lum": 0.071,
+  "p10": 0.013,
+  "p90": 0.15,
+  "color": "#2C3489",
   "top": {
    "tone": "dark",
    "veil": "far",
-   "lum": 0.012,
-   "p10": 0.001,
-   "p90": 0.015,
-   "color": "#150C21"
+   "lum": 0.014,
+   "p10": 0.008,
+   "p90": 0.023,
+   "color": "#0D1854"
   }
  },
  "/wallpapers/scenes/create-paint-bloom/hero-1440-1440.jpg": {
@@ -1138,17 +1058,17 @@
  "/wallpapers/scenes/create/hero-1440-1440.jpg": {
   "tone": "light",
   "veil": "far",
-  "lum": 0.643,
-  "p10": 0.57,
-  "p90": 0.713,
-  "color": "#DED394",
+  "lum": 0.619,
+  "p10": 0.497,
+  "p90": 0.802,
+  "color": "#F0C2BE",
   "top": {
    "tone": "light",
    "veil": "mid",
-   "lum": 0.558,
-   "p10": 0.466,
-   "p90": 0.69,
-   "color": "#EBB7BD"
+   "lum": 0.51,
+   "p10": 0.468,
+   "p90": 0.556,
+   "color": "#E8AFB0"
   }
  },
  "/wallpapers/scenes/focus-cotton-paper/hero-1440-1440.jpg": {
@@ -1201,18 +1121,18 @@
  },
  "/wallpapers/scenes/focus/hero-1440-1440.jpg": {
   "tone": "light",
-  "veil": "mid",
-  "lum": 0.444,
-  "p10": 0.291,
-  "p90": 0.711,
-  "color": "#9FB496",
+  "veil": "far",
+  "lum": 0.644,
+  "p10": 0.596,
+  "p90": 0.7,
+  "color": "#D9D1C3",
   "top": {
    "tone": "light",
-   "veil": "far",
-   "lum": 0.631,
-   "p10": 0.537,
-   "p90": 0.725,
-   "color": "#CED2B9"
+   "veil": "mid",
+   "lum": 0.5,
+   "p10": 0.432,
+   "p90": 0.582,
+   "color": "#C6BAAA"
   }
  },
  "/wallpapers/scenes/game-neon-rain/hero-1440-1440.jpg": {
@@ -1266,17 +1186,17 @@
  "/wallpapers/scenes/game/hero-1440-1440.jpg": {
   "tone": "dark",
   "veil": "mid",
-  "lum": 0.048,
-  "p10": 0.004,
-  "p90": 0.115,
-  "color": "#562112",
+  "lum": 0.05,
+  "p10": 0.01,
+  "p90": 0.118,
+  "color": "#740B06",
   "top": {
    "tone": "dark",
    "veil": "far",
-   "lum": 0.011,
-   "p10": 0.003,
-   "p90": 0.007,
-   "color": "#1A0D09"
+   "lum": 0.019,
+   "p10": 0.002,
+   "p90": 0.026,
+   "color": "#430503"
   }
  },
  "/wallpapers/scenes/night-milky-way/hero-1440-1440.jpg": {
@@ -1330,17 +1250,17 @@
  "/wallpapers/scenes/night/hero-1440-1440.jpg": {
   "tone": "dark",
   "veil": "far",
-  "lum": 0.035,
-  "p10": 0.014,
-  "p90": 0.065,
-  "color": "#3F292D",
+  "lum": 0.017,
+  "p10": 0.006,
+  "p90": 0.023,
+  "color": "#1D1C22",
   "top": {
    "tone": "dark",
    "veil": "far",
-   "lum": 0.023,
+   "lum": 0.012,
    "p10": 0.004,
-   "p90": 0.044,
-   "color": "#231F28"
+   "p90": 0.01,
+   "color": "#0D1628"
   }
  },
  "/wallpapers/scenes/stream-blue-hour/hero-1440-1440.jpg": {
@@ -1393,18 +1313,18 @@
  },
  "/wallpapers/scenes/stream/hero-1440-1440.jpg": {
   "tone": "dark",
-  "veil": "mid",
-  "lum": 0.037,
-  "p10": 0.008,
-  "p90": 0.082,
-  "color": "#21341A",
+  "veil": "near",
+  "lum": 0.109,
+  "p10": 0.021,
+  "p90": 0.254,
+  "color": "#175B37",
   "top": {
    "tone": "dark",
-   "veil": "far",
-   "lum": 0.019,
-   "p10": 0.004,
-   "p90": 0.054,
-   "color": "#131F0F"
+   "veil": "mid",
+   "lum": 0.071,
+   "p10": 0.049,
+   "p90": 0.094,
+   "color": "#0F5631"
   }
  }
 }

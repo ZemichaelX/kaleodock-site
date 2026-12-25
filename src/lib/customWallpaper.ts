@@ -161,7 +161,7 @@ export function ownWall(scene: SceneId, dark = state.dark): WallId | undefined {
   return scene === "desktop" && dark ? NIGHT_DESKTOP_WALL : SCENE_BY_ID[scene].image;
 }
 
-/** True when a wallpaper is the Scene's own (Four petals on your desktop, Raked light on Focus). */
+/** True when a wallpaper is the Scene's own (Four petals on your desktop, Sage stones on Focus). */
 export const isOwnWallpaper = (scene: SceneId, w: Pick<Wallpaper, "wall">) => !!w.wall && ownWall(scene) === w.wall;
 
 /** The system's own Desktop pick in dark mode (none in light mode, or before hydration). */

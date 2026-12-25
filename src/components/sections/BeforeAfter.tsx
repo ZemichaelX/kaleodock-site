@@ -361,7 +361,7 @@ export function BeforeAfter() {
 
         {/* After: the same desktop with Kaleo Dock, in the Chill Scene. */}
         <motion.div className="absolute inset-0" style={{ clipPath: clipAfter }} aria-hidden>
-          {/* Round 17: Chill's own wallpaper (Apricot sheets), the desk crop, over its placeholder. */}
+          {/* Round 17: Chill's own wallpaper (Apricot glass), the desk crop, over its placeholder. */}
           <span className="absolute inset-0" style={{ background: wallpaperCss(SCENE_BY_ID[CHILL], "blur") }} />
           <DeskWallImg id={moodWallId(CHILL)} className="absolute inset-0 h-full w-full" />
           <div className="absolute left-0 top-0 origin-top-left" style={layer}>

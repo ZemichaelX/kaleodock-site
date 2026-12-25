@@ -21,9 +21,7 @@ export const BOOT_KEY = "kaleo:first-paint:v1";
  * keyed the old way keeps its wallpaper from the first frame; only its ink is dropped (and measured
  * again on that visit), so nobody's pick waits a visit for this change.
  */
-// KD-294 (25 Dec): "shown-2". The hero's Download free and Buy row is a legibility target of its
-// own now (heroLegibility TARGETS), so a record's item indices moved by one after the text block.
-export const INK_VERSION = "shown-2";
+export const INK_VERSION = "shown-1";
 
 /** The version of the wallpaper data this page was built with (bootVersion.ts, set by the head script). */
 const bootVersion = () => (typeof window === "undefined" ? null : ((window as unknown as { __kdBootV?: string }).__kdBootV ?? null));

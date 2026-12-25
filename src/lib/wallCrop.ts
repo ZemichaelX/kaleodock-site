@@ -18,10 +18,6 @@ import type { WallId } from "./wallFiles";
  * Subject boxes [x0, y0, x1, y1], 0 to 1 in each file: the sculpture itself (not its light
  * rays or its reflection), read on a 10% grid over each file and checked with
  * docs/review/round-25/r25d/imagery/subject.py.
- *
- * 25 Dec: the light set replaced the seven Scenes' studio glass pieces. Its pictures are light
- * over the whole frame, with no object to keep clear and the same framing in the desk and the
- * full crop, so the Scenes have no box any more (and the Try it desk no choice of framing).
  */
 export type Box = readonly [x0: number, y0: number, x1: number, y1: number];
 
@@ -32,6 +28,13 @@ export type CropKind = "hero390" | "hero1440" | "hero1920" | "desk" | "deskphone
 export const CROP_AR: Record<CropKind, number> = { hero390: 0.39, hero1440: 1.6, hero1920: 16 / 9, desk: 16 / 9, deskphone: 716 / 1040, wall: 16 / 9 };
 
 export const SUBJECT: Partial<Record<WallId, Partial<Record<CropKind, Box>>>> = {
+  code: { hero390: [0.5, 0.72, 0.94, 0.92], hero1440: [0.43, 0.46, 0.67, 0.9], hero1920: [0.43, 0.46, 0.67, 0.9], desk: [0.1, 0.18, 0.36, 0.7], wall: [0.59, 0.16, 0.87, 0.74] },
+  focus: { desk: [0.09, 0.31, 0.41, 0.7], wall: [0.6, 0.2, 0.86, 0.52] },
+  game: { desk: [0.05, 0.03, 0.39, 0.75], wall: [0.6, 0.03, 0.95, 0.75] },
+  chill: { desk: [0.04, 0.3, 0.37, 0.67], wall: [0.57, 0.22, 0.93, 0.62] },
+  night: { desk: [0.08, 0.1, 0.35, 0.67], wall: [0.08, 0.1, 0.38, 0.67] },
+  stream: { desk: [0.0, 0.35, 0.48, 0.75], wall: [0.0, 0.1, 0.78, 0.85] },
+  create: { desk: [0.1, 0.12, 0.42, 0.78], wall: [0.1, 0.12, 0.45, 0.82] },
   "four-petals-light": { wall: [0.51, 0.53, 0.74, 0.88] },
   "four-petals-dark": { wall: [0.51, 0.53, 0.74, 0.88] },
 };
@@ -41,7 +44,7 @@ export const SUBJECT: Partial<Record<WallId, Partial<Record<CropKind, Box>>>> = 
  * (the wallpaper's own 16:9 framing) wherever that puts the subject on the right, and the
  * desk crop (subject on the left, made for the Moods desk) elsewhere.
  */
-export const TOUR_WALL: Partial<Record<WallId, "wall">> = {};
+export const TOUR_WALL: Partial<Record<WallId, "wall">> = { code: "wall", focus: "wall", game: "wall", chill: "wall" };
 
 const n = (v: number) => Math.round(v * 1000) / 1000;
 

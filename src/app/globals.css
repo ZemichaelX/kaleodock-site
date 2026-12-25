@@ -8148,28 +8148,6 @@ html[data-boot-guard] #top .hi-text::before {
 }
 .hi-text[data-tone="dark"] { --leg-base: rgb(14 16 20 / max(0.62, var(--leg-guard, 0))); }
 .hi-text[data-tone="light"] { --leg-base: rgb(251 250 247 / max(0.62, var(--leg-guard, 0))); }
-/* KD-294: the hero's Download free and Buy row (after launch) reads its own patch (heroLegibility
-   TARGETS): over a mixed one its captions get the same glow as the text block, a band behind the
-   row in the tone base at the patch's guard, fading out above and below, so it never reaches the
-   headline's own (the light set's green and violet under "7 days, every feature" at 390). */
-.hero-intro .hi-refund {
-  position: relative;
-  isolation: isolate;
-}
-.hero-intro .hi-refund[data-tone-mix]::before,
-html[data-boot-guard] #top .hero-intro .hi-refund::before {
-  content: "";
-  position: absolute;
-  inset: -12px -24px -16px;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(to bottom, transparent, var(--leg-base) 12px, var(--leg-base) calc(100% - 16px), transparent);
-}
-.hi-refund[data-tone="dark"] { --leg-base: rgb(14 16 20 / max(0.62, var(--leg-guard, 0))); }
-.hi-refund[data-tone="light"] { --leg-base: rgb(251 250 247 / max(0.62, var(--leg-guard, 0))); }
-html[data-boot-guard] #top .hi-refund:not([data-tone]) {
-  --leg-base: var(--glass-guard);
-}
 /* The picker's names and captions in full secondary ink (64% of the ink fell to 3.7:1 on busy glass). */
 .experience :is(#leg-, .wpk-panel[data-tone]) {
   --wpk-ink-2: var(--ink-2);

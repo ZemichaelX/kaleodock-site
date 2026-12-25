@@ -3,7 +3,7 @@ import { SCENES, type SceneId, type WallVeil } from "./scenes";
 import tones from "./wallpaperTones.json";
 import { WALL_FILES, type WallId } from "./wallFiles";
 import { wallFile } from "./wallImages";
-import { R23_PIECES } from "./wallpapersR23";
+import { R23_PIECES, SCENE_FIRST_ALT } from "./wallpapersR23";
 
 /**
  * Every wallpaper the site shows, in one list. The Wallpapers section and the
@@ -13,10 +13,11 @@ import { R23_PIECES } from "./wallpapersR23";
  * - Round 17: the owner's pack (public/wallpapers/, scripts/wallpapers-build.mjs):
  *   the Desktop set (Four petals, its dark pair Four petals at night, Glass
  *   sunrise) and each Scene's own wallpaper (OWN_SETS).
- * - Round 23 (owner, Figma "Site wallpapers"): each Scene set is five, 01 its own wallpaper
- *   (the light set since 25 Dec), 02 to 04 the round 23 pack (scripts/wallpapers-r23.mjs,
+ * - Round 23 (owner, Figma "Site wallpapers"): each Scene set is five, 01 its studio glass
+ *   piece (its own wallpaper), 02 to 04 the round 23 pack (scripts/wallpapers-r23.mjs,
  *   wallpapersR23.ts), 05 its waves painting (round 16's, public/painted/<scene>/waves.webp).
- *   Studio glass (the Glass kind, renamed) is the six glass paintings.
+ *   Studio glass (the Glass kind, renamed) is the seven Scene 01 pieces, then the six older
+ *   glass paintings: the same wallpapers as in their Scene sets (same ids), counted once.
  * - The painted set (public/painted/<category>/NN.webp, named and toned in
  *   public/painted/manifest.json, painted by scripts/paint-wallpapers.py) fills
  *   the generic kinds.
@@ -121,14 +122,10 @@ export const CATEGORIES: { id: WallpaperCategory; label: string; scene?: true }[
 /**
  * Painted placeholders that don't meet the bar, hidden until the owner
  * replaces them (2026-12-03, round 8): Cities "Harbour at night" and "Rain at night".
- * 25 Dec (KD-294, places): Blue hour, Stairs to the sea, Shallow water and Clearing (cities/07
- * and 08, nature/07 and 08) take the place of Dusk skyline, Fog towers, Alpine dawn and Pine
- * mist. Their files stay (widget faces and a desk on /widgets use them) and so do their ids,
- * so a pick saved before still finds its picture.
  */
-const HIDDEN = new Set(["cities/02", "cities/06", "cities/01", "cities/03", "nature/01", "nature/03"]);
+const HIDDEN = new Set(["cities/02", "cities/06"]);
 
-type Manifest = Partial<Record<WallpaperCategory, { name: string; tone?: WallTone; alt?: string }[]>>;
+type Manifest = Partial<Record<WallpaperCategory, { name: string; tone?: WallTone }[]>>;
 
 /** The painted set, from the manifest. */
 export const PAINTED: Wallpaper[] = CATEGORIES.flatMap(({ id: category }) =>
@@ -148,7 +145,6 @@ export const PAINTED: Wallpaper[] = CATEGORIES.flatMap(({ id: category }) =>
       topTone: measured.topTone ?? meta.tone,
       thumb: `/painted/${category}/${n}-thumb.webp`,
       full,
-      alt: meta.alt,
       source: "painted",
     };
     if (HIDDEN.has(id)) w.hidden = true;
@@ -181,20 +177,15 @@ const DESKTOP_SET: OwnEntry[] = [
   { slug: "glass-sunrise", name: "Glass sunrise", file: "glass-sunrise", look: "light" },
 ];
 
-/**
- * Each Scene's own wallpaper (the owner's pack, round 17). The light set (25 Dec,
- * docs/wallpapers/light-set-manifest.json) replaced the studio glass pieces in the same files:
- * names and alt lines from its manifest. The slugs stay the old ones, since a pick is saved by
- * its id ("focus/sage-stones").
- */
+/** Each Scene's own wallpaper (the owner's pack, round 17). */
 const SCENE_SET: Record<Exclude<SceneId, "desktop">, OwnEntry> = {
-  focus: { slug: "sage-stones", name: "Raked light", file: "focus", look: "light", alt: "Combed dunes in low sun, warm crests over green shade" },
-  game: { slug: "red-blades", name: "Light turn", file: "game", look: "dark", alt: "Ember light that falls on the right, turns and runs along the bottom" },
-  stream: { slug: "lime-discs", name: "Crosscurrent", file: "stream", look: "dark", alt: "Lime and green rings of light that meet on the right" },
-  chill: { slug: "apricot-glass", name: "Apricot sheets", file: "chill", look: "light", alt: "Broad sheets of apricot light, one over the other" },
-  night: { slug: "amber-crescent", name: "Long trails", file: "night", look: "dark", alt: "Amber light trails around a point below the horizon" },
-  code: { slug: "glass-cubes", name: "Weave", file: "code", look: "dark", alt: "Violet bundles of light woven over and under each other" },
-  create: { slug: "blush-loop", name: "Open fan", file: "create", look: "light", alt: "One beam of light that opens into a wide fan of colour" },
+  focus: { slug: "sage-stones", name: "Sage stones", file: "focus", look: "light" },
+  game: { slug: "red-blades", name: "Red blades", file: "game", look: "dark" },
+  stream: { slug: "lime-discs", name: "Lime discs", file: "stream", look: "dark" },
+  chill: { slug: "apricot-glass", name: "Apricot glass", file: "chill", look: "light" },
+  night: { slug: "amber-crescent", name: "Amber crescent", file: "night", look: "dark" },
+  code: { slug: "glass-cubes", name: "Glass cubes", file: "code", look: "dark" },
+  create: { slug: "blush-loop", name: "Blush loop", file: "create", look: "light" },
 };
 
 const hasFiles = (file: string): file is WallId => file in WALL_FILES;
@@ -235,23 +226,24 @@ function wavesOf(scene: Exclude<SceneId, "desktop">, look: WallTone): Wallpaper 
 /** The waves' overall tone (round 16's manifest): the Scene's own. */
 const WAVES_LOOK: Record<Exclude<SceneId, "desktop">, WallTone> = { focus: "light", game: "dark", stream: "dark", chill: "light", night: "dark", code: "dark", create: "light" };
 
-/** Each Scene's set, in order: 01 its own (the light set), 02 to 04 round 23, 05 its waves. */
+/** Each Scene's set, in order: 01 its own (studio glass), 02 to 04 round 23, 05 its waves. */
 function sceneSet(scene: Exclude<SceneId, "desktop">): Wallpaper[] {
   const own = SCENE_SET[scene];
-  const first = hasFiles(own.file) ? [ownWallpaper(scene, { ...own, file: own.file })] : [];
+  const first = hasFiles(own.file) ? [ownWallpaper(scene, { ...own, file: own.file, alt: SCENE_FIRST_ALT[scene] })] : [];
   const r23 = R23_PIECES.filter((p) => p.scene === scene && hasFiles(p.id)).map((p) => ownWallpaper(scene, { slug: p.slug, name: p.name, file: p.id, look: p.look, alt: p.alt }));
   return [...first, ...r23, wavesOf(scene, WAVES_LOOK[scene])];
 }
 const SCENE_SETS = Object.fromEntries((Object.keys(SCENE_SET) as Exclude<SceneId, "desktop">[]).map((id) => [id, sceneSet(id)])) as Record<Exclude<SceneId, "desktop">, Wallpaper[]>;
 
 /**
- * The owner's sets: the Desktop set and each Scene's five. Slots without files are left out.
- * Studio glass listed each Scene's 01 too while those were glass pieces; the light set (25 Dec)
- * is light, not glass, so Studio glass is the six glass paintings again.
+ * The owner's sets: the Desktop set, each Scene's five, and Studio glass's first seven (each
+ * Scene's 01, the same entries, so a pick and a count are the same wallpaper wherever it is
+ * listed). Slots without files are left out.
  */
 export const OWN_SETS: Partial<Record<WallpaperCategory, Wallpaper[]>> = {
   desktop: DESKTOP_SET.filter((e): e is OwnEntry & { file: WallId } => hasFiles(e.file)).map((e) => ownWallpaper("desktop", e)),
   ...SCENE_SETS,
+  glass: Object.values(SCENE_SETS).map((set) => set[0]).filter((w) => w && w.wall),
 };
 
 /** The list grouped by category, hidden ones included (filter with `visible`). */

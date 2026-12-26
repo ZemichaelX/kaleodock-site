@@ -68,7 +68,7 @@ function useViewport(): [number, number] {
   return [w, h];
 }
 
-function GlassTray({ className = "", vertical = false, place }: { className?: string; vertical?: boolean; place?: CSSProperties }) {
+function GlassTray({ className = "", place }: { className?: string; place?: CSSProperties }) {
   const { style, setStyle } = useSceneFlags();
   const ref = useRef<HTMLDivElement>(null);
   const pillId = useId();
@@ -82,7 +82,7 @@ function GlassTray({ className = "", vertical = false, place }: { className?: st
         // KD-158 / KD-155 (round 1W): on phones the chips keep to the screen. Their padding is in px
         // (Tailwind's grows with the browser's text size), the word Glass gives way under 360 (the
         // icon stays), and with larger text the row takes a second line rather than cutting Solid.
-        vertical ? "w-[92px] flex-col items-stretch p-1" : "h-10 px-1 max-md:h-auto max-md:min-h-10 max-md:flex-wrap max-md:gap-y-[2px] max-md:py-[4px]"
+        "h-10 px-1 max-md:h-auto max-md:min-h-10 max-md:flex-wrap max-md:gap-y-[2px] max-md:py-[4px]"
       } ${className}`}
       style={{ borderRadius: 14, ...place }}
     >
@@ -90,14 +90,12 @@ function GlassTray({ className = "", vertical = false, place }: { className?: st
           primary ink (the secondary fell to 3.8:1 on clear glass as a light wallpaper came in). */}
       <span
         id={`${pillId}-label`}
-        className={`t-label flex items-center gap-1.5 text-[var(--ink)] ${
-          vertical ? "justify-center pb-0.5 pt-1.5" : "pl-2.5 pr-1.5"
-        }`}
+        className="t-label flex items-center gap-1.5 pl-2.5 pr-1.5 text-[var(--ink)]"
       >
         <KitDrop16 style={{ width: 14, height: 14 }} aria-hidden />
-        <span className={vertical ? "" : "min-[768px]:max-[1279px]:sr-only max-[359px]:sr-only"}>Glass</span>
+        <span className="min-[768px]:max-[1279px]:sr-only max-[359px]:sr-only">Glass</span>
       </span>
-      <span className={vertical ? "mx-2 my-1 h-px bg-[var(--ink-4)]" : "mx-1 h-4 w-px shrink-0 bg-[var(--ink-4)]"} aria-hidden />
+      <span className="mx-1 h-4 w-px shrink-0 bg-[var(--ink-4)]" aria-hidden />
       {GLASS_STYLES.map((g) => (
         <button
           key={g.id}
@@ -451,8 +449,10 @@ export function Hero({ onScrolled }: { onScrolled: (v: boolean) => void }) {
         {!editing && (
           <>
             {/* On the container's right edge, level with the Island. */}
-            <GlassTray className="tray-right z-10 hidden xl:flex" place={{ top: islandTop + 2 }} />
-            <GlassTray vertical className="right-4 z-10 hidden lg:max-xl:flex" place={{ top: islandTop + 2 }} />
+            {/* KD-356: from 1024 wide too, a row on the widgets' right edge above them (its word Glass
+                hidden below 1280). The upright choice it replaces, 92px wide at the screen's edge, lay
+                over the clock card from 1024 to 1279 and cut "Alarm 07:00" to "Alarm 07". */}
+            <GlassTray className="tray-right z-10 hidden lg:flex" place={{ top: islandTop + 2 }} />
           </>
         )}
         {/* The hero is wallpaper, the Island, the column, a few widgets and the dock:

@@ -59,7 +59,7 @@ const layers = () =>
     });
 
 const base = arg("serve") ? await serve(val("serve") || 3417) : val("base") || "http://localhost:3412";
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ["--font-render-hinting=none"] });
 const misses = [];
 let checks = 0;
 try {

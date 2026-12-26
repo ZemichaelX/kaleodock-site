@@ -101,7 +101,7 @@ function sourceHits() {
 // ---- the crawl ------------------------------------------------------------------------------
 async function crawl(base, routes) {
   const { chromium } = require("playwright");
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: ["--font-render-hinting=none"] });
   const out = [];
   try {
     for (const launched of [false, true]) {

@@ -32,7 +32,7 @@ async function serve(port) {
   throw new Error("check-kd: next start did not answer in 60 s");
 }
 
-const LAUNCH = { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] };
+const LAUNCH = { args: ["--font-render-hinting=none", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] };
 const size = (s) => {
   const [width, height] = s.split("x").map(Number);
   return { width, height };

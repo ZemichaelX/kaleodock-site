@@ -9,7 +9,7 @@ import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const base = process.argv[2] || "http://localhost:3483";
 const FAKE = `window.PaddleBillingV1 = { Initialized: false, Environment: { set() {} }, Initialize() { this.Initialized = true; window.__inits = (window.__inits || 0) + 1; }, Update() {}, Checkout: { open(o) { window.__opened = o; } } };`;
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ["--font-render-hinting=none"] });
 let allOk = true;
 for (const mode of ["ok", "fail", "hang"]) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });

@@ -50,7 +50,7 @@ async function serve(port) {
   throw new Error("first-paint-film: next start did not answer in 60 s");
 }
 
-const LAUNCH = { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] };
+const LAUNCH = { args: ["--font-render-hinting=none", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] };
 const FILM_MS = 3000;
 const PICKS = "kaleo:wallpaper-picks:v1";
 const BOOT = "kaleo:first-paint:v1";

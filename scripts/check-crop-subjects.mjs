@@ -341,6 +341,25 @@ for (const vp of SIZES) for (const launched of [false, true]) for (const scheme 
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: "reduce" });
   const page = await ctx.newPage();
   await page.goto(`${BASE}/${launched ? "?checkout=1" : ""}`, { waitUntil: "load", timeout: 120000 });
+  // The boxes are read in the site's own fonts (Funnel Sans and Funnel Display), never in their
+  // fallback: in CI the first read came before they were in use, and the wider fallback text pushed
+  // the chips 37 px further right at 768x1024, onto the petals (13 failing pairs that a visitor sees
+  // for a moment at most). document.fonts.status says "loaded" even when a face failed, so each
+  // Funnel face's own status is what is waited for.
+  const fontsIn = await page.waitForFunction(
+    () => {
+      const faces = [...document.fonts].filter((f) => /Funnel/.test(f.family) && !/Fallback/.test(f.family));
+      return faces.length > 0 && faces.some((f) => /Sans/.test(f.family) && f.status === "loaded") && faces.some((f) => /Display/.test(f.family) && f.status === "loaded");
+    },
+    null,
+    { timeout: 20000 },
+  ).then(() => true, () => false);
+  if (!fontsIn) {
+    fails.push(`${size} (${scheme}): the site's fonts (Funnel Sans and Funnel Display) did not load within 20 s, so nothing was measured in them`);
+    await ctx.close();
+    continue;
+  }
+  await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(1500);
   for (const { id: scene, key, match } of PLACES[scheme]) {
     await page.locator("#top .hk-keys button:visible").nth(key).click();

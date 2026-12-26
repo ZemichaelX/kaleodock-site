@@ -230,7 +230,7 @@ export function FaqSection() {
       <div className="flex flex-col lg:flex-row lg:items-start lg:gap-20">
         {/* Round 25: sticks where anchors land, 16px under the nav (76 + 16). */}
         <div className="lg:sticky lg:top-[92px] lg:w-[440px] lg:shrink-0">
-          <SectionHeader className="!mb-6 max-lg:!mb-8 [&_h2]:max-w-none" title="Questions." sub="Short answers about buying, using and trusting Kaleo Dock." />
+          <SectionHeader className="!mb-6 max-lg:!mb-8 [&_h2]:max-w-none" title="What to know before you buy" sub="Short answers on the price, the trial, licenses, games and Windows." />
           <Stuck className="max-lg:hidden" />
         </div>
         <div className="min-w-0 flex-1">

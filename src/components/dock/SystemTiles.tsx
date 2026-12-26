@@ -7,7 +7,7 @@ import { useContext, useEffect, useRef, useState, type KeyboardEvent, type Point
 import { Panel } from "@/components/sections/control/Panel";
 import { BATTERY, batteryLeft } from "@/components/sections/control/model";
 import { dispatchCC, useCCState } from "@/components/sections/control/store";
-import { clockParts, useMinuteLive } from "@/lib/state";
+import { clockParts, useClockMode, useHour12, useMinuteLive } from "@/lib/state";
 import { ClockFace, useMusic } from "@/components/hero/widgets";
 import type { BatteryStyle, Edge } from "@/lib/dockSetup";
 import { BatteryTile, levelTone } from "./BatteryTile";
@@ -71,7 +71,8 @@ export function BatteryTileGroup({ layout, edge, style, reduced, still, onMenu }
   const menuOpen = useFlyoutOpen("tray-menu");
   const open = onMenu ? menuOpen : ccOpen;
   const tone = levelTone(level);
-  const left = charging ? (level >= 100 ? "Fully charged" : "Full at 23:10") : batteryLeft(cc);
+  // KD-467: how long is left, not a clock time counted from the sample moment.
+  const left = charging ? (level >= 100 ? "Fully charged" : "1 h 43 min to full") : batteryLeft(cc);
   const mode = cc.saver ? "Battery saver" : "Balanced";
   return (
     <span className="td-hov relative flex shrink-0" data-open={open ? "" : undefined}>
@@ -379,7 +380,10 @@ export function SoundTile({ layout, edge, reduced }: { layout: TileLayout; edge:
 
 export function ClockTile({ layout, edge, reduced, vertical }: { layout: "full" | "compact"; edge: Edge; reduced: boolean; vertical?: boolean }) {
   const now = useMinuteLive();
-  const p = clockParts(now);
+  const h12 = useHour12();
+  const p = clockParts(now, h12);
+  // KD-467: a real clock with no time yet (server, hydration) names no time.
+  const pending = useClockMode() === "real" && !now;
   const btn = useRef<HTMLButtonElement>(null);
   const open = useFlyoutOpen("calendar");
   return (
@@ -393,11 +397,11 @@ export function ClockTile({ layout, edge, reduced, vertical }: { layout: "full" 
         onClick={(e) => toggleFlyout("calendar", e)}
         className={`td-tile td-clock flex shrink-0 rounded-[20px] ${vertical ? "h-11 w-11 flex-col items-center justify-center gap-0.5 rounded-[14px]" : `h-10 items-center justify-center gap-2 ${layout === "compact" ? "is-compact" : ""}`}`}
       >
-        <Named name={`${p.time}, ${p.date}. Opens the calendar.`}>
+        <Named name={pending ? "Clock. Opens the calendar." : `${p.time}, ${p.date}. Opens the calendar.`}>
         {vertical ? (
           <>
-            <span className="td-time is-small tabular-nums">{p.time}</span>
-            <span className="whitespace-nowrap text-[10px] leading-3 text-[var(--ink-2)]">{p.short.split(" ").slice(0, 2).join(" ")}</span>
+            <span className="td-time is-small tabular-nums" style={pending ? { visibility: "hidden" } : undefined}>{p.hm}</span>
+            <span className="whitespace-nowrap text-[10px] leading-3 text-[var(--ink-2)]" style={pending ? { visibility: "hidden" } : undefined}>{p.short.split(" ").slice(0, 2).join(" ")}</span>
           </>
         ) : (
           /* The Clock's one face (Figma 425:22900, A3b), shared with the Clock widget. */

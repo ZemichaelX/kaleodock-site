@@ -2,7 +2,7 @@
 
 import { POPOVER_GAP } from "@/lib/trayHeight";
 import { measureSoon } from "@/lib/heroLegibility";
-import { useMinuteLive } from "@/lib/state";
+import { clockParts, useHour12, useMinuteLive } from "@/lib/state";
 
 import { KitBatteryHigh16 } from "@/components/icons/kitset/KitBatteryHigh16";
 import { KitBatterySaver16 } from "@/components/icons/kitset/KitBatterySaver16";
@@ -214,9 +214,11 @@ export function QuickSettings({ vertical, edge, marginBottom, lift, clock = fals
 /** The taskbar clock in the status cluster (Figma dock): the visitor's own time, the date under it. */
 function StatusClock() {
   const now = useMinuteLive();
+  // KD-467: the visitor's 12 or 24 hours (the hero's real clock).
+  const p = clockParts(now, useHour12());
   return (
-    <span className="flex w-12 flex-col items-end leading-none" aria-hidden>
-      <span className="t-title tabular-nums text-[var(--ink)]">{now ? `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}` : "\u00a0"}</span>
+    <span className="flex min-w-12 flex-col items-end leading-none" aria-hidden>
+      <span className="t-title whitespace-nowrap tabular-nums text-[var(--ink)]">{now ? p.time : "\u00a0"}</span>
       <span className="t-caption mt-0.5 whitespace-nowrap text-[var(--ink-2)]">{now ? now.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) : "\u00a0"}</span>
     </span>
   );

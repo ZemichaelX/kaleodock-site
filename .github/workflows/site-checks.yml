@@ -325,6 +325,10 @@ jobs:
       - run: tar -xzf next-build.tgz
       - name: Each Try it Scene loads its own wallpaper
         run: node scripts/check-tour-walls.mjs --serve=3417
+      # KD-467: the Island and Control Center cards line up to the pixel at 1920, 1440, 1366, 1280 and 1024
+      # (one gap, the pictures on a shared row, one radius); one column below 1024.
+      - name: The Island and Control Center cards line up
+        run: node scripts/check-every-cards.mjs --serve=3427
       # KD-340 (orchestrator, 25 Dec): every Scene's subject is in every desktop crop of the hero.
       # KD-391: and the Desktop's (Light and Dark), before launch and after, with no UI over it.
       - name: Each Scene's and the Desktop's subject in every desktop crop

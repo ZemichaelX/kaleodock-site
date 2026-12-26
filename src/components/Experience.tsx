@@ -23,7 +23,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { ClosingBand } from "@/components/ClosingBand";
 import { ArtContext, type ArtName } from "@/components/hero/art";
 import type { SceneId } from "@/lib/scenes";
-import { SceneProvider, useMedia, useScene } from "@/lib/state";
+import { RealClock, SceneProvider, useMedia, useScene } from "@/lib/state";
 
 // Below the fold: each heavy section is its own chunk, loaded on the first input and
 // mounted as it comes near (DeferredSection.tsx). Heights: phones, then md up (round 25:
@@ -147,7 +147,10 @@ function Shell({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, st
 const PageSections = memo(function PageSections({ wallpapers, gallery, narrow, reduced }: { wallpapers: Partial<Record<SceneId, string>>; gallery: Gallery; narrow: boolean; reduced: boolean }) {
   return (
           <main id="main" tabIndex={-1}>
-            <Hero onScrolled={setScrolled} />
+            {/* KD-467: the hero's clocks show the visitor's own time (state.tsx, RealClock). */}
+            <RealClock>
+              <Hero onScrolled={setScrolled} />
+            </RealClock>
             {(reduced || narrow) && <ScenesStatic />}
             {/* Round 10: the why (before and after), one desk to try, then the everyday tools. */}
             <LiveScope margin="15%"><BeforeAfter /></LiveScope>

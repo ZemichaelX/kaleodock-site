@@ -12,7 +12,7 @@ import { CHAPTERS, tourReduce, type TourAction } from "@/components/sections/tou
 import { CHAPTER_SCRIPTS } from "@/components/sections/tour/scripts";
 import { DemoCursor, offersPause, useDemo, useLazyMount, type DemoApi } from "@/lib/demo";
 import { SCENES, SCENE_BY_ID, wallpaperCss, type SceneId } from "@/lib/scenes";
-import { LiveContext, useSceneFlags } from "@/lib/state";
+import { LiveContext, RealClock, useSceneFlags } from "@/lib/state";
 import type { Gallery } from "@/lib/wallpaperGallery";
 
 /** Set when public/demo/demo.mp4 exists; the video then replaces the simulation. */
@@ -171,7 +171,7 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
 
   return (
     <section id="try" className={SECTION_DARK} data-tone="dark">
-      <SectionHeader className="r14-head" title="Try it." sub={<><span className="max-md:hidden">One desk, four things to try. Pick a chapter and watch, or click anything on the desk yourself.</span><span className="md:hidden">Scenes, the Island, Control Center and widgets, on a real desk.</span></>} />
+      <SectionHeader className="r14-head" wide title="Try the dock here before you install it" sub={<><span className="max-md:hidden">One desk, four chapters. Pick one and watch, or click anything on the desk yourself.</span><span className="md:hidden">Scenes, the Island, Control Center and widgets, on a real desk.</span></>} />
 
       {/* The chapters, above the desk. data-dock-clear: never under a dock on phones. */}
       <div data-dock-clear className="mb-4 flex items-center justify-between gap-3 md:mb-5">
@@ -221,7 +221,10 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
           style={{ background: wallpaperCss(lookScene, "blur") }}
         >
           <Activity mode={near ? "visible" : "hidden"}>
-            <LiveContext.Provider value={seen}>{mounted && box && <TourStage box={box} s={s} dispatch={dispatch} reduced={reduced} walls={walls} />}</LiveContext.Provider>
+            <LiveContext.Provider value={seen}>
+              {/* KD-467: a dock the visitor can use shows their own time too. */}
+              <RealClock>{mounted && box && <TourStage box={box} s={s} dispatch={dispatch} reduced={reduced} walls={walls} />}</RealClock>
+            </LiveContext.Provider>
           </Activity>
         </div>
         {!reduced && mounted && <DemoCursor layerRef={layerRef} />}
@@ -262,7 +265,7 @@ function VideoTour({ src }: { src: string }) {
   }, [reduced]);
   return (
     <section id="try" className={SECTION_DARK} data-tone="dark">
-      <SectionHeader className="r14-head" title="Try it." sub="Scenes, the Island, Control Center and widgets, on a real desk." />
+      <SectionHeader className="r14-head" wide title="Try the dock here before you install it" sub="Scenes, the Island, Control Center and widgets, on a real desk." />
       {/* Capped to the screen like the simulated desk; the recording is letterboxed, never cropped. */}
       <div className={`relative aspect-[16/9] w-full overflow-hidden rounded-[20px] bg-[#101214] ${DESK_FRAME}`}>
         <video ref={ref} src={src} muted loop playsInline controls preload="metadata" className="absolute inset-0 h-full w-full object-contain" />

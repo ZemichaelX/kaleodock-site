@@ -32,6 +32,7 @@ function Well({ className = "", children, label }: { className?: string; childre
     <div
       role={label ? "group" : undefined}
       aria-label={label}
+      data-every-pic=""
       className={`${toneClass("light")} relative flex items-center justify-center overflow-hidden ${className}`}
       style={{ background: wallpaperCss(SCENE_BY_ID[WALL], "blur"), ...toneVars(WALL, "light") } as CSSProperties}
     >
@@ -69,20 +70,23 @@ export function EverydaySection() {
     <section id="everyday" className={SECTION_LIGHT} data-tone="light">
       <SectionHeader
         className="r14-head"
-        title="Useful every day."
+        title="The things you check all day, one click away"
+        wide
         sub={
           <>
-            The Island shows what is happening now. The dock keeps the small tools<span className="max-md:hidden"> you reach for all day</span> one click away.
+            The Island shows what is happening now.<span className="max-md:hidden"> Timers, a note and Control Center sit in the dock.</span>
           </>
         }
       />
 
-      {/* KD-158: one column the width of the screen on phones (the two tools below were 360px wide and stretched it at 320). */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      {/* KD-158: one column the width of the screen on phones (the two tools below were 360px wide and stretched it at 320).
+          KD-467: from 1024 up the two cards share their rows (subgrid): the headings in one row, the pictures in the
+          next, one 24px gap in both, so a longer text can never push one picture down. Below 1024 unchanged. */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-y-6">
         {/* The Island. On phones the card's chrome and heading drop away and the stack leads. */}
-        <article className="every-card flex flex-col gap-6 max-md:contents">
+        <article className="every-card flex flex-col gap-6 max-md:contents lg:row-span-2 lg:grid lg:grid-rows-subgrid lg:gap-6" data-every-card="island">
           <CardHead className="max-md:hidden" title="The Island" line="A pill at the top of the screen that changes shape for the moment: music, a timer, charging, an app opening, Do not disturb." />
-          <Well label="The Island's moments" className="h-[260px] rounded-[20px] md:h-[436px]">
+          <Well label="The Island's moments" className="h-[260px] rounded-[20px] md:h-[436px] lg:h-auto lg:min-h-[444px]">
             <IslandStack />
           </Well>
         </article>
@@ -93,10 +97,10 @@ export function EverydaySection() {
           <KeepAwake />
         </div>
 
-        <article className="every-card flex flex-col gap-4 max-md:contents">
+        <article className="every-card flex flex-col gap-4 max-md:contents lg:row-span-2 lg:grid lg:grid-rows-subgrid lg:gap-6" data-every-card="control">
           <CardHead className="max-md:mt-6" title="Control Center" line="Wi-Fi, Bluetooth, sound, brightness, Do not disturb and Warm screen, one click from the dock." />
           {/* Phones (Figma 141:2857): the panel 16px from the wallpaper's edges, 20px from its top and bottom. */}
-          <Well className="min-h-[404px] min-w-0 flex-1 rounded-[16px] px-4 py-5 max-[374px]:px-2 md:min-h-[444px] md:p-2">
+          <Well className="min-h-[404px] min-w-0 flex-1 rounded-[16px] px-4 py-5 max-[374px]:px-2 md:min-h-[444px] md:p-2 lg:rounded-[20px]">
             <ControlCenterPanel />
           </Well>
         </article>

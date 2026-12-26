@@ -6140,23 +6140,13 @@ html[data-capture] body {
 }
 /* .lw-use.is-on ("In use"): the one selected style (ui/Selected.tsx). */
 
-/* Light on your PC: the raised card, the accent number, and the Task Manager-style bars. */
+/* Light on your PC: the raised card and the accent figures (KD-467: no bars). */
 .lw-raised {
   background: var(--lw-raised);
   box-shadow: inset 0 0 0 1px var(--page-line);
 }
 .lw-under {
   color: var(--mark-text);
-}
-.lw-track {
-  background: rgb(var(--page-ink-rgb) / 0.12);
-}
-.lw-track-fill {
-  background: #4a4f56;
-  transition: width 0.7s ease-out;
-}
-.lw-track-fill.is-me {
-  background: var(--mark);
 }
 
 /* Set up in a minute: nodes on a line, step cards with a well, small dark mocks. */
@@ -6271,8 +6261,7 @@ section[data-off] .lw-bar-fill {
   .lw-line-run {
     opacity: 0;
   }
-  .lw-wp-tile,
-  .lw-track-fill {
+  .lw-wp-tile {
     transition: none;
   }
   .lw-wp-tile:hover {
@@ -9290,6 +9279,16 @@ html[data-boot-guard] #top .hi-refund:not([data-tone]) {
   white-space: nowrap;
   color: var(--ink);
   text-box: trim-both cap alphabetic;
+}
+/* KD-467: in 12 hours "AM"/"PM" after the minutes, small caps on the time's baseline, sized so the
+   clock tile keeps its 118px ("12:59 PM" fits). */
+.td-clock-ampm {
+  margin-left: 2px;
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink-2);
 }
 /* The hairline between the time and the date: 1 x 12, the ink at 22%. */
 .td-clock-rule {

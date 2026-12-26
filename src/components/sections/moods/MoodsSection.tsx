@@ -10,7 +10,7 @@ import { SECTION_DARK, SectionHeader } from "@/components/sections/SectionHeader
 import { warmSceneWall } from "@/lib/heroWalls";
 import { SCENES } from "@/lib/scenes";
 import { sectionScene } from "@/lib/sectionWalls";
-import { useIsActiveScene, useMedia, useScene, useSceneFlags } from "@/lib/state";
+import { SampleClock, useIsActiveScene, useMedia, useScene, useSceneFlags } from "@/lib/state";
 import { MoodKeys } from "./MoodKeys";
 import { MOOD_ON_DARK, moodName, moodThumb, moodThumbAvif, moodWallId, type MoodId } from "./tone";
 import { DeskWallImg } from "@/components/sections/wallpapers/DeskWallImg";
@@ -20,9 +20,9 @@ import "./moods.css";
 
 /** The section's copy (Figma 123:185 / 127:1188). The lead is shorter on phones. */
 export const moodsCopy = {
-  title: "Seven moods. One key.",
-  lead: "A Scene changes the wallpaper, the dock, the widgets, the accent colour and Do not disturb in one press. Set any of them to switch on by app or by time.",
-  leadPhone: "A Scene changes the wallpaper, the dock, the widgets, the accent colour and Do not disturb in one press.",
+  title: "Change the whole desk with one key",
+  lead: "A Scene sets the wallpaper, the dock, the widgets, the accent colour and Do not disturb together. Set any of them to switch on by app or by time.",
+  leadPhone: "A Scene sets the wallpaper, the dock, the widgets, the accent colour and Do not disturb together.",
 };
 
 const DONE = motionValue(1);
@@ -143,11 +143,14 @@ export function MoodsSection({ progress, sectionRef }: { progress?: MotionValue<
   const shown = sectionScene(scene, "moods").id as MoodId;
   const wide = useMedia("(min-width: 1024px)");
   const phone = !useMedia("(min-width: 640px)", true);
+  // KD-467: a picture below the hero keeps the sample moment, though desktop mounts it in the hero's tree.
   return (
+    <SampleClock>
     <section id="scenes" ref={sectionRef} className={`relative ${SECTION_DARK}`} data-tone="dark" aria-labelledby="scenes-title">
       <SectionHeader
         id="scenes-title"
         className="md-head"
+        wide
         title={moodsCopy.title}
         sub={
           <>
@@ -194,5 +197,6 @@ export function MoodsSection({ progress, sectionRef }: { progress?: MotionValue<
         </span>
       </div>
     </section>
+    </SampleClock>
   );
 }

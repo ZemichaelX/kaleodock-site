@@ -24,7 +24,7 @@ import { RollingNumber } from "@/components/motion";
 import { useEffect } from "react";
 import { fmtHms, fps, series, sparkPath, stream } from "@/lib/live";
 import type { SceneId, WidgetId } from "@/lib/scenes";
-import { SAMPLE_START, clockParts, useMinuteLive, useNowMs, useReducedMotion, useTick } from "@/lib/state";
+import { SAMPLE_START, clockParts, formatHM, useClockMode, useHour12, useMinuteLive, useNowMs, useReducedMotion, useTick } from "@/lib/state";
 import { CITY, describe, temp, useTempUnit, useWeather } from "@/lib/weather";
 import {
   POMODORO_LENGTH,
@@ -198,9 +198,14 @@ export function nextEvent(now: Date) {
 /** The one weather reading every dock, Island and taskbar shows: the New York sample at 21:27 on Sat 5 Dec. */
 export function useWeatherReading() {
   const w = useWeather();
+  // KD-467: the reading stays the New York sample; in the hero its day or night follows the visitor's
+  // own hour (06:00 to 18:00 is day), so the icon is right by day and by night.
+  const real = useClockMode() === "real";
+  const now = useMinuteLive();
   if (!w.data) return null;
   const d = describe(w.data.code);
-  return { live: false, temp: w.data.temp, label: d.label, sky: d.sky, isDay: w.data.isDay, data: w.data };
+  const isDay = real && now ? now.getHours() >= 6 && now.getHours() < 18 : w.data.isDay;
+  return { live: false, temp: w.data.temp, label: d.label, sky: d.sky, isDay, data: w.data };
 }
 
 
@@ -297,20 +302,26 @@ export function NowPlayingFace({ track, title, artist, playing, compact }: { tra
  * dock. The minute digits come in from 4px below.
  */
 export function ClockFace({ now, compact = false, reduced = false }: { now: Date | null; compact?: boolean; reduced?: boolean }) {
-  const p = clockParts(now);
-  const [hh, mm] = p.time.split(":");
+  // KD-467: inside the hero the visitor's own time, in 12 hours with a small "AM"/"PM" when their
+  // system uses them; hidden (its space kept) until the first client tick.
+  const h12 = useHour12();
+  const pending = useClockMode() === "real" && !now;
+  const hide = pending ? ({ visibility: "hidden" } as const) : undefined;
+  const p = clockParts(now, h12);
+  const [hh, mm] = p.hm.split(":");
   return (
     <>
-      <span className="td-clock-time">
+      <span className="td-clock-time" style={hide}>
         {hh}:
         <span className="td-mm" key={mm} data-reduced={reduced ? "" : undefined}>
           {mm}
         </span>
+        {p.ampm && <span className="td-clock-ampm">{p.ampm}</span>}
       </span>
       {!compact && (
         <>
           <span className="td-clock-rule" aria-hidden />
-          <span className="td-clock-date">
+          <span className="td-clock-date" style={hide}>
             <span className="t-caps text-[var(--ink-2)]">{p.day}</span>
             <span className="t-caps text-[var(--ink)]">{p.dayMonth}</span>
           </span>
@@ -364,15 +375,22 @@ function DockPomodoro() {
 function DockCalendar() {
   // Round 24: the sample moment until the clock runs (server and hydration), like the tray's
   // clock, so the chip paints whole from the first frame; the live value is the same minute.
-  const now = useMinuteLive() ?? SAMPLE_START;
+  // KD-467: in the hero the next event is counted from the visitor's own time; until it is read the
+  // chip keeps its space and shows nothing (no made-up "in 33 min").
+  const live = useMinuteLive();
+  const real = useClockMode() === "real";
+  const h12 = useHour12();
+  const now = live ?? SAMPLE_START;
   const e = nextEvent(now);
+  const when = h12 ? e.when.replace(/\b\d{2}:\d{2}\b/g, (t) => formatHM(t, true)) : e.when;
+  const hide = real && !live ? ({ visibility: "hidden" } as const) : undefined;
   const glyph = <KitCalendar20 className="shrink-0 text-[var(--ink)]" style={g20} aria-hidden />;
   return (
     <div className={TILE_ROW}>
       {glyph}
-      <span className="min-w-0">
+      <span className="min-w-0" style={hide}>
         <span className={ttl}>{e.title}</span>
-        <span className={`${sub} tabular-nums`}>{e.when}</span>
+        <span className={`${sub} tabular-nums`}>{when}</span>
       </span>
     </div>
   );

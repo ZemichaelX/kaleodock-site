@@ -12,14 +12,16 @@ crop, stand in the one room clear in every tablet view (a column at x 0.74 to 0.
 above the dock), their caustics falling into the strip to its left. `desktop_square.py light|dark`
 builds both: the wall and floor rebuilt as a smooth field from everything round the petals (with the
 picture's own grain), the floor drawn out below the new foot (y 0.744), the petals carried over with
-their shadow and caustics. KD-393: their backdrop is that same smooth wall field (built round the whole
-petal group, their join included), so subtracting it leaves the petals whole; at full size they look
-as in the 16:10 picture, joined, same colours, clean outlines. A first try estimated it from the layer
-round four ovals that ended inside the outlines: the join came out as a hole of wall, washed white and
-blue, and the green petal's outline went soft. Their light on the floor and the wall (the warm glow
-and the caustics) comes over through one soft oval round the group, so it fades out on every side: a
-mask with straight ramps left a block of warm light with a straight top and a corner to the right of
-the red petal in Dark, and a brown rim round the petals.
+their shadow and caustics. KD-393: they are moved as one piece with all their light: the whole band of the
+16:10 picture their glow, shadow and caustics lie in (x 400 to the right edge, y 900 to the bottom;
+outside it the light is within 2 levels of the wall), with only its wall taken off (the same smooth
+wall field the background is built from, made round the whole group, the join included) and nothing
+painted or masked inside it. Only the band's own edges fade, where its light has already faded into
+the wall: the steps there are at most 2.5 levels, spread over about 40 px. Scaled back up, the band
+matches the 16:10 picture at full size, Light and Dark, the floor light on every side included.
+Earlier tries masked round the petals: four ovals ending inside the outlines left a hole of wall at
+the join, washed white and blue; straight ramps round the floor light left a block of warm light with
+a straight top and a corner in Dark, and a brown rim.
 
 The Desktop's crops now include it (`wallFiles.ts`), and from 768 to 1279 wide it wins at any density
 or aspect (`wallImages.ts` bandsOf); every other band's preload starts at 1280, so a tablet fetches one file.
@@ -42,6 +44,5 @@ Against #52's build (the 16:10 crop on tablets) it fails on exactly the finding:
 810x1080, 820x1180, 834x1194, 1024x768, 1100x800 and 1194x834, the form at 768x1024 and 1024x768,
 the widgets at 1024x768 after launch, in Light and Dark. On this branch: 306 pairs, 0 failing.
 
-![The petals in the square (left) and in the 16:10 crop (right), Light](petals-light-vs-16x10.jpg)
+![The band in the square, scaled back up (top), and in the 16:10 picture (bottom), Light](petals-light-vs-16x10.jpg)
 ![The same, Dark](petals-dark-vs-16x10.jpg)
-![Dark: the floor light before (left, a block with a straight top) and after (right, a soft fade)](floor-dark-before-after.jpg)

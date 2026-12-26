@@ -27,8 +27,6 @@ def oval(cx, cy, rx, ry, edge=0.08):
     return np.clip((1.0 - r) / edge, 0, 1)
 # The four petals in the 16:10 crop (2880 x 1800), each an oval round its outline.
 petals = np.maximum.reduce([oval(1660, 1232, 130, 152), oval(1868, 1236, 112, 160), oval(1640, 1436, 152, 110), oval(1915, 1440, 124, 118)])
-# Their shadow and caustics on the floor, left of and under them.
-floor = np.clip((yy - 1440) / 40, 0, 1) * np.clip((1780 - yy) / 60, 0, 1) * np.clip((xx - 450) / 200, 0, 1) * np.clip((2400 - xx) / 120, 0, 1)
 
 # 1. The background: the wall and floor are one smooth sweep, so they are rebuilt as a smooth field from
 #    everything outside a generous mask round the petals, their glow, shadow and caustics (a very wide
@@ -57,15 +55,15 @@ def rows(a, h):
 sq = np.concatenate([rows(bg[:FOOT, x0:x1], foot), rows(bg[FOOT:, x0:x1], N - foot)], axis=0)
 seam = fblur(sq[foot - 16:foot + 16], 4); sq[foot - 16:foot + 16] = seam
 
-# 3. The petals with their shadow and caustics, K of their size, centre x 0.79, foot at y 0.744.
+# 3. The petals with all their light, K of their size, centre x 0.79, foot at y 0.744: the whole band of
+#    the picture their glow, shadow and caustics lie in (x 400 to the right edge, y 900 to the bottom;
+#    outside it the light is within 2 levels of the wall), moved as one piece.
 K = 0.45
-sx0, sy0, sx1, sy1 = 1300, 950, 2300, 1790
+sx0, sy0, sx1, sy1 = 400, 900, W, H
 lw, lh = round((sx1 - sx0) * K), round((sy1 - sy0) * K)
 def sub(a):
     return np.asarray(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).resize((lw, lh), Image.LANCZOS)).astype(np.float32)
 L = sub(src[sy0:sy1, sx0:sx1])
-lp = np.asarray(Image.fromarray((petals[sy0:sy1, sx0:sx1] * 255).astype(np.uint8)).resize((lw, lh), Image.LANCZOS)).astype(np.float32) / 255
-lf = np.asarray(Image.fromarray((floor[sy0:sy1, sx0:sx1] * 255).astype(np.uint8)).resize((lw, lh), Image.LANCZOS)).astype(np.float32) / 255
 lx = round(0.79 * N - (1765 - sx0) * K); ly = round(foot - (FOOT - sy0) * K)
 reg = sq[ly:ly + lh, lx:lx + lw]
 # KD-393: the layer's backdrop is the smooth wall field of step 1, built from everything round a
@@ -75,17 +73,12 @@ reg = sq[ly:ly + lh, lx:lx + lw]
 # of wall, washed white and blue, and the green petal's outline went soft.
 F = sub(field[sy0:sy1, sx0:sx1])
 Lt = np.clip(L - F + fblur(reg, 20), 0, 255)
-# Carried over generously: round every petal and their join (on the wall the result is the new wall).
-hull = np.maximum.reduce([oval(1660, 1232, 130 * 1.3, 152 * 1.3, 0.25), oval(1868, 1236, 112 * 1.3, 160 * 1.3, 0.25), oval(1640, 1436, 152 * 1.3, 110 * 1.3, 0.25), oval(1915, 1440, 124 * 1.3, 118 * 1.3, 0.25), oval(1770, 1340, 140, 140, 0.25)])
-lp = np.asarray(Image.fromarray((hull[sy0:sy1, sx0:sx1] * 255).astype(np.uint8)).resize((lw, lh), Image.LANCZOS)).astype(np.float32) / 255
-# Their light on the floor and the wall (the warm glow and the caustics) is carried over through one soft
-# oval round the group, so it fades out on every side with no edge, corner or rim (KD-393: a mask with
-# straight ramps left a block of warm light with a straight top in Dark, and a rim round the petals).
-GX, GY, GRX, GRY = 1790, 1500, 520, 300
-gr2 = ((xx - GX) / GRX) ** 2 + ((yy - GY) / GRY) ** 2
-glow = np.clip((np.exp(-2.5 * gr2) - np.exp(-2.5)) / (1 - np.exp(-2.5)), 0, 1)
-lf = np.asarray(Image.fromarray((glow[sy0:sy1, sx0:sx1] * 255).astype(np.uint8)).resize((lw, lh), Image.LANCZOS)).astype(np.float32) / 255
-a = np.maximum(lp, lf * 0.95)
+# Carried over whole, with no mask: only the band's own edges fade, where its light has already faded
+# into the wall (KD-393: masks round the petals and their floor light left a block of warm light with a
+# straight top in Dark, and a rim round the petals).
+fx = np.arange(lw)[None, :] / lw; fy = np.arange(lh)[:, None] / lh
+ss = lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1))
+a = ss(fx / 0.1) * ss((1 - fx) / 0.06) * ss(fy / 0.12) * ss((1 - fy) / 0.1)
 a = fblur(a[..., None].repeat(3, 2), 2)
 sq[ly:ly + lh, lx:lx + lw] = reg * (1 - a) + Lt * a
 Image.fromarray(np.clip(sq, 0, 255).astype(np.uint8)).save(out)

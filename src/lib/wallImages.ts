@@ -120,6 +120,15 @@ function bandsOf(id: WallId): Band[] {
   if (crops === "1280,1440,1920,390") return BANDS_R30B;
   if (crops === "1440,1536,1920,390") return BANDS_R32;
   if (crops === "1280,1440,1536,1920,390") return BANDS_R32_FOCUS;
+  // KD-391: the Desktop's square for tablets (768 to 1279 wide), first after the phone band at any
+  // density or aspect, as the Scenes' is; every other band's preload starts at 1280 then, so a tablet
+  // fetches one file.
+  if (hero["1280"]) {
+    const from1280 = (q: string) => q.split(",").map((p) => `${p.trim()} and (min-width: 1280px)`).join(", ");
+    const rest = BANDS.filter((b) => hero[b.crop] && b.crop !== "390").map((b) => ({ ...b, only: from1280(b.only) }));
+    const all = [BANDS[0], BANDS_R30B[1], ...rest];
+    return all.map((b, i) => (i === all.length - 1 ? { ...b, media: undefined } : b));
+  }
   const own = BANDS.filter((b) => hero[b.crop]);
   // Its own exclusive media: only the 1440 + 390 pair needs a simpler split than the full list.
   if (own.length === 2 && own[0].crop === "390") return [own[0], { ...own[1], media: undefined, only: "(min-width: 768px)" }];

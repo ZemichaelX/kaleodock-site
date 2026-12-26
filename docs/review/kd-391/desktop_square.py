@@ -68,11 +68,16 @@ lp = np.asarray(Image.fromarray((petals[sy0:sy1, sx0:sx1] * 255).astype(np.uint8
 lf = np.asarray(Image.fromarray((floor[sy0:sy1, sx0:sx1] * 255).astype(np.uint8)).resize((lw, lh), Image.LANCZOS)).astype(np.float32) / 255
 lx = round(0.79 * N - (1765 - sx0) * K); ly = round(foot - (FOOT - sy0) * K)
 reg = sq[ly:ly + lh, lx:lx + lw]
-# The layer's own backdrop from its wall and floor alone (the petals left out), so only the petals and
-# their light carry over onto the new wall (KD-364: matched from the darkest surroundings, a rim).
-w = (1 - np.clip(lp * 1.4, 0, 1))[..., None]
-lowL = fblur(L * w, 30) / np.maximum(fblur(w, 30), 1e-3)
-Lt = np.clip(L - lowL + fblur(reg, 30), 0, 255)
+# KD-393: the layer's backdrop is the smooth wall field of step 1, built from everything round a
+# generous mask (the petals, their join, glow and caustics all left out), so subtracting it leaves the
+# petals and their light whole. Estimated from the layer itself round four ovals that ended inside
+# the petals' outlines, it took the petals' own dark parts at their join: the join came out as a hole
+# of wall, washed white and blue, and the green petal's outline went soft.
+F = sub(field[sy0:sy1, sx0:sx1])
+Lt = np.clip(L - F + fblur(reg, 20), 0, 255)
+# Carried over generously: round every petal and their join (on the wall the result is the new wall).
+hull = np.maximum.reduce([oval(1660, 1232, 130 * 1.3, 152 * 1.3, 0.25), oval(1868, 1236, 112 * 1.3, 160 * 1.3, 0.25), oval(1640, 1436, 152 * 1.3, 110 * 1.3, 0.25), oval(1915, 1440, 124 * 1.3, 118 * 1.3, 0.25), oval(1770, 1340, 140, 140, 0.25)])
+lp = np.asarray(Image.fromarray((hull[sy0:sy1, sx0:sx1] * 255).astype(np.uint8)).resize((lw, lh), Image.LANCZOS)).astype(np.float32) / 255
 # The caustics fade out before the layer's edges, so nothing of them ends on a straight line.
 fx = np.arange(lw)[None, :] / lw; fy = np.arange(lh)[:, None] / lh
 lf = lf * np.clip(fx / 0.35, 0, 1) ** 1.5 * np.clip((1 - fx) / 0.2, 0, 1) * np.clip((1 - fy) / 0.18, 0, 1) ** 1.5

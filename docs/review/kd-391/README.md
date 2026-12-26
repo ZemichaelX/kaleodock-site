@@ -12,7 +12,11 @@ crop, stand in the one room clear in every tablet view (a column at x 0.74 to 0.
 above the dock), their caustics falling into the strip to its left. `desktop_square.py light|dark`
 builds both: the wall and floor rebuilt as a smooth field from everything round the petals (with the
 picture's own grain), the floor drawn out below the new foot (y 0.744), the petals carried over with
-their shadow and caustics, matched to the new wall from the wall round them only (no rim).
+their shadow and caustics. KD-393: their backdrop is that same smooth wall field (built round the whole
+petal group, their join included), so subtracting it leaves the petals whole; at full size they look
+as in the 16:10 picture, joined, same colours, clean outlines. A first try estimated it from the layer
+round four ovals that ended inside the outlines: the join came out as a hole of wall, washed white and
+blue, and the green petal's outline went soft.
 
 The Desktop's crops now include it (`wallFiles.ts`), and from 768 to 1279 wide it wins at any density
 or aspect (`wallImages.ts` bandsOf); every other band's preload starts at 1280, so a tablet fetches one file.
@@ -34,3 +38,6 @@ not its words; at 1280x720 before launch the last chip under the green petal, on
 Against #52's build (the 16:10 crop on tablets) it fails on exactly the finding: the chips at 768x1024,
 810x1080, 820x1180, 834x1194, 1024x768, 1100x800 and 1194x834, the form at 768x1024 and 1024x768,
 the widgets at 1024x768 after launch, in Light and Dark. On this branch: 306 pairs, 0 failing.
+
+![The petals in the square (left) and in the 16:10 crop (right), Light](petals-light-vs-16x10.jpg)
+![The same, Dark](petals-dark-vs-16x10.jpg)

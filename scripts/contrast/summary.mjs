@@ -25,7 +25,7 @@ export function renderSummary(reports, { top = 50 } = {}) {
   const overflow = reports.flatMap((r) => r.overflow);
   const frames = jobs.reduce((a, j) => a + j.frames, 0);
   const measured = jobs.reduce((a, j) => a + j.measured, 0);
-  const ex = { hidden: 0, faded: 0, offscreen: 0, occluded: 0, notPainted: 0, crossfade: 0, fading: 0, inactive: 0 };
+  const ex = { hidden: 0, faded: 0, offscreen: 0, occluded: 0, cut: 0, notPainted: 0, crossfade: 0, fading: 0, inactive: 0 };
   for (const j of jobs) for (const k of Object.keys(ex)) ex[k] += j.excluded?.[k] ?? 0;
 
   // One row per element and state, keeping its worst frame.
@@ -47,7 +47,7 @@ export function renderSummary(reports, { top = 50 } = {}) {
   if (!jobs.length || !measured) L.push(`**Nothing was judged (${jobs.length} jobs, ${measured} measurements): this run fails.**`, "");
   L.push(`${jobs.length} jobs, ${frames} frames, ${measured} text and icon measurements. ` + `**${fails.length} failing measurements** (${rows.length} element and state pairs), **${overflow.length} sideways-scroll failures**` + (jobs.some((j) => j.error) ? `, **${jobs.filter((j) => j.error).length} jobs errored**` : "") + ".");
   L.push("");
-  L.push(`Not measured (summed over frames): ${ex.hidden} hidden, ${ex.faded} faded below 10% opacity, ${ex.offscreen} outside the viewport or clipped, ${ex.occluded} covered by another element, ${ex.notPainted} with no ink on screen; ${ex.crossfade} failing measurements over the hero in the middle of its wallpaper's crossfade (25% to 75%), not counted; ${ex.fading} failing measurements of text in a panel fading in or out as a whole, and ${ex.inactive} in disabled controls, not counted.`);
+  L.push(`Not measured (summed over frames): ${ex.hidden} hidden, ${ex.faded} faded below 10% opacity, ${ex.offscreen} outside the viewport or clipped, ${ex.cut} cut by the window's edge to under half their height (judged in the frames where they are whole; one never judged fails, NOT JUDGED), ${ex.occluded} covered by another element, ${ex.notPainted} with no ink on screen; ${ex.crossfade} failing measurements over the hero in the middle of its wallpaper's crossfade (25% to 75%), not counted; ${ex.fading} failing measurements of text in a panel fading in or out as a whole, and ${ex.inactive} in disabled controls, not counted.`);
   L.push("");
 
   // By route and launch state and theme.

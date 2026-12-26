@@ -139,9 +139,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # KD-402: Playwright is pinned, so a new Chrome comes when we choose: Chrome 161 (Playwright 1.66.1)
+      # hints small text to whole pixels, which widened the hero's chips by up to 23 px. Every check
+      # launches Chromium with --font-render-hinting=none, which gives the old widths to the tenth.
       - name: Playwright and Chromium
         run: |
-          npm install --no-save playwright@1
+          npm install --no-save playwright@1.66.1
           npx playwright install --with-deps chromium
       - uses: actions/download-artifact@v4
         with:
@@ -174,7 +177,7 @@ jobs:
       - run: npm ci
       - name: Playwright and Chromium
         run: |
-          npm install --no-save playwright@1 axe-core@4.14.1
+          npm install --no-save playwright@1.66.1 axe-core@4.14.1
           npx playwright install --with-deps chromium
       - uses: actions/download-artifact@v4
         with:
@@ -206,7 +209,7 @@ jobs:
       - run: npm ci
       - name: Playwright and Chromium
         run: |
-          npm install --no-save playwright@1
+          npm install --no-save playwright@1.66.1
           npx playwright install --with-deps chromium
       - uses: actions/download-artifact@v4
         with:
@@ -233,7 +236,7 @@ jobs:
       - run: npm ci
       - name: Playwright and Chromium
         run: |
-          npm install --no-save playwright@1
+          npm install --no-save playwright@1.66.1
           npx playwright install --with-deps chromium
       - uses: actions/download-artifact@v4
         with:
@@ -265,7 +268,7 @@ jobs:
       - run: npm ci
       - name: Playwright and Chromium
         run: |
-          npm install --no-save playwright@1
+          npm install --no-save playwright@1.66.1
           npx playwright install --with-deps chromium
       - uses: actions/download-artifact@v4
         with:
@@ -292,7 +295,7 @@ jobs:
       - run: npm ci
       - name: Playwright with Chromium, Firefox and WebKit
         run: |
-          npm install --no-save playwright@1
+          npm install --no-save playwright@1.66.1
           npx playwright install --with-deps chromium firefox webkit
       - uses: actions/download-artifact@v4
         with:
@@ -317,7 +320,7 @@ jobs:
       - run: npm ci
       - name: Playwright and Chromium
         run: |
-          npm install --no-save playwright@1
+          npm install --no-save playwright@1.66.1
           npx playwright install --with-deps chromium
       - uses: actions/download-artifact@v4
         with:
@@ -348,7 +351,7 @@ jobs:
       - run: npm ci
       - name: Playwright and Chromium
         run: |
-          npm install --no-save playwright@1
+          npm install --no-save playwright@1.66.1
           npx playwright install --with-deps chromium
       - uses: actions/download-artifact@v4
         with:
@@ -397,7 +400,7 @@ jobs:
       - run: npm ci
       - name: Playwright and Chromium
         run: |
-          npm install --no-save playwright@1
+          npm install --no-save playwright@1.66.1
           npx playwright install --with-deps chromium
       - uses: actions/download-artifact@v4
         with:

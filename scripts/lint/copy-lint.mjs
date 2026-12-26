@@ -56,9 +56,11 @@ export const RULES = [
   // Round 1W: the app's menu and its uninstaller say "Quit Kaleo Dock", never "Close".
   { id: "wording: Quit Kaleo Dock", re: /\b(close|exit) Kaleo Dock\b/gi },
   // Round 1Y (KD-190, KD-194): where a guide and the app differed. A new PC opens on its free days, not on
-  // a key prompt; the tile says "Kaleo Dock quiet"; Release this PC asks first; Keep awake's first press is 1 hour.
+  // a key prompt; Release this PC asks first; Keep awake's first press is 1 hour. KD-397: the Control Center
+  // tile beside the Windows settings link says "Kaleo quiet" (the app shortened it on 24 Dec, KD-231); the
+  // Do not disturb widget keeps "Kaleo Dock quiet", so only the tile's wording is held.
   { id: "wording: a new PC opens on its trial", re: /When Kaleo Dock opens, paste the key|enter the same key on your new PC now/gi },
-  { id: "wording: Kaleo Dock quiet", re: /\bKaleo quiet\b/g },
+  { id: "wording: the tile says Kaleo quiet", re: /\btile says Kaleo Dock quiet\b/gi },
   { id: "wording: Release this PC asks first", re: /freed straight away/gi },
   { id: "wording: Keep awake is 1 hour first", re: /awake until you stop/gi },
 ];
@@ -99,7 +101,7 @@ function sourceHits() {
 // ---- the crawl ------------------------------------------------------------------------------
 async function crawl(base, routes) {
   const { chromium } = require("playwright");
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: ["--font-render-hinting=none"] });
   const out = [];
   try {
     for (const launched of [false, true]) {

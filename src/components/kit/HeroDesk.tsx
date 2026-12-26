@@ -150,9 +150,7 @@ function ClockCard({ size, tile }: { size: "S" | "M"; tile?: TileAttrs }) {
           }
         >
           <Stack gap={4}>
-            <Hero>
-              <span style={hide}>{t.hm}</span>
-            </Hero>
+            <Hero hidden={pending}>{t.hm}</Hero>
             <Text>
               <span style={hide}>{t.ampm || "\u00a0"}</span>
             </Text>
@@ -171,9 +169,7 @@ function ClockCard({ size, tile }: { size: "S" | "M"; tile?: TileAttrs }) {
         footer={<DaySoFar mins={t.mins} pending={pending} />}
       >
         <Row gap={8} align="end">
-          <ClockHero>
-            <span style={hide}>{t.hm}</span>
-          </ClockHero>
+          <ClockHero hidden={pending}>{t.hm}</ClockHero>
           {/* Always there, empty in 24 hours and until the first tick: the card's structure never changes after start. */}
           <Text>
             <span style={hide}>{t.ampm || "\u00a0"}</span>

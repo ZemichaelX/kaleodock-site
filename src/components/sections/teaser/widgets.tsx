@@ -236,7 +236,6 @@ export function CiWidget() {
  */
 export function ClockWidget() {
   const { p, h12, real, pending } = useClock();
-  const hide = pending ? ({ visibility: "hidden" } as const) : undefined;
   return (
     <Card size="S" label="Clock" name="Clock">
       <WidgetFrame
@@ -254,11 +253,9 @@ export function ClockWidget() {
       >
         <Stack gap={4}>
           {/* In 12 hours the AM or PM is set small after the time, so "12:50 AM" fits the S card. */}
-          <Hero>
-            <span style={hide}>
-              {p.hm}
-              {p.ampm && <span style={{ fontSize: "0.4em", fontWeight: 600, letterSpacing: "0.02em", marginLeft: 3 }}>{p.ampm}</span>}
-            </span>
+          <Hero hidden={pending}>
+            {p.hm}
+            {p.ampm && <span style={{ fontSize: "0.4em", fontWeight: 600, letterSpacing: "0.02em", marginLeft: 3 }}>{p.ampm}</span>}
           </Hero>
           <Text>{real ? "Local time" : "New York"}</Text>
         </Stack>

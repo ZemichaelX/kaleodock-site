@@ -754,9 +754,7 @@ function CalendarToday({ size }: V) {
   if (size === "S")
     return (
       <WidgetFrame size="S" icon={icon} title={d.pending ? "\u00a0" : d.weekday}>
-        <Hero>
-          <span style={hide}>{d.day}</span>
-        </Hero>
+        <Hero hidden={d.pending}>{d.day}</Hero>
         <Row gap={8} align="stretch">
           <EventBar />
           <Stack gap={0}>
@@ -778,9 +776,7 @@ function CalendarToday({ size }: V) {
             <Text tone="accent">
               <span style={hide}>{d.short}</span>
             </Text>
-            <Hero>
-              <span style={hide}>{d.day}</span>
-            </Hero>
+            <Hero hidden={d.pending}>{d.day}</Hero>
             <Text>
               <span style={hide}>{d.month}</span>
             </Text>

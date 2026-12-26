@@ -78,9 +78,13 @@ Lt = np.clip(L - F + fblur(reg, 20), 0, 255)
 # Carried over generously: round every petal and their join (on the wall the result is the new wall).
 hull = np.maximum.reduce([oval(1660, 1232, 130 * 1.3, 152 * 1.3, 0.25), oval(1868, 1236, 112 * 1.3, 160 * 1.3, 0.25), oval(1640, 1436, 152 * 1.3, 110 * 1.3, 0.25), oval(1915, 1440, 124 * 1.3, 118 * 1.3, 0.25), oval(1770, 1340, 140, 140, 0.25)])
 lp = np.asarray(Image.fromarray((hull[sy0:sy1, sx0:sx1] * 255).astype(np.uint8)).resize((lw, lh), Image.LANCZOS)).astype(np.float32) / 255
-# The caustics fade out before the layer's edges, so nothing of them ends on a straight line.
-fx = np.arange(lw)[None, :] / lw; fy = np.arange(lh)[:, None] / lh
-lf = lf * np.clip(fx / 0.35, 0, 1) ** 1.5 * np.clip((1 - fx) / 0.2, 0, 1) * np.clip((1 - fy) / 0.18, 0, 1) ** 1.5
+# Their light on the floor and the wall (the warm glow and the caustics) is carried over through one soft
+# oval round the group, so it fades out on every side with no edge, corner or rim (KD-393: a mask with
+# straight ramps left a block of warm light with a straight top in Dark, and a rim round the petals).
+GX, GY, GRX, GRY = 1790, 1500, 520, 300
+gr2 = ((xx - GX) / GRX) ** 2 + ((yy - GY) / GRY) ** 2
+glow = np.clip((np.exp(-2.5 * gr2) - np.exp(-2.5)) / (1 - np.exp(-2.5)), 0, 1)
+lf = np.asarray(Image.fromarray((glow[sy0:sy1, sx0:sx1] * 255).astype(np.uint8)).resize((lw, lh), Image.LANCZOS)).astype(np.float32) / 255
 a = np.maximum(lp, lf * 0.95)
 a = fblur(a[..., None].repeat(3, 2), 2)
 sq[ly:ly + lh, lx:lx + lw] = reg * (1 - a) + Lt * a

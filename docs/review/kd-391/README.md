@@ -16,7 +16,10 @@ their shadow and caustics. KD-393: their backdrop is that same smooth wall field
 petal group, their join included), so subtracting it leaves the petals whole; at full size they look
 as in the 16:10 picture, joined, same colours, clean outlines. A first try estimated it from the layer
 round four ovals that ended inside the outlines: the join came out as a hole of wall, washed white and
-blue, and the green petal's outline went soft.
+blue, and the green petal's outline went soft. Their light on the floor and the wall (the warm glow
+and the caustics) comes over through one soft oval round the group, so it fades out on every side: a
+mask with straight ramps left a block of warm light with a straight top and a corner to the right of
+the red petal in Dark, and a brown rim round the petals.
 
 The Desktop's crops now include it (`wallFiles.ts`), and from 768 to 1279 wide it wins at any density
 or aspect (`wallImages.ts` bandsOf); every other band's preload starts at 1280, so a tablet fetches one file.
@@ -41,3 +44,4 @@ the widgets at 1024x768 after launch, in Light and Dark. On this branch: 306 pai
 
 ![The petals in the square (left) and in the 16:10 crop (right), Light](petals-light-vs-16x10.jpg)
 ![The same, Dark](petals-dark-vs-16x10.jpg)
+![Dark: the floor light before (left, a block with a straight top) and after (right, a soft fade)](floor-dark-before-after.jpg)

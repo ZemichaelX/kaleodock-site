@@ -79,3 +79,28 @@ UI over a subject without failing: today that is mostly the 1440 crop at tablet 
 ![Chill at 1194x834, after launch](square-chill-1194x834.jpg)
 ![Focus at 834x1194](square-focus-834x1194.jpg)
 ![The Glass row at 1194x834](glass-row-1194x834.jpg)
+
+## The next round: KD-354 (the rest), KD-363, KD-364, KD-365
+
+- **KD-354**: a slice of the blurred half lens stayed inside the front disc's rim, cut by a straight
+  line: the layer's own left feather (render x 1880 to 1998) crossed the rim (from x 1980). The feather
+  is gone, the disc's outline is fitted to its rim (centre 2216, 1657; radii 234 and 425), and the half
+  lens goes whole: inside its own right outline (an arc reaching x 2043 at y 1700) nothing is kept, so
+  the row's front end is the disc's curve. Both `stream_short.py` and `square.py`.
+- **KD-364**: Chill's stones in the square showed a pale rim, plainest at the upper right. The render's
+  backdrop was estimated from the darkest of the stones' surroundings (a min filter), so the sunlit wall
+  inside the ovals' feather came out lighter than the new wall. Now it is matched from the wall around
+  the stones only (`square.py`, a blur that leaves the stones out).
+- **KD-365**: the Scenes hint rises one row, 16 px above the Scene keys, when its line is longer than the
+  room beside them (upright tablets: "That's Scenes. Alt + 0 brings your desktop back"). Its glass grows
+  after the first measure (the new line comes in once the old one has gone), so it now watches its own size.
+- **KD-363**: see docs/decisions.md. The Scene grids keep each cell's brightest sample; a patch under light
+  ink whose brightest samples pass 0.27 takes protection, and guards are sized by them. Fixed: the refund
+  line (820x1180), the weather card (1194x834), the chip (1024x768). The dock's "ENG" over Code at 1024x768
+  (4.43:1; its tray reads 0.229 by the brightest samples, too close to what passes at CI's sizes to
+  separate): in Code, on a busy strip, the dock's glass takes 64% (the orchestrator's choice: the glass
+  thickens where text can't be read).
+
+![Stream's short crop, the front end](stream-front-end.jpg)
+![Chill's square, no rim](square-chill-rim.jpg)
+![The hint over the keys at 768x1024](hint-768x1024.jpg)

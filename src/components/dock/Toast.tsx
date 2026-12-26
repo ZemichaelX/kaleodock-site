@@ -72,9 +72,10 @@ export function DockToast({ place, reduced, from }: { place: CSSProperties; redu
         // fine
       }
       cleanup();
-      // The Scenes hint sits just above the dock's right end: the toast stacks above it, 8px apart.
+      // The Scenes hint sits just above the dock's right end (a row higher where it rises clear of the
+      // Scene keys, data-lift): the toast stacks above it, 8px apart.
       const hint = document.querySelector<HTMLElement>("#top .scene-hint");
-      toastStore.set({ phase: "shown", hover: false, tone: document.querySelector<HTMLElement>("#top .kdock")?.closest<HTMLElement>("[data-tone]")?.dataset.tone, lift: hint ? hint.offsetHeight + 16 : 0 });
+      toastStore.set({ phase: "shown", hover: false, tone: document.querySelector<HTMLElement>("#top .kdock")?.closest<HTMLElement>("[data-tone]")?.dataset.tone, lift: hint ? hint.offsetHeight + 16 + Number(hint.dataset.lift ?? 0) : 0 });
     };
     const poke = () => {
       last = performance.now();

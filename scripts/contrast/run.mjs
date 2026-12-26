@@ -3,7 +3,8 @@
  * Contrast and overflow check (round 25 guard rails). See scripts/contrast/README.md.
  *
  * Every route (read from the app, scripts/contrast/routes.mjs) at 1440x900, 1536x816,
- * 1920x1080, 1366x768 and 390x844, in Light and Dark system themes, before and after launch
+ * 1920x1080, 1366x768 and 390x844 (and the home page's Scene switches at the tablet sizes, KD-383),
+ * in Light and Dark system themes, before and after launch
  * (?checkout=1), with the CPU 4x slower and the cache off. It records frames from first
  * paint, while scrolling each whole page in steps, during all 8 Scene switches, during
  * light-to-dark and dark-to-light wallpaper picks, and with the Edit overlay, the
@@ -55,6 +56,12 @@ const list = (k) => (typeof flag(k) === "string" ? flag(k).split(",").map((s) =>
 
 // Round 32 (owner): 1366 x 768, the most common laptop screen, is one of the sizes on every route.
 export const SIZES = ["1440x900", "1536x816", "1920x1080", "1366x768", "390x844"];
+// KD-383: tablets, the Scene switches only, before launch, light. The hero's tablet crops (the square
+// for 768 to 1279 wide, the 16:10 one on landscape tablets) and its upright layout were measured
+// nowhere in CI: Game's refund line read 2.11:1 at 820x1180 and the dock's "ENG" 4.43:1 at 1024x768.
+export const TABLET_SIZES = ["1024x768", "820x1180"];
+/** Every size a job can run at (--size takes only these). */
+export const ALL_SIZES = [...SIZES, ...TABLET_SIZES];
 export const THEMES = ["light", "dark"];
 const LAUNCH = flag("launched") ? [true] : flag("prelaunch") ? [false] : [false, true];
 const QUICK = !!flag("quick");
@@ -118,6 +125,8 @@ export function allJobs(routes = discoverRoutes(ROOT)) {
             if (!launched && size === "1440x900") jobs.push({ route, size, theme, launched, kind: "scenes", reduced: true, w: 11.4 });
           }
         }
+  if (routes.includes("/"))
+    for (const size of TABLET_SIZES) jobs.push({ route: "/", size, theme: "light", launched: false, kind: "scenes", w: 16 });
   return jobs.map((j) => ({ ...j, id: jobId(j) }));
 }
 const jobId = (j) => `${j.kind}${j.nogl ? "-nogl" : ""}${j.reduced ? "-reduced" : ""} ${j.route} ${j.size} ${j.theme} ${j.launched ? "launched" : "prelaunch"}`;
@@ -935,7 +944,18 @@ async function jobTour(rec, base) {
 
 // ---- main -----------------------------------------------------------------------------
 async function main() {
+  // KD-383 (orchestrator): a run that judges nothing is red, with the reason. A size the tool doesn't
+  // know matched no job, and the run said "0 failing measurements" and passed.
+  const unknown = (list("size") ?? []).filter((x) => !ALL_SIZES.includes(x));
+  if (unknown.length) {
+    console.error(`contrast: no jobs at ${unknown.join(", ")}: the sizes are ${ALL_SIZES.join(", ")} (tablets: the Scene switches, before launch, light). Nothing was judged.`);
+    return 1;
+  }
   const jobs = selectJobs();
+  if (!jobs.length && !flag("list")) {
+    console.error("contrast: no job matches these options (route, size, theme, kind, launch state). Nothing was judged.");
+    return 1;
+  }
   if (flag("list")) {
     // The split CI uses (SHARDS in .github/workflows/site-checks.yml).
     const n = typeof flag("shard") === "string" ? null : Number(process.env.SHARDS) || 40;
@@ -1050,12 +1070,16 @@ async function main() {
     writeFileSync(join(OUT, "report.json"), JSON.stringify(report));
   }
   report.meta.ms = Date.now() - t0;
+  // KD-383: a job that measured nothing judged nothing (overflow-only jobs measure no text).
+  for (const j of report.jobs) if (!j.measured && j.kind !== "overflow" && !j.error) j.error = "measured nothing: no text or icon was judged in any frame";
+  const nothing = report.jobs.filter((j) => !j.measured && j.kind !== "overflow").length;
   await browser.close();
   stopServer();
   writeFileSync(join(OUT, "report.json"), JSON.stringify(report));
   const md = renderSummary([report]);
   writeFileSync(join(OUT, "summary.md"), md);
   const bad = report.failures.length + report.overflow.length + report.jobs.filter((j) => j.error).length;
+  if (nothing) console.log(`\ncontrast: ${nothing} of ${report.jobs.length} jobs measured nothing. Nothing judged is a failure.`);
   console.log(`\n${report.failures.length} failing measurements, ${report.overflow.length} overflow, ${report.jobs.filter((j) => j.error).length} job errors in ${(report.meta.ms / 60000).toFixed(1)} min. Report: ${OUT}`);
   return bad && !flag("no-fail") ? 1 : 0;
 }

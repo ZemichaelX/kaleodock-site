@@ -326,7 +326,8 @@ jobs:
       - name: Each Try it Scene loads its own wallpaper
         run: node scripts/check-tour-walls.mjs --serve=3417
       # KD-340 (orchestrator, 25 Dec): every Scene's subject is in every desktop crop of the hero.
-      - name: Each Scene's subject in every desktop crop
+      # KD-391: and the Desktop's (Light and Dark), before launch and after, with no UI over it.
+      - name: Each Scene's and the Desktop's subject in every desktop crop
         run: node scripts/check-crop-subjects.mjs --serve=3418
 
   # KD tester's findings (scripts/check-kd.mjs): nothing on the desk moves after it shows, the

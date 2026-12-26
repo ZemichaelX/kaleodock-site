@@ -55,7 +55,10 @@ export function socialMeta(path: string, title: string, description: string) {
 }
 
 /**
- * The date at the top of Terms and Privacy: the day their current wording goes live (both
- * promise to update it). Set it to the merge day whenever either page's text changes.
+ * The dates at the top of Terms and Privacy: the day each page's current wording went live (both
+ * promise to update it). Each page has its own (orchestrator, 26 Dec, KD-467): set a page's date to
+ * the merge day whenever its text changes, and leave the other's.
  */
-export const TERMS_PRIVACY_UPDATED = "24 December 2026";
+export const TERMS_UPDATED = "24 December 2026";
+/** KD-467 changes Privacy's "This website" line: set this to the day #56 merges, as its last commit. */
+export const PRIVACY_UPDATED = "26 December 2026";

@@ -217,7 +217,7 @@ If **Paddle live** gave the key an end date: make a new key with the same three 
   - First paragraph: "We email you your license key and reply when you write to us. We don't send marketing emails. The one exception was the launch email, for people who asked for it before launch. License emails are sent through Loops, which processes your email address only to deliver them."
   - Second paragraph: "If you signed up for the launch email, your address stays in Loops until we've sent it, then we delete that list. Every one of those emails has an unsubscribe link, and you can ask us to delete your address at any time."
   - The second one promises to delete the list after sending. Use it only if that's what you'll do; if you keep the list for later news, say that instead, in your words.
-  - It's a change to the Privacy text, so its date (TERMS_PRIVACY_UPDATED) moves to the day it goes live.
+  - It's a change to the Privacy text, so its date (PRIVACY_UPDATED in lib/site.ts; Terms has its own, TERMS_UPDATED) moves to the day it goes live.
 - **The rehearsal preview** has its own Neon branch (`preview/claude/launch-rehearsal-1798059121`), one of the free plan's 10. Delete it when you're done with the preview. The Neon cleanup workflow can do it by hand (Actions > Neon preview cleanup > Run workflow, with that branch name).
 
 ## Background: the rehearsal of 23 December

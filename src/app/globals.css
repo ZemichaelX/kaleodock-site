@@ -9098,6 +9098,14 @@ html[data-boot-guard] #top .hi-refund:not([data-tone]) {
 [data-tile="clock"].h-10.is-compact {
   width: 68.62px;
 }
+/* KD-467: a clock showing the visitor's own time in 12 hours ("12:58 PM", "WED 30 DEC") keeps 8px each
+   side, as the 24-hour face does in 118.42. html[data-h12] is set in <head> before the first paint, so
+   the tile has this width from the first frame. The dock's plan is the same in both ways of writing the
+   time (the server can't know which): the 18px come out of the free space between the dock's groups.
+   Compact (below 1280, the time alone) keeps its 68.62: the dock has no free space there. */
+html[data-h12] [data-tile="clock"].h-10.is-real:not(.is-compact) {
+  width: 137px;
+}
 .td-bat.is-ring:not(.w-10) {
   width: 92px;
 }
@@ -9280,10 +9288,10 @@ html[data-boot-guard] #top .hi-refund:not([data-tone]) {
   color: var(--ink);
   text-box: trim-both cap alphabetic;
 }
-/* KD-467: in 12 hours "AM"/"PM" after the minutes, small caps on the time's baseline, sized so the
-   clock tile keeps its 118px ("12:59 PM" fits). */
+/* KD-467: in 12 hours "AM"/"PM" after the minutes, a word space apart as in the app ("7:15 PM"),
+   small caps on the time's baseline; the real clock tile widens for it (html[data-h12]). */
 .td-clock-ampm {
-  margin-left: 2px;
+  margin-left: 4px;
   font-family: var(--font-sans);
   font-size: 9px;
   font-weight: 600;

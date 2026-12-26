@@ -191,21 +191,37 @@ function LightFigures() {
 }
 
 export function LightSection() {
+  // KD-467: until the measured figures are in, the one figure stands on the left and the four promises
+  // on the right (from 1024), so no wide card holds a single number; with the three figures the wide
+  // card comes back, the promises in a row below it.
+  const split = !MEASURED;
+  const promises = (
+    <ul className={`grid grid-cols-1 md:grid-cols-2 md:gap-x-10 md:gap-y-0 ${split ? "mt-6 md:mt-10 lg:mt-0" : "mt-6 md:mt-10 xl:grid-cols-4 xl:gap-x-8"}`}>
+      {/* The headings share one row and the lines the next (subgrid), so a heading that takes two lines
+          never pushes its line below its neighbours'. */}
+      {PROMISES.map((x) => (
+        <li key={x.title} className="flex flex-col gap-1 border-b border-[var(--page-line)] py-[18px] md:row-span-2 md:grid md:grid-rows-subgrid md:content-start md:gap-y-1 md:border-t md:border-b-0 md:py-6">
+          <h3 className="t-h3 text-[var(--page-ink)]">{x.title}</h3>
+          <p className="t-body text-[var(--page-ink-2)]">{x.body}</p>
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <section id="light" className={`${SECTION_LIGHT} lw`} data-tone="light">
-      <SectionHeader className="!mb-8 md:!mb-12" wide title="It uses under 1% of your CPU when idle" sub="Kaleo Dock sits on top of Windows and stays out of the way." />
-      {/* KD-467 (a): the measured figures large across the width, the four promises in a row below. */}
-      <LightFigures />
-      {/* KD-467: the headings share one row and the lines the next (subgrid), so a heading that takes two
-          lines never pushes its line below its neighbours'. */}
-      <ul className="mt-6 grid grid-cols-1 md:mt-10 md:grid-cols-2 md:gap-x-10 md:gap-y-0 xl:grid-cols-4 xl:gap-x-8">
-        {PROMISES.map((x) => (
-          <li key={x.title} className="flex flex-col gap-1 border-b border-[var(--page-line)] py-[18px] md:row-span-2 md:grid md:grid-rows-subgrid md:content-start md:gap-y-1 md:border-t md:border-b-0 md:py-6">
-            <h3 className="t-h3 text-[var(--page-ink)]">{x.title}</h3>
-            <p className="t-body text-[var(--page-ink-2)]">{x.body}</p>
-          </li>
-        ))}
-      </ul>
+      {/* The owner's title (26 Dec): no claim in it; the figure stands in the card only. */}
+      <SectionHeader className="!mb-8 md:!mb-12" wide title="It stays light on your PC" sub="Kaleo Dock sits on top of Windows and stays out of the way." />
+      {split ? (
+        <div className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-12">
+          <LightFigures />
+          {promises}
+        </div>
+      ) : (
+        <>
+          <LightFigures />
+          {promises}
+        </>
+      )}
     </section>
   );
 }

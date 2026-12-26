@@ -21,7 +21,7 @@ Figures about speed, CPU, memory or battery that read as a fact about the app, s
 
 | Where | What it says |
 |---|---|
-| src/components/sections/MoreSections.tsx (title and card) | "It uses under 1% of your CPU when idle", "Under 1%, CPU when idle" (the brief's own) |
+| src/components/sections/MoreSections.tsx (card) | "Under 1%, CPU when idle" (the brief's own). The title no longer makes the claim: "It stays light on your PC" (owner, 26 Dec). |
 | src/components/sections/Sections.tsx:31 | Pricing, What's included: "Under 1% CPU when idle" |
 | src/components/sections/Sections.tsx:138 | FAQ "Will it slow down my games?": "It uses under 1% CPU when idle and steps aside when a game goes fullscreen." |
 | src/components/sections/MoreSections.tsx:257 | Set up, the install mock: "About 30 seconds" |
@@ -48,10 +48,12 @@ and the nav are unchanged. Every title is at most two lines at 1440 (measured at
 | #everyday | Useful every day. | The things you check all day, one click away | Rewritten: "The Island shows what is happening now. Timers, a note and Control Center sit in the dock." (was "...the small tools you reach for all day one click away"; the phone keeps the first sentence) |
 | #more | More than a taskbar. | It does your taskbar's job, then a lot more | Rewritten: "Search, the tray, notifications and window previews, plus Scenes, the Island and Control Center. All of it in one dock." (was "What you use the taskbar for, then the parts it never had.") |
 | #styles | Four kinds of glass. | Choose the glass: Clear, Prism, Frost or Solid | Rewritten: "The dock and the Island take the finish you pick. Try one here and the whole page switches to it." (was "come in four finishes") |
-| #light | Light on your PC. | It uses under 1% of your CPU when idle | "Kaleo Dock sits on top of Windows and stays out of the way." ("These are our promises, not benchmarks." removed, per the brief) |
+| #light | Light on your PC. | It stays light on your PC (owner, 26 Dec, in place of "It uses under 1% of your CPU when idle", which said what the card says) | "Kaleo Dock sits on top of Windows and stays out of the way." ("These are our promises, not benchmarks." removed, per the brief) |
 | #faq | Questions. | What to know before you buy | Rewritten: "Short answers on the price, the trial, licenses, games and Windows." (was "about buying, using and trusting Kaleo Dock") |
 
-Layouts: (a) Light, as above. (b) Before and after: title and lead centred over the slider. (c) What to
+The owner said yes to all eight titles on 26 Dec at 19:34, with "It stays light on your PC"; the wording is final.
+
+Layouts: (a) Light: while no measured figures are in, the one figure on the left and the four promises on the right (from 1024; stacked below); with the three figures the wide card comes back, the promises in a row below. (b) Before and after: title and lead centred over the slider. (c) What to
 know before you buy: it already was a left column that stays in view (sticky from 1024) with the
 questions on the right, so it is left as it was.
 
@@ -77,8 +79,15 @@ Now: 7 sizes, 0 failing. On the old layout it fails as the brief measured: pictu
   the sample moment (Sat 5 Dec, 21:27): the Scenes desks (SampleClock: desktop mounts them in the
   hero's tree), Before and after, the Island stack.
 - Server and first paint: the clock parts keep their space and show nothing until the first client
-  tick (no wrong time, no width change, no hydration warning). The dock's clock tile keeps its 118 px,
-  "12:59 PM" included (the "AM"/"PM" small, after the minutes).
+  tick (no wrong time, no width change, no hydration warning). In 12 hours the dock's clock reads "7:15 PM" (a word space
+  before "PM", as in the app) and its tile is 137 px, so "12:58 PM | WED 30 DEC" has 8 px each side as the
+  24-hour face has in 118.42. <head> marks 12-hour systems (html[data-h12]) before the first paint, so the
+  tile has that width from the first frame; the dock's plan is the same as on main for both ways of writing
+  the time (the server can't know which), and the 18 px come out of the free space between the dock's
+  groups: at 1366 and 1440 that space is 4 px in 12 hours (8 on main). Below 1280 the compact clock (the
+  time alone) keeps its 68.62 px: the dock has no free space at 1024. Every other time in the hero and in
+  Try the dock here follows the visitor's hours: the alarm, the next event, the update notification, Do not
+  disturb's "Quiet until", the Today card.
 - The city is gone from the clock card; in 12 hours "AM"/"PM" sits where it was. The sunset bar is now
   the day so far, with no sun times: "Day so far" and "4h 33m to midnight". The weather card stays the
   New York sample, its icon by the visitor's hour (day 06:00 to 18:00). "Alarm 07:00" stays. The

@@ -13,7 +13,7 @@ import { usePomodoro, useWeatherReading } from "@/components/hero/widgets";
 import { Chip, Ring } from "@/components/widgets/frame/parts";
 import { ClockHero, Hero, HostProvider, RingValue, Row, Stack, TILE, Text, WidgetFrame } from "@/components/widgets/frame/WidgetFrame";
 import { engine } from "@/lib/glass/engine";
-import { useClock, useLaggedScene } from "@/lib/state";
+import { formatHM, useClock, useLaggedScene } from "@/lib/state";
 import { temp, useTempUnit } from "@/lib/weather";
 
 /**
@@ -130,7 +130,8 @@ function DaySoFar({ mins, pending }: { mins: number; pending: boolean }) {
 function ClockCard({ size, tile }: { size: "S" | "M"; tile?: TileAttrs }) {
   // KD-467: no city (the time is the visitor's own); in 12 hours "AM" or "PM" sits where the city was.
   // Until the first client tick the card keeps its space and shows no time (pending).
-  const { p: t, pending } = useClock();
+  const { p: t, pending, h12 } = useClock();
+  const alarm = `Alarm ${formatHM("07:00", h12)}`;
   const hide = pending ? ({ visibility: "hidden" } as const) : undefined;
   if (size === "S")
     return (
@@ -143,7 +144,7 @@ function ClockCard({ size, tile }: { size: "S" | "M"; tile?: TileAttrs }) {
             <Row gap={4} align="start">
               <KitAlarm16 className="wf-check" aria-hidden />
               <Text kind="caption" wrap>
-                Alarm 07:00
+                <span style={hide}>{alarm}</span>
               </Text>
             </Row>
           }
@@ -165,7 +166,7 @@ function ClockCard({ size, tile }: { size: "S" | "M"; tile?: TileAttrs }) {
         size="M"
         icon={<KitClock16 />}
         title={pending ? "\u00a0" : t.date}
-        chip={<Chip icon={<KitAlarm16 />}>Alarm 07:00</Chip>}
+        chip={<Chip icon={<KitAlarm16 />}>{/* KD-467: written in the visitor's hours, so hidden (its space kept) until they are read. */}<span style={hide}>{alarm}</span></Chip>}
         exception="clock"
         footer={<DaySoFar mins={t.mins} pending={pending} />}
       >

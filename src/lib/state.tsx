@@ -482,6 +482,11 @@ export function formatHM(hhmm: string, h12: boolean): string {
   return `${h % 12 || 12}:${hhmm.slice(3, 5)} ${h < 12 ? "AM" : "PM"}`;
 }
 
+/** Every 24-hour time in a line ("Quiet until 08:00") as the visitor's system writes it; unchanged in 24 hours. */
+export function timesIn(text: string, h12: boolean): string {
+  return h12 ? text.replace(/\b([01]\d|2[0-3]):[0-5]\d\b/g, (t) => formatHM(t, true)) : text;
+}
+
 /** A clock Date as display strings ("Saturday 5 December", "Sat 5 Dec", "21:27" or "9:27 PM"); the sample moment when null. */
 export function clockParts(d: Date | null, h12 = false) {
   const x = d ?? SAMPLE_START;

@@ -13,7 +13,7 @@ import { SysGlyph } from "@/components/SysGlyph";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { AppIcon } from "@/components/icons";
 import { dispatchCC, useCCState } from "@/components/sections/control/store";
-import { SAMPLE_START, clockParts, useHour12, useMinuteLive } from "@/lib/state";
+import { SAMPLE_START, clockParts, timesIn, useHour12, useMinuteLive } from "@/lib/state";
 import type { Edge } from "@/lib/dockSetup";
 import { Flyout, toggleFlyout } from "./Flyout";
 import { HIDDEN_ICONS, LANGUAGES, PRIVACY } from "./sample";
@@ -262,6 +262,8 @@ function NotificationList() {
   const cc = useCCState();
   const accessOff = useReviewParam("notes", "off");
   const dndFallback = useReviewParam("dnd", "fallback");
+  // KD-467: in the hero and Try it, times follow the visitor's 12 or 24 hours.
+  const h12 = useHour12();
   return (
     <div className="flex max-h-[min(560px,calc(100svh-200px))] flex-col gap-3 overflow-y-auto overscroll-contain">
       <div className="flex items-center gap-2">
@@ -277,7 +279,7 @@ function NotificationList() {
       {cc.dnd && (
         <div className="td-well flex items-center gap-2 rounded-[12px] p-3 text-[12px] font-medium leading-4 text-[var(--ink-2)]">
           <SysGlyph set="reg16" name="bell-off" className="shrink-0" />
-          {dndFallback ? "Windows Do not disturb isn’t available. Kaleo stays quiet." : "Quiet until 08:00. New ones wait here without a toast."}
+          {dndFallback ? "Windows Do not disturb isn’t available. Kaleo stays quiet." : `Quiet until ${timesIn("08:00", h12)}. New ones wait here without a toast.`}
         </div>
       )}
       {accessOff ? (
@@ -310,7 +312,7 @@ function NotificationList() {
               <div key={it.id} className="flex items-start gap-2 px-3 py-2">
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="t-title truncate text-[var(--ink)]">{it.title}</span>
-                  <span className="truncate text-[12px] font-medium leading-4 text-[var(--ink-2)]">{it.body}</span>
+                  <span className="truncate text-[12px] font-medium leading-4 text-[var(--ink-2)]">{timesIn(it.body, h12)}</span>
                 </span>
                 <span className="t-caption shrink-0 text-[var(--ink-2)]">{it.when}</span>
               </div>

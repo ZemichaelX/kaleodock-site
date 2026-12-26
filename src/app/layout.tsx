@@ -1,5 +1,6 @@
 import { CAPTURE_SCRIPT } from "@/lib/captureScript";
 import { HERO_BOOT_SCRIPT } from "@/lib/heroBoot";
+import { H12_SCRIPT } from "@/lib/hourCycle";
 import { HANDHELD_SCRIPT } from "@/lib/handheld";
 import type { Metadata, Viewport } from "next";
 import { Funnel_Display, Funnel_Sans, JetBrains_Mono } from "next/font/google";
@@ -76,6 +77,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: HERO_BOOT_SCRIPT }} />
         {/* KD-156: phones and tablets (data-handheld), so /download and /thanks never start the installer there. */}
         <script dangerouslySetInnerHTML={{ __html: HANDHELD_SCRIPT }} />
+        {/* KD-467: 12-hour systems (data-h12), so the real clock tiles have room for "PM" from the first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: H12_SCRIPT }} />
       </head>
       <body>
         {/* Capture mode (?capture=1): set before anything paints, so the nav and card never flash. */}

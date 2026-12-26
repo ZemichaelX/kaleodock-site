@@ -383,7 +383,8 @@ export function ClockTile({ layout, edge, reduced, vertical }: { layout: "full" 
   const h12 = useHour12();
   const p = clockParts(now, h12);
   // KD-467: a real clock with no time yet (server, hydration) names no time.
-  const pending = useClockMode() === "real" && !now;
+  const real = useClockMode() === "real";
+  const pending = real && !now;
   const btn = useRef<HTMLButtonElement>(null);
   const open = useFlyoutOpen("calendar");
   return (
@@ -395,7 +396,7 @@ export function ClockTile({ layout, edge, reduced, vertical }: { layout: "full" 
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={(e) => toggleFlyout("calendar", e)}
-        className={`td-tile td-clock flex shrink-0 rounded-[20px] ${vertical ? "h-11 w-11 flex-col items-center justify-center gap-0.5 rounded-[14px]" : `h-10 items-center justify-center gap-2 ${layout === "compact" ? "is-compact" : ""}`}`}
+        className={`td-tile td-clock flex shrink-0 rounded-[20px] ${real ? "is-real" : ""} ${vertical ? "h-11 w-11 flex-col items-center justify-center gap-0.5 rounded-[14px]" : `h-10 items-center justify-center gap-2 ${layout === "compact" ? "is-compact" : ""}`}`}
       >
         <Named name={pending ? "Clock. Opens the calendar." : `${p.time}, ${p.date}. Opens the calendar.`}>
         {vertical ? (

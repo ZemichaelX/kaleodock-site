@@ -140,7 +140,7 @@ function questions(priceLine: string, amount: string): QA[] {
   // beside a game, and no promise about any anti-cheat, which nobody has tested.
   {
     q: "What about games with anti-cheat?",
-    a: "Kaleo Dock puts no code into games or other apps, never reads their memory, has no driver and needs no admin rights. Its dock steps back when a game fills the screen. Like other taskbar tools, it listens to the keyboard for the Windows-key shortcuts, and to the mouse while window previews are open. It also reads a small patch of the screen when a menu opens, to pick light or dark text. Some anti-cheat software looks at things like these. We haven't tested any anti-cheat, so we can't say how a given game will treat it. Try it with your games during the free trial.",
+    a: "Kaleo Dock puts no code into games or other apps, never reads their memory, has no driver and needs no admin rights. Its dock steps back when a game fills the screen. Like other taskbar tools, it listens to the keyboard for the Windows-key shortcuts, and to the mouse while window previews are open. It also reads a small patch of the screen when something of its own shows, like a menu, a notification or the Island, to pick light or dark text. Some anti-cheat software looks at things like these. We haven't tested any anti-cheat, so we can't say how a given game will treat it. Try it with your games during the free trial.",
   },
   { q: "Can I get a refund?", a: "Yes. Ask within 14 days of buying and you get a full refund, no reason needed. After that, requests are looked at case by case." },
   { q: "Do I need an account?", a: "No. There's no account to create." },

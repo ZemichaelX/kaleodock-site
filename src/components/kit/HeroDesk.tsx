@@ -143,7 +143,7 @@ function ClockCard({ size, tile }: { size: "S" | "M"; tile?: TileAttrs }) {
             <Row gap={4} align="start">
               <KitAlarm16 className="wf-check" aria-hidden />
               <Text kind="caption" wrap>
-                Alarm 07:00 tomorrow
+                Alarm 07:00
               </Text>
             </Row>
           }

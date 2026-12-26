@@ -196,9 +196,11 @@ export function LightSection() {
       <SectionHeader className="!mb-8 md:!mb-12" wide title="It uses under 1% of your CPU when idle" sub="Kaleo Dock sits on top of Windows and stays out of the way." />
       {/* KD-467 (a): the measured figures large across the width, the four promises in a row below. */}
       <LightFigures />
-      <ul className="mt-6 grid grid-cols-1 md:mt-10 md:grid-cols-2 md:gap-x-10 xl:grid-cols-4 xl:gap-x-8">
+      {/* KD-467: the headings share one row and the lines the next (subgrid), so a heading that takes two
+          lines never pushes its line below its neighbours'. */}
+      <ul className="mt-6 grid grid-cols-1 md:mt-10 md:grid-cols-2 md:gap-x-10 md:gap-y-0 xl:grid-cols-4 xl:gap-x-8">
         {PROMISES.map((x) => (
-          <li key={x.title} className="flex flex-col gap-1 border-b border-[var(--page-line)] py-[18px] md:border-t md:border-b-0 md:py-6">
+          <li key={x.title} className="flex flex-col gap-1 border-b border-[var(--page-line)] py-[18px] md:row-span-2 md:grid md:grid-rows-subgrid md:content-start md:gap-y-1 md:border-t md:border-b-0 md:py-6">
             <h3 className="t-h3 text-[var(--page-ink)]">{x.title}</h3>
             <p className="t-body text-[var(--page-ink-2)]">{x.body}</p>
           </li>

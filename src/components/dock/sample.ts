@@ -47,11 +47,12 @@ export const NOTE_GROUPS: NoteGroup[] = [
 export const DEMO_TOAST = {
   id: "k0",
   group: "kaleo",
-  // Round 43 (Design): Timer's toast, "Tea is ready" (the start time follows the hero's 21:27 clock).
+  // Round 43 (Design): Timer's toast, "Tea is ready". KD-467: no clock time in it (the hero's clock is the
+  // visitor's own), only how long the timer ran.
   app: "Timer",
   logo: "/brand/kaleo-app-icon.svg",
   title: "Tea is ready",
-  body: "4 min, started at 21:23.",
+  body: "4 min timer.",
   short: "Tea is ready",
 };
 

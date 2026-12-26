@@ -126,8 +126,8 @@ export default function PrivacyPage() {
         <li>The site has no analytics, no ad trackers and no tracking cookies.</li>
         <li>The fonts are served from this site, not from a third party.</li>
         <li>
-          The clocks and weather widgets on this site show a fixed sample: New York on a Saturday evening. Nothing is fetched for them, and the site never asks for your
-          location.
+          The clock at the top of the home page and the one in Try the dock here show your own device&rsquo;s time. It is read in your browser and sent nowhere. The weather
+          and every other picture show a fixed sample, and the site never asks for your location.
         </li>
         <li>
           The site is hosted by Vercel. Like most hosts, Vercel processes technical request data, such as your IP address and browser, to deliver pages and keep the site secure.

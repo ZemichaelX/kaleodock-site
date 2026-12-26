@@ -206,7 +206,11 @@ class Recorder {
     this.frame = 0;
     this.measured = 0;
     this.failures = [];
-    this.excluded = { hidden: 0, faded: 0, offscreen: 0, occluded: 0, notPainted: 0, fading: 0, inactive: 0, unconfirmed: 0 };
+    this.excluded = { hidden: 0, faded: 0, offscreen: 0, occluded: 0, cut: 0, notPainted: 0, fading: 0, inactive: 0, unconfirmed: 0 };
+    /** KD-423: elements left out of a frame because the window's edge cut them (probe.js), and every
+     *  element judged in some frame: one only ever cut is NOT JUDGED and fails the job. */
+    this.cutSeen = new Map();
+    this.judged = new Set();
     /** Items that failed one pair of shots and passed the second (measure()): listed, and limited. */
     this.unconfirmed = [];
     /** Frames where two visible dock items overlapped (measure()): the job fails on any. */
@@ -310,6 +314,10 @@ class Recorder {
     // --eval=<expression>: logged for every frame (debugging what the page held in it).
     if (typeof flag("eval") === "string") console.log(`  ${frame} ${state}: ${await this.page.evaluate(flag("eval")).catch((e) => String(e))}`);
     for (const k of Object.keys(col.excluded)) this.excluded[k] += col.excluded[k];
+    for (const c of col.cut ?? []) {
+      const k = `${c.kind}|${norm(c.sel)}|${norm(c.text)}`;
+      if (!this.cutSeen.has(k)) this.cutSeen.set(k, { ...c, state, frame: this.frame - 1 });
+    }
     if (!col.items.length) return { frame, fails: 0 };
     const ta = Date.now();
     let res = await this.analyzer.evaluate((a) => window.__kdcAnalyze(a), { s1, s2, items: col.items, crops: 40 });
@@ -349,6 +357,7 @@ class Recorder {
       const r = res[i];
       if (!r.painted) return void this.excluded.notPainted++;
       this.measured++;
+      this.judged.add(`${it.kind}|${norm(it.sel)}|${norm(it.text)}`);
       if (r.ratio >= it.required) return;
       // #31 (2026-12-22): every frame of a wallpaper crossfade counts. Frames where the new
       // wallpaper painted 25% to 75% of the hero used to be left out; they are where a light-to-
@@ -1043,6 +1052,10 @@ async function main() {
       console.log(
         `    UNCONFIRMED ${u.first.ratio} then ${u.second.unread ? "unread" : u.second.ratio} (< ${u.required}) ${u.sel.slice(0, 70)} "${u.text.slice(0, 30)}" | ${u.state} | frame ${u.frame}${u.stable === false ? " (first pair unstable: the page changed between its shots)" : ""} | ${u.first.ink} on ${u.first.bg}, then ${u.second.unread ?? `${u.second.ink} on ${u.second.bg}`}`,
       );
+    // KD-423: an element the window's edge cut in every frame it showed, never judged whole.
+    const notJudged = [...rec.cutSeen].filter(([k]) => !rec.judged.has(k)).map(([, c]) => c);
+    for (const c of notJudged) console.log(`    NOT JUDGED ${c.kind} ${c.sel.slice(0, 70)} "${String(c.text).slice(0, 30)}" | cut by the window's edge in every frame it showed (first: ${c.state}, frame ${c.frame})`);
+    if (!error && notJudged.length) error = `NOT JUDGED: ${notJudged.length} element(s) only ever cut by the window's edge, never judged whole: ${notJudged.slice(0, 3).map((c) => `${c.kind} ${c.sel.slice(-50)} "${String(c.text).slice(0, 30)}"`).join("; ")}`;
     if (!error && rec.overlaps.length) error = `dock items overlap on ${rec.overlaps.length} frame(s): ${rec.overlaps.slice(0, 3).join("; ")}`;
     if (!error && rec.unconfirmed.length) {
       const frames = new Map();
@@ -1053,7 +1066,7 @@ async function main() {
     }
     if (overflow) report.overflow.push({ route: job.route, size: job.size, theme: job.theme, launched: job.launched, ...overflow });
     report.failures.push(...rec.failures);
-    report.jobs.push({ id: job.id, ...job, frames: rec.frame, measured: rec.measured, failures: rec.failures.length, excluded: rec.excluded, unstableFrames: rec.unstable, unconfirmed: rec.unconfirmed, notes: rec.notes, states: rec.states, timing: rec.timing, pageErrors: errors.slice(0, 5), error, ms });
+    report.jobs.push({ id: job.id, ...job, frames: rec.frame, measured: rec.measured, failures: rec.failures.length, excluded: rec.excluded, cutElements: [...rec.cutSeen].map(([k, c]) => ({ kind: c.kind, sel: c.sel, text: c.text, firstCut: `${c.state}, frame ${c.frame}`, judged: rec.judged.has(k) })), unstableFrames: rec.unstable, unconfirmed: rec.unconfirmed, notes: rec.notes, states: rec.states, timing: rec.timing, pageErrors: errors.slice(0, 5), error, ms });
     const uniq = new Set(rec.failures.map((f) => f.sel + f.text)).size;
     console.log(`[${n + 1}/${jobs.length}] ${job.id}: ${rec.frame} frames, ${rec.measured} measured, ${rec.failures.length} failing (${uniq} elements)${overflow ? `, OVERFLOW ${overflow.scrollWidth}px by ${overflow.culprit.sel}` : ""}${error ? `, ERROR ${error.split("\n")[0]}` : ""} (${(ms / 1000).toFixed(0)} s)`);
     // Round 25b: name the failing elements in the log too (the worst frame of each), so a

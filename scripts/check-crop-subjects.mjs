@@ -332,7 +332,7 @@ const KNOWN_UNDER = {
 const fails = [];
 const notes = [];
 const rows = [];
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ["--font-render-hinting=none"] });
 // KD-391: before launch and after (?checkout=1): the hero's layout differs (the email card, or the
 // Download and Buy buttons), and the chips sat on the Desktop's petals only before launch.
 for (const vp of SIZES) for (const launched of [false, true]) for (const scheme of ["light", "dark"]) {

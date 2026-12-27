@@ -217,6 +217,9 @@ function SimTour({ wallpapers, gallery }: { wallpapers: Partial<Record<SceneId, 
           ref={frameRef}
           role="tabpanel"
           aria-label={`Kaleo Dock desk: ${ch.title}`}
+          // KD-467: a bright desk inside a dark section (lib/navBand.ts): the nav keeps Dark with the strong guard
+          // over it; unmarked, its light ink met the wallpaper through the Buy pill (3.98:1, CI 1536 light launched).
+          data-band="mixed-dark"
           className={`relative aspect-[358/560] w-full select-none overflow-hidden rounded-[16px] sm:aspect-[16/9] md:rounded-[20px] ${DESK_FRAME}`}
           style={{ background: wallpaperCss(lookScene, "blur") }}
         >

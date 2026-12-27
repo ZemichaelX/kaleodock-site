@@ -373,7 +373,10 @@ export function SetupSection() {
             </span>
           ))}
         </div>
-        <ol className="relative flex flex-col gap-5 lg:grid lg:grid-cols-3 lg:items-stretch">
+        {/* KD-467: bright desk pictures inside a dark section, as the Widgets teaser (lib/navBand.ts): the nav
+            keeps its Dark tone with the strong guard over them; unmarked, its light ink met a Focus wallpaper
+            through the Buy pill (4.13:1, 1536 light launched). */}
+        <ol data-band="mixed-dark" className="relative flex flex-col gap-5 lg:grid lg:grid-cols-3 lg:items-stretch">
           {STEPS.map(({ n, title, line, Mock }) => (
             <li key={n} className="relative flex min-w-0 gap-3.5">
               {/* Below lg: the line runs down from this node to the next one (20px gap, 20px to its centre). */}

@@ -12,6 +12,7 @@
  * Groups:
  * - A:  a visible page, one pick (Desktop to Focus on a dark system, Desktop to Game on a light one).
  * - A2: a visible page, 1 then 2 (200 ms later), both files held, each let go `hold` after its pick.
+ * - A3: 1, 2, 3, 200 ms apart, all held. A0: 1, then 0 (back to the Desktop) while 1 is held.
  * - B:  the Scene changes while the tab is hidden (document.hidden and visibilityState overridden
  *       here, visibilitychange sent, and the page's animation frames held while hidden, as in a
  *       real background tab; its timers, idle callbacks and the network run). Shown (a) before the
@@ -82,7 +83,7 @@ const SIZES = list("sizes", "1440x900,390x844");
 const HOLDS = list("holds", "300,1000,3000").map(Number);
 const MODES = list("modes", "webgl,css");
 const SCHEMES = list("schemes", "dark,light");
-const ONLY = list("only", "A,A2,B,C,F");
+const ONLY = list("only", "A,A2,A3,A0,B,C,F");
 // Not in the default run: Bs (two frames while hidden, as a screenshot of a background tab does), N (a file that never comes,
 // off screen at the pick) and Nv (a file that never comes, on screen).
 const OUT = path.resolve(val("out") || "ink-proof-out");
@@ -104,6 +105,8 @@ function cases() {
         const p = firstPick(scheme);
         if (ONLY.includes("A")) for (const hold of HOLDS) out.push({ group: "A", size, mode, scheme, hold, picks: [p] });
         if (ONLY.includes("A2")) for (const hold of HOLDS) out.push({ group: "A2", size, mode, scheme, hold, picks: [{ key: "1", scene: "focus" }, { key: "2", scene: "game", at: 200 }] });
+        if (ONLY.includes("A3")) out.push({ group: "A3", size, mode, scheme, hold: 1000, picks: [{ key: "1", scene: "focus" }, { key: "2", scene: "game", at: 200 }, { key: "3", scene: "stream", at: 400 }] });
+        if (ONLY.includes("A0")) out.push({ group: "A0", size, mode, scheme, hold: 1000, picks: [{ key: "1", scene: "focus" }, { key: "0", scene: "desktop", at: 200 }] });
         if (ONLY.includes("B")) for (const when of ["a", "b"]) out.push({ group: "B", size, mode, scheme, hold: 1000, picks: [p], hidden: when });
         if (ONLY.includes("C")) out.push({ group: "C", size, mode, scheme, hold: 1000, picks: [p], offscreen: true });
         if (ONLY.includes("Bs")) out.push({ group: "Bs", size, mode, scheme, hold: 1000, picks: [p], hidden: "a", hiddenFrames: 2 });
@@ -114,7 +117,7 @@ function cases() {
   return out;
 }
 
-const label = (c) => `${c.group} ${c.size} ${c.mode} ${c.scheme === "dark" ? "dark to light" : "light to dark"}${c.picks.length > 1 ? " (1 then 2)" : ""} ${c.hold === Infinity ? "" : `hold ${c.hold}`}${c.hidden ? ` shown ${c.hidden === "a" ? "before" : "after"} the file` : ""}${c.hiddenFrames ? `, ${c.hiddenFrames} frames run while hidden` : ""}${c.offscreen ? " off screen" : ""}${c.hold === Infinity ? ", the file never comes" : ""}${c.fault ? " FAULT PUT BACK" : ""}`;
+const label = (c) => `${c.group} ${c.size} ${c.mode} ${c.scheme === "dark" ? "dark system" : "light system"}${c.picks.length > 1 ? ` (${c.picks.map((p) => p.key).join(" then ")})` : ""} ${c.hold === Infinity ? "" : `hold ${c.hold}`}${c.hidden ? ` shown ${c.hidden === "a" ? "before" : "after"} the file` : ""}${c.hiddenFrames ? `, ${c.hiddenFrames} frames run while hidden` : ""}${c.offscreen ? " off screen" : ""}${c.hold === Infinity ? ", the file never comes" : ""}${c.fault ? " FAULT PUT BACK" : ""}`;
 
 async function runCase(browser, c) {
   const [w, h] = c.size.split("x").map(Number);

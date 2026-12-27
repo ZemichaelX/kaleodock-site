@@ -21,7 +21,8 @@
  * - in any frame the headline reads under 4.5:1 (ink colour against the frame without the ink);
  * - after the fade the ink is not the new Scene's (late or never);
  * - the order was not set up (the engine did not wait, or the CSS fade was over before the
- *   texture): such a case is an error, never a pass.
+ *   texture): the case is set up again, three tries at most, each printed; after three it is an
+ *   error, never a pass.
  *
  * KD-503 (CI on 507e2c8, 390 light, scroll y=1012): the Seven moods desk's dock took the new Scene's
  * ink at the switch, on the last Scene's wallpaper (its timer 2.62:1 on Game's dark brown, the new
@@ -235,7 +236,10 @@ async function runCase(browser, base, size, c) {
     for (const f of fails) console.log(`     ${f}`);
     return fails.length ? "fail" : "ok";
   } catch (e) {
-    console.log(`ERROR ${label}: ${e.message.split("\n")[0]}`);
+    const msg = e.message.split("\n")[0];
+    // Not set up (the forced order did not happen on this runner): the caller sets the case up again.
+    if (msg.startsWith("not set up")) return { setup: msg, label };
+    console.log(`ERROR ${label}: ${msg}`);
     return "error";
   } finally {
     await ctx.close();
@@ -342,10 +346,33 @@ async function runMoods(browser, base, size, c) {
     if (fails.length > 12) console.log(`     and ${fails.length - 12} more`);
     return fails.length ? "fail" : "ok";
   } catch (e) {
-    console.log(`ERROR ${label}: ${e.message.split("\n")[0]}`);
+    const msg = e.message.split("\n")[0];
+    // Not set up (the forced order did not happen on this runner): the caller sets the case up again.
+    if (msg.startsWith("not set up")) return { setup: msg, label };
+    console.log(`ERROR ${label}: ${msg}`);
     return "error";
   } finally {
     await ctx.close();
+  }
+}
+
+/**
+ * A case whose forced order did not happen (a slow runner: the CSS layer's fade ended before the
+ * engine's texture landed) is set up again, three tries at most, each printed. After three it is
+ * an ERROR and red, as before: never passed, never skipped. What a case measures and its limits
+ * are the same on every try.
+ */
+const TRIES = 3;
+async function tries(run) {
+  for (let i = 1; ; i++) {
+    const r = await run();
+    if (typeof r === "string") return r;
+    if (i < TRIES) {
+      console.log(`     try ${i} of ${TRIES}, ${r.label}: ${r.setup}; setting it up again`);
+      continue;
+    }
+    console.log(`ERROR ${r.label}: ${r.setup} (${TRIES} tries)`);
+    return "error";
   }
 }
 
@@ -355,8 +382,8 @@ async function main() {
   const results = [];
   try {
     for (const size of SIZES) {
-      if (ONLY.includes("hero")) for (const c of CASES) results.push(await runCase(browser, base, size, c));
-      if (ONLY.includes("moods")) for (const c of MOOD_CASES) results.push(await runMoods(browser, base, size, c));
+      if (ONLY.includes("hero")) for (const c of CASES) results.push(await tries(() => runCase(browser, base, size, c)));
+      if (ONLY.includes("moods")) for (const c of MOOD_CASES) results.push(await tries(() => runMoods(browser, base, size, c)));
     }
   } finally {
     await browser.close();

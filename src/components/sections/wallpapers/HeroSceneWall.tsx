@@ -29,7 +29,7 @@ export function HeroSceneWall() {
   // remounts under the fade. The first paint's <picture> stays while its layer does.
   // Round 24b: a change of tone (light to dark or back) fades in 250 ms instead of 300.
   const dark = useSystemDark();
-  const [s, setS] = useState({ cur: scene, layers: [{ scene, anim: false, quick: false }], first: scene.id as string | null });
+  const [s, setS] = useState({ cur: scene, layers: [{ scene, anim: false, quick: false, back: false }], first: scene.id as string | null });
   // Round 25d: only the Scene switched to last is painted. React's state commits a switch late
   // (a transition, after the switch frame), so it can land on a Scene already left: the phones'
   // loop moved on, a key came right after it. Its layer faded in whole while the ink, which
@@ -46,13 +46,14 @@ export function HeroSceneWall() {
     const under = !top?.anim || fadingLayers.has(s.cur.id) ? s.cur : s.layers[0].scene;
     const quick = toneOf(under, dark) !== toneOf(scene, dark);
     // Back to the Scene still under (its replacement never showed): it stays as it is.
-    const layers = under.id === scene.id ? [{ scene, anim: false, quick: false }] : [{ scene: under, anim: false, quick: false }, { scene, anim: true, quick }];
+    // It is shown whole as this switch's picture (back): lib/wallInk.ts reads it as painted.
+    const layers = under.id === scene.id ? [{ scene, anim: false, quick: false, back: true }] : [{ scene: under, anim: false, quick: false, back: false }, { scene, anim: true, quick, back: false }];
     setS({ cur: scene, layers, first: s.first && layers.some((l) => l.scene.id === s.first) ? s.first : null });
   }
   return (
     <>
       {s.layers.map((l) => (
-        <Layer key={l.scene.id} scene={l.scene} className={l.anim ? `wall-in ${l.quick ? "is-quick" : ""}` : ""} first={l.scene.id === s.first} />
+        <Layer key={l.scene.id} scene={l.scene} className={l.anim ? `wall-in ${l.quick ? "is-quick" : ""}` : ""} first={l.scene.id === s.first} back={l.back} />
       ))}
     </>
   );
@@ -101,7 +102,7 @@ export function HeroPicture({ id, dark, className, style, crop, booted = false }
 /** Files a layer has already waited on decoding (#31): a layer of one of them starts its fade at once. */
 const decodedSrc = new Set<string>();
 
-function Layer({ scene, className = "", first = false }: { scene: Scene; className?: string; first?: boolean }) {
+function Layer({ scene, className = "", first = false, back = false }: { scene: Scene; className?: string; first?: boolean; back?: boolean }) {
   // The Desktop's own follows the system's dark mode (Four petals at night); the first
   // paint's <picture> carries both, so it needs no script for that.
   const dark = useSystemDark();
@@ -112,6 +113,21 @@ function Layer({ scene, className = "", first = false }: { scene: Scene; classNa
   const fading = className.includes("wall-in");
   const quick = className.includes("is-quick");
   const box = useRef<HTMLDivElement>(null);
+  // KD-597: a switch back to the Scene still under (its replacement never showed) keeps this layer
+  // as it is, whole. Registered as a fade that is already over (1 ms, read as "now" by
+  // lib/wallInk.ts), so the switch's ink and the canvas's first showing don't wait for a fade
+  // that never comes (they waited for good once the safety net no longer wrote on giving up).
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el || !back) return;
+    const anim = el.animate([{ opacity: 1 }, { opacity: 1 }], { duration: 1 });
+    fadingLayers.set(scene.id, { el, anim, quick: false, at: performance.now() });
+    settleInk(scene.id);
+    return () => {
+      anim.cancel();
+      if (fadingLayers.get(scene.id)?.el === el) fadingLayers.delete(scene.id);
+    };
+  }, [back, scene.id]);
   // Round 24b: the fade in, started here (a main-thread animation of a registered number, so the
   // wallpaper moves in the same frames as the text) and handed to lib/wallInk.ts, which follows
   // its clock to change the ink. Started from script so nothing has to ask the page for it

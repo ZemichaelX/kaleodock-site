@@ -302,7 +302,7 @@ async function runMoods(browser, base, size, c) {
       const r = f.getBoundingClientRect();
       return window.__kdc.scrollTo(Math.max(0, scrollY + r.bottom - innerHeight + 24));
     });
-    await page.evaluate((a) => window.__kdc.runUntilQuiet(a), { min: 1500, quiet: 500, max: 8000 });
+    const waited = await page.evaluate((a) => window.__kdc.runUntilQuiet(a), { min: 1500, quiet: 500, max: 8000 });
     const look = () =>
       page.evaluate(() => {
         const desk = document.querySelector(".md-desk");
@@ -322,7 +322,7 @@ async function runMoods(browser, base, size, c) {
     // The desk (held while off screen, LiveScope) must have caught up with the first Scene, its dock
     // in that Scene's ink, before the press; else the case would measure a switch it did not make.
     if (before.deskTone !== c.fromTone || before.dockTone !== c.fromTone || before.layers !== 1)
-      throw new Error(`not set up: the desk was not settled on the first Scene before the press (desk ${before.deskTone}, dock ${before.dockTone}, ${before.layers} layers)`);
+      throw new Error(`not set up: the desk was not settled on the first Scene before the press (desk ${before.deskTone}, dock ${before.dockTone}, ${before.layers} layers, after ${waited} ms of settling)`);
     await pressKey(page, c.to);
     const inkOf = () => {
       const desk = document.querySelector(".md-desk");

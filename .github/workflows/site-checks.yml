@@ -416,6 +416,32 @@ jobs:
           path: first-paint-film
           retention-days: 14
 
+  # KD-505: the hero's text changes tone with the picture it is on, never ahead of it, when a
+  # Scene's picture reaches the glass engine late (scripts/ink-order.mjs): that order forced on the
+  # page's frame clock, two switches that change tone, 390 and 1440 wide, every frame of the fade.
+  ink-order:
+    needs: build
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Playwright and Chromium
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: next-build
+      - run: tar -xzf next-build.tgz
+      - name: Ink order on a late picture
+        run: node scripts/ink-order.mjs --serve=3427
+
   contrast-report:
     needs: contrast
     # Not over a cancelled matrix (a superseded run, a PR turned into a draft): there are no

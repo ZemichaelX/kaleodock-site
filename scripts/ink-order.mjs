@@ -23,7 +23,14 @@
  * - the order was not set up (the engine did not wait, or the CSS fade was over before the
  *   texture): such a case is an error, never a pass.
  *
- *   node scripts/ink-order.mjs [--base=URL | --serve[=port]] [--sizes=390x844,1440x900]
+ * KD-503 (CI on 507e2c8, 390 light, scroll y=1012): the Seven moods desk's dock took the new Scene's
+ * ink at the switch, on the last Scene's wallpaper (its timer 2.62:1 on Game's dark brown, the new
+ * wallpaper at 16%). Each "moods" case switches that desk between a dark and a light Scene in view
+ * and reads every frame of the wallpaper's fade: fails when the dock wears the new ink while the new
+ * wallpaper's layer is under half, when the dock's text reads under 4.5:1, or when the dock does not
+ * end on the new ink.
+ *
+ *   node scripts/ink-order.mjs [--base=URL | --serve[=port]] [--sizes=390x844,1440x900] [--only=hero,moods]
  */
 import { createRequire } from "node:module";
 import fs from "node:fs";
@@ -49,6 +56,12 @@ const CASES = [
   { scheme: "light", key: "2", scene: "game", name: "Desktop to Game" },
 ];
 const SIZES = (val("sizes") || "390x844,1440x900").split(",");
+/** The Seven moods desk: from one Scene to one of the other tone, both ways (light system, as on CI). */
+const MOOD_CASES = [
+  { scheme: "light", from: "2", to: "1", name: "moods Game to Focus" },
+  { scheme: "light", from: "1", to: "2", name: "moods Focus to Game" },
+];
+const ONLY = (val("only") || "hero,moods").split(",");
 
 let server = null;
 async function serve(port) {
@@ -229,12 +242,122 @@ async function runCase(browser, base, size, c) {
   }
 }
 
+const pressKey = (page, key) =>
+  page.evaluate((key) => {
+    const K = window.__kdc;
+    K.cap(true);
+    K.thaw();
+    const o = { key, code: `Digit${key}`, altKey: true, bubbles: true, cancelable: true };
+    window.dispatchEvent(new KeyboardEvent("keydown", o));
+    window.dispatchEvent(new KeyboardEvent("keyup", o));
+    return K.runFor(0);
+  }, key);
+
+/** Ink against the frame without it, over a box: the 10th percentile of the ink's pixels (1 if none show). */
+async function twoShot(page, box, inkOf) {
+  const pixels = (buf) =>
+    page.evaluate(async (b64) => {
+      const img = new Image();
+      img.src = "data:image/png;base64," + b64;
+      await img.decode();
+      const cv = new OffscreenCanvas(img.width, img.height);
+      const g = cv.getContext("2d");
+      g.drawImage(img, 0, 0);
+      return Array.from(g.getImageData(0, 0, img.width, img.height).data);
+    }, buf.toString("base64"));
+  const ink = (await page.evaluate(inkOf)).match(/\d+(\.\d+)?/g).slice(0, 3).map(Number);
+  const A = await pixels(await page.screenshot({ clip: box }));
+  await page.evaluate(() => window.__kdc.hideInk());
+  const B = await pixels(await page.screenshot({ clip: box }));
+  await page.evaluate(() => window.__kdc.showInk());
+  const rs = [];
+  for (let k = 0; k < A.length; k += 4) {
+    if (Math.abs(A[k] - B[k]) + Math.abs(A[k + 1] - B[k + 1]) + Math.abs(A[k + 2] - B[k + 2]) > 60) rs.push(ratio(ink, [B[k], B[k + 1], B[k + 2]]));
+  }
+  if (rs.length < 20) return 1;
+  rs.sort((p, q) => p - q);
+  return rs[Math.floor(rs.length * 0.1)];
+}
+
+async function runMoods(browser, base, size, c) {
+  const [w, h] = size.split("x").map(Number);
+  const label = `${size} ${c.scheme}, ${c.name}`;
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, colorScheme: c.scheme, reducedMotion: "no-preference" });
+  await ctx.addInitScript({ content: PROBE + HELPERS });
+  const page = await ctx.newPage();
+  const fails = [];
+  try {
+    await page.goto(base + "/?glassdebug&glassguard=off", { waitUntil: "load", timeout: 120000 });
+    await page.evaluate(() => document.fonts && document.fonts.ready);
+    await page.evaluate(() => window.__kdc.freeze());
+    await page.evaluate((a) => window.__kdc.runUntilQuiet(a), { min: 1500, quiet: 500, max: 6000 });
+    await pressKey(page, c.from);
+    // The desk in view, its dock whole on screen; then settled on the first Scene.
+    await page.evaluate(() => {
+      const f = document.querySelector(".md-frame");
+      const r = f.getBoundingClientRect();
+      return window.__kdc.scrollTo(Math.max(0, scrollY + r.bottom - innerHeight + 24));
+    });
+    await page.evaluate((a) => window.__kdc.runUntilQuiet(a), { min: 1500, quiet: 500, max: 8000 });
+    const look = () =>
+      page.evaluate(() => {
+        const desk = document.querySelector(".md-desk");
+        const dock = desk?.querySelector(".kd-face[data-tone], [data-tone].kdock, .kdock [data-tone]") ?? desk?.querySelector("[data-g='apps']")?.closest("[data-tone]");
+        const layers = desk ? [...desk.querySelector(":scope > .isolate")?.children ?? []] : [];
+        const r = dock?.getBoundingClientRect();
+        return {
+          dockTone: dock?.getAttribute("data-tone") ?? null,
+          newest: layers.length ? Number(getComputedStyle(layers[layers.length - 1]).opacity) : null,
+          layers: layers.length,
+          box: r && r.width ? { x: Math.max(0, Math.floor(r.x)), y: Math.max(0, Math.floor(r.y)), width: Math.ceil(r.width), height: Math.ceil(Math.min(r.height, innerHeight - r.y)) } : null,
+        };
+      });
+    const before = await look();
+    if (!before.dockTone || !before.box) throw new Error("the moods desk's dock is not on screen");
+    await pressKey(page, c.to);
+    const inkOf = () => {
+      const desk = document.querySelector(".md-desk");
+      const t = [...desk.querySelectorAll(".t-dock, .t-caption, span")].find((e) => e.textContent.trim() && e.getBoundingClientRect().width > 0 && e.closest("[data-tone]") && e.closest("[data-g]"));
+      return getComputedStyle(t ?? desk).color;
+    };
+    let lowest = Infinity;
+    let sawFade = false;
+    let newTone = null;
+    for (let f = 0; f <= 45; f++) {
+      if (f) await page.evaluate((m) => window.__kdc.runFor(m), FR);
+      const s = await look();
+      if (s.layers > 1) sawFade = true;
+      if (s.dockTone !== before.dockTone) newTone = s.dockTone;
+      const cr = await twoShot(page, s.box ?? before.box, inkOf);
+      lowest = Math.min(lowest, cr);
+      if (s.dockTone !== before.dockTone && s.newest != null && s.layers > 1 && s.newest < 0.5) fails.push(`frame ${f}: the dock wears the new ink (${s.dockTone}) with the new wallpaper at ${Math.round(s.newest * 100)}%`);
+      if (cr < AA) fails.push(`frame ${f}: the dock's text ${cr.toFixed(2)}:1 (dock ${s.dockTone}, new wallpaper ${s.newest == null ? "-" : Math.round(s.newest * 100) + "%"})`);
+    }
+    await page.evaluate((m) => window.__kdc.runFor(m), 1200);
+    const end = await look();
+    if (!sawFade) throw new Error("not set up: no crossfade of the desk's wallpaper was seen");
+    if (end.dockTone === before.dockTone) fails.push(`after the fade the dock is still ${end.dockTone} (late or never)`);
+    console.log(`${fails.length ? "FAIL" : "ok  "} ${label}: dock ${before.dockTone} to ${end.dockTone}${newTone && newTone !== end.dockTone ? ` (via ${newTone})` : ""}, lowest ${lowest.toFixed(2)}:1`);
+    for (const f of fails.slice(0, 12)) console.log(`     ${f}`);
+    if (fails.length > 12) console.log(`     and ${fails.length - 12} more`);
+    return fails.length ? "fail" : "ok";
+  } catch (e) {
+    console.log(`ERROR ${label}: ${e.message.split("\n")[0]}`);
+    return "error";
+  } finally {
+    await ctx.close();
+  }
+}
+
 async function main() {
   const base = arg("serve") ? await serve(Number(val("serve") || 3427)) : val("base") || "http://localhost:3000";
   const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
   const results = [];
   try {
-    for (const size of SIZES) for (const c of CASES) results.push(await runCase(browser, base, size, c));
+    for (const size of SIZES) {
+      if (ONLY.includes("hero")) for (const c of CASES) results.push(await runCase(browser, base, size, c));
+      if (ONLY.includes("moods")) for (const c of MOOD_CASES) results.push(await runMoods(browser, base, size, c));
+    }
   } finally {
     await browser.close();
     stopServer();

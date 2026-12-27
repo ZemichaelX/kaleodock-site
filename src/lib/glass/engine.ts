@@ -280,6 +280,20 @@ class Engine {
    */
   drawnMix = 1;
   drawnShare = 1;
+  /**
+   * KD-505 (CI on 507e2c8, 390 dark, Desktop to Focus @400 ms: Focus's dark ink on the night
+   * wallpaper, 1.05:1): a fade that restarts at 0 has painted none of its new wallpaper yet, so the
+   * painted values say so at once, not in the next paint. Left at 1 until then (the no-op fade a
+   * Scene runs while its texture is on its way ends at 1), settleInk and the safety net read
+   * "painted whole" in the frame the texture landed, and a CSS layer's fade ending in that frame
+   * wrote the new ink over the old picture. Instant, hidden and not-ready changes set mix to 1 and
+   * keep the last painted values: the next paint brings them up, and the ink is never held for it.
+   */
+  private restartPainted() {
+    if (this.mix !== 0) return;
+    this.drawnMix = 0;
+    this.drawnShare = 0;
+  }
   /** How much of the frame the new wallpaper paints now (0..1). */
   get share() {
     const t = Math.max(0, Math.min(1, this.mix));
@@ -512,6 +526,7 @@ class Engine {
       this.wallB = this.wallA;
     } else this.ownWaiting = null;
     this.mix = instant || document.hidden ? 1 : 0;
+    this.restartPainted();
     this.mixStart = performance.now();
     this.fadeWarm = this.mix === 0 && this.mode === "webgl" ? 2 : 0;
     // Round 18: 300 ms (was 520), with the CSS fade (.wall-in): fewer frames re-blur the glass.
@@ -613,6 +628,7 @@ class Engine {
     this.wallB = wall;
     // Instant before the canvas has first shown: nothing on screen to fade from.
     this.mix = this.reduced || document.hidden || !this.ready ? 1 : 0;
+    this.restartPainted();
     this.mixStart = performance.now();
     this.fadeWarm = this.mix === 0 && this.mode === "webgl" ? 2 : 0;
     this.mixDur = this.fadeMs(this.wallA, this.wallB, 400);

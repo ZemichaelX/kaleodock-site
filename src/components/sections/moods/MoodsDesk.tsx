@@ -18,7 +18,8 @@
  */
 
 import { AnimatePresence, motion } from "framer-motion";
-import { memo, useDeferredValue, useEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { IslandBig } from "@/components/hero/Island";
 import { IslandShell } from "@/components/kit/IslandShell";
 import { DockFace } from "@/components/dock/DockFace";
@@ -76,8 +77,12 @@ function useBox(minW: number) {
   return [ref, box] as const;
 }
 
-/** The wallpaper, crossfading on a Scene change. */
-function Wall({ id, reduced }: { id: MoodId; reduced: boolean }) {
+/**
+ * The wallpaper, crossfading on a Scene change. KD-503: `onHalf(id)` runs in the frame the new
+ * wallpaper is painted half or more (its layer's opacity, over the last one held whole until then),
+ * or when its fade ends (a cut, reduced motion), so what sits on it can change its ink with it.
+ */
+function Wall({ id, reduced, onHalf }: { id: MoodId; reduced: boolean; onHalf: (id: MoodId) => void }) {
   return (
     <div className="absolute inset-0 isolate" aria-hidden>
       <AnimatePresence initial={false}>
@@ -87,6 +92,10 @@ function Wall({ id, reduced }: { id: MoodId; reduced: boolean }) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1, transition: { duration: reduced ? 0 : 0.6, ease: EASE } }}
           exit={{ opacity: 0, transition: { duration: reduced ? 0 : 0.2, delay: reduced ? 0 : 0.6 } }}
+          onUpdate={(v) => {
+            if (Number(v.opacity) >= 0.5) onHalf(id);
+          }}
+          onAnimationComplete={() => onHalf(id)}
         >
           <DeskWallImg id={moodWallId(id)} eager className="absolute inset-0 h-full w-full" />
         </motion.div>
@@ -112,8 +121,11 @@ function DeskIsland({ id, reduced }: { id: MoodId; reduced: boolean }) {
  * apps and widgets from its default dock, laid out for the desk's width as the hero lays
  * itself out for a screen that wide, in the ink the wallpaper behind it calls for.
  * It stays mounted across a Scene switch (outside the content's crossfade, which would
- * mount a second dock), and takes the new Scene in a render of its own, after the
- * desk's (useDeferredValue), so the switch's work comes in two shorter tasks.
+ * mount a second dock), and takes the new Scene in a render of its own, after the desk's.
+ * KD-503 (CI on 507e2c8, 390 light, the timer 2.62:1): in the frame the new wallpaper under it
+ * is painted half (Wall, onHalf), not at the switch: there the new Scene's ink sat on the last
+ * Scene's wallpaper for the fade's first ~100 ms (dark ink on Stream's dark brown, the new
+ * wallpaper at 16%).
  */
 const DeskDock = memo(function DeskDock({ id, width }: { id: MoodId; width: number }) {
   return <DockFace scene={id} items={DESK_DOCK[id]} phoneTiles={1} width={width} ink={MOOD_TONE[id].tone === "light" ? "dark" : "light"} style={moodVars(id)} />;
@@ -210,7 +222,20 @@ function useWidgetGuard(ref: { current: HTMLDivElement | null }, id: MoodId, siz
 
 export function MoodsDesk({ id, phone, reduced }: { id: MoodId; phone: boolean; reduced: boolean }) {
   const [ref, box] = useBox(phone ? PHONE_W : DESK_MIN);
-  const dockId = useDeferredValue(id);
+  // KD-503: the dock's Scene (its ink with it) changes in the frame the new wallpaper is painted
+  // half, rendered there (flushSync) so that frame paints it. A Scene passed over before its
+  // wallpaper got that far never reaches the dock.
+  const [dockId, setDockId] = useState(id);
+  const latest = useRef(id);
+  const shown = useRef(id);
+  useEffect(() => {
+    latest.current = id;
+  }, [id]);
+  const onHalf = useCallback((wall: MoodId) => {
+    if (wall !== latest.current || wall === shown.current) return;
+    shown.current = wall;
+    flushSync(() => setDockId(wall));
+  }, []);
   // Once more when the widgets' entrance has really ended (the 700 ms read above can land
   // before it on a busy main thread).
   const [settled, setSettled] = useState(0);
@@ -221,7 +246,7 @@ export function MoodsDesk({ id, phone, reduced }: { id: MoodId; phone: boolean; 
 
   return (
     <div ref={ref} className="md-desk absolute inset-0 overflow-hidden" data-tone={MOOD_TONE[id].tone}>
-      <Wall id={id} reduced={reduced} />
+      <Wall id={id} reduced={reduced} onHalf={onHalf} />
       {box && (
         <div
           className="absolute left-0 top-0 origin-top-left"

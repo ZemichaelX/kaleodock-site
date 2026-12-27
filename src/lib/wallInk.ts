@@ -205,6 +205,12 @@ export function whenWallHalf(id: SceneId, run: () => void, since = performance.n
     t = window.setTimeout(() => {
       if (!busy()) fire();
       else if (left > 0 || engine.desktopShowing) net(Math.max(0, left - 1));
+      // Given up: the canvas's first showing is no longer held for this ink. It still shows itself
+      // only once it has the picture of the Scene in hand (engine: pickPending, ownPending).
+      else if (my === seq) {
+        letReveal?.();
+        letReveal = null;
+      }
     }, 2000);
   };
   net(5);

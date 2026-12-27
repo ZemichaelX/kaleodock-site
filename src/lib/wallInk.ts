@@ -156,7 +156,10 @@ export function whenWallHalf(id: SceneId, run: () => void, since = performance.n
   // file (the canvas waiting for its texture, or the CSS layer not yet fading in) wrote the ink at
   // the pick, and a visitor who scrolled back before the file came read Focus's dark text on the
   // Desktop's night picture (1.00:1). Then the watchers below decide, as on screen.
-  if (document.hidden || (!engine.deskOnScreen && !pictureLate(id, since))) return fire();
+  // KD-598: a hidden tab the same way. Its frames don't run, but a screenshot of it can run one,
+  // and the ink was written at once on the last picture, 1.00:1 when the tab was shown, until the
+  // file came. Now the ink waits, and once the tab is shown it goes with the picture there.
+  if ((document.hidden || !engine.deskOnScreen) && !pictureLate(id, since)) return fire();
   // Round 25b: the ink follows the picture that is on screen. With WebGL that is the canvas once
   // it has drawn; until then (the night pair or a Scene's image not on it yet) the CSS layers
   // under the hidden canvas are, and their fade decides (the canvas had faded Focus in, unseen,
@@ -195,10 +198,13 @@ export function whenWallHalf(id: SceneId, run: () => void, since = performance.n
   // runs a frame or more ahead of what is on screen.
   // While the canvas is busy with this Scene, the net keeps waiting (the wallpaper on screen is
   // still the last one, and so is the ink); a superseded switch never fires (seq).
+  // KD-598: giving up (CSS glass, five tries) keeps the old ink: the ink belongs to the picture on
+  // screen, and a file that never came left the last picture there (it wrote the new ink on it at
+  // 12 s, 1.00:1, and it stayed). The watchers stay, so a file that comes later still brings it.
   const net = (left: number) => {
     t = window.setTimeout(() => {
-      if (busy() && (left > 0 || engine.desktopShowing)) net(Math.max(0, left - 1));
-      else fire();
+      if (!busy()) fire();
+      else if (left > 0 || engine.desktopShowing) net(Math.max(0, left - 1));
     }, 2000);
   };
   net(5);

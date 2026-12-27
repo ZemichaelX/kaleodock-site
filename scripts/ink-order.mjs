@@ -29,7 +29,9 @@
  * wallpaper at 16%). Each "moods" case switches that desk between a dark and a light Scene in view
  * and reads every frame of the wallpaper's fade: fails when the dock wears the new ink while the new
  * wallpaper's layer is under half, when the dock's text reads under 4.5:1, or when the dock does not
- * end on the new ink.
+ * end on the new ink. The desk is brought near and its code waited for before the first Scene is
+ * pressed, so the case judges the desk once it is loaded; a desk that mounts late starts on its
+ * own Scene, Game, and catches up (KD-616, after launch).
  *
  *   node scripts/ink-order.mjs [--base=URL | --serve[=port]] [--sizes=390x844,1440x900] [--only=hero,moods]
  */
@@ -295,13 +297,25 @@ async function runMoods(browser, base, size, c) {
     await page.evaluate(() => document.fonts && document.fonts.ready);
     await page.evaluate(() => window.__kdc.freeze());
     await page.evaluate((a) => window.__kdc.runUntilQuiet(a), { min: 1500, quiet: 500, max: 6000 });
+    // The desk in view, its dock whole on screen, and its code loaded (it loads only as it nears the
+    // screen) before the first Scene is pressed: the case judges the desk once it is there. A desk
+    // that mounts late starts on its own Scene and catches up; that late start is KD-616's.
+    const toDesk = () =>
+      page.evaluate(() => {
+        const f = document.querySelector(".md-frame");
+        const r = f.getBoundingClientRect();
+        return window.__kdc.scrollTo(Math.max(0, scrollY + r.bottom - innerHeight + 24));
+      });
+    await toDesk();
+    let loaded = 0;
+    for (let i = 0; i < 20 && !(await page.evaluate(() => !!document.querySelector(".md-desk .kd-face[data-tone]"))); i++)
+      loaded += await page.evaluate((a) => window.__kdc.runUntilQuiet(a), { min: 300, quiet: 200, max: 2000 });
+    if (!(await page.evaluate(() => !!document.querySelector(".md-desk .kd-face[data-tone]"))))
+      throw new Error(`not set up: the desk's code was not loaded after ${loaded} ms near it`);
+    await page.evaluate((a) => window.__kdc.runUntilQuiet(a), { min: 1000, quiet: 500, max: 6000 });
     await pressKey(page, c.from);
-    // The desk in view, its dock whole on screen; then settled on the first Scene.
-    await page.evaluate(() => {
-      const f = document.querySelector(".md-frame");
-      const r = f.getBoundingClientRect();
-      return window.__kdc.scrollTo(Math.max(0, scrollY + r.bottom - innerHeight + 24));
-    });
+    // Then settled on the first Scene.
+    await toDesk();
     const waited = await page.evaluate((a) => window.__kdc.runUntilQuiet(a), { min: 1500, quiet: 500, max: 8000 });
     const look = () =>
       page.evaluate(() => {

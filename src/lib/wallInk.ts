@@ -103,6 +103,18 @@ function watchLayer(id: SceneId, since: number, fire: () => void, when: () => bo
 }
 
 /**
+ * KD-585: whether Scene `id`'s picture is still on its way: with the canvas as the hero's picture,
+ * its texture is not on the canvas (asked here, not by waitingFor: the engine's setScene runs
+ * later in this same frame); with the CSS layers, that Scene's layer has not started its fade
+ * since the switch (its file not decoded yet).
+ */
+function pictureLate(id: SceneId, since: number) {
+  if (engine.desktopShowing) return engine.waitingFor === id || !engine.sceneReady(id);
+  const f = fadingLayers.get(id);
+  return !(f && f.at >= since);
+}
+
+/**
  * Runs `run` (the ink's writes for Scene `id`) once that Scene's wallpaper is about half
  * painted. A later call supersedes this one.
  */
@@ -140,7 +152,11 @@ export function whenWallHalf(id: SceneId, run: () => void, since = performance.n
     if (viaEngine || document.hidden || !engine.deskOnScreen) go();
     else engine.beforePaint(go);
   };
-  if (document.hidden || !engine.deskOnScreen) return fire();
+  // KD-585: off screen, at once only if the new Scene's picture is not still on its way. A late
+  // file (the canvas waiting for its texture, or the CSS layer not yet fading in) wrote the ink at
+  // the pick, and a visitor who scrolled back before the file came read Focus's dark text on the
+  // Desktop's night picture (1.00:1). Then the watchers below decide, as on screen.
+  if (document.hidden || (!engine.deskOnScreen && !pictureLate(id, since))) return fire();
   // Round 25b: the ink follows the picture that is on screen. With WebGL that is the canvas once
   // it has drawn; until then (the night pair or a Scene's image not on it yet) the CSS layers
   // under the hidden canvas are, and their fade decides (the canvas had faded Focus in, unseen,
@@ -167,7 +183,9 @@ export function whenWallHalf(id: SceneId, run: () => void, since = performance.n
   // ink on the old wallpaper, dark text on the night pair for half a second).
   let t = 0;
   const busy = () => {
-    if (engine.desktopShowing) return engine.deskOnScreen && (engine.waitingFor === id || engine.sceneB !== id || engine.drawnMix < 1);
+    // KD-585: still waiting for this Scene's texture counts off screen too (the canvas keeps the
+    // last picture, and the hero can come back on screen before the file does).
+    if (engine.desktopShowing) return engine.waitingFor === id || (engine.deskOnScreen && (engine.sceneB !== id || engine.drawnMix < 1));
     // Round 25b: nor while the CSS layer's fade is short of half (a first switch whose layer
     // mounted 1.2 s late had the net change the ink 2 s in, at 7% of the new wallpaper).
     const f = fadingLayers.get(id);

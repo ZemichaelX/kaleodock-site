@@ -592,6 +592,16 @@ class Engine {
     return this.surfaces.length > 0 && this.surfaces.every((s) => s.tex[key]);
   }
 
+  /**
+   * KD-585: whether a switch to Scene `id` can show its picture without waiting: its pick or its
+   * own image is on the canvas already (setScene would not wait for a texture). A read, no state.
+   */
+  sceneReady(id: SceneId) {
+    const pick = this.picks[id];
+    if (pick && this.uploaded(pick)) return true;
+    return SCENE_BY_ID[id].kind !== "image" || this.uploaded(id);
+  }
+
   private loadCustom(key: string, priority: number) {
     if (!this.surfaces.length) return;
     if (this.textures[key]) {

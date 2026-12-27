@@ -134,6 +134,10 @@ name, and listed in the summary's "Not measured" line):
   rendered frame);
   the hero's own animations (`#top`, whether started by script or by a class) are paused and
   stepped one frame at a time; other animations move by their timeline's 60 Hz share.
+  An action (a Scene key, a wallpaper pick) and the freeze after its first frame happen in one
+  call in the page (`K.runFor(0)` in the same evaluate, helpers.js), never in two: between two
+  calls the page runs on for as long as the runner takes to answer, and on a slow runner a
+  250 ms fade was over before the first look (CI on 507e2c8, shard 38).
 - `fading`: text and icons in their own fade or roll, at any opacity, for the length of it
   (orchestrator, #31, 2026-12-22): an element in the middle of a finite opacity fade (a CSS
   transition or animation, or a Web Animation, on `opacity`, held below 0.98; or an inline

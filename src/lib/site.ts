@@ -61,4 +61,4 @@ export function socialMeta(path: string, title: string, description: string) {
  */
 export const TERMS_UPDATED = "24 December 2026";
 /** KD-467 changes Privacy's "This website" line: set this to the day #56 merges, as its last commit. */
-export const PRIVACY_UPDATED = "26 December 2026";
+export const PRIVACY_UPDATED = "27 December 2026";

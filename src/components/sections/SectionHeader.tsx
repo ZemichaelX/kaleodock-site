@@ -4,15 +4,15 @@ import type { ReactNode } from "react";
  * One header for every section: heading, 12px, subtext (max 56ch) under it and
  * left-aligned with it, then 40px to the content. Never side by side.
  */
-export function SectionHeader({ title, sub, id, className = "", aside }: { title: ReactNode; sub?: ReactNode; id?: string; className?: string; /** Round 14: something on the right of the header from md up (Scene keys, a button). */ aside?: ReactNode }) {
+export function SectionHeader({ title, sub, id, className = "", aside, wide, center }: { title: ReactNode; sub?: ReactNode; id?: string; className?: string; /** Round 14: something on the right of the header from md up (Scene keys, a button). */ aside?: ReactNode; /** KD-467: a title that is a whole sentence: 26ch, so it stays within two lines at 1440 and three at 390. */ wide?: boolean; /** KD-467: title and lead centred over the content (Before and after). */ center?: boolean }) {
   // Round 14 (Figma): Site/H2 56/58 (36/38 on phones), Site/Lead 19/28 under it, 520px wide.
   return (
-    <header className={`mb-10 md:mb-14 ${aside ? "md:flex md:items-end md:justify-between md:gap-10" : ""} ${className}`}>
+    <header className={`mb-10 md:mb-14 ${aside ? "md:flex md:items-end md:justify-between md:gap-10" : ""} ${center ? "text-center" : ""} ${className}`}>
       <div>
-        <h2 id={id} className="t-h2 max-w-[18ch] text-[var(--page-ink)] [text-wrap:balance]">
+        <h2 id={id} className={`t-h2 ${wide ? "max-w-[26ch]" : "max-w-[18ch]"} ${center ? "mx-auto" : ""} text-[var(--page-ink)] [text-wrap:balance]`}>
           {title}
         </h2>
-        {sub && <p className="t-body mt-4 max-w-[560px] text-[var(--page-ink-2)] md:mt-5 md:text-[19px] md:leading-[28px] md:tracking-[-0.005em]">{sub}</p>}
+        {sub && <p className={`t-body mt-4 max-w-[560px] ${center ? "mx-auto" : ""} text-[var(--page-ink-2)] md:mt-5 md:text-[19px] md:leading-[28px] md:tracking-[-0.005em]`}>{sub}</p>}
       </div>
       {aside && <div className="mt-6 shrink-0 md:mt-0">{aside}</div>}
     </header>

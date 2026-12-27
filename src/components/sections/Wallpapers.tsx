@@ -179,7 +179,7 @@ export function WallpapersSection() {
       <SectionHeader
         id={`${base}-title`}
         className="!mb-8 md:!mb-12"
-        title="Try on a wallpaper."
+        title="Try on a wallpaper"
         sub={
           <>
             A set for every Scene, and {more} more to pick from<span className="max-md:hidden">: {kinds.text}</span>. Or point it at your own folder.

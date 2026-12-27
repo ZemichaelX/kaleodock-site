@@ -13,7 +13,7 @@ import { SysGlyph } from "@/components/SysGlyph";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { AppIcon } from "@/components/icons";
 import { dispatchCC, useCCState } from "@/components/sections/control/store";
-import { clockParts, useMinuteLive } from "@/lib/state";
+import { SAMPLE_START, clockParts, timesIn, useHour12, useMinuteLive } from "@/lib/state";
 import type { Edge } from "@/lib/dockSetup";
 import { Flyout, toggleFlyout } from "./Flyout";
 import { HIDDEN_ICONS, LANGUAGES, PRIVACY } from "./sample";
@@ -262,6 +262,8 @@ function NotificationList() {
   const cc = useCCState();
   const accessOff = useReviewParam("notes", "off");
   const dndFallback = useReviewParam("dnd", "fallback");
+  // KD-467: in the hero and Try it, times follow the visitor's 12 or 24 hours.
+  const h12 = useHour12();
   return (
     <div className="flex max-h-[min(560px,calc(100svh-200px))] flex-col gap-3 overflow-y-auto overscroll-contain">
       <div className="flex items-center gap-2">
@@ -277,7 +279,7 @@ function NotificationList() {
       {cc.dnd && (
         <div className="td-well flex items-center gap-2 rounded-[12px] p-3 text-[12px] font-medium leading-4 text-[var(--ink-2)]">
           <SysGlyph set="reg16" name="bell-off" className="shrink-0" />
-          {dndFallback ? "Windows Do not disturb isn’t available. Kaleo stays quiet." : "Quiet until 08:00. New ones wait here without a toast."}
+          {dndFallback ? "Windows Do not disturb isn’t available. Kaleo stays quiet." : `Quiet until ${timesIn("08:00", h12)}. New ones wait here without a toast.`}
         </div>
       )}
       {accessOff ? (
@@ -310,7 +312,7 @@ function NotificationList() {
               <div key={it.id} className="flex items-start gap-2 px-3 py-2">
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="t-title truncate text-[var(--ink)]">{it.title}</span>
-                  <span className="truncate text-[12px] font-medium leading-4 text-[var(--ink-2)]">{it.body}</span>
+                  <span className="truncate text-[12px] font-medium leading-4 text-[var(--ink-2)]">{timesIn(it.body, h12)}</span>
                 </span>
                 <span className="t-caption shrink-0 text-[var(--ink-2)]">{it.when}</span>
               </div>
@@ -340,16 +342,27 @@ function NotificationList() {
 const DOW = ["M", "T", "W", "T", "F", "S", "S"];
 
 /** The time and the date on top, then the month and today (the Clock tile opens it in its own flyout, SystemTiles.tsx). */
+/** The ISO week of a date (Monday first; week 1 holds the year's first Thursday). */
+function isoWeek(d: Date) {
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
+  return Math.ceil(((t.getTime() - Date.UTC(t.getUTCFullYear(), 0, 1)) / 86400000 + 1) / 7);
+}
+
 export function CalendarBody() {
   const now = useMinuteLive();
-  const p = clockParts(now);
+  const h12 = useHour12();
+  const p = clockParts(now, h12);
   const [month, setMonth] = useState(0);
-  // December 2026 starts on a Tuesday; the grid starts on Monday 30 November.
-  const base = new Date(2026, 11 + month, 1);
+  // KD-467: the month of this clock's today (the visitor's own in the hero), Monday first; five rows,
+  // or six when the month needs them.
+  const ref = now ?? SAMPLE_START;
+  const base = new Date(ref.getFullYear(), ref.getMonth() + month, 1);
   const lead = (base.getDay() + 6) % 7;
+  const inDays = new Date(base.getFullYear(), base.getMonth() + 1, 0).getDate();
   const start = new Date(base);
   start.setDate(1 - lead);
-  const days = Array.from({ length: 35 }, (_, i) => {
+  const days = Array.from({ length: Math.ceil((lead + inDays) / 7) * 7 }, (_, i) => {
     const d = new Date(start);
     d.setDate(start.getDate() + i);
     return d;
@@ -370,8 +383,8 @@ export function CalendarBody() {
       <div className="flex items-start justify-between">
         <div className="flex flex-col">
           <span className="t-title text-[var(--ink)]">{title}</span>
-          {/* KD-124 (row 14): the app's calendar shows the week number. The demo's today is 5 December, week 49. */}
-          <span className="t-caption text-[var(--ink-2)]">{month === 0 ? "Week 49" : " "}</span>
+          {/* KD-124 (row 14): the app's calendar shows the week number (KD-467: of this clock's today). */}
+          <span className="t-caption text-[var(--ink-2)]">{month === 0 ? `Week ${isoWeek(ref)}` : " "}</span>
         </div>
         <div className="flex gap-2">
           <button type="button" aria-label="Previous month" data-fly-first onClick={() => setMonth((m) => m - 1)} className="td-well grid h-7 w-7 place-items-center rounded-full">
@@ -390,7 +403,7 @@ export function CalendarBody() {
         ))}
         {days.map((d) => {
           const inMonth = d.getMonth() === base.getMonth();
-          const today = month === 0 && inMonth && d.getDate() === 5;
+          const today = month === 0 && inMonth && d.getDate() === ref.getDate();
           return (
             <span key={d.toISOString()} className="relative grid h-[38px] place-items-center" role="gridcell" aria-current={today ? "date" : undefined}>
               <span className={`grid h-7 w-7 place-items-center rounded-full text-[12px] font-medium tabular-nums ${today ? "td-today" : inMonth ? "text-[var(--ink)]" : "text-[var(--ink-3)]"}`}>{d.getDate()}</span>

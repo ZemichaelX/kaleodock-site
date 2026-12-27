@@ -2,7 +2,7 @@ import { LaunchPriceNote, PriceLineText } from "@/components/PriceText";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/PageShell";
-import { SUPPORT_EMAIL, SUPPORT_MAILTO, socialMeta, TERMS_PRIVACY_UPDATED } from "@/lib/site";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO, socialMeta, TERMS_UPDATED } from "@/lib/site";
 import { SHOW_CHECKOUT_FLOW, LEGAL_DRAFT } from "@/lib/launch";
 
 // KD-183: worked out at each render, not once per server process: the share image follows the
@@ -22,7 +22,7 @@ export default function TermsPage() {
     <LegalPage
       page="terms"
       title="Terms"
-      updated={TERMS_PRIVACY_UPDATED}
+      updated={TERMS_UPDATED}
       summary={
         <ul>
           <li>Try it free for 7 days first, with every feature and no card.</li>

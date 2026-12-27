@@ -409,7 +409,8 @@ export function useTick() {
  * The sample moment. Every clock, date, calendar "Now" marker, sun bar and
  * countdown on the site reads this one time, the moment the Figma file shows:
  * Saturday 5 December 2026, 21:27 in New York. It ticks forward from page load
- * so the clocks feel alive, but it never shows the visitor's own time.
+ * so the clocks feel alive. KD-467: the hero and the dock in "Try the dock here" show the
+ * visitor's own time instead (RealClock, below); every picture below the hero keeps this one.
  *
  * The Date carries New York's wall-clock fields as local fields, so getHours(),
  * getDate() and toLocaleDateString() (with no timeZone) read 21:27, Sat 5 Dec,
@@ -432,13 +433,72 @@ const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Frida
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const two = (n: number) => String(n).padStart(2, "0");
 
-/** A sample-clock Date as display strings ("Saturday 5 December", "Sat 5 Dec", "21:27"); the sample moment when null. */
-export function clockParts(d: Date | null) {
+/**
+ * KD-467 (owner, 26 Dec): the hero shows the visitor's own time and date. Its clocks (the clock card, the
+ * dock, the Island, the clock and calendar flyouts, in every Scene) and the dock a visitor can use in
+ * "Try the dock here" sit inside <RealClock>, and read the device's time in 12 or 24 hours as the
+ * visitor's system formats it. Everything else (the pictures below the hero) keeps the sample moment,
+ * so all sample data agrees. On the server and during hydration the hooks return null in both modes:
+ * a real-time part keeps its space and shows nothing until the first client tick (useClock().pending).
+ */
+export type ClockMode = "sample" | "real";
+const ClockModeContext = createContext<ClockMode>("sample");
+export function RealClock({ children }: { children: ReactNode }) {
+  return <ClockModeContext.Provider value="real">{children}</ClockModeContext.Provider>;
+}
+/** The sample clock again, for a picture inside the hero's tree (the Scenes stage is mounted in the hero on desktop). */
+export function SampleClock({ children }: { children: ReactNode }) {
+  return <ClockModeContext.Provider value="sample">{children}</ClockModeContext.Provider>;
+}
+export function useClockMode(): ClockMode {
+  return useContext(ClockModeContext);
+}
+
+/** Whether the visitor's system writes the time in 12 hours (its locale's hour cycle); false on the server. */
+let h12Cache: boolean | null = null;
+export function systemUses12h(): boolean {
+  if (h12Cache === null) {
+    try {
+      const o = new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions();
+      h12Cache = o.hourCycle ? o.hourCycle === "h12" || o.hourCycle === "h11" : !!o.hour12;
+    } catch {
+      h12Cache = false;
+    }
+  }
+  return h12Cache;
+}
+
+/** 12 hours when the real clock is on and the visitor's system uses them; the sample clock is always 24. */
+export function useHour12(): boolean {
+  const mode = useContext(ClockModeContext);
+  const h12 = useSyncExternalStore(noSubscribe, systemUses12h, () => false);
+  return mode === "real" && h12;
+}
+
+/** "14:00" as the visitor's system writes it ("2:00 PM" in 12 hours). */
+export function formatHM(hhmm: string, h12: boolean): string {
+  if (!h12) return hhmm;
+  const h = Number(hhmm.slice(0, 2));
+  return `${h % 12 || 12}:${hhmm.slice(3, 5)} ${h < 12 ? "AM" : "PM"}`;
+}
+
+/** Every 24-hour time in a line ("Quiet until 08:00") as the visitor's system writes it; unchanged in 24 hours. */
+export function timesIn(text: string, h12: boolean): string {
+  return h12 ? text.replace(/\b([01]\d|2[0-3]):[0-5]\d\b/g, (t) => formatHM(t, true)) : text;
+}
+
+/** A clock Date as display strings ("Saturday 5 December", "Sat 5 Dec", "21:27" or "9:27 PM"); the sample moment when null. */
+export function clockParts(d: Date | null, h12 = false) {
   const x = d ?? SAMPLE_START;
+  const hm = h12 ? `${x.getHours() % 12 || 12}:${two(x.getMinutes())}` : `${two(x.getHours())}:${two(x.getMinutes())}`;
+  const ampm = h12 ? (x.getHours() < 12 ? "AM" : "PM") : "";
   return {
     date: `${WEEKDAYS[x.getDay()]} ${x.getDate()} ${MONTHS[x.getMonth()]}`,
     short: `${WEEKDAYS[x.getDay()].slice(0, 3)} ${x.getDate()} ${MONTHS[x.getMonth()].slice(0, 3)}`,
-    time: `${two(x.getHours())}:${two(x.getMinutes())}`,
+    time: ampm ? `${hm} ${ampm}` : hm,
+    /** The hours and minutes alone ("9:27"), and "AM" or "PM" in 12 hours ("" in 24). */
+    hm,
+    ampm,
     mins: x.getHours() * 60 + x.getMinutes(),
     /** The dock Clock's two date lines ("Sat", "5 Dec"); Text/Caps sets them in capitals. */
     day: WEEKDAYS[x.getDay()].slice(0, 3),
@@ -454,11 +514,19 @@ function nowSnapshot() {
   if (!nowCache || nowCache.tick !== tick) nowCache = { tick, d: sampleDate() };
   return nowCache.d;
 }
+/** KD-467: the device's own time, read once per tick (tests pin it with Playwright's clock). */
+let realCache: { tick: number; d: Date } | null = null;
+function realSnapshot() {
+  if (!realCache || realCache.tick !== tick) realCache = { tick, d: new Date() };
+  return realCache.d;
+}
+const noDate = () => null;
 
-/** The sample clock (New York, from 21:27 on Sat 5 Dec), or null on the server and during hydration. */
+/** The clock of this part of the page (the sample clock, or the visitor's own inside <RealClock>), or null on the server and during hydration. */
 export function useNow(): Date | null {
   const live = useContext(LiveContext);
-  return useSyncExternalStore(live ? subscribeTick : noSubscribe, nowSnapshot, () => null);
+  const real = useContext(ClockModeContext) === "real";
+  return useSyncExternalStore(live ? subscribeTick : noSubscribe, real ? realSnapshot : nowSnapshot, noDate);
 }
 
 
@@ -469,17 +537,37 @@ function minuteSnapshot() {
   if (minuteCache.key !== key) minuteCache = { key, d };
   return minuteCache.d;
 }
+let realMinuteCache: { key: number; d: Date | null } = { key: -1, d: null };
+function realMinuteSnapshot() {
+  const d = realSnapshot();
+  const key = Math.floor(d.getTime() / 60000);
+  if (realMinuteCache.key !== key) realMinuteCache = { key, d };
+  return realMinuteCache.d;
+}
 
 /** The time, changing once a minute (for readings that show no seconds), only while its LiveContext is on. */
 export function useMinuteLive(): Date | null {
   const live = useContext(LiveContext);
-  return useSyncExternalStore(live ? subscribeTick : noSubscribe, minuteSnapshot, () => null);
+  const real = useContext(ClockModeContext) === "real";
+  return useSyncExternalStore(live ? subscribeTick : noSubscribe, real ? realMinuteSnapshot : minuteSnapshot, noDate);
 }
 
 /** Like useNow, but only ticks while its LiveContext is on. */
 export function useNowLive(): Date | null {
   const live = useContext(LiveContext);
-  return useSyncExternalStore(live ? subscribeTick : noSubscribe, nowSnapshot, () => null);
+  const real = useContext(ClockModeContext) === "real";
+  return useSyncExternalStore(live ? subscribeTick : noSubscribe, real ? realSnapshot : nowSnapshot, noDate);
+}
+
+/**
+ * KD-467: a clock reading for display: the minute, its strings in the visitor's 12 or 24 hours, and
+ * `pending` while a real clock has no time yet (server, hydration): keep the space, show nothing.
+ */
+export function useClock() {
+  const now = useMinuteLive();
+  const real = useContext(ClockModeContext) === "real";
+  const h12 = useHour12();
+  return { now, p: clockParts(now, h12), h12, real, pending: real && !now };
 }
 
 let msCache = { tick: -1, ms: 0 };

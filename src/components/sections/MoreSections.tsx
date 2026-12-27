@@ -11,7 +11,7 @@ import { FanMark } from "@/components/brand/Fan";
 import { LaunchButton } from "@/components/LaunchSignup";
 import { useLaunched, useSignupOpen } from "@/lib/useLaunched";
 import { INSTALLER_FILE } from "@/lib/site";
-import { AppIcon, AppIconOn, StartGlyph } from "@/components/icons";
+import { AppIconOn, StartGlyph } from "@/components/icons";
 import { subjectVars } from "@/lib/wallCrop";
 import { TrialActions } from "@/components/TrialActions";
 import { WALL_FILES, type WallFiles, type WallId } from "@/lib/wallFiles";
@@ -21,7 +21,7 @@ import "./glassSamples.css";
 import { usePomodoro } from "@/components/hero/widgets";
 import { GLASS_STYLES, SCENES, wallpaperCss, type AppId, type GlassStyle, type Scene } from "@/lib/scenes";
 import { sectionScene } from "@/lib/sectionWalls";
-import { useMedia, useScene, useTick } from "@/lib/state";
+import { useMedia, useScene } from "@/lib/state";
 import { SEL } from "@/components/ui/Selected";
 
 /** Round 17: a Scene's own wallpaper (the owner's pack) as a card-sized CSS background. */
@@ -77,7 +77,7 @@ export function StylesSection() {
   const md = useMedia("(min-width: 768px)", true);
   return (
     <section id="styles" className={`${SECTION_DARK} lw`} data-tone="dark">
-      <SectionHeader className="!mb-8 md:!mb-14" title="Four kinds of glass." sub="The dock and the Island come in four finishes. Pick one here and the whole page switches to it." />
+      <SectionHeader className="!mb-8 md:!mb-14" wide title="Choose the glass: Clear, Prism, Frost or Solid" sub="The dock and the Island take the finish you pick. Try one here and the whole page switches to it." />
       <ul data-has-dock data-band="mixed" className="grid grid-cols-2 gap-x-4 gap-y-6 xl:grid-cols-4 xl:gap-y-0">
         {GLASS_STYLES.map((g) => {
           const on = g.id === style;
@@ -145,83 +145,83 @@ const PROMISES: { title: string; body: ReactNode }[] = [
 ];
 
 /**
- * An illustration in the style of Task Manager: everyday apps with made-up,
- * gently moving figures, and Kaleo Dock at its promise (under 1% CPU when
- * idle). Labelled as an illustration; the only claim is the promise.
+ * KD-467 (owner, 26 Dec): Kaleo Dock's own figures, measured on a real PC with the dock in sight and
+ * nothing clicked for 10 minutes, all its processes counted. The core chat measures them and sends
+ * them; until they are here the card shows only the promise, never a figure nobody measured. No other
+ * app is named or compared (the made-up Chrome, Spotify and Discord bars went for good).
  */
-const PROCS: { id: string; name: string; app?: AppId; base: number; swing: number }[] = [
-  { id: "chrome", name: "Chrome", app: "chrome", base: 3.9, swing: 1.2 },
-  { id: "spotify", name: "Spotify", app: "spotify", base: 1.2, swing: 0.4 },
-  { id: "discord", name: "Discord", app: "discord", base: 0.7, swing: 0.3 },
-  { id: "kaleo", name: "Kaleo Dock", base: 0.3, swing: 0.1 },
-];
-/** The track's full width, in % CPU (Figma: 3.9% fills about half). */
-const TRACK = 8;
+type Measured = {
+  /** CPU when idle, e.g. "0.3%". */
+  cpu: string;
+  /** Memory when idle, e.g. "60 MB". */
+  memory: string;
+  /** Time from start to dock on screen, e.g. "0.8 s". */
+  start: string;
+  /** The PC: model, chip, memory, e.g. "Surface Laptop 5, Core i5-1235U, 8 GB". */
+  machine: string;
+};
+const MEASURED: Measured | null = null;
 
-function ProcessReadout() {
-  const tick = useTick();
+function LightFigures() {
+  const figures = MEASURED
+    ? [
+        { big: MEASURED.cpu, label: "CPU when idle" },
+        { big: MEASURED.memory, label: "Memory when idle" },
+        { big: MEASURED.start, label: "From start to dock on screen" },
+      ]
+    : [{ big: "Under 1%", label: "CPU when idle" }];
   return (
-    <ul className="flex flex-col gap-2.5" aria-label="An illustration of CPU use by app">
-      {PROCS.map((p, i) => {
-        // A slow, made-up wobble per app; Kaleo Dock stays between 0.2 and 0.4%.
-        const v = Math.max(0.1, p.base + Math.sin(tick * 0.9 + i * 1.7) * p.swing * 0.5 + Math.sin(tick * 0.37 + i) * p.swing * 0.3);
-        const me = p.id === "kaleo";
-        return (
-          <li key={p.id} className="flex items-center gap-3">
-            <span className="grid h-5 w-5 shrink-0 place-items-center" aria-hidden>
-              {p.app ? <AppIcon app={p.app} size={20} /> : <FanMark size={20} variant="light" />}
-            </span>
-            <span className="t-title w-[110px] shrink-0 truncate tracking-[-0.005em] text-[var(--page-ink)]">{p.name}</span>
-            <span className="lw-track relative h-1.5 min-w-0 flex-1 overflow-hidden rounded-[3px]" aria-hidden>
-              <span
-                className={`lw-track-fill absolute inset-y-0 left-0 rounded-[3px] ${me ? "is-me" : ""}`}
-                style={{ width: `${Math.min(100, (v / TRACK) * 100)}%` }}
-              />
-            </span>
-            <span className="t-title w-10 shrink-0 text-right tabular-nums tracking-[-0.005em] text-[var(--page-ink)]">{v.toFixed(1)}%</span>
-          </li>
-        );
-      })}
-    </ul>
+    <div className="lw-raised flex flex-col gap-6 rounded-[24px] p-6 md:gap-8 md:rounded-[28px] md:p-8">
+      <dl className={`grid grid-cols-1 gap-6 md:gap-10 ${figures.length > 1 ? "md:grid-cols-3" : ""}`}>
+        {figures.map((f) => (
+          <div key={f.label} className="flex flex-col gap-1.5 md:gap-2">
+            {/* The term first for the list's sake; the figure shows above it. */}
+            <dt className="t-body order-last text-[var(--page-ink-2)] md:text-[19px] md:leading-[28px] md:tracking-[-0.005em]">{f.label}</dt>
+            <dd className="lw-under font-display text-[36px] font-medium leading-[38px] tracking-[-0.025em] tabular-nums md:text-[56px] md:leading-[58px] md:tracking-[-0.03em]">{f.big}</dd>
+          </div>
+        ))}
+      </dl>
+      {MEASURED && (
+        <p className="t-small text-[var(--page-ink-2)]">
+          Measured on a {MEASURED.machine}, Windows 11, Kaleo Dock 1.0, 10 minutes with the dock in sight and nothing clicked, all its processes counted.
+        </p>
+      )}
+    </div>
   );
 }
 
 export function LightSection() {
+  // KD-467: until the measured figures are in, the one figure stands on the left and the four promises
+  // on the right (from 1024), so no wide card holds a single number; with the three figures the wide
+  // card comes back, the promises in a row below it.
+  const split = !MEASURED;
+  const promises = (
+    <ul className={`grid grid-cols-1 md:grid-cols-2 md:gap-x-10 md:gap-y-0 ${split ? "mt-6 md:mt-10 lg:mt-0" : "mt-6 md:mt-10 xl:grid-cols-4 xl:gap-x-8"}`}>
+      {/* The headings share one row and the lines the next (subgrid), so a heading that takes two lines
+          never pushes its line below its neighbours'. */}
+      {PROMISES.map((x) => (
+        <li key={x.title} className="flex flex-col gap-1 border-b border-[var(--page-line)] py-[18px] md:row-span-2 md:grid md:grid-rows-subgrid md:content-start md:gap-y-1 md:border-t md:border-b-0 md:py-6">
+          <h3 className="t-h3 text-[var(--page-ink)]">{x.title}</h3>
+          <p className="t-body text-[var(--page-ink-2)]">{x.body}</p>
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <section id="light" className={`${SECTION_LIGHT} lw`} data-tone="light">
-      <SectionHeader
-        className="!mb-8 md:!mb-12"
-        title="Light on your PC."
-        sub={
-          <>
-            Kaleo Dock sits on top of Windows and stays out of the way. <span className="md:hidden">Promises, not benchmarks.</span>
-            <span className="max-md:hidden">These are our promises, not benchmarks.</span>
-          </>
-        }
-      />
-      <div className="flex flex-col gap-8 lg:flex-row lg:items-stretch lg:gap-14">
-        <div className="lw-raised flex flex-col gap-1.5 rounded-[24px] p-6 md:justify-between md:gap-10 md:rounded-[28px] md:p-7 lg:w-[520px] lg:shrink-0">
-          <p className="flex flex-col gap-1.5 md:flex-row md:items-baseline md:gap-1.5">
-            <span className="lw-under font-display text-[36px] font-medium leading-[38px] tracking-[-0.025em] md:text-[56px] md:leading-[58px] md:tracking-[-0.03em]">Under 1%</span>
-            <span className="t-body text-[var(--page-ink-2)] md:text-[19px] md:leading-[28px] md:tracking-[-0.005em]">CPU when idle</span>
-          </p>
-          <div className="max-md:hidden">
-            <ProcessReadout />
-          </div>
-          <p className="t-small text-[var(--page-ink-2)] max-md:hidden">An illustration, not a measurement.</p>
+      {/* The owner's title (26 Dec): no claim in it; the figure stands in the card only. */}
+      <SectionHeader className="!mb-8 md:!mb-12" wide title="It stays light on your PC" sub="Kaleo Dock sits on top of Windows and stays out of the way." />
+      {split ? (
+        <div className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-12">
+          <LightFigures />
+          {promises}
         </div>
-        <ul className="min-w-0 flex-1">
-          {PROMISES.map((x, i) => (
-            <li
-              key={x.title}
-              className={`flex flex-col gap-1 border-b border-[var(--page-line)] py-[18px] md:py-[26px] xl:flex-row xl:items-baseline xl:gap-6 ${i === 0 ? "md:border-t" : ""}`}
-            >
-              <h3 className="t-h3 text-[var(--page-ink)] xl:w-[300px] xl:shrink-0">{x.title}</h3>
-              <p className="t-body min-w-0 flex-1 text-[var(--page-ink-2)]">{x.body}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
+      ) : (
+        <>
+          <LightFigures />
+          {promises}
+        </>
+      )}
     </section>
   );
 }
@@ -360,7 +360,7 @@ export function SetupSection() {
   const cta = launched || signupOpen;
   return (
     <section id="setup" className={`${SECTION_DARK} lw`} data-tone="dark">
-      <SectionHeader className="!mb-8 md:!mb-14" title="Set up in a minute." sub="Download, install, pick a Scene: one short journey from the download to your first Scene." />
+      <SectionHeader className="!mb-8 md:!mb-14" title="Set up in a minute" sub="Download, install, pick a Scene: one short journey from the download to your first Scene." />
       <div className="relative">
         {/* The nodes' row from lg up, with the line from the first node to the last. */}
         <div className="relative mb-4 grid grid-cols-3 gap-5 max-lg:hidden" aria-hidden>
@@ -373,7 +373,10 @@ export function SetupSection() {
             </span>
           ))}
         </div>
-        <ol className="relative flex flex-col gap-5 lg:grid lg:grid-cols-3 lg:items-stretch">
+        {/* KD-467: bright desk pictures inside a dark section, as the Widgets teaser (lib/navBand.ts): the nav
+            keeps its Dark tone with the strong guard over them; unmarked, its light ink met a Focus wallpaper
+            through the Buy pill (4.13:1, 1536 light launched). */}
+        <ol data-band="mixed-dark" className="relative flex flex-col gap-5 lg:grid lg:grid-cols-3 lg:items-stretch">
           {STEPS.map(({ n, title, line, Mock }) => (
             <li key={n} className="relative flex min-w-0 gap-3.5">
               {/* Below lg: the line runs down from this node to the next one (20px gap, 20px to its centre). */}

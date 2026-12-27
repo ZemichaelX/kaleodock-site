@@ -58,6 +58,8 @@ import { BrandLogo } from "@/components/sections/catalog/BrandLogo";
 import type { Brand } from "@/lib/widgetCatalog";
 import { Area, Bars, Button, Chip, IconButton, Liquid, Meter, Progress, Ring, Segmented, Tile, Toggle, Well, toneColor } from "../parts";
 import { ClockHero, Grow, Hero, Row, RingValue, Small, Stack, Text, WidgetFrame, type Face, type Gap, type Tone, type WidgetSize } from "../WidgetFrame";
+import { clockParts, formatHM, useClockMode, useHour12, useMinuteLive } from "@/lib/state";
+import { AGENDA as DAY, minutesOf } from "@/lib/agenda";
 
 type V = { size: WidgetSize };
 
@@ -695,11 +697,46 @@ function FocusTimer({ size }: V) {
 // grid becomes one row per event, the time on the left (the now pill on the call).
 
 type Ev = { t: string; time: string; when: string; now?: boolean; past?: boolean };
-const EVENTS: Ev[] = [
-  { t: "Gym", time: "19:00 to 20:00", when: "19:00", past: true },
-  { t: "Call with Alex Morgan", time: "21:00 to 22:00", when: "21:27", now: true },
-  { t: "Write release notes", time: "22:15 to 23:00", when: "22:15" },
+/** The sample evening's three events (the picture's 21:27: Gym past, the call on). */
+const EVENING: { t: string; start: string; end: string }[] = [
+  { t: "Gym", start: "19:00", end: "20:00" },
+  { t: "Call with Alex Morgan", start: "21:00", end: "22:00" },
+  { t: "Write release notes", start: "22:15", end: "23:00" },
 ];
+/** In real time, the same made-up day the hero dock's Calendar counts from (lib/agenda). */
+const WHOLE_DAY = DAY.map((e) => ({ t: e.title, start: e.time, end: e.end }));
+const minsOf = minutesOf;
+
+/**
+ * KD-467: the card's day and events. On a picture (the sample clock) Saturday 5 December at 21:27,
+ * the call on; in a dock the visitor can use ("Try the dock here", RealClock) the visitor's own day,
+ * the events counted from their time and written in their 12 or 24 hours. `pending` until the real
+ * time is read: the card keeps its space and shows no date.
+ */
+function useToday() {
+  const real = useClockMode() === "real";
+  const live = useMinuteLive();
+  const h12 = useHour12();
+  const p = clockParts(real ? live : null, h12);
+  const mins = real && live ? p.mins : 21 * 60 + 27;
+  const hm = (t: string) => formatHM(t, h12);
+  const AGENDA = real ? WHOLE_DAY : EVENING;
+  // Three rows: the last one past, then what is on and next (the sample evening is exactly that).
+  const first = AGENDA.findIndex((e) => minsOf(e.end) > mins);
+  const from = first < 0 ? Math.max(0, AGENDA.length - 3) : Math.max(0, Math.min(first - 1, AGENDA.length - 3));
+  const events: Ev[] = AGENDA.slice(from, from + 3).map((e) => {
+    const past = minsOf(e.end) <= mins;
+    const now = minsOf(e.start) <= mins && mins < minsOf(e.end);
+    return { t: e.t, time: `${hm(e.start)} to ${hm(e.end)}`, when: now ? p.hm : hm(e.start), now, past };
+  });
+  const on = AGENDA.find((e) => minsOf(e.start) <= mins && mins < minsOf(e.end));
+  const next = AGENDA.find((e) => minsOf(e.start) > mins);
+  const pick = on ?? next ?? AGENDA[0];
+  const line = on ? `Now, until ${hm(on.end)}` : next ? `At ${hm(next.start)}` : `Tomorrow ${hm(AGENDA[0].start)}`;
+  const count = AGENDA.length;
+  const weekday = p.weekday;
+  return { pending: real && !live, weekday, day: p.date.split(" ")[1], month: p.dayMonthYear.split(" ")[1], short: weekday.slice(0, 3).toUpperCase(), long: p.date, events, pick: pick.t, line, count };
+}
 
 function NowPill({ children }: { children: ReactNode }) {
   return (
@@ -711,17 +748,22 @@ function NowPill({ children }: { children: ReactNode }) {
 
 function CalendarToday({ size }: V) {
   const icon = <KitCalendar16 />;
+  const d = useToday();
+  const hide = d.pending ? ({ visibility: "hidden" } as const) : undefined;
+  const EVENTS = d.events;
   if (size === "S")
     return (
-      <WidgetFrame size="S" icon={icon} title="Saturday">
-        <Hero>5</Hero>
+      <WidgetFrame size="S" icon={icon} title={d.pending ? "\u00a0" : d.weekday}>
+        <Hero hidden={d.pending}>{d.day}</Hero>
         <Row gap={8} align="stretch">
           <EventBar />
           <Stack gap={0}>
             <Text kind="title" tone="primary" wrap>
-              Call with Alex Morgan
+              {d.pick}
             </Text>
-            <Text>Now, until 22:00</Text>
+            <Text>
+              <span style={hide}>{d.line}</span>
+            </Text>
           </Stack>
         </Row>
       </WidgetFrame>
@@ -731,12 +773,22 @@ function CalendarToday({ size }: V) {
       <WidgetFrame size="M" icon={icon} title="Today">
         <Row gap={16} align="stretch" grow>
           <Stack gap={4} justify="end" style={{ width: 64 }}>
-            <Text tone="accent">SAT</Text>
-            <Hero>5</Hero>
-            <Text>December</Text>
+            <Text tone="accent">
+              <span style={hide}>{d.short}</span>
+            </Text>
+            <Hero hidden={d.pending}>{d.day}</Hero>
+            <Text>
+              <span style={hide}>{d.month}</span>
+            </Text>
           </Stack>
           <Stack gap={4} grow>
-            {EVENTS.filter((e) => !e.past).map((e) => (
+            {/* The next two (the M card has room for two rows); after the last one, a line that says so. */}
+            {EVENTS.every((e) => e.past) && (
+              <Text kind="caption">
+                <span style={hide}>No more events today</span>
+              </Text>
+            )}
+            {EVENTS.filter((e) => !e.past).slice(0, 2).map((e) => (
               <Row key={e.t} gap={8} align="stretch">
                 <EventBar color={e.past ? "var(--wf-track)" : undefined} />
                 <Stack gap={0} grow>
@@ -757,7 +809,7 @@ function CalendarToday({ size }: V) {
       </WidgetFrame>
     );
   return (
-    <WidgetFrame size="L" icon={icon} title="Saturday 5 December" chip={<Chip icon={<KitCalendar16 />}>3 events</Chip>}>
+    <WidgetFrame size="L" icon={icon} title={d.pending ? "\u00a0" : d.long} chip={<Chip icon={<KitCalendar16 />}>{d.count} events</Chip>}>
       <Stack gap={8}>
         {EVENTS.map((e) => (
           <Row key={e.t} gap={8}>

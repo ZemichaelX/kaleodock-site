@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/PageShell";
-import { SUPPORT_EMAIL, SUPPORT_MAILTO, socialMeta, TERMS_PRIVACY_UPDATED } from "@/lib/site";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO, socialMeta, PRIVACY_UPDATED } from "@/lib/site";
 import { SHOW_CHECKOUT_FLOW, LEGAL_DRAFT } from "@/lib/launch";
 
 // KD-183: worked out at each render, not once per server process: the share image follows the
@@ -21,7 +21,7 @@ export default function PrivacyPage() {
     <LegalPage
       page="privacy"
       title="Privacy"
-      updated={TERMS_PRIVACY_UPDATED}
+      updated={PRIVACY_UPDATED}
       intro={
         <>
           <p>The short version:</p>
@@ -126,8 +126,8 @@ export default function PrivacyPage() {
         <li>The site has no analytics, no ad trackers and no tracking cookies.</li>
         <li>The fonts are served from this site, not from a third party.</li>
         <li>
-          The clocks and weather widgets on this site show a fixed sample: New York on a Saturday evening. Nothing is fetched for them, and the site never asks for your
-          location.
+          The clock at the top of the home page and the one in Try the dock here show your own device&rsquo;s time. It is read in your browser and sent nowhere. The weather
+          and every other picture show a fixed sample, and the site never asks for your location.
         </li>
         <li>
           The site is hosted by Vercel. Like most hosts, Vercel processes technical request data, such as your IP address and browser, to deliver pages and keep the site secure.

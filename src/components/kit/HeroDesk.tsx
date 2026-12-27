@@ -3,6 +3,7 @@
 import { KitAlarm16 } from "@/components/icons/kitset/KitAlarm16";
 import { KitClock16 } from "@/components/icons/kitset/KitClock16";
 import { KitCloudMoon16 } from "@/components/icons/kitset/KitCloudMoon16";
+import { KitCloudSun16 } from "@/components/icons/kitset/KitCloudSun16";
 import { KitTarget16 } from "@/components/icons/kitset/KitTarget16";
 import dynamic from "next/dynamic";
 import { memo, useRef, type ReactNode } from "react";
@@ -12,7 +13,7 @@ import { usePomodoro, useWeatherReading } from "@/components/hero/widgets";
 import { Chip, Ring } from "@/components/widgets/frame/parts";
 import { ClockHero, Hero, HostProvider, RingValue, Row, Stack, TILE, Text, WidgetFrame } from "@/components/widgets/frame/WidgetFrame";
 import { engine } from "@/lib/glass/engine";
-import { clockParts, useLaggedScene, useMinuteLive } from "@/lib/state";
+import { formatHM, useClock, useLaggedScene } from "@/lib/state";
 import { temp, useTempUnit } from "@/lib/weather";
 
 /**
@@ -49,18 +50,14 @@ import { temp, useTempUnit } from "@/lib/weather";
  * going from 0.6 to 1. Reduced motion: the rim highlight only, 120ms, no lift.
  * Layers, not box-shadow transitions (globals.css: .kit-hover, .kit-rim, .kit-shadow).
  *
- * Every reading is the site's sample moment in New York (Sat 5 Dec, 21:27, the
- * Figma frames), from the shared sample clock in state.tsx, ticking from load.
+ * KD-467: in the hero the clock is the visitor's own (state.tsx, RealClock), in 12 or 24 hours as
+ * their system has it; the weather stays the New York sample, its icon right for the hour.
  */
 
 export const KIT_S = TILE.S.w;
 export const KIT_M = TILE.M.w;
 export const KIT_GAP = 16;
 
-/** Sunrise and sunset in New York on the sample day (the Figma frames). */
-const SUN = { rise: "07:05", set: "16:29" };
-
-const toMins = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
 const DAY = 24 * 60;
 
 /** Data attributes for a host page (the audit sheet's data-audit-tile and friends, a fixed data-tone). */
@@ -94,40 +91,30 @@ export function Card({ size, name, tile, children }: { size: "S" | "M"; name: st
 }
 
 /**
- * The day's light on Clock M (Figma 122:104, the bar): a 6 px track from sunrise to
- * midnight, daylight in the accent up to the sunset mark, the night so far in
- * secondary ink at 28% up to the "now" mark. The box is the now mark's 14, the
- * track centred in it, so every mark stays inside the footer and the caption sits
- * 4 under the track, as in Figma. From the shared sample clock.
+ * KD-467: the day so far on Clock M (it was the day's light from sunrise to sunset in New York, which
+ * needs a place, and we never ask the visitor for one). A 6 px track from midnight to midnight, the
+ * day so far in the accent up to the "now" mark, and how long is left to midnight. Same marks and
+ * sizes as before (.hd-day, globals.css).
  */
-function Daylight({ mins }: { mins: number }) {
-  const rise = toMins(SUN.rise);
-  const set = toMins(SUN.set);
-  const span = DAY - rise;
-  // After midnight the sample day is over: hold "now" at the bar's end.
-  const now = mins < rise ? DAY : mins;
-  const pos = (m: number) => Math.min(1, Math.max(0, (m - rise) / span));
-  const setAt = pos(set);
-  const nowAt = pos(now);
-  const since = (mins < rise ? mins + DAY : mins) - set;
-  const h = Math.floor(Math.max(0, since) / 60);
-  const m = Math.max(0, since) % 60;
+function DaySoFar({ mins, pending }: { mins: number; pending: boolean }) {
+  const nowAt = Math.min(1, Math.max(0, mins / DAY));
+  const left = DAY - mins;
+  const h = Math.floor(left / 60);
+  const m = left % 60;
   return (
     <Stack gap={0} grow>
-      <span className="hd-day" role="img" aria-label={`Daylight from ${SUN.rise} to ${SUN.set}, ${h} hours ${m} minutes since sunset`}>
+      <span className="hd-day" role="img" aria-label={pending ? "The day so far" : `The day so far: ${h} hours ${m} minutes to midnight`} style={pending ? { visibility: "hidden" } : undefined}>
         <span className="hd-day-track">
-          <span className="hd-day-light" style={{ width: `${setAt * 100}%` }} />
-          {since > 0 && <span className="hd-day-night" style={{ left: `${setAt * 100}%`, width: `${Math.max(0, nowAt - setAt) * 100}%` }} />}
+          <span className="hd-day-light" style={{ width: `${nowAt * 100}%` }} />
         </span>
-        <span className="hd-day-set" style={{ left: `calc((100% - 2px) * ${setAt})` }} />
         <span className="hd-day-now" style={{ left: `calc((100% - 3px) * ${nowAt})` }} />
       </span>
       <Row between>
+        <Text kind="caption">Day so far</Text>
         <Text kind="caption">
-          Sunrise {SUN.rise}, sunset {SUN.set}
-        </Text>
-        <Text kind="caption">
-          {h}h {m}m since sunset
+          <span style={pending ? { visibility: "hidden" } : undefined}>
+            {h}h {m}m to midnight
+          </span>
         </Text>
       </Row>
     </Stack>
@@ -141,27 +128,32 @@ function Daylight({ mins }: { mins: number }) {
  * alarm in the footer.
  */
 function ClockCard({ size, tile }: { size: "S" | "M"; tile?: TileAttrs }) {
-  const now = useMinuteLive();
-  const t = clockParts(now);
+  // KD-467: no city (the time is the visitor's own); in 12 hours "AM" or "PM" sits where the city was.
+  // Until the first client tick the card keeps its space and shows no time (pending).
+  const { p: t, pending, h12 } = useClock();
+  const alarm = `Alarm ${formatHM("07:00", h12)}`;
+  const hide = pending ? ({ visibility: "hidden" } as const) : undefined;
   if (size === "S")
     return (
       <Card size="S" name="Clock" tile={tile}>
         <WidgetFrame
           size="S"
           icon={<KitClock16 />}
-          title={t.short}
+          title={pending ? "\u00a0" : t.short}
           footer={
             <Row gap={4} align="start">
               <KitAlarm16 className="wf-check" aria-hidden />
               <Text kind="caption" wrap>
-                Alarm 07:00 tomorrow
+                <span style={hide}>{alarm}</span>
               </Text>
             </Row>
           }
         >
           <Stack gap={4}>
-            <Hero>{t.time}</Hero>
-            <Text>New York</Text>
+            <Hero hidden={pending}>{t.hm}</Hero>
+            <Text>
+              <span style={hide}>{t.ampm || "\u00a0"}</span>
+            </Text>
           </Stack>
         </WidgetFrame>
       </Card>
@@ -171,14 +163,17 @@ function ClockCard({ size, tile }: { size: "S" | "M"; tile?: TileAttrs }) {
       <WidgetFrame
         size="M"
         icon={<KitClock16 />}
-        title={t.date}
-        chip={<Chip icon={<KitAlarm16 />}>Alarm 07:00</Chip>}
+        title={pending ? "\u00a0" : t.date}
+        chip={<Chip icon={<KitAlarm16 />}>{/* KD-467: written in the visitor's hours, so hidden (its space kept) until they are read. */}<span style={hide}>{alarm}</span></Chip>}
         exception="clock"
-        footer={<Daylight mins={t.mins} />}
+        footer={<DaySoFar mins={t.mins} pending={pending} />}
       >
         <Row gap={8} align="end">
-          <ClockHero>{t.time}</ClockHero>
-          <Text>New York</Text>
+          <ClockHero hidden={pending}>{t.hm}</ClockHero>
+          {/* Always there, empty in 24 hours and until the first tick: the card's structure never changes after start. */}
+          <Text>
+            <span style={hide}>{t.ampm || "\u00a0"}</span>
+          </Text>
         </Row>
       </WidgetFrame>
     </Card>
@@ -191,7 +186,7 @@ function WeatherCard({ tile }: { tile?: TileAttrs }) {
   const u = useTempUnit();
   return (
     <Card size="S" name="Weather" tile={tile}>
-      <WidgetFrame size="S" icon={<KitCloudMoon16 />} title="New York">
+      <WidgetFrame size="S" icon={w && w.isDay ? <KitCloudSun16 /> : <KitCloudMoon16 />} title="New York">
         <Stack gap={4}>
           <Hero>{w ? temp(w.temp, u) : "64"}°</Hero>
           <Text tone="primary">{w ? w.label : "Partly cloudy"}</Text>

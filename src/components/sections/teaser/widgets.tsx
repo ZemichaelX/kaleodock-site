@@ -6,6 +6,7 @@ import { KitCheckCircle16 } from "@/components/icons/kitset/KitCheckCircle16";
 import { KitCheckbox16 } from "@/components/icons/kitset/KitCheckbox16";
 import { KitClock16 } from "@/components/icons/kitset/KitClock16";
 import { KitCloudMoon16 } from "@/components/icons/kitset/KitCloudMoon16";
+import { KitCloudSun16 } from "@/components/icons/kitset/KitCloudSun16";
 import { KitLink16 } from "@/components/icons/kitset/KitLink16";
 import { KitNextSolid16 } from "@/components/icons/kitset/KitNextSolid16";
 import { KitPauseSolid16 } from "@/components/icons/kitset/KitPauseSolid16";
@@ -18,6 +19,7 @@ import { FrameFace } from "@/components/widgets/frame/FrameFace";
 import { Bars, Check, Chip, Dot, IconButton, Meter, Thumb, Well } from "@/components/widgets/frame/parts";
 import { CalcResult, Code, Grow, Hero, HostProvider, Row, Small, Stack, Text, WidgetFrame, type WidgetSize } from "@/components/widgets/frame/WidgetFrame";
 import { KCard, KLogo, KRound } from "./kit";
+import { formatHM, useClock } from "@/lib/state";
 
 /**
  * The widgets on the home teaser's desk (Figma 124:530, round 14), on the shared
@@ -226,26 +228,36 @@ export function CiWidget() {
 
 /* ---------- Everyday ---------- */
 
-/** Clock, S: the date, the time, the city and the next alarm. */
+/**
+ * Clock, S: the date, the time, the place and the next alarm. KD-467: in a dock the visitor can use
+ * ("Try the dock here", RealClock) the visitor's own date and time, in their 12 or 24 hours, and no city;
+ * on a picture (SampleClock) Sat 5 Dec, 21:27, New York. Until the real time is read the parts keep
+ * their space and show nothing.
+ */
 export function ClockWidget() {
+  const { p, h12, real, pending } = useClock();
   return (
     <Card size="S" label="Clock" name="Clock">
       <WidgetFrame
         size="S"
         icon={<KitClock16 />}
-        title="Sat 5 Dec"
+        title={pending ? "\u00a0" : p.short}
         footer={
           <Row gap={4}>
             <KitAlarm16 className="wf-check" />
             <Text kind="caption" wrap>
-              Alarm 07:00 tomorrow
+              Alarm {formatHM("07:00", h12)}
             </Text>
           </Row>
         }
       >
         <Stack gap={4}>
-          <Hero>21:27</Hero>
-          <Text>New York</Text>
+          {/* In 12 hours the AM or PM is set small after the time, so "12:50 AM" fits the S card. */}
+          <Hero hidden={pending}>
+            {p.hm}
+            {p.ampm && <span style={{ fontSize: "0.4em", fontWeight: 600, letterSpacing: "0.02em", marginLeft: 3 }}>{p.ampm}</span>}
+          </Hero>
+          <Text>{real ? "Local time" : "New York"}</Text>
         </Stack>
       </WidgetFrame>
     </Card>
@@ -254,9 +266,12 @@ export function ClockWidget() {
 
 /** Weather, S: the city and the sky, the temperature, the conditions. */
 export function WeatherWidget() {
+  // The weather stays a New York sample; in a real-time dock its sky follows the visitor's hour (06:00 to 18:00 day).
+  const { now, real } = useClock();
+  const day = real && now ? now.getHours() >= 6 && now.getHours() < 18 : false;
   return (
     <Card size="S" label="Weather in New York" name="Weather">
-      <WidgetFrame size="S" icon={<KitCloudMoon16 />} title="New York">
+      <WidgetFrame size="S" icon={day ? <KitCloudSun16 /> : <KitCloudMoon16 />} title="New York">
         <Stack gap={4}>
           <Hero>64°</Hero>
           <Stack gap={0}>

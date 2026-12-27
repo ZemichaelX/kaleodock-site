@@ -24,7 +24,7 @@ import { RollingNumber } from "@/components/motion";
 import { useEffect } from "react";
 import { fmtHms, fps, series, sparkPath, stream } from "@/lib/live";
 import type { SceneId, WidgetId } from "@/lib/scenes";
-import { SAMPLE_START, clockParts, useMinuteLive, useNowMs, useReducedMotion, useTick } from "@/lib/state";
+import { SAMPLE_START, clockParts, formatHM, useClockMode, useHour12, useMinuteLive, useNowMs, useReducedMotion, useTick } from "@/lib/state";
 import { CITY, describe, temp, useTempUnit, useWeather } from "@/lib/weather";
 import {
   POMODORO_LENGTH,
@@ -159,48 +159,20 @@ export function useMusic() {
   return { ...m, track: t, pos, progress: pos / t.length };
 }
 
-/**
- * A made-up day, so "next event" is always believable. Shown as "Sample events".
- * Titles stay within 84px at 13px semibold, so they fit the 156px dock pill
- * and the S widget without truncating.
- */
-export const AGENDA = [
-  { time: "09:00", end: "09:30", title: "Standup", place: "Video call" },
-  { time: "09:30", end: "11:00", title: "Deep work", place: "Focus scene" },
-  { time: "11:00", end: "12:00", title: "Design review", place: "Room 2.14" },
-  { time: "12:30", end: "13:30", title: "Lunch with Jo", place: "Cafe Lumen" },
-  { time: "14:00", end: "14:30", title: "Emails", place: "Inbox" },
-  { time: "15:00", end: "16:30", title: "Seminar", place: "Room 1.02" },
-  { time: "17:00", end: "18:00", title: "Gym", place: "Downtown" },
-  { time: "19:30", end: "20:30", title: "Dinner out", place: "Home" },
-  // The call every other calendar on the site shows as "Now" at the sample moment (21:27).
-  { time: "21:00", end: "22:00", title: "Call with Alex Morgan", place: "Video call" },
-];
-
-export function minutesOf(time: string) {
-  const [h, m] = time.split(":").map(Number);
-  return h * 60 + m;
-}
-
-export function nextEvent(now: Date) {
-  const mins = now.getHours() * 60 + now.getMinutes();
-  // An event under way counts as "Now", so the dock agrees with the calendars that show the call as on.
-  const on = AGENDA.find((x) => minutesOf(x.time) <= mins && mins < minutesOf(x.end));
-  if (on) return { ...on, when: `Now, until ${on.end}`, tomorrow: false, on: true };
-  const e = AGENDA.find((x) => minutesOf(x.time) > mins);
-  if (e) {
-    const d = minutesOf(e.time) - mins;
-    return { ...e, when: d < 60 ? `in ${d} min` : e.time, tomorrow: false, on: false };
-  }
-  return { ...AGENDA[0], when: `Tomorrow ${AGENDA[0].time}`, tomorrow: true, on: false };
-}
+export { AGENDA, minutesOf, nextEvent } from "@/lib/agenda";
+import { nextEvent } from "@/lib/agenda";
 
 /** The one weather reading every dock, Island and taskbar shows: the New York sample at 21:27 on Sat 5 Dec. */
 export function useWeatherReading() {
   const w = useWeather();
+  // KD-467: the reading stays the New York sample; in the hero its day or night follows the visitor's
+  // own hour (06:00 to 18:00 is day), so the icon is right by day and by night.
+  const real = useClockMode() === "real";
+  const now = useMinuteLive();
   if (!w.data) return null;
   const d = describe(w.data.code);
-  return { live: false, temp: w.data.temp, label: d.label, sky: d.sky, isDay: w.data.isDay, data: w.data };
+  const isDay = real && now ? now.getHours() >= 6 && now.getHours() < 18 : w.data.isDay;
+  return { live: false, temp: w.data.temp, label: d.label, sky: d.sky, isDay, data: w.data };
 }
 
 
@@ -297,20 +269,26 @@ export function NowPlayingFace({ track, title, artist, playing, compact }: { tra
  * dock. The minute digits come in from 4px below.
  */
 export function ClockFace({ now, compact = false, reduced = false }: { now: Date | null; compact?: boolean; reduced?: boolean }) {
-  const p = clockParts(now);
-  const [hh, mm] = p.time.split(":");
+  // KD-467: inside the hero the visitor's own time, in 12 hours with a small "AM"/"PM" when their
+  // system uses them; hidden (its space kept) until the first client tick.
+  const h12 = useHour12();
+  const pending = useClockMode() === "real" && !now;
+  const hide = pending ? ({ visibility: "hidden" } as const) : undefined;
+  const p = clockParts(now, h12);
+  const [hh, mm] = p.hm.split(":");
   return (
     <>
-      <span className="td-clock-time">
+      <span className="td-clock-time" style={hide}>
         {hh}:
         <span className="td-mm" key={mm} data-reduced={reduced ? "" : undefined}>
           {mm}
         </span>
+        {p.ampm && <span className="td-clock-ampm">{p.ampm}</span>}
       </span>
       {!compact && (
         <>
           <span className="td-clock-rule" aria-hidden />
-          <span className="td-clock-date">
+          <span className="td-clock-date" style={hide}>
             <span className="t-caps text-[var(--ink-2)]">{p.day}</span>
             <span className="t-caps text-[var(--ink)]">{p.dayMonth}</span>
           </span>
@@ -364,15 +342,22 @@ function DockPomodoro() {
 function DockCalendar() {
   // Round 24: the sample moment until the clock runs (server and hydration), like the tray's
   // clock, so the chip paints whole from the first frame; the live value is the same minute.
-  const now = useMinuteLive() ?? SAMPLE_START;
+  // KD-467: in the hero the next event is counted from the visitor's own time; until it is read the
+  // chip keeps its space and shows nothing (no made-up "in 33 min").
+  const live = useMinuteLive();
+  const real = useClockMode() === "real";
+  const h12 = useHour12();
+  const now = live ?? SAMPLE_START;
   const e = nextEvent(now);
+  const when = h12 ? e.when.replace(/\b\d{2}:\d{2}\b/g, (t) => formatHM(t, true)) : e.when;
+  const hide = real && !live ? ({ visibility: "hidden" } as const) : undefined;
   const glyph = <KitCalendar20 className="shrink-0 text-[var(--ink)]" style={g20} aria-hidden />;
   return (
     <div className={TILE_ROW}>
       {glyph}
-      <span className="min-w-0">
+      <span className="min-w-0" style={hide}>
         <span className={ttl}>{e.title}</span>
-        <span className={`${sub} tabular-nums`}>{e.when}</span>
+        <span className={`${sub} tabular-nums`}>{when}</span>
       </span>
     </div>
   );

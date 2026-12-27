@@ -86,7 +86,7 @@ export function WidgetsSection() {
           <>
             {CATALOG_LAUNCH} widgets at launch,
             <br />
-            {CATALOG_TOTAL} designed.
+            {CATALOG_TOTAL} designed
           </>
         }
         sub={

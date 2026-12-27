@@ -433,17 +433,21 @@ export function Hero({
   unitKind = "title",
   tone = "primary",
   proportional,
+  hidden,
 }: {
   children?: ReactNode;
   unit?: ReactNode;
   unitKind?: "title" | "label";
   tone?: Tone;
   proportional?: boolean;
+  /** KD-467: keep the value's box but show nothing (a real clock until its time is read). */
+  hidden?: boolean;
 }) {
   const { size } = useFrame();
   const text = useLiveText(children);
+  const style = proportional || hidden ? { ...(proportional ? { fontVariantNumeric: "proportional-nums" } : {}), ...(hidden ? { visibility: "hidden" as const } : {}) } : undefined;
   const v = (
-    <span className={`${heroClass("value", size)} wf-text wf-nowrap`} data-wf-hero="value" data-tone={tone} style={proportional ? { fontVariantNumeric: "proportional-nums" } : undefined}>
+    <span className={`${heroClass("value", size)} wf-text wf-nowrap`} data-wf-hero="value" data-tone={tone} style={style}>
       {text}
     </span>
   );
@@ -486,21 +490,21 @@ export function HeroPhrase({ children, tone = "primary" }: { children?: ReactNod
   );
 }
 
-function ExceptionHero({ kind, need, children }: { kind: HeroKind; need: Exception; children?: ReactNode }) {
+function ExceptionHero({ kind, need, children, hidden }: { kind: HeroKind; need: Exception; children?: ReactNode; hidden?: boolean }) {
   const { size, exception } = useFrame();
   const { name } = useHost();
   if (exception !== need) warn(`${name}: <${kind}> needs exception="${need}"`);
   const text = useLiveText(children);
   return (
-    <span className={`${heroClass(kind, size)} wf-text wf-nowrap`} data-wf-hero={kind} data-tone="primary">
+    <span className={`${heroClass(kind, size)} wf-text wf-nowrap`} data-wf-hero={kind} data-tone="primary" style={hidden ? { visibility: "hidden" } : undefined}>
       {text}
     </span>
   );
 }
 
 /** The time or date as the whole widget, Display/Hero 64 (Clock, Date, Analog and World clock). */
-export const ClockHero = ({ children }: { children?: ReactNode }) => (
-  <ExceptionHero kind="clock" need="clock">
+export const ClockHero = ({ children, hidden }: { children?: ReactNode; hidden?: boolean }) => (
+  <ExceptionHero kind="clock" need="clock" hidden={hidden}>
     {children}
   </ExceptionHero>
 );

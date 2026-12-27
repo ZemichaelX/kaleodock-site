@@ -27,7 +27,7 @@ import { ClockHero, Grow, Hero, HostProvider, Row, RingValue, Small, Stack, Text
 import { GLYPH, IconButton, SegmentedControl } from "@/components/widgets/ui";
 import { fmtHms, fps, series, sparkPath, stream } from "@/lib/live";
 import type { SceneId, WidgetId } from "@/lib/scenes";
-import { SAMPLE_START, sampleInstant, useMinuteLive, useNow, useTick } from "@/lib/state";
+import { SAMPLE_START, sampleInstant, useClockMode, useHour12, useMinuteLive, useNow, useTick } from "@/lib/state";
 import { CITY, describe, temp, toggleTempUnit, useTempUnit, useWeather, type TempUnit } from "@/lib/weather";
 import { QUEUE, music, pomodoro } from "@/lib/widgetState";
 
@@ -156,12 +156,15 @@ const SAMPLE = <Chip>Sample</Chip>;
 
 /** Hours and minutes with a blinking colon; blank until the clock is read. */
 function HM({ now }: { now: Date | null }) {
+  // KD-467: in the hero, 12 hours when the visitor's system uses them (the "AM"/"PM" small, after it).
+  const h12 = useHour12();
   if (!now) return <span className="opacity-0">00:00</span>;
   return (
     <>
-      <RollingNumber value={pad(now.getHours())} dir="up" />
+      <RollingNumber value={h12 ? String(now.getHours() % 12 || 12) : pad(now.getHours())} dir="up" />
       <span className="clock-colon">:</span>
       <RollingNumber value={pad(now.getMinutes())} dir="up" />
+      {h12 && <span className="ml-1 text-[0.32em] font-semibold tracking-[0.04em]">{now.getHours() < 12 ? "AM" : "PM"}</span>}
     </>
   );
 }
@@ -190,14 +193,15 @@ const ZONES = [
   { city: "Los Angeles", tz: "America/Los_Angeles" },
 ];
 const zoneFmt = new Map<string, Intl.DateTimeFormat>();
-function zoneTime(now: Date, tz: string) {
+function zoneTime(now: Date, tz: string, real = false, h12 = false) {
   let f = zoneFmt.get(tz);
   if (!f) {
     f = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23", day: "numeric" });
     zoneFmt.set(tz, f);
   }
-  // The sample clock reads New York; Intl needs the real instant for the other city.
-  const p = f.formatToParts(sampleInstant(now));
+  // The sample clock reads New York; Intl needs the real instant for the other city. KD-467: the
+  // hero's real clock already is the real instant.
+  const p = f.formatToParts(real ? now : sampleInstant(now));
   const get = (t: string) => Number(p.find((x) => x.type === t)?.value ?? 0);
   const h = get("hour");
   const m = get("minute");
@@ -210,7 +214,7 @@ function zoneTime(now: Date, tz: string) {
   const hrs = Math.round(diff / 30) / 2;
   const day = ahead ? ", tomorrow" : behind ? ", yesterday" : "";
   const off = hrs === 0 ? "Same time" : `${hrs > 0 ? "+" : "−"}${Math.abs(hrs)} h${day}`;
-  return { time: `${pad(h)}:${pad(m)}`, off };
+  return { time: h12 ? `${h % 12 || 12}:${pad(m)} ${h < 12 ? "AM" : "PM"}` : `${pad(h)}:${pad(m)}`, off };
 }
 
 /** The analog face. It reads the time itself, so only the face redraws each second. */
@@ -262,6 +266,9 @@ function ClockWidget({ size }: { size: WSize }) {
   // Minutes drive the text and the zone list; the second hand and the seconds digits tick on their own.
   const now = useMinuteLive();
   const w = useWeather();
+  // KD-467: in the hero the clock is the visitor's own: no city, no sample chip, no New York sun times.
+  const real = useClockMode() === "real";
+  const h12 = useHour12();
   const shortDate = now ? now.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) : " ";
   const longDate = now ? now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }) : " ";
   if (size === "S")
@@ -277,21 +284,32 @@ function ClockWidget({ size }: { size: WSize }) {
     const sunset = w.data ? minutesOf(w.data.sunset.slice(11, 16)) : 18 * 60;
     const mins = now ? now.getHours() * 60 + now.getMinutes() : 12 * 60;
     const hm = (m: number) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+    const left = 1440 - mins;
     return (
       <Live
         id="clock"
         size="M"
-        title="New York"
-        chip={SAMPLE}
+        title={real ? "Local time" : "New York"}
+        chip={real ? undefined : SAMPLE}
         exception="clock"
         footer={
-          <Stack gap={4} grow>
-            <DayTrack sunrise={sunrise} sunset={sunset} mins={mins} />
-            <Row between>
-              <Text kind="caption">Sunrise {hm(sunrise)}</Text>
-              <Text kind="caption">Sunset {hm(sunset)}</Text>
-            </Row>
-          </Stack>
+          real ? (
+            <Stack gap={4} grow>
+              <DayTrack sunrise={0} sunset={now ? mins : 0} mins={mins} />
+              <Row between>
+                <Text kind="caption">Day so far</Text>
+                <Text kind="caption">{now ? `${Math.floor(left / 60)}h ${left % 60}m to midnight` : "\u00a0"}</Text>
+              </Row>
+            </Stack>
+          ) : (
+            <Stack gap={4} grow>
+              <DayTrack sunrise={sunrise} sunset={sunset} mins={mins} />
+              <Row between>
+                <Text kind="caption">Sunrise {hm(sunrise)}</Text>
+                <Text kind="caption">Sunset {hm(sunset)}</Text>
+              </Row>
+            </Stack>
+          )
         }
       >
         <Stack gap={4}>
@@ -310,13 +328,13 @@ function ClockWidget({ size }: { size: WSize }) {
     <Live
       id="clock"
       size="L"
-      title="New York"
-      chip={SAMPLE}
+      title={real ? "Local time" : "New York"}
+      chip={real ? undefined : SAMPLE}
       exception="clock"
       footer={
         <Stack gap={8} grow>
           {ZONES.map((z) => {
-            const r = now ? zoneTime(now, z.tz) : { time: " ", off: " " };
+            const r = now ? zoneTime(now, z.tz, real, h12) : { time: " ", off: " " };
             return (
               <Row key={z.tz} gap={12}>
                 <Stack gap={0} grow>
@@ -412,7 +430,11 @@ function Forecast({ days, u }: { days: { date: string; code: number; high: numbe
 function WeatherWidget({ size }: { size: WSize }) {
   const w = useWeather();
   const u = useTempUnit();
-  const d = w.data;
+  // KD-467: the New York sample, its day or night by the visitor's own hour in the hero.
+  const clockNow = useMinuteLive();
+  const realClock = useClockMode() === "real";
+  const d0 = w.data;
+  const d = d0 && realClock && clockNow ? { ...d0, isDay: clockNow.getHours() >= 6 && clockNow.getHours() < 18 } : d0;
   const desc = d ? describe(d.code) : null;
   if (size === "S")
     return (
@@ -607,7 +629,10 @@ function MusicWidget({ size }: { size: WSize }) {
 
 function TodayWidget({ size }: { size: WSize }) {
   // Round 24: the sample moment until the clock runs, so the widget paints whole from the first frame.
-  const now = useMinuteLive() ?? SAMPLE_START;
+  // KD-467: not in the hero, where it would count from a made-up time: blank until the real one is read.
+  const live = useMinuteLive();
+  const realClock = useClockMode() === "real";
+  const now = live ?? (realClock ? null : SAMPLE_START);
   const mins = now ? now.getHours() * 60 + now.getMinutes() : 9 * 60;
   if (size === "S") {
     const e = now ? nextEvent(now) : null;
@@ -1095,6 +1120,9 @@ function Press({ still, onClick, label, className, style, children }: { still: b
 export function WidgetTile({ id, size = 40, still = false }: { id: WidgetId; size?: number; still?: boolean }) {
   const u = useTempUnit();
   const now = useNow();
+  // KD-467: in the hero the visitor's own hours (no "AM"/"PM" in a 40px tile) and day or night.
+  const h12 = useHour12();
+  const realClock = useClockMode() === "real";
   const w = useWeather();
   const m = useMusic();
   const p = usePomodoro();
@@ -1106,14 +1134,14 @@ export function WidgetTile({ id, size = 40, still = false }: { id: WidgetId; siz
     case "clock":
       return (
         <span className={base} style={box}>
-          <span className={`${NUM} text-[12px] leading-none`}>{now ? `${pad(now.getHours())}:${pad(now.getMinutes())}` : ""}</span>
+          <span className={`${NUM} text-[12px] leading-none`}>{now ? `${h12 ? now.getHours() % 12 || 12 : pad(now.getHours())}:${pad(now.getMinutes())}` : ""}</span>
         </span>
       );
     case "weather": {
       const d = w.data;
       return (
         <span className={`${base} content-center gap-0.5`} style={box}>
-          {d ? <WeatherGlyph sky={describe(d.code).sky} isDay={d.isDay} size={Math.round(size * 0.42)} /> : <Skeleton className="h-4 w-4" />}
+          {d ? <WeatherGlyph sky={describe(d.code).sky} isDay={realClock && now ? now.getHours() >= 6 && now.getHours() < 18 : d.isDay} size={Math.round(size * 0.42)} /> : <Skeleton className="h-4 w-4" />}
           <span className={`${NUM} text-[11px] leading-[12px]`}>{d ? `${temp(d.temp, u)}°` : ""}</span>
         </span>
       );

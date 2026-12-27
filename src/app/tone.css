@@ -259,9 +259,12 @@
 /* Round 1R (#41 contrast): over the home Widgets teaser (data-band="mixed-dark", lib/navBand.ts) the
    nav stays Dark, as over the rest of that nearly black section, and its guard is stronger, so a
    bright widget picture passing under it stays readable (55% read 4.09:1 there). Only there: every
-   other band keeps its guard. It swaps in the frame the band does, as the tone itself does. */
+   other band keeps its guard. It swaps in the frame the band does, as the tone itself does.
+   KD-500 (27 Dec): the Try it desk and the Set up pictures carry the same band now; at 62% the Buy
+   pill's light text read 4.31:1 over Focus's pale wallpaper (its own 10% light fill lifts what is
+   behind it), so the strong guard is 66% (4.79:1 there at worst, every 30 px, 1440 to 1920). */
 .topnav[data-tone="dark"][data-guard="strong"] {
-  --glass-guard: rgb(14 16 20 / var(--nav-guard-strong, 0.62));
+  --glass-guard: rgb(14 16 20 / var(--nav-guard-strong, 0.66));
 }
 @keyframes tone-protect {
   to {

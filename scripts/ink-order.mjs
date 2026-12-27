@@ -21,7 +21,7 @@
  * - in any frame the headline reads under 4.5:1 (ink colour against the frame without the ink);
  * - after the fade the ink is not the new Scene's (late or never);
  * - the order was not set up (the engine did not wait, or the CSS fade was over before the
- *   texture): the case is set up again, three tries at most, each printed; after three it is an
+ *   texture; a moods desk not yet settled on its first Scene at the press): the case is set up again, three tries at most, each printed; after three it is an
  *   error, never a pass.
  *
  * KD-503 (CI on 507e2c8, 390 light, scroll y=1012): the Seven moods desk's dock took the new Scene's
@@ -59,8 +59,8 @@ const CASES = [
 const SIZES = (val("sizes") || "390x844,1440x900").split(",");
 /** The Seven moods desk: from one Scene to one of the other tone, both ways (light system, as on CI). */
 const MOOD_CASES = [
-  { scheme: "light", from: "2", to: "1", name: "moods Game to Focus" },
-  { scheme: "light", from: "1", to: "2", name: "moods Focus to Game" },
+  { scheme: "light", from: "2", fromTone: "dark", to: "1", name: "moods Game to Focus" },
+  { scheme: "light", from: "1", fromTone: "light", to: "2", name: "moods Focus to Game" },
 ];
 const ONLY = (val("only") || "hero,moods").split(",");
 
@@ -310,6 +310,7 @@ async function runMoods(browser, base, size, c) {
         const layers = desk ? [...desk.querySelector(":scope > .isolate")?.children ?? []] : [];
         const r = dock?.getBoundingClientRect();
         return {
+          deskTone: desk?.getAttribute("data-tone") ?? null,
           dockTone: dock?.getAttribute("data-tone") ?? null,
           newest: layers.length ? Number(getComputedStyle(layers[layers.length - 1]).opacity) : null,
           layers: layers.length,
@@ -318,6 +319,10 @@ async function runMoods(browser, base, size, c) {
       });
     const before = await look();
     if (!before.dockTone || !before.box) throw new Error("the moods desk's dock is not on screen");
+    // The desk (held while off screen, LiveScope) must have caught up with the first Scene, its dock
+    // in that Scene's ink, before the press; else the case would measure a switch it did not make.
+    if (before.deskTone !== c.fromTone || before.dockTone !== c.fromTone || before.layers !== 1)
+      throw new Error(`not set up: the desk was not settled on the first Scene before the press (desk ${before.deskTone}, dock ${before.dockTone}, ${before.layers} layers)`);
     await pressKey(page, c.to);
     const inkOf = () => {
       const desk = document.querySelector(".md-desk");

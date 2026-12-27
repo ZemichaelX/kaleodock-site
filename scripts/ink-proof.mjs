@@ -70,6 +70,17 @@ const VIS = `(() => {
     for (const [id, cb] of [...waiting]) { waiting.delete(id); live.set(id, raf((t) => { live.delete(id); cb(t); })); }
     return n;
   };
+  // W cases: idle callbacks wait (the engine's start gate opens on load plus an idle moment, or on
+  // the first input), so WebGL starts with the pick's own keydown. Let go right after the pick.
+  if (window.__kdHoldIdle && window.requestIdleCallback) {
+    const ric = window.requestIdleCallback.bind(window);
+    const q = [];
+    window.requestIdleCallback = (cb) => (q.push(cb), q.length);
+    window.__kdIdleGo = () => {
+      window.requestIdleCallback = ric;
+      for (const cb of q.splice(0)) ric(cb);
+    };
+  }
   window.__kdHidden = (h) => {
     hidden = h;
     if (!h) for (const [id, cb] of [...waiting]) { waiting.delete(id); live.set(id, raf((t) => { live.delete(id); cb(t); })); }
@@ -106,23 +117,27 @@ function cases() {
         if (ONLY.includes("A")) for (const hold of HOLDS) out.push({ group: "A", size, mode, scheme, hold, picks: [p] });
         if (ONLY.includes("A2")) for (const hold of HOLDS) out.push({ group: "A2", size, mode, scheme, hold, picks: [{ key: "1", scene: "focus" }, { key: "2", scene: "game", at: 200 }] });
         if (ONLY.includes("A3")) out.push({ group: "A3", size, mode, scheme, hold: 1000, picks: [{ key: "1", scene: "focus" }, { key: "2", scene: "game", at: 200 }, { key: "3", scene: "stream", at: 400 }] });
-        if (ONLY.includes("A0")) out.push({ group: "A0", size, mode, scheme, hold: 1000, picks: [{ key: "1", scene: "focus" }, { key: "0", scene: "desktop", at: 200 }] });
+        if (ONLY.includes("A0")) for (const hold of HOLDS) out.push({ group: "A0", size, mode, scheme, hold, picks: [{ key: "1", scene: "focus" }, { key: "0", scene: "desktop", at: 200 }] });
         if (ONLY.includes("B")) for (const when of ["a", "b"]) out.push({ group: "B", size, mode, scheme, hold: 1000, picks: [p], hidden: when });
         if (ONLY.includes("C")) out.push({ group: "C", size, mode, scheme, hold: 1000, picks: [p], offscreen: true });
         if (ONLY.includes("Bs")) out.push({ group: "Bs", size, mode, scheme, hold: 1000, picks: [p], hidden: "a", hiddenFrames: 2 });
         if (ONLY.includes("N")) out.push({ group: "N", size, mode, scheme, hold: Infinity, picks: [p], offscreen: true, runMs: 14000 });
+        // W (tester, on 4b7c52a): WebGL still warming up at the pick. (a) 1, then 0 while 1's file is
+        // held: the canvas must show itself once it is ready. (b) one pick whose file never comes.
+        if (ONLY.includes("Wa") && mode === "webgl") out.push({ group: "Wa", size, mode, scheme, hold: Infinity, picks: [{ key: "1", scene: "focus" }, { key: "0", scene: "desktop", at: 200 }], warm: true, runMs: 8000 });
+        if (ONLY.includes("Wb") && mode === "webgl") out.push({ group: "Wb", size, mode, scheme, hold: Infinity, picks: [p], warm: true, runMs: 14000 });
         if (ONLY.includes("Nv")) out.push({ group: "Nv", size, mode, scheme, hold: Infinity, picks: [p], runMs: 14000 });
       }
   if (ONLY.includes("F")) for (const mode of MODES) out.push({ group: "F", size: "1440x900", mode, scheme: "light", hold: 1000, picks: [firstPick("light")], fault: true });
   return out;
 }
 
-const label = (c) => `${c.group} ${c.size} ${c.mode} ${c.scheme === "dark" ? "dark system" : "light system"}${c.picks.length > 1 ? ` (${c.picks.map((p) => p.key).join(" then ")})` : ""} ${c.hold === Infinity ? "" : `hold ${c.hold}`}${c.hidden ? ` shown ${c.hidden === "a" ? "before" : "after"} the file` : ""}${c.hiddenFrames ? `, ${c.hiddenFrames} frames run while hidden` : ""}${c.offscreen ? " off screen" : ""}${c.hold === Infinity ? ", the file never comes" : ""}${c.fault ? " FAULT PUT BACK" : ""}`;
+const label = (c) => `${c.group} ${c.size} ${c.mode} ${c.scheme === "dark" ? "dark system" : "light system"}${c.picks.length > 1 ? ` (${c.picks.map((p) => p.key).join(" then ")})` : ""} ${c.hold === Infinity ? "" : `hold ${c.hold}`}${c.hidden ? ` shown ${c.hidden === "a" ? "before" : "after"} the file` : ""}${c.hiddenFrames ? `, ${c.hiddenFrames} frames run while hidden` : ""}${c.offscreen ? " off screen" : ""}${c.hold === Infinity ? ", the file never comes" : ""}${c.fault ? " FAULT PUT BACK" : ""}${c.warm ? ", WebGL warming up at the pick" : ""}`;
 
 async function runCase(browser, c) {
   const [w, h] = c.size.split("x").map(Number);
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, colorScheme: c.scheme, reducedMotion: "no-preference" });
-  await ctx.addInitScript({ content: PROBE + HELPERS + VIS });
+  await ctx.addInitScript({ content: (c.warm ? "window.__kdHoldIdle = true;" : "") + PROBE + HELPERS + VIS });
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);
   await cdp.send("Network.enable");
@@ -152,16 +167,26 @@ async function runCase(browser, c) {
   const res = { label: label(c), case: c, frames: 0, worst: null, fails: [], notes: [] };
   try {
     const q = c.mode === "webgl" ? "/?glassdebug&glassguard=off" : "/?glassdebug&glassfault=init";
-    await page.goto(base + q, { waitUntil: "load", timeout: 120000 });
-    await page.evaluate(() => document.fonts && document.fonts.ready);
-    await page.evaluate(() => window.__kdc.freeze());
-    await page.evaluate((a) => window.__kdc.runUntilQuiet(a), { min: 1500, quiet: 500, max: 6000 });
-    await page.evaluate(() => window.__kdc.scrollTo(0));
-    await page.evaluate((a) => window.__kdc.runUntilQuiet(a), { min: 400, quiet: 300, max: 3000 });
-    const mode = await page.evaluate(() => ({ effective: window.__kdGlass?.effective, showing: !!window.__kdGlass?.desktopShowing }));
-    if (c.mode === "webgl" ? !(mode.effective === "webgl" && mode.showing) : !(mode.effective === "css" && !mode.showing))
-      throw new Error(`not set up: glass ${mode.effective}, canvas showing ${mode.showing} (wanted ${c.mode})`);
-    res.notes.push(`mode ${mode.effective}, canvas showing ${mode.showing}`);
+    if (c.warm) {
+      await page.goto(base + q, { waitUntil: "load", timeout: 120000 });
+      await page.evaluate(() => document.fonts && document.fonts.ready);
+      await page.evaluate(() => window.__kdc.freeze());
+      await page.evaluate((a) => window.__kdc.runUntilQuiet(a), { min: 1500, quiet: 500, max: 6000 });
+      const w = await page.evaluate(() => ({ effective: window.__kdGlass.effective, showing: !!window.__kdGlass.desktopShowing, held: !!window.__kdIdleGo }));
+      if (w.showing || w.effective === "webgl" || !w.held) throw new Error(`not set up: WebGL not held back (glass ${w.effective}, canvas showing ${w.showing}, idle held ${w.held})`);
+      res.notes.push(`WebGL held back until the pick: glass ${w.effective}, canvas not showing`);
+    } else {
+      await page.goto(base + q, { waitUntil: "load", timeout: 120000 });
+      await page.evaluate(() => document.fonts && document.fonts.ready);
+      await page.evaluate(() => window.__kdc.freeze());
+      await page.evaluate((a) => window.__kdc.runUntilQuiet(a), { min: 1500, quiet: 500, max: 6000 });
+      await page.evaluate(() => window.__kdc.scrollTo(0));
+      await page.evaluate((a) => window.__kdc.runUntilQuiet(a), { min: 400, quiet: 300, max: 3000 });
+      const mode = await page.evaluate(() => ({ effective: window.__kdGlass?.effective, showing: !!window.__kdGlass?.desktopShowing }));
+      if (c.mode === "webgl" ? !(mode.effective === "webgl" && mode.showing) : !(mode.effective === "css" && !mode.showing))
+        throw new Error(`not set up: glass ${mode.effective}, canvas showing ${mode.showing} (wanted ${c.mode})`);
+      res.notes.push(`mode ${mode.effective}, canvas showing ${mode.showing}`);
+    }
     await page.evaluate(() => {
       const l = document.querySelector("#top .wall-first, #top .wall-in");
       window.__wallBox = l ? l.parentElement : null;
@@ -203,6 +228,7 @@ async function runCase(browser, c) {
           tone: document.querySelector("#top h1")?.closest("[data-tone]")?.getAttribute("data-tone"),
           deskTone: document.querySelector("#top .desktop")?.getAttribute("data-tone"),
           showing: !!g.desktopShowing,
+          effective: g.effective,
           onScreen: g.deskOnScreen,
           mix: g.mix,
           drawnMix: g.drawnMix,
@@ -320,6 +346,7 @@ async function runCase(browser, c) {
         for (const el of document.querySelectorAll("[data-tone-group], #top [data-tone]")) el.dataset.tone = tone;
       }, wallTone(c.picks[0].scene, c.scheme));
     const t0 = p0.t;
+    if (c.warm) await page.evaluate(() => window.__kdIdleGo && window.__kdIdleGo());
 
     let shown = !c.hidden;
     let onScreen = !c.offscreen;
@@ -381,6 +408,10 @@ async function runCase(browser, c) {
           }
         }
       }
+      if (c.warm) {
+        if (res.readyAt == null && s.effective === "webgl") res.readyAt = Math.round(t);
+        if (res.shownAt == null && s.showing) res.shownAt = Math.round(t);
+      }
       const tgt = target();
       const pt = painted(s, tgt);
       if (doneAt == null && Object.keys(pickT).length === c.picks.length && held[tgt].open && pt.wall === tgt && pt.share >= 0.999 && !s.wallAnims && s.tone === wallTone(tgt, c.scheme)) doneAt = t;
@@ -395,6 +426,12 @@ async function runCase(browser, c) {
     const tgt = target();
     if (c.hold === Infinity) res.notes.push(`after ${Math.round(maxMs / 1000)} s with no file: headline tone ${end.tone}, painted ${painted(end, tgt).wall}`);
     else if (end.tone !== wallTone(tgt, c.scheme)) res.fails.push(`at the end the tone is ${end.tone}, not ${tgt}'s ${wallTone(tgt, c.scheme)}`);
+    if (c.warm) {
+      res.notes.push(`WebGL ready at ${res.readyAt ?? "never"} ms, the canvas showed itself at ${res.shownAt ?? "never"} ms`);
+      // The engine's "ready" is set by the canvas's first draw, so never shown is never ready. The
+      // Desktop's own picture is there, so the canvas has to show itself.
+      if (c.group === "Wa" && res.shownAt == null) res.fails.push(`the canvas never showed itself in ${Math.round(maxMs / 1000)} s (the Desktop's picture was there)`);
+    }
     const low = rows.filter((r) => r.cr < AA);
     if (low.length) res.fails.push(`${low.length} frame(s) under ${AA}:1, from ${low[0].t} to ${low.at(-1).t} ms`);
     const wrong = rows.filter((r) => r.painted !== "?" && r.tone !== wallTone(r.painted, c.scheme));

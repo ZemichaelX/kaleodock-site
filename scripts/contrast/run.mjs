@@ -740,16 +740,20 @@ async function pickWallpaper(rec, which, label) {
   // Clicked in the page, then frozen after the first frame it renders.
   // (The panel re-renders around a pick, which a locator can chase for a long time.)
   const before = await inkTone(rec);
+  // Frame 0 is the first frame the pick renders (round 25b: frozen after it, as every action).
+  // CI on 507e2c8 (shard 38, 390 dark, Sage stones): frozen in a second call, the page ran on
+  // between the click and the freeze for as long as the runner took to answer, and on a slow one
+  // the whole 250 ms fade was over before the first look. The click and the freeze in one call,
+  // as a Scene key (pressSceneKey): the first look is always the pick's first frame.
   const ok = await rec.page.evaluate((i) => {
     const b = document.querySelectorAll(".wpk-panel .wpk-thumb, [role=dialog] .wpk-thumb")[i];
+    if (!b) return false;
     // #31: on the check's 60 Hz clock from the click on, as a Scene key (pressSceneKey).
     window.__kdc.cap(true);
     window.__kdc.thaw();
-    if (b) b.click();
-    return !!b;
+    b.click();
+    return window.__kdc.runFor(0).then(() => true);
   }, t.i);
-  // Frame 0 is the first frame the pick renders (round 25b: frozen after it, as every action).
-  await rec.runFor(0);
   if (!ok) {
     rec.notes.push(`wallpaper pick: the thumbnail went away before the click`);
     return null;

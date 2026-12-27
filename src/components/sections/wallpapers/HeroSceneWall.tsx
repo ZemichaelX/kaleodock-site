@@ -37,8 +37,16 @@ export function HeroSceneWall() {
   // ink on Create's pale wallpaper, 1.4:1). The layers wait for the Scene that is current.
   const current = useIsActiveScene(scene.id);
   if (s.cur !== scene && current) {
-    const quick = toneOf(s.cur, dark) !== toneOf(scene, dark);
-    const layers = [{ scene: s.cur, anim: false, quick: false }, { scene, anim: true, quick }];
+    // KD-585: the layer kept under the new one is the picture on screen: the last Scene's, unless
+    // its fade never started (its file not there yet when this switch came), then the one it was
+    // fading in over. Kept as the last Scene's, it showed whole at once (CSS glass, Desktop at
+    // night, 1 then 2 with Focus's file late): Focus's pale placeholder, then its picture, under
+    // the Desktop's light ink, 1.22:1, until Game's fade.
+    const top = s.layers.find((l) => l.scene.id === s.cur.id);
+    const under = !top?.anim || fadingLayers.has(s.cur.id) ? s.cur : s.layers[0].scene;
+    const quick = toneOf(under, dark) !== toneOf(scene, dark);
+    // Back to the Scene still under (its replacement never showed): it stays as it is.
+    const layers = under.id === scene.id ? [{ scene, anim: false, quick: false }] : [{ scene: under, anim: false, quick: false }, { scene, anim: true, quick }];
     setS({ cur: scene, layers, first: s.first && layers.some((l) => l.scene.id === s.first) ? s.first : null });
   }
   return (
@@ -184,7 +192,10 @@ function Layer({ scene, className = "", first = false }: { scene: Scene; classNa
       const cut = !anim || anim.playState !== "finished";
       anim?.cancel();
       el.style.removeProperty("--wall-o");
-      if (cut && el.isConnected) settleInk(scene.id);
+      // KD-585: only a layer that stays on the page (shown whole); a layer dropped before its fade
+      // started is gone, and its ink must not come. Asked once the commit is done: during it the
+      // removed element is still connected.
+      if (cut) queueMicrotask(() => el.isConnected && settleInk(scene.id));
       if (fadingLayers.get(scene.id)?.el === el) fadingLayers.delete(scene.id);
     };
   }, [fading, quick, scene.id]);

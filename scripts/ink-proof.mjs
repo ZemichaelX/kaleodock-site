@@ -77,14 +77,14 @@ const VIS = `(() => {
   };
 })();`;
 
-const FR = 1000 / 60;
 const AA = 4.5;
 const SIZES = list("sizes", "1440x900,390x844");
 const HOLDS = list("holds", "300,1000,3000").map(Number);
 const MODES = list("modes", "webgl,css");
 const SCHEMES = list("schemes", "dark,light");
 const ONLY = list("only", "A,A2,B,C,F");
-// Not in the default run: Bs (two frames while hidden, as a screenshot of a background tab does) and N (a file that never comes).
+// Not in the default run: Bs (two frames while hidden, as a screenshot of a background tab does), N (a file that never comes,
+// off screen at the pick) and Nv (a file that never comes, on screen).
 const OUT = path.resolve(val("out") || "ink-proof-out");
 const JOBS = Number(val("jobs") || 2);
 const base = val("base") || "http://localhost:3000";
@@ -95,15 +95,6 @@ const sceneOfWall = (w) => (!w ? "?" : w.startsWith("custom:") ? (w.match(/\/wal
 const wallTone = (wall, scheme) => (wall === "desktop" ? scheme : { focus: "light", game: "dark", stream: "dark", chill: "light", night: "dark", code: "dark", create: "light" }[wall] ?? "?");
 /** First pick: to the other tone (dark system: Desktop's night pair to Focus; light: Desktop to Game). */
 const firstPick = (scheme) => (scheme === "dark" ? { key: "1", scene: "focus" } : { key: "2", scene: "game" });
-
-const lum = ([r, g, b]) => {
-  const f = (c) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
-};
-const ratio = (a, b) => {
-  const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
-  return (x + 0.05) / (y + 0.05);
-};
 
 function cases() {
   const out = [];
@@ -117,6 +108,7 @@ function cases() {
         if (ONLY.includes("C")) out.push({ group: "C", size, mode, scheme, hold: 1000, picks: [p], offscreen: true });
         if (ONLY.includes("Bs")) out.push({ group: "Bs", size, mode, scheme, hold: 1000, picks: [p], hidden: "a", hiddenFrames: 2 });
         if (ONLY.includes("N")) out.push({ group: "N", size, mode, scheme, hold: Infinity, picks: [p], offscreen: true, runMs: 14000 });
+        if (ONLY.includes("Nv")) out.push({ group: "Nv", size, mode, scheme, hold: Infinity, picks: [p], runMs: 14000 });
       }
   if (ONLY.includes("F")) for (const mode of MODES) out.push({ group: "F", size: "1440x900", mode, scheme: "light", hold: 1000, picks: [firstPick("light")], fault: true });
   return out;
@@ -437,7 +429,9 @@ async function main() {
         fs.writeFileSync(path.join(OUT, `${slug}.png`), r.worstShot);
         fs.writeFileSync(path.join(OUT, `${slug}-no-ink.png`), r.worstShotNoInk);
       }
-      const { worstShot, worstShotNoInk, ...json } = r;
+      const json = { ...r };
+      delete json.worstShot;
+      delete json.worstShotNoInk;
       fs.writeFileSync(path.join(OUT, `${slug}.json`), JSON.stringify(json, null, 1));
     }
   };

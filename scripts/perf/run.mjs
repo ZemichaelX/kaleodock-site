@@ -192,7 +192,7 @@ const median = (xs) => {
 
 let base = typeof flag("base") === "string" ? flag("base") : null;
 if (flag("serve")) base = await serve(typeof flag("serve") === "string" ? flag("serve") : 3420);
-const browser = await chromium.launch({ args: ["--enable-features=LongAnimationFrameTiming"] });
+const browser = await chromium.launch({ args: ["--font-render-hinting=none", "--enable-features=LongAnimationFrameTiming"] });
 const out = [];
 const fails = [];
 try {

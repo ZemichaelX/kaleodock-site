@@ -349,7 +349,7 @@ const slackCss = (ls) => `.wf .wf-text, .wf .wf-head-title, .wf .wf-chip { lette
 const passName = (p) => `${p === "0" ? "normal" : `slack ${p}`}${typeof flag("inject-css") === "string" ? ", with --inject-css" : ""}`;
 const passJson = (p) => (p === "0" ? jsonPath : `${jsonPath.replace(/\.json$/, "")}.slack-${p}.json`);
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ["--font-render-hinting=none"] });
 const page = await browser.newPage({ viewport: { width: 2000, height: 1200 }, deviceScaleFactor: 1 });
 page.setDefaultTimeout(120_000);
 

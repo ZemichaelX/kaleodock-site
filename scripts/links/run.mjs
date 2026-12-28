@@ -61,7 +61,7 @@ const external = new Map();
 const imgBytes = new Map(); // url -> { bytes, type }
 const t0 = Date.now();
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ["--font-render-hinting=none"] });
 try {
   for (const launched of [false, true]) {
     for (const [w, h, dpr] of [[1440, 900, 1], [390, 844, 3]]) {

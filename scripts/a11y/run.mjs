@@ -425,7 +425,7 @@ async function checkPopups(page, j) {
 async function checkPopupsRest() {}
 
 // ---- run ------------------------------------------------------------------------------------
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ["--font-render-hinting=none"] });
 const t0 = Date.now();
 try {
   for (const j of jobs) {

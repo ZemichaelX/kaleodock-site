@@ -36,7 +36,7 @@ const COVER = () => {
   }
   return hit / n;
 };
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ["--font-render-hinting=none"] });
 for (const [w, h] of sizes) {
   // Reference: everything loaded, no throttling, every 150px.
   const rctx = await browser.newContext({ viewport: { width: w, height: h } });

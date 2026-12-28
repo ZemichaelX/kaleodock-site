@@ -728,7 +728,18 @@
     const overHero = (el) => !!(el.closest("#top") || (heroBottom > 80 && el.closest(".topnav-wrap")));
     const items = [];
     const els = [];
-    const excluded = { hidden: 0, faded: 0, offscreen: 0, occluded: 0 };
+    const excluded = { hidden: 0, faded: 0, offscreen: 0, occluded: 0, cut: 0 };
+    // KD-423: an icon, or a single line of text, that the WINDOW's edge cuts so that less than half
+    // of its height is inside is left out of this frame (a 5 px strip of the Before and after dock's
+    // bell at the bottom edge read its unread badge as background: 2.53). It is judged in the frames
+    // where it is whole; run.mjs fails the job, NOT JUDGED, for one that never is. Cut by anything
+    // else on the page, or a longer text block, it is judged as before.
+    const cutList = [];
+    const windowCut = (q) => {
+      const h = q.bottom - q.top;
+      if (!(h > 0) || (q.top >= 0 && q.bottom <= vh)) return false;
+      return Math.min(q.bottom, vh) - Math.max(q.top, 0) < h / 2;
+    };
     const visible = (el) => {
       const s = cs(el);
       if (s.visibility !== "visible" || s.display === "none") return false;
@@ -859,6 +870,23 @@
         excluded.occluded++;
         continue;
       }
+      // KD-423: a single line the window's edge cuts to under half its height (its whole line box,
+      // before any cut, against the window alone).
+      {
+        const raw = [];
+        for (const n of nodes) {
+          range.selectNodeContents(n);
+          for (const q of range.getClientRects()) if (q.width > 0 && q.height > 0) raw.push(q);
+        }
+        const top = Math.min(...raw.map((q) => q.top));
+        const bottom = Math.max(...raw.map((q) => q.bottom));
+        const line = Math.max(...raw.map((q) => q.height));
+        if (raw.length && bottom - top <= line * 1.5 && windowCut({ top, bottom })) {
+          excluded.cut++;
+          cutList.push({ kind: "text", sel: shortSel(el), text: nodes.map((n) => n.data).join(" ").replace(/\s+/g, " ").trim().slice(0, 60) });
+          continue;
+        }
+      }
       const s = cs(el);
       const clipText = /text/.test(s.backgroundClip || s.webkitBackgroundClip || "");
       const ink = parseColor(s.webkitTextFillColor && s.webkitTextFillColor !== s.color && !clipText ? s.webkitTextFillColor : s.color);
@@ -941,6 +969,13 @@
       const b = cut(q, clip(el));
       if (!b) continue;
       if (!visibleAt(el, b)) continue;
+      // KD-423: cut by the window's edge to under half its height (its own box against the window).
+      if (windowCut(q)) {
+        const c0 = el.closest(CONTROL) ?? fieldOf(el);
+        excluded.cut++;
+        cutList.push({ kind: "icon", sel: shortSel(el), text: (c0.getAttribute("aria-label") || c0.textContent || c0.getAttribute("placeholder") || "").replace(/\s+/g, " ").trim().slice(0, 60) });
+        continue;
+      }
       // A one-colour icon (a Kitset icon: every shape filled or stroked with currentColor) has
       // a computed ink. A multi-colour one (a logo mark, a coloured glyph) is judged by its
       // most extreme glyph pixels instead (ink stays null).
@@ -1019,7 +1054,7 @@
       });
     }
     K.lastEls = els;
-    return { items, excluded, heroShare: K.heroShare(), scrollY: Math.round(window.scrollY), t: Math.round(vnow()), vw, vh };
+    return { items, excluded, cut: cutList, heroShare: K.heroShare(), scrollY: Math.round(window.scrollY), t: Math.round(vnow()), vw, vh };
   };
   /**
    * How far the hero's wallpaper crossfade is in this frame: the new wallpaper's share of the

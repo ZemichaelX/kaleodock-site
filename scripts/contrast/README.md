@@ -83,6 +83,7 @@ Not measured, and why (counted in every job's `excluded`):
   in or out that is not yet visible, or transparent ink).
   Anything at 0.1 and above IS measured, so mid-fade frames can fail.
 - `offscreen`: no part of its boxes inside the viewport and its clipping ancestors.
+- `cut` (KD-423): an icon, or a single line of text, that the window's edge (not anything else on the page) cuts so that less than half of its height is inside. It is judged in the frames where it is whole. An element that is cut in every frame it shows and never judged fails the job: `NOT JUDGED`, named in the log. Each job's `cutElements` in report.json lists them, with whether they were judged. (A 5 px strip of the Before and after dock's bell at the bottom edge read its red unread badge as background: 2.53. With too light an ink on purpose, the bell still fails at 1.05 to 1.15 in the frames where it is whole.)
 - `occluded`: something else is on top of it (hit test at its boxes), e.g. page text
   under an open menu sheet or a dialog's scrim.
 - `notPainted`: no pixel of its boxes changes when its ink is removed (masked, clipped by

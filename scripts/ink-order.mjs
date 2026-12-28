@@ -125,6 +125,12 @@ async function runCase(browser, base, size, c) {
     await page.evaluate((a) => window.__kdc.runUntilQuiet(a), { min: 1500, quiet: 500, max: 6000 });
     await page.evaluate(() => window.__kdc.scrollTo(0));
     await page.evaluate((a) => window.__kdc.runUntilQuiet(a), { min: 400, quiet: 300, max: 3000 });
+    // A slow runner can take well over 10 s to show the hero's canvas (software GPU; 14 to 18 s
+    // locally at 4x CPU, the same before and after KD-597): wait for it, up to 30 s more, before
+    // judging the switch. A canvas that never shows is still an error, never a pass.
+    const showing = () => page.evaluate(() => { const g = window.__kdGlass; return !!(g && g.effective === "webgl" && g.desktopShowing); });
+    for (let i = 0, t = 0; i < 30 && t < 30000 && !(await showing()); i++)
+      t += await page.evaluate((a) => window.__kdc.runUntilQuiet(a), { min: 1000, quiet: 300, max: 1000 });
     const ready = await page.evaluate(() => {
       const g = window.__kdGlass;
       return g && g.effective === "webgl" && g.desktopShowing ? null : `glass ${g?.effective ?? "missing"}, canvas showing ${!!g?.desktopShowing}`;

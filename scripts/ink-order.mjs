@@ -21,14 +21,17 @@
  * - in any frame the headline reads under 4.5:1 (ink colour against the frame without the ink);
  * - after the fade the ink is not the new Scene's (late or never);
  * - the order was not set up (the engine did not wait, or the CSS fade was over before the
- *   texture): such a case is an error, never a pass.
+ *   texture; a moods desk not yet settled on its first Scene at the press): the case is set up again, three tries at most, each printed; after three it is an
+ *   error, never a pass.
  *
  * KD-503 (CI on 507e2c8, 390 light, scroll y=1012): the Seven moods desk's dock took the new Scene's
  * ink at the switch, on the last Scene's wallpaper (its timer 2.62:1 on Game's dark brown, the new
  * wallpaper at 16%). Each "moods" case switches that desk between a dark and a light Scene in view
  * and reads every frame of the wallpaper's fade: fails when the dock wears the new ink while the new
  * wallpaper's layer is under half, when the dock's text reads under 4.5:1, or when the dock does not
- * end on the new ink.
+ * end on the new ink. The desk is brought near and its code waited for before the first Scene is
+ * pressed, so the case judges the desk once it is loaded; a desk that mounts late starts on its
+ * own Scene, Game, and catches up (KD-616, after launch).
  *
  *   node scripts/ink-order.mjs [--base=URL | --serve[=port]] [--sizes=390x844,1440x900] [--only=hero,moods]
  */
@@ -58,8 +61,8 @@ const CASES = [
 const SIZES = (val("sizes") || "390x844,1440x900").split(",");
 /** The Seven moods desk: from one Scene to one of the other tone, both ways (light system, as on CI). */
 const MOOD_CASES = [
-  { scheme: "light", from: "2", to: "1", name: "moods Game to Focus" },
-  { scheme: "light", from: "1", to: "2", name: "moods Focus to Game" },
+  { scheme: "light", from: "2", fromTone: "dark", to: "1", name: "moods Game to Focus" },
+  { scheme: "light", from: "1", fromTone: "light", to: "2", name: "moods Focus to Game" },
 ];
 const ONLY = (val("only") || "hero,moods").split(",");
 
@@ -122,6 +125,12 @@ async function runCase(browser, base, size, c) {
     await page.evaluate((a) => window.__kdc.runUntilQuiet(a), { min: 1500, quiet: 500, max: 6000 });
     await page.evaluate(() => window.__kdc.scrollTo(0));
     await page.evaluate((a) => window.__kdc.runUntilQuiet(a), { min: 400, quiet: 300, max: 3000 });
+    // A slow runner can take well over 10 s to show the hero's canvas (software GPU; 14 to 18 s
+    // locally at 4x CPU, the same before and after KD-597): wait for it, up to 30 s more, before
+    // judging the switch. A canvas that never shows is still an error, never a pass.
+    const showing = () => page.evaluate(() => { const g = window.__kdGlass; return !!(g && g.effective === "webgl" && g.desktopShowing); });
+    for (let i = 0, t = 0; i < 30 && t < 30000 && !(await showing()); i++)
+      t += await page.evaluate((a) => window.__kdc.runUntilQuiet(a), { min: 1000, quiet: 300, max: 1000 });
     const ready = await page.evaluate(() => {
       const g = window.__kdGlass;
       return g && g.effective === "webgl" && g.desktopShowing ? null : `glass ${g?.effective ?? "missing"}, canvas showing ${!!g?.desktopShowing}`;
@@ -235,7 +244,10 @@ async function runCase(browser, base, size, c) {
     for (const f of fails) console.log(`     ${f}`);
     return fails.length ? "fail" : "ok";
   } catch (e) {
-    console.log(`ERROR ${label}: ${e.message.split("\n")[0]}`);
+    const msg = e.message.split("\n")[0];
+    // Not set up (the forced order did not happen on this runner): the caller sets the case up again.
+    if (msg.startsWith("not set up")) return { setup: msg, label };
+    console.log(`ERROR ${label}: ${msg}`);
     return "error";
   } finally {
     await ctx.close();
@@ -291,14 +303,26 @@ async function runMoods(browser, base, size, c) {
     await page.evaluate(() => document.fonts && document.fonts.ready);
     await page.evaluate(() => window.__kdc.freeze());
     await page.evaluate((a) => window.__kdc.runUntilQuiet(a), { min: 1500, quiet: 500, max: 6000 });
+    // The desk in view, its dock whole on screen, and its code loaded (it loads only as it nears the
+    // screen) before the first Scene is pressed: the case judges the desk once it is there. A desk
+    // that mounts late starts on its own Scene and catches up; that late start is KD-616's.
+    const toDesk = () =>
+      page.evaluate(() => {
+        const f = document.querySelector(".md-frame");
+        const r = f.getBoundingClientRect();
+        return window.__kdc.scrollTo(Math.max(0, scrollY + r.bottom - innerHeight + 24));
+      });
+    await toDesk();
+    let loaded = 0;
+    for (let i = 0; i < 20 && !(await page.evaluate(() => !!document.querySelector(".md-desk .kd-face[data-tone]"))); i++)
+      loaded += await page.evaluate((a) => window.__kdc.runUntilQuiet(a), { min: 300, quiet: 200, max: 2000 });
+    if (!(await page.evaluate(() => !!document.querySelector(".md-desk .kd-face[data-tone]"))))
+      throw new Error(`not set up: the desk's code was not loaded after ${loaded} ms near it`);
+    await page.evaluate((a) => window.__kdc.runUntilQuiet(a), { min: 1000, quiet: 500, max: 6000 });
     await pressKey(page, c.from);
-    // The desk in view, its dock whole on screen; then settled on the first Scene.
-    await page.evaluate(() => {
-      const f = document.querySelector(".md-frame");
-      const r = f.getBoundingClientRect();
-      return window.__kdc.scrollTo(Math.max(0, scrollY + r.bottom - innerHeight + 24));
-    });
-    await page.evaluate((a) => window.__kdc.runUntilQuiet(a), { min: 1500, quiet: 500, max: 8000 });
+    // Then settled on the first Scene.
+    await toDesk();
+    const waited = await page.evaluate((a) => window.__kdc.runUntilQuiet(a), { min: 1500, quiet: 500, max: 8000 });
     const look = () =>
       page.evaluate(() => {
         const desk = document.querySelector(".md-desk");
@@ -306,6 +330,7 @@ async function runMoods(browser, base, size, c) {
         const layers = desk ? [...desk.querySelector(":scope > .isolate")?.children ?? []] : [];
         const r = dock?.getBoundingClientRect();
         return {
+          deskTone: desk?.getAttribute("data-tone") ?? null,
           dockTone: dock?.getAttribute("data-tone") ?? null,
           newest: layers.length ? Number(getComputedStyle(layers[layers.length - 1]).opacity) : null,
           layers: layers.length,
@@ -314,6 +339,10 @@ async function runMoods(browser, base, size, c) {
       });
     const before = await look();
     if (!before.dockTone || !before.box) throw new Error("the moods desk's dock is not on screen");
+    // The desk (held while off screen, LiveScope) must have caught up with the first Scene, its dock
+    // in that Scene's ink, before the press; else the case would measure a switch it did not make.
+    if (before.deskTone !== c.fromTone || before.dockTone !== c.fromTone || before.layers !== 1)
+      throw new Error(`not set up: the desk was not settled on the first Scene before the press (desk ${before.deskTone}, dock ${before.dockTone}, ${before.layers} layers, after ${waited} ms of settling)`);
     await pressKey(page, c.to);
     const inkOf = () => {
       const desk = document.querySelector(".md-desk");
@@ -342,10 +371,33 @@ async function runMoods(browser, base, size, c) {
     if (fails.length > 12) console.log(`     and ${fails.length - 12} more`);
     return fails.length ? "fail" : "ok";
   } catch (e) {
-    console.log(`ERROR ${label}: ${e.message.split("\n")[0]}`);
+    const msg = e.message.split("\n")[0];
+    // Not set up (the forced order did not happen on this runner): the caller sets the case up again.
+    if (msg.startsWith("not set up")) return { setup: msg, label };
+    console.log(`ERROR ${label}: ${msg}`);
     return "error";
   } finally {
     await ctx.close();
+  }
+}
+
+/**
+ * A case whose forced order did not happen (a slow runner: the CSS layer's fade ended before the
+ * engine's texture landed) is set up again, three tries at most, each printed. After three it is
+ * an ERROR and red, as before: never passed, never skipped. What a case measures and its limits
+ * are the same on every try.
+ */
+const TRIES = 3;
+async function tries(run) {
+  for (let i = 1; ; i++) {
+    const r = await run();
+    if (typeof r === "string") return r;
+    if (i < TRIES) {
+      console.log(`     try ${i} of ${TRIES}, ${r.label}: ${r.setup}; setting it up again`);
+      continue;
+    }
+    console.log(`ERROR ${r.label}: ${r.setup} (${TRIES} tries)`);
+    return "error";
   }
 }
 
@@ -355,8 +407,8 @@ async function main() {
   const results = [];
   try {
     for (const size of SIZES) {
-      if (ONLY.includes("hero")) for (const c of CASES) results.push(await runCase(browser, base, size, c));
-      if (ONLY.includes("moods")) for (const c of MOOD_CASES) results.push(await runMoods(browser, base, size, c));
+      if (ONLY.includes("hero")) for (const c of CASES) results.push(await tries(() => runCase(browser, base, size, c)));
+      if (ONLY.includes("moods")) for (const c of MOOD_CASES) results.push(await tries(() => runMoods(browser, base, size, c)));
     }
   } finally {
     await browser.close();

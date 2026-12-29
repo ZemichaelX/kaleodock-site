@@ -82,17 +82,17 @@
  "/painted/abstract/06.webp": {
   "tone": "dark",
   "veil": "far",
-  "lum": 0.026,
-  "p10": 0.008,
-  "p90": 0.023,
-  "color": "#182722",
+  "lum": 0.04,
+  "p10": 0.02,
+  "p90": 0.049,
+  "color": "#1E3B30",
   "top": {
    "tone": "dark",
-   "veil": "far",
-   "lum": 0.048,
-   "p10": 0.026,
-   "p90": 0.049,
-   "color": "#2C3D35"
+   "veil": "mid",
+   "lum": 0.051,
+   "p10": 0.014,
+   "p90": 0.064,
+   "color": "#224337"
   }
  },
  "/painted/backdrop/pricing.webp": {
@@ -480,51 +480,51 @@
   }
  },
  "/painted/hero/glass-sunrise-1440.webp": {
-  "tone": "dark",
-  "veil": "mid",
-  "lum": 0.054,
-  "p10": 0.038,
-  "p90": 0.071,
-  "color": "#334351",
+  "tone": "light",
+  "veil": "near",
+  "lum": 0.289,
+  "p10": 0.162,
+  "p90": 0.395,
+  "color": "#9C8C8A",
   "top": {
    "tone": "light",
    "veil": "far",
-   "lum": 0.71,
-   "p10": 0.372,
-   "p90": 0.862,
-   "color": "#DCD7D5"
+   "lum": 0.623,
+   "p10": 0.614,
+   "p90": 0.669,
+   "color": "#DBC9BE"
   }
  },
  "/painted/hero/glass-sunrise-phone.webp": {
   "tone": "light",
   "veil": "near",
-  "lum": 0.4,
-  "p10": 0.116,
-  "p90": 0.72,
-  "color": "#B89B86",
+  "lum": 0.323,
+  "p10": 0.164,
+  "p90": 0.472,
+  "color": "#A4938F",
   "top": {
    "tone": "light",
-   "veil": "far",
-   "lum": 0.722,
-   "p10": 0.603,
-   "p90": 0.801,
-   "color": "#E3DBD7"
+   "veil": "mid",
+   "lum": 0.466,
+   "p10": 0.441,
+   "p90": 0.499,
+   "color": "#ACB6CA"
   }
  },
  "/painted/hero/glass-sunrise.webp": {
-  "tone": "dark",
-  "veil": "mid",
-  "lum": 0.054,
-  "p10": 0.038,
-  "p90": 0.072,
-  "color": "#334351",
+  "tone": "light",
+  "veil": "near",
+  "lum": 0.289,
+  "p10": 0.161,
+  "p90": 0.401,
+  "color": "#9C8C8A",
   "top": {
    "tone": "light",
    "veil": "far",
-   "lum": 0.711,
-   "p10": 0.372,
-   "p90": 0.863,
-   "color": "#DCD7D5"
+   "lum": 0.623,
+   "p10": 0.614,
+   "p90": 0.669,
+   "color": "#DBC9BE"
   }
  },
  "/painted/hero/low-tide-study-s.webp": {
@@ -960,19 +960,19 @@
   }
  },
  "/wallpapers/desktop/glass-sunrise/hero-1440-1440.jpg": {
-  "tone": "dark",
-  "veil": "mid",
-  "lum": 0.054,
-  "p10": 0.037,
-  "p90": 0.073,
-  "color": "#334351",
+  "tone": "light",
+  "veil": "near",
+  "lum": 0.288,
+  "p10": 0.162,
+  "p90": 0.394,
+  "color": "#9C8C8A",
   "top": {
    "tone": "light",
    "veil": "far",
-   "lum": 0.71,
-   "p10": 0.37,
-   "p90": 0.863,
-   "color": "#DCD7D4"
+   "lum": 0.623,
+   "p10": 0.614,
+   "p90": 0.667,
+   "color": "#DBC9BE"
   }
  },
  "/wallpapers/scenes/chill-apricot-curtain/hero-1440-1440.jpg": {

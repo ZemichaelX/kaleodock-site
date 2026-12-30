@@ -12,6 +12,7 @@ import { RefundNote } from "@/components/RefundNote";
 import { usePrice } from "@/components/PriceProvider";
 import { HeroPicture } from "@/components/sections/wallpapers/HeroSceneWall";
 import { DOWNLOAD_URL } from "@/lib/checkout";
+import { count, triedNow } from "@/lib/count";
 import { INSTALLER_URL } from "@/lib/launch";
 import { INSTALLER_FILE } from "@/lib/site";
 import { wallBlur, wallColor } from "@/lib/wallImages";
@@ -50,6 +51,7 @@ function useAutoDownload() {
       f.hidden = true;
       f.src = DOWNLOAD_URL;
       document.body.appendChild(f);
+      count("Download Started", { place: "auto", tried_scene: triedNow() });
     }, 400);
     return () => window.clearTimeout(t);
   }, []);

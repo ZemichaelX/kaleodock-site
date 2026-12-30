@@ -2,6 +2,7 @@
 
 import type { Paddle, PaddleEventData } from "@paddle/paddle-js";
 import { useSyncExternalStore } from "react";
+import { count, placeNow, triedNow, visitForOrder } from "./count";
 import { CHECKOUT_SWITCH_ALLOWED } from "./launch";
 import { paddle as config } from "./paddle";
 import type { PriceState } from "./pricing";
@@ -177,27 +178,36 @@ export async function openCheckout(theme: "light" | "dark", onPrice?: (p: PriceS
       // A hung script is dropped, so the next click loads Paddle.js afresh (KD-120).
       if (!ready) loading = null;
       setStatus("error");
+      count("Checkout Failed", { reason: "timeout" });
       return false;
     }
     const [q, instance] = got;
     if (!q) {
       setStatus("unavailable");
+      count("Checkout Failed", { reason: "closed" });
       return false;
     }
     onPrice?.(q.price);
     if (!instance) {
       setStatus("error");
+      count("Checkout Failed", { reason: "blocked" });
       return false;
     }
     // No successUrl: checkout.completed (onEvent) goes to /thanks with the transaction ID.
+    // The visit's random number goes with the order, so the sale can be counted with the visit that
+    // led to it (the webhook); without counting, or with Do Not Track, nothing goes.
+    const visit = visitForOrder();
     instance.Checkout.open({
       items: [{ priceId: q.priceId, quantity: 1 }],
+      ...(visit ? { customData: { visit } } : {}),
       settings: { displayMode: "overlay", variant: "one-page", theme, locale: "en" },
     });
     setStatus("open");
+    count("Checkout Opened", { place: placeNow(), tried_scene: triedNow() });
     return true;
   } catch {
     setStatus("error");
+    count("Checkout Failed", { reason: "blocked" });
     return false;
   }
 }

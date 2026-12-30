@@ -17,7 +17,7 @@ The core planning chat owns this log. This is a copy for the Builder; where it d
 - Payments: Paddle (merchant of record). Live catalog: "Launch Price" $6.99 and "Regular Price" $9.99, one-time, max quantity 1. Verification submitted, awaiting Paddle's review.
 - Launch: roughly 2 to 3 weeks out, date not fixed. No public date until the owner confirms.
 - Pre-launch waitlist: Loops (NEXT_PUBLIC_LOOPS_FORM_URL). CTAs read "Get the launch email" until launch, behind one LAUNCHED flag in src/lib/launch.ts; prices from src/lib/pricing.ts. One email only, at launch.
-- No analytics or tracking scripts.
+- Counting visits (30 Dec, owner): Amplitude, EU, on the site only and through our own server (src/lib/count.ts, src/lib/countEvents.ts). No Amplitude script, no cookies, no storage, no IP. Never in the app: it has no telemetry.
 - Headline: "Windows finally feels like yours." Fonts: Funnel Display + Funnel Sans; JetBrains Mono for code content inside widgets only.
 - Glass: default "Clear"; options Prism, Frost, Solid. Never named "Liquid Glass" or "iOS".
 - Hero wallpaper: Glass sunrise. Closing band: Glass sunrise world after dark (Night glass band).

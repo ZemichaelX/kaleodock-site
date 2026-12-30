@@ -1,5 +1,6 @@
 "use client";
 
+import { count } from "@/lib/count";
 import { KitShare16 } from "@/components/icons/kitset/KitShare16";
 import { useEffect, useRef, useState } from "react";
 import { SITE_URL } from "@/lib/site";
@@ -24,6 +25,7 @@ export function SendToPc({ className = "" }: { className?: string }) {
     if (typeof navigator.share === "function") {
       try {
         await navigator.share(data);
+        count("PC Link Sent");
         return;
       } catch (err) {
         // Closed by the visitor: nothing to say. Anything else falls through to copying.
@@ -32,6 +34,7 @@ export function SendToPc({ className = "" }: { className?: string }) {
     }
     try {
       await navigator.clipboard.writeText(url);
+      count("PC Link Sent");
       say("Link copied. Paste it to yourself and open it on your PC.");
     } catch {
       say(`Open ${url.replace("https://", "")} on your PC.`);

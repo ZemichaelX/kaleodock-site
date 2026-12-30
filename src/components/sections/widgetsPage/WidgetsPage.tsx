@@ -1,5 +1,7 @@
 "use client";
 
+import { count } from "@/lib/count";
+import { slugOf } from "@/lib/countEvents";
 import { ScrollRow } from "@/components/kit/ScrollRow";
 import { KitApps16 } from "@/components/icons/kitset/KitApps16";
 import { KitCheckCircle16 } from "@/components/icons/kitset/KitCheckCircle16";
@@ -208,7 +210,10 @@ export function WidgetsPage() {
     const phone = window.matchMedia("(max-width: 767px)").matches;
     scrollToY(el.getBoundingClientRect().top + window.scrollY - (phone ? BAR_TOP.phone : BAR_TOP.desktop) - barH - 16);
   }, []);
-  const jumpCat = useCallback((c: WidgetCategory) => jumpTo(document.getElementById(deskId(c))), [jumpTo]);
+  const jumpCat = useCallback((c: WidgetCategory) => {
+    count("Widget Category Opened", { category: slugOf(c, 40) });
+    jumpTo(document.getElementById(deskId(c)));
+  }, [jumpTo]);
   const toResults = useCallback(() => {
     const el = results.current;
     if (el && el.getBoundingClientRect().top < 0) jumpTo(el);
@@ -216,12 +221,16 @@ export function WidgetsPage() {
 
   const onOpen = useCallback((w: CatalogWidget, el: HTMLElement) => {
     returnTo.current = el;
+    count("Widget Opened", { widget: slugOf(w.name) });
     // The detail opens at the size of the card that was clicked (a desk can show a widget at two sizes).
     setOpen({ w, size: (el.dataset.size as CatalogSize | undefined) ?? w.size });
   }, []);
   const onClose = useCallback(() => setOpen(null), []);
   // More like this: another widget's detail in place, at its catalogue size (focus still returns to the first card).
-  const onSwitch = useCallback((w: CatalogWidget) => setOpen({ w, size: w.size }), []);
+  const onSwitch = useCallback((w: CatalogWidget) => {
+    count("Widget Opened", { widget: slugOf(w.name) });
+    setOpen({ w, size: w.size });
+  }, []);
   const onMore = useCallback(
     (w: CatalogWidget) => {
       if (!byCat.has(w.category)) {

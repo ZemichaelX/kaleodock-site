@@ -1,5 +1,6 @@
 "use client";
 
+import { countScene } from "@/lib/count";
 import {
   createContext,
   startTransition,
@@ -246,6 +247,7 @@ export function SceneProvider({
     // the input events themselves.
     if (id === activeId) return;
     setActiveId(id);
+    if (!autoSwitching) countScene(id);
     switchListeners.forEach((fn) => fn(id, autoSwitching));
     const next = SCENE_BY_ID[id];
     applySceneToRoot(next, { wall: true });

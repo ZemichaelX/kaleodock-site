@@ -364,6 +364,41 @@ jobs:
         if: ${{ !cancelled() }}
         run: node scripts/checkout/payment-link.mjs --serve=3426
 
+  # Counting visits (30 Dec): Privacy promises no cookies, no storage, no address, nothing typed,
+  # and nothing at all with Do Not Track or without the key. The checks above run on a build
+  # without the key; this job checks that one, then builds with a made-up key and a stand-in Amplitude.
+  count:
+    needs: build
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_LOOPS_FORM_URL: https://app.loops.so/api/newsletter-form/ci-placeholder
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Playwright and Chromium
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: next-build
+      - run: tar -xzf next-build.tgz
+      - name: Without the key, nothing is sent
+        run: node scripts/count/count.mjs --off
+      - name: Build with a made-up key
+        run: npx next build
+        env:
+          AMPLITUDE_API_KEY: ci
+      - name: A visit, and what never leaves the page
+        run: node scripts/count/count.mjs
+
   # KD-183: after the price switch every page's share image says the new price, in the same server
   # process (scripts/price-switch/check.mjs). LAUNCH_AT is set at build time, so this job builds
   # with one of its own (a date that only the check's moved clock reaches).

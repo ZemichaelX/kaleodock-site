@@ -9,6 +9,7 @@ import "./globals.css";
 import "./tone.css";
 import { SCENE_COUNT_WORD } from "@/lib/scenes";
 import { OverlayScrollbar } from "@/components/OverlayScrollbar";
+import { Count } from "@/components/Count";
 import { SITE_URL, SUPPORT_EMAIL, socialMeta } from "@/lib/site";
 import { SOCIALS } from "@/lib/socials";
 import { PriceProvider } from "@/components/PriceProvider";
@@ -87,6 +88,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <PriceProvider initial={currentPrice()}>{children}</PriceProvider>
         {/* The page's thin overlay scrollbar (mouse and trackpad screens). */}
         <OverlayScrollbar />
+        {/* Counts visits, without cookies or storage (lib/count.ts). */}
+        <Count />
       </body>
     </html>
   );

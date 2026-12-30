@@ -178,6 +178,7 @@ function Row({ item, open, onToggle }: { item: QA; open: boolean; onToggle: () =
           id={`${id}-q`}
           aria-expanded={open}
           aria-controls={`${id}-a`}
+          data-count-question={item.q}
           onClick={onToggle}
           className={`lw-faq-q group flex w-full items-center justify-between gap-6 pt-5 text-left text-[var(--page-ink)] ${reduced ? "" : "transition-[padding] duration-200 motion-reduce:transition-none"} ${open ? "pb-2.5" : "pb-5"}`}
         >

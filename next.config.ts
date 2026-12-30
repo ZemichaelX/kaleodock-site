@@ -58,6 +58,9 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_KD_DEPLOY_ENV: process.env.VERCEL_ENV || "development",
     // The launch price's start (src/lib/pricing.ts), the same moment for the page and the server.
     LAUNCH_AT: process.env.LAUNCH_AT || "",
+    // Counting visits (src/lib/count.ts): on only in a build whose deployment has the key. Only this
+    // yes or no reaches the browser, never the key.
+    NEXT_PUBLIC_COUNT: process.env.AMPLITUDE_API_KEY ? "1" : "",
   },
   // Round 17: the wallpapers' files carry a version from their bytes in every URL (?v=,
   // src/lib/wallFiles.ts), so they can be kept for a year: a Scene switch shows its wallpaper

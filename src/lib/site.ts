@@ -60,5 +60,5 @@ export function socialMeta(path: string, title: string, description: string) {
  * the merge day whenever its text changes, and leave the other's.
  */
 export const TERMS_UPDATED = "24 December 2026";
-/** KD-467 changes Privacy's "This website" line: set this to the day #56 merges, as its last commit. */
-export const PRIVACY_UPDATED = "27 December 2026";
+/** The day Privacy last changed: 30 Dec, counting visits (lib/count.ts). */
+export const PRIVACY_UPDATED = "30 December 2026";

@@ -55,6 +55,7 @@ function checkoutMessage(status: ReturnType<typeof useCheckoutStatus>): string |
   if (status === "unavailable" && !LAUNCHED) return "Checkout opens here at launch.";
   if (status === "unavailable") return "Checkout didn\u2019t open. Try again in a minute, or write to support@kaleodock.com.";
   if (status === "error") return "Checkout didn\u2019t load. Check your connection or ad blocker, then try again.";
+  if (status === "link-error") return "Your payment link didn\u2019t load. Check your connection or ad blocker, then reload this page.";
   return null;
 }
 

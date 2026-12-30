@@ -360,6 +360,9 @@ jobs:
       - run: tar -xzf next-build.tgz
       - name: Layout, keyboard and motion checks
         run: node scripts/check-kd.mjs --serve=3425
+      - name: A Paddle payment link opens its checkout
+        if: ${{ !cancelled() }}
+        run: node scripts/checkout/payment-link.mjs --serve=3426
 
   # KD-183: after the price switch every page's share image says the new price, in the same server
   # process (scripts/price-switch/check.mjs). LAUNCH_AT is set at build time, so this job builds

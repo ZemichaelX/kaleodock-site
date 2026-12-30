@@ -102,7 +102,8 @@ function flush(leaving = false) {
     const events = queue.splice(0, MAX_EVENTS).map(({ at, ...e }) => ({ ...e, ago: Math.max(0, now - at) }));
     const body = JSON.stringify({ visit, start: startedAt, ...meta, events } satisfies CountBody);
     if (leaving && navigator.sendBeacon?.("/api/count", body)) continue;
-    fetch("/api/count", { method: "POST", body, keepalive: true, credentials: "omit" }).catch(() => {});
+    // Same-origin, not "omit": a preview is behind Vercel's login, which needs its own cookie. The live site has none.
+    fetch("/api/count", { method: "POST", body, keepalive: true, credentials: "same-origin" }).catch(() => {});
   }
 }
 

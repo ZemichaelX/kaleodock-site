@@ -33,7 +33,11 @@ export async function sendToAmplitude(events: AmplitudeEvent[]): Promise<void> {
         body: JSON.stringify({ api_key: key, events: events.slice(i, i + PER_REQUEST) }),
         signal: AbortSignal.timeout(4000),
       });
-      if (!res.ok) console.error(`[count] Amplitude answered ${res.status}`);
+      if (!res.ok) {
+        // Its own reason (a wrong key, a bad field), short and without the key it repeats back.
+        const why = ((await res.json().catch(() => null)) as { error?: unknown } | null)?.error;
+        console.error(`[count] Amplitude answered ${res.status}: ${String(why ?? "no reason").replaceAll(key, "(key)").slice(0, 160)}`);
+      }
     } catch (err) {
       console.error("[count] Amplitude didn't answer:", err instanceof Error ? err.name : "unknown error");
     }

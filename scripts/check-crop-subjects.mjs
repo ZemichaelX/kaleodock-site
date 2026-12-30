@@ -23,6 +23,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { wearNight } from "./night-pick.mjs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
@@ -74,8 +75,6 @@ for (const m of src.matchAll(/^ {2}"?([a-z-]+)"?: \{(.*)\},$/gm)) {
 }
 const KIND = { 1280: "hero1280", 1440: "hero1440", 1536: "hero1536", 1920: "hero1920", "4k": "hero4k" };
 // KD-391: the Desktop's picture too (Four petals in Light, Four petals at night in Dark), not only the Scenes'.
-// KD-663: the hero is the light Four petals on a dark system too; these dark cases put on Four petals at night, as a visitor would.
-const NIGHT_PICK = 'try{localStorage.setItem("kaleo:wallpaper-picks:v1",JSON.stringify({desktop:"desktop/four-petals-night"}))}catch(e){}';
 const PLACES = {
   light: [...SCENES.map((s, i) => ({ id: s, key: i + 1, match: `/scenes/${s}/hero-` })), { id: "four-petals-light", key: 0, match: "/desktop/four-petals-light/hero-" }],
   dark: [{ id: "four-petals-dark", key: 0, match: "/desktop/four-petals-dark/hero-" }],
@@ -341,7 +340,7 @@ for (const vp of SIZES) for (const launched of [false, true]) for (const scheme 
   const size = launched ? `${vp}/launched` : vp;
   const [w, h] = vp.split("x").map(Number);
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: "reduce" });
-  if (scheme === "dark") await ctx.addInitScript({ content: NIGHT_PICK });
+  if (scheme === "dark") await wearNight(ctx, BASE); // KD-663
   const page = await ctx.newPage();
   await page.goto(`${BASE}/${launched ? "?checkout=1" : ""}`, { waitUntil: "load", timeout: 120000 });
   // The boxes are read in the site's own fonts (Funnel Sans and Funnel Display), never in their
@@ -373,17 +372,28 @@ for (const vp of SIZES) for (const launched of [false, true]) for (const scheme 
       { timeout: 30000 },
     ).catch(() => {});
     await page.waitForTimeout(400);
-    const r = await page.evaluate((m) => {
+    const r = await page.evaluate(async (m) => {
       const box = (el) => { const b = el.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; };
-      const img = [...document.querySelectorAll("#top img")].filter((im) => im.currentSrc.includes(m)).pop();
-      if (!img) return null;
+      let img = [...document.querySelectorAll("#top img")].filter((im) => im.currentSrc.includes(m)).pop();
+      let imgBox = img && box(img);
+      if (!img) {
+        // A saved Desktop pick is the first layer's background (globals.css, html[data-boot-pick]), drawn as the same centred cover.
+        const url = document.documentElement.style.getPropertyValue("--boot-pick").match(/url\("([^"]+)"\)/)?.[1];
+        const layer = document.querySelector("#top .wall-first");
+        if (!url?.includes(m) || !layer) return null;
+        img = new Image();
+        img.src = url;
+        await img.decode();
+        Object.defineProperty(img, "currentSrc", { value: url });
+        imgBox = box(layer);
+      }
       const ui = {};
       const sels = { text: "#top .hi-text", form: "#top .hi-card", buttons: "#top .hi-refund", chips: "#top .hero-intro .site-pill", widgets: "#top .kit-w", keys: "#top .hk-keys", hint: "#top .scene-hint", island: "#top .isl", dock: "#top .kdock" };
       for (const [k, sel] of Object.entries(sels)) {
         const els = [...document.querySelectorAll(sel)].filter((e) => { const b = e.getBoundingClientRect(); return b.width > 2 && b.height > 2 && getComputedStyle(e).visibility !== "hidden"; });
         if (els.length) ui[k] = els.map(box);
       }
-      return { file: img.currentSrc.replace(/.*\/(scenes|desktop)\//, "").replace(/\?.*/, ""), imgBox: box(img), nat: [img.naturalWidth, img.naturalHeight], ui };
+      return { file: img.currentSrc.replace(/.*\/(scenes|desktop)\//, "").replace(/\?.*/, ""), imgBox, nat: [img.naturalWidth, img.naturalHeight], ui };
     }, match);
     if (!r) {
       fails.push(`${size} ${scene}: no hero picture of the Scene on screen`);

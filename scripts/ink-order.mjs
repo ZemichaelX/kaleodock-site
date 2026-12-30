@@ -35,6 +35,7 @@
  *
  *   node scripts/ink-order.mjs [--base=URL | --serve[=port]] [--sizes=390x844,1440x900] [--only=hero,moods]
  */
+import { wearNight } from "./night-pick.mjs";
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
@@ -96,14 +97,12 @@ const ratio = (a, b) => {
   return (x + 0.05) / (y + 0.05);
 };
 
-// KD-663: the hero is the light Four petals on a dark system too; these dark cases put on Four petals at night, as a visitor would.
-const NIGHT_PICK = 'try{localStorage.setItem("kaleo:wallpaper-picks:v1",JSON.stringify({desktop:"desktop/four-petals-night"}))}catch(e){}';
-
 async function runCase(browser, base, size, c) {
   const [w, h] = size.split("x").map(Number);
   const label = `${size} ${c.scheme}, ${c.name}`;
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, colorScheme: c.scheme, reducedMotion: "no-preference" });
-  await ctx.addInitScript({ content: (c.scheme === "dark" ? NIGHT_PICK : "") + PROBE + HELPERS });
+  if (c.scheme === "dark") await wearNight(ctx, base);
+  await ctx.addInitScript({ content: PROBE + HELPERS });
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);
   await cdp.send("Network.enable");

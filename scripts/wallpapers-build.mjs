@@ -3,6 +3,7 @@
  * Round 17: the site's wallpapers, derived from the owner's pack.
  *
  *   node scripts/wallpapers-build.mjs <pack dir> [--force]
+ *   node scripts/wallpapers-build.mjs --glass-sunrise     only Glass sunrise, from the repo's own files
  *
  * <pack dir> is the unpacked kaleo-wallpapers folder (its README.md lists every
  * file). Nothing in it is run; only its JPGs are read. The 5120 masters stay out
@@ -60,7 +61,8 @@ const TS = path.join(ROOT, "src/lib/wallFiles.ts");
 const args = process.argv.slice(2);
 const PACK = args.find((a) => !a.startsWith("--"));
 const FORCE = args.includes("--force");
-if (!PACK || !fs.existsSync(path.join(PACK, "scenes"))) {
+const ONLY = args.includes("--glass-sunrise");
+if (!ONLY && (!PACK || !fs.existsSync(path.join(PACK, "scenes")))) {
   console.error("usage: node scripts/wallpapers-build.mjs <pack dir> [--force]  (the folder with scenes/ and desktop/)");
   process.exit(1);
 }
@@ -113,7 +115,7 @@ function sourcesIn(dir, name) {
   return src;
 }
 
-const fresh = (out, src) => !FORCE && fs.existsSync(out) && fs.statSync(out).mtimeMs >= fs.statSync(src).mtimeMs;
+const fresh = (out, src) => !FORCE && !ONLY && fs.existsSync(out) && fs.statSync(out).mtimeMs >= fs.statSync(src).mtimeMs;
 
 async function encode(src, outBase, resize, hero = false) {
   const jobs = [];
@@ -167,8 +169,8 @@ async function build(id, dir, src) {
 }
 
 const walls = {};
-for (const s of SCENES) walls[s] = await build(s, `scenes/${s}`, sourcesIn(path.join(PACK, "scenes", s), s));
-for (const d of fs.readdirSync(path.join(PACK, "desktop")).sort()) {
+if (!ONLY) for (const s of SCENES) walls[s] = await build(s, `scenes/${s}`, sourcesIn(path.join(PACK, "scenes", s), s));
+if (!ONLY) for (const d of fs.readdirSync(path.join(PACK, "desktop")).sort()) {
   const dir = path.join(PACK, "desktop", d);
   if (fs.statSync(dir).isDirectory()) walls[d] = await build(d, `desktop/${d}`, sourcesIn(dir, d));
 }
@@ -179,6 +181,12 @@ walls["glass-sunrise"] = await build("glass-sunrise", "desktop/glass-sunrise", {
   "hero-390": path.join(GS, "glass-sunrise-phone.webp"),
   master: path.join(GS, "glass-sunrise.webp"),
 });
+if (ONLY) {
+  const was = fs.readFileSync(TS, "utf8");
+  const line = `  "glass-sunrise": ${JSON.stringify(walls["glass-sunrise"])},`;
+  fs.writeFileSync(TS, was.replace(/^ {2}"glass-sunrise": \{.*\},$/m, () => line));
+  process.exit(0);
+}
 
 // A 1 x 1 AVIF, to ask the browser whether it decodes AVIF before choosing files in script.
 const probe = await sharp({ create: { width: 1, height: 1, channels: 3, background: "#808080" } }).avif({ quality: 50 }).toBuffer();

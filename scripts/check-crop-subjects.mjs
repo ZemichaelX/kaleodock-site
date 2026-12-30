@@ -23,6 +23,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { wearNight } from "./night-pick.mjs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
@@ -73,7 +74,7 @@ for (const m of src.matchAll(/^ {2}"?([a-z-]+)"?: \{(.*)\},$/gm)) {
   SUBJECT[m[1]] = Object.fromEntries([...m[2].matchAll(/(\w+): \[([^\]]+)\]/g)].map((k) => [k[1], k[2].split(",").map(Number)]));
 }
 const KIND = { 1280: "hero1280", 1440: "hero1440", 1536: "hero1536", 1920: "hero1920", "4k": "hero4k" };
-// KD-391: the Desktop's picture too (Four petals by day in Light, at night in Dark), not only the Scenes'.
+// KD-391: the Desktop's picture too (Four petals in Light, Four petals at night in Dark), not only the Scenes'.
 const PLACES = {
   light: [...SCENES.map((s, i) => ({ id: s, key: i + 1, match: `/scenes/${s}/hero-` })), { id: "four-petals-light", key: 0, match: "/desktop/four-petals-light/hero-" }],
   dark: [{ id: "four-petals-dark", key: 0, match: "/desktop/four-petals-dark/hero-" }],
@@ -339,6 +340,7 @@ for (const vp of SIZES) for (const launched of [false, true]) for (const scheme 
   const size = launched ? `${vp}/launched` : vp;
   const [w, h] = vp.split("x").map(Number);
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: "reduce" });
+  if (scheme === "dark") await wearNight(ctx, BASE); // KD-663
   const page = await ctx.newPage();
   await page.goto(`${BASE}/${launched ? "?checkout=1" : ""}`, { waitUntil: "load", timeout: 120000 });
   // The boxes are read in the site's own fonts (Funnel Sans and Funnel Display), never in their
@@ -365,22 +367,33 @@ for (const vp of SIZES) for (const launched of [false, true]) for (const scheme 
     await page.locator("#top .hk-keys button:visible").nth(key).click();
     // The Scene's own file is on screen (decoded and shown) before it is read.
     await page.waitForFunction(
-      (m) => [...document.querySelectorAll("#top img")].some((im) => im.currentSrc.includes(m) && im.complete && getComputedStyle(im).opacity !== "0"),
+      (m) => document.documentElement.style.getPropertyValue("--boot-pick").includes(m) || [...document.querySelectorAll("#top img")].some((im) => im.currentSrc.includes(m) && im.complete && getComputedStyle(im).opacity !== "0"),
       match,
       { timeout: 30000 },
     ).catch(() => {});
     await page.waitForTimeout(400);
-    const r = await page.evaluate((m) => {
+    const r = await page.evaluate(async (m) => {
       const box = (el) => { const b = el.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom]; };
-      const img = [...document.querySelectorAll("#top img")].filter((im) => im.currentSrc.includes(m)).pop();
-      if (!img) return null;
+      let img = [...document.querySelectorAll("#top img")].filter((im) => im.currentSrc.includes(m)).pop();
+      let imgBox = img && box(img);
+      if (!img) {
+        // A saved Desktop pick is the first layer's background (globals.css, html[data-boot-pick]), drawn as the same centred cover.
+        const url = document.documentElement.style.getPropertyValue("--boot-pick").match(/url\("([^"]+)"\)/)?.[1];
+        const layer = document.querySelector("#top .wall-first");
+        if (!url?.includes(m) || !layer) return null;
+        img = new Image();
+        img.src = url;
+        await img.decode();
+        Object.defineProperty(img, "currentSrc", { value: url });
+        imgBox = box(layer);
+      }
       const ui = {};
       const sels = { text: "#top .hi-text", form: "#top .hi-card", buttons: "#top .hi-refund", chips: "#top .hero-intro .site-pill", widgets: "#top .kit-w", keys: "#top .hk-keys", hint: "#top .scene-hint", island: "#top .isl", dock: "#top .kdock" };
       for (const [k, sel] of Object.entries(sels)) {
         const els = [...document.querySelectorAll(sel)].filter((e) => { const b = e.getBoundingClientRect(); return b.width > 2 && b.height > 2 && getComputedStyle(e).visibility !== "hidden"; });
         if (els.length) ui[k] = els.map(box);
       }
-      return { file: img.currentSrc.replace(/.*\/(scenes|desktop)\//, "").replace(/\?.*/, ""), imgBox: box(img), nat: [img.naturalWidth, img.naturalHeight], ui };
+      return { file: img.currentSrc.replace(/.*\/(scenes|desktop)\//, "").replace(/\?.*/, ""), imgBox, nat: [img.naturalWidth, img.naturalHeight], ui };
     }, match);
     if (!r) {
       fails.push(`${size} ${scene}: no hero picture of the Scene on screen`);

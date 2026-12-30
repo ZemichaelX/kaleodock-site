@@ -10043,7 +10043,8 @@ html:not([data-hydrated]) .kdock.is-wide:not(.is-pill):not(.kd-face) > [data-g="
 /* ---------- Round 17: the Desktop's night pair (owner) ---------- */
 /* A dark system gets Four petals at night on the hero (HeroSceneWall's <picture> has the
    dark sources); its placeholder before the file paints follows it. KD-154: with scripts on only
-   (lib/nightPair.ts, DARK_QUERY). */
+   (lib/nightPair.ts, DARK_QUERY). Off since KD-663: no .wall-pair is made while
+   NIGHT_FOLLOWS_SYSTEM is false. */
 @media (prefers-color-scheme: dark) and (scripting: enabled) {
   .wall-pair {
     background: var(--pair-bg) !important;

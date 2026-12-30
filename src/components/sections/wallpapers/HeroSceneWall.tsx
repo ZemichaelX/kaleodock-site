@@ -6,6 +6,7 @@ import type { Scene } from "@/lib/scenes";
 import { useIsActiveScene, useScene } from "@/lib/state";
 import { avifFailed, clientHeroSrc, isAvif, toFallback, heroFallback, heroPreloads, heroPreloadsPaired, heroSources, heroSourcesPaired, noteHeroShown, pairOf, subscribeViewport, wallBlur, wallColor, type WallId } from "@/lib/wallImages";
 import { NIGHT_DESKTOP_WALL, ownWall, useSystemDark } from "@/lib/customWallpaper";
+import { NIGHT_FOLLOWS_SYSTEM } from "@/lib/nightPair";
 import { fadingLayers, paintedSceneStore, settleInk } from "@/lib/wallInk";
 import { cssCrossfadeFill, scrimPeak } from "@/lib/glass/cssXfade";
 
@@ -107,7 +108,7 @@ function Layer({ scene, className = "", first = false, back = false }: { scene: 
   // paint's <picture> carries both, so it needs no script for that.
   const dark = useSystemDark();
   const id = (first ? scene.image : ownWall(scene.id, dark)) as WallId;
-  const pair = scene.id === "desktop" ? NIGHT_DESKTOP_WALL : undefined;
+  const pair = NIGHT_FOLLOWS_SYSTEM && scene.id === "desktop" ? NIGHT_DESKTOP_WALL : undefined;
   const src = useSyncExternalStore(subscribeViewport, () => clientHeroSrc(id), () => null);
   const bg: CSSProperties = { background: `url("${wallBlur(id)}") center / cover no-repeat, ${wallColor(id)}` };
   const fading = className.includes("wall-in");

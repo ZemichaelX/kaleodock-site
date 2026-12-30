@@ -41,7 +41,7 @@ type SetId = "all" | "scenes" | WallpaperCategory;
 type ToneFilter = "any" | WallTone;
 
 const SET_NOTE: Partial<Record<WallpaperCategory, string>> = {
-  desktop: "Four petals is the default. Four petals at night is its dark pair.",
+  desktop: "Four petals is the default. Four petals at night is its dark version.",
   abstract: "Flowing shapes and soft colour.",
   glass: "Glass sculptures in a studio, one for each Scene, plus a few more.",
   nature: "Mountains, dunes, lakes and sea.",

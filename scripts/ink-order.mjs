@@ -35,6 +35,7 @@
  *
  *   node scripts/ink-order.mjs [--base=URL | --serve[=port]] [--sizes=390x844,1440x900] [--only=hero,moods]
  */
+import { wearNight } from "./night-pick.mjs";
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
@@ -100,6 +101,7 @@ async function runCase(browser, base, size, c) {
   const [w, h] = size.split("x").map(Number);
   const label = `${size} ${c.scheme}, ${c.name}`;
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, colorScheme: c.scheme, reducedMotion: "no-preference" });
+  if (c.scheme === "dark") await wearNight(ctx, base);
   await ctx.addInitScript({ content: PROBE + HELPERS });
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);

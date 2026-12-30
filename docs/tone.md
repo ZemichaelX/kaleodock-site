@@ -72,8 +72,9 @@ check of the Scene's page ink and its inline ink tokens, `navLegStore`, `deskInk
 
 The server HTML has every surface's tone. What depends on the visitor is set by the one head
 script, `HERO_BOOT_SCRIPT` (`src/lib/heroBoot.ts`), inlined in the root layout and run before
-the first paint on every route. Today one thing depends on the visitor at first paint: the home
-page on a dark system opens on the Desktop's night pair, so the script gives the `desk`, `dock`
+the first paint on every route. Since KD-663 (30 Dec) the hero opens on the light Four petals for
+everyone, so only a saved Desktop pick changes it. With `NIGHT_FOLLOWS_SYSTEM` on
+(`src/lib/nightPair.ts`) the home page on a dark system opens on the Desktop's night pair, so the script gives the `desk`, `dock`
 and `nav` groups the night pair's tones as the parser reaches them (a MutationObserver callback
 runs before the browser can paint the element it reports). React renders those attributes as
 constants (`suppressHydrationWarning`), so it never writes them back.

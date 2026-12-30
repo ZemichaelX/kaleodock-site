@@ -28,6 +28,7 @@
  *   node scripts/ink-proof.mjs --base=URL [--only=A,A2,B,C,F] [--sizes=1440x900,390x844]
  *     [--holds=300,1000,3000] [--modes=webgl,css] [--schemes=dark,light] [--out=DIR] [--jobs=2]
  */
+import { wearNight } from "./night-pick.mjs";
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
@@ -137,6 +138,7 @@ const label = (c) => `${c.group} ${c.size} ${c.mode} ${c.scheme === "dark" ? "da
 async function runCase(browser, c) {
   const [w, h] = c.size.split("x").map(Number);
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, colorScheme: c.scheme, reducedMotion: "no-preference" });
+  if (c.scheme === "dark") await wearNight(ctx, base);
   await ctx.addInitScript({ content: (c.warm ? "window.__kdHoldIdle = true;" : "") + PROBE + HELPERS + VIS });
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);

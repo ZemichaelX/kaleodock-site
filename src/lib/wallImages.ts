@@ -1,5 +1,5 @@
 import { AVIF_PROBE, WALL_FILES, type WallFiles, type WallId } from "./wallFiles";
-import { DARK_QUERY } from "./nightPair";
+import { DARK_QUERY, NIGHT_FOLLOWS_SYSTEM } from "./nightPair";
 
 export type { WallId };
 
@@ -169,10 +169,12 @@ const LIGHT = "(prefers-color-scheme: light)";
 const withScheme = (scheme: string, media?: string) => (media ? media.split(/,\s*/).map((m) => `${scheme} and ${m}`).join(", ") : scheme);
 
 export function heroSourcesPaired(id: WallId, dark: WallId): HeroSource[] {
+  if (!NIGHT_FOLLOWS_SYSTEM) return heroSources(id);
   return [...heroSources(dark).map((s) => ({ ...s, media: withScheme(DARK, s.media) })), ...heroSources(id)];
 }
 
 export function heroPreloadsPaired(id: WallId, dark: WallId) {
+  if (!NIGHT_FOLLOWS_SYSTEM) return heroPreloads(id);
   return [...heroPreloads(dark).map((p) => ({ ...p, media: withScheme(DARK, p.media) })), ...heroPreloads(id).map((p) => ({ ...p, media: withScheme(LIGHT, p.media) }))];
 }
 

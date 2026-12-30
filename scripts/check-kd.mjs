@@ -922,7 +922,7 @@ async function kd154(browser, base) {
     const page = await ctx.newPage();
     await page.goto(`${base}/`, { waitUntil: "load" });
     const r = await page.evaluate(async () => {
-      const img = document.querySelector("#top .wall-pair img");
+      const img = document.querySelector("#top .wall-first img");
       if (img && !img.complete) await new Promise((ok) => img.addEventListener("load", ok, { once: true }));
       return { src: img?.currentSrc ?? null, tone: document.querySelector("#top .desktop")?.getAttribute("data-tone") };
     });

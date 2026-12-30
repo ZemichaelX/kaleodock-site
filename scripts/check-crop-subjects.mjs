@@ -367,7 +367,7 @@ for (const vp of SIZES) for (const launched of [false, true]) for (const scheme 
     await page.locator("#top .hk-keys button:visible").nth(key).click();
     // The Scene's own file is on screen (decoded and shown) before it is read.
     await page.waitForFunction(
-      (m) => [...document.querySelectorAll("#top img")].some((im) => im.currentSrc.includes(m) && im.complete && getComputedStyle(im).opacity !== "0"),
+      (m) => document.documentElement.style.getPropertyValue("--boot-pick").includes(m) || [...document.querySelectorAll("#top img")].some((im) => im.currentSrc.includes(m) && im.complete && getComputedStyle(im).opacity !== "0"),
       match,
       { timeout: 30000 },
     ).catch(() => {});

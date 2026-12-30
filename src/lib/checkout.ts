@@ -22,7 +22,8 @@ export const DOWNLOAD_URL = process.env.NEXT_PUBLIC_DOWNLOAD_URL ?? "";
 /** Saved by the checkout so /thanks can say where the key was sent. */
 export const CHECKOUT_STORAGE_KEY = "kaleo-dock-checkout";
 
-type Status = "idle" | "loading" | "open" | "error" | "unavailable";
+/** "link-error": a payment link's checkout didn't load; there is no button to try again. */
+type Status = "idle" | "loading" | "open" | "error" | "unavailable" | "link-error";
 
 /**
  * Launch rehearsal (23 Dec): with Paddle not answering (a hung script or price request), the click
@@ -39,7 +40,7 @@ function setStatus(s: Status) {
 
 /** Clears a failed checkout's note (its Close button). */
 export function dismissCheckoutNote() {
-  if (status === "error" || status === "unavailable") setStatus("idle");
+  if (status === "error" || status === "unavailable" || status === "link-error") setStatus("idle");
 }
 
 /** Checkout state for UI: the busy cursor and the note under the Buy button. */
@@ -198,5 +199,44 @@ export async function openCheckout(theme: "light" | "dark", onPrice?: (p: PriceS
   } catch {
     setStatus("error");
     return false;
+  }
+}
+
+/** The transaction a Paddle payment link is for (kaleodock.com/?_ptxn=txn_...), or null. */
+export function paymentLinkTransaction(search: string): string | null {
+  const id = new URLSearchParams(search).get("_ptxn");
+  return id && /^txn_[a-z0-9]{26}$/.test(id) ? id : null;
+}
+
+/**
+ * A payment link made in Paddle's dashboard leads to the default payment link (the home page) with
+ * the transaction's ID. Paddle.js isn't on the page until someone clicks Buy, so the link opened
+ * nothing. The transaction has its price already, so no price is asked for, and it works before
+ * launch too: only Paddle's dashboard makes these links. Paid, it goes to /thanks like any purchase.
+ */
+export async function openPaymentLink(transactionId: string): Promise<boolean> {
+  if (status === "loading" || status === "open") return true;
+  setStatus("loading");
+  let timer = 0;
+  try {
+    const instance = await Promise.race([
+      loadPaddle(),
+      new Promise<undefined>((resolve) => {
+        timer = window.setTimeout(() => resolve(undefined), GIVE_UP_MS);
+      }),
+    ]);
+    if (!instance) {
+      if (!ready) loading = null;
+      setStatus("link-error");
+      return false;
+    }
+    instance.Checkout.open({ transactionId, settings: { displayMode: "overlay", variant: "one-page", theme: "light", locale: "en" } });
+    setStatus("open");
+    return true;
+  } catch {
+    setStatus("link-error");
+    return false;
+  } finally {
+    window.clearTimeout(timer);
   }
 }

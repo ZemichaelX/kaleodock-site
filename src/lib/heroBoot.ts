@@ -1,6 +1,6 @@
 import { BOOT_KEY, INK_VERSION } from "./bootPick";
 import { BOOT_VERSION } from "./bootVersion";
-import { DARK_QUERY, NIGHT_DESKTOP_ID, NIGHT_DESKTOP_WALL } from "./nightPair";
+import { DARK_QUERY, NIGHT_DESKTOP_ID, NIGHT_DESKTOP_WALL, NIGHT_FOLLOWS_SYSTEM } from "./nightPair";
 import { DESKTOP } from "./scenes";
 import { CARD_CLEAR, DOCK_BARS, ISLAND_H, ISLAND_TOP, KEYS_GAP, KEYS_H } from "./heroMetrics";
 import { DOCK_BOTTOM, DOCK_TOP } from "./trayHeight";
@@ -13,7 +13,8 @@ import { toneForInk, type Tone } from "./tone";
  *
  * The server HTML has every surface's tone (data-tone). What depends on the visitor is set
  * here, in the one head script, before the first paint; after that only lib/tone.ts changes a
- * tone. Today one thing on the site depends on the visitor at first paint:
+ * tone. Since KD-663 (lib/nightPair.ts) that is only a saved Desktop pick (below). With
+ * NIGHT_FOLLOWS_SYSTEM on, one more thing depends on the visitor at first paint:
  * - the home page on a dark system: the Desktop opens on its night pair (Four petals at night;
  *   the hero's <picture> picks it by media query, so the wallpaper is right from the first
  *   frame). Its tones: the desktop (behind the Island), the dock zone, and the nav (which
@@ -56,7 +57,7 @@ function night(): Boot | null {
   };
 }
 
-const NIGHT = night();
+const NIGHT = NIGHT_FOLLOWS_SYSTEM ? night() : null;
 
 /**
  * First paint (24 Dec): the light Desktop's own values on a light system too. The server HTML has

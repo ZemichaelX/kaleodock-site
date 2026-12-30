@@ -73,7 +73,9 @@ for (const m of src.matchAll(/^ {2}"?([a-z-]+)"?: \{(.*)\},$/gm)) {
   SUBJECT[m[1]] = Object.fromEntries([...m[2].matchAll(/(\w+): \[([^\]]+)\]/g)].map((k) => [k[1], k[2].split(",").map(Number)]));
 }
 const KIND = { 1280: "hero1280", 1440: "hero1440", 1536: "hero1536", 1920: "hero1920", "4k": "hero4k" };
-// KD-391: the Desktop's picture too (Four petals by day in Light, at night in Dark), not only the Scenes'.
+// KD-391: the Desktop's picture too (Four petals in Light, Four petals at night in Dark), not only the Scenes'.
+// KD-663: the hero is the light Four petals on a dark system too; these dark cases put on Four petals at night, as a visitor would.
+const NIGHT_PICK = 'try{localStorage.setItem("kaleo:wallpaper-picks:v1",JSON.stringify({desktop:"desktop/four-petals-night"}))}catch(e){}';
 const PLACES = {
   light: [...SCENES.map((s, i) => ({ id: s, key: i + 1, match: `/scenes/${s}/hero-` })), { id: "four-petals-light", key: 0, match: "/desktop/four-petals-light/hero-" }],
   dark: [{ id: "four-petals-dark", key: 0, match: "/desktop/four-petals-dark/hero-" }],
@@ -339,6 +341,7 @@ for (const vp of SIZES) for (const launched of [false, true]) for (const scheme 
   const size = launched ? `${vp}/launched` : vp;
   const [w, h] = vp.split("x").map(Number);
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, colorScheme: scheme, reducedMotion: "reduce" });
+  if (scheme === "dark") await ctx.addInitScript({ content: NIGHT_PICK });
   const page = await ctx.newPage();
   await page.goto(`${BASE}/${launched ? "?checkout=1" : ""}`, { waitUntil: "load", timeout: 120000 });
   // The boxes are read in the site's own fonts (Funnel Sans and Funnel Display), never in their

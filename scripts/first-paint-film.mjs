@@ -273,12 +273,12 @@ async function runCase(browser, base, c, { line, scheme, size, outDir, strips })
   await ctx.close();
 
   // What the hero must show.
-  const own = scheme === "dark" ? "four-petals-dark" : "four-petals-light";
+  const own = "four-petals-light"; // KD-663: on a dark system too
   const pickId = c.picks?.desktop;
   const exists = !!c.folder;
   // A pick is on from the first frame when its record is this build's; one equal to the
-  // Scene's own (Four petals in light mode) is no pick.
-  const pickOwn = pickId === "desktop/four-petals" && scheme === "light";
+  // Scene's own (Four petals) is no pick.
+  const pickOwn = pickId === "desktop/four-petals";
   const booted = exists && !c.direct && !pickOwn;
   const expect = booted ? c.folder : own;
   // A pick saved without a record (or for older data) gets one on this visit: the next opens on it.

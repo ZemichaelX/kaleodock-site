@@ -134,10 +134,13 @@ function cases() {
 
 const label = (c) => `${c.group} ${c.size} ${c.mode} ${c.scheme === "dark" ? "dark system" : "light system"}${c.picks.length > 1 ? ` (${c.picks.map((p) => p.key).join(" then ")})` : ""} ${c.hold === Infinity ? "" : `hold ${c.hold}`}${c.hidden ? ` shown ${c.hidden === "a" ? "before" : "after"} the file` : ""}${c.hiddenFrames ? `, ${c.hiddenFrames} frames run while hidden` : ""}${c.offscreen ? " off screen" : ""}${c.hold === Infinity ? ", the file never comes" : ""}${c.fault ? " FAULT PUT BACK" : ""}${c.warm ? ", WebGL warming up at the pick" : ""}`;
 
+// KD-663: the hero is the light Four petals on a dark system too; these dark cases put on Four petals at night, as a visitor would.
+const NIGHT_PICK = 'try{localStorage.setItem("kaleo:wallpaper-picks:v1",JSON.stringify({desktop:"desktop/four-petals-night"}))}catch(e){}';
+
 async function runCase(browser, c) {
   const [w, h] = c.size.split("x").map(Number);
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, colorScheme: c.scheme, reducedMotion: "no-preference" });
-  await ctx.addInitScript({ content: (c.warm ? "window.__kdHoldIdle = true;" : "") + PROBE + HELPERS + VIS });
+  await ctx.addInitScript({ content: (c.scheme === "dark" ? NIGHT_PICK : "") + (c.warm ? "window.__kdHoldIdle = true;" : "") + PROBE + HELPERS + VIS });
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);
   await cdp.send("Network.enable");

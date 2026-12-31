@@ -61,4 +61,4 @@ export function socialMeta(path: string, title: string, description: string) {
  */
 export const TERMS_UPDATED = "24 December 2026";
 /** The day Privacy last changed: 30 Dec, counting visits (lib/count.ts). */
-export const PRIVACY_UPDATED = "30 December 2026";
+export const PRIVACY_UPDATED = "31 December 2026";

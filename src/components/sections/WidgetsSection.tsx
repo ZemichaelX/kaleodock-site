@@ -1,5 +1,6 @@
 "use client";
 
+import { count } from "@/lib/count";
 import { KitArrowRight16 } from "@/components/icons/kitset/KitArrowRight16";
 import Link from "next/link";
 import { Suspense, useState, type CSSProperties, type ReactNode } from "react";
@@ -67,7 +68,10 @@ export function WidgetsSection() {
           type="button"
           role="radio"
           aria-checked={filter === f.id}
-          onClick={() => setFilter(f.id)}
+          onClick={() => {
+            setFilter(f.id);
+            count("Widget Category Opened", { category: f.id });
+          }}
           className={`kseg-btn t-label h-6 rounded-[8px] px-3 ${filter === f.id ? "is-on" : ""}`}
         >
           {f.label}

@@ -1,5 +1,6 @@
 "use client";
 
+import { count, placeNow } from "@/lib/count";
 import { useMemo, useSyncExternalStore } from "react";
 import { whenIdle } from "./idle";
 import { engine } from "./glass/engine";
@@ -237,6 +238,7 @@ export function pickWallpaper(scene: SceneId, w: Wallpaper) {
   // The Scene's own wallpaper is no pick: back to it.
   if (isOwnWallpaper(scene, w)) return resetWallpaper(scene);
   if (state.picks[scene]?.id === w.id) return;
+  count("Wallpaper Picked", { wallpaper: w.id, place: placeNow() });
   const p = toPick(w);
   if (scene === "desktop") {
     desktopPick = w;

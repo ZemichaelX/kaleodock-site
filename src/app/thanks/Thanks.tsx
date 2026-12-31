@@ -12,6 +12,7 @@ import { TrialActions } from "@/components/TrialActions";
 import { isHandheld } from "@/lib/handheld";
 import { HeroPicture } from "@/components/sections/wallpapers/HeroSceneWall";
 import { DOWNLOAD_URL } from "@/lib/checkout";
+import { count } from "@/lib/count";
 import { INSTALLER_URL } from "@/lib/launch";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO, INSTALLER_FILE } from "@/lib/site";
 import { wallBlur, wallColor } from "@/lib/wallImages";
@@ -276,7 +277,9 @@ export function InstallerNote({ active }: { active: boolean }) {
     fetch("/api/installer", { cache: "no-store" })
       .then((r) => r.json())
       .then((b: { ok?: boolean }) => {
-        if (!stop && b.ok === false) setDown(true);
+        if (stop || b.ok !== false) return;
+        setDown(true);
+        count("Download Failed");
       })
       .catch(() => {
         // Our own site didn't answer: the visitor's connection, nothing to say about the installer.

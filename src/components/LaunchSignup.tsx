@@ -5,6 +5,7 @@ import { KitCheck16 } from "@/components/icons/kitset/KitCheck16";
 import { KitMail16 } from "@/components/icons/kitset/KitMail16";
 import { useId, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { mountAllSections } from "@/components/DeferredSection";
+import { count, triedNow } from "@/lib/count";
 import { LAUNCH_PRICE_TEXT, PRICE_LINE } from "@/lib/pricing";
 import { LOOPS_FORM_URL, signupOpen } from "@/lib/launch";
 import { scrollToEl, scrollToY } from "@/lib/smoothScroll";
@@ -17,7 +18,8 @@ import { scrollToEl, scrollToY } from "@/lib/smoothScroll";
  * no backend and nothing else loads. Without NEXT_PUBLIC_LOOPS_FORM_URL it
  * renders nothing, and neither do the buttons that lead to it.
  *
- * No analytics: the only request is the signup itself, when someone sends it.
+ * The address goes to Loops and nowhere else. The site counts that a signup was sent or refused
+ * (lib/count.ts), never the address.
  */
 
 export type SignupSource = "hero" | "pricing" | "footer";
@@ -102,11 +104,13 @@ export function LaunchSignup({
     }
     if (!email) {
       setState({ kind: "empty" });
+      count("Signup Failed", { reason: "empty" });
       input.current?.focus();
       return;
     }
     if (!EMAIL.test(email)) {
       setState({ kind: "invalid" });
+      count("Signup Failed", { reason: "invalid" });
       input.current?.focus();
       return;
     }
@@ -122,8 +126,10 @@ export function LaunchSignup({
       if (!res.ok || json?.success === false) throw new Error(String(res.status));
       markDone();
       setState({ kind: "idle" });
+      count("Signup Submitted", { place: source, tried_scene: triedNow() });
     } catch {
       setState({ kind: "error" });
+      count("Signup Failed", { reason: "refused" });
     } finally {
       busy.current = false;
     }

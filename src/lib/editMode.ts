@@ -1,5 +1,6 @@
 "use client";
 
+import { count, placeNow } from "@/lib/count";
 import { motionValue } from "framer-motion";
 import { startTransition, useEffect, useState, useSyncExternalStore } from "react";
 import { saveSetup, type DockItem, type OverlaySize } from "./dockSetup";
@@ -112,6 +113,7 @@ export const edit = {
   start() {
     if (state.editing) return;
     focusEditPending = false;
+    count("Edit Opened", { place: placeNow() });
     set({ editing: true, announce: "Editing the dock. Drag to reorder, the minus removes, the tray adds." });
   },
   /**

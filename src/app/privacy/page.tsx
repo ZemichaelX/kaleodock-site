@@ -123,7 +123,18 @@ export default function PrivacyPage() {
 
       <h2>This website</h2>
       <ul>
-        <li>The site has no analytics, no ad trackers and no tracking cookies.</li>
+        <li>
+          The site counts visits: the pages and sections you see, what you click, like a Scene, a question or a download, and how long you stay. We use it to see what
+          works. There are no ad trackers and no tracking cookies, and nothing is stored in your browser for this. Each visit gets a random number that is gone when you close or
+          reload the page, so we can&rsquo;t tell that you came back.
+        </li>
+        <li>
+          Along with those counts go your country, the kind of device, whether it runs Windows, and the site that linked you here. Never your name, email or IP address, and
+          nothing you type. Amplitude keeps the counts for us in the EU. If your browser sends Do Not Track or Global Privacy Control, your visit isn&rsquo;t counted.
+        </li>
+        {SHOW_CHECKOUT_FLOW && (
+          <li>If you buy, the visit&rsquo;s random number goes with your order at Paddle, so we can see which visit led to the sale. We count the sale with its price, never your name or email.</li>
+        )}
         <li>The fonts are served from this site, not from a third party.</li>
         <li>
           The clock at the top of the home page and the one in Try the dock here show your own device&rsquo;s time. It is read in your browser and sent nowhere. The weather

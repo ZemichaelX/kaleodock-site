@@ -1,5 +1,6 @@
 "use client";
 
+import { count } from "@/lib/count";
 import { KitAdd16 } from "@/components/icons/kitset/KitAdd16";
 import { KitBulb16 } from "@/components/icons/kitset/KitBulb16";
 import { KitCheckCircle32 } from "@/components/icons/kitset/KitCheckCircle32";
@@ -209,6 +210,7 @@ function RequestForm({ draft, setDraft, wide, onDone }: { draft: Draft; setDraft
     if (res.ok && body?.ok) {
       setDraft(EMPTY);
       setPhase("sent");
+      count("Widget Requested");
       return;
     }
     if (res.status === 400 && body && !body.ok && body.error === "invalid_request" && body.fields) {

@@ -7,6 +7,9 @@
  */
 export const LAUNCHED = false;
 
+/** Of the widgets that come with the app: "109 widgets at launch" before it, "109 widgets in the app" once it is out. */
+export const IN_THE_APP = LAUNCHED ? "in the app" : "at launch";
+
 /**
  * Loops form endpoint (public by design: it is the form's own post URL). Set
  * NEXT_PUBLIC_LOOPS_FORM_URL in .env.local and in Vercel. Without it, the

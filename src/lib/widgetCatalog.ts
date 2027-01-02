@@ -19,6 +19,7 @@
  * in small print.
  */
 
+import { IN_THE_APP } from "./launch";
 import type { WidgetId } from "./scenes";
 
 export type WidgetCategory =
@@ -1314,7 +1315,7 @@ export const CATALOG_TOTAL = WIDGET_CATALOG.length;
 export const CATALOG_SOON = CATALOG_TOTAL - CATALOG_LAUNCH;
 
 /** The one widget count line (round 25, owner): "109 widgets at launch, 225 designed", from the counts above. */
-export const WIDGET_COUNT_LINE = `${CATALOG_LAUNCH} widgets at launch, ${CATALOG_TOTAL} designed`;
+export const WIDGET_COUNT_LINE = `${CATALOG_LAUNCH} widgets ${IN_THE_APP}, ${CATALOG_TOTAL} designed`;
 
 /** One line per category, under its name on /widgets (Figma, Widgets page). Round 44 (owner): each leads with
  * what works at launch; coming-soon widgets only as "on the way" (a desk with none at launch says so first). */
@@ -1365,8 +1366,8 @@ export const FIGMA_CATEGORY_COUNT: Partial<Record<WidgetCategory, { total: numbe
 export function categoryPill(c: { total: number; launch: number }) {
   const n = `${c.total} widget${c.total === 1 ? "" : "s"}`;
   if (c.launch === 0) return `${n}, all coming soon`;
-  if (c.launch === c.total) return `${n}, all at launch`;
-  return `${n}, ${c.launch} at launch`;
+  if (c.launch === c.total) return `${n}, all ${IN_THE_APP}`;
+  return `${n}, ${c.launch} ${IN_THE_APP}`;
 }
 
 /** Whether any of these widgets shows a brand name and logo (and so needs NOT_AFFILIATED). */

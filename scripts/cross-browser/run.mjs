@@ -259,7 +259,7 @@ try {
       try {
         const p = await open("/widgets");
         await record(p, "/widgets");
-        await p.getByRole("radiogroup", { name: "Launch status" }).getByRole("radio", { name: /^At launch/ }).click();
+        await p.getByRole("radiogroup", { name: "Launch status" }).getByRole("radio", { name: /^(At launch|In the app)/ }).click();
         await p.waitForTimeout(1200);
         const soon = await p.$$eval("#desk-builders [data-soon], #desk-builders .wpg-card", (els) => els.filter((e) => e.matches("[data-soon]") || e.querySelector("[data-soon]") || /coming soon/i.test(e.getAttribute("aria-label") || e.textContent)).length);
         if (soon) fail(eng, at("/widgets"), `At launch still shows ${soon} coming-soon tiles on the first desk`);

@@ -110,7 +110,7 @@ export function SiteFooter({ className = "" }: { className?: string }) {
         </div>
 
         <div className="kd-foot-base">
-          <span>&copy; 2026 Kaleo Dock. Sold through Paddle.</span>
+          <span>&copy; 2027 Kaleo Dock. Sold through Paddle.</span>
           <span className="kd-foot-made">Made for Windows 10 and 11</span>
           <span>Logos are trademarks of their owners.</span>
         </div>

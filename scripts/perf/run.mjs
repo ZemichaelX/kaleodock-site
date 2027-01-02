@@ -160,7 +160,7 @@ async function measure(browser, base, prof, route) {
     });
   } else if (route === "/widgets") {
     const status = p.getByRole("radiogroup", { name: "Launch status" });
-    await status.getByRole("radio", { name: /^At launch/ }).click();
+    await status.getByRole("radio", { name: /^(At launch|In the app)/ }).click();
     await p.waitForTimeout(800);
     await status.getByRole("radio", { name: /^All/ }).click();
     await p.waitForTimeout(800);

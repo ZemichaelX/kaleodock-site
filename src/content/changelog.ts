@@ -25,7 +25,7 @@ const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eig
 
 export const RELEASES: Release[] = [
   {
-    version: "0.1.0",
+    version: "1.0.0",
     date: null,
     new: [
       "A dock that replaces the Windows taskbar, on any screen edge, in three sizes.",
@@ -33,7 +33,7 @@ export const RELEASES: Release[] = [
       "The dock can hide itself, always or only when a window is in the way, so windows get the whole screen.",
       "The Island at the top of the screen: now playing, timers, charging, app launched and Do not disturb.",
       `${cap(SCENE_COUNT_WORD)} Scenes, ${SCENES[0].name} to ${SCENES[SCENES.length - 1].name}, each one key away with Alt+1 to Alt+${SCENE_COUNT}.`,
-      `${CATALOG_LAUNCH} widgets at launch, in the dock or on the desktop, in S, M or L.`,
+      `${CATALOG_LAUNCH} widgets, in the dock or on the desktop, in S, M or L.`,
       // 2026-12-16: the File shelf, a widget at launch (it is in the count above too).
       "A File shelf widget: drop files on it, then drag them into any app later. It keeps links on this PC, never copies.",
       `${cap(WORDS[glass.length] ?? String(glass.length))} glass styles: ${list(glass)}.`,
@@ -46,7 +46,7 @@ export const RELEASES: Release[] = [
   },
 ];
 
-/** The version the docs are written for ("For Kaleo Dock 0.1.0"). */
+/** The version the docs are written for ("For Kaleo Dock 1.0.0"). */
 export const LATEST_VERSION = RELEASES[0].version;
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];

@@ -452,7 +452,7 @@ function SheetBody({
         <FrameIcon name={w.name} className="h-4 w-4 shrink-0" />
         {w.category}
       </span>
-      <span className={`wpg-status t-caption font-semibold ${w.launch ? "is-launch" : ""}`}>{w.launch ? "At launch" : "Coming soon"}</span>
+      <span className={`wpg-status t-caption font-semibold ${w.launch ? "is-launch" : ""}`}>{w.launch ? (LAUNCHED ? "In the app" : "At launch") : "Coming soon"}</span>
     </div>
   );
   const title = (
@@ -551,7 +551,7 @@ function SheetBody({
                   <button type="button" onClick={() => onSwitch?.(m)} disabled={!onSwitch}>
                     <FrameIcon name={m.name} size={20} className="h-5 w-5 shrink-0" />
                     <span className="min-w-0 flex-1 truncate">{m.name}</span>
-                    <span className={`wpg-status t-caption font-semibold ${m.launch ? "is-launch" : ""}`}>{m.launch ? "At launch" : "Soon"}</span>
+                    <span className={`wpg-status t-caption font-semibold ${m.launch ? "is-launch" : ""}`}>{m.launch ? (LAUNCHED ? "In the app" : "At launch") : "Soon"}</span>
                     <KitArrowRight16 aria-hidden />
                   </button>
                 </li>

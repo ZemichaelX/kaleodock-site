@@ -521,7 +521,7 @@ if (!flag("cat") && !flag("names") && !heroOnly) {
       await fp.goto(`${base}/widgets`, { waitUntil: "load" });
       await fp.evaluate(() => document.fonts.ready);
       await fp.waitForTimeout(600);
-      await fp.getByRole("radiogroup", { name: "Launch status" }).getByRole("radio", { name: new RegExp(`^${status}`) }).click();
+      await fp.getByRole("radiogroup", { name: "Launch status" }).getByRole("radio", { name: status === "At launch" ? /^(At launch|In the app)/ : new RegExp(`^${status}`) }).click();
       await fp.waitForTimeout(600);
       await mountDesks(fp);
       const at = `${status}${motion === "reduce" ? " (reduced motion)" : ""} at ${width}`;

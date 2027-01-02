@@ -25,6 +25,7 @@ import {
 } from "@/components/sections/teaser/widgets";
 import { wallBlur, wallColor } from "@/lib/wallImages";
 import { DeskWallImg } from "@/components/sections/wallpapers/DeskWallImg";
+import { IN_THE_APP } from "@/lib/launch";
 import { CATALOG_LAUNCH, CATALOG_TOTAL } from "@/lib/widgetCatalog";
 import { SEL_GROUP } from "@/components/ui/Selected";
 
@@ -88,7 +89,7 @@ export function WidgetsSection() {
       <SectionHeader
         title={
           <>
-            {CATALOG_LAUNCH} widgets at launch,
+            {CATALOG_LAUNCH} widgets {IN_THE_APP},
             <br />
             {CATALOG_TOTAL} designed
           </>

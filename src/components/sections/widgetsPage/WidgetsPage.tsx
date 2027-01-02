@@ -30,6 +30,7 @@ import {
   type WidgetCategory,
   type WidgetGroup,
 } from "@/lib/widgetCatalog";
+import { IN_THE_APP, LAUNCHED } from "@/lib/launch";
 import { Desk, deskId } from "./Desk";
 import { WidgetFace } from "./WidgetFace";
 import { SAMPLE_LINE, WidgetSheet } from "./WidgetSheet";
@@ -284,11 +285,11 @@ export function WidgetsPage() {
             <h1 className="wpg-h1">Every widget.</h1>
             <p className="wpg-lead">
               <span className="wpg-lead-wide">
-                {CATALOG_TOTAL} widgets in {CATALOG_CATEGORIES.length} categories. Pin one to the dock or set it on the desktop in S, M or L. {CATALOG_LAUNCH} are ready on day one, the rest follow in free
+                {CATALOG_TOTAL} widgets in {CATALOG_CATEGORIES.length} categories. Pin one to the dock or set it on the desktop in S, M or L. {CATALOG_LAUNCH} are {LAUNCHED ? "in the app" : "ready on day one"}, the rest follow in free
                 updates.
               </span>
               <span className="wpg-lead-phone">
-                {CATALOG_TOTAL} widgets in {CATALOG_CATEGORIES.length} categories, in S, M or L. {CATALOG_LAUNCH} are ready on day one, the rest follow in free updates.
+                {CATALOG_TOTAL} widgets in {CATALOG_CATEGORIES.length} categories, in S, M or L. {CATALOG_LAUNCH} are {LAUNCHED ? "in the app" : "ready on day one"}, the rest follow in free updates.
               </span>
             </p>
             <div className="flex flex-wrap gap-1.5 md:gap-2">
@@ -296,7 +297,7 @@ export function WidgetsPage() {
               <span className="hidden md:contents">
                 <GlassPill icon={<KitTable16 aria-hidden />}>{CATALOG_CATEGORIES.length} categories</GlassPill>
               </span>
-              <GlassPill icon={<KitCheckCircle16 aria-hidden />}>{CATALOG_LAUNCH} at launch</GlassPill>
+              <GlassPill icon={<KitCheckCircle16 aria-hidden />}>{CATALOG_LAUNCH} {IN_THE_APP}</GlassPill>
               <GlassPill icon={<KitHourglass16 aria-hidden />}>{CATALOG_SOON} coming soon</GlassPill>
             </div>
             <label className="wpg-search">
@@ -369,7 +370,7 @@ export function WidgetsPage() {
             }}
             opts={[
               ["all", "All", counts.total],
-              ["launch", "At launch", counts.launch],
+              ["launch", LAUNCHED ? "In the app" : "At launch", counts.launch],
               ["soon", "Coming soon", counts.soon],
             ]}
             className="is-status"

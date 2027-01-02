@@ -1,5 +1,6 @@
 "use client";
 
+import { IN_THE_APP } from "@/lib/launch";
 import { memo, type CSSProperties } from "react";
 import { tintStyle } from "@/lib/widgetTint";
 import { FrameFace, hasFace } from "@/components/widgets/frame/FrameFace";
@@ -43,7 +44,7 @@ export const WidgetTile = memo(function WidgetTile({
       >
         {/* The name is this line, not an aria-label: an aria-label would hide the face's own
             words, and speech users say what they see (WCAG 2.5.3). The face is a picture of the widget. */}
-        <span className="sr-only">{`${w.name}${w.launch ? ", at launch" : ", coming soon"}. Show details`}</span>
+        <span className="sr-only">{`${w.name}${w.launch ? `, ${IN_THE_APP}` : ", coming soon"}. Show details`}</span>
         <span aria-hidden className="contents">
           <WidgetFace w={w} size={size} />
         </span>
